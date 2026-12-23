@@ -13331,6 +13331,22 @@ impl BaramakiTiming {
     #[inline] pub unsafe fn set_unk_4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4, v) }
 }
 
+/// `barrelRiderNode_c`
+#[derive(Clone, Copy)]
+pub struct BarrelRiderNode { pub addr: u32 }
+impl BarrelRiderNode {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_RIDER: usize = 0x4;
+    #[inline] pub unsafe fn rider(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER) }
+    #[inline] pub unsafe fn set_rider(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER, v) }
+    pub const OFFSET_NEXT: usize = 0xc;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+}
+
 /// `cheepCheepPointSource_c`
 #[derive(Clone, Copy)]
 pub struct CheepCheepPointSource { pub addr: u32 }
@@ -13818,6 +13834,60 @@ impl DaEnBaramakiGesso {
     pub const OFFSET_PLACEMENT_MODE: usize = 0x1162;
     #[inline] pub unsafe fn placement_mode(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLACEMENT_MODE) }
     #[inline] pub unsafe fn set_placement_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLACEMENT_MODE, v) }
+}
+
+/// `daEnBarrel_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBarrel { pub addr: u32 }
+impl DaEnBarrel {
+    pub const SIZE: usize = 0x5d8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_TRANSFORM: usize = 0x524;
+    #[inline] pub fn transform_addr(&self) -> u32 { self.addr + Self::OFFSET_TRANSFORM as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x544;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_RIDE_HEIGHT: usize = 0x550;
+    #[inline] pub unsafe fn ride_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RIDE_HEIGHT) }
+    #[inline] pub unsafe fn set_ride_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RIDE_HEIGHT, v) }
+    pub const OFFSET_DECEL_STEP: usize = 0x554;
+    #[inline] pub unsafe fn decel_step(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_DECEL_STEP) }
+    #[inline] pub unsafe fn set_decel_step(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_DECEL_STEP, v) }
+    pub const OFFSET_VERTICAL_STEP: usize = 0x558;
+    #[inline] pub unsafe fn vertical_step(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_VERTICAL_STEP) }
+    #[inline] pub unsafe fn set_vertical_step(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_VERTICAL_STEP, v) }
+    pub const OFFSET_UNK_55E: usize = 0x55e;
+    #[inline] pub unsafe fn unk_55e(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_55E) }
+    #[inline] pub unsafe fn set_unk_55e(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_55E, v) }
+    pub const OFFSET_WALK_TIMER: usize = 0x560;
+    #[inline] pub unsafe fn walk_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_WALK_TIMER) }
+    #[inline] pub unsafe fn set_walk_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_WALK_TIMER, v) }
+    pub const OFFSET_RIDER_COUNT: usize = 0x566;
+    #[inline] pub unsafe fn rider_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDER_COUNT) }
+    #[inline] pub unsafe fn set_rider_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDER_COUNT, v) }
+    pub const OFFSET_RIDER_TYPE: usize = 0x567;
+    #[inline] pub unsafe fn rider_type(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDER_TYPE) }
+    #[inline] pub unsafe fn set_rider_type(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDER_TYPE, v) }
+    pub const OFFSET_RIDER_SLOT_MASK: usize = 0x568;
+    #[inline] pub unsafe fn rider_slot_mask(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_SLOT_MASK) }
+    #[inline] pub unsafe fn set_rider_slot_mask(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_SLOT_MASK, v) }
+    pub const OFFSET_IMPACT_ARMED: usize = 0x56c;
+    #[inline] pub unsafe fn impact_armed(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_IMPACT_ARMED) }
+    #[inline] pub unsafe fn set_impact_armed(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_IMPACT_ARMED, v) }
+    pub const OFFSET_SUB_OBJECT: usize = 0x578;
+    #[inline] pub fn sub_object_addr(&self) -> u32 { self.addr + Self::OFFSET_SUB_OBJECT as u32 }
+    pub const OFFSET_RIDER_LIST: usize = 0x588;
+    #[inline] pub unsafe fn rider_list(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_LIST) }
+    #[inline] pub unsafe fn set_rider_list(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_LIST, v) }
+    pub const OFFSET_IMPACT_FLAGS: usize = 0x5b4;
+    #[inline] pub unsafe fn impact_flags(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_IMPACT_FLAGS) }
+    #[inline] pub unsafe fn set_impact_flags(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_IMPACT_FLAGS, v) }
 }
 
 /// `daEnBigTogetekkyu_c` : `dEn_c`
@@ -26561,6 +26631,12 @@ mod tests {
     }
 
     #[test]
+    fn barrel_rider_node_c_layout() {
+        assert_eq!(BarrelRiderNode::OFFSET_RIDER, 0x4);
+        assert_eq!(BarrelRiderNode::OFFSET_NEXT, 0xc);
+    }
+
+    #[test]
     fn cheep_cheep_point_source_c_layout() {
         assert_eq!(CheepCheepPointSource::OFFSET_UNK_90, 0x90);
         assert_eq!(CheepCheepPointSource::OFFSET_UNK_94, 0x94);
@@ -26735,6 +26811,26 @@ mod tests {
         assert_eq!(DaEnBaramakiGesso::OFFSET_UNK_1160, 0x1160);
         assert_eq!(DaEnBaramakiGesso::OFFSET_UNK_1161, 0x1161);
         assert_eq!(DaEnBaramakiGesso::OFFSET_PLACEMENT_MODE, 0x1162);
+    }
+
+    #[test]
+    fn da_en_barrel_c_layout() {
+        assert_eq!(DaEnBarrel::SIZE, 0x5d8);
+        assert_eq!(DaEnBarrel::OFFSET_TRANSFORM, 0x524);
+        assert_eq!(DaEnBarrel::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnBarrel::OFFSET_MODEL_HOLDER, 0x544);
+        assert_eq!(DaEnBarrel::OFFSET_RIDE_HEIGHT, 0x550);
+        assert_eq!(DaEnBarrel::OFFSET_DECEL_STEP, 0x554);
+        assert_eq!(DaEnBarrel::OFFSET_VERTICAL_STEP, 0x558);
+        assert_eq!(DaEnBarrel::OFFSET_UNK_55E, 0x55e);
+        assert_eq!(DaEnBarrel::OFFSET_WALK_TIMER, 0x560);
+        assert_eq!(DaEnBarrel::OFFSET_RIDER_COUNT, 0x566);
+        assert_eq!(DaEnBarrel::OFFSET_RIDER_TYPE, 0x567);
+        assert_eq!(DaEnBarrel::OFFSET_RIDER_SLOT_MASK, 0x568);
+        assert_eq!(DaEnBarrel::OFFSET_IMPACT_ARMED, 0x56c);
+        assert_eq!(DaEnBarrel::OFFSET_SUB_OBJECT, 0x578);
+        assert_eq!(DaEnBarrel::OFFSET_RIDER_LIST, 0x588);
+        assert_eq!(DaEnBarrel::OFFSET_IMPACT_FLAGS, 0x5b4);
     }
 
     #[test]

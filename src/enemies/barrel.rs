@@ -6,6 +6,65 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{BarrelRiderNode, DActor, DBaseActor, DaEnBarrel};
+
+/// daEnBarrel_c::StateID_Wait (states.txt).
+const STATE_WAIT: usize = 0x80B6_EA18;
+/// daEnBarrel_c::StateID_Wait2 (states.txt).
+const STATE_WAIT2: usize = 0x80B6_EA58;
+/// daEnBarrel_c::StateID_Down (states.txt).
+const STATE_DOWN: usize = 0x80B6_EA98;
+/// daEnBarrel_c::StateID_Up (states.txt).
+const STATE_UP: usize = 0x80B6_EAD8;
+/// daEnBarrel_c::StateID_Fall (states.txt).
+const STATE_FALL: usize = 0x80B6_EB18;
+/// daEnBarrel_c::StateID_Fall2 (states.txt).
+const STATE_FALL2: usize = 0x80B6_EB58;
+/// daEnBarrel_c::StateID_Rise (states.txt).
+const STATE_RISE: usize = 0x80B6_EB98;
+/// daEnBarrel_c::StateID_Rise2 (states.txt).
+const STATE_RISE2: usize = 0x80B6_EBD8;
+/// daEnBarrel_c::StateID_Stop (states.txt).
+const STATE_STOP: usize = 0x80B6_EC18;
+/// Distance below the ride height at which the fall step lands (fn_80a091b0).
+const FALL_FLOOR_OFFSET: usize = 0x80B2_AB5C;
+/// Float used as the landing speed in fn_80a091b0 and as the small-offset threshold in fn_80a09460 and fn_80a09880.
+const LANDING_LIMIT: usize = 0x80B2_AB4C;
+/// Offset threshold that gates the +0x554 deceleration in fn_80a09460.
+const IMPACT_OFFSET_LIMIT: usize = 0x80B2_AB98;
+/// Height above the ride height that counts as an impact (fn_80a09460).
+const IMPACT_BAND: usize = 0x80B2_AB9C;
+/// Multiplier applied to the vertical offset or speed on a bounce (fn_80a09460, fn_80a09880).
+const DAMP_FACTOR: usize = 0x80B2_AB94;
+/// Float passed to the rider's +0x3FC effect call on impact (fn_80a09460).
+const IMPACT_EFFECT_ARG: usize = 0x80B2_AB48;
+/// Distance below the ride height that splits the impact branch (fn_80a09460).
+const IMPACT_CONTACT_BAND: usize = 0x80B2_ABA0;
+/// Speed threshold below which fn_80a09650 keeps subtracting the deceleration.
+const BOUNCE_SPEED_LIMIT: usize = 0x80B2_ABB0;
+/// Speed multiplier applied in the bounce (fn_80a09650) and the landing (fn_80a09880) steps.
+const BOUNCE_DAMP: usize = 0x80B2_ABA8;
+/// Distance below the ride height that fn_80a09650 treats as the floor.
+const BOUNCE_FLOOR_OFFSET: usize = 0x80B2_AB50;
+/// Float written into the +0x554 deceleration by fn_80a09650.
+const DECEL_RESET_A: usize = 0x80B2_ABAC;
+/// Float written into the +0x554 deceleration when the landing settles (fn_80a09880).
+const DECEL_RESET_B: usize = 0x80B2_ABC4;
+/// Float written into the +0x554 deceleration when the landing is still fast (fn_80a09880).
+const DECEL_RESET_C: usize = 0x80B2_ABA4;
+/// Module data at `0x8042_9DD0`.
+const DATA_80429DD0: usize = 0x8042_9DD0;
+/// Module data at `0x80B3_4320`.
+const VTABLE_80B34320: u32 = 0x80B3_4320;
+/// Module data at `0x8037_7C48`.
+const DATA_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const DATA_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B3_4310`.
+const NAME_80B34310: usize = 0x80B3_4310;
+/// Module data at `0x80B3_42FC`.
+const PATH_80B342FC: usize = 0x80B3_42FC;
 
 
 /// Ride-down step: snaps the actor to the ride height or falls to it.
@@ -32,17 +91,18 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - both branches and the switch are literal.
 pub unsafe fn fn_80a08ff0(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x550)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
     } else {
         call4_f64x2(
-            EN112_FN_80078410,
+            D_BG_SET_WATER_IN_WAVE,
             crate::game::layouts::DBaseActor::at(actor as usize).pos().x() as f64,
-            read_f32(actor + 0x550) as f64,
-            platform::read_u32(EN112_DAT_80429DD0),
+            barrel.ride_height() as f64,
+            platform::read_u32(DATA_80429DD0),
             0x16,
         );
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA98));
+        switch_state(actor, crate::platform::rel(STATE_DOWN));
     }
 }
 
@@ -71,15 +131,16 @@ pub unsafe fn fn_80a08ff0(actor: usize) {
 /// medium - the flow is literal, the timer's unit and the type byte's meaning
 /// are inferred from the neighbouring steps.
 pub unsafe fn fn_80a090a0(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
-        platform::write_u16(actor + 0x560, 0x14);
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
-    } else if platform::read_u8(actor + 0x567) == 3 {
+        barrel.set_walk_timer(0x14);
+        switch_state(actor, crate::platform::rel(STATE_WAIT));
+    } else if barrel.rider_type() == 3 {
         if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
-            switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
+            switch_state(actor, crate::platform::rel(STATE_WAIT));
         }
     } else {
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
+        switch_state(actor, crate::platform::rel(STATE_WAIT));
     }
 }
 
@@ -107,23 +168,24 @@ pub unsafe fn fn_80a090a0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the timer and type roles are inferred.
 pub unsafe fn fn_80a091b0(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
-        if platform::read_u8(actor + 0x567) == 3 {
-            platform::write_u16(actor + 0x560, 0x14);
+        if barrel.rider_type() == 3 {
+            barrel.set_walk_timer(0x14);
         } else {
-            platform::write_u16(actor + 0x55E, 0x14);
+            barrel.set_unk_55e(0x14);
         }
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EAD8));
+        switch_state(actor, crate::platform::rel(STATE_UP));
     } else {
-        let floor = read_f32(actor + 0x550) - read_f32(crate::platform::rel(EN112_DAT_80B2AB5C));
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x558));
+        let floor = barrel.ride_height() - read_f32(crate::platform::rel(FALL_FLOOR_OFFSET));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.vertical_step());
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
-            if platform::read_u8(actor + 0x567) == 3 {
-                switch_state(actor, crate::platform::rel(EN112_STATE_80B6EAD8));
+            if barrel.rider_type() == 3 {
+                switch_state(actor, crate::platform::rel(STATE_UP));
             } else {
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B2AB4C)));
-                switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(LANDING_LIMIT)));
+                switch_state(actor, crate::platform::rel(STATE_FALL));
             }
         }
     }
@@ -151,26 +213,27 @@ pub unsafe fn fn_80a091b0(actor: usize) {
 /// # Confidence
 /// medium - the three branch tails are literal, the state roles are inferred.
 pub unsafe fn fn_80a09310(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(actor + 0x558));
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
-            if platform::read_u8(actor + 0x567) == 3 {
-                platform::write_u16(actor + 0x560, 0x14);
-                switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA58));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + barrel.vertical_step());
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+            if barrel.rider_type() == 3 {
+                barrel.set_walk_timer(0x14);
+                switch_state(actor, crate::platform::rel(STATE_WAIT2));
             } else {
-                platform::write_u16(actor + 0x55E, 0x14);
-                switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
+                barrel.set_unk_55e(0x14);
+                switch_state(actor, crate::platform::rel(STATE_WAIT));
             }
         }
-    } else if platform::read_u8(actor + 0x567) == 3 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(actor + 0x558));
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
-            switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA58));
+    } else if barrel.rider_type() == 3 {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + barrel.vertical_step());
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+            switch_state(actor, crate::platform::rel(STATE_WAIT2));
         }
     } else {
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA98));
+        switch_state(actor, crate::platform::rel(STATE_DOWN));
     }
 }
 
@@ -203,48 +266,45 @@ pub unsafe fn fn_80a09310(actor: usize) {
 /// medium - the arithmetic and the flag writes are literal; the three constants
 /// keep their export names because no text identifies them.
 pub unsafe fn fn_80a09460(actor: usize) {
+    let act = DActor::at(actor);
+    let barrel = DaEnBarrel::at(actor);
+    let body = DBaseActor::at(actor);
     if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
-        platform::write_u16(actor + 0x55E, 0x14);
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB98));
+        barrel.set_unk_55e(0x14);
+        switch_state(actor, crate::platform::rel(STATE_RISE));
         return;
     }
-    if read_f32(crate::platform::rel(EN112_DAT_80B2AB98)) <= read_f32(actor + 0xEC) {
-        platform::write_f32(
-            actor + 0xEC,
-            read_f32(actor + 0xEC) - read_f32(actor + 0x554),
-        );
+    if read_f32(crate::platform::rel(IMPACT_OFFSET_LIMIT)) <= body.speed().y() {
+        body.speed().set_y(body.speed().y() - barrel.decel_step());
     }
-    let within_band = read_f32(actor + 0xB0) <= read_f32(actor + 0x550) - read_f32(crate::platform::rel(EN112_DAT_80B2AB9C));
-    if !within_band && platform::read_i32(actor + 0x56C) == 0 {
-        platform::write_u32(actor + 0x56C, 1);
-        platform::write_f32(
-            actor + 0xEC,
-            read_f32(actor + 0xEC) * read_f32(crate::platform::rel(EN112_DAT_80B2AB94)),
-        );
+    let within_band = body.pos().y() <= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_BAND));
+    if !within_band && barrel.impact_armed() == 0 {
+        barrel.set_impact_armed(1);
+        body.speed().set_y(body.speed().y() * read_f32(crate::platform::rel(DAMP_FACTOR)));
         return;
     }
-    if read_f32(actor + 0xEC) < read_f32(crate::platform::rel(EN112_DAT_80B2AB4C)) {
-        if read_f32(actor + 0xB0) >= read_f32(actor + 0x550) - read_f32(crate::platform::rel(EN112_DAT_80B2ABA0)) {
-            let flags = platform::read_u32(actor + 0x5B4) & !0x40;
-            platform::write_u32(actor + 0x5B4, flags);
+    if body.speed().y() < read_f32(crate::platform::rel(LANDING_LIMIT)) {
+        if body.pos().y() >= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_CONTACT_BAND)) {
+            let flags = barrel.impact_flags() & !0x40;
+            barrel.set_impact_flags(flags);
         } else {
-            let flags = platform::read_u32(actor + 0x5B4) | 0x40;
-            platform::write_u32(actor + 0x5B4, flags);
+            let flags = barrel.impact_flags() | 0x40;
+            barrel.set_impact_flags(flags);
             let player = call1(
-                FN_8005F900,
-                platform::read_u8(actor + 0x38D) as i8 as u32,
+                DA_PY_MNG_GET_PLAYER,
+                act.owner_player() as u32,
             ) as usize;
-            let vtable = platform::read_u32(player + 0x60) as usize;
+            let player_body = DBaseActor::at(player as usize);
             call6_f64x2(
-                platform::read_u32(vtable + 0x3FC) as usize,
-                read_f32(crate::platform::rel(EN112_DAT_80B2AB48)) as f64,
-                read_f32(player + 0x10C) as f64,
+                vmethod(player, VPTR, 0x3FC),
+                read_f32(crate::platform::rel(IMPACT_EFFECT_ARG)) as f64,
+                player_body.forward_speed() as f64,
                 player as u32,
                 1,
                 0,
                 0,
             );
-            switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB58));
+            switch_state(actor, crate::platform::rel(STATE_FALL2));
         }
     }
 }
@@ -272,25 +332,26 @@ pub unsafe fn fn_80a09460(actor: usize) {
 /// # Confidence
 /// medium - the flow is literal, the state roles are inferred.
 pub unsafe fn fn_80a09650(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
-    if !has_rider || platform::read_u8(actor + 0x567) == 3 {
-        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN112_DAT_80B2ABB0)) {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x554));
+    if !has_rider || barrel.rider_type() == 3 {
+        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(BOUNCE_SPEED_LIMIT)) {
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.decel_step());
         }
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
-            switch_state(actor, crate::platform::rel(EN112_STATE_80B6EC18));
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
+            switch_state(actor, crate::platform::rel(STATE_STOP));
         }
         return;
     }
-    let floor = read_f32(actor + 0x550) - read_f32(crate::platform::rel(EN112_DAT_80B2AB50));
-    platform::write_u32(actor + 0x5B4, platform::read_u32(actor + 0x5B4) & !0x40);
+    let floor = barrel.ride_height() - read_f32(crate::platform::rel(BOUNCE_FLOOR_OFFSET));
+    barrel.set_impact_flags(barrel.impact_flags() & !0x40);
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EBD8));
+        switch_state(actor, crate::platform::rel(STATE_RISE2));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8)));
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(BOUNCE_DAMP)));
+        switch_state(actor, crate::platform::rel(STATE_FALL));
         // observed: `lfs r0,0x64(r31)` (0x80B2ABAC) / `stfs`: the float at the address.
-        platform::write_u32(actor + 0x554, platform::read_u32(crate::platform::rel(EN112_DAT_80B2ABAC) as usize));
+        barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(DECEL_RESET_A) as usize)));
     }
 }
 
@@ -319,36 +380,34 @@ pub unsafe fn fn_80a09650(actor: usize) {
 /// medium - the arithmetic is literal; the `+0x566` role is inferred from its
 /// use as a distance.
 pub unsafe fn fn_80a09880(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
-    if !has_rider || platform::read_u8(actor + 0x567) == 3 {
-        let reduced = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x554);
-        let slow = read_f32(actor + 0x554) <= read_f32(crate::platform::rel(EN112_DAT_80B2AB4C));
+    if !has_rider || barrel.rider_type() == 3 {
+        let reduced = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.decel_step();
+        let slow = barrel.decel_step() <= read_f32(crate::platform::rel(LANDING_LIMIT));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(reduced);
         if slow {
-            if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
-                let scaled = reduced * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8));
+            if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
+                let scaled = reduced * read_f32(crate::platform::rel(BOUNCE_DAMP));
                 // observed: `lfs`/`stfs`: the float at the address.
-                platform::write_u32(actor + 0x554, platform::read_u32(crate::platform::rel(EN112_DAT_80B2ABC4) as usize));
+                barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(DECEL_RESET_B) as usize)));
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
-                if platform::read_u8(actor + 0x566) == 0 {
-                    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
-                    switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
+                if barrel.rider_count() == 0 {
+                    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+                    switch_state(actor, crate::platform::rel(STATE_WAIT));
                 }
             }
         } else if crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
-            < read_f32(actor + 0x550) - platform::read_u8(actor + 0x566) as f32
+            < barrel.ride_height() - barrel.rider_count() as f32
         {
-            let scaled = reduced * read_f32(crate::platform::rel(EN112_DAT_80B2AB94));
+            let scaled = reduced * read_f32(crate::platform::rel(DAMP_FACTOR));
             // observed: `lfs`/`stfs`: the float at the address.
-            platform::write_u32(actor + 0x554, platform::read_u32(crate::platform::rel(EN112_DAT_80B2ABA4) as usize));
+            barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(DECEL_RESET_C) as usize)));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
-            platform::write_u8(
-                actor + 0x566,
-                platform::read_u8(actor + 0x566) >> 2,
-            );
+            barrel.set_rider_count(barrel.rider_count() >> 2);
         }
     } else {
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
+        switch_state(actor, crate::platform::rel(STATE_FALL));
     }
 }
 
@@ -378,14 +437,15 @@ pub unsafe fn fn_80a09880(actor: usize) {
 /// # Confidence
 /// high - allocation size, vtable and every store are literal.
 pub unsafe fn fn_80a08460() -> usize {
-    let object = call1(EN83_FN_801628C0, 0x5D8) as usize;
+    let object = call1(F_BASE_NW, 0x5D8) as usize;
+    let object_barrel = DaEnBarrel::at(object as usize);
     if object != 0 {
-        call1(EN83_FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B34320));
-        call1(EN83_FN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(EN83_FN_8016A2F0, (object + 0x544) as u32);
-        call1(EN83_FN_800DB130, (object + 0x578) as u32);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + VPTR, crate::platform::rel(VTABLE_80B34320));
+        call1(D_HEAP_ALLOCATOR_CT, object_barrel.transform_addr());
+        object_barrel.set_model(0);
+        call1(SMDL_CT, object_barrel.model_holder_addr());
+        call1(EN83_FN_800DB130, object_barrel.sub_object_addr());
     }
     object
 }
@@ -419,9 +479,9 @@ pub unsafe fn fn_80a08460() -> usize {
 /// high - guard, both calls and the returned pointer are literal.
 pub unsafe fn fn_80a084d0(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(EN83_FN_800DAE00, this as u32, 0);
+        call2(D_RIDE_CTR_DT, this as u32, 0);
         if mode > 0 {
-            call1(EN83_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
@@ -467,11 +527,12 @@ pub unsafe fn fn_80a084d0(this: usize, mode: i32) -> usize {
 /// high - every call, argument and offset is literal, and the two strings come
 /// from named export symbols.
 pub unsafe fn fn_80a086d0(actor: usize) {
+    let barrel = DaEnBarrel::at(actor);
     call5(
-        EN83_FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        barrel.transform_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(EN83_DAT_80377C48),
+        platform::read_u32(DATA_80377C48),
         0,
         0x20,
     );
@@ -479,28 +540,28 @@ pub unsafe fn fn_80a086d0(actor: usize) {
     // observed: the loader receives the resource-manager word first, then the
     // model name and the resource path, in that order.
     let model = call3(
-        EN83_FN_800DF180,
-        platform::read_u32(EN83_DAT_8042A038) + 4,
-        crate::platform::rel(EN83_NAME_80B34310) as u32,
-        crate::platform::rel(EN83_PATH_80B342FC) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(DATA_8042A038) + 4,
+        crate::platform::rel(NAME_80B34310) as u32,
+        crate::platform::rel(PATH_80B342FC) as u32,
     );
-    platform::write_u32(actor + 0x540, model);
+    barrel.set_model(model);
 
     // observed: only element 0 is written; the rest of the four-word local is
     // passed as-is.
     let mut node = crate::platform::GuestLocal::new( [0u32; 4]);
-    node[0] = call2(EN83_FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(EN83_NAME_80B34310) as u32);
+    node[0] = call2(RES_FILE_GET_RES_MDL, (actor + DaEnBarrel::OFFSET_MODEL) as u32, crate::platform::rel(NAME_80B34310) as u32);
     call6(
-        EN83_FN_8016A3A0,
-        (actor + 0x544) as u32,
+        SMDL_CREATE,
+        barrel.model_holder_addr(),
         node.as_ptr() as u32,
-        (actor + 0x524) as u32,
+        barrel.transform_addr(),
         0x20,
         1,
         0,
     );
-    call1(EN83_FN_80064BF0, (actor + 0x544) as u32);
-    call1(EN83_FN_800690E0, (actor + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, barrel.model_holder_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, barrel.transform_addr());
 }
 
 /// Frees one object and returns it: `0x8015F800(object, 0)`, then the heap
@@ -531,9 +592,9 @@ pub unsafe fn fn_80a086d0(actor: usize) {
 /// high - the guard, the two calls and the return are literal.
 pub unsafe fn fn_80a0a240(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(W98_FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(W98_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
@@ -611,7 +672,8 @@ pub unsafe fn fn_80a0a390(first: u32, second: u32) {
 /// # Confidence
 /// high - one call and one constant.
 pub unsafe fn fn_80a08cb0(actor: usize) -> u32 {
-    call1(EN112_FN_800DAED0, (actor + 0x578) as u32);
+    let barrel = DaEnBarrel::at(actor);
+    call1(D_RIDE_CTR_RELEASE, barrel.sub_object_addr());
     1
 }
 
@@ -643,21 +705,20 @@ pub unsafe fn fn_80a08cb0(actor: usize) -> u32 {
 /// medium - the two field roles are inferred from the three steps that read
 /// them, and no name in the export identifies the list.
 pub unsafe fn fn_80a08dc0(actor: usize) -> u32 {
-    let mut node = platform::read_u32(actor + 0x588) as usize;
+    let act = DActor::at(actor);
+    let barrel = DaEnBarrel::at(actor);
+    let mut node = barrel.rider_list() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 0x04) as usize;
-        if platform::read_u8(rider + 0x38C) == 1 {
-            platform::write_u8(
-                actor + 0x567,
-                platform::read_u32(rider + 0x1090) as u8,
-            );
-            let vtable = platform::read_u32(rider + 0x60) as usize;
-            let get_player = platform::read_u32(vtable + 0x6C) as usize;
+        let rider = BarrelRiderNode::at(node as usize).rider() as usize;
+        let rider_obj = DActor::at(rider as usize);
+        if rider_obj.kind() == 1 {
+            barrel.set_rider_type(platform::read_u32(rider + 0x1090) as u8);
+            let get_player = vmethod(rider, VPTR, 0x6C);
             let player = platform::read_u8(call1(get_player, rider as u32) as usize);
-            platform::write_u8(actor + 0x38D, player);
+            act.set_owner_player((player) as i8);
             return 1;
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = BarrelRiderNode::at(node as usize).next() as usize;
     }
     0
 }
@@ -682,19 +743,20 @@ pub unsafe fn fn_80a08dc0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the shift, the range test and the store are literal.
 pub unsafe fn fn_80a08e40(actor: usize) {
-    platform::write_u32(actor + 0x568, 0);
-    let mut node = platform::read_u32(actor + 0x588) as usize;
+    let barrel = DaEnBarrel::at(actor);
+    barrel.set_rider_slot_mask(0);
+    let mut node = barrel.rider_list() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 0x04) as usize;
-        if platform::read_u8(rider + 0x38C) == 1 {
-            let vtable = platform::read_u32(rider + 0x60) as usize;
-            let get_player = platform::read_u32(vtable + 0x6C) as usize;
+        let rider = BarrelRiderNode::at(node as usize).rider() as usize;
+        let rider_obj = DActor::at(rider as usize);
+        if rider_obj.kind() == 1 {
+            let get_player = vmethod(rider, VPTR, 0x6C);
             let player = platform::read_u8(call1(get_player, rider as u32) as usize);
             if (player as u32) < 4 {
-                let mask = platform::read_u32(actor + 0x568) | (1u32 << player);
-                platform::write_u32(actor + 0x568, mask);
+                let mask = barrel.rider_slot_mask() | (1u32 << player);
+                barrel.set_rider_slot_mask(mask);
             }
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = BarrelRiderNode::at(node as usize).next() as usize;
     }
 }
