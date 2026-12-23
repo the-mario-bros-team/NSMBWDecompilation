@@ -11155,24 +11155,24 @@ impl DaKameckForAirshipDemo {
     pub const OFFSET_ANIM: usize = 0x678;
     #[inline] pub unsafe fn anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM) }
     #[inline] pub unsafe fn set_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM, v) }
-    pub const OFFSET_UNK_6B0: usize = 0x6b0;
-    #[inline] pub unsafe fn unk_6b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6B0) }
-    #[inline] pub unsafe fn set_unk_6b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6B0, v) }
-    pub const OFFSET_UNK_6B4: usize = 0x6b4;
-    #[inline] pub unsafe fn unk_6b4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6B4) }
-    #[inline] pub unsafe fn set_unk_6b4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6B4, v) }
-    pub const OFFSET_UNK_6B8: usize = 0x6b8;
-    #[inline] pub unsafe fn unk_6b8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6B8) }
-    #[inline] pub unsafe fn set_unk_6b8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6B8, v) }
+    pub const OFFSET_BASE_X: usize = 0x6b0;
+    #[inline] pub unsafe fn base_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_X) }
+    #[inline] pub unsafe fn set_base_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_X, v) }
+    pub const OFFSET_BASE_Y: usize = 0x6b4;
+    #[inline] pub unsafe fn base_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Y) }
+    #[inline] pub unsafe fn set_base_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Y, v) }
+    pub const OFFSET_BASE_Z: usize = 0x6b8;
+    #[inline] pub unsafe fn base_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Z) }
+    #[inline] pub unsafe fn set_base_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Z, v) }
     pub const OFFSET_UNK_6BC: usize = 0x6bc;
     #[inline] pub unsafe fn unk_6bc(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6BC) }
     #[inline] pub unsafe fn set_unk_6bc(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6BC, v) }
-    pub const OFFSET_UNK_6C0: usize = 0x6c0;
-    #[inline] pub unsafe fn unk_6c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C0) }
-    #[inline] pub unsafe fn set_unk_6c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C0, v) }
-    pub const OFFSET_UNK_6C4: usize = 0x6c4;
-    #[inline] pub unsafe fn unk_6c4(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_6C4) }
-    #[inline] pub unsafe fn set_unk_6c4(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
+    pub const OFFSET_MODE2_FLAG: usize = 0x6c0;
+    #[inline] pub unsafe fn mode2_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODE2_FLAG) }
+    #[inline] pub unsafe fn set_mode2_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODE2_FLAG, v) }
+    pub const OFFSET_MODE: usize = 0x6c4;
+    #[inline] pub unsafe fn mode(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_MODE) }
+    #[inline] pub unsafe fn set_mode(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_MODE, v) }
     pub const OFFSET_UNK_6C8: usize = 0x6c8;
     #[inline] pub fn unk_6c8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6C8 as u32 }
     pub const OFFSET_UNK_6E0: usize = 0x6e0;
@@ -11193,11 +11193,11 @@ impl DaKameckForAirshipDemo {
     pub const OFFSET_UNK_6F4: usize = 0x6f4;
     #[inline] pub unsafe fn unk_6f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F4) }
     #[inline] pub unsafe fn set_unk_6f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F4, v) }
-    pub const OFFSET_UNK_6F8: usize = 0x6f8;
-    #[inline] pub unsafe fn unk_6f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F8) }
-    #[inline] pub unsafe fn set_unk_6f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F8, v) }
-    pub const OFFSET_UNK_6FC: usize = 0x6fc;
-    #[inline] pub fn unk_6fc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6FC as u32 }
+    pub const OFFSET_ENTRY_COUNT: usize = 0x6f8;
+    #[inline] pub unsafe fn entry_count(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT) }
+    #[inline] pub unsafe fn set_entry_count(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT, v) }
+    pub const OFFSET_ENTRIES: usize = 0x6fc;
+    #[inline] pub fn entries_addr(&self) -> u32 { self.addr + Self::OFFSET_ENTRIES as u32 }
     pub const OFFSET_UNK_708: usize = 0x708;
     #[inline] pub unsafe fn unk_708(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_708) }
     #[inline] pub unsafe fn set_unk_708(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_708, v) }
@@ -23058,12 +23058,12 @@ mod tests {
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_634, 0x634);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_MODEL_638, 0x638);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_ANIM, 0x678);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6B0, 0x6b0);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6B4, 0x6b4);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6B8, 0x6b8);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_BASE_X, 0x6b0);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_BASE_Y, 0x6b4);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_BASE_Z, 0x6b8);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6BC, 0x6bc);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6C0, 0x6c0);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6C4, 0x6c4);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_MODE2_FLAG, 0x6c0);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_MODE, 0x6c4);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6C8, 0x6c8);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6E0, 0x6e0);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6E4, 0x6e4);
@@ -23071,8 +23071,8 @@ mod tests {
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6EC, 0x6ec);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6F0, 0x6f0);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6F4, 0x6f4);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6F8, 0x6f8);
-        assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_6FC, 0x6fc);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_ENTRY_COUNT, 0x6f8);
+        assert_eq!(DaKameckForAirshipDemo::OFFSET_ENTRIES, 0x6fc);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_708, 0x708);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_70C, 0x70c);
         assert_eq!(DaKameckForAirshipDemo::OFFSET_UNK_710, 0x710);

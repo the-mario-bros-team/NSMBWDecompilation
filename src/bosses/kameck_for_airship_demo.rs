@@ -55,18 +55,18 @@ pub unsafe fn fn_806a9740(actor: usize) -> usize {
     abi_call1!(0x8016_9CD0, actor + DaKameckForAirshipDemo::OFFSET_MODEL_638);
     abi_call1!(0x8016_8D10, actor + DaKameckForAirshipDemo::OFFSET_ANIM);
     DaKameckForAirshipDemo::at(actor).set_anim(crate::platform::rel(0x807E_3E98));
-    DaKameckForAirshipDemo::at(actor).set_unk_6c0(0);
+    DaKameckForAirshipDemo::at(actor).set_mode2_flag(0);
     abi_call1!(0x800E_8130, actor + DaKameckForAirshipDemo::OFFSET_UNK_6C8);
     DaKameckForAirshipDemo::at(actor).set_unk_6ec(0x8035_0068);
     DaKameckForAirshipDemo::at(actor).set_unk_6e8((actor + DaKameckForAirshipDemo::OFFSET_UNK_6EC) as u32);
     DaKameckForAirshipDemo::at(actor).set_unk_6e4(0);
     DaKameckForAirshipDemo::at(actor).set_unk_6f0((actor + DaKameckForAirshipDemo::OFFSET_UNK_6E0) as u32);
     DaKameckForAirshipDemo::at(actor).set_unk_6f4(0);
-    DaKameckForAirshipDemo::at(actor).set_unk_6f8(0);
+    DaKameckForAirshipDemo::at(actor).set_entry_count(0);
     DaKameckForAirshipDemo::at(actor).set_unk_6e0(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
-        actor + DaKameckForAirshipDemo::OFFSET_UNK_6FC,
+        actor + DaKameckForAirshipDemo::OFFSET_ENTRIES,
         crate::platform::rel(0x8068_5B50u32),
         crate::platform::rel(0x8068_5BA0u32),
         0x18,
@@ -111,7 +111,7 @@ pub unsafe fn fn_806a9870(this: usize, free: i32) -> usize {
         if this + DaKameckForAirshipDemo::OFFSET_EFFECT != 0 {
             abi_call2!(0x802D_7B20, this + DaKameckForAirshipDemo::OFFSET_EFFECT, 0);
         }
-        abi_call4!(0x802D_CA98, this + DaKameckForAirshipDemo::OFFSET_UNK_6FC, crate::platform::rel(0x8068_5BA0u32), 0x18, 3);
+        abi_call4!(0x802D_CA98, this + DaKameckForAirshipDemo::OFFSET_ENTRIES, crate::platform::rel(0x8068_5BA0u32), 0x18, 3);
         if this + DaKameckForAirshipDemo::OFFSET_UNK_6E0 != 0 {
             abi_call2!(0x802B_E7C0, this + DaKameckForAirshipDemo::OFFSET_UNK_6EC, 0xFFFF_FFFF);
             abi_call2!(0x802B_E7C0, this + DaKameckForAirshipDemo::OFFSET_UNK_6E0, 0);
@@ -168,7 +168,7 @@ pub unsafe fn fn_806a9870(this: usize, free: i32) -> usize {
 /// `0x806A99DC`; the recovered branches, the descriptor and both stores are
 /// still literal, but the switch may have had more arms.
 pub unsafe fn fn_806a9990(actor: usize, mode: i32) {
-    DaKameckForAirshipDemo::at(actor).set_unk_6c4(mode);
+    DaKameckForAirshipDemo::at(actor).set_mode(mode);
     let vtable = platform::read_u32(actor + DaKameckForAirshipDemo::OFFSET_VPTR) as usize;
     let change = platform::read_u32(vtable + 0xD4) as usize;
     match mode {
@@ -179,7 +179,7 @@ pub unsafe fn fn_806a9990(actor: usize, mode: i32) {
             abi_call2!(change, actor, crate::platform::rel(0x8082_BC44u32));
         }
         2 => {
-            DaKameckForAirshipDemo::at(actor).set_unk_6c0(1);
+            DaKameckForAirshipDemo::at(actor).set_mode2_flag(1);
         }
         _ => {}
     }
@@ -207,7 +207,7 @@ pub unsafe fn fn_806a9990(actor: usize, mode: i32) {
 /// # Confidence
 /// high - a single load.
 pub unsafe fn fn_806a99f0(actor: usize) -> u32 {
-    DaKameckForAirshipDemo::at(actor).unk_6c0()
+    DaKameckForAirshipDemo::at(actor).mode2_flag()
 }
 
 /// Releases the two model holders and the optional third one, always returning
@@ -334,9 +334,9 @@ pub unsafe fn fn_806aab90(this: usize) {
     // observed: fmuls f0,f0,f1 with f0 = 16.0 and f1 = the magic-converted 2.0.
     let rise = platform::read_f32(crate::platform::rel(0x807C_A524)) * 2.0;
 
-    DBaseActor::at(this as usize).pos().set_x(DaKameckForAirshipDemo::at(this as usize).unk_6b0());
-    DBaseActor::at(this as usize).pos().set_z(DaKameckForAirshipDemo::at(this as usize).unk_6b8());
-    DBaseActor::at(this as usize).pos().set_y(DaKameckForAirshipDemo::at(this as usize).unk_6b4() + rise);
+    DBaseActor::at(this as usize).pos().set_x(DaKameckForAirshipDemo::at(this as usize).base_x());
+    DBaseActor::at(this as usize).pos().set_z(DaKameckForAirshipDemo::at(this as usize).base_z());
+    DBaseActor::at(this as usize).pos().set_y(DaKameckForAirshipDemo::at(this as usize).base_y() + rise);
     DActor::at(this as usize).set_action_state(1);
     DActor::at(this as usize).set_facing(1);
     // observed: lbz at 0x8042C1A1 + extsb, then sth.
@@ -380,7 +380,7 @@ pub unsafe fn fn_806aab90(this: usize) {
     DBaseActor::at(this as usize).scale().set_z(flat);
     let lift = platform::read_f32(crate::platform::rel(0x807C_A530))
         + platform::read_f32(crate::platform::rel(0x807C_A534)) * platform::read_f32(crate::platform::rel(0x807C_A510));
-    DBaseActor::at(this as usize).pos().set_x(DaKameckForAirshipDemo::at(this as usize).unk_6b0() + lift);
+    DBaseActor::at(this as usize).pos().set_x(DaKameckForAirshipDemo::at(this as usize).base_x() + lift);
 }
 
 /// Seeds the rider's three effect entries and its vertical timer.
@@ -428,11 +428,11 @@ pub unsafe fn fn_806a9f50(this: usize) {
     DaKameckForAirshipDemo::at(this as usize).set_unk_724(platform::read_f32(crate::platform::rel(0x807C_A514)));
     DaKameckForAirshipDemo::at(this as usize).set_unk_73c(platform::read_f32(crate::platform::rel(0x807C_A52C)));
 
-    let mut entry = this + DaKameckForAirshipDemo::OFFSET_UNK_6FC;
+    let mut entry = this + DaKameckForAirshipDemo::OFFSET_ENTRIES;
     for _ in 0..3 {
         abi_call2!(0x802B_E800, this + DaKameckForAirshipDemo::OFFSET_UNK_6EC, entry);
         entry += 0x18;
-        DaKameckForAirshipDemo::at(this as usize).set_unk_6f8(DaKameckForAirshipDemo::at(this as usize).unk_6f8() + 1);
+        DaKameckForAirshipDemo::at(this as usize).set_entry_count(DaKameckForAirshipDemo::at(this as usize).entry_count() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -490,15 +490,15 @@ pub unsafe fn fn_806aa040(this: usize) {
     DaKameckForAirshipDemo::at(this as usize).set_unk_738(platform::read_f32(crate::platform::rel(0x807C_A520)));
     DaKameckForAirshipDemo::at(this as usize).set_unk_70c(platform::read_f32(crate::platform::rel(0x807C_A528)));
     DaKameckForAirshipDemo::at(this as usize).set_unk_724(platform::read_f32(crate::platform::rel(0x807C_A514)));
-    DaKameckForAirshipDemo::at(this as usize).set_unk_728((DaKameckForAirshipDemo::at(this as usize).unk_858() - (DaKameckForAirshipDemo::at(this as usize).unk_6b0() - span))
+    DaKameckForAirshipDemo::at(this as usize).set_unk_728((DaKameckForAirshipDemo::at(this as usize).unk_858() - (DaKameckForAirshipDemo::at(this as usize).base_x() - span))
             / platform::read_f32(crate::platform::rel(0x807C_A504)));
     DaKameckForAirshipDemo::at(this as usize).set_unk_73c(platform::read_f32(crate::platform::rel(0x807C_A52C)));
 
-    let mut entry = this + DaKameckForAirshipDemo::OFFSET_UNK_6FC;
+    let mut entry = this + DaKameckForAirshipDemo::OFFSET_ENTRIES;
     for _ in 0..3 {
         abi_call2!(0x802B_E800, this + DaKameckForAirshipDemo::OFFSET_UNK_6EC, entry);
         entry += 0x18;
-        DaKameckForAirshipDemo::at(this as usize).set_unk_6f8(DaKameckForAirshipDemo::at(this as usize).unk_6f8() + 1);
+        DaKameckForAirshipDemo::at(this as usize).set_entry_count(DaKameckForAirshipDemo::at(this as usize).entry_count() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
