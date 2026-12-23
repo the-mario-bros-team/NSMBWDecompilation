@@ -1,0 +1,67 @@
+{
+  "name": "daEnDosun_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1280,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_500"
+    },
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1464,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5b8"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d4"
+    },
+    {
+      "offset": 1500,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5dc"
+    }
+  ]
+}
