@@ -8,6 +8,18 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaFireBlitz, FBase, FireBlitzWorldRecord};
+
+/// Float stamped into the +0xD0..+0xD8 vector (fn_8067af10); also copied into +0x3FC by the constructor.
+const SCALE: usize = 0x807C_9478;
+/// Float written to +0x318 and +0x31C (fn_8067af10).
+const LIMIT: usize = 0x807C_94C4;
+/// Float 120.0 stored at +0x3FC (fn_8067b160).
+const CONST_120: usize = 0x807C_94C8;
+/// Effect name 'Wm_mr_fireball_hit' passed to 0x8008F9F0 (fn_8067b380).
+const FIREBALL_HIT_EFFECT: usize = 0x807E_C140;
+
 /// Dispatches vtable slot `+0x98` and latches `+0x408 = 10`.
 ///
 /// # Original
@@ -31,8 +43,9 @@ use crate::game::bases::*;
 /// high - the two-level slot load, the `bctrl`, the `li r0,10` and the store
 /// are literal.
 pub unsafe fn fn_8067b420(this: usize) {
+    let blitz = DaFireBlitz::at(this);
     actor_method0(this, 0x98);
-    platform::write_u32(this + 0x408, 10);
+    blitz.set_unk_408(10);
 }
 
 
@@ -168,26 +181,27 @@ pub unsafe fn fn_8067b8f0(state: usize, free: i32) -> usize {
 /// `// unknown:`.
 pub unsafe fn fn_8067ae50() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x540) as usize;
+    let object_blitz = DaFireBlitz::at(object as usize);
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_C158));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0x8031_7860);
-        platform::write_u32(object + 0x3FC, platform::read_u32(crate::platform::rel(0x807C_9478)));
-        platform::write_u32(object + 0x400, 0);
-        platform::write_u32(object + 0x404, 0);
-        platform::write_u32(object + 0x40C, 0);
-        platform::write_u32(object + 0x410, 0);
+        platform::write_u32(object + VPTR, crate::platform::rel(0x807E_C158));
+        abi_call1!(0x8006_9020, object_blitz.mover_allocator_addr() as usize);
+        platform::write_u32(object_blitz.mover_addr() as usize, 0x8031_7860);
+        object_blitz.set_unk_3fc(f32::from_bits(platform::read_u32(crate::platform::rel(SCALE))));
+        object_blitz.set_unk_400(0);
+        object_blitz.set_unk_404(0);
+        object_blitz.set_hit_armed(0);
+        object_blitz.set_unk_410(0);
         // unknown: 0x802D7AA0 initialises the helper object at +0x414.
-        abi_call1!(0x802D_7AA0, object + 0x414);
-        platform::write_u32(object + 0x414, 0x8032_9958);
-        platform::write_u32(object + 0x528, 0);
-        platform::write_u32(object + 0x52C, 0);
-        platform::write_u8(object + 0x530, 0);
-        platform::write_u8(object + 0x531, 0);
-        platform::write_u32(object + 0x534, 0);
-        platform::write_u32(object + 0x538, 0);
+        abi_call1!(0x802D_7AA0, object_blitz.helper_addr() as usize);
+        platform::write_u32(object_blitz.helper_addr() as usize, 0x8032_9958);
+        object_blitz.set_unk_528(0);
+        object_blitz.set_unk_52c(0);
+        object_blitz.set_unk_530(0);
+        object_blitz.set_unk_531(0);
+        object_blitz.set_unk_534(0);
+        object_blitz.set_unk_538(0);
     }
     object
 }
@@ -221,46 +235,46 @@ pub unsafe fn fn_8067ae50() -> usize {
 /// medium - every offset, constant and call argument is literal; the meanings of
 /// the two binding calls and of the `0x8082A358` argument are inferred.
 pub unsafe fn fn_8067af10(this: usize) -> u32 {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     // unknown: 0x8067B140(this) sets up the actor's shared state.
     abi_call1!(crate::platform::rel(0x8067_B140), this);
 
     // observed: `lwz` / `rlwinm 0,31,31` / `xori 1` / `stb`.
-    platform::write_u8(
-        this + 0x348,
-        (platform::read_u32(this + 4) as u8 & 1) ^ 1,
-    );
+    act.set_facing((fbase.params() as u8 & 1) ^ 1);
 
     // unknown: 0x8006D090(this+0x1EC, this, 0x807C947C, 0x807C9488,
     // 0x807C9494) binds the collision/animation sub-object.
     abi_call5!(
         0x8006_D090,
-        this + 0x1EC,
+        act.bc().addr as usize,
         this,
         crate::platform::rel(0x807C_947Cu32),
         crate::platform::rel(0x807C_9488u32),
         crate::platform::rel(0x807C_9494u32)
     );
-    platform::write_u32(this + 0x23C, (this + 0x2DC) as u32);
+    act.bc().set_unk_50(act.rc().addr);
 
     // unknown: 0x8008C3E0(this+0x148, this, 0x807C94A0) binds the model
     // sub-object; 0x8008C330(this+0x148) finalises it.
-    abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807C_94A0u32));
-    abi_call1!(0x8008_C330, this + 0x148);
+    abi_call3!(0x8008_C3E0, act.cc().addr as usize, this, crate::platform::rel(0x807C_94A0u32));
+    abi_call1!(0x8008_C330, act.cc().addr as usize);
 
-    let scale = platform::read_f32(crate::platform::rel(0x807C_9478));
-    let limit = platform::read_f32(crate::platform::rel(0x807C_94C4));
-    platform::write_f32(this + 0xD0, scale);
-    platform::write_f32(this + 0xD4, scale);
-    platform::write_f32(this + 0xD8, scale);
-    platform::write_u8(this + 0x36D, 4);
-    platform::write_f32(this + 0x318, limit);
-    platform::write_f32(this + 0x31C, limit);
+    let scale = platform::read_f32(crate::platform::rel(SCALE));
+    let limit = platform::read_f32(crate::platform::rel(LIMIT));
+    body.center_offset().set_x(scale);
+    body.center_offset().set_y(scale);
+    body.center_offset().set_z(scale);
+    act.set_unk_36d(4);
+    act.visible_size().set_x(limit);
+    act.visible_size().set_y(limit);
 
     // observed: slot 0x18 of the sub-object's vtable at `this+0x394`.
-    let vtable = platform::read_u32(this + 0x394) as usize;
+    let vtable = platform::read_u32(this + STATE_MGR) as usize;
     abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
-        this + 0x394,
+        this + STATE_MGR,
         crate::platform::rel(0x8082_A358u32)
     );
     1
@@ -300,7 +314,8 @@ pub unsafe fn fn_8067af10(this: usize) -> u32 {
 /// unknown. Ghidra could not recover the indirect branch
 /// (`WARNING: Could not recover jumptable at 0x8067B158`).
 pub unsafe fn fn_8067b140(this: usize) {
-    vmethod2(this + 0x3EC, 8, (this + 0x3D0) as u32, 2);
+    let blitz = DaFireBlitz::at(this);
+    vmethod2(blitz.mover_addr() as usize, 8, blitz.mover_allocator_addr(), 2);
 }
 
 /// Runs the actor's `+0x98` class message and rebinds its `+0x394` member.
@@ -334,7 +349,7 @@ pub unsafe fn fn_8067b140(this: usize) {
 /// prologue, so the receiver is `this`.
 pub unsafe fn fn_8067b200(this: usize) {
     actor_method0(this, 0x98);
-    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_A3D8));
+    vmethod1(this + STATE_MGR, 0x18, crate::platform::rel(0x8082_A3D8));
 }
 
 /// Tests whether the `+0xAC` float lies in the world `+0x38` window.
@@ -360,10 +375,12 @@ pub unsafe fn fn_8067b200(this: usize) {
 /// high - the two `fcmpo`/`cror` pairs implement the inclusive window, and the
 /// `+0x38`/`+0x40` fields and `1`/`0` results are literal.
 pub unsafe fn fn_8067b1c0(this: usize) -> u32 {
+    let body = DBaseActor::at(this);
     let world = platform::read_u32(0x8042_9E00) as usize;
-    let low = platform::read_f32(world + 0x38);
-    let high = low + platform::read_f32(world + 0x40);
-    let value = platform::read_f32(this + 0xAC);
+    let world_rec = FireBlitzWorldRecord::at(world as usize);
+    let low = world_rec.window_low();
+    let high = low + world_rec.window_span();
+    let value = body.pos().x();
     if low <= value && value <= high {
         1
     } else {
@@ -402,15 +419,17 @@ pub unsafe fn fn_8067b1c0(this: usize) -> u32 {
 /// `stfs f1..f3,8(r1)` stores are dead spills: the same values already sit in
 /// `f1..f3` at the `bcctr`. Slot is a byte offset, as for [`vmethod0`].
 pub unsafe fn fn_8067b160(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
-    platform::write_f32(this + 0x3F0, x);
-    platform::write_f32(this + 0x3F4, y);
-    platform::write_f32(this + 0x3F8, z);
-    platform::write_f32(this + 0x3FC, platform::read_f32(crate::platform::rel(0x807C_94C8))); // 120.0
+    let blitz = DaFireBlitz::at(this);
+    let body = DBaseActor::at(this);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    blitz.position_snapshot().set_x(x);
+    blitz.position_snapshot().set_y(y);
+    blitz.position_snapshot().set_z(z);
+    blitz.set_unk_3fc(platform::read_f32(crate::platform::rel(CONST_120))); // 120.0
 
-    let object = this + 0x3EC;
+    let object = blitz.mover_addr() as usize;
     let vtable = ptr_at(object);
     let function = ptr_at(vtable + 0xC);
     call_f32x3_u32(function, x, y, z, object as u32);
@@ -441,10 +460,12 @@ pub unsafe fn fn_8067b160(this: usize) {
 /// (`"Wm_mr_fireball_hit"`), the five `r3..r7` arguments, the `addi r5,r31,172`
 /// and the `li r0,1` store are literal.
 pub unsafe fn fn_8067b380(this: usize) {
+    let blitz = DaFireBlitz::at(this);
+    let body = DBaseActor::at(this);
     // observed: the C's `s_Wm_mr_fireball_hit_807ec140` is the REL string at
     // 0x807E_C140.
-    abi_call5!(0x8008_F9F0, crate::platform::rel(0x807E_C140u32), 0, this + 0xAC, 0, 0);
-    platform::write_u32(this + 0x40C, 1);
+    abi_call5!(0x8008_F9F0, crate::platform::rel(FIREBALL_HIT_EFFECT as u32), 0, body.pos().addr as usize, 0, 0);
+    blitz.set_hit_armed(1);
 }
 
 /// Forwards both register arguments to the interface embedded at
