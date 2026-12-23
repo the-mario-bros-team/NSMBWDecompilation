@@ -1,14 +1,99 @@
-//! `daEnManholeChoropu_c`: 41 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnManholeChoropu_c: the manhole choropoo enemy. It rises out of a manhole, turns toward the nearest player and throws a spanner in five throw variants, then sinks back.
+//! Its states are Hide, AppearLittle, Search, AppearFull, Attack and Disappear. Death, eat and ice states are registered with the death vtable in register_manhole_choropu_states.
+//! fn_80abd750 is the factory, fn_80abd950 loads choropoo.brres and binds the walk clip, and fn_80abdb00 is the delete hook.
+//! The state step functions are fn_80abe790 to fn_80abf1a0 (init and exec pairs); the per-frame hook is fn_80abf650.
+//! The child object (spawned_id or child_id) is positioned by fn_80abe130, fn_80abe450, fn_80abe4a0 and fn_80abe630.
+//! Start reading at fn_80abe990 (AppearLittle exec, throw_1 step), which shows the common throw pattern.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{
+    DActor, DActorMultiState, DBaseActor, DaEnManholeChoropu, FBase, ManholeChild, ManholePlayer,
+};
+
+/// `dBaseActor_c::calcFallSpeed( void )`.
+const D_BASE_ACTOR_CALC_FALL_SPEED: usize = 0x8006_CE70;
+/// `dBg_ctr_c::__ct( void )`.
+const D_BG_CTR_CT: usize = 0x8007_F7A0;
+/// `dBg_ctr_c::entry( void )`.
+const D_BG_CTR_ENTRY: usize = 0x8007_F900;
+/// `dBg_ctr_c::calc( void )`.
+const D_BG_CTR_CALC: usize = 0x8007_FDA0;
+/// `dEn_c::Normal_VsYoshiHitCheck( dCc_c*, dCc_c* )`.
+const D_EN_NORMAL_VS_YOSHI_HIT_CHECK: usize = 0x8009_5C80;
+/// `dEn_c::Enfumi_check( dCc_c*, dCc_c*, int )`.
+const D_EN_ENFUMI_CHECK: usize = 0x8009_64A0;
+/// `dEn_c::setDeathInfo_YoshiFumi( dActor_c* )`.
+const D_EN_SET_DEATH_INFO_YOSHI_FUMI: usize = 0x800A_0FB0;
+/// `m3d::banm_c::getFrame( void ) const`.
+const BANM_GET_FRAME: usize = 0x8016_8080;
+/// `m3d::fanm_c::checkFrame( float ) const`.
+const FANM_CHECK_FRAME: usize = 0x8016_90E0;
+/// `mAllocatorDummyHeap_c::getInstance( void )`.
+const M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE: usize = 0x8016_A5D0;
+/// `mMtx_c::YrotS( mAng )`.
+const M_MTX_YROT_S: usize = 0x8016_ED10;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const STATE_DISAPPEAR: usize = W120_STATE_80B75818;
+const STATE_HIDE: usize = W120_STATE_80B756D8;
+const STR_THROW_1: usize = W120_STR_80B58090;
+const F_1: usize = W120_DAT_80B300EC;
+const F_0: usize = W120_DAT_80B300F4;
+const F_0_75: usize = W120_DAT_80B30138;
+const F_5: usize = W120_DAT_80B3013C;
+const F_3: usize = W120_DAT_80B30140;
+const F_11_5: usize = W120_DAT_80B30110;
+const F_9: usize = W120_DAT_80B30144;
+const STATE_SEARCH: usize = W120_STATE_80B75758;
+const STR_THROW_2: usize = W120_STR_80B58098;
+const STATE_APPEAR_FULL: usize = W120_STATE_80B75798;
+const STR_THROW_3: usize = W120_STR_80B580A0;
+const F_1_1: usize = W120_DAT_80B30148;
+const F_NEG_0_3: usize = W120_DAT_80B3014C;
+const F_7: usize = W120_DAT_80B30150;
+const F_14: usize = W120_DAT_80B30154;
+const F_NEG_2: usize = W120_DAT_80B30128;
+const STATE_ATTACK: usize = W120_STATE_80B757D8;
+const STR_THROW_4_LEFT_HAND: usize = W120_STR_80B580A8;
+const STR_THROW_4_RIGHT_HAND: usize = W120_STR_80B580BC;
+const F_47: usize = W120_DAT_80B30158;
+const STR_THROW_5: usize = W120_STR_80B580D0;
+const F_1_2: usize = W120_DAT_80B3015C;
+const F_NEG_0_1875: usize = W120_DAT_80B30160;
+const F_4: usize = W120_DAT_80B30108;
+const F_19: usize = W120_DAT_80B30164;
+const STR_WM_EN_LANDSMOKE_S: usize = W120_STR_80B580D8;
+const STATE_HIDE_2: u32 = 0x80B7_56D8;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_HIDE: u32 = 0x80B5_84F8;
+const STATE_APPEAR_LITTLE: u32 = 0x80B7_5718;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_APPEAR_: u32 = 0x80B5_851C;
+const STATE_SEARCH_2: u32 = 0x80B7_5758;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_SEARCH: u32 = 0x80B5_8548;
+const STATE_APPEAR_FULL_2: u32 = 0x80B7_5798;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_APPEAR__2: u32 = 0x80B5_8570;
+const STATE_ATTACK_2: u32 = 0x80B7_57D8;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_ATTACK: u32 = 0x80B5_859C;
+const STATE_DISAPPEAR_2: u32 = 0x80B7_5818;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_DISAPPE: u32 = 0x80B5_85C8;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_DIE_FAL: u32 = 0x80B5_85F0;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_DIE_FUM: u32 = 0x80B5_8618;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_EAT_IN: u32 = 0x80B5_8640;
+const STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_ICE: u32 = 0x80B5_8664;
+const STR_CHOROPOO: usize = W120_STR_80B58048;
+const STR_G3D_CHOROPOO_BRRES: usize = W120_STR_80B58034;
+const STR_WALK: usize = W120_STR_80B58054;
+const STR_MANHOLE: usize = W120_STR_80B58060;
+const STR_ARM_SPANNER_LEFT: usize = W120_STR_80B58068;
+const STR_ARM_SPANNER_RIGHT: usize = W120_STR_80B5807C;
 
 
-/// Sets the throw timer from the `Disappear` predicate and releases the effects.
+/// Enters the Hide state. Sets the hide timer from whether the Disappear check matches, and when
+/// the actor is in phase 2 or not solid, releases its collision part and enters its background
+/// part.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe790` at `0x80ABE790` (160 bytes)
@@ -30,25 +115,27 @@ use crate::game::enemies::*;
 /// medium - both virtual calls and every store are literal; `0x80B75818` is the
 /// `StateID_Disappear` entry word from the class table.
 pub unsafe fn fn_80abe790(actor: usize) {
-    let sub = actor + 0x394;
-    let sub_vtable = platform::read_u32(sub) as usize;
-    let object = call1(platform::read_u32(sub_vtable + 0x2C) as usize, sub as u32) as usize;
-    let object_vtable = platform::read_u32(object) as usize;
+    let mole = DaEnManholeChoropu::at(actor);
+    let multi = DActorMultiState::at(actor);
+    let act = DActor::at(actor);
+    let sub = multi.state_mgr_addr() as usize;
+    let object = call1(vmethod(sub, 0, 0x2C), sub as u32) as usize;
     let matched = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        vmethod(object, 0, 0x14),
         object as u32,
-        crate::platform::rel(W120_STATE_80B75818) as u32,
+        rel(STATE_DISAPPEAR) as u32,
     );
-    platform::write_u32(actor + 0x5F8, if matched == 0 { 1 } else { 0x5A });
+    mole.set_timer((if matched == 0 { 1 } else { 0x5A }) as i32);
 
-    if platform::read_i32(actor + 0x6FC) == 2 || platform::read_u8(actor + 0x524) == 0 {
-        call1(W120_FN_8008C380, (actor + 0x148) as u32);
-        call1(W120_FN_8007F900, (actor + 0x608) as u32);
-        platform::write_u32(actor + 0x6FC, 0);
+    if mole.unk_6fc() == 2 || mole.unk_524() == 0 {
+        call1(D_CC_RELEASE, act.cc().addr);
+        call1(D_BG_CTR_ENTRY, mole.bg_ctr_addr());
+        mole.set_unk_6fc(0 as i32);
     }
 }
 
-/// Steps the throw hold and enters `StateID_Hide` when its timer expires.
+/// Runs one Hide step: steps the body model's update slot and the background, counts the timer
+/// down, and switches state when it reaches zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe840` at `0x80ABE840` (112 bytes)
@@ -68,17 +155,18 @@ pub unsafe fn fn_80abe790(actor: usize) {
 /// # Confidence
 /// high - the slot, the decrement and the switch are literal.
 pub unsafe fn fn_80abe840(actor: usize) {
-    let holder = platform::read_u32(actor + 0x548) as usize;
-    call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x548) as u32);
-    call1(W120_FN_8007FDA0, (actor + 0x608) as u32);
-    let remaining = platform::read_i32(actor + 0x5F8) - 1;
-    platform::write_i32(actor + 0x5F8, remaining);
+    let mole = DaEnManholeChoropu::at(actor);
+    call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
+    call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
+    let remaining = mole.timer() - 1;
+    mole.set_timer(remaining);
     if remaining < 1 {
-        switch_state(actor, crate::platform::rel(W120_STATE_80B756D8));
+        switch_state(actor, rel(STATE_HIDE));
     }
 }
 
-/// Binds `throw_1`, plays sound `0x21F` and enters the throw phase.
+/// Enters the AppearLittle state: binds the throw_1 clip, plays the throw sound at the actor's
+/// position, and gives the actor its throw_1 speed and phase.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe8b0` at `0x80ABE8B0` (200 bytes)
@@ -99,50 +187,55 @@ pub unsafe fn fn_80abe840(actor: usize) {
 /// # Confidence
 /// high - every string, call, constant and store is literal.
 pub unsafe fn fn_80abe8b0(actor: usize) {
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     let clip = call2(
-        W120_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        crate::platform::rel(W120_STR_80B58090) as u32,
+        rel(STR_THROW_1) as u32,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        W120_FN_801651F0,
-        (actor + 0x588) as u32,
-        (actor + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        mole.anim_addr(),
+        mole.body_addr(),
         clip_slot.as_mut_ptr() as u32,
         1,
     );
     call2_f64(
-        W120_FN_801680E0,
-        read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-        (actor + 0x588) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        mole.anim_addr(),
     );
     call3_f64(
-        W120_FN_80169F80,
-        read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
-        (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
+        mole.body_addr(),
+        mole.anim_addr(),
     );
-    let mut sound_position = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut sound_position = GuestLocal::new([0u32; 5]);
     call2(
-        W120_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         sound_position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call4(
-        W120_FN_80197F00,
-        platform::read_u32(W120_DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x21F,
         sound_position.as_mut_ptr() as u32,
         0,
     );
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30138))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
+    body.speed().set_x(ro_f32(F_0));
+    body.speed().set_y(ro_f32(F_0_75));
+    body.speed().set_z(ro_f32(F_0));
+    act.set_action_state(1);
 }
 
-/// `throw_1` step: raises the actor and enters `StateID_Search`.
+/// Runs one AppearLittle step (throw_1): raises the actor, turns it toward the player's side,
+/// clamps it to the landing height, and after a short timer moves to Search once the turn is
+/// finished.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe990` at `0x80ABE990` (364 bytes)
@@ -164,51 +257,53 @@ pub unsafe fn fn_80abe8b0(actor: usize) {
 /// medium - every branch is literal; the state name comes from the class table
 /// and the `0x8042C1A4` per-side angle table contents are not established.
 pub unsafe fn fn_80abe990(actor: usize) {
-    let holder = platform::read_u32(actor + 0x548) as usize;
-    call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x548) as u32);
-    call1(W120_FN_8007FDA0, (actor + 0x608) as u32);
-    platform::in_frame(crate::platform::rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
+    call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
+    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
 
-    let side = call2(W120_FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
+    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
+    act.set_facing(side);
     let target =
         platform::read_u16(W120_TBL_8042C1A4 + side as usize * 2) as i16 as i32;
     let arrived = call3(
-        W120_FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         (actor + 0x102) as u32,
         target as u32,
         0x400,
     );
 
-    if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 1 {
-        call1(W120_FN_8006CD40, actor as u32);
-        let limit = read_f32(crate::platform::rel(W120_DAT_80B3013C)) + read_f32(actor + 0x600);
-        if limit <= crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(limit);
-            platform::write_u32(actor + 0x5F8, 0x14);
-            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
+    if (act.action_state() as i32) == 1 {
+        call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+        let limit = ro_f32(F_5) + mole.ground_y();
+        if limit <= body.pos().y() {
+            body.pos().set_y(limit);
+            mole.set_timer(0x14 as i32);
+            act.set_action_state(2);
         }
-        if read_f32(crate::platform::rel(W120_DAT_80B30140)) + read_f32(actor + 0x600) <= crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
-            if platform::read_u8(actor + 0x524) == 0 {
-                call1(W120_FN_8007F950, (actor + 0x608) as u32);
-                call1(W120_FN_8008C330, (actor + 0x148) as u32);
-                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30110))));
-                platform::write_u32(actor + 0x6FC, 1);
+        if ro_f32(F_3) + mole.ground_y() <= body.pos().y() {
+            if mole.unk_524() == 0 {
+                call1(D_BG_CTR_RELEASE, mole.bg_ctr_addr());
+                call1(D_CC_ENTRY, act.cc().addr);
+                act.cc().set_unk_20(ro_f32(F_11_5));
+                mole.set_unk_6fc(1 as i32);
             } else {
-                call1(W120_FN_8008C330, (actor + 0x148) as u32);
-                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30144))));
+                call1(D_CC_ENTRY, act.cc().addr);
+                act.cc().set_unk_20(ro_f32(F_9));
             }
         }
-    } else if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 2 {
-        let remaining = platform::read_i32(actor + 0x5F8) - 1;
-        platform::write_i32(actor + 0x5F8, remaining);
+    } else if (act.action_state() as i32) == 2 {
+        let remaining = mole.timer() - 1;
+        mole.set_timer(remaining);
         if remaining < 1 && arrived != 0 {
-            switch_state(actor, crate::platform::rel(W120_STATE_80B75758));
+            switch_state(actor, rel(STATE_SEARCH));
         }
     }
 }
 
-/// Binds `throw_2` and enters the throw phase.
+/// Enters the Search state: binds the throw_2 clip and sets the throw phase.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abeb00` at `0x80ABEB00` (124 bytes)
@@ -228,34 +323,37 @@ pub unsafe fn fn_80abe990(actor: usize) {
 /// # Confidence
 /// high - the string and all four calls are literal.
 pub unsafe fn fn_80abeb00(actor: usize) {
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
     let clip = call2(
-        W120_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        crate::platform::rel(W120_STR_80B58098) as u32,
+        rel(STR_THROW_2) as u32,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        W120_FN_801651F0,
-        (actor + 0x588) as u32,
-        (actor + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        mole.anim_addr(),
+        mole.body_addr(),
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call2_f64(
-        W120_FN_801680E0,
-        read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-        (actor + 0x588) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        mole.anim_addr(),
     );
     call3_f64(
-        W120_FN_80169F80,
-        read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
-        (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
+        mole.body_addr(),
+        mole.anim_addr(),
     );
-    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
+    act.set_action_state(1);
 }
 
-/// `throw_2` step: waits `0x4B` frames and enters `StateID_AppearFull`.
+/// Runs one Search step (throw_2): turns toward the player and, after a 75 frame wait, moves to
+/// AppearFull once the turn is finished.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abeb90` at `0x80ABEB90` (216 bytes)
@@ -275,35 +373,38 @@ pub unsafe fn fn_80abeb00(actor: usize) {
 /// # Confidence
 /// high - the timer, the turn test and the switch are literal.
 pub unsafe fn fn_80abeb90(actor: usize) {
-    let holder = platform::read_u32(actor + 0x548) as usize;
-    call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x548) as u32);
-    call1(W120_FN_8007FDA0, (actor + 0x608) as u32);
-    platform::in_frame(crate::platform::rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
+    call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
+    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
 
-    let side = call2(W120_FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
+    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
+    act.set_facing(side);
     let target =
         platform::read_u16(W120_TBL_8042C1A4 + side as usize * 2) as i16 as i32;
     let arrived = call3(
-        W120_FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         (actor + 0x102) as u32,
         target as u32,
         0x400,
     );
 
-    if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 1 {
-        platform::write_u32(actor + 0x5F8, 0x4B);
-        crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
-    } else if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 2 {
-        let remaining = platform::read_i32(actor + 0x5F8) - 1;
-        platform::write_i32(actor + 0x5F8, remaining);
+    if (act.action_state() as i32) == 1 {
+        mole.set_timer(0x4B as i32);
+        act.set_action_state(2);
+    } else if (act.action_state() as i32) == 2 {
+        let remaining = mole.timer() - 1;
+        mole.set_timer(remaining);
         if remaining < 1 && arrived != 0 {
-            switch_state(actor, crate::platform::rel(W120_STATE_80B75798));
+            switch_state(actor, rel(STATE_APPEAR_FULL));
         }
     }
 }
 
-/// Binds `throw_3`, plays sound `0x220` and seeds the two velocity triples.
+/// Enters the AppearFull state: binds the throw_3 clip, plays the throw sound, and sets the initial
+/// speed, gravity and target speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abec70` at `0x80ABEC70` (232 bytes)
@@ -323,55 +424,59 @@ pub unsafe fn fn_80abeb90(actor: usize) {
 /// # Confidence
 /// high - every string, call, constant and store is literal.
 pub unsafe fn fn_80abec70(actor: usize) {
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     let clip = call2(
-        W120_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        crate::platform::rel(W120_STR_80B580A0) as u32,
+        rel(STR_THROW_3) as u32,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        W120_FN_801651F0,
-        (actor + 0x588) as u32,
-        (actor + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        mole.anim_addr(),
+        mole.body_addr(),
         clip_slot.as_mut_ptr() as u32,
         1,
     );
     call2_f64(
-        W120_FN_801680E0,
-        read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-        (actor + 0x588) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        mole.anim_addr(),
     );
     call3_f64(
-        W120_FN_80169F80,
-        read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
-        (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
+        mole.body_addr(),
+        mole.anim_addr(),
     );
-    let mut sound_position = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut sound_position = GuestLocal::new([0u32; 5]);
     call2(
-        W120_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         sound_position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call4(
-        W120_FN_80197F00,
-        platform::read_u32(W120_DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x220,
         sound_position.as_mut_ptr() as u32,
         0,
     );
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30148))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B3014C))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30150))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    platform::write_u8(actor + 0x6EC, 0);
+    body.speed().set_x(ro_f32(F_0));
+    body.speed().set_y(ro_f32(F_1_1));
+    body.speed().set_z(ro_f32(F_0));
+    act.set_action_state(1);
+    body.set_gravity(ro_f32(F_NEG_0_3));
+    body.speed_target().set_x(ro_f32(F_0));
+    body.speed_target().set_y(ro_f32(F_7));
+    body.speed_target().set_z(ro_f32(F_0));
+    mole.set_landed(0);
 }
 
-/// `throw_3` step: lowers the actor and enters `StateID_Attack`.
+/// Runs one AppearFull step (throw_3): falls toward the landing height, lands and starts a 15 frame
+/// timer, then moves to Attack.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abed70` at `0x80ABED70` (308 bytes)
@@ -392,38 +497,41 @@ pub unsafe fn fn_80abec70(actor: usize) {
 /// medium - the clamp, the flag and the timer are literal; the `+0x118` role
 /// is unknown.
 pub unsafe fn fn_80abed70(actor: usize) {
-    let holder = platform::read_u32(actor + 0x548) as usize;
-    call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x548) as u32);
-    call1(W120_FN_8007FDA0, (actor + 0x608) as u32);
-    platform::in_frame(crate::platform::rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
+    call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
+    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
 
-    if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 1 {
-        let mut limit = read_f32(crate::platform::rel(W120_DAT_80B30154)) + read_f32(actor + 0x600);
-        if limit <= crate::game::layouts::DBaseActor::at(actor as usize).pos().y() && platform::read_u8(actor + 0x6EC) == 0 {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(limit);
-            platform::write_u8(actor + 0x6EC, 1);
-            crate::game::layouts::DBaseActor::at(actor as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30128))));
+    if (act.action_state() as i32) == 1 {
+        let mut limit = ro_f32(F_14) + mole.ground_y();
+        if limit <= body.pos().y() && mole.landed() == 0 {
+            body.pos().set_y(limit);
+            mole.set_landed(1);
+            body.set_fall_speed_limit(ro_f32(F_NEG_2));
         }
-        call1(W120_FN_8006CD40, actor as u32);
-        if platform::read_u8(actor + 0x6EC) != 0 {
-            call1(W120_FN_8006CE70, actor as u32);
+        call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+        if mole.landed() != 0 {
+            call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
         }
-        limit = read_f32(crate::platform::rel(W120_DAT_80B30154)) + read_f32(actor + 0x600);
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= limit && platform::read_u8(actor + 0x6EC) != 0 {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(limit);
-            platform::write_u32(actor + 0x5F8, 0x0F);
-            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
+        limit = ro_f32(F_14) + mole.ground_y();
+        if body.pos().y() <= limit && mole.landed() != 0 {
+            body.pos().set_y(limit);
+            mole.set_timer(0x0F as i32);
+            act.set_action_state(2);
         }
-    } else if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 2 {
-        let remaining = platform::read_i32(actor + 0x5F8) - 1;
-        platform::write_i32(actor + 0x5F8, remaining);
+    } else if (act.action_state() as i32) == 2 {
+        let remaining = mole.timer() - 1;
+        mole.set_timer(remaining);
         if remaining < 1 {
-            switch_state(actor, crate::platform::rel(W120_STATE_80B757D8));
+            switch_state(actor, rel(STATE_ATTACK));
         }
     }
 }
 
-/// Binds `throw_4_left_hand`/`throw_4_right_hand` and starts the grab.
+/// Enters the Attack state: binds the throw_4 clip for the left or right hand, picks the nearest
+/// player, spawns the child object, positions it and turns on follow.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abeeb0` at `0x80ABEEB0` (208 bytes)
@@ -445,48 +553,52 @@ pub unsafe fn fn_80abed70(actor: usize) {
 /// medium - every call and store is literal; the roles of `+0x5F4`/`+0x5F0`
 /// come from the two helpers that produce them.
 pub unsafe fn fn_80abeeb0(actor: usize) {
-    let name = if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
-        crate::platform::rel(W120_STR_80B580A8)
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let name = if act.facing() != 0 {
+        rel(STR_THROW_4_LEFT_HAND)
     } else {
-        crate::platform::rel(W120_STR_80B580BC)
+        rel(STR_THROW_4_RIGHT_HAND)
     };
-    let clip = call2(W120_FN_8023A0B0, (actor + 0x544) as u32, name as u32);
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, name as u32);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        W120_FN_801651F0,
-        (actor + 0x588) as u32,
-        (actor + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        mole.anim_addr(),
+        mole.body_addr(),
         clip_slot.as_mut_ptr() as u32,
         1,
     );
     call2_f64(
-        W120_FN_801680E0,
-        read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-        (actor + 0x588) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        mole.anim_addr(),
     );
     call3_f64(
-        W120_FN_80169F80,
-        read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
-        (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
+        mole.body_addr(),
+        mole.anim_addr(),
     );
 
-    let player = platform::in_frame(crate::platform::rel(0x80AB_DF80u32), || fn_80abdf80(actor));
-    platform::write_i32(actor + 0x5F4, player);
-    let spawned = platform::in_frame(crate::platform::rel(0x80AB_E3C0u32), || fn_80abe3c0(actor));
-    platform::write_u32(actor + 0x5F0, spawned);
-    platform::in_frame(crate::platform::rel(0x80AB_E630u32), || fn_80abe630(actor));
-    let side = if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
+    let player = platform::in_frame(rel(0x80AB_DF80u32), || fn_80abdf80(actor));
+    mole.set_target_player(player);
+    let spawned = platform::in_frame(rel(0x80AB_E3C0u32), || fn_80abe3c0(actor));
+    mole.set_spawned_id(spawned);
+    platform::in_frame(rel(0x80AB_E630u32), || fn_80abe630(actor));
+    let side = if act.facing() != 0 {
         1
     } else {
         0
     };
-    platform::in_frame(crate::platform::rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
-    platform::write_u8(actor + 0x704, 1);
-    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
+    platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
+    mole.set_follow_child(1);
+    act.set_action_state(1);
 }
 
-/// `throw_4` step: follows the clip and enters `StateID_Disappear`.
+/// Runs one Attack step (throw_4): follows the grab clip; while the clip is early it keeps the
+/// child attached, and once the clip reaches its last frame it starts a 10 frame timer and moves to
+/// Disappear.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abef90` at `0x80ABEF90` (328 bytes)
@@ -508,48 +620,50 @@ pub unsafe fn fn_80abeeb0(actor: usize) {
 /// medium - the frame compare and both branches are literal; the two engine
 /// queries and the child writes are inferred from their position.
 pub unsafe fn fn_80abef90(actor: usize) {
-    let holder = platform::read_u32(actor + 0x548) as usize;
-    call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x548) as u32);
-    call1(W120_FN_8007FDA0, (actor + 0x608) as u32);
-    platform::in_frame(crate::platform::rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
-    let side = if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
+    call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
+    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    let side = if act.facing() != 0 {
         1
     } else {
         0
     };
 
-    if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 1 {
-        platform::write_u8(actor + 0x704, 0);
-        let frame = call1_ret_f32(W120_FN_80168080, (actor + 0x588) as u32) as f64;
-        if read_f32(crate::platform::rel(W120_DAT_80B30158)) as f64 <= frame {
+    if (act.action_state() as i32) == 1 {
+        mole.set_follow_child(0);
+        let frame = call1_ret_f32(BANM_GET_FRAME, mole.anim_addr()) as f64;
+        if ro_f32(F_47) as f64 <= frame {
             let reached = call2_f64(
-                W120_FN_801690E0,
-                read_f32(crate::platform::rel(W120_DAT_80B30158)) as f64,
-                (actor + 0x588) as u32,
+                FANM_CHECK_FRAME,
+                ro_f32(F_47) as f64,
+                mole.anim_addr(),
             );
             if reached == 0 {
-                if call1(W120_FN_80169020, (actor + 0x588) as u32) != 0 {
-                    platform::write_u32(actor + 0x5F8, 10);
-                    crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
+                if call1(FANM_IS_STOP, mole.anim_addr()) != 0 {
+                    mole.set_timer(10 as i32);
+                    act.set_action_state(2);
                 }
             } else {
-                platform::in_frame(crate::platform::rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 1));
-                platform::in_frame(crate::platform::rel(0x80AB_E450u32), || fn_80abe450(actor, side));
+                platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 1));
+                platform::in_frame(rel(0x80AB_E450u32), || fn_80abe450(actor, side));
             }
         } else {
-            platform::in_frame(crate::platform::rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
-            platform::write_u8(actor + 0x704, 1);
+            platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
+            mole.set_follow_child(1);
         }
-    } else if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 2 {
-        let remaining = platform::read_i32(actor + 0x5F8) - 1;
-        platform::write_i32(actor + 0x5F8, remaining);
+    } else if (act.action_state() as i32) == 2 {
+        let remaining = mole.timer() - 1;
+        mole.set_timer(remaining);
         if remaining < 1 {
-            switch_state(actor, crate::platform::rel(W120_STATE_80B75818));
+            switch_state(actor, rel(STATE_DISAPPEAR));
         }
     }
 }
 
-/// Binds `throw_5` and seeds the fifth velocity pair.
+/// Enters the Disappear state: binds the throw_5 clip and sets the descent speed, gravity and
+/// target speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abf0e0` at `0x80ABF0E0` (176 bytes)
@@ -569,41 +683,44 @@ pub unsafe fn fn_80abef90(actor: usize) {
 /// # Confidence
 /// high - every string, call, constant and store is literal.
 pub unsafe fn fn_80abf0e0(actor: usize) {
+    let mole = DaEnManholeChoropu::at(actor);
+    let body = DBaseActor::at(actor);
     let clip = call2(
-        W120_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        crate::platform::rel(W120_STR_80B580D0) as u32,
+        rel(STR_THROW_5) as u32,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        W120_FN_801651F0,
-        (actor + 0x588) as u32,
-        (actor + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        mole.anim_addr(),
+        mole.body_addr(),
         clip_slot.as_mut_ptr() as u32,
         1,
     );
     call2_f64(
-        W120_FN_801680E0,
-        read_f32(crate::platform::rel(W120_DAT_80B3015C)) as f64,
-        (actor + 0x588) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1_2) as f64,
+        mole.anim_addr(),
     );
     call3_f64(
-        W120_FN_80169F80,
-        read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
-        (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
+        mole.body_addr(),
+        mole.anim_addr(),
     );
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30138))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30160))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B3013C))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B300F4))));
-    platform::write_u8(actor + 0x6EC, 0);
+    body.speed().set_x(ro_f32(F_0));
+    body.speed().set_y(ro_f32(F_0_75));
+    body.speed().set_z(ro_f32(F_0));
+    body.set_gravity(ro_f32(F_NEG_0_1875));
+    body.speed_target().set_x(ro_f32(F_0));
+    body.speed_target().set_y(ro_f32(F_5));
+    body.speed_target().set_z(ro_f32(F_0));
+    mole.set_landed(0);
 }
 
-/// `throw_5` step: snaps to the ground, spawns the landing smoke and hides.
+/// Runs one Disappear step (throw_5): drops toward the ground, snaps to it on landing, plays the
+/// landing smoke effect and sound, and moves to Hide.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abf1a0` at `0x80ABF1A0` (444 bytes)
@@ -625,68 +742,71 @@ pub unsafe fn fn_80abf0e0(actor: usize) {
 /// medium - every branch and store is literal; the six-word smoke argument
 /// block mixes the `+0x5FC` word with two image floats whose roles are inferred.
 pub unsafe fn fn_80abf1a0(actor: usize) {
-    let holder = platform::read_u32(actor + 0x548) as usize;
-    call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x548) as u32);
-    call1(W120_FN_8007FDA0, (actor + 0x608) as u32);
-    platform::in_frame(crate::platform::rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
+    call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
+    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
 
-    let limit = read_f32(crate::platform::rel(W120_DAT_80B30154)) + read_f32(actor + 0x600);
-    if limit <= crate::game::layouts::DBaseActor::at(actor as usize).pos().y() && platform::read_u8(actor + 0x6EC) == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(limit);
-        platform::write_u8(actor + 0x6EC, 1);
-        crate::game::layouts::DBaseActor::at(actor as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30128))));
+    let limit = ro_f32(F_14) + mole.ground_y();
+    if limit <= body.pos().y() && mole.landed() == 0 {
+        body.pos().set_y(limit);
+        mole.set_landed(1);
+        body.set_fall_speed_limit(ro_f32(F_NEG_2));
     }
-    call1(W120_FN_8006CD40, actor as u32);
-    if platform::read_u8(actor + 0x6EC) != 0 {
-        call1(W120_FN_8006CE70, actor as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+    if mole.landed() != 0 {
+        call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
     }
 
-    let base = read_f32(actor + 0x600);
-    if !(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= base)
-        || platform::read_u8(actor + 0x6EC) == 0
+    let base = mole.ground_y();
+    if !(body.pos().y() <= base)
+        || mole.landed() == 0
     {
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= read_f32(crate::platform::rel(W120_DAT_80B30108)) + base
-            && platform::read_u8(actor + 0x524) == 0
+        if body.pos().y() <= ro_f32(F_4) + base
+            && mole.unk_524() == 0
         {
-            call1(W120_FN_8008C380, (actor + 0x148) as u32);
-            call1(W120_FN_8007F900, (actor + 0x608) as u32);
-            platform::write_u32(actor + 0x6FC, 0);
+            call1(D_CC_RELEASE, act.cc().addr);
+            call1(D_BG_CTR_ENTRY, mole.bg_ctr_addr());
+            mole.set_unk_6fc(0 as i32);
         }
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(base);
-        if call1(W120_FN_80169020, (actor + 0x588) as u32) != 0 {
-            let mut origin = crate::platform::GuestLocal::new( [0u32; 3]);
-            origin[0] = platform::read_u32(actor + 0x5FC);
-            origin[1] = (read_f32(crate::platform::rel(W120_DAT_80B30164)) + base).to_bits();
-            origin[2] = platform::read_u32(crate::platform::rel(W120_DAT_80B30168));
-            let mut scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(W120_DAT_80B30120)); 3]);
+        body.pos().set_y(base);
+        if call1(FANM_IS_STOP, mole.anim_addr()) != 0 {
+            let mut origin = GuestLocal::new([0u32; 3]);
+            origin[0] = mole.smoke_origin_x().to_bits();
+            origin[1] = (ro_f32(F_19) + base).to_bits();
+            origin[2] = platform::read_u32(rel(W120_DAT_80B30168));
+            let mut scale = GuestLocal::new([platform::read_u32(rel(W120_DAT_80B30120)); 3]);
             call5(
-                W120_FN_8016C890,
-                crate::platform::rel(W120_STR_80B580D8) as u32,
+                M_EF_CREATE_EFFECT,
+                rel(STR_WM_EN_LANDSMOKE_S) as u32,
                 0,
                 origin.as_mut_ptr() as u32,
                 0,
                 scale.as_mut_ptr() as u32,
             );
-            let mut sound_position = crate::platform::GuestLocal::new( [0u32; 5]);
+            let mut sound_position = GuestLocal::new([0u32; 5]);
             call2(
-                W120_FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 sound_position.as_mut_ptr() as u32,
-                (actor + 0xAC) as u32,
+                body.pos().addr,
             );
             call4(
-                W120_FN_80197F00,
-                platform::read_u32(W120_DAT_80429D5C),
+                SND_OBJCT_CMN_EMY_START_SOUND,
+                platform::read_u32(ENEMY_SOUND),
                 0x221,
                 sound_position.as_mut_ptr() as u32,
                 0,
             );
-            switch_state(actor, crate::platform::rel(W120_STATE_80B756D8));
+            switch_state(actor, rel(STATE_HIDE));
         }
     }
 }
 
-/// Per-frame hook: re-seats the child while the `+0x704` flag is set.
+/// Per-frame hook: runs one unnamed update call on the actor and, while the follow flag is set,
+/// re-seats the child.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abf650` at `0x80ABF650` (84 bytes)
@@ -706,26 +826,22 @@ pub unsafe fn fn_80abf1a0(actor: usize) {
 /// medium - the guard and the call are literal; `0x800A81E0` has no
 /// established name.
 pub unsafe fn fn_80abf650(actor: usize) {
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
     call1(W120_FN_800A81E0, actor as u32);
-    if platform::read_u8(actor + 0x704) != 0 {
-        let side = if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
+    if mole.follow_child() != 0 {
+        let side = if act.facing() != 0 {
             1
         } else {
             0
         };
-        platform::in_frame(crate::platform::rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
+        platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
     }
 }
 
 
-/// Registers the ten `daEnManholeChoropu_c` states.
-///
-/// Every name is truncated to two characters in the export, so the Rust keeps
-/// the exact prefixes: `H_`, `Ap_`, `Se_`, `Ap_` (second), `At_`, `Di_`,
-/// `Di_` (death variant), `Di_`, `Ea_`, `Ic_`. The first six share vtable
-/// `0x80B586BC` and callback `0x80AC0280`; the last four use death vtable
-/// `0x80B58688`, callback `0x80AC02E0`, and extra callbacks from
-/// `0x80AC0340..0x80AC0370`.
+/// Registers the ten states of the class (Hide, AppearLittle, Search, AppearFull, Attack,
+/// Disappear, and the death, eat and ice states) with their names, vtables and callbacks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abfa90` at `0x80ABFA90` (2,028 bytes)
@@ -743,98 +859,99 @@ pub unsafe fn fn_80abf650(actor: usize) {
 /// export but distinct.
 pub unsafe fn register_manhole_choropu_states() {
     register_state(
-        crate::platform::rel(0x80B7_56C8),
-        crate::platform::rel(0x80B7_56D8),
-        crate::platform::rel(0x80B5_84F8), // s__daEnManholeChoropu_c__StateID_H_ + 1
-        crate::platform::rel(0x80B5_86BC),
-        crate::platform::rel(0x80B5_8390),
-        crate::platform::rel(0x80AC_0280),
+        rel(0x80B7_56C8),
+        rel(STATE_HIDE_2 as usize),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_HIDE as usize), // s__daEnManholeChoropu_c__StateID_H_ + 1
+        rel(0x80B5_86BC),
+        rel(0x80B5_8390),
+        rel(0x80AC_0280),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_5708),
-        crate::platform::rel(0x80B7_5718),
-        crate::platform::rel(0x80B5_851C), // StateID_Ap_
-        crate::platform::rel(0x80B5_86BC),
-        crate::platform::rel(0x80B5_83B4),
-        crate::platform::rel(0x80AC_0280),
+        rel(0x80B7_5708),
+        rel(STATE_APPEAR_LITTLE as usize),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_APPEAR_ as usize), // StateID_Ap_
+        rel(0x80B5_86BC),
+        rel(0x80B5_83B4),
+        rel(0x80AC_0280),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_5748),
-        crate::platform::rel(0x80B7_5758),
-        crate::platform::rel(0x80B5_8548), // StateID_Se_
-        crate::platform::rel(0x80B5_86BC),
-        crate::platform::rel(0x80B5_83D8),
-        crate::platform::rel(0x80AC_0280),
+        rel(0x80B7_5748),
+        rel(STATE_SEARCH_2 as usize),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_SEARCH as usize), // StateID_Se_
+        rel(0x80B5_86BC),
+        rel(0x80B5_83D8),
+        rel(0x80AC_0280),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_5788),
-        crate::platform::rel(0x80B7_5798),
-        crate::platform::rel(0x80B5_8570), // StateID_Ap_ (second)
-        crate::platform::rel(0x80B5_86BC),
-        crate::platform::rel(0x80B5_83FC),
-        crate::platform::rel(0x80AC_0280),
+        rel(0x80B7_5788),
+        rel(STATE_APPEAR_FULL_2 as usize),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_APPEAR__2 as usize), // StateID_Ap_ (second)
+        rel(0x80B5_86BC),
+        rel(0x80B5_83FC),
+        rel(0x80AC_0280),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_57C8),
-        crate::platform::rel(0x80B7_57D8),
-        crate::platform::rel(0x80B5_859C), // StateID_At_
-        crate::platform::rel(0x80B5_86BC),
-        crate::platform::rel(0x80B5_8420),
-        crate::platform::rel(0x80AC_0280),
+        rel(0x80B7_57C8),
+        rel(STATE_ATTACK_2 as usize),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_ATTACK as usize), // StateID_At_
+        rel(0x80B5_86BC),
+        rel(0x80B5_8420),
+        rel(0x80AC_0280),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_5808),
-        crate::platform::rel(0x80B7_5818),
-        crate::platform::rel(0x80B5_85C8), // StateID_Di_
-        crate::platform::rel(0x80B5_86BC),
-        crate::platform::rel(0x80B5_8444),
-        crate::platform::rel(0x80AC_0280),
+        rel(0x80B7_5808),
+        rel(STATE_DISAPPEAR_2 as usize),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_DISAPPE as usize), // StateID_Di_
+        rel(0x80B5_86BC),
+        rel(0x80B5_8444),
+        rel(0x80AC_0280),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_5848),
-        crate::platform::rel(0x80B7_5854),
-        crate::platform::rel(0x80B5_85F0), // StateID_Di_ (death variant)
-        crate::platform::rel(0x80B5_8688),
-        crate::platform::rel(0x80B5_8468),
-        crate::platform::rel(0x80AC_02E0),
-        Some(call0_ret_u32(crate::platform::rel(0x80AC_0370))),
+        rel(0x80B7_5848),
+        rel(0x80B7_5854),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_DIE_FAL as usize), // StateID_Di_ (death variant)
+        rel(0x80B5_8688),
+        rel(0x80B5_8468),
+        rel(0x80AC_02E0),
+        Some(call0_ret_u32(rel(0x80AC_0370))),
     );
     register_state(
-        crate::platform::rel(0x80B7_5888),
-        crate::platform::rel(0x80B7_5894),
-        crate::platform::rel(0x80B5_8618), // StateID_Di_
-        crate::platform::rel(0x80B5_8688),
-        crate::platform::rel(0x80B5_848C),
-        crate::platform::rel(0x80AC_02E0),
-        Some(call0_ret_u32(crate::platform::rel(0x80AC_0360))),
+        rel(0x80B7_5888),
+        rel(0x80B7_5894),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_DIE_FUM as usize), // StateID_Di_
+        rel(0x80B5_8688),
+        rel(0x80B5_848C),
+        rel(0x80AC_02E0),
+        Some(call0_ret_u32(rel(0x80AC_0360))),
     );
     register_state(
-        crate::platform::rel(0x80B7_58C8),
-        crate::platform::rel(0x80B7_58D4),
-        crate::platform::rel(0x80B5_8640), // StateID_Ea_
-        crate::platform::rel(0x80B5_8688),
-        crate::platform::rel(0x80B5_84B0),
-        crate::platform::rel(0x80AC_02E0),
-        Some(call0_ret_u32(crate::platform::rel(0x80AC_0350))),
+        rel(0x80B7_58C8),
+        rel(0x80B7_58D4),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_EAT_IN as usize), // StateID_Ea_
+        rel(0x80B5_8688),
+        rel(0x80B5_84B0),
+        rel(0x80AC_02E0),
+        Some(call0_ret_u32(rel(0x80AC_0350))),
     );
     register_state(
-        crate::platform::rel(0x80B7_5908),
-        crate::platform::rel(0x80B7_5914),
-        crate::platform::rel(0x80B5_8664), // StateID_Ic_
-        crate::platform::rel(0x80B5_8688),
-        crate::platform::rel(0x80B5_84D4),
-        crate::platform::rel(0x80AC_02E0),
-        Some(call0_ret_u32(crate::platform::rel(0x80AC_0340))),
+        rel(0x80B7_5908),
+        rel(0x80B7_5914),
+        rel(STR_DA_EN_MANHOLE_CHOROPU_C_STATE_ID_ICE as usize), // StateID_Ic_
+        rel(0x80B5_8688),
+        rel(0x80B5_84D4),
+        rel(0x80AC_02E0),
+        Some(call0_ret_u32(rel(0x80AC_0340))),
     );
 }
 
-/// First entry of the five-entry skeleton: normalises a state/name descriptor.
+/// Normalises a state descriptor: clears it through the state destructor and deletes it when the
+/// mode is positive. Returns the same pointer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0280` at `0x80AC0280` (88 bytes)
@@ -859,15 +976,15 @@ pub unsafe fn register_manhole_choropu_states() {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn fn_80ac0280(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80ac0280`].
+/// Same behaviour as fn_80ac0280.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac02e0` at `0x80AC02E0` (92 bytes)
@@ -891,15 +1008,15 @@ pub unsafe fn fn_80ac0280(descriptor: usize, mode: i32) -> u32 {
 /// high - the instruction sequence is identical to [`fn_80ac0280`].
 pub unsafe fn fn_80ac02e0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
 }
 
-/// Returns the fixed descriptor pointer `0x80358004`.
+/// Returns a fixed descriptor pointer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0340` at `0x80AC0340` (12 bytes)
@@ -921,7 +1038,7 @@ pub unsafe fn fn_80ac0340() -> u32 {
     0x8035_8004
 }
 
-/// Returns the fixed descriptor pointer `0x80358084`.
+/// Returns a fixed descriptor pointer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0350` at `0x80AC0350` (12 bytes)
@@ -943,7 +1060,7 @@ pub unsafe fn fn_80ac0350() -> u32 {
     0x8035_8084
 }
 
-/// Returns the fixed descriptor pointer `0x80357BB4`.
+/// Returns a fixed descriptor pointer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0360` at `0x80AC0360` (12 bytes)
@@ -965,8 +1082,7 @@ pub unsafe fn fn_80ac0360() -> u32 {
     0x8035_7BB4
 }
 
-/// Returns the fixed descriptor pointer `0x80357BF4` (the same word as
-/// [`fn_80a13660`]).
+/// Returns a fixed descriptor pointer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0370` at `0x80AC0370` (12 bytes)
@@ -988,11 +1104,7 @@ pub unsafe fn fn_80ac0370() -> u32 {
     0x8035_7BF4
 }
 
-/// Walks the `+0x30` child chain while the child's vtable slot `+0xC` reports
-/// "not ready" and returns the parent of the first ready child.
-///
-/// The five unrolled checks plus the self-recursion in the export are the
-/// compiler's form of the loop below, exactly as in [`fn_80a13750`].
+/// Walks the child chain of an object and returns the object whose child reports ready.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0460` at `0x80AC0460` (224 bytes)
@@ -1028,8 +1140,8 @@ pub unsafe fn fn_80ac0460(node: usize) -> usize {
     }
 }
 
-/// Tests whether this actor's type name equals `other` after both have been
-/// reduced to the part after their last `:`.
+/// Compares the part of this object's type name after its last colon with the given name. Returns
+/// true when they match.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0540` at `0x80AC0540` (136 bytes)
@@ -1055,7 +1167,7 @@ pub unsafe fn fn_80ac0460(node: usize) -> usize {
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
 pub unsafe fn fn_80ac0540(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
-    let colon = call2(FN_802E1C40, other as u32, 0x3A);
+    let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
         tail = colon + 1;
     }
@@ -1063,11 +1175,11 @@ pub unsafe fn fn_80ac0540(name_object: usize, other: usize) -> bool {
     let vtable = platform::read_u32(name_object) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own_name = call1(get_name, name_object as u32);
-    let own_colon = call2(FN_802E1C40, own_name, 0x3A);
-    call2(FN_802E1AB4, own_colon + 1, tail) == 0
+    let own_colon = call2(STRRCHR, own_name, 0x3A);
+    call2(STRCMP, own_colon + 1, tail) == 0
 }
 
-/// Deleting-destructor forwarder; one of the block's two 48-byte thunks.
+/// Deleting-destructor forwarder for one of the class's secondary bases.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0600` at `0x80AC0600` (48 bytes)
@@ -1092,7 +1204,7 @@ pub unsafe fn fn_80ac0600(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80ac0600`].
+/// Deleting-destructor forwarder for the second secondary base.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac0630` at `0x80AC0630` (48 bytes)
@@ -1148,7 +1260,8 @@ pub unsafe fn fn_80ac0630(param_1: u32, param_2: u32) {
 // where the export lost the argument; `0x802DCDC0` is the matching epilogue and
 // is not a call.
 
-/// Allocates and constructs one `0x710`-byte `daEnManholeChoropu_c` actor.
+/// Factory: allocates the actor, runs the enemy base constructor, installs the class vtable, and
+/// constructs the heap, body model, animation, and background parts. Returns the actor or zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abd750` at `0x80ABD750` (140 bytes)
@@ -1171,21 +1284,22 @@ pub unsafe fn fn_80ac0630(param_1: u32, param_2: u32) {
 /// medium - the sizes and stores are literal; the roles of `0x80069020`,
 /// `0x80169CD0` and `0x80168D10` are inferred from the binder that follows.
 pub unsafe fn fn_80abd750() -> usize {
-    let actor = call1(W120_FN_801628C0, 0x710) as usize;
+    let actor = call1(F_BASE_NW, 0x710) as usize;
     if actor != 0 {
-        call1(W120_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W120_VTABLE_80B580F8) as u32);
-        call1(W120_FN_80069020, (actor + 0x528) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(W120_VTABLE_80B580F8) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
         platform::write_u32(actor + 0x544, 0);
-        call1(W120_FN_80169CD0, (actor + 0x548) as u32);
-        call1(W120_FN_80168D10, (actor + 0x588) as u32);
-        platform::write_u32(actor + 0x588, crate::platform::rel(W120_VTABLE_80B330E0) as u32);
-        call1(W120_FN_8007F7A0, (actor + 0x608) as u32);
+        call1(MDL_CT, (actor + 0x548) as u32);
+        call1(FANM_CT, (actor + 0x588) as u32);
+        platform::write_u32(actor + 0x588, rel(W120_VTABLE_80B330E0) as u32);
+        call1(D_BG_CTR_CT, (actor + 0x608) as u32);
     }
     actor
 }
 
-/// Loads `g3d/choropoo.brres` and binds the `choropoo`/`walk` clip pair.
+/// Loads choropoo.brres into a new frame heap, creates the body model and the walk clip, and
+/// adjusts the heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abd950` at `0x80ABD950` (228 bytes)
@@ -1206,57 +1320,59 @@ pub unsafe fn fn_80abd750() -> usize {
 /// # Confidence
 /// high - both asset strings, the clip name and all six calls are literal.
 pub unsafe fn fn_80abd950(actor: usize) {
+    let mole = DaEnManholeChoropu::at(actor);
     call5(
-        W120_FN_800690C0,
-        (actor + 0x528) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        mole.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
     let resource = call3(
-        W120_FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W120_STR_80B58048) as u32,
-        crate::platform::rel(W120_STR_80B58034) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_CHOROPOO) as u32,
+        rel(STR_G3D_CHOROPOO_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x544, resource);
+    mole.set_res_file(resource);
 
     let model = call2(
-        W120_FN_80239E30,
+        RES_FILE_GET_RES_MDL,
         (actor + 0x544) as u32,
-        crate::platform::rel(W120_STR_80B58048) as u32,
+        rel(STR_CHOROPOO) as u32,
     );
-    let mut model_slot = crate::platform::GuestLocal::new( [model]);
+    let mut model_slot = GuestLocal::new([model]);
     call6(
-        W120_FN_80169D90,
-        (actor + 0x548) as u32,
+        MDL_CREATE,
+        mole.body_addr(),
         model_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        mole.heap_addr(),
         0x20,
         1,
         0,
     );
-    call1(W120_FN_80064BD0, (actor + 0x548) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, mole.body_addr());
 
     let clip = call2(
-        W120_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        crate::platform::rel(W120_STR_80B58054) as u32,
+        rel(STR_WALK) as u32,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = GuestLocal::new([clip]);
     call5(
-        W120_FN_801650D0,
-        (actor + 0x588) as u32,
+        ANM_CHR_CREATE,
+        mole.anim_addr(),
         model_slot.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        mole.heap_addr(),
         0,
     );
-    call1(W120_FN_800690E0, (actor + 0x528) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, mole.heap_addr());
 }
 
-/// Releases both transform holders when the owning scene changed.
+/// Delete hook: when the owning scene handle no longer matches, runs the release slot of the body
+/// model and the animation. Always returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abdb00` at `0x80ABDB00` (100 bytes)
@@ -1280,18 +1396,17 @@ pub unsafe fn fn_80abd950(actor: usize) {
 /// inferred to be the current scene handle from the door sibling
 /// [`fn_80af5280`], which uses the identical idiom.
 pub unsafe fn fn_80abdb00(actor: usize) -> u32 {
-    let scene = call0_ret_u32(W120_FN_8016A5D0);
-    if platform::read_u32(actor + 0x53C) != scene {
-        let holder = platform::read_u32(actor + 0x548) as usize;
-        call1(platform::read_u32(holder + 0x10) as usize, (actor + 0x548) as u32);
-        let blend = platform::read_u32(actor + 0x588) as usize;
-        call1(platform::read_u32(blend + 0x10) as usize, (actor + 0x588) as u32);
+    let mole = DaEnManholeChoropu::at(actor);
+    let scene = call0_ret_u32(M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE);
+    if mole.unk_53c() != scene {
+        call1(vmethod(mole.body_addr() as usize, 0, 0x10), mole.body_addr());
+        call1(vmethod(mole.anim_addr() as usize, 0, 0x10), mole.anim_addr());
     }
     1
 }
 
-/// Rebuilds the actor matrix from the position, the three angles and the
-/// `+0xDC` scale triple, then commits it to the body holder.
+/// Rebuilds the body transform from the position, the three angles and the scale, and applies it to
+/// the body model.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abdb70` at `0x80ABDB70` (220 bytes)
@@ -1311,59 +1426,61 @@ pub unsafe fn fn_80abdb00(actor: usize) -> u32 {
 /// high - the position/angle reads, the matrix calls and the three holder
 /// calls are all explicit.
 pub unsafe fn fn_80abdb70(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+    let mole = DaEnManholeChoropu::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut rotation = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     // observed: 0x80064AF0 converts the world position + rotation into the
     // scratch pair the matrix builder consumes.
     call3(
-        W120_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        W120_FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // observed: the middle angle goes to 0x8016EDD0, the first to 0x8016ECB0
     // and the third to 0x8016EEF0.
-    let mut middle = crate::platform::GuestLocal::new( [rotation[1]]);
+    let mut middle = GuestLocal::new([rotation[1]]);
     call2(
-        W120_FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         middle.as_mut_ptr() as u32,
     );
-    let mut first = crate::platform::GuestLocal::new( [rotation[0]]);
+    let mut first = GuestLocal::new([rotation[0]]);
     call2(
-        W120_FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         first.as_mut_ptr() as u32,
     );
-    let mut third = crate::platform::GuestLocal::new( [rotation[2]]);
+    let mut third = GuestLocal::new([rotation[2]]);
     call2(
-        W120_FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third.as_mut_ptr() as u32,
     );
 
-    call2(W120_FN_8016A170, (actor + 0x548) as u32, (actor + 0x7C) as u32);
-    call2(W120_FN_8016A150, (actor + 0x548) as u32, (actor + 0xDC) as u32);
-    call2(W120_FN_8016A1A0, (actor + 0x548) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, mole.body_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, mole.body_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, mole.body_addr(), 0);
 }
 
-/// Copies the `manhole` node frame into the actor's cached matrix point.
+/// Reads the world position of the manhole node in the body model and stores it as the spawn point.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abdc50` at `0x80ABDC50` (112 bytes)
@@ -1383,32 +1500,34 @@ pub unsafe fn fn_80abdb70(actor: usize) {
 /// medium - the lookup, the `+0xC` frame word and the extraction are literal;
 /// the `+0xC` field is only established as the node frame by its use.
 pub unsafe fn fn_80abdc50(actor: usize) {
-    let mut holder = crate::platform::GuestLocal::new( [call1(W120_FN_80168400, (actor + 0x548) as u32)]);
+    let mole = DaEnManholeChoropu::at(actor);
+    let mut holder = GuestLocal::new([call1(BMDL_GET_RES_MDL, mole.body_addr())]);
     let node = call2(
-        W120_FN_8023B200,
+        RES_MDL_GET_RES_NODE,
         holder.as_mut_ptr() as u32,
-        crate::platform::rel(W120_STR_80B58060) as u32,
+        rel(STR_MANHOLE) as u32,
     ) as usize;
     let frame = if node == 0 {
         0
     } else {
         platform::read_u32(node + 0xC)
     };
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut matrix = GuestLocal::new([0u32; 15]);
     call3(
-        W120_FN_80168180,
-        (actor + 0x548) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        mole.body_addr(),
         frame,
         matrix.as_mut_ptr() as u32,
     );
     call2(
-        W120_FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_mut_ptr() as u32,
-        (actor + 0x6F0) as u32,
+        mole.spawn_pos().addr,
     );
 }
 
-/// Binds the `arm_spanner` clip selected by the side byte to `+0x5C0`.
+/// Reads the world matrix of the arm spanner node for the current side (left or right hand) into
+/// the hand matrix.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abdcc0` at `0x80ABDCC0` (120 bytes)
@@ -1429,14 +1548,16 @@ pub unsafe fn fn_80abdc50(actor: usize) {
 /// medium - the two names and the side test are literal; the `+0xC` node
 /// frame is inferred from the sibling [`fn_80abdc50`].
 pub unsafe fn fn_80abdcc0(actor: usize) {
-    let mut holder = crate::platform::GuestLocal::new( [call1(W120_FN_80168400, (actor + 0x548) as u32)]);
-    let name = if platform::read_u8(actor + 0x348) != 0 {
-        crate::platform::rel(W120_STR_80B58068)
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let mut holder = GuestLocal::new([call1(BMDL_GET_RES_MDL, mole.body_addr())]);
+    let name = if act.facing() != 0 {
+        rel(STR_ARM_SPANNER_LEFT)
     } else {
-        crate::platform::rel(W120_STR_80B5807C)
+        rel(STR_ARM_SPANNER_RIGHT)
     };
     let node = call2(
-        W120_FN_8023B200,
+        RES_MDL_GET_RES_NODE,
         holder.as_mut_ptr() as u32,
         name as u32,
     ) as usize;
@@ -1446,14 +1567,15 @@ pub unsafe fn fn_80abdcc0(actor: usize) {
         platform::read_u32(node + 0xC)
     };
     call3(
-        W120_FN_80168180,
-        (actor + 0x548) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        mole.body_addr(),
         frame,
-        (actor + 0x5C0) as u32,
+        mole.hand_mtx_addr(),
     );
 }
 
-/// Arms the effect driver and the render block on the first hide request.
+/// On the first hide request, when the actor is not solid and not yet armed, releases the
+/// background part, enters the collision part, sets its height to 11.5 and marks the actor armed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abddc0` at `0x80ABDDC0` (100 bytes)
@@ -1473,15 +1595,18 @@ pub unsafe fn fn_80abdcc0(actor: usize) {
 /// # Confidence
 /// high - the guard, the two calls and the two stores are literal.
 pub unsafe fn fn_80abddc0(actor: usize) {
-    if platform::read_u8(actor + 0x524) == 0 && platform::read_i32(actor + 0x6FC) == 0 {
-        call1(W120_FN_8007F950, (actor + 0x608) as u32);
-        call1(W120_FN_8008C330, (actor + 0x148) as u32);
-        platform::write_u32(actor + 0x168, platform::read_u32(crate::platform::rel(W120_DAT_80B30110)));
-        platform::write_u32(actor + 0x6FC, 1);
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    if mole.unk_524() == 0 && mole.unk_6fc() == 0 {
+        call1(D_BG_CTR_RELEASE, mole.bg_ctr_addr());
+        call1(D_CC_ENTRY, act.cc().addr);
+        act.cc().set_unk_20(ro_f32(F_11_5));
+        mole.set_unk_6fc(1 as i32);
     }
 }
 
-/// Collision callback: forwards the contact to one of two shape handlers.
+/// Collision callback: routes the contact to the normal Yoshi hit check or to the death-info
+/// handler, depending on the kind it reports.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abdef0` at `0x80ABDEF0` (132 bytes)
@@ -1505,15 +1630,16 @@ pub unsafe fn fn_80abddc0(actor: usize) {
 /// no established names.
 pub unsafe fn fn_80abdef0(first: u32, second: u32, third: usize) {
     let extra = platform::read_u32(third + 4);
-    let kind = crate::platform::call4(W120_FN_800964A0, first, second, third as u32, 0);
+    let kind = crate::platform::call4(D_EN_ENFUMI_CHECK, first, second, third as u32, 0);
     if kind == 0 {
-        call3(W120_FN_80095C80, first, second, third as u32);
+        call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, first, second, third as u32);
     } else if kind == 1 {
-        call2(W120_FN_800A0FB0, first, extra);
+        call2(D_EN_SET_DEATH_INFO_YOSHI_FUMI, first, extra);
     }
 }
 
-/// Picks the nearest player in front of the actor and returns its number.
+/// Returns the number of the nearest active player that is in front of the actor on its facing
+/// side, or -1 when none qualifies.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abdf80` at `0x80ABDF80` (304 bytes)
@@ -1538,23 +1664,25 @@ pub unsafe fn fn_80abdef0(first: u32, second: u32, third: usize) {
 /// export drops the receiver of the vtable `+0x6C` call and its `GQR0`/`ldexpf`
 /// lines are paired-single artefacts that do not reach the comparisons.
 pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
-    let mut best = read_f32(crate::platform::rel(W120_DAT_80B30114));
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut best = read_f32(rel(W120_DAT_80B30114));
     let mut found = -1i32;
     let mut slot = 0u32;
     while slot < 4 {
-        let player = call1(W120_FN_8005F900, slot) as usize;
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
         if player != 0
             && (platform::read_u8(W120_DAT_80429CA8) as u32 & ((1u64 << ((slot & 0xFF) & 63)) as u32)) != 0
         {
-            let dx = read_f32(player + 0xAC) - read_f32(actor + 0xAC);
-            let in_front = if platform::read_u8(actor + 0x348) == 0 {
+            let dx = ManholePlayer::at(player).pos_x() - body.pos().x();
+            let in_front = if act.facing() == 0 {
                 dx >= 0.0
             } else {
                 dx <= 0.0
             };
             let distance = dx.abs();
             if in_front && distance < best {
-                let vtable = platform::read_u32(player + 0x60) as usize;
+                let vtable = ManholePlayer::at(player).vtable() as usize;
                 // observed: the export prints this virtual call without its
                 // receiver; the player object is forwarded here.
                 let number = call1(
@@ -1570,7 +1698,8 @@ pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
     found
 }
 
-/// Spawns effect `0x177` at the cached point and returns its handle.
+/// Spawns effect 0x177 at the spawn point, records the actor as its owner when empty, and returns
+/// its id.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe0b0` at `0x80ABE0B0` (116 bytes)
@@ -1594,30 +1723,33 @@ pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
 /// extracts the `+0x5C0` translation into a scratch buffer it never reads and
 /// passes the cached `+0x6F0` point instead, which is kept as observed.
 pub unsafe fn fn_80abe0b0(actor: usize) -> u32 {
-    let mut translation = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mole = DaEnManholeChoropu::at(actor);
+    let fbase = FBase::at(actor);
+    let mut translation = GuestLocal::new([0u32; 3]);
     call2(
-        W120_FN_8016F130,
-        (actor + 0x5C0) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        mole.hand_mtx_addr(),
         translation.as_mut_ptr() as u32,
     );
     let spawned = call5(
-        W120_FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x177,
         0,
-        (actor + 0x6F0) as u32,
+        mole.spawn_pos().addr,
         0,
         0,
     ) as usize;
     if spawned == 0 {
         return 0;
     }
-    if platform::read_u32(spawned + 0x444) == 0 {
-        platform::write_u32(spawned + 0x444, platform::read_u32(actor));
+    if ManholeChild::at(spawned).unk_444() == 0 {
+        ManholeChild::at(spawned).set_unk_444(fbase.id());
     }
-    platform::read_u32(spawned)
+    ManholeChild::at(spawned).id()
 }
 
-/// Positions the child object selected by `+0x700` from the actor matrix.
+/// Positions the child object from the actor's angles, the spawn point and the given offset triple,
+/// and sets its side and follow flags.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe130` at `0x80ABE130` (412 bytes)
@@ -1640,86 +1772,89 @@ pub unsafe fn fn_80abe0b0(actor: usize) -> u32 {
 /// the child field roles are inferred, and the second `0x8016F130` extraction
 /// is unused in the export.
 pub unsafe fn fn_80abe130(actor: usize, offset: usize) {
-    if platform::read_u8(crate::platform::rel(W120_DAT_80B75948)) == 0 {
-        platform::write_u32(crate::platform::rel(W120_DAT_80B75950), platform::read_u32(crate::platform::rel(W120_DAT_80B30118)));
-        platform::write_u32(crate::platform::rel(W120_DAT_80B75954), platform::read_u32(crate::platform::rel(W120_DAT_80B30118)));
-        platform::write_u32(crate::platform::rel(W120_DAT_80B75958), platform::read_u32(crate::platform::rel(W120_DAT_80B3011C)));
-        platform::write_u32(crate::platform::rel(W120_DAT_80B7595C), platform::read_u32(crate::platform::rel(W120_DAT_80B30118)));
-        platform::write_u8(crate::platform::rel(W120_DAT_80B75948), 1);
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    if platform::read_u8(rel(W120_DAT_80B75948)) == 0 {
+        platform::write_u32(rel(W120_DAT_80B75950), platform::read_u32(rel(W120_DAT_80B30118)));
+        platform::write_u32(rel(W120_DAT_80B75954), platform::read_u32(rel(W120_DAT_80B30118)));
+        platform::write_u32(rel(W120_DAT_80B75958), platform::read_u32(rel(W120_DAT_80B3011C)));
+        platform::write_u32(rel(W120_DAT_80B7595C), platform::read_u32(rel(W120_DAT_80B30118)));
+        platform::write_u8(rel(W120_DAT_80B75948), 1);
     }
-    let child = call1(W120_FN_80162D00, platform::read_u32(actor + 0x700)) as usize;
+    let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, mole.child_id()) as usize;
     if child == 0 {
         return;
     }
 
     // observed: the first and third angle are rewritten with their own value;
     // only the middle angle changes.
-    let yaw = platform::read_u16(child + 0x100);
-    let roll = platform::read_u16(child + 0x104);
-    platform::write_u16(child + 0x100, yaw);
-    platform::write_u16(child + 0x102, platform::read_u16(actor + 0x102));
-    platform::write_u16(child + 0x104, roll);
+    let yaw = ManholeChild::at(child).unk_100();
+    let roll = ManholeChild::at(child).unk_104();
+    ManholeChild::at(child).set_unk_100(yaw);
+    ManholeChild::at(child).set_unk_102((body.angle().y() as u16));
+    ManholeChild::at(child).set_unk_104(roll);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 15]);
-    let mut middle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
+    let mut matrix = GuestLocal::new([0u32; 15]);
+    let mut middle = GuestLocal::new([(body.angle().y() as u16)]);
     call2(
-        W120_FN_8016ED10,
+        M_MTX_YROT_S,
         matrix.as_mut_ptr() as u32,
         middle.as_mut_ptr() as u32,
     );
-    let mut first = crate::platform::GuestLocal::new( [platform::read_u16(child + 0x100)]);
+    let mut first = GuestLocal::new([ManholeChild::at(child).unk_100()]);
     call2(
-        W120_FN_8016ECB0,
+        M_MTX_XROT_M,
         matrix.as_mut_ptr() as u32,
         first.as_mut_ptr() as u32,
     );
 
-    let mut offset_matrix = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut offset_matrix = GuestLocal::new([0u32; 15]);
     call4_f64x3(
-        W120_FN_801C0BD0,
-        read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-        read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-        read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
+        PSMTX_TRANS,
+        ro_f32(F_1) as f64,
+        ro_f32(F_1) as f64,
+        ro_f32(F_0) as f64,
         offset_matrix.as_mut_ptr() as u32,
     );
     call3(
-        W120_FN_801C0540,
+        PSMTX_CONCAT,
         matrix.as_mut_ptr() as u32,
         offset_matrix.as_ptr() as u32,
         matrix.as_mut_ptr() as u32,
     );
 
-    let mut composed = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut composed = GuestLocal::new([0f32; 3]);
     call2(
-        W120_FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_mut_ptr() as u32,
         composed.as_mut_ptr() as u32,
     );
     // observed: the export extracts the `+0x5C0` translation into a buffer it
     // then ignores; the position below uses the composed matrix only.
-    let mut unused = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut unused = GuestLocal::new([0u32; 3]);
     call2(
-        W120_FN_8016F130,
-        (actor + 0x5C0) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        mole.hand_mtx_addr(),
         unused.as_mut_ptr() as u32,
     );
 
-    write_f32(child + 0xAC, read_f32(actor + 0x6F0) + composed[0]);
-    write_f32(child + 0xB0, read_f32(actor + 0x6F4) + composed[1]);
-    write_f32(child + 0xB4, read_f32(actor + 0x6F8) + composed[2]);
-    platform::write_u32(child + 0x410, 1);
-    let side = if platform::read_u8(actor + 0x348) != 0 {
+    ManholeChild::at(child).set_pos_x(mole.spawn_pos().x() + composed[0]);
+    ManholeChild::at(child).set_pos_y(mole.spawn_pos().y() + composed[1]);
+    ManholeChild::at(child).set_pos_z(mole.spawn_pos().z() + composed[2]);
+    ManholeChild::at(child).set_unk_410(1);
+    let side = if act.facing() != 0 {
         1
     } else {
         0
     };
-    platform::write_u32(child + 0x454, side);
-    platform::write_u32(child + 0xE8, platform::read_u32(offset));
-    platform::write_u32(child + 0xEC, platform::read_u32(offset + 4));
-    platform::write_u32(child + 0xF0, platform::read_u32(offset + 8));
+    ManholeChild::at(child).set_unk_454(side);
+    ManholeChild::at(child).set_unk_e8(platform::read_u32(offset));
+    ManholeChild::at(child).set_unk_ec(platform::read_u32(offset + 4));
+    ManholeChild::at(child).set_unk_f0(platform::read_u32(offset + 8));
 }
 
-/// Places the child with the constant `(0, 1.5, 2)` offset triple.
+/// Positions the child with the fixed offset (0, 1.5, 2).
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe2d0` at `0x80ABE2D0` (80 bytes)
@@ -1739,15 +1874,15 @@ pub unsafe fn fn_80abe130(actor: usize, offset: usize) {
 /// # Confidence
 /// high - the two identical local triples and the single call are literal.
 pub unsafe fn fn_80abe2d0(actor: usize) {
-    let mut offset = crate::platform::GuestLocal::new( [
-        platform::read_u32(crate::platform::rel(W120_DAT_80B300F4)),
-        platform::read_u32(crate::platform::rel(W120_DAT_80B30120)),
-        platform::read_u32(crate::platform::rel(W120_DAT_80B30124)),
+    let mut offset = GuestLocal::new([
+        ro_u32(F_0),
+        platform::read_u32(rel(W120_DAT_80B30120)),
+        platform::read_u32(rel(W120_DAT_80B30124)),
     ]);
-    platform::in_frame(crate::platform::rel(0x80AB_E130u32), || fn_80abe130(actor, offset.as_mut_ptr() as usize));
+    platform::in_frame(rel(0x80AB_E130u32), || fn_80abe130(actor, offset.as_mut_ptr() as usize));
 }
 
-/// Places the child with an offset triple selected by the sign of `+0xE8`.
+/// Positions the child with an offset chosen from the sign of the actor's X speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe320` at `0x80ABE320` (160 bytes)
@@ -1769,26 +1904,28 @@ pub unsafe fn fn_80abe2d0(actor: usize) {
 /// high - the three-way compare and the three constant words are literal; the
 /// export's fourth local is a dead stack store.
 pub unsafe fn fn_80abe320(actor: usize) {
-    let height = read_f32(actor + 0xE8);
-    let zero = read_f32(crate::platform::rel(W120_DAT_80B300F4));
+    let body = DBaseActor::at(actor);
+    let height = body.speed().x();
+    let zero = ro_f32(F_0);
     let (x, y);
     if height <= zero {
         if zero <= height {
             x = zero.to_bits();
-            y = platform::read_u32(crate::platform::rel(W120_DAT_80B3010C));
+            y = platform::read_u32(rel(W120_DAT_80B3010C));
         } else {
-            x = platform::read_u32(crate::platform::rel(W120_DAT_80B30128));
-            y = platform::read_u32(crate::platform::rel(W120_DAT_80B30120));
+            x = ro_u32(F_NEG_2);
+            y = platform::read_u32(rel(W120_DAT_80B30120));
         }
     } else {
-        x = platform::read_u32(crate::platform::rel(W120_DAT_80B30124));
-        y = platform::read_u32(crate::platform::rel(W120_DAT_80B30120));
+        x = platform::read_u32(rel(W120_DAT_80B30124));
+        y = platform::read_u32(rel(W120_DAT_80B30120));
     }
-    let offset = crate::platform::GuestLocal::new( [x, y, platform::read_u32(crate::platform::rel(W120_DAT_80B30124))]);
-    platform::in_frame(crate::platform::rel(0x80AB_E130u32), || fn_80abe130(actor, offset.as_ptr() as usize));
+    let offset = GuestLocal::new([x, y, platform::read_u32(rel(W120_DAT_80B30124))]);
+    platform::in_frame(rel(0x80AB_E130u32), || fn_80abe130(actor, offset.as_ptr() as usize));
 }
 
-/// Spawns effect `0x174 + side` at the `+0x5C0` translation.
+/// Spawns effect 0x174 (plus the side) at the hand matrix's translation, records the actor as its
+/// owner when empty, and returns its id.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe3c0` at `0x80ABE3C0` (132 bytes)
@@ -1811,15 +1948,18 @@ pub unsafe fn fn_80abe320(actor: usize) {
 /// medium - the translation, the side-dependent id and the owner store are
 /// literal; the two effect ids have no established meaning.
 pub unsafe fn fn_80abe3c0(actor: usize) -> u32 {
-    let side = platform::read_u8(actor + 0x348);
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let fbase = FBase::at(actor);
+    let side = act.facing();
     let mut translation = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     call2(
-        W120_FN_8016F130,
-        (actor + 0x5C0) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        mole.hand_mtx_addr(),
         translation.as_mut_ptr() as u32,
     );
     let spawned = call5(
-        W120_FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x174,
         (side as u32) + 0x10,
         translation.as_mut_ptr() as u32,
@@ -1829,13 +1969,13 @@ pub unsafe fn fn_80abe3c0(actor: usize) -> u32 {
     if spawned == 0 {
         return 0;
     }
-    if platform::read_u32(spawned + 0x444) == 0 {
-        platform::write_u32(spawned + 0x444, platform::read_u32(actor));
+    if ManholeChild::at(spawned).unk_444() == 0 {
+        ManholeChild::at(spawned).set_unk_444(fbase.id());
     }
-    platform::read_u32(spawned)
+    ManholeChild::at(spawned).id()
 }
 
-/// Sets the child's `+0x434` flag and `+0x454` word.
+/// Marks the child as active and stores the given side value in it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe450` at `0x80ABE450` (68 bytes)
@@ -1855,14 +1995,16 @@ pub unsafe fn fn_80abe3c0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the guard and the two stores are the whole body.
 pub unsafe fn fn_80abe450(actor: usize, value: u32) {
-    let child = call1(W120_FN_80162D00, platform::read_u32(actor + 0x5F0)) as usize;
+    let mole = DaEnManholeChoropu::at(actor);
+    let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, mole.spawned_id()) as usize;
     if child != 0 {
-        platform::write_u32(child + 0x434, 1);
-        platform::write_u32(child + 0x454, value);
+        ManholeChild::at(child).set_unk_434(1);
+        ManholeChild::at(child).set_unk_454(value);
     }
 }
 
-/// Positions the child from the composed rotation and the `+0x5C0` offset.
+/// Positions the child from the actor's angles and hand offset; the value argument selects the
+/// offset triple and the mode argument selects whether the actor's middle angle is copied.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe4a0` at `0x80ABE4A0` (388 bytes)
@@ -1888,81 +2030,83 @@ pub unsafe fn fn_80abe450(actor: usize, value: u32) {
 /// drops the arguments of `0x801C0BD0` in the `value == 0` branch and its
 /// stack locals are the recovered arguments.
 pub unsafe fn fn_80abe4a0(actor: usize, value: u32, mode: i32) {
-    let child = call1(W120_FN_80162D00, platform::read_u32(actor + 0x5F0)) as usize;
+    let mole = DaEnManholeChoropu::at(actor);
+    let body = DBaseActor::at(actor);
+    let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, mole.spawned_id()) as usize;
     if child == 0 {
         return;
     }
-    platform::write_u32(child + 0x454, value);
+    ManholeChild::at(child).set_unk_454(value);
 
-    let yaw = platform::read_u16(child + 0x100);
-    let roll = platform::read_u16(child + 0x104);
+    let yaw = ManholeChild::at(child).unk_100();
+    let roll = ManholeChild::at(child).unk_104();
     let middle = if mode == 0 {
-        platform::read_u16(actor + 0x102)
+        (body.angle().y() as u16)
     } else {
         0
     };
-    platform::write_u16(child + 0x100, yaw);
-    platform::write_u16(child + 0x102, middle);
-    platform::write_u16(child + 0x104, roll);
+    ManholeChild::at(child).set_unk_100(yaw);
+    ManholeChild::at(child).set_unk_102(middle);
+    ManholeChild::at(child).set_unk_104(roll);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 15]);
-    let mut middle_angle = crate::platform::GuestLocal::new( [middle]);
+    let mut matrix = GuestLocal::new([0u32; 15]);
+    let mut middle_angle = GuestLocal::new([middle]);
     call2(
-        W120_FN_8016ED10,
+        M_MTX_YROT_S,
         matrix.as_mut_ptr() as u32,
         middle_angle.as_mut_ptr() as u32,
     );
-    let mut first_angle = crate::platform::GuestLocal::new( [yaw]);
+    let mut first_angle = GuestLocal::new([yaw]);
     call2(
-        W120_FN_8016ECB0,
+        M_MTX_XROT_M,
         matrix.as_mut_ptr() as u32,
         first_angle.as_mut_ptr() as u32,
     );
 
-    let mut offset_matrix = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut offset_matrix = GuestLocal::new([0u32; 15]);
     if value == 0 {
         call4_f64x3(
-            W120_FN_801C0BD0,
-            read_f32(crate::platform::rel(W120_DAT_80B30128)) as f64,
-            read_f32(crate::platform::rel(W120_DAT_80B30108)) as f64,
-            read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
+            PSMTX_TRANS,
+            ro_f32(F_NEG_2) as f64,
+            ro_f32(F_4) as f64,
+            ro_f32(F_0) as f64,
             offset_matrix.as_mut_ptr() as u32,
         );
     } else {
         call4_f64x3(
-            W120_FN_801C0BD0,
-            read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-            read_f32(crate::platform::rel(W120_DAT_80B300EC)) as f64,
-            read_f32(crate::platform::rel(W120_DAT_80B300F4)) as f64,
+            PSMTX_TRANS,
+            ro_f32(F_1) as f64,
+            ro_f32(F_1) as f64,
+            ro_f32(F_0) as f64,
             offset_matrix.as_mut_ptr() as u32,
         );
     }
     call3(
-        W120_FN_801C0540,
+        PSMTX_CONCAT,
         matrix.as_mut_ptr() as u32,
         offset_matrix.as_ptr() as u32,
         matrix.as_mut_ptr() as u32,
     );
 
-    let mut translation = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut translation = GuestLocal::new([0f32; 3]);
     call2(
-        W120_FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_mut_ptr() as u32,
         translation.as_mut_ptr() as u32,
     );
-    let mut base = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut base = GuestLocal::new([0f32; 3]);
     call2(
-        W120_FN_8016F130,
-        (actor + 0x5C0) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        mole.hand_mtx_addr(),
         base.as_mut_ptr() as u32,
     );
-    write_f32(child + 0xAC, base[0] + translation[0]);
-    write_f32(child + 0xB0, base[1] + translation[1]);
-    write_f32(child + 0xB4, base[2] + translation[2]);
+    ManholeChild::at(child).set_pos_x(base[0] + translation[0]);
+    ManholeChild::at(child).set_pos_y(base[1] + translation[1]);
+    ManholeChild::at(child).set_pos_z(base[2] + translation[2]);
 }
 
-/// Writes the player position into the child's `+0x438` target when the player
-/// stands on the side selected by the `0x8042C1A0` byte.
+/// When the target player stands on the side the actor faces, copies that player's centre point
+/// into the child's target.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abe630` at `0x80ABE630` (340 bytes)
@@ -1986,35 +2130,38 @@ pub unsafe fn fn_80abe4a0(actor: usize, value: u32, mode: i32) {
 /// computes a `+0xAC + table[side]` local it never reads, and
 /// `0x8042C1A0` is a `main.dol` byte table whose contents are not established.
 pub unsafe fn fn_80abe630(actor: usize) {
-    if platform::read_u8(crate::platform::rel(W120_DAT_80B75960)) == 0 {
-        platform::write_u32(crate::platform::rel(W120_DAT_80B75968), platform::read_u32(crate::platform::rel(W120_DAT_80B30118)));
-        platform::write_u32(crate::platform::rel(W120_DAT_80B7596C), platform::read_u32(crate::platform::rel(W120_DAT_80B30118)));
-        platform::write_u32(crate::platform::rel(W120_DAT_80B75970), platform::read_u32(crate::platform::rel(W120_DAT_80B3011C)));
-        platform::write_u32(crate::platform::rel(W120_DAT_80B75974), platform::read_u32(crate::platform::rel(W120_DAT_80B30118)));
-        platform::write_u8(crate::platform::rel(W120_DAT_80B75960), 1);
+    let mole = DaEnManholeChoropu::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    if platform::read_u8(rel(W120_DAT_80B75960)) == 0 {
+        platform::write_u32(rel(W120_DAT_80B75968), platform::read_u32(rel(W120_DAT_80B30118)));
+        platform::write_u32(rel(W120_DAT_80B7596C), platform::read_u32(rel(W120_DAT_80B30118)));
+        platform::write_u32(rel(W120_DAT_80B75970), platform::read_u32(rel(W120_DAT_80B3011C)));
+        platform::write_u32(rel(W120_DAT_80B75974), platform::read_u32(rel(W120_DAT_80B30118)));
+        platform::write_u8(rel(W120_DAT_80B75960), 1);
     }
-    let child = call1(W120_FN_80162D00, platform::read_u32(actor + 0x5F0)) as usize;
+    let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, mole.spawned_id()) as usize;
     if child == 0 {
         return;
     }
-    let slot = platform::read_i32(actor + 0x5F4);
+    let slot = mole.target_player();
     if slot < 0 {
         return;
     }
-    let player = call1(W120_FN_8005F900, slot as u32) as usize;
+    let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
     if player == 0 {
         return;
     }
     // observed: the Metrowerks `0x43300000`/`2^52` pair in the export is the
     // signed-byte-to-double conversion; it reduces to the sign-extended byte.
-    let side = platform::read_u8(actor + 0x348) as usize;
+    let side = act.facing() as usize;
     let scale = platform::read_u8(W120_TBL_8042C1A0 + side) as i8 as f32;
-    let dx = read_f32(player + 0xAC) - read_f32(actor + 0xAC);
+    let dx = ManholePlayer::at(player).pos_x() - body.pos().x();
     if 0.0 <= dx * scale {
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        call2(W120_FN_8006CED0, position.as_mut_ptr() as u32, player as u32);
-        platform::write_u32(child + 0x438, position[0]);
-        platform::write_u32(child + 0x43C, position[1]);
-        platform::write_u32(child + 0x440, position[2]);
+        let mut position = GuestLocal::new([0u32; 3]);
+        call2(D_BASE_ACTOR_GET_CENTER_POS, position.as_mut_ptr() as u32, player as u32);
+        ManholeChild::at(child).set_unk_438(position[0]);
+        ManholeChild::at(child).set_unk_43c(position[1]);
+        ManholeChild::at(child).set_unk_440(position[2]);
     }
 }

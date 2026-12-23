@@ -121,3 +121,22 @@
 0x80A95D00	daEnJugemBody_c::draw	slot +0x2C of the vtable at 0x80B511C4
 0x80A95D30	daEnJugemBody_c::preDraw	slot +0x30 of the vtable at 0x80B511C4
 0x80A94100	daEnJugemBody_c::hitCallback_Shell	slot +0x12C of the vtable at 0x80B50E10
+0x80ABE790	daEnManholeChoropu_c::initializeState_Hide	state table record next to the StateID name
+0x80ABE840	daEnManholeChoropu_c::executeState_Hide	state table record next to the StateID name
+0x80ABE8B0	daEnManholeChoropu_c::initializeState_AppearLittle	state table record next to the StateID name
+0x80ABE990	daEnManholeChoropu_c::executeState_AppearLittle	state table record next to the StateID name
+0x80ABEB00	daEnManholeChoropu_c::initializeState_Search	state table record next to the StateID name
+0x80ABEB90	daEnManholeChoropu_c::executeState_Search	state table record next to the StateID name
+0x80ABEC70	daEnManholeChoropu_c::initializeState_AppearFull	state table record next to the StateID name
+0x80ABED70	daEnManholeChoropu_c::executeState_AppearFull	state table record next to the StateID name
+0x80ABEEB0	daEnManholeChoropu_c::initializeState_Attack	state table record next to the StateID name
+0x80ABEF90	daEnManholeChoropu_c::executeState_Attack	state table record next to the StateID name
+0x80ABF0E0	daEnManholeChoropu_c::initializeState_Disappear	state table record next to the StateID name
+0x80ABF1A0	daEnManholeChoropu_c::executeState_Disappear	state table record next to the StateID name
+0x80AC0280	daEnManholeChoropu_c::create	slot +0x8 of the vtable at 0x80B586BC
+0x80AC02E0	daEnManholeChoropu_c::create	slot +0x8 of the vtable at 0x80B58688
+0x80AC0540	daEnManholeChoropu_c::postDelete	slot +0x1C of the vtable at 0x80B58688
+0x80AC0600	daEnManholeChoropu_c::draw	slot +0x2C of the vtable at 0x80B58688
+0x80AC0630	daEnManholeChoropu_c::preDraw	slot +0x30 of the vtable at 0x80B58688
+0x80ABDB00	daEnManholeChoropu_c::doDelete	slot +0x14 of the vtable at 0x80B580F8
+0x80ABDEF0	daEnManholeChoropu_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B580F8
