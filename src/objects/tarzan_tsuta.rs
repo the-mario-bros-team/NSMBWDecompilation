@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaTarzanTsuta};
+use crate::game::layouts::{DaTarzanTsutaResolved, DaTarzanTsutaScratch, DaTarzanTsutaThis, DaTarzanTsutaTile};
 
 
 // ---------------------------------------------------------------------------
@@ -64,8 +65,8 @@ pub unsafe fn fn_80740160(actor: usize) {
     let mut record = actor + 0x480;
     while record < actor + 0x680 {
         // observed: Ghidra reads both bytes as signed `char`.
-        let slot = platform::read_u8(record + 0x1D) as i8;
-        if platform::read_u8(record + 0x1C) != 0 && slot >= 0 && (slot as usize) < 4 {
+        let slot = DaTarzanTsutaTile::at(record as usize).unk_1d();
+        if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 && slot >= 0 && (slot as usize) < 4 {
             platform::write_u16(
                 actor + slot as usize * 2 + 0x430,
                 platform::read_u16(record),
@@ -144,7 +145,7 @@ pub unsafe fn fn_80740250(actor: usize, out: usize) -> usize {
     let mut count = 0usize;
     let mut record = actor + 0x480;
     while record < actor + 0x680 {
-        if platform::read_u8(record + 0x1C) != 0 {
+        if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 {
             platform::write_u32(out + count * 4, record as u32);
             count += 1;
         }
@@ -190,7 +191,7 @@ pub unsafe fn fn_80740290(array: usize, count: usize) {
             walk -= 1;
             let right = platform::read_u32(cursor - 4) as usize;
             let left = platform::read_u32(cursor - 8) as usize;
-            if platform::read_f32(right + 0x14) < platform::read_f32(left + 0x14) {
+            if DaTarzanTsutaTile::at(right).unk_14() < DaTarzanTsutaTile::at(left).unk_14() {
                 platform::write_u32(cursor - 8, right as u32);
                 platform::write_u32(cursor - 4, left as u32);
             }
@@ -237,17 +238,17 @@ pub unsafe fn fn_80740290(array: usize, count: usize) {
 pub unsafe fn fn_807402f0(array: usize, count: usize) {
     for index in 0..count {
         let record = platform::read_u32(array + index * 4) as usize;
-        let value = platform::read_u16(record + 2) as i16 as i32;
+        let value = DaTarzanTsutaTile::at(record).unk_2() as i32;
         let mut before = 0i32;
         let mut after = 0i32;
         if index != 0 {
             let previous = platform::read_u32(array + (index - 1) * 4) as usize;
             before =
-                ((platform::read_u16(previous + 2) as i16 as i32 - value) as i16 as i32) >> 12;
+                ((DaTarzanTsutaTile::at(previous).unk_2() as i32 - value) as i16 as i32) >> 12;
         }
         if index + 1 < count {
             let next = platform::read_u32(array + (index + 1) * 4) as usize;
-            after = ((platform::read_u16(next + 2) as i16 as i32 - value) as i16 as i32) >> 12;
+            after = ((DaTarzanTsutaTile::at(next).unk_2() as i32 - value) as i16 as i32) >> 12;
         }
         let current = platform::read_u16(record) as i32;
         platform::write_u16(record, (current + before + after) as u16);
@@ -424,8 +425,8 @@ pub unsafe fn fn_8073f8e0(actor: usize) {
 pub unsafe fn fn_8073f990(lanes: usize) {
     let mut record = lanes;
     while record < lanes + 0x30 {
-        platform::write_u8(record + 0x0A, 0xFF);
-        platform::write_u8(record + 0x0B, 0xFF);
+        DaTarzanTsutaTile::at(record as usize).set_unk_a(0xFF);
+        DaTarzanTsutaTile::at(record as usize).set_unk_b(0xFF);
         record += 0xC;
     }
 }
@@ -455,9 +456,9 @@ pub unsafe fn fn_8073f9b0(lanes: usize) {
     let end = lanes + 0x30;
     let mut record = lanes;
     while record < end {
-        let previous = platform::read_u8(record + 0x0A);
-        platform::write_u8(record + 0x0A, 0xFF);
-        platform::write_u8(record + 0x0B, previous);
+        let previous = DaTarzanTsutaTile::at(record as usize).unk_a();
+        DaTarzanTsutaTile::at(record as usize).set_unk_a(0xFF);
+        DaTarzanTsutaTile::at(record as usize).set_unk_b(previous);
         record += 0xC;
     }
 }
@@ -490,7 +491,7 @@ pub unsafe fn fn_8073f9b0(lanes: usize) {
 /// `+0x38C` state byte meaning and the vtable slot role are inferred.
 pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
     fn_8073f9b0(lanes);
-    let mut node = platform::read_u32(board + 0x40C) as usize;
+    let mut node = DaTarzanTsuta::at(board).unk_40c() as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
         if actor != 0 && DActor::at(actor).kind() == 1 {
@@ -500,11 +501,11 @@ pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
             let lane = platform::read_u8(descriptor) as i8;
             if (lane as u32) < 4 {
                 let record = lanes + lane as usize * 0xC;
-                platform::write_u8(record + 0x0A, lane as u8);
+                DaTarzanTsutaTile::at(record as usize).set_unk_a(lane as u8);
                 platform::write_u32(record, platform::read_u32(node + 0x1C));
                 platform::write_u32(record + 4, platform::read_u32(node + 0x24));
                 let id = abi_call1!(0x800D_2270, node);
-                platform::write_u16(record + 8, id as u16);
+                DaTarzanTsutaTile::at(record as usize).set_unk_8((id as u16) as i16);
             }
         }
         node = platform::read_u32(node + 8) as usize;
@@ -553,10 +554,10 @@ pub unsafe fn fn_8073faa0(board: usize) {
             8,
             0x20,
         );
-        platform::write_f32(tile + 0x14, zero);
-        platform::write_f32(tile + 0x18, zero);
-        platform::write_u8(tile + 0x1C, 0);
-        platform::write_u8(tile + 0x1D, 0xFF);
+        DaTarzanTsutaTile::at(tile as usize).set_unk_14(zero);
+        DaTarzanTsutaTile::at(tile as usize).set_unk_18(zero);
+        DaTarzanTsutaTile::at(tile as usize).set_unk_1c(0);
+        DaTarzanTsutaTile::at(tile as usize).set_unk_1d((0xFF as u8) as i8);
         tile += 0x20;
     }
 }
@@ -586,9 +587,9 @@ pub unsafe fn fn_8073faa0(board: usize) {
 pub unsafe fn fn_8073fb40(board: usize) {
     let mut tile = board + 0x480;
     while tile < board + 0x680 {
-        let lane = platform::read_u8(tile + 0x1D);
+        let lane = DaTarzanTsutaTile::at(tile as usize).unk_1d() as u8;
         if lane < 4 && lane != platform::read_u8(board + 0x45A + lane as usize * 0xC) {
-            platform::write_u8(tile + 0x1D, 0xFF);
+            DaTarzanTsutaTile::at(tile as usize).set_unk_1d((0xFF as u8) as i8);
         }
         tile += 0x20;
     }
@@ -626,16 +627,16 @@ pub unsafe fn fn_8073fb90(board: usize) {
     let offset = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // observed: 0.0f
     let mut record = board + 0x450;
     loop {
-        let lane = platform::read_u8(record + 0x0A);
-        if lane < 4 && lane != platform::read_u8(record + 0x0B) {
+        let lane = DaTarzanTsutaTile::at(record as usize).unk_a();
+        if lane < 4 && lane != DaTarzanTsutaTile::at(record as usize).unk_b() {
             let mut tile = board + 0x480;
             while tile < board + 0x680 {
-                if platform::read_u8(tile + 0x1C) == 0 {
-                    platform::write_u8(tile + 0x1C, 1);
-                    platform::write_u8(tile + 0x1D, lane);
+                if DaTarzanTsutaTile::at(tile as usize).unk_1c() == 0 {
+                    DaTarzanTsutaTile::at(tile as usize).set_unk_1c(1);
+                    DaTarzanTsutaTile::at(tile as usize).set_unk_1d((lane) as i8);
                     // observed: the C truncates the scaled float twice
                     // (`(int)` then `(short)`), then biases by +/-0x40.
-                    let base = ((platform::read_f32(record + 4) * scale) + offset) as i32 as i16;
+                    let base = ((DaTarzanTsutaTile::at(record as usize).unk_4() * scale) + offset) as i32 as i16;
                     let y = if base < 0 {
                         base.wrapping_sub(0x40)
                     } else {
@@ -648,14 +649,14 @@ pub unsafe fn fn_8073fb90(board: usize) {
                         0x200,
                         1,
                         0x200,
-                        platform::read_u16(record + 8) as i16 as i32 as u32,
+                        DaTarzanTsutaTile::at(record as usize).unk_8() as i32 as u32,
                         y as i32 as u32,
                         8,
                         0x20,
                     );
                     let x = platform::read_u32(record);
-                    platform::write_u32(tile + 0x14, x);
-                    platform::write_u32(tile + 0x18, x);
+                    DaTarzanTsutaTile::at(tile as usize).set_unk_14(f32::from_bits(x));
+                    DaTarzanTsutaTile::at(tile as usize).set_unk_18(f32::from_bits(x));
                     break;
                 }
                 tile += 0x20;
@@ -692,7 +693,7 @@ pub unsafe fn fn_8073fb90(board: usize) {
 pub unsafe fn fn_8073fcc0(board: usize) {
     let mut tile = board + 0x480;
     while tile < board + 0x680 {
-        platform::write_u32(tile + 0x18, platform::read_u32(tile + 0x14));
+        platform::write_u32(tile + DaTarzanTsutaTile::OFFSET_UNK_18, DaTarzanTsutaTile::at(tile as usize).unk_14().to_bits());
         tile += 0x20;
     }
 }
@@ -728,10 +729,10 @@ pub unsafe fn fn_8073fce0(board: usize) {
     let floor = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // observed: 0.0f
     let mut tile = board + 0x480;
     while tile < board + 0x680 {
-        if platform::read_u8(tile + 0x1C) != 0 {
-            let current = platform::read_f32(tile + 0x14);
+        if DaTarzanTsutaTile::at(tile as usize).unk_1c() != 0 {
+            let current = DaTarzanTsutaTile::at(tile as usize).unk_14();
             let mut next;
-            let lane = platform::read_u8(tile + 0x1D);
+            let lane = DaTarzanTsutaTile::at(tile as usize).unk_1d() as u8;
             if lane < 4 {
                 let target = platform::read_f32(board + 0x450 + lane as usize * 0xC);
                 if target <= current {
@@ -758,10 +759,10 @@ pub unsafe fn fn_8073fce0(board: usize) {
                         );
                         index += 1;
                     }
-                    platform::write_u8(tile + 0x1C, 0);
+                    DaTarzanTsutaTile::at(tile as usize).set_unk_1c(0);
                 }
             }
-            platform::write_f32(tile + 0x14, next);
+            DaTarzanTsutaTile::at(tile as usize).set_unk_14(next);
         }
         tile += 0x20;
     }
@@ -797,13 +798,13 @@ pub unsafe fn fn_8073fdd0(board: usize) {
     let mut count = 0usize;
     let mut tile = board + 0x480;
     while tile < board + 0x680 {
-        if platform::read_u8(tile + 0x1C) != 0 && platform::read_u8(tile + 0x1D) > 3 {
+        if DaTarzanTsutaTile::at(tile as usize).unk_1c() != 0 && DaTarzanTsutaTile::at(tile as usize).unk_1d() as u8 > 3 {
             let mut other = board + 0x480;
             while other < board + 0x680 {
                 if other != tile
-                    && platform::read_u8(other + 0x1C) != 0
-                    && platform::read_f32(other + 0x18) <= platform::read_f32(tile + 0x18)
-                    && platform::read_f32(tile + 0x14) <= platform::read_f32(other + 0x14)
+                    && DaTarzanTsutaTile::at(other as usize).unk_1c() != 0
+                    && DaTarzanTsutaTile::at(other as usize).unk_18() <= DaTarzanTsutaTile::at(tile as usize).unk_18()
+                    && DaTarzanTsutaTile::at(tile as usize).unk_14() <= DaTarzanTsutaTile::at(other as usize).unk_14()
                 {
                     hidden[count] = tile;
                     count += 1;
@@ -863,7 +864,7 @@ pub unsafe fn fn_80740370(this: usize) {
         let entry_angle = platform::read_u16(pointer + 2) as i16;
         let budget = platform::read_f32(pointer + 0x14);
         while budget_base <= budget && slot != 16 {
-            *angle = platform::read_u16(scratch + 0x74C) as i16;
+            *angle = DaTarzanTsutaScratch::at(scratch as usize).unk_74c();
             abi_call3!(
                 0x8015_F4F0,
                 ((angle.as_mut_ptr() as *mut i16)) as u32,
@@ -871,7 +872,7 @@ pub unsafe fn fn_80740370(this: usize) {
                 0x200
             );
             budget_base += step;
-            platform::write_u16(scratch + 0x74C, *angle as u16);
+            DaTarzanTsutaScratch::at(scratch as usize).set_unk_74c((*angle as u16) as i16);
             scratch += 2;
             slot += 1;
         }
@@ -956,13 +957,13 @@ pub unsafe fn fn_80740370(this: usize) {
 pub unsafe fn fn_8073ff60(this: usize) {
     let mut record = this + 0x480;
     while record < this + 0x680 {
-        if platform::read_u8(record + 0x1C) != 0 {
-            platform::write_u16(record + 0x04, 0x200);
-            platform::write_u16(record + 0x08, 0x200);
+        if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 {
+            platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4, 0x200);
+            DaTarzanTsutaTile::at(record as usize).set_unk_8(0x200);
             platform::write_u16(record + 0x06, 1);
 
             // observed: `lbz` + `extsb` then an unsigned compare against 4.
-            let kind = platform::read_u8(record + 0x1D) as i8;
+            let kind = DaTarzanTsutaTile::at(record as usize).unk_1d();
             if kind >= 0 && kind < 4 {
                 let pads = platform::read_u32(0x8042_9F50) as usize;
                 let pad = platform::read_u32(pads + kind as usize * 4 + 4) as usize;
@@ -970,7 +971,7 @@ pub unsafe fn fn_8073ff60(this: usize) {
                 if (flags & 0x8) != 0 {
                     let x = platform::read_u16(record) as i16;
                     if x <= 0 {
-                        if (platform::read_u16(record + 0x02) as i16) > 0 {
+                        if (DaTarzanTsutaTile::at(record as usize).unk_2()) > 0 {
                             platform::write_u16(record, (x - 8) as u16);
                         }
                     } else {
@@ -980,13 +981,13 @@ pub unsafe fn fn_8073ff60(this: usize) {
                     let x = platform::read_u16(record) as i16;
                     if x < 0 {
                         platform::write_u16(record + 0x06, 4);
-                    } else if (platform::read_u16(record + 0x02) as i16) < 0 {
+                    } else if (DaTarzanTsutaTile::at(record as usize).unk_2()) < 0 {
                         platform::write_u16(record, (x + 8) as u16);
                     }
                 }
             }
 
-            let y = platform::read_u16(record + 0x02) as i16;
+            let y = DaTarzanTsutaTile::at(record as usize).unk_2();
             if y < 0 {
                 if (platform::read_u16(record) as i16) >= 0 {
                     platform::write_u16(record + 0x06, 0);
@@ -996,7 +997,7 @@ pub unsafe fn fn_8073ff60(this: usize) {
             }
 
             let clamp = abi_call1!(0x800D_F890, record) as u16 as i16;
-            let limit = platform::read_u16(record + 0x0E) as i16;
+            let limit = DaTarzanTsutaTile::at(record as usize).unk_e();
             if y <= 0 {
                 if clamp >= 0 && (platform::read_u16(record) as i16) < limit {
                     platform::write_u16(record, limit as u16);
@@ -1046,9 +1047,9 @@ pub unsafe fn fn_8073ff60(this: usize) {
 /// `_savegpr_25` (r3 survives), and `0x80064AF0`'s angle slot is the same call
 /// site as [`fn_8073af20`].
 pub unsafe fn fn_8073f810(this: usize, _unused: u32, out: *mut u32, key: u32) {
-    let base = platform::read_u32(this + 4) as usize;
+    let base = DaTarzanTsutaThis::at(this).unk_4() as usize;
     let resolved = abi_call1!(0x8023_B300, key) as usize;
-    let offset = platform::read_u32(resolved + 8);
+    let offset = DaTarzanTsutaResolved::at(resolved).unk_8();
 
     let mut previous = 0i16;
     let mut matched = None;
