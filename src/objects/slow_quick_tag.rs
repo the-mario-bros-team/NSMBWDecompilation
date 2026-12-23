@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs an unnamed `0x398`-byte object with class table `0x8080E64C`.
@@ -36,7 +37,7 @@ pub unsafe fn fn_8073ab90() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_E64C));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_E64C));
     }
     object
 }

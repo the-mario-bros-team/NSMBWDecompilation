@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Runs the `daFloorDokanEight_c::StateID_Move` state.
@@ -291,7 +292,7 @@ pub unsafe fn fn_8067f4d0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_CCD8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_CCD8));
         // unknown: 0x802DC9A0 builds callback tables (stride / count).
         abi_call5!(
             0x802D_C9A0,

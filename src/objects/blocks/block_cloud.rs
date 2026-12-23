@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Runs the impact step and the `+0x6B8` holder slot.
@@ -121,10 +122,10 @@ pub unsafe fn fn_80a1f510() -> u32 {
     let this = object as usize;
 
     call1(W133_FN_80094E80, this as u32);
-    platform::write_u32(this + 0x60, W133_WORD_80301EA8 as u32);
+    platform::write_u32(this + DBase::OFFSET_VPTR, W133_WORD_80301EA8 as u32);
     call1(W133_FN_8007F7A0, (this + 0x534) as u32);
     // observed: the class block replaces the base word written above.
-    platform::write_u32(this + 0x60, crate::platform::rel(W133_VT_80B38C44) as u32);
+    platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(W133_VT_80B38C44) as u32);
     call1(W133_FN_80069020, (this + 0x698) as u32);
     platform::write_u32(this + 0x6B4, 0);
     call1(W133_FN_80169CD0, (this + 0x6B8) as u32);

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Enters the loading state when a player steps onto the lift.
@@ -497,7 +498,7 @@ pub unsafe fn fn_806d9260() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5C0) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_B7B0));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_B7B0));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call5!(

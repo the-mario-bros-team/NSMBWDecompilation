@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Counts the riders latched in the `+0x1393` mask.
@@ -557,7 +558,7 @@ pub unsafe fn fn_806ebdc0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_E540));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E540));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, crate::platform::rel(0x807F_E65C));
         platform::write_u32(actor + 0x3F4, 0);

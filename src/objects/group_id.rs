@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs the `0x398`-byte object with vtable `0x807E_F664`.
@@ -40,7 +41,7 @@ pub unsafe fn fn_8068f0d0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_F664));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_F664));
     }
     object
 }

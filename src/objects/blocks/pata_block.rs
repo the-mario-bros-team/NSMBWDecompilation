@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Frame step that integrates the three offsets into the position block.
@@ -519,7 +520,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
                 contact as u32,
             ) != 0;
             let source = if pick_owner { owner } else { contact };
-            let vtable = platform::read_u32(source + 0x60) as usize;
+            let vtable = platform::read_u32(source + DBase::OFFSET_VPTR) as usize;
             let cell = call1(platform::read_u32(vtable + 0x6C) as usize, source as u32) as usize;
             byte = platform::read_u8(cell) as i8;
         }
@@ -608,7 +609,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
 /// `bctr`; the mask selects `((task >> 4) & 3) * 4` bytes of the in-REL table.
 /// Ghidra's "could not recover jumptable" warning is that `lwzx`.
 pub unsafe fn fn_80adda10(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
     let index = (((platform::read_u32(this + 4) >> 4) & 3) * 4) as usize;
     let token = platform::read_u32(crate::platform::rel(W130_TABLE_80B5F210) + index);
     let _ = call2(
@@ -701,9 +702,9 @@ pub unsafe fn fn_80add260() -> usize {
         return 0;
     }
     call1(W130_FN_80094E80, actor as u32);
-    platform::write_u32(actor + 0x60, W130_VT_80301EA8);
+    platform::write_u32(actor + DBase::OFFSET_VPTR, W130_VT_80301EA8);
     call1(W130_FN_8007F7A0, (actor + 0x534) as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(W130_VT_80B5F220));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W130_VT_80B5F220));
     call1(W130_FN_80069020, (actor + 0x698) as u32);
     platform::write_u32(actor + 0x6B4, 0);
     call1(W130_FN_80169CD0, (actor + 0x6B8) as u32);
