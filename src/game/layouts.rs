@@ -21401,6 +21401,25 @@ impl DaWakiFire {
     #[inline] pub unsafe fn set_rect_bottom(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_BOTTOM, v) }
 }
 
+/// `daWakiIceAshibaWater_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiIceAshibaWater { pub addr: u32 }
+impl DaWakiIceAshibaWater {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_SPAWN_ANCHOR: usize = 0x394;
+    #[inline] pub fn spawn_anchor(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_SPAWN_ANCHOR as u32 } }
+    pub const OFFSET_RING_CURSOR: usize = 0x3a0;
+    #[inline] pub unsafe fn ring_cursor(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RING_CURSOR) }
+    #[inline] pub unsafe fn set_ring_cursor(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RING_CURSOR, v) }
+    pub const OFFSET_SPAWN_COUNTDOWN: usize = 0x3a4;
+    #[inline] pub unsafe fn spawn_countdown(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPAWN_COUNTDOWN) }
+    #[inline] pub unsafe fn set_spawn_countdown(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPAWN_COUNTDOWN, v) }
+}
+
 /// `daWakiIceAshiba_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiIceAshiba { pub addr: u32 }
@@ -123860,6 +123879,13 @@ mod tests {
         assert_eq!(DaWakiFire::OFFSET_RECT_TOP, 0x3dc);
         assert_eq!(DaWakiFire::OFFSET_RECT_RIGHT, 0x3e0);
         assert_eq!(DaWakiFire::OFFSET_RECT_BOTTOM, 0x3e4);
+    }
+
+    #[test]
+    fn da_waki_ice_ashiba_water_c_layout() {
+        assert_eq!(DaWakiIceAshibaWater::OFFSET_SPAWN_ANCHOR, 0x394);
+        assert_eq!(DaWakiIceAshibaWater::OFFSET_RING_CURSOR, 0x3a0);
+        assert_eq!(DaWakiIceAshibaWater::OFFSET_SPAWN_COUNTDOWN, 0x3a4);
     }
 
     #[test]
