@@ -716,7 +716,7 @@ pub unsafe fn da_en_dpakkun_base_check_quake_death(this: usize) -> u32 {
     let top = bottom - read_f32(bounds + 0x44);
 
     let inside = |x: f32, y: f32| -> bool {
-        !(x < left || right <= x || bottom < y || y <= top)
+        x >= left && x < right && y <= bottom && y > top
     };
 
     if inside(x_plus, y_plus)
