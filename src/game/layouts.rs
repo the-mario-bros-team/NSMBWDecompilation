@@ -7430,20 +7430,6 @@ impl DaObjMorton {
     #[inline] pub unsafe fn set_unk_7c4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_7C4, v) }
 }
 
-/// `daObjPipeBase_c` : `dActor_c`
-#[derive(Clone, Copy)]
-pub struct DaObjPipeBase { pub addr: u32 }
-impl DaObjPipeBase {
-    pub const OFFSET_VPTR: usize = 0x60;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
-    pub const OFFSET_UNK_5C8: usize = 0x5c8;
-    #[inline] pub unsafe fn unk_5c8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5C8) }
-    #[inline] pub unsafe fn set_unk_5c8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
-}
-
 /// `daPeachCastleSequenceMgrObj_c` : `dBase_c`
 #[derive(Clone, Copy)]
 pub struct DaPeachCastleSequenceMgrObj { pub addr: u32 }
@@ -8790,6 +8776,45 @@ impl FBase {
     pub const OFFSET_HEAP: usize = 0x5c;
     #[inline] pub unsafe fn heap(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAP) }
     #[inline] pub unsafe fn set_heap(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAP, v) }
+}
+
+/// `daObjPipeBase_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaObjPipeBase { pub addr: u32 }
+impl DaObjPipeBase {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_ALLOCATOR: usize = 0x394;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x3b0;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL_A: usize = 0x3b4;
+    #[inline] pub fn model_a_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_A as u32 }
+    pub const OFFSET_MODEL_B: usize = 0x3f4;
+    #[inline] pub fn model_b_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_B as u32 }
+    pub const OFFSET_TEX_PAT_A: usize = 0x434;
+    #[inline] pub fn tex_pat_a_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT_A as u32 }
+    pub const OFFSET_TEX_PAT_B: usize = 0x460;
+    #[inline] pub fn tex_pat_b_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT_B as u32 }
+    pub const OFFSET_TEX_SRT_A: usize = 0x48c;
+    #[inline] pub fn tex_srt_a_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_SRT_A as u32 }
+    pub const OFFSET_TEX_SRT_B: usize = 0x4b8;
+    #[inline] pub fn tex_srt_b_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_SRT_B as u32 }
+    pub const OFFSET_BG_CTR: usize = 0x4e4;
+    #[inline] pub fn bg_ctr_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_CTR as u32 }
+    pub const OFFSET_LENGTH: usize = 0x5c8;
+    #[inline] pub unsafe fn length(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LENGTH) }
+    #[inline] pub unsafe fn set_length(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LENGTH, v) }
+    pub const OFFSET_DOKAN_DIR: usize = 0x5cc;
+    #[inline] pub unsafe fn dokan_dir(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DOKAN_DIR) }
+    #[inline] pub unsafe fn set_dokan_dir(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DOKAN_DIR, v) }
+    pub const OFFSET_PLAYER_NO: usize = 0x5cd;
+    #[inline] pub unsafe fn player_no(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_NO) }
+    #[inline] pub unsafe fn set_player_no(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_NO, v) }
 }
 
 #[cfg(test)]
@@ -11372,11 +11397,6 @@ mod tests {
     }
 
     #[test]
-    fn da_obj_pipe_base_c_layout() {
-        assert_eq!(DaObjPipeBase::OFFSET_UNK_5C8, 0x5c8);
-    }
-
-    #[test]
     fn da_peach_castle_sequence_mgr_obj_c_layout() {
         assert_eq!(DaPeachCastleSequenceMgrObj::SIZE, 0xb8);
         assert_eq!(DaPeachCastleSequenceMgrObj::OFFSET_UNK_AC, 0xac);
@@ -11836,5 +11856,21 @@ mod tests {
         assert_eq!(FBase::OFFSET_PROC_CONTROL, 0xf);
         assert_eq!(FBase::OFFSET_MANAGER, 0x10);
         assert_eq!(FBase::OFFSET_HEAP, 0x5c);
+    }
+
+    #[test]
+    fn da_obj_pipe_base_c_layout() {
+        assert_eq!(DaObjPipeBase::OFFSET_ALLOCATOR, 0x394);
+        assert_eq!(DaObjPipeBase::OFFSET_RES_FILE, 0x3b0);
+        assert_eq!(DaObjPipeBase::OFFSET_MODEL_A, 0x3b4);
+        assert_eq!(DaObjPipeBase::OFFSET_MODEL_B, 0x3f4);
+        assert_eq!(DaObjPipeBase::OFFSET_TEX_PAT_A, 0x434);
+        assert_eq!(DaObjPipeBase::OFFSET_TEX_PAT_B, 0x460);
+        assert_eq!(DaObjPipeBase::OFFSET_TEX_SRT_A, 0x48c);
+        assert_eq!(DaObjPipeBase::OFFSET_TEX_SRT_B, 0x4b8);
+        assert_eq!(DaObjPipeBase::OFFSET_BG_CTR, 0x4e4);
+        assert_eq!(DaObjPipeBase::OFFSET_LENGTH, 0x5c8);
+        assert_eq!(DaObjPipeBase::OFFSET_DOKAN_DIR, 0x5cc);
+        assert_eq!(DaObjPipeBase::OFFSET_PLAYER_NO, 0x5cd);
     }
 }
