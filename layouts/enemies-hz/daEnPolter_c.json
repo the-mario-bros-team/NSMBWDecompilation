@@ -1,0 +1,182 @@
+{
+  "name": "daEnPolter_c",
+  "base": "dEn_c",
+  "size": 1736,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "constructed in fn_80ae3540; passed as the allocator to createFrmHeap and adjustFrmHeap in fn_80ae3c60 and to each model/anim create there; destroyed in fn_80ae5110; size from the next field at 0x544"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"poltergeist\", \"g3d/poltergeist.brres\") in fn_80ae3c60; passed by address as the ResFile receiver of GetResMdl, GetResAnmClr, GetResAnmChr and GetResAnmTexSrt in fn_80ae3c60; cleared in fn_80ae3540"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "u32",
+      "name": "block_mdl",
+      "note": "block model created in fn_80ae3c60 (ResMdl chosen by variant); setSoftLight in fn_80ae3c60; setLocalMtx, setScale and calc in fn_80ae38d0; update slot 0x14 in fn_80ae3860; vtable read in fn_80ae4680 and fn_80ae3860"
+    },
+    {
+      "offset": 1416,
+      "size": 64,
+      "type": "u32",
+      "name": "light_mdl",
+      "note": "pol_light model created in fn_80ae3c60; setSoftLight and setAnm in fn_80ae3c60; setLocalMtx, setScale and calc in fn_80ae38d0; vtable read in fn_80ae44c0 (slot 0x1C) and fn_80ae3c60 (slot 0x18); update slot 0x14 in fn_80ae3860"
+    },
+    {
+      "offset": 1480,
+      "size": 56,
+      "type": "m3dFanm_c",
+      "name": "light_anm",
+      "note": "constructed in fn_80ae3540 (vtable replaced there); anmChr create and setAnm in fn_80ae3c60; released in fn_80ae5110"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "m3dAnmTexSrt_c:0x2C",
+      "name": "light_tex",
+      "note": "created and setAnm'd in fn_80ae3c60 (pol_light_shokudai texture animation); vtable slot 0x14 advanced in fn_80ae44c0; released in fn_80ae5110"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "m3dAnmMatClr_c:0x2C",
+      "name": "block_anm",
+      "note": "created in fn_80ae3c60 (block damage colour animation); vtable slot 0x14 advanced in fn_80ae4790, fn_80ae48e0, fn_80ae4d20, fn_80ae4e20, fn_80ae5020 and fn_80ae4a50; released in fn_80ae5110"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "m3dAnmMatClr_c:0x2C",
+      "name": "light_st_anm",
+      "note": "created in fn_80ae3c60 (pol_light_st colour animation); setPlayMode and setFrame in fn_80ae3c60; vtable slot 0x14 advanced in fn_80ae4790, fn_80ae4d20, fn_80ae4e20, fn_80ae5020 and fn_80ae4a50; released in fn_80ae5110"
+    },
+    {
+      "offset": 1668,
+      "size": 4,
+      "type": "f32",
+      "name": "fall_offset_x",
+      "note": "fn_80ae4680 stores this x minus the reference base_x; compared with half the reference scale in the same function"
+    },
+    {
+      "offset": 1672,
+      "size": 4,
+      "type": "f32",
+      "name": "height",
+      "note": "fn_80ae4680 stores reference base_y minus pos y; read and written in fn_80ae4790, fn_80ae4d20, fn_80ae4e20 and fn_80ae4a50; pos y is always base_y minus height"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68c"
+    },
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "f32",
+      "name": "contact_x",
+      "note": "fn_80ae4f10 stores the x of the contact actor returned by fn_80064740"
+    },
+    {
+      "offset": 1684,
+      "size": 4,
+      "type": "f32",
+      "name": "contact_y",
+      "note": "fn_80ae4f10 stores the contact actor's y slot (its 0xB0 field, the same field pos_y names in the contact section)"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "f32",
+      "name": "hit_z",
+      "note": "fn_80ae4f10 stores this actor's own z at contact time"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "f32",
+      "name": "steer_x",
+      "note": "fn_80ae4a50 steps it by 0.3 or 1.0 toward the target x outside an 8.0 dead zone and adds the sweep to it for pos x"
+    },
+    {
+      "offset": 1696,
+      "size": 4,
+      "type": "f32",
+      "name": "bob_base",
+      "note": "read in fn_80ae4a50 as the base of the bob height"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "u32",
+      "name": "hurt_mode",
+      "note": "fn_80ae4f10 clears it; fn_80ae41c0 latches it from 0 to 1 once the collision flags clear, then runs the hurt reaction"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "u32",
+      "name": "variant",
+      "note": "fn_80ae3c60 indexes the block, damage, light and light-texture resource tables by it; tested as the mode in fn_80ae4680, fn_80ae4790, fn_80ae5020 and fn_80ae4a50; fn_80ae41c0 picks its effect with it"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "object_id",
+      "note": "read in fn_80ae3ed0, low byte only, as the map-object id passed to the rectangle lookup"
+    },
+    {
+      "offset": 1722,
+      "size": 2,
+      "type": "i16",
+      "name": "bob_phase",
+      "note": "fn_80ae4a50 advances it by 0x240 each frame and feeds it to the sine bob; read and written as signed (lha/sth)"
+    },
+    {
+      "offset": 1724,
+      "size": 2,
+      "type": "i16",
+      "name": "sweep_phase",
+      "note": "fn_80ae4a50 advances it by 0x300 each frame and feeds it to the cosine sweep; read and written as signed (lha/sth)"
+    },
+    {
+      "offset": 1726,
+      "size": 1,
+      "type": "u8",
+      "name": "past_edge",
+      "note": "fn_80ae4680 sets it when fall_offset_x is at most half the reference scale; fn_80ae4790, fn_80ae4e20, fn_80ae5020 and fn_80ae4a50 choose a direction from it"
+    },
+    {
+      "offset": 1728,
+      "size": 2,
+      "type": "u16",
+      "name": "pick_alt",
+      "note": "fn_80ae4530 chooses WaitTime instead of UpMove when it is non-zero"
+    },
+    {
+      "offset": 1730,
+      "size": 2,
+      "type": "i16",
+      "name": "yaw_ramp",
+      "note": "fn_80ae4300 ramps it toward a limit or back toward zero; fn_80ae4380 adds or subtracts it from the yaw"
+    },
+    {
+      "offset": 1732,
+      "size": 1,
+      "type": "u8",
+      "name": "yaw_ramp_dir",
+      "note": "fn_80ae4380 reads it to choose add or subtract and flips it when yaw_ramp reaches zero (0 adds, 1 subtracts)"
+    }
+  ]
+}

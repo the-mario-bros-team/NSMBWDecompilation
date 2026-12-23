@@ -1,0 +1,131 @@
+{
+  "name": "daEnWaterPakkun_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "constructed in fn_80b22ba0; passed by address to createFrmHeap and adjustFrmHeap in fn_80b22e00 and as the allocator of the model and anim creates there; size from the next field at 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "cleared in fn_80b22ba0; result of dRes_c::getRes(\"pakkun_water\", \"g3d/pakkun_water.brres\") in fn_80b22e00; passed by address as the ResFile receiver of GetResMdl in fn_80b22e00 and of GetResAnmChr in fn_80b22e00 and fn_80b23890"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "m3dMdl_c",
+      "name": "body_mdl",
+      "note": "constructed in fn_80b22ba0; create and setSoftLight in fn_80b22e00; setAnm in fn_80b23890; node world matrix read in fn_80b23200; vtable slot 0x1C called in fn_80b23960, fn_80b23ab0, fn_80b23be0, fn_80b23d30 and fn_80b23e80"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "m3dFanm_c",
+      "name": "body_anm",
+      "note": "constructed in fn_80b22ba0 (vtable replaced there); anmChr create in fn_80b22e00; anmChr setAnm and banm setRate in fn_80b23890; checkFrame in fn_80b23960 and fn_80b23be0; passed as the animation of the mdl setAnm in fn_80b23890"
+    },
+    {
+      "offset": 1468,
+      "size": 2,
+      "type": "i16",
+      "name": "height_phase",
+      "note": "fn_80b23480 loads it (lha), advances it by 0x300 and stores it (sth), and feeds it to the sine that offsets the height; zeroed in fn_80b22ba0"
+    },
+    {
+      "offset": 1470,
+      "size": 2,
+      "type": "i16",
+      "name": "pitch_phase",
+      "note": "fn_80b23480 loads it (lha), advances it by 0x200 and stores it (sth), and feeds it to the sine that sets the pitch; zeroed in fn_80b22ba0"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "f32",
+      "name": "rest_height",
+      "note": "fn_80b23480 reads it (lfs), subtracts 3.0 and adds the height sine to form the actor's y"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "i32",
+      "name": "rise_timer",
+      "note": "fn_80b23960 counts it down (lwz, addic. -1, stw) and switches state when it is 0 or less"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "i32",
+      "name": "fall_timer",
+      "note": "fn_80b23be0 counts it down the same way (lwz, addic. -1, stw) and switches state when it is 0 or less"
+    },
+    {
+      "offset": 1496,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d8"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "i32",
+      "name": "hold_timer",
+      "note": "fn_80b23ab0 and fn_80b23d30 count it down while positive; at zero each rebinds clip 2 through fn_80b23890"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "i32",
+      "name": "clip_index",
+      "note": "fn_80b23890 stores the index it rebinds (stw); fn_80b23f00 reads it (cmpi 2) and rebinds clip 2 only when it is not 2"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_latched",
+      "note": "fn_80b23960 and fn_80b23be0 test it for zero, then set it to 1 after the contact rebind; zeroed in fn_80b22ba0"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "target_id",
+      "note": "zeroed in fn_80b22ba0; resolved to the target object through fManager::searchBaseByID in fn_80b23960, fn_80b23be0, fn_80b23ab0, fn_80b23d30, fn_80b23720, fn_80b235d0 and fn_80b23610"
+    },
+    {
+      "offset": 1524,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "foo_pos",
+      "note": "written by fn_80b23200 as the world point of the body's joint 2; passed as the effect position in fn_80b23650 and fn_80b23e80"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "PakkunFxSlot_c",
+      "name": "foo_fx",
+      "note": "constructed in fn_80b22ba0; placed against the target in fn_80b23650"
+    },
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "PakkunFxSlot_c",
+      "name": "sweat_fx",
+      "note": "constructed in fn_80b22ba0; raised at foo_pos in fn_80b23e80"
+    }
+  ]
+}

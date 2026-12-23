@@ -516,7 +516,7 @@ pub unsafe fn fn_80af8000(actor: usize) -> u32 {
 /// from the early return.
 pub unsafe fn fn_80af8050(actor: usize) {
     let item = platform::in_frame(crate::platform::rel(0x80AF_8000u32), || fn_80af8000(actor));
-    if call2(W73_FN_80022770, actor as u32, item) != 0 {
+    if call2(W73_FN_80022770, actor as u32, item) & 0xFF != 0 {
         return;
     }
 

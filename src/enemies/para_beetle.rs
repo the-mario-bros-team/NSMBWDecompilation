@@ -237,7 +237,9 @@ pub unsafe fn fn_80ae0560(this: usize) {
     // the original `(double)(float)(...)` cast does.
     // observed: the `fctiwz` integer goes to `bl 0x800B2EE0` (a random value
     // below it); that result, not the integer, is the converted frame.
-    let limit = read_f32(this + 0x5B0) as i32;
+    // `fctiwz` gives 0x80000000 for NaN; the `as` cast would give 0.
+    let frames = read_f32(this + 0x5B0);
+    let limit = if frames.is_nan() { i32::MIN } else { frames as i32 };
     let scale = call1(0x800B_2EE0, limit as u32) as i32;
     call2_f64(
         FN_80168FE0,

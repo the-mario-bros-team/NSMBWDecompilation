@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
         if extended != 0 {
             range = read_f32(crate::platform::rel(0x80B2_F158)) - read_f32(crate::platform::rel(0x80B2_F15C));
         }
-        if (read_f32(other + 0xB0) - read_f32(actor + 0xB0)).abs() < read_f32(crate::platform::rel(0x80B2_F160))
+        if !((read_f32(other + 0xB0) - read_f32(actor + 0xB0)).abs() >= read_f32(crate::platform::rel(0x80B2_F160)))
         {
             if platform::read_u8(actor + 0x348) == 0 {
                 if dx < 0.0 {

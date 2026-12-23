@@ -1,0 +1,85 @@
+{
+  "name": "daKazanRock_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_394"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_430"
+    },
+    {
+      "offset": 1116,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_45c"
+    },
+    {
+      "offset": 1118,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_45e"
+    },
+    {
+      "offset": 1120,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_460"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_464"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_468"
+    },
+    {
+      "offset": 1132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_46c"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_470"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_474"
+    }
+  ]
+}

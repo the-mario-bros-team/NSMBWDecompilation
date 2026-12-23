@@ -204,10 +204,10 @@ pub unsafe fn fn_80749650(actor: usize, point: usize) -> u32 {
     }
 
     // observed: `countLeadingZeros(y < bottom) >> 5` is 1 when `y >= bottom`.
-    if y >= platform::read_f32(actor + 0x414) {
-        1
-    } else {
+    if y < platform::read_f32(actor + 0x414) {
         0
+    } else {
+        1
     }
 }
 

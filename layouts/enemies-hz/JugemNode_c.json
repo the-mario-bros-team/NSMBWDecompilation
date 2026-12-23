@@ -1,0 +1,12 @@
+{
+  "name": "JugemNode_c",
+  "fields": [
+    {
+      "offset": 2068,
+      "size": 4,
+      "type": "u32",
+      "name": "hold",
+      "note": "fn_80a91f40 treats a non-zero value as blocking the reset"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "daEnLandBarrel_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "__ct in alloc_kuribo_actor; createFrmHeap and adjustFrmHeap in fn_80ab5350; the allocator argument of smdl_c create in fn_80ab5350; size inferred from the next field at 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"lift_taru\", \"g3d/lift_taru.brres\") in fn_80ab5350, then the ResFile receiver of GetResMdl(\"lift_taru\") in the same function; zeroed in alloc_kuribo_actor"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "smdl_c:0xC",
+      "name": "smdl",
+      "note": "constructed in place by m3d::smdl_c::__ct in alloc_kuribo_actor; create in fn_80ab5350; setSoftLight_MapObj in fn_80ab5350; setLocalMtx, setScale and calc in fn_80ab54b0; size inferred from tilt_timer at 0x550 (see notes c)"
+    },
+    {
+      "offset": 1360,
+      "size": 2,
+      "type": "i16",
+      "name": "tilt_timer",
+      "note": "lha/sth. fn_80ab60a0 sets 3072 when it is zero, else halves it (not below 16); fn_80ab5f20 halves it the same way; fn_80ab5bd0 uses it as the tilt amplitude while positive; fn_80ab6020 clears it"
+    },
+    {
+      "offset": 1362,
+      "size": 2,
+      "type": "i16",
+      "name": "tilt_angle",
+      "note": "lha/sth. fn_80ab5bd0 advances it by 3072 each step and reads it for the sine; fn_80ab60a0 and fn_80ab6020 clear it"
+    },
+    {
+      "offset": 1364,
+      "size": 1,
+      "type": "u8",
+      "name": "anim_mode",
+      "note": "stb/lbz. set from the facing query (0x80070820) in fn_80ab60a0 and fn_80ab6280, set to 2 in fn_80ab6280 when anim_index is 0; read as a signed byte (extsb) in fn_80ab5d30 where 1 flips the facing, 2 uses cached_speed"
+    },
+    {
+      "offset": 1365,
+      "size": 1,
+      "type": "u8",
+      "name": "anim_index",
+      "note": "stb/lbz. set from the query 0x80070760 in fn_80ab60a0 and fn_80ab6280; read as a signed byte (extsb) in fn_80ab5d30 as the index into the blend-rate table"
+    },
+    {
+      "offset": 1368,
+      "size": 4,
+      "type": "f32",
+      "name": "cached_speed",
+      "note": "stfs/lfs. fn_80ab5d30 stores half the magnitude of the turn speed, capped at 1.0, when anim_mode is not 2, and uses it as the speed when anim_mode is 2"
+    }
+  ]
+}

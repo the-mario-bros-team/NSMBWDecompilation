@@ -1,0 +1,26 @@
+{
+  "name": "PolterReference_c",
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "base_x",
+      "note": "fn_80ae4680 subtracts it from the actor x to form fall_offset_x"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "base_y",
+      "note": "fn_80ae4680, fn_80ae4790, fn_80ae4d20 and fn_80ae4e20 set pos y to base_y minus height"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "scale",
+      "note": "fn_80ae4680 uses half of it as the past-edge threshold"
+    }
+  ]
+}

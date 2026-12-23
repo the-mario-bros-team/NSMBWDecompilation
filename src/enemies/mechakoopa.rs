@@ -1148,9 +1148,9 @@ pub unsafe fn fn_80ac1bf0(this: usize, holder: usize) {
 /// # Confidence
 /// medium - the call and scratch size are literal; the callee role is
 /// inferred from its use in the state machine.
-pub unsafe fn fn_80ac1cd0(this: usize) {
+pub unsafe fn fn_80ac1cd0(this: usize) -> u32 {
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(FN_80064740, this as u32, scratch.as_mut_ptr() as u32);
+    call2(FN_80064740, this as u32, scratch.as_mut_ptr() as u32)
 }
 
 /// Enters the `mecha_koopa` attack state: binds variant 1 through
@@ -1535,9 +1535,9 @@ pub unsafe fn fn_80ac2a50(owner: usize, token: u32, this: usize) -> u32 {
             platform::read_u32(partner + 0x134),
             (platform::read_u32(owner + 0x510) == 2) as u32,
         );
-        let next = platform::read_u32(partner + 0x134) + 1;
+        let next = platform::read_u32(partner + 0x134).wrapping_add(1);
         platform::write_u32(partner + 0x134, next);
-        if next > 7 {
+        if next as i32 >= 8 {
             platform::write_u32(partner + 0x134, 8);
         }
         slot = call2(
@@ -1561,19 +1561,18 @@ pub unsafe fn fn_80ac2a50(owner: usize, token: u32, this: usize) -> u32 {
         );
     }
 
-    platform::write_u8(this + 0x432, 1);
-    platform::write_u32(
-        this + 0x414,
+    platform::write_u8(owner + 0x432, 1);
+    platform::write_u32(owner + 0x414,
         platform::read_u32(TBL_8042C1B0 + side as usize * 4),
     );
-    platform::write_u32(this + 0x418, platform::read_u32(DAT_8042C2D4));
-    platform::write_u32(this + 0x41C, platform::read_u32(DAT_8042C2D8));
-    platform::write_u32(this + 0x420, platform::read_u32(DAT_8042C2D0));
-    platform::write_u32(this + 0x424, platform::read_u32(crate::platform::rel(EN84_DAT_80B30308)));
-    platform::write_u32(this + 0x428, slot);
-    platform::write_u32(this + 0x42C, platform::read_u32(crate::platform::rel(EN84_DAT_80B30310)));
-    platform::write_u8(this + 0x430, side);
-    platform::write_u8(this + 0x431, target as u8);
+    platform::write_u32(owner + 0x418, platform::read_u32(DAT_8042C2D4));
+    platform::write_u32(owner + 0x41C, platform::read_u32(DAT_8042C2D8));
+    platform::write_u32(owner + 0x420, platform::read_u32(DAT_8042C2D0));
+    platform::write_u32(owner + 0x424, platform::read_u32(crate::platform::rel(EN84_DAT_80B30308)));
+    platform::write_u32(owner + 0x428, slot);
+    platform::write_u32(owner + 0x42C, platform::read_u32(crate::platform::rel(EN84_DAT_80B30310)));
+    platform::write_u8(owner + 0x430, side);
+    platform::write_u8(owner + 0x431, target as u8);
     // dead: the export also packs `DAT_80B30314` and the two bytes above into a
     // quadword local that nothing reads.
     1

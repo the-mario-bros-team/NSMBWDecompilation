@@ -1,0 +1,147 @@
+{
+  "name": "daEnJugem_c",
+  "base": "dEn_c",
+  "size": 1832,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "constructed in fn_80a91640 (dHeapAllocator_c::__ct); createFrmHeap and adjustFrmHeap take it by address in fn_80a920d0; size from the next field at 0x544"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"jugem\", \"g3d/jugem.brres\") in fn_80a920d0; passed by address as the ResFile receiver of GetResMdl and GetResAnmChr in fn_80a920d0; zeroed in fn_80a91640"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "u32",
+      "name": "model",
+      "note": "constructed in fn_80a91640 (mdl_c::__ct); create and setSoftLight in fn_80a920d0; setAnm in fn_80a920d0; getNodeWorldMtx, setLocalMtx, setScale and calc in fn_80a91bb0; vtable slot +0x1C called at the end of fn_80a925c0, fn_80a92800, fn_80a92a50, fn_80a92bc0, fn_80a92ca0 and fn_80a92f40"
+    },
+    {
+      "offset": 1416,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "constructed in fn_80a91640 (fanm_c::__ct) and given a vtable word right after; anmChr create and setAnm and the mdl setAnm in fn_80a920d0 take it by address; size from the next field at 0x5C0"
+    },
+    {
+      "offset": 1472,
+      "size": 276,
+      "type": "u32",
+      "name": "emit",
+      "note": "EGG::Effect constructor in fn_80a91640, vtable word 0x80329958 written after it; slot +0xA0 called on it in fn_80a91d30; size is the gap to the reset words, not proven"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "base_id",
+      "note": "read in fn_80a91b40 and passed to the base search (fManager_c::searchBaseByID)"
+    },
+    {
+      "offset": 1772,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node0_pos",
+      "note": "three words stored in fn_80a91bb0 from the translation of node 0 of the model; passed as the position pointer of the cloud-on effect in fn_80a91d10"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "f32",
+      "name": "hover_height",
+      "note": "fn_80a92450 computes it from the level and the entry words; fn_80a925c0 compares it with the actor Y and copies it to Y when the height is crossed"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "f32",
+      "name": "dive_limit",
+      "note": "fn_80a92800 clamps Z to it when Z reaches it, and sets Z to it when the dive count is three and the scale passes its cap"
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "f32",
+      "name": "dive_step",
+      "note": "fn_80a92710 sets it to (2048 + Z) / 128; fn_80a92800 adds it to Z every frame"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_704"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "i32",
+      "name": "countdown",
+      "note": "fn_80a922c0 decrements it each call and returns 1 once it is not positive; fn_80a91d30 emits only while it is 90 or more"
+    },
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "u32",
+      "name": "attach_mode",
+      "note": "zero selects the player lookup 0x8005F900, non-zero the attached lookup 0x8005FA60 (fn_80a92e10, fn_80a92ed0, fn_80a92f40); set from the mode argument in fn_80a91da0; fn_80a91bb0 halves the pitch when it is 1"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "u32",
+      "name": "drift_on",
+      "note": "fn_80a92e10 sets it to 1; fn_80a92ca0 drifts the height by 0.075 only while it is non-zero and the vertical speed is zero"
+    },
+    {
+      "offset": 1816,
+      "size": 4,
+      "type": "u32",
+      "name": "rise_phase",
+      "note": "zero during the rise in fn_80a925c0; set to 1 when the scale reaches its cap; fn_80a92450 sets it to 0"
+    },
+    {
+      "offset": 1824,
+      "size": 2,
+      "type": "u16",
+      "name": "level_timer",
+      "note": "fn_80a92ca0 levels the yaw while it is zero, otherwise decrements it"
+    },
+    {
+      "offset": 1826,
+      "size": 2,
+      "type": "u16",
+      "name": "tick_flags",
+      "note": "fn_80a922c0 increments it on each countdown tick and copies its bit 1 into the byte at 0x124 of the base class"
+    },
+    {
+      "offset": 1828,
+      "size": 1,
+      "type": "u8",
+      "name": "hover_above",
+      "note": "fn_80a92450 stores 1 when the hover height is not below Y and 0 otherwise; fn_80a925c0 reads it to choose the crossing test"
+    },
+    {
+      "offset": 1830,
+      "size": 1,
+      "type": "u8",
+      "name": "player_index",
+      "note": "signed (extsb) index for the player lookups in fn_80a92e10, fn_80a92ed0 and fn_80a92f40; latched from the class byte in fn_80a91da0; set to 0xFF in fn_80a92ed0"
+    },
+    {
+      "offset": 1831,
+      "size": 1,
+      "type": "u8",
+      "name": "dive_count",
+      "note": "zeroed in fn_80a92710; fn_80a92800 increments it up to three and switches state when it is three and the scale passes its cap"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "JugemRegion_c",
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "x_min",
+      "note": "lower X bound clamped in fn_80a92f40; base of the stage midline (x_min + x_span * 0.5) in fn_80a92710 and fn_80a92800; read in fn_80a91d70"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "y_limit",
+      "note": "fn_80a92f40 snaps Y to the grid floor minus 16.0 when -y_limit is below Y plus 16.0"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "x_span",
+      "note": "fn_80a92800 and fn_80a92710 use it for the midline; fn_80a92f40 adds it to x_min for the upper X bound"
+    }
+  ]
+}

@@ -172,7 +172,7 @@ pub unsafe fn fn_80adf620(this: usize) {
             call1(W111_FN_80031FA0, this as u32);
             call2_f64(
                 FN_801680E0,
-                f64::from(read_f32(crate::platform::rel(W111_WING_ZERO))),
+                f64::from(read_f32(crate::platform::rel(0x80B3_0BA0))),
                 (this + 0x8A0) as u32,
             );
             let phase = (platform::read_u16(this + 0x8DA) + 1) & 3;
@@ -210,7 +210,7 @@ pub unsafe fn fn_80adf620(this: usize) {
         w111_switch_state(this, crate::platform::rel(W111_STATE_80B76E28));
     }
 
-    call3_f64(FN_80097170, 0.0, this as u32, (this + 0xAC) as u32);
+    call3_f64(FN_80097170, f64::from(read_f32(crate::platform::rel(0x80B3_0BA0))), this as u32, (this + 0xAC) as u32);
 }
 
 /// Turns the winged actor back to its facing after a flight.
@@ -246,11 +246,11 @@ pub unsafe fn fn_80adf850(this: usize) {
         (this + 0x5C0) as u32,
     );
     call1(FN_80096E60, this as u32);
-    call3_f64(FN_80097170, 0.0, this as u32, (this + 0xAC) as u32);
+    call3_f64(FN_80097170, f64::from(read_f32(crate::platform::rel(0x80B3_0BA0))), this as u32, (this + 0xAC) as u32);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let target = platform::read_u16(W111_WING_YAW + side * 2) as u32;
-    let step = (platform::read_u32(W111_WING_TURN_STEP) << 2) as u16 as i16;
+    let target = platform::read_u16(W111_WING_YAW + side * 2) as i16 as i32 as u32;
+    let step = ((platform::read_u16(W111_WING_TURN_STEP) as i16 as i32) << 2) as i16;
     if call3(FN_8015F4F0, (this + 0x102) as u32, target, step as i32 as u32) != 0 {
         w111_switch_state(this, crate::platform::rel(W111_STATE_80B76DE8));
     }
@@ -635,7 +635,7 @@ pub unsafe fn fn_80adf030(this: usize, other: usize) {
 pub unsafe fn fn_80adf160(this: usize, _contact: u32, record: usize) -> u32 {
     if platform::read_u32(this + 0x490) == 0 {
         let owner = platform::read_u32(record + 4) as usize;
-        let slow = read_f32(owner + 0xE8) < read_f32(crate::platform::rel(W111_WING_ZERO));
+        let slow = !(read_f32(owner + 0xE8) >= read_f32(crate::platform::rel(W111_WING_ZERO)));
         platform::write_u8(this + 0x480, if slow { 1 } else { 0 });
         platform::write_u32(this + 0x8E0, 0);
 

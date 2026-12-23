@@ -1,0 +1,12 @@
+{
+  "name": "RootShellNode_c",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "frame",
+      "note": "read in fn_80ae1cc0 and passed to the getNodeWorldMtx call (0x80168180) as the frame value"
+    }
+  ]
+}

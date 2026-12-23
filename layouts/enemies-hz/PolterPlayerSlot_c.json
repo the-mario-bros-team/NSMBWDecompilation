@@ -1,0 +1,13 @@
+{
+  "name": "PolterPlayerSlot_c",
+  "size": 944,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "note": "zero test in fn_80ae3ed0; a zero value makes the owner null"
+    }
+  ]
+}
