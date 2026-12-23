@@ -10765,9 +10765,9 @@ pub unsafe fn d_ac_py_get_cc_bounds(object: usize, out: usize) {
     let stretch = (read_f32(R2_5914_FOUR) + crate::game::layouts::DaPlBase::at(object as usize).unk_1030())
         * read_f32(R2_591C_HALF);
     platform::write_u32(out, platform::read_u32(R2_5928_ZERO));
-    platform::write_u32(out + 8, height);
-    write_f32(out + 4, stretch);
-    write_f32(out + 0xC, stretch);
+    crate::game::layouts::AgCcBounds::at(out).set_unk_8(height);
+    crate::game::layouts::AgCcBounds::at(out).set_unk_4(stretch);
+    crate::game::layouts::AgCcBounds::at(out).set_unk_c(stretch);
 }
 
 /// Applies the colour record built by [`d_ac_py_get_cc_bounds`] and tags the state.

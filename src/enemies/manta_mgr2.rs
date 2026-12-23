@@ -568,11 +568,11 @@ pub unsafe fn manta_mgr2_collect_matching_specs_806f2710(this: usize) {
     let mut index = 0i32;
     let mut spec = specs;
     while index < count {
-        if platform::read_u16(spec) == 0xE0 && (platform::read_u32(spec + 8) & 0xF) == mask {
+        if crate::game::layouts::AgStageSpawnEntry::at(spec).id() == 0xE0 && (crate::game::layouts::AgStageSpawnEntry::at(spec).params() & 0xF) == mask {
             let slot = (mgr2.unk_3d8() as u32);
-            let x = (origin_x + platform::read_u16(spec + 2) as i32) as f32;
-            let y = (origin_y - platform::read_u16(spec + 4) as i32) as f32;
-            let base = if platform::read_u8(spec + 0xD) != 0 {
+            let x = (origin_x + crate::game::layouts::AgStageSpawnEntry::at(spec).x() as i32) as f32;
+            let y = (origin_y - crate::game::layouts::AgStageSpawnEntry::at(spec).y() as i32) as f32;
+            let base = if crate::game::layouts::AgStageSpawnEntry::at(spec).unk_d() != 0 {
                 -1800.0f32
             } else {
                 1500.0f32
@@ -586,7 +586,7 @@ pub unsafe fn manta_mgr2_collect_matching_specs_806f2710(this: usize) {
                 MantaRecord::at(record).set_x(x);
                 MantaRecord::at(record).set_y(y);
                 MantaRecord::at(record).set_z(z);
-                MantaRecord::at(record).set_word(platform::read_u32(spec + 8));
+                MantaRecord::at(record).set_word(crate::game::layouts::AgStageSpawnEntry::at(spec).params());
                 mgr2.set_unk_3d8((slot + 1) as i32);
             }
         }

@@ -26139,6 +26139,25 @@ impl AgBreathSlot {
     #[inline] pub unsafe fn set_unk_124(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_124, v) }
 }
 
+/// `agCcBounds_c`
+#[derive(Clone, Copy)]
+pub struct AgCcBounds { pub addr: u32 }
+impl AgCcBounds {
+    pub const SIZE: usize = 0x10;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
+    pub const OFFSET_UNK_C: usize = 0xc;
+    #[inline] pub unsafe fn unk_c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_C) }
+    #[inline] pub unsafe fn set_unk_c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_C, v) }
+}
+
 /// `agCcDescSource_c`
 #[derive(Clone, Copy)]
 pub struct AgCcDescSource { pub addr: u32 }
@@ -26673,6 +26692,31 @@ impl AgSpinHolder {
     pub const OFFSET_UNK_1C: usize = 0x1c;
     #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
     #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
+/// `agStageSpawnEntry_c`
+#[derive(Clone, Copy)]
+pub struct AgStageSpawnEntry { pub addr: u32 }
+impl AgStageSpawnEntry {
+    pub const SIZE: usize = 0x10;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_ID: usize = 0x0;
+    #[inline] pub unsafe fn id(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ID) }
+    #[inline] pub unsafe fn set_id(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ID, v) }
+    pub const OFFSET_X: usize = 0x2;
+    #[inline] pub unsafe fn x(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_Y, v) }
+    pub const OFFSET_PARAMS: usize = 0x8;
+    #[inline] pub unsafe fn params(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PARAMS) }
+    #[inline] pub unsafe fn set_params(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PARAMS, v) }
+    pub const OFFSET_UNK_D: usize = 0xd;
+    #[inline] pub unsafe fn unk_d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_D) }
+    #[inline] pub unsafe fn set_unk_d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_D, v) }
 }
 
 /// `agStateDesc_c`
@@ -222992,6 +223036,14 @@ mod tests {
     }
 
     #[test]
+    fn ag_cc_bounds_c_layout() {
+        assert_eq!(AgCcBounds::SIZE, 0x10);
+        assert_eq!(AgCcBounds::OFFSET_UNK_4, 0x4);
+        assert_eq!(AgCcBounds::OFFSET_UNK_8, 0x8);
+        assert_eq!(AgCcBounds::OFFSET_UNK_C, 0xc);
+    }
+
+    #[test]
     fn ag_cc_desc_source_c_layout() {
         assert_eq!(AgCcDescSource::OFFSET_UNK_4, 0x4);
         assert_eq!(AgCcDescSource::OFFSET_UNK_8, 0x8);
@@ -223189,6 +223241,16 @@ mod tests {
     #[test]
     fn ag_spin_holder_c_layout() {
         assert_eq!(AgSpinHolder::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn ag_stage_spawn_entry_c_layout() {
+        assert_eq!(AgStageSpawnEntry::SIZE, 0x10);
+        assert_eq!(AgStageSpawnEntry::OFFSET_ID, 0x0);
+        assert_eq!(AgStageSpawnEntry::OFFSET_X, 0x2);
+        assert_eq!(AgStageSpawnEntry::OFFSET_Y, 0x4);
+        assert_eq!(AgStageSpawnEntry::OFFSET_PARAMS, 0x8);
+        assert_eq!(AgStageSpawnEntry::OFFSET_UNK_D, 0xd);
     }
 
     #[test]

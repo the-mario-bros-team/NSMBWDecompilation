@@ -6490,14 +6490,14 @@ pub unsafe fn sample_node_position_8079bb60(out: usize, _unused: u32, node: u32)
         scene,
         node
     );
-    platform::write_f32(out, position[0]);
-    platform::write_f32(out + 0x04, position[1]);
-    platform::write_f32(out + 0x08, position[2]);
+    crate::game::layouts::Vec3 { addr: out as u32 }.set_x(position[0]);
+    crate::game::layouts::Vec3 { addr: out as u32 }.set_y(position[1]);
+    crate::game::layouts::Vec3 { addr: out as u32 }.set_z(position[2]);
     let table = scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394;
     if abi_call3!(0x800F_57A0, table, node, 0x800) != 0 {
         platform::write_f32(
             out + 0x04,
-            platform::read_f32(out + 0x04) + platform::read_f32(crate::platform::rel(0x807D_0164)),
+            crate::game::layouts::Vec3 { addr: out as u32 }.y() + platform::read_f32(crate::platform::rel(0x807D_0164)),
         );
     }
 }
