@@ -20602,6 +20602,18 @@ impl DaEnSyncroBarnar {
     #[inline] pub unsafe fn set_unk_ae0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AE0, v) }
 }
 
+/// `daEnTarzanrope_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnTarzanrope { pub addr: u32 }
+impl DaEnTarzanrope {
+    pub const SIZE: usize = 0x528;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
 /// `daEnTeresa_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnTeresa { pub addr: u32 }
@@ -123394,6 +123406,11 @@ mod tests {
         assert_eq!(DaEnSyncroBarnar::OFFSET_RECORD_ID, 0x9b4);
         assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_9B8, 0x9b8);
         assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_AE0, 0xae0);
+    }
+
+    #[test]
+    fn da_en_tarzanrope_c_layout() {
+        assert_eq!(DaEnTarzanrope::SIZE, 0x528);
     }
 
     #[test]

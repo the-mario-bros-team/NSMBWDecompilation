@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+
+/// Class vtable stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B6_7CB0;
 
 
 /// Allocates and constructs the `0x528`-byte object of the bucket tail.
@@ -31,10 +35,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, the initialiser and the vtable are literal.
 pub unsafe fn da_en_tarzanrope_c_class_init() -> usize {
-    let object = call1(FN_801628C0, 0x528) as usize;
+    let object = call1(F_BASE_NW, 0x528) as usize;
     if object != 0 {
-        call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B67CB0));
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
     }
     object
 }
