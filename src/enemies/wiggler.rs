@@ -2,8 +2,8 @@
 //! The actor is derived from dEn_c (layouts/actor/dEn_c.json); its first segment is stored inline at the segment chain root and the other segments are allocated 0x278-byte objects linked through their next pointer.
 //! States, in registration order: Walk, Angry, Dush, Down, Recover, DieFall (register_hanachan_states).
 //! Walk (da_en_hanachan_execute_state_walk) and Dush (da_en_hanachan_execute_state_dush) are per-frame heading and ground updates; Angry, Down and Recover (da_en_hanachan_execute_state_angry, da_en_hanachan_execute_state_down, da_en_hanachan_execute_state_recover) are timed phase sequences over the segments.
-//! Construction starts at da_en_hanachan_post_draw; the segment chain is built by fn_80a707e0, and the render list by fn_80a70770.
-//! Start with da_en_hanachan_post_draw and register_hanachan_states, then the state update functions.
+//! Construction starts at da_en_hanachan_c_class_init; the segment chain is built by fn_80a707e0, and the render list by fn_80a70770.
+//! Start with da_en_hanachan_c_class_init and register_hanachan_states, then the state update functions.
 
 #![allow(unused_imports)]
 
@@ -738,7 +738,7 @@ pub unsafe fn register_hanachan_states() {
 /// # Confidence
 /// high - size, vtable stores and every field initialiser are explicit; the
 /// class label is `// inferred:` from the shared chain layout.
-pub unsafe fn da_en_hanachan_post_draw() -> usize {
+pub unsafe fn da_en_hanachan_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x988) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
@@ -1166,7 +1166,7 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
 /// # Confidence
 /// medium - every call and store is explicit; the counter's gameplay meaning
 /// is `// inferred:` as a per-body bounce cooldown.
-pub unsafe fn fn_80a713b0(actor: usize, _unused: u32, collision: usize) -> u32 {
+pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, collision: usize) -> u32 {
     let multi = DActorMultiState::at(actor);
     let other = platform::read_u32(collision + 4) as usize;
 
@@ -1385,7 +1385,7 @@ pub unsafe fn fn_80a719a0(actor: usize) {
 ///
 /// # Confidence
 /// high - three stores and two calls, byte for byte with the table's use.
-pub unsafe fn da_en_hanachan_create_80a72eb0(state: u32, mode: i32) -> u32 {
+pub unsafe fn s_f_state_id_da_en_hanachan_destruct(state: u32, mode: i32) -> u32 {
     if state != 0 {
         call2(S_STATE_ID_DT, state, 0);
         if mode > 0 {
@@ -1416,8 +1416,8 @@ pub unsafe fn da_en_hanachan_create_80a72eb0(state: u32, mode: i32) -> u32 {
 /// `state` must either be `0` or a live state object.
 ///
 /// # Confidence
-/// high - identical body to [`da_en_hanachan_create_80a72eb0`].
-pub unsafe fn da_en_hanachan_create_80a72f10(state: u32, mode: i32) -> u32 {
+/// high - identical body to [`s_f_state_id_da_en_hanachan_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_hanachan_destruct(state: u32, mode: i32) -> u32 {
     if state != 0 {
         call2(S_STATE_ID_DT, state, 0);
         if mode > 0 {
@@ -1513,7 +1513,7 @@ pub unsafe fn fn_80a73060(actor: usize) -> usize {
 /// high - the two `strrchr`/`strcmp` shapes match the helpers already named in
 /// this file. `// observed:` the second `strrchr` result is used unchecked,
 /// so a name without `:` compares from address `1`; the Rust keeps that.
-pub unsafe fn da_en_hanachan_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_hanachan_is_same_name(object: usize, name: usize) -> bool {
     let mut candidate = name;
     let colon = call2(STRRCHR, candidate as u32, 0x3A);
     if colon != 0 {
@@ -1547,7 +1547,7 @@ pub unsafe fn da_en_hanachan_post_delete(object: usize, name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn da_en_hanachan_draw(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_hanachan_execute_state(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
@@ -1573,7 +1573,7 @@ pub unsafe fn da_en_hanachan_draw(state: u32, object: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn da_en_hanachan_pre_draw(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_hanachan_finalize_state(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

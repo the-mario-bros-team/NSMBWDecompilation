@@ -1,5 +1,5 @@
 //! Koopa Troopa actor, class daEnNoko_c (model g3d/nokonokoA.brres, with a shell variant).
-//! Spawn: da_en_noko_create_80acf800 allocates and constructs the actor; da_en_noko_create_80acf950 is the spawn initializer (variant from the spawn word); fn_80acfc20 binds the model and animations.
+//! Spawn: da_en_noko_c_class_init allocates and constructs the actor; da_en_noko_create_80acf950 is the spawn initializer (variant from the spawn word); fn_80acfc20 binds the model and animations.
 //! Controller states (names in the shared state table): Walk 0x80B763B0, Turn 0x80B763F0, WindTurn 0x80B76430, BgmDance 0x80B764B0, BgmDanceEd 0x80B764F0. Entry states without names: BlockAppear and SpitOut_Ready.
 //! Per-frame code: walk da_en_noko_execute_state_walk, turn da_en_noko_execute_state_turn, wind turn da_en_noko_execute_state_wind_turn, BGM dance da_en_noko_execute_state_bgm_dance, BGM dance end da_en_noko_execute_state_bgm_dance_ed; draw hook da_en_noko_draw_80ad0070.
 //! Start reading at da_en_noko_initialize_state_walk (walk entry), then da_en_noko_execute_state_walk (walk step).
@@ -1471,7 +1471,7 @@ pub unsafe fn fn_80ad1df0(this: usize) {
 /// # Confidence
 /// high - the null guard, the base-destructor call and the flag test are
 /// literal.
-pub unsafe fn da_en_noko_create_80ad2660(this: usize, flags: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_noko_destruct(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if flags > 0 {
@@ -1500,7 +1500,7 @@ pub unsafe fn da_en_noko_create_80ad2660(this: usize, flags: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical statement sequence to `0x80AD2660`.
-pub unsafe fn da_en_noko_create_80ad26c0(this: usize, flags: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_noko_destruct(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if flags > 0 {
@@ -1610,7 +1610,7 @@ pub unsafe fn fn_80ad2820(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - flow is explicit; the string-helper identities are inferred.
-pub unsafe fn da_en_noko_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_noko_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -1646,7 +1646,7 @@ pub unsafe fn da_en_noko_post_delete(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the `(second, second, first)` reshuffle is literal; neither the
 /// target's role nor the meaning of the two words is established.
-pub unsafe fn da_en_noko_draw_80ad29c0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_noko_execute_state(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -1669,7 +1669,7 @@ pub unsafe fn da_en_noko_draw_80ad29c0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// low - identical literal reshuffle; target role unknown.
-pub unsafe fn da_en_noko_pre_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_noko_finalize_state(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -1746,7 +1746,7 @@ pub unsafe fn fn_80ad0960(this: usize) {
 /// high - the allocation size, all sixteen stores, the three holder builders
 /// and the single slot dispatch are literal; the base constructor receives the
 /// still-live `r3`, which Ghidra prints as a zero-argument call.
-pub unsafe fn da_en_noko_create_80acf800() -> usize {
+pub unsafe fn da_en_noko_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0xA18) as usize;
     if actor == 0 {
         return 0;
@@ -1809,7 +1809,7 @@ pub unsafe fn da_en_noko_create_80acf800() -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the single call are the whole body.
-pub unsafe fn da_en_noko_create_80acf910(this: u32, flag: i32) -> u32 {
+pub unsafe fn fn_80acf910(this: u32, flag: i32) -> u32 {
     if this != 0 && flag > 0 {
         let _ = call1(DL, this);
     }

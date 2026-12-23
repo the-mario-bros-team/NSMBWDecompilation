@@ -296,7 +296,7 @@ pub unsafe fn fn_80790be0(this: usize) {
 /// # Confidence
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role (animation reset) is inferred.
-pub unsafe fn fn_80790cb0(this: usize) {
+pub unsafe fn d_mode_select_initialize_state_exit_anime_end_wait(this: usize) {
     let jugem = DaWmJugem::at(this);
     platform::call1(0x800F_84C0, this as u32);
     jugem.set_unk_6c8(1);

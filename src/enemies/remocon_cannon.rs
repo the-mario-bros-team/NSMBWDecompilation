@@ -1,7 +1,7 @@
 //! daEnRemoconCannon_c: the Remocon cannon (model MG_remo_cannon), a cannon that players take over from a Dokan cannon and aim with the Remocon before it fires.
 //! Players queue in a four-slot list (slot_0..slot_3); the cannon waits, wakes, is controlled (aim), fires, ends the fire and recovers its rest angle.
 //! States (action_state 1..3 inside each): Wait, Waken, Control (aim), Fire, FireEnd, Recover.
-//! Start at da_en_remocon_cannon_execute_state_control (executeState_Control) and da_en_remocon_cannon_initialize_state_fire (initializeState_Fire); the constructor is da_en_remocon_cannon_c_class_init and the model build is da_en_remocon_cannon_create_model.
+//! Start at da_en_remocon_cannon_execute_state_control (executeState_Control) and da_en_remocon_cannon_initialize_state_fire (initializeState_Fire); the constructor is da_en_remocon_cannon_c_class_init_80af20f0 and the model build is da_en_remocon_cannon_create_model.
 //! Sub-objects: the guide (RemoconGuide_c at +0x7BC, guide_wait and guide_st clips) and two effect parts (RemoconPart_c at +0x8FC).
 
 #![allow(unused_imports)]
@@ -1965,7 +1965,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u3
 ///
 /// # Confidence
 /// high - the guard, the comma-operator order and both calls are literal.
-pub unsafe fn da_en_remocon_cannon_create_80af4bf0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_remocon_cannon_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1996,7 +1996,7 @@ pub unsafe fn da_en_remocon_cannon_create_80af4bf0(state: usize, mode: i32) -> u
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_remocon_cannon_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_remocon_cannon_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -2022,7 +2022,7 @@ pub unsafe fn da_en_remocon_cannon_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_remocon_cannon_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_remocon_cannon_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -2051,7 +2051,7 @@ pub unsafe fn da_en_remocon_cannon_pre_draw(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - every allocation, initialiser and vtable store is literal.
-pub unsafe fn da_en_remocon_cannon_c_class_init() -> usize {
+pub unsafe fn da_en_remocon_cannon_c_class_init_80af20f0() -> usize {
     let this = call1(F_BASE_NW, 0xB60) as usize;
     if this != 0 {
         call1(D_EN_CT, this as u32);

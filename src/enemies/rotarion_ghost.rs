@@ -115,7 +115,7 @@ pub unsafe fn register_rotarion_ghost_states() {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated tables.
-pub unsafe fn fn_80af7630(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_rotarion_ghost_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -146,7 +146,7 @@ pub unsafe fn fn_80af7630(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80af7750(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_rotarion_ghost_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -172,7 +172,7 @@ pub unsafe fn fn_80af7750(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80af7780(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_rotarion_ghost_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -1,5 +1,5 @@
 //! daEnHnswich_c: the switch enemy in src/enemies/hnswich.rs, built from the Wm_ko_switch model (variant 4) or the Wm_ob_switch model (other variants).
-//! Characters that touch it set its contact latch and per-character flags through the contact handlers fn_80a77540, da_en_hnswich_pre_create and da_en_hnswich_create_80a77760.
+//! Characters that touch it set its contact latch and per-character flags through the contact handlers fn_80a77540, fn_80a77680 and fn_80a77760.
 //! States: Wait, PushReserve, PushOn (cue and course command), PushWait (press input), MvOff (move-off with exit timer), DelWait, TimerDel and Del.
 //! Start at da_en_hnswich_execute_state_push_on (the pushed-on step) and da_en_hnswich_execute_state_mv_off (the move-off step); the model build is fn_80a78000 and the setup is fn_80a771d0.
 
@@ -1349,7 +1349,7 @@ pub unsafe fn fn_80a77420(actor: usize, upper: i32) {
 /// # Confidence
 /// high - every branch, store and virtual slot is explicit; the sibling
 /// [`fn_80a77540`] corroborates the field meanings.
-pub unsafe fn da_en_hnswich_pre_create(actor: usize, other: usize) {
+pub unsafe fn fn_80a77680(actor: usize, other: usize) {
     let sw = DaEnHnswich::at(actor);
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
@@ -1403,7 +1403,7 @@ pub unsafe fn da_en_hnswich_pre_create(actor: usize, other: usize) {
 /// # Confidence
 /// high - the record indirection and all three paths are explicit; only the
 /// collision-record role is `// inferred:` from the `+4` actor pointer.
-pub unsafe fn da_en_hnswich_create_80a77760(owner: usize, other: usize) {
+pub unsafe fn fn_80a77760(owner: usize, other: usize) {
     let actor = platform::read_u32(owner + 4) as usize;
     let toucher = FBase::at(other).params() as usize;
     let state = DActor::at(toucher).kind();
@@ -1453,8 +1453,8 @@ pub unsafe fn da_en_hnswich_create_80a77760(owner: usize, other: usize) {
 /// `state` must be a live `fState` record.
 ///
 /// # Confidence
-/// high - byte-for-byte the same flow as [`da_en_himan_bros_create_80a76090`].
-pub unsafe fn da_en_hnswich_create_80a792e0(state: usize, mode: u32) -> usize {
+/// high - byte-for-byte the same flow as [`s_f_state_id_da_en_himan_bros_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_hnswich_destruct(state: usize, mode: u32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if (mode as i32) > 0 {
@@ -1479,13 +1479,13 @@ pub unsafe fn da_en_hnswich_create_80a792e0(state: usize, mode: u32) -> usize {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_himan_bros_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_himan_bros_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn da_en_hnswich_draw(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_hnswich_execute_state(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
@@ -1505,13 +1505,13 @@ pub unsafe fn da_en_hnswich_draw(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_hnswich_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_hnswich_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn da_en_hnswich_pre_draw(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_hnswich_finalize_state(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

@@ -908,7 +908,7 @@ pub unsafe fn fn_80a99d30(actor: usize, free: i32) -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`da_en_jugem_body_create_80a959a0`].
+/// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
 pub unsafe fn s_f_state_id_da_en_jump_puku_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
@@ -1069,7 +1069,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jump_puku_super_id(node: usize) -> usiz
 /// Compares the part of an object name after the last `:` with a supplied
 /// name.
 ///
-/// Same body as [`da_en_jugem_body_post_delete`], using `0x802E1C40` for `strchr` and
+/// Same body as [`s_f_state_id_da_en_jugem_body_is_same_name`], using `0x802E1C40` for `strchr` and
 /// `0x802E1AB4` for the compare.
 ///
 /// # Original
@@ -1143,7 +1143,7 @@ pub unsafe fn s_f_state_id_da_en_jump_puku_is_same_name(object: usize, name: usi
 /// # Confidence
 /// medium - every call and index is literal; the three arguments are the
 /// incoming `r3`/`r4`/`r5` and the two float constants' width is inferred.
-pub unsafe fn fn_80a98950(actor: usize, contact: usize, event: usize) -> u32 {
+pub unsafe fn da_en_jump_puku_hit_callback_hip_attk(actor: usize, contact: usize, event: usize) -> u32 {
     let contact_rec = JumpPukuContact::at(contact);
     let ev = JumpPukuEvent::at(event);
     let attacker = ev.attacker() as usize;

@@ -369,7 +369,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_bounce_ball_super_id(object: usize) -> 
 ///
 /// Both strings are trimmed at their first `:`, the object name comes from its
 /// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
-/// [`s_f_state_id_da_en_bomhei_is_same_name`] and [`da_en_bubble_post_delete`].
+/// [`s_f_state_id_da_en_bomhei_is_same_name`] and [`s_f_state_id_da_en_bubble_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2d1b0` at `0x80A2D1B0` (136 bytes)

@@ -1,8 +1,8 @@
 //! daManta_c: the manjirou lift, a platform that carries players on two wheels.
 //! Its per-state functions are executeState_Fly_Rise (da_manta_execute_state_fly_rise), executeState_Fly_Wait (da_manta_execute_state_fly_wait) and executeState_Fly_Fall (da_manta_execute_state_fly_fall), entered through da_manta_initialize_state_fly_rise.
-//! Construction runs da_manta_c_class_init (vtables, model tables, wheel records); the placement callback da_manta_create_806f0140 then loads the BRRES through fn_806f03e0.
+//! Construction runs da_manta_c_class_init_806efef0 (vtables, model tables, wheel records); the placement callback da_manta_create_806f0140 then loads the BRRES through fn_806f03e0.
 //! Per frame, fn_806f0db0 handles the player contact timers, fn_806f0f20 projects the panes, and fn_806f1170 turns wheel travel into yaw deltas.
-//! Start reading at da_manta_c_class_init and da_manta_create_806f0140.
+//! Start reading at da_manta_c_class_init_806efef0 and da_manta_create_806f0140.
 
 #![allow(unused_imports)]
 
@@ -245,7 +245,7 @@ pub unsafe fn da_manta_initialize_state_fly_rise(this: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtables and table geometries are explicit.
-pub unsafe fn da_manta_c_class_init() -> usize {
+pub unsafe fn da_manta_c_class_init_806efef0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x968) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -329,7 +329,7 @@ pub unsafe fn da_manta_c_class_init() -> usize {
 /// records at `+0x610`/`+0x66C`, and posts the state change at the end.
 ///
 /// # Safety
-/// `actor` must be a live object built by [`da_manta_c_class_init`]; the player table at
+/// `actor` must be a live object built by [`da_manta_c_class_init_806efef0`]; the player table at
 /// `0x8042A1C8` and the actor pointer at `0x80429E98` must be initialised.
 ///
 /// # Confidence
@@ -942,7 +942,7 @@ pub unsafe fn fn_806f1170(actor: usize) {
 /// # Confidence
 /// high - the null test, the unconditional first call and the signed
 /// `amount > 0` test are literal.
-pub unsafe fn da_manta_create_806f1b30(this: usize, amount: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_manta_destruct(this: usize, amount: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if amount > 0 {
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_806f0f20(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_manta_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_manta_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1279,6 +1279,6 @@ pub unsafe fn da_manta_draw(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_manta_pre_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_manta_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

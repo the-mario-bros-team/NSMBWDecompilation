@@ -877,7 +877,7 @@ pub unsafe fn fn_80ab5d30(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical to [`fn_80ab4fc0`].
-pub unsafe fn da_en_land_barrel_create_80ab6a50(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_land_barrel_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -907,7 +907,7 @@ pub unsafe fn da_en_land_barrel_create_80ab6a50(state: usize, mode: i32) -> usiz
 ///
 /// # Confidence
 /// medium - visible call exact, and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn da_en_land_barrel_draw(object: u32, state: u32) {
+pub unsafe fn s_f_state_id_da_en_land_barrel_execute_state(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
@@ -931,8 +931,8 @@ pub unsafe fn da_en_land_barrel_draw(object: u32, state: u32) {
 /// Same modelled `r12` convention as [`s_f_state_id_da_en_kuribo_execute_state`].
 ///
 /// # Confidence
-/// medium - byte-for-byte identical to [`da_en_land_barrel_draw`].
-pub unsafe fn da_en_land_barrel_pre_draw(object: u32, state: u32) {
+/// medium - byte-for-byte identical to [`s_f_state_id_da_en_land_barrel_execute_state`].
+pub unsafe fn s_f_state_id_da_en_land_barrel_finalize_state(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }

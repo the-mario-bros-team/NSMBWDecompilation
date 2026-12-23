@@ -225,7 +225,7 @@ pub unsafe fn da_wm_treasure_ship_calc_model(actor: usize) {
 /// `0x80100200` prints only two arguments here (the third is dropped by the
 /// export) and `0x80786180` is called by address because its float-spline
 /// body is deferred.
-pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
+pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let demo = DWmDemoActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -285,7 +285,7 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80786170_FUN_80786170.c`
 ///
 /// # Arguments
-/// * `actor` - event receiver from [`fn_80786000`]; the export prints no
+/// * `actor` - event receiver from [`d_file_select_vt_0x60`]; the export prints no
 ///   argument but the only caller passes the actor in `r3`.
 ///
 /// # Returns

@@ -65,7 +65,7 @@ pub unsafe fn fn_8074a390() -> usize {
 
 /// Destroys a state object and optionally releases its storage.
 ///
-/// Twin of [`da_waki_kokoopa_fire_create`] for the `0x3F8`-byte family: `0x8015F800` followed
+/// Twin of [`s_f_state_virtual_id_da_waki_kokoopa_fire_destruct`] for the `0x3F8`-byte family: `0x8015F800` followed
 /// by `0x802B9280` when `free` is positive.
 ///
 /// # Original
@@ -88,7 +88,7 @@ pub unsafe fn fn_8074a390() -> usize {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8074b1f0(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -170,7 +170,7 @@ pub unsafe fn fn_8074b390(object: usize) -> usize {
 /// medium - the call order and the two `':'` scans are literal; `0x802E1C40`
 /// is inferred to be `strchr` and `0x802E1AB4` `strcmp` from their use, without
 /// symbols in the REL.
-pub unsafe fn fn_8074b470(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_waki_koopa_fire_is_same_name(object: usize, name: usize) -> bool {
     let mut name = name;
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     if colon != 0 {
@@ -217,7 +217,7 @@ pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
     object
 }
 
-/// Twin of [`fn_8074bf30`] with a second, redundant null test.
+/// Twin of [`s_f_state_virtual_id_da_waki_parabom_destruct`] with a second, redundant null test.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b250` at `0x8074B250` (92 bytes)
@@ -225,19 +225,19 @@ pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8074b250_FUN_8074b250.c`
 ///
 /// # Arguments
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Returns
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Safety
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Confidence
-/// high - identical to [`fn_8074bf30`] plus a second `beq` on the same `cr0`
+/// high - identical to [`s_f_state_virtual_id_da_waki_parabom_destruct`] plus a second `beq` on the same `cr0`
 /// at `0x8074B274`, which can never be taken.
 pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
     if state != 0 {
@@ -355,7 +355,7 @@ pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074b530(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_koopa_fire_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -408,6 +408,6 @@ pub unsafe fn fn_8074b530(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074b560(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_koopa_fire_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

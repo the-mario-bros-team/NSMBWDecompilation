@@ -983,7 +983,7 @@ pub unsafe fn fn_80aaf470(actor: usize) -> u32 {
 /// `record` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80aae240`].
+/// high - identical to [`s_f_state_virtual_id_da_en_kild_destruct`].
 pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
     if record != 0 {
         call2(S_STATE_ID_DT, record as u32, 0);

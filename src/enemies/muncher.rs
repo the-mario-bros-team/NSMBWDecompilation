@@ -454,7 +454,7 @@ pub unsafe fn fn_80a1bd10(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the guard and both calls are literal and byte-identical to
 /// [`fn_80a1a9f0`].
-pub unsafe fn fn_80a1bf60(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_black_pakkun_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -484,12 +484,12 @@ pub unsafe fn fn_80a1bf60(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// low - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a1c080(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_black_pakkun_execute_state(state: u32, object: u32) {
     // observed: same modelled r12 this-adjust convention as s_f_state_id_da_en_birikyu_execute_state.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
-/// Second, byte-identical copy of [`fn_80a1c080`].
+/// Second, byte-identical copy of [`s_f_state_id_da_en_black_pakkun_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1c0b0` at `0x80A1C0B0` (48 bytes)
@@ -504,11 +504,11 @@ pub unsafe fn fn_80a1c080(state: u32, object: u32) {
 /// Tail-jumps through `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a1c080`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_black_pakkun_execute_state`].
 ///
 /// # Confidence
-/// low - body matches [`fn_80a1c080`] byte for byte.
-pub unsafe fn fn_80a1c0b0(state: u32, object: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a1c080.
+/// low - body matches [`s_f_state_id_da_en_black_pakkun_execute_state`] byte for byte.
+pub unsafe fn s_f_state_id_da_en_black_pakkun_finalize_state(state: u32, object: u32) {
+    // observed: same modelled r12 this-adjust convention as s_f_state_id_da_en_black_pakkun_execute_state.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

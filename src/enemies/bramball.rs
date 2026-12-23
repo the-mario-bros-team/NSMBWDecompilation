@@ -2304,7 +2304,7 @@ pub unsafe fn fn_80a7d040() -> u32 {
 /// State-destructor forwarder of the `daEnIcicle_c` block.
 ///
 /// Passes the state to the engine destructor `0x802DCBFC` with the object word
-/// duplicated. Byte-identical to [`da_en_himan_bros_pre_draw`] and the other 48-byte
+/// duplicated. Byte-identical to [`s_f_state_id_da_en_himan_bros_finalize_state`] and the other 48-byte
 /// forwarders of the file.
 ///
 /// # Original
@@ -2320,7 +2320,7 @@ pub unsafe fn fn_80a7d040() -> u32 {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_himan_bros_finalize_state`].
 ///
 /// # Confidence
 /// high - the three-argument forward is literal.
@@ -2347,7 +2347,7 @@ pub unsafe fn s_f_state_id_da_en_ibaramushi_execute_state(state: u32, object: u3
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_himan_bros_finalize_state`].
 ///
 /// # Confidence
 /// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].

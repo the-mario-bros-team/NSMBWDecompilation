@@ -60,8 +60,8 @@ pub unsafe fn da_en_syncro_barnar_execute_state_syncro(this: usize) {
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b091f0`].
-pub unsafe fn fn_80b0b450(this: usize, mode: i32) -> usize {
+/// high - identical to [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -71,7 +71,7 @@ pub unsafe fn fn_80b0b450(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80b0b450`].
+/// Second copy of [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0b4b0` at `0x80B0B4B0` (92 bytes)
@@ -86,13 +86,13 @@ pub unsafe fn fn_80b0b450(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80b0b450`].
+/// Same two calls as [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80b0b450`].
+/// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
 pub unsafe fn fn_80b0b4b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
@@ -212,7 +212,7 @@ pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn fn_80b0b6f0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_syncro_barnar_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(FN_802E1C40, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -312,14 +312,14 @@ pub unsafe fn fn_80b0b020(this: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0b7b0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_syncro_barnar_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second 48-byte state-destructor forwarder of the same run.
 ///
-/// Byte-for-byte the same body as [`fn_80b0b7b0`].
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_syncro_barnar_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0b7e0` at `0x80B0B7E0` (48 bytes)
@@ -334,13 +334,13 @@ pub unsafe fn fn_80b0b7b0(param_1: u32, param_2: u32) {
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80b0b7b0`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_syncro_barnar_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0b7e0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_syncro_barnar_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

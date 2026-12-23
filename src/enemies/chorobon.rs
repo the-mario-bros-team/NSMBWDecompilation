@@ -141,7 +141,7 @@ pub unsafe fn da_en_chorobon_initialize_state_move(this: usize) {
 
 /// First normaliser of the `0x80A35B10` state-descriptor skeleton.
 ///
-/// Same body as [`da_en_mecha_koopa_create_80ac4410`]: when `descriptor` is non-null its name/vtable
+/// Same body as [`s_f_state_id_da_en_mecha_koopa_destruct`]: when `descriptor` is non-null its name/vtable
 /// fields are reset through `0x8015F800`, and a positive `mode` additionally
 /// runs `0x802B9280` on it.
 ///
@@ -755,7 +755,7 @@ pub unsafe fn fn_80a35170(this: usize) {
 /// # Confidence
 /// high - both arms, every constant and both calls are literal; the small arm
 /// is `(0.5, -14.0)` and the large arm `(0.9, -25.2)`.
-pub unsafe fn fn_80a34f80(this: usize) -> u32 {
+pub unsafe fn da_en_chorobon_create_ice_actor(this: usize) -> u32 {
     let chorobon = DaEnChorobon::at(this);
     let fbase = FBase::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);

@@ -15552,7 +15552,7 @@ pub unsafe fn fn_8002e430() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e500() {}
+pub unsafe fn da_en_dpakkun_base_initialize_state_wait() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15568,7 +15568,7 @@ pub unsafe fn fn_8002e500() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e510() {}
+pub unsafe fn da_en_dpakkun_base_finalize_state_wait() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15584,7 +15584,7 @@ pub unsafe fn fn_8002e510() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e520() {}
+pub unsafe fn da_en_dpakkun_base_execute_state_wait() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15600,7 +15600,7 @@ pub unsafe fn fn_8002e520() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e530() {}
+pub unsafe fn da_en_dpakkun_base_initialize_state_appear() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15616,7 +15616,7 @@ pub unsafe fn fn_8002e530() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e540() {}
+pub unsafe fn da_en_dpakkun_base_finalize_state_appear() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15632,7 +15632,7 @@ pub unsafe fn fn_8002e540() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e550() {}
+pub unsafe fn da_en_dpakkun_base_execute_state_appear() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15648,7 +15648,7 @@ pub unsafe fn fn_8002e550() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e560() {}
+pub unsafe fn da_en_dpakkun_base_initialize_state_attack() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15664,7 +15664,7 @@ pub unsafe fn fn_8002e560() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e570() {}
+pub unsafe fn da_en_dpakkun_base_finalize_state_attack() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15680,7 +15680,7 @@ pub unsafe fn fn_8002e570() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e580() {}
+pub unsafe fn da_en_dpakkun_base_execute_state_attack() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15696,7 +15696,7 @@ pub unsafe fn fn_8002e580() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e590() {}
+pub unsafe fn da_en_dpakkun_base_initialize_state_disappear() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15712,7 +15712,7 @@ pub unsafe fn fn_8002e590() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e5a0() {}
+pub unsafe fn da_en_dpakkun_base_finalize_state_disappear() {}
 
 /// No-op vtable leaf: `bclr 20,0`.
 ///
@@ -15728,7 +15728,7 @@ pub unsafe fn fn_8002e5a0() {}
 ///
 /// # Confidence
 /// high - the `blr` encoding is literal.
-pub unsafe fn fn_8002e5b0() {}
+pub unsafe fn da_en_dpakkun_base_execute_state_disappear() {}
 
 // ===========================================================================
 // Wave 262, lane E (`_E262`): the first ten prologue-shaped bodies of the
@@ -22899,7 +22899,7 @@ pub unsafe fn fn_8003e530(this: usize) -> u32 {
 // While this lane was scanning, wave-265 lane C closed three more shared slots -
 // 185 (`0x80039790`, [`fn_80039790`]), 187 (`0x80038660`, [`fn_80038660`]) and
 // 188 (`0x8003BB30`, [`fn_8003bb30`]) - and the two empty stubs
-// `0x8003BBA0`/`0x8003BC70` ([`da_en_shell_finalize_state_wakeup`], [`fn_8003bc70`]) that slots 169 and
+// `0x8003BBA0`/`0x8003BC70` ([`da_en_shell_finalize_state_wakeup`], [`da_en_shell_finalize_state_wakeup_turn`]) that slots 169 and
 // 175 branch to. Those five bodies are **not** redefined here; the twelve
 // targets below are the ones still uncovered after that scan
 // (`work/wave265/a/scan_now.txt`: `uncovered=12/193`, `noncode=0`).
@@ -22959,7 +22959,7 @@ pub unsafe fn fn_8003e530(this: usize) -> u32 {
 ///   offset `+0x29C`).
 /// - observed: `li r0,1` (`0x38000001`), `stw r0,0x77C(r3)` (`0x9003077C`),
 ///   `b 0x8003BB40` (`0x4BFFC288`).
-/// - Callee: [`fn_8003bb40`], the 96-byte direction-probe reset.
+/// - Callee: [`da_en_shell_initialize_state_wakeup`], the 96-byte direction-probe reset.
 ///
 /// # Arguments
 /// - `this`: actor whose `+0x77C` state becomes `1`.
@@ -22971,7 +22971,7 @@ pub unsafe fn fn_8003e530(this: usize) -> u32 {
 /// One state store plus the callee's stores.
 ///
 /// # Safety
-/// `this + 0x77C` must be writable and [`fn_8003bb40`]'s contract must hold.
+/// `this + 0x77C` must be writable and [`da_en_shell_initialize_state_wakeup`]'s contract must hold.
 ///
 /// # Confidence
 /// high - all three words are literal and the branch displacement resolves
@@ -22979,7 +22979,7 @@ pub unsafe fn fn_8003e530(this: usize) -> u32 {
 pub unsafe fn fn_8003f8b0(this: usize) {
     let shell_actor = HudShellActor::at(this);
     shell_actor.set_unk_77c(1);
-    fn_8003bb40(this);
+    da_en_shell_initialize_state_wakeup(this);
 }
 
 /// Tail-branches to the empty stub at `0x8003BBA0`.
@@ -23041,7 +23041,7 @@ pub unsafe fn fn_8003fb00() {}
 /// - observed: the single word `0x4BFFC2E0`, i.e. `b 0x8003BC70`; the encoding
 ///   is the same as slot 169's because both displacements are `-0x3D20`.
 /// - observed: `0x8003BC70` is the four-byte `bclr 20,0` leaf
-///   [`fn_8003bc70`], also slot 175 of the `0x80305950` array (wave-265 lane C).
+///   [`da_en_shell_finalize_state_wakeup_turn`], also slot 175 of the `0x80305950` array (wave-265 lane C).
 ///
 /// # Arguments
 /// - `this`: receiver forwarded unchanged in `r3`; the stub ignores it.
@@ -23053,13 +23053,13 @@ pub unsafe fn fn_8003fb00() {}
 /// None.
 ///
 /// # Safety
-/// Same contract as [`fn_8003bc70`]: none.
+/// Same contract as [`da_en_shell_finalize_state_wakeup_turn`]: none.
 ///
 /// # Confidence
 /// high - the branch displacement resolves exactly to `0x8003BC70`.
 pub unsafe fn fn_8003f990(this: usize) {
     let _ = this;
-    fn_8003bc70();
+    da_en_shell_finalize_state_wakeup_turn();
 }
 
 /// Answers whether the `+0x7C4` byte is zero.
@@ -24079,7 +24079,7 @@ pub unsafe fn fn_80031ab0(this: usize, other: usize) -> u32 {
 pub(crate) const FN_80072CB0_E264: usize = 0x8007_2CB0;
 
 /// `r2 - 0x7A20` (`0x8042B660`): `f32 -4.0`, the `+0xF8` value written by
-/// [`fn_8003bb40`].
+/// [`da_en_shell_initialize_state_wakeup`].
 pub(crate) const F32_SDA2_7A20_E264: usize = SDA2_BASE - 0x7A20;
 
 /// `r2 - 0x7A3C` (`0x8042B644`): `f32 1.4`, the `+0xEC` speed written by
@@ -24316,7 +24316,7 @@ pub unsafe fn fn_8003aeb0(this: usize) {
 /// # Confidence
 /// high - the probe operands, both flag offsets, the `-4.0f` constant and all
 /// stores are literal.
-pub unsafe fn fn_8003bb40(this: usize) {
+pub unsafe fn da_en_shell_initialize_state_wakeup(this: usize) {
     let shell_actor = HudShellActor::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -25308,7 +25308,7 @@ pub unsafe fn fn_80161d80() -> u32 {
 /// - Ghidra: none - no row/export for `0x8003BBA0`.
 /// - Extent: `0x8003BBA0..0x8003BBA4` (4 bytes); twelve zero bytes follow and
 ///   the next body starts at `0x8003BBB0` ([`da_en_shell_execute_state_wakeup`]). The preceding
-///   body ends at this address: [`fn_8003bb40`]'s `bclr` is at `0x8003BB9C`.
+///   body ends at this address: [`da_en_shell_initialize_state_wakeup`]'s `bclr` is at `0x8003BB9C`.
 /// - Table: slot 169 of the `0x80305950` method array (word `0x80305BFC`,
 ///   offset `+0x2A4`).
 /// - Evidence: the single word `0x4E800020` (`bclr 20,0`).
@@ -25355,7 +25355,7 @@ pub unsafe fn fn_8003bd50() {}
 ///
 /// # Confidence
 /// high - the `bclr` encoding is literal.
-pub unsafe fn fn_8003bc70() {}
+pub unsafe fn da_en_shell_finalize_state_wakeup_turn() {}
 
 /// Empty vtable leaf: `bclr 20,0`.
 ///
@@ -25503,7 +25503,7 @@ pub unsafe fn fn_80038660() {}
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x8003BB30`.
 /// - Extent: `0x8003BB30..0x8003BB34` (4 bytes); twelve zero bytes follow and
-///   the next body starts at `0x8003BB40` ([`fn_8003bb40`]).
+///   the next body starts at `0x8003BB40` ([`da_en_shell_initialize_state_wakeup`]).
 /// - Table: slot 188 of the `0x80305950` method array (word `0x80305C48`,
 ///   offset `+0x2F0`).
 /// - Evidence: the single word `0x4E800020` (`bclr 20,0`).
@@ -30365,7 +30365,7 @@ pub unsafe fn fn_800307a0() {}
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80030870`.
 /// - Extent: `0x80030870..0x80030874` (4 bytes); three zero words follow, then
-///   the slot-163 leaf [`fn_80030880`] at `0x80030880`. The preceding body ends
+///   the slot-163 leaf [`da_en_jimen_pakkun_base_finalize_state_attack`] at `0x80030880`. The preceding body ends
 ///   at `0x80030864`, two zero words before this leaf.
 /// - Table: slot 161 of `0x80304494` (header `0x8030448C`; word `0x80304718`,
 ///   offset `+0x284`).
@@ -30376,7 +30376,7 @@ pub unsafe fn fn_800307a0() {}
 ///
 /// # Confidence
 /// high - the `bclr` encoding is literal.
-pub unsafe fn fn_80030870() {}
+pub unsafe fn da_en_jimen_pakkun_base_initialize_state_attack() {}
 
 /// Empty virtual hook: `bclr 20,0`.
 ///
@@ -30393,14 +30393,14 @@ pub unsafe fn fn_80030870() {}
 ///
 /// # Confidence
 /// high - the `bclr` encoding is literal.
-pub unsafe fn fn_80030890() {}
+pub unsafe fn da_en_jimen_pakkun_base_execute_state_attack() {}
 
 /// Empty virtual hook: `bclr 20,0`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80030880`.
 /// - Extent: `0x80030880..0x80030884` (4 bytes); three zero words follow, then
-///   the slot-162 leaf [`fn_80030890`] at `0x80030890`.
+///   the slot-162 leaf [`da_en_jimen_pakkun_base_execute_state_attack`] at `0x80030890`.
 /// - Table: slot 163 of `0x80304494` (header `0x8030448C`; word `0x80304720`,
 ///   offset `+0x28C`).
 /// - observed: the single word `0x4E800020`, i.e. `bclr 20,0` (`blr`).
@@ -30410,7 +30410,7 @@ pub unsafe fn fn_80030890() {}
 ///
 /// # Confidence
 /// high - the `bclr` encoding is literal.
-pub unsafe fn fn_80030880() {}
+pub unsafe fn da_en_jimen_pakkun_base_finalize_state_attack() {}
 
 /// Empty virtual hook: `bclr 20,0`.
 ///
@@ -31671,7 +31671,7 @@ pub unsafe fn fn_800359d0() {}
 //   constructors, `0x80659460`, `0x806EF6A0` and `0x8073B5C0` (already
 //   translated in [`crate::game::bases`] as [`crate::game::bases::da_boomerang_c_class_init`],
 //   [`crate::game::bases::da_manhole_c_class_init`] and
-//   [`crate::game::bases::da_spana_c_class_init`]). Each stores `0x803017D0` and then
+//   [`crate::game::bases::da_spana_c_class_init_8073b5c0`]). Each stores `0x803017D0` and then
 //   overwrites it with its own derived REL vtable (`0x807E6698` /
 //   `0x807FEB08` / `0x8080E900`), so `0x803017D0` is the shared base vtable.
 // * Class identity: the four state descriptors in the same data block above

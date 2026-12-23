@@ -1,6 +1,6 @@
 //! daEnWaterPakkun_c: the water Pakkun (Wm_en_pakkun), a piranha plant that rises out of the water toward a target above it, bobs in place and sweats.
 //! States (from the scan's state tables): FooRise, FooRise_End, FooFall, FooFall_End, Hurry, DieFall.
-//! Start at da_en_water_pakkun_execute_state_foo_rise (FooRise frame) and da_en_water_pakkun_execute_state_foo_fall (FooFall frame). The constructor is da_en_water_pakkun_create_80b22ba0; the model and animation bind is fn_80b22e00.
+//! Start at da_en_water_pakkun_execute_state_foo_rise (FooRise frame) and da_en_water_pakkun_execute_state_foo_fall (FooFall frame). The constructor is da_en_water_pakkun_c_class_init; the model and animation bind is fn_80b22e00.
 //! The bob is fn_80b23480; the clip rebind shared by the states is fn_80b23890; the target name test is fn_80b23720.
 
 #![allow(unused_imports)]
@@ -442,7 +442,7 @@ pub unsafe fn da_en_water_pakkun_initialize_state_die_fall(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn da_en_water_pakkun_create_80b247b0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_water_pakkun_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -470,8 +470,8 @@ pub unsafe fn da_en_water_pakkun_create_80b247b0(state: usize, mode: i32) -> usi
 /// `state` must be null or a live object of this class.
 ///
 /// # Confidence
-/// high - the body is the same literal guard/call pair as [`da_en_water_pakkun_create_80b247b0`].
-pub unsafe fn da_en_water_pakkun_create_80b24810(state: usize, mode: i32) -> usize {
+/// high - the body is the same literal guard/call pair as [`s_f_state_id_da_en_water_pakkun_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_water_pakkun_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -568,7 +568,7 @@ pub unsafe fn fn_80b24960(object: usize) -> usize {
 /// # Confidence
 /// medium - the shape is literal; the two `main.dol` callees are named only by
 /// their role.
-pub unsafe fn da_en_water_pakkun_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_water_pakkun_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -601,7 +601,7 @@ pub unsafe fn da_en_water_pakkun_post_delete(object: usize, name: usize) -> bool
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn da_en_water_pakkun_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_water_pakkun_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -625,8 +625,8 @@ pub unsafe fn da_en_water_pakkun_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`da_en_water_pakkun_draw`]; only the address differs.
-pub unsafe fn da_en_water_pakkun_pre_draw(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_water_pakkun_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_water_pakkun_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -776,7 +776,7 @@ pub unsafe fn fn_80b23610(actor: usize) {
 /// # Confidence
 /// high - the allocation size, vtable stores and every field offset are
 /// literal; the body ends with the `mr r3,r29` return of the allocation.
-pub unsafe fn da_en_water_pakkun_create_80b22ba0() -> usize {
+pub unsafe fn da_en_water_pakkun_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x858) as usize;
 
     if actor != 0 {
