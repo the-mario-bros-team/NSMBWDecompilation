@@ -106,35 +106,35 @@ pub unsafe fn fn_806ae130() -> usize {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x488);
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        platform::write_u32(actor + 0x59C, 0);
-        platform::write_u32(actor + 0x5A0, 0);
-        platform::write_u8(actor + 0x5A4, 0);
-        platform::write_u8(actor + 0x5A5, 0);
-        platform::write_u32(actor + 0x5A8, 0);
-        platform::write_u32(actor + 0x5AC, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x5B0);
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        platform::write_u32(actor + 0x6C4, 0);
-        platform::write_u32(actor + 0x6C8, 0);
-        platform::write_u8(actor + 0x6CC, 0);
-        platform::write_u8(actor + 0x6CD, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_4668));
+        platform::write_u32(actor + DaKameckMagic::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
+        abi_call1!(0x8006_9020, actor + DaKameckMagic::OFFSET_UNK_3D0);
+        DaKameckMagic::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaKameckMagic::OFFSET_UNK_3F0);
+        DaKameckMagic::at(actor).set_unk_430(0);
+        DaKameckMagic::at(actor).set_unk_434(0x8032_95D8);
+        DaKameckMagic::at(actor).set_unk_438(0);
+        DaKameckMagic::at(actor).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, actor + DaKameckMagic::OFFSET_UNK_440);
+        DaKameckMagic::at(actor).set_unk_434(0x8032_9578);
+        DaKameckMagic::at(actor).set_unk_45c(0);
+        DaKameckMagic::at(actor).set_unk_460(0);
+        abi_call1!(0x802D_7AA0, actor + DaKameckMagic::OFFSET_UNK_488);
+        DaKameckMagic::at(actor).set_unk_488(0x8032_9958);
+        DaKameckMagic::at(actor).set_unk_59c(0);
+        DaKameckMagic::at(actor).set_unk_5a0(0);
+        DaKameckMagic::at(actor).set_unk_5a4(0);
+        DaKameckMagic::at(actor).set_unk_5a5(0);
+        DaKameckMagic::at(actor).set_unk_5a8(0);
+        DaKameckMagic::at(actor).set_unk_5ac(0);
+        abi_call1!(0x802D_7AA0, actor + DaKameckMagic::OFFSET_UNK_5B0);
+        DaKameckMagic::at(actor).set_unk_5b0(0x8032_9958);
+        DaKameckMagic::at(actor).set_unk_6c4(0);
+        DaKameckMagic::at(actor).set_unk_6c8(0);
+        DaKameckMagic::at(actor).set_unk_6cc(0);
+        DaKameckMagic::at(actor).set_unk_6cd(0);
+        DaKameckMagic::at(actor).set_unk_6d0(0);
+        DaKameckMagic::at(actor).set_unk_6d4(0);
+        platform::write_u32(actor + DaKameckMagic::OFFSET_VPTR, crate::platform::rel(0x807F_4668));
     }
     // observed: 0x802DCDC0 is the matching save/restore epilogue; omitted.
     actor
