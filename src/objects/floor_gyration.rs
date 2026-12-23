@@ -113,7 +113,7 @@ pub unsafe fn fn_80681600() -> usize {
 
     abi_call1!(0x800D_B6F0, object + 0x3E4);
     abi_call1!(0x8006_9020, object + 0x458);
-    platform::write_u32(object + 0x474, 0);
+    DaFloorGyration::at(object).set_unk_474(0);
     abi_call1!(0x8016_9CD0, object + 0x478);
 
     object
@@ -214,7 +214,7 @@ pub unsafe fn fn_80681c50(this: usize) {
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if child != 0 {
-            let kind = platform::read_u8(child + 0x38C);
+            let kind = DActor::at(child).kind();
             if kind == 1 || kind == 2 {
                 // inferred: the virtual returns a pointer to a one-byte slot
                 // index; -1 means "no slot".
