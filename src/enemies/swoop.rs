@@ -580,8 +580,8 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
                 this as u32,
             );
             // observed 0x80A0C3D4..E8: `dx = target.x - self.x`, `cror 2,1,2`
-            // and the `cntlzw` fold give side 1 only for dx > 0.
-            side = if target_position[0] - self_position[0] <= read_f32(crate::platform::rel(W98_DAT_80B2AC38)) {
+            // and the `cntlzw` fold give side 1 for dx < 0 or NaN.
+            side = if target_position[0] - self_position[0] >= read_f32(crate::platform::rel(W98_DAT_80B2AC38)) {
                 0
             } else {
                 1
@@ -1919,8 +1919,8 @@ pub unsafe fn fn_80a0b770(this: usize) -> u32 {
         return call2(W98_FN_80096240, this as u32, (this + 0xAC) as u32) & 0xFF;
     }
     // observed 0x80A0B7BC..D8: f1 = player.x, f0 = this.x, `cror 2,1,2` then
-    // the `cntlzw` fold returns 1 exactly when player.x > this.x.
-    if read_f32(target + 0xAC) <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
+    // the `cntlzw` fold returns 1 when player.x < this.x or either is NaN.
+    if read_f32(target + 0xAC) >= crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
         0
     } else {
         1
