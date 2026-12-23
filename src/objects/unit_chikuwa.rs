@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaUnitChikuwa};
 
 
 
@@ -21,12 +22,12 @@ pub unsafe fn fn_80744b10() -> usize {
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_0758));
         abi_call1!(0x8006_9020, actor + DActor::OFFSET_UNK_128);
         abi_call1!(0x8016_A2F0, actor + DActor::OFFSET_UNK_144);
-        platform::write_u32(actor + 0x150, 0x8032_95D8);
-        platform::write_u32(actor + 0x154, 0);
-        platform::write_u32(actor + 0x158, 0);
+        DaUnitChikuwa::at(actor).set_unk_150(0x8032_95D8);
+        DaUnitChikuwa::at(actor).set_unk_154(0);
+        DaUnitChikuwa::at(actor).set_unk_158(0);
         abi_call1!(0x8016_A5E0, actor + 0x15C);
-        platform::write_u32(actor + 0x150, 0x8032_9548);
-        platform::write_u32(actor + 0x178, 0);
+        DaUnitChikuwa::at(actor).set_unk_150(0x8032_9548);
+        DaUnitChikuwa::at(actor).set_unk_178(0);
     }
     actor
 }
@@ -60,8 +61,8 @@ pub unsafe fn fn_80744b10() -> usize {
 pub unsafe fn fn_80744c50(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DActor::at(actor).unk_13c() != current {
-        let animation = platform::read_u32(actor + 0x150) as usize;
-        abi_call1!(platform::read_u32(animation + 0x10) as usize, actor + 0x150);
+        let animation = DaUnitChikuwa::at(actor).unk_150() as usize;
+        abi_call1!(platform::read_u32(animation + 0x10) as usize, actor + DaUnitChikuwa::OFFSET_UNK_150);
         let model = DActor::at(actor).unk_144() as usize;
         abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DActor::OFFSET_UNK_144);
         abi_call1!(0x8016_A880, actor + DActor::OFFSET_UNK_128);
@@ -125,9 +126,9 @@ pub unsafe fn fn_80744cc0(actor: usize) -> u32 {
 /// three-float argument list of `0x801C0BD0` is restored from its local
 /// layout (Ghidra printed only the matrix).
 pub unsafe fn fn_80744cf0(actor: usize) {
-    let x = platform::read_f32(actor + 0x17C) + platform::read_f32(crate::platform::rel(0x8083_15FC));
-    let y = platform::read_f32(actor + 0x180) + platform::read_f32(crate::platform::rel(0x8083_1600));
-    let z = f32::from_bits(platform::read_u32(actor + 0x184));
+    let x = DaUnitChikuwa::at(actor).unk_17c() + platform::read_f32(crate::platform::rel(0x8083_15FC));
+    let y = DaUnitChikuwa::at(actor).unk_180() + platform::read_f32(crate::platform::rel(0x8083_1600));
+    let z = f32::from_bits(DaUnitChikuwa::at(actor).unk_184());
     call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
     let angle_x = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().x() as u16]);
@@ -207,32 +208,32 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
     let mut animation = crate::platform::GuestLocal::new( [clip[0]]);
     abi_call6!(
         0x8016_6830,
-        actor + 0x150,
+        actor + DaUnitChikuwa::OFFSET_UNK_150,
         binding.as_mut_ptr() as u32,
         animation.as_mut_ptr() as u32,
         actor + DActor::OFFSET_UNK_128,
         0,
         1
     );
-    abi_call3!(0x8016_6F40, actor + 0x150, 1, 0);
+    abi_call3!(0x8016_6F40, actor + DaUnitChikuwa::OFFSET_UNK_150, 1, 0);
     let speed = platform::read_f32(crate::platform::rel(0x807C_E328));
-    call_f32_u32x2(0x8016_6EF0, speed, (actor + 0x150) as u32, 0);
-    call_f32_u32x2(0x8016_6F10, speed, (actor + 0x150) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, speed, (actor + DaUnitChikuwa::OFFSET_UNK_150) as u32, 0);
+    call_f32_u32x2(0x8016_6F10, speed, (actor + DaUnitChikuwa::OFFSET_UNK_150) as u32, 0);
 
     let vtable = DActor::at(actor).unk_144() as usize;
     abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
         actor + DActor::OFFSET_UNK_144,
-        actor + 0x150
+        actor + DaUnitChikuwa::OFFSET_UNK_150
     );
     abi_call2!(0x800B_42B0, actor + DActor::OFFSET_UNK_144, 0);
 
     let offset = platform::read_f32(crate::platform::rel(0x807C_E32C));
     let x = DBaseActor::at(actor).pos().x() - offset;
     let y = DBaseActor::at(actor).pos().y() + offset;
-    platform::write_u32(actor + 0x17C, DBaseActor::at(actor).pos().x().to_bits());
-    platform::write_u32(actor + 0x180, DBaseActor::at(actor).pos().y().to_bits());
-    platform::write_u32(actor + 0x184, DBaseActor::at(actor).pos().z().to_bits());
+    DaUnitChikuwa::at(actor).set_unk_17c(DBaseActor::at(actor).pos().x());
+    DaUnitChikuwa::at(actor).set_unk_180(DBaseActor::at(actor).pos().y());
+    DaUnitChikuwa::at(actor).set_unk_184(DBaseActor::at(actor).pos().z().to_bits());
     DBaseActor::at(actor).pos().set_x(x);
     DBaseActor::at(actor).pos().set_y(y);
     DBaseActor::at(actor).prev_pos().set_x(x);
