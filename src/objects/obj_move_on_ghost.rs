@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaObjMoveOnGhost, FBase};
 
 
 /// Initialises the `+0x40..+0x68` sub-object of a screen/actor object.
@@ -37,12 +38,12 @@ use crate::game::layouts::{DBaseActor};
 /// overwrites the first, which is exactly what the stream does.
 pub unsafe fn fn_80717c10(this: usize) -> usize {
     abi_call1!(0x8016_9CD0, this);
-    platform::write_u32(this + 0x40, 0x8032_95D8);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    abi_call1!(0x8016_A5E0, this + 0x4C);
+    platform::write_u32(this + FBase::OFFSET_MANAGER + 48, 0x8032_95D8);
+    platform::write_u32(this + FBase::OFFSET_MANAGER + 52, 0);
+    platform::write_u32(this + FBase::OFFSET_MANAGER + 56, 0);
+    abi_call1!(0x8016_A5E0, this + FBase::OFFSET_MANAGER + 60);
     DBase::at(this).set_kind_string(0);
-    platform::write_u32(this + 0x40, 0x8032_9548);
+    platform::write_u32(this + FBase::OFFSET_MANAGER + 48, 0x8032_9548);
     this
 }
 
@@ -71,7 +72,7 @@ pub unsafe fn fn_80717c10(this: usize) -> usize {
 /// high - both guards, the three calls and the return copy are the whole body.
 pub unsafe fn fn_80717c80(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8016_6A70, this + 0x40, 0xFFFF_FFFF);
+        abi_call2!(0x8016_6A70, this + FBase::OFFSET_MANAGER + 48, 0xFFFF_FFFF);
         abi_call2!(0x8016_9D20, this, 0xFFFF_FFFF);
         if free > 0 {
             abi_call1!(0x802B_9280, this);
@@ -109,11 +110,11 @@ pub unsafe fn fn_80717c80(this: usize, free: i32) -> usize {
 /// and the three `lfs`/`stfs` pairs are explicit.
 pub unsafe fn fn_80717ef0(this: usize) -> u32 {
     if abi_call2!(0x8006_4F50, this, 0) == 0 {
-        let interface = platform::read_u32(this + 0x394) as usize;
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + 0x394);
-        platform::write_f32(this + 0x49FC, DBaseActor::at(this).pos().x());
-        platform::write_f32(this + 0x4A00, DBaseActor::at(this).pos().y());
-        platform::write_f32(this + 0x4A04, DBaseActor::at(this).pos().z());
+        let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + DActorState::OFFSET_STATE_MGR);
+        DaObjMoveOnGhost::at(this).set_unk_49fc(DBaseActor::at(this).pos().x());
+        DaObjMoveOnGhost::at(this).set_unk_4a00(DBaseActor::at(this).pos().y());
+        DaObjMoveOnGhost::at(this).set_unk_4a04(DBaseActor::at(this).pos().z());
         abi_call1!(0x8004_5450, this)
     } else {
         1
