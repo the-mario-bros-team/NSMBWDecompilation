@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnBlockHelp, DaEnBlockMain};
 
 
 /// Registers the single `daEnBlockHelp_c` state `Wait`, with vtable
@@ -219,14 +220,14 @@ pub unsafe fn fn_80b20e90(actor: usize) {
         angle_z.as_mut_ptr() as u32,
     );
 
-    call2(W94_FN_8016A170, (actor + 0x6B8) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
-    call2(W94_FN_8016A150, (actor + 0x6B8) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
-    call2(W94_FN_8016A1A0, (actor + 0x6B8) as u32, 0);
+    call2(W94_FN_8016A170, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(W94_FN_8016A150, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
+    call2(W94_FN_8016A1A0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32, 0);
 
-    let vtable = platform::read_u32(actor + 0x774) as usize;
+    let vtable = DaEnBlockHelp::at(actor).pose_sub() as usize;
     call1(
         platform::read_u32(vtable + 0x10) as usize,
-        (actor + 0x774) as u32,
+        (actor + DaEnBlockHelp::OFFSET_POSE_SUB) as u32,
     );
 }
 
@@ -271,22 +272,22 @@ pub unsafe fn fn_80b20f80(actor: usize) {
         crate::platform::rel(W94_STR_BLOCK_HELP),
         crate::platform::rel(W94_STR_G3D_BLOCK_HELP_BRRES),
     );
-    platform::write_u32(actor + 0x6B4, model);
+    DaEnBlockHelp::at(actor).set_model_handle(model);
 
-    let clip = call2(W94_FN_80239E30, (actor + 0x6B4) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
+    let clip = call2(W94_FN_80239E30, (actor + DaEnBlockHelp::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
     let mut body_ref = crate::platform::GuestLocal::new( [clip]);
     call6(
         W94_FN_80169D90,
-        (actor + 0x6B8) as u32,
+        (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32,
         body_ref.as_mut_ptr() as u32,
         (actor + 0x698) as u32,
         0x128,
         1,
         0,
     );
-    call1(W94_FN_80064BF0, (actor + 0x6B8) as u32);
+    call1(W94_FN_80064BF0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32);
 
-    let damage = call2(W94_FN_8023A190, (actor + 0x6B4) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
+    let damage = call2(W94_FN_8023A190, (actor + DaEnBlockHelp::OFFSET_MODEL_HANDLE) as u32, crate::platform::rel(W94_STR_BLOCK_HELP));
     let mut damage_ref = crate::platform::GuestLocal::new( [damage]);
     let mut clip_ref = crate::platform::GuestLocal::new( [clip]);
     call6(
@@ -299,10 +300,10 @@ pub unsafe fn fn_80b20f80(actor: usize) {
         1,
     );
 
-    let holder_vtable = platform::read_u32(actor + 0x6B8) as usize;
+    let holder_vtable = DaEnBlockHelp::at(actor).model_node() as usize;
     call2(
         platform::read_u32(holder_vtable + 0x18) as usize,
-        (actor + 0x6B8) as u32,
+        (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32,
         (actor + 0x6F8) as u32,
     );
     call3(W94_FN_80166340, (actor + 0x6F8) as u32, 0, 0);
@@ -345,7 +346,7 @@ pub unsafe fn fn_80b210d0(actor: usize) {
     if call2(test, object as u32, crate::platform::rel(W94_STATE_80B79538) as u32) == 0 {
         return;
     }
-    if platform::read_u32(actor + 0x750) != 0 {
+    if DaEnBlockHelp::at(actor).one_shot_latch() != 0 {
         return;
     }
 
@@ -353,23 +354,23 @@ pub unsafe fn fn_80b210d0(actor: usize) {
     if mode == 0 {
         return;
     }
-    platform::write_u32(actor + 0x754, 0);
+    DaEnBlockHelp::at(actor).set_carried_match(0);
     if mode == 1 {
-        let port = platform::read_u8(actor + 0x694) as i8 as i32 as u32;
+        let port = DaEnBlockMain::at(actor).hit_player() as i8 as i32 as u32;
         let carried = call1(W94_FN_8005FB90, port) as usize;
         if carried != 0
             && (call2(W94_FN_80056CF0, carried as u32, 0x27) != 0
                 || call2(W94_FN_80056CF0, carried as u32, 0x26) != 0)
         {
-            platform::write_u32(actor + 0x754, 1);
+            DaEnBlockHelp::at(actor).set_carried_match(1);
         }
         switch_state(actor, W94_DESC_80352A34);
-        platform::write_u8(actor + 0x68A, 2);
-        platform::write_u8(actor + 0x689, 0);
+        DaEnBlockMain::at(actor).set_foot_flags(2);
+        DaEnBlockMain::at(actor).set_unk_689(0);
     } else {
         switch_state(actor, W94_DESC_80352A74);
-        platform::write_u8(actor + 0x68A, 1);
-        platform::write_u8(actor + 0x689, 1);
+        DaEnBlockMain::at(actor).set_foot_flags(1);
+        DaEnBlockMain::at(actor).set_unk_689(1);
     }
 }
 
