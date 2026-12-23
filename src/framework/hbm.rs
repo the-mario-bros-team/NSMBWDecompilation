@@ -924,8 +924,8 @@ pub unsafe fn fn_8010a0f0(object: usize) {
     let step = platform::call1(FUN_80107850, platform::read_u32(SDA_53E8_LOAD_STATE));
     update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 2, step != 0);
     let display = call0_u32(FUN_80107F10) as usize;
-    let first = DResetManage::at(display).unk_0c();
-    let second = DResetManage::at(display).unk_08();
+    let first = DResetManage::at(display).mode_pending();
+    let second = DResetManage::at(display).mode();
     let visible = first == 1 || second == 1 || first == 5 || second == 5;
     update_state_bit(object, DHbmManage::OFFSET_FORBID_FLAGS, 4, visible);
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;

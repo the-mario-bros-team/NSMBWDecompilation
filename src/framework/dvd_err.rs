@@ -218,7 +218,7 @@ pub unsafe fn fn_801076b0(this: usize) {
         let controller = call0_u32(FUN_80107F10) as usize;
         let mut busy_controller = false;
         let reset = DResetManage::at(controller);
-        if reset.unk_0c() == 5 || reset.unk_08() == 5
+        if reset.mode_pending() == 5 || reset.mode() == 5
         {
             busy_controller = true;
         }

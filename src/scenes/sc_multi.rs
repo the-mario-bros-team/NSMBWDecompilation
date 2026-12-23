@@ -639,8 +639,8 @@ pub unsafe fn fn_807adc00(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let efb_height = GXRenderModeObj::at(screen).height() as f32;
-    let fb_width = GXRenderModeObj::at(screen).width() as f32;
+    let efb_height = GXRenderModeObj::at(screen).efb_height() as f32;
+    let fb_width = GXRenderModeObj::at(screen).fb_width() as f32;
     let mut view_width = fb_width;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the

@@ -235,7 +235,7 @@ pub unsafe fn fn_80108180(this: usize) -> u32 {
     let mut ready = false;
     if manage.fade_out_requested() == 0 {
         let state = call0_u32(FUN_80109340) as usize;
-        if DHbmManage::at(state).unk_1d0() != 2 {
+        if DHbmManage::at(state).state() != 2 {
             ready = true;
         }
     }
@@ -969,8 +969,8 @@ pub unsafe fn fn_80107fc0(this: usize) {
         let canvas =
             platform::read_u32(platform::read_u32(SDA_5200_OBJECT) as usize) as usize;
         let canvas = GXRenderModeObj::at(canvas);
-        let width = canvas.width() as u32;
-        let height = canvas.height() as u32;
+        let width = canvas.fb_width() as u32;
+        let height = canvas.efb_height() as u32;
         let margin = platform::read_f32(SDA2_5E10_FLOAT);
         let bias = read_f64(SDA2_5E08_DOUBLE);
         handle = call_f64x4_u32_u32_u32(

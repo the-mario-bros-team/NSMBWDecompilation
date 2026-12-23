@@ -1089,8 +1089,8 @@ pub unsafe fn fn_807b8b90() {
     );
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let dim_a = GXRenderModeObj::at(screen).width() as f32;
-    let dim_b = GXRenderModeObj::at(screen).height() as f32;
+    let dim_a = GXRenderModeObj::at(screen).fb_width() as f32;
+    let dim_b = GXRenderModeObj::at(screen).efb_height() as f32;
     let zero = platform::read_f32(crate::platform::rel(0x807D_0808));
 
     call_f32x6_u32(
