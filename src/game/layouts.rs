@@ -23254,6 +23254,18 @@ impl SuperBigPileNode {
     #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
 }
 
+/// `superBigPileRightClass_c`
+#[derive(Clone, Copy)]
+pub struct SuperBigPileRightClass { pub addr: u32 }
+impl SuperBigPileRightClass {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2B0: usize = 0x2b0;
+    #[inline] pub unsafe fn unk_2b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2B0) }
+    #[inline] pub unsafe fn set_unk_2b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2B0, v) }
+}
+
 /// `teresaCarrier_c`
 #[derive(Clone, Copy)]
 pub struct TeresaCarrier { pub addr: u32 }
@@ -125670,6 +125682,11 @@ mod tests {
     #[test]
     fn super_big_pile_node_c_layout() {
         assert_eq!(SuperBigPileNode::OFFSET_UNK_30, 0x30);
+    }
+
+    #[test]
+    fn super_big_pile_right_class_c_layout() {
+        assert_eq!(SuperBigPileRightClass::OFFSET_UNK_2B0, 0x2b0);
     }
 
     #[test]
