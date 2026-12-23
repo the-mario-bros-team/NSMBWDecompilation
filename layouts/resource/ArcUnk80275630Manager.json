@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk80275630Manager",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c"
+    }
+  ]
+}

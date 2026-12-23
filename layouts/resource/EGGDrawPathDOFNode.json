@@ -1,0 +1,32 @@
+{
+  "name": "EGGDrawPathDOFNode",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_28"
+    },
+    {
+      "offset": 42,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2a"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "EGGLightManagerOwner",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 10364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_287c"
+    }
+  ]
+}

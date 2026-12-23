@@ -1,0 +1,20 @@
+{
+  "name": "EGGLightManagerLookup",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_18"
+    },
+    {
+      "offset": 26,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1a"
+    }
+  ]
+}

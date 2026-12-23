@@ -1,0 +1,26 @@
+{
+  "name": "nw4rSndDetailAxVoiceParamBlockChild",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 256,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_100"
+    }
+  ]
+}

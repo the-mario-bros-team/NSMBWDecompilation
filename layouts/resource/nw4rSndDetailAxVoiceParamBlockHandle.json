@@ -1,0 +1,80 @@
+{
+  "name": "nw4rSndDetailAxVoiceParamBlockHandle",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 48,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_30"
+    },
+    {
+      "offset": 50,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_32"
+    },
+    {
+      "offset": 146,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_92"
+    },
+    {
+      "offset": 148,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_94"
+    },
+    {
+      "offset": 320,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_140"
+    },
+    {
+      "offset": 322,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_142"
+    },
+    {
+      "offset": 326,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_146"
+    },
+    {
+      "offset": 328,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_148"
+    },
+    {
+      "offset": 330,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14a"
+    },
+    {
+      "offset": 332,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14c"
+    },
+    {
+      "offset": 334,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14e"
+    }
+  ]
+}

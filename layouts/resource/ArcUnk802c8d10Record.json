@@ -1,0 +1,26 @@
+{
+  "name": "ArcUnk802c8d10Record",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "nw4rSndDetailAxVoiceOutConfig",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0"
+    }
+  ]
+}
