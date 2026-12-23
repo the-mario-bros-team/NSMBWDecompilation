@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaTeamPukuPuku};
 
 
 /// Kills the owner once none of the four spawned handles resolves.
@@ -161,7 +162,7 @@ pub unsafe fn fn_80742950(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_807422f0(actor: usize) -> u32 {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let query = abi_call1!(0x800B_2EE0, 2) as i32;
-    let index = platform::read_i32(actor + 0x3E4) * 2 + query;
+    let index = DaTeamPukuPuku::at(actor).unk_3e4() * 2 + query;
     platform::read_u32(crate::platform::rel(0x807C_E100) + index as usize * 4)
 }
 
@@ -196,7 +197,7 @@ pub unsafe fn fn_807422f0(actor: usize) -> u32 {
 /// described in the module header, and the range of `0x800B2EE0(4)` is
 /// `// inferred:` to stay below 4.
 pub unsafe fn fn_80742340(actor: usize) -> u32 {
-    let count = platform::read_u32(actor + 0x3F0);
+    let count = DaTeamPukuPuku::at(actor).unk_3f0();
     let mut mask = 0u32;
     if count != 0 {
         if count == 4 {
@@ -292,7 +293,7 @@ pub unsafe fn fn_807423e0(actor: usize, position: usize, flags: u32, variant: i3
 /// high - `cmpi`/`bclr 4,2` returns on non-zero, and the fall-through is
 /// `li r3,4` plus a tail branch to `0x800B2EE0`.
 pub unsafe fn fn_807422d0(this: usize) -> u32 {
-    let value = platform::read_u32(this + 0x3E8);
+    let value = DaTeamPukuPuku::at(this).unk_3e8();
     if value != 0 {
         value
     } else {
