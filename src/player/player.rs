@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80133950PositionArr, ActUnk8013aba0VecPtrArr, ActUnk8013b610ActorArr, ActUnk80142030TableArr, ActUnk80142660TableArr, RecAcpyAAnimTable, RecScaleConstants, RecW102Dat80370e20, RecW102Dat80370e44, RecW102Dat8037115c, RecW102Dat803713c0, RecW102Dat803713cc, RecW102Dat803713d8, RecW102Dat80371450, RecW102Dat8037145c, RecW102Dat80371468, RecW98Vec0, RecW98Vec13380371408, RecW98Vec1608037154c, RecW98Vec3180370f40, RecW98Vec3280370f4c};
 use crate::game::layouts::{ActUnk80132340VtableView, ActUnk801336e0PositionView, ActUnk801386b0PositionView, ActUnk801396c0VtableView, ActUnk8013bb90VtableView, ActUnk8013ce00VtableView, ActUnk8013d3b0VtableView, ActUnk80140670VtableView, ActUnk80140cd0VtableView, ActUnk80140db0VtableView, ActUnk80141140VtableView, ActUnk80141640VtableView, ActUnk801416f0VtableView, ActUnk801436f0VtableView, ActUnk80145bd0VtableView, ActUnk80145cc0VtableView, ActUnk801461d0VtableView, ActUnk80147250VtableView, ActUnkAcpyAAnimVtableView, ActUnkAcpyAK64AddrView, ActUnkDAcPyEndDemoDokanCannonPositionView, ActUnkDAcPyVineActionAttackVtableView};
 use crate::game::layouts::{DAcPyCBank, DAcPyCBase, DAcPyCCurrentVtable, DAcPyCCurve, DAcPyCEntry, DAcPyCFirst, DAcPyCHandle, DAcPyCHolder, DAcPyCObjectVtable, DAcPyCPartnerVtable, DAcPyCPort, DAcPyCPortVtable, DAcPyCProbe, DAcPyCRecord, DAcPyCRide, DAcPyCSecond, DAcPyCSlot, DAcPyCSource, DAcPyCSrc, DAcPyCSub, DAcPyCSubVtable, DAcPyCVelocity};
 use crate::game::layouts::{JmpInf, PlUnk1508Member28, PlUnk388};
@@ -413,9 +414,9 @@ pub unsafe fn wm_set_flag_c1_if_active(actor: usize) {
 /// high - four direct copies.
 pub unsafe fn wm_set_scale_constants(actor: usize) {
     crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(f32::from_bits(platform::read_u32(SCALE_CONSTANTS)));
-    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(f32::from_bits(platform::read_u32(SCALE_CONSTANTS + 4)));
-    crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(f32::from_bits(platform::read_u32(SCALE_CONSTANTS + 8)));
-    crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(f32::from_bits(platform::read_u32(SCALE_CONSTANTS + 12)));
+    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(f32::from_bits(RecScaleConstants::at(SCALE_CONSTANTS).unk_4()));
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(f32::from_bits(RecScaleConstants::at(SCALE_CONSTANTS).unk_8()));
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(f32::from_bits(RecScaleConstants::at(SCALE_CONSTANTS).unk_c()));
 }
 
 /// Points the actor's two animation tables at the per-player bank.
@@ -4321,10 +4322,10 @@ pub unsafe fn d_ac_py_set_player_hand_pos(actor: usize) {
     platform::call2(FUN_8012DFB0, vec_ptr, target as u32);
     let old_b4 = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
     crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_x(f32::from_bits(platform::read_u32(vec_ptr as usize)));
-    crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_y(f32::from_bits(platform::read_u32(vec_ptr as usize + 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_y(f32::from_bits(ActUnk8013aba0VecPtrArr::at(vec_ptr as usize).unk_4()));
     crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_z(f32::from_bits(old_b4));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(vec_ptr as usize)));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(vec_ptr as usize + 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(ActUnk8013aba0VecPtrArr::at(vec_ptr as usize).unk_4()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(old_b4));
     if platform::call2(FUN_80056CF0, actor as u32, 0x97) != 0 {
         crate::game::layouts::DActor::at(actor as usize).set_facing(DActor::at(target).facing());
@@ -4591,10 +4592,7 @@ pub unsafe fn d_ac_py_set_ride_jr_crown_mtx(actor: usize, src: usize) {
         return;
     }
     for i in 0..12 {
-        platform::write_u32(
-            actor + 0x2798 + i * 4,
-            platform::read_u32(src + i * 4),
-        );
+        ActUnk8013b610ActorArr::at(actor).set_arr_2798_x4(i, platform::read_u32(src + i * 4));
     }
 }
 
@@ -14950,7 +14948,7 @@ pub unsafe fn d_ac_py_set_penguin_paddle_swim(this: usize) -> bool {
             ride,
             0x5C,
             read_f32(W98_VEC160_8037154C) as f64,
-            read_f32(W98_VEC160_8037154C + 4) as f64,
+            RecW98Vec1608037154c::at(W98_VEC160_8037154C).unk_4() as f64,
             read_f32(W98_R2_5928_ZERO) as f64,
             0xA0,
         );
@@ -14998,7 +14996,7 @@ pub unsafe fn d_ac_py_set_init_swim_action_fire_ball(this: usize) {
         ride,
         0x5C,
         read_f32(W98_VEC31_80370F40) as f64,
-        read_f32(W98_VEC31_80370F40 + 4) as f64,
+        RecW98Vec3180370f40::at(W98_VEC31_80370F40).unk_4() as f64,
         read_f32(W98_R2_660C_FOUR) as f64,
         0x1F,
     );
@@ -15759,7 +15757,7 @@ pub unsafe fn d_ac_py_initialize_state_carry_player(this: usize) {
         ride,
         0x5C,
         read_f32(W98_VEC0) as f64,
-        read_f32(W98_VEC0 + 4) as f64,
+        RecW98Vec0::at(W98_VEC0).unk_4() as f64,
         0,
     );
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a8(0x37);
@@ -16415,7 +16413,7 @@ pub unsafe fn d_ac_py_initialize_state_demo_out_door(this: usize) {
         ride,
         0x5C,
         read_f32(W98_VEC0) as f64,
-        read_f32(W98_VEC0 + 4) as f64,
+        RecW98Vec0::at(W98_VEC0).unk_4() as f64,
         0,
     );
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
@@ -16519,7 +16517,7 @@ pub unsafe fn d_ac_py_init_demo_out_door_move_inter(this: usize) {
         ride,
         0x5C,
         read_f32(W98_VEC133_80371408) as f64,
-        read_f32(W98_VEC133_80371408 + 4) as f64,
+        RecW98Vec13380371408::at(W98_VEC133_80371408).unk_4() as f64,
         zero as f64,
         0x85,
     );
@@ -16563,7 +16561,7 @@ pub unsafe fn d_ac_py_set_swim_action_fire_ball(this: usize) {
             ride,
             0x5C,
             read_f32(W98_VEC31_80370F40) as f64,
-            read_f32(W98_VEC31_80370F40 + 4) as f64,
+            RecW98Vec3180370f40::at(W98_VEC31_80370F40).unk_4() as f64,
             zero,
             0x1F,
         );
@@ -16572,7 +16570,7 @@ pub unsafe fn d_ac_py_set_swim_action_fire_ball(this: usize) {
             ride,
             0x5C,
             read_f32(W98_VEC32_80370F4C) as f64,
-            read_f32(W98_VEC32_80370F4C + 4) as f64,
+            RecW98Vec3280370f4c::at(W98_VEC32_80370F4C).unk_4() as f64,
             zero,
             0x20,
         );
@@ -17123,7 +17121,7 @@ pub unsafe fn d_ac_py_execute_state_spin_hip_attack(object: usize) {
                 model,
                 0x5C,
                 read_f32(W102_DAT_8037115C) as f64,
-                read_f32(W102_DAT_8037115C + 4) as f64,
+                RecW102Dat8037115c::at(W102_DAT_8037115C).unk_4() as f64,
                 read_f32(R2_5928_ZERO) as f64,
                 0x4C,
             );
@@ -17360,7 +17358,7 @@ pub unsafe fn d_ac_py_jump_exec_air(object: usize) {
                             model,
                             0x5C,
                             read_f32(W102_DAT_80370E20) as f64,
-                            read_f32(W102_DAT_80370E20 + 4) as f64,
+                            RecW102Dat80370e20::at(W102_DAT_80370E20).unk_4() as f64,
                             read_f32(R2_5928_ZERO) as f64,
                             7,
                         );
@@ -17369,7 +17367,7 @@ pub unsafe fn d_ac_py_jump_exec_air(object: usize) {
                             model,
                             0x5C,
                             read_f32(W102_DAT_80370E44) as f64,
-                            read_f32(W102_DAT_80370E44 + 4) as f64,
+                            RecW102Dat80370e44::at(W102_DAT_80370E44).unk_4() as f64,
                             read_f32(R2_5928_ZERO) as f64,
                             10,
                         );
@@ -17661,7 +17659,7 @@ pub unsafe fn d_ac_py_initialize_state_cannon_jump(object: usize) {
         model,
         0x5C,
         read_f32(W102_DAT_803713C0) as f64,
-        read_f32(W102_DAT_803713C0 + 4) as f64,
+        RecW102Dat803713c0::at(W102_DAT_803713C0).unk_4() as f64,
         read_f32(R2_5928_ZERO) as f64,
         0x7F,
     );
@@ -17766,7 +17764,7 @@ pub unsafe fn d_ac_py_execute_state_cannon_jump(object: usize) {
                     model,
                     0x5C,
                     read_f32(W102_DAT_803713CC) as f64,
-                    read_f32(W102_DAT_803713CC + 4) as f64,
+                    RecW102Dat803713cc::at(W102_DAT_803713CC).unk_4() as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     0x80,
                 );
@@ -17793,7 +17791,7 @@ pub unsafe fn d_ac_py_execute_state_cannon_jump(object: usize) {
                 model,
                 0x5C,
                 read_f32(W102_DAT_803713C0) as f64,
-                read_f32(W102_DAT_803713C0 + 4) as f64,
+                RecW102Dat803713c0::at(W102_DAT_803713C0).unk_4() as f64,
                 read_f32(R2_5928_ZERO) as f64,
                 0x7F,
             );
@@ -17808,7 +17806,7 @@ pub unsafe fn d_ac_py_execute_state_cannon_jump(object: usize) {
                     model,
                     0x5C,
                     read_f32(W102_DAT_803713D8) as f64,
-                    read_f32(W102_DAT_803713D8 + 4) as f64,
+                    RecW102Dat803713d8::at(W102_DAT_803713D8).unk_4() as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     0x81,
                 );
@@ -18087,7 +18085,7 @@ pub unsafe fn d_ac_py_initialize_state_penguin_slide(object: usize) {
         model,
         0x5C,
         read_f32(W102_DAT_80371450) as f64,
-        read_f32(W102_DAT_80371450 + 4) as f64,
+        RecW102Dat80371450::at(W102_DAT_80371450).unk_4() as f64,
         read_f32(R2_5928_ZERO) as f64,
         0x8B,
     );
@@ -18156,7 +18154,7 @@ pub unsafe fn d_ac_py_check_penguin_slide_jump(object: usize) -> u32 {
             model,
             0x5C,
             read_f32(W102_DAT_8037145C) as f64,
-            read_f32(W102_DAT_8037145C + 4) as f64,
+            RecW102Dat8037145c::at(W102_DAT_8037145C).unk_4() as f64,
             read_f32(R2_5928_ZERO) as f64,
             0x8C,
         );
@@ -18319,7 +18317,7 @@ pub unsafe fn d_ac_py_execute_state_penguin_slide(object: usize) {
                     model,
                     0x5C,
                     read_f32(W102_DAT_80371468) as f64,
-                    read_f32(W102_DAT_80371468 + 4) as f64,
+                    RecW102Dat80371468::at(W102_DAT_80371468).unk_4() as f64,
                     0x8D,
                 );
             }
@@ -18330,7 +18328,7 @@ pub unsafe fn d_ac_py_execute_state_penguin_slide(object: usize) {
                     model,
                     0x5C,
                     read_f32(W102_DAT_80371450) as f64,
-                    read_f32(W102_DAT_80371450 + 4) as f64,
+                    RecW102Dat80371450::at(W102_DAT_80371450).unk_4() as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     0x8B,
                 );
@@ -19377,8 +19375,8 @@ pub unsafe fn d_ac_py_set_ami_roll_pos_80133950(value: f64, object: usize, angle
     }
     DBaseActor::at(object as usize).angle().set_y(((DAcPy::at(object as usize).unk_1c90() as i16).wrapping_add(angle) as u16) as i16);
     DBaseActor::at(object as usize).pos().set_x(f32::from_bits(platform::read_u32(position as usize)));
-    DBaseActor::at(object as usize).pos().set_y(f32::from_bits(platform::read_u32(position as usize + 4)));
-    DBaseActor::at(object as usize).pos().set_z(f32::from_bits(platform::read_u32(position as usize + 8)));
+    DBaseActor::at(object as usize).pos().set_y(f32::from_bits(ActUnk80133950PositionArr::at(position as usize).unk_4()));
+    DBaseActor::at(object as usize).pos().set_z(f32::from_bits(ActUnk80133950PositionArr::at(position as usize).unk_8()));
     DAcPy::at(object as usize).set_unk_1544(value as f32);
 }
 
@@ -20747,9 +20745,9 @@ pub unsafe fn d_ac_py_set_cc_data(this: usize) {
         if crate::game::layouts::DActor::at(this as usize).facing() as i8 == 1 {
             forward = -forward;
         }
-        let vertical = read_f32(table + 4);
-        let third = read_f32(table + 8);
-        crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(read_f32(table + 0xC));
+        let vertical = ActUnk80142030TableArr::at(table).unk_4();
+        let third = ActUnk80142030TableArr::at(table).unk_8();
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(ActUnk80142030TableArr::at(table).unk_c());
         let height = crate::game::layouts::DAcPy::at(this as usize).unk_2a74() + vertical + crate::game::layouts::DAcPy::at(this as usize).unk_2a70();
         crate::game::layouts::DAcPy::at(this as usize).set_unk_14e4(forward);
         crate::game::layouts::DAcPy::at(this as usize).set_unk_14e8(height);
@@ -21326,10 +21324,10 @@ pub unsafe fn d_ac_py_set_bc_data(this: usize, immediate: u32) {
     let mut third = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut fourth = [0u32; 4];
     for word in 0..4usize {
-        first[word] = platform::read_u32(table + word * 4);
-        second[word] = platform::read_u32(table + 0x10 + word * 4);
-        third[word] = platform::read_u32(table + 0x20 + word * 4);
-        fourth[word] = platform::read_u32(table + 0x30 + word * 4);
+        first[word] = ActUnk80142660TableArr::at(table).arr_0_x4(word);
+        second[word] = ActUnk80142660TableArr::at(table).arr_10_x4(word);
+        third[word] = ActUnk80142660TableArr::at(table).arr_20_x4(word);
+        fourth[word] = ActUnk80142660TableArr::at(table).arr_30_x4(word);
     }
 
     if platform::call1(FUN_80056BD0, this as u32) == 0
@@ -22575,8 +22573,8 @@ unsafe fn acpy_a_anim_row(this: usize, id: u32, row: usize) {
     acpy_a_anim(
         this,
         id,
-        crate::platform::read_f32(ACPY_A_ANIM_TABLE + row),
-        crate::platform::read_f32(ACPY_A_ANIM_TABLE + row + 4),
+        RecAcpyAAnimTable::at(ACPY_A_ANIM_TABLE).arr_0_x1(row),
+        RecAcpyAAnimTable::at(ACPY_A_ANIM_TABLE).arr_4_x1(row),
         acpy_a_k(0x5928),
     );
 }

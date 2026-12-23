@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8004ad90HitArr, ActUnk8004c560TableArr, ActUnk8004c620TableArr, ActUnk800556f0ProbeAddrArr, ActUnk800582f0FirstAddrArr, ActUnk800582f0SecondAddrArr, RecAnimRateTableC, RecAnimRateTableD, RecDropScaleTable802eea68, RecFootWaterScale, RecSandDiveTable, RecStateEffectTable, RecStateSoundTable, RecW18DirectionTable8042b840, RecW18IfaceTable80308450};
 use crate::game::layouts::{ActUnk800460d0VtableView, ActUnk80046a50VtableView, ActUnk80047190VtableView, ActUnk80047390VtableView, ActUnk80047440VtableView, ActUnk80047c40VtableView, ActUnk80047dc0VtableView, ActUnk80047f10VtableView, ActUnk80049c70SpeedDataView, ActUnk80049d70SpeedDataView, ActUnk8004b730SpeedDataView, ActUnk8004b9a0SpeedDataView, ActUnk8004ba50SpeedDataView, ActUnk8004bac0SpeedDataView, ActUnk8004bc80SpeedDataView, ActUnk8004c310SpeedDataView, ActUnk8004d040VtableView, ActUnk80052080SpeedDataView, ActUnk800540f0VtableView, ActUnk8005b230VtableView, ActUnk8005b310VtableView, ActUnkDaPlBaseDemoAnmBossGladVtableView, ActUnkDaPlBaseDemoAnmNormalVtableView, ActUnkDaPlBaseExecuteDemoInDokanVtableView, ActUnkDaPlBaseExecuteDemoOutDokanLrVtableView, ActUnkDaPlBaseExecuteDemoOutDokanUdVtableView, ActUnkDaPlBaseHipActionAttackFallVtableView, ActUnkDaPlBaseInitDemoInDokanLrVtableView, ActUnkDaPlBaseInitDemoOutDokanLrVtableView, ActUnkDaPlBaseSetCloudOnVtableView, ActUnkDaPlBaseSetControlDemoKinopioWalkVtableView, ActUnkDaPlBaseSetFunsuiVtableView, ActUnkDaPlBaseSetItemCompleteVoiceVtableView, ActUnkPlbaseModelSlot5cVtableView};
 use crate::game::layouts::{ActUnkDaPlBaseExecuteDemoInDokanMachine, ActUnkDaPlBaseExecuteDemoInDokanMachineVtable, ActUnkDaPlBaseExecuteDemoInDokanObject, ActUnkDaPlBaseExecuteDemoInDokanObjectVtable, ActUnkDaPlBaseExecuteDemoInDokanState, ActUnkDaPlBaseExecuteDemoInDokanStateVtable, ActUnkDaPlBaseHipActionAttackFallEntry, ActUnkDaPlBaseHipActionAttackFallPtr, ActUnkDaPlBaseInitDemoInDokanLrModel, ActUnkDaPlBaseInitDemoInDokanLrModelVtable, ActUnkDaPlBaseInitDemoInDokanUdModel, ActUnkDaPlBaseInitDemoInDokanUdModelVtable, ActUnkDaPlBaseInitGoalJumpTargetPtr, ActUnkDaPlBaseReleaseFunsuiMachine, ActUnkDaPlBaseReleaseFunsuiMachineVtable, ActUnkDaPlBaseReleaseFunsuiState, ActUnkDaPlBaseReleaseFunsuiStateVtable, ActUnkDaPlBaseSetControlDemoKinopioWalkVt2, ActUnkDaPlBaseSetFunsuiMachine, ActUnkDaPlBaseSetFunsuiMachineVtable, ActUnkDaPlBaseSetFunsuiState, ActUnkDaPlBaseSetFunsuiStateVtable, ActUnkDaPlBaseSetObjDokanInAnglePtr};
 use crate::game::layouts::{PlUnk8008e3d0};
@@ -1009,7 +1010,7 @@ pub unsafe fn da_pl_base_set_land_jump_effect(player: usize, param_2: u32) {
 /// inferred from its use as the effect size.
 pub unsafe fn da_pl_base_set_slip_on_water_effect(player: usize, owner: u32) {
     let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
-    let scale = platform::read_f32(FOOT_WATER_SCALE + (raw_scale as u8 as usize) * 4);
+    let scale = RecFootWaterScale::at(FOOT_WATER_SCALE).arr_0_x4(raw_scale as u8 as usize);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = crate::game::layouts::DBaseActor::at(player as usize).pos().x().to_bits();
@@ -1423,15 +1424,15 @@ pub unsafe fn da_pl_base_gravity_set(player: usize) {
 /// high - the loop bound, strides and stores were verified in `main.elf`.
 pub unsafe fn da_pl_base_set_button_jump_gravity(player: usize) {
     let table = call_actor_slot1(player, 0x3C4) as usize;
-    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(platform::read_f32(table + 0x44));
+    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(ActUnk8004c560TableArr::at(table).unk_44());
 
     let mut i = 0usize;
     while i < 5 {
         // The original re-invokes the virtual getter for every probe.
         let table = call_actor_slot1(player, 0x3C4) as usize;
-        if platform::read_f32(table + 4 + i * 4) < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
+        if ActUnk8004c560TableArr::at(table).arr_4_x4(i) < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
             let table = call_actor_slot1(player, 0x3C4) as usize;
-            crate::game::layouts::DBaseActor::at(player as usize).set_gravity(platform::read_f32(table + 0x30 + i * 4));
+            crate::game::layouts::DBaseActor::at(player as usize).set_gravity(ActUnk8004c560TableArr::at(table).arr_30_x4(i));
             return;
         }
         i += 1;
@@ -1473,14 +1474,14 @@ pub unsafe fn da_pl_base_set_normal_jump_gravity(player: usize) {
     }
 
     let table = call_actor_slot1(player, 0x3C4) as usize;
-    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(platform::read_f32(table + 0x2C));
+    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(ActUnk8004c620TableArr::at(table).unk_2c());
 
     let mut i = 0usize;
     while i < 5 {
         let table = call_actor_slot1(player, 0x3C4) as usize;
-        if platform::read_f32(table + 4 + i * 4) < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
+        if ActUnk8004c620TableArr::at(table).arr_4_x4(i) < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
             let table = call_actor_slot1(player, 0x3C4) as usize;
-            crate::game::layouts::DBaseActor::at(player as usize).set_gravity(platform::read_f32(table + 0x18 + i * 4));
+            crate::game::layouts::DBaseActor::at(player as usize).set_gravity(ActUnk8004c620TableArr::at(table).arr_18_x4(i));
             return;
         }
         i += 1;
@@ -1784,7 +1785,7 @@ pub unsafe fn da_pl_base_set_turn_smoke_effect(player: usize) {
     }
 
     let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
-    let scale = platform::read_u32(ANIM_RATE_TABLE_C + (raw_scale as u8 as usize) * 4);
+    let scale = RecAnimRateTableC::at(ANIM_RATE_TABLE_C).arr_0_x4(raw_scale as u8 as usize);
     let scale3 = crate::platform::GuestLocal::new( [scale; 3]);
 
     if crate::game::layouts::DaPlBase::at(player as usize).unk_5ac() == 1
@@ -1878,7 +1879,7 @@ pub unsafe fn da_pl_base_set_run_foot_effect(player: usize) {
     );
 
     let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
-    let scale = platform::read_u32(ANIM_RATE_TABLE_D + (raw_scale as u8 as usize) * 4);
+    let scale = RecAnimRateTableD::at(ANIM_RATE_TABLE_D).arr_0_x4(raw_scale as u8 as usize);
     let scale3 = crate::platform::GuestLocal::new( [scale; 3]);
     let name = platform::read_u32(FOOT_EFFECT_TABLE + (state as usize) * 4);
     let owner = crate::game::layouts::DActor::at(player as usize).owner_player() as i32 as u32;
@@ -2006,7 +2007,7 @@ pub unsafe fn da_pl_base_set_sand_effect(player: usize) {
             crate::game::layouts::DaPlBase::at(player as usize).unk_1144().to_bits(),
             DBaseActor::at(player).pos().z().to_bits(),
         ]);
-        let name = platform::read_u32(SAND_DIVE_TABLE + (variant as usize) * 4);
+        let name = RecSandDiveTable::at(SAND_DIVE_TABLE).arr_0_x4(variant as usize);
         call6(
             0x8008_FB60,
             owner,
@@ -2822,7 +2823,7 @@ pub unsafe fn da_pl_base_demo_anm_boss_attention(player: usize) {
 
     if hit != 0 {
         let mut out = crate::platform::GuestLocal::new( [0.0f32; 2]);
-        let vtable = platform::read_u32(hit + ACTOR_CLASS_VTABLE) as usize;
+        let vtable = ActUnk8004ad90HitArr::at(hit).unk_60() as usize;
         let method = platform::read_u32(vtable + 0x70) as usize;
         platform::call2(method, out.as_mut_ptr() as u32, hit as u32);
 
@@ -3359,7 +3360,7 @@ pub unsafe fn da_pl_base_set_slip_se(player: usize) {
         ];
         let mut index = 0;
         while index < ids.len() {
-            platform::write_u32(STATE_SOUND_TABLE + index * 4, ids[index]);
+            RecStateSoundTable::at(STATE_SOUND_TABLE).set_arr_0_x4(index, ids[index]);
             index += 1;
         }
         platform::write_u8(STATE_SOUND_READY, 1);
@@ -3430,7 +3431,7 @@ pub unsafe fn da_pl_base_set_foot_sound(player: usize) {
         ];
         let mut index = 0;
         while index < ids.len() {
-            platform::write_u32(STATE_EFFECT_TABLE + index * 4, ids[index]);
+            RecStateEffectTable::at(STATE_EFFECT_TABLE).set_arr_0_x4(index, ids[index]);
             index += 1;
         }
         platform::write_u8(STATE_EFFECT_READY, 1);
@@ -4872,7 +4873,7 @@ pub unsafe fn da_pl_base_set_hip_attack_drop_effect(player: usize) {
 
     let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
     let scale =
-        platform::read_f32(DROP_SCALE_TABLE_802EEA68 + (raw_scale as u8 as usize) * 4);
+        RecDropScaleTable802eea68::at(DROP_SCALE_TABLE_802EEA68).arr_0_x4(raw_scale as u8 as usize);
     let scale_vector = crate::platform::GuestLocal::new( [scale; 3]);
     let owner = crate::game::layouts::DActor::at(player as usize).owner_player() as i32 as u32;
 
@@ -5738,7 +5739,7 @@ pub unsafe fn da_pl_base_set_demo_out_dokan_action(player: usize, id: u32, selec
     let mode = crate::game::layouts::DaPlBase::at(player as usize).unk_414();
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let slot = DScStage::at(players).unk_120e() as u32;
-    let interface = platform::read_u32(W18_IFACE_TABLE_80308450 + selector as usize * 4) as usize;
+    let interface = RecW18IfaceTable80308450::at(W18_IFACE_TABLE_80308450).arr_0_x4(selector as usize) as usize;
 
     if mode == 1 {
         let resource = platform::read_u32(W18_RESOURCE_80429FC0);
@@ -6785,7 +6786,7 @@ pub unsafe fn da_pl_base_is_hit_ground_kinopio_walk(
     flag: u32,
 ) -> u32 {
     let raise = W18_RISE_SCALE * amount;
-    let sign = read_f32(W18_DIRECTION_TABLE_8042B840 + direction as usize * 4);
+    let sign = RecW18DirectionTable8042b840::at(W18_DIRECTION_TABLE_8042B840).arr_0_x4(direction as usize);
 
     let mut rise = W18_FOUR;
     if W18_FOUR < raise {
@@ -12238,8 +12239,8 @@ pub unsafe fn da_pl_base_check_sink_sand(player: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
     let probe_addr = probe.as_mut_ptr() as usize;
     platform::write_u32(probe_addr, crate::game::layouts::DBaseActor::at(player as usize).pos().x().to_bits());
-    write_f32(probe_addr + 4, crate::game::layouts::DBaseActor::at(player as usize).pos().y() + W98_PROBE_LIFT_8042B9E4);
-    platform::write_u32(probe_addr + 8, crate::game::layouts::DBaseActor::at(player as usize).pos().z().to_bits());
+    ActUnk800556f0ProbeAddrArr::at(probe_addr).set_unk_4(crate::game::layouts::DBaseActor::at(player as usize).pos().y() + W98_PROBE_LIFT_8042B9E4);
+    ActUnk800556f0ProbeAddrArr::at(probe_addr).set_unk_8(crate::game::layouts::DBaseActor::at(player as usize).pos().z().to_bits());
 
     let hit = platform::call5(
         0x8007_57B0,
@@ -12801,8 +12802,8 @@ pub unsafe fn da_pl_base_get_ankle_center_pos(out: usize, this: usize) {
     platform::call3(0x800D_5790, source, second_addr as u32, 7);
 
     let scale = 0.5f32; // observed: 0x8042B8C4 (`r2 - 0x77BC`)
-    write_f32(out + 8, (read_f32(first_addr + 8) + read_f32(second_addr + 8)) * scale);
-    write_f32(out + 4, (read_f32(first_addr + 4) + read_f32(second_addr + 4)) * scale);
+    write_f32(out + 8, (ActUnk800582f0FirstAddrArr::at(first_addr).unk_8() + ActUnk800582f0SecondAddrArr::at(second_addr).unk_8()) * scale);
+    write_f32(out + 4, (ActUnk800582f0FirstAddrArr::at(first_addr).unk_4() + ActUnk800582f0SecondAddrArr::at(second_addr).unk_4()) * scale);
     write_f32(out, (read_f32(first_addr) + read_f32(second_addr)) * scale);
 }
 

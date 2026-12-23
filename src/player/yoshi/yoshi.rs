@@ -9,6 +9,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{RecWmVectorTable};
     use crate::game::layouts::{ActUnk8014ba20VtableView, ActUnk8014c020VtableView, ActUnk8014c330VtableView};
     use crate::game::layouts::{ActUnk80154550Child};
     use crate::game::layouts::{DPyMdlBase, FBase};
@@ -401,7 +402,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
         vcall_f64_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x48) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_48() as f64,
             0.0,
             0.0,
             6,
@@ -412,7 +413,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
             target,
             0x5C,
             read_f32(WM_VECTOR_TABLE) as f64,
-            read_f32(WM_VECTOR_TABLE + 4) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_4() as f64,
             0.0,
             0,
         );
@@ -491,7 +492,7 @@ pub unsafe fn wm_player_state_move(player: usize) {
                 target,
                 0x5C,
                 read_f32(WM_VECTOR_TABLE) as f64,
-                read_f32(WM_VECTOR_TABLE + 4) as f64,
+                RecWmVectorTable::at(WM_VECTOR_TABLE).unk_4() as f64,
                 0.0,
                 0,
             );
@@ -511,8 +512,8 @@ pub unsafe fn wm_player_state_move(player: usize) {
                 vcall_f64_f64_f64_u32(
                     target,
                     0x5C,
-                    read_f32(WM_VECTOR_TABLE + 0x54) as f64,
-                    read_f32(WM_VECTOR_TABLE + 0x58) as f64,
+                    RecWmVectorTable::at(WM_VECTOR_TABLE).unk_54() as f64,
+                    RecWmVectorTable::at(WM_VECTOR_TABLE).unk_58() as f64,
                     0.0,
                     7,
                 );
@@ -554,8 +555,8 @@ pub unsafe fn wm_player_state_move(player: usize) {
         vcall_f64_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x48) as f64,
-            read_f32(WM_VECTOR_TABLE + 0x4C) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_48() as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_4c() as f64,
             0.0,
             6,
         );
@@ -616,7 +617,7 @@ pub unsafe fn wm_player_state_land(player: usize) {
         vcall_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x564) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_564() as f64,
             0.0,
             0x73,
         );
@@ -630,7 +631,7 @@ pub unsafe fn wm_player_state_land(player: usize) {
         vcall_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x1B0) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_1b0() as f64,
             read_f32(R2_562C_TEN) as f64,
             0x24,
         );
@@ -723,7 +724,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
             vcall_f64_f64_f64_u32(
                 target,
                 0x5C,
-                read_f32(WM_VECTOR_TABLE + 0x570) as f64,
+                RecWmVectorTable::at(WM_VECTOR_TABLE).unk_570() as f64,
                 0.0,
                 0.0,
                 0x74,
@@ -774,8 +775,8 @@ pub unsafe fn wm_player_state_attached(player: usize) {
     vcall_f64_f64_f64_u32(
         target,
         0x5C,
-        read_f32(WM_VECTOR_TABLE + 0x6A8) as f64,
-        read_f32(WM_VECTOR_TABLE + 0x6AC) as f64,
+        RecWmVectorTable::at(WM_VECTOR_TABLE).unk_6a8() as f64,
+        RecWmVectorTable::at(WM_VECTOR_TABLE).unk_6ac() as f64,
         0.0,
         0x8E,
     );
@@ -943,7 +944,7 @@ pub unsafe fn wm_player_idle_sound(player: usize) {
     vcall_f64_f64_f64_u32(
         target,
         0x5C,
-        read_f32(WM_VECTOR_TABLE + 0x54C) as f64,
+        RecWmVectorTable::at(WM_VECTOR_TABLE).unk_54c() as f64,
         0.0,
         0.0,
         0x71,

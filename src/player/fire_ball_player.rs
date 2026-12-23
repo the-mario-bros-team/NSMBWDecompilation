@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecTbl80375540, RecTbl80375550};
 use crate::game::layouts::{ActUnk8011b1b0Current};
 use crate::game::layouts::{DActor, DBaseActor, FBase};
 use crate::game::worldmap::*;
@@ -218,11 +219,11 @@ pub unsafe fn da_fire_ball_player_bound_check(object: usize) -> u32 {
 /// # Confidence
 /// medium - the comparisons are literal; what the two tables mean is unknown.
 pub unsafe fn da_fire_ball_player_is_fire_ball_enable(index: usize, mode: i32) -> bool {
-    if platform::read_i32(TBL_80375540 + index * 4) < 6 {
+    if RecTbl80375540::at(TBL_80375540).arr_0_x4(index) < 6 {
         if mode == 1 {
             return true;
         }
-        if platform::read_i32(TBL_80375550 + index * 4) < 2 {
+        if RecTbl80375550::at(TBL_80375550).arr_0_x4(index) < 2 {
             return true;
         }
     }

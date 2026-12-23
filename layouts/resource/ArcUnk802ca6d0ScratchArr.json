@@ -1,0 +1,27 @@
+{
+  "name": "ArcUnk802ca6d0ScratchArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 56,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_38_x1",
+      "stride": 1
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c"
+    }
+  ]
+}

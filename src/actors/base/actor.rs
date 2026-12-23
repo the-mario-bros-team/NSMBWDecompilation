@@ -93,6 +93,7 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{ActUnk800651c0TableArr, RecCueTable80355e40E};
     use crate::game::layouts::{ActUnk800643f0VtableView, ActUnk80064540VtableView, ActUnk800646e0VtableView, ActUnk80064c10VtableView};
     use crate::game::layouts::{ActUnkDActorDeleteActorFlags, ActUnkDActorDeleteActorTimer, DActorCText};
     use crate::game::layouts::{DScStage, MVec2, PlUnkRecord3b0};
@@ -1505,7 +1506,7 @@ pub unsafe fn d_actor_carry_fukidashi_check(player: usize, index: u32, extent: u
             let mut other_max = crate::platform::GuestLocal::new( [2.0 + (x + rect[2]), y + rect[3], other_z]);
 
             let table = platform::read_u32(TABLE_8042A320_E) as usize;
-            if platform::read_u8(table + slot as usize * 0x23C + 0x381) == 0 {
+            if ActUnk800651c0TableArr::at(table).arr_381_x23c(slot as usize) == 0 {
                 platform::call2(0x800B_3600, slot, index);
             }
 
@@ -1789,7 +1790,7 @@ pub unsafe fn d_actor_slide_combo_se(player: usize, cue: u32, flag: i32) {
         let cues = [0x196u32, 0x197, 0x198, 0x199, 0x19A, 0x19B, 0x19C, 0x19C, 0x19C];
         let mut i = 0usize;
         while i < cues.len() {
-            platform::write_u32(CUE_TABLE_80355E40_E + i * 4, cues[i]);
+            RecCueTable80355e40E::at(CUE_TABLE_80355E40_E).set_arr_0_x4(i, cues[i]);
             i += 1;
         }
         platform::write_u8(CUE_READY_80429D29_E, 1);
@@ -1832,7 +1833,7 @@ pub unsafe fn d_actor_slide_combo_se(player: usize, cue: u32, flag: i32) {
     platform::call4(
         0x8019_7F00,
         manager,
-        platform::read_u32(CUE_TABLE_80355E40_E + index as usize * 4),
+        RecCueTable80355e40E::at(CUE_TABLE_80355E40_E).arr_0_x4(index as usize),
         sample.as_mut_ptr() as u32,
         mask,
     );

@@ -650,6 +650,7 @@
 //! ninety-one rows is `game/player`. Every row keeps its `# Original` evidence
 //! block; this is a move, not a re-implementation.
 
+use crate::game::layouts::{ActUnkDaPyDemoMngSetGoalDemoKimeAllThisArr, ActUnkW109Or32BaseArr, ActUnkW109StateDescriptorDataArr, RecDat802ef388D, RecW212cDescriptor80355e74, RecW212cDescriptor80355eb4, RecW212cStateWords8030ee90, RecW212cStateWords8030eeb4, RecW88CharFlags80354e80, RecW88SlotCharId80354e60, RecW88SlotHandles80354e50, RecW98SlotParam8042ba90};
 use crate::game::layouts::{ActUnk80068de0FrameView, ActUnkCallActorPosFVtableView, ActUnkD282ChangeStateVtableView, ActUnkDBaseActorDraw2DActorOnLyt2VtableView, ActUnkE242CallEffect3fcVtableView, ActUnkReadF64DAddrView, ActUnkReadF64EAddrView, ActUnkW211aBindPartVtableView, ActUnkW91CallEffect3fcVtableView, ActUnkW92ReadF64AddrView};
 use crate::game::layouts::{ActUnk8001d1d0Descriptor, ActUnk8001d1d0Record, ActUnk800464f0Levels, ActUnk800464f0Slot, ActUnk80058c10Slot, ActUnk80059030ActorPtr, ActUnk80059030Block, ActUnk80059030EntryPtr, ActUnk80059030FlagPtr, ActUnk80059030Flags, ActUnk80059030Index, ActUnk80059030MaskPtr, ActUnk80059030Record, ActUnk80059030Slot, ActUnk8006b330Slot, ActUnkDaPlBaseExecuteStateAnimePlayModel, ActUnkHash35Adaaa0B52B635EId, ActUnkHashE8F9A8B8172E2CfbBlock, ActUnkIntSLibCalcTimerIntCounter, ActUnkInvokePmfDPmf, ActUnkW109StateDescriptorBase, ActUnkW214dMemberTargetDDescriptor, ActUnkW282AcquireRankedSlot, ActUnkW282AcquireTaggedSlot, NMSndObject4Slot, PlUnk80044960Unk394};
 use crate::game::layouts::{MVec3};
@@ -2993,7 +2994,7 @@ pub(crate) const W74_TICK_8005C6D0: usize = 0x8005_C6D0;
 pub unsafe fn da_py_demo_mng_set_goal_demo_kime_all(this: usize) {
     let mut index = 0usize;
     while index < 4 {
-        let id = platform::read_i32(this + 0x20 + index * 4);
+        let id = ActUnkDaPyDemoMngSetGoalDemoKimeAllThisArr::at(this).arr_20_x4(index);
         if id != -1 {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, id as u32) as usize;
             if actor != 0 {
@@ -6103,7 +6104,7 @@ pub unsafe fn hash_fadadb78_a7194865(object: u32, handle: u32, selector: u32) ->
             da_py_mng_create(
                 slot as u32,
                 object,
-                platform::read_u32(W98_SLOT_PARAM_8042BA90 + selector as usize * 4),
+                RecW98SlotParam8042ba90::at(W98_SLOT_PARAM_8042BA90).arr_0_x4(selector as usize),
                 0,
             );
             return 1;
@@ -6144,12 +6145,12 @@ pub unsafe fn hash_fadadb78_a7194865(object: u32, handle: u32, selector: u32) ->
 /// high - the four stores and the `8` flag are literal; only the flag's meaning
 /// is inferred.
 pub unsafe fn set_slot_present_and_handle_8005f570(handle: u32, slot: u32) {
-    let character = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + slot as usize * 4);
+    let character = RecW88SlotCharId80354e60::at(W88_SLOT_CHAR_ID_80354E60).arr_0_x4(slot as usize);
     // `slw` counts with six bits: 32..63 shift the bit out entirely.
     let mask = platform::read_u8(SDA_SLOT_MASK_80429CA8) | ((1u64 << ((slot & 0xFF) & 63)) as u8);
     platform::write_u8(SDA_SLOT_MASK_80429CA8, mask);
-    platform::write_u32(W88_SLOT_HANDLES_80354E50 + slot as usize * 4, 1);
-    platform::write_u32(W88_CHAR_FLAGS_80354E80 + character as usize * 4, 8);
+    RecW88SlotHandles80354e50::at(W88_SLOT_HANDLES_80354E50).set_arr_0_x4(slot as usize, 1);
+    RecW88CharFlags80354e80::at(W88_CHAR_FLAGS_80354E80).set_arr_0_x4(character as usize, 8);
     platform::write_u32(W98_HANDLE_WORD_80429CC4, handle);
 }
 
@@ -6806,7 +6807,7 @@ pub(crate) const W109_DESCRIPTOR_VTABLE_803095A0: u32 = 0x8030_95A0;
 /// # Safety
 /// `base + offset` must be a writable, 4-byte-aligned word.
 pub(crate) unsafe fn w109_or32(base: usize, offset: usize, bits: u32) {
-    platform::write_u32(base + offset, platform::read_u32(base + offset) | bits);
+    ActUnkW109Or32BaseArr::at(base).set_arr_0_x1(offset, ActUnkW109Or32BaseArr::at(base).arr_0_x1(offset) | bits);
 }
 
 /// Calls `addr(value, this)` (`f64` in `f1`, word in `r4`) and keeps the word
@@ -6888,15 +6889,15 @@ pub(crate) unsafe fn w109_state_descriptor(base: usize, name: usize, data: usize
     platform::call2(W109_STRING_INIT_8015F7C0, base as u32, name as u32);
     // observed: the compiler copies the nine payload words in this rotated
     // order - D[6..9], D[3..6], D[0..3] - not in address order.
-    ActUnkW109StateDescriptorBase::at(base).set_unk_c(platform::read_u32(data + 0x18));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_10(platform::read_u32(data + 0x1C));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_14(platform::read_u32(data + 0x20));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_18(platform::read_u32(data + 0x0C));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_1c(platform::read_u32(data + 0x10));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_20(platform::read_u32(data + 0x14));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_24(platform::read_u32(data + 0x00));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_28(platform::read_u32(data + 0x04));
-    ActUnkW109StateDescriptorBase::at(base).set_unk_2c(platform::read_u32(data + 0x08));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_c(ActUnkW109StateDescriptorDataArr::at(data).unk_18());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_10(ActUnkW109StateDescriptorDataArr::at(data).unk_1c());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_14(ActUnkW109StateDescriptorDataArr::at(data).unk_20());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_18(ActUnkW109StateDescriptorDataArr::at(data).unk_c());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_1c(ActUnkW109StateDescriptorDataArr::at(data).unk_10());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_20(ActUnkW109StateDescriptorDataArr::at(data).unk_14());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_24(ActUnkW109StateDescriptorDataArr::at(data).unk_0());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_28(ActUnkW109StateDescriptorDataArr::at(data).unk_4());
+    ActUnkW109StateDescriptorBase::at(base).set_unk_2c(ActUnkW109StateDescriptorDataArr::at(data).unk_8());
     ActUnkW109StateDescriptorBase::at(base).set_unk_0(W109_DESCRIPTOR_VTABLE_803095A0);
     ActUnkW109StateDescriptorBase::at(base).set_unk_30(instance);
     crate::runtime::cpp::register_global_object(base, W109_STATE_DTOR_8005B0F0, base - 0x0C);
@@ -8973,14 +8974,14 @@ pub unsafe fn sinit_d_actor_state_cpp() {
     // Descriptor 1: dActorState_c at 0x80355E74.
     let first = [
         platform::read_u32(W212C_STATE_WORDS_8030EE90),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x04),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x08),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x0C),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x10),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x14),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x18),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x1C),
-        platform::read_u32(W212C_STATE_WORDS_8030EE90 + 0x20),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_4(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_8(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_c(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_10(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_14(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_18(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_1c(),
+        RecW212cStateWords8030ee90::at(W212C_STATE_WORDS_8030EE90).unk_20(),
     ];
     let first_factory = call0_u32(W212C_FACTORY_80066FB0);
     // observed 0x800678b8: `addi r3,r30,12` with `r30 = 0x80355E68`, i.e. the
@@ -8991,17 +8992,17 @@ pub unsafe fn sinit_d_actor_state_cpp() {
         W212C_DESCRIPTOR_80355E74 as u32,
         W212C_TAG_8030EED8 as u32,
     );
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x0C, first[6]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x10, first[7]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x14, first[8]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x18, first[3]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x1C, first[4]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x20, first[5]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x24, first[0]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x28, first[1]);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x2C, first[2]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_c(first[6]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_10(first[7]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_14(first[8]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_18(first[3]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_1c(first[4]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_20(first[5]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_24(first[0]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_28(first[1]);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_2c(first[2]);
     platform::write_u32(W212C_DESCRIPTOR_80355E74, W212C_VTABLE_8030EF8C as u32);
-    platform::write_u32(W212C_DESCRIPTOR_80355E74 + 0x30, first_factory);
+    RecW212cDescriptor80355e74::at(W212C_DESCRIPTOR_80355E74).set_unk_30(first_factory);
     platform::call3(
         W212C_REGISTRY_802DC780,
         W212C_DESCRIPTOR_80355E74 as u32,
@@ -9012,14 +9013,14 @@ pub unsafe fn sinit_d_actor_state_cpp() {
     // Descriptor 2: dActorMultiState_c at 0x80355EB4.
     let second = [
         platform::read_u32(W212C_STATE_WORDS_8030EEB4),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x04),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x08),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x0C),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x10),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x14),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x18),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x1C),
-        platform::read_u32(W212C_STATE_WORDS_8030EEB4 + 0x20),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_4(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_8(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_c(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_10(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_14(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_18(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_1c(),
+        RecW212cStateWords8030eeb4::at(W212C_STATE_WORDS_8030EEB4).unk_20(),
     ];
     let second_factory = call0_u32(W212C_FACTORY_80067260);
     // observed 0x80067990: `addi r3,r30,76` with `r30 = 0x80355E68`, i.e. the
@@ -9029,17 +9030,17 @@ pub unsafe fn sinit_d_actor_state_cpp() {
         W212C_DESCRIPTOR_80355EB4 as u32,
         W212C_TAG_8030EEF8 as u32,
     );
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x0C, second[6]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x10, second[7]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x14, second[8]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x18, second[3]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x1C, second[4]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x20, second[5]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x24, second[0]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x28, second[1]);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x2C, second[2]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_c(second[6]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_10(second[7]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_14(second[8]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_18(second[3]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_1c(second[4]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_20(second[5]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_24(second[0]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_28(second[1]);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_2c(second[2]);
     platform::write_u32(W212C_DESCRIPTOR_80355EB4, W212C_VTABLE_8030EF24 as u32);
-    platform::write_u32(W212C_DESCRIPTOR_80355EB4 + 0x30, second_factory);
+    RecW212cDescriptor80355eb4::at(W212C_DESCRIPTOR_80355EB4).set_unk_30(second_factory);
     platform::call3(
         W212C_REGISTRY_802DC780,
         W212C_DESCRIPTOR_80355EB4 as u32,
@@ -9144,13 +9145,13 @@ pub(crate) const OWNER_80429D30_D: usize = 0x8042_9D30;
 pub unsafe fn hash_35_adaaa0_b52_b635_e(_context: u32, id: usize) -> u32 {
     let mut index = 0usize;
     loop {
-        let entry = platform::read_u16(DAT_802EF388_D + index * 2);
+        let entry = RecDat802ef388D::at(DAT_802EF388_D).arr_0_x2(index);
         if entry == 0xFFFF || ActUnkHash35Adaaa0B52B635EId::at(id).unk_0() == entry {
             break;
         }
         index += 1;
     }
-    let entry = platform::read_u16(DAT_802EF388_D + index * 2);
+    let entry = RecDat802ef388D::at(DAT_802EF388_D).arr_0_x2(index);
     if entry != 0xFFFF {
         1
     } else {

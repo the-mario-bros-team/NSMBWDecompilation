@@ -1,0 +1,20 @@
+{
+  "name": "RecArcTexobjTableA",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84"
+    }
+  ]
+}
