@@ -964,9 +964,9 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
 pub unsafe fn fn_80c00b30(actor: usize) -> u32 {
     let first = platform::call1(0x8005_F900, 0) as usize;
 
-    let mut best_x = platform::read_f32(first + 0xAC);
-    let mut best_y = platform::read_f32(first + 0xB0);
-    let mut best_z = platform::read_f32(first + 0xB4);
+    let mut best_x = DBaseActor::at(first).pos().x();
+    let mut best_y = DBaseActor::at(first).pos().y();
+    let mut best_z = DBaseActor::at(first).pos().z();
 
     DEnTorideKokoopa::at(actor).set_look_player_no(0);
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DaCastleKokoopaDemo1st};
 use crate::game::bases::*;
@@ -339,7 +340,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
 
         if state == 1 {
             if DBaseActor::at(player).pos().x() >= left_limit {
-                abi_call2!(0x8005_E910, player + 0xEA4, 0x104);
+                abi_call2!(0x8005_E910, player + DaPlBase::OFFSET_UNK_EA4, 0x104);
                 let mut value = crate::platform::GuestLocal::new( [weight]);
                 let selector = platform::read_u8(actor_method0(player, 0x6C) as usize) as i8 as i32;
                 let address = (this as u32)
@@ -350,7 +351,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
             }
         } else if state == 2 {
             let mut limit = reach + height;
-            if platform::read_u32(player + 0x1090) == 3 {
+            if DaPlBase::at(player).powerup() == 3 {
                 limit = low_reach + height;
             }
             let mut touched = DBaseActor::at(player).pos().y() > limit;
@@ -363,7 +364,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
                 touched = platform::read_f32(address) <= DBaseActor::at(player).pos().x();
             }
             if touched {
-                abi_call2!(0x8005_E930, player + 0xEA4, 0x104);
+                abi_call2!(0x8005_E930, player + DaPlBase::OFFSET_UNK_EA4, 0x104);
                 platform::write_u32(state_address, state + 1);
             }
         } else if state == 3 {

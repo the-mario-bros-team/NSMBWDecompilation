@@ -562,10 +562,7 @@ pub unsafe fn fn_80c2e8d0(actor: usize) {
     // argument; the receiver is passed by convention.
     let value = vcall_f32_arg1(owner + DActor::OFFSET_VPTR, 0x314, owner as u32) as f64;
     let scale = platform::read_f32(crate::platform::rel(0x80C5_7F8C)) as f64;
-    platform::write_f32(
-        partner + 0xB0,
-        DaEnBossKoopaJrA::at(actor).unk_7a0() + (scale * value) as f32,
-    );
+    DBaseActor::at(partner).pos().set_y(DaEnBossKoopaJrA::at(actor).unk_7a0() + (scale * value) as f32);
 }
 
 /// Seeds the module-global `0x19D` spawn table and emits its rows.

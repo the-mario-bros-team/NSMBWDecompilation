@@ -234,9 +234,9 @@ pub unsafe fn fn_806eee20(owner: usize, source: usize) {
     while index < count {
         let rider = abi_call1!(0x8016_2D00, platform::read_u32(handles)) as usize;
         if rider != 0 && actor_state_is(rider, crate::platform::rel(0x8082_CB04)) {
-            platform::write_u32(rider + 0xAC, position[0]);
-            platform::write_u32(rider + 0xB0, position[1]);
-            platform::write_u32(rider + 0xB4, position[2]);
+            DBaseActor::at(rider).pos().set_x(f32::from_bits(position[0]));
+            DBaseActor::at(rider).pos().set_y(f32::from_bits(position[1]));
+            DBaseActor::at(rider).pos().set_z(f32::from_bits(position[2]));
         }
         handles += 4;
         index += 1;

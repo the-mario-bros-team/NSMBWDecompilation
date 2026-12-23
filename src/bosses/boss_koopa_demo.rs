@@ -727,14 +727,14 @@ pub unsafe fn fn_8065dd50(this: usize) {
                     0x8005_F900,
                     platform::read_u32(this + outer as usize * 4 + 0x9CD4),
                 ) as usize;
-                let left_height = platform::read_f32(left + 0xAC);
+                let left_height = DBaseActor::at(left).pos().x();
                 let mut inner = outer + 1;
                 while inner < count {
                     let right = platform::call1(
                         0x8005_F900,
                         platform::read_u32(this + inner as usize * 4 + 0x9CD4),
                     ) as usize;
-                    if left_height < platform::read_f32(right + 0xAC) {
+                    if left_height < DBaseActor::at(right).pos().x() {
                         fn_8065e440(
                             this + outer as usize * 4 + 0x9CD4,
                             this + inner as usize * 4 + 0x9CD4,
@@ -812,7 +812,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
                         platform::read_u32(this + index * 4 + 0x9CD0),
                     ) as usize;
                     let delta =
-                        platform::read_f32(previous + 0xAC) - DBaseActor::at(actor).pos().x();
+                        DBaseActor::at(previous).pos().x() - DBaseActor::at(actor).pos().x();
                     factor = 0.0; // observed: 0x807C8AE8
                     if 0.0 < delta {
                         factor = if step < delta {

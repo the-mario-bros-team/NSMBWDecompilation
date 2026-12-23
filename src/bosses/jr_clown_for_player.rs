@@ -779,11 +779,11 @@ pub unsafe fn fn_806a4110(this: usize) -> u32 {
     if special != 0 {
         let radius = actor_method0_f32(special, 0x314);
         let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(special + 0xAC),
-            platform::read_f32(special + 0xB0) - radius,
-            platform::read_f32(special + 0xB4),
+            DBaseActor::at(special).pos().x(),
+            DBaseActor::at(special).pos().y() - radius,
+            DBaseActor::at(special).pos().z(),
         ]);
-        if fn_806a42c0(this, point.as_ptr() as usize, special + 0xE8) != 0 {
+        if fn_806a42c0(this, point.as_ptr() as usize, special + DBaseActor::OFFSET_SPEED) != 0 {
             return 1;
         }
     }
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_806a2290() -> usize {
 /// medium - every guard, tag and dispatch is literal; the meanings of the
 /// `0x80056CF0` tag query and of the `+0x2D4` mode test are `// inferred:`.
 pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    if DActor::at(other).kind() != 1 {
         return;
     }
 
@@ -1349,11 +1349,11 @@ pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
     // only on the second arm.
     if abi_call2!(0x8005_6CF0, other, 0x1C) == 0 || actor_method0(this, 0x2D4) != 0 {
         if !tagged {
-            let push = ptr_at(ptr_at(other + 0x60) + 0x3FC);
+            let push = actor_method(other, 0x3FC);
             call_f32x2_u32x4(
                 push,
                 4.0,
-                platform::read_f32(other + 0xE8),
+                DBaseActor::at(other).speed().x(),
                 other as u32,
                 1,
                 0,

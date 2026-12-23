@@ -665,9 +665,9 @@ pub unsafe fn fn_80c051b0(out: usize, manager: usize) {
     let handle = platform::call1(0x800A_A2A0, manager as u32);
     let object = platform::call1(0x8005_F900, handle) as usize;
     // observed: the export loads Z, then Y, then X before the three stores.
-    let position_z = platform::read_u32(object + 0xB4);
-    let position_y = platform::read_u32(object + 0xB0);
-    platform::write_u32(out, platform::read_u32(object + 0xAC));
+    let position_z = DBaseActor::at(object).pos().z().to_bits();
+    let position_y = DBaseActor::at(object).pos().y().to_bits();
+    platform::write_u32(out, DBaseActor::at(object).pos().x().to_bits());
     platform::write_u32(out + 4, position_y);
     platform::write_u32(out + 8, position_z);
 }

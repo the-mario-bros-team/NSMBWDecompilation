@@ -345,7 +345,7 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
     let other = platform::read_u32(event + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C) == 1 {
+    if DActor::at(other).kind() == 1 {
         abi_call3!(
             actor_method(other, 0x3F4),
             other,

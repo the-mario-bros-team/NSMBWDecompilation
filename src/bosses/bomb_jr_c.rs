@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaBombJrC};
 use crate::game::bases::*;
@@ -1493,11 +1494,11 @@ pub unsafe fn fn_80656eb0(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C).wrapping_sub(1) < 2 {
+    if DActor::at(other).kind().wrapping_sub(1) < 2 {
         let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
     }
-    if platform::read_u16(other + 8) == 0x12A {
+    if FBase::at(other).profile_name() == 0x12A {
         let name = actor_method0(owner, 0x6C) as usize;
         let first = platform::read_u8(name) as i8 as i32;
         abi_call2!(crate::platform::rel(0x8069_EA30), other as u32, first as u32);

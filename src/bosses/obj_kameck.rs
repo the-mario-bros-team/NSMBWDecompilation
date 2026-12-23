@@ -1194,9 +1194,9 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
         if handle != 0 {
             let object = abi_call1!(0x8016_2D00, handle) as usize;
             let mut kill = object == 0
-                || abi_call1!(0x8007_0CB0, object + 0x1EC) != 0
-                || platform::read_u8(object + 0x36C) == 1;
-            if !kill && platform::read_u8(object + 0x38C) == 3 {
+                || abi_call1!(0x8007_0CB0, object + DActor::OFFSET_BC) != 0
+                || DActor::at(object).unk_36c() == 1;
+            if !kill && DActor::at(object).kind() == 3 {
                 let object_interface = object + 0x394;
                 let list = abi_call1!(
                     ptr_at(platform::read_u32(object_interface) as usize + 0x28),
@@ -1234,7 +1234,7 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                     abi_call4!(
                         ptr_at(platform::read_u32(node) as usize + 0xB0),
                         node,
-                        object + 0xAC,
+                        object + DBaseActor::OFFSET_POS,
                         0u32,
                         0u32
                     );

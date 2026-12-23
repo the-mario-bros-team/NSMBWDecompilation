@@ -105,7 +105,7 @@ pub unsafe fn fn_806ba300() -> usize {
 /// high - both gates and the virtual call are explicit.
 pub unsafe fn fn_806ba530(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
-    if platform::read_u8(other + 0x38C) == 1 && platform::read_u8(entry + 0x2D) != 0x0B {
+    if DActor::at(other).kind() == 1 && platform::read_u8(entry + 0x2D) != 0x0B {
         let owner = platform::read_u32(record + 4);
         let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
