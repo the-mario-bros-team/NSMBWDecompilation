@@ -1,0 +1,13 @@
+# Boot to the World 1 map without entering a course, then open the map's menus
+# (rust-sweep.ps1 -Scenes `fresh` scene). Needs a save in file 1, as to-map.press does.
+600:a 1550:2 2600:2 3000:2 3400:2
+# Walk out of the castle.
+5150:down:900
+# The map's menu (plus: dCourseSelectMenu_c): move in it, leave it.
+6200:plus 6320:right 6380:left 6440:down 6500:up 6560:1
+# Items (1: dStockItem_c): move, use nothing, leave.
+6700:1 6820:down 6880:up 6940:right 7000:left 7060:1
+# The other buttons on the map.
+7200:minus 7320:1 7420:2
+# Walk along the open paths.
+7600:down:40 7800:up:40 8000:right:40

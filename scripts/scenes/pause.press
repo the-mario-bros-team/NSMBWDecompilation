@@ -1,0 +1,5 @@
+# In a course (a `map` scene of rust-sweep.ps1, --course 1-1): pause, move in the menu, continue.
+# Twice, so the menu is built and torn down more than once. The scene's own held right and hops go
+# to the menu while it is open.
+6500:plus 6580:right 6640:left 6700:down 6760:up 6820:plus
+7000:plus 7100:down 7160:up 7220:plus
