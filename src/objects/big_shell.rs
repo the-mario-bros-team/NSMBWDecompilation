@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaBigShell};
 
 
 /// Registers the `daBigShell` "Wait" state.
@@ -291,7 +292,7 @@ pub unsafe fn fn_80650d40(
     abi_call2!(0x8016_A150, part_object as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, part_object as u32, 0);
 
-    if platform::read_u32(actor + 0x5DC) != 0 && (part == 0 || part == 3) {
+    if DaBigShell::at(actor).unk_5dc() != 0 && (part == 0 || part == 3) {
         // unknown: 0x8000D660 sets a render callback/mode 2.
         abi_call3!(0x8000_D660, part_object as u32, 2, 0);
     }
@@ -341,9 +342,9 @@ pub unsafe fn fn_80650e60(actor: usize) {
         crate::platform::rel(0x807E_5168u32),
         crate::platform::rel(0x807E_5154u32),
     );
-    platform::write_u32(actor + 0x3F0, model_holder);
+    DaBigShell::at(actor).set_unk_3f0(model_holder);
 
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5174u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5174u32)));
     // unknown: 0x80169D90 constructs one model-part adapter (0x60 = animation
     // slot, 1 = initial visible).
     abi_call6!(
@@ -358,7 +359,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     abi_call1!(0x8006_4BF0, actor + 0x3F4);
     abi_call3!(0x8016_A2A0, actor + 0x3F4, 2, 0xFFFF_FFFF);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5174u32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5174u32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x4B4,
@@ -371,7 +372,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     abi_call1!(0x8006_4BF0, actor + 0x4B4);
     abi_call3!(0x8016_A2A0, actor + 0x4B4, 7, 0xFFFF_FFFF);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5188u32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5188u32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x434,
@@ -383,7 +384,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x434);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5198u32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5198u32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x4F4,
@@ -395,7 +396,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x4F4);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_51ACu32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_51ACu32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x474,
