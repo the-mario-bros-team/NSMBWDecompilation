@@ -13256,9 +13256,9 @@ impl DaObjMorton {
     pub const OFFSET_UNK_66C: usize = 0x66c;
     #[inline] pub unsafe fn unk_66c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_66C) }
     #[inline] pub unsafe fn set_unk_66c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_66C, v) }
-    pub const OFFSET_UNK_670: usize = 0x670;
-    #[inline] pub unsafe fn unk_670(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_670) }
-    #[inline] pub unsafe fn set_unk_670(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_670, v) }
+    pub const OFFSET_FLOOR_Y: usize = 0x670;
+    #[inline] pub unsafe fn floor_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_FLOOR_Y) }
+    #[inline] pub unsafe fn set_floor_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_FLOOR_Y, v) }
     pub const OFFSET_UNK_674: usize = 0x674;
     #[inline] pub unsafe fn unk_674(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_674) }
     #[inline] pub unsafe fn set_unk_674(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_674, v) }
@@ -13268,12 +13268,12 @@ impl DaObjMorton {
     pub const OFFSET_UNK_67C: usize = 0x67c;
     #[inline] pub unsafe fn unk_67c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_67C) }
     #[inline] pub unsafe fn set_unk_67c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_67C, v) }
-    pub const OFFSET_UNK_680: usize = 0x680;
-    #[inline] pub unsafe fn unk_680(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_680) }
-    #[inline] pub unsafe fn set_unk_680(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_680, v) }
-    pub const OFFSET_UNK_690: usize = 0x690;
-    #[inline] pub unsafe fn unk_690(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_690) }
-    #[inline] pub unsafe fn set_unk_690(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_690, v) }
+    pub const OFFSET_DENT_FLOOR_Y: usize = 0x680;
+    #[inline] pub unsafe fn dent_floor_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_DENT_FLOOR_Y) }
+    #[inline] pub unsafe fn set_dent_floor_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_DENT_FLOOR_Y, v) }
+    pub const OFFSET_BULGE_LIMIT_Y: usize = 0x690;
+    #[inline] pub unsafe fn bulge_limit_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BULGE_LIMIT_Y) }
+    #[inline] pub unsafe fn set_bulge_limit_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BULGE_LIMIT_Y, v) }
     pub const OFFSET_UNK_694: usize = 0x694;
     #[inline] pub unsafe fn unk_694(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_694) }
     #[inline] pub unsafe fn set_unk_694(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_694, v) }
@@ -23809,12 +23809,12 @@ mod tests {
         assert_eq!(DaObjMorton::OFFSET_UNK_664, 0x664);
         assert_eq!(DaObjMorton::OFFSET_UNK_668, 0x668);
         assert_eq!(DaObjMorton::OFFSET_UNK_66C, 0x66c);
-        assert_eq!(DaObjMorton::OFFSET_UNK_670, 0x670);
+        assert_eq!(DaObjMorton::OFFSET_FLOOR_Y, 0x670);
         assert_eq!(DaObjMorton::OFFSET_UNK_674, 0x674);
         assert_eq!(DaObjMorton::OFFSET_UNK_678, 0x678);
         assert_eq!(DaObjMorton::OFFSET_UNK_67C, 0x67c);
-        assert_eq!(DaObjMorton::OFFSET_UNK_680, 0x680);
-        assert_eq!(DaObjMorton::OFFSET_UNK_690, 0x690);
+        assert_eq!(DaObjMorton::OFFSET_DENT_FLOOR_Y, 0x680);
+        assert_eq!(DaObjMorton::OFFSET_BULGE_LIMIT_Y, 0x690);
         assert_eq!(DaObjMorton::OFFSET_UNK_694, 0x694);
         assert_eq!(DaObjMorton::OFFSET_UNK_698, 0x698);
         assert_eq!(DaObjMorton::OFFSET_EFFECT, 0x69c);
