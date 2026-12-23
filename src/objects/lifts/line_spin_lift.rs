@@ -11,6 +11,7 @@ use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLineSpinLift};
 use crate::game::layouts::{DaLineSpinLiftBlock, DaLineSpinLiftOther, DaLineSpinLiftState};
+use crate::game::layouts::{DaLineSpinLiftEntry};
 
 
 /// Sets the bolt position from its second mover and raises the release event.
@@ -488,7 +489,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
 
     let mut entry = DaLineSpinLift::at(actor).rider_list_head() as usize;
     while entry != 0 {
-        let other = platform::read_u32(entry + 4) as usize;
+        let other = DaLineSpinLiftEntry::at(entry).unk_4() as usize;
         if DActor::at(other).kind() == 1 {
             let character = platform::read_u8(actor_method0(other, 0x6C) as usize);
             // observed 0x806EAEB0 `extsb r24` + 0x806EAEB4 `cmpli 4` + `bc 4,0`: the
@@ -516,7 +517,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
                 }
             }
         }
-        entry = platform::read_u32(entry + 0xC) as usize;
+        entry = DaLineSpinLiftEntry::at(entry).unk_c() as usize;
     }
 
     platform::write_u16(out_slot, best_slot as u16);
@@ -551,11 +552,11 @@ pub unsafe fn fn_806eaf80(actor: usize) {
     while block < actor + 0x5F4 {
         let mut entry = DaLineSpinLiftBlock::at(block as usize).unk_10() as usize;
         while entry != 0 {
-            let other = platform::read_u32(entry + 4) as usize;
+            let other = DaLineSpinLiftEntry::at(entry).unk_4() as usize;
             if DActor::at(other).kind() == 1 {
                 abi_call3!(0x8005_6370, other, actor, 9);
             }
-            entry = platform::read_u32(entry + 0xC) as usize;
+            entry = DaLineSpinLiftEntry::at(entry).unk_c() as usize;
         }
         block += 0x60;
     }
