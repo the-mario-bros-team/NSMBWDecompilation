@@ -642,7 +642,9 @@ pub unsafe fn fn_80abf1a0(actor: usize) {
     }
 
     let base = read_f32(actor + 0x600);
-    if base < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+    if !(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= base)
+        || platform::read_u8(actor + 0x6EC) == 0
+    {
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= read_f32(crate::platform::rel(W120_DAT_80B30108)) + base
             && platform::read_u8(actor + 0x524) == 0
         {
@@ -650,7 +652,7 @@ pub unsafe fn fn_80abf1a0(actor: usize) {
             call1(W120_FN_8007F900, (actor + 0x608) as u32);
             platform::write_u32(actor + 0x6FC, 0);
         }
-    } else if platform::read_u8(actor + 0x6EC) != 0 {
+    } else {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(base);
         if call1(W120_FN_80169020, (actor + 0x588) as u32) != 0 {
             let mut origin = crate::platform::GuestLocal::new( [0u32; 3]);
