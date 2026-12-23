@@ -65,3 +65,18 @@ Also open, needing data only a disc trace gives: the E1 `EXPH` group-load and `R
 3. Make the switched playthrough run, then compare it with the baseline.
 4. Phase 3 routing against that baseline.
 5. Phase 4.
+
+## Course sweep on 35648187 (first 24 of 147 courses)
+
+Fixed from it (commits `48f16c52`..`7825770f`): register-save helpers called as
+object getters (five draw bodies); about 80 addresses that lost the borrow of
+`lis` plus a negative `addi` (found statically, main.dol and RELs); inverted
+tests at `0x80125CC0`/`0x80126310`; colour-byte stride at `0x80008A70`; swapped
+arguments at `0x80068850`; swapped lane arms at `0x80074AF0`; the empty-slot
+skip at `0x80198FC0`; the cubic keyframe blend order (`0x8028A6F0`).
+
+Open, cause not found: `0x80144280`, `0x802626F0`, `0x80292C90`, `0x802C3D80`,
+`0x800D9420` (sign of a zero), `0x807BC720` (no body located). `0x80198FC0`'s
+counter difference may not be explained by the skip fix.
+
+Known checker artifacts: `0x801EEC10`, `0x801AC4D0`.
