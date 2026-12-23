@@ -20820,6 +20820,33 @@ impl DaEnTobiPuku {
     #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
 }
 
+/// `daEnTorideDoor_c` : `daEnDoor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnTorideDoor { pub addr: u32 }
+impl DaEnTorideDoor {
+    pub const SIZE: usize = 0x5e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_door(&self) -> DaEnDoor { DaEnDoor { addr: self.addr } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub fn unk_ac_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_AC as u32 }
+    pub const OFFSET_OWNER: usize = 0x394;
+    #[inline] pub fn owner_addr(&self) -> u32 { self.addr + Self::OFFSET_OWNER as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub fn unk_584_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_584 as u32 }
+    pub const OFFSET_UNK_5B8: usize = 0x5b8;
+    #[inline] pub unsafe fn unk_5b8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5B8) }
+    #[inline] pub unsafe fn set_unk_5b8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5B8, v) }
+    pub const OFFSET_UNK_5D0: usize = 0x5d0;
+    #[inline] pub unsafe fn unk_5d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D0) }
+    #[inline] pub unsafe fn set_unk_5d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D0, v) }
+}
+
 /// `daEnWalkPakkun_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnWalkPakkun { pub addr: u32 }
@@ -123489,6 +123516,17 @@ mod tests {
         assert_eq!(DaEnTobiPuku::OFFSET_UNK_5FC, 0x5fc);
         assert_eq!(DaEnTobiPuku::OFFSET_UNK_600, 0x600);
         assert_eq!(DaEnTobiPuku::OFFSET_UNK_604, 0x604);
+    }
+
+    #[test]
+    fn da_en_toride_door_c_layout() {
+        assert_eq!(DaEnTorideDoor::SIZE, 0x5e0);
+        assert_eq!(DaEnTorideDoor::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnTorideDoor::OFFSET_OWNER, 0x394);
+        assert_eq!(DaEnTorideDoor::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnTorideDoor::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaEnTorideDoor::OFFSET_UNK_5B8, 0x5b8);
+        assert_eq!(DaEnTorideDoor::OFFSET_UNK_5D0, 0x5d0);
     }
 
     #[test]
