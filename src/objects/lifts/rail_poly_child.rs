@@ -8,6 +8,8 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRailPolyChild, FBase};
+use crate::game::layouts::{DActor, DaEnRailPolyChildRec, DaEnRailPolyChildRecord, DaEnRailPolyChildTarget};
+use crate::game::layouts::{DBase};
 
 
 /// Constructor of the `0x730`-byte actor: installs the class vtable and builds
@@ -239,9 +241,9 @@ pub unsafe fn fn_80aec610(actor: usize) {
     while child != 0 {
         let slot = platform::read_u32(child + 4) as usize;
         if slot != 0 {
-            let kind = platform::read_u8(slot + 0x38C);
+            let kind = DActor::at(slot).kind();
             if kind == 1 || kind == 2 {
-                let vtable = platform::read_u32(slot + 0x60) as usize;
+                let vtable = platform::read_u32(slot + DBase::OFFSET_VPTR) as usize;
                 let index_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, slot as u32);
                 // observed 0x80AEC6A8/0x80AEC6AC: `extsb` then `add r3,r29,r0`,
                 // so the sentinel `-1` lands on `+0x721`.
@@ -253,7 +255,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
     }
 
     for i in 0..4usize {
-        if platform::read_u8(actor + 0x726 + i) != 0 && platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i) == 0 {
+        if platform::read_u8(actor + DaEnRailPolyChild::OFFSET_UNK_726 + i) != 0 && platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i) == 0 {
             write_f32(
                 actor + DaEnRailPolyChild::OFFSET_PLAYER_TIMER_0 + i * 4,
                 DaEnRailPolyChild::at(actor).latch_timer_init(),
@@ -262,7 +264,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
         }
     }
     for i in 0..4usize {
-        platform::write_u8(actor + 0x726 + i, platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i));
+        platform::write_u8(actor + DaEnRailPolyChild::OFFSET_UNK_726 + i, platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i));
     }
 }
 
@@ -298,7 +300,7 @@ pub unsafe fn fn_80aec7b0(actor: usize) {
         if record == 0 {
             break;
         }
-        if (platform::read_u32(record + 4) >> 4) & 0xF == slot {
+        if (DaEnRailPolyChildRecord::at(record as usize).unk_4() >> 4) & 0xF == slot {
             DaEnRailPolyChild::at(actor).set_effect_handle(platform::read_u32(record));
             switch_state(actor, crate::platform::rel(0x80B7_7610));
         }
@@ -327,9 +329,9 @@ pub unsafe fn fn_80aec7b0(actor: usize) {
 pub unsafe fn fn_80aec850(actor: usize) {
     let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target != 0 {
-        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET, DaEnRailPolyChild::at(actor).anchor().x() - read_f32(target + 0x3EC));
-        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 4, DaEnRailPolyChild::at(actor).anchor().y() - read_f32(target + 0x3F0));
-        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 8, DaEnRailPolyChild::at(actor).anchor().z() - read_f32(target + 0x3F4));
+        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET, DaEnRailPolyChild::at(actor).anchor().x() - DaEnRailPolyChildTarget::at(target).unk_3ec());
+        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 4, DaEnRailPolyChild::at(actor).anchor().y() - DaEnRailPolyChildTarget::at(target).unk_3f0());
+        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 8, DaEnRailPolyChild::at(actor).anchor().z() - DaEnRailPolyChildTarget::at(target).unk_3f4());
     }
 }
 
@@ -412,7 +414,7 @@ pub unsafe fn fn_80aec4e0(rec: usize) {
     let mut index: u32 = 0;
 
     while index < call1(0x8023_B8C0, (iterator.as_mut_ptr() as *mut u32) as u32) {
-        let object = platform::read_u32(rec + 4) as usize;
+        let object = DaEnRailPolyChildRec::at(rec).unk_4() as usize;
         let mut accepted = false;
         if object != 0 {
             // observed: the functor word is staged on the stack and the *slot*

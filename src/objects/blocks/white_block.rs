@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnWhiteBlock};
+use crate::game::layouts::{DaEnWhiteBlockCurrent, DaEnWhiteBlockSlot};
 
 
 /// Clears the twelve per-player record bytes at `+0x744..+0x74F` and the two
@@ -284,7 +285,7 @@ pub unsafe fn fn_80b260d0(actor: usize) {
             && (DaEnWhiteBlock::at(actor).done_mask() & bit) == 0
         {
             let slot = actor + index;
-            if platform::read_u8(slot + 0x748) == 0 {
+            if DaEnWhiteBlockSlot::at(slot as usize).unk_748() == 0 {
                 let mut kind = 0u8;
                 let mut player = 0usize;
 
@@ -315,16 +316,16 @@ pub unsafe fn fn_80b260d0(actor: usize) {
 
                     if bounce {
                         platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || fn_80b25fe0(actor, player, mode as u32, index as u32));
-                        platform::write_u8(slot + 0x748, 2);
+                        DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
                     } else if (DaEnWhiteBlock::at(actor).mounted_mask() & bit) == 0 {
                         platform::in_frame(crate::platform::rel(0x80B2_6030u32), || fn_80b26030(actor, player, mode as u32));
-                        platform::write_u8(slot + 0x744, kind);
-                        platform::write_u8(slot + 0x748, 1);
-                        platform::write_u8(slot + 0x74C, 1);
+                        DaEnWhiteBlockSlot::at(slot as usize).set_unk_744(kind);
+                        DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(1);
+                        DaEnWhiteBlockSlot::at(slot as usize).set_unk_74c(1);
                         DaEnWhiteBlock::at(actor).set_flatten_timer(9);
                     } else {
                         platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || fn_80b25f40(actor, player, mode as u32, index as u32));
-                        platform::write_u8(slot + 0x748, 2);
+                        DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
                     }
                 }
             }
@@ -384,14 +385,14 @@ pub unsafe fn fn_80b26280(actor: usize) {
 
             if bounce {
                 crate::platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || fn_80b25fe0(actor, player, mode as u32, index as u32));
-                platform::write_u8(slot + 0x748, 2);
+                DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
             } else if (DaEnWhiteBlock::at(actor).mounted_mask() & bit) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x80B2_6030u32), || fn_80b26030(actor, player, mode as u32));
-                platform::write_u8(slot + 0x744, kind);
-                platform::write_u8(slot + 0x748, 1);
+                DaEnWhiteBlockSlot::at(slot as usize).set_unk_744(kind);
+                DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(1);
             } else {
                 crate::platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || fn_80b25f40(actor, player, mode as u32, index as u32));
-                platform::write_u8(slot + 0x748, 2);
+                DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
             }
         }
         index += 1;
@@ -433,21 +434,21 @@ pub unsafe fn fn_80b263e0(actor: usize, allow: u32) {
         let bit = 1u8.wrapping_shl(index as u32);
         let slot = actor + index;
 
-        if platform::read_u8(slot + 0x748) == 1
+        if DaEnWhiteBlockSlot::at(slot as usize).unk_748() == 1
             && (DaEnWhiteBlock::at(actor).mounted_mask() & bit) != 0
         {
-            let player = if platform::read_u8(slot + 0x744) == 3 {
+            let player = if DaEnWhiteBlockSlot::at(slot as usize).unk_744() == 3 {
                 call1(FN_8005FA60, index as u32)
             } else {
                 call1(FN_8005F900, index as u32)
             } as usize;
 
             if player != 0 {
-                let held = allow != 0 && platform::read_u8(slot + 0x74C) != 0;
+                let held = allow != 0 && DaEnWhiteBlockSlot::at(slot as usize).unk_74c() != 0;
                 if !held {
-                    let mode = platform::read_u8(slot + 0x744).wrapping_sub(1);
+                    let mode = (DaEnWhiteBlockSlot::at(slot as usize).unk_744()).wrapping_sub(1);
                     platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || fn_80b25f40(actor, player, mode as u32, index as u32));
-                    platform::write_u8(slot + 0x748, 2);
+                    DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
                 }
             }
         }
@@ -880,7 +881,7 @@ pub unsafe fn fn_80b27090(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = DaEnWhiteBlockCurrent::at(current as usize).unk_30() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3 with no printed
         // argument.
@@ -1238,7 +1239,7 @@ pub unsafe fn fn_80b25a20(actor: usize, player: usize, mode: u32) {
 /// # Confidence
 /// high - the two-id guard and the forwarding call are literal.
 pub unsafe fn fn_80b25ca0(actor: usize, child: usize) {
-    let id = platform::read_u8(child + 0x38C);
+    let id = DActor::at(child).kind();
     if id == 1 || id == 2 {
         platform::in_frame(crate::platform::rel(0x80B2_5A20u32), || fn_80b25a20(actor, child, 1));
     }
@@ -1266,7 +1267,7 @@ pub unsafe fn fn_80b25ca0(actor: usize, child: usize) {
 /// # Confidence
 /// high - the guard and the four stores are literal.
 pub unsafe fn fn_80b25d10(actor: usize, child: usize) {
-    let id = platform::read_u8(child + 0x38C);
+    let id = DActor::at(child).kind();
     if id == 1 || id == 2 {
         DActor::at(actor).set_owner_player((platform::read_u8(w110_player_index(child))) as i8);
         DaEnWhiteBlock::at(actor).set_unk_67f(1);

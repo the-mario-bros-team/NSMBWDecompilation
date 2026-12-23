@@ -1,0 +1,24 @@
+{
+  "name": "Unk80429F10",
+  "fields": [
+    {
+      "offset": 308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_134"
+    },
+    {
+      "offset": 332,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_14c"
+    },
+    {
+      "offset": 336,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_150"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/coin_green.rs."
+}

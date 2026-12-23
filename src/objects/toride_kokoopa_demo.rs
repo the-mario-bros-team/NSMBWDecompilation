@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaTorideKokoopaDemo};
+use crate::game::layouts::{DaTorideKokoopaDemoObject};
 
 
 /// Constructs a `daTorchiLight_c` actor (`0x3F0` bytes).
@@ -199,7 +200,7 @@ pub unsafe fn fn_80744820() -> u32 {
 /// virtual call, so the receiver (`probe`) is inferred from the vtable load.
 pub unsafe fn fn_80744910(mut object: usize) -> usize {
     for _ in 0..5 {
-        let probe = platform::read_u32(object + 0x30) as usize;
+        let probe = DaTorideKokoopaDemoObject::at(object).unk_30() as usize;
         let vtable = platform::read_u32(probe) as usize;
         let method = platform::read_u32(vtable + 0x0C) as usize;
         if abi_call1!(method, probe) != 0 {

@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaFloorDokanEight, FBase};
+use crate::game::layouts::{DaFloorDokanEightEntry, DaFloorDokanEightRecord, DaFloorDokanEightStatus};
 
 
 /// Runs the `daFloorDokanEight_c::StateID_Move` state.
@@ -306,8 +307,8 @@ pub unsafe fn fn_8067f4d0() -> usize {
         );
         abi_call1!(0x8006_9020, object + 0x774);
         abi_call1!(0x8006_9020, object + 0x790);
-        platform::write_u32(object + 0x7AC, 0);
-        platform::write_u32(object + 0x7B0, 0);
+        DaFloorDokanEight::at(object).set_unk_7ac(0);
+        DaFloorDokanEight::at(object).set_unk_7b0(0);
         abi_call1!(0x8016_9CD0, object + 0x7B4);
         abi_call5!(
             0x802D_C9A0,
@@ -575,10 +576,10 @@ pub unsafe fn fn_80680e80(this: usize) {
     let z = DBaseActor::at(this).pos().z();
 
     // observed: the same phase is recomputed for the two calls.
-    let raw_phase = platform::read_u16(this + 0x36F4 + index * 2) as i16;
+    let raw_phase = platform::read_u16(this + DaFloorDokanEight::OFFSET_UNK_36F4 + index * 2) as i16;
     let cosine_phase = raw_phase.wrapping_add(0x4000) as u16;
     let cosine = f32_of_f32(0x8023_7C40, cosine_phase as f32 * inverse256);
-    let sine_phase = (platform::read_u16(this + 0x36F4 + index * 2) as i16)
+    let sine_phase = (platform::read_u16(this + DaFloorDokanEight::OFFSET_UNK_36F4 + index * 2) as i16)
         .wrapping_add(0x4000) as u16;
     let sine = f32_of_f32(0x8023_7BD0, sine_phase as f32 * inverse256);
 
@@ -597,7 +598,7 @@ pub unsafe fn fn_80680e80(this: usize) {
     abi_call4!(
         0x8005_0D40,
         player,
-        this + 0x2194 + index * 0xE4,
+        this + DaFloorDokanEight::OFFSET_UNK_2194 + index * 0xE4,
         position.as_ptr() as u32,
         DaFloorDokanEight::at(this).unk_374c()
     );
@@ -698,11 +699,11 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
     // Eight node records at `+0x7F4`, stride 0x88.
     for index in 0..8usize {
         let record = this + 0x7F4 + index * 0x88;
-        platform::write_u16(record + 0x80, DBaseActor::at(this).angle().x() as u16);
-        platform::write_u16(record + 0x82, DBaseActor::at(this).angle().y() as u16);
+        DaFloorDokanEightRecord::at(record as usize).set_unk_80(DBaseActor::at(this).angle().x() as u16);
+        DaFloorDokanEightRecord::at(record as usize).set_unk_82(DBaseActor::at(this).angle().y() as u16);
         let offset = (DBaseActor::at(this).angle().z())
             .wrapping_sub((index as i32 * 0x2000) as i16);
-        platform::write_u16(record + 0x84, offset as u16);
+        DaFloorDokanEightRecord::at(record as usize).set_unk_84(offset as u16);
     }
 
     DBaseActor::at(this).center_offset().set_y(-400.0);
@@ -766,26 +767,26 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
 
         let status = this + node * 0xE4;
         if sub == 0 {
-            platform::write_u32(status + 0xD00, 10);
-            platform::write_u32(status + 0x2260, 10);
+            DaFloorDokanEightStatus::at(status as usize).set_unk_d00(10);
+            DaFloorDokanEightStatus::at(status as usize).set_unk_2260(10);
         } else {
             platform::write_u32(
-                status + 0xD04,
-                platform::read_u32(status + 0xD04) | 0x0080_0000,
+                status + DaFloorDokanEightStatus::OFFSET_UNK_D04,
+                DaFloorDokanEightStatus::at(status as usize).unk_d04() | 0x0080_0000,
             );
             platform::write_u32(
-                status + 0x2264,
-                platform::read_u32(status + 0x2264) | 0x0080_0000,
+                status + DaFloorDokanEightStatus::OFFSET_UNK_2264,
+                DaFloorDokanEightStatus::at(status as usize).unk_2264() | 0x0080_0000,
             );
         }
         platform::write_u32(
-            status + 0xD04,
-            platform::read_u32(status + 0xD04) | 0x0038_0000,
+            status + DaFloorDokanEightStatus::OFFSET_UNK_D04,
+            DaFloorDokanEightStatus::at(status as usize).unk_d04() | 0x0038_0000,
         );
         abi_call1!(0x8007_F900, node_a);
         platform::write_u32(
-            status + 0x2264,
-            platform::read_u32(status + 0x2264) | 0x0438_0000,
+            status + DaFloorDokanEightStatus::OFFSET_UNK_2264,
+            DaFloorDokanEightStatus::at(status as usize).unk_2264() | 0x0438_0000,
         );
         abi_call1!(0x8007_F900, node_b);
 
@@ -943,7 +944,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
         while node != 0 {
             let element = platform::read_u32(node + 4) as usize;
             if element != 0 {
-                let kind = platform::read_u8(element + 0x38C);
+                let kind = DActor::at(element).kind();
                 if kind == 1 || kind == 2 {
                     // observed: `(**(code **)(*(int *)(element + 0x60) + 0x6C))()`
                     // returns the record pointer in r3; its first byte is the slot.
@@ -1033,17 +1034,17 @@ pub unsafe fn fn_80680ab0(index: u32, table: usize, actor: usize) {
 
     if fn_806809c0(index) == 0 {
         let entry = table + index as usize * 0xE4;
-        if platform::read_u32(entry + 0xD0C) & 0x10 != 0
+        if DaFloorDokanEightEntry::at(entry as usize).unk_d0c() & 0x10 != 0
             && abi_call2!(0x8005_6CF0, actor, 0xA4) != 0
         {
             let claimed = actor_method0(actor, 0x6C) as usize;
-            platform::write_u8(table + 0x374D, platform::read_u8(claimed));
-            platform::write_u32(table + 0x3750, index);
+            DaFloorDokanEight::at(table).set_unk_374d(platform::read_u8(claimed));
+            DaFloorDokanEight::at(table).set_unk_3750(index);
         }
     }
 
     let entry = table + index as usize * 0xE4;
-    if platform::read_f32(entry + 0xCD8) - platform::read_f32(entry + 0xCE0)
+    if DaFloorDokanEightEntry::at(entry as usize).unk_cd8() - DaFloorDokanEightEntry::at(entry as usize).unk_ce0()
         > platform::read_f32(crate::platform::rel(0x807C_9664))
     {
         abi_call3!(0x8005_6370, actor, table, 1);

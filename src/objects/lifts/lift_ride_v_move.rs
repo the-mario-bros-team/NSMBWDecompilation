@@ -135,12 +135,12 @@ pub unsafe fn fn_806d7c40(actor: usize) {
     let index = DaLiftRideVMove::at(actor).slot_index() & 1;
     command[0] = index as u32;
     command[1] = DaLiftRideVMove::at(actor).cycle_record();
-    command[2] = platform::read_u32(actor + 0x584 + index as usize * 4);
+    command[2] = platform::read_u32(actor + DaLiftRideVMove::OFFSET_UNK_584 + index as usize * 4);
     let next = index + 1;
-    command[3] = platform::read_u32(actor + 0x584 + ((next as usize * 4) & 4));
+    command[3] = platform::read_u32(actor + DaLiftRideVMove::OFFSET_UNK_584 + ((next as usize * 4) & 4));
     if abi_call3!(
         0x800C_0260,
-        actor + 0x568,
+        actor + DaLiftRideVMove::OFFSET_UNK_568,
         command.as_mut_ptr() as u32,
         actor + DBaseActor::OFFSET_POS + 4
     ) != 0

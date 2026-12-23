@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaFloorHoleDokan, FBase};
+use crate::game::layouts::{DaFloorHoleDokanBase, DaFloorHoleDokanRecord};
 
 
 /// Runs one frame of the pendulum actor's pivot update.
@@ -292,8 +293,8 @@ pub unsafe fn fn_80682120() -> usize {
         abi_call1!(0x800D_B6F0, object + 0x92C);
         abi_call1!(0x8006_9020, object + 0x9A0);
         abi_call1!(0x8006_9020, object + 0x9BC);
-        platform::write_u32(object + 0x9D8, 0);
-        platform::write_u32(object + 0x9DC, 0);
+        DaFloorHoleDokan::at(object).set_unk_9d8(0);
+        DaFloorHoleDokan::at(object).set_unk_9dc(0);
         abi_call1!(0x8016_9CD0, object + 0x9E0);
         abi_call1!(0x8016_9CD0, object + 0xA20);
         abi_call1!(0x8016_9CD0, object + 0xA60);
@@ -350,20 +351,20 @@ pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
         return;
     }
 
-    if slot == 0 && (platform::read_u32(board + 0x4AC) & 0x10) != 0 {
+    if slot == 0 && (DaFloorHoleDokan::at(board).unk_4ac() & 0x10) != 0 {
         // unknown: 0x80056CF0 is a main.dol player query; `0xA4` is the tag
         // the export passes.
         if abi_call2!(0x8005_6CF0, player, 0xA4) != 0 {
             // observed: virtual `+0x6C` (vtable at `+0x60`) returns a pointer
             // to the character id.
             let character = platform::read_u8(actor_method0(player, 0x6C) as usize);
-            platform::write_u8(board + 0xAD5, character);
+            DaFloorHoleDokan::at(board).set_unk_ad5((character) as i8);
         }
     }
 
     let record = board + slot as usize * 0xE4;
     let separation =
-        platform::read_f32(record + 0x478) - platform::read_f32(record + 0x480);
+        DaFloorHoleDokanRecord::at(record as usize).unk_478() - DaFloorHoleDokanRecord::at(record as usize).unk_480();
     if separation > 0.0 {
         abi_call3!(0x8005_6370, player, board, 1);
     }
@@ -403,7 +404,7 @@ pub unsafe fn fn_80682e20(slot: i32, board: usize, player: usize) {
 
     let record = board + slot as usize * 0xE4;
     let separation =
-        platform::read_f32(record + 0x478) - platform::read_f32(record + 0x480);
+        DaFloorHoleDokanRecord::at(record as usize).unk_478() - DaFloorHoleDokanRecord::at(record as usize).unk_480();
     if separation < 0.0 {
         abi_call3!(0x8005_6370, player, board, 2);
     }
@@ -610,22 +611,22 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
 
         let base = this + pane * 0xE4;
         if pane == 0 {
-            platform::write_u32(base + 0x4A0, 10);
-            platform::write_u32(base + 0x74C, 10);
+            DaFloorHoleDokanBase::at(base as usize).set_unk_4a0(10);
+            DaFloorHoleDokanBase::at(base as usize).set_unk_74c(10);
         } else {
             platform::write_u32(
-                base + 0x4A4,
-                platform::read_u32(base + 0x4A4) | 0x80_0000,
+                base + DaFloorHoleDokanBase::OFFSET_UNK_4A4,
+                DaFloorHoleDokanBase::at(base as usize).unk_4a4() | 0x80_0000,
             );
             platform::write_u32(
-                base + 0x750,
-                platform::read_u32(base + 0x750) | 0x80_0000,
+                base + DaFloorHoleDokanBase::OFFSET_UNK_750,
+                DaFloorHoleDokanBase::at(base as usize).unk_750() | 0x80_0000,
             );
         }
-        platform::write_u32(base + 0x4A4, platform::read_u32(base + 0x4A4) | 0x38_0000);
+        platform::write_u32(base + DaFloorHoleDokanBase::OFFSET_UNK_4A4, DaFloorHoleDokanBase::at(base as usize).unk_4a4() | 0x38_0000);
         // unknown: 0x8007F900 applies the accumulated draw flags.
         abi_call1!(0x8007_F900, dest_a);
-        platform::write_u32(base + 0x750, platform::read_u32(base + 0x750) | 0x438_0000);
+        platform::write_u32(base + DaFloorHoleDokanBase::OFFSET_UNK_750, DaFloorHoleDokanBase::at(base as usize).unk_750() | 0x438_0000);
         abi_call1!(0x8007_F900, dest_b);
         pane += 1;
     }

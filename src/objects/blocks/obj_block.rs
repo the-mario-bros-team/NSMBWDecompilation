@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnBlockMain, DaEnObjBlock};
+use crate::game::layouts::{DaEnObjBlockHolder, DaPlBase};
 
 
 // --- 136c.2 `0x80AD47E0` carrier acquire and switch --------------------------
@@ -719,7 +720,7 @@ pub unsafe fn fn_80ad4000(this: usize) {
                 0x8005_7EE0,
                 player as u32,
                 0x273,
-                if platform::read_u32(player + 0x1090) == 3 {
+                if DaPlBase::at(player).powerup() == 3 {
                     1
                 } else {
                     0
@@ -805,9 +806,9 @@ pub unsafe fn fn_80ad45e0(this: usize) {
         call1(FN_80162510, this as u32);
     }
 
-    let hx = read_f32(holder + 0xAC);
-    let hy = read_f32(holder + 0xB0);
-    let hz = read_f32(holder + 0xB4);
+    let hx = DBaseActor::at(holder).pos().x();
+    let hy = DBaseActor::at(holder).pos().y();
+    let hz = DBaseActor::at(holder).pos().z();
 
     let x = hx + DaEnObjBlock::at(this).holder_offset_x();
     let y = hy + DaEnObjBlock::at(this).holder_offset_y();
@@ -861,7 +862,7 @@ pub unsafe fn fn_80ad46c0(this: usize) {
     if holder == 0 {
         call1(FN_80162510, this as u32);
     }
-    let step = read_f32(holder + 0x524);
+    let step = DaEnObjBlockHolder::at(holder).unk_524();
 
     if DaEnObjBlock::at(this).arm_selector() == 0 {
         let previous = DBaseActor::at(this).pos().x();

@@ -8,6 +8,7 @@
 use crate::game::player::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaSinkDokan};
+use crate::game::layouts::{FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -62,7 +63,7 @@ use crate::game::layouts::{DaSinkDokan};
 /// four float constants are literal; the meanings of `mode`, `kind` and the
 /// three scale slots are `// inferred:` from their use.
 pub unsafe fn fn_80062f00(this: usize) -> u32 {
-    let params = platform::read_u32(this + 4);
+    let params = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let mode = (params >> 4) & 3;
     DaSinkDokan::at(this).set_unk_640(mode);
     DaSinkDokan::at(this).set_unk_63c((params >> 8) & 3);
@@ -87,7 +88,7 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
         platform::call1(method, this as u32);
     }
 
-    platform::call1(W97_TRACK_RESET_8007F900, (this + 0x558) as u32);
+    platform::call1(W97_TRACK_RESET_8007F900, (this + DaSinkDokan::OFFSET_UNK_558) as u32);
 
     let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
     DaSinkDokan::at(this).set_unk_650(angle as u16);
@@ -367,7 +368,7 @@ pub unsafe fn fn_80063200(this: usize) -> u32 {
 /// because `length = 16.0 * count` matches `+0x644` and the 32-part loop bound,
 /// and the model role names come from wave 210 lane F.
 pub unsafe fn fn_80063270(this: usize) -> u32 {
-    let params = platform::read_u32(this + 4);
+    let params = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let count = ((params >> 16) & 0xFF) as i32;
     let length = 16.0f32 * count as f32;
 

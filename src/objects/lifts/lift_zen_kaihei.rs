@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftZenKaihei};
+use crate::game::layouts::{FBase};
 
 
 /// Per-frame composite for the `lift_zen_kaihei` actor.
@@ -522,13 +523,13 @@ pub unsafe fn fn_806e4f30(this: usize) {
 /// small result to single. This function carries the allocated object in the
 /// incoming `r3`; Ghidra dropped it and bound `r3` to its `_savegpr` return.
 pub unsafe fn fn_806e5370(this: usize) -> u32 {
-    let flags = platform::read_u32(this + 4);
+    let flags = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let index = (flags >> 12) & 0xF;
     let latch = (flags >> 24) & 1;
 
     platform::call6(
         0x800D_77D0,
-        (this + 0x428) as u32,
+        (this + DaLiftZenKaihei::OFFSET_UNK_428) as u32,
         index,
         latch + 2,
         (flags >> 16) & 0xF,
@@ -558,7 +559,7 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_BCA4)), // 0.0 (the `fmr f2,f1` copy)
         platform::read_f32(crate::platform::rel(0x807C_BCC4)), // 48.0
         platform::read_f32(crate::platform::rel(0x807C_BCD0)), // -32.0
-        (this + 0x4A0) as u32,
+        (this + DaLiftZenKaihei::OFFSET_UNK_4A0) as u32,
         this as u32,
         crate::platform::rel(0x806E_4CC0),
         crate::platform::rel(0x806E_4D10),
@@ -572,7 +573,7 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
     DaLiftZenKaihei::at(this).set_unk_4f4(0);
     DaLiftZenKaihei::at(this).set_unk_570(1);
 
-    abi_call1!(0x8007_F900, this + 0x4A0);
+    abi_call1!(0x8007_F900, this + DaLiftZenKaihei::OFFSET_UNK_4A0);
     crate::platform::in_frame(crate::platform::rel(0x806E_5300u32), || fn_806e5300(this, flags));
     fn_806e52d0(this);
     1

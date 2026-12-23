@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameBalloon, FBase};
+use crate::game::layouts::{Unk8082ED60};
 
 
 /// Advances the mirror sub-object and raises one of two state events.
@@ -41,7 +42,7 @@ use crate::game::layouts::{DaMiniGameBalloon, FBase};
 pub unsafe fn fn_806f68f0(actor: usize) {
     vmethod0(actor + 0x580, 0x1C);
     let manager = platform::read_u32(crate::platform::rel(0x8082_ED60)) as usize;
-    if manager != 0 && platform::read_u8(manager + 0xE0) != 0 {
+    if manager != 0 && Unk8082ED60::at(manager).unk_e0() != 0 {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_EB30));
     }
 }
@@ -72,7 +73,7 @@ pub unsafe fn fn_806f68f0(actor: usize) {
 pub unsafe fn fn_806f6990(actor: usize) {
     vmethod0(actor + 0x580, 0x1C);
     let manager = platform::read_u32(crate::platform::rel(0x8082_ED60)) as usize;
-    if manager != 0 && platform::read_u8(manager + 0xE0) == 0 {
+    if manager != 0 && Unk8082ED60::at(manager).unk_e0() == 0 {
         actor_method1(actor, 0xD4, crate::platform::rel(0x8082_EB70));
     }
 }
@@ -325,21 +326,21 @@ pub unsafe fn fn_806f6240() -> usize {
     if object != 0 {
         abi_call1!(0x8009_4E80, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_1C58));
-        platform::write_u32(object + 0x52C, 0);
-        platform::write_u32(object + 0x530, 0x8032_95D8);
-        platform::write_u32(object + 0x534, 0);
-        platform::write_u32(object + 0x538, 0);
+        DaMiniGameBalloon::at(object).set_unk_52c(0);
+        DaMiniGameBalloon::at(object).set_unk_530(0x8032_95D8);
+        DaMiniGameBalloon::at(object).set_unk_534(0);
+        DaMiniGameBalloon::at(object).set_unk_538(0);
         abi_call1!(0x8016_A5E0, object + 0x53C);
-        platform::write_u32(object + 0x530, 0x8032_9548);
-        platform::write_u32(object + 0x558, 0);
+        DaMiniGameBalloon::at(object).set_unk_530(0x8032_9548);
+        DaMiniGameBalloon::at(object).set_unk_558(0);
         abi_call1!(0x8006_9020, object + 0x560);
-        platform::write_u32(object + 0x57C, 0);
+        DaMiniGameBalloon::at(object).set_unk_57c(0);
         abi_call1!(0x8016_9CD0, object + 0x580);
-        abi_call1!(0x8016_8D10, object + 0x5C0);
-        platform::write_u32(object + 0x5C0, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, object + DaMiniGameBalloon::OFFSET_UNK_5C0);
+        DaMiniGameBalloon::at(object).set_unk_5c0(crate::platform::rel(0x807E_3E98));
         abi_call1!(0x800C_0D70, object + 0x5F8);
-        abi_call1!(0x802D_7AA0, object + 0x724);
-        platform::write_u32(object + 0x724, 0x8032_9A20);
+        abi_call1!(0x802D_7AA0, object + DaMiniGameBalloon::OFFSET_UNK_724);
+        DaMiniGameBalloon::at(object).set_unk_724(0x8032_9A20);
     }
     object
 }

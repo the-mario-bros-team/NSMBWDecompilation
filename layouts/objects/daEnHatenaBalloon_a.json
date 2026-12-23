@@ -1,0 +1,36 @@
+{
+  "name": "daEnHatenaBalloon_a",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e8"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_f0"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/question_balloon.rs."
+}

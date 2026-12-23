@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaNetEnemyNode};
 
 
 // ---------------------------------------------------------------------------
@@ -120,7 +121,7 @@ pub unsafe fn fn_80044ff0(this: usize) -> usize {
     let mut node = this;
     let mut probe = 0;
     while probe < 4 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = DaNetEnemyNode::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
@@ -129,7 +130,7 @@ pub unsafe fn fn_80044ff0(this: usize) -> usize {
         node = child;
         probe += 1;
     }
-    let child = platform::read_u32(node + 0x30) as usize;
+    let child = DaNetEnemyNode::at(node as usize).unk_30() as usize;
     let vtable = platform::read_u32(child) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     if platform::call1(method, child as u32) != 0 {

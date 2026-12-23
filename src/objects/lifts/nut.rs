@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaNut};
+use crate::game::layouts::{DaNutOwner};
+use crate::game::layouts::{FBase};
 
 
 /// Advances the height-follower state machine of the `0x80705xxx` actor.
@@ -227,7 +229,7 @@ pub unsafe fn fn_80706690(this: usize) {
 pub unsafe fn fn_807067f0(record: usize, source: usize) {
     let owner = abi_call1!(0x8016_2D00, platform::read_u32(record + 4)) as usize;
     platform::write_u32(record, platform::read_u32(source));
-    platform::write_u16(record + 8, platform::read_u16(owner + 0x100));
+    platform::write_u16(record + 8, DBaseActor::at(owner).angle().x() as u16);
     // 0x80706850 has no Rust body yet; it is reached as a plain address.
     abi_call1!(crate::platform::rel(0x8070_6850), record);
 }
@@ -347,7 +349,7 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// `+0xEC`/`+0x38C` gates are literal.
 pub unsafe fn fn_80706850(this: usize) {
     let owner = abi_call1!(0x8016_2D00, platform::read_u32(this + 4)) as usize;
-    let target_count = platform::read_u16(owner + 0x100);
+    let target_count = DaNutOwner::at(owner).unk_100();
     let offset = platform::read_u16(this + 8);
 
     // observed: `0xFFFF - offset` + `cmpl` selects the borrow-aware difference.
@@ -357,7 +359,7 @@ pub unsafe fn fn_80706850(this: usize) {
         target_count.wrapping_sub(offset).wrapping_sub(1)
     };
 
-    let shift_index = ((platform::read_u32(owner + 4) >> 4) & 1) as usize * 4;
+    let shift_index = ((DaNutOwner::at(owner).unk_4() >> 4) & 1) as usize * 4;
     let shift = platform::read_u32(crate::platform::rel(0x807C_C6F0) + shift_index) & 0x3F;
     let dropped = (((difference as i32) >> shift) as u32) & 0xFFFF;
     let angle = (difference as u32).wrapping_sub(dropped);
@@ -381,12 +383,12 @@ pub unsafe fn fn_80706850(this: usize) {
         return;
     }
 
-    let lift = platform::read_f32(crate::platform::rel(0x807C_C6BC)) * platform::read_f32(owner + 0x408); // 0.5
+    let lift = platform::read_f32(crate::platform::rel(0x807C_C6BC)) * DaNutOwner::at(owner).unk_408(); // 0.5
     let phase = (angle & 0xFFFF) as f32 * platform::read_f32(crate::platform::rel(0x807C_C6F8)); // 1/256
     let wave = call_f32_f32(0x8023_7C40, phase);
     call_f32_u32(
         0x8005_7D30,
-        platform::read_f32(owner + 0xB0) + lift * wave,
+        DaNutOwner::at(owner).unk_b0() + lift * wave,
         target as u32,
     );
 }
@@ -541,7 +543,7 @@ pub unsafe fn fn_80705fb0(actor: usize) {
 pub unsafe fn fn_80705c60(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8070_5FB0), this);
 
-    let bits = platform::read_u32(this + 0x04);
+    let bits = platform::read_u32(this + FBase::OFFSET_PARAMS);
     // observed: `rlwinm r5,r0,0,29,31` = bits 0-2, `rlwinm r4,r0,28,31,31` =
     // bit 4.
     let width = 16.0 * ((bits & 7) as f32 + 4.0);
@@ -711,7 +713,7 @@ pub unsafe fn fn_80706410(this: usize, other: usize) {
 pub unsafe fn fn_807061f0(this: usize) {
     let value = platform::read_u32(this);
     for index in 0..12usize {
-        platform::write_u32(this + 0x43C + index * 12, value);
+        platform::write_u32(this + DaNut::OFFSET_UNK_43C + index * 12, value);
     }
 }
 
@@ -924,12 +926,12 @@ pub unsafe fn fn_80706280(this: usize, other: usize) {
     let first = platform::read_u32(this + 4) as usize;
     let second = platform::read_u32(other + 4) as usize;
 
-    if platform::read_u8(second + 0x38C).wrapping_sub(1) < 2
-        && (platform::read_f32(second + 0xAC) - platform::read_f32(first + 0xAC)).abs()
-            <= platform::read_f32(crate::platform::rel(0x807C_C6BC)) * platform::read_f32(first + 0x404)
-        && platform::read_f32(first + 0xB0)
-            + platform::read_f32(crate::platform::rel(0x807C_C6E4)) * platform::read_f32(first + 0x408)
-            <= platform::read_f32(second + 0xB0)
+    if DActor::at(second).kind().wrapping_sub(1) < 2
+        && (DBaseActor::at(second).pos().x() - DaNut::at(first).unk_ac()).abs()
+            <= platform::read_f32(crate::platform::rel(0x807C_C6BC)) * DaNut::at(first).width()
+        && DaNut::at(first).unk_b0()
+            + platform::read_f32(crate::platform::rel(0x807C_C6E4)) * DaNut::at(first).height()
+            <= DBaseActor::at(second).pos().y()
     {
         if fn_80706360(first, second) != 0 {
             // observed: `mr r4,r31` (the second actor) before the call.

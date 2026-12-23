@@ -1,0 +1,12 @@
+{
+  "name": "daEnRailPolyChild_record",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/rail_poly_child.rs."
+}

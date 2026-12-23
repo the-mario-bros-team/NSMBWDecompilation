@@ -77,8 +77,8 @@ pub unsafe fn fn_80a20130() -> usize {
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_X));
         call1(FN_800145B0, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6BC, 0);
-        platform::write_u32(actor + 0x6C0, 0);
+        DaEnBlockHatenaPlayer::at(actor).set_unk_6bc(0);
+        DaEnBlockHatenaPlayer::at(actor).set_unk_6c0(0);
     }
     actor
 }

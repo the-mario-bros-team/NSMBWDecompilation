@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
+use crate::game::layouts::{DActor, DaLiftSlideKinokoChild};
 
 
 /// Steps one bite/gear countdown and re-applies the plane heights.
@@ -386,7 +387,7 @@ pub unsafe fn fn_806dd510(actor: usize) {
 pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
     let _ = owner;
     let child = platform::read_u32(node + 4) as usize;
-    if platform::read_u8(child + 0x38C) == 3 && (platform::read_u32(child + 0x4FC) & 1) != 0 {
+    if DaLiftSlideKinokoChild::at(child).unk_38c() == 3 && (DaLiftSlideKinokoChild::at(child).unk_4fc() & 1) != 0 {
         let queried = vmethod0(child + 0x394, 0x28) as usize;
         // observed: the C's `(-value | value) < 0` is the sign test of the
         // returned word, i.e. "not zero".
@@ -488,9 +489,9 @@ pub unsafe fn fn_806ddba0(actor: usize) {
             if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) != 0 {
                 platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
             }
-            let kind = platform::read_u8(child + 0x38C) as i8;
+            let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
-                if platform::read_u32(child + 0x274) & 0x3F == 0 {
+                if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
                 } else {
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
@@ -511,9 +512,9 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         let child = platform::read_u32(node + 4) as usize;
         if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
             let mut rescale = true;
-            let kind = platform::read_u8(child + 0x38C) as i8;
+            let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
-                if platform::read_u32(child + 0x274) & 0x3F == 0 {
+                if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
                 } else {
                     rescale = false;
@@ -576,7 +577,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = platform::read_u32(node + 4) as usize;
-            let kind = platform::read_u8(child + 0x38C) as i8;
+            let kind = DActor::at(child).kind() as i8;
             if kind == 1 || kind == 2 {
                 let result = actor_method0(child, 0x6C) as usize;
                 let slot = platform::read_u8(result) as i8;
@@ -593,7 +594,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(child + 0x38C) as i8;
+        let kind = DActor::at(child).kind() as i8;
         if kind == 1 || kind == 2 {
             let result = actor_method0(child, 0x6C) as usize;
             let slot = platform::read_u8(result) as i8;

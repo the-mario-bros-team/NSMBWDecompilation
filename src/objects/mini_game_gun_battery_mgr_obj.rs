@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameGunBatteryMgrObj};
+use crate::game::layouts::{DBg, DaMiniGameGunBatteryMgrObjEntry, DaMiniGameGunBatteryMgrObjRecord, Unk80429FD8};
 
 
 /// Constructs the `0xF4`-byte object allocated by [`fn_806f8aa0`].
@@ -50,8 +51,8 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
     let mut entry = actor + DBaseActor::OFFSET_MATRIX;
     while entry < actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0 {
         platform::write_u8(entry, 0);
-        platform::write_u32(entry + 4, 0);
-        platform::write_u32(entry + 8, 0xFFFF_FFFF);
+        DaMiniGameGunBatteryMgrObjEntry::at(entry as usize).set_unk_4(0);
+        DaMiniGameGunBatteryMgrObjEntry::at(entry as usize).set_unk_8(0xFFFF_FFFF);
         entry += 0x0C;
     }
     DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a0(crate::platform::rel(0x8080_2688));
@@ -136,8 +137,8 @@ pub unsafe fn fn_806f8dd0(actor: usize) -> u32 {
 /// high - both read-modify-writes and the stride are literal.
 pub unsafe fn fn_806f8eb0(base: usize, index: u32, delta: i32) {
     let record = base + index as usize * 0xC;
-    platform::write_i32(record + 0x74, platform::read_i32(record + 0x74) + delta);
-    platform::write_i32(record + 0x78, platform::read_i32(record + 0x78) + 1);
+    platform::write_i32(record + DaMiniGameGunBatteryMgrObjRecord::OFFSET_UNK_74, DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_74() + delta);
+    platform::write_i32(record + DaMiniGameGunBatteryMgrObjRecord::OFFSET_UNK_78, DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_78() + 1);
 }
 
 /// Releases `this` through `0x802B9280` when it is not null and `free` is positive,
@@ -212,7 +213,7 @@ pub unsafe fn fn_806f8ee0(actor: usize) {
     for slot in 0..4u32 {
         let player = abi_call1!(0x8005_F900, slot);
         if player != 0 {
-            let count = platform::read_i32(record + 0x74);
+            let count = DBaseActor::at(record as usize).actor_link_next() as i32;
             if count > 0 {
                 let id = actor_method0(player as usize, 0x6C) as usize;
                 // observed: `(int)*pcVar2` sign-extends the id byte.
@@ -326,7 +327,7 @@ pub unsafe fn fn_806f9010(actor: usize) {
     platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let global = platform::read_u32(0x8042_9FD8) as usize;
-    platform::write_u8(global + 0x1D, 1);
+    Unk80429FD8::at(global).set_unk_1d(1);
 }
 
 /// Drives the manager's five-state pre-round sequence.
@@ -460,8 +461,8 @@ pub unsafe fn fn_806f9060(actor: usize) {
 pub unsafe fn fn_806f9250(actor: usize) {
     let word = platform::read_u32(crate::platform::rel(0x807C_C330));
     let event = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(event + 0x90114, 0x0F);
-    platform::write_u32(event + 0x90110, word);
+    DBg::at(event).set_unk_90114(0x0F);
+    DBg::at(event).set_unk_90110(word);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DD, 1);
     platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 1);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
@@ -501,7 +502,7 @@ pub unsafe fn fn_806f9250(actor: usize) {
 pub unsafe fn fn_806f92f0(actor: usize) {
     let event = platform::read_u32(0x8042_9DD0) as usize;
     let mut word = crate::platform::GuestLocal::new( [0u32; 4]);
-    word[0] = platform::read_u32(event + 0x90110);
+    word[0] = DBg::at(event).unk_90110();
     call_f32x4_u32(
         0x8015_F140,
         platform::read_f32(crate::platform::rel(0x807C_C334)),
@@ -510,7 +511,7 @@ pub unsafe fn fn_806f92f0(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_C33C)),
         word.as_mut_ptr() as u32,
     );
-    platform::write_u32(event + 0x90110, word[0]);
+    DBg::at(event).set_unk_90110(word[0]);
     let left = platform::read_i32(actor + DBaseActor::OFFSET_SCALE + 8);
     let right = platform::read_i32(actor + DBaseActor::OFFSET_SPEED);
     if left == right && left > 0 && right > 0 {

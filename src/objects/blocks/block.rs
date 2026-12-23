@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnBlock, DaEnBlockMain, FBase};
+use crate::game::layouts::{DaEnBlockBase};
 
 
 /// Sends the `0x3C` message for the given player slot at the actor position.
@@ -878,8 +879,8 @@ pub unsafe fn alloc_black_pakkun_actor() -> usize {
         call1(FN_8007F7A0, (base + 0x534) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B3_843C));
         call1(FN_800145B0, (base + 0x698) as u32);
-        platform::write_u32(base + 0x6BC, 0);
-        platform::write_u32(base + 0x6C0, 0);
+        DaEnBlockBase::at(base).set_unk_6bc(0);
+        DaEnBlockBase::at(base).set_unk_6c0(0);
         call1(FN_8007F7A0, (base + 0x6C4) as u32);
     }
     base

@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaReverseBlock};
+use crate::game::layouts::{DaReverseBlockBase};
 
 
 // ---------------------------------------------------------------------------
@@ -73,8 +74,8 @@ pub unsafe fn fn_8072ac00(this: usize) {
 /// and the asymmetry of the two branches are `// unknown:`.
 pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
     let base = actor + slot as usize * 8;
-    let first = platform::read_u32(base + 0x584);
-    let second = platform::read_u32(base + 0x588);
+    let first = DaReverseBlockBase::at(base as usize).unk_584();
+    let second = DaReverseBlockBase::at(base as usize).unk_588();
     let flag = DActor::at(rider).layer() as i8;
 
     let mut write = false;

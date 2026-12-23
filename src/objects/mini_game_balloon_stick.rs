@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameBalloonStick, FBase};
+use crate::game::layouts::{DaMiniGameBalloonStickCreated, DaMiniGameBalloonStickCurrent, DaMiniGameBalloonStickTarget, Unk8082ED60};
 
 
 /// Loads `g3d/MG_balloon.brres` for the balloon pole or its centre model.
@@ -315,7 +316,7 @@ pub unsafe fn fn_806f7bb0(this: usize) {
     vmethod0(this + 0x5B0, 0x1C);
     abi_call1!(crate::platform::rel(0x806F_7AB0), this);
     let global = platform::read_u32(crate::platform::rel(0x8082_ED60)) as usize;
-    if global != 0 && platform::read_u8(global + 0xE0) == 0 {
+    if global != 0 && Unk8082ED60::at(global).unk_e0() == 0 {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_EC70));
     }
 }
@@ -736,8 +737,8 @@ pub unsafe fn fn_806f8050(this: usize) -> u32 {
     }
 
     let created = created as usize;
-    if platform::read_u32(created + 0x528) == 0 {
-        platform::write_u32(created + 0x528, platform::read_u32(this));
+    if DaMiniGameBalloonStickCreated::at(created as usize).unk_528() == 0 {
+        DaMiniGameBalloonStickCreated::at(created as usize).set_unk_528(platform::read_u32(this));
     }
     platform::read_u32(created)
 }
@@ -895,11 +896,11 @@ pub unsafe fn fn_806f8160(this: usize) {
         DBaseActor::at(target).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
     } else {
         let x = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_52c()
-            - (platform::read_f32(target + 0x714) - DBaseActor::at(target).pos().x());
+            - (DaMiniGameBalloonStickTarget::at(target).unk_714() - DBaseActor::at(target).pos().x());
         let y = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_530()
-            - (platform::read_f32(target + 0x718) - DBaseActor::at(target).pos().y());
+            - (DaMiniGameBalloonStickTarget::at(target).unk_718() - DBaseActor::at(target).pos().y());
         let z = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_534()
-            - (platform::read_f32(target + 0x71C) - DBaseActor::at(target).pos().z());
+            - (DaMiniGameBalloonStickTarget::at(target).unk_71c() - DBaseActor::at(target).pos().z());
         DBaseActor::at(target).pos().set_x(x);
         DBaseActor::at(target).pos().set_y(y);
         DBaseActor::at(target).pos().set_z(z);
@@ -934,7 +935,7 @@ pub unsafe fn fn_806f8160(this: usize) {
 pub unsafe fn fn_806f8870(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = DaMiniGameBalloonStickCurrent::at(current as usize).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }

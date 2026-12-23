@@ -1,0 +1,12 @@
+{
+  "name": "daRemoconBalance_slot_address",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/remocon_balance.rs."
+}

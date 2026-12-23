@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaIceLump, FBase};
+use crate::game::layouts::{DaIceLumpParam1, DaIceLumpTarget};
 
 
 /// Rebinds the model and latches the owner record for the current state.
@@ -210,7 +211,7 @@ pub unsafe fn fn_806936b0() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_0588));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaIceLump::at(object).set_unk_3ec(0);
         abi_call5!(
             0x802D_C9A0,
             object + 0x3F0,
@@ -219,16 +220,16 @@ pub unsafe fn fn_806936b0() -> usize {
             0x40,
             2
         );
-        platform::write_u32(object + 0x470, 0);
-        platform::write_u32(object + 0x474, 0x8032_95D8);
-        platform::write_u32(object + 0x478, 0);
-        platform::write_u32(object + 0x47C, 0);
+        DaIceLump::at(object).set_unk_470(0);
+        DaIceLump::at(object).set_unk_474(0x8032_95D8);
+        DaIceLump::at(object).set_unk_478(0);
+        DaIceLump::at(object).set_unk_47c(0);
         abi_call1!(0x8016_A5E0, object + 0x480);
-        platform::write_u32(object + 0x474, 0x8032_9578);
-        platform::write_u32(object + 0x49C, 0);
-        platform::write_u32(object + 0x4A0, 0);
+        DaIceLump::at(object).set_unk_474(0x8032_9578);
+        DaIceLump::at(object).set_unk_49c(0);
+        DaIceLump::at(object).set_unk_4a0(0);
         abi_call1!(0x8007_F7A0, object + 0x4AC);
-        platform::write_u32(object + 0x594, 0);
+        DaIceLump::at(object).set_unk_594(0);
     }
     object
 }
@@ -380,7 +381,7 @@ pub unsafe fn fn_80693be0(this: usize) {
     } else if state == 2 {
         let target = abi_call1!(0x8016_2D00, DaIceLump::at(this).unk_594()) as usize;
         if target != 0 {
-            platform::write_u8(target + 0x556, 1);
+            DaIceLumpTarget::at(target).set_unk_556(1);
         }
     }
 
@@ -484,7 +485,7 @@ pub unsafe fn fn_80693f00(param_1: usize, kind: u32) -> u32 {
     } else if kind == 2 {
         position[0] += platform::read_f32(crate::platform::rel(0x8082_B1C8) + jitter * 8);
         position[1] += platform::read_f32(crate::platform::rel(0x8082_B1CC) + jitter * 8) - 20.0f32;
-        let flags = platform::read_u32(param_1 + 4);
+        let flags = DaIceLumpParam1::at(param_1).unk_4();
         let spawn_flags = 0x2000_0000u32 | ((flags >> 4) & 0x13);
         abi_call5!(
             0x8006_4610,
@@ -585,7 +586,7 @@ pub unsafe fn fn_806940a0(this: usize) {
         }
     } else if state == 2 {
         let target = abi_call1!(0x8016_2D00, DaIceLump::at(this).unk_594()) as usize;
-        if target != 0 && platform::read_u8(target + 0x556) == 0 {
+        if target != 0 && DaIceLumpTarget::at(target).unk_556() == 0 {
             abi_call1!(0x8016_2510, target);
         }
     }

@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaObjPipeBase};
 
 /// Allocates `0x5E0` bytes and constructs the actor whose final vtable is
 /// `0x8081D0D4`, with three callback tables and one model helper.
@@ -41,12 +42,12 @@ pub unsafe fn fn_807a6360() -> usize {
         abi_call1!(0x8006_4110, object);
         // observed: the base vtable is replaced by the final one at the end.
         platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_7A70);
-        abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        abi_call1!(0x8006_9020, object + DaObjPipeBase::OFFSET_ALLOCATOR);
+        DaObjPipeBase::at(object).set_res_file(0);
         // unknown: 0x802DC9A0 builds callback tables (stride 0x40 / 0x2C).
         abi_call5!(
             0x802D_C9A0,
-            object + 0x3B4,
+            object + DaObjPipeBase::OFFSET_MODEL_A,
             0x8016_9CD0,
             0x8016_9D20,
             0x40,
@@ -54,7 +55,7 @@ pub unsafe fn fn_807a6360() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            object + 0x434,
+            object + DaObjPipeBase::OFFSET_TEX_PAT_A,
             crate::platform::rel(0x806C_9590u32),
             0x8016_6A70,
             0x2C,
@@ -62,13 +63,13 @@ pub unsafe fn fn_807a6360() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            object + 0x48C,
+            object + DaObjPipeBase::OFFSET_TEX_SRT_A,
             crate::platform::rel(0x806F_3010u32),
             0x8016_76A0,
             0x2C,
             2
         );
-        abi_call1!(0x8007_F7A0, object + 0x4E4);
+        abi_call1!(0x8007_F7A0, object + DaObjPipeBase::OFFSET_BG_CTR);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_D0D4));
     }
     object

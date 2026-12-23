@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftZenShiro};
+use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZenShiroSource};
 
 
 /// Follows the captured actor and switches to the `Vanish` descriptor when it
@@ -50,13 +51,13 @@ pub unsafe fn fn_806e6530(this: usize) {
     if platform::read_u32(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize + 0x0C) != 0 {
         vmethod0(this + 0x3F0, 0x1C);
     }
-    let lift = platform::read_f32(captured + 0x524);
+    let lift = DaLiftZenShiroCaptured::at(captured).unk_524();
     if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_560() + lift);
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_564() + lift);
     }
-    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(platform::read_u32(captured + 0x528));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(DaLiftZenShiroCaptured::at(captured).unk_528());
 
     if actor_state_is(captured, crate::platform::rel(0x80B7_6B68)) {
         set_actor_state(this, crate::platform::rel(0x8082_E2D0));
@@ -128,13 +129,13 @@ pub unsafe fn fn_806e66a0(this: usize) {
         return;
     }
 
-    let lift = platform::read_f32(captured + 0x524);
+    let lift = DaLiftZenShiroCaptured::at(captured).unk_524();
     if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_560() + lift);
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_564() + lift);
     }
-    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(platform::read_u32(captured + 0x528));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(DaLiftZenShiroCaptured::at(captured).unk_528());
 
     if !actor_state_is(captured, crate::platform::rel(0x80B7_6B68)) {
         set_actor_state(this, crate::platform::rel(0x8082_E290));
@@ -425,7 +426,7 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if DaLiftZenShiro::at(actor).wanted_kind() == (platform::read_u32(found + 4) >> 24) as u8 {
+        if DaLiftZenShiro::at(actor).wanted_kind() == (DaLiftZenShiroFound::at(found as usize).unk_4() >> 24) as u8 {
             return found;
         }
     }
@@ -458,9 +459,9 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
 /// # Confidence
 /// high - every load, store and the mask are literal.
 pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
-    let record = platform::read_u32(source + 0x528);
-    let flag = platform::read_u8(source + 0x5A1);
-    let flags = platform::read_u32(source + 4);
+    let record = DaLiftZenShiroSource::at(source).unk_528();
+    let flag = DaLiftZenShiroSource::at(source).unk_5a1();
+    let flags = DaLiftZenShiroSource::at(source).unk_4();
     DaLiftZenShiro::at(actor).set_unk_468(platform::read_u32(source));
     DaLiftZenShiro::at(actor).set_unk_57c(record);
     DaLiftZenShiro::at(actor).set_unk_593(flag);

@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaPowBlock};
+use crate::game::layouts::{DaPowBlockChild, DaPowBlockEvent};
 
 
 // ---------------------------------------------------------------------------
@@ -1269,9 +1270,9 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
         if child != 0 {
-            let kind = platform::read_u8(child + 0x38C);
+            let kind = DaPowBlockChild::at(child).unk_38c();
             if kind == 1 || kind == 2 {
-                if flagged != 0 && (platform::read_u32(child + 0x10D4) & 2) != 0 {
+                if flagged != 0 && (DaPowBlockChild::at(child).unk_10d4() & 2) != 0 {
                     platform::write_u32(flagged, 1);
                 }
                 found = 1;
@@ -1376,7 +1377,7 @@ pub unsafe fn fn_807246d0(owner: usize, event: usize) {
     }
 
     if !matched {
-        if platform::read_u16(event + 8) == 0x15A {
+        if DaPowBlockEvent::at(event).unk_8() == 0x15A {
             DaPowBlock::at(owner).set_unk_5a4(0);
             abi_call1!(crate::platform::rel(0x806B_1B10), event);
         } else if (DaPowBlock::at(owner).unk_5a4() & 0xE) != 0 {
@@ -1451,7 +1452,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
             if flip {
                 crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
-                if platform::read_u8(owner + 0x38C) == 1 {
+                if DActor::at(owner).kind() == 1 {
                     let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
                     abi_call3!(platform::read_u32(vtable + 0x3F4) as usize, owner, this, 3);
                 }
@@ -1460,7 +1461,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
         }
 
         if (crate::game::layouts::DaPowBlock::at(this as usize).unk_5a4() & 0xE) != 0 {
-            if platform::read_u8(owner + 0x38C) == 1
+            if DActor::at(owner).kind() == 1
                 && abi_call2!(0x8005_6CF0, owner, 0x3C) != 0
             {
                 let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;

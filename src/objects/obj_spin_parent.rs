@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaObjSpinParent};
+use crate::game::layouts::{DaObjSpinParentActor};
 
 
 /// Loads `g3d/bolt.brres` and its single pane.
@@ -451,7 +452,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
                 call_f32_u32(0x8012_8E60, DBaseActor::at(this).pos().x(), actor as u32);
 
                 if abi_call2!(0x8005_6CF0, actor, 0x2B) != 0 {
-                    let value = platform::read_u16(actor + 0x2520) as i16;
+                    let value = DaObjSpinParentActor::at(actor).unk_2520();
                     let current = abi_call1!(0x802D_E514, (best as i16 as i32) as u32) as i32;
                     let candidate = abi_call1!(0x802D_E514, value as i32 as u32) as i32;
                     if candidate >= current {

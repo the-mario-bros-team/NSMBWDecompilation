@@ -2332,6 +2332,7 @@
 //! `docs/COVERAGE_WAVE15_BASES.md`.
 
 use crate::game::layouts::{DBasesNP};
+use crate::game::layouts::{DBaseActor, Da2DPlayerBlock, Da2DPlayerController, Da2DPlayerFrame, LytPane, Unk8042A1A0};
 pub(crate) use crate::platform;
 
 // The `interface_call_desc*` family takes the already-resolved descriptor
@@ -3642,8 +3643,8 @@ pub(crate) unsafe fn call_f32x4_u32(addr: usize, a: f32, b: f32, c: f32, d: f32,
 /// high - mechanical wrapper around the literal bit operations.
 #[inline]
 pub(crate) unsafe fn pane_selected(pane: usize, on: bool) {
-    let flags = platform::read_u8(pane + 0xBB);
-    platform::write_u8(pane + 0xBB, if on { flags | 1 } else { flags & 0xFE });
+    let flags = LytPane::at(pane).flags_bb();
+    LytPane::at(pane).set_flags_bb(if on { flags | 1 } else { flags & 0xFE });
 }
 
 // ---------------------------------------------------------------------------
@@ -4840,7 +4841,7 @@ pub unsafe fn fn_80772370(this: usize, node: u32, key_a: u32) -> u32 {
     // order.
     for row in 0..rows {
         let block = this + 0x3394 + row as usize * 0x16518;
-        let elements = platform::read_i32(block + 0x14);
+        let elements = Da2DPlayerBlock::at(block as usize).unk_14();
         for index in 0..elements {
             let element = abi_call2!(0x800F_57F0, block, index) as usize;
             let ordered = memcmp4(element + 1, end) && memcmp4(element + 5, key_b);
@@ -4857,7 +4858,7 @@ pub unsafe fn fn_80772370(this: usize, node: u32, key_a: u32) -> u32 {
     // Pass 2: element lists with more than one entry must contain both keys.
     for row in 0..rows {
         let block = this + 0x3394 + row as usize * 0x16518;
-        let elements = platform::read_i32(block + 0x14);
+        let elements = Da2DPlayerBlock::at(block as usize).unk_14();
         for index in 0..elements {
             if abi_call2!(0x800F_5930, block, index) > 1 {
                 let base = abi_call2!(0x800F_57F0, block, index) as usize;
@@ -4886,7 +4887,7 @@ pub unsafe fn fn_80772370(this: usize, node: u32, key_a: u32) -> u32 {
     // Pass 3: two independent sub-passes on opposite key/sentinel guards.
     for row in 0..rows {
         let block = this + 0x3394 + row as usize * 0x16518;
-        let elements = platform::read_i32(block + 0x14);
+        let elements = Da2DPlayerBlock::at(block as usize).unk_14();
         for index in 0..elements {
             let total = abi_call2!(0x800F_5930, block, index);
             if total == 0 {
@@ -5015,9 +5016,9 @@ pub(crate) unsafe fn snapshot_source_and_target(this: usize, controller: usize, 
     platform::write_u32(this + DBasesNP::OFFSET_UNK_278, DBasesNP::at(this).unk_ac());
     platform::write_u32(this + DBasesNP::OFFSET_UNK_27C, DBasesNP::at(this).unk_b0());
     platform::write_u32(this + DBasesNP::OFFSET_UNK_280, DBasesNP::at(this).unk_b4());
-    platform::write_u32(this + DBasesNP::OFFSET_UNK_1D8, platform::read_u32(controller + 0x1FC));
-    platform::write_u32(this + DBasesNP::OFFSET_UNK_1DC, platform::read_u32(controller + 0x200));
-    platform::write_u32(this + DBasesNP::OFFSET_UNK_1E0, platform::read_u32(controller + 0x204));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_1D8, Da2DPlayerController::at(controller).unk_1fc());
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_1DC, Da2DPlayerController::at(controller).unk_200());
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_1E0, Da2DPlayerController::at(controller).unk_204());
     let span = abi_call2!(
         0x8016_0E80,
         (this + DBasesNP::OFFSET_UNK_AC) as u32,
@@ -5096,9 +5097,9 @@ pub(crate) unsafe fn cue_801016b0(id: u32) {
 #[inline]
 pub(crate) unsafe fn marker_copy_position(source: usize) {
     let marker = platform::read_u32(0x8042_A1A0) as usize;
-    platform::write_f32(marker + 0xAC, platform::read_f32(source + 0xAC));
-    platform::write_f32(marker + 0xB0, platform::read_f32(source + 0xB0));
-    platform::write_f32(marker + 0xB4, platform::read_f32(source + 0xB4));
+    platform::write_f32(marker + Unk8042A1A0::OFFSET_UNK_AC, DBaseActor::at(source).pos().x());
+    platform::write_f32(marker + Unk8042A1A0::OFFSET_UNK_B0, DBaseActor::at(source).pos().y());
+    platform::write_f32(marker + Unk8042A1A0::OFFSET_UNK_B4, DBaseActor::at(source).pos().z());
 }
 
 /// Calls a target with two `u32` arguments and returns a `f64`.
@@ -5493,7 +5494,7 @@ pub(crate) unsafe fn vmethod2(obj: usize, slot: usize, a: u32, b: u32) -> u32 {
 pub(crate) unsafe fn course_cell_present(cell: u32) -> bool {
     let left = platform::read_u32(cell as usize + 0x248) as usize;
     let right = platform::read_u32(cell as usize + 0x24C) as usize;
-    platform::read_u8(left + 0xBB) & 1 != 0 || platform::read_u8(right + 0xBB) & 1 != 0
+    LytPane::at(left).flags_bb() & 1 != 0 || LytPane::at(right).flags_bb() & 1 != 0
 }
 
 /// Reads the signed kind byte reached through an actor's `+0x6C` vtable slot.
@@ -5753,7 +5754,7 @@ pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
         if platform::read_u32(sub + 0x284) != 1 {
             platform::write_u8(sub + 0x29A, 1);
             let frame = call0_ret(0x8010_9340) as usize;
-            platform::write_u32(frame + 0x1D8, platform::read_u32(frame + 0x1D8) | 0x20);
+            platform::write_u32(frame + Da2DPlayerFrame::OFFSET_UNK_1D8, Da2DPlayerFrame::at(frame).unk_1d8() | 0x20);
             let handle = call0_ret(0x8010_7F10);
             abi_call2!(0x8010_8160, handle, 1);
         }

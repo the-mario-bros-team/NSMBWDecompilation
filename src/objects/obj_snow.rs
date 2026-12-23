@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DaObjSnow};
+use crate::game::layouts::{FBase};
 
 
 
@@ -36,7 +37,7 @@ use crate::game::layouts::{DaObjSnow};
 pub unsafe fn fn_8071a400(actor: usize) -> u32 {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaObjSnow::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -52,7 +53,7 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
     );
     DaObjSnow::at(actor).set_unk_540(resource);
 
-    if (platform::read_u32(actor + 4) & 0xFF) == 1 {
+    if (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) == 1 {
         let pane5 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B74u32));
         let pane4 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B84u32));
         let pane3 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B94u32));
@@ -68,7 +69,7 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
             p5.as_mut_ptr() as u32,
             0xFFFF_FFFF,
             0x85,
-            (actor + 0x524) as u32,
+            (actor + DaObjSnow::OFFSET_UNK_524) as u32,
         );
         DaObjSnow::at(actor).set_unk_17b6(1);
     } else {
@@ -86,13 +87,13 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
             p2.as_mut_ptr() as u32,
             0xFFFF_FFFF,
             0x85,
-            (actor + 0x524) as u32,
+            (actor + DaObjSnow::OFFSET_UNK_524) as u32,
         );
         DaObjSnow::at(actor).set_unk_17b6(0);
     }
     DaObjSnow::at(actor).set_unk_17c0(platform::read_u32(crate::platform::rel(0x807C_CE98)));
     DaObjSnow::at(actor).set_unk_17c4(0);
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaObjSnow::OFFSET_UNK_524);
     1
 }
 

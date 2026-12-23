@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaElasticKinoko};
+use crate::game::layouts::{DaElasticKinokoObject, DaElasticKinokoOther, DaElasticKinokoPartner};
 
 
 /// Steps the left-hand pane towards its target while the actor is low enough.
@@ -245,7 +246,7 @@ pub unsafe fn fn_80678e10(actor: usize) {
         platform::write_f32(actor + DBaseActor::OFFSET_SCALE, DaElasticKinoko::at(actor).unk_4ac());
         let mut y = DaElasticKinoko::at(actor).unk_4c4();
         if DaElasticKinoko::at(actor).unk_52e() == 0 {
-            y += platform::read_f32(partner + 0x3D0);
+            y += DaElasticKinokoPartner::at(partner).unk_3d0();
         }
         DBaseActor::at(actor).pos().set_y(y);
     }
@@ -376,7 +377,7 @@ pub unsafe fn fn_80679050(actor: usize) {
         platform::write_f32(actor + DBaseActor::OFFSET_SCALE, DaElasticKinoko::at(actor).unk_4b0());
         let mut y = DaElasticKinoko::at(actor).unk_4c4();
         if DaElasticKinoko::at(actor).unk_52e() != 0 {
-            y -= platform::read_f32(partner + 0x3D0);
+            y -= DaElasticKinokoPartner::at(partner).unk_3d0();
         }
         DBaseActor::at(actor).pos().set_y(y);
     }
@@ -714,7 +715,7 @@ pub unsafe fn fn_80677eb0(id: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if platform::read_u8(object + 0x3DC) as u32 == id {
+        if DaElasticKinokoObject::at(object).unk_3dc() as u32 == id {
             return object;
         }
         previous = object;
@@ -755,10 +756,10 @@ pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
     DaElasticKinoko::at(actor).set_unk_4a4(platform::read_u32(partner));
 
     let span = (DaElasticKinoko::at(actor).unk_4ac() - DaElasticKinoko::at(actor).unk_4b0()).abs();
-    let frames = platform::read_u16(partner + 0x3D8) as f32;
+    let frames = DaElasticKinokoPartner::at(partner).unk_3d8() as f32;
     DaElasticKinoko::at(actor).set_unk_4bc(span / frames);
 
-    let flag = DaElasticKinoko::at(actor).unk_52e() ^ 1 ^ platform::read_u8(partner + 0x3DD);
+    let flag = DaElasticKinoko::at(actor).unk_52e() ^ 1 ^ DaElasticKinokoPartner::at(partner).unk_3dd();
     if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         if flag == 0 {
             set_actor_state(actor, crate::platform::rel(0x8082_A1D8));
@@ -832,13 +833,13 @@ pub unsafe fn fn_80678060(actor: usize) -> usize {
 pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
     let mut y = DaElasticKinoko::at(actor).unk_4c4();
     if DaElasticKinoko::at(actor).unk_52e() != 0 {
-        y -= platform::read_f32(partner + 0x3D0);
+        y -= DaElasticKinokoPartner::at(partner).unk_3d0();
     }
-    y += platform::read_f32(partner + 0x3D4);
+    y += DaElasticKinokoPartner::at(partner).unk_3d4();
 
     let target = DaElasticKinoko::at(actor).unk_4b0();
     let limit = DaElasticKinoko::at(actor).unk_4ac();
-    let step = DaElasticKinoko::at(actor).unk_4bc() * platform::read_u16(partner + 0x3DA) as f32;
+    let step = DaElasticKinoko::at(actor).unk_4bc() * DaElasticKinokoPartner::at(partner).unk_3da() as f32;
     let mut current = target;
     if target <= limit {
         if target < limit {
@@ -886,13 +887,13 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
 pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
     let mut y = DaElasticKinoko::at(actor).unk_4c4();
     if DaElasticKinoko::at(actor).unk_52e() == 0 {
-        y += platform::read_f32(partner + 0x3D0);
+        y += DaElasticKinokoPartner::at(partner).unk_3d0();
     }
-    y -= platform::read_f32(partner + 0x3D4);
+    y -= DaElasticKinokoPartner::at(partner).unk_3d4();
 
     let mut current = DaElasticKinoko::at(actor).unk_4ac();
     let limit = DaElasticKinoko::at(actor).unk_4b0();
-    let step = DaElasticKinoko::at(actor).unk_4bc() * platform::read_u16(partner + 0x3DA) as f32;
+    let step = DaElasticKinoko::at(actor).unk_4bc() * DaElasticKinokoPartner::at(partner).unk_3da() as f32;
     if current <= limit {
         if current < limit {
             current += step;
@@ -937,7 +938,7 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
 pub unsafe fn fn_80678280(actor: usize) -> u32 {
     let other = platform::read_u32(actor + 4) as usize;
     if DActor::at(other).kind() == 3
-        && platform::read_u32(other + 0x4FC) & 1 != 0
+        && DaElasticKinokoOther::at(other).unk_4fc() & 1 != 0
         && actor_state_is(other, 0x8035_3A64)
     {
         return 1;
@@ -1118,7 +1119,7 @@ pub unsafe fn fn_80678300(this: usize) {
             let mut apply = true;
             let state = DActor::at(actor).kind();
             if state == 3 || state == 0 {
-                if platform::read_u32(actor + 0x274) & 0x3F != 0 {
+                if platform::read_u32(actor + DActor::OFFSET_BC + 136) & 0x3F != 0 {
                     apply = false;
                     platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
                 } else {

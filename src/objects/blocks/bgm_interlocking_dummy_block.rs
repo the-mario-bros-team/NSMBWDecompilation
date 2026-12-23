@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaBgmInterlockingDummyBlock};
+use crate::game::layouts::{Unk808283E8};
+use crate::game::layouts::{FBase};
 
 
 /// Runs the `daBgmInterlockingDummyBlock_c` animation attach / clip poll.
@@ -53,7 +55,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
         if player == 0 {
             return;
         }
-        if platform::read_u8(player + 0x3F8) == 0 || platform::read_u8(player + 0x3F9) == 0 {
+        if Unk808283E8::at(player).unk_3f8() == 0 || Unk808283E8::at(player).unk_3f9() == 0 {
             return;
         }
         let sub = DaBgmInterlockingDummyBlock::at(this).mode();
@@ -61,13 +63,13 @@ pub unsafe fn fn_8064f0a0(this: usize) {
             if player == 0 {
                 return;
             }
-            if platform::read_u8(player + 0x3F4) == 0 {
+            if Unk808283E8::at(player).unk_3f4() == 0 {
                 bind_block_animation(
                     this,
                     0x584,
                     DaBgmInterlockingDummyBlock::at(this).ltor_clip(),
-                    platform::read_f32(player + 0x3E4),
-                    platform::read_f32(player + 0x3EC),
+                    Unk808283E8::at(player).unk_3e4(),
+                    Unk808283E8::at(player).unk_3ec(),
                     crate::platform::rel(0x8082_82F8),
                 );
             } else {
@@ -75,19 +77,19 @@ pub unsafe fn fn_8064f0a0(this: usize) {
                     this,
                     0x5BC,
                     DaBgmInterlockingDummyBlock::at(this).rtol_clip(),
-                    platform::read_f32(player + 0x3E4),
-                    platform::read_f32(player + 0x3EC),
+                    Unk808283E8::at(player).unk_3e4(),
+                    Unk808283E8::at(player).unk_3ec(),
                     crate::platform::rel(0x8082_8338),
                 );
             }
         } else if sub == 1 && player != 0 {
-            if platform::read_u8(player + 0x3F5) == 0 {
+            if Unk808283E8::at(player).unk_3f5() == 0 {
                 bind_block_animation(
                     this,
                     0x584,
                     DaBgmInterlockingDummyBlock::at(this).ltor_clip(),
-                    platform::read_f32(player + 0x3E8),
-                    platform::read_f32(player + 0x3F0),
+                    Unk808283E8::at(player).unk_3e8(),
+                    Unk808283E8::at(player).unk_3f0(),
                     crate::platform::rel(0x8082_82F8),
                 );
             } else {
@@ -95,8 +97,8 @@ pub unsafe fn fn_8064f0a0(this: usize) {
                     this,
                     0x5BC,
                     DaBgmInterlockingDummyBlock::at(this).rtol_clip(),
-                    platform::read_f32(player + 0x3E8),
-                    platform::read_f32(player + 0x3F0),
+                    Unk808283E8::at(player).unk_3e8(),
+                    Unk808283E8::at(player).unk_3f0(),
                     crate::platform::rel(0x8082_8338),
                 );
             }
@@ -104,7 +106,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
     } else if state == 2 {
         let sub = DaBgmInterlockingDummyBlock::at(this).mode();
         if sub == 0 {
-            let handle = if platform::read_u8(player + 0x3F4) == 0 {
+            let handle = if Unk808283E8::at(player).unk_3f4() == 0 {
                 this + 0x584
             } else {
                 this + 0x5BC
@@ -112,7 +114,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
             // observed: the clip-finished result is discarded.
             abi_call1!(0x8016_9020, handle);
         } else if sub == 1 {
-            let handle = if platform::read_u8(player + 0x3F5) == 0 {
+            let handle = if Unk808283E8::at(player).unk_3f5() == 0 {
                 this + 0x584
             } else {
                 this + 0x5BC
@@ -164,8 +166,8 @@ pub unsafe fn fn_8064ed70(this: usize) {
             abi_call1!(0x8016_80E0, (this + 0x584) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
-                platform::write_u8(camera + 0x3F6, platform::read_u8(camera + 0x3F4));
-                platform::write_u8(camera + 0x3F4, 0);
+                platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F6, Unk808283E8::at(camera).unk_3f4());
+                Unk808283E8::at(camera).set_unk_3f4(0);
             }
         }
         3 => {
@@ -183,8 +185,8 @@ pub unsafe fn fn_8064ed70(this: usize) {
             abi_call1!(0x8016_80E0, (this + 0x5BC) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
-                platform::write_u8(camera + 0x3F7, platform::read_u8(camera + 0x3F5));
-                platform::write_u8(camera + 0x3F5, 1);
+                platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F7, Unk808283E8::at(camera).unk_3f5());
+                Unk808283E8::at(camera).set_unk_3f5(1);
             }
         }
         _ => {}
@@ -221,7 +223,7 @@ pub unsafe fn fn_8064eeb0(this: usize) {
     let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     if mode == 2 {
-        if camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
+        if camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
             return;
         }
         let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
@@ -231,10 +233,10 @@ pub unsafe fn fn_8064eeb0(this: usize) {
         abi_call1!(crate::platform::rel(0x8064_EC70), this);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_8278));
         abi_call1!(crate::platform::rel(0x8064_EC70), this);
-        platform::write_u8(camera + 0x3F8, 1);
+        Unk808283E8::at(camera).set_unk_3f8(1);
         return;
     }
-    if mode != 3 || camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
+    if mode != 3 || camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
         return;
     }
     let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
@@ -244,7 +246,7 @@ pub unsafe fn fn_8064eeb0(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_82B8));
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
-    platform::write_u8(camera + 0x3F9, 1);
+    Unk808283E8::at(camera).set_unk_3f9(1);
 }
 
 /// Switches the `BGM_anim_dummy` actor into the `+0x5BC` direction once the
@@ -280,7 +282,7 @@ pub unsafe fn fn_8064eeb0(this: usize) {
 pub unsafe fn fn_8064f390(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
-    if camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
+    if camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
         return;
     }
 
@@ -324,11 +326,11 @@ pub unsafe fn fn_8064f390(this: usize) {
     if camera != 0 {
         let mode = DaBgmInterlockingDummyBlock::at(this).mode();
         if mode == 2 {
-            platform::write_u8(camera + 0x3F6, platform::read_u8(camera + 0x3F4));
-            platform::write_u8(camera + 0x3F4, 1);
+            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F6, Unk808283E8::at(camera).unk_3f4());
+            Unk808283E8::at(camera).set_unk_3f4(1);
         } else if mode == 3 {
-            platform::write_u8(camera + 0x3F7, platform::read_u8(camera + 0x3F5));
-            platform::write_u8(camera + 0x3F5, 1);
+            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F7, Unk808283E8::at(camera).unk_3f5());
+            Unk808283E8::at(camera).set_unk_3f5(1);
         }
     }
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
@@ -366,7 +368,7 @@ pub unsafe fn fn_8064f390(this: usize) {
 pub unsafe fn fn_8064f6a0(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
-    if camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
+    if camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
         return;
     }
 
@@ -405,11 +407,11 @@ pub unsafe fn fn_8064f6a0(this: usize) {
     if camera != 0 {
         let mode = DaBgmInterlockingDummyBlock::at(this).mode();
         if mode == 2 {
-            platform::write_u8(camera + 0x3F6, platform::read_u8(camera + 0x3F4));
-            platform::write_u8(camera + 0x3F4, 0);
+            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F6, Unk808283E8::at(camera).unk_3f4());
+            Unk808283E8::at(camera).set_unk_3f4(0);
         } else if mode == 3 {
-            platform::write_u8(camera + 0x3F7, platform::read_u8(camera + 0x3F5));
-            platform::write_u8(camera + 0x3F5, 0);
+            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F7, Unk808283E8::at(camera).unk_3f5());
+            Unk808283E8::at(camera).set_unk_3f5(0);
         }
     }
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
@@ -453,8 +455,8 @@ pub unsafe fn fn_8064f510(this: usize) {
 
     if mode == 0 {
         if camera == 0
-            || platform::read_u8(camera + 0x3F6) != 0
-            || platform::read_u8(camera + 0x3F4) == 0
+            || Unk808283E8::at(camera).unk_3f6() != 0
+            || Unk808283E8::at(camera).unk_3f4() == 0
         {
             return;
         }
@@ -467,7 +469,7 @@ pub unsafe fn fn_8064f510(this: usize) {
             clip.as_mut_ptr() as u32,
             1
         );
-        let speed = platform::read_f32(camera + 0x3EC);
+        let speed = Unk808283E8::at(camera).unk_3ec();
         DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x5BC) as u32);
         call_f32_u32(
@@ -484,8 +486,8 @@ pub unsafe fn fn_8064f510(this: usize) {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_8338));
     } else if mode == 1 {
         if camera == 0
-            || platform::read_u8(camera + 0x3F7) != 0
-            || platform::read_u8(camera + 0x3F5) == 0
+            || Unk808283E8::at(camera).unk_3f7() != 0
+            || Unk808283E8::at(camera).unk_3f5() == 0
         {
             return;
         }
@@ -504,7 +506,7 @@ pub unsafe fn fn_8064f510(this: usize) {
             (this + 0x544) as u32,
             (this + 0x5BC) as u32,
         );
-        let speed = platform::read_f32(camera + 0x3F0);
+        let speed = Unk808283E8::at(camera).unk_3f0();
         DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x5BC) as u32);
         call_f32_u32(
@@ -550,8 +552,8 @@ pub unsafe fn fn_8064f820(this: usize) {
 
     if mode == 0 {
         if camera == 0
-            || platform::read_u8(camera + 0x3F6) == 0
-            || platform::read_u8(camera + 0x3F4) != 0
+            || Unk808283E8::at(camera).unk_3f6() == 0
+            || Unk808283E8::at(camera).unk_3f4() != 0
         {
             return;
         }
@@ -564,7 +566,7 @@ pub unsafe fn fn_8064f820(this: usize) {
             clip.as_mut_ptr() as u32,
             1
         );
-        let speed = platform::read_f32(camera + 0x3EC);
+        let speed = Unk808283E8::at(camera).unk_3ec();
         DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);
         call_f32_u32(
@@ -581,8 +583,8 @@ pub unsafe fn fn_8064f820(this: usize) {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_82F8));
     } else if mode == 1 {
         if camera == 0
-            || platform::read_u8(camera + 0x3F7) == 0
-            || platform::read_u8(camera + 0x3F5) != 0
+            || Unk808283E8::at(camera).unk_3f7() == 0
+            || Unk808283E8::at(camera).unk_3f5() != 0
         {
             return;
         }
@@ -601,7 +603,7 @@ pub unsafe fn fn_8064f820(this: usize) {
             (this + 0x544) as u32,
             (this + 0x584) as u32,
         );
-        let speed = platform::read_f32(camera + 0x3F0);
+        let speed = Unk808283E8::at(camera).unk_3f0();
         DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
         call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);
         call_f32_u32(
@@ -738,7 +740,7 @@ pub unsafe fn fn_80650170(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8064e870(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -759,16 +761,16 @@ pub unsafe fn fn_8064e870(actor: usize) {
     binding[0] = model;
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544,
         binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BD0, actor + 0x544);
+    abi_call1!(0x8006_4BD0, actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544);
 
-    platform::write_u32(actor + DaBgmInterlockingDummyBlock::OFFSET_MODE, platform::read_u32(actor + 4) & 0xFF);
+    platform::write_u32(actor + DaBgmInterlockingDummyBlock::OFFSET_MODE, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF);
 
     let r_to_l = abi_call2!(0x8023_A0B0, actor + DaBgmInterlockingDummyBlock::OFFSET_BRRES, crate::platform::rel(0x807E_4948u32));
     DaBgmInterlockingDummyBlock::at(actor).set_rtol_clip(r_to_l);
@@ -776,10 +778,10 @@ pub unsafe fn fn_8064e870(actor: usize) {
     let mut r_animation = crate::platform::GuestLocal::new( r_to_l);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x5BC,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC,
         (r_model.as_mut_ptr() as *mut u32) as u32,
         (r_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0
     );
     let direction = DaBgmInterlockingDummyBlock::at(actor).mode();
@@ -787,26 +789,26 @@ pub unsafe fn fn_8064e870(actor: usize) {
         let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(actor).rtol_clip()]);
         abi_call4!(
             0x8016_51F0,
-            actor + 0x5BC,
-            actor + 0x544,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544,
             clip.as_mut_ptr() as u32,
             1
         );
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x544) as u32,
-            (actor + 0x5BC) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x5BC) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC) as u32,
         );
         call_f32_u32(
             0x8016_8FE0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x5BC) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_5BC) as u32,
         );
     }
 
@@ -816,10 +818,10 @@ pub unsafe fn fn_8064e870(actor: usize) {
     let mut l_animation = crate::platform::GuestLocal::new( l_to_r);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x584,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584,
         (l_model.as_mut_ptr() as *mut u32) as u32,
         (l_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x524,
+        actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524,
         0
     );
     let direction = DaBgmInterlockingDummyBlock::at(actor).mode();
@@ -827,29 +829,29 @@ pub unsafe fn fn_8064e870(actor: usize) {
         let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(actor).ltor_clip()]);
         abi_call4!(
             0x8016_51F0,
-            actor + 0x584,
-            actor + 0x544,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584,
+            actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544,
             clip.as_mut_ptr() as u32,
             1
         );
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x544) as u32,
-            (actor + 0x584) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584) as u32,
         );
         call_f32_u32(
             0x8016_80E0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x584) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584) as u32,
         );
         call_f32_u32(
             0x8016_8FE0,
             platform::read_f32(crate::platform::rel(0x807C_8708)),
-            (actor + 0x584) as u32,
+            (actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_584) as u32,
         );
     }
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_524);
 }
 
 /// Resets the colour and angle triple of a small screen object.
@@ -994,28 +996,22 @@ pub unsafe fn fn_8064ec70(this: usize) {
     if mode == 2 {
         let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
         if camera != 0 {
-            let mover = if platform::read_u8(camera + 0x3F4) == 0 {
+            let mover = if Unk808283E8::at(camera).unk_3f4() == 0 {
                 this + 0x584
             } else {
                 this + 0x5BC
             };
-            platform::write_f32(
-                camera + 0x3E4,
-                call_f32_1(0x8016_8080, mover as u32),
-            );
-            platform::write_f32(
-                camera + 0x3EC,
-                call_f32_1(0x8016_80C0, mover as u32),
-            );
+            Unk808283E8::at(camera).set_unk_3e4(call_f32_1(0x8016_8080, mover as u32));
+            Unk808283E8::at(camera).set_unk_3ec(call_f32_1(0x8016_80C0, mover as u32));
         }
     } else if mode == 3 {
         let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
-        let mover = if platform::read_u8(camera + 0x3F5) == 0 {
+        let mover = if Unk808283E8::at(camera).unk_3f5() == 0 {
             this + 0x584
         } else {
             this + 0x5BC
         };
-        platform::write_f32(camera + 0x3E8, call_f32_1(0x8016_8080, mover as u32));
-        platform::write_f32(camera + 0x3F0, call_f32_1(0x8016_80C0, mover as u32));
+        Unk808283E8::at(camera).set_unk_3e8(call_f32_1(0x8016_8080, mover as u32));
+        Unk808283E8::at(camera).set_unk_3f0(call_f32_1(0x8016_80C0, mover as u32));
     }
 }

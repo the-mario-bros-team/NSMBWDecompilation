@@ -47,7 +47,7 @@ pub unsafe fn fn_8073a6e0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)).wrapping_add(0x1000)) as i16);
 
     for offset in 0..12usize {
-        let value = platform::read_u32(actor + 0x430 + offset * 4);
+        let value = platform::read_u32(actor + DaSlipPenguin2Glasses::OFFSET_UNK_430 + offset * 4);
         platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + offset * 4, value);
     }
     DaSlipPenguin2Glasses::at(actor).set_unk_88(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());

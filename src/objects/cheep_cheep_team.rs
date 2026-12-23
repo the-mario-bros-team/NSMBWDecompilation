@@ -37,7 +37,7 @@ use crate::game::layouts::{DaTeamPukuPuku};
 pub unsafe fn fn_80742600(actor: usize) {
     let mut dead = 0;
     for slot in 0..4 {
-        let handle = platform::read_u32(actor + 0x3D0 + slot * 4);
+        let handle = platform::read_u32(actor + DaTeamPukuPuku::OFFSET_UNK_3D0 + slot * 4);
         if handle != 0 && abi_call1!(0x8016_2D00, handle) == 0 {
             dead += 1;
         }

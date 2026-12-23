@@ -1,0 +1,24 @@
+{
+  "name": "daEnJumpdai_flags",
+  "fields": [
+    {
+      "offset": 1544,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1554,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_612"
+    },
+    {
+      "offset": 1564,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_61c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/items/springboard.rs."
+}

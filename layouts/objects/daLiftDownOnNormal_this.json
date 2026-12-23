@@ -1,0 +1,12 @@
+{
+  "name": "daLiftDownOnNormal_this",
+  "fields": [
+    {
+      "offset": 10872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a78"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_down_on_normal.rs."
+}

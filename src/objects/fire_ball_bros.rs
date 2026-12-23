@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaFireBallBase, DaFireBallBros};
+use crate::game::layouts::{DaFireBallBrosNode};
 
 
 /// Constructs a `daFireBlitz_c` actor (`0x558` bytes).
@@ -288,7 +289,7 @@ pub unsafe fn fn_8067c570(object: usize, name: usize) -> bool {
 pub unsafe fn fn_8067c490(this: usize) -> usize {
     let mut node = this;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = DaFireBallBrosNode::at(node as usize).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return node;
         }

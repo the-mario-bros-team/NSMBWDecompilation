@@ -87,6 +87,24 @@
       "size": 4,
       "type": "u32",
       "name": "unk_410"
+    },
+    {
+      "offset": 1044,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_414"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1060,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_424"
     }
   ]
 }

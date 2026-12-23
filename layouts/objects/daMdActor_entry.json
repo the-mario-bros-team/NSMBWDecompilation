@@ -1,0 +1,30 @@
+{
+  "name": "daMdActor_entry",
+  "fields": [
+    {
+      "offset": 48180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc34"
+    },
+    {
+      "offset": 48340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bcd4"
+    },
+    {
+      "offset": 48500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bd74"
+    },
+    {
+      "offset": 48660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_be14"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/da_md_actor.rs."
+}

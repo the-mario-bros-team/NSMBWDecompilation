@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnItemIvy, FBase};
+use crate::game::layouts::{DaEnItemIvyBase};
 
 
 /// Runs the `0x27B` effect at the actor position and arms the attach timer.
@@ -211,20 +212,20 @@ pub unsafe fn fn_80a8a970() -> usize {
     if base != 0 {
         call1(FN_80094E80, base as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(VT_BLOCK_TSUTA) as u32);
-        platform::write_u32(base + 0x524, crate::platform::rel(VT_BLOCK_TSUTA_SUB) as u32);
-        platform::write_u32(base + 0x528, base as u32);
+        DaEnItemIvyBase::at(base).set_unk_524(crate::platform::rel(VT_BLOCK_TSUTA_SUB) as u32);
+        DaEnItemIvyBase::at(base).set_unk_528(base as u32);
         call1(FN_80069020, (base + 0x52C) as u32);
-        platform::write_u32(base + 0x548, 0);
+        DaEnItemIvyBase::at(base).set_unk_548(0);
         call1(FN_80169CD0, (base + 0x54C) as u32);
-        call1(FN_80168D10, (base + 0x58C) as u32);
-        platform::write_u32(base + 0x58C, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(base + 0x5C4, 0);
-        platform::write_u32(base + 0x5C8, 0x8032_95D8);
-        platform::write_u32(base + 0x5CC, 0);
-        platform::write_u32(base + 0x5D0, 0);
+        call1(FN_80168D10, (base + DaEnItemIvyBase::OFFSET_UNK_58C) as u32);
+        DaEnItemIvyBase::at(base).set_unk_58c(crate::platform::rel(0x80B3_30E0));
+        DaEnItemIvyBase::at(base).set_unk_5c4(0);
+        DaEnItemIvyBase::at(base).set_unk_5c8(0x8032_95D8);
+        DaEnItemIvyBase::at(base).set_unk_5cc(0);
+        DaEnItemIvyBase::at(base).set_unk_5d0(0);
         call1(FN_8016A5E0, (base + 0x5D4) as u32);
-        platform::write_u32(base + 0x5C8, 0x8032_9578);
-        platform::write_u32(base + 0x5F0, 0);
+        DaEnItemIvyBase::at(base).set_unk_5c8(0x8032_9578);
+        DaEnItemIvyBase::at(base).set_unk_5f0(0);
         call1(FN_8007F7A0, (base + 0x5F4) as u32);
     }
     base

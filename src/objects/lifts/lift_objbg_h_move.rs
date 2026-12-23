@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftObjbgHMove};
+use crate::game::layouts::{DaLiftObjbgHMovePart};
 
 
 /// Selects the next pose from the two-word table and republishes the default
@@ -44,12 +45,12 @@ pub unsafe fn fn_806cd950(actor: usize) {
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
         DaLiftObjbgHMove::at(actor).unk_9b18(),
-        platform::read_u32(actor + 0x9B04 + index as usize * 4),
-        platform::read_u32(actor + 0x9B04 + ((next as usize * 4) & 4)),
+        platform::read_u32(actor + DaLiftObjbgHMove::OFFSET_UNK_9B04 + index as usize * 4),
+        platform::read_u32(actor + DaLiftObjbgHMove::OFFSET_UNK_9B04 + ((next as usize * 4) & 4)),
     ]);
     if abi_call3!(
         0x800C_0260,
-        actor + 0x9B00,
+        actor + DaLiftObjbgHMove::OFFSET_UNK_9B00,
         selection.as_mut_ptr() as u32,
         actor + DaLiftObjbgHMove::OFFSET_UNK_9B10
     ) != 0
@@ -63,7 +64,7 @@ pub unsafe fn fn_806cd950(actor: usize) {
         if (input_a & DaLiftObjbgHMove::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D3D0));
+            vmethod1(actor + DaLiftObjbgHMove::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D3D0));
         }
     }
 }
@@ -99,7 +100,7 @@ pub unsafe fn fn_806cd050() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B38) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u8(object + 0x3D0, 0);
+        DaLiftObjbgHMove::at(object).set_unk_3d0(0);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_A1A8));
         abi_call1!(0x8006_9020, object + 0x3D4);
         abi_call5!(
@@ -110,7 +111,7 @@ pub unsafe fn fn_806cd050() -> usize {
             0x60,
             0x100
         );
-        platform::write_u32(object + 0x63F0, 0);
+        DaLiftObjbgHMove::at(object).set_unk_63f0(0);
         abi_call5!(
             0x802D_C9A0,
             object + 0x63F4,
@@ -153,8 +154,8 @@ pub unsafe fn fn_806cd120(part: usize) -> usize {
     abi_call1!(0x8016_A010, part);
     platform::write_u32(part, crate::platform::rel(0x807F_A290));
     abi_call5!(0x802D_C9A0, part + 0x28, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0x0C, 4);
-    platform::write_u32(part + 0x58, 0xFFFF_FFFF);
-    platform::write_u32(part + 0x5C, 0xFF);
+    DaLiftObjbgHMovePart::at(part).set_unk_58(0xFFFF_FFFF);
+    DaLiftObjbgHMovePart::at(part).set_unk_5c(0xFF);
     part
 }
 

@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DBgParameter};
 
 
 /// Returns `1`.
@@ -95,8 +96,8 @@ pub unsafe fn fn_807c5b10(this: usize) {
     let object = platform::read_u32(0x8042_9E00) as usize;
     if object != 0 {
         let half = platform::read_f32(crate::platform::rel(0x807D_0BB8)); // 0.5
-        let _y = half * platform::read_f32(object + 0x40) + platform::read_f32(object + 0x38);
-        let _z = platform::read_f32(object + 0x3C) - half * platform::read_f32(object + 0x44);
+        let _y = half * DBgParameter::at(object).width() + DBgParameter::at(object).x();
+        let _z = DBgParameter::at(object).y() - half * DBgParameter::at(object).height();
         let _scale = platform::read_f32(crate::platform::rel(0x807D_0BBC)); // 1000.0
     }
 }

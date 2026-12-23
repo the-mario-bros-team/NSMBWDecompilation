@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftBalance};
+use crate::game::layouts::{DAcPy, DaLiftBalanceLift, DaLiftBalanceObject};
 
 
 /// Notifies the ride state machine when the player count reaches the target.
@@ -371,11 +372,11 @@ pub unsafe fn fn_806c7a20(actor: usize, target: i16) {
 /// high - the four-slot loop and every call are explicit. The first argument is
 /// unused by the body (`// observed:`).
 pub unsafe fn fn_806c7a70(_actor: usize, lift: usize) {
-    platform::write_u8(lift + 0x390, 1);
+    DaLiftBalanceLift::at(lift).set_unk_390(1);
     for slot in 0..4 {
         let player = abi_call1!(0x8005_F900, slot) as usize;
         if player != 0 {
-            let owner = abi_call1!(0x8016_2D00, platform::read_u32(player + 0x2A78)) as usize;
+            let owner = abi_call1!(0x8016_2D00, DAcPy::at(player).unk_2a78()) as usize;
             if owner == lift {
                 abi_call2!(0x8012_E510, player, lift);
             }
@@ -421,7 +422,7 @@ pub unsafe fn fn_806c7360() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_9188));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaLiftBalance::at(object).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, object + 0x3F0);
         abi_call1!(0x800D_B130, object + 0x430);
     }
@@ -485,14 +486,14 @@ pub unsafe fn fn_806c7890(
 
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(object + 0x38C);
+        let kind = DaLiftBalanceObject::at(object).unk_38c();
 
         if kind == 1 || kind == 2 {
             count += 1;
             let distance = platform::read_f32(node + 0x24) + bias;
             platform::write_f32(total as usize, platform::read_f32(total as usize) + distance);
 
-            let state = platform::read_u32(object + 0x10D4);
+            let state = DaLiftBalanceObject::at(object).unk_10d4();
             if (crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() as i8) >= 0 && (state & 2) != 0 {
                 timer = 30;
                 platform::write_u32(flags as usize, platform::read_u32(flags as usize) | 1);
@@ -508,10 +509,7 @@ pub unsafe fn fn_806c7890(
             && platform::call2(0x8006_EF40, (object + 0x1EC) as u32, 0) != 0
         {
             let distance = platform::read_f32(node + 0x24) + bias;
-            platform::write_u8(
-                object + 0x459,
-                (distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8,
-            );
+            DaLiftBalanceObject::at(object).set_unk_459((distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8);
             crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || fn_806c7a70(this, object));
         }
 

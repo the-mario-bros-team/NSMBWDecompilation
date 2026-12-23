@@ -1,0 +1,12 @@
+{
+  "name": "daLineSpinLift_block",
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/line_spin_lift.rs."
+}

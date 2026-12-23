@@ -201,6 +201,12 @@
       "type": "u8",
       "name": "player_latch_3",
       "note": "fn_80aec610 sets it when a child's slot index is 3 and copies it to prev_player_latch_3 at the end."
+    },
+    {
+      "offset": 1830,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_726"
     }
   ]
 }

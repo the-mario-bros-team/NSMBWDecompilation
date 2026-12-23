@@ -1,0 +1,144 @@
+{
+  "name": "daLiftAllHitDraw_base",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 24608,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6020"
+    },
+    {
+      "offset": 24612,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6024"
+    },
+    {
+      "offset": 24616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6028"
+    },
+    {
+      "offset": 24620,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_602c"
+    },
+    {
+      "offset": 24624,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6030"
+    },
+    {
+      "offset": 24628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6034"
+    },
+    {
+      "offset": 24632,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6038"
+    },
+    {
+      "offset": 24636,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_603c"
+    },
+    {
+      "offset": 24640,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6040"
+    },
+    {
+      "offset": 24644,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6044"
+    },
+    {
+      "offset": 24648,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6048"
+    },
+    {
+      "offset": 24652,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_all_hit_draw.rs."
+}

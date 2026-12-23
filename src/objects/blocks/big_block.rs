@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
 use crate::game::layouts::{DaEnBigBlock, DaEnBlockMain, FBase};
+use crate::game::layouts::{DaEnBigBlockCurrent};
 
 
 /// Emits the effect that belongs to the brick's current type.
@@ -220,7 +221,7 @@ pub unsafe fn fn_80a15c20() -> usize {
         call1(FN_8007F7A0, (base + 0x534) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(W68_VT_80B36478) as u32);
         call1(FN_80069020, (base + 0x698) as u32);
-        platform::write_u32(base + 0x6B4, 0);
+        DaEnBigBlock::at(base).set_archive_handle(0);
         call5(
             FN_802DC9A0,
             (base + 0x6B8) as u32,
@@ -699,7 +700,7 @@ pub unsafe fn fn_80a16e60() -> u32 {
 pub unsafe fn fn_80a16f50(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = DaEnBigBlockCurrent::at(current as usize).unk_30() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {

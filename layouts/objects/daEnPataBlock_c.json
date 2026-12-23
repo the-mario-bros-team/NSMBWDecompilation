@@ -19,11 +19,41 @@
       "note": "fn_80ade300 and fn_80ade3a0 call the vtable at its start; fn_80add570 binds the block_pata node to it; fn_80add930 transforms it"
     },
     {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
       "offset": 1840,
       "size": 4,
       "type": "u32",
       "name": "clip_group",
       "note": "fn_80add570 stores the group handle from 0x8023A200 here and passes it to the effect holder bind"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_734"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_75c"
     },
     {
       "offset": 1896,
@@ -46,6 +76,12 @@
       "note": "fn_80adde10 relinks this+0x784 with w148_relink and reads it through 0x80078520"
     },
     {
+      "offset": 1928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_788"
+    },
+    {
       "offset": 1932,
       "size": 2,
       "type": "i16",
@@ -64,6 +100,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_860"
+    },
+    {
+      "offset": 2164,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_874"
     },
     {
       "offset": 2168,

@@ -42,16 +42,16 @@ pub unsafe fn fn_80ab9a30() -> usize {
         call1(FN_80064110, object as u32);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(W101_VT_80B56980));
         call1(FN_80069020, (object + 0x394) as u32);
-        platform::write_u32(object + 0x3B0, 0);
-        call1(FN_80169CD0, (object + 0x3B4) as u32);
-        call1(FN_80168D10, (object + 0x3F4) as u32);
-        platform::write_u32(object + 0x3F4, crate::platform::rel(W101_VT_80B330E0));
-        platform::write_u32(object + 0x42C, W101_WORD_803295D8);
-        platform::write_u32(object + 0x430, 0);
-        platform::write_u32(object + 0x434, 0);
+        DaEnLiftRemoconTrpln::at(object).set_archive(0);
+        call1(FN_80169CD0, (object + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32);
+        call1(FN_80168D10, (object + DaEnLiftRemoconTrpln::OFFSET_UNK_3F4) as u32);
+        DaEnLiftRemoconTrpln::at(object).set_unk_3f4(crate::platform::rel(W101_VT_80B330E0));
+        DaEnLiftRemoconTrpln::at(object).set_unk_42c(W101_WORD_803295D8);
+        DaEnLiftRemoconTrpln::at(object).set_unk_430(0);
+        DaEnLiftRemoconTrpln::at(object).set_unk_434(0);
         call1(FN_8016A5E0, (object + 0x438) as u32);
-        platform::write_u32(object + 0x42C, W101_WORD_80329548);
-        platform::write_u32(object + 0x454, 0);
+        DaEnLiftRemoconTrpln::at(object).set_unk_42c(W101_WORD_80329548);
+        DaEnLiftRemoconTrpln::at(object).set_unk_454(0);
         call1(FN_8007F7A0, (object + 0x458) as u32);
     }
     object
@@ -283,7 +283,7 @@ pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
     let mut node = DEn::at(actor).boyo_scale().x().to_bits() as usize;
     while node != 0 {
         let owner = platform::read_u32(node + 4) as usize;
-        if owner != 0 && platform::read_u8(owner + 0x38C) == 1 {
+        if owner != 0 && DActor::at(owner).kind() == 1 {
             let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
             let get_index = platform::read_u32(vtable + 0x6C) as usize;
             // observed: r3 = owner at the `bctrl`.

@@ -38,6 +38,18 @@
       "name": "unk_7b0"
     },
     {
+      "offset": 8596,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2194"
+    },
+    {
+      "offset": 14068,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_36f4"
+    },
+    {
       "offset": 14116,
       "size": 4,
       "type": "f32",

@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaEnBlockHatenaAngle};
 
 
 /// Allocates and constructs the `0x730`-byte actor of this bucket.
@@ -43,8 +44,8 @@ pub unsafe fn fn_80a1dad0() -> usize {
         call1(FN_8007F7A0, (this + 0x534) as u32);
         platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(EN116_VT_80B387B8));
         call1(FN_800145B0, (this + 0x698) as u32);
-        platform::write_u32(this + 0x6BC, 0);
-        platform::write_u32(this + 0x6C0, 0);
+        DaEnBlockHatenaAngle::at(this).set_unk_6bc(0);
+        DaEnBlockHatenaAngle::at(this).set_unk_6c0(0);
     }
     object as usize
 }

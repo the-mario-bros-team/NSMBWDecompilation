@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
 use crate::game::layouts::{DaEnLiftZenToge};
+use crate::game::layouts::{DActor, FBase};
 
 
 /// Per-frame animator step: advances the `+0x550` sub-object and re-applies the
@@ -559,13 +560,13 @@ pub unsafe fn fn_80abb8e0(actor: usize, spawn_word: u32) {
 /// callback addresses are code labels without their own `functions.tsv`
 /// entries, so only their use as a function pointer is established.
 pub unsafe fn fn_80abb950(owner: usize) -> u32 {
-    let spawn_word = platform::read_u32(owner + 4);
+    let spawn_word = platform::read_u32(owner + FBase::OFFSET_PARAMS);
     let variant = (spawn_word >> 0xC) & 0xF;
     let mirrored = (spawn_word >> 0x18) & 1;
 
     call6(
         W72_FN_800D77D0,
-        (owner + 0x550) as u32,
+        (owner + DaEnLiftZenToge::OFFSET_UNK_550) as u32,
         variant,
         mirrored,
         (spawn_word >> 0x10) & 0xF,
@@ -600,8 +601,8 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
     DaEnLiftZenToge::at(owner).set_unk_d8(platform::read_u32(crate::platform::rel(0x80B2_FFB0))); // 0.0
 
     platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || fn_80abb7d0(owner, platform::read_u32(record + 0x3C)));
-    call3(FN_8008C3E0, (owner + 0x148) as u32, owner as u32, record as u32);
-    call1(FN_8008C330, (owner + 0x148) as u32);
+    call3(FN_8008C3E0, (owner + DActor::OFFSET_CC) as u32, owner as u32, record as u32);
+    call1(FN_8008C330, (owner + DActor::OFFSET_CC) as u32);
 
     let mut corner_a = crate::platform::GuestLocal::new( [
         platform::read_u32(record + 0x24),
@@ -613,7 +614,7 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
     ]);
     call10(
         W72_FN_8007FAD0,
-        (owner + 0x5C8) as u32,
+        (owner + DaEnLiftZenToge::OFFSET_UNK_5C8) as u32,
         owner as u32,
         corner_a.as_mut_ptr() as u32,
         corner_b.as_mut_ptr() as u32,
@@ -629,7 +630,7 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
     DaEnLiftZenToge::at(owner).set_unk_618(0);
     DaEnLiftZenToge::at(owner).set_attractor_callback(crate::platform::rel(0x80AB_B780)); // code label, not a symbol
     DaEnLiftZenToge::at(owner).set_unk_698(1);
-    call1(FN_8007F900, (owner + 0x5C8) as u32);
+    call1(FN_8007F900, (owner + DaEnLiftZenToge::OFFSET_UNK_5C8) as u32);
 
     platform::in_frame(crate::platform::rel(0x80AB_B8E0u32), || fn_80abb8e0(owner, spawn_word));
     fn_80abb8b0(owner);

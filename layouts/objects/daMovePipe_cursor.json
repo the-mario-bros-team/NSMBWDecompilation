@@ -1,0 +1,12 @@
+{
+  "name": "daMovePipe_cursor",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/pipes/move_pipe.rs."
+}

@@ -1,0 +1,78 @@
+{
+  "name": "dStockItem_dest",
+  "fields": [
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f4"
+    },
+    {
+      "offset": 504,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f8"
+    },
+    {
+      "offset": 508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1fc"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_220"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_224"
+    },
+    {
+      "offset": 552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_228"
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_25c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/items/stock_item.rs."
+}

@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
 use crate::game::layouts::{DaEnBlockStaffRoll};
+use crate::game::layouts::{DBgParameter, DaEnBlockStaffRollNode, DaEnBlockStaffRollPlayer};
 
 
 /// Class-Z allocating constructor: `0x808` bytes, four animation holders and
@@ -43,23 +44,23 @@ pub unsafe fn fn_80a22110() -> usize {
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_Z));
         call1(FN_80069020, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6B4, 0);
-        platform::write_u32(actor + 0x6B8, 0);
-        call1(FN_80169CD0, (actor + 0x6BC) as u32);
-        call1(FN_80169CD0, (actor + 0x6FC) as u32);
-        platform::write_u32(actor + 0x73C, 0);
-        platform::write_u32(actor + 0x740, EN58_VT_ANIM_TEMP);
-        platform::write_u32(actor + 0x744, 0);
-        platform::write_u32(actor + 0x748, 0);
+        DaEnBlockStaffRoll::at(actor).set_model_handle(0);
+        DaEnBlockStaffRoll::at(actor).set_broken_model_handle(0);
+        call1(FN_80169CD0, (actor + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32);
+        call1(FN_80169CD0, (actor + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32);
+        DaEnBlockStaffRoll::at(actor).set_unk_73c(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_740(EN58_VT_ANIM_TEMP);
+        DaEnBlockStaffRoll::at(actor).set_unk_744(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_748(0);
         call1(FN_8016A5E0, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x740, EN58_VT_ANIM_Z);
-        platform::write_u32(actor + 0x768, 0);
-        platform::write_u32(actor + 0x76C, EN58_VT_ANIM_TEMP);
-        platform::write_u32(actor + 0x770, 0);
-        platform::write_u32(actor + 0x774, 0);
+        DaEnBlockStaffRoll::at(actor).set_unk_740(EN58_VT_ANIM_Z);
+        DaEnBlockStaffRoll::at(actor).set_unk_768(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_76c(EN58_VT_ANIM_TEMP);
+        DaEnBlockStaffRoll::at(actor).set_unk_770(0);
+        DaEnBlockStaffRoll::at(actor).set_unk_774(0);
         call1(FN_8016A5E0, (actor + 0x778) as u32);
-        platform::write_u32(actor + 0x76C, EN58_VT_ANIM_SECOND);
-        platform::write_u32(actor + 0x794, 0);
+        DaEnBlockStaffRoll::at(actor).set_unk_76c(EN58_VT_ANIM_SECOND);
+        DaEnBlockStaffRoll::at(actor).set_unk_794(0);
     }
     actor
 }
@@ -114,7 +115,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
     call1(animation_step, animation as u32);
 
     let player = call1(FN_80162590, this as u32) as usize;
-    let height = DaEnBlockStaffRoll::at(this).height_accumulator() + read_f32(player + 0x3F8);
+    let height = DaEnBlockStaffRoll::at(this).height_accumulator() + DaEnBlockStaffRollPlayer::at(player).unk_3f8();
     DaEnBlockStaffRoll::at(this).set_height_accumulator(height);
     write_f32(this + DBaseActor::OFFSET_POS + 4, height + DaEnBlockStaffRoll::at(this).base_height());
 
@@ -295,10 +296,10 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
     // observed: the export re-reads the node count on every iteration.
     while index < call1(EN58_FN_8023B8C0, holder.as_mut_ptr() as u32) {
         let node = call2(EN58_FN_80168480, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, index) as usize;
-        let payload = if platform::read_u32(node + 0x3C) == 0 {
+        let payload = if DaEnBlockStaffRollNode::at(node).unk_3c() == 0 {
             0
         } else {
-            node + platform::read_u32(node + 0x3C) as usize
+            node + DaEnBlockStaffRollNode::at(node).unk_3c() as usize
         } + 0x20;
 
         let mut node_ref = crate::platform::GuestLocal::at_frame(0x10, [payload as u32]);
@@ -532,7 +533,7 @@ pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
 /// threshold is not part of its signature.
 pub unsafe fn fn_80a22b20(this: usize) {
     let owner = platform::read_u32(W138_PTR_80429E00) as usize;
-    let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + read_f32(owner + 0x3C);
+    let threshold = read_f32(crate::platform::rel(W138_DAT_80B2B7BC)) + DBgParameter::at(owner).y();
     let height = DBaseActor::at(this).pos().y();
 
     // observed 0x80A22B40: `cror 2,1,2` (word 4c411382) sets CR0.EQ = GT|EQ and

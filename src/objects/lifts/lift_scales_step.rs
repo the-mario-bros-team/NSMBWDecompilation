@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaLiftScalesStep, FBase};
+use crate::game::layouts::{DaLiftScalesStepActor, DaLiftScalesStepRider};
 
 
 /// Constructs the actor whose class vtable is `0x807FBA7C`.
@@ -147,7 +148,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
                 crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(base + 1);
                 if kind == 2 {
                     crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(base + 2);
-                    if abi_call1!(0x8016_2D00, platform::read_u32(rider + 0x1520)) != 0 {
+                    if abi_call1!(0x8016_2D00, DaLiftScalesStepRider::at(rider).unk_1520()) != 0 {
                         let count = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c() + 1;
                         crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(count);
                     }
@@ -267,14 +268,14 @@ pub unsafe fn fn_806db9d0(this: usize) {
 /// # Confidence
 /// high - all six stores and both increments are literal.
 pub unsafe fn fn_806db9f0(actor: usize) {
-    let frame = platform::read_u16(actor + 0x4C8).wrapping_add(0x100);
-    platform::write_u16(actor + 0x4C8, frame);
-    let second = platform::read_u16(actor + 0x4DC).wrapping_add(0x80);
-    platform::write_u16(actor + 0x4DC, second);
-    platform::write_u16(actor + 0x4CC, 0x20);
-    platform::write_u16(actor + 0x4E0, 4);
-    platform::write_u16(actor + 0x4D0, 0x100);
-    platform::write_u16(actor + 0x4E4, 0x80);
+    let frame = DaLiftScalesStep::at(actor).unk_4c8().wrapping_add(0x100);
+    DaLiftScalesStep::at(actor).set_unk_4c8(frame);
+    let second = DaLiftScalesStep::at(actor).unk_4dc().wrapping_add(0x80);
+    DaLiftScalesStep::at(actor).set_unk_4dc(second);
+    DaLiftScalesStep::at(actor).set_unk_4cc(0x20);
+    DaLiftScalesStep::at(actor).set_unk_4e0(4);
+    DaLiftScalesStep::at(actor).set_unk_4d0(0x100);
+    DaLiftScalesStep::at(actor).set_unk_4e4(0x80);
 }
 
 /// Reports whether any presence byte is set on this player.
@@ -305,7 +306,7 @@ pub unsafe fn fn_806dba30(actor: usize) -> u8 {
         value |= platform::read_u8(actor + offset);
         offset += 1;
     }
-    value | platform::read_u8(actor + 0x588)
+    value | DaLiftScalesStepActor::at(actor).unk_588()
 }
 
 /// Detaches the object from its owner and releases its interfaces.

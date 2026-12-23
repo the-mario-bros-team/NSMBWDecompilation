@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnLiftHammerBros};
+use crate::game::layouts::{DaEnLiftHammerBrosOwner};
 
 
 /// Binds the `jump_st` clip to the actor's second holder and resets its scale.
@@ -309,7 +310,7 @@ pub unsafe fn fn_80ab8f40(actor: usize) -> u32 {
         return 0;
     }
     let owner = call1(FN_80162D00, DaEnLiftHammerBros::at(actor).unk_718());
-    if owner == 0 || platform::read_u32(owner as usize + 0x420) != 0 {
+    if owner == 0 || DaEnLiftHammerBrosOwner::at(owner as usize).unk_420() != 0 {
         return 0;
     }
     owner

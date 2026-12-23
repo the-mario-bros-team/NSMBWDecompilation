@@ -1,0 +1,30 @@
+{
+  "name": "daMiniGameWireMeshMgrObj_slot",
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_74"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 124,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7c"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/mini_game_wire_mesh_mgr_obj.rs."
+}

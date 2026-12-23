@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaFreefall};
+use crate::game::layouts::{DaFreefallCandidate, DaFreefallTarget};
 
 
 /// Loads the `lift_freehole` model.
@@ -100,7 +101,7 @@ pub unsafe fn fn_80689a40() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_EAB0));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaFreefall::at(object).set_unk_3ec(0);
         abi_call1!(0x8016_A2F0, object + 0x3F0);
         abi_call1!(0x800D_B130, object + 0x400);
     }
@@ -148,7 +149,7 @@ pub unsafe fn fn_80689b60(variant: u32) -> usize {
         if candidate == 0 {
             return 0;
         }
-        if variant == (platform::read_u32(candidate + 4) >> 4) & 0xF {
+        if variant == (DaFreefallCandidate::at(candidate as usize).unk_4() >> 4) & 0xF {
             return candidate;
         }
     }
@@ -183,9 +184,9 @@ pub unsafe fn fn_80689b60(variant: u32) -> usize {
 /// it to the same three fields.
 pub unsafe fn fn_80689bc0(actor: usize, target: usize) {
     DaFreefall::at(actor).set_unk_3fc(platform::read_u32(target));
-    let offset_x = platform::read_f32(target + 0x3EC);
-    let offset_y = platform::read_f32(target + 0x3F0);
-    let offset_z = platform::read_f32(target + 0x3F4);
+    let offset_x = DaFreefallTarget::at(target).unk_3ec();
+    let offset_y = DaFreefallTarget::at(target).unk_3f0();
+    let offset_z = DaFreefallTarget::at(target).unk_3f4();
     DaFreefall::at(actor).set_unk_460(DBaseActor::at(actor).pos().x() - offset_x);
     DaFreefall::at(actor).set_unk_464(DBaseActor::at(actor).pos().y() - offset_y);
     DaFreefall::at(actor).set_unk_468(DBaseActor::at(actor).pos().z() - offset_z);

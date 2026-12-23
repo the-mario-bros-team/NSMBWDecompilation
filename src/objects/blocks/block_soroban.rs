@@ -43,17 +43,17 @@ pub unsafe fn fn_80a213a0() -> usize {
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_Y));
         call1(FN_80069020, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6B4, 0);
-        call1(FN_80169CD0, (actor + 0x6B8) as u32);
-        call1(FN_80168D10, (actor + 0x6F8) as u32);
-        platform::write_u32(actor + 0x6F8, crate::platform::rel(EN58_VT_SUB_Y));
-        platform::write_u32(actor + 0x730, 0);
-        platform::write_u32(actor + 0x734, EN58_VT_ANIM_TEMP);
-        platform::write_u32(actor + 0x738, 0);
-        platform::write_u32(actor + 0x73C, 0);
+        DaEnBlockSoroban::at(actor).set_model_handle(0);
+        call1(FN_80169CD0, (actor + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32);
+        call1(FN_80168D10, (actor + DaEnBlockSoroban::OFFSET_UNK_6F8) as u32);
+        DaEnBlockSoroban::at(actor).set_unk_6f8(crate::platform::rel(EN58_VT_SUB_Y));
+        DaEnBlockSoroban::at(actor).set_second_clip(0);
+        DaEnBlockSoroban::at(actor).set_unk_734(EN58_VT_ANIM_TEMP);
+        DaEnBlockSoroban::at(actor).set_unk_738(0);
+        DaEnBlockSoroban::at(actor).set_unk_73c(0);
         call1(FN_8016A5E0, (actor + 0x740) as u32);
-        platform::write_u32(actor + 0x734, EN58_VT_ANIM_Y);
-        platform::write_u32(actor + 0x75C, 0);
+        DaEnBlockSoroban::at(actor).set_unk_734(EN58_VT_ANIM_Y);
+        DaEnBlockSoroban::at(actor).set_unk_75c(0);
     }
     actor
 }

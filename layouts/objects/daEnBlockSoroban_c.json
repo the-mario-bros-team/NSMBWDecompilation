@@ -43,6 +43,12 @@
       "note": "fn_80a217b0 binds it via 0x80169D90; fn_80a21640 and fn_80a21a30 call its vtable slots"
     },
     {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
       "offset": 1824,
       "size": 4,
       "type": "f32",
@@ -55,6 +61,30 @@
       "type": "u32",
       "name": "second_clip",
       "note": "fn_80a217b0 stores the 0x8023A200 binding there and passes it to 0x80166BD0 as the latch"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_734"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_75c"
     },
     {
       "offset": 1888,

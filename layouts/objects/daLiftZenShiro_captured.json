@@ -1,0 +1,18 @@
+{
+  "name": "daLiftZenShiro_captured",
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_528"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_zen_shiro.rs."
+}

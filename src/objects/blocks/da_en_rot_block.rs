@@ -8,6 +8,8 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRotBlock};
+use crate::game::layouts::{DaEnRotBlockEntry};
+use crate::game::layouts::{FBase};
 
 
 /// `test_lift` actor constructor body.
@@ -114,10 +116,10 @@ pub unsafe fn fn_80af5be0(this: usize) {
 /// functions consume the same turns.
 pub unsafe fn fn_80af5c60(this: usize) {
     let guide = call1(FN_80162D00, DaEnRotBlock::at(this).target_id()) as usize;
-    let guide_x = read_f32(guide + 0xAC);
-    let guide_y = read_f32(guide + 0xB0);
+    let guide_x = DBaseActor::at(guide).pos().x();
+    let guide_y = DBaseActor::at(guide).pos().y();
 
-    let angle = (platform::read_u16(guide + 0x104) as i16).wrapping_add(0x4000);
+    let angle = (DBaseActor::at(guide).angle().z()).wrapping_add(0x4000);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle as u16) as i16);
 
     // observed: `sth r30,10(r1)` + `psq_l f1,0(r1+10),3,1` and the second
@@ -194,7 +196,7 @@ pub unsafe fn register_rot_block_states() {
 /// # Confidence
 /// high - the shift and mask are literal.
 pub unsafe fn fn_80af5d70(this: usize) -> u32 {
-    (platform::read_u32(this + 4) >> 0xC) & 0x1F
+    (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 0xC) & 0x1F
 }
 
 /// Extracts the four-bit field at bits 8..12 of the spawn word at `+0x04`.
@@ -219,7 +221,7 @@ pub unsafe fn fn_80af5d70(this: usize) -> u32 {
 /// # Confidence
 /// high - the shift and mask are literal.
 pub unsafe fn fn_80af5d80(this: usize) -> u32 {
-    (platform::read_u32(this + 4) >> 8) & 0xF
+    (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 8) & 0xF
 }
 
 /// Extracts the eight-bit field at bits 0..8 of the spawn word at `+0x04`.
@@ -244,7 +246,7 @@ pub unsafe fn fn_80af5d80(this: usize) -> u32 {
 /// # Confidence
 /// high - the mask is literal.
 pub unsafe fn fn_80af5d90(this: usize) -> u32 {
-    platform::read_u32(this + 4) & 0xFF
+    platform::read_u32(this + FBase::OFFSET_PARAMS) & 0xFF
 }
 
 /// Binds `g3d/test_lift.brres` and its `test_lift` node to the actor.
@@ -332,7 +334,7 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 
     let mut entry = call2(FN_80162D50, 0x1A3, 0) as usize;
     while entry != 0 {
-        if platform::read_u8(entry + 0x39C) == side {
+        if DaEnRotBlockEntry::at(entry).unk_39c() == side {
             return entry;
         }
         entry = call2(FN_80162D50, 0x1A3, entry as u32) as usize;
@@ -340,7 +342,7 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 
     entry = call2(FN_80162D50, 0x1A4, 0) as usize;
     while entry != 0 {
-        if platform::read_u8(entry + 0x3E2) == side {
+        if DaEnRotBlockEntry::at(entry).unk_3e2() == side {
             return entry;
         }
         entry = call2(FN_80162D50, 0x1A4, entry as u32) as usize;

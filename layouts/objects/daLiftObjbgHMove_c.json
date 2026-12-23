@@ -10,6 +10,36 @@
       "name": "unk_35c"
     },
     {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394"
+    },
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 25584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_63f0"
+    },
+    {
+      "offset": 39680,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9b00"
+    },
+    {
+      "offset": 39684,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b04"
+    },
+    {
       "offset": 39696,
       "size": 4,
       "type": "f32",

@@ -1,0 +1,72 @@
+{
+  "name": "daLineTrain_cart",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 372,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_174"
+    },
+    {
+      "offset": 376,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_178"
+    },
+    {
+      "offset": 378,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17a"
+    },
+    {
+      "offset": 379,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17b"
+    },
+    {
+      "offset": 380,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17c"
+    },
+    {
+      "offset": 381,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17d"
+    },
+    {
+      "offset": 382,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17e"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/line_train.rs."
+}

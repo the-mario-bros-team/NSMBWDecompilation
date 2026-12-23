@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaIceAshibaWater};
+use crate::game::layouts::{DBg};
 
 
 /// Clears the per-frame record and switches to the reach state when it is hit.
@@ -148,7 +149,7 @@ pub unsafe fn fn_80692230(actor: usize) {
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     if DBaseActor::at(actor).pos().y() + DaIceAshibaWater::at(actor).unk_4fc()
-        <= platform::read_f32(world + 0x9003C)
+        <= DBg::at(world).unk_9003c()
     {
         if DaIceAshibaWater::at(actor).unk_506() == 0 {
             abi_call1!(0x8016_2510, actor);
@@ -286,7 +287,7 @@ pub unsafe fn fn_80691c30(actor: usize) -> bool {
     let height = DBaseActor::at(actor).pos().y() + step;
     DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    platform::read_f32(world + 0x8FEC4) < height + DaIceAshibaWater::at(actor).unk_4f4()
+    DBg::at(world).unk_8fec4() < height + DaIceAshibaWater::at(actor).unk_4f4()
 }
 
 /// Steps the hand light down by one clamped `0.0125` unit and tests the floor.
@@ -322,7 +323,7 @@ pub unsafe fn fn_80691ca0(actor: usize) -> bool {
     let height = DBaseActor::at(actor).pos().y() + step;
     DBaseActor::at(actor).pos().set_y(height);
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    height + DaIceAshibaWater::at(actor).unk_4f4() <= platform::read_f32(world + 0x8FEC4)
+    height + DaIceAshibaWater::at(actor).unk_4f4() <= DBg::at(world).unk_8fec4()
 }
 
 /// Refreshes the state interface and then rewrites the hand angle.

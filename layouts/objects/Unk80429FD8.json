@@ -1,0 +1,12 @@
+{
+  "name": "Unk80429FD8",
+  "fields": [
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1d"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/mini_game_gun_battery_mgr_obj.rs."
+}

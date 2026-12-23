@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftDownOnNormal, FBase};
+use crate::game::layouts::{DaLiftDownOnNormalGroup, DaLiftDownOnNormalPart, DaLiftDownOnNormalThis};
 
 
 /// Allocates and constructs the `0x628`-byte lift actor.
@@ -45,12 +46,12 @@ pub unsafe fn fn_806c94a0() -> usize {
         abi_call5!(0x802D_C9A0, lift.models_addr(), 0x8016_9CD0, 0x8016_9D20, 0x40, 3);
         abi_call5!(0x802D_C9A0, lift.anim_entries_addr(), crate::platform::rel(0x806C_9590u32), 0x8016_6A70, 0x2C, 3);
         abi_call1!(0x8016_9CD0, lift.model_54c_addr());
-        platform::write_u32(object + 0x58C, 0x8032_95D8);
-        platform::write_u32(object + 0x590, 0);
-        platform::write_u32(object + 0x594, 0);
+        DaLiftDownOnNormal::at(object).set_unk_58c(0x8032_95D8);
+        DaLiftDownOnNormal::at(object).set_unk_590(0);
+        DaLiftDownOnNormal::at(object).set_unk_594(0);
         abi_call1!(0x8016_A5E0, object + 0x598);
-        platform::write_u32(object + 0x58C, 0x8032_9548);
-        platform::write_u32(object + 0x5B4, 0);
+        DaLiftDownOnNormal::at(object).set_unk_58c(0x8032_9548);
+        DaLiftDownOnNormal::at(object).set_unk_5b4(0);
         abi_call1!(0x800D_B130, object + 0x5C4);
     }
     object
@@ -80,10 +81,10 @@ pub unsafe fn fn_806c94a0() -> usize {
 /// high - every store and the single constructor call are explicit.
 pub unsafe fn fn_806c9590(part: usize) -> usize {
     platform::write_u32(part, 0x8032_95D8);
-    platform::write_u32(part + 4, 0);
-    platform::write_u32(part + 8, 0);
+    DaLiftDownOnNormalPart::at(part).set_unk_4(0);
+    DaLiftDownOnNormalPart::at(part).set_unk_8(0);
     abi_call1!(0x8016_A5E0, part + 0x0C);
-    platform::write_u32(part + 0x28, 0);
+    DaLiftDownOnNormalPart::at(part).set_unk_28(0);
     platform::write_u32(part, 0x8032_9548);
     part
 }
@@ -314,7 +315,7 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
             platform::write_u32(entries + count as usize * 4, needle);
             count += 1;
 
-            let mut node = platform::read_u32(group + 0xC) as usize;
+            let mut node = DaLiftDownOnNormalGroup::at(group as usize).unk_c() as usize;
             while node != 0 {
                 count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(platform::read_u32(node + 4) as usize, entries, count));
                 node = platform::read_u32(node + 0x6C) as usize;
@@ -329,7 +330,7 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
                 platform::write_u32(entries + count as usize * 4, needle);
                 count += 1;
                 let child =
-                    abi_call1!(0x8016_2D00, platform::read_u32(this + 0x2A78)) as usize;
+                    abi_call1!(0x8016_2D00, DaLiftDownOnNormalThis::at(this).unk_2a78()) as usize;
                 count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(child, entries, count));
             }
         }

@@ -5,16 +5,46 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_398"
+    },
+    {
       "offset": 952,
       "size": 4,
       "type": "u32",
       "name": "unk_3b8"
     },
     {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
       "offset": 1036,
       "size": 4,
       "type": "u32",
       "name": "unk_40c"
+    },
+    {
+      "offset": 1220,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c4"
+    },
+    {
+      "offset": 1252,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e4"
     },
     {
       "offset": 1316,

@@ -7,6 +7,7 @@
 
 use crate::game::player::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaFireBallBaseNode};
 
 
 // ---------------------------------------------------------------------------
@@ -87,7 +88,7 @@ pub unsafe fn fn_80041a00(this: usize) -> usize {
     let mut probe = 0;
     // observed: four unrolled probes, each advancing to the child it tested.
     while probe < 4 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = DaFireBallBaseNode::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
@@ -98,7 +99,7 @@ pub unsafe fn fn_80041a00(this: usize) -> usize {
     }
     // observed: the fifth probe decides between returning `node` and recursing
     // on the child it just tested.
-    let child = platform::read_u32(node + 0x30) as usize;
+    let child = DaFireBallBaseNode::at(node as usize).unk_30() as usize;
     let vtable = platform::read_u32(child) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     if platform::call1(method, child as u32) != 0 {

@@ -162,20 +162,20 @@ pub unsafe fn fn_80a44830() -> usize {
         call1(EN59_FN_800145B0, (actor + 0x698) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, EN59_VT_80302D78);
         call1(EN59_FN_80069020, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x768, 0);
+        DaEnCoinJump::at(actor).set_unk_768(0);
         call1(EN59_FN_80169CD0, (actor + 0x76C) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7AC) as u32);
         call1(EN59_FN_80169CD0, (actor + 0x7EC) as u32);
-        call1(EN59_FN_80168D10, (actor + 0x82C) as u32);
-        platform::write_u32(actor + 0x82C, crate::platform::rel(EN59_VT_80B330E0));
-        call1(EN59_FN_80168D10, (actor + 0x864) as u32);
-        platform::write_u32(actor + 0x864, crate::platform::rel(EN59_VT_80B330E0));
-        platform::write_u32(actor + 0x89C, EN59_VT_803295D8);
-        platform::write_u32(actor + 0x8A0, 0);
-        platform::write_u32(actor + 0x8A4, 0);
+        call1(EN59_FN_80168D10, (actor + DaEnCoinJump::OFFSET_UNK_82C) as u32);
+        DaEnCoinJump::at(actor).set_unk_82c(crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + DaEnCoinJump::OFFSET_UNK_864) as u32);
+        DaEnCoinJump::at(actor).set_unk_864(crate::platform::rel(EN59_VT_80B330E0));
+        DaEnCoinJump::at(actor).set_unk_89c(EN59_VT_803295D8);
+        DaEnCoinJump::at(actor).set_unk_8a0(0);
+        DaEnCoinJump::at(actor).set_unk_8a4(0);
         call1(EN59_FN_8016A5E0, (actor + 0x8A8) as u32);
-        platform::write_u32(actor + 0x89C, EN59_VT_80329578);
-        platform::write_u32(actor + 0x8C4, 0);
+        DaEnCoinJump::at(actor).set_unk_89c(EN59_VT_80329578);
+        DaEnCoinJump::at(actor).set_unk_8c4(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B40DCC));
     }
     actor

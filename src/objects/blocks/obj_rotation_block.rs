@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DaEnObjRotationBlock};
+use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInner};
 
 
 /// Retargets the actor and re-enters the follow state.
@@ -297,13 +298,13 @@ pub unsafe fn fn_80ad8790(this: usize) -> usize {
                     return 0;
                 }
                 if DaEnObjRotationBlock::at(this).wanted_player()
-                    == platform::read_u8(inner as usize + 0x3E2)
+                    == DaEnObjRotationBlockInner::at(inner as usize).unk_3e2()
                 {
                     return inner as usize;
                 }
             }
         }
-        if DaEnObjRotationBlock::at(this).wanted_player() == platform::read_u8(current as usize + 0x39C) {
+        if DaEnObjRotationBlock::at(this).wanted_player() == DaEnObjRotationBlockCurrent::at(current as usize).unk_39c() {
             return current as usize;
         }
     }
@@ -401,10 +402,10 @@ pub unsafe fn fn_80ad8820(this: usize, target: usize) {
 /// export; the two trig calls are `0x80237C40` (x) and `0x80237BD0` (y).
 pub unsafe fn fn_80ad8900(this: usize) {
     let sub = call1(W141_FN_80162D00, DaEnObjRotationBlock::at(this).target_id()) as usize;
-    let sub_x = read_f32(sub + 0xAC);
-    let sub_y = read_f32(sub + 0xB0);
-    let sub_z = read_f32(sub + 0xB4);
-    let base = read_i16(sub + 0x104);
+    let sub_x = DBaseActor::at(sub).pos().x();
+    let sub_y = DBaseActor::at(sub).pos().y();
+    let sub_z = DBaseActor::at(sub).pos().z();
+    let base = DBaseActor::at(sub).angle().z();
 
     DaEnObjRotationBlock::at(this).set_cached_target_angle(base as u16);
     DBaseActor::at(this).angle().set_z((base.wrapping_add(DaEnObjRotationBlock::at(this).heading_offset()) as u16) as i16);

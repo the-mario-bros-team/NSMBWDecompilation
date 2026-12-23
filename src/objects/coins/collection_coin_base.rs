@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DCollectionCoinBase};
+use crate::game::layouts::{DCollectionCoinBaseContainer, DCollectionCoinBaseRender, DCollectionCoinBaseSource, LytPane};
 
 
 /// Constructs a `dCollectionCoin_c` collection-coin actor in place.
@@ -83,20 +84,20 @@ pub unsafe fn fn_80608df0(this: usize) {
     let orientation = platform::read_u8(DCollectionCoinBase::at(this).unk_23c() as usize + 0xB8);
 
     for i in 0..12usize {
-        let source = platform::read_u32(this + 0x240 + 4 * i) as usize;
-        let container = platform::read_u32(this + 0x070 + 4 * i) as usize;
-        let render = platform::read_u32(container + 0x244) as usize;
+        let source = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_240 + 4 * i) as usize;
+        let container = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_70 + 4 * i) as usize;
+        let render = DCollectionCoinBaseContainer::at(container).unk_244() as usize;
 
         // observed: the source words pass through `stw`/`lfs` scratch, so each
         // copy is bit-identical for single-precision values.
-        platform::write_f32(render + 0x2C, platform::read_f32(source + 0x90));
-        platform::write_f32(render + 0x30, platform::read_f32(source + 0xA0));
-        platform::write_f32(render + 0x34, zero);
-        platform::write_f32(render + 0x44, platform::read_f32(source + 0x84));
-        platform::write_f32(render + 0x48, platform::read_f32(source + 0x98));
+        platform::write_f32(render + DCollectionCoinBaseRender::OFFSET_UNK_2C, DCollectionCoinBaseSource::at(source).unk_90());
+        platform::write_f32(render + DCollectionCoinBaseRender::OFFSET_UNK_30, DCollectionCoinBaseSource::at(source).unk_a0());
+        DCollectionCoinBaseRender::at(render).set_unk_34(zero);
+        platform::write_f32(render + DCollectionCoinBaseRender::OFFSET_UNK_44, DCollectionCoinBaseSource::at(source).unk_84());
+        platform::write_f32(render + DCollectionCoinBaseRender::OFFSET_UNK_48, DCollectionCoinBaseSource::at(source).unk_98());
 
         platform::write_u8(
-            platform::read_u32(container + 0x248) as usize + 0xB8,
+            DCollectionCoinBaseContainer::at(container).unk_248() as usize + 0xB8,
             orientation,
         );
     }
@@ -136,7 +137,7 @@ pub unsafe fn fn_80608d10(this: usize) -> u32 {
         // observed: the record pointer is read before the virtual call on this
         // path (`lwz r4,568(r3)` at 0x80608D3C).
         let record = DCollectionCoinBase::at(this).unk_238() as usize;
-        platform::write_u8(record + 0xBB, (platform::read_u8(record + 0xBB) & 0xFE) | 1);
+        platform::write_u8(record + LytPane::OFFSET_FLAGS_BB, (LytPane::at(record).flags_bb() & 0xFE) | 1);
 
         // observed: `lwz r12,168(r3)` / `lwz r12,16(r12)` / `bcctr` with the
         // receiver at `this+0xA0`.
@@ -146,7 +147,7 @@ pub unsafe fn fn_80608d10(this: usize) -> u32 {
     } else {
         // observed: the clear arm re-reads `+0x238` after the branch.
         let record = DCollectionCoinBase::at(this).unk_238() as usize;
-        platform::write_u8(record + 0xBB, platform::read_u8(record + 0xBB) & 0xFE);
+        platform::write_u8(record + LytPane::OFFSET_FLAGS_BB, LytPane::at(record).flags_bb() & 0xFE);
     }
     1
 }

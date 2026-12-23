@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftScales};
+use crate::game::layouts::{DaLiftScalesBase, DaLiftScalesNode};
 
 
 /// Enters the loading state when a player steps onto the lift.
@@ -338,9 +339,9 @@ pub unsafe fn fn_806da520(this: usize) {
         while node != 0 {
             for slot in 0..4usize {
                 if platform::read_u8(node + 0x584 + slot) != 0 {
-                    let x = platform::read_f32(node + 0xAC);
-                    let y = platform::read_f32(node + 0xB0);
-                    let z = platform::read_f32(node + 0xB4);
+                    let x = DaLiftScalesNode::at(node).unk_ac();
+                    let y = DaLiftScalesNode::at(node).unk_b0();
+                    let z = DaLiftScalesNode::at(node).unk_b4();
                     // observed: the two absolute stores at `0x806DA77C`/`0x806DA788`
                     // are overwritten two instructions later; kept for fidelity.
                     crate::game::layouts::DaLiftScales::at(this as usize).set_unk_530(x);
@@ -696,8 +697,8 @@ pub unsafe fn fn_806d9870(this: usize, slot: u32) {
     let base = this + slot as usize * 0xC;
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(base + 0x560),
-        platform::read_f32(base + 0x564),
+        DaLiftScalesBase::at(base as usize).unk_560(),
+        DaLiftScalesBase::at(base as usize).unk_564(),
         platform::read_f32(crate::platform::rel(0x807C_B87C)),
         transform.as_mut_ptr() as u32,
     );
@@ -1049,7 +1050,7 @@ pub unsafe fn fn_806da120(this: usize) -> u32 {
     let mut node = abi_call1!(0x8016_25B0, this) as usize;
     while node != 0 {
         mask = (mask << 1) | fn_806dba30(node) as u32;
-        platform::write_u32(this + DaLiftScales::OFFSET_UNK_590 + slot * 4, platform::read_u32(node + 0x56C));
+        platform::write_u32(this + DaLiftScales::OFFSET_UNK_590 + slot * 4, DaLiftScalesNode::at(node).unk_56c());
         slot += 1;
         node = abi_call1!(0x8016_25D0, node) as usize;
     }
@@ -1146,10 +1147,10 @@ pub unsafe fn fn_806d9fc0(actor: usize) {
 
     let mut node = abi_call1!(0x8016_25B0, actor) as usize;
     while node != 0 {
-        if platform::read_u8(node + 0x589) == 1 {
-            platform::write_f32(node + 0xB0, height_a);
+        if DaLiftScalesNode::at(node).unk_589() == 1 {
+            DaLiftScalesNode::at(node).set_unk_b0(height_a);
         } else {
-            platform::write_f32(node + 0xB0, height_b);
+            DaLiftScalesNode::at(node).set_unk_b0(height_b);
         }
         node = platform::call1(0x8016_25D0, node as u32) as usize;
     }

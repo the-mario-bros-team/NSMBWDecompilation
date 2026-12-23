@@ -7,6 +7,7 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DLiftAllhitDraw2};
+use crate::game::layouts::{DLiftAllhitDraw2Camera};
 
 
 // ---------------------------------------------------------------------------
@@ -67,7 +68,7 @@ pub unsafe fn fn_800bfd80(this: usize) {
     );
     if read_i32(G_GAME_MODE) == 1 {
         let camera = read_u32(G_CAMERA_OWNER) as usize;
-        let shift = read_f32(camera + 0x8fea0);
+        let shift = DLiftAllhitDraw2Camera::at(camera).unk_8fea0();
         // observed: the shifted position is `r1 + 8`.
         let mut position = crate::platform::GuestLocal::at_frame(8, [
             DLiftAllhitDraw2::at(this).unk_453c(),

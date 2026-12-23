@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftRemoconMain, DaRemoconBalance};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DBgParameter, DaPlBase, DaRemoconBalanceActor, DaRemoconBalanceNode, DaRemoconBalanceSlotAddress};
 
 
 /// Initialises the `remo_lift_up` actor, loads its three parts and selects the
@@ -529,7 +530,7 @@ pub unsafe fn fn_806cf700(actor: usize) {
         // routine is called with a slot index in 0x806517C0; here the actor's
         // rider byte is the only candidate.
         let player = abi_call1!(0x8005_F900, rider as i32 as u32) as usize;
-        let raw = platform::read_u32(player + 0x14D4) as u8 as i8;
+        let raw = DaPlBase::at(player).unk_14d4() as u8 as i8;
         count = raw.wrapping_add(1) as u32;
     }
 
@@ -806,13 +807,13 @@ pub unsafe fn fn_806cfd00(actor: usize) {
         }
         platform::write_i32(slot_address, next_a);
 
-        if platform::read_i32(slot_address + 4) == 0 && next_b == 1 {
+        if DaRemoconBalanceSlotAddress::at(slot_address as usize).unk_4() == 0 && next_b == 1 {
             changed = true;
         }
-        if platform::read_i32(slot_address + 4) == 1 && next_b == 0 {
+        if DaRemoconBalanceSlotAddress::at(slot_address as usize).unk_4() == 1 && next_b == 0 {
             changed = true;
         }
-        platform::write_i32(slot_address + 4, next_b);
+        DaRemoconBalanceSlotAddress::at(slot_address as usize).set_unk_4(next_b);
     }
 
     if changed {
@@ -938,10 +939,10 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
 
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(actor + 0x38C);
+        let kind = DaRemoconBalanceActor::at(actor).unk_38c();
         if kind == 1 || kind == 2 {
             count += 1;
-            let flags = platform::read_u32(actor + 0x10D4);
+            let flags = DaRemoconBalanceActor::at(actor).unk_10d4();
             if DaRemoconBalance::at(this).flash_flags() & 0x80 == 0 && flags & 0x2 != 0 {
                 platform::write_u32(out, platform::read_u32(out) | 1);
             }
@@ -954,11 +955,11 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
         } else if kind == 3 {
             if abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0 {
                 let height = platform::read_f32(node + 0x24) + bias;
-                platform::write_u8(actor + 0x459, (height < zero) as u8);
+                DaRemoconBalanceActor::at(actor).set_unk_459((height < zero) as u8);
 
-                let id = platform::read_u16(actor + 8);
+                let id = DaRemoconBalanceActor::at(actor).unk_8();
                 if id == 0x85 {
-                    platform::write_u8(actor + 0x34A, platform::read_u8(actor + 0x34A) | 4);
+                    platform::write_u8(actor + DaRemoconBalanceActor::OFFSET_UNK_34A, DaRemoconBalanceActor::at(actor).unk_34a() | 4);
                 } else {
                     // observed: the C tests 0x193, then 0x191, then 0x3C.
                     let flag =
@@ -972,10 +973,10 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
                 }
             }
         } else if kind == 0
-            && platform::read_u16(actor + 8) == 0x19B
+            && DaRemoconBalanceActor::at(actor).unk_8() == 0x19B
             && abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0
         {
-            platform::write_u8(actor + 0x34A, platform::read_u8(actor + 0x34A) | 4);
+            platform::write_u8(actor + DaRemoconBalanceActor::OFFSET_UNK_34A, DaRemoconBalanceActor::at(actor).unk_34a() | 4);
         }
 
         node = platform::read_u32(node + 0xC) as usize;
@@ -1024,7 +1025,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
     // unknown: 0x8023B300 resolves the model handle; `+8` is the offset of the
     // resource name, or 0 when the handle has none.
     let node = abi_call1!(0x8023_B300, model) as usize;
-    let offset = platform::read_u32(node + 8) as usize;
+    let offset = DaRemoconBalanceNode::at(node).unk_8() as usize;
     let name = if offset != 0 { node + offset } else { 0 };
 
     // unknown: 0x802E1AB4 is a string comparison; 0 means equal.
@@ -1044,7 +1045,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
     }
 
     // observed: the node name is re-read before the two tyre comparisons.
-    let offset = platform::read_u32(node + 8) as usize;
+    let offset = DaRemoconBalanceNode::at(node).unk_8() as usize;
     let name = if offset != 0 { node + offset } else { 0 };
     let mut kind = 0u32;
     if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x807F_A5E4u32)) == 0 {
@@ -1841,10 +1842,10 @@ pub unsafe fn fn_806d09b0(this: usize) {
         // observed: the C dereferences the 0x80162D00 result without a null
         // guard, so the three position reads are kept unconditional.
         let target_actor = abi_call1!(0x8016_2D00, DaRemoconBalance::at(this).target_id()) as usize;
-        target_position[0] = platform::read_u32(target_actor + 0xAC);
-        target_position[1] = platform::read_u32(target_actor + 0xB0);
-        target_position[2] = platform::read_u32(target_actor + 0xB4);
-        let target_height = platform::read_f32(target_actor + 0xB0);
+        target_position[0] = DBaseActor::at(target_actor).pos().x().to_bits();
+        target_position[1] = DBaseActor::at(target_actor).pos().y().to_bits();
+        target_position[2] = DBaseActor::at(target_actor).pos().z().to_bits();
+        let target_height = DBaseActor::at(target_actor).pos().y();
         let ground = DBaseActor::at(this).pos().y();
         DBaseActor::at(this).pos().set_y(target_height);
         let hit = abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, 0);
@@ -1937,8 +1938,8 @@ pub unsafe fn fn_806d0590(this: usize) -> u32 {
 /// [`fn_806513f0`].
 pub unsafe fn fn_806d00e0(center: f32, half: f32) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let low = platform::read_f32(scene + 0x3C);
-    let high = platform::read_f32(scene + 0x44);
+    let low = DBgParameter::at(scene).y();
+    let high = DBgParameter::at(scene).height();
     if (center - half) <= low && (low - high) <= (center + half) {
         1
     } else {
@@ -2030,8 +2031,8 @@ pub unsafe fn fn_806d0780(this: usize) {
 /// `0x80429E00`-pointer pattern already used in this module.
 pub unsafe fn fn_806d02a0(this: usize, step: f32) {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let ceiling = platform::read_f32(scene + 0x3C);
-    let window = ceiling - platform::read_f32(scene + 0x44);
+    let ceiling = DBgParameter::at(scene).y();
+    let window = ceiling - DBgParameter::at(scene).height();
 
     if DBaseActor::at(this).pos().y() - step > ceiling {
         DBaseActor::at(this).pos().set_y(ceiling + step);

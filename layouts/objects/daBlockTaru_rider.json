@@ -1,0 +1,12 @@
+{
+  "name": "daBlockTaru_rider",
+  "fields": [
+    {
+      "offset": 4308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/block_taru.rs."
+}

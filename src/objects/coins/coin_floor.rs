@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnCoinFloor};
+use crate::game::layouts::{DaEnCoinFloorBase, DaEnCoinFloorFound, DaEnCoinFloorOther, DaEnCoinFloorSub};
 
 
 /// Finds a target, validates it and switches to the tracked state.
@@ -176,24 +177,24 @@ pub unsafe fn fn_80a432d0() -> usize {
         call1(FN_800145B0, (base + 0x698) as u32);
         platform::write_u32(base + DBase::OFFSET_VPTR, 0x8030_2D78);
         call1(FN_80069020, (base + 0x74C) as u32);
-        platform::write_u32(base + 0x768, 0);
+        DaEnCoinFloorBase::at(base).set_unk_768(0);
         call1(FN_80169CD0, (base + 0x76C) as u32);
         call1(FN_80169CD0, (base + 0x7AC) as u32);
         call1(FN_80169CD0, (base + 0x7EC) as u32);
-        call1(FN_80168D10, (base + 0x82C) as u32);
-        platform::write_u32(base + 0x82C, crate::platform::rel(0x80B3_30E0));
-        call1(FN_80168D10, (base + 0x864) as u32);
-        platform::write_u32(base + 0x864, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(base + 0x89C, 0x8032_95D8);
-        platform::write_u32(base + 0x8A0, 0);
-        platform::write_u32(base + 0x8A4, 0);
+        call1(FN_80168D10, (base + DaEnCoinFloorBase::OFFSET_UNK_82C) as u32);
+        DaEnCoinFloorBase::at(base).set_unk_82c(crate::platform::rel(0x80B3_30E0));
+        call1(FN_80168D10, (base + DaEnCoinFloorBase::OFFSET_UNK_864) as u32);
+        DaEnCoinFloorBase::at(base).set_unk_864(crate::platform::rel(0x80B3_30E0));
+        DaEnCoinFloorBase::at(base).set_unk_89c(0x8032_95D8);
+        DaEnCoinFloorBase::at(base).set_unk_8a0(0);
+        DaEnCoinFloorBase::at(base).set_unk_8a4(0);
         call1(FN_8016A5E0, (base + 0x8A8) as u32);
-        platform::write_u32(base + 0x89C, 0x8032_9578);
-        platform::write_u32(base + 0x8C4, 0);
+        DaEnCoinFloorBase::at(base).set_unk_89c(0x8032_9578);
+        DaEnCoinFloorBase::at(base).set_unk_8c4(0);
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(0x80B4_0034));
         call1(FN_800145B0, (base + 0x8D0) as u32);
-        platform::write_u32(base + 0x8F4, 0);
-        platform::write_u32(base + 0x8F8, 0);
+        DaEnCoinFloorBase::at(base).set_unk_8f4(0);
+        DaEnCoinFloorBase::at(base).set_unk_8f8(0);
     }
     base // r3: the new actor, or 0 (`mr r3,r29`)
 }
@@ -304,7 +305,7 @@ pub unsafe fn fn_80a43660(actor: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if DaEnCoinFloor::at(actor).unk_912() == platform::read_u8(found as usize + 0x4F4) {
+        if DaEnCoinFloor::at(actor).unk_912() == DaEnCoinFloorFound::at(found as usize).unk_4f4() {
             return found as usize;
         }
         index = found;
@@ -385,13 +386,13 @@ pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
     let angle = 0x4000u16.wrapping_sub(DaEnCoinFloor::at(this).unk_910() as u16);
     DaEnCoinFloor::at(this).set_unk_900(platform::read_u32(other));
     // observed: `fadds f1,+0x8FC,other+0x4D4` first, then `8.0 +`.
-    let radius = 8.0 + (DaEnCoinFloor::at(this).unk_8fc() + read_f32(other + 0x4D4));
+    let radius = 8.0 + (DaEnCoinFloor::at(this).unk_8fc() + DaEnCoinFloorOther::at(other).unk_4d4());
     DaEnCoinFloor::at(this).set_unk_904(radius);
 
     let cos = w141_cos16(angle as f32 * (1.0 / 256.0));
     let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
-    let x = read_f32(other + 0x4B8) + radius * cos;
-    let y = read_f32(other + 0x4BC) + radius * sin;
+    let x = DaEnCoinFloorOther::at(other).unk_4b8() + radius * cos;
+    let y = DaEnCoinFloorOther::at(other).unk_4bc() + radius * sin;
     DaEnCoinFloor::at(this).set_unk_908(x);
     DaEnCoinFloor::at(this).set_unk_90c(y);
 
@@ -449,7 +450,7 @@ pub unsafe fn fn_80a43810(this: usize) {
         return;
     }
 
-    let angle16 = read_i16(sub + 0x104)
+    let angle16 = DaEnCoinFloorSub::at(sub).unk_104()
         .wrapping_add(0x4000)
         .wrapping_sub(DaEnCoinFloor::at(this).unk_910());
     let radius = DaEnCoinFloor::at(this).unk_904();
@@ -457,13 +458,13 @@ pub unsafe fn fn_80a43810(this: usize) {
 
     write_f32(
         this + DBaseActor::OFFSET_POS,
-        read_f32(sub + 0x4B8) + radius * w141_cos16(angle),
+        DaEnCoinFloorSub::at(sub).unk_4b8() + radius * w141_cos16(angle),
     );
     write_f32(
         this + DBaseActor::OFFSET_POS + 4,
-        read_f32(sub + 0x4BC) + radius * w141_sin16(angle),
+        DaEnCoinFloorSub::at(sub).unk_4bc() + radius * w141_sin16(angle),
     );
-    write_f32(this + DBaseActor::OFFSET_POS + 8, read_f32(sub + 0x4C0));
+    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnCoinFloorSub::at(sub).unk_4c0());
     DBaseActor::at(this).angle().set_z((angle16.wrapping_sub(0x4000) as u16) as i16);
 }
 
