@@ -1,11 +1,25 @@
-//! `daWmSinkShip_c`: 4 functions.
+//! `daWmSinkShip_c`: the sinking ship of the world map, 4 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807796c0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmSinkShip`] view of guest memory
+//! (`layouts/worldmap/daWmSinkShip_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmSinkShip};
+
+/// `"cobSunkenShip"`
+const STR_COBSUNKENSHIP: usize = 0x8081_7DD0;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_7DC0;
+/// `daWmSinkShip_c`'s vtable.
+const VTABLE: u32 = 0x8081_7DE0;
 
 
 /// Constructs the `+0x184`-family class in caller-provided storage.
@@ -33,13 +47,14 @@ use crate::game::bases::*;
 /// high - base constructor, both stores, the vtable literal and the two member
 /// constructors are all explicit.
 pub unsafe fn fn_807794a0(actor: usize) -> usize {
+    let sink_ship = DaWmSinkShip::at(actor);
     // observed: 0x800F5FD0 is the shared actor base constructor; Ghidra drops
     // its `this`, which is still `r3` at the call site.
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_7DE0));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    abi_call1!(0x8016_A2F0, actor + 0x1A4);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    sink_ship.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmSinkShip::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, sink_ship.heap_allocator_addr());
+    abi_call1!(SMDL_CT, sink_ship.model_addr());
     actor
 }
 
@@ -72,41 +87,42 @@ pub unsafe fn fn_807794a0(actor: usize) -> usize {
 /// medium - the calls and strings are explicit; the class name is
 /// `// inferred:` from the adjacent `daWmSandPillar_c` state table.
 pub unsafe fn fn_807796c0(actor: usize) {
-    // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
+    let sink_ship = DaWmSinkShip::at(actor);
+    // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is a
     // main.dol allocator/arena handle and 0x20 the alignment.
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        sink_ship.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20,
     );
 
     // unknown: 0x800DF180 loads the BRRES whose archive path is 0x80817DC0.
     let mut binding = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_7DD0u32),
-        crate::platform::rel(0x8081_7DC0u32),
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBSUNKENSHIP),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
     )]);
     let mut model_name = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_9E30,
+        RES_FILE_GET_RES_MDL,
         (binding.as_mut_ptr() as *mut u32) as u32,
-        crate::platform::rel(0x8081_7DD0u32),
+        crate::platform::rel(STR_COBSUNKENSHIP),
     ));
     // unknown: 0x8016A3A0 constructs one model-part adapter (0x20 = animation).
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1A4,
+        SMDL_CREATE,
+        sink_ship.model_addr(),
         (model_name.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x188,
+        sink_ship.heap_allocator_addr(),
         0x20,
         1,
         0,
     );
-    abi_call1!(0x800F_2A20, actor + 0x1A4);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(0x800F_2A20, sink_ship.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, sink_ship.heap_allocator_addr());
 }
 
 /// Registers an unnamed class object.
@@ -165,23 +181,25 @@ pub unsafe fn fn_80779820() {
 /// high - byte-for-byte the same shape as [`fn_80777d20`] with the holder base
 /// changed to `+0x1A4`.
 pub unsafe fn fn_80779770(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(this + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104));
+    let sink_ship = DaWmSinkShip::at(this);
+    let body = DBaseActor::at(this);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
 
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + 0x7C) as u32);
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
 
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, this + 0x1A4, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1A4, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1A4, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, sink_ship.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, sink_ship.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, sink_ship.model_addr(), 0);
 }
