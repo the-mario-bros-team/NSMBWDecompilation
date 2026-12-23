@@ -1,0 +1,20 @@
+{
+  "name": "HbmAxPlayer",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 11804,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e1c"
+    },
+    {
+      "offset": 11816,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2e28"
+    }
+  ]
+}

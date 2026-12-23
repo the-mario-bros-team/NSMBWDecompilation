@@ -1,0 +1,80 @@
+{
+  "name": "HbmMixVolumes",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_38"
+    },
+    {
+      "offset": 60,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_40"
+    },
+    {
+      "offset": 68,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_50"
+    },
+    {
+      "offset": 84,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_54"
+    },
+    {
+      "offset": 88,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_58"
+    },
+    {
+      "offset": 92,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 96,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_60"
+    }
+  ]
+}

@@ -806,7 +806,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
 
         for player in 0..4usize {
             if platform::call1(FN_800B4710, player as u32) != 0 {
-                let pane = platform::read_u32(player_slot + 0x1E0) as usize;
+                let pane = WarningBatteryPlayer::at(player_slot).unk_1e0() as usize;
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
 
                 LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(base + record_offset + 0x254)));
@@ -815,7 +815,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
 
                 platform::call3(FN_800C92F0, p32(base + 8), player as u32 + 1, 0);
 
-                let level = platform::read_i32(player_slot + 0x294);
+                let level = WarningBatteryPlayer::at(player_slot).unk_294();
                 record_offset += 0xC;
                 present += 1;
 

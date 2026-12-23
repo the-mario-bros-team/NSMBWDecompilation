@@ -21,6 +21,7 @@ use crate::game::layouts::{NumberOfPeopleHigh};
 use crate::game::layouts::{UirNumberOfPeopleChangePad};
 use crate::game::layouts::{UirNumberOfPeopleChangeObject};
 use crate::game::layouts::{NumberOfPeopleChangeRow4};
+use crate::game::layouts::{NumberOfPeopleSelected};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -1652,8 +1653,8 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x64C + 8 * step);
             let icon_2 = NumberOfPeopleModel::at(object);
-            icon_2.set_unk_220(platform::read_u32(origin + 0x44));
-            icon_2.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_2.set_unk_220(NumberOfPeopleOrigin::at(origin).unk_44());
+            icon_2.set_unk_224(NumberOfPeopleOrigin::at(origin).unk_48());
             icon_2.set_unk_228(one);
             icon_2.set_unk_25c(fifty);
 
@@ -1668,8 +1669,8 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x650 + 8 * step);
             let icon_4 = NumberOfPeopleModel::at(object);
-            icon_4.set_unk_220(platform::read_u32(origin + 0x44));
-            icon_4.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_4.set_unk_220(NumberOfPeopleOrigin::at(origin).unk_44());
+            icon_4.set_unk_224(NumberOfPeopleOrigin::at(origin).unk_48());
             icon_4.set_unk_228(one);
             icon_4.set_unk_25c(fifty);
             step += 1;
@@ -1810,7 +1811,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
         }
         let selected = NumberOfPeopleChangeRow4::at(this + index * 4).unk_a4() as usize;
         maximum = if abi_call2!(0x800C_9610, selected + 0x70, 0) != 0 {
-            let record = platform::read_u32(selected + 0x1F4) as usize;
+            let record = NumberOfPeopleSelected::at(selected).unk_1f4() as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)
         } else {
             107.0f32

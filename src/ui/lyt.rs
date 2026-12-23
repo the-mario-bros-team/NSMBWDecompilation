@@ -540,6 +540,8 @@ use crate::game::layouts::{UirLytRecord10};
 use crate::game::layouts::{UirLytRecord11};
 use crate::game::layouts::{UirLytResult};
 use crate::game::layouts::{LytRow1, LytRow2, LytRow20, LytRow4, LytRow8};
+use crate::game::layouts::{ResFontGlyphRecord};
+use crate::game::layouts::{HbmMixVolumes, HbmSeqHeaderWords, HbmSeqTempoWords, LytPitchWords};
 
 // ===========================================================================
 // Small-data anchors
@@ -3923,14 +3925,14 @@ pub unsafe fn detail_init_gx_tex_obj_from_tpl(texture_obj: usize, pattern: usize
     let detail = HbmTplEntry::at(entry).unk_0() as usize;
     let _ = call_f64x3_u32x6(
         FN_801C6FF0_TEX_LOD,
-        read_u8(detail + 0x21) as f64,
-        read_u8(detail + 0x22) as f64,
-        read_f32(detail + 0x1C) as f64,
+        HbmTplDetail::at(detail).unk_21() as f64,
+        HbmTplDetail::at(detail).unk_22() as f64,
+        HbmTplDetail::at(detail).unk_1c() as f64,
         p32(texture_obj),
-        read_u32(detail + 0x14),
-        read_u32(detail + 0x18),
+        HbmTplDetail::at(detail).unk_14(),
+        HbmTplDetail::at(detail).unk_18(),
         0,
-        read_u8(detail + 0x20) as u32,
+        HbmTplDetail::at(detail).unk_20() as u32,
         0,
     );
 }
@@ -6756,9 +6758,9 @@ pub unsafe fn res_font_base_get_glyph_from_index(font: usize, out: usize, code: 
         cwdh = ResFontWidthBlock::at(cwdh).unk_4() as usize;
     }
 
-    glyph_view.set_unk_4(read_u8(record));
-    glyph_view.set_unk_5(read_u8(record + 0x01));
-    glyph_view.set_unk_6(read_u8(record + 0x02));
+    glyph_view.set_unk_4(ResFontGlyphRecord::at(record).unk_0());
+    glyph_view.set_unk_5(ResFontGlyphRecord::at(record).unk_1());
+    glyph_view.set_unk_6(ResFontGlyphRecord::at(record).unk_2());
     glyph_view.set_unk_7(glyph_info.unk_1());
     glyph_view.set_unk_8(glyph_info.unk_a() as u32);
     glyph_view.set_unk_c(glyph_info.unk_10());
@@ -11048,11 +11050,11 @@ unsafe fn fill_transform_records(mut base: usize, count: u32) {
 
     let mut rest = count - written;
     while rest != 0 {
-        write_u32(base, 0);
-        write_u32(base + 0x04, 0);
-        write_u32(base + 0x08, 0);
-        write_u32(base + 0x0C, 1.0f32.to_bits());
-        write_u32(base + 0x10, 1.0f32.to_bits());
+        LytTransformRecord::at(base).set_unk_0(0);
+        LytTransformRecord::at(base).set_unk_4(0);
+        LytTransformRecord::at(base).set_unk_8(0);
+        LytTransformRecord::at(base).set_unk_c(1.0f32.to_bits());
+        LytTransformRecord::at(base).set_unk_10(1.0f32.to_bits());
         base += 0x14;
         rest -= 1;
     }
@@ -12568,7 +12570,7 @@ pub unsafe fn hbmsyn_setup_pitch(object: usize) {
     let difference = (message_object.unk_d() as i32 - table_view.unk_0() as i32) * 100;
     message_object.set_unk_28(difference as u32);
 
-    let with_base = difference.wrapping_add(read_i16(block + 0x02) as i32);
+    let with_base = difference.wrapping_add(LytPitchWords::at(block).unk_2() as i32);
     message_object.set_unk_28(with_base.wrapping_mul(0x1_0000) as u32);
 }
 
@@ -13826,7 +13828,7 @@ pub unsafe fn hbmsyn_service_voice(index: i32) {
 pub unsafe fn hbmseq_read_header(object: usize, descriptor: usize) {
     let header_view = HbmSeqTrackHeader::at(descriptor);
     let track_set = LytTrackSet::at(object);
-    let selector = read_i16(descriptor + 0x08);
+    let selector = HbmSeqHeaderWords::at(descriptor).unk_8();
     let data = descriptor + 8 + header_view.unk_4() as usize;
 
     track_set.set_unk_8(header_view.unk_a());
@@ -14458,18 +14460,18 @@ pub unsafe fn hbmmix_init_channel(window: usize, index: i32, arg3: u32, arg4: u3
     window_view.set_unk_92(channel_view.unk_30());
     window_view.set_unk_94(0);
 
-    wnd_store_angle(window, 0x3C, read_i16(record + 0x34), 0x0000_0001, &mut flags);
-    wnd_store_angle(window, 0x40, read_i16(record + 0x38), 0x0000_0002, &mut flags);
-    wnd_store_angle(window, 0x44, read_i16(record + 0x40), 0x0001_0000, &mut flags);
-    wnd_store_angle(window, 0x48, read_i16(record + 0x44), 0x0002_0000, &mut flags);
-    wnd_store_angle(window, 0x4C, read_i16(record + 0x4C), 0x0020_0000, &mut flags);
-    wnd_store_angle(window, 0x50, read_i16(record + 0x50), 0x0040_0000, &mut flags);
-    wnd_store_angle(window, 0x54, read_i16(record + 0x58), 0x0400_0000, &mut flags);
-    wnd_store_angle(window, 0x58, read_i16(record + 0x5C), 0x0800_0000, &mut flags);
-    wnd_store_angle(window, 0x5C, read_i16(record + 0x3C), 0x0000_0008, &mut flags);
-    wnd_store_angle(window, 0x60, read_i16(record + 0x48), 0x0008_0000, &mut flags);
-    wnd_store_angle(window, 0x64, read_i16(record + 0x54), 0x0100_0000, &mut flags);
-    wnd_store_angle(window, 0x68, read_i16(record + 0x60), 0x2000_0000, &mut flags);
+    wnd_store_angle(window, 0x3C, HbmMixVolumes::at(record).unk_34(), 0x0000_0001, &mut flags);
+    wnd_store_angle(window, 0x40, HbmMixVolumes::at(record).unk_38(), 0x0000_0002, &mut flags);
+    wnd_store_angle(window, 0x44, HbmMixVolumes::at(record).unk_40(), 0x0001_0000, &mut flags);
+    wnd_store_angle(window, 0x48, HbmMixVolumes::at(record).unk_44(), 0x0002_0000, &mut flags);
+    wnd_store_angle(window, 0x4C, HbmMixVolumes::at(record).unk_4c(), 0x0020_0000, &mut flags);
+    wnd_store_angle(window, 0x50, HbmMixVolumes::at(record).unk_50(), 0x0040_0000, &mut flags);
+    wnd_store_angle(window, 0x54, HbmMixVolumes::at(record).unk_58(), 0x0400_0000, &mut flags);
+    wnd_store_angle(window, 0x58, HbmMixVolumes::at(record).unk_5c(), 0x0800_0000, &mut flags);
+    wnd_store_angle(window, 0x5C, HbmMixVolumes::at(record).unk_3c(), 0x0000_0008, &mut flags);
+    wnd_store_angle(window, 0x60, HbmMixVolumes::at(record).unk_48(), 0x0008_0000, &mut flags);
+    wnd_store_angle(window, 0x64, HbmMixVolumes::at(record).unk_54(), 0x0100_0000, &mut flags);
+    wnd_store_angle(window, 0x68, HbmMixVolumes::at(record).unk_60(), 0x2000_0000, &mut flags);
 
     window_view.set_unk_34(flags);
     window_view.set_unk_1c(window_view.unk_1c() | 0x112);
@@ -14927,7 +14929,7 @@ pub unsafe fn hbmseq_init_tracks(object: usize, stream: usize, count: i32) {
         LytCommandBlock::at(record).set_unk_c(payload as u32);
 
         // observed: 16000 / value, then 96 / that, then 65536 * that.
-        let value = read_i16(object + 0x0A) as f32;
+        let value = HbmSeqTempoWords::at(object).unk_a() as f32;
         let scaled = 16000.0f32 / value;
         let step = 96.0f32 / scaled;
         let frames = 65536.0f32 * step;
@@ -19750,7 +19752,7 @@ pub unsafe fn get_font_char_width_8018ace0(font: usize, code: u32) -> u32 {
         cwdh = ResFontWidthBlock::at(cwdh).unk_4() as usize;
     }
 
-    ((read_u16(record) as u32) << 16) | ((read_u8(record + 0x02) as u32) << 8)
+    ((read_u16(record) as u32) << 16) | ((ResFontGlyphRecord::at(record).unk_2() as u32) << 8)
 }
 
 /// Resolves a character code to a glyph and fills a 0x14-byte texture record

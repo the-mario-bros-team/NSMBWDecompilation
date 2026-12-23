@@ -465,6 +465,7 @@ pub(crate) use super::lyt::{
 };
 pub(crate) use crate::game::bases::{interface_call_desc, Descriptor};
 pub(crate) use crate::platform;
+use crate::game::layouts::UiEventActor;
 use crate::game::layouts::{DActor, DActorMultiState, DBase, DBaseActor, DBc, DCc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBrosActor, HudBurstActor, HudContactPoint, HudContactSides, HudDemoActor, HudEventInfo, HudFirePakkunActor, HudFreezeActor, HudKuriboActor, HudKuriboBigActor, HudPakkunActor, HudProbeActor, HudShellActor, HudShellDescriptor, HudStateData, HudStateDescriptor, LytPane, UiAlphaPane, UiCameraRecord, UiGameGlobals, UiOwnerActor, UiOwnerRecord, UiPartActor, UiReadyOwner, UiSceneState, UiShellPlayer, UiShellTurn, UiStageManager, UiStageRecord, UiSubObject, UiWipeScene, UirHudActor, UirHudB, UirHudBase, UirHudCell, UirHudClass, UirHudContact, UirHudDescriptor, UirHudElement, UirHudEvent, UirHudFields, UirHudGlobal, UirHudHolder, UirHudManager, UirHudModel, UirHudOther, UirHudPair, UirHudRecord, UirHudRecord2, UirHudRecord3, UirHudScene, UirHudSlot, UirHudSlot2, UirHudSource, CourseSelectGuideStateDescriptor, UirHudStateSlot, UirHudSub, UirHudTarget, UirHudThis, UtVec3};
 
 // ===========================================================================
@@ -31450,7 +31451,7 @@ pub unsafe fn gate_event_type_eight_80035c70(this: usize, other: usize, event: u
         return crate::game::enemies::dispatch_contact_events_80095d30(this, other, event);
     }
     let actor = event_fields.unk_4() as usize;
-    if (other_fields.unk_9f() & platform::read_u8(actor + 0x1035)) != 0 {
+    if (other_fields.unk_9f() & UiEventActor::at(actor).unk_1035()) != 0 {
         return crate::game::enemies::dispatch_contact_events_80095d30(this, other, event);
     }
     1

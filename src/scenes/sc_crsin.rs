@@ -22,6 +22,7 @@ use crate::game::layouts::{UirScCrsinManager};
 use crate::game::layouts::{UirScCrsinManager2};
 use crate::game::layouts::{UirScCrsinSecond};
 use crate::game::layouts::{ScCrsinRow8};
+use crate::game::layouts::{ScCrsinPlayerBase};
 
 
 /// Constructs the object whose class vtable is `0x8081EEB8`.
@@ -631,9 +632,9 @@ pub unsafe fn sc_crsin_initialize_state_effect_res_wait_proc() {
             player = 0;
         }
         if player != 0 {
-            let count = platform::read_i32(player + 0x98);
+            let count = ScCrsinPlayerBase::at(player).unk_98();
             if count != 0 {
-                let mut record = platform::read_u32(player + 0x28) as usize;
+                let mut record = ScCrsinPlayerBase::at(player).unk_28() as usize;
                 let mut i = 0i32;
                 while i < count {
                     let kind = platform::read_u16(record);

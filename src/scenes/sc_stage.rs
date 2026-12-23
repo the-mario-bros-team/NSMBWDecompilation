@@ -9,6 +9,7 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
+    use crate::game::layouts::ScStageAreaRecord;
     use crate::game::layouts::{ScStageRow4};
     use crate::game::bases::*;
     use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
@@ -810,7 +811,7 @@ pub unsafe fn setup_stage_scene_807b84c0(this: usize) {
     abi_call1!(0x800C_FC10, platform::read_u32(0x8037_7C48));
 
     // observed: `lha` of the stage record's `+0xC` block, `+10`.
-    let base = platform::read_u16(platform::read_u32(stage + 0xC) as usize + 10) as i16 as i32;
+    let base = platform::read_u16(ScStageAreaRecord::at(stage).unk_c() as usize + 10) as i16 as i32;
     let bookmark = stage_view.unk_120d();
     let mut frame = base;
     if platform::read_i32(platform::read_u32(0x8042_9F7C) as usize + 0xAF4) < 0
@@ -1186,7 +1187,7 @@ pub unsafe fn seed_world_map_bookmark_807b8a90(this: usize) {
                 0
             };
             selection =
-                platform::read_u8(platform::read_u32(stage_obj + 0xC) as usize + 0x10) as u32;
+                platform::read_u8(ScStageAreaRecord::at(stage_obj).unk_c() as usize + 0x10) as u32;
         }
     }
 
