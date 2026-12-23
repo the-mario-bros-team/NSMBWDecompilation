@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaNut};
 
 
 /// Advances the height-follower state machine of the `0x80705xxx` actor.
@@ -49,16 +50,16 @@ use crate::game::layouts::{DActor, DBaseActor};
 /// and both float constants (`-1.0` at `0x807C_C6E8`, `0.0` at `0x807C_C6C4`)
 /// are read from the raw words.
 pub unsafe fn fn_80706510(this: usize) {
-    if platform::read_u16(this + 0x3FC) as i16 <= 0 {
-        if platform::read_i32(this + 0x40C) <= 0 {
-            let mut delta = (platform::read_u16(this + 0x3FC) as i16 as i32)
-                .wrapping_sub(platform::read_u16(this + 0x400) as i16 as i32);
-            platform::write_u16(this + 0x3FC, delta as u16);
+    if DaNut::at(this).vertical_step() <= 0 {
+        if DaNut::at(this).hold_timer() <= 0 {
+            let mut delta = (DaNut::at(this).vertical_step() as i32)
+                .wrapping_sub(DaNut::at(this).vertical_rate() as i32);
+            DaNut::at(this).set_vertical_step((delta as u16) as i16);
             // observed: the raw `extsh` re-sign-extends the truncated store.
             delta = delta as i16 as i32;
-            let floor = platform::read_u16(this + 0x3FE) as i16 as i32;
+            let floor = DaNut::at(this).vertical_floor() as i32;
             if delta < floor {
-                platform::write_u16(this + 0x3FC, floor as u16);
+                DaNut::at(this).set_vertical_step((floor as u16) as i16);
             }
 
             abi_call1!(crate::platform::rel(0x8070_6230), this);
@@ -66,7 +67,7 @@ pub unsafe fn fn_80706510(this: usize) {
 
             // observed: reloaded after 0x80706230, exactly as the `lha` at
             // 0x807065AC does.
-            let step = platform::read_u16(this + 0x3FC) as i16 as i32;
+            let step = DaNut::at(this).vertical_step() as i32;
             let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16 as i32).wrapping_add(step);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
 
@@ -89,23 +90,23 @@ pub unsafe fn fn_80706510(this: usize) {
             abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, rate.as_mut_ptr() as u32);
 
             if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x2A != 0 {
-                platform::write_u16(this + 0x3FE, 0);
-                platform::write_u16(this + 0x3FC, 0);
+                DaNut::at(this).set_vertical_floor(0);
+                DaNut::at(this).set_vertical_step(0);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C6C4)));
                 crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
             }
         } else {
-            let countdown = platform::read_i32(this + 0x40C) - 1;
-            platform::write_i32(this + 0x40C, countdown);
+            let countdown = DaNut::at(this).hold_timer() - 1;
+            DaNut::at(this).set_hold_timer(countdown);
             if countdown == 0 {
-                platform::write_u16(this + 0x3FE, 0xFE00);
+                DaNut::at(this).set_vertical_floor((0xFE00 as u16) as i16);
             }
         }
     } else {
-        let interface = platform::read_u32(this + 0x394) as usize;
+        let interface = DaNut::at(this).unk_394() as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
-            this + 0x394,
+            this + DaNut::OFFSET_UNK_394,
             crate::platform::rel(0x8082_F3A0u32)
         );
     }
@@ -144,20 +145,20 @@ pub unsafe fn fn_80706510(this: usize) {
 /// high - the two masks (`0x15`, `0x2A`), the `0x2F6` sound id and the
 /// `+0x3FC == 0` reload are raw-byte verified.
 pub unsafe fn fn_80706690(this: usize) {
-    let mut delta = (platform::read_u16(this + 0x3FC) as i16 as i32)
-        .wrapping_sub(platform::read_u16(this + 0x400) as i16 as i32);
-    platform::write_u16(this + 0x3FC, delta as u16);
+    let mut delta = (DaNut::at(this).vertical_step() as i32)
+        .wrapping_sub(DaNut::at(this).vertical_rate() as i32);
+    DaNut::at(this).set_vertical_step((delta as u16) as i16);
     // observed: `extsh` re-sign-extends the truncated store before the compare.
     delta = delta as i16 as i32;
-    let floor = platform::read_u16(this + 0x3FE) as i16 as i32;
+    let floor = DaNut::at(this).vertical_floor() as i32;
     if delta < floor {
-        platform::write_u16(this + 0x3FC, floor as u16);
+        DaNut::at(this).set_vertical_step((floor as u16) as i16);
     }
 
     abi_call1!(crate::platform::rel(0x8070_6230), this);
     abi_call1!(0x8006_CD40, this);
 
-    let step = platform::read_u16(this + 0x3FC) as i16 as i32;
+    let step = DaNut::at(this).vertical_step() as i32;
     let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16 as i32).wrapping_add(step);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
 
@@ -182,13 +183,13 @@ pub unsafe fn fn_80706690(this: usize) {
     );
 
     if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x2A != 0
-        || platform::read_u16(this + 0x3FC) as i16 == 0
+        || DaNut::at(this).vertical_step() == 0
     {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
-        let interface = platform::read_u32(this + 0x394) as usize;
+        let interface = DaNut::at(this).unk_394() as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
-            this + 0x394,
+            this + DaNut::OFFSET_UNK_394,
             crate::platform::rel(0x8082_F360u32)
         );
     }
@@ -486,9 +487,9 @@ pub unsafe fn fn_80705fb0(actor: usize) {
         crate::platform::rel(0x8080_4678u32),
         crate::platform::rel(0x8080_4664u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaNut::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_4678u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaNut::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x8080_4678u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -552,16 +553,16 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
     let z = DBaseActor::at(this).pos().z();
 
     // observed: 0x80705CD4..0x80705D3C, store order preserved.
-    platform::write_f32(this + 0x404, width);
-    platform::write_f32(this + 0x408, height);
+    DaNut::at(this).set_width(width);
+    DaNut::at(this).set_height(height);
     DBaseActor::at(this).scale().set_x(1.0);
     DBaseActor::at(this).scale().set_y(1.0);
     DBaseActor::at(this).scale().set_z(1.0);
     DBaseActor::at(this).pos().set_x(x);
     DBaseActor::at(this).pos().set_y(y);
-    platform::write_f32(this + 0x410, x);
-    platform::write_f32(this + 0x414, y);
-    platform::write_f32(this + 0x418, z);
+    DaNut::at(this).centred_position().set_x(x);
+    DaNut::at(this).centred_position().set_y(y);
+    DaNut::at(this).centred_position().set_z(z);
 
     let world_a = platform::read_f32(0x8042_BB0C);
     let world_b = platform::read_f32(0x8042_BB08) + 160.0;
@@ -580,16 +581,13 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
     abi_call1!(0x8008_C330, this + DActor::OFFSET_CC);
 
     // observed: pose block; `12.0 * [+0xE0]`, `0.5 * [+0x404]`.
-    platform::write_f32(this + 0x164, 0.0);
+    DaNut::at(this).set_unk_164(0.0);
+    DaNut::at(this).set_unk_168(12.0 * DBaseActor::at(this).scale().y());
     platform::write_f32(
-        this + 0x168,
-        12.0 * DBaseActor::at(this).scale().y(),
+        this + DaNut::OFFSET_UNK_16C,
+        0.5 * DaNut::at(this).width(),
     );
-    platform::write_f32(
-        this + 0x16C,
-        0.5 * platform::read_f32(this + 0x404),
-    );
-    platform::write_f32(this + 0x170, 2.0);
+    DaNut::at(this).set_unk_170(2.0);
 
     // observed: the shipped sequence is `fsubs` of `(f32)(2^52 + 0x30000)` and
     // `(f32)2^52`, then `fmuls` by `[+0xDC]` and `fctiwz`. Both operands round
@@ -604,21 +602,21 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
     // observed: `rlwinm. r0,r0,28,31,31` selects one bit, so the `== 2` and
     // `== 3` arms at 0x80705E84..0x80705F68 are dead in the shipped image.
     if ((bits >> 4) & 1) == 0 {
-        platform::write_u32(this + 0x41C, 0);
-        platform::write_u32(this + 0x424, 0);
-        platform::write_i32(this + 0x420, arm_value as i32);
-        abi_call5!(0x8006_D090, this + DActor::OFFSET_BC, this, 0u32, 0u32, this + 0x41C);
+        DaNut::at(this).set_motion_record_a(0);
+        DaNut::at(this).set_unk_424(0);
+        DaNut::at(this).set_unk_420(arm_value as i32);
+        abi_call5!(0x8006_D090, this + DActor::OFFSET_BC, this, 0u32, 0u32, this + DaNut::OFFSET_MOTION_RECORD_A);
     } else {
-        platform::write_u32(this + 0x428, 1);
-        platform::write_u32(this + 0x42C, 0x0000_C000);
-        platform::write_u32(this + 0x430, 0xFFFF_4000);
-        platform::write_i32(this + 0x434, arm_value as i32);
-        abi_call5!(0x8006_D090, this + DActor::OFFSET_BC, this, 0u32, 0u32, this + 0x428);
+        DaNut::at(this).set_motion_record_b(1);
+        DaNut::at(this).set_unk_42c(0x0000_C000);
+        DaNut::at(this).set_unk_430(0xFFFF_4000);
+        DaNut::at(this).set_unk_434(arm_value as i32);
+        abi_call5!(0x8006_D090, this + DActor::OFFSET_BC, this, 0u32, 0u32, this + DaNut::OFFSET_MOTION_RECORD_B);
     }
 
     abi_call1!(crate::platform::rel(0x8070_61F0), this);
     // observed: animator slot `+0x18` starts the `0x8082F360` clip.
-    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_F360));
+    vmethod1(this + DaNut::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_F360));
     1
 }
 
@@ -750,7 +748,7 @@ pub unsafe fn fn_807061f0(this: usize) {
 pub unsafe fn fn_80706230(this: usize) {
     // observed: the compiler's signed-int-to-double magic pair; the value is
     // the sign-extended halfword at +0x3FC.
-    let step = platform::read_u16(this + 0x3FC) as i16 as f32;
+    let step = DaNut::at(this).vertical_step() as f32;
     let zero = platform::read_f32(crate::platform::rel(0x807C_C6C4));
     DBaseActor::at(this).speed().set_y(zero);
     DBaseActor::at(this).speed().set_z(zero);
@@ -828,10 +826,10 @@ pub unsafe fn fn_80706440(this: usize) {
         entry += 0xC;
     }
     if any {
-        platform::write_u16(this + 0x3FC, 0x600);
-        platform::write_u16(this + 0x400, 0);
+        DaNut::at(this).set_vertical_step(0x600);
+        DaNut::at(this).set_vertical_rate(0);
     } else {
-        platform::write_u16(this + 0x400, 0x30);
+        DaNut::at(this).set_vertical_rate(0x30);
     }
 }
 
