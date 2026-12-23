@@ -8438,15 +8438,15 @@ impl DaBossKoopaScaffold {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
-    pub const OFFSET_UNK_3D0: usize = 0x3d0;
-    #[inline] pub fn unk_3d0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3D0 as u32 }
-    pub const OFFSET_UNK_3EC: usize = 0x3ec;
-    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
-    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
-    pub const OFFSET_UNK_3F0: usize = 0x3f0;
-    #[inline] pub fn unk_3f0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3F0 as u32 }
-    pub const OFFSET_UNK_430: usize = 0x430;
-    #[inline] pub fn unk_430_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_430 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x3d0;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x3ec;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x3f0;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0x430;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
 }
 
 /// `daCastleBossDoor_c` : `dEn_c`
@@ -22088,10 +22088,10 @@ mod tests {
 
     #[test]
     fn da_boss_koopa_scaffold_c_layout() {
-        assert_eq!(DaBossKoopaScaffold::OFFSET_UNK_3D0, 0x3d0);
-        assert_eq!(DaBossKoopaScaffold::OFFSET_UNK_3EC, 0x3ec);
-        assert_eq!(DaBossKoopaScaffold::OFFSET_UNK_3F0, 0x3f0);
-        assert_eq!(DaBossKoopaScaffold::OFFSET_UNK_430, 0x430);
+        assert_eq!(DaBossKoopaScaffold::OFFSET_ALLOCATOR, 0x3d0);
+        assert_eq!(DaBossKoopaScaffold::OFFSET_RES_FILE, 0x3ec);
+        assert_eq!(DaBossKoopaScaffold::OFFSET_MODEL, 0x3f0);
+        assert_eq!(DaBossKoopaScaffold::OFFSET_BG_COLLISION, 0x430);
     }
 
     #[test]
