@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRailPoly, FBase};
 use crate::game::layouts::{DaEnRailPolyRec};
+use crate::game::layouts::{DaEnRailPolyObj};
 
 
 /// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
@@ -54,13 +55,13 @@ pub unsafe fn fn_80aef130(this: usize) {
     } else {
         rec_tbl as usize
     };
-    let count = platform::read_u16(obj + 2) as u32;
+    let count = DaEnRailPolyObj::at(obj as usize).unk_2() as u32;
     let index = DaEnRailPoly::at(this).waypoint_index();
     let rec = platform::read_u32(rec_tbl + 0x3C)
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
     let way_x = read_i16(rec) as f32;
-    let way_y = -(read_i16(rec + 2) as f32);
+    let way_y = -(DaEnRailPolyRec::at(rec).unk_2() as f32);
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
@@ -96,7 +97,7 @@ pub unsafe fn fn_80aef130(this: usize) {
     let sin_pitch = w141_sin16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
 
     let speed_target = read_f32(rec + 4);
-    let speed_deadband = read_f32(rec + 8);
+    let speed_deadband = DaEnRailPolyRec::at(rec).unk_8();
     let _ = w141_step_f32(
         (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
@@ -128,7 +129,7 @@ pub unsafe fn fn_80aef130(this: usize) {
     if inside_x && inside_y {
         let mut next = DaEnRailPoly::at(this).waypoint_index()
             .wrapping_add(DaEnRailPoly::at(this).waypoint_advance());
-        if (platform::read_u16(obj + 4) as i32) <= next as i32 {
+        if (DaEnRailPolyObj::at(obj as usize).unk_4() as i32) <= next as i32 {
             // observed: unlike rank 2 there is no `+0x3E0` latch and no
             // `rec + 0xC` test; the `0x80B77790` payload belongs to variant 0.
             match (flags >> 16) & 3 {
