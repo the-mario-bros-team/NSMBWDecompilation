@@ -1597,14 +1597,18 @@ pub unsafe fn wm_effect_spawn_transform(
     arg5: u32,
     arg6: u32,
 ) {
-    let mut transform = crate::platform::GuestLocal::new( [0u32; 6]);
+    // `r1+8`: the effect record keeps what is read from this stack slot.
+    let mut transform = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     platform::call3(
         FUN_800FC4F0,
         transform.as_mut_ptr() as u32,
         arg3,
         arg4,
     );
-    wm_effect_spawn_named(base, tag, transform.as_ptr() as u32, arg5, arg6);
+    let transform_ptr = transform.as_ptr() as u32;
+    crate::platform::in_frame(0x8010_3390, || {
+        wm_effect_spawn_named(base, tag, transform_ptr, arg5, arg6)
+    });
 }
 
 /// Allocates an effect slot with the two placement fields zeroed.
