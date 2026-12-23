@@ -1,0 +1,42 @@
+{
+  "name": "dWmKameckDemoCamera_c",
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_5c"
+    }
+  ]
+}
