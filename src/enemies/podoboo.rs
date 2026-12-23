@@ -61,7 +61,7 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
             // truncated to a halfword timer as well as the 8.0 speed seed.
             // observed 0x80A2F024 `fctiwz` + `sth`: a signed int32 truncation.
             let truncated = (speed as i32) as u32;
-            if read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) <= speed {
+            if !(speed < read_f32(crate::platform::rel(W123_FLOAT_80B2BC58))) {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
             } else {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BC60))));
@@ -138,7 +138,7 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
 /// visible argument or role in the export.
 pub unsafe fn fn_80a2f170(actor: usize) {
     call1(W123_FN_800A16A0, actor as u32);
-    if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() <= read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
+    if !(crate::game::layouts::DBaseActor::at(actor as usize).speed().x() > read_f32(crate::platform::rel(W123_FLOAT_80B2BC58))) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BCF8))));
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BC50))));
@@ -190,7 +190,6 @@ pub unsafe fn fn_80a2f830(this: usize) -> usize {
     if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
         return node;
     }
-    node = platform::read_u32(node + 0x30) as usize;
     platform::in_frame(crate::platform::rel(0x80A2_F830u32), || fn_80a2f830(platform::read_u32(node + 0x30) as usize))
 }
 
@@ -1318,8 +1317,8 @@ pub unsafe fn fn_80a2ea60(this: usize) {
             w131_vt(slot, 0x14);
             let t = read_f32(base + 0x77C) - step;
             write_f32(base + 0x77C, t);
-            // observed: `fcmpo` + `cror 2,0,2` + `bne` is `floor < t`.
-            if floor < t {
+            // observed: `fcmpo` + `cror 2,0,2` + `bne` is `!(t <= floor)`, true for NaN.
+            if !(t <= floor) {
                 write_f32(base + 0x780, t);
                 write_f32(base + 0x784, t);
             } else {
