@@ -93,8 +93,8 @@ pub unsafe fn fn_800b90c0(this: usize) {
 /// # Confidence
 /// high - the head, count and next offset are literal.
 pub unsafe fn fn_800b9170(this: usize) {
-    let count = DIggyWanKusari::at(this).piece_count();
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
     while index < count {
         platform::call1(0x800B_ACD0, node as u32);
@@ -132,8 +132,8 @@ pub unsafe fn fn_800b9170(this: usize) {
 /// # Confidence
 /// high - identical structure to `0x800B9170`, callee aside.
 pub unsafe fn fn_800b91d0(this: usize) {
-    let count = DIggyWanKusari::at(this).piece_count();
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
     while index < count {
         platform::call1(0x800B_ADC0, node as u32);
@@ -171,8 +171,8 @@ pub unsafe fn fn_800b91d0(this: usize) {
 /// # Confidence
 /// high - the two arguments and the walk are literal.
 pub unsafe fn fn_800b94c0(this: usize) {
-    let count = DIggyWanKusari::at(this).piece_count();
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
     while index < count {
         platform::call2(0x800B_ABB0, node as u32, this as u32);
@@ -212,9 +212,9 @@ pub unsafe fn fn_800b94c0(this: usize) {
 /// # Confidence
 /// high - the source offset and the destination field are literal.
 pub unsafe fn fn_800b9530(this: usize) {
-    let source = DIggyWanKusari::at(this).source() as usize;
-    let count = DIggyWanKusari::at(this).piece_count();
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
+    let source = DIggyWanKusari::at(this).source_actor() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0i32;
     while index < count {
         DIggyWanKusariPiece::at(node).set_angle_y(read_u16(source + 0x102) as i16);
@@ -305,7 +305,7 @@ pub unsafe fn fn_800baac0(this: usize, owned: i32) -> usize {
 /// returning `double`; its single-precision result is inferred from the call
 /// site.
 pub unsafe fn fn_800ba240(this: usize) {
-    let source = DIggyWanKusari::at(this).source() as usize;
+    let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut vector = crate::platform::GuestLocal::new( [0u32;
  3]);
     vector[0] = read_u32(source + 0x638);
@@ -353,8 +353,8 @@ pub unsafe fn fn_800ba240(this: usize) {
 /// # Confidence
 /// high - the three offsets and both calls are literal.
 pub unsafe fn fn_800ba2e0(this: usize) {
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
-    let count = DIggyWanKusari::at(this).piece_count();
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
     while index < count {
         platform::call1(W88_NODE_TICK, node as u32);
@@ -396,10 +396,10 @@ pub unsafe fn fn_800ba2e0(this: usize) {
 /// # Confidence
 /// high - the comparison, the two offsets and the flip are literal.
 pub unsafe fn fn_800ba3b0(this: usize) {
-    let source = DIggyWanKusari::at(this).source() as usize;
+    let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut side = read_f32(source + 0x62c) <= read_f32(source + 0x638);
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
-    let count = DIggyWanKusari::at(this).piece_count();
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
     while index < count {
         platform::in_frame(0x800B_B010u32, || fn_800bb010(node, side as u32));
@@ -442,9 +442,9 @@ pub unsafe fn fn_800ba3b0(this: usize) {
 /// # Confidence
 /// high - the count, the guard and the descriptor are literal.
 pub unsafe fn fn_800ba480(this: usize) {
-    let mut remaining = DIggyWanKusari::at(this).piece_count();
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
-    let count = DIggyWanKusari::at(this).piece_count();
+    let mut remaining = DIggyWanKusari::at(this).node_count() as i32;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0;
     while index < count {
         if fn_800baf50(node) != 0 {
@@ -559,8 +559,8 @@ pub unsafe fn fn_800ba5b0(a: u32, b: u32) {
 pub unsafe fn fn_800b9230(this: usize) {
     let owner = call0_ret(0x8016_A5D0);
     if DIggyWanKusari::at(this).unk_14() != owner {
-        let mut node = DIggyWanKusari::at(this).head_piece() as usize;
-        let count = DIggyWanKusari::at(this).piece_count();
+        let mut node = DIggyWanKusari::at(this).head_node() as usize;
+        let count = DIggyWanKusari::at(this).node_count() as i32;
         let mut index = 0i32;
         while index < count {
             call_vtable_slot1(node + 4, 0x10);
@@ -606,7 +606,7 @@ pub unsafe fn fn_800b9230(this: usize) {
 /// high - the subtraction, the word-to-float idiom and the single multiply are
 /// literal; Ghidra prints the `f1` result as `double`.
 pub unsafe fn fn_800b9570(this: usize) -> f32 {
-    let count = (DIggyWanKusari::at(this).piece_count() as u32).wrapping_sub(2);
+    let count = ((DIggyWanKusari::at(this).node_count() as i32) as u32).wrapping_sub(2);
     count as f32 * read_f32(W94_F_STEP_SCALE)
 }
 
@@ -646,8 +646,8 @@ pub unsafe fn fn_800b9300(this: usize) {
     if head != 0 {
         w100_init_lift_node(head, value, 0);
     }
-    DIggyWanKusari::at(this).set_head_piece(head as u32);
-    let count = DIggyWanKusari::at(this).piece_count();
+    DIggyWanKusari::at(this).set_head_node(head as u32);
+    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut previous = head;
     let mut index = 1;
     while index < count {
@@ -697,7 +697,7 @@ pub unsafe fn fn_800b9300(this: usize) {
 /// medium - the arithmetic is literal; the third vector component is the raw
 /// `r2-0x69F4` word, as the export shows.
 pub unsafe fn fn_800b95e0(this: usize) -> f32 {
-    let source = DIggyWanKusari::at(this).source() as usize;
+    let source = DIggyWanKusari::at(this).source_actor() as usize;
     let mut vector = crate::platform::GuestLocal::new( [
         read_f32(source + 0x638) - read_f32(source + 0x62c),
         read_f32(source + 0x63c) - read_f32(source + 0x630),
@@ -751,7 +751,7 @@ pub unsafe fn fn_800b95e0(this: usize) -> f32 {
 /// address and the second argument of [`fn_800bae60`] is dropped because that
 /// callee's own body never reads it.
 pub unsafe fn fn_800b9fc0(this: usize) {
-    let source_record = DIggyWanKusari::at(this).source() as usize;
+    let source_record = DIggyWanKusari::at(this).source_actor() as usize;
     // observed: the reference point starts at the record's `+0x638` triple but
     // is reloaded from the `+0xBC`/`+0xC0`/`+0xC4` frame slots at the top of
     // every iteration, and those are rewritten with this node's end point
@@ -761,8 +761,8 @@ pub unsafe fn fn_800b9fc0(this: usize) {
     let mut source_z = read_f32(source_record + 0x640);
     let pull = read_f32(W100_F_69C8);
     let target = read_f32(W100_F_69B8);
-    let count = DIggyWanKusari::at(this).piece_count();
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0;
     while index < count {
         let x1 = DIggyWanKusariPiece::at(node).start_x();
@@ -838,8 +838,8 @@ pub unsafe fn fn_800b9fc0(this: usize) {
 /// `in_f30`/`in_f31` dequantisation blocks are dead stack writes and are not
 /// reproduced, and the five `r2` constants are read by address.
 pub unsafe fn fn_800b9a90(this: usize) {
-    let source = DIggyWanKusari::at(this).source() as usize;
-    let count = DIggyWanKusari::at(this).piece_count();
+    let source = DIggyWanKusari::at(this).source_actor() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
     let clamp_y = (read_f32(W110_F_69D4) + read_f32(source + 0x78c)) as f64;
     let ratio = platform::in_frame(0x800B_95E0u32, || fn_800b95e0(this)) as f64;
     let ceiling = read_f32(W100_F_69E8);
@@ -860,7 +860,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
     let mut start_x = read_f32(source + 0x638);
     let mut start_y = read_f32(source + 0x63c);
     let mut start_z = read_f32(source + 0x640);
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
     // observed: `(int)(count - uVar1)`, i.e. a wrapping unsigned difference.
     let tail_start = (count as u32).wrapping_sub(steps) as i32;
     let mut index = 0i32;
@@ -972,7 +972,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
 /// are read by address and the GQR-quantised `0x3A00` angle is reproduced as the
 /// word Ghidra prints, so the numeric angle scale is inferred.
 pub unsafe fn fn_800b96a0(this: usize) {
-    let source = DIggyWanKusari::at(this).source() as usize;
+    let source = DIggyWanKusari::at(this).source_actor() as usize;
     // observed: `lfs f27,-27104(r2)` = the z written to every node.
     let plane_z = read_f32(W110_F_69E0);
     let anchor_x = read_f32(source + 0x62c);
@@ -1035,8 +1035,8 @@ pub unsafe fn fn_800b96a0(this: usize) {
     let mut point_y = end_y;
     let mut next_x: f32;
     let mut next_y: f32;
-    let mut node = DIggyWanKusari::at(this).head_piece() as usize;
-    let count = DIggyWanKusari::at(this).piece_count();
+    let mut node = DIggyWanKusari::at(this).head_node() as usize;
+    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0i32;
     let mut bent = false;
     let mut alternated = false;

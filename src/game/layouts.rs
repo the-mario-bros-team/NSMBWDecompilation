@@ -8580,30 +8580,6 @@ impl DIggyWanKusariPiece {
     #[inline] pub unsafe fn set_next_piece(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT_PIECE, v) }
 }
 
-/// `dIggyWanKusari_c`
-#[derive(Clone, Copy)]
-pub struct DIggyWanKusari { pub addr: u32 }
-impl DIggyWanKusari {
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_UNK_14: usize = 0x14;
-    #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
-    #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
-    pub const OFFSET_PIECE_COUNT: usize = 0x1c;
-    #[inline] pub unsafe fn piece_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_PIECE_COUNT) }
-    #[inline] pub unsafe fn set_piece_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_PIECE_COUNT, v) }
-    pub const OFFSET_HEAD_PIECE: usize = 0x20;
-    #[inline] pub unsafe fn head_piece(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAD_PIECE) }
-    #[inline] pub unsafe fn set_head_piece(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAD_PIECE, v) }
-    pub const OFFSET_SOURCE: usize = 0x24;
-    #[inline] pub unsafe fn source(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SOURCE) }
-    #[inline] pub unsafe fn set_source(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SOURCE, v) }
-    pub const OFFSET_STATE_MGR_VTABLE: usize = 0x28;
-    #[inline] pub unsafe fn state_mgr_vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_STATE_MGR_VTABLE) }
-    #[inline] pub unsafe fn set_state_mgr_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_STATE_MGR_VTABLE, v) }
-}
-
 /// `daBombJrC_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaBombJrC { pub addr: u32 }
@@ -30837,9 +30813,18 @@ impl DIggyWanKusari {
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_14: usize = 0x14;
+    #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
+    #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
     pub const OFFSET_NODE_COUNT: usize = 0x1c;
     #[inline] pub unsafe fn node_count(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NODE_COUNT) }
     #[inline] pub unsafe fn set_node_count(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NODE_COUNT, v) }
+    pub const OFFSET_HEAD_NODE: usize = 0x20;
+    #[inline] pub unsafe fn head_node(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAD_NODE) }
+    #[inline] pub unsafe fn set_head_node(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAD_NODE, v) }
+    pub const OFFSET_SOURCE_ACTOR: usize = 0x24;
+    #[inline] pub unsafe fn source_actor(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SOURCE_ACTOR) }
+    #[inline] pub unsafe fn set_source_actor(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SOURCE_ACTOR, v) }
     pub const OFFSET_STATE_IFACE: usize = 0x28;
     #[inline] pub unsafe fn state_iface(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_STATE_IFACE) }
     #[inline] pub unsafe fn set_state_iface(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_STATE_IFACE, v) }
@@ -48001,15 +47986,6 @@ mod tests {
     }
 
     #[test]
-    fn d_iggy_wan_kusari_c_layout() {
-        assert_eq!(DIggyWanKusari::OFFSET_UNK_14, 0x14);
-        assert_eq!(DIggyWanKusari::OFFSET_PIECE_COUNT, 0x1c);
-        assert_eq!(DIggyWanKusari::OFFSET_HEAD_PIECE, 0x20);
-        assert_eq!(DIggyWanKusari::OFFSET_SOURCE, 0x24);
-        assert_eq!(DIggyWanKusari::OFFSET_STATE_MGR_VTABLE, 0x28);
-    }
-
-    #[test]
     fn da_bomb_jr_c_c_layout() {
         assert_eq!(DaBombJrC::SIZE, 0x7b0);
         assert_eq!(DaBombJrC::OFFSET_ALLOCATOR, 0x524);
@@ -56147,7 +56123,10 @@ mod tests {
 
     #[test]
     fn d_iggy_wan_kusari_c_layout() {
+        assert_eq!(DIggyWanKusari::OFFSET_UNK_14, 0x14);
         assert_eq!(DIggyWanKusari::OFFSET_NODE_COUNT, 0x1c);
+        assert_eq!(DIggyWanKusari::OFFSET_HEAD_NODE, 0x20);
+        assert_eq!(DIggyWanKusari::OFFSET_SOURCE_ACTOR, 0x24);
         assert_eq!(DIggyWanKusari::OFFSET_STATE_IFACE, 0x28);
     }
 
