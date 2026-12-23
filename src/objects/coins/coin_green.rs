@@ -11,6 +11,7 @@ use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnGreenCoin};
 use crate::game::layouts::{DaEnGreenCoinDestination, Unk80429D40, Unk80429F10};
+use crate::game::layouts::{FBase};
 
 
 /// Spawns the balloon's burst effect.
@@ -470,8 +471,8 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
         if call2(FN_80066A40, event_manager as u32, 2) != 0 {
             let scene = platform::read_u32(DAT_80429E00) as usize;
             let mut burst = crate::platform::GuestLocal::new( [0u32; 3]);
-            burst[0] = platform::read_u32(scene + 0x48);
-            burst[1] = platform::read_u32(scene + 0x4C);
+            burst[0] = platform::read_u32(scene + FBase::OFFSET_MANAGER + 56);
+            burst[1] = platform::read_u32(scene + FBase::OFFSET_MANAGER + 60);
             burst[2] = platform::read_u32(crate::platform::rel(DAT_80B2D87C));
             let mut burst_out = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(
