@@ -1,11 +1,11 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the fourth batch. Layouts are in `layouts/ui/`, suggested names in
+State after the fifth batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
-**Not done.** `src/ui/` is untouched, and `src/menus/` and `src/scenes/` still
-have raw accesses through pointers to other objects.
+**Not done.** `src/ui/` is partly typed, and it, `src/menus/` and `src/scenes/`
+still have raw accesses through pointers to other objects.
 
 ## Done
 
@@ -15,6 +15,8 @@ have raw accesses through pointers to other objects.
 - `src/hud/`: every class.
 - `src/menus/`: every file's own object fields, and pane visibility and global
   position.
+- `src/ui/`: 254 functions, on the object each takes as its first argument
+  (actors, counters, the NW4R/HBM layout library, the Home Button menu).
 - Every function in these folders has a doc comment (most are still the long
   ones, not one sentence).
 
@@ -44,6 +46,20 @@ Fields were added to views other folders own, rather than defining a second one:
 `sFStateMgr_c` is left as bytes here (`state_mgr`); the stage system has a view
 for it that can replace these.
 
+## Names that are not from a symbol
+
+`HudDemoActor`, `HudFirePakkunActor`, `HudBurstActor`, `HudShellActor`,
+`LytMessageObject`, `LytWindowRecord`, `LytTableRecord`, `LytWindowManager`,
+`LytGlyphBuffer` and `HbmEntryController` group functions that have no symbol,
+by the object their docs describe. Rename them once the class is known.
+
+Views of other folders are used as they are by `src/ui/` (nothing added), so
+subclass offsets past them are still raw.
+
+Several symbol-table names do not fit the code at that address: the `TextBox`
+draw `0x80185150` and the font getters `0x8018AAE0`, `0x8018AAF0`,
+`0x8018AB90` are listed as text writer methods.
+
 ## Raw accesses left
 
 Counted outside comments, excluding array elements addressed through a view.
@@ -58,14 +74,15 @@ objects still to be typed.
 | `src/game/` (boot_scene, scene) | 11 | 20 |
 | `src/hud/` | 202 | 215 |
 | `src/menus/` | 470 | 1459 |
-| `src/ui/` | 910 | 4978 |
+| `src/ui/` | 912 | 3430 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
 
 ## Next
 
-1. `src/ui/` (1,267 functions, four files).
+1. `src/ui/`: records and objects held in locals, and receivers with no known
+   class.
 2. `src/menus/`: records and objects reached through other objects.
 3. `src/scenes/`: goto/area records, state managers at `+0xB0`, vtable calls.
 
@@ -79,8 +96,11 @@ In the shared scratch folder, `readable/ui/`:
 - `name_offsets.js <spec...>`: constructor and call offsets as `OFFSET_` names.
 - `panes.js`, `mod_imports.js`, `deparen.js`: pane fields, imports for files
   with modules, redundant parentheses.
-- `gen_hud.js`, `gen_menu_specs.js`, `gen_menu2.js`, `gen_renames.js`, and the
-  specs under `spec/`.
+- `gen_hud.js`, `gen_menu_specs.js`, `gen_menu2.js`, `gen_ui.js`, `gen_ui2.js`,
+  `gen_renames.js`, and the specs under `spec/`. A spec with `noadd` uses a view
+  without changing it.
+
+Run `shadow_views.py` from the shared work folder before each commit.
 
 Run `node tools/gen-layout-views.mjs` after any of the typing tools.
 
