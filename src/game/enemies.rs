@@ -12408,8 +12408,6 @@ pub(crate) const W102_DAT_8042BB0C: usize = 0x8042_BB0C;
 pub(crate) const W102_DAT_80429D5C: usize = 0x8042_9D5C;
 /// Word passed to the `0x800690C0` holder constructor (`main.dol`).
 pub(crate) const W102_WORD_80377C48: usize = 0x8037_7C48;
-/// Heap pointer word read by the archive open (`main.dol`, `+4`).
-pub(crate) const W102_WORD_8042A03C: usize = 0x8042_A03C;
 
 /// Effect at `0x1FE`/`0x1FF` emitter (`main.dol`).
 pub(crate) const W102_FN_80197F00: usize = 0x8019_7F00;

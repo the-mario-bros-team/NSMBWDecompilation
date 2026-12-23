@@ -1112,7 +1112,7 @@ pub unsafe fn fn_80ac82b0(this: usize) {
 
     let archive = call3(
         W102_FN_800DF180,
-        W102_WORD_8042A03C as u32,
+        platform::read_u32(0x8042_A038) + 4,
         crate::platform::rel(W102_STR_80B59C8C) as u32,
         crate::platform::rel(W102_STR_80B59C7C) as u32,
     );
