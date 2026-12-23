@@ -18,22 +18,19 @@ are still `unk_<offset>`.
 
 ## Next
 
-1. Computed addresses through pointers other than the function's own object
-   (about 350 in `src/world_map/`, 50 in `worldmap.rs`): not yet sorted into
-   object arrays (which need array fields) and data tables (which stay raw).
-2. About 80 `pointer + constant` accesses in `worldmap.rs` and 57 in
-   `src/world_map/`, mostly templates, work buffers and vectors.
-3. Fields whose width differs from the existing layout: about 30 in
-   `worldmap.rs` (`+0x100..0x104`, `+0x42C`, `+0x42E`, `+0x1034`, `+0x14B8`
-   and others) and some `dInfo_c` bytes. The layout owner has to settle them.
-4. Unnamed functions: rows were added only where a vtable slot or the body
-   proves the name. The rest stay `fn_<address>`.
+1. About 125 computed addresses through other pointers are still raw: mostly
+   `member() + constant` (the pointer comes straight from an accessor), per
+   player slots in the pad and save blocks, and a few one-offs.
+2. Three accesses in two helpers of unknown class (`+0x8`, `+0x38D`).
+3. `docs/rust-plan/renames/zz-inferred-worldmap.tsv` holds 765 names inferred
+   from the bodies (proposed by a helper model, spot-checked only). They are
+   guesses about behaviour, not symbols.
 
-Raw on purpose: global words, data tables, vtable loads, stack and caller
+Raw on purpose: global words, data tables (indexed ones are named `TBL_<addr>`
+or by the constant that already existed), vtable loads, stack and caller
 buffers, vectors passed by pointer, and helpers whose offset comes from the
 caller.
 
-`worldmap.rs` is this system's as of round 12, player functions included.
 Views named `Obj<address>`, `<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`,
 `Rec<function><variable>` and `Wm*Cell` claim no class.
 
