@@ -1,0 +1,63 @@
+{
+  "name": "RecHash8955Fbff57E14837Sp",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 39,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_27",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "accessed as u32 in archive.rs"
+    }
+  ]
+}

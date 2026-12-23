@@ -1,0 +1,21 @@
+{
+  "name": "RecNw4rSndSoundArchiveFileReaderReadStrmSoundInfoOut",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in seq.rs"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in seq.rs"
+    }
+  ]
+}

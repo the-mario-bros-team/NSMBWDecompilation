@@ -1,0 +1,15 @@
+{
+  "name": "EGGFrustumSrc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0_x1",
+      "evidence": "accessed as f32 in archive.rs",
+      "stride": 1
+    }
+  ]
+}

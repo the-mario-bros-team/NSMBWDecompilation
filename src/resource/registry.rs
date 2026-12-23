@@ -8788,8 +8788,8 @@ pub unsafe fn m_ef_calc_group(a: u32, b: u32, c: u32, first: f64, second: f64) {
 pub unsafe fn m_mtx_mult_vec_zero(this: usize, out: usize) {
     let m_mtx = Mtx34::at(this);
     platform::write_u32(out, m_mtx.m03());
-    platform::write_u32(out + 4, m_mtx.m13());
-    platform::write_u32(out + 8, m_mtx.m23());
+    crate::game::layouts::RecMMtxMultVecZeroOut::at(out as usize).set_unk_4( m_mtx.m13());
+    crate::game::layouts::RecMMtxMultVecZeroOut::at(out as usize).set_unk_8( m_mtx.m23());
 }
 
 /// Installs the `r13-0x4810` object at `r13-0x5220` and runs three helpers.
@@ -19959,7 +19959,7 @@ pub unsafe fn m_heap_unt_heap_cost(size: u32, count: u32, align: u32) -> u32 {
 /// high - twelve stores with literal offsets and no arithmetic.
 pub unsafe fn m_mtx_construct(dst: usize, values: [f32; 12]) {
     for (index, value) in values.iter().enumerate() {
-        platform::write_f32(dst + index * 4, *value);
+        crate::game::layouts::RecMMtxConstructDst::at(dst as usize).set_unk_0(index, *value);
     }
 }
 

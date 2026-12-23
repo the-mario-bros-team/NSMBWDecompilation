@@ -1,0 +1,36 @@
+{
+  "name": "RecPsmtxTransApplySrc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in dvd.rs",
+      "stride": 4
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c",
+      "evidence": "accessed as f32 in dvd.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c",
+      "evidence": "accessed as f32 in dvd.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c",
+      "evidence": "accessed as f32 in dvd.rs"
+    }
+  ]
+}

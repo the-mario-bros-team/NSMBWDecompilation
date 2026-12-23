@@ -1926,14 +1926,14 @@ pub unsafe fn nw4r_snd_voice_set_voice_out_param(object: usize, index: u32, src:
     let mut values = [0u32; 6];
     let mut i = 0;
     while i < 6 {
-        values[i] = platform::read_u32(src + i * 4);
+        values[i] = crate::game::layouts::RecNw4rSndVoiceSetVoiceOutParamSrc::at(src as usize).unk_0(i);
         i += 1;
     }
 
     let dst = object + Nw4rSndDetailVoice::OFFSET_UNK_2C + index as usize * 0x18;
     let mut i = 0;
     while i < 6 {
-        platform::write_u32(dst + i * 4, values[i]);
+        crate::game::layouts::RecNw4rSndVoiceSetVoiceOutParamDst::at(dst as usize).set_unk_0(i, values[i]);
         i += 1;
     }
 
@@ -2873,14 +2873,14 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_vertex_as(dst: usize, src: usi
     let mut words = [0u32; 6];
     let mut i = 0;
     while i < 6 {
-        words[i] = platform::read_u32(src + i * 4);
+        words[i] = crate::game::layouts::RecNw4rEfDrawSmoothStripeStrategyVertexAsSrc::at(src as usize).unk_0(i);
         i += 1;
     }
     let last = Nw4rEfDrawSmoothStripeStrategyVertex::at(src).unk_18();
 
     let mut i = 0;
     while i < 6 {
-        platform::write_u32(dst + i * 4, words[i]);
+        crate::game::layouts::RecNw4rEfDrawSmoothStripeStrategyVertexAsDst::at(dst as usize).set_unk_0(i, words[i]);
         i += 1;
     }
     Nw4rEfDrawSmoothStripeStrategyVertex::at(dst).set_unk_18(last);
@@ -5909,7 +5909,7 @@ pub unsafe fn nw4r_ef_emitter_calc_global_mtx(object: usize, out: usize) -> usiz
         let mut i = 0usize;
         while i < 12 {
             let value = Nw4rEfEmitter::at(object).unk_124_x4(i);
-            platform::write_u32(out + i * 4, value);
+            crate::game::layouts::RecNw4rEfEmitterCalcGlobalMtxOut::at(out as usize).set_unk_0(i, value);
             i += 1;
         }
         out
@@ -7027,29 +7027,29 @@ pub unsafe fn nw4r_snd_wsd_file_reader_read_wave_sound_info(table: usize, out: u
     if version < 0x102 {
         if version < 0x101 {
             write_f32(out, 1.0);
-            platform::write_u8(out + 4, 0x40);
-            platform::write_u8(out + 5, 0);
-            platform::write_u8(out + 6, 0);
-            platform::write_u8(out + 7, 0);
-            platform::write_u8(out + 8, 0);
-            platform::write_u8(out + 9, 0x7f);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_4( 0x40);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_5( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_6( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_7( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_8( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_9( 0x7f);
         } else {
             write_f32(out, read_f32(record));
-            platform::write_u8(out + 4, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_4());
-            platform::write_u8(out + 5, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_5());
-            platform::write_u8(out + 6, 0);
-            platform::write_u8(out + 7, 0);
-            platform::write_u8(out + 8, 0);
-            platform::write_u8(out + 9, 0x7f);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_4( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_4());
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_5( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_5());
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_6( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_7( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_8( 0);
+            crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_9( 0x7f);
         }
     } else {
         write_f32(out, read_f32(record));
-        platform::write_u8(out + 4, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_4());
-        platform::write_u8(out + 5, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_5());
-        platform::write_u8(out + 6, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_6());
-        platform::write_u8(out + 7, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_7());
-        platform::write_u8(out + 8, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_8());
-        platform::write_u8(out + 9, RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_9());
+        crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_4( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_4());
+        crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_5( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_5());
+        crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_6( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_6());
+        crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_7( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_7());
+        crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_8( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_8());
+        crate::game::layouts::RecNw4rSndWsdFileReaderReadWaveSoundInfoOut::at(out as usize).set_unk_9( RecNw4rSndWsdFileReaderReadWaveSoundInfoRecord::at(record).unk_9());
     }
     1
 }
@@ -7529,8 +7529,8 @@ pub unsafe fn nw4r_ef_particle_manager_calc_global_mtx(object: usize, out: usize
     while i < 6 {
         let low = Nw4rEfParticleManager::at(object).unk_8c_x8(i);
         let high = Nw4rEfParticleManager::at(object).unk_90_x8(i);
-        platform::write_u32(out + Nw4rMathMTX34::OFFSET_UNK_4 + i * 8, high);
-        platform::write_u32(out + i * 8, low);
+        crate::game::layouts::RecNw4rEfParticleManagerCalcGlobalMtxOut::at(out as usize).set_unk_4(i, high);
+        crate::game::layouts::RecNw4rEfParticleManagerCalcGlobalMtxOut::at(out as usize).set_unk_0(i, low);
         i += 1;
     }
     out
@@ -9240,7 +9240,7 @@ pub unsafe fn nw4r_ef_utlist_to_array(list: usize, out: usize, max: i32) -> u32 
         if node == 0 {
             return count;
         }
-        platform::write_u32(out + (count & 0xffff) as usize * 4, node as u32);
+        crate::game::layouts::RecNw4rEfUtlistToArrayOut::at(out as usize).set_unk_0((count & 0xffff) as usize, node as u32);
         count = count.wrapping_add(1);
         previous = node as u32;
         if (count & 0xffff) as i32 >= max {
@@ -13037,7 +13037,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_get_elder_particle(object: usize, table
 pub unsafe fn nw4r_math_mtx34_ctor_802a0e00(dst: usize, values: &[f32; 12]) {
     let mut i = 0;
     while i < 12 {
-        write_f32(dst + i * 4, values[i]);
+        crate::game::layouts::RecNw4rMathMtx34Ctor802a0e00Dst::at(dst as usize).set_unk_0(i, values[i]);
         i += 1;
     }
 }
@@ -13975,7 +13975,7 @@ pub unsafe fn nw4r_lyt_text_box_set_string(object: usize, source: usize, start: 
 
     let next = start.wrapping_add(count);
     Nw4rLytTextBox::at(object).set_text_length(next as u16);
-    platform::write_u16(buffer + ((next * 2) & 0x1_fffe) as usize, 0);
+    crate::game::layouts::RecNw4rLytTextBoxSetStringBuffer::at(buffer as usize).set_unk_0(((next * 2) & 0x1_fffe) as usize, 0);
     count & 0xffff
 }
 
@@ -14803,19 +14803,19 @@ pub unsafe fn nw4r_ef_particle_dtor(object: usize, count: i32) -> usize {
 pub unsafe fn nw4r_ef_particle_parameter_initialize(dst: usize, src: usize, owner: usize) {
     let mut off = 0usize;
     while off < 0x10 {
-        platform::write_u8(dst + off, platform::read_u8(src + off));
+        crate::game::layouts::RecNw4rEfParticleParameterInitializeDst::at(dst as usize).set_unk_0(off, crate::game::layouts::RecNw4rEfParticleParameterInitializeSrc::at(src as usize).unk_0(off));
         off += 1;
     }
     off = 0x10;
     while off <= 0x28 {
-        platform::write_u32(dst + off, platform::read_u32(src + off));
+        crate::game::layouts::RecNw4rEfParticleParameterInitializeDst::at(dst as usize).set_unk_0_x1(off, crate::game::layouts::RecNw4rEfParticleParameterInitializeSrc::at(src as usize).unk_0_x1(off));
         off += 4;
     }
 
     let context = Nw4rEfParticleManager::at(owner).emitter() as usize;
     let mut axis = 0usize;
     while axis < 3 {
-        let mut phase = read_f32(src + Nw4rEfParticleParameterDesc::OFFSET_UNK_7C + axis * 4);
+        let mut phase = crate::game::layouts::RecNw4rEfParticleParameterInitializeSrc::at(src as usize).unk_7c(axis);
         let flag = platform::read_u8(src + Nw4rEfParticleParameterDesc::OFFSET_UNK_79 + axis);
         if flag != 0 {
             let rng = Nw4rEfParticleManagerUnk20::at(context).unk_ec()
@@ -17036,9 +17036,9 @@ pub unsafe fn nw4r_ef_emitter_create_emitter(
         local.as_mut_ptr() as u32,
     );
 
-    let offset_x = f32::from_bits(platform::read_u32(local.as_ptr() as usize + 0x0c));
-    let offset_y = f32::from_bits(platform::read_u32(local.as_ptr() as usize + 0x1c));
-    let offset_z = f32::from_bits(platform::read_u32(local.as_ptr() as usize + 0x2c));
+    let offset_x = f32::from_bits(crate::game::layouts::RecNw4rEfEmitterCreateEmitterAsPtr::at(local.as_ptr() as usize).unk_c());
+    let offset_y = f32::from_bits(crate::game::layouts::RecNw4rEfEmitterCreateEmitterAsPtr::at(local.as_ptr() as usize).unk_1c());
+    let offset_z = f32::from_bits(crate::game::layouts::RecNw4rEfEmitterCreateEmitterAsPtr::at(local.as_ptr() as usize).unk_2c());
     Nw4rEfEmitter::at(node).set_translate_x((saved_x + offset_x).to_bits());
     Nw4rEfEmitter::at(node).set_translate_y((saved_y + offset_y).to_bits());
     Nw4rEfEmitter::at(node).set_translate_z((saved_z + offset_z).to_bits());
@@ -17788,7 +17788,7 @@ pub unsafe fn nw4r_ef_draw_info_get_view_mtx_cooked(src: usize, dst: usize) -> u
     let zero = read_f32(F32_0_0_AT_8042EF78);
     let mut i = 0;
     while i < 12 {
-        platform::write_u32(dst + i * 4, platform::read_u32(src + i * 4));
+        crate::game::layouts::RecNw4rEfDrawInfoGetViewMtxCookedDst::at(dst as usize).set_unk_0(i, crate::game::layouts::RecNw4rEfDrawInfoGetViewMtxCookedSrc::at(src as usize).unk_0(i));
         i += 1;
     }
 
@@ -18981,11 +18981,11 @@ unsafe fn billboard_record(
     );
 
     write_f32(out, result[3]);
-    write_f32(out + 4, result[7]);
-    write_f32(out + 8, result[11]);
+    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_4( result[7]);
+    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_8( result[11]);
     call3(FN_80238420, (out + 12) as u32, result.as_ptr() as u32, BASIS_TABLE_A as u32);
     call3(FN_80238420, (out + 24) as u32, result.as_ptr() as u32, BASIS_TABLE_B as u32);
-    write_f32(out + 36, f3);
+    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_24( f3);
 }
 
 /// The squared length as the inline `PSVECSquareMag` computes it: `ps_mul`
@@ -20001,7 +20001,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     let mut saved = [0f32; 4];
     let mut i = 0;
     while i < 4 {
-        saved[i] = read_f32(out + i * 4);
+        saved[i] = crate::game::layouts::RecNw4rLytUnnamedLytTextBoxCppCalcLineRectImplOut::at(out as usize).unk_0(i);
         i += 1;
     }
 
@@ -20111,7 +20111,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
         );
         i = 0;
         while i < 4 {
-            saved[i] = read_f32(out + i * 4);
+            saved[i] = crate::game::layouts::RecNw4rLytUnnamedLytTextBoxCppCalcLineRectImplOut::at(out as usize).unk_0(i);
             i += 1;
         }
     }
@@ -20125,7 +20125,7 @@ unsafe fn restore_box(out: usize, flag: usize, first_offset: i32, saved: &[f32; 
     }
     let mut i = 0;
     while i < 4 {
-        write_f32(out + i * 4, saved[i]);
+        crate::game::layouts::RecRestoreBoxOut::at(out as usize).set_unk_0(i, saved[i]);
         i += 1;
     }
 }
@@ -20569,8 +20569,8 @@ const GLOBAL_WORK_MATRIX: usize = 0x8042_3140;
 unsafe fn rgba_scale(dst: usize, factor: &[u32; 4], shift: u32) {
     let mut i = 0;
     while i < 4 {
-        let value = platform::read_u8(dst + i) as u32;
-        platform::write_u8(dst + i, ((value * factor[i] + 0x80) >> shift) as u8);
+        let value = crate::game::layouts::RecRgbaScaleDst::at(dst as usize).unk_0(i) as u32;
+        crate::game::layouts::RecRgbaScaleDst::at(dst as usize).set_unk_0(i, ((value * factor[i] + 0x80) >> shift) as u8);
         i += 1;
     }
 }
@@ -20913,8 +20913,7 @@ pub unsafe fn nw4r_ef_mtx34_scale_non_zero(out: usize, src: usize, scale: usize)
         while component < 4 {
             // observed: the `w` component is multiplied by the constant 1.0.
             let factor = if component < 3 { factors[component] } else { 1.0 };
-            write_f32(
-                out + row * 0x10 + component * 4,
+            crate::game::layouts::RecNw4rEfMtx34ScaleNonZeroOut::at(out as usize).unk_0(row).set_unk_0(component,
                 RecNw4rEfMtx34ScaleNonZeroBase::at(base).unk_0(component) * factor,
             );
             component += 1;
@@ -20965,7 +20964,7 @@ pub unsafe fn nw4r_ef_mtx34_scale_non_zero_802965b0(out: usize, scale: usize, sr
     let mut index = 0;
     while index < 12 {
         let factor = factors[index / 4];
-        write_f32(out + index * 4, read_f32(src + index * 4) * factor);
+        crate::game::layouts::RecNw4rEfMtx34ScaleNonZero802965b0Out::at(out as usize).set_unk_0(index, crate::game::layouts::RecNw4rEfMtx34ScaleNonZero802965b0Src::at(src as usize).unk_0(index) * factor);
         index += 1;
     }
 }
@@ -21002,7 +21001,7 @@ pub unsafe fn nw4r_ef_mtx34_scale_inv(a: u32, b: u32, src: usize) {
     let mut reciprocal = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut i = 0;
     while i < 3 {
-        let value = read_f32(src + i * 4);
+        let value = crate::game::layouts::RecNw4rEfMtx34ScaleInvSrc::at(src as usize).unk_0(i);
         reciprocal[i] = if value == read_f32(F32_0_0_AT_8042ED04) {
             read_f32(F32_100000_0_AT_8042ED28)
         } else {
@@ -21537,8 +21536,7 @@ pub unsafe fn nw4r_snd_wave_file_reader_read_wave_info(src: usize, dst: usize, p
                 let source = record.wrapping_add(base);
                 let mut word = 0usize;
                 while word < 8 {
-                    platform::write_u32(
-                        out + Nw4rSndDetailChannelParam::OFFSET_UNK_4 + word * 4,
+                    crate::game::layouts::Nw4rSndDetailChannelParam::at(out as usize).set_unk_4_u32(word,
                         Nw4rSndDetailWaveFileAdpcmParam::at(source).unk_0(word),
                     );
                     word += 1;
@@ -23761,7 +23759,7 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
         }
         _ => {}
     }
-    platform::write_u32(shape.as_mut_ptr() as usize + 0x04, curve_index);
+    crate::game::layouts::RecNw4rSndVoiceCalcMixParamAsMutPtr::at(shape.as_mut_ptr() as usize).set_unk_4( curve_index);
     shape[8] = normalise;
     shape[9] = window;
     let shape_ptr = shape.as_mut_ptr() as usize;
@@ -24704,20 +24702,20 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
     let scale = f32::from_bits(Nw4rEfEmitter::at(emitter).radial_speed());
     if scale == zero {
         write_f32(out, zero);
-        write_f32(out + 4, zero);
-        write_f32(out + 8, zero);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( zero);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( zero);
     } else {
         write_f32(out, read_f32(position) * scale);
-        write_f32(out + 4, RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_4() * scale);
-        write_f32(out + 8, RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_8() * scale);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_4() * scale);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_8() * scale);
     }
 
     // 2. Add the scaled axis.
     let drift = f32::from_bits(Nw4rEfEmitter::at(emitter).axis_speed());
     if drift != zero {
         write_f32(out, read_f32(out) + read_f32(axis) * drift);
-        write_f32(out + 4, read_f32(out + 4) + RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_4() * drift);
-        write_f32(out + 8, read_f32(out + 8) + RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_8() * drift);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_4() * drift);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_8() * drift);
     }
 
     // 3. Add the random spin. Three draws are consumed and only the last seed is
@@ -24752,19 +24750,18 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
             out,
             read_f32(out) + strength * (cos3 * cross + sin1 * sin3),
         );
-        write_f32(
-            out + 4,
-            read_f32(out + 4) + strength * (sin3 * cross - sin1 * cos3),
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + strength * (sin3 * cross - sin1 * cos3),
         );
-        write_f32(out + 8, read_f32(out + 8) + cos2 * (strength * cos1));
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + cos2 * (strength * cos1));
     }
 
     // 4. Add the scaled ring vector.
     let velocity = f32::from_bits(Nw4rEfEmitter::at(emitter).ring_speed());
     if velocity != zero {
         write_f32(out, read_f32(out) + read_f32(ring) * velocity);
-        write_f32(out + 4, read_f32(out + 4) + RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_4() * velocity);
-        write_f32(out + 8, read_f32(out + 8) + RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_8() * velocity);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_4() * velocity);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_8() * velocity);
     }
 
     // 5. Add the scaled rotation of the unit Y axis.
@@ -24829,8 +24826,8 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
             warp[2] = f32::from_bits(spin[9]);
         }
         write_f32(out, read_f32(out) + magnitude * warp[0]);
-        write_f32(out + 4, read_f32(out + 4) + magnitude * warp[1]);
-        write_f32(out + 8, read_f32(out + 8) + magnitude * warp[2]);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + magnitude * warp[1]);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + magnitude * warp[2]);
     }
 
     // 6. Scale the whole vector by a random percentage.
@@ -24841,8 +24838,8 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
         let fraction = (seed >> 16) as f32 / divisor;
         let factor = one - hundredth * (percent as f32) * (two * fraction - one);
         write_f32(out, read_f32(out) * factor);
-        write_f32(out + 4, read_f32(out + 4) * factor);
-        write_f32(out + 8, read_f32(out + 8) * factor);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() * factor);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() * factor);
     }
 }
 
@@ -27108,8 +27105,7 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
     if use_ortho != 0 && use_basis != 0 && mode == MODE_COPY {
         let mut word = 0;
         while word < 12 {
-            platform::write_u32(
-                out + word * 4,
+            crate::game::layouts::RecNw4rEfEmitterRestructMatrixOut::at(out as usize).set_unk_0(word,
                 RecNw4rEfEmitterRestructMatrixParent::at(parent).unk_0(word),
             );
             word += 1;
@@ -27355,9 +27351,9 @@ pub unsafe fn nw4r_ef_emitter_create_emitter_tmp(
 
         // observed: the three `w` components are zeroed before the transform.
         let zero = read_f32(F32_0_0_AT_8042EBB4);
-        write_f32(owner_matrix.as_mut_ptr() as usize + 0x0c, zero);
-        write_f32(owner_matrix.as_mut_ptr() as usize + 0x1c, zero);
-        write_f32(owner_matrix.as_mut_ptr() as usize + 0x2c, zero);
+        crate::game::layouts::RecNw4rEfEmitterCreateEmitterTmpAsMutPtr::at(owner_matrix.as_mut_ptr() as usize).set_unk_c( zero);
+        crate::game::layouts::RecNw4rEfEmitterCreateEmitterTmpAsMutPtr::at(owner_matrix.as_mut_ptr() as usize).set_unk_1c( zero);
+        crate::game::layouts::RecNw4rEfEmitterCreateEmitterTmpAsMutPtr::at(owner_matrix.as_mut_ptr() as usize).set_unk_2c( zero);
 
         // observed: `psq_l` pairs read `+0xAC`/`+0xB0` and `+0xB8`/`+0xBC`,
         // the single lanes read `+0xB4` and `+0xC0`.
@@ -30103,9 +30099,9 @@ pub unsafe fn nw4r_ef_mtx_get_scale(src: usize, out: usize) {
     // two columns use the same row stride of four floats.
     let column = |offset: usize| {
         [
-            read_f32(src + offset),
-            read_f32(src + offset + 0x10),
-            read_f32(src + offset + 0x20),
+            crate::game::layouts::RecNw4rEfMtxGetScaleSrc::at(src as usize).unk_0(offset),
+            crate::game::layouts::RecNw4rEfMtxGetScaleSrc::at(src as usize).unk_10(offset),
+            crate::game::layouts::RecNw4rEfMtxGetScaleSrc::at(src as usize).unk_20(offset),
         ]
     };
     // observed: `ps_mul` of the two low lanes, `ps_madd` of the high lane and
@@ -31941,7 +31937,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
         (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32,
         Nw4rEfParticleManager::at(this).unk_54(),
     ) as usize;
-    platform::write_u32(sp + 0x4a8, first_node as u32);
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a8( first_node as u32);
     if first_node == 0 {
         return;
     }
@@ -31981,10 +31977,10 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
 
     // observed 0x80292E14..0x80292E74: the rows' sums at 0x140 and
     // f21 = 0.57735026 * their length.
-    let m = |i: usize| read_f32(sp + 0x400 + i * 4);
-    write_f32(sp + 0x148, m(10) + (m(8) + m(9)));
-    write_f32(sp + 0x144, m(6) + (m(4) + m(5)));
-    write_f32(sp + 0x140, m(2) + (m(0) + m(1)));
+    let m = |i: usize| crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_400(i);
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_148( m(10) + (m(8) + m(9)));
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_144( m(6) + (m(4) + m(5)));
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_140( m(2) + (m(0) + m(1)));
     let rows = read_f32(F32_0_57735_AT_8042ECB0) * magnitude((sp + 0x140) as u32);
 
     // observed 0x80292E78..0x80293020: 0x3D0 = 0x430 * 0x400, 0x3A0 its
@@ -32010,7 +32006,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
     while node != 0 {
         // observed 0x80293028..0x80293074.
         let next = platform::read_u32(node + Nw4rEfParticleManager::at(this).unk_42() as usize + 4) as usize;
-        platform::write_u32(sp + 0x4a4, next as u32);
+        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a4( next as u32);
         if Nw4rEfParticle::at(node).life_status() != 1 || Nw4rEfParticle::at(node).calc_done() != 0 {
             node = next;
             continue;
@@ -32046,7 +32042,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
         // first step, else the u16 at the key table + 6.
         put(sp + 0x110, [zero; 3]);
         put(sp + 0x104, [zero; 3]);
-        platform::write_u32(sp + 0x4a0, 0);
+        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a0( 0);
         let mut trace = false;
         let mut key_index = if done == 0 {
             0u32
@@ -32153,7 +32149,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             let gate = platform::read_u32(
                                 tail + Nw4rEfPostFieldInfo::at(state).unk_46() as usize * 4 + 4,
                             );
-                            platform::write_u32(sp + 0x4a0, gate);
+                            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a0( gate);
                         }
                     }
                     if (Nw4rEfAnimCurveHeader::at(key).key_table_size() as u32) != 0 {
@@ -32320,7 +32316,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             bytes[1] ^= bytes[2];
                             bytes[0] ^= bytes[1];
                             let seed = u32::from_be_bytes(bytes);
-                            platform::write_u32(sp + 0x1c, seed);
+                            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_1c( seed);
 
                             // observed 0x80293504..0x8029354C: only every
                             // (u16 at 0x158 + 1)-th sample; with key bit 4 also
@@ -32389,12 +32385,12 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                     put(sp + 0x68, get(source));
                                     call3(FN_801C1160, (sp + 0x310) as u32, (sp + 0x68) as u32, (sp + 0x68) as u32);
                                     if platform::in_frame(0x8029_60F0, || nw4r_ef_normalize(sp + 0x68, sp + 0x68)) == 0 {
-                                        write_f32(sp + 0x6c, one);
+                                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_6c( one);
                                     }
                                     platform::in_frame(0x8029_5860, || nw4r_ef_get_dir_mtx_y(sp + 0x198, sp + 0x68));
                                     let spread = Nw4rEfFieldParam::at(record).unk_8();
                                     if zero != spread {
-                                        let seed = platform::read_u32(sp + 0x1c);
+                                        let seed = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_1c();
                                         let second = next_seed(seed);
                                         let third = next_seed(second);
                                         let tilt = ((seed >> 16) as f32 / unsigned_scale) * spread;
@@ -32402,8 +32398,8 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                         platform::in_frame(0x8029_6160, || nw4r_ef_ps_sin_cos_rad(tilt, dir));
                                         RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_8(read_f32(dir));
                                         platform::in_frame(0x8029_61E0, || nw4r_ef_ps_sin_cos_rad_802961e0(turn, sp + 0x14, sp + 0x18));
-                                        write_f32(dir, read_f32(dir) * read_f32(sp + 0x14));
-                                        RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_8(RecNw4rEfParticleManagerCalcDir::at(dir).unk_8() * read_f32(sp + 0x18));
+                                        write_f32(dir, read_f32(dir) * crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_14());
+                                        RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_8(RecNw4rEfParticleManagerCalcDir::at(dir).unk_8() * crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_18());
                                         if Nw4rEfFieldParam::at(record).unk_3() & 1 != 0 {
                                             scale_dir(Nw4rEfFieldParam::at(record).unk_4());
                                         } else {
@@ -32414,7 +32410,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                         if Nw4rEfFieldParam::at(record).unk_3() & 1 != 0 {
                                             RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_4(Nw4rEfFieldParam::at(record).unk_4());
                                         } else {
-                                            let seed = platform::read_u32(sp + 0x1c);
+                                            let seed = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_1c();
                                             let draw = ((seed >> 16) as u16 as i16) as f32 / signed_scale;
                                             RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_4(draw * Nw4rEfFieldParam::at(record).unk_4());
                                         }
@@ -32447,7 +32443,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             if classify(owner as u32, Nw4rEfParticleManagerUnk20::at(owner).unk_114() as f64) != 1 {
                                 let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
                                 platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(owner, sp + 0x288));
-                                put(sp + 0xe0, [read_f32(sp + 0x294), read_f32(sp + 0x2a4), read_f32(sp + 0x2b4)]);
+                                put(sp + 0xe0, [crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_294(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_2a4(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_2b4()]);
                                 let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
                                 let t = get(sp + 0xe0);
                                 let o = get(owner + Nw4rEfParticleManagerUnk20::OFFSET_UNK_114);
@@ -32505,10 +32501,10 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
             let s = get(sp + 0x110);
             put(sp + 0xd4, [a[0] + s[0], a[1] + s[1], a[2] + s[2]]);
             copy_words(sp + 0xa4, sp + 0x104, 3);
-            platform::write_u8(sp + 0x10, 0);
-            platform::write_u32(sp + 0x08, (sp + 0xd4) as u32);
-            platform::write_u32(sp + 0x0c, (sp + 0x10) as u32);
-            let gate = platform::read_u32(sp + 0x4a0) as usize;
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_10( 0);
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_8( (sp + 0xd4) as u32);
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_c( (sp + 0x10) as u32);
+            let gate = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_4a0() as usize;
             let traced = platform::in_frame(0x8029_1100, || nw4r_ef_calc_post_field(
                 node,
                 payload,
@@ -32523,7 +32519,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
             ));
 
             // observed 0x80293DD4..0x80293E34: a set hit byte retires the node.
-            if platform::read_u8(sp + 0x10) != 0 {
+            if crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_10() != 0 {
                 retire(node);
                 node = next;
                 continue;
@@ -32564,7 +32560,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                     (sp + 0x258) as u32,
                 );
                 if Nw4rEfPostFieldInfo::at(state).transform_flags() & 2 != 0 {
-                    let t = [read_f32(sp + 0x40c), read_f32(sp + 0x41c), read_f32(sp + 0x42c)];
+                    let t = [crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_40c(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_41c(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_42c()];
                     put(sp + 0xc8, t);
                     call_f32x3_2(FN_801C0C10, t[0], t[1], t[2], (sp + 0x258) as u32, (sp + 0x258) as u32);
                 }
@@ -32624,7 +32620,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
     let finish = Nw4rEfEffect::at(render).calc_end_callback() as usize;
     if finish != 0 {
         let call = crate::platform::guest_fn!(finish, fn(u32, u32, u32));
-        call(this as u32, (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32, platform::read_u32(sp + 0x4a8));
+        call(this as u32, (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32, crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_4a8());
     }
 }
 
@@ -33920,7 +33916,7 @@ pub unsafe fn read_vertex_colour_802afbd0(out: usize, base: usize, index: u32) {
 pub unsafe fn write_vertex_colour_802afbf0(base: usize, index: u32, src: usize) {
     let offset = base + 0xE8 + (index as usize) * 4;
     for k in 0..4 {
-        RecWriteVertexColour802afbf0Offset::at(offset).set_unk_0(k, platform::read_u8(src + k));
+        RecWriteVertexColour802afbf0Offset::at(offset).set_unk_0(k, crate::game::layouts::RecWriteVertexColour802afbf0Src::at(src as usize).unk_0(k));
     }
 }
 
@@ -35860,8 +35856,7 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
         let local_ptr = local.as_mut_ptr() as usize;
         let mut word = 0;
         while word < 25 {
-            platform::write_u32(
-                local_ptr + word * 4,
+            crate::game::layouts::RecDrawTextRecordRun802ae430LocalPtr::at(local_ptr as usize).set_unk_0(word,
                 Nw4rUtTextWriterBaseWcharT::at(record_ptr).unk_0(word),
             );
             word += 1;

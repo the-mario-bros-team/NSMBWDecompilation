@@ -1,0 +1,31 @@
+{
+  "name": "RecNw4rEfMtxGetScaleSrc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in gx_band.rs",
+      "stride": 1
+    },
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_10",
+      "evidence": "accessed as f32 in gx_band.rs",
+      "stride": 1
+    },
+    {
+      "offset": 32,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in gx_band.rs",
+      "stride": 1
+    }
+  ]
+}

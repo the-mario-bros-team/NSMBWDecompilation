@@ -1,0 +1,92 @@
+{
+  "name": "RecEggDrawPathDofSetBinaryInnerOut",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in archive.rs",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 9,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9",
+      "evidence": "accessed as u16 in archive.rs"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in archive.rs"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10",
+      "evidence": "accessed as u16 in archive.rs"
+    },
+    {
+      "offset": 18,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_12",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_13",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_15",
+      "evidence": "accessed as u8 in archive.rs"
+    },
+    {
+      "offset": 22,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_16",
+      "evidence": "accessed as u8 in archive.rs"
+    }
+  ]
+}

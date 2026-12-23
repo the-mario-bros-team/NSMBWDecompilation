@@ -2309,7 +2309,7 @@ pub unsafe fn jam_message(queue: usize, message: u32, flags: u32) -> u32 {
         if used < capacity {
             let slot = OSMessageQueue::at(queue).first().wrapping_add(used) % capacity;
             let buffer = OSMessageQueue::at(queue).buffer() as usize;
-            write_u32(buffer + slot as usize * 4, message);
+            crate::game::layouts::RecJamMessageBuffer::at(buffer as usize).set_unk_0(slot as usize, message);
             OSMessageQueue::at(queue).set_used(used + 1);
             wake_all(queue + MQ_RECEIVE_QUEUE);
             restore_interrupts(was_enabled);
@@ -2359,7 +2359,7 @@ pub unsafe fn receive_message(queue: usize, out: usize, flags: u32) -> u32 {
             let first = OSMessageQueue::at(queue).first();
             let buffer = OSMessageQueue::at(queue).buffer() as usize;
             if out != 0 {
-                write_u32(out, read_u32(buffer + first as usize * 4));
+                write_u32(out, crate::game::layouts::RecReceiveMessageBuffer::at(buffer as usize).unk_0(first as usize));
             }
             let capacity = OSMessageQueue::at(queue).capacity();
             OSMessageQueue::at(queue).set_used(used - 1);
@@ -5050,15 +5050,15 @@ pub unsafe fn nw4r_g3d_chr_anm_result_get_translate(object: usize, out: usize) {
     if NW4RChrAnmResult::at(object).unk_0() & COMPONENT_FLAG_UNIFORM != 0 {
         let value = read_u32(sda2(COMPONENT_NEUTRAL));
         write_u32(out, value);
-        write_u32(out + 4, value);
-        write_u32(out + 8, value);
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetTranslateOut::at(out as usize).set_unk_4( value);
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetTranslateOut::at(out as usize).set_unk_8( value);
         return;
     }
     let y = NW4RChrAnmResult::at(object).unk_38();
     let z = NW4RChrAnmResult::at(object).unk_48();
     write_u32(out, NW4RChrAnmResult::at(object).unk_28());
-    write_u32(out + 4, y);
-    write_u32(out + 8, z);
+    crate::game::layouts::RecNw4rG3dChrAnmResultGetTranslateOut::at(out as usize).set_unk_4( y);
+    crate::game::layouts::RecNw4rG3dChrAnmResultGetTranslateOut::at(out as usize).set_unk_8( z);
 }
 
 /// Stores a component triplet while maintaining the observed flag bits.
@@ -5659,8 +5659,8 @@ pub unsafe fn nw4r_g3d_camera_get_position(holder: usize, out: usize) {
         return;
     }
     write_u32(out, NW4RCamera::at(object).unk_74().to_bits());
-    write_u32(out + 4, NW4RCamera::at(object).unk_78().to_bits());
-    write_u32(out + 8, NW4RCamera::at(object).unk_7c().to_bits());
+    crate::game::layouts::RecNw4rG3dCameraGetPositionOut::at(out as usize).set_unk_4( NW4RCamera::at(object).unk_78().to_bits());
+    crate::game::layouts::RecNw4rG3dCameraGetPositionOut::at(out as usize).set_unk_8( NW4RCamera::at(object).unk_7c().to_bits());
 }
 
 /// Copies a source block into the object, then sets flag bit `8`.
@@ -6279,9 +6279,9 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
                 loop {
                     let b = read_u8(src_end) as u32;
                     let prev = read_u8(src_end - 1) as u32;
-                    write_u8(dst + dst_idx as usize, ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0) | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f)) as u8,
+                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_0(dst_idx as usize, ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0) | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f)) as u8,
                         );
-                    write_u8(dst + dst_idx as usize + 1, ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0) | (read_u8(table + (b & 3) as usize) as u32 & 0x0f)) as u8,
+                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_1(dst_idx as usize, ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0) | (read_u8(table + (b & 3) as usize) as u32 & 0x0f)) as u8,
                         );
                     let mid = dst_idx.wrapping_sub(2);
                     write_u8(dst + mid as usize, ((read_u8(table + ((prev >> 6) & 3) as usize) as u32 & 0xf0) | (read_u8(table + ((prev >> 4) & 3) as usize) as u32 & 0x0f)) as u8,
@@ -10377,7 +10377,7 @@ pub unsafe fn nw4r_g3d_scn_obj_set_bounding_volume(this: usize, index: u32, sour
     let dst = this + index as usize * 0x18 + 0x9c;
     let mut word = 0;
     while word < 6 {
-        write_u32(dst + word * 4, read_u32(source + word * 4));
+        crate::game::layouts::RecNw4rG3dScnObjSetBoundingVolumeDst::at(dst as usize).set_unk_0(word, read_u32(source + word * 4));
         word += 1;
     }
     call3(notify, this as u32, 9, 1)
@@ -10414,7 +10414,7 @@ pub unsafe fn nw4r_g3d_scn_obj_get_bounding_volume(this: usize, index: u32, out:
     let src = this + index as usize * 0x18 + 0x9c;
     let mut word = 0;
     while word < 6 {
-        write_u32(out + word * 4, read_u32(src + word * 4));
+        crate::game::layouts::RecNw4rG3dScnObjGetBoundingVolumeOut::at(out as usize).set_unk_0(word, crate::game::layouts::RecNw4rG3dScnObjGetBoundingVolumeSrc::at(src as usize).unk_0(word));
         word += 1;
     }
     1
@@ -13536,8 +13536,8 @@ pub unsafe fn nw4r_g3d_detail_workmem_get_billboard_mtx_temporary() -> usize {
 pub unsafe fn nw4r_g3d_world_mtx_manip_set_scale(x: f64, y: f64, z: f64, params: usize) {
     let dst = NW4RWorldMtxParams::at(params).unk_4() as usize;
     write_f32(dst, x as f32);
-    write_f32(dst + 4, y as f32);
-    write_f32(dst + 8, z as f32);
+    crate::game::layouts::RecNw4rG3dWorldMtxManipSetScaleDst::at(dst as usize).set_unk_4( y as f32);
+    crate::game::layouts::RecNw4rG3dWorldMtxManipSetScaleDst::at(dst as usize).set_unk_8( z as f32);
     let flags_cell = NW4RWorldMtxParams::at(params).unk_8() as usize;
     if x == y && x == z {
         if read_f32(sda2(SDA2_UNIFORM_SCALE)) as f64 == x {
@@ -13852,11 +13852,11 @@ pub unsafe fn nw4r_g3d_camera_get_environment_tex_mtx(holder: usize, out: usize)
     }
     call1(0x801c_04d0, out as u32);
     write_u32(out, NW4RCamera::at(object).unk_cc().to_bits());
-    write_u32(out + 0x0c, NW4RCamera::at(object).unk_d4().to_bits());
-    write_f32(out + 0x14, -NW4RCamera::at(object).unk_d0());
-    write_u32(out + 0x1c, NW4RCamera::at(object).unk_d8().to_bits());
-    write_u32(out + 0x28, read_u32(sda2(SDA2_RENDER_A)));
-    write_u32(out + 0x2c, read_u32(sda2(SDA2_RENDER_C)));
+    crate::game::layouts::RecNw4rG3dCameraGetEnvironmentTexMtxOut::at(out as usize).set_unk_c( NW4RCamera::at(object).unk_d4().to_bits());
+    crate::game::layouts::RecNw4rG3dCameraGetEnvironmentTexMtxOut::at(out as usize).set_unk_14( -NW4RCamera::at(object).unk_d0());
+    crate::game::layouts::RecNw4rG3dCameraGetEnvironmentTexMtxOut::at(out as usize).set_unk_1c( NW4RCamera::at(object).unk_d8().to_bits());
+    crate::game::layouts::RecNw4rG3dCameraGetEnvironmentTexMtxOut::at(out as usize).set_unk_28( read_u32(sda2(SDA2_RENDER_A)));
+    crate::game::layouts::RecNw4rG3dCameraGetEnvironmentTexMtxOut::at(out as usize).set_unk_2c( read_u32(sda2(SDA2_RENDER_C)));
 }
 
 /// Applies the node's `+0xDC..+0xF0` six floats through the 2D transform layer.
@@ -14420,18 +14420,18 @@ pub unsafe fn nw4r_g3d_scn_mdl_copied_vis_access_ct(out: usize, owner: usize, ke
     }
     if found {
         write_u32(out, owner as u32);
-        write_u32(out + 4, key as u32);
+        crate::game::layouts::RecNw4rG3dScnMdlCopiedVisAccessCtOut::at(out as usize).set_unk_4( key as u32);
         let base = NW4RScnMdl::at(owner).unk_148();
         let cursor = if base == 0 {
             0
         } else {
             base.wrapping_add(key) as u32
         };
-        write_u32(out + 8, cursor);
+        crate::game::layouts::RecNw4rG3dScnMdlCopiedVisAccessCtOut::at(out as usize).set_unk_8( cursor);
     } else {
         write_u32(out, 0);
-        write_u32(out + 4, key as u32);
-        write_u32(out + 8, 0);
+        crate::game::layouts::RecNw4rG3dScnMdlCopiedVisAccessCtOut::at(out as usize).set_unk_4( key as u32);
+        crate::game::layouts::RecNw4rG3dScnMdlCopiedVisAccessCtOut::at(out as usize).set_unk_8( 0);
     }
     out
 }
@@ -14677,15 +14677,15 @@ pub unsafe fn nw4r_g3d_chr_anm_result_get_rot_trans(component: usize, out: usize
         } else {
             call2(0x801c_0500, (component + NW4RChrAnmComponent::OFFSET_UNK_1C) as u32, out as u32); // r4 is still `out`
             let neutral = read_u32(sda2(COMPONENT_NEUTRAL));
-            write_u32(out + 0x0c, neutral);
-            write_u32(out + 0x1c, neutral);
-            write_u32(out + 0x2c, neutral);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotTransOut::at(out as usize).set_unk_c( neutral);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotTransOut::at(out as usize).set_unk_1c( neutral);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotTransOut::at(out as usize).set_unk_2c( neutral);
         }
     } else if flags & 0x40 == 0 {
         call1(0x801c_04d0, out as u32);
-        write_u32(out + 0x0c, NW4RChrAnmComponent::at(component).unk_28());
-        write_u32(out + 0x1c, NW4RChrAnmComponent::at(component).unk_38());
-        write_u32(out + 0x2c, NW4RChrAnmComponent::at(component).unk_48());
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotTransOut::at(out as usize).set_unk_c( NW4RChrAnmComponent::at(component).unk_28());
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotTransOut::at(out as usize).set_unk_1c( NW4RChrAnmComponent::at(component).unk_38());
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotTransOut::at(out as usize).set_unk_2c( NW4RChrAnmComponent::at(component).unk_48());
     } else {
         call1(0x801c_04d0, out as u32);
     }
@@ -14833,7 +14833,7 @@ pub unsafe fn nw4r_g3d_res_anm_amb_light_get_anm_result(value: f64, holder: usiz
         let resolve = crate::platform::guest_fn!(0x8023_f140usize, fn(f64, u32) -> u32);
         resolve(clamped, target as u32)
     };
-    write_u32(out + 4, selected);
+    crate::game::layouts::RecNw4rG3dResAnmAmbLightGetAnmResultOut::at(out as usize).set_unk_4( selected);
 }
 
 // ---------------------------------------------------------------------------
@@ -17673,9 +17673,9 @@ const WAVE96_ANGLE_NEG_90: isize = -0x4ac0;
 #[inline]unsafe fn wave96_component(flags: u32, literal_bit: u32, reader: usize, t: f64, record: usize,
     src: usize, slot: usize,) -> f32 {
     if flags & literal_bit != 0 {
-        read_f32(src + slot)
+        crate::game::layouts::RecSiInitSrc::at(src as usize).unk_0(slot)
     } else {
-        let offset = read_u32(src + slot) as i32;
+        let offset = crate::game::layouts::RecSiInitSrc::at(src as usize).unk_0_x1(slot) as i32;
         let curve = (record as i32).wrapping_add(offset) as u32 as usize;
         wave96_curve(reader, t, curve) as f32
     }
@@ -17781,8 +17781,8 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_resanmchr_cpp_get_anm_translation(t: f64, out
     match selector {
         0 => {
             x = read_f32(src);
-            y = read_f32(src + 4);
-            z = read_f32(src + 8);
+            y = crate::game::layouts::RecNw4rG3dUnnamedG3dResanmchrCppGetAnmTranslationSrc::at(src as usize).unk_4();
+            z = crate::game::layouts::RecNw4rG3dUnnamedG3dResanmchrCppGetAnmTranslationSrc::at(src as usize).unk_8();
             next = src + 0xc;
         }
         0x4000_0000 | 0x8000_0000 | 0xc000_0000 => {
@@ -17806,8 +17806,8 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_resanmchr_cpp_get_anm_translation(t: f64, out
         }
     }
     write_f32(out, x);
-    write_f32(out + 4, y);
-    write_f32(out + 8, z);
+    crate::game::layouts::RecNw4rG3dUnnamedG3dResanmchrCppGetAnmTranslationOut::at(out as usize).set_unk_4( y);
+    crate::game::layouts::RecNw4rG3dUnnamedG3dResanmchrCppGetAnmTranslationOut::at(out as usize).set_unk_8( z);
     next
 }
 
@@ -17848,13 +17848,13 @@ pub unsafe fn nw4r_g3d_chr_anm_result_get_rotate_deg(flags: usize, out: usize) -
     if word & 0x20 != 0 {
         let zero = read_f32(sda2(WAVE96_FLOAT_ZERO));
         write_f32(out, zero);
-        write_f32(out + 4, zero);
-        write_f32(out + 8, zero);
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_4( zero);
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_8( zero);
         result = 1;
     } else if word & 0x8000_0000 != 0 {
         write_f32(out, NW4RChrAnmComponent::at(flags).unk_10());
-        write_f32(out + 4, NW4RChrAnmComponent::at(flags).unk_14());
-        write_f32(out + 8, NW4RChrAnmComponent::at(flags).unk_18());
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_4( NW4RChrAnmComponent::at(flags).unk_14());
+        crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_8( NW4RChrAnmComponent::at(flags).unk_18());
         result = 1;
     } else {
         let zero = read_f32(sda2(WAVE96_FLOAT_ZERO));
@@ -17878,17 +17878,17 @@ pub unsafe fn nw4r_g3d_chr_anm_result_get_rotate_deg(flags: usize, out: usize) -
             } else {
                 read_f32(sda2(WAVE96_ANGLE_NEG_90))
             };
-            write_f32(out + 4, neutral);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_4( neutral);
             let roll = wave96_angle((NW4RChrAnmComponent::at(flags).unk_24() + NW4RChrAnmComponent::at(flags).unk_30()) as f64, (NW4RChrAnmComponent::at(flags).unk_34() - NW4RChrAnmComponent::at(flags).unk_20()) as f64,
                 );
-            write_f32(out + 8, (scale * roll) as f32);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_8( (scale * roll) as f32);
         } else {
             let yaw = wave96_angle(NW4RChrAnmComponent::at(flags).unk_40() as f64, NW4RChrAnmComponent::at(flags).unk_44() as f64);
             write_f32(out, (scale * yaw) as f32);
             let pitch = wave96_angle(-(NW4RChrAnmComponent::at(flags).unk_3c() as f64), resolved);
-            write_f32(out + 4, (scale * pitch) as f32);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_4( (scale * pitch) as f32);
             let roll = wave96_angle(NW4RChrAnmComponent::at(flags).unk_2c() as f64, NW4RChrAnmComponent::at(flags).unk_1c() as f64);
-            write_f32(out + 8, (scale * roll) as f32);
+            crate::game::layouts::RecNw4rG3dChrAnmResultGetRotateDegOut::at(out as usize).set_unk_8( (scale * roll) as f32);
         }
         result = 0;
     }
@@ -18232,9 +18232,9 @@ pub unsafe fn nw4r_g3d_apply_tex_srt_anm_result_80247140(slot: usize, src: usize
             return;
         }
         if dst_mask & 1 != 0 && src_mask & 1 != 0 {
-            write_u32(dst + 4, read_u32(src + 8));
+            crate::game::layouts::RecNw4rG3dApplyTexSrtAnmResult80247140Dst::at(dst as usize).set_unk_4( crate::game::layouts::RecNw4rG3dApplyTexSrtAnmResult80247140Src::at(src as usize).unk_8());
             for word in 0..5 {
-                write_u32(dst + dst_off + 8 + word * 4, read_u32(src + src_off + 0xc + word * 4));
+                crate::game::layouts::RecNw4rG3dApplyTexSrtAnmResult80247140Dst::at(dst as usize).unk_8(word).set_unk_0(dst_off, crate::game::layouts::RecNw4rG3dApplyTexSrtAnmResult80247140Src::at(src as usize).unk_c(word).unk_0(src_off));
             }
             let current = read_u32(dst);
             write_u32(dst, (current & !nibble) | (read_u32(src) & nibble));
@@ -19829,7 +19829,7 @@ const WAVE97_NODE_VTABLE: usize = 0x8034_e980;
 /// # Safety
 /// `src + slot * 4` must be readable.
 #[inline]unsafe fn wave97_slot(src: usize, slot: usize, stride: u32, index: u32) -> u32 {
-    let value = read_u32(src + slot * 4);
+    let value = crate::game::layouts::RecNw4rG3dG3DStateSetCameraProjMtxSrc::at(src as usize).unk_0(slot);
     if value == 0 {
         0
     } else {
@@ -19898,24 +19898,24 @@ const WAVE97_NODE_VTABLE: usize = 0x8034_e980;
 /// `0xA0` and `0x200` are literal.
 pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap(out: usize, table: usize, index: u32) {
     write_u32(out, wave97_slot(table, 2, 0x104, index));
-    write_u32(out + 4, wave97_slot(table, 3, 0x64, index));
-    write_u32(out + 0x28, wave97_slot(table, 4, 0x248, index));
-    write_u32(out + 0x1c, wave97_slot(table, 5, 0x28, index));
-    write_u32(out + 8, wave97_slot(table, 6, 0x08, index));
-    write_u32(out + 0x24, wave97_slot(table, 7, 0x0c, index));
-    write_u32(out + 0x10, wave97_slot(table, 8, 0x20, index));
-    write_u32(out + 0x14, wave97_slot(table, 9, 0x80, index));
-    write_u32(out + 0x18, wave97_slot(table, 10, 0x40, index));
-    write_u32(out + 0x20, wave97_slot(table, 0xb, 0xa0, index));
-    write_u32(out + 0x0c, wave97_slot(table, 0xc, 0x200, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_4( wave97_slot(table, 3, 0x64, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_28( wave97_slot(table, 4, 0x248, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_1c( wave97_slot(table, 5, 0x28, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_8( wave97_slot(table, 6, 0x08, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_24( wave97_slot(table, 7, 0x0c, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_10( wave97_slot(table, 8, 0x20, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_14( wave97_slot(table, 9, 0x80, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_18( wave97_slot(table, 10, 0x40, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_20( wave97_slot(table, 0xb, 0xa0, index));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_c( wave97_slot(table, 0xc, 0x200, index));
     if read_u32(table) & 1 != 0 {
-        write_u32(out + 0x2c, 0);
-        write_u32(out + 0x30, 0);
-        write_u32(out + 0x34, 0);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_2c( 0);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_30( 0);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_34( 0);
     } else {
-        write_u32(out + 0x2c, NW4RSetupDrawTable::at(table).unk_34());
-        write_u32(out + 0x30, NW4RSetupDrawTable::at(table).unk_38());
-        write_u32(out + 0x34, NW4RSetupDrawTable::at(table).unk_3c());
+        crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_2c( NW4RSetupDrawTable::at(table).unk_34());
+        crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_30( NW4RSetupDrawTable::at(table).unk_38());
+        crate::game::layouts::RecNw4rG3dUnnamedG3dDrawCppSetupDraw1Mat1ShpSwapOut::at(out as usize).set_unk_34( NW4RSetupDrawTable::at(table).unk_3c());
     }
 }
 
@@ -20245,35 +20245,35 @@ pub unsafe fn nw4r_g3d_detail_dcc_calc_tex_mtx_basic(dst: usize, mode: u32, src:
     if (format >> 1) & 7 == 7 {
         return 0;
     }
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_A)) * read_f32(src + 8);
+    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_A)) * crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicSrc::at(src as usize).unk_8();
     let (sin, cos) = wave97_sincos(angle as f64);
     let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_A));
     let one = read_f32(sda2(WAVE97_AFFINE_ONE_A));
     let x = read_f32(src);
-    let y = read_f32(src + 4);
+    let y = crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicSrc::at(src as usize).unk_4();
     if mode == 0 {
         let mut matrix = crate::platform::GuestLocal::new( [zero; 12]);
         matrix[0] = x * cos;
         matrix[1] = -y * sin;
-        matrix[3] = read_f32(src + 0x0c);
+        matrix[3] = crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicSrc::at(src as usize).unk_c();
         matrix[4] = x * sin;
         matrix[5] = y * cos;
-        matrix[7] = read_f32(src + 0x10);
+        matrix[7] = crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicSrc::at(src as usize).unk_10();
         matrix[10] = one;
         call3(0x801c_0540, matrix.as_mut_ptr() as u32, dst as u32, dst as u32, );
     } else {
         write_f32(dst, x * cos);
-        write_f32(dst + 4, -y * sin);
-        write_f32(dst + 8, zero);
-        write_f32(dst + 0x0c, read_f32(src + 0x0c));
-        write_f32(dst + 0x10, x * sin);
-        write_f32(dst + 0x14, y * cos);
-        write_f32(dst + 0x18, zero);
-        write_f32(dst + 0x1c, read_f32(src + 0x10));
-        write_f32(dst + 0x20, zero);
-        write_f32(dst + 0x24, zero);
-        write_f32(dst + 0x28, one);
-        write_f32(dst + 0x2c, zero);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_4( -y * sin);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_8( zero);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_c( crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicSrc::at(src as usize).unk_c());
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_10( x * sin);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_14( y * cos);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_18( zero);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_1c( crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicSrc::at(src as usize).unk_10());
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_20( zero);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_24( zero);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_28( one);
+        crate::game::layouts::RecNw4rG3dDetailDccCalcTexMtxBasicDst::at(dst as usize).set_unk_2c( zero);
     }
     1
 }
@@ -20398,24 +20398,24 @@ pub unsafe fn nw4r_g3d_detail_dcc_calc_world_mtx_basic(_param_1: u32, _param_2: 
 /// their offsets in their names because the image is not available to read
 /// their values.
 pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt(out: usize, src: usize) {
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_D)) * read_f32(src + 8);
+    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_D)) * crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_8();
     let (sin, cos) = wave97_sincos(angle as f64);
     let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_D));
     let one = read_f32(sda2(WAVE97_AFFINE_ONE_D));
     let gain = read_f32(sda2(WAVE97_SIN_GAIN));
     let bias = read_f32(sda2(WAVE97_SIN_BIAS));
     let x = read_f32(src);
-    let y = read_f32(src + 4);
+    let y = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_4();
     let scaled_cos = gain * cos;
     let scaled_sin = bias * sin - bias;
     write_f32(out, x * cos);
-    write_f32(out + 4, x * sin);
-    write_f32(out + 8, zero);
-    write_f32(out + 0x0c, x * ((scaled_cos - scaled_sin) - read_f32(src + 0x0c)));
-    write_f32(out + 0x10, -y * sin);
-    write_f32(out + 0x14, y * cos);
-    write_f32(out + 0x18, zero);
-    write_f32(out + 0x1c, one + y * (read_f32(src + 0x10) + scaled_cos + scaled_sin), );
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_4( x * sin);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_c( x * ((scaled_cos - scaled_sin) - crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_c()));
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_10( -y * sin);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_14( y * cos);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_18( zero);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_1c( one + y * (crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_10() + scaled_cos + scaled_sin), );
 }
 
 /// Selects one of seven gather-format kernels and finishes the matrix tail.
@@ -20745,7 +20745,7 @@ pub unsafe fn nw4r_g3d_detail_dcc_calc_world_mtx_xsi(_param_1: u32, _param_2: u3
 /// high - the rotation, the pairing (0,4), (1,5), (2,6), (3,7) and the
 /// interpolation of the last row are literal.
 pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(matrix: usize, src: usize) {
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_C)) * read_f32(src + 8);
+    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_C)) * crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3d3dsmaxCppProductTexSrtMtxRSrc::at(src as usize).unk_8();
     let (sin, cos) = wave97_sincos(angle as f64);
     let bias = read_f32(sda2(WAVE97_ROT_BIAS));
     let c0 = read_f32(matrix);
@@ -20792,21 +20792,21 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(m
 /// high - every product is literal; `sda2(-0x4930)` and `sda2(-0x492C)` keep
 /// their offsets because their values cannot be read from the image.
 pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt(out: usize, src: usize) {
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B)) * read_f32(src + 8);
+    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B)) * crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(src as usize).unk_8();
     let (sin, cos) = wave97_sincos(angle as f64);
     let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
     let base = read_f32(sda2(WAVE97_AFFINE_ONE_B));
-    let a = read_f32(src + 0x0c);
-    let b = read_f32(src + 0x10);
+    let a = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(src as usize).unk_c();
+    let b = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(src as usize).unk_10();
     write_f32(out, cos);
-    write_f32(out + 8, zero);
-    write_f32(out + 4, -sin);
-    write_f32(out + 0x0c, (sin - cos * a) - sin * b);
-    write_f32(out + 0x10, sin);
-    write_f32(out + 0x14, cos);
-    write_f32(out + 0x18, zero);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_4( -sin);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_c( (sin - cos * a) - sin * b);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_10( sin);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_14( cos);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_18( zero);
     // observed: `(-cos - sin*a) + cos*b` first, `base` added last.
-    write_f32(out + 0x1c, base + ((-cos - sin * a) + cos * b));
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize).set_unk_1c( base + ((-cos - sin * a) + cos * b));
 }
 
 /// Pre-scales the two columns of [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] by the source vector.
@@ -20835,26 +20835,26 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt(out: u
 /// # Confidence
 /// high - the products and the two constants are literal.
 pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_srt(out: usize, src: usize) {
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B)) * read_f32(src + 8);
+    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B)) * crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_8();
     let (sin, cos) = wave97_sincos(angle as f64);
     let s = read_f32(src);
-    let t = read_f32(src + 4);
+    let t = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_4();
     let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
     let base = read_f32(sda2(WAVE97_AFFINE_ONE_B));
-    let c3 = read_f32(src + 0x0c);
-    let c4 = read_f32(src + 0x10);
+    let c3 = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_c();
+    let c4 = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_10();
     let y_cos = t * cos;
     let y_sin = t * sin;
     let scaled_cos = s * cos;
     let scaled_sin = s * sin;
     write_f32(out, scaled_cos);
-    write_f32(out + 8, zero);
-    write_f32(out + 0x10, y_sin);
-    write_f32(out + 0x14, y_cos);
-    write_f32(out + 4, -scaled_sin);
-    write_f32(out + 0x0c, (scaled_sin - scaled_cos * c3) - scaled_sin * c4);
-    write_f32(out + 0x18, zero);
-    write_f32(out + 0x1c, base + (-y_cos - y_sin * c3) + y_cos * c4);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_10( y_sin);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_14( y_cos);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_4( -scaled_sin);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_c( (scaled_sin - scaled_cos * c3) - scaled_sin * c4);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_18( zero);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_1c( base + (-y_cos - y_sin * c3) + y_cos * c4);
 }
 
 /// Visits the children of a node, honouring the two "traversal suppressed"
@@ -22258,7 +22258,7 @@ pub unsafe fn exi_imm(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32, c
             let mut word = 0u32;
             let mut index = 0u32;
             while index < length && index < 4 {
-                word |= (read_u8(buffer + index as usize) as u32) << ((3 - index) * 8);
+                word |= (crate::game::layouts::RecExiImmBuffer::at(buffer as usize).unk_0(index as usize) as u32) << ((3 - index) * 8);
                 index += 1;
             }
             write_u32(exi_reg(channel, EXI_DATA), word);
@@ -22389,7 +22389,7 @@ pub unsafe fn exi_sync(channel: u32) -> u32 {
                     let word = read_u32(exi_reg(channel, EXI_DATA));
                     let mut index = 0u32;
                     while (index as i32) < length && index < 4 {
-                        write_u8(buffer + index as usize, (word >> ((3 - index) * 8)) as u8);
+                        crate::game::layouts::RecExiSyncBuffer::at(buffer as usize).set_unk_0(index as usize, (word >> ((3 - index) * 8)) as u8);
                         index += 1;
                     }
                 }
@@ -22600,7 +22600,7 @@ pub unsafe fn tc_intrrupt_handler(_arg0: u32, _arg1: u32) {
                 let word = read_u32(exi_reg(group as u32, EXI_DATA));
                 let mut index = 0u32;
                 while (index as i32) < length && index < 4 {
-                    write_u8(buffer + index as usize, (word >> ((3 - index) * 8)) as u8);
+                    crate::game::layouts::RecTcIntrruptHandlerBuffer::at(buffer as usize).set_unk_0(index as usize, (word >> ((3 - index) * 8)) as u8);
                     index += 1;
                 }
             }
@@ -23049,7 +23049,7 @@ pub unsafe fn complete_transfer() -> u32 {
     let words = length >> 2;
     let mut word = 0u32;
     while word < words {
-        write_u32(buffer + word as usize * 4, crate::game::layouts::SiBufferRecord::at(SI_BUFFER).entry(word as usize), );
+        crate::game::layouts::RecCompleteTransferBuffer::at(buffer as usize).set_unk_0(word as usize, crate::game::layouts::SiBufferRecord::at(SI_BUFFER).entry(word as usize), );
         word += 1;
     }
     length &= 3;
@@ -23830,25 +23830,25 @@ pub unsafe fn nw4r_g3d_detail_calc_view_nrm_mtx(out: usize, matrix: usize) -> u3
         let estimate = 1.0f32 / det;
         let reciprocal = crate::platform::fnmsubs(estimate as f64, (det * estimate) as f64, (estimate + estimate) as f64);
         write_f32(out, cofactor_00 * reciprocal);
-        write_f32(out + 4, msub(c1z, c2x, c2z, c1x) * reciprocal);
-        write_f32(out + 8, msub(c1x, c2y, c1y, c2x) * reciprocal);
-        write_f32(out + 0x0c, cofactor_10 * reciprocal);
-        write_f32(out + 0x10, msub(c2z, c0x, c0z, c2x) * reciprocal);
-        write_f32(out + 0x14, msub(c0y, c2x, c0x, c2y) * reciprocal);
-        write_f32(out + 0x18, cofactor_20 * reciprocal);
-        write_f32(out + 0x1c, msub(c0z, c1x, c1z, c0x) * reciprocal);
-        write_f32(out + 0x20, msub(c0x, c1y, c0y, c1x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_4( msub(c1z, c2x, c2z, c1x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_8( msub(c1x, c2y, c1y, c2x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_c( cofactor_10 * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_10( msub(c2z, c0x, c0z, c2x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_14( msub(c0y, c2x, c0x, c2y) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_18( cofactor_20 * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_1c( msub(c0z, c1x, c1z, c0x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_20( msub(c0x, c1y, c0y, c1x) * reciprocal);
         1
     } else {
         write_f32(out, c0x);
-        write_f32(out + 4, c0y);
-        write_f32(out + 8, c0z);
-        write_f32(out + 0x0c, c1x);
-        write_f32(out + 0x10, c1y);
-        write_f32(out + 0x14, c1z);
-        write_f32(out + 0x18, c2x);
-        write_f32(out + 0x1c, c2y);
-        write_f32(out + 0x20, c2z);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_4( c0y);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_8( c0z);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_c( c1x);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_10( c1y);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_14( c1z);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_18( c2x);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_1c( c2y);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewNrmMtxOut::at(out as usize).set_unk_20( c2z);
         0
     }
 }
@@ -23907,34 +23907,34 @@ pub unsafe fn nw4r_g3d_detail_calc_view_tex_mtx(out: usize, matrix: usize) -> u3
     let epsilon = read_f32(sda(W100_DET_EPSILON));
     if epsilon <= det.abs() {
         let estimate = 1.0f32 / det;
-        write_f32(out + 0x0c, 0.0);
-        write_f32(out + 0x1c, 0.0);
-        write_f32(out + 0x2c, 0.0);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_c( 0.0);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_1c( 0.0);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_2c( 0.0);
         let reciprocal = crate::platform::fnmsubs(estimate as f64, (det * estimate) as f64, (estimate + estimate) as f64);
         write_f32(out, cofactor_00 * reciprocal);
-        write_f32(out + 4, msub(c1z, c2x, c2z, c1x) * reciprocal);
-        write_f32(out + 8, msub(c1x, c2y, c1y, c2x) * reciprocal);
-        write_f32(out + 0x10, cofactor_10 * reciprocal);
-        write_f32(out + 0x14, msub(c2z, c0x, c0z, c2x) * reciprocal);
-        write_f32(out + 0x18, msub(c0y, c2x, c0x, c2y) * reciprocal);
-        write_f32(out + 0x20, cofactor_20 * reciprocal);
-        write_f32(out + 0x24, msub(c0z, c1x, c1z, c0x) * reciprocal);
-        write_f32(out + 0x28, msub(c0x, c1y, c0y, c1x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_4( msub(c1z, c2x, c2z, c1x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_8( msub(c1x, c2y, c1y, c2x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_10( cofactor_10 * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_14( msub(c2z, c0x, c0z, c2x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_18( msub(c0y, c2x, c0x, c2y) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_20( cofactor_20 * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_24( msub(c0z, c1x, c1z, c0x) * reciprocal);
+        crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_28( msub(c0x, c1y, c0y, c1x) * reciprocal);
         1
     } else {
         if out != matrix {
             write_f32(out, c0x);
-            write_f32(out + 4, c0y);
-            write_f32(out + 8, c0z);
-            write_f32(out + 0x10, c1x);
-            write_f32(out + 0x14, c1y);
-            write_f32(out + 0x18, c1z);
-            write_f32(out + 0x20, c2x);
-            write_f32(out + 0x24, c2y);
-            write_f32(out + 0x28, c2z);
-            write_f32(out + 0x0c, 0.0);
-            write_f32(out + 0x1c, 0.0);
-            write_f32(out + 0x2c, 0.0);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_4( c0y);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_8( c0z);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_10( c1x);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_14( c1y);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_18( c1z);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_20( c2x);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_24( c2y);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_28( c2z);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_c( 0.0);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_1c( 0.0);
+            crate::game::layouts::RecNw4rG3dDetailCalcViewTexMtxOut::at(out as usize).set_unk_2c( 0.0);
         }
         0
     }
@@ -24014,17 +24014,17 @@ pub unsafe fn nw4r_g3d_detail_calc_inv_world_mtx(out: usize, matrix: usize) -> u
             crate::platform::fnmadds(c as f64, tz as f64, xy as f64)
         };
         write_f32(out, inv_00);
-        write_f32(out + 4, inv_10);
-        write_f32(out + 8, inv_20);
-        write_f32(out + 0x10, inv_01);
-        write_f32(out + 0x14, inv_11);
-        write_f32(out + 0x18, inv_21);
-        write_f32(out + 0x20, inv_02);
-        write_f32(out + 0x24, inv_12);
-        write_f32(out + 0x28, inv_22);
-        write_f32(out + 0x0c, translate(inv_00, inv_10, inv_20));
-        write_f32(out + 0x1c, translate(inv_01, inv_11, inv_21));
-        write_f32(out + 0x2c, translate(inv_02, inv_12, inv_22));
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_4( inv_10);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_8( inv_20);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_10( inv_01);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_14( inv_11);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_18( inv_21);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_20( inv_02);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_24( inv_12);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_28( inv_22);
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_c( translate(inv_00, inv_10, inv_20));
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_1c( translate(inv_01, inv_11, inv_21));
+        crate::game::layouts::RecNw4rG3dDetailCalcInvWorldMtxOut::at(out as usize).set_unk_2c( translate(inv_02, inv_12, inv_22));
         1
     } else {
         0
@@ -24573,7 +24573,7 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y2(out: usi
     let det = crate::platform::fmadds(c2x as f64, cofactor_20 as f64, partial as f64);
     let epsilon = read_f32(sda(W100_DET_EPSILON_SMALL));
     let zero = cofactor_00 - cofactor_00;
-    write_f32(out + 8, zero);
+    crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY2Out::at(out as usize).set_unk_8( zero);
     if epsilon <= det.abs() {
         let estimate = 1.0f32 / det;
         let reciprocal = crate::platform::fnmsubs(estimate as f64, (det * estimate) as f64, (estimate + estimate) as f64);
@@ -24586,10 +24586,10 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y2(out: usi
             crate::platform::fmadds(read_f32(r + 8) as f64, cofactor_12 as f64, p)
         };
         write_f32(out, row(rows));
-        write_f32(out + 4, row(rows + 0x10));
+        crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY2Out::at(out as usize).set_unk_4( row(rows + 0x10));
     } else {
         write_f32(out, zero);
-        write_f32(out + 4, cofactor_01 - cofactor_01);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY2Out::at(out as usize).set_unk_4( cofactor_01 - cofactor_01);
     }
 }
 
@@ -24649,7 +24649,7 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y3(out: usi
     let det = crate::platform::fmadds(c2x as f64, cofactor_20 as f64, partial as f64);
     let epsilon = read_f32(sda(W100_DET_EPSILON_SMALL));
     let zero = cofactor_00 - cofactor_00;
-    write_f32(out + 8, zero);
+    crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY3Out::at(out as usize).set_unk_8( zero);
     if epsilon <= det.abs() {
         let estimate = 1.0f32 / det;
         let reciprocal = crate::platform::fnmsubs(estimate as f64, (det * estimate) as f64, (estimate + estimate) as f64);
@@ -24672,11 +24672,11 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y3(out: usi
         );
         let third = crate::platform::fmadds(read_f32(rows + Mtx34::OFFSET_M22) as f64, cofactor_12, sum as f64);
         write_f32(out, first);
-        write_f32(out + 4, second);
-        write_f32(out + 8, third);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY3Out::at(out as usize).set_unk_4( second);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY3Out::at(out as usize).set_unk_8( third);
     } else {
         write_f32(out, zero);
-        write_f32(out + 4, cofactor_01 - cofactor_01);
+        crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppGetModelLocalAxisY3Out::at(out as usize).set_unk_4( cofactor_01 - cofactor_01);
     }
 }
 
@@ -24884,8 +24884,8 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_calc_billboard_persp_std(out: us
     index: u32,) {
     let _ = (raw_0x0c, raw_0x10);
     let limit = read_f32(sda2(W100_SEPARATION_LIMIT));
-    let mut axis = crate::platform::GuestLocal::new( [-read_f32(out + 0x0c), -read_f32(out + 0x1c), -read_f32(out + 0x2c), ]);
-    let row = crate::platform::GuestLocal::new( [read_f32(out + 4), read_f32(out + 0x14), read_f32(out + 0x24), ]);
+    let mut axis = crate::platform::GuestLocal::new( [-crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).unk_c(), -crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).unk_1c(), -crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).unk_2c(), ]);
+    let row = crate::platform::GuestLocal::new( [crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).unk_4(), crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).unk_14(), crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).unk_24(), ]);
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut written = false;
@@ -24905,14 +24905,14 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_calc_billboard_persp_std(out: us
                 (length, length, length)
             };
             write_f32(out, first[0] * scale_first);
-            write_f32(out + 4, second[0] * scale_second);
-            write_f32(out + 8, axis[0] * scale_axis);
-            write_f32(out + 0x10, first[1] * scale_first);
-            write_f32(out + 0x14, second[1] * scale_second);
-            write_f32(out + 0x18, axis[1] * scale_axis);
-            write_f32(out + 0x20, first[2] * scale_first);
-            write_f32(out + 0x24, second[2] * scale_second);
-            write_f32(out + 0x28, axis[2] * scale_axis);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_4( second[0] * scale_second);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_8( axis[0] * scale_axis);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_10( first[1] * scale_first);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_14( second[1] * scale_second);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_18( axis[1] * scale_axis);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_20( first[2] * scale_first);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_24( second[2] * scale_second);
+            crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdOut::at(out as usize).set_unk_28( axis[2] * scale_axis);
             written = true;
         }
     }
@@ -25075,8 +25075,8 @@ const W101_TWO52: isize = -0x4968;
 /// Both addresses must be readable/writable for `0xC` bytes.
 #[inline]unsafe fn wave101_copy12(dst: usize, src: usize) {
     write_u32(dst, read_u32(src));
-    write_u32(dst + 4, read_u32(src + 4));
-    write_u32(dst + 8, read_u32(src + 8));
+    crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdDst::at(dst as usize).set_unk_4( crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdSrc::at(src as usize).unk_4());
+    crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdDst::at(dst as usize).set_unk_8( crate::game::layouts::RecNw4rG3dUnnamedG3dCalcviewCppCalcBillboardPerspStdSrc::at(src as usize).unk_8());
 }
 
 /// Exchanges two three-word records.
@@ -30927,7 +30927,7 @@ pub unsafe fn nw4r_g3d_res_anm_light_get_anm_result(t: f64, _arg0: u32, _arg1: u
     }
     let floor = crate::platform::guest_fn!(0x802e_8084usize, fn(f64) -> f64);
     let mut mask = flags & 0x3f;
-    write_u32(out + 4, mask);
+    crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_4( mask);
     if flags & 0x0080_0000 == 0 {
         let frame = floor(clamped) as i32;
         let table = NW4RResAnmScn::at(context).unk_20() as usize;
@@ -30935,38 +30935,38 @@ pub unsafe fn nw4r_g3d_res_anm_light_get_anm_result(t: f64, _arg0: u32, _arg1: u
         let word = read_u32(context + table + index + 0x20);
         if word & (0x8000_0000u32 >> (frame as u32 & 0x1f)) != 0 {
             mask |= 4;
-            write_u32(out + 4, mask);
+            crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_4( mask);
         }
     }
-    if read_u32(out + 4) & 4 == 0 {
+    if crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).unk_4() & 4 == 0 {
         return;
     }
-    write_f32(out + 8, w104_track(flags, 0x0008_0000, context, 0x24, t) as f32);
-    write_f32(out + 0xc, w104_track(flags, 0x0010_0000, context, 0x28, t) as f32);
-    write_f32(out + 0x10, w104_track(flags, 0x0020_0000, context, 0x2c, t) as f32);
-    write_u32(out + 0x20, w104_colour(flags, 0x0040_0000, context, 0x30, clamped));
+    crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_8( w104_track(flags, 0x0008_0000, context, 0x24, t) as f32);
+    crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_c( w104_track(flags, 0x0010_0000, context, 0x28, t) as f32);
+    crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_10( w104_track(flags, 0x0020_0000, context, 0x2c, t) as f32);
+    crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_20( w104_colour(flags, 0x0040_0000, context, 0x30, clamped));
     let variant = flags & 3;
     let colour = (flags >> 3) & 1;
     let has_extra = !(variant == 0 && colour == 0);
     if has_extra {
-        write_f32(out + 0x14, w104_track(flags, 0x0100_0000, context, 0x34, t) as f32);
-        write_f32(out + 0x18, w104_track(flags, 0x0200_0000, context, 0x38, t) as f32);
-        write_f32(out + 0x1c, w104_track(flags, 0x0400_0000, context, 0x3c, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_14( w104_track(flags, 0x0100_0000, context, 0x34, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_18( w104_track(flags, 0x0200_0000, context, 0x38, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_1c( w104_track(flags, 0x0400_0000, context, 0x3c, t) as f32);
     }
     if variant == 0 {
-        write_u32(out + 0x24, read_u32(context + NW4RResAnmScn::OFFSET_UNK_40));
-        write_f32(out + 0x28, w104_track(flags, 0x1000_0000, context, 0x44, t) as f32);
-        write_f32(out + 0x2c, w104_track(flags, 0x2000_0000, context, 0x48, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_24( read_u32(context + NW4RResAnmScn::OFFSET_UNK_40));
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_28( w104_track(flags, 0x1000_0000, context, 0x44, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_2c( w104_track(flags, 0x2000_0000, context, 0x48, t) as f32);
     } else if variant == 2 {
-        write_u32(out + 0x24, read_u32(context + NW4RResAnmScn::OFFSET_UNK_40));
-        write_u32(out + 0x30, NW4RResAnmScn::at(context).unk_4c());
-        write_f32(out + 0x34, w104_track(flags, 0x0800_0000, context, 0x50, t) as f32);
-        write_f32(out + 0x28, w104_track(flags, 0x1000_0000, context, 0x44, t) as f32);
-        write_f32(out + 0x2c, w104_track(flags, 0x2000_0000, context, 0x48, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_24( read_u32(context + NW4RResAnmScn::OFFSET_UNK_40));
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_30( NW4RResAnmScn::at(context).unk_4c());
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_34( w104_track(flags, 0x0800_0000, context, 0x50, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_28( w104_track(flags, 0x1000_0000, context, 0x44, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_2c( w104_track(flags, 0x2000_0000, context, 0x48, t) as f32);
     }
     if colour != 0 {
-        write_u32(out + 0x38, w104_colour(flags, 0x4000_0000, context, 0x54, clamped));
-        write_f32(out + 0x3c, w104_track(flags, 0x8000_0000, context, 0x58, t) as f32);
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_38( w104_colour(flags, 0x4000_0000, context, 0x54, clamped));
+        crate::game::layouts::RecNw4rG3dResAnmLightGetAnmResultOut::at(out as usize).set_unk_3c( w104_track(flags, 0x8000_0000, context, 0x58, t) as f32);
         write_u32(out, NW4RResAnmScn::at(context).unk_14());
     }
 }
@@ -31891,9 +31891,9 @@ pub unsafe fn nw4r_g3d_detail_scn_dependent_mtx_func_environment_mapping(out: us
             write_u16(WAVE96_MATRIX_LATCH, latch | 1);
         }
         call3(0x801c_0540, slot as u32, WAVE96_MATRIX_SCRATCH as u32, out as u32);
-        write_u32(out + 0xc, zero_word);
-        write_u32(out + 0x1c, zero_word);
-        write_u32(out + 0x2c, zero_word);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_c( zero_word);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_1c( zero_word);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_2c( zero_word);
         call3(0x801c_0540, slot_last as u32, out as u32, out as u32);
         return;
     }
@@ -31944,18 +31944,18 @@ pub unsafe fn nw4r_g3d_detail_scn_dependent_mtx_func_environment_mapping(out: us
         call2(0x801c_1470, first_ptr as u32, first_ptr as u32);
         call3(0x801c_1530, first_ptr as u32, axis_ptr as u32, second_ptr as u32);
         write_f32(out, first[0]);
-        write_f32(out + 4, first[1]);
-        write_f32(out + 8, first[2]);
-        write_f32(out + 0x10, second[0]);
-        write_f32(out + 0x14, second[1]);
-        write_f32(out + 0x18, second[2]);
-        write_f32(out + 0x20, -axis[0]);
-        write_f32(out + 0x24, -axis[1]);
-        write_f32(out + 0x28, -axis[2]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_4( first[1]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_8( first[2]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_10( second[0]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_14( second[1]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_18( second[2]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_20( -axis[0]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_24( -axis[1]);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_28( -axis[2]);
         call3(0x801c_0540, out as u32, WAVE96_MATRIX_SCRATCH as u32, out as u32);
-        write_u32(out + 0xc, zero_word);
-        write_u32(out + 0x1c, zero_word);
-        write_u32(out + 0x2c, zero_word);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_c( zero_word);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_1c( zero_word);
+        crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentMappingOut::at(out as usize).set_unk_2c( zero_word);
         call3(0x801c_0540, W104_ANGLE_BASIS as u32, out as u32, out as u32);
         return;
     }
@@ -32078,18 +32078,18 @@ pub unsafe fn nw4r_g3d_detail_scn_dependent_mtx_func_environment_specular_mappin
     call2(0x801c_1470, cross_ptr as u32, cross_ptr as u32);
     call3(0x801c_1530, axis_ptr as u32, cross_ptr as u32, second_ptr as u32);
     write_f32(out, cross[0]);
-    write_f32(out + 4, cross[1]);
-    write_f32(out + 8, cross[2]);
-    write_f32(out + 0x10, second[0]);
-    write_f32(out + 0x14, second[1]);
-    write_f32(out + 0x18, second[2]);
-    write_f32(out + 0x20, axis[0]);
-    write_f32(out + 0x24, axis[1]);
-    write_f32(out + 0x28, axis[2]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_4( cross[1]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_8( cross[2]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_10( second[0]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_14( second[1]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_18( second[2]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_20( axis[0]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_24( axis[1]);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_28( axis[2]);
     call3(0x801c_0540, out as u32, WAVE96_MATRIX_SCRATCH as u32, out as u32);
-    write_u32(out + 0xc, zero_word);
-    write_u32(out + 0x1c, zero_word);
-    write_u32(out + 0x2c, zero_word);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_c( zero_word);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_1c( zero_word);
+    crate::game::layouts::RecNw4rG3dDetailScnDependentMtxFuncEnvironmentSpecularMappingOut::at(out as usize).set_unk_2c( zero_word);
     call3(0x801c_0540, slot_last as u32, out as u32, out as u32);
 }
 
@@ -32626,7 +32626,7 @@ pub unsafe fn void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0(begin: u
 unsafe fn wave107_copy19(dst: usize, src: usize) {
     let mut offset = 0usize;
     while offset < 0x4c {
-        write_u32(dst + offset, read_u32(src + offset));
+        crate::game::layouts::RecWave107Copy19Dst::at(dst as usize).set_unk_0(offset, crate::game::layouts::RecWave107Copy19Src::at(src as usize).unk_0(offset));
         offset += 4;
     }
 }
@@ -32936,7 +32936,7 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
             let out = current + target * W107_MATRIX_STRIDE;
             let mut element = 0usize;
             while element < 12 {
-                write_f32(out + element * 4, acc[element]);
+                crate::game::layouts::RecNw4rG3dCalcSkinningOut::at(out as usize).set_unk_0(element, acc[element]);
                 element += 1;
             }
         } else {
@@ -33875,9 +33875,9 @@ pub unsafe fn nw4r_g3d_calc_view(composed: usize, normals: usize, matrices: usiz
             } else {
                 if out != 0 {
                     call2(0x801c_0500, source as u32, output as u32);
-                    write_f32(output + 0x0c, fill);
-                    write_f32(output + 0x1c, fill);
-                    write_f32(output + 0x2c, fill);
+                    crate::game::layouts::RecNw4rG3dCalcViewOutput::at(output as usize).set_unk_c( fill);
+                    crate::game::layouts::RecNw4rG3dCalcViewOutput::at(output as usize).set_unk_1c( fill);
+                    crate::game::layouts::RecNw4rG3dCalcViewOutput::at(output as usize).set_unk_2c( fill);
                 }
                 call2(0x8023_80d0, normal as u32, source as u32);
             }
@@ -35421,8 +35421,8 @@ unsafe fn w116_blend_vertex12(dst: usize, count: usize, sources: &mut [(usize, f
             source += 1;
         }
         write_f32(out, x);
-        write_f32(out + 4, y);
-        write_f32(out + 8, z);
+        crate::game::layouts::RecW116BlendVertex12Out::at(out as usize).set_unk_4( y);
+        crate::game::layouts::RecW116BlendVertex12Out::at(out as usize).set_unk_8( z);
         out = out.wrapping_add(12);
         vertex += 1;
     }
@@ -35462,9 +35462,9 @@ unsafe fn w116_blend_bytes4(dst: usize, count: usize, sources: &mut [(usize, f32
         // The GQR2 store is an unsigned 8-bit conversion; `as u8` keeps the
         // target's saturating conversion for the 0..=255 range.
         write_u8(out, a as u8);
-        write_u8(out + 1, b as u8);
-        write_u8(out + 2, c as u8);
-        write_u8(out + 3, d as u8);
+        crate::game::layouts::RecW116BlendBytes4Out::at(out as usize).set_unk_1( b as u8);
+        crate::game::layouts::RecW116BlendBytes4Out::at(out as usize).set_unk_2( c as u8);
+        crate::game::layouts::RecW116BlendBytes4Out::at(out as usize).set_unk_3( d as u8);
         out = out.wrapping_add(4);
         vertex += 1;
     }
@@ -36087,9 +36087,9 @@ pub unsafe fn blend_child_matrices_80248330(object: usize, out: usize, index: u3
     let reciprocal = crate::platform::fnmsubs(weight_sum as f64, (estimate * estimate) as f64, (estimate + estimate) as f64);
 
     write_u32(out, 0xffff_ffff);
-    write_f32(out + 0x04, zero);
-    write_f32(out + 0x08, zero);
-    write_f32(out + 0x0c, zero);
+    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_4( zero);
+    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_8( zero);
+    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_c( zero);
     call1(0x8023_8110, (out + 0x1c) as u32);
 
     // Saved first-child matrix (`sp + 0x38`) and the running blend matrix
@@ -36130,20 +36130,20 @@ pub unsafe fn blend_child_matrices_80248330(object: usize, out: usize, index: u3
                     }
                 } else if flags & 0x08 == 0 {
                     let n0 = G3dProcContainer::at(node).unk_4();
-                    let o0 = read_f32(out + 0x04);
-                    let o2 = read_f32(out + 0x0c);
-                    write_f32(out + 0x04, o0 + n0 * normalized);
+                    let o0 = crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_4();
+                    let o2 = crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_c();
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_4( o0 + n0 * normalized);
                     let n1 = G3dProcContainer::at(node).unk_8();
-                    write_f32(out + 0x08, read_f32(out + 0x08) + n1 * normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_8( crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_8() + n1 * normalized);
                     let n2 = G3dProcContainer::at(node).unk_c();
-                    write_f32(out + 0x0c, o2 + n2 * normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_c( o2 + n2 * normalized);
                 } else {
-                    let o0 = read_f32(out + 0x04);
-                    let o1 = read_f32(out + 0x08);
-                    let o2 = read_f32(out + 0x0c);
-                    write_f32(out + 0x04, o0 + normalized);
-                    write_f32(out + 0x08, o1 + normalized);
-                    write_f32(out + 0x0c, o2 + normalized);
+                    let o0 = crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_4();
+                    let o1 = crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_8();
+                    let o2 = crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_c();
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_4( o0 + normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_8( o1 + normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_c( o2 + normalized);
                 }
 
                 if matrix_flags != 0 {
@@ -36179,36 +36179,36 @@ pub unsafe fn blend_child_matrices_80248330(object: usize, out: usize, index: u3
                             saved[7] = G3dProcContainer::at(node).unk_40();
                             saved[8] = G3dProcContainer::at(node).unk_44();
                         }
-                        write_f32(out + 0x1c,
-                            read_f32(out + 0x1c) + G3dProcContainer::at(node).unk_1c() * normalized);
-                        write_f32(out + 0x20,
-                            read_f32(out + 0x20) + G3dProcContainer::at(node).unk_20() * normalized);
-                        write_f32(out + 0x24,
-                            read_f32(out + 0x24) + G3dProcContainer::at(node).unk_24() * normalized);
-                        write_f32(out + 0x2c,
-                            read_f32(out + 0x2c) + G3dProcContainer::at(node).unk_2c() * normalized);
-                        write_f32(out + 0x30,
-                            read_f32(out + 0x30) + G3dProcContainer::at(node).unk_30() * normalized);
-                        write_f32(out + 0x34,
-                            read_f32(out + 0x34) + G3dProcContainer::at(node).unk_34() * normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_1c(
+                            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_1c() + G3dProcContainer::at(node).unk_1c() * normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_20(
+                            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_20() + G3dProcContainer::at(node).unk_20() * normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_24(
+                            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_24() + G3dProcContainer::at(node).unk_24() * normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_2c(
+                            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_2c() + G3dProcContainer::at(node).unk_2c() * normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_30(
+                            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_30() + G3dProcContainer::at(node).unk_30() * normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_34(
+                            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_34() + G3dProcContainer::at(node).unk_34() * normalized);
                     } else {
                         if order == 0 {
                             call1(0x8023_80a0, saved.as_mut_ptr() as u32);
                         }
-                        write_f32(out + 0x1c, read_f32(out + 0x1c) + normalized);
-                        write_f32(out + 0x30, read_f32(out + 0x30) + normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_1c( crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_1c() + normalized);
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_30( crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_30() + normalized);
                     }
                 }
                 // Shared tail at `0x8024875C`: both the matrix path and the
                 // row-accumulation path reach the translation blend and the
                 // flag mask.
                 if flags & 0x40 == 0 {
-                    write_f32(out + 0x28,
-                        read_f32(out + 0x28) + G3dProcContainer::at(node).unk_28() * normalized);
-                    write_f32(out + 0x38,
-                        read_f32(out + 0x38) + G3dProcContainer::at(node).unk_38() * normalized);
-                    write_f32(out + 0x48,
-                        read_f32(out + 0x48) + G3dProcContainer::at(node).unk_48() * normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_28(
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_28() + G3dProcContainer::at(node).unk_28() * normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_38(
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_38() + G3dProcContainer::at(node).unk_38() * normalized);
+                    crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_48(
+                        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_48() + G3dProcContainer::at(node).unk_48() * normalized);
                 }
                 write_u32(out, read_u32(out) & flags);
             }
@@ -36218,21 +36218,21 @@ pub unsafe fn blend_child_matrices_80248330(object: usize, out: usize, index: u3
 
     if scale_flags != 0 {
         let exp2 = crate::platform::guest_fn!(0x8023_7a60usize, fn(f64) -> f64);
-        write_f32(out + 0x04, exp2(axis0 as f64) as f32);
-        write_f32(out + 0x08, exp2(axis1 as f64) as f32);
-        write_f32(out + 0x0c, exp2(axis2 as f64) as f32);
+        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_4( exp2(axis0 as f64) as f32);
+        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_8( exp2(axis1 as f64) as f32);
+        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_c( exp2(axis2 as f64) as f32);
     }
 
     if matrix_flags != 0 {
         let third = [
-            read_f32(out + 0x28),
-            read_f32(out + 0x38),
-            read_f32(out + 0x48),
+            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_28(),
+            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_38(),
+            crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).unk_48(),
         ];
         call2(0x801c_0cf0, (out + 0x1c) as u32, blended.as_ptr() as u32);
-        write_f32(out + 0x28, third[0]);
-        write_f32(out + 0x38, third[1]);
-        write_f32(out + 0x48, third[2]);
+        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_28( third[0]);
+        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_38( third[1]);
+        crate::game::layouts::RecBlendChildMatrices80248330Out::at(out as usize).set_unk_48( third[2]);
     } else {
         let row0 = (out + 0x1c) as u32;
         let row1 = (out + 0x2c) as u32;
@@ -36265,15 +36265,15 @@ pub unsafe fn blend_child_matrices_80248330(object: usize, out: usize, index: u3
 /// # Safety
 /// `out` must be writable at the nine row offsets.
 unsafe fn c273_restore_matrix(out: usize, saved: &[f32; 9]) {
-    write_f32(out + 0x1c, saved[0]);
-    write_f32(out + 0x20, saved[1]);
-    write_f32(out + 0x24, saved[2]);
-    write_f32(out + 0x2c, saved[3]);
-    write_f32(out + 0x30, saved[4]);
-    write_f32(out + 0x34, saved[5]);
-    write_f32(out + 0x3c, saved[6]);
-    write_f32(out + 0x40, saved[7]);
-    write_f32(out + 0x44, saved[8]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_1c( saved[0]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_20( saved[1]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_24( saved[2]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_2c( saved[3]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_30( saved[4]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_34( saved[5]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_3c( saved[6]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_40( saved[7]);
+    crate::game::layouts::RecC273RestoreMatrixOut::at(out as usize).set_unk_44( saved[8]);
 }
 
 /// Replaces child `index` with `child` and returns the old one.
@@ -37918,7 +37918,7 @@ pub unsafe fn find_last_child_result_80245440(object: usize, out: usize, index: 
         child_index -= 1;
     }
     write_u8(out, 0);
-    write_u8(out + 1, 0);
+    crate::game::layouts::RecFindLastChildResult80245440Out::at(out as usize).set_unk_1( 0);
     out
 }
 
@@ -38651,7 +38651,7 @@ pub unsafe fn find_last_child_result_80246a40(object: usize, out: usize, index: 
         child_index -= 1;
     }
     write_u32(out, 0);
-    write_u32(out + 4, 0);
+    crate::game::layouts::RecFindLastChildResult80246a40Out::at(out as usize).set_unk_4( 0);
     out
 }
 
@@ -41424,7 +41424,7 @@ unsafe fn w290_entry(object: usize, out: usize, index: u32, stride: usize, fill:
     if cell & 0xc000 != 0 {
         let mut byte = 0usize;
         while byte < fill {
-            write_u8(out + byte, 0);
+            crate::game::layouts::RecW290EntryOut::at(out as usize).set_unk_0(byte, 0);
             byte += 1;
         }
         return out;

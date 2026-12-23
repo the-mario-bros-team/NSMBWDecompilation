@@ -13809,7 +13809,7 @@ pub unsafe fn axvpb_init() {
         GlobalJasVoiceDspTableElem168::at(dsp).set_unk_6c(0);
         GlobalJasVoiceDspTableElem168::at(dsp).set_unk_1c(0x18A8_0024);
         for offset in [0x0E2usize, 0x0EA, 0x0FE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A] {
-            write_u16(dsp + offset, 0);
+            crate::game::layouts::GlobalJasVoiceDspTableElem168::at(dsp as usize).set_unk_0(offset, 0);
         }
 
         if index == count - 1 {
@@ -14628,7 +14628,7 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
             let input = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset;
 
             let out_base = AXFXChorusExp::at(s).unk_0_x4(channel) as usize;
-            write_f32(out_base + out_index as usize * 4, input as f32 + fir * env);
+            crate::game::layouts::RecAxfxChorusExpCallbackOutBase::at(out_base as usize).set_unk_0(out_index as usize, input as f32 + fir * env);
 
             write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
             main_in[channel] += 4;
@@ -14789,7 +14789,7 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
             let input = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset;
 
             let out_base = AXFXChorusExpDpl2::at(s).unk_0_x4(channel) as usize;
-            write_f32(out_base + out_index as usize * 4, input as f32 + fir * env);
+            crate::game::layouts::RecAxfxChorusExpCallbackDpl2OutBase::at(out_base as usize).set_unk_0(out_index as usize, input as f32 + fir * env);
 
             write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
             main_in[channel] += 4;
@@ -15637,21 +15637,18 @@ pub unsafe fn os_get_ios_rev(out: usize) {
     let second = read_u32(RTC_COUNTER_B);
 
     write_u8(out, (first >> 24) as u8);
-    write_u8(out + 1, (first >> 16) as u8);
-    write_u8(out + 2, (first >> 8) as u8);
-    write_u8(out + 3, first as u8);
+    crate::game::layouts::RecOsGetIosRevOut::at(out as usize).set_unk_1( (first >> 16) as u8);
+    crate::game::layouts::RecOsGetIosRevOut::at(out as usize).set_unk_2( (first >> 8) as u8);
+    crate::game::layouts::RecOsGetIosRevOut::at(out as usize).set_unk_3( first as u8);
 
     // The three BCD bytes of the second word are decoded in place.
-    write_u8(
-        out + 4,
+    crate::game::layouts::RecOsGetIosRevOut::at(out as usize).set_unk_4(
         (((second >> 20) & 0xF) * 10 + ((second >> 16) & 0xF)) as u8,
     );
-    write_u8(
-        out + 5,
+    crate::game::layouts::RecOsGetIosRevOut::at(out as usize).set_unk_5(
         (((second >> 12) & 0xF) * 10 + ((second >> 8) & 0xF)) as u8,
     );
-    write_u16(
-        out + 6,
+    crate::game::layouts::RecOsGetIosRevOut::at(out as usize).set_unk_6(
         ((((second >> 4) & 0xF) * 10 + (second & 0xF)) + 2000) as u16,
     );
 }
@@ -16435,7 +16432,7 @@ pub unsafe fn utf16_to_arg(destination: usize, source: usize) -> u32 {
     let mut src = source;
 
     loop {
-        if read_u8(src) == 0 && read_u8(src + 1) == 0 {
+        if read_u8(src) == 0 && crate::game::layouts::RecUtf16ToArgSrc::at(src as usize).unk_1() == 0 {
             write_u8(dst, 0);
             return 1;
         }
@@ -16445,20 +16442,20 @@ pub unsafe fn utf16_to_arg(destination: usize, source: usize) -> u32 {
 
             let high = ((byte & 0xF0) >> 4) as u32;
             if high < 10 {
-                write_u8(dst + unit * 2, b'0' + high as u8);
+                crate::game::layouts::RecUtf16ToArgDst::at(dst as usize).set_unk_0(unit, b'0' + high as u8);
             } else if high > 15 {
                 return 0;
             } else {
-                write_u8(dst + unit * 2, high as u8 + 0x57);
+                crate::game::layouts::RecUtf16ToArgDst::at(dst as usize).set_unk_0(unit, high as u8 + 0x57);
             }
 
             let low = (byte & 0x0F) as u32;
             if low < 10 {
-                write_u8(dst + unit * 2 + 1, b'0' + low as u8);
+                crate::game::layouts::RecUtf16ToArgDst::at(dst as usize).set_unk_1(unit, b'0' + low as u8);
             } else if low > 15 {
                 return 0;
             } else {
-                write_u8(dst + unit * 2 + 1, low as u8 + 0x57);
+                crate::game::layouts::RecUtf16ToArgDst::at(dst as usize).set_unk_1(unit, low as u8 + 0x57);
             }
         }
 
@@ -18954,7 +18951,7 @@ pub unsafe fn os_dump_context(context: usize) {
             STR_CONTEXT_STACK_LINE,
             frame,
             read_u32(frame as usize),
-            read_u32(frame as usize + 4),
+            crate::game::layouts::RecOsDumpContextFrame::at(frame as usize).unk_4(),
         );
         frame = read_u32(frame as usize);
         depth += 1;
@@ -21489,9 +21486,9 @@ pub unsafe fn axfx_reverb_hi_exp_callback(planes: u32, state: u32) {
 
             let out_plane = AXFXReverbHiExp::at(s).unk_c8_x4(channel) as usize;
             let out_index = AXFXReverbHiExp::at(s).unk_d4_x4(channel) as usize;
-            let out_previous = read_f32(out_plane + out_index * 4);
+            let out_previous = crate::game::layouts::RecAxfxReverbHiExpCallbackOutPlane::at(out_plane as usize).unk_0(out_index);
             let out_value = envelope + out_previous * feedback;
-            write_f32(out_plane + out_index * 4, out_value);
+            crate::game::layouts::RecAxfxReverbHiExpCallbackOutPlane::at(out_plane as usize).set_unk_0(out_index, out_value);
 
             let next = out_index.wrapping_add(1);
             if AXFXReverbHiExp::at(s).unk_e0_x4(channel) as usize <= next {
@@ -21693,9 +21690,9 @@ pub unsafe fn axfx_reverb_hi_exp_callback_dpl2(planes: u32, state: u32) {
 
             let out_plane = AXFXReverbHiExpDpl2::at(s).unk_e4_x4(channel) as usize;
             let out_index = AXFXReverbHiExpDpl2::at(s).unk_f4_x4(channel) as usize;
-            let out_previous = read_f32(out_plane + out_index * 4);
+            let out_previous = crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2OutPlane::at(out_plane as usize).unk_0(out_index);
             let out_value = envelope + out_previous * feedback;
-            write_f32(out_plane + out_index * 4, out_value);
+            crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2OutPlane::at(out_plane as usize).set_unk_0(out_index, out_value);
 
             let next = out_index.wrapping_add(1);
             if AXFXReverbHiExpDpl2::at(s).unk_104_x4(channel) as usize <= next {
@@ -25838,7 +25835,7 @@ pub unsafe fn os_boot_dol_simple(
                 OS_EXEC_BANNER_BUF as u32,
                 0,
                 read_u32(boot_info.as_ptr() as usize),
-                read_u32(boot_info.as_ptr() as usize + 4),
+                crate::game::layouts::RecOsBootDolSimpleAsPtr::at(boot_info.as_ptr() as usize).unk_4(),
             );
         }
     }
