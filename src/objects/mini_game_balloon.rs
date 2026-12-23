@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaMiniGameBalloon, FBase};
 
 
 /// Advances the mirror sub-object and raises one of two state events.
@@ -197,9 +198,9 @@ pub unsafe fn fn_806f64b0(this: usize) {
         crate::platform::rel(0x8080_1BC4u32), // observed: "MG_balloon"
         crate::platform::rel(0x8080_1BACu32), // observed: "g3d/MG_balloon.brres"
     );
-    platform::write_u32(this + 0x57C, holder);
+    DaMiniGameBalloon::at(this).set_unk_57c(holder);
 
-    let model = abi_call2!(0x8023_9E30, this + 0x57C, crate::platform::rel(0x8080_1BC4u32));
+    let model = abi_call2!(0x8023_9E30, this + DaMiniGameBalloon::OFFSET_UNK_57C, crate::platform::rel(0x8080_1BC4u32));
     // observed: r1+0x08..r1+0x20 are adjacent words that the callees see
     // through overlapping pointers.
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 7]); // 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20
@@ -216,12 +217,12 @@ pub unsafe fn fn_806f64b0(this: usize) {
     abi_call1!(0x8006_4BF0, this + 0x580);
 
     // observed: `rlwinm r0,r0,28,31,31` keeps bit 4 of the word at +0x04.
-    let clip: u32 = if (platform::read_u32(this + 4) >> 4) & 1 == 1 {
+    let clip: u32 = if (FBase::at(this).params() >> 4) & 1 == 1 {
         crate::platform::rel(0x8080_1BD8) // observed: "wait_2"
     } else {
         crate::platform::rel(0x8080_1BD0) // observed: "wait"
     };
-    let animation = abi_call2!(0x8023_A0B0, this + 0x57C, clip);
+    let animation = abi_call2!(0x8023_A0B0, this + DaMiniGameBalloon::OFFSET_UNK_57C, clip);
     scratch[5] = model;
     scratch[4] = animation;
     abi_call5!(
@@ -252,8 +253,8 @@ pub unsafe fn fn_806f64b0(this: usize) {
         (this + 0x5C0) as u32,
     );
 
-    let second = abi_call2!(0x8023_A200, this + 0x57C, crate::platform::rel(0x8080_1BC4u32));
-    platform::write_u32(this + 0x52C, second);
+    let second = abi_call2!(0x8023_A200, this + DaMiniGameBalloon::OFFSET_UNK_57C, crate::platform::rel(0x8080_1BC4u32));
+    DaMiniGameBalloon::at(this).set_unk_52c(second);
     scratch[2] = model;
     scratch[1] = second;
     abi_call6!(
@@ -265,7 +266,7 @@ pub unsafe fn fn_806f64b0(this: usize) {
         0,
         1,
     );
-    scratch[0] = platform::read_u32(this + 0x52C);
+    scratch[0] = DaMiniGameBalloon::at(this).unk_52c();
     abi_call5!(
         0x8016_6BD0,
         this + 0x530,
@@ -278,7 +279,7 @@ pub unsafe fn fn_806f64b0(this: usize) {
 
     // observed: `lwz r4,0x524` + `xoris r0,r4,0x8000` + the magic at
     // 0x807CC230, so the signed word at +0x524 becomes the blend value.
-    let raw = platform::read_i32(this + 0x524) as u32 ^ 0x8000_0000;
+    let raw = DaMiniGameBalloon::at(this).unk_524() as u32 ^ 0x8000_0000;
     let blend =
         (f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_C230))) as f32;
     call_f32_u32x2(0x8016_6EF0, blend, (this + 0x530) as u32, 0);
