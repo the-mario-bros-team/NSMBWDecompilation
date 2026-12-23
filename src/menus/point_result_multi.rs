@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DPointResultMulti};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dPointResultDateFileFree_c` object in place.
@@ -37,26 +39,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dPointResultDateFileFree_c` table and vtable family.
 pub unsafe fn fn_8063b370(actor: usize) -> usize {
+    let point_result_multi = DPointResultMulti::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_0580));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_0600));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_0630));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_0648));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DPointResultMulti::OFFSET_VPTR, crate::platform::rel(0x807E_0580));
+    abi_call1!(0x800C_8950, actor + DPointResultMulti::OFFSET_LAYOUT);
+    platform::write_u32(point_result_multi.state_mgr_addr() as usize, crate::platform::rel(0x807E_0600));
+    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_0630));
+    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_0648));
+    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DPointResultMulti::OFFSET_STATE_MGR + 0x18,
+        actor + DPointResultMulti::OFFSET_STATE_MGR + 0x4,
+        actor + DPointResultMulti::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_6FA0u32)
     );
-    platform::write_u8(actor + 0x91C, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_05D0));
+    point_result_multi.set_unk_91c(0);
+    platform::write_u32(point_result_multi.state_mgr_addr() as usize, crate::platform::rel(0x807E_05D0));
     actor
 }
 
@@ -100,23 +103,24 @@ pub unsafe fn fn_8063b370(actor: usize) -> usize {
 /// export; the archive name at `0x807E0538` is truncated by Ghidra's symbol
 /// printer, not by this translation.
 pub unsafe fn fn_8063b680(screen: usize) -> u32 {
-    if platform::read_u8(screen + 0x91C) != 0 {
+    let point_result_multi = DPointResultMulti::at(screen);
+    if point_result_multi.unk_91c() != 0 {
         return 1;
     }
-    if abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807E_0538u32), 0) == 0 {
+    if abi_call3!(0x800C_8CB0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0538u32), 0) == 0 {
         return 0;
     }
-    let layout_vtable = platform::read_u32(screen + 0x78) as usize;
+    let layout_vtable = point_result_multi.layout().sub_vtable() as usize;
     let bind_layout = platform::read_u32(layout_vtable + 0x14) as usize;
-    abi_call3!(bind_layout, screen + 0x70, crate::platform::rel(0x807E_0560u32), 0);
-    abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807E_0388u32), 8);
-    abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807E_03E0u32), crate::platform::rel(0x807C_7FF0u32), 8);
-    let root = abi_call1!(0x8000_7220, screen + 0x70);
-    platform::write_u32(screen + 0x24C, root);
-    abi_call4!(0x800C_8D60, screen + 0x70, crate::platform::rel(0x807E_04B8u32), screen + 0x250, 0xC);
-    abi_call5!(0x800C_8F20, screen + 0x70, crate::platform::rel(0x807E_04F4u32), crate::platform::rel(0x807C_8010u32), 0x65, 1);
-    abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807E_0518u32), screen + 0x280, 2);
-    abi_call4!(0x800C_8E40, screen + 0x70, crate::platform::rel(0x807E_0534u32), screen + 0x288, 1);
+    abi_call3!(bind_layout, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0560u32), 0);
+    abi_call3!(0x800C_8FB0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0388u32), 8);
+    abi_call4!(0x800C_90F0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_03E0u32), crate::platform::rel(0x807C_7FF0u32), 8);
+    let root = abi_call1!(0x8000_7220, screen + DPointResultMulti::OFFSET_LAYOUT);
+    point_result_multi.set_unk_24c(root);
+    abi_call4!(0x800C_8D60, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_04B8u32), screen + 0x250, 0xC);
+    abi_call5!(0x800C_8F20, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_04F4u32), crate::platform::rel(0x807C_8010u32), 0x65, 1);
+    abi_call4!(0x800C_8EB0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0518u32), screen + 0x280, 2);
+    abi_call4!(0x800C_8E40, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0534u32), screen + 0x288, 1);
     1
 }
 
@@ -147,7 +151,8 @@ pub unsafe fn fn_8063b680(screen: usize) -> u32 {
 /// # Confidence
 /// high - the index arithmetic and the table base `0x807C8018` are literal.
 pub unsafe fn fn_8063b8d0(screen: usize, column: i32) -> u32 {
-    let offset = column * 4 + (platform::read_i32(screen + 0x928) - 1) * 0x10;
+    let point_result_multi = DPointResultMulti::at(screen);
+    let offset = column * 4 + ((point_result_multi.unk_928() as i32) - 1) * 0x10;
     platform::read_u32(crate::platform::rel(0x807C_8018u32).wrapping_add(offset as u32) as usize)
 }
 
@@ -173,12 +178,13 @@ pub unsafe fn fn_8063b8d0(screen: usize, column: i32) -> u32 {
 /// # Confidence
 /// high - the increment, compare and reset are literal.
 pub unsafe fn fn_8063bba0(screen: usize) -> u32 {
-    let next = platform::read_u32(screen + 0x920) + 1;
-    platform::write_u32(screen + 0x920, next);
-    if (next as i32) < platform::read_i32(screen + 0x924) {
+    let point_result_multi = DPointResultMulti::at(screen);
+    let next = point_result_multi.unk_920() + 1;
+    point_result_multi.set_unk_920(next);
+    if (next as i32) < (point_result_multi.unk_924() as i32) {
         return 0;
     }
-    platform::write_u32(screen + 0x920, 0);
+    point_result_multi.set_unk_920(0);
     1
 }
 
@@ -209,8 +215,9 @@ pub unsafe fn fn_8063bba0(screen: usize) -> u32 {
 /// high - the two tables, the mask and both calls are literal; only the pane
 /// roles are `// inferred:` from the loader [`fn_8063b680`].
 pub unsafe fn fn_8063bbd0(screen: usize) {
+    let point_result_multi = DPointResultMulti::at(screen);
     let style = call0_ret(0x800C_DC60);
-    let index = platform::read_i32(screen + 0x93C);
+    let index = point_result_multi.unk_93c() as i32;
     let variant = if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
         platform::read_u32(crate::platform::rel(0x807C_8068u32).wrapping_add(index as u32 * 4) as usize)
     } else {
@@ -218,7 +225,7 @@ pub unsafe fn fn_8063bbd0(screen: usize) {
     };
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x280),
+        point_result_multi.unk_280(),
         style,
         0x65,
         variant,
@@ -226,7 +233,7 @@ pub unsafe fn fn_8063bbd0(screen: usize) {
     );
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x284),
+        point_result_multi.unk_284(),
         style,
         0x65,
         variant,
@@ -603,14 +610,15 @@ pub unsafe fn fn_8063c360(_screen: usize) -> u32 {
 /// # Confidence
 /// high - the animation indices and both visibility writes are literal.
 pub unsafe fn fn_8063c440(screen: usize) {
-    let root = platform::read_u32(screen + 0x24C) as usize;
-    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE | 1);
-    abi_call3!(0x800C_93D0, screen + 0x70, 4, 0);
-    abi_call3!(0x800C_93D0, screen + 0x70, 5, 0);
-    abi_call3!(0x800C_93D0, screen + 0x70, 1, 0);
-    abi_call2!(0x800C_9380, screen + 0x70, 7);
-    let first = platform::read_u32(screen + 0x278) as usize;
-    let second = platform::read_u32(screen + 0x27C) as usize;
+    let point_result_multi = DPointResultMulti::at(screen);
+    let root = point_result_multi.unk_24c() as usize;
+    LytPane::at(root as usize).set_flags_bb(LytPane::at(root as usize).flags_bb() & 0xFE | 1);
+    abi_call3!(0x800C_93D0, screen + DPointResultMulti::OFFSET_LAYOUT, 4, 0);
+    abi_call3!(0x800C_93D0, screen + DPointResultMulti::OFFSET_LAYOUT, 5, 0);
+    abi_call3!(0x800C_93D0, screen + DPointResultMulti::OFFSET_LAYOUT, 1, 0);
+    abi_call2!(0x800C_9380, screen + DPointResultMulti::OFFSET_LAYOUT, 7);
+    let first = point_result_multi.unk_278() as usize;
+    let second = point_result_multi.unk_27c() as usize;
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
         platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
         platform::write_u8(second + 0xBB, platform::read_u8(second + 0xBB) & 0xFE | 1);
@@ -645,15 +653,16 @@ pub unsafe fn fn_8063c440(screen: usize) {
 /// medium - both event pointers are literal; the `countLeadingZeros` idiom is
 /// written as `value == 1` and the manager slot is `// inferred:`.
 pub unsafe fn fn_8063c520(screen: usize) {
+    let point_result_multi = DPointResultMulti::at(screen);
     if platform::read_u16(0x8042_8732) as u32 == 9 && platform::read_u32(0x8042_9F80) & 0x10 != 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_6FE0));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6FE0));
         return;
     }
     let manager = platform::read_u32(0x8042_A440) as usize;
     // observed: `countLeadingZeros(count - 1) >> 5 != 0` is true only at 1.
     if vmethod0(manager, 0x10) == 1 {
-        platform::write_u32(screen + 0x920, 0);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7020));
+        point_result_multi.set_unk_920(0);
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7020));
     }
 }
 
@@ -679,8 +688,8 @@ pub unsafe fn fn_8063c520(screen: usize) {
 /// # Confidence
 /// high - the idle test and the event pointer are literal.
 pub unsafe fn fn_8063c620(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7460));
+    if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 0) == 0 {
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7460));
     }
 }
 
@@ -707,17 +716,18 @@ pub unsafe fn fn_8063c620(screen: usize) {
 /// # Confidence
 /// high - both branches and the pane write are literal.
 pub unsafe fn fn_8063c6c0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0) != 0 {
+    let point_result_multi = DPointResultMulti::at(screen);
+    if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 0) != 0 {
         return;
     }
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7060));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7060));
         return;
     }
-    platform::write_u32(screen + 0x93C, 0);
-    let pane = platform::read_u32(screen + 0x288) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_71A0));
+    point_result_multi.set_unk_93c(0);
+    let pane = point_result_multi.unk_288() as usize;
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
+    vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_71A0));
 }
 
 /// Advances when animation 1 has finished.
@@ -742,8 +752,8 @@ pub unsafe fn fn_8063c6c0(screen: usize) {
 /// # Confidence
 /// high - the idle test and the event pointer are literal.
 pub unsafe fn fn_8063c780(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 1) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_70A0));
+    if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 1) == 0 {
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_70A0));
     }
 }
 
@@ -770,9 +780,10 @@ pub unsafe fn fn_8063c780(screen: usize) {
 /// # Confidence
 /// high - the animation index, latch and constant are literal.
 pub unsafe fn fn_8063c7f0(screen: usize) {
-    abi_call3!(0x800C_92F0, screen + 0x70, 2, 0);
-    platform::write_u8(screen + 0x91E, 0);
-    platform::write_u32(screen + 0x924, 0x3C);
+    let point_result_multi = DPointResultMulti::at(screen);
+    abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 2, 0);
+    point_result_multi.set_unk_91e(0);
+    point_result_multi.set_unk_924(0x3C);
 }
 
 /// Waits out the counter and raises the result-reveal event.
@@ -798,7 +809,7 @@ pub unsafe fn fn_8063c7f0(screen: usize) {
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn fn_8063c840(screen: usize) {
     if fn_8063bba0(screen) != 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_70E0));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_70E0));
     }
 }
 
@@ -824,9 +835,10 @@ pub unsafe fn fn_8063c840(screen: usize) {
 /// # Confidence
 /// high - the animation indices and the store are literal.
 pub unsafe fn fn_8063c8a0(screen: usize) {
-    abi_call2!(0x800C_9490, screen + 0x70, 2);
-    abi_call3!(0x800C_92F0, screen + 0x70, 3, 0);
-    platform::write_u32(screen + 0x924, 0);
+    let point_result_multi = DPointResultMulti::at(screen);
+    abi_call2!(0x800C_9490, screen + DPointResultMulti::OFFSET_LAYOUT, 2);
+    abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 3, 0);
+    point_result_multi.set_unk_924(0);
 }
 
 /// Switches the split-screen layout to the paired result entry.
@@ -852,14 +864,15 @@ pub unsafe fn fn_8063c8a0(screen: usize) {
 /// # Confidence
 /// high - both tests, the store and the event pointer are literal.
 pub unsafe fn fn_8063c8f0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 3) != 0 {
+    let point_result_multi = DPointResultMulti::at(screen);
+    if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 3) != 0 {
         return;
     }
     if fn_8063bba0(screen) == 0 {
         return;
     }
-    platform::write_u32(screen + 0x93C, 0);
-    vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_71A0));
+    point_result_multi.set_unk_93c(0);
+    vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_71A0));
 }
 
 /// Holds the result card until the counter wraps.
@@ -885,7 +898,7 @@ pub unsafe fn fn_8063c8f0(screen: usize) {
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn fn_8063c990(screen: usize) {
     if fn_8063bba0(screen) != 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7160));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7160));
     }
 }
 
@@ -911,8 +924,8 @@ pub unsafe fn fn_8063c990(screen: usize) {
 /// # Confidence
 /// high - the idle test and the event pointer are literal.
 pub unsafe fn fn_8063ca00(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 6) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_71A0));
+    if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 6) == 0 {
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_71A0));
     }
 }
 
@@ -949,12 +962,13 @@ pub unsafe fn fn_8063ca00(screen: usize) {
 /// literal; the two placement writers stay address-only calls because their
 /// paired-single bodies are not reconstructable.
 pub unsafe fn fn_8063ca70(screen: usize) {
+    let point_result_multi = DPointResultMulti::at(screen);
     crate::platform::in_frame(crate::platform::rel(0x8063_BBD0u32), || fn_8063bbd0(screen));
-    abi_call3!(0x800C_92F0, screen + 0x70, 5, 0);
-    if platform::read_i32(screen + 0x93C) == 0 {
-        abi_call3!(0x800C_92F0, screen + 0x70, 4, 0);
-        platform::write_u32(screen + 0x924, 0);
-        platform::write_u32(screen + 0x928, 0);
+    abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 5, 0);
+    if (point_result_multi.unk_93c() as i32) == 0 {
+        abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 4, 0);
+        point_result_multi.set_unk_924(0);
+        point_result_multi.set_unk_928(0);
         // observed: the four player slots live at 0x80354E60..0x80354E6C and
         // are walked downwards by the C, matching slots 3..0.
         let mut entry = 0x8035_4E6Cusize;
@@ -962,18 +976,15 @@ pub unsafe fn fn_8063ca70(screen: usize) {
         loop {
             let index = platform::read_i32(entry) as usize * 4;
             let pane = if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
-                platform::read_u32(screen + 0x248) as usize + index + 0x24C
+                point_result_multi.unk_248() as usize + index + 0x24C
             } else {
-                platform::read_u32(screen + 0x244) as usize + index + 0x6EC
+                point_result_multi.unk_244() as usize + index + 0x6EC
             };
             if abi_call1!(0x800B_4710, slot as u32) == 0 {
-                platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+                LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             } else {
-                platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-                platform::write_u32(
-                    screen + 0x928,
-                    platform::read_u32(screen + 0x928) + 1,
-                );
+                LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
+                point_result_multi.set_unk_928(point_result_multi.unk_928() + 1);
             }
             slot -= 1;
             entry -= 4;
@@ -982,17 +993,17 @@ pub unsafe fn fn_8063ca70(screen: usize) {
             }
         }
         if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
-            platform::write_u32(screen + 0x924, 0x1E);
-            platform::write_u8(platform::read_u32(screen + 0x248) as usize + 0x340, 1);
+            point_result_multi.set_unk_924(0x1E);
+            platform::write_u8(point_result_multi.unk_248() as usize + 0x340, 1);
             abi_call1!(crate::platform::rel(0x8063_BA50), screen);
         } else {
-            platform::write_u8(platform::read_u32(screen + 0x244) as usize + 0x8B0, 1);
+            platform::write_u8(point_result_multi.unk_244() as usize + 0x8B0, 1);
             abi_call1!(crate::platform::rel(0x8063_B900), screen);
         }
-    } else if platform::read_i32(screen + 0x93C) == 1 {
-        let pane = platform::read_u32(screen + 0x288) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-        platform::write_u32(screen + 0x924, 0x28);
+    } else if (point_result_multi.unk_93c() as i32) == 1 {
+        let pane = point_result_multi.unk_288() as usize;
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
+        point_result_multi.set_unk_924(0x28);
     }
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x93, 1);
 }
@@ -1021,27 +1032,28 @@ pub unsafe fn fn_8063ca70(screen: usize) {
 /// # Confidence
 /// high - all three event pointers and both gates are literal.
 pub unsafe fn fn_8063cc40(screen: usize) {
-    if platform::read_i32(screen + 0x93C) == 0 {
+    let point_result_multi = DPointResultMulti::at(screen);
+    if (point_result_multi.unk_93c() as i32) == 0 {
         if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
             abi_call1!(crate::platform::rel(0x8063_BA50), screen);
         } else {
             abi_call1!(crate::platform::rel(0x8063_B900), screen);
         }
     }
-    if abi_call2!(0x800C_9610, screen + 0x70, 5) != 0 {
+    if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 5) != 0 {
         return;
     }
     if fn_8063bba0(screen) == 0 {
         return;
     }
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
-        if platform::read_i32(screen + 0x93C) == 0 {
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7220));
-        } else if platform::read_i32(screen + 0x93C) == 1 {
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7320));
+        if (point_result_multi.unk_93c() as i32) == 0 {
+            vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7220));
+        } else if (point_result_multi.unk_93c() as i32) == 1 {
+            vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7320));
         }
     } else {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7360));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7360));
     }
 }
 
@@ -1070,31 +1082,32 @@ pub unsafe fn fn_8063cc40(screen: usize) {
 /// medium - the loop, constants and pane writes are literal; the `+0x950`
 /// float pair's role is `// inferred:` from [`fn_8063ce40`].
 pub unsafe fn fn_8063cd50(screen: usize) {
-    platform::write_u32(screen + 0x950, platform::read_u32(crate::platform::rel(0x807C_8070)));
-    platform::write_u32(screen + 0x954, platform::read_u32(crate::platform::rel(0x807C_8074)));
-    platform::write_u32(screen + 0x928, 0);
+    let point_result_multi = DPointResultMulti::at(screen);
+    point_result_multi.set_unk_950(platform::read_u32(crate::platform::rel(0x807C_8070)));
+    point_result_multi.set_unk_954(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8074))));
+    point_result_multi.set_unk_928(0);
     let mut entry = 0x8035_4E6Cusize;
     let mut slot = 3i32;
     loop {
         let index = platform::read_i32(entry) as usize * 4;
         platform::write_u32(screen + index + 0x92C, 0);
         let pane = platform::read_u32(
-            platform::read_u32(screen + 0x244) as usize + index + 0x6EC,
+            point_result_multi.unk_244() as usize + index + 0x6EC,
         ) as usize;
         if abi_call1!(0x800B_4710, slot as u32) == 0 {
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         } else {
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-            platform::write_u32(screen + 0x928, platform::read_u32(screen + 0x928) + 1);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
+            point_result_multi.set_unk_928(point_result_multi.unk_928() + 1);
         }
         slot -= 1;
-        platform::write_u32(screen + index + 0x940, platform::read_u32(screen + 0x950));
+        platform::write_u32(screen + index + 0x940, point_result_multi.unk_950());
         entry -= 4;
         if slot < 0 {
             break;
         }
     }
-    platform::write_u8(platform::read_u32(screen + 0x244) as usize + 0x8B0, 1);
+    platform::write_u8(point_result_multi.unk_244() as usize + 0x8B0, 1);
     abi_call1!(crate::platform::rel(0x8063_B900), screen);
 }
 
@@ -1128,9 +1141,10 @@ pub unsafe fn fn_8063cd50(screen: usize) {
 /// medium - the clamp, decrements and the four-landing gate are literal; the
 /// `+0x7E0`/`+0x81C` slot indices are `// inferred:` from [`fn_8063ca70`].
 pub unsafe fn fn_8063ce40(screen: usize) {
+    let point_result_multi = DPointResultMulti::at(screen);
     let floor = platform::read_f32(crate::platform::rel(0x807C_8058));
-    let step = platform::read_f32(screen + 0x954);
-    let table = platform::read_u32(screen + 0x244) as usize;
+    let step = point_result_multi.unk_954();
+    let table = point_result_multi.unk_244() as usize;
     let mut landed = 0i32;
     let mut offset = 0usize;
     let mut groups = 2;
@@ -1157,7 +1171,7 @@ pub unsafe fn fn_8063ce40(screen: usize) {
     }
     abi_call1!(crate::platform::rel(0x8063_B900), screen);
     if landed > 3 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7220));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7220));
     }
 }
 
@@ -1184,7 +1198,7 @@ pub unsafe fn fn_8063ce40(screen: usize) {
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn fn_8063cf80(screen: usize) {
     if fn_8063bba0(screen) != 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7260));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7260));
     }
 }
 
@@ -1211,7 +1225,7 @@ pub unsafe fn fn_8063cf80(screen: usize) {
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn fn_8063d040(screen: usize) {
     if fn_8063bba0(screen) != 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_72E0));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_72E0));
     }
 }
 
@@ -1239,20 +1253,21 @@ pub unsafe fn fn_8063d040(screen: usize) {
 /// # Confidence
 /// high - the input mask, both branches and all four calls are literal.
 pub unsafe fn fn_8063d160(screen: usize) {
+    let point_result_multi = DPointResultMulti::at(screen);
     let view = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(view, 0x20, 0x900) == 0 {
         return;
     }
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
-        platform::write_u8(platform::read_u32(screen + 0x244) as usize + 0x8B1, 0);
+        platform::write_u8(point_result_multi.unk_244() as usize + 0x8B1, 0);
     }
     if fn_8063c360(screen) == 0 {
         let system = abi_call1!(0x8010_7F10, 0);
         abi_call2!(0x8010_8160, system, 1);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_73A0));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_73A0));
     } else {
         abi_call3!(0x800E_1E60, 0xB, 0, 0);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7460));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7460));
     }
 }
 
@@ -1334,9 +1349,9 @@ pub unsafe fn fn_8063d3f0(screen: usize) {
         let system = abi_call1!(0x8010_7F10, 0);
         abi_call2!(0x8010_8160, system, 0);
         abi_call3!(0x800E_1E60, 0xB, 0, 0);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7460));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7460));
     } else {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7420));
+        vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7420));
     }
 }
 
@@ -1540,7 +1555,8 @@ pub unsafe fn fn_8063d3b0() {
 /// scalar `f32` spill of the zero constant, and the stack staging after the
 /// `+0x34` store is dead (Ghidra marks it unreachable and nothing reads it).
 pub unsafe fn fn_8063ba50(screen: usize) {
-    let table = platform::read_u32(screen + 0x248) as usize;
+    let point_result_multi = DPointResultMulti::at(screen);
+    let table = point_result_multi.unk_248() as usize;
     let mut ordinal = 0i32;
     for slot in 0..4usize {
         let index = platform::read_i32(table + slot * 0x1C + 0x2E0);
@@ -1559,7 +1575,7 @@ pub unsafe fn fn_8063ba50(screen: usize) {
         platform::write_u32(record + 0x30, platform::read_u32(pane + 0xA0));
         platform::write_f32(record + 0x34, 0.0);
     }
-    let source = platform::read_u32(screen + 0x274) as usize;
+    let source = point_result_multi.unk_274() as usize;
     platform::write_u8(
         platform::read_u32(table + 0x248) as usize + 0xB8,
         platform::read_u8(source + 0xB9),
@@ -1608,7 +1624,8 @@ pub unsafe fn fn_8063ba50(screen: usize) {
 /// `0x18..0x44` stack staging after the `+0x34` store is dead (nothing reads
 /// it, and Ghidra marks the following block unreachable).
 pub unsafe fn fn_8063b900(screen: usize) {
-    let table = platform::read_u32(screen + 0x244) as usize;
+    let point_result_multi = DPointResultMulti::at(screen);
+    let table = point_result_multi.unk_244() as usize;
     let mut ordinal = 0i32;
     for slot in 0..4usize {
         let index = platform::read_i32(table + slot * 0x3C + 0x7E0);
@@ -1628,7 +1645,7 @@ pub unsafe fn fn_8063b900(screen: usize) {
         platform::write_f32(record + 0x30, platform::read_f32(pane + 0xA0));
         platform::write_f32(record + 0x34, 0.0);
     }
-    let source = platform::read_u32(screen + 0x274) as usize;
+    let source = point_result_multi.unk_274() as usize;
     // observed: the tail re-loads `*(screen + 0x244)`; nothing writes it in
     // between, so the cached `table` is the same pointer.
     platform::write_u8(
@@ -1673,7 +1690,7 @@ pub unsafe fn fn_8063d260(this: usize) {
     abi_call1!(crate::platform::rel(0x8063_C090), this);
     // observed: `vmethod1` is exact here because the vtable word sits at `+0x208`
     // and the receiver is that same address.
-    vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_73E0));
+    vmethod1(this + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_73E0));
 }
 
 /// Returns the results screen to the idle state when no board is active.
@@ -1713,7 +1730,7 @@ pub unsafe fn fn_8063d4e0(this: usize) {
     let system = abi_call1!(0x8010_7F10, 0);
     abi_call2!(0x8010_8160, system, 0);
     abi_call3!(0x800E_1E60, 0xB, 0, 0);
-    vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7460));
+    vmethod1(this + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7460));
 }
 
 /// Rebuilds the hundred-point buckets of the ten-row score table.
