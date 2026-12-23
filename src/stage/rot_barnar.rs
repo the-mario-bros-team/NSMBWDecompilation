@@ -967,9 +967,9 @@ pub unsafe fn rot_barnar_start_cannon(actor: usize) -> u32 {
 
     // observed: the three callback words are written after the collision
     // rebuild, so that pass still sees the old (null) slots.
-    rot_barnar.set_unk_12d4(crate::platform::rel(0x8073_BF40));
-    rot_barnar.set_unk_12d8(crate::platform::rel(0x8073_BF30));
-    rot_barnar.set_unk_12dc(crate::platform::rel(0x8073_BF50));
+    rot_barnar.set_unk_12d4(crate::platform::rel(0x8072_BF40));
+    rot_barnar.set_unk_12d8(crate::platform::rel(0x8072_BF30));
+    rot_barnar.set_unk_12dc(crate::platform::rel(0x8072_BF50));
 
     abi_call2!(0x8016_A000, actor + DaRotBarnar::OFFSET_UNK_3F0, actor + DaRotBarnar::OFFSET_UNK_136C);
     abi_call3!(0x8016_7B60, actor + DaRotBarnar::OFFSET_UNK_474, 0, 0);

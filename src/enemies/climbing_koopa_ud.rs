@@ -38,7 +38,7 @@ const STR_NET_TURN_ED: u32 = 0x80B5_ABB4;
 /// Module data at `0x80B3_0790`.
 const DATA_80B30790: usize = 0x80B3_0790;
 /// Module data at `0x80B6_AB9C`.
-const PTR_80B6AB9C: u32 = 0x80B6_AB9C;
+const PTR_80B5AB9C: u32 = 0x80B5_AB9C;
 /// Module data at `0x8042_B538`.
 const TABLE_8042B538: usize = 0x8042_B538;
 /// Module data at `0x8042_B530`.
@@ -301,7 +301,7 @@ pub unsafe fn da_en_net_noko_ud_initialize_state_move(this: usize) {
         crate::platform::rel(W134_FN_80ACE690),
         read_f32(crate::platform::rel(DATA_80B307A8)) as f64,
         this as u32,
-        crate::platform::rel(PTR_80B6AB9C),
+        crate::platform::rel(PTR_80B5AB9C),
         table_word,
     );
 

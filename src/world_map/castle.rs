@@ -659,14 +659,14 @@ pub unsafe fn rebuild_castle_attach_anim_8075fa40(this: usize, f1: f32, f2: f32)
         call_f32_u32(FANM_SET_FRAME, f2, (this + 0x260) as u32);
         abi_call4!(
             D_WM_SE_MANAGER_PLAY_SOUND,
-            platform::read_u32(0x8043_A27C),
+            platform::read_u32(0x8042_A27C),
             0x4A,
             body.pos().addr,
             1
         );
         abi_call6!(
             0x8010_3310,
-            platform::read_u32(0x8043_A26C),
+            platform::read_u32(0x8042_A26C),
             0x29,
             castle.model_addr(),
             crate::platform::rel(STR_COBCASTLE),
