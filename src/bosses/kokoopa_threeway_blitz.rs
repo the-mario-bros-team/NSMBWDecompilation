@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaKokoopaThreewayBlitz};
 use crate::game::layouts::{DBaseActor};
 use crate::game::bases::*;
 
@@ -70,8 +71,8 @@ pub unsafe fn fn_806ba300() -> usize {
         // observed: Ghidra prints no argument for 0x80066FC0; its body writes
         // through the object pointer that remains in r3.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_6440));
-        platform::write_u32(actor + 0x3D0, 0);
+        platform::write_u32(actor + DaKokoopaThreewayBlitz::OFFSET_VPTR, crate::platform::rel(0x807F_6440));
+        DaKokoopaThreewayBlitz::at(actor).set_unk_3d0(0);
     }
     actor
 }
@@ -140,7 +141,7 @@ pub unsafe fn fn_806ba530(record: usize, entry: usize) {
 /// untouched `r3` of `work/rel-d_basesNP` (`mr r3,r31` at `0x806BA57C`).
 pub unsafe fn fn_806ba5a0(owner: usize) {
     let player = abi_call1!(0x8016_2590, owner) as usize;
-    if player != 0 && platform::read_u8(player + 0x390) == 0 {
+    if player != 0 && platform::read_u8(player + DActor::OFFSET_UNK_390) == 0 {
         platform::write_u32(player + 0x780, 1);
     }
 }
