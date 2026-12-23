@@ -26,6 +26,36 @@
       "note": "constructed in fn_80af20f0; create, setSoftLight and the attach call through vtable slot +0x18 in fn_80af2810; vtable slot +0x1C called in fn_80af3d60 and fn_80af4150"
     },
     {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1424,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_590"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ac"
+    },
+    {
       "offset": 1456,
       "size": 4,
       "type": "dBg_ctr_c:0xE4",
@@ -131,11 +161,71 @@
       "note": "guide sub-object (see the @RemoconGuide_c section below); built in fn_80af22f0 and driven by fn_80af2520, fn_80af25a0 and fn_80af2400"
     },
     {
+      "offset": 1984,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_7c0"
+    },
+    {
+      "offset": 2048,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_800"
+    },
+    {
+      "offset": 2104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_838"
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_83c"
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_840"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 2120,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_848"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_864"
+    },
+    {
       "offset": 2184,
       "size": 1,
       "type": "u8",
       "name": "target_flag",
       "note": "set to 1 when a player takes the cannon in fn_80af2bf0; cleared in fn_80af2810 and fn_80af3f70"
+    },
+    {
+      "offset": 2188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88c"
+    },
+    {
+      "offset": 2192,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_890"
     },
     {
       "offset": 2196,
@@ -150,6 +240,30 @@
       "type": "anmTexPat_c:0x2C",
       "name": "tex_pat",
       "note": "created in fn_80af2810 with the texture-pattern resource; setFrame and setRate in fn_80af2810 and fn_80af2bf0; size from the next field at 0x8C4"
+    },
+    {
+      "offset": 2204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_89c"
+    },
+    {
+      "offset": 2208,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8a0"
+    },
+    {
+      "offset": 2212,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_8a4"
+    },
+    {
+      "offset": 2240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c0"
     },
     {
       "offset": 2244,

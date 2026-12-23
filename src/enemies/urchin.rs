@@ -7,30 +7,103 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B6_9E34`.
+const DATA_80B69E34: usize = 0x80B6_9E34;
+/// Module data at `0x80B3_2354`.
+const DATA_80B32354: usize = 0x80B3_2354;
+/// Module data at `0x80B3_22DC`.
+const DATA_80B322DC: usize = 0x80B3_22DC;
+/// Module data at `0x80B3_22B4`.
+const F32_80B322B4: usize = 0x80B3_22B4;
+/// Module data at `0x80B3_2310`.
+const F32_80B32310: usize = 0x80B3_2310;
+/// Module data at `0x80B3_2338`.
+const F32_80B32338: usize = 0x80B3_2338;
+/// Module data at `0x80B3_2334`.
+const F32_80B32334: usize = 0x80B3_2334;
+/// Module data at `0x80B3_2350`.
+const F32_80B32350: usize = 0x80B3_2350;
+/// Module data at `0x80B3_233C`.
+const F32_80B3233C: usize = 0x80B3_233C;
+/// Module data at `0x80B3_2340`.
+const F32_80B32340: usize = 0x80B3_2340;
+/// Module data at `0x80B3_2344`.
+const F32_80B32344: usize = 0x80B3_2344;
+/// Module data at `0x80B3_2348`.
+const F32_80B32348: usize = 0x80B3_2348;
+/// Module data at `0x80B3_234C`.
+const F32_80B3234C: usize = 0x80B3_234C;
+/// Module data at `0x80B6_9E44`.
+const F32_80B69E44: usize = 0x80B6_9E44;
+/// Module data at `0x80B6_9E48`.
+const F32_80B69E48: usize = 0x80B6_9E48;
+/// Module data at `0x80B7_8EB8`.
+const STATE_80B78EB8: u32 = 0x80B7_8EB8;
+/// Module data at `0x80B7_8EF8`.
+const STATE_80B78EF8: u32 = 0x80B7_8EF8;
+/// Module data at `0x80B7_8F38`.
+const STATE_80B78F38: u32 = 0x80B7_8F38;
+/// Module data at `0x80B3_22C8`.
+const F32_80B322C8: usize = 0x80B3_22C8;
+/// Module data at `0x80B6_9E6C`.
+const STR_80B69E6C: usize = 0x80B6_9E6C;
+/// Module data at `0x80B3_22E0`.
+const F32_80B322E0: usize = 0x80B3_22E0;
+/// Module data at `0x80B6_9E70`.
+const STR_80B69E70: usize = 0x80B6_9E70;
+/// Module data at `0x8042_C1BC`.
+const DATA_8042C1BC: usize = 0x8042_C1BC;
+/// Module data at `0x8042_C1C0`.
+const DATA_8042C1C0: usize = 0x8042_C1C0;
+/// Module data at `0x8042_C1B8`.
+const DATA_8042C1B8: usize = 0x8042_C1B8;
+/// Module data at `0x80B3_2230`.
+const TABLE_80B32230: usize = 0x80B3_2230;
+/// Module data at `0x80B6_9E64`.
+const DATA_80B69E64: usize = 0x80B6_9E64;
+/// Module data at `0x80B6_9E66`.
+const DATA_80B69E66: usize = 0x80B6_9E66;
+/// Module data at `0x80B6_9E68`.
+const DATA_80B69E68: usize = 0x80B6_9E68;
+/// Module data at `0x80B6_9E6A`.
+const DATA_80B69E6A: usize = 0x80B6_9E6A;
+/// Module data at `0x8042_9D40`.
+const PTR_80429D40: usize = 0x8042_9D40;
+/// Module data at `0x80B6_A168`.
+const VTABLE_80B6A168: u32 = 0x80B6_A168;
+/// Module data at `0x80B6_A3E8`.
+const VTABLE_80B6A3E8: u32 = 0x80B6_A3E8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8032_95D8`.
+const VTABLE_803295D8: u32 = 0x8032_95D8;
+/// Module data at `0x8032_9548`.
+const VTABLE_80329548: u32 = 0x8032_9548;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnUnizoo};
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const F_14: usize = W131_DAT_80B69E34;
-const F_0_3: usize = W131_DAT_80B32354;
-const F_0: usize = W131_DAT_80B322DC;
-const F_1: usize = W146_F32_80B322B4;
-const F_0_125: usize = W146_F32_80B32310;
-const F_66: usize = W146_F32_80B32338;
-const F_70: usize = W146_F32_80B32334;
-const F_0_02: usize = W146_F32_80B32350;
-const F_0_1: usize = W146_F32_80B3233C;
-const F_0_39: usize = W146_F32_80B32340;
-const F_0_78: usize = W146_F32_80B32344;
-const F_1_17: usize = W146_F32_80B32348;
-const F_1_56: usize = W146_F32_80B3234C;
-const F_1_2: usize = W146_F32_80B69E44;
-const F_1_3: usize = W146_F32_80B69E48;
-const STATE_WAIT: u32 = W146_STATE_80B78EB8;
-const STATE_UDMOVE: u32 = W146_STATE_80B78EF8;
-const STATE_LRMOVE: u32 = W146_STATE_80B78F38;
-const F_3: usize = W146_F32_80B322C8;
+const F_14: usize = DATA_80B69E34;
+const F_0_3: usize = DATA_80B32354;
+const F_0: usize = DATA_80B322DC;
+const F_1: usize = F32_80B322B4;
+const F_0_125: usize = F32_80B32310;
+const F_66: usize = F32_80B32338;
+const F_70: usize = F32_80B32334;
+const F_0_02: usize = F32_80B32350;
+const F_0_1: usize = F32_80B3233C;
+const F_0_39: usize = F32_80B32340;
+const F_0_78: usize = F32_80B32344;
+const F_1_17: usize = F32_80B32348;
+const F_1_56: usize = F32_80B3234C;
+const F_1_2: usize = F32_80B69E44;
+const F_1_3: usize = F32_80B69E48;
+const STATE_WAIT: u32 = STATE_80B78EB8;
+const STATE_UDMOVE: u32 = STATE_80B78EF8;
+const STATE_LRMOVE: u32 = STATE_80B78F38;
+const F_3: usize = F32_80B322C8;
 const F_1_4: usize = 0x80B3_22B4;
 const F_1_5: usize = 0x80B6_9E40;
 const F_1_6: usize = 0x80B6_9E30;
@@ -56,9 +129,9 @@ const F_48_2: usize = 0x80B6_9E54;
 const F_2800: usize = 0x80B6_9E58;
 const F_48_3: usize = 0x80B6_9E5C;
 const F_1_7: usize = 0x80B6_9E44;
-const STR_EYE: usize = W153_STR_80B69E6C;
-const F_0_25_2: usize = W153_F32_80B322E0;
-const STR_MOUTH: usize = W153_STR_80B69E70;
+const STR_EYE: usize = STR_80B69E6C;
+const F_0_25_2: usize = F32_80B322E0;
+const STR_MOUTH: usize = STR_80B69E70;
 
 /// `nw4r::g3d::ResMdl::GetResNode( unsigned long ) const`.
 const RES_MDL_GET_RES_NODE_8023B300: usize = 0x8023_B300;
@@ -166,9 +239,9 @@ pub unsafe fn da_en_unizoo_initialize_state_die_fall(this: usize) {
     let factor = ro_f32(F_0_3);
     let speed = factor * body.speed().x();
     let a = ro_f32(F_0);
-    let b = read_f32(W131_DAT_8042C1BC);
-    let c = read_f32(W131_DAT_8042C1C0);
-    let d = read_f32(W131_DAT_8042C1B8);
+    let b = read_f32(DATA_8042C1BC);
+    let c = read_f32(DATA_8042C1C0);
+    let d = read_f32(DATA_8042C1B8);
 
     body.angle().set_y((yaw as u16) as i16);
     body.speed().set_x(speed);
@@ -209,7 +282,7 @@ pub unsafe fn da_en_unizoo_initialize_state_ice_break_fall(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    let base = rel(W143_TABLE_80B32230);
+    let base = rel(TABLE_80B32230);
     unz.set_band_latch(0);
     body.set_gravity(read_f32(base + 0xF8));
     body.set_accel(read_f32(base + 0xAC));
@@ -778,8 +851,8 @@ pub unsafe fn fn_80b17670(actor: usize) {
         actor,
         unz.dir_x() as i32,
         ((unz.saved_yaw_x() as u16) as i16 + 0x800) as i32,
-        platform::read_u16(rel(EN113_DAT_80B69E64)) as i16 as i32,
-        platform::read_u16(rel(EN113_DAT_80B69E66)) as i16,
+        platform::read_u16(rel(DATA_80B69E64)) as i16 as i32,
+        platform::read_u16(rel(DATA_80B69E66)) as i16,
         value[0] as i16 as i32,
         actor + 0x660,
     );
@@ -796,8 +869,8 @@ pub unsafe fn fn_80b17670(actor: usize) {
         actor,
         unz.dir_y() as i32,
         ((unz.saved_yaw_y() as u16) as i16 + 0x200) as i32,
-        platform::read_u16(rel(EN113_DAT_80B69E68)) as i16 as i32,
-        platform::read_u16(rel(EN113_DAT_80B69E6A)) as i16,
+        platform::read_u16(rel(DATA_80B69E68)) as i16 as i32,
+        platform::read_u16(rel(DATA_80B69E6A)) as i16,
         value[0] as i16 as i32,
         actor + 0x662,
     );
@@ -889,7 +962,7 @@ pub unsafe fn fn_80b17340(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let controller = call1(
         W131_FN_800665A0,
-        platform::read_u32(W131_PTR_80429D40),
+        platform::read_u32(PTR_80429D40),
     );
     if controller != 0 && unz.react_on() == 0 {
         unz.set_react_on(1);
@@ -928,24 +1001,25 @@ pub unsafe fn fn_80b17340(this: usize) {
 /// actor` (set once by the allocator's return).
 pub unsafe fn da_en_unizoo_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x670) as usize;
+    let unizoo = DaEnUnizoo::at(actor as usize);
     if actor == 0 {
         return 0;
     }
     call1(D_EN_CT, actor as u32);
-    platform::write_u32(actor + 0x60, rel(W131_VT_80B6A168));
-    platform::write_u32(actor + 0x524, rel(W131_VT_80B6A3E8));
-    platform::write_u32(actor + 0x528, actor as u32);
-    call1(D_HEAP_ALLOCATOR_CT, (actor + 0x52C) as u32);
-    platform::write_u32(actor + 0x548, 0);
-    call1(MDL_CT, (actor + 0x54C) as u32);
-    call1(FANM_CT, (actor + 0x58C) as u32);
-    platform::write_u32(actor + 0x58C, rel(W131_VT_80B330E0));
-    platform::write_u32(actor + 0x5C4, W131_VT_803295D8);
-    platform::write_u32(actor + 0x5C8, 0);
-    platform::write_u32(actor + 0x5CC, 0);
-    call1(M_ALLOCATOR_CT, (actor + 0x5D0) as u32);
-    platform::write_u32(actor + 0x5C4, W131_VT_80329548);
-    platform::write_u32(actor + 0x5EC, 0);
+    platform::write_u32(actor + VPTR, rel(VTABLE_80B6A168));
+    platform::write_u32(unizoo.unk_524_addr() as usize, rel(VTABLE_80B6A3E8));
+    unizoo.set_unk_528(actor as u32);
+    call1(D_HEAP_ALLOCATOR_CT, unizoo.heap_addr());
+    unizoo.set_res_file(0);
+    call1(MDL_CT, (actor + DaEnUnizoo::OFFSET_BODY_MDL) as u32);
+    call1(FANM_CT, unizoo.chr_anm_addr());
+    platform::write_u32(unizoo.chr_anm_addr() as usize, rel(VTABLE_80B330E0));
+    platform::write_u32(unizoo.tex_anm_addr() as usize, VTABLE_803295D8);
+    platform::write_u32(actor + DaEnUnizoo::OFFSET_TEX_ANM + 4, 0);
+    platform::write_u32(actor + DaEnUnizoo::OFFSET_TEX_ANM + 8, 0);
+    call1(M_ALLOCATOR_CT, (actor + DaEnUnizoo::OFFSET_TEX_ANM + 12) as u32);
+    platform::write_u32(unizoo.tex_anm_addr() as usize, VTABLE_80329548);
+    unizoo.set_unk_5ec(0);
     actor
 }
 
@@ -980,7 +1054,7 @@ pub unsafe fn da_en_unizoo_c_class_init() -> usize {
 pub unsafe fn fn_80b174f0(this: usize) -> u32 {
     let unz = DaEnUnizoo::at(this);
     let body = DBaseActor::at(this);
-    let base = rel(W143_TABLE_80B32230);
+    let base = rel(TABLE_80B32230);
     if unz.ramp_on() == 0 {
         return 0;
     }
@@ -1047,7 +1121,7 @@ pub unsafe fn fn_80b173b0(this: usize, value: f32) -> f32 {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    let base = rel(W143_TABLE_80B32230);
+    let base = rel(TABLE_80B32230);
     let at_or_below = value <= unz.band_axis();
     let mut step = if at_or_below {
         value - unz.band_lo()
@@ -1170,7 +1244,7 @@ pub unsafe fn fn_80b171b0(this: usize) {
         }
     }
 
-    let base = rel(W143_TABLE_80B32230);
+    let base = rel(TABLE_80B32230);
     if unz.hover_on() != 0 && unz.variant() == 1 {
         if unz.hover_flip() == 0 {
             let next = unz.mouth_scale() + read_f32(base + 0xD4);
@@ -1315,11 +1389,11 @@ pub unsafe fn da_en_unizoo_create_80b16060(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     unz.set_variant(0);
-    if platform::read_u16(this + 8) == 0x11D {
+    if unz.unk_8() == 0x11D {
         unz.set_variant(1);
     }
 
-    let word = platform::read_u32(this + 4);
+    let word = unz.unk_4();
     act.set_facing(((word >> 8) & 0xF) as u8);
     let variant = (word >> 4) & 0xF;
     unz.set_axis_sel(word & 0xF);
@@ -1337,7 +1411,7 @@ pub unsafe fn da_en_unizoo_create_80b16060(this: usize) -> u32 {
     body.scale().set_y(colour);
     body.scale().set_z(colour);
     if !is_variant {
-        call4(D_ICE_MNG_SET_ICE_STATUS, (this + 0x484) as u32, 2, 0, 5);
+        call4(D_ICE_MNG_SET_ICE_STATUS, unz.unk_484_addr(), 2, 0, 5);
     }
 
     let half_span = ro_f32(F_16);
@@ -1777,6 +1851,7 @@ pub unsafe fn fn_80b16ba0(this: usize) {
 /// high - six direct calls, both literal node names and the `0.25f` bias are
 /// present in the raw stream, including the swapped `+0x5F4`/`+0x5F0` order.
 pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32) {
+    let unizoo = DaEnUnizoo::at(this);
     let node = call1(RES_MDL_GET_RES_NODE_8023B300, node_index) as usize;
     let name_offset = platform::read_u32(node + 8);
     let name = if name_offset != 0 {
@@ -1792,11 +1867,11 @@ pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32)
             holder as u32,
             translation.as_mut_ptr() as u32,
         );
-        let actor = platform::read_u32(this + 4) as usize;
+        let actor = unizoo.unk_4() as usize;
         // observed: x takes `0.25 + [+0x5F4]`, y takes `[+0x5F0]`; the two
         // fields are swapped relative to the obvious x-then-y order.
-        translation[0] += ro_f32(F_0_25_2) + read_f32(actor + 0x5F4);
-        translation[1] += read_f32(actor + 0x5F0);
+        translation[0] += ro_f32(F_0_25_2) + DaEnUnizoo::at(actor as usize).eye_dx();
+        translation[1] += DaEnUnizoo::at(actor as usize).eye_dy();
         call2(
             CHR_ANM_RESULT_SET_TRANSLATE,
             holder as u32,
@@ -1804,8 +1879,8 @@ pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32)
         );
     }
 
-    let actor = platform::read_u32(this + 4) as usize;
-    if platform::read_u32(actor + 0x628) == 1 {
+    let actor = unizoo.unk_4() as usize;
+    if DaEnUnizoo::at(actor as usize).variant() == 1 {
         let name_offset = platform::read_u32(node + 8);
         let second_name = if name_offset != 0 {
             node.wrapping_add(name_offset as usize)
@@ -1813,7 +1888,7 @@ pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32)
             0
         };
         if call2(STRCMP, second_name as u32, rel(STR_MOUTH) as u32) == 0 {
-            let value = read_f32(actor + 0x614);
+            let value = DaEnUnizoo::at(actor as usize).mouth_scale();
             let translation = GuestLocal::new([value, value, value]);
             call2(
                 CHR_ANM_RESULT_SET_SCALE,

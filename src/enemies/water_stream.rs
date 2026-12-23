@@ -7,6 +7,53 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B3_2A28`.
+const F32_80B32A28: usize = 0x80B3_2A28;
+/// Module data at `0x80B3_29D8`.
+const F32_80B329D8: usize = 0x80B3_29D8;
+/// Module data at `0x80B3_2A30`.
+const DATA_80B32A30: usize = 0x80B3_2A30;
+/// Module data at `0x80B3_2A40`.
+const DATA_80B32A40: usize = 0x80B3_2A40;
+/// Module data at `0x80B3_2A50`.
+const DATA_80B32A50: usize = 0x80B3_2A50;
+/// Module data at `0x80B3_2A60`.
+const DATA_80B32A60: usize = 0x80B3_2A60;
+/// Module data at `0x80B3_2A78`.
+const F32_80B32A78: usize = 0x80B3_2A78;
+/// Module data at `0x80B6_CF2C`.
+const STR_WM_OB_STREAM_CF2C: usize = 0x80B6_CF2C;
+/// Module data at `0x80B6_CF40`.
+const VTABLE_80B6CF40: u32 = 0x80B6_CF40;
+/// Module data at `0x802F_D328`.
+const W_802FD328: usize = 0x802F_D328;
+/// Module data at `0x80B7_97A8`.
+const BSS_80B797A8: usize = 0x80B7_97A8;
+/// Module data at `0x80B3_2A1C`.
+const DATA_80B32A1C: usize = 0x80B3_2A1C;
+/// Module data at `0x80B7_97B0`.
+const BSS_80B797B0: usize = 0x80B7_97B0;
+/// Module data at `0x80B7_97D0`.
+const BSS_80B797D0: usize = 0x80B7_97D0;
+/// Module data at `0x80B7_97D8`.
+const BSS_80B797D8: usize = 0x80B7_97D8;
+/// Module data at `0x80B7_97F8`.
+const BSS_80B797F8: usize = 0x80B7_97F8;
+/// Module data at `0x80B7_9800`.
+const BSS_80B79800: usize = 0x80B7_9800;
+/// Module data at `0x80B7_97B4`.
+const BSS_80B797B4: usize = 0x80B7_97B4;
+/// Module data at `0x80B7_97DC`.
+const BSS_80B797DC: usize = 0x80B7_97DC;
+/// Module data at `0x80B7_9804`.
+const BSS_80B79804: usize = 0x80B7_9804;
+/// Module data at `0x80B3_2948`.
+const DATA_80B32948: usize = 0x80B3_2948;
+/// Module data at `0x80B3_2A70`.
+const DATA_80B32A70: usize = 0x80B3_2A70;
+/// Module data at `0x8042_9DD0`.
+const PTR_80429DD0: usize = 0x8042_9DD0;
 use crate::game::layouts::{DActor, DBaseActor, DaEnWaterStream, WmObStreamEffect};
 
 /// `dQuake_c::shockMotor( signed char, dQuake_c::TYPE_SHOCK_e, int, bool )`.
@@ -19,14 +66,14 @@ use super::common_ag::*;
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const F_48: usize = W79_F32_80B32A28;
-const F_23: usize = W79_F32_80B329D8;
-const F_0: usize = W79_DAT_80B32A30;
-const F_48_2: usize = W79_DAT_80B32A40;
-const F_14: usize = W79_DAT_80B32A50;
-const F_48_3: usize = W79_DAT_80B32A60;
-const F_5500: usize = W79_F32_80B32A78;
-const STR_WM_OB_STREAM: usize = W79_STR_WM_OB_STREAM;
+const F_48: usize = F32_80B32A28;
+const F_23: usize = F32_80B329D8;
+const F_0: usize = DATA_80B32A30;
+const F_48_2: usize = DATA_80B32A40;
+const F_14: usize = DATA_80B32A50;
+const F_48_3: usize = DATA_80B32A60;
+const F_5500: usize = F32_80B32A78;
+const STR_WM_OB_STREAM: usize = STR_WM_OB_STREAM_CF2C;
 const F_0_0625: usize = 0x80B3_2A80;
 const F_1_3: usize = 0x80B3_29DC;
 
@@ -54,22 +101,23 @@ const F_1_3: usize = 0x80B3_29DC;
 /// words have unknown roles.
 pub unsafe fn da_en_water_stream_c_class_init_80b24b60() -> usize {
     let actor = call1(F_BASE_NW, 0x678) as usize;
+    let water_stream = DaEnWaterStream::at(actor as usize);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W79_VT_80B6CF40));
-        platform::write_u32(actor + 0x528, platform::read_u32(W79_W_802FD328));
-        platform::write_u32(actor + 0x52C, platform::read_u32(W79_W_802FD328 + 4));
-        platform::write_u32(actor + 0x530, platform::read_u32(W79_W_802FD328 + 8));
-        platform::write_u32(actor + 0x534, 0);
-        platform::write_u32(actor + 0x538, 0);
-        call1(EFFECT_CT, (actor + 0x53C) as u32);
-        platform::write_u32(actor + 0x53C, DAT_80329958);
-        platform::write_u32(actor + 0x650, 0);
-        platform::write_u32(actor + 0x654, 0);
-        platform::write_u8(actor + 0x658, 0);
-        platform::write_u8(actor + 0x659, 0);
-        platform::write_u32(actor + 0x65C, 0);
-        platform::write_u32(actor + 0x660, 0);
+        platform::write_u32(actor + VPTR, rel(VTABLE_80B6CF40));
+        water_stream.set_unk_528(platform::read_u32(W_802FD328));
+        water_stream.set_unk_52c(platform::read_u32(W_802FD328 + 4));
+        water_stream.set_unk_530(platform::read_u32(W_802FD328 + 8));
+        water_stream.set_emitter_running(0);
+        water_stream.set_tracked_base_id(0);
+        call1(EFFECT_CT, water_stream.stream_spawner_addr());
+        platform::write_u32(water_stream.stream_spawner_addr() as usize, DAT_80329958);
+        water_stream.set_unk_650(0);
+        water_stream.set_unk_654(0);
+        water_stream.set_unk_658(0);
+        water_stream.set_unk_659(0);
+        water_stream.set_unk_65c(0);
+        water_stream.set_unk_660(0);
     }
     actor
 }
@@ -98,62 +146,62 @@ pub unsafe fn da_en_water_stream_c_class_init_80b24b60() -> usize {
 pub unsafe fn fn_80b24d90(actor: usize) {
     let stream = DaEnWaterStream::at(actor);
     // observed: the three tables live in BSS with one-byte init guards.
-    if platform::read_u8(rel(W79_BSS_80B797A8)) == 0 {
-        let zero = platform::read_u32(rel(W79_DAT_80B32A1C));
-        let one = platform::read_u32(rel(W79_DAT_80B32A1C) + 4);
-        let minus_one = platform::read_u32(rel(W79_DAT_80B32A1C) + 8);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x00, zero);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x04, one);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x08, zero);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x0C, minus_one);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x10, one);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x14, zero);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x18, minus_one);
-        platform::write_u32(rel(W79_BSS_80B797B0) + 0x1C, zero);
-        platform::write_u8(rel(W79_BSS_80B797A8), 1);
+    if platform::read_u8(rel(BSS_80B797A8)) == 0 {
+        let zero = platform::read_u32(rel(DATA_80B32A1C));
+        let one = platform::read_u32(rel(DATA_80B32A1C) + 4);
+        let minus_one = platform::read_u32(rel(DATA_80B32A1C) + 8);
+        platform::write_u32(rel(BSS_80B797B0) + 0x00, zero);
+        platform::write_u32(rel(BSS_80B797B0) + 0x04, one);
+        platform::write_u32(rel(BSS_80B797B0) + 0x08, zero);
+        platform::write_u32(rel(BSS_80B797B0) + 0x0C, minus_one);
+        platform::write_u32(rel(BSS_80B797B0) + 0x10, one);
+        platform::write_u32(rel(BSS_80B797B0) + 0x14, zero);
+        platform::write_u32(rel(BSS_80B797B0) + 0x18, minus_one);
+        platform::write_u32(rel(BSS_80B797B0) + 0x1C, zero);
+        platform::write_u8(rel(BSS_80B797A8), 1);
     }
-    if platform::read_u8(rel(W79_BSS_80B797D0)) == 0 {
-        let zero = platform::read_u32(rel(W79_DAT_80B32A1C));
-        let one = platform::read_u32(rel(W79_DAT_80B32A1C) + 4);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x00, one);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x04, zero);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x08, one);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x0C, zero);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x10, zero);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x14, one);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x18, zero);
-        platform::write_u32(rel(W79_BSS_80B797D8) + 0x1C, one);
-        platform::write_u8(rel(W79_BSS_80B797D0), 1);
+    if platform::read_u8(rel(BSS_80B797D0)) == 0 {
+        let zero = platform::read_u32(rel(DATA_80B32A1C));
+        let one = platform::read_u32(rel(DATA_80B32A1C) + 4);
+        platform::write_u32(rel(BSS_80B797D8) + 0x00, one);
+        platform::write_u32(rel(BSS_80B797D8) + 0x04, zero);
+        platform::write_u32(rel(BSS_80B797D8) + 0x08, one);
+        platform::write_u32(rel(BSS_80B797D8) + 0x0C, zero);
+        platform::write_u32(rel(BSS_80B797D8) + 0x10, zero);
+        platform::write_u32(rel(BSS_80B797D8) + 0x14, one);
+        platform::write_u32(rel(BSS_80B797D8) + 0x18, zero);
+        platform::write_u32(rel(BSS_80B797D8) + 0x1C, one);
+        platform::write_u8(rel(BSS_80B797D0), 1);
     }
-    if platform::read_u8(rel(W79_BSS_80B797F8)) == 0 {
-        let zero = platform::read_u32(rel(W79_DAT_80B32A1C));
-        let one = platform::read_u32(rel(W79_DAT_80B32A1C) + 4);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x00, zero);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x04, one);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x08, zero);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x0C, one);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x10, one);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x14, zero);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x18, one);
-        platform::write_u32(rel(W79_BSS_80B79800) + 0x1C, zero);
-        platform::write_u8(rel(W79_BSS_80B797F8), 1);
+    if platform::read_u8(rel(BSS_80B797F8)) == 0 {
+        let zero = platform::read_u32(rel(DATA_80B32A1C));
+        let one = platform::read_u32(rel(DATA_80B32A1C) + 4);
+        platform::write_u32(rel(BSS_80B79800) + 0x00, zero);
+        platform::write_u32(rel(BSS_80B79800) + 0x04, one);
+        platform::write_u32(rel(BSS_80B79800) + 0x08, zero);
+        platform::write_u32(rel(BSS_80B79800) + 0x0C, one);
+        platform::write_u32(rel(BSS_80B79800) + 0x10, one);
+        platform::write_u32(rel(BSS_80B79800) + 0x14, zero);
+        platform::write_u32(rel(BSS_80B79800) + 0x18, one);
+        platform::write_u32(rel(BSS_80B79800) + 0x1C, zero);
+        platform::write_u8(rel(BSS_80B797F8), 1);
     }
 
     let offset = stream.variant() as usize * 8;
     let outer = ro_f32(F_48);
     let inner = ro_f32(F_23);
 
-    let first = read_f32(rel(W79_BSS_80B797B0) + offset);
-    let first_peer = read_f32(rel(W79_BSS_80B797B4) + offset);
-    let second = read_f32(rel(W79_BSS_80B797D8) + offset);
-    let second_peer = read_f32(rel(W79_BSS_80B797DC) + offset);
-    let third = read_f32(rel(W79_BSS_80B79800) + offset);
-    let third_peer = read_f32(rel(W79_BSS_80B79804) + offset);
+    let first = read_f32(rel(BSS_80B797B0) + offset);
+    let first_peer = read_f32(rel(BSS_80B797B4) + offset);
+    let second = read_f32(rel(BSS_80B797D8) + offset);
+    let second_peer = read_f32(rel(BSS_80B797DC) + offset);
+    let third = read_f32(rel(BSS_80B79800) + offset);
+    let third_peer = read_f32(rel(BSS_80B79804) + offset);
 
-    write_f32(actor + 0x164, outer * first);
-    write_f32(actor + 0x168, outer * first_peer);
-    write_f32(actor + 0x16C, inner * second + outer * third);
-    write_f32(actor + 0x170, inner * second_peer + outer * third_peer);
+    stream.set_unk_164(outer * first);
+    stream.set_unk_168(outer * first_peer);
+    stream.set_unk_16c(inner * second + outer * third);
+    stream.set_unk_170(inner * second_peer + outer * third_peer);
 }
 
 /// Starts the emitter when either input flag word is set and passes the mask test, stops it when
@@ -184,7 +232,7 @@ pub unsafe fn fn_80b24ee0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let mut result = 1;
     let low_flags = platform::read_u32(act.unk_358_addr() as usize);
-    let high_flags = platform::read_u32(actor + 0x35C);
+    let high_flags = stream.unk_35c();
     if high_flags != 0 || low_flags != 0 {
         let masks = platform::read_u32(DAT_8042A078) as usize;
         let low_mask = platform::read_u32(masks);
@@ -228,14 +276,14 @@ pub unsafe fn fn_80b24ee0(actor: usize) -> u32 {
 pub unsafe fn fn_80b24f90(actor: usize) {
     let stream = DaEnWaterStream::at(actor);
     let act = DActor::at(actor);
-    call3(D_CC_SET, act.cc().addr, actor as u32, rel(W79_DAT_80B32948) as u32);
+    call3(D_CC_SET, act.cc().addr, actor as u32, rel(DATA_80B32948) as u32);
     call1(D_CC_ENTRY, act.cc().addr);
 
     let index = stream.variant() as usize * 4;
-    write_f32(actor + 0x164, read_f32(rel(F_0) + index));
-    write_f32(actor + 0x168, read_f32(rel(F_48_2) + index));
-    write_f32(actor + 0x16C, read_f32(rel(F_14) + index));
-    write_f32(actor + 0x170, read_f32(rel(F_48_3) + index));
+    stream.set_unk_164(read_f32(rel(F_0) + index));
+    stream.set_unk_168(read_f32(rel(F_48_2) + index));
+    stream.set_unk_16c(read_f32(rel(F_14) + index));
+    stream.set_unk_170(read_f32(rel(F_48_3) + index));
 }
 
 /// Validates the tracked base: while it still names a live object that passes the ground test the
@@ -329,7 +377,7 @@ pub unsafe fn fn_80b25130(actor: usize) {
     platform::write_u32(position.as_mut_ptr() as usize + 8, ro_u32(F_5500));
 
     let mut angles = GuestLocal::new([0u8; 6]);
-    let angle = platform::read_u16(rel(W79_DAT_80B32A70) + stream.variant() as usize * 2);
+    let angle = platform::read_u16(rel(DATA_80B32A70) + stream.variant() as usize * 2);
     platform::write_u16(angles.as_mut_ptr() as usize + 4, angle);
 
     let helper = stream.stream_spawner_addr() as usize;
@@ -378,7 +426,7 @@ pub unsafe fn fn_80b250f0(this: usize) {
     let layer = stream.variant().wrapping_add(10) & 0xFF;
     let x = body.pos().x();
     let y = body.pos().y();
-    let manager = platform::read_u32(W139_PTR_80429DD0);
+    let manager = platform::read_u32(PTR_80429DD0);
     let _ = w139_call5_f32x2(W139_FN_80078470, x, y, manager, layer, 2);
 }
 

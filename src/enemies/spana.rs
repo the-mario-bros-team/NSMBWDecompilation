@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaSpana};
+use crate::game::layouts::{DActor, DBase, DBaseActor, DaSpana};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{PSMTX_TRANS, D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT};
 use crate::game::bases::*;
@@ -228,18 +228,20 @@ pub unsafe fn da_spana_execute_state_move(actor: usize) {
 /// in the REL, so it is described by the two vtables only.
 pub unsafe fn da_spana_c_class_init_8073b5c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x468) as usize;
+    let spana = DaSpana::at(actor as usize);
+    let fbase = DBase::at(actor as usize);
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_17D0);
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        platform::write_u32(actor + 0x3F4, 0);
-        platform::write_u32(actor + 0x60, rel(0x8080_E900));
-        platform::write_u32(actor + 0x400, 0);
-        abi_call1!(0x8016_A2F0, actor + 0x404);
-        platform::write_u32(actor + 0x434, 0);
-        platform::write_u32(actor + 0x444, 0);
+        fbase.set_unk_60(0x8030_17D0);
+        abi_call1!(0x8006_9020, spana.unk_3d0_addr() as usize);
+        spana.set_unk_3ec(0);
+        spana.set_unk_3f4(0);
+        fbase.set_unk_60(rel(0x8080_E900));
+        spana.set_unk_400(0);
+        abi_call1!(0x8016_A2F0, spana.unk_404_addr() as usize);
+        spana.set_unk_434(0);
+        spana.set_unk_444(0);
     }
     actor
 }
@@ -279,7 +281,7 @@ pub unsafe fn da_spana_set_death_info_ice_break(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let unit = platform::read_u32(rel(0x807C_DCE4)); // observed: 1.0f
-    let flags = platform::read_u32(actor + 4);
+    let flags = sp.unk_4();
     let variant = flags & 1;
     body.scale().set_x(f32::from_bits(unit));
     body.scale().set_y(f32::from_bits(unit));
@@ -299,13 +301,13 @@ pub unsafe fn da_spana_set_death_info_ice_break(actor: usize) {
     sp.set_unk_428(0x88200);
     sp.set_unk_42c(0);
     sp.set_unk_430(platform::read_u32(rel(0x807C_DCD8)));
-    abi_call3!(0x8008_C3E0, act.cc().addr as usize, actor, actor + 0x410);
+    abi_call3!(0x8008_C3E0, act.cc().addr as usize, actor, actor + DaSpana::OFFSET_UNK_410);
 
     let zero = platform::read_u32(rel(0x807C_DCE8)); // observed: 0.0f
     act.set_unk_36d(1);
     act.visible_offset().set_x(f32::from_bits(zero));
     act.visible_offset().set_y(f32::from_bits(zero));
-    if (platform::read_u32(actor + 4) >> 4) & 1 == 0 {
+    if (sp.unk_4() >> 4) & 1 == 0 {
         sp.set_unk_434(1 as i32);
         // observed: `-(uint)byte >> 31` is 1 for any non-zero direction byte.
         let direction = (act.facing() != 0) as u32;

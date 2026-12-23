@@ -6,6 +6,37 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnRotarionGhost};
+
+/// Module data at `0x80B6_4058`.
+const STR_80B64058: usize = 0x80B6_4058;
+/// Module data at `0x80B3_14D8`.
+const FLOAT_80B314D8: usize = 0x80B3_14D8;
+/// Module data at `0x80B3_14D4`.
+const FLOAT_80B314D4: usize = 0x80B3_14D4;
+/// Module data at `0x80B3_14C4`.
+const FLOAT_80B314C4: usize = 0x80B3_14C4;
+/// Module data at `0x80B3_14E0`.
+const FLOAT_80B314E0: usize = 0x80B3_14E0;
+/// Module data at `0x8037_7C48`.
+const WORD_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x80B6_404C`.
+const STR_80B6404C: usize = 0x80B6_404C;
+/// Module data at `0x80B6_4038`.
+const STR_80B64038: usize = 0x80B6_4038;
+/// Module data at `0x80B6_3FB0`.
+const TBL_80B63FB0: usize = 0x80B6_3FB0;
+/// Module data at `0x80B6_4014`.
+const TBL_80B64014: usize = 0x80B6_4014;
+/// Module data at `0x80B3_14CC`.
+const FLOAT_80B314CC: usize = 0x80B3_14CC;
+/// Module data at `0x80B6_4054`.
+const STR_80B64054: usize = 0x80B6_4054;
+/// Module data at `0x80B3_1488`.
+const DATA_80B31488: usize = 0x80B3_1488;
+/// Module data at `0x80B3_148C`.
+const DATA_80B3148C: usize = 0x80B3_148C;
 
 
 /// Places the actor on the marked point and replies the tail clip.
@@ -31,31 +62,32 @@ use crate::game::enemies::*;
 /// medium - the index, the clip name and the slot offsets are literal; the
 /// `0x80162590` manager identity is not established.
 pub unsafe fn da_en_rotarion_ghost_execute_state_rotetion_move(this: usize) {
-    let manager = call0_ret_u32(FN_80162590);
+    let rotarion_ghost = DaEnRotarionGhost::at(this);
+    let manager = call0_ret_u32(F_BASE_GET_CONNECT_PARENT);
     if manager != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         call3(
             crate::platform::rel(EN88_FN_80732AD0),
             manager,
-            platform::read_u32(this + 0x7E4),
+            rotarion_ghost.unk_7e4(),
             position.as_mut_ptr() as u32,
         );
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(position[0]));
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(position[1]));
     }
-    let holder_vtable = platform::read_u32(this + 0x664) as usize;
+    let holder_vtable = rotarion_ghost.unk_664() as usize;
     let bind_tail = platform::read_u32(holder_vtable + 0xA0) as usize;
     call6(
         bind_tail,
-        (this + 0x664) as u32,
-        crate::platform::rel(EN88_STR_80B64058) as u32,
+        (this + DaEnRotarionGhost::OFFSET_UNK_664) as u32,
+        crate::platform::rel(STR_80B64058) as u32,
         0,
-        (this + 0x7CC) as u32,
+        (this + DaEnRotarionGhost::OFFSET_UNK_7CC) as u32,
         0,
         0,
     );
     platform::in_frame(crate::platform::rel(0x80AF_7240u32), || fn_80af7240(this));
-    release_via_slot(this + 0x544, 0x1C);
+    release_via_slot(rotarion_ghost.unk_544_addr() as usize, 0x1C);
 }
 
 
@@ -117,9 +149,9 @@ pub unsafe fn register_rotarion_ghost_states() {
 /// high - the callback shape is identical to the other translated tables.
 pub unsafe fn s_f_state_virtual_id_da_en_rotarion_ghost_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -231,25 +263,27 @@ pub unsafe fn fn_80af6840(this: usize) -> u32 {
 /// # Confidence
 /// high - every field value, the `0x3C` lifetime and the callback are literal.
 pub unsafe fn fn_80af6b50(this: usize) -> u32 {
+    let body = DBaseActor::at(this);
+    let rotarion_ghost = DaEnRotarionGhost::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[0] = 0;
-    record[1] = platform::read_u32(this + 0xAC);
-    record[2] = (read_f32(this + 0xB0) - read_f32(crate::platform::rel(EN88_FLOAT_80B314D8))).to_bits();
-    record[3] = platform::read_u32(this + 0xB4);
-    record[4] = platform::read_u32(crate::platform::rel(EN88_FLOAT_80B314D4));
-    record[5] = platform::read_u32(crate::platform::rel(EN88_FLOAT_80B314D4));
-    record[6] = platform::read_u32(crate::platform::rel(EN88_FLOAT_80B314D4));
+    record[1] = body.pos().x().to_bits();
+    record[2] = (body.pos().y() - read_f32(crate::platform::rel(FLOAT_80B314D8))).to_bits();
+    record[3] = body.pos().z().to_bits();
+    record[4] = platform::read_u32(crate::platform::rel(FLOAT_80B314D4));
+    record[5] = platform::read_u32(crate::platform::rel(FLOAT_80B314D4));
+    record[6] = platform::read_u32(crate::platform::rel(FLOAT_80B314D4));
     for word in record.iter_mut().skip(7) {
-        *word = platform::read_u32(crate::platform::rel(EN88_FLOAT_80B314C4));
+        *word = platform::read_u32(crate::platform::rel(FLOAT_80B314C4));
     }
     let result = call3(
-        EN88_FN_800B8700,
-        (this + 0x484) as u32,
+        D_ICE_MNG_CREATE_ICE,
+        rotarion_ghost.unk_484_addr(),
         record.as_mut_ptr() as u32,
         1,
     );
     call4(
-        EN88_FN_802DCA98,
+        DESTROY_ARR,
         record.as_mut_ptr() as u32,
         crate::platform::rel(EN88_FN_80A0B5A0) as u32,
         0x3C,
@@ -284,117 +318,119 @@ pub unsafe fn fn_80af6b50(this: usize) -> u32 {
 /// medium - every call and offset is literal; the roles of the holder
 /// setters `0x8016A220`/`0x8016A1A0` are inferred from their call order.
 pub unsafe fn fn_80af6cd0(this: usize) {
+    let body = DBaseActor::at(this);
+    let rotarion_ghost = DaEnRotarionGhost::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     call3(
-        EN88_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        EN88_FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
     let mut angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
-        EN88_FN_8016EDD0,
-        (this + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         angle.as_mut_ptr() as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
-        EN88_FN_8016ECB0,
-        (this + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         angle.as_mut_ptr() as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        EN88_FN_8016EEF0,
-        (this + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         angle.as_mut_ptr() as u32,
     );
 
-    call2(EN88_FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    call2(EN88_FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    call2(EN88_FN_8016A220, (this + 0x544) as u32, 0);
-    call2(EN88_FN_8016A1A0, (this + 0x544) as u32, 0);
-    call1(EN88_FN_80168400, (this + 0x544) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, rotarion_ghost.unk_544_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, rotarion_ghost.unk_544_addr(), body.scale().addr);
+    call2(EN88_FN_8016A220, rotarion_ghost.unk_544_addr(), 0);
+    call2(SCN_LEAF_CALC, rotarion_ghost.unk_544_addr(), 0);
+    call1(BMDL_GET_RES_MDL, rotarion_ghost.unk_544_addr());
 
     // observed 0x80168180 fills a 12-word matrix; the translation words are
     // 3/7/11 (`0x80AF6DBC lfs 0x64(r1)` from base `r1+0x38`).
     let mut out = crate::platform::GuestLocal::new( [0u32; 12]);
     call3(
-        EN88_FN_80168180,
-        (this + 0x544) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        rotarion_ghost.unk_544_addr(),
         3,
         out.as_mut_ptr() as u32,
     );
-    platform::write_u32(this + 0x7CC, out[3]);
-    platform::write_u32(this + 0x7D0, out[7]);
-    platform::write_u32(this + 0x7D4, out[11]);
+    rotarion_ghost.set_unk_7cc(f32::from_bits(out[3]));
+    rotarion_ghost.set_unk_7d0(f32::from_bits(out[7]));
+    rotarion_ghost.set_unk_7d4(f32::from_bits(out[11]));
 
     call3(
-        EN88_FN_80168180,
-        (this + 0x544) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        rotarion_ghost.unk_544_addr(),
         0,
         out.as_mut_ptr() as u32,
     );
-    platform::write_u32(this + 0x7D8, out[3]);
-    platform::write_u32(this + 0x7DC, out[7]);
-    platform::write_u32(this + 0x7E0, out[11]);
+    rotarion_ghost.set_unk_7d8(out[3]);
+    rotarion_ghost.set_unk_7dc(out[7]);
+    rotarion_ghost.set_unk_7e0(out[11]);
 
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0x7CC),
-        read_f32(this + 0x7D0),
-        read_f32(this + 0x7D4) - read_f32(crate::platform::rel(EN88_FLOAT_80B314E0)),
+        rotarion_ghost.unk_7cc(),
+        rotarion_ghost.unk_7d0(),
+        rotarion_ghost.unk_7d4() - read_f32(crate::platform::rel(FLOAT_80B314E0)),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
     call3(
-        EN88_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        EN88_FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        body.matrix_addr(),
     );
     let mut angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
-        EN88_FN_8016EDD0,
-        (this + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         angle.as_mut_ptr() as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
-        EN88_FN_8016ECB0,
-        (this + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         angle.as_mut_ptr() as u32,
     );
     let mut angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        EN88_FN_8016EEF0,
-        (this + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         angle.as_mut_ptr() as u32,
     );
-    call2(EN88_FN_8016A170, (this + 0x584) as u32, (this + 0x7C) as u32);
-    call2(EN88_FN_8016A150, (this + 0x584) as u32, (this + 0xDC) as u32);
-    call2(EN88_FN_8016A1A0, (this + 0x584) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, rotarion_ghost.unk_584_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, rotarion_ghost.unk_584_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, rotarion_ghost.unk_584_addr(), 0);
 }
 
 /// Binds the `teresa`, `fog` and `Wm_en_teresatail` layers to the actor.
@@ -426,155 +462,156 @@ pub unsafe fn fn_80af6cd0(this: usize) {
 /// medium - every call, name and field is literal; the three binder signatures
 /// are inferred from their call shapes.
 pub unsafe fn fn_80af6ed0(actor: usize) {
-    let variant = (platform::read_u32(actor + 0x7E4) % 9) as usize;
+    let rotarion_ghost = DaEnRotarionGhost::at(actor);
+    let variant = (rotarion_ghost.unk_7e4() % 9) as usize;
 
     call5(
-        EN88_FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        rotarion_ghost.unk_524_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(EN88_WORD_80377C48 as usize),
+        platform::read_u32(WORD_80377C48 as usize),
         0,
         0x20,
     );
     let model = call3(
-        EN88_FN_800DF180,
+        D_RES_GET_RES,
         (platform::read_u32(DAT_8042A038) + 4) as u32,
-        crate::platform::rel(EN88_STR_80B6404C) as u32,
-        crate::platform::rel(EN88_STR_80B64038) as u32,
+        crate::platform::rel(STR_80B6404C) as u32,
+        crate::platform::rel(STR_80B64038) as u32,
     );
-    platform::write_u32(actor + 0x540, model);
+    rotarion_ghost.set_unk_540(model);
 
-    let clip_name = platform::read_u32(crate::platform::rel(EN88_TBL_80B63FB0) + variant * 4);
-    let animation = call2(EN88_FN_80239E30, (actor + 0x540) as u32, clip_name);
+    let clip_name = platform::read_u32(crate::platform::rel(TBL_80B63FB0) + variant * 4);
+    let animation = call2(RES_FILE_GET_RES_MDL, (actor + DaEnRotarionGhost::OFFSET_UNK_540) as u32, clip_name);
     let mut animation_word = crate::platform::GuestLocal::new( [animation]);
     call6(
-        EN88_FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        rotarion_ghost.unk_544_addr(),
         animation_word.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        rotarion_ghost.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(EN88_FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, rotarion_ghost.unk_544_addr());
 
-    let animation_name = platform::read_u32(crate::platform::rel(EN88_TBL_80B64014) + variant * 4);
-    let clip = call2(EN88_FN_8023A0B0, (actor + 0x540) as u32, animation_name);
+    let animation_name = platform::read_u32(crate::platform::rel(TBL_80B64014) + variant * 4);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnRotarionGhost::OFFSET_UNK_540) as u32, animation_name);
     let mut front = crate::platform::GuestLocal::new( [animation]);
     let mut back = crate::platform::GuestLocal::new( [clip]);
     call5(
-        EN88_FN_801650D0,
-        (actor + 0x5C4) as u32,
+        ANM_CHR_CREATE,
+        rotarion_ghost.unk_5c4_addr(),
         front.as_mut_ptr() as u32,
         back.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        rotarion_ghost.unk_524_addr(),
         0,
     );
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call4(
-        EN88_FN_801651F0,
-        (actor + 0x5C4) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        rotarion_ghost.unk_5c4_addr(),
+        rotarion_ghost.unk_544_addr(),
         clip_word.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        EN88_FN_80169F80,
-        read_f32(crate::platform::rel(EN88_FLOAT_80B314CC)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5C4) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(FLOAT_80B314CC)) as f64,
+        rotarion_ghost.unk_544_addr(),
+        rotarion_ghost.unk_5c4_addr(),
     );
     call2_f64(
-        EN88_FN_801680E0,
-        read_f32(crate::platform::rel(EN88_FLOAT_80B314CC)) as f64,
-        (actor + 0x5C4) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(FLOAT_80B314CC)) as f64,
+        rotarion_ghost.unk_5c4_addr(),
     );
 
     let fog_animation = call2(
-        EN88_FN_80239E30,
-        (actor + 0x540) as u32,
-        crate::platform::rel(EN88_STR_80B64054) as u32,
+        RES_FILE_GET_RES_MDL,
+        (actor + DaEnRotarionGhost::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_80B64054) as u32,
     );
     let mut fog_word = crate::platform::GuestLocal::new( [fog_animation]);
     call6(
-        EN88_FN_80169D90,
-        (actor + 0x584) as u32,
+        MDL_CREATE,
+        rotarion_ghost.unk_584_addr(),
         fog_word.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        rotarion_ghost.unk_524_addr(),
         0x224,
         1,
         0,
     );
-    call1(EN88_FN_80064BD0, (actor + 0x584) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, rotarion_ghost.unk_584_addr());
 
     let fog_clip = call2(
-        EN88_FN_8023A0B0,
-        (actor + 0x540) as u32,
-        crate::platform::rel(EN88_STR_80B64054) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        (actor + DaEnRotarionGhost::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_80B64054) as u32,
     );
     let mut front = crate::platform::GuestLocal::new( [fog_animation]);
     let mut back = crate::platform::GuestLocal::new( [fog_clip]);
     call5(
-        EN88_FN_801650D0,
-        (actor + 0x5FC) as u32,
+        ANM_CHR_CREATE,
+        rotarion_ghost.unk_5fc_addr(),
         front.as_mut_ptr() as u32,
         back.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        rotarion_ghost.unk_524_addr(),
         0,
     );
     let mut clip_word = crate::platform::GuestLocal::new( [fog_clip]);
     call4(
-        EN88_FN_801651F0,
-        (actor + 0x5FC) as u32,
-        (actor + 0x584) as u32,
+        ANM_CHR_SET_ANM,
+        rotarion_ghost.unk_5fc_addr(),
+        rotarion_ghost.unk_584_addr(),
         clip_word.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        EN88_FN_80169F80,
-        read_f32(crate::platform::rel(EN88_FLOAT_80B314CC)) as f64,
-        (actor + 0x584) as u32,
-        (actor + 0x5FC) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(FLOAT_80B314CC)) as f64,
+        rotarion_ghost.unk_584_addr(),
+        rotarion_ghost.unk_5fc_addr(),
     );
     call2_f64(
-        EN88_FN_801680E0,
-        read_f32(crate::platform::rel(EN88_FLOAT_80B314CC)) as f64,
-        (actor + 0x5FC) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(FLOAT_80B314CC)) as f64,
+        rotarion_ghost.unk_5fc_addr(),
     );
 
     let material = call2(
-        EN88_FN_8023A270,
-        (actor + 0x540) as u32,
-        crate::platform::rel(EN88_STR_80B64054) as u32,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
+        (actor + DaEnRotarionGhost::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_80B64054) as u32,
     );
     let mut animation_arg = crate::platform::GuestLocal::new( [fog_animation]);
     let mut material_arg = crate::platform::GuestLocal::new( [material]);
     call6(
-        EN88_FN_80167420,
-        (actor + 0x790) as u32,
+        ANM_TEX_SRT_CREATE,
+        rotarion_ghost.unk_790_addr(),
         animation_arg.as_mut_ptr() as u32,
         material_arg.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        rotarion_ghost.unk_524_addr(),
         0,
         1,
     );
     let mut material_word = crate::platform::GuestLocal::new( [material]);
     call5(
-        EN88_FN_80167800,
-        (actor + 0x790) as u32,
-        (actor + 0x584) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        rotarion_ghost.unk_790_addr(),
+        rotarion_ghost.unk_584_addr(),
         material_word.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        EN88_FN_80169F80,
-        read_f32(crate::platform::rel(EN88_FLOAT_80B314CC)) as f64,
-        (actor + 0x584) as u32,
-        (actor + 0x790) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(FLOAT_80B314CC)) as f64,
+        rotarion_ghost.unk_584_addr(),
+        rotarion_ghost.unk_790_addr(),
     );
 
-    call1(EN88_FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, rotarion_ghost.unk_524_addr());
 }
 
 /// Reports `1` once the side-change probe has fired and clears `+0x7F0`.
@@ -600,17 +637,18 @@ pub unsafe fn fn_80af6ed0(actor: usize) {
 /// high - the test, the clearing store and both returns are literal; only the
 /// probe's name is unknown.
 pub unsafe fn fn_80af7110(this: usize) -> u32 {
-    if platform::read_u16(this + 0x7F0) != 0 {
+    let rotarion_ghost = DaEnRotarionGhost::at(this);
+    if rotarion_ghost.unk_7f0() != 0 {
         let hit = call3(
             FN_80097B30,
             this as u32,
-            crate::platform::rel(EN88_DAT_80B31488) as u32,
-            crate::platform::rel(EN88_DAT_80B3148C) as u32,
+            crate::platform::rel(DATA_80B31488) as u32,
+            crate::platform::rel(DATA_80B3148C) as u32,
         );
         if hit != 0 {
-            platform::write_u16(this + 0x7F0, 0);
+            rotarion_ghost.set_unk_7f0(0);
         }
-        if platform::read_u16(this + 0x7F0) == 0 {
+        if rotarion_ghost.unk_7f0() == 0 {
             return 1;
         }
     }
@@ -647,16 +685,18 @@ pub unsafe fn fn_80af7110(this: usize) -> u32 {
 /// medium - the branch, the clamp and the two constants are literal; the role
 /// of `0x801611C0` as `atan2` is inferred from its two-float signature.
 pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
-    let angle = if platform::read_u8(this + 0x348) == 0 {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let angle = if act.facing() == 0 {
         let raw = call2_f64_f64(
-            FN_801611C0,
+            C_M_ATAN2S,
             read_f32(direction) as f64,
             read_f32(direction + 4) as f64,
         ) as u16 as i16;
         raw.wrapping_sub(0x4000)
     } else {
         let raw = call2_f64_f64(
-            FN_801611C0,
+            C_M_ATAN2S,
             read_f32(direction) as f64,
             -(read_f32(direction + 4) as f64),
         ) as u16 as i16;
@@ -669,14 +709,14 @@ pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
     if clamped > 0xE37 {
         clamped = 0xE38;
     }
-    let mut heading = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x100)]);
+    let mut heading = crate::platform::GuestLocal::new( [(body.angle().x() as u16)]);
     call3(
-        FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         heading.as_mut_ptr() as u32,
         clamped as u32,
         flags,
     );
-    platform::write_u16(this + 0x100, heading[0]);
+    body.angle().set_x((heading[0]) as i16);
     clamped
 }
 
@@ -705,23 +745,26 @@ pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
 /// medium - the probe call, the side flip and the aim call are literal; the
 /// probe's two outputs are only known by their use as a height and a sign.
 pub unsafe fn fn_80af7240(this: usize) {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let rotarion_ghost = DaEnRotarionGhost::at(this);
     let mut surface = crate::platform::GuestLocal::new( [0.0f32; 2]);
     let probe = call2(
-        FN_80064740,
+        D_ACTOR_SEARCH_NEAR_PLAYER,
         this as u32,
         surface.as_mut_ptr() as u32,
     ) as usize;
     if probe == 0 {
         return;
     }
-    let target_x = read_f32(probe + 0xAC) + read_f32(this + 0xD0);
-    let target_y = read_f32(probe + 0xB0) + read_f32(this + 0xD4);
-    let dx = target_x - read_f32(this + 0xAC);
-    let dy = target_y - read_f32(this + 0xB0);
+    let target_x = read_f32(probe + 0xAC) + body.center_offset().x();
+    let target_y = read_f32(probe + 0xB0) + body.center_offset().y();
+    let dx = target_x - body.pos().x();
+    let dy = target_y - body.pos().y();
     let mirrored = surface[0] < 0.0;
-    if (platform::read_u8(this + 0x348) != 0) != mirrored {
-        platform::write_u8(this + 0x348, mirrored as u8);
-        platform::write_u16(this + 0x7F0, 1);
+    if (act.facing() != 0) != mirrored {
+        act.set_facing(mirrored as u8);
+        rotarion_ghost.set_unk_7f0(1);
     }
     let mut direction = crate::platform::GuestLocal::new( [dx, dy]);
     platform::in_frame(crate::platform::rel(0x80AF_7180u32), || fn_80af7180(this, direction.as_mut_ptr() as usize, 0x200));

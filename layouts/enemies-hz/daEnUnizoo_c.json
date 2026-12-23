@@ -5,10 +5,34 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 1156,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_484"
+    },
+    {
       "offset": 1316,
       "size": 4,
       "type": "Block",
       "name": "unk_524"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_528"
     },
     {
       "offset": 1324,
@@ -44,6 +68,12 @@
       "type": "anmTexPat_c",
       "name": "tex_anm",
       "note": "vtables 0x803295D8 then 0x80329548 and allocator at +0x5D0 in fn_80b15de0; texture-pattern bind 0x80166830 and 0x80166BD0 and rate 0x80166F10 in fn_80b16ce0; slot 0x14 in fn_80b16ee0 and fn_80b179d0; 0x80166EE0/0x80166EF0 get and set in fn_80b178b0"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
     },
     {
       "offset": 1520,

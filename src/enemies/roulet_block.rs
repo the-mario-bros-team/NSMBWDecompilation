@@ -54,31 +54,32 @@ const STATE_HIT_END: u32 = 0x80B7_7C70;
 /// high - allocation size, both vtables and every field offset are literal.
 pub unsafe fn da_en_roulet_block_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x7D8) as usize;
+    let roulet_block = DaEnRouletBlock::at(base as usize);
     if base != 0 {
         call1(D_EN_CT, base as u32);
         // observed: a base-class vtable is stored first and replaced below.
-        platform::write_u32(base + 0x60, 0x8030_1EA8);
-        call1(D_BG_CTR_CT, (base + 0x534) as u32);
-        platform::write_u32(base + 0x60, rel(0x80B6_43F8));
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x698) as u32);
-        platform::write_u32(base + 0x6B4, 0);
-        call1(MDL_CT, (base + 0x6B8) as u32);
-        call1(MDL_CT, (base + 0x6F8) as u32);
+        platform::write_u32(base + VPTR, 0x8030_1EA8);
+        call1(D_BG_CTR_CT, roulet_block.bg_ctr_addr());
+        platform::write_u32(base + VPTR, rel(0x80B6_43F8));
+        call1(D_HEAP_ALLOCATOR_CT, roulet_block.heap_alloc_addr());
+        platform::write_u32(roulet_block.res_file_addr() as usize, 0);
+        call1(MDL_CT, roulet_block.body_mdl_addr());
+        call1(MDL_CT, roulet_block.empty_mdl_addr());
 
-        platform::write_u32(base + 0x738, 0);
-        platform::write_u32(base + 0x73C, 0x8032_95D8);
-        platform::write_u32(base + 0x740, 0);
-        platform::write_u32(base + 0x744, 0);
-        call1(M_ALLOCATOR_CT, (base + 0x748) as u32);
-        platform::write_u32(base + 0x73C, 0x8032_9548);
-        platform::write_u32(base + 0x764, 0);
+        roulet_block.set_pat_res(0);
+        platform::write_u32(roulet_block.tex_pat_addr() as usize, 0x8032_95D8);
+        roulet_block.set_unk_740(0);
+        roulet_block.set_unk_744(0);
+        call1(M_ALLOCATOR_CT, roulet_block.unk_748_addr());
+        platform::write_u32(roulet_block.tex_pat_addr() as usize, 0x8032_9548);
+        roulet_block.set_unk_764(0);
 
-        platform::write_u32(base + 0x768, 0x8032_95D8);
-        platform::write_u32(base + 0x76C, 0);
-        platform::write_u32(base + 0x770, 0);
-        call1(M_ALLOCATOR_CT, (base + 0x774) as u32);
-        platform::write_u32(base + 0x768, 0x8032_9578);
-        platform::write_u32(base + 0x790, 0);
+        platform::write_u32(roulet_block.glass_tex_addr() as usize, 0x8032_95D8);
+        roulet_block.set_unk_76c(0);
+        roulet_block.set_unk_770(0);
+        call1(M_ALLOCATOR_CT, roulet_block.unk_774_addr());
+        platform::write_u32(roulet_block.glass_tex_addr() as usize, 0x8032_9578);
+        roulet_block.set_unk_790(0);
     }
     base
 }

@@ -7,6 +7,17 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_D1C8`.
+const F32_80B2D1C8: usize = 0x80B2_D1C8;
+/// Module data at `0x80B2_D1F4`.
+const F32_80B2D1F4: usize = 0x80B2_D1F4;
+/// Module data at `0x80B2_D1BC`.
+const F32_80B2D1BC: usize = 0x80B2_D1BC;
+/// Module data at `0x8035_8004`.
+const U32_80358004: u32 = 0x8035_8004;
+/// Module data at `0x80B2_D190`.
+const TABLE_80B2D190: usize = 0x80B2_D190;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnGabon, FBase, GabonSpawnedItem};
 
 /// `dBc_c::getFootAttr( void )`.
@@ -35,8 +46,8 @@ const STATE_MOVE: u32 = 0x80B7_1B60;
 const F_102: usize = 0x80B2_D20C;
 const F_99: usize = 0x80B2_D210;
 const F_18: usize = 0x80B2_D214;
-const F_3: usize = W153_F32_80B2D1C8;
-const F_6: usize = W153_F32_80B2D1F4;
+const F_3: usize = F32_80B2D1C8;
+const F_6: usize = F32_80B2D1F4;
 const STATE_APPEAR: u32 = 0x80B7_1B20;
 const STR_DA_EN_GABON_C_STATE_ID_APPEAR: u32 = 0x80B4_7C40;
 const STR_DA_EN_GABON_C_STATE_ID_MOVE: u32 = 0x80B4_7C5C;
@@ -48,7 +59,7 @@ const STR_DA_EN_GABON_C_STATE_ID_DIE_FUMI: u32 = 0x80B4_7CB0;
 const STR_DA_EN_GABON_C_STATE_ID_DIE_FALL: u32 = 0x80B4_7CD0;
 const F_12: usize = DAT_80B2D1A0;
 const F_NEG_12: usize = DAT_80B2D1A8;
-const F_0_003906: usize = W154_F32_80B2D1BC;
+const F_0_003906: usize = F32_80B2D1BC;
 
 
 /// Starts the Appear state by binding the wait clip to the body and the clip holders with no blend,
@@ -638,7 +649,7 @@ pub unsafe fn da_en_gabon_initialize_state_move(this: usize) {
     let body = DBaseActor::at(this);
     let mut speed = ro_f32(F_3);
     let component = w133_vt0_ret(multi.state_mgr_addr() as usize, 0x2C) as usize;
-    if w133_vt1_ret(component, 0x14, W153_U32_80358004) != 0 {
+    if w133_vt1_ret(component, 0x14, U32_80358004) != 0 {
         speed = ro_f32(F_6);
     }
 
@@ -760,21 +771,22 @@ pub unsafe fn register_gabon_states() {
 /// class label is inferred from the adjacent `gabon_rock` binder.
 pub unsafe fn alloc_gabon_rock_actor() -> usize {
     let actor = call1(F_BASE_NW, 0x668) as usize;
+    let gabon = DaEnGabon::at(actor as usize);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(DAT_80B478D0) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        call1(FANM_CT, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, ANM_BASE_VTABLE as u32);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
-        call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, DAT_80329548 as u32);
-        platform::write_u32(actor + 0x5E8, 0);
+        platform::write_u32(actor + VPTR, rel(DAT_80B478D0) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, gabon.heap_alloc_addr());
+        platform::write_u32(gabon.res_file_addr() as usize, 0);
+        call1(MDL_CT, (actor + DaEnGabon::OFFSET_BODY_MDL) as u32);
+        call1(FANM_CT, gabon.clip_anm_addr());
+        platform::write_u32(gabon.clip_anm_addr() as usize, rel(DAT_80B330E0) as u32);
+        gabon.set_pat_res(0);
+        gabon.set_tex_pat(ANM_BASE_VTABLE as u32);
+        gabon.set_unk_5c4(0);
+        gabon.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, gabon.unk_5cc_addr());
+        gabon.set_tex_pat(DAT_80329548 as u32);
+        gabon.set_unk_5e8(0);
     }
     actor
 }
@@ -1564,7 +1576,7 @@ pub unsafe fn fn_80a5d9d0(this: usize) -> u32 {
     }
     let side = act.facing() as usize;
     let target =
-        read_i16(rel(W140_TABLE_80B2D190) + index as usize * 4 + side * 2) as i32;
+        read_i16(rel(TABLE_80B2D190) + index as usize * 4 + side * 2) as i32;
     call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,

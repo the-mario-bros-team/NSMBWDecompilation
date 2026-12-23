@@ -409,24 +409,25 @@ pub unsafe fn s_f_state_virtual_id_da_en_toge_tekkyu_destruct(state: usize, mode
 /// high - allocation size, vtable and every sub-object offset are explicit.
 pub unsafe fn da_en_toge_tekkyu_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x698) as usize;
+    let toge_tekkyu = DaEnTogeTekkyu::at(base as usize);
     if base != 0 {
         call1(D_EN_CT, base as u32);
-        platform::write_u32(base + 0x60, rel(VT_IRON_BALL) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(SMDL_CT, (base + 0x544) as u32);
-        platform::write_u8(base + 0x556, 1);
-        call1(EFFECT_CT, (base + 0x55C) as u32);
-        platform::write_u32(base + 0x670, 0);
-        platform::write_u32(base + 0x674, 0);
-        platform::write_u8(base + 0x678, 0);
-        platform::write_u8(base + 0x679, 0);
-        platform::write_u32(base + 0x67C, 0);
-        platform::write_u32(base + 0x680, 0);
-        platform::write_u32(base + 0x55C, VT_8032989C as u32);
+        platform::write_u32(base + VPTR, rel(VT_IRON_BALL) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, toge_tekkyu.model_heap_addr());
+        platform::write_u32(toge_tekkyu.res_file_addr() as usize, 0);
+        call1(SMDL_CT, toge_tekkyu.body_smdl_addr());
+        toge_tekkyu.set_release_flag(1);
+        call1(EFFECT_CT, toge_tekkyu.effect_addr());
+        toge_tekkyu.set_unk_670(0);
+        toge_tekkyu.set_unk_674(0);
+        toge_tekkyu.set_unk_678(0);
+        toge_tekkyu.set_unk_679(0);
+        toge_tekkyu.set_unk_67c(0);
+        toge_tekkyu.set_unk_680(0);
+        platform::write_u32(toge_tekkyu.effect_addr() as usize, VT_8032989C as u32);
         call1(
-            vmethod(base + 0x55C, 0, 0x98),
-            (base + 0x55C) as u32,
+            vmethod(toge_tekkyu.effect_addr() as usize, 0, 0x98),
+            toge_tekkyu.effect_addr(),
         );
     }
     base

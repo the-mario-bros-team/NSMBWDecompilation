@@ -624,3 +624,25 @@ pub(crate) const DA_EN_BROS_BASE_DIR_PROC: usize = 0x8002_4F40;
 pub(crate) const FANM_CHECK_FRAME: usize = 0x8016_90E0;
 /// `dEffActorMng_c::createWaterSplashEff( mVec3_c&, unsigned long, signed char, mVec3_c )`.
 pub(crate) const D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF: usize = 0x8009_29F0;
+/// `dEn_c::hitCallback_Ice( dCc_c*, dCc_c* )`.
+pub(crate) const D_EN_HIT_CALLBACK_ICE: usize = 0x800A_0A30;
+/// `dActor_c::setSoftLight_Boss( m3d::bmdl_c& )`.
+pub(crate) const D_ACTOR_SET_SOFT_LIGHT_BOSS: usize = 0x8006_4C00;
+/// `dBc_c::clear( void )`.
+pub(crate) const D_BC_CLEAR: usize = 0x8006_D000;
+/// `dWaterManager_c::queryPosition( Point2d*, Point2d*, float*, short*, int )`.
+pub(crate) const D_WATER_MANAGER_QUERY_POSITION: usize = 0x800E_B930;
+/// `dAcPy_c::setUzuSpeedY(float)`.
+pub(crate) const D_AC_PY_SET_UZU_SPEED_Y: usize = 0x8012_F810;
+/// `dAcPy_c::setUzuSpeedF( float )`.
+pub(crate) const D_AC_PY_SET_UZU_SPEED_F: usize = 0x8012_F8E0;
+/// `dDvd::loader_c::request( const char*, unsigned char, EGG::Heap* )`.
+pub(crate) const LOADER_REQUEST: usize = 0x8008_F1B0;
+/// `dDvd::loader_c::freeResouce( void )`.
+pub(crate) const LOADER_FREE_RESOUCE: usize = 0x8008_F310;
+/// `dActor_c::__ct( void )`.
+pub(crate) const D_ACTOR_CT: usize = 0x8006_4110;
+/// `dScStage_c::getLoopPosX( float )`.
+pub(crate) const D_SC_STAGE_GET_LOOP_POS_X: usize = 0x8010_1AA0;
+/// `daPyMng_c::getEntryNum( void )`.
+pub(crate) const DA_PY_MNG_GET_ENTRY_NUM: usize = 0x8005_FFB0;
