@@ -65,3 +65,17 @@ known class that could not be named; they are:
 - The symbol names come from the community-named table
   `../phase1-name-table.tsv`; the licence of its source map was not checked in
   this pass.
+
+## `src/resource/archive.rs` (added to this system)
+
+Done: each function's own object goes through a view (about 500 functions);
+classes come from the phase-1 name table, views in `layouts/resource/`. An
+`ArcUnk<addr>` view covers a run of neighbouring unnamed functions and
+`ArcUnk<Name>` a single one with no address; neither asserts that they share a
+class. `Symbol:` lines and rename rows (in `../renames/player.tsv`) added for
+every function the table names.
+
+Left: about 4500 `read_*` / `write_*` calls. Most are other pointers than the
+function's own object (`record`, `node`, `source`, `entry`, `base`, ...), which
+need their classes worked out per function; the rest are GX FIFO writes,
+small-data constants, out-buffers, vtables and computed array slots.
