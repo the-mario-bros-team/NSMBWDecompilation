@@ -138,38 +138,38 @@ pub unsafe fn fn_806ba9a0() -> usize {
     if actor != 0 {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
+        abi_call1!(0x8006_9020, actor + DaKoopaFire::OFFSET_UNK_3D0);
+        DaKoopaFire::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaKoopaFire::OFFSET_UNK_3F0);
+        DaKoopaFire::at(actor).set_unk_430(0);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_UNK_434, 0x8032_95D8);
+        DaKoopaFire::at(actor).set_unk_438(0);
+        DaKoopaFire::at(actor).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, actor + DaKoopaFire::OFFSET_UNK_440);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_UNK_434, 0x8032_9578);
+        DaKoopaFire::at(actor).set_unk_45c(0);
+        DaKoopaFire::at(actor).set_unk_460(0);
 
         // unknown: 0x802D7AA0 is a shared transform-block constructor.
-        abi_call1!(0x802D_7AA0, actor + 0x488);
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        platform::write_u32(actor + 0x59C, 0);
-        platform::write_u32(actor + 0x5A0, 0);
-        platform::write_u8(actor + 0x5A4, 0);
-        platform::write_u8(actor + 0x5A5, 0);
-        platform::write_u32(actor + 0x5A8, 0);
-        platform::write_u32(actor + 0x5AC, 0);
+        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_UNK_488);
+        DaKoopaFire::at(actor).set_unk_488(0x8032_9958);
+        DaKoopaFire::at(actor).set_unk_59c(0);
+        DaKoopaFire::at(actor).set_unk_5a0(0);
+        DaKoopaFire::at(actor).set_unk_5a4(0);
+        DaKoopaFire::at(actor).set_unk_5a5(0);
+        DaKoopaFire::at(actor).set_unk_5a8(0);
+        DaKoopaFire::at(actor).set_unk_5ac(0);
 
-        abi_call1!(0x802D_7AA0, actor + 0x5B0);
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        platform::write_u32(actor + 0x6C4, 0);
-        platform::write_u32(actor + 0x6C8, 0);
-        platform::write_u8(actor + 0x6CC, 0);
-        platform::write_u8(actor + 0x6CD, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_66C8));
+        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_UNK_5B0);
+        DaKoopaFire::at(actor).set_unk_5b0(0x8032_9958);
+        DaKoopaFire::at(actor).set_unk_6c4(0);
+        DaKoopaFire::at(actor).set_unk_6c8(0);
+        DaKoopaFire::at(actor).set_unk_6cc(0);
+        DaKoopaFire::at(actor).set_unk_6cd(0);
+        DaKoopaFire::at(actor).set_unk_6d0(0);
+        DaKoopaFire::at(actor).set_unk_6d4(0);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_VPTR, crate::platform::rel(0x807F_66C8));
     }
     // observed: 0x802DCDC0 is a compiler register-restore thunk; omitted.
     actor // r3: the new actor, or 0 (`mr r3,r29`)

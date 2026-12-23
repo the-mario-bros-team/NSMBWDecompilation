@@ -779,23 +779,23 @@ pub unsafe fn fn_8070f270() -> usize {
         // observed: this constructor uses the 0x80094E80 base instead of
         // 0x80066FC0.
         platform::call1(0x8009_4E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_6630));
-        abi_call1!(0x8006_9020, actor + 0x524);
-        platform::write_u32(actor + 0x540, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x544);
+        platform::write_u32(actor + DaObjKameck::OFFSET_VPTR, crate::platform::rel(0x8080_6630));
+        abi_call1!(0x8006_9020, actor + DaObjKameck::OFFSET_UNK_524);
+        DaObjKameck::at(actor).set_unk_540(0);
+        abi_call1!(0x8016_9CD0, actor + DaObjKameck::OFFSET_UNK_544);
 
-        platform::write_u32(actor + 0x584, 0x8032_95D8);
-        platform::write_u32(actor + 0x588, 0);
-        platform::write_u32(actor + 0x58C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x590);
-        platform::write_u32(actor + 0x584, 0x8032_9578);
-        platform::write_u32(actor + 0x5AC, 0);
+        DaObjKameck::at(actor).set_unk_584(0x8032_95D8);
+        DaObjKameck::at(actor).set_unk_588(0);
+        DaObjKameck::at(actor).set_unk_58c(0);
+        abi_call1!(0x8016_A5E0, actor + DaObjKameck::OFFSET_UNK_590);
+        DaObjKameck::at(actor).set_unk_584(0x8032_9578);
+        DaObjKameck::at(actor).set_unk_5ac(0);
 
-        abi_call1!(0x8007_F7A0, actor + 0x5B0);
+        abi_call1!(0x8007_F7A0, actor + DaObjKameck::OFFSET_UNK_5B0);
 
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x7C0,
+            actor + DaObjKameck::OFFSET_UNK_7C0,
             crate::platform::rel(0x8064_1E10u32),
             crate::platform::rel(0x8064_1E50u32),
             0x114,
@@ -803,7 +803,7 @@ pub unsafe fn fn_8070f270() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x8D4,
+            actor + DaObjKameck::OFFSET_UNK_8D4,
             crate::platform::rel(0x8060_F590u32),
             crate::platform::rel(0x8060_C0F0u32),
             0x128,
@@ -811,7 +811,7 @@ pub unsafe fn fn_8070f270() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xA00,
+            actor + DaObjKameck::OFFSET_UNK_A00,
             crate::platform::rel(0x8064_1E10u32),
             crate::platform::rel(0x8064_1E50u32),
             0x114,
@@ -1216,7 +1216,7 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                         continue;
                     }
                     let actor = abi_call1!(0x8005_F900, player) as usize;
-                    let vtable = platform::read_u32(actor + 0x60) as usize;
+                    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
                     if (abi_call1!(ptr_at(vtable + 0x3C8), actor) != 0
                         || abi_call1!(ptr_at(vtable + 0x3CC), actor) != 0)
                         && platform::read_u32(handle_address + 0x15DC)

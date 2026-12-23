@@ -673,25 +673,25 @@ pub unsafe fn fn_806b6de0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_5E80));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        platform::write_u32(actor + DaKokoopaRing::OFFSET_VPTR, crate::platform::rel(0x807F_5E80));
+        abi_call1!(0x8006_9020, actor + DaKokoopaRing::OFFSET_UNK_3D0);
+        DaKokoopaRing::at(actor).set_unk_3ec(0);
 
         // 5 model holders of 0x40 bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x3F0,
+            actor + DaKokoopaRing::OFFSET_UNK_3F0,
             0x8016_9CD0,
             0x8016_9D20,
             0x40,
             5
         );
-        platform::write_u32(actor + 0x530, 0);
+        DaKokoopaRing::at(actor).set_unk_530(0);
 
         // 120 position records of 0xC bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x540,
+            actor + DaKokoopaRing::OFFSET_UNK_540,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
@@ -701,7 +701,7 @@ pub unsafe fn fn_806b6de0() -> usize {
         // 5 effect objects of 0xA4 bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xCD4,
+            actor + DaKokoopaRing::OFFSET_UNK_CD4,
             0x8008_C200,
             0x8008_C260,
             0xA4,
@@ -711,7 +711,7 @@ pub unsafe fn fn_806b6de0() -> usize {
         // 4 objects of 0x114 bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x104C,
+            actor + DaKokoopaRing::OFFSET_UNK_104C,
             crate::platform::rel(0x8064_1E10u32),
             crate::platform::rel(0x8064_1E50u32),
             0x114,
@@ -721,7 +721,7 @@ pub unsafe fn fn_806b6de0() -> usize {
         // 4 periods of 0xC bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x14AC,
+            actor + DaKokoopaRing::OFFSET_UNK_14AC,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
@@ -731,7 +731,7 @@ pub unsafe fn fn_806b6de0() -> usize {
         // 2 spawners of 0x128 bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x14DC,
+            actor + DaKokoopaRing::OFFSET_UNK_14DC,
             crate::platform::rel(0x8065_BF50u32),
             crate::platform::rel(0x8065_7200u32),
             0x128,

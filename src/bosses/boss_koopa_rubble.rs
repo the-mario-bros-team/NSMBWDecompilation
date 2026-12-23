@@ -240,21 +240,21 @@ pub unsafe fn fn_80665440() -> usize {
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_7DA8));
+        platform::write_u32(actor + DaBossKoopaRubble::OFFSET_VPTR, crate::platform::rel(0x807E_7DA8));
 
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_A2F0, actor + 0x3F0);
+        abi_call1!(0x8006_9020, actor + DaBossKoopaRubble::OFFSET_UNK_3D0);
+        DaBossKoopaRubble::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_A2F0, actor + DaBossKoopaRubble::OFFSET_UNK_3F0);
         // unknown: 0x802D7AA0 constructs the embedded interface object.
-        abi_call1!(0x802D_7AA0, actor + 0x404);
+        abi_call1!(0x802D_7AA0, actor + DaBossKoopaRubble::OFFSET_UNK_404);
 
-        platform::write_u32(actor + 0x518, 0);
-        platform::write_u32(actor + 0x51C, 0);
-        platform::write_u8(actor + 0x520, 0);
-        platform::write_u8(actor + 0x521, 0);
-        platform::write_u32(actor + 0x524, 0);
-        platform::write_u32(actor + 0x528, 0);
-        platform::write_u32(actor + 0x404, 0x8031_0ED8);
+        DaBossKoopaRubble::at(actor).set_unk_518(0);
+        DaBossKoopaRubble::at(actor).set_unk_51c(0);
+        DaBossKoopaRubble::at(actor).set_unk_520(0);
+        DaBossKoopaRubble::at(actor).set_unk_521(0);
+        DaBossKoopaRubble::at(actor).set_unk_524(0);
+        DaBossKoopaRubble::at(actor).set_unk_528(0);
+        DaBossKoopaRubble::at(actor).set_unk_404(0x8031_0ED8);
     }
     actor
 }

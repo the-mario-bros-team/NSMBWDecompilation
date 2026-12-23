@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorState, DaBossKoopaJrDemo};
 use crate::game::bases::*;
 
@@ -344,7 +345,7 @@ pub unsafe fn fn_80663050(this: usize) -> u32 {
             let slot = this + DaBossKoopaJrDemo::OFFSET_UNK_408 + ((count - (index + 1)) as u32).wrapping_mul(4) as usize;
             let player = platform::read_u32(slot) as usize;
 
-            let mut value = crate::platform::GuestLocal::new( platform::read_f32(level) - platform::read_f32(player + 0xAC));
+            let mut value = crate::platform::GuestLocal::new( platform::read_f32(level) - DBaseActor::at(player).pos().x());
             if *value <= 0.0 {
                 *value = -*value;
             }
@@ -605,10 +606,10 @@ pub unsafe fn fn_806629f0() -> usize {
         // observed: Ghidra drops 0x80066FC0's `this`; every sibling
         // constructor in this file passes the new object.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x3D8, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_79A4));
+        DaBossKoopaJrDemo::at(actor).set_unk_3d8(0);
+        platform::write_u32(actor + DaBossKoopaJrDemo::OFFSET_VPTR, crate::platform::rel(0x807E_79A4));
         // unknown: 0x800E7BA0 constructs the embedded object at +0x43C.
-        abi_call1!(0x800E_7BA0, actor + 0x43C);
+        abi_call1!(0x800E_7BA0, actor + DaBossKoopaJrDemo::OFFSET_UNK_43C);
     }
     actor
 }
@@ -854,7 +855,7 @@ pub unsafe fn fn_80664610(this: usize) {
                     if present != 0 {
                         abi_call2!(0x8005_2170, player, 0xA5);
                         if player == DaBossKoopaJrDemo::at(this as usize).unk_470() {
-                            let vtable = platform::read_u32(player as usize + 0x60) as usize;
+                            let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
                             abi_call3!(ptr_at(vtable + 0x434), player, 0x43, 0);
                         }
                     }
@@ -916,7 +917,7 @@ pub unsafe fn fn_80664610(this: usize) {
                         abi_call2!(0x8005_2170, slot_player, 0xA7);
                     }
                 }
-                let vtable = platform::read_u32(player as usize + 0x60) as usize;
+                let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
                 abi_call3!(ptr_at(vtable + 0x434), player, 0x44, 0);
                 DActor::at(this as usize).set_action_state((state + 1) as u32);
             }

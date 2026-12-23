@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaBombJrC};
 use crate::game::bases::*;
 
@@ -1071,9 +1072,9 @@ pub unsafe fn fn_80658140(this: usize) {
 
     let player = abi_call1!(0x8016_2590, this) as usize;
     let delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(player + 0xAC) - DBaseActor::at(this as usize).pos().x(),
-        platform::read_f32(player + 0xB0) - DBaseActor::at(this as usize).pos().y(),
-        platform::read_f32(player + 0xB4) - DBaseActor::at(this as usize).pos().z(),
+        DBaseActor::at(player).pos().x() - DBaseActor::at(this as usize).pos().x(),
+        DBaseActor::at(player).pos().y() - DBaseActor::at(this as usize).pos().y(),
+        DBaseActor::at(player).pos().z() - DBaseActor::at(this as usize).pos().z(),
     ]);
     let distance = call_f32_1(0x801C_14C0, delta.as_ptr() as u32);
 
@@ -1390,15 +1391,15 @@ pub unsafe fn fn_80656d20(this: usize, event: usize) {
     }
 
     let mut delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) - platform::read_f32(other + 0xAC),
-        platform::read_f32(actor + 0xB0) - platform::read_f32(other + 0xB0),
+        DBaseActor::at(actor).pos().x() - DBaseActor::at(other).pos().x(),
+        DBaseActor::at(actor).pos().y() - DBaseActor::at(other).pos().y(),
     ]);
     abi_call1!(0x802B_E640, delta.as_mut_ptr() as usize);
 
     // observed: the export calls 0x801C14C0 twice on the same argument and
     // discards the first result.
-    let _ = call_f32_1(0x801C_14C0, (other + 0xE8) as u32);
-    let mut separation = call_f32_1(0x801C_14C0, (other + 0xE8) as u32);
+    let _ = call_f32_1(0x801C_14C0, (other + DBaseActor::OFFSET_SPEED) as u32);
+    let mut separation = call_f32_1(0x801C_14C0, (other + DBaseActor::OFFSET_SPEED) as u32);
     if separation < platform::read_f32(crate::platform::rel(0x807C_8978)) {
         separation = platform::read_f32(crate::platform::rel(0x807C_8978)); // 2.0
     }
@@ -1417,12 +1418,12 @@ pub unsafe fn fn_80656d20(this: usize, event: usize) {
     // unknown: the collider receives only the two "negative" lanes and the
     // actor receives all four; the callee prototypes are not in this REL.
     abi_call2!(
-        ptr_at(ptr_at(other + 0x60) + 0x2F0) as usize,
+        actor_method(other, 0x2F0) as usize,
         other,
         positive.as_ptr().add(2) as usize
     );
     abi_call2!(
-        ptr_at(ptr_at(actor + 0x60) + 0x28C) as usize,
+        actor_method(actor, 0x28C) as usize,
         actor,
         positive.as_ptr() as usize
     );

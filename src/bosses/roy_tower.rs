@@ -580,12 +580,12 @@ pub unsafe fn fn_80c46840() -> usize {
     let this = platform::call1(0x8016_28C0, 0x10E8) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_9A00));
-        platform::write_u32(this + 0xE74, crate::platform::rel(0x80C6_A058));
-        platform::write_u32(this + 0xE78, this as u32);
+        platform::write_u32(this + DaEnBossRoy::OFFSET_VPTR, crate::platform::rel(0x80C6_9A00));
+        platform::write_u32(this + DaEnBossRoy::OFFSET_UNK_E74, crate::platform::rel(0x80C6_A058));
+        DaEnBossRoy::at(this).set_unk_e78(this as u32);
         platform::call5(
             0x802D_C9A0,
-            (this + 0xEA8) as u32,
+            (this + DaEnBossRoy::OFFSET_UNK_EA8) as u32,
             crate::platform::rel(0x80C0_4C80usize) as u32,
             crate::platform::rel(0x80C0_4CC0usize) as u32,
             0x114,
@@ -593,7 +593,7 @@ pub unsafe fn fn_80c46840() -> usize {
         );
         platform::call5(
             0x802D_C9A0,
-            (this + 0xFBC) as u32,
+            (this + DaEnBossRoy::OFFSET_UNK_FBC) as u32,
             crate::platform::rel(0x80C0_A250usize) as u32,
             crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
@@ -639,8 +639,8 @@ pub unsafe fn fn_80c47340(base: usize) {
         platform::write_u32(slot + 0xE98, 0);
         let player = platform::call1(0x8005_F900, index) as usize;
         if player != 0
-            && platform::call1(0x8007_0CB0, (player + 0x1EC) as u32) != 0
-            && platform::read_u8(player + 0x349) == platform::read_u8(base + 0x349)
+            && platform::call1(0x8007_0CB0, (player + DActor::OFFSET_BC) as u32) != 0
+            && DActor::at(player).unk_349() == platform::read_u8(base + 0x349)
         {
             platform::call2(0x8013_7510, player as u32, 1);
             platform::write_i32(base + 0xE94, read_i16(crate::platform::rel(0x80C6_98EC)) as i32);

@@ -560,7 +560,7 @@ pub unsafe fn fn_80c2e8d0(actor: usize) {
     let owner = class_call1(actor, 0x3F4, actor as u32) as usize;
     // observed: slot +0x314 returns f32 and is called without a printed
     // argument; the receiver is passed by convention.
-    let value = vcall_f32_arg1(owner + 0x60, 0x314, owner as u32) as f64;
+    let value = vcall_f32_arg1(owner + DActor::OFFSET_VPTR, 0x314, owner as u32) as f64;
     let scale = platform::read_f32(crate::platform::rel(0x80C5_7F8C)) as f64;
     platform::write_f32(
         partner + 0xB0,

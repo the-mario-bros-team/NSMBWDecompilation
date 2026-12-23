@@ -658,9 +658,9 @@ pub unsafe fn fn_80c34cd0() -> usize {
     let object = platform::call1(0x8016_28C0, 0xE98) as usize;
     if object != 0 {
         platform::call1(0x800A_88A0, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x80C6_5534));
-        platform::write_u32(object + 0xE74, crate::platform::rel(0x80C6_5B68));
-        platform::write_u32(object + 0xE78, object as u32);
+        platform::write_u32(object + DaEnBossLarry::OFFSET_VPTR, crate::platform::rel(0x80C6_5534));
+        platform::write_u32(object + DaEnBossLarry::OFFSET_UNK_E74, crate::platform::rel(0x80C6_5B68));
+        DaEnBossLarry::at(object).set_unk_e78(object as u32);
     }
     object
 }

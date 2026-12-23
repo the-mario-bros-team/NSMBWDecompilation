@@ -207,12 +207,12 @@ pub unsafe fn fn_80666a60() -> usize {
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_8108));
+        platform::write_u32(actor + DaBossKoopaScaffold::OFFSET_VPTR, crate::platform::rel(0x807E_8108));
 
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8007_F7A0, actor + 0x430);
+        abi_call1!(0x8006_9020, actor + DaBossKoopaScaffold::OFFSET_UNK_3D0);
+        DaBossKoopaScaffold::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaBossKoopaScaffold::OFFSET_UNK_3F0);
+        abi_call1!(0x8007_F7A0, actor + DaBossKoopaScaffold::OFFSET_UNK_430);
     }
     actor
 }

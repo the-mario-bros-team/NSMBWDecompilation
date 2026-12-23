@@ -1107,89 +1107,89 @@ pub unsafe fn fn_8070b0a0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_5710));
-        abi_call1!(0x8006_9020, object + 0x524);
-        platform::write_u32(object + 0x540, 0);
-        abi_call1!(0x8016_9CD0, object + 0x544);
-        abi_call1!(0x8016_8D10, object + 0x584);
-        platform::write_u32(object + 0x584, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(object + 0x5BC, 0);
-        platform::write_u32(object + 0x5C0, 0x8032_95D8);
-        platform::write_u32(object + 0x5C4, 0);
-        platform::write_u32(object + 0x5C8, 0);
-        abi_call1!(0x8016_A5E0, object + 0x5CC);
-        platform::write_u32(object + 0x5C0, 0x8032_9548);
+        platform::write_u32(object + DaObjIggyWanwan::OFFSET_VPTR, crate::platform::rel(0x8080_5710));
+        abi_call1!(0x8006_9020, object + DaObjIggyWanwan::OFFSET_UNK_524);
+        DaObjIggyWanwan::at(object).set_unk_540(0);
+        abi_call1!(0x8016_9CD0, object + DaObjIggyWanwan::OFFSET_UNK_544);
+        abi_call1!(0x8016_8D10, object + DaObjIggyWanwan::OFFSET_UNK_584);
+        platform::write_u32(object + DaObjIggyWanwan::OFFSET_UNK_584, crate::platform::rel(0x807E_3E98));
+        DaObjIggyWanwan::at(object).set_unk_5bc(0);
+        platform::write_u32(object + DaObjIggyWanwan::OFFSET_UNK_5C0, 0x8032_95D8);
+        DaObjIggyWanwan::at(object).set_unk_5c4(0);
+        DaObjIggyWanwan::at(object).set_unk_5c8(0);
+        abi_call1!(0x8016_A5E0, object + DaObjIggyWanwan::OFFSET_UNK_5CC);
+        platform::write_u32(object + DaObjIggyWanwan::OFFSET_UNK_5C0, 0x8032_9548);
 
-        platform::write_u32(object + 0x5E8, 0);
-        platform::write_u32(object + 0x5EC, 0);
-        platform::write_u32(object + 0x5F0, 0x8032_95D8);
-        platform::write_u32(object + 0x5F4, 0);
-        platform::write_u32(object + 0x5F8, 0);
-        abi_call1!(0x8016_A5E0, object + 0x5FC);
-        platform::write_u32(object + 0x5F0, 0x8032_9578);
+        DaObjIggyWanwan::at(object).set_unk_5e8(0);
+        DaObjIggyWanwan::at(object).set_unk_5ec(0);
+        platform::write_u32(object + DaObjIggyWanwan::OFFSET_UNK_5F0, 0x8032_95D8);
+        DaObjIggyWanwan::at(object).set_unk_5f4(0);
+        DaObjIggyWanwan::at(object).set_unk_5f8(0);
+        abi_call1!(0x8016_A5E0, object + DaObjIggyWanwan::OFFSET_UNK_5FC);
+        platform::write_u32(object + DaObjIggyWanwan::OFFSET_UNK_5F0, 0x8032_9578);
 
         let colour = platform::read_u32(crate::platform::rel(0x807C_C900));
-        platform::write_u32(object + 0x618, 0);
-        platform::write_u32(object + 0x620, 0);
-        platform::write_u32(object + 0x624, 0);
-        platform::write_u32(object + 0x638, colour);
-        platform::write_u32(object + 0x63C, colour);
-        platform::write_u32(object + 0x640, colour);
+        DaObjIggyWanwan::at(object).set_unk_618(0);
+        DaObjIggyWanwan::at(object).set_unk_620(0);
+        DaObjIggyWanwan::at(object).set_unk_624(0);
+        DaObjIggyWanwan::at(object).set_unk_638(f32::from_bits(colour));
+        DaObjIggyWanwan::at(object).set_unk_63c(colour);
+        DaObjIggyWanwan::at(object).set_unk_640(colour);
 
-        abi_call1!(0x8006_9020, object + 0x674);
-        platform::write_u32(object + 0x690, 0);
-        platform::write_u32(object + 0x694, 0);
-        platform::write_u32(object + 0x698, object as u32);
-        platform::write_u32(object + 0x69C, crate::platform::rel(0x8080_59C0));
-        platform::write_u32(object + 0x6A0, crate::platform::rel(0x807D_1018));
-        platform::write_u32(object + 0x6A4, crate::platform::rel(0x8080_59F0));
-        platform::write_u32(object + 0x6A8, crate::platform::rel(0x8080_5A08));
-        platform::write_u32(object + 0x6AC, (object + 0x674) as u32);
-        platform::write_u32(object + 0x6B0, 0);
+        abi_call1!(0x8006_9020, object + DaObjIggyWanwan::OFFSET_UNK_674);
+        DaObjIggyWanwan::at(object).set_unk_690(0);
+        DaObjIggyWanwan::at(object).set_unk_694(0);
+        DaObjIggyWanwan::at(object).set_unk_698(object as u32);
+        DaObjIggyWanwan::at(object).set_unk_69c(crate::platform::rel(0x8080_59C0));
+        DaObjIggyWanwan::at(object).set_unk_6a0(crate::platform::rel(0x807D_1018));
+        DaObjIggyWanwan::at(object).set_unk_6a4(crate::platform::rel(0x8080_59F0));
+        DaObjIggyWanwan::at(object).set_unk_6a8(crate::platform::rel(0x8080_5A08));
+        DaObjIggyWanwan::at(object).set_unk_6ac((object + DaObjIggyWanwan::OFFSET_UNK_674) as u32);
+        DaObjIggyWanwan::at(object).set_unk_6b0(0);
         abi_call4!(
             0x8015_FC90,
-            object + 0x6B4,
-            object + 0x6A0,
-            object + 0x6A4,
+            object + DaObjIggyWanwan::OFFSET_UNK_6B4,
+            object + DaObjIggyWanwan::OFFSET_UNK_6A0,
+            object + DaObjIggyWanwan::OFFSET_UNK_6A4,
             0x8037_7A04
         );
-        platform::write_u32(object + 0x69C, crate::platform::rel(0x8080_5990));
+        DaObjIggyWanwan::at(object).set_unk_69c(crate::platform::rel(0x8080_5990));
         // unknown: 0x802DC9A0 builds a callback table (stride 0xC, 0xC entries).
         abi_call5!(
             0x802D_C9A0,
-            object + 0x6F8,
+            object + DaObjIggyWanwan::OFFSET_UNK_6F8,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0xC,
             0xC
         );
 
-        abi_call1!(0x802D_7AA0, object + 0x798);
-        platform::write_u32(object + 0x8AC, 0);
-        platform::write_u32(object + 0x8B0, 0);
-        platform::write_u8(object + 0x8B4, 0);
-        platform::write_u8(object + 0x8B5, 0);
-        platform::write_u32(object + 0x8B8, 0);
-        platform::write_u32(object + 0x8BC, 0);
-        platform::write_u32(object + 0x798, 0x8031_0ED8);
+        abi_call1!(0x802D_7AA0, object + DaObjIggyWanwan::OFFSET_UNK_798);
+        DaObjIggyWanwan::at(object).set_unk_8ac(0);
+        DaObjIggyWanwan::at(object).set_unk_8b0(0);
+        DaObjIggyWanwan::at(object).set_unk_8b4(0);
+        DaObjIggyWanwan::at(object).set_unk_8b5(0);
+        DaObjIggyWanwan::at(object).set_unk_8b8(0);
+        DaObjIggyWanwan::at(object).set_unk_8bc(0);
+        DaObjIggyWanwan::at(object).set_unk_798(0x8031_0ED8);
 
-        abi_call1!(0x802D_7AA0, object + 0x8C0);
-        platform::write_u32(object + 0x9D4, 0);
-        platform::write_u32(object + 0x9D8, 0);
-        platform::write_u8(object + 0x9DC, 0);
-        platform::write_u8(object + 0x9DD, 0);
-        platform::write_u32(object + 0x9E0, 0);
-        platform::write_u32(object + 0x9E4, 0);
-        platform::write_u32(object + 0x8C0, 0x8031_0ED8);
+        abi_call1!(0x802D_7AA0, object + DaObjIggyWanwan::OFFSET_UNK_8C0);
+        DaObjIggyWanwan::at(object).set_unk_9d4(0);
+        DaObjIggyWanwan::at(object).set_unk_9d8(0);
+        DaObjIggyWanwan::at(object).set_unk_9dc(0);
+        DaObjIggyWanwan::at(object).set_unk_9dd(0);
+        DaObjIggyWanwan::at(object).set_unk_9e0(0);
+        DaObjIggyWanwan::at(object).set_unk_9e4(0);
+        DaObjIggyWanwan::at(object).set_unk_8c0(0x8031_0ED8);
 
-        abi_call1!(0x802D_7AA0, object + 0x9E8);
-        platform::write_u32(object + 0xAFC, 0);
-        platform::write_u32(object + 0xB00, 0);
-        platform::write_u8(object + 0xB04, 0);
-        platform::write_u8(object + 0xB05, 0);
-        platform::write_u32(object + 0xB08, 0);
-        platform::write_u32(object + 0xB0C, 0);
-        platform::write_u32(object + 0x9E8, 0x8031_0ED8);
+        abi_call1!(0x802D_7AA0, object + DaObjIggyWanwan::OFFSET_UNK_9E8);
+        DaObjIggyWanwan::at(object).set_unk_afc(0);
+        DaObjIggyWanwan::at(object).set_unk_b00(0);
+        DaObjIggyWanwan::at(object).set_unk_b04(0);
+        DaObjIggyWanwan::at(object).set_unk_b05(0);
+        DaObjIggyWanwan::at(object).set_unk_b08(0);
+        DaObjIggyWanwan::at(object).set_unk_b0c(0);
+        DaObjIggyWanwan::at(object).set_unk_9e8(0x8031_0ED8);
     }
     // observed: 0x802DCDC0 is a compiler save/restore thunk; omitted.
     object // r3: the new actor, or 0 (`mr r3,r29`)

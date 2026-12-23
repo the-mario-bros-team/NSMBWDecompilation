@@ -738,31 +738,7 @@ pub unsafe fn fn_80715170(actor: usize) {
 }
 
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80743ef0` at `0x80743EF0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80743ef0_FUN_80743ef0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
-/// the callee is the shipped `0x802DCBFC` dispatcher.
-
+/// Factory for the Ludwig lift object: allocates `0x890` bytes and constructs it, returning the object or 0.
 pub unsafe fn fn_80714490() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x890);
     if object != 0 {

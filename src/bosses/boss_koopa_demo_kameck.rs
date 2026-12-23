@@ -194,18 +194,18 @@ pub unsafe fn fn_80c2a390() -> usize {
         // observed: the export prints `func_0x80094e80();`; the sibling
         // constructor 0x8066B010 passes the actor in r3.
         platform::call1(0x8009_4E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x80C6_2F70));
-        platform::call1(0x8006_9020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x544, 0);
+        platform::write_u32(object + DaEnBossKoopaDemoKameck::OFFSET_VPTR, crate::platform::rel(0x80C6_2F70));
+        platform::call1(0x8006_9020, (object + DaEnBossKoopaDemoKameck::OFFSET_UNK_524) as u32);
+        DaEnBossKoopaDemoKameck::at(object).set_unk_544(0);
         // observed: the export zeroes the single word at +0x548.
-        let mut cursor = object + 0x548;
-        while cursor < object + 0x54C {
+        let mut cursor = object + DaEnBossKoopaDemoKameck::OFFSET_UNK_548;
+        while cursor < object + DaEnBossKoopaDemoKameck::OFFSET_UNK_54C {
             platform::write_u32(cursor, 0);
             cursor += 4;
         }
         platform::call5(
             0x802D_C9A0,
-            (object + 0x54C) as u32,
+            (object + DaEnBossKoopaDemoKameck::OFFSET_UNK_54C) as u32,
             0x8016_9CD0,
             0x8016_9D20,
             0x40,
@@ -213,7 +213,7 @@ pub unsafe fn fn_80c2a390() -> usize {
         );
         platform::call5(
             0x802D_C9A0,
-            (object + 0x60C) as u32,
+            (object + DaEnBossKoopaDemoKameck::OFFSET_UNK_60C) as u32,
             crate::platform::rel(0x80C2_A460),
             crate::platform::rel(0x80C1_C840),
             0x38,

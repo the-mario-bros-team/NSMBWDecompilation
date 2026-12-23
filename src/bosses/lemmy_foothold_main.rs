@@ -37,18 +37,18 @@ pub unsafe fn fn_806c5db0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_8CC0));
-        abi_call1!(0x8006_9020, object + 0x524);
-        platform::write_u32(object + 0x540, 0);
-        abi_call1!(0x8016_9CD0, object + 0x544);
-        platform::write_u32(object + 0x584, 0);
-        platform::write_u32(object + 0x588, 0x8032_95D8);
-        platform::write_u32(object + 0x58C, 0);
-        platform::write_u32(object + 0x590, 0);
-        abi_call1!(0x8016_A5E0, object + 0x594);
-        platform::write_u32(object + 0x588, 0x8032_9578);
-        platform::write_u32(object + 0x5B0, 0);
-        abi_call1!(0x8007_F7A0, object + 0x5B4);
+        platform::write_u32(object + DaLemmyFootholdMain::OFFSET_VPTR, crate::platform::rel(0x807F_8CC0));
+        abi_call1!(0x8006_9020, object + DaLemmyFootholdMain::OFFSET_UNK_524);
+        DaLemmyFootholdMain::at(object).set_unk_540(0);
+        abi_call1!(0x8016_9CD0, object + DaLemmyFootholdMain::OFFSET_UNK_544);
+        DaLemmyFootholdMain::at(object).set_unk_584(0);
+        platform::write_u32(object + DaLemmyFootholdMain::OFFSET_UNK_588, 0x8032_95D8);
+        DaLemmyFootholdMain::at(object).set_unk_58c(0);
+        DaLemmyFootholdMain::at(object).set_unk_590(0);
+        abi_call1!(0x8016_A5E0, object + DaLemmyFootholdMain::OFFSET_UNK_594);
+        platform::write_u32(object + DaLemmyFootholdMain::OFFSET_UNK_588, 0x8032_9578);
+        DaLemmyFootholdMain::at(object).set_unk_5b0(0);
+        abi_call1!(0x8007_F7A0, object + DaLemmyFootholdMain::OFFSET_UNK_5B4);
     }
     object
 }

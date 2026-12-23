@@ -277,8 +277,8 @@ pub unsafe fn fn_80c012e0(actor: usize) {
     let rider = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    position[0] = platform::read_f32(rider + 0xAC);
-    position[1] = platform::read_f32(rider + 0xB0);
+    position[0] = DBaseActor::at(rider).pos().x();
+    position[1] = DBaseActor::at(rider).pos().y();
     position[2] = platform::read_f32(crate::platform::rel(0x80C5_7230));
 
     vcall6(
@@ -974,9 +974,9 @@ pub unsafe fn fn_80c00b30(actor: usize) -> u32 {
     while index < 4 {
         let player = platform::call1(0x8005_F900, index) as usize;
         if player != 0 {
-            let px = platform::read_f32(player + 0xAC);
-            let py = platform::read_f32(player + 0xB0);
-            let pz = platform::read_f32(player + 0xB4);
+            let px = DBaseActor::at(player).pos().x();
+            let py = DBaseActor::at(player).pos().y();
+            let pz = DBaseActor::at(player).pos().z();
 
             let dx_new = DBaseActor::at(actor as usize).pos().x() - px;
             let dy_new = DBaseActor::at(actor as usize).pos().y() - py;
@@ -1323,33 +1323,33 @@ pub unsafe fn fn_80c00240() -> usize {
     let actor = platform::call1(0x8016_28C0, 0x10A8) as usize;
     if actor != 0 {
         platform::call1(0x800A_88A0, actor as u32);
-        platform::write_u32(actor + 0xE74, crate::platform::rel(0x80C5_F838));
-        platform::write_u32(actor + 0xE78, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x80C5_9570));
-        platform::write_u32(actor + 0xEBC, 0x8035_0068);
-        platform::write_u32(actor + 0xEB8, (actor + 0xEBC) as u32);
-        platform::write_u32(actor + 0xEB4, 0);
-        platform::write_u32(actor + 0xEC0, (actor + 0xEB0) as u32);
-        platform::write_u32(actor + 0xEC4, 0);
-        platform::write_u32(actor + 0xEC8, 0);
-        platform::write_u32(actor + 0xEB0, crate::platform::rel(0x80C5_9B9C));
+        DaEnBossCastleIggy::at(actor).set_unk_e74(crate::platform::rel(0x80C5_F838));
+        DaEnBossCastleIggy::at(actor).set_unk_e78(actor as u32);
+        platform::write_u32(actor + DaEnBossCastleIggy::OFFSET_VPTR, crate::platform::rel(0x80C5_9570));
+        DaEnBossCastleIggy::at(actor).set_unk_ebc(0x8035_0068);
+        DaEnBossCastleIggy::at(actor).set_unk_eb8((actor + DaEnBossCastleIggy::OFFSET_UNK_EBC) as u32);
+        DaEnBossCastleIggy::at(actor).set_unk_eb4(0);
+        DaEnBossCastleIggy::at(actor).set_unk_ec0((actor + DaEnBossCastleIggy::OFFSET_UNK_EB0) as u32);
+        DaEnBossCastleIggy::at(actor).set_unk_ec4(0);
+        DaEnBossCastleIggy::at(actor).set_unk_ec8(0);
+        platform::write_u32(actor + DaEnBossCastleIggy::OFFSET_UNK_EB0, crate::platform::rel(0x80C5_9B9C));
         platform::call5(
             0x802D_C9A0,
-            (actor + 0xECC) as u32,
+            (actor + DaEnBossCastleIggy::OFFSET_UNK_ECC) as u32,
             crate::platform::rel(0x80C0_0500usize) as u32,
             crate::platform::rel(0x80C0_0550usize) as u32,
             0x18,
             6,
         );
-        platform::call1(0x800E_8130, (actor + 0xF5C) as u32);
-        platform::call1(0x802D_7AA0, (actor + 0xF78) as u32);
-        platform::write_u32(actor + 0x108C, 0);
-        platform::write_u32(actor + 0x1090, 0);
-        platform::write_u8(actor + 0x1094, 0);
-        platform::write_u8(actor + 0x1095, 0);
-        platform::write_u32(actor + 0x1098, 0);
-        platform::write_u32(actor + 0x109C, 0);
-        platform::write_u32(actor + 0xF78, 0x8031_0ED8);
+        platform::call1(0x800E_8130, (actor + DaEnBossCastleIggy::OFFSET_UNK_F5C) as u32);
+        platform::call1(0x802D_7AA0, (actor + DaEnBossCastleIggy::OFFSET_UNK_F78) as u32);
+        DaEnBossCastleIggy::at(actor).set_unk_108c(0);
+        DaEnBossCastleIggy::at(actor).set_unk_1090(0);
+        DaEnBossCastleIggy::at(actor).set_unk_1094(0);
+        DaEnBossCastleIggy::at(actor).set_unk_1095(0);
+        DaEnBossCastleIggy::at(actor).set_unk_1098(0);
+        DaEnBossCastleIggy::at(actor).set_unk_109c(0);
+        DaEnBossCastleIggy::at(actor).set_unk_f78(0x8031_0ED8);
     }
     actor
 }

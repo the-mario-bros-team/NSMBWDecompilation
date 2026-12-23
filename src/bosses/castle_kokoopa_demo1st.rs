@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DaCastleKokoopaDemo1st};
 use crate::game::bases::*;
 
@@ -191,7 +192,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
     let mut slot = 0usize;
     while slot < slots {
         let player = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_UNK_42C + slot * 4) as usize;
-        let model = platform::read_u32(player + 0x60) as usize;
+        let model = platform::read_u32(player + DActor::OFFSET_VPTR) as usize;
         let character = abi_call1!(platform::read_u32(model + 0x6C) as usize, player) as usize;
         let id = platform::read_u8(character) as i8;
         let state = this + DaCastleKokoopaDemo1st::OFFSET_UNK_40C + slot * 4;
@@ -203,7 +204,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
             1 => {
                 platform::write_f32(cell, step * (slot + 1) as f32 + base);
                 if (platform::read_u32(player + 0x10D4) & 1) != 0 {
-                    let mut value = crate::platform::GuestLocal::new( platform::read_f32(player + 0xE8));
+                    let mut value = crate::platform::GuestLocal::new( DBaseActor::at(player).speed().x());
                     // observed: `fcmpo`/`fneg` pair, i.e. `if x <= 0.0 { -x }`.
                     if *value <= 0.0 {
                         *value = -*value;
@@ -226,7 +227,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
                     } else {
                         let neighbour = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_UNK_430 + slot * 4) as usize;
                         if platform::read_f32(neighbour + 0xAC)
-                            - platform::read_f32(player + 0xAC)
+                            - DBaseActor::at(player).pos().x()
                             <= near
                         {
                             let mut half = crate::platform::GuestLocal::new( target * platform::read_f32(crate::platform::rel(0x807C_8F94)));
@@ -337,7 +338,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
         let state = platform::read_u32(state_address);
 
         if state == 1 {
-            if platform::read_f32(player + 0xAC) >= left_limit {
+            if DBaseActor::at(player).pos().x() >= left_limit {
                 abi_call2!(0x8005_E910, player + 0xEA4, 0x104);
                 let mut value = crate::platform::GuestLocal::new( [weight]);
                 let selector = platform::read_u8(actor_method0(player, 0x6C) as usize) as i8 as i32;
@@ -352,14 +353,14 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
             if platform::read_u32(player + 0x1090) == 3 {
                 limit = low_reach + height;
             }
-            let mut touched = platform::read_f32(player + 0xB0) > limit;
+            let mut touched = DBaseActor::at(player).pos().y() > limit;
             if !touched {
                 let selector =
                     platform::read_u8(actor_method0(player, 0x6C) as usize) as i8 as i32;
                 let address = (this as u32)
                     .wrapping_add(0x3F0)
                     .wrapping_add((selector as u32).wrapping_mul(4)) as usize;
-                touched = platform::read_f32(address) <= platform::read_f32(player + 0xAC);
+                touched = platform::read_f32(address) <= DBaseActor::at(player).pos().x();
             }
             if touched {
                 abi_call2!(0x8005_E930, player + 0xEA4, 0x104);
@@ -603,16 +604,16 @@ pub unsafe fn fn_8066d590() -> usize {
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x3D8, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_9910));
-        abi_call1!(0x802D_7AA0, actor + 0x460);
-        platform::write_u32(actor + 0x574, 0);
-        platform::write_u32(actor + 0x578, 0);
-        platform::write_u8(actor + 0x57C, 0);
-        platform::write_u8(actor + 0x57D, 0);
-        platform::write_u32(actor + 0x580, 0);
-        platform::write_u32(actor + 0x584, 0);
-        platform::write_u32(actor + 0x460, 0x8031_0ED8);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_3d8(0);
+        platform::write_u32(actor + DaCastleKokoopaDemo1st::OFFSET_VPTR, crate::platform::rel(0x807E_9910));
+        abi_call1!(0x802D_7AA0, actor + DaCastleKokoopaDemo1st::OFFSET_UNK_460);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_574(0);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_578(0);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_57c(0);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_57d(0);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_580(0);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_584(0);
+        DaCastleKokoopaDemo1st::at(actor).set_unk_460(0x8031_0ED8);
     }
     actor
 }

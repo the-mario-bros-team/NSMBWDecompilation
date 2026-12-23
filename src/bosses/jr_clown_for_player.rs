@@ -764,11 +764,11 @@ pub unsafe fn fn_806a4110(this: usize) -> u32 {
         if actor != this {
             let radius = actor_method0_f32(actor, 0x314);
             let point = crate::platform::GuestLocal::new( [
-                platform::read_f32(actor + 0xAC),
-                platform::read_f32(actor + 0xB0) - radius,
-                platform::read_f32(actor + 0xB4),
+                DBaseActor::at(actor).pos().x(),
+                DBaseActor::at(actor).pos().y() - radius,
+                DBaseActor::at(actor).pos().z(),
             ]);
-            if fn_806a42c0(this, point.as_ptr() as usize, actor + 0xE8) != 0 {
+            if fn_806a42c0(this, point.as_ptr() as usize, actor + DBaseActor::OFFSET_SPEED) != 0 {
                 return 1;
             }
         }
@@ -795,11 +795,11 @@ pub unsafe fn fn_806a4110(this: usize) -> u32 {
         }
         if other != DaJrClownForPlayer::at(this).unk_738() as usize {
             let point = crate::platform::GuestLocal::new( [
-                platform::read_f32(other + 0xAC),
-                platform::read_f32(other + 0xB0),
-                platform::read_f32(other + 0xB4),
+                DBaseActor::at(other).pos().x(),
+                DBaseActor::at(other).pos().y(),
+                DBaseActor::at(other).pos().z(),
             ]);
-            if fn_806a42c0(this, point.as_ptr() as usize, other + 0xE8) != 0 {
+            if fn_806a42c0(this, point.as_ptr() as usize, other + DBaseActor::OFFSET_SPEED) != 0 {
                 return 1;
             }
         }
@@ -1530,7 +1530,7 @@ pub unsafe fn fn_806a2300(actor: usize, variant: i32) {
 /// The second compare in the shipped stream feeds nothing and is not emitted.
 pub unsafe fn fn_806a23b0(this: usize, other: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A390));
-    let delta = DBaseActor::at(this).pos().x() - platform::read_f32(other + 0xAC);
+    let delta = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
     let rate = delta * DBaseActor::at(this).speed().x();
     // observed: `fcmpo` + `cror 2,0,2` + `bne` skips when `rate > 0.0` and
     // also when the compare is unordered, i.e. `!(rate <= 0.0)`.
@@ -1541,7 +1541,7 @@ pub unsafe fn fn_806a23b0(this: usize, other: usize) {
     let magnitude = if delta <= zero { -delta } else { delta };
     let vtable = platform::read_u32(this + DaJrClownForPlayer::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x314) as usize;
-    let radius = call_f32_1(method, this as u32) + platform::read_f32(other + 0x16C);
+    let radius = call_f32_1(method, this as u32) + platform::read_f32(other + DActor::OFFSET_CC + 0x24);
 
     let mut penetration = radius - magnitude;
     if penetration > platform::read_f32(crate::platform::rel(0x807C_A394)) {
@@ -1828,8 +1828,8 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
     ];
 
     // Section 1: unit axis from this towards other.
-    let dx = platform::read_f32(other + 0xAC) - DBaseActor::at(this).pos().x();
-    let dy = platform::read_f32(other + 0xB0) - DBaseActor::at(this).pos().y();
+    let dx = DBaseActor::at(other).pos().x() - DBaseActor::at(this).pos().x();
+    let dy = DBaseActor::at(other).pos().y() - DBaseActor::at(this).pos().y();
     let length = f32_of_f32(0x802B_E470, dx * dx + dy * dy);
     let inverse = one / length;
     let ux = dx * inverse;
@@ -1872,7 +1872,7 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
 
     // Section 2b: other actor's band.
     let mut dot_other =
-        ux * platform::read_f32(other + 0xE8) + uy * platform::read_f32(other + 0xEC);
+        ux * DBaseActor::at(other).speed().x() + uy * DBaseActor::at(other).speed().y();
     if dot_other <= zero {
         dot_other = -dot_other;
     }
@@ -1887,8 +1887,8 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
 
     // Section 3b: other actor's push direction (axis subtracted, not added).
     let mut facing_other = crate::platform::GuestLocal::new( [
-        platform::read_f32(other + 0xE8),
-        platform::read_f32(other + 0xEC),
+        DBaseActor::at(other).speed().x(),
+        DBaseActor::at(other).speed().y(),
     ]);
     abi_call1!(0x802B_E640, facing_other.as_mut_ptr());
     facing_other[0] -= ux;
@@ -1908,20 +1908,20 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
 
     // Section 3c: zero the shrunken axis component when the pair is not solid.
     if actor_method0(other, 0x2D4) == 0 {
-        if push_this[0] * platform::read_f32(other + 0xE8) < zero {
-            platform::write_f32(other + 0x11C, zero);
+        if push_this[0] * DBaseActor::at(other).speed().x() < zero {
+            DBaseActor::at(other).set_accel(zero);
         }
-        if push_this[1] * platform::read_f32(other + 0xEC) < zero {
-            platform::write_f32(other + 0x114, zero);
+        if push_this[1] * DBaseActor::at(other).speed().y() < zero {
+            DBaseActor::at(other).set_gravity(zero);
         }
         actor_method1(other, 0x2F0, push_this.as_ptr() as u32);
     }
     if actor_method0(this, 0x2D4) == 0 {
         if push_other[0] * DBaseActor::at(this).speed().x() < zero {
-            platform::write_f32(other + 0x11C, zero);
+            DBaseActor::at(other).set_accel(zero);
         }
         if push_other[1] * DBaseActor::at(this).speed().y() < zero {
-            platform::write_f32(other + 0x114, zero);
+            DBaseActor::at(other).set_gravity(zero);
         }
         actor_method1(this, 0x2F0, push_other.as_ptr() as u32);
     }
@@ -1937,14 +1937,8 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
     };
     DBaseActor::at(this).pos().set_x(DBaseActor::at(this).pos().x() - this_step * ux);
     DBaseActor::at(this).pos().set_y(DBaseActor::at(this).pos().y() - this_step * uy);
-    platform::write_f32(
-        other + 0xAC,
-        platform::read_f32(other + 0xAC) + other_step * ux,
-    );
-    platform::write_f32(
-        other + 0xB0,
-        platform::read_f32(other + 0xB0) + other_step * uy,
-    );
+    DBaseActor::at(other).pos().set_x(DBaseActor::at(other).pos().x() + other_step * ux);
+    DBaseActor::at(other).pos().set_y(DBaseActor::at(other).pos().y() + other_step * uy);
 
     // Section 5: contact sample and ladder.
     let variant = band_this.max(band_other) as i32;
