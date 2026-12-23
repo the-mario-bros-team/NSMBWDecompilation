@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B2AF20, Tbl80B2AF40, Tbl80B35678};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnBigIcicle};
@@ -845,7 +846,7 @@ pub unsafe fn icicle_big_bind_clip_by_index_80a12070(actor: usize, clip_index: u
     let animation = call2(
         RES_FILE_GET_RES_ANM_CHR,
         icicle.res_file_addr(),
-        platform::read_u32(rel(0x80B3_5678) + index * 4),
+        Tbl80B35678::at(rel(0x80B3_5678)).arr_0(index),
     );
 
     let mut clip_id = GuestLocal::new([animation]);
@@ -854,7 +855,7 @@ pub unsafe fn icicle_big_bind_clip_by_index_80a12070(actor: usize, clip_index: u
         icicle.anm_addr(),
         icicle.body_mdl_addr(),
         clip_id.as_mut_ptr() as u32,
-        platform::read_u32(rel(0x80B2_AF20) + index * 4),
+        Tbl80B2AF20::at(rel(0x80B2_AF20)).arr_0(index),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -1087,7 +1088,7 @@ pub unsafe fn icicle_big_step_spin_if_spinning_80a12370(actor: usize) {
 
     let old = icicle.spin_count();
     let count = old.wrapping_add(1);
-    let delta = platform::read_u16(rel(0x80B2_AF40) + ((old as usize & 7) * 2)) as i16;
+    let delta = Tbl80B2AF40::at(rel(0x80B2_AF40)).arr_0(old as usize & 7) as i16;
     icicle.set_spin_count(count);
 
     let yaw = (icicle.base_yaw()).wrapping_add(delta);

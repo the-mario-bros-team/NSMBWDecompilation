@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B30CF8, Tbl80B5FAC0, Tbl80B5FAF8, Tbl80B5FB00, Tbl80B5FB28, Tbl80B76E98};
 use crate::game::enemies::*;
 use crate::game::layouts::{DaEnPataMet};
 use crate::game::layouts::{DActor};
@@ -199,15 +200,15 @@ pub unsafe fn para_beetle_create_body_model_80ae0560(this: usize) {
     let model = call3(
         D_RES_GET_RES,
         platform::read_u32(RES_MANAGER) + 4,
-        platform::read_u32(rel(W89_PTR_MET_PATA_NAMES) + 4 * variant),
-        platform::read_u32(rel(W89_PTR_MET_PATA_ARCHIVES) + 4 * variant),
+        Tbl80B5FAC0::at(rel(W89_PTR_MET_PATA_NAMES)).arr_0(variant),
+        Tbl80B5FAF8::at(rel(W89_PTR_MET_PATA_ARCHIVES)).arr_0(variant),
     );
     platform::write_u32(met.res_file_addr() as usize, model);
 
     let animation = GuestLocal::new(call2(
         RES_FILE_GET_RES_MDL,
         met.res_file_addr(),
-        platform::read_u32(rel(W89_PTR_MET_PATA_CLIPS) + 4 * variant),
+        Tbl80B5FB00::at(rel(W89_PTR_MET_PATA_CLIPS)).arr_0(variant),
     ));
     call6(
         MDL_CREATE,
@@ -293,14 +294,14 @@ pub unsafe fn para_beetle_set_phase_anim_80ae06d0(frame: f64, actor: usize, phas
     let clip = GuestLocal::new([call2(
         RES_FILE_GET_RES_ANM_CHR,
         DaEnPataMet::at(actor).res_file_addr(),
-        platform::read_u32(rel(W89_PTR_PHASE_CLIPS) + 4 * phase as usize),
+        Tbl80B5FB28::at(rel(W89_PTR_PHASE_CLIPS)).arr_0(phase as usize),
     )]);
     call4(
         ANM_CHR_SET_ANM,
         DaEnPataMet::at(actor).anm_addr(),
         DaEnPataMet::at(actor).model_addr(),
         clip.as_ptr() as u32,
-        platform::read_u32(rel(W89_PHASE_FLAGS) + 4 * phase as usize),
+        Tbl80B30CF8::at(rel(W89_PHASE_FLAGS)).arr_0(phase as usize),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -350,14 +351,14 @@ pub unsafe fn para_beetle_step_contact_count_and_play_sound_80ae0880(actor: usiz
 
     if platform::read_u8(rel(W89_SOUND_TABLE_READY)) == 0 {
         platform::write_u32(rel(W89_SOUND_TABLE), 0x227);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 4, 0x227);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 8, 0x228);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 12, 0x229);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 16, 0x22A);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 20, 0x22B);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 24, 0x22C);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 28, 0x22D);
-        platform::write_u32(rel(W89_SOUND_TABLE) + 32, 0x22E);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_4(0x227);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_8(0x228);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_c(0x229);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_10(0x22A);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_14(0x22B);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_18(0x22C);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_1c(0x22D);
+        Tbl80B76E98::at(rel(W89_SOUND_TABLE)).set_unk_20(0x22E);
         platform::write_u8(rel(W89_SOUND_TABLE_READY), 1);
     }
 
@@ -390,9 +391,7 @@ pub unsafe fn para_beetle_step_contact_count_and_play_sound_80ae0880(actor: usiz
         emit = true;
     }
     if emit {
-        let id = platform::read_u32(
-            rel(W89_SOUND_TABLE) + 4 * platform::read_u32(base + 0x820) as usize,
-        );
+        let id = Tbl80B76E98::at(rel(W89_SOUND_TABLE)).arr_0(platform::read_u32(base + 0x820) as usize);
         let mut point = GuestLocal::new([0u32; 8]);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
         call5(

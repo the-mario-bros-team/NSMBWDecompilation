@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1B0};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnBeansKuribo};
@@ -1175,7 +1176,7 @@ pub unsafe fn mini_goomba_fill_death_record_and_release_cc_80a0dcc0(actor: usize
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let side = act.facing() as usize;
-    let first = platform::read_u32(EN112_DAT_8042C1B0 + side * 4);
+    let first = Tbl8042C1B0::at(EN112_DAT_8042C1B0).arr_0(side);
 
     let vtable = DBase::at(other).unk_60() as usize;
     let get_player = platform::read_u32(vtable + 0x6C) as usize;

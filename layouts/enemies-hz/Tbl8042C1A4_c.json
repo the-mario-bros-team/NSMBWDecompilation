@@ -1,0 +1,19 @@
+{
+  "name": "Tbl8042C1A4_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_0",
+      "stride": 2
+    },
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "i16",
+      "name": "arr_0_i16x2",
+      "stride": 2
+    }
+  ]
+}

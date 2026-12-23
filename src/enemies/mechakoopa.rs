@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1B0, Tbl80B30210, Tbl80B3022C, Tbl80B30280, Tbl80B30318, Tbl80B30340};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DEn};
@@ -81,7 +82,7 @@ pub unsafe fn da_en_mecha_koopa_initialize_state_walk(this: usize) {
     }
 
     let side = act.facing() as usize;
-    body.speed().set_x(f32::from_bits(platform::read_u32(rel(EN84_TBL_80B30318) + side * 4)));
+    body.speed().set_x(f32::from_bits(Tbl80B30318::at(rel(EN84_TBL_80B30318)).arr_0(side)));
 }
 
 /// Per-frame walk step. It releases the body animation holders, plays the step sound when the
@@ -232,7 +233,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_turn(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let side = act.facing() as usize;
-    let target = platform::read_u16(rel(EN84_TBL_80B3022C) + side * 2) as i16 as i32 as u32;
+    let target = Tbl80B3022C::at(rel(EN84_TBL_80B3022C)).arr_0(side) as i16 as i32 as u32;
     let reached = call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, target, 0x400);
     if reached != 0 {
         let owner_vtable = platform::read_u32(multi.state_mgr_addr() as usize) as usize;
@@ -310,7 +311,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_slide(this: usize) {
     if (act.bc().unk_88() & (0x15u32 << side)) != 0 {
         let next = (side ^ 1) as u8;
         act.set_facing(next);
-        body.angle().set_y((platform::read_u16(rel(EN84_TBL_80B3022C) + next as usize * 2)) as i16);
+        body.angle().set_y((Tbl80B3022C::at(rel(EN84_TBL_80B3022C)).arr_0(next as usize)) as i16);
         let speed = body.speed().x() * -ro_f32(F_0_5);
         body.speed().set_x(speed);
     }
@@ -364,10 +365,10 @@ pub unsafe fn da_en_mecha_koopa_initialize_state_kick(this: usize) {
     );
 
     let side = act.facing() as usize;
-    body.speed().set_x(f32::from_bits(platform::read_u32(rel(EN84_TBL_80B30340) + side * 4)));
+    body.speed().set_x(f32::from_bits(Tbl80B30340::at(rel(EN84_TBL_80B30340)).arr_0(side)));
     body.speed().set_y(ro_f32(F_2_2));
     body.speed().set_z(ro_f32(F_0));
-    body.angle().set_y((platform::read_u16(rel(EN84_TBL_80B3022C) + side * 2)) as i16);
+    body.angle().set_y((Tbl80B3022C::at(rel(EN84_TBL_80B3022C)).arr_0(side)) as i16);
     act.set_unk_134(0);
     body.set_gravity(ro_f32(F_NEG_0_1875));
     act.cc().set_unk_2d(9);
@@ -424,7 +425,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
 
         let next = (side ^ 1) as u8;
         act.set_facing(next);
-        body.angle().set_y((platform::read_u16(rel(EN84_TBL_80B3022C) + next as usize * 2)) as i16);
+        body.angle().set_y((Tbl80B3022C::at(rel(EN84_TBL_80B3022C)).arr_0(next as usize)) as i16);
         let speed = -body.speed().x();
         body.speed().set_x(speed);
     }
@@ -837,7 +838,7 @@ pub unsafe fn mechakoopa_create_body_model_and_anims_80ac16d0(this: usize, varia
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, mecha.body_addr());
 
-    let clip_name = platform::read_u32(rel(TBL_80B30210) + variant * 4);
+    let clip_name = Tbl80B30210::at(rel(TBL_80B30210)).arr_0(variant);
     let clip_a = call2(RES_FILE_GET_RES_ANM_CHR, mecha.res_file_addr(), clip_name);
     let mut body_a = GuestLocal::new([node]);
     let mut clip_a_word = GuestLocal::new([clip_a]);
@@ -1005,7 +1006,7 @@ pub unsafe fn mechakoopa_update_body_matrix_80ac1920(this: usize) {
 pub unsafe fn set_cc_unk_1c_from_facing_80ac1ae0(this: usize) {
     let act = DActor::at(this);
     let variant = act.facing() as usize;
-    act.cc().set_unk_1c(f32::from_bits(platform::read_u32(rel(TBL_80B30280) + variant * 4)));
+    act.cc().set_unk_1c(f32::from_bits(Tbl80B30280::at(rel(TBL_80B30280)).arr_0(variant)));
 }
 
 /// Spawns the attack-impact effect at the body's current transform; the first call also sets up the
@@ -1377,7 +1378,7 @@ pub unsafe fn mechakoopa_play_hit_effect_and_set_death_params_80ac1ed0(this: usi
 
     let variant = act.facing() as usize;
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(platform::read_u32(TBL_8042C1B0 + variant * 4)));
+    en.set_death_speed_x(f32::from_bits(Tbl8042C1B0::at(TBL_8042C1B0).arr_0(variant)));
     en.set_death_speed_y(f32::from_bits(platform::read_u32(DAT_8042C2D4)));
     en.set_death_fall_limit(f32::from_bits(platform::read_u32(DAT_8042C2D8)));
     en.set_death_accel(f32::from_bits(platform::read_u32(DAT_8042C2D0)));
@@ -1558,7 +1559,7 @@ pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, thi
     }
 
     DEn::at(owner).set_death_pending(1);
-    DEn::at(owner).set_death_speed_x(f32::from_bits(platform::read_u32(TBL_8042C1B0 + side as usize * 4)));
+    DEn::at(owner).set_death_speed_x(f32::from_bits(Tbl8042C1B0::at(TBL_8042C1B0).arr_0(side as usize)));
     DEn::at(owner).set_death_speed_y(f32::from_bits(platform::read_u32(DAT_8042C2D4)));
     DEn::at(owner).set_death_fall_limit(f32::from_bits(platform::read_u32(DAT_8042C2D8)));
     DEn::at(owner).set_death_accel(f32::from_bits(platform::read_u32(DAT_8042C2D0)));
@@ -1609,7 +1610,7 @@ pub unsafe fn mechakoopa_bind_variant_anim_80ac1800(
 ) {
     let mecha = DaEnMechaKoopa::at(this);
     // observed: `rlwinm r0,r4,2,0,29` then `lwzx` over `0x80B30210`.
-    let name = platform::read_u32(rel(TBL_80B30210) + variant as usize * 4);
+    let name = Tbl80B30210::at(rel(TBL_80B30210)).arr_0(variant as usize);
     mecha.set_variant(variant as u8);
 
     let mut chr = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, mecha.res_file_addr(), name)]);

@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl807CC0A8};
 use crate::game::layouts::{PlayerSlotRec};
 use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DaManta, WheelNode, WheelRecord};
@@ -870,10 +871,7 @@ pub unsafe fn manta_push_angle_x_history_return_index_806f1140(actor: usize) -> 
     let body = DBaseActor::at(actor);
     let index = DaManta::at(actor).history_index().wrapping_add(1) & 0xFF;
     DaManta::at(actor).set_history_index(index);
-    platform::write_u16(
-        actor + 0x752 + index as usize * 2,
-        (body.angle().x() as u16),
-    );
+    DaManta::at(actor).set_arr_752(index as usize, (body.angle().x() as u16));
     index as u32
 }
 
@@ -1021,15 +1019,15 @@ pub unsafe fn manta_tick_timers_and_latch_wheel_players_806f0db0(this: usize, fl
     // observed: the two `do { if (*p) --*p; } while (p < end)` loops over the
     // four-byte arrays at +0x95C and +0x960.
     for offset in 0..4usize {
-        let value = platform::read_u8(this + 0x95C + offset);
+        let value = DaManta::at(this).arr_95c(offset);
         if value != 0 {
-            platform::write_u8(this + 0x95C + offset, value - 1);
+            DaManta::at(this).set_arr_95c(offset, value - 1);
         }
     }
     for offset in 0..4usize {
-        let value = platform::read_u8(this + 0x960 + offset);
+        let value = DaManta::at(this).arr_960(offset);
         if value != 0 {
-            platform::write_u8(this + 0x960 + offset, value - 1);
+            DaManta::at(this).set_arr_960(offset, value - 1);
         }
     }
 
@@ -1045,14 +1043,14 @@ pub unsafe fn manta_tick_timers_and_latch_wheel_players_806f0db0(this: usize, fl
                 let code = actor_method0(actor, 0x6C) as usize;
                 index = platform::read_u8(code) as usize;
                 if index < 4 {
-                    platform::write_u8(this + 0x95C + index, 8);
+                    DaManta::at(this).set_arr_95c(index, 8);
                     latched = actor;
                 }
             }
-            if latched != 0 && platform::read_u8(this + 0x960 + index) == 0 {
+            if latched != 0 && DaManta::at(this).arr_960(index) == 0 {
                 if abi_call2!(0x8005_6CF0, latched, 0x1C) != 0 {
                     platform::write_u32(flag_out, 1);
-                    platform::write_u8(this + 0x960 + index, 4);
+                    DaManta::at(this).set_arr_960(index, 4);
                 }
             }
             node = WheelNode::at(node).next() as usize;
@@ -1063,7 +1061,7 @@ pub unsafe fn manta_tick_timers_and_latch_wheel_players_806f0db0(this: usize, fl
     // observed: a last scan of the `+0x95C` bytes: `li r3,1` on the first
     // non-zero one, else `li r3,0`; the caller reads `r3`.
     for offset in 0..4usize {
-        if platform::read_u8(this + 0x95C + offset) != 0 {
+        if DaManta::at(this).arr_95c(offset) != 0 {
             return 1;
         }
     }
@@ -1118,7 +1116,7 @@ pub unsafe fn manta_compute_node_offsets_and_spreads_806f0f20(this: usize) {
     );
 
     let lane = act.facing() as usize;
-    let base_x = position[0] + platform::read_f32(rel(0x807C_C0A8) + lane * 4);
+    let base_x = position[0] + Tbl807CC0A8::at(rel(0x807C_C0A8)).arr_0(lane);
     let base_y = position[1] + platform::read_f32(rel(0x807C_C0B0));
     manta.set_front_target_x(base_x - body.pos().x());
     manta.set_front_target_y(base_y - body.pos().y());
@@ -1179,7 +1177,7 @@ pub unsafe fn manta_compute_node_offsets_and_spreads_806f0f20(this: usize) {
         );
         // observed: fcmpu + conditional fneg is `fabs`.
         let spread = (position[0] - reference_x).abs();
-        platform::write_f32(this + 0x718 + index as usize * 4, spread);
+        DaManta::at(this).set_arr_718(index as usize, spread);
     }
 }
 

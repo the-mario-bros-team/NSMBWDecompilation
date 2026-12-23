@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1B0, Tbl80B30628};
 use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
@@ -193,7 +194,7 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
     // 0x80ACC5B4: the swing entry selected by the direction byte.
     let x = pos.x();
     let index = DActor::at(this).facing() as usize;
-    DBaseActor::at(this).angle().set_y((platform::read_u16(this + 0x5D0 + 2 * index)) as i16);
+    DBaseActor::at(this).angle().set_y((DaEnMouse::at(this).arr_5d0(index)) as i16);
     let mut clamped = false;
     if x <= ro_f32(F_264) {
         pos.set_x(ro_f32(F_264));
@@ -609,7 +610,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         pos.set_x(x);
     }
 
-    let limit = read_i16(this + (facing as usize) * 2 + 0x5D0) as u32;
+    let limit = DaEnMouse::at(this).arr_5d0_i16x2(facing as usize) as u32;
     call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, limit, 0x400);
 }
 
@@ -983,7 +984,7 @@ pub unsafe fn mouse_create_model_and_clip_80acace0(this: usize) {
 /// high - the table index, the cache byte and both rate calls are literal.
 pub unsafe fn mouse_play_clip_at_rate_blend_80acadd0(rate: f64, blend: f64, this: usize, clip_index: usize, flags: u32) {
     crate::game::layouts::DaEnMouse::at(this as usize).set_clip_index(clip_index as u8);
-    let name = platform::read_u32(rel(EN114_PTR_80B30628) + clip_index * 4);
+    let name = Tbl80B30628::at(rel(EN114_PTR_80B30628)).arr_0(clip_index);
     let mut clip_word = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name)]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1102,7 +1103,7 @@ pub unsafe fn mouse_is_side_flagged_in_chain_80acb430(this: usize, slot: usize) 
         if DaEnMouse::at(link as usize).side_flag() != 0 {
             return 1;
         }
-        node = platform::read_u32(link as usize + 0x5C4 + slot * 4);
+        node = DaEnMouse::at(link as usize).arr_5c4(slot);
     }
 }
 
@@ -1187,7 +1188,7 @@ pub unsafe fn mouse_hit_effect_sound_fill_death_80acb690(this: usize) {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(platform::read_u32(EN114_DAT_8042C1B0 + side * 4)));
+    en.set_death_speed_x(f32::from_bits(Tbl8042C1B0::at(EN114_DAT_8042C1B0).arr_0(side)));
     en.set_death_speed_y(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D4)));
     en.set_death_fall_limit(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D8)));
     en.set_death_accel(f32::from_bits(platform::read_u32(EN114_DAT_8042C2D0)));
@@ -1539,7 +1540,7 @@ pub unsafe fn mouse_try_resolve_chain_member_80acb000(id: usize) -> u32 {
 pub unsafe fn mouse_relink_chain_slot_80acb130(this: usize, object: u32, slot: u32) {
     let mouse = DaEnMouse::at(this);
     let head = mouse.chain_head();
-    let mut node = platform::read_u32(this + 0x5C4 + slot as usize * 4);
+    let mut node = DaEnMouse::at(this).arr_5c4(slot as usize);
     let other = (slot ^ 1) as usize;
     let mut other_prev = head;
     let mut prev = this;
@@ -1549,10 +1550,10 @@ pub unsafe fn mouse_relink_chain_slot_80acb130(this: usize, object: u32, slot: u
         if hit != 0 {
             let hit = hit as usize;
             DaEnMouse::at(hit).set_chain_head(head);
-            platform::write_u32(hit + 0x5C4 + other * 4, other_prev);
+            DaEnMouse::at(hit).set_arr_5c4(other, other_prev);
             switch_state(hit, rel(STATE_SLAVE_2) as usize);
             other_prev = node;
-            node = platform::read_u32(hit + 0x5C4 + slot as usize * 4);
+            node = DaEnMouse::at(hit).arr_5c4(slot as usize);
             prev = hit;
         } else {
             if inserted != 0 {

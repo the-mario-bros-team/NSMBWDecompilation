@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B2FB10, Tbl80B2FB50, Tbl80B54C00};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 
@@ -594,7 +595,7 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
     let base = direction.as_mut_ptr() as usize;
     platform::write_u32(
         base,
-        platform::read_u32(rel(TABLE_DIRECTION) + DActor::at(this).facing() as usize * 4),
+        Tbl80B2FB50::at(rel(TABLE_DIRECTION)).arr_0(DActor::at(this).facing() as usize),
     );
     platform::write_u32(base + 4, platform::read_u32(rel(ZERO)));
     platform::write_u32(base + 8, platform::read_u32(rel(ZERO)));
@@ -2031,7 +2032,7 @@ pub unsafe fn kopone_create_break_piece_models_80ab13e0(this: usize) {
         let node = call2(
             RES_FILE_GET_RES_MDL,
             kopone.res_file_addr(),
-            platform::read_u32(rel(0x80B5_4C00) + index * 4),
+            Tbl80B54C00::at(rel(0x80B5_4C00)).arr_0(index),
         );
         let mut node_word = GuestLocal::new([node]);
         call6(
@@ -2039,7 +2040,7 @@ pub unsafe fn kopone_create_break_piece_models_80ab13e0(this: usize) {
             (kopone.piece_models_addr() as usize + 0x40 * index) as u32,
             node_word.as_mut_ptr() as u32,
             kopone.allocator_addr(),
-            platform::read_u32(rel(0x80B2_FB10) + index * 4),
+            Tbl80B2FB10::at(rel(0x80B2_FB10)).arr_0(index),
             1,
             0,
         );

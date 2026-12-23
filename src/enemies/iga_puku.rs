@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1A0};
 use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
@@ -100,7 +101,7 @@ pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
         if puku.swim_mode() == 0 {
             let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
             let gate = read_f32(rel(F_2_5) + side * 4);
-            let sign = platform::read_u8(W108_SIDE_SIGNS + side) as i8 as f32;
+            let sign = Tbl8042C1A0::at(W108_SIDE_SIGNS).arr_0(side) as i8 as f32;
             if ro_f32(F_0_5) * gate.abs() < speed.x() * sign { // 0.5
                 let mut probe = GuestLocal::new([ro_f32(F_0); 1]); // 0.0
                 let participant = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, probe.as_mut_ptr() as u32);
