@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnBigBlock, DaEnBlockMain, FBase};
 
 
 /// Emits the effect that belongs to the brick's current type.
@@ -44,7 +45,7 @@ use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
 /// were read from the REL image; what the `0x191`/`0x3C` effect ids draw is not
 /// established by the export.
 pub unsafe fn fn_80a16410(this: usize) {
-    let brick = platform::read_u8(this + 0x814);
+    let brick = DaEnBigBlock::at(this).brick_type();
     if platform::read_u32(crate::platform::rel(W68_TABLE_80B2B178) + brick as usize * 4) == 6 {
         return;
     }
@@ -62,7 +63,7 @@ pub unsafe fn fn_80a16410(this: usize) {
         if call2(W68_FN_800223C0, this as u32, 0) != 0 {
             return;
         }
-        platform::write_u8(this + 0x814, 3);
+        DaEnBigBlock::at(this).set_brick_type(3);
     } else if brick == 0x0E {
         call2(W68_FN_80021910, this as u32, 3);
         return;
@@ -84,9 +85,9 @@ pub unsafe fn fn_80a16410(this: usize) {
         return;
     }
 
-    let effect_word = (platform::read_u8(this + 0x818) as u32) << 5
-        | platform::read_u32(crate::platform::rel(W68_TABLE_80B2B178) + platform::read_u8(this + 0x814) as usize * 4)
-        | (platform::read_u8(this + 0x819) as u32) << 31
+    let effect_word = (DaEnBigBlock::at(this).selection_mode() as u32) << 5
+        | platform::read_u32(crate::platform::rel(W68_TABLE_80B2B178) + DaEnBigBlock::at(this).brick_type() as usize * 4)
+        | (DaEnBigBlock::at(this).unk_819() as u32) << 31
         | 0x8_0000;
     call5(
         FN_80064610,
@@ -123,8 +124,8 @@ pub unsafe fn fn_80a16410(this: usize) {
 /// # Confidence
 /// high - both gates, the mask operands and the two calls are literal.
 pub unsafe fn fn_80a16760(this: usize) {
-    if platform::read_u8(this + 0x81A) != 0
-        && (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(this + 0x35C) == 0
+    if DaEnBigBlock::at(this).scene_latch() != 0
+        && (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & DaEnBigBlock::at(this).unk_35c() == 0
             && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) == 0)
     {
         call1(FN_8007F950, (this + 0x534) as u32);
@@ -132,7 +133,7 @@ pub unsafe fn fn_80a16760(this: usize) {
         return;
     }
 
-    if platform::read_u32(this + 0x810) != 0 {
+    if DaEnBigBlock::at(this).armed() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A1_61B0u32), || fn_80a161b0(this));
     }
 }
@@ -163,15 +164,15 @@ pub unsafe fn fn_80a16760(this: usize) {
 /// # Confidence
 /// high - the masks, the two stores and the three calls are literal.
 pub unsafe fn fn_80a16820(this: usize) {
-    if platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(this + 0x35C) != 0
+    if platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & DaEnBigBlock::at(this).unk_35c() != 0
         || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) != 0
     {
-        platform::write_u32(this + 0x810, 1);
+        DaEnBigBlock::at(this).set_armed(1);
         call1(FN_8007F900, (this + 0x534) as u32);
         let hit = call4_f64x2(
             W68_FN_800B0FD0,
-            read_f32(this + 0x804) as f64,
-            read_f32(this + 0x808) as f64,
+            DaEnBigBlock::at(this).spawn_x() as f64,
+            DaEnBigBlock::at(this).spawn_y() as f64,
             platform::read_u32(DAT_80429F30),
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
         ) as u16 as i16;
@@ -278,21 +279,21 @@ pub unsafe fn fn_80a15c20() -> usize {
 /// medium - every store, mask and call is literal; the meaning of the two flag
 /// words and of the `0x800B0FD0` result is inferred from the branch structure.
 pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
-    let spawn = platform::read_u32(this + 4);
+    let spawn = FBase::at(this).params();
     let brick_type = (spawn & 0xF) as u8;
     let mut count = ((spawn >> 4) & 0xF) as u8;
-    platform::write_u8(this + 0x814, brick_type);
+    DaEnBigBlock::at(this).set_brick_type(brick_type);
     // observed: the nibble is stored, then a zero is overwritten with one.
     if count == 0 {
         count = 1;
     }
-    platform::write_u8(this + 0x815, count);
-    platform::write_u8(this + 0x816, count.wrapping_sub(1));
+    DaEnBigBlock::at(this).set_stack_count(count);
+    DaEnBigBlock::at(this).set_stack_remaining(count.wrapping_sub(1));
 
-    platform::write_u32(this + 0x804, DBaseActor::at(this).pos().x().to_bits());
-    platform::write_u32(this + 0x808, DBaseActor::at(this).pos().y().to_bits());
-    platform::write_u32(this + 0x80C, DBaseActor::at(this).pos().z().to_bits());
-    platform::write_u8(this + 0x817, 0);
+    DaEnBigBlock::at(this).set_spawn_x(DBaseActor::at(this).pos().x());
+    DaEnBigBlock::at(this).set_spawn_y(DBaseActor::at(this).pos().y());
+    DaEnBigBlock::at(this).set_spawn_z(DBaseActor::at(this).pos().z());
+    DaEnBigBlock::at(this).set_unk_817(0);
 
     crate::platform::in_frame(crate::platform::rel(0x80A1_60D0u32), || fn_80a160d0(this));
 
@@ -311,7 +312,7 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
         (this + 0x7F8) as u32,
     );
 
-    platform::write_u32(this + 0x604, 0x260);
+    DaEnBigBlock::at(this).set_unk_604(0x260);
     call2_f64(W68_FN_80021690, DBaseActor::at(this).pos().y() as f64, this as u32);
 
     let zero = platform::read_u32(crate::platform::rel(W68_DAT_80B2B168));
@@ -321,19 +322,19 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
     DActor::at(this).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W68_DAT_80B2B16C))));
 
     let scene = platform::read_u8(DAT_80429D19);
-    platform::write_u8(this + 0x81A, scene);
+    DaEnBigBlock::at(this).set_scene_latch(scene);
 
     let gate_open = scene == 0
         || (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(DAT_80429D24) != 0
             || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(DAT_80429D20) != 0);
 
     if gate_open {
-        platform::write_u32(this + 0x810, 1);
+        DaEnBigBlock::at(this).set_armed(1);
         call1(FN_8007F900, (this + 0x534) as u32);
         let hit = call4_f64x2(
             W68_FN_800B0FD0,
-            read_f32(this + 0x804) as f64,
-            read_f32(this + 0x808) as f64,
+            DaEnBigBlock::at(this).spawn_x() as f64,
+            DaEnBigBlock::at(this).spawn_y() as f64,
             platform::read_u32(DAT_80429F30),
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
         ) as u16 as i16;
@@ -393,7 +394,7 @@ pub unsafe fn fn_80a160d0(this: usize) {
         crate::platform::rel(W68_STR_80B36468) as u32,
         crate::platform::rel(W68_STR_80B3644C) as u32,
     );
-    platform::write_u32(this + 0x6B4, archive);
+    DaEnBigBlock::at(this).set_archive_handle(archive);
 
     let mut holder = this + 0x6B8;
     let mut index = 0usize;
@@ -401,7 +402,7 @@ pub unsafe fn fn_80a160d0(this: usize) {
         let mut node = crate::platform::GuestLocal::new( [0u32; 1]);
         node[0] = call2(
             FN_80239E30,
-            (this + 0x6B4) as u32,
+            (this + DaEnBigBlock::OFFSET_ARCHIVE_HANDLE) as u32,
             platform::read_u32(crate::platform::rel(W68_NODES_80B36438) + index * 4),
         );
         call6(
@@ -464,7 +465,7 @@ pub unsafe fn fn_80a160d0(this: usize) {
 /// selection bytes and of the controller method are inferred from the branch
 /// structure.
 pub unsafe fn fn_80a161b0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x67D) != 0 {
+    if DaEnBlockMain::at(this).wall_hit_pending() != 0 {
         call4(
             FN_80092830,
             platform::read_u32(DAT_80429EE8),
@@ -474,8 +475,8 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
         );
         call5_f64x2(
             FN_800B1100,
-            read_f32(this + 0x804) as f64,
-            read_f32(this + 0x808) as f64,
+            DaEnBigBlock::at(this).spawn_x() as f64,
+            DaEnBigBlock::at(this).spawn_y() as f64,
             platform::read_u32(DAT_80429F30),
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
@@ -499,35 +500,35 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
     }
 
     let mut selection = 0u32;
-    if platform::read_u8(this + 0x67F) != 0 {
+    if DaEnBlockMain::at(this).head_hit() != 0 {
         // observed: the export clears `+0x81B` and then overwrites it with each
         // candidate byte that is not `0xFF`, so only the last one survives.
-        platform::write_u8(this + 0x81B, 0);
+        DaEnBigBlock::at(this).set_selected_byte(0);
         for offset in [0x668usize, 0x669, 0x66A, 0x66B] {
             let candidate = platform::read_u8(this + offset);
             if candidate != 0xFF {
-                platform::write_u8(this + 0x81B, candidate);
+                DaEnBigBlock::at(this).set_selected_byte(candidate);
             }
         }
-        platform::write_u8(this + 0x818, 2);
+        DaEnBigBlock::at(this).set_selection_mode(2);
         selection = 1;
     }
-    if platform::read_u8(this + 0x680) == 2 {
-        platform::write_u8(this + 0x81B, 0);
+    if DaEnBlockMain::at(this).hit_type() == 2 {
+        DaEnBigBlock::at(this).set_selected_byte(0);
         for offset in [0x668usize, 0x669, 0x66A, 0x66B] {
             let candidate = platform::read_u8(this + offset);
             if candidate != 0xFF {
-                platform::write_u8(this + 0x81B, candidate);
+                DaEnBigBlock::at(this).set_selected_byte(candidate);
             }
         }
-        platform::write_u8(this + 0x818, 3);
+        DaEnBigBlock::at(this).set_selection_mode(3);
         selection = 2;
     }
     if selection == 0 {
         return 0;
     }
 
-    if platform::read_u8(this + 0x816) == 0 {
+    if DaEnBigBlock::at(this).stack_remaining() == 0 {
         call4(
             FN_80092830,
             platform::read_u32(DAT_80429EE8),
@@ -538,8 +539,8 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
         crate::platform::in_frame(crate::platform::rel(0x80A1_6410u32), || fn_80a16410(this));
         call5_f64x2(
             FN_800B1100,
-            read_f32(this + 0x804) as f64,
-            read_f32(this + 0x808) as f64,
+            DaEnBigBlock::at(this).spawn_x() as f64,
+            DaEnBigBlock::at(this).spawn_y() as f64,
             platform::read_u32(DAT_80429F30),
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
