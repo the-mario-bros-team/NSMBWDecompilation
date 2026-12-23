@@ -16507,6 +16507,20 @@ impl DaEnEatJugem {
     #[inline] pub fn scratch_matrix_addr(&self) -> u32 { self.addr + Self::OFFSET_SCRATCH_MATRIX as u32 }
 }
 
+/// `daEnEnv_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnEnv { pub addr: u32 }
+impl DaEnEnv {
+    pub const SIZE: usize = 0x548;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+}
+
 /// `daEnFireBar_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnFireBar { pub addr: u32 }
@@ -53715,6 +53729,12 @@ mod tests {
         assert_eq!(DaEnEatJugem::OFFSET_MODEL_RECORD, 0x544);
         assert_eq!(DaEnEatJugem::OFFSET_ANIM_HOLDER, 0x584);
         assert_eq!(DaEnEatJugem::OFFSET_SCRATCH_MATRIX, 0x5bc);
+    }
+
+    #[test]
+    fn da_en_env_c_layout() {
+        assert_eq!(DaEnEnv::SIZE, 0x548);
+        assert_eq!(DaEnEnv::OFFSET_UNK_524, 0x524);
     }
 
     #[test]
