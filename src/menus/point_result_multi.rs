@@ -1571,7 +1571,7 @@ pub unsafe fn place_point_result_records_8063ba50(screen: usize) {
     let table_fields = UirPointResultMultiTable::at(table);
     let mut ordinal = 0i32;
     for slot in 0..4usize {
-        let index = platform::read_i32(table + slot * 0x1C + 0x2E0);
+        let index = UirPointResultMultiTable::at(table).unk_2e0(slot as usize);
         let record = platform::read_u32(table + index as usize * 4 + 0x24C) as usize;
         let record_view = PointResultMultiRecord::at(record);
         if record_view.unk_bb() & 1 == 0 {
@@ -1644,7 +1644,7 @@ pub unsafe fn place_point_result_split_panes_8063b900(screen: usize) {
     let table_fields = UirPointResultMultiTable2::at(table);
     let mut ordinal = 0i32;
     for slot in 0..4usize {
-        let index = platform::read_i32(table + slot * 0x3C + 0x7E0);
+        let index = UirPointResultMultiTable2::at(table).unk_7e0(slot as usize);
         let record = platform::read_u32(table + index as usize * 4 + 0x6EC) as usize;
         let record_view = PointResultMultiRecord::at(record);
         if record_view.unk_bb() & 1 == 0 {

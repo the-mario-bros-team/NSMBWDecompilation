@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ScCrsinActorArray, ScCrsinThisArray};
 use crate::game::bases::*;
 use crate::game::layouts::{DScCrsin, DScene, FBase};
 use crate::game::layouts::{DInfo};
@@ -556,7 +557,7 @@ pub unsafe fn sc_crsin_execute_state_create_replay_heap_proc(actor: usize) {
                 player
             );
             if abi_call1!(0x8016_B410, path.as_ptr() as u32) != 0 {
-                platform::write_u8(actor + 0x3C4 + player as usize, 1);
+                ScCrsinActorArray::at(actor).set_unk_3c4(player as usize, 1);
             }
             player += 1;
         }
@@ -1084,7 +1085,7 @@ pub unsafe fn sc_crsin_execute_state_res_wait_proc2(this: usize) {
 pub unsafe fn sc_crsin_execute_state_replay_res_wait_proc(this: usize) {
     if (platform::read_u8(0x8031_5B97) & 1) != 0 {
         for i in 0..4usize {
-            if platform::read_u8(this + 0x3C4 + i) != 0 {
+            if ScCrsinThisArray::at(this).unk_3c4(i as usize) != 0 {
                 let slot = 0x8037_41D0 + i * 4;
                 if platform::read_u32(slot) == 0 {
                     // `_DAT_80377C48` is the contents of the builder data cell.

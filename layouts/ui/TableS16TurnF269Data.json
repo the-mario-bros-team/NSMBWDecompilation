@@ -1,0 +1,16 @@
+{
+  "name": "TableS16TurnF269Data",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed at this offset per element, 0x2 apart",
+      "stride": 2
+    }
+  ]
+}

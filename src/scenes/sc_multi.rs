@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ScMultiReadU32Array};
 use crate::game::bases::*;
 use crate::game::layouts::{DScMulti, DScene};
 use crate::game::layouts::{GXRenderModeObj};
@@ -296,11 +297,7 @@ pub unsafe fn sc_multi_execute_state_return_title_final_confirm(screen: usize) {
         return;
     }
 
-    let pad = platform::read_u32(
-        platform::read_u32(0x8042_9F50) as usize
-            + platform::read_u32(0x8042_A464) as usize * 4
-            + 4,
-    ) as usize;
+    let pad = ScMultiReadU32Array::at(platform::read_u32(0x8042_9F50) as usize).unk_4(platform::read_u32(0x8042_A464) as usize) as usize;
     let pad_fields = UirScMultiPad::at(pad);
     let input = pad_fields.unk_1c();
 

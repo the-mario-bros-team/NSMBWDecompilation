@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{NumberOfPeopleChangePermutationArray, NumberOfPeopleChangeSeatsArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
@@ -1506,11 +1507,11 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
         if (number_of_people_change.unk_6c8() as i32) == 1
             && platform::read_u16(0x8042_8732) as i32 == 10
         {
-            let value = platform::read_i32(permutation + slot * 4);
+            let value = NumberOfPeopleChangePermutationArray::at(permutation).unk_0(slot as usize);
             NumberOfPeopleScreen::at(record).set_unk_6e0(value);
-            platform::write_i32(seats + slot * 4, value);
+            NumberOfPeopleChangeSeatsArray::at(seats).set_unk_0(slot as usize, value);
         }
-        let seat = platform::read_i32(seats + slot * 4) as usize;
+        let seat = NumberOfPeopleChangeSeatsArray::at(seats).unk_0(slot as usize) as usize;
         let model = NumberOfPeopleChangeRow4::at(screen + seat * 4).unk_64c() as usize;
         let icon = NumberOfPeopleModel::at(model);
         if icon.unk_261() != 0 {

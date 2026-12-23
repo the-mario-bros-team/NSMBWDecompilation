@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{W45ColorTable0Data, W45ColorTable1Data, W45ColorTable2Data};
 use crate::game::stage::*;
 use crate::game::layouts::{DfukidashiInfo};
 use crate::game::layouts::{LytPane};
@@ -551,16 +552,16 @@ pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
     let balloon_view = DfukidashiBalloon::at(balloon);
     if read_u8(W45_G_COLOR_FLAG_0) == 0 {
         write_u32(W45_COLOR_TABLE_0, 0xFAE6_E6FF);
-        write_u32(W45_COLOR_TABLE_0 + 4, 0xF0FF_F0FF);
-        write_u32(W45_COLOR_TABLE_0 + 8, 0xF0FA_FAFF);
-        write_u32(W45_COLOR_TABLE_0 + 0xc, 0xFAFA_E6FF);
+        W45ColorTable0Data::at(W45_COLOR_TABLE_0).set_unk_4(0xF0FF_F0FF);
+        W45ColorTable0Data::at(W45_COLOR_TABLE_0).set_unk_8(0xF0FA_FAFF);
+        W45ColorTable0Data::at(W45_COLOR_TABLE_0).set_unk_c(0xFAFA_E6FF);
         write_u8(W45_G_COLOR_FLAG_0, 1);
     }
     if read_u8(W45_G_COLOR_FLAG_1) == 0 {
         write_u32(W45_COLOR_TABLE_1, 0xF06E_6EFF);
-        write_u32(W45_COLOR_TABLE_1 + 4, 0x64C8_64FF);
-        write_u32(W45_COLOR_TABLE_1 + 8, 0x648C_DCFF);
-        write_u32(W45_COLOR_TABLE_1 + 0xc, 0xFFDC_50FF);
+        W45ColorTable1Data::at(W45_COLOR_TABLE_1).set_unk_4(0x64C8_64FF);
+        W45ColorTable1Data::at(W45_COLOR_TABLE_1).set_unk_8(0x648C_DCFF);
+        W45ColorTable1Data::at(W45_COLOR_TABLE_1).set_unk_c(0xFFDC_50FF);
         write_u8(W45_G_COLOR_FLAG_1, 1);
     }
     let mut row = read_u32(W45_COLOR_INDEX + (balloon_view.unk_21c() as usize) * 4) as i32;
@@ -587,9 +588,9 @@ pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
     }
     if read_u8(W45_G_COLOR_FLAG_2) == 0 {
         write_u32(W45_COLOR_TABLE_2, 0xFFB4_B4FF);
-        write_u32(W45_COLOR_TABLE_2 + 4, 0x64FF_64FF);
-        write_u32(W45_COLOR_TABLE_2 + 8, 0x8CFA_FFFF);
-        write_u32(W45_COLOR_TABLE_2 + 0xc, 0xFFF0_6EFF);
+        W45ColorTable2Data::at(W45_COLOR_TABLE_2).set_unk_4(0x64FF_64FF);
+        W45ColorTable2Data::at(W45_COLOR_TABLE_2).set_unk_8(0x8CFA_FFFF);
+        W45ColorTable2Data::at(W45_COLOR_TABLE_2).set_unk_c(0xFFF0_6EFF);
         write_u8(W45_G_COLOR_FLAG_2, 1);
     }
     // observed: a virtual call on the `+0x20C` holder, which stays in r3.

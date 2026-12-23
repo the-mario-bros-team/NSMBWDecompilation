@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{EasyPairingRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DEasyPairing};
@@ -792,7 +793,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
 pub unsafe fn start_pairing_arrow_slot_80613290(this: usize, slot: u32) {
     let easy_pairing = DEasyPairing::at(this);
     // observed: `_savegpr`/`_restgpr` thunks are compiler helpers and are omitted.
-    let new_index = platform::read_u32(crate::platform::rel(0x807C_6AB8) + slot as usize * 4);
+    let new_index = EasyPairingRelArray::at(crate::platform::rel(0x807C_6AB8)).unk_0(slot as usize);
     let mut value = platform::read_f32(crate::platform::rel(0x807C_6AC8));
     for index in 0..4usize {
         let current = EasyPairingRow4::at(this + index * 4).unk_29c();

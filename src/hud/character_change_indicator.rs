@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{CharacterChangeIndicatorPlayerTableArray};
 use crate::game::bases::*;
 use crate::game::layouts::{DCharacterChangeIndicator};
 use crate::game::layouts::{UirCharacterChangeIndicatorPlayer};
@@ -181,7 +182,7 @@ pub unsafe fn character_change_indicator_undef_8076_dc80(actor: usize) {
             return;
         }
         let slot = character_change_indicator.unk_23c() as usize;
-        let player = platform::read_u32(player_table + slot * 4 + 4) as usize;
+        let player = CharacterChangeIndicatorPlayerTableArray::at(player_table).unk_4(slot as usize) as usize;
         let player_fields = UirCharacterChangeIndicatorPlayer::at(player);
         let player_vtable = player_fields.unk_5c() as usize;
         let get_object = platform::read_u32(player_vtable + 0x28) as usize;
@@ -236,7 +237,7 @@ pub unsafe fn character_change_indicator_undef_8076_dc80(actor: usize) {
         let mut clear_only = character_change_indicator.unk_23c() == 0;
         if !clear_only && requested != 2 {
             let slot = character_change_indicator.unk_23c() as usize;
-            let player = platform::read_u32(player_table + slot * 4 + 4) as usize;
+            let player = CharacterChangeIndicatorPlayerTableArray::at(player_table).unk_4(slot as usize) as usize;
             let player_fields_2 = UirCharacterChangeIndicatorPlayer::at(player);
             let player_vtable = player_fields_2.unk_5c() as usize;
             let get_object = platform::read_u32(player_vtable + 0x28) as usize;

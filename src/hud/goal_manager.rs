@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{W97Table80354e60Data, W97Table80354e90Data};
 use crate::game::worldmap::*;
 use crate::game::layouts::{UirGoalManagerState};
 use crate::game::layouts::{UirGoalManagerOwner};
@@ -357,8 +358,8 @@ pub unsafe fn goal_manager_initialize_state_clear_wait() {
     let layout = platform::read_u32(W94_SDA_56D0) as usize;
     if layout != 0 {
         for index in 0..4usize {
-            let pane = platform::read_u32(W97_TABLE_80354E60 + index * 4) as usize;
-            let value = platform::read_u32(W97_TABLE_80354E90 + pane * 4);
+            let pane = W97Table80354e60Data::at(W97_TABLE_80354E60).unk_0(index as usize) as usize;
+            let value = W97Table80354e90Data::at(W97_TABLE_80354E90).unk_0(pane as usize);
             platform::call3(W97_FUN_800CE940, layout as u32, value, index as u32);
         }
     }

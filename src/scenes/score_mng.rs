@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{SoundTableCueData, SoundTableSmallData};
 use crate::game::scene::*;
 use crate::game::layouts::{UirScoreMngObject};
 
@@ -69,11 +70,11 @@ pub unsafe fn scene_play_sound(_unused: u32, receiver: u32, index: u32, cue: i32
     }
 
     // 0x800E2288: table entry for this index; third argument is the id.
-    let entry = platform::read_u32(SOUND_TABLE_CUE + index as usize * 4);
+    let entry = SoundTableCueData::at(SOUND_TABLE_CUE).unk_0(index as usize);
     platform::call4(0x800B_3540, receiver, entry, resolved as u32, 0);
 
     if index < 5 {
-        let small = platform::read_u32(SOUND_TABLE_SMALL + index as usize * 4);
+        let small = SoundTableSmallData::at(SOUND_TABLE_SMALL).unk_0(index as usize);
         platform::call2(0x8006_0690, small, resolved as u32);
     } else {
         platform::call3(0x8006_0460, resolved as u32, 1, 1);

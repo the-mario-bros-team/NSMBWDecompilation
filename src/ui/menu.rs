@@ -441,6 +441,8 @@
 //! allocator/free wrappers `0x801D5550` / `0x801D5540` is the word loaded from
 //! `0x80378008` (`lwz r3,0x80378008`), not the address that Ghidra printed.
 
+use crate::game::layouts::{Dat80377e00DataU8};
+use crate::game::layouts::{Dat80377e00Data, Dat80377fe8Data, MenuBaseArray, MenuBaseArrayI32, MenuBaseArrayU16, MenuBaseArrayU8, MenuColourArray, MenuColoursArray, MenuListArray, MenuManagerArray, MenuNameTableArray, MenuPaneTableArray, MenuSourceArray, MenuTableArray, MenuTextArray, MenuTextArrayU16, MenuThisArray, SBOptnBtn00Data, SBtryPwrData, STMsg00Data, TableBBtnl00Data, TableHomeButtonMidiData, TableP1DefBrlytData, TablePlayerWidgetData};
 use crate::boot::entry::SDA2_BASE;
 use crate::platform;
 use crate::ui::lyt::{
@@ -594,37 +596,37 @@ const FN_8019F660: usize = 0x8019_F660;
 /// Reads the big-endian word at `base + offset`.
 #[inline]
 unsafe fn read_word(base: usize, offset: usize) -> u32 {
-    platform::read_u32(base + offset)
+    MenuBaseArray::at(base).unk_0(offset as usize)
 }
 
 /// Writes the big-endian word `value` at `base + offset`.
 #[inline]
 unsafe fn write_word(base: usize, offset: usize, value: u32) {
-    platform::write_u32(base + offset, value);
+    MenuBaseArray::at(base).set_unk_0(offset as usize, value);
 }
 
 /// Reads the big-endian signed word at `base + offset`.
 #[inline]
 unsafe fn read_i32(base: usize, offset: usize) -> i32 {
-    platform::read_i32(base + offset)
+    MenuBaseArrayI32::at(base).unk_0(offset as usize)
 }
 
 /// Reads the big-endian `u16` at `base + offset`.
 #[inline]
 unsafe fn read_u16(base: usize, offset: usize) -> u16 {
-    platform::read_u16(base + offset)
+    MenuBaseArrayU16::at(base).unk_0(offset as usize)
 }
 
 /// Reads the byte at `base + offset`.
 #[inline]
 unsafe fn read_byte(base: usize, offset: usize) -> u8 {
-    platform::read_u8(base + offset)
+    MenuBaseArrayU8::at(base).unk_0(offset as usize)
 }
 
 /// Writes the byte `value` at `base + offset`.
 #[inline]
 unsafe fn write_byte(base: usize, offset: usize, value: u8) {
-    platform::write_u8(base + offset, value);
+    MenuBaseArrayU8::at(base).set_unk_0(offset as usize, value);
 }
 
 // ===========================================================================
@@ -1004,7 +1006,7 @@ const DAT_802F5E34: usize = 0x802F_5E34;
 unsafe fn run_to_separator(text: usize) -> usize {
     let mut len = 0usize;
     loop {
-        let byte = platform::read_u8(text + len);
+        let byte = MenuTextArray::at(text).unk_0(len as usize);
         if byte == 0 || byte == b',' {
             return len;
         }
@@ -1136,7 +1138,7 @@ pub unsafe fn dialog_split_quoted(this: usize) {
     let mut in_quote = false;
 
     loop {
-        let unit = platform::read_u16(text + index * 2);
+        let unit = MenuTextArrayU16::at(text).unk_0(index as usize);
         if unit == 0 {
             break;
         }
@@ -1531,13 +1533,13 @@ pub unsafe fn dialog_init_vertex_rows(this: usize, count: u32) {
 
     if platform::read_u8(DAT_80377FE0) == 0 {
         platform::write_u32(DAT_80377FE8, platform::read_u32(DAT_802F5E30));
-        platform::write_u32(DAT_80377FE8 + 4, platform::read_u32(DAT_802F5E30));
-        platform::write_u32(DAT_80377FE8 + 8, platform::read_u32(DAT_802F5E34));
-        platform::write_u32(DAT_80377FE8 + 0x0C, platform::read_u32(DAT_802F5E30));
-        platform::write_u32(DAT_80377FE8 + 0x10, platform::read_u32(DAT_802F5E30));
-        platform::write_u32(DAT_80377FE8 + 0x14, platform::read_u32(DAT_802F5E34));
-        platform::write_u32(DAT_80377FE8 + 0x18, platform::read_u32(DAT_802F5E34));
-        platform::write_u32(DAT_80377FE8 + 0x1C, platform::read_u32(DAT_802F5E34));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_4(platform::read_u32(DAT_802F5E30));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_8(platform::read_u32(DAT_802F5E34));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_c(platform::read_u32(DAT_802F5E30));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_10(platform::read_u32(DAT_802F5E30));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_14(platform::read_u32(DAT_802F5E34));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_18(platform::read_u32(DAT_802F5E34));
+        Dat80377fe8Data::at(DAT_80377FE8).set_unk_1c(platform::read_u32(DAT_802F5E34));
         platform::write_u8(DAT_80377FE0, 1);
     }
 
@@ -1611,7 +1613,7 @@ pub unsafe fn dialog_copy_vertex_rows(this: usize, src: usize, count: u32) {
     loop {
         let buffer = hbm_lyt_tex_coord_ary.unk_4() as usize;
         for i in 0..8usize {
-            platform::write_u32(buffer + offset + i * 4, platform::read_u32(source + i * 4));
+            platform::write_u32(buffer + offset + i * 4, MenuSourceArray::at(source).unk_0(i as usize));
         }
         source += 0x20;
         offset += 0x20;
@@ -3502,7 +3504,7 @@ pub unsafe fn controller_get_battery_flag(this: usize) -> u8 {
     if index > 3 {
         return 0;
     }
-    platform::read_u8(DAT_80377E00 + index as usize)
+    Dat80377e00DataU8::at(DAT_80377E00).unk_0(index as usize)
 }
 
 /// Clears one of the four per-player home-menu bytes.
@@ -3531,7 +3533,7 @@ pub unsafe fn controller_clr_battery_flag(this: usize) {
     if index > 3 {
         return;
     }
-    platform::write_u8(DAT_80377E00 + index as usize, 0);
+    Dat80377e00DataU8::at(DAT_80377E00).set_unk_0(index as usize, 0);
 }
 
 /// Resets four 0x68-byte home-menu records.
@@ -4012,7 +4014,7 @@ const FN_80174560: usize = 0x8017_4560;
 /// high - the two events and the chained-callback guard are literal.
 pub unsafe fn controller_wpad_connect_callback(player: u32, event: i32) {
     if event == 0 {
-        let widget = platform::read_u32(TABLE_PLAYER_WIDGET + player as usize * 4) as usize;
+        let widget = TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).unk_0(player as usize) as usize;
         let controller = HbmController::at(widget);
         if controller.unk_40() == 0 {
             platform::call2(FN_801E10F0, player, FN_80172FB0 as u32);
@@ -4020,7 +4022,7 @@ pub unsafe fn controller_wpad_connect_callback(player: u32, event: i32) {
         }
         platform::call3(FN_801E1E20, player, 0, 0);
     } else if event == -1 {
-        let widget = platform::read_u32(TABLE_PLAYER_WIDGET + player as usize * 4) as usize;
+        let widget = TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).unk_0(player as usize) as usize;
         let controller_2 = HbmController::at(widget);
         platform::call2(FN_801E10F0, player, controller_2.unk_28());
         controller_2.set_unk_40(0);
@@ -4028,7 +4030,7 @@ pub unsafe fn controller_wpad_connect_callback(player: u32, event: i32) {
         controller_2.set_unk_43(0);
     }
 
-    let widget = platform::read_u32(TABLE_PLAYER_WIDGET + player as usize * 4) as usize;
+    let widget = TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).unk_0(player as usize) as usize;
     let controller_3 = HbmController::at(widget);
     let chained = controller_3.unk_24() as usize;
     if chained != 0 && chained != FN_80172EA0 {
@@ -4063,7 +4065,7 @@ const FN_80172EA0: usize = 0x8017_2EA0;
 /// high - the event value, timer arguments and callback are literal.
 pub unsafe fn controller_wpad_extension_callback(player: u32, event: u32) {
     if event == 0xFF {
-        let widget = platform::read_u32(TABLE_PLAYER_WIDGET + player as usize * 4) as usize;
+        let widget = TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).unk_0(player as usize) as usize;
         let controller = HbmController::at(widget);
         let channel = HbmController::at(widget).unk_0();
         if platform::call1(FN_801E1DD0, channel) != 0 {
@@ -4083,7 +4085,7 @@ pub unsafe fn controller_wpad_extension_callback(player: u32, event: u32) {
         }
     }
 
-    let widget = platform::read_u32(TABLE_PLAYER_WIDGET + player as usize * 4) as usize;
+    let widget = TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).unk_0(player as usize) as usize;
     let controller_2 = HbmController::at(widget);
     let saved = controller_2.unk_28() as usize;
     if saved != 0 {
@@ -4164,10 +4166,10 @@ pub unsafe fn controller_ct(this: usize, player: u32, owner: u32) -> usize {
     hbm_controller.set_unk_44(1);
 
     if player < 4 {
-        platform::write_u32(DAT_80377E00 + player as usize * 4, 0);
+        Dat80377e00Data::at(DAT_80377E00).set_unk_0(player as usize, 0);
         platform::call1(FN_801AB2E0, p32(TABLE_HOOK_TIMER + player as usize * 0x30));
         platform::call1(FN_801AB2E0, p32(TABLE_EVENT_TIMER + player as usize * 0x30));
-        platform::write_u32(TABLE_PLAYER_WIDGET + player as usize * 4, p32(this));
+        TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).set_unk_0(player as usize, p32(this));
     }
     this
 }
@@ -4831,7 +4833,7 @@ unsafe fn unlink_record(list: usize, node: usize) {
 pub unsafe fn homebutton_play_seq(menu: u32) {
     let manager = platform::read_u32(DAT_80377FA0) as usize;
     let anim_manager = HbmAnimManager::at(manager);
-    let name = platform::read_u32(TABLE_HOME_BUTTON_MIDI + menu as usize * 4);
+    let name = TableHomeButtonMidiData::at(TABLE_HOME_BUTTON_MIDI).unk_0(menu as usize);
     let mut handle = crate::platform::GuestLocal::new( [0u32; 6]);
     let opened = platform::call3(
         FN_8019F700,
@@ -5719,7 +5721,7 @@ pub unsafe fn homebutton_set_volume_all_seq(level: f64) {
     let mut record_offset = 0usize;
     while index < 3 {
         let record = manager + 0xB8B0 + record_offset;
-        if platform::read_u8(manager + record_offset + 0xE6CC) != 0 {
+        if MenuManagerArray::at(manager).unk_e6cc(record_offset as usize) != 0 {
             platform::call2(FN_801948C0, p32(record), offset as u32);
         }
         index += 1;
@@ -7495,7 +7497,7 @@ pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
     let count = document_view.unk_e() as usize;
 
     for index in 0..count {
-        let record = document + platform::read_u32(table + index * 4) as usize;
+        let record = document + MenuTableArray::at(table).unk_0(index as usize) as usize;
         let record_fields = UirMenuRecord6::at(record);
         if record_fields.unk_15() != 1 {
             continue;
@@ -7591,7 +7593,7 @@ unsafe fn push_vertex(
     platform::write_f32(GX_FIFO, x);
     platform::write_f32(GX_FIFO, y);
     if colour != 0 {
-        platform::write_u32(GX_FIFO, platform::read_u32(colour + colour_offset));
+        platform::write_u32(GX_FIFO, MenuColourArray::at(colour).unk_0(colour_offset as usize));
     }
     let mut index = 0usize;
     while (index as i32) < count {
@@ -7642,7 +7644,7 @@ pub unsafe fn detail_draw_quad_8017ef70(
     if colours != 0 {
         let mut index = 0usize;
         while index < 2 {
-            words[index * 2] = scale_alpha(platform::read_u32(colours + index * 8), scale);
+            words[index * 2] = scale_alpha(MenuColoursArray::at(colours).unk_0(index as usize), scale);
             words[index * 2 + 1] =
                 scale_alpha(MenuRow8::at(colours + index * 8).unk_4(), scale);
             index += 1;
@@ -7736,7 +7738,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
     let document = owner_view.unk_c() as usize;
     let document_fields = AnimationDocument::at(document);
     let list = document + document_fields.unk_10() as usize;
-    let chunk = list + platform::read_u32(list + index as usize * 4) as usize;
+    let chunk = list + MenuListArray::at(list).unk_0(index as usize) as usize;
     let chunk_fields = UirMenuChunk::at(chunk);
 
     let time = owner_view.unk_10() as f64;
@@ -7983,7 +7985,7 @@ pub unsafe fn home_button_init(this: usize) {
     }
 
     for offset in (0x20..=0x54).step_by(4) {
-        platform::write_u32(this + offset, 0);
+        MenuThisArray::at(this).set_unk_0(offset as usize, 0);
     }
     home_button.set_unk_14(0);
     HomeButton::at(this).set_unk_0(0);
@@ -7995,7 +7997,7 @@ pub unsafe fn home_button_init(this: usize) {
 
     let buttons = home_button.unk_c() as usize;
     for index in 0..buttons {
-        let name = platform::read_u32(TABLE_B_BTNL_00 + index * 4);
+        let name = TableBBtnl00Data::at(TABLE_B_BTNL_00).unk_0(index as usize);
         let group = home_button.unk_238() as usize;
         let gui = HbmGuiManager::at(group);
         let layout = gui.unk_10() as usize;
@@ -8109,7 +8111,7 @@ pub unsafe fn home_button_init(this: usize) {
         let pane = platform::call3(
             vtable_method(gui_4.unk_10() as usize, 0, 0x3C),
             gui_4.unk_10(),
-            platform::read_u32(S_B_OPTN_BTN_00 + index * 4),
+            SBOptnBtn00Data::at(S_B_OPTN_BTN_00).unk_0(index as usize),
             1,
         ) as usize;
         let pane_fields = UirMenuPane6::at(pane);
@@ -8122,7 +8124,7 @@ pub unsafe fn home_button_init(this: usize) {
         let pane = platform::call3(
             vtable_method(gui_5.unk_10() as usize, 0, 0x3C),
             gui_5.unk_10(),
-            platform::read_u32(S_T_MSG_00 + index * 4),
+            STMsg00Data::at(S_T_MSG_00).unk_0(index as usize),
             1,
         ) as usize;
         let pane_fields_2 = UirMenuPane7::at(pane);
@@ -8199,7 +8201,7 @@ const DAT_802F5D98: usize = 0x802F_5D98;
 #[inline]
 unsafe fn text_length_to_quote(text: usize) -> u32 {
     let mut length = 0u32;
-    while platform::read_u16(text + length as usize * 2) != 0x22 {
+    while MenuTextArrayU16::at(text).unk_0(length as usize) != 0x22 {
         length += 1;
     }
     length
@@ -8250,7 +8252,7 @@ unsafe fn build_pane_group(
         platform::call2(
             FN_802E1A3C,
             p32(name.as_mut_ptr() as usize),
-            platform::read_u32(name_table + (name_base + index * name_stride) * 4),
+            MenuNameTableArray::at(name_table).unk_0((name_base + index * name_stride) as usize),
         );
 
         let layout = home_button.unk_24c() as usize;
@@ -8282,7 +8284,7 @@ unsafe fn build_pane_group(
         list_view.set_unk_24(handle);
 
         let child_name =
-            platform::read_u32(pane_table + (pane_base + index * pane_stride) * 4);
+            MenuPaneTableArray::at(pane_table).unk_0((pane_base + index * pane_stride) as usize);
         let child =
             dialog_find_child_by_name(gui.unk_14() as usize, child_name);
         list_view.set_unk_20(p32(child));
@@ -8380,7 +8382,7 @@ pub unsafe fn home_button_create(this: usize) {
                 vtable_method(layout, 0, 0xC),
                 p32(layout),
                 0,
-                platform::read_u32(TABLE_P1_DEF_BRLYT + index * 4),
+                TableP1DefBrlytData::at(TABLE_P1_DEF_BRLYT).unk_0(index as usize),
                 0,
             );
             let group = MenuRow4::at(this + index * 4).unk_23c() as usize;
@@ -8537,7 +8539,7 @@ pub unsafe fn home_button_create(this: usize) {
         let pane = platform::call3(
             vtable_method(gui_2.unk_10() as usize, 0, 0x3C),
             gui_2.unk_10(),
-            platform::read_u32(S_T_MSG_00 + index * 4),
+            STMsg00Data::at(S_T_MSG_00).unk_0(index as usize),
             1,
         ) as usize;
 
@@ -8990,7 +8992,7 @@ unsafe fn text_length_after_open_quote(text: usize) -> u32 {
 unsafe fn text_length_to_menu_terminator(text: usize) -> u32 {
     let mut length = 0u32;
     loop {
-        let unit = platform::read_u16(text + length as usize * 2);
+        let unit = MenuTextArrayU16::at(text).unk_0(length as usize);
         if unit == 0xFF1F || unit == 0x3F {
             return length;
         }
@@ -9171,9 +9173,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             {
                 for player in 0..4usize {
                     for sub in 0..4usize {
-                        let name = platform::read_u32(
-                            S_BTRY_PWR + (player * 4 + sub) * 4,
-                        ) as usize;
+                        let name = SBtryPwrData::at(S_BTRY_PWR).unk_0((player * 4 + sub) as usize) as usize;
                         set_pane_visible(layout_pane(menu, 0x238, name), false);
                     }
                 }
@@ -9364,7 +9364,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                         let pane = layout_pane(
                             menu,
                             0x238,
-                            platform::read_u32(S_B_OPTN_BTN_00 + index * 4) as usize,
+                            SBOptnBtn00Data::at(S_B_OPTN_BTN_00).unk_0(index as usize) as usize,
                         );
                         set_pane_visible(pane, false);
                     }
@@ -9823,7 +9823,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                 activate_pair(menu, 0x1F + player as i32, 0x12);
 
                 for index in 0..4usize {
-                    let name = platform::read_u32(S_BTRY_PWR + (player * 4 + index) * 4) as usize;
+                    let name = SBtryPwrData::at(S_BTRY_PWR).unk_0((player * 4 + index) as usize) as usize;
                     set_pane_visible(layout_pane(menu, 0x238, name), false);
                 }
                 if data_info.unk_20() == 0 {

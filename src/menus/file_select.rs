@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FileSelectPadTableArray, FileSelectRelArray, FileSelectTableArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DFileSelect, FBase};
@@ -250,7 +251,7 @@ pub unsafe fn find_free_file_slot_80615b50(screen: usize) -> u32 {
 pub unsafe fn write_file_select_text_80615bd0(screen: usize, index: usize) {
     let file_select = DFileSelect::at(screen);
     let token = call0_ret(0x800C_DC60);
-    let value = platform::read_u32(crate::platform::rel(0x807C_6BE8) + index * 4);
+    let value = FileSelectRelArray::at(crate::platform::rel(0x807C_6BE8)).unk_0(index as usize);
     if index < 5 {
         let first = file_select.unk_280();
         let second = file_select.unk_284();
@@ -1878,7 +1879,7 @@ pub unsafe fn file_select_execute_state_confirmation_button_select(screen: usize
     let mut choice = current;
     let pad_table = platform::read_u32(0x8042_9F50) as usize;
     let pad_index = platform::read_u32(0x8042_A464) as usize;
-    let pad = platform::read_u32(pad_table + pad_index * 4 + 4) as usize;
+    let pad = FileSelectPadTableArray::at(pad_table).unk_4(pad_index as usize) as usize;
     let pad_fields = UirFileSelectPad::at(pad);
     let buttons = pad_fields.unk_1c();
     if buttons & 8 != 0 && current != 1 {
@@ -2698,7 +2699,7 @@ pub unsafe fn file_select_execute_state_delete_other_disp_on(screen: usize) {
 pub unsafe fn start_file_select_anim_slot_2b4_80615cc0(this: usize) -> u32 {
     let file_select = DFileSelect::at(this);
     let index = file_select.unk_2b4() as usize;
-    let entry = platform::read_u32(crate::platform::rel(0x807C_6C0C) + index * 4);
+    let entry = FileSelectRelArray::at(crate::platform::rel(0x807C_6C0C)).unk_0(index as usize);
     file_select.set_unk_2a0(entry);
     abi_call3!(0x800C_92F0, this + DFileSelect::OFFSET_LAYOUT, entry, 0)
 }
@@ -2728,7 +2729,7 @@ pub unsafe fn start_file_select_anim_slot_2b4_80615cc0(this: usize) -> u32 {
 pub unsafe fn start_file_select_anim_slot_2b8_80615cf0(this: usize) -> u32 {
     let file_select = DFileSelect::at(this);
     let index = file_select.unk_2b8() as usize;
-    let entry = platform::read_u32(crate::platform::rel(0x807C_6C18) + index * 4);
+    let entry = FileSelectRelArray::at(crate::platform::rel(0x807C_6C18)).unk_0(index as usize);
     file_select.set_unk_2a0(entry);
     abi_call3!(0x800C_92F0, this + DFileSelect::OFFSET_LAYOUT, entry, 0)
 }
@@ -2943,7 +2944,7 @@ pub unsafe fn restart_file_select_pane_anim_80615d90(screen: usize, index: u32, 
     LytPane::at(pane as usize).set_flags_bb(flags);
     // observed: `rlwinm r0,r4,2,0,29` - index * 4 with the low two bits cleared.
     let index = (index.wrapping_shl(2) & 0xFFFF_FFFC) as usize;
-    let animation = platform::read_u32(table + index);
+    let animation = FileSelectTableArray::at(table).unk_0(index as usize);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, animation, 0);
 }
 
