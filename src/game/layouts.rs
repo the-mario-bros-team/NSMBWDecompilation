@@ -12130,9 +12130,9 @@ impl DaKoopaShipForCastleDemo {
     pub const OFFSET_UNK_5D0: usize = 0x5d0;
     #[inline] pub unsafe fn unk_5d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D0) }
     #[inline] pub unsafe fn set_unk_5d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D0, v) }
-    pub const OFFSET_UNK_5D4: usize = 0x5d4;
-    #[inline] pub unsafe fn unk_5d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D4) }
-    #[inline] pub unsafe fn set_unk_5d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D4, v) }
+    pub const OFFSET_ENTRY_COUNT_A: usize = 0x5d4;
+    #[inline] pub unsafe fn entry_count_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_A) }
+    #[inline] pub unsafe fn set_entry_count_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_A, v) }
     pub const OFFSET_UNK_5D8: usize = 0x5d8;
     #[inline] pub fn unk_5d8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5D8 as u32 }
     pub const OFFSET_UNK_5E4: usize = 0x5e4;
@@ -12167,9 +12167,9 @@ impl DaKoopaShipForCastleDemo {
     pub const OFFSET_UNK_634: usize = 0x634;
     #[inline] pub unsafe fn unk_634(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_634) }
     #[inline] pub unsafe fn set_unk_634(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_634, v) }
-    pub const OFFSET_UNK_638: usize = 0x638;
-    #[inline] pub unsafe fn unk_638(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_638) }
-    #[inline] pub unsafe fn set_unk_638(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_638, v) }
+    pub const OFFSET_ENTRY_COUNT_B: usize = 0x638;
+    #[inline] pub unsafe fn entry_count_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_B) }
+    #[inline] pub unsafe fn set_entry_count_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_B, v) }
     pub const OFFSET_UNK_63C: usize = 0x63c;
     #[inline] pub fn unk_63c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_63C as u32 }
     pub const OFFSET_UNK_648: usize = 0x648;
@@ -12204,9 +12204,9 @@ impl DaKoopaShipForCastleDemo {
     pub const OFFSET_UNK_698: usize = 0x698;
     #[inline] pub unsafe fn unk_698(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_698) }
     #[inline] pub unsafe fn set_unk_698(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_698, v) }
-    pub const OFFSET_UNK_69C: usize = 0x69c;
-    #[inline] pub unsafe fn unk_69c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_69C) }
-    #[inline] pub unsafe fn set_unk_69c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_69C, v) }
+    pub const OFFSET_ENTRY_COUNT_C: usize = 0x69c;
+    #[inline] pub unsafe fn entry_count_c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_C) }
+    #[inline] pub unsafe fn set_entry_count_c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_C, v) }
     pub const OFFSET_UNK_6A0: usize = 0x6a0;
     #[inline] pub fn unk_6a0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6A0 as u32 }
     pub const OFFSET_UNK_6AC: usize = 0x6ac;
@@ -12253,9 +12253,9 @@ impl DaKoopaShipForCastleDemo {
     pub const OFFSET_UNK_72C: usize = 0x72c;
     #[inline] pub unsafe fn unk_72c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_72C) }
     #[inline] pub unsafe fn set_unk_72c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_72C, v) }
-    pub const OFFSET_UNK_730: usize = 0x730;
-    #[inline] pub unsafe fn unk_730(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_730) }
-    #[inline] pub unsafe fn set_unk_730(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_730, v) }
+    pub const OFFSET_ENTRY_COUNT_D: usize = 0x730;
+    #[inline] pub unsafe fn entry_count_d(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_D) }
+    #[inline] pub unsafe fn set_entry_count_d(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_D, v) }
     pub const OFFSET_UNK_734: usize = 0x734;
     #[inline] pub fn unk_734_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_734 as u32 }
     pub const OFFSET_UNK_740: usize = 0x740;
@@ -12302,9 +12302,9 @@ impl DaKoopaShipForCastleDemo {
     pub const OFFSET_UNK_7C0: usize = 0x7c0;
     #[inline] pub unsafe fn unk_7c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7C0) }
     #[inline] pub unsafe fn set_unk_7c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7C0, v) }
-    pub const OFFSET_UNK_7C4: usize = 0x7c4;
-    #[inline] pub unsafe fn unk_7c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7C4) }
-    #[inline] pub unsafe fn set_unk_7c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7C4, v) }
+    pub const OFFSET_ENTRY_COUNT_E: usize = 0x7c4;
+    #[inline] pub unsafe fn entry_count_e(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_E) }
+    #[inline] pub unsafe fn set_entry_count_e(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_E, v) }
     pub const OFFSET_UNK_7C8: usize = 0x7c8;
     #[inline] pub fn unk_7c8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_7C8 as u32 }
     pub const OFFSET_UNK_7D4: usize = 0x7d4;
@@ -12351,9 +12351,9 @@ impl DaKoopaShipForCastleDemo {
     pub const OFFSET_UNK_854: usize = 0x854;
     #[inline] pub unsafe fn unk_854(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_854) }
     #[inline] pub unsafe fn set_unk_854(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_854, v) }
-    pub const OFFSET_UNK_858: usize = 0x858;
-    #[inline] pub unsafe fn unk_858(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_858) }
-    #[inline] pub unsafe fn set_unk_858(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_858, v) }
+    pub const OFFSET_ENTRY_COUNT_F: usize = 0x858;
+    #[inline] pub unsafe fn entry_count_f(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_F) }
+    #[inline] pub unsafe fn set_entry_count_f(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_F, v) }
     pub const OFFSET_UNK_85C: usize = 0x85c;
     #[inline] pub fn unk_85c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_85C as u32 }
     pub const OFFSET_UNK_868: usize = 0x868;
@@ -12382,10 +12382,10 @@ impl DaKoopaShipForCastleDemo {
     #[inline] pub unsafe fn set_unk_8b8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8B8, v) }
     pub const OFFSET_UNK_8BC: usize = 0x8bc;
     #[inline] pub fn unk_8bc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_8BC as u32 }
-    pub const OFFSET_UNK_8E0: usize = 0x8e0;
-    #[inline] pub fn unk_8e0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_8E0 as u32 }
-    pub const OFFSET_UNK_910: usize = 0x910;
-    #[inline] pub fn unk_910_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_910 as u32 }
+    pub const OFFSET_BONE_MTX_A: usize = 0x8e0;
+    #[inline] pub fn bone_mtx_a_addr(&self) -> u32 { self.addr + Self::OFFSET_BONE_MTX_A as u32 }
+    pub const OFFSET_BONE_MTX_B: usize = 0x910;
+    #[inline] pub fn bone_mtx_b_addr(&self) -> u32 { self.addr + Self::OFFSET_BONE_MTX_B as u32 }
 }
 
 /// `daLarryFire_c` : `dActor_c`
@@ -23403,7 +23403,7 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5C8, 0x5c8);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5CC, 0x5cc);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5D0, 0x5d0);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5D4, 0x5d4);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_ENTRY_COUNT_A, 0x5d4);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5D8, 0x5d8);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5E4, 0x5e4);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_5EC, 0x5ec);
@@ -23416,7 +23416,7 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_62C, 0x62c);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_630, 0x630);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_634, 0x634);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_638, 0x638);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_ENTRY_COUNT_B, 0x638);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_63C, 0x63c);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_648, 0x648);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_650, 0x650);
@@ -23429,7 +23429,7 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_690, 0x690);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_694, 0x694);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_698, 0x698);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_69C, 0x69c);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_ENTRY_COUNT_C, 0x69c);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_6A0, 0x6a0);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_6AC, 0x6ac);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_6B4, 0x6b4);
@@ -23446,7 +23446,7 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_724, 0x724);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_728, 0x728);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_72C, 0x72c);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_730, 0x730);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_ENTRY_COUNT_D, 0x730);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_734, 0x734);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_740, 0x740);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_748, 0x748);
@@ -23463,7 +23463,7 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7B8, 0x7b8);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7BC, 0x7bc);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7C0, 0x7c0);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7C4, 0x7c4);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_ENTRY_COUNT_E, 0x7c4);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7C8, 0x7c8);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7D4, 0x7d4);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_7DC, 0x7dc);
@@ -23480,7 +23480,7 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_84C, 0x84c);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_850, 0x850);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_854, 0x854);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_858, 0x858);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_ENTRY_COUNT_F, 0x858);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_85C, 0x85c);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_868, 0x868);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_870, 0x870);
@@ -23491,8 +23491,8 @@ mod tests {
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_8B0, 0x8b0);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_8B8, 0x8b8);
         assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_8BC, 0x8bc);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_8E0, 0x8e0);
-        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_UNK_910, 0x910);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_BONE_MTX_A, 0x8e0);
+        assert_eq!(DaKoopaShipForCastleDemo::OFFSET_BONE_MTX_B, 0x910);
     }
 
     #[test]
