@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaJrClownForJrCDemo};
 use crate::game::bases::*;
 
 
@@ -32,7 +33,7 @@ use crate::game::bases::*;
 /// high - the delegated base call and the final vtable are explicit.
 pub unsafe fn fn_806a15f0(actor: usize) -> usize {
     platform::in_frame(crate::platform::rel(0x8069_92E0u32), || fn_806992e0(actor));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_22E0));
+    platform::write_u32(actor + DaJrClownForJrCDemo::OFFSET_VPTR, crate::platform::rel(0x807F_22E0));
     actor
 }
 
@@ -101,18 +102,18 @@ pub unsafe fn fn_806a15c0() -> usize {
 pub unsafe fn fn_806a1850(actor: usize) {
     // observed: six adjacent stack slots, indexed 0 = lowest address.
     let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
-    block[5] = platform::read_u32(actor + 0xB4);
-    block[4] = platform::read_u32(actor + 0xB0);
-    block[3] = platform::read_u32(actor + 0xAC);
+    block[5] = DBaseActor::at(actor).pos().z().to_bits();
+    block[4] = DBaseActor::at(actor).pos().y().to_bits();
+    block[3] = DBaseActor::at(actor).pos().x().to_bits();
     block[0] = platform::read_u32(crate::platform::rel(0x807C_A290));
     block[1] = platform::read_u32(crate::platform::rel(0x807C_A290));
     block[2] = platform::read_u32(crate::platform::rel(0x807C_A290));
 
     abi_call5!(
         0x8007_57B0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         block.as_mut_ptr().add(4) as u32,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
         1,
         0xFFFF_FFFF
     );
