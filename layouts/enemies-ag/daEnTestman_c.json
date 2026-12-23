@@ -52,6 +52,12 @@
       "name": "unk_104"
     },
     {
+      "offset": 492,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_1ec"
+    },
+    {
       "offset": 1316,
       "size": 1,
       "type": "sub",

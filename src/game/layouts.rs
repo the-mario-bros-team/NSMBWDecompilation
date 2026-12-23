@@ -20768,6 +20768,8 @@ impl DaEnTestman {
     pub const OFFSET_UNK_104: usize = 0x104;
     #[inline] pub unsafe fn unk_104(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_104) }
     #[inline] pub unsafe fn set_unk_104(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_104, v) }
+    pub const OFFSET_UNK_1EC: usize = 0x1ec;
+    #[inline] pub fn unk_1ec_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1EC as u32 }
     pub const OFFSET_UNK_524: usize = 0x524;
     #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
     pub const OFFSET_UNK_540: usize = 0x540;
@@ -124888,6 +124890,7 @@ mod tests {
         assert_eq!(DaEnTestman::OFFSET_UNK_100, 0x100);
         assert_eq!(DaEnTestman::OFFSET_UNK_102, 0x102);
         assert_eq!(DaEnTestman::OFFSET_UNK_104, 0x104);
+        assert_eq!(DaEnTestman::OFFSET_UNK_1EC, 0x1ec);
         assert_eq!(DaEnTestman::OFFSET_UNK_524, 0x524);
         assert_eq!(DaEnTestman::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnTestman::OFFSET_UNK_544, 0x544);
