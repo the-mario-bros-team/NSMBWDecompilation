@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DLiftAppear};
 
 
 // ---------------------------------------------------------------------------
@@ -46,9 +47,9 @@ use crate::game::stage::*;
 /// conversion of the `s16` angle is reproduced as a direct `s16`-to-`f64`
 /// conversion.
 pub unsafe fn fn_800bfe90(this: usize) {
-    let state = read_u8(this + 10);
+    let state = read_u8(this + DLiftAppear::OFFSET_UNK_A);
     if state == 1 {
-        let height = read_f32(this + 4);
+        let height = read_f32(this + DLiftAppear::OFFSET_UNK_4);
         let floor = read_f32(W100_F_68B8);
         let mut level = height - (height * read_f32(W100_F_68B0) + read_f32(W100_F_68AC));
         if level < floor {
@@ -56,22 +57,22 @@ pub unsafe fn fn_800bfe90(this: usize) {
         }
         let value;
         if level == floor {
-            write_u8(this + 10, 2);
+            write_u8(this + DLiftAppear::OFFSET_UNK_A, 2);
             value = read_f32(W100_F_68B4);
         } else {
-            let angle = (read_u16(this + 8) as i16).wrapping_add(0x1000);
-            write_u16(this + 8, angle as u16);
+            let angle = (read_u16(this + DLiftAppear::OFFSET_UNK_8) as i16).wrapping_add(0x1000);
+            write_u16(this + DLiftAppear::OFFSET_UNK_8, angle as u16);
             // `sth`, `psq_l ..,1,3` (unsigned), then the single `fmuls`.
             let radians = (read_f32(W100_F_68A8) * angle as u16 as f32) as f64;
             let cosine = call1_f64(W100_TRIG_COS, radians) as f32;
             value = read_f32(W100_F_68B4) - level * cosine;
         }
-        write_f32(this + 4, level);
+        write_f32(this + DLiftAppear::OFFSET_UNK_4, level);
         write_f32(this, value);
     } else if state == 3 {
         let mut value = read_f32(this) + read_f32(W100_F_68A4);
         if value <= read_f32(W100_F_68A0) {
-            write_u8(this + 10, 0);
+            write_u8(this + DLiftAppear::OFFSET_UNK_A, 0);
             value = read_f32(W100_F_68B8);
         }
         write_f32(this, value);
