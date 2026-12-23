@@ -33,6 +33,15 @@ tables and stack buffers; pointers whose class nothing here proves (chain walks 
 records behind a looked-up pointer or a computed element, parameters of helpers that are in no
 virtual table and have no caller in the listing).
 
+## Fourth round
+
+- Parameters that every call site passes as its own `this`, objects checked to be players, and
+  constructed actors now read existing fields through views.
+- The remaining numeric offsets are on pointers whose class nothing in the repository proves:
+  chain walks through `+0x30`, the source actor of a chain, searched actors read past
+  `dActor_c`, records behind computed elements, SDK resource nodes, scene globals and module
+  tables, and helpers reached only through state tables. Typing them needs those classes first.
+
 ## Left
 
 About 610 of 1,966 functions still have a raw pointer access, and about 1,150 layout fields are

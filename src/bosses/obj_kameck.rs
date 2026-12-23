@@ -649,8 +649,8 @@ pub unsafe fn fn_807108b0(this: usize) {
                         crate::platform::rel(0x8080_5E50)
                     };
                     let mut point = crate::platform::GuestLocal::new( [
-                        platform::read_f32(object + 0xAC),
-                        platform::read_f32(object + 0xB0),
+                        DBaseActor::at(object).pos().x(),
+                        DBaseActor::at(object).pos().y(),
                         platform::read_f32(crate::platform::rel(0x807C_CAA0)),
                     ]);
                     let emit = ptr_at(ptr_at(emitter) + 0xA0);
@@ -677,7 +677,7 @@ pub unsafe fn fn_807108b0(this: usize) {
                             (object + 0x5C0) as u32,
                             0,
                         );
-                        let switch = ptr_at(ptr_at(object + 0x60) + 0xD4);
+                        let switch = actor_method(object, 0xD4);
                         abi_call2!(switch, object, crate::platform::rel(0x80B6_FB68u32));
                     }
                 }
@@ -714,8 +714,8 @@ pub unsafe fn fn_807108b0(this: usize) {
                         );
                         let emitter = this + slot * 0x114 + 0xA00;
                         let mut point = crate::platform::GuestLocal::new( [
-                            platform::read_f32(object + 0xAC),
-                            platform::read_f32(object + 0xB0),
+                            DBaseActor::at(object).pos().x(),
+                            DBaseActor::at(object).pos().y(),
                             platform::read_f32(crate::platform::rel(0x807C_CAA0)),
                         ]);
                         let emit = ptr_at(ptr_at(emitter) + 0xA0);

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DaCastleKokoopaDemo1st};
@@ -722,9 +723,9 @@ pub unsafe fn fn_8066d800(actor: usize) {
     DaCastleKokoopaDemo1st::at(actor as usize).set_right_actor(second as u32);
 
     if first != 0 {
-        platform::write_f32(first + 0xAC, left_x);
-        platform::write_f32(first + 0xB0, lane_a + lift);
-        platform::write_u32(first + 0xB4, plane);
+        DBaseActor::at(first).pos().set_x(left_x);
+        DBaseActor::at(first).pos().set_y(lane_a + lift);
+        DBaseActor::at(first).pos().set_z(f32::from_bits(plane));
     }
 
     let offset = fn_8066e350(actor);
@@ -745,7 +746,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
     DaCastleKokoopaDemo1st::at(actor as usize).set_middle_actor(third as u32);
     if third != 0 {
         // observed: the class vtable at +0x60 supplies slot +0xD4.
-        let function = ptr_at(ptr_at(third + 0x60) + 0xD4);
+        let function = actor_method(third, 0xD4);
         let publish = crate::platform::guest_fn!(function, fn(u32, u32) -> u32);
         publish(third as u32, crate::platform::rel(0x8082_9888));
     }

@@ -785,14 +785,11 @@ pub unsafe fn fn_80c30560(actor: usize) {
 
         let offset = int_to_double((index + 1) as u32, bias) as f32;
         let delta = (step as f64 * offset as f64) as f32;
-        platform::write_f32(effect + 0xAC, (base as f64 + delta as f64) as f32);
+        DBaseActor::at(effect).pos().set_x((base as f64 + delta as f64) as f32);
 
         let height = vcall_f32_arg1(effect + 0x60, 0x314, effect as u32);
-        platform::write_f32(
-            effect + 0xB0,
-            DaEnBossKoopaJrB::at(actor).unk_7a0()
-                + (height as f64 * platform::read_f32(crate::platform::rel(0x80C5_80A4)) as f64) as f32,
-        );
+        DBaseActor::at(effect).pos().set_y(DaEnBossKoopaJrB::at(actor).unk_7a0()
+                + (height as f64 * platform::read_f32(crate::platform::rel(0x80C5_80A4)) as f64) as f32);
         let height = vcall_f32_arg1(effect + 0x60, 0x314, effect as u32);
         platform::write_f32(
             effect + 0xEA4,
