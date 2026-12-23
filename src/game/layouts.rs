@@ -14082,6 +14082,24 @@ impl BulletSecond {
     #[inline] pub unsafe fn set_unk_34(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_34, v) }
 }
 
+/// `chainChompOwner_c`
+#[derive(Clone, Copy)]
+pub struct ChainChompOwner { pub addr: u32 }
+impl ChainChompOwner {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_10: usize = 0x10;
+    #[inline] pub unsafe fn unk_10(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_10) }
+    #[inline] pub unsafe fn set_unk_10(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10, v) }
+    pub const OFFSET_UNK_28: usize = 0x28;
+    #[inline] pub unsafe fn unk_28(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_28) }
+    #[inline] pub unsafe fn set_unk_28(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_28, v) }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+}
+
 /// `cheepCameraView_c`
 #[derive(Clone, Copy)]
 pub struct CheepCameraView { pub addr: u32 }
@@ -53147,6 +53165,13 @@ mod tests {
     fn bullet_second_c_layout() {
         assert_eq!(BulletSecond::OFFSET_UNK_4, 0x4);
         assert_eq!(BulletSecond::OFFSET_UNK_34, 0x34);
+    }
+
+    #[test]
+    fn chain_chomp_owner_c_layout() {
+        assert_eq!(ChainChompOwner::OFFSET_UNK_10, 0x10);
+        assert_eq!(ChainChompOwner::OFFSET_UNK_28, 0x28);
+        assert_eq!(ChainChompOwner::OFFSET_UNK_2C, 0x2c);
     }
 
     #[test]
