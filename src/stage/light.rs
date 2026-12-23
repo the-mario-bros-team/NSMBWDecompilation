@@ -135,8 +135,8 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     let place = crate::platform::guest_fn!(W85_CELL_MTX, fn(f32, f32, f32, u32));
     place(
         read_f32(vector),
-        m_vec3.unk_4(),
-        m_vec3.unk_8(),
+        m_vec3.y(),
+        m_vec3.z(),
         cell as u32,
     );
     // observed: f1..f3 = the vector scaled by the r2-0x684C float.
@@ -144,8 +144,8 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     crate::platform::guest_fn!(W85_CELL_APPLY, fn(u32, f32, f32, f32))(
         cell as u32,
         read_f32(vector) * k,
-        m_vec3.unk_4() * k,
-        m_vec3.unk_8() * k,
+        m_vec3.y() * k,
+        m_vec3.z() * k,
     );
     let one = read_f32(W85_F_6854);
     let zero = read_f32(W85_F_6858);

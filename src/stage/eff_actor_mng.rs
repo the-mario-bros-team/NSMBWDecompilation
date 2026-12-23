@@ -359,8 +359,8 @@ pub unsafe fn stage_block_spawn_motion(
         DEffActorMng::at(object as usize).set_unk_68(W29_VTABLE_SUBOBJECT as u32);
     }
     DEffActorMng::at(object as usize).set_unk_28(read_u32(motion));
-    DEffActorMng::at(object as usize).set_unk_2c(read_u32(motion + MVec3::OFFSET_UNK_4));
-    DEffActorMng::at(object as usize).set_unk_30(read_u32(motion + MVec3::OFFSET_UNK_8));
+    DEffActorMng::at(object as usize).set_unk_2c(read_u32(motion + MVec3::OFFSET_Y));
+    DEffActorMng::at(object as usize).set_unk_30(read_u32(motion + MVec3::OFFSET_Z));
     let inserted = stage_block_insert(this, object, position, param_3, param_4);
     (inserted != 0) as u32
 }

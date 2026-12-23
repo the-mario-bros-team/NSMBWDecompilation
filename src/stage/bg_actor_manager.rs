@@ -472,10 +472,10 @@ pub unsafe fn fn_8007ea80(marker: usize, _arg2: u32, out: usize) -> u32 {
  3]);
     fn_8007ebc0(record.as_mut_ptr() as usize, marker);
     match bg_actor_manager_c_bg_obj.state() {
-        0 => write_u32(out + MVec3::OFFSET_UNK_8, record[2]),
-        1 => MVec3::at(out).set_unk_8(read_f32(W70_F_MARKER_OFFSET) + f32::from_bits(record[2]),
+        0 => write_u32(out + MVec3::OFFSET_Z, record[2]),
+        1 => MVec3::at(out).set_z(read_f32(W70_F_MARKER_OFFSET) + f32::from_bits(record[2]),
         ),
-        2 => write_u32(out + MVec3::OFFSET_UNK_8, record[2]),
+        2 => write_u32(out + MVec3::OFFSET_Z, record[2]),
         _ => {}
     }
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
@@ -564,8 +564,8 @@ pub unsafe fn fn_8007ebc0(out: usize, marker: usize) {
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
         + read_u16(marker) as usize * 0x20;
     write_u32(out, SActorDescriptorS::at(descriptor as usize).offset_x());
-    write_u32(out + MVec3::OFFSET_UNK_4, SActorDescriptorS::at(descriptor as usize).offset_y());
-    write_u32(out + MVec3::OFFSET_UNK_8, SActorDescriptorS::at(descriptor as usize).offset_z());
+    write_u32(out + MVec3::OFFSET_Y, SActorDescriptorS::at(descriptor as usize).offset_y());
+    write_u32(out + MVec3::OFFSET_Z, SActorDescriptorS::at(descriptor as usize).offset_z());
 }
 
 // ---------------------------------------------------------------------------
@@ -599,7 +599,7 @@ pub unsafe fn fn_8007ebf0(out: usize, marker: usize) {
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
         + read_u16(marker) as usize * 0x20;
     write_u32(out, SActorDescriptorS::at(descriptor as usize).size_x());
-    write_u32(out + MVec3::OFFSET_UNK_4, SActorDescriptorS::at(descriptor as usize).size_y());
+    write_u32(out + MVec3::OFFSET_Y, SActorDescriptorS::at(descriptor as usize).size_y());
 }
 
 // ---------------------------------------------------------------------------

@@ -865,6 +865,7 @@
 //! entries left because their export is built on `GQR3` fixed-point angle
 //! dequantisation, an `extraout_f1` return half or a vararg GX packet, is in
 //! `docs/COVERAGE_WAVE102_STAGE.md`.
+use crate::game::layouts::DBgParameterStageFieldsS;
 use crate::game::layouts::{BgScene, DActor, DActorMultiState, DBase, DBaseActor, DBc, DBg, DBgCtr, DBgParameter, DBgTexMng, DBgUnit, DCc, DDvdLoader, DEnJrClownBase, DHanaBigBody, DHanaBody, DHanaBodyBase, DHanaHead, DIggyWanKusari, DKinopioMdl, DLineMng, DMarioMdl, DPlayerMdl, DaPlBase, DfukidashiInfo, LiftGridObj, SActorFlagBlockS, SAnimResourceSetS, SAnimatedActorS, SBgLayerDescS, SBgLayerNodeS, SBgLayerRecordS, SBgPseudoModelDescS, SBgUnitPlacementS, SBgUnitPriorityRecordS, SCharacterParamRowsS, SContactEventS, SContactRecord0560S, SContactRecord05A0S, SContactRecord05C0S, SContactRecord0600S, SContactRecord0620S, SContactRecord06A0S, SDfukidashiStateRowS, SEdgeVertexS, SEffectEntryS, SEffectHandleTableS, SEffectSourceS, SEnBossKoopaJrStateS, SEnBossKoopaJrStateSourceS, SEnBossStateS, SEnBossStateSourceS, SEventSlotOwnerS, SFStateID, SFrameRectS, SFukidashiRootS, SGridCellS, SGridProbeS, SHanaBigHeadS, SHanaFollowSourceS, SHanaPlacementRecordS, SIcePieceGeometryS, SIcePieceRecordS, SIcePieceSetS, SIggyWanKusariStateS, SIggyWanKusariStateSourceS, SInputRecordS, SKanaamiStripS, SKinopioTuningRowsS, SLetterboxS, SLiftActorS, SLiftCellS, SLiftMirrorRecordS, SLiftModelNamesS, SLiftNodeS, SLiftSpriteSlotS, SLiftStripHostS, SLineStateS, SLineStateSourceS, SListOwnerS, SMatchedNodeS, SOverlayMaskRecordS, SOwnerRecordS, SPolygonNodeS, SRenderContextS, SRenderObjectS, SScreenInfoS, SScreenSizeS, SSection3EntryS, SSection3RecordS, SSection4bEntryS, SStageActorRecordS, SStageAnimEntryS, SStageBlockDataS, SStageBlockListNodeS, SStageBlockS, SStageBlockStateS, SStageCameraS, SStageEffectQuadS, SStageInfoS, SStageOwnerS, SStageSlotOwnerS, SStageSlotRecordS, SStateChildOwnerS, SStateStateMgr, STileActorRecordS, STileMethodRecordS, STriggerRecordAltS, STriggerRecordS, SVariantNameRowS, SViewportRecordS, SViewportSourceS, SWaterWaveBlockS, SWmSubObjectS};
 pub(crate) use crate::engine::startup::SDA_BASE;
 pub(crate) use crate::game::layouts::DEn;
@@ -3148,17 +3149,17 @@ pub(crate) const DDYL_BASE_CONSTRUCT: usize = 0x8016_0080;
 /// the vtable link is the slot `0x80310E4C` data word.
 pub unsafe fn fn_8008f380(this: usize) {
     let dvd_loader = DDvdLoader::at(this);
-    let holder = dvd_loader.holder() as usize;
+    let holder = dvd_loader.heap() as usize;
     if holder == 0 {
         return;
     }
-    if dvd_loader.result() == 0 {
+    if dvd_loader.data() == 0 {
         return;
     }
     let vtable = read_u32(holder) as usize;
     platform::call1(read_u32(vtable + 0x18) as usize, holder as u32);
-    dvd_loader.set_result(0);
-    dvd_loader.set_state(0xFFFF_FFFF);
+    dvd_loader.set_data(0);
+    dvd_loader.set_file_size(0xFFFF_FFFF);
 }
 // ===========================================================================
 // Wave 10: course manager, camera globals and stage-object lookups
@@ -6583,8 +6584,8 @@ pub unsafe fn stage_effect_screen_matrix(_this: u32, out: usize) {
             matrix.as_mut_ptr() as u32,
         );
     } else {
-        let half_width = DBgParameter::at(scene as usize).scene_width() * read_f32(W31_F_HALF_B);
-        let half_height = DBgParameter::at(scene as usize).scene_height() * read_f32(W31_F_HALF_B);
+        let half_width = DBgParameter::at(scene as usize).height() * read_f32(W31_F_HALF_B);
+        let half_height = DBgParameter::at(scene as usize).width() * read_f32(W31_F_HALF_B);
         let mut back = read_f32(W31_F_MINUS_HALF) as f64;
         let mut front = read_f32(W31_F_HALF_B) as f64;
         let (d6, d7, d8, d9);
@@ -7402,7 +7403,7 @@ pub unsafe fn fn_800b2550(this: usize, mut subject_id: u32, kind: i32) {
     let root = dfukidashi_info.root_pane() as usize;
     SFukidashiRootS::at(root as usize).set_visible_flags(SFukidashiRootS::at(root as usize).visible_flags() & 0xfe);
     dfukidashi_info.set_subject_id(subject_id);
-    dfukidashi_info.set_kind(kind as u32);
+    dfukidashi_info.set_kind_220(kind as u32);
     let step = match kind {
         0 => Some(5),
         1 | 2 => Some(4),
@@ -7418,7 +7419,7 @@ pub unsafe fn fn_800b2550(this: usize, mut subject_id: u32, kind: i32) {
     if let Some(step) = step {
         dfukidashi_info.set_step_count(step);
     }
-    dfukidashi_info.set_active(1);
+    dfukidashi_info.set_active_239(1);
     fn_800b1a50(
         this,
         DaPlBase::at(subject as usize).unk_14d4() as i32,
@@ -11102,7 +11103,7 @@ pub unsafe fn fn_8007bba0(this: usize, record: usize) -> f64 {
 pub unsafe fn fn_8007bbf0(this: usize, record: usize) -> f64 {
     let bg = DBg::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
-    let scene_z = DBgParameter::at(scene as usize).scene_width();
+    let scene_z = DBgParameter::at(scene as usize).height();
     let mut value = (STriggerRecordAltS::at(record).raw_height() + (scene_z - read_f32(W91_F_32))) as f64;
     if (read_f32(W91_F_6) as f64) < ((value - bg.unk_8fe94() as f64) as f32) as f64 {
         value = (read_f32(W91_F_6) as f64 + bg.unk_8fe94() as f64) as f32 as f64;
@@ -11990,7 +11991,7 @@ pub unsafe fn fn_8007ba70(this: usize, point: usize) {
     let bg = DBg::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
     let cache = bg.unk_8fe80();
-    let reference = read_f32(W96_F_REF_HEIGHT) - DBgParameter::at(scene as usize).ref_height_offset();
+    let reference = read_f32(W96_F_REF_HEIGHT) - DBgParameterStageFieldsS::at(scene as usize).ref_height_offset();
     let mut height = if bg.unk_90079() == 2 || bg.unk_9007a() == 2 {
         read_f32(point)
     } else {
@@ -12063,7 +12064,7 @@ pub unsafe fn fn_8007ba70(this: usize, point: usize) {
 /// in the export, so `this` is forwarded from the second call.
 pub unsafe fn fn_8007bc40(depth: f32, this: usize, rect: usize) -> bool {
     let scene = read_u32(G_BG_SCENE) as usize;
-    let reference = read_f32(W96_F_REF_HEIGHT) - DBgParameter::at(scene as usize).ref_height_offset();
+    let reference = read_f32(W96_F_REF_HEIGHT) - DBgParameterStageFieldsS::at(scene as usize).ref_height_offset();
     let lo = read_f32(rect);
     let hi = read_f32(rect + 4);
     let front = crate::platform::in_frame(0x8007_8A70, || fn_80078a70(this));
@@ -12200,16 +12201,16 @@ pub unsafe fn fn_8007c7d0(value: f32, this: usize) -> f32 {
     let step = DBg::at(this).max_screen_width();
     if read_u32(G_GAME_MODE) == 2 {
         let scene = read_u32(G_BG_SCENE) as usize;
-        let centre = DBgParameter::at(scene as usize).left_edge();
+        let centre = DBgParameter::at(scene as usize).x();
         if crate::platform::in_frame(0x8007_89A0, || fn_800789a0(this)) <= centre {
-            let upper = DBgParameter::at(scene as usize).scene_height();
-            let centre = DBgParameter::at(scene as usize).left_edge();
+            let upper = DBgParameter::at(scene as usize).width();
+            let centre = DBgParameter::at(scene as usize).x();
             if crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this)) - upper < centre {
                 let left = crate::platform::in_frame(0x8007_89A0, || fn_800789a0(this));
                 let right = crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this));
                 let span = read_f32(W70_F_PANEL_STEP) * (right - left);
                 let limit = left + span;
-                let centre = DBgParameter::at(scene as usize).left_edge();
+                let centre = DBgParameter::at(scene as usize).x();
                 if centre < crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this)) && value < limit {
                     result = value + step;
                 }
@@ -12219,8 +12220,8 @@ pub unsafe fn fn_8007c7d0(value: f32, this: usize) -> f32 {
             let right = crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this));
             let span = read_f32(W70_F_PANEL_STEP) * (right - left);
             let limit = left + span;
-            let lower = DBgParameter::at(scene as usize).scene_height();
-            let upper = DBgParameter::at(scene as usize).left_edge();
+            let lower = DBgParameter::at(scene as usize).width();
+            let upper = DBgParameter::at(scene as usize).x();
             if crate::platform::in_frame(0x8007_89A0, || fn_800789a0(this)) + lower < upper && limit < value {
                 result = value - step;
             }
@@ -31566,7 +31567,7 @@ pub unsafe fn fn_800bcc40(this: usize, delete_flag: i32) -> usize {
 /// call are literal.
 pub unsafe fn fn_800bcee0(this: usize, variant: i32) {
     let kinopio_mdl = DKinopioMdl::at(this);
-    let mode = kinopio_mdl.mode() as usize;
+    let mode = (kinopio_mdl.unk_770() as u32) as usize;
     let mut pitch = read_f32(C267_F32_0);
 
     kinopio_mdl.set_variant(variant as u8);
@@ -31675,7 +31676,7 @@ pub unsafe fn fn_800bcee0(this: usize, variant: i32) {
 /// writes are literal.
 pub unsafe fn fn_800bd210(this: usize, id: u32, out: usize, skip: i32) -> u32 {
     let kinopio_mdl = DKinopioMdl::at(this);
-    let variant = kinopio_mdl.mode();
+    let variant = (kinopio_mdl.unk_770() as u32);
 
     if variant == 3 {
         let name = match id {
@@ -31870,7 +31871,7 @@ pub(crate) const D267_STR_LB_WALK: u32 = 0x8042_7C38;
 pub unsafe fn fn_800ca500(this: usize) {
     platform::call1(D267_FN_800D38A0, this as u32);
 
-    let record = this + DMarioMdl::at(this).active_record_index() as usize * 12 + 0x828;
+    let record = this + DMarioMdl::at(this).unk_870() as usize * 12 + 0x828;
     let _ = d267_vcall0(record, 0x1C);
 }
 
@@ -31914,7 +31915,7 @@ pub unsafe fn fn_800ca3f0(this: usize) {
     let mode = mario_mdl.mode() as usize;
     if mode == 0 || mode == 1 {
         let node = this + mode * 0x80 + 0x4A8;
-        if mario_mdl.cave_override() == 0 {
+        if mario_mdl.head_id() == 0 {
             crate::platform::in_frame(0x8000_D190, || crate::game::path::fn_8000d190(node, 2, 3));
             crate::platform::in_frame(0x8000_D190, || crate::game::path::fn_8000d190(node, 3, 2));
         } else {
@@ -31931,10 +31932,10 @@ pub unsafe fn fn_800ca3f0(this: usize) {
         15,
     );
 
-    let record = this + mario_mdl.active_record_index() as usize * 12 + 0x828;
+    let record = this + mario_mdl.unk_870() as usize * 12 + 0x828;
     crate::resource::registry::fn_8016a170(record, matrix.as_ptr() as usize as u32);
 
-    let record = this + mario_mdl.active_record_index() as usize * 12 + 0x828;
+    let record = this + mario_mdl.unk_870() as usize * 12 + 0x828;
     crate::platform::in_frame(0x8016_A1A0, || crate::resource::registry::fn_8016a1a0(record, 0));
 }
 
@@ -31968,8 +31969,8 @@ pub unsafe fn fn_800ca550(this: usize) {
     let mario_mdl = DMarioMdl::at(this);
     platform::call1(D267_FN_800D3A30, this as u32);
 
-    if mario_mdl.refresh_flags() & 1 != 0 {
-        let record = this + mario_mdl.active_record_index() as usize * 12 + 0x828;
+    if mario_mdl.unk_17c() & 1 != 0 {
+        let record = this + mario_mdl.unk_870() as usize * 12 + 0x828;
         let _ = d267_vcall0(record, 0x14);
         platform::call2(D267_FN_800D5B90, this as u32, record as u32);
     }
@@ -32077,7 +32078,7 @@ pub unsafe fn fn_800ca5c0(this: usize, variant: u32) {
         this + DMarioMdl::OFFSET_ANIM_ARCHIVE,
         D267_STR_PC_SWITCH,
     ));
-    let cap = this + DMarioMdl::OFFSET_CAP_PART;
+    let cap = this + DMarioMdl::OFFSET_UNK_840;
     let record = this + DMarioMdl::OFFSET_RECORD_ARRAY_828;
     crate::platform::in_frame(0x8016_6BD0, || crate::resource::registry::fn_80166bd0(
         cap,
@@ -32137,7 +32138,7 @@ pub unsafe fn fn_800ca7a0(this: usize, id: i32, out: usize, skip: i32) -> u32 {
     if crate::platform::in_frame(0x800D_3EF0, || crate::engine::display::fn_800d3ef0(this, id, out, skip)) != 0 {
         return 1;
     }
-    if mario_mdl.character_id() != 1 {
+    if mario_mdl.character() != 1 {
         return 0;
     }
 
@@ -32254,7 +32255,7 @@ pub(crate) const B268_STR_KH_P_GOAL_PUTON_CAP: usize = 0x8031_5DA0;
 /// # Confidence
 /// high - one load and one return.
 pub unsafe fn fn_800bd790(this: usize) -> u32 {
-    DKinopioMdl::at(this).name_index()
+    DKinopioMdl::at(this).unk_77c()
 }
 
 /// Forwards the receiver to the display updater at `0x800D3280` (slot 3).
@@ -32389,7 +32390,7 @@ pub unsafe fn fn_800bced0(this: usize) {
 /// # Confidence
 /// high - the shift, mask and both addends are literal.
 pub unsafe fn fn_800bd0f0(this: usize) -> usize {
-    let variant = DKinopioMdl::at(this).mode();
+    let variant = (DKinopioMdl::at(this).unk_770() as u32);
     let offset = variant.wrapping_shl(7) & 0xFFFF_FF80;
     this + offset as usize + 0x468
 }
@@ -32585,7 +32586,7 @@ pub unsafe fn fn_800bd6a0(this: usize, target: usize, source: usize) {
 /// `this + 4` heap argument are literal.
 pub unsafe fn fn_800bccd0(this: usize) {
     crate::platform::in_frame(0x800D_3380, || crate::engine::display::fn_800d3380(this));
-    let records = DKinopioMdl::at(this).name_row_ptr() as usize;
+    let records = DKinopioMdl::at(this).character_name() as usize;
 
     let pairs: [(usize, usize, usize, u32, bool); 6] = [
         (0x6C0, 0x18, B268_STR_PH_WAIT, 2, true),
@@ -32843,7 +32844,7 @@ pub unsafe fn fn_800ca9c0(this: usize, mode: u32) {
     let mario_mdl = DMarioMdl::at(this);
     crate::engine::display::water_actor_set_mode(this, mode);
     let index = if mario_mdl.mode() == 1 { 1 } else { 0 };
-    mario_mdl.set_active_record_index(index);
+    mario_mdl.set_unk_870(index);
 }
 
 /// Builds every model part of the record and the two `+0x828` entries (slot
@@ -32893,7 +32894,7 @@ pub unsafe fn fn_800ca1e0(this: usize) {
     let mario_mdl = DMarioMdl::at(this);
     crate::platform::in_frame(0x800D_3380, || crate::engine::display::fn_800d3380(this));
 
-    let row = mario_mdl.name_row_ptr() as usize;
+    let row = mario_mdl.character_name() as usize;
     let head = platform::call2(C267_FN_8023A200, (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32, C268_STR_PH_WAIT);
 
     let mut part = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -32946,7 +32947,7 @@ pub unsafe fn fn_800ca1e0(this: usize) {
         1,
     );
 
-    let character = mario_mdl.character_id() as usize;
+    let character = mario_mdl.character() as usize;
     for index in 0..2 {
         let name = read_u32(C268_TABLE_802F10F0 + character * 8 + index * 4);
         let mut animation = crate::platform::GuestLocal::new( [crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::fn_80239e30(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, name))]);
@@ -32973,7 +32974,7 @@ pub unsafe fn fn_800ca1e0(this: usize) {
     )]);
     let _ = platform::call6(
         C268_FN_80166830,
-        (this + DMarioMdl::OFFSET_CAP_PART) as u32,
+        (this + DMarioMdl::OFFSET_UNK_840) as u32,
         animation.as_ptr() as u32,
         cap.as_ptr() as u32,
         (this + DMarioMdl::OFFSET_HEAP) as u32,
@@ -33231,7 +33232,7 @@ pub unsafe fn fn_800caa70(this: usize) -> f32 {
     // `bclr 12,2` after the `rlwinm. 0,28,28` returns the single row when the
     // bit is clear, so the set case is `0x80 + 0x90` (or `0xA0/0xB0 + 0xC0`),
     // not a doubling of one row.
-    if mario_mdl.character_id() == 0 {
+    if mario_mdl.character() == 0 {
         let base = read_f32(C269_F32_TABLE_802F1080 + SCharacterParamRowsS::OFFSET_UNK_80 + column);
         if flags & 0x8 != 0 {
             base + read_f32(C269_F32_TABLE_802F1080 + SCharacterParamRowsS::OFFSET_UNK_90 + column)
@@ -33379,7 +33380,7 @@ pub(crate) const B269_F32_0_05: usize = 0x8042_C764;
 pub unsafe fn fn_800bd620(this: usize) -> f32 {
     let kinopio_mdl = DKinopioMdl::at(this);
     let flags = kinopio_mdl.mask_primary();
-    let mode = kinopio_mdl.mode();
+    let mode = (kinopio_mdl.unk_770() as u32);
 
     // `rlwinm.` 0x00800000 + `bne` (bc 4,2) zeroes the index when that bit is
     // set; `rlwinm.` 0x01000000 + `beq` (bc 12,2) skips the zeroing only when

@@ -72,8 +72,8 @@ pub unsafe fn stage_block_position_add(this: usize, offset: usize) {
     let m_vec3 = MVec3::at(offset);
     let eff_actor = DEffActor::at(this);
     eff_actor.set_unk_4(eff_actor.unk_4() + read_f32(offset));
-    eff_actor.set_unk_8(eff_actor.unk_8() + m_vec3.unk_4());
-    eff_actor.set_unk_c(eff_actor.unk_c() + m_vec3.unk_8());
+    eff_actor.set_unk_8(eff_actor.unk_8() + m_vec3.y());
+    eff_actor.set_unk_c(eff_actor.unk_c() + m_vec3.z());
 }
 
 // ---------------------------------------------------------------------------

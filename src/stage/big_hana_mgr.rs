@@ -672,8 +672,8 @@ pub unsafe fn fn_80651640(this: usize, out: usize) -> u32 {
                     countdown -= 1;
                     if countdown == 0 {
                         platform::write_f32(out, x);
-                        m_vec3.set_unk_4(z - drop);
-                        m_vec3.set_unk_8(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+                        m_vec3.set_y(z - drop);
+                        m_vec3.set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z());
                         return 1;
                     }
                 }

@@ -1942,8 +1942,8 @@ pub unsafe fn fn_8011c100(object: usize, source: usize) {
     let ice = DaIce::at(object);
     let index = (FBase::at(object).params() & 0xF) as usize;
     let x = read_f32(source);
-    let y = m_vec3.unk_4();
-    let z = m_vec3.unk_8();
+    let y = m_vec3.y();
+    let z = m_vec3.z();
     base_actor.scale().set_x(x);
     base_actor.scale().set_y(y);
     base_actor.scale().set_z(z);

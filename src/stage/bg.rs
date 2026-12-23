@@ -3805,7 +3805,7 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
         let left = call1_f32(W109_CALL_800789A0, scene as u32);
         bg.set_unk_8fea8(read_u32(manager + DBg::OFFSET_UNK_38));
         let span_z_cur = bg.screen_height();
-        let point_y = MVec3::at(point).unk_4();
+        let point_y = MVec3::at(point).y();
         let point_x = read_f32(point);
         let camera_x = bg.lookat_offs_x();
         bg.set_unk_8feac(read_u32(manager + DBg::OFFSET_UNK_3C));
