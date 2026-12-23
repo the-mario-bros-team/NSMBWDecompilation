@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{Unk80429E00};
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaWarpCannon};
@@ -43,7 +44,7 @@ pub unsafe fn fn_8074fa80(actor: usize) {
     let required = platform::read_i32(0x8042_9CA0);
     if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || fn_8074f580(actor)) >= required as u32 {
         let manager = platform::read_u32(0x8042_9E00) as usize;
-        platform::write_u32(manager + 0x58, DBgParameter::at(manager).x().to_bits());
+        platform::write_u32(manager + Unk80429E00::OFFSET_UNK_58, DBgParameter::at(manager).x().to_bits());
 
         let state = platform::read_u32(0x8042_9DD0) as usize;
         DBg::at(state).set_unk_90114(0x0E);
@@ -481,7 +482,7 @@ pub unsafe fn fn_80750000(actor: usize) {
 /// roles are inferred from their neighbouring uses.
 pub unsafe fn fn_80750090(actor: usize) {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let mut scene_value = crate::platform::GuestLocal::new( platform::read_u32(scene + 0x58));
+    let mut scene_value = crate::platform::GuestLocal::new( platform::read_u32(scene + Unk80429E00::OFFSET_UNK_58));
     call_f32x4_u32(
         0x8015_F140,
         platform::read_f32(crate::platform::rel(0x807C_E758)),
@@ -490,7 +491,7 @@ pub unsafe fn fn_80750090(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_E75C)),
         ((scene_value.as_mut_ptr() as *mut u32)) as u32,
     );
-    platform::write_u32(scene + 0x58, *scene_value);
+    platform::write_u32(scene + Unk80429E00::OFFSET_UNK_58, *scene_value);
 
     let world = platform::read_u32(0x8042_9DD0) as usize;
     let mut world_value = crate::platform::GuestLocal::new( DBg::at(world).unk_90110());

@@ -29909,6 +29909,21 @@ impl Unk80429D40 {
     #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
 }
 
+/// `Unk80429E00`
+#[derive(Clone, Copy)]
+pub struct Unk80429E00 { pub addr: u32 }
+impl Unk80429E00 {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_58: usize = 0x58;
+    #[inline] pub unsafe fn unk_58(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58) }
+    #[inline] pub unsafe fn set_unk_58(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58, v) }
+    pub const OFFSET_UNK_7C: usize = 0x7c;
+    #[inline] pub unsafe fn unk_7c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7C) }
+    #[inline] pub unsafe fn set_unk_7c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7C, v) }
+}
+
 /// `Unk80429F10`
 #[derive(Clone, Copy)]
 pub struct Unk80429F10 { pub addr: u32 }
@@ -40178,6 +40193,9 @@ impl DaLiftScalesNode {
     pub const OFFSET_UNK_56C: usize = 0x56c;
     #[inline] pub unsafe fn unk_56c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_56C) }
     #[inline] pub unsafe fn set_unk_56c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_56C, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_584, v) }
     pub const OFFSET_UNK_589: usize = 0x589;
     #[inline] pub unsafe fn unk_589(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_589) }
     #[inline] pub unsafe fn set_unk_589(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_589, v) }
@@ -75943,6 +75961,12 @@ mod tests {
     }
 
     #[test]
+    fn unk80429_e00_layout() {
+        assert_eq!(Unk80429E00::OFFSET_UNK_58, 0x58);
+        assert_eq!(Unk80429E00::OFFSET_UNK_7C, 0x7c);
+    }
+
+    #[test]
     fn unk80429_f10_layout() {
         assert_eq!(Unk80429F10::OFFSET_UNK_134, 0x134);
         assert_eq!(Unk80429F10::OFFSET_UNK_14C, 0x14c);
@@ -79743,6 +79767,7 @@ mod tests {
         assert_eq!(DaLiftScalesNode::OFFSET_UNK_B0, 0xb0);
         assert_eq!(DaLiftScalesNode::OFFSET_UNK_B4, 0xb4);
         assert_eq!(DaLiftScalesNode::OFFSET_UNK_56C, 0x56c);
+        assert_eq!(DaLiftScalesNode::OFFSET_UNK_584, 0x584);
         assert_eq!(DaLiftScalesNode::OFFSET_UNK_589, 0x589);
     }
 
