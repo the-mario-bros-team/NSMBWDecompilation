@@ -277,7 +277,7 @@ fn access_guest_memory<T>(
 ) -> T {
     let addr = u32::try_from(addr).expect("guest address is wider than 32 bits");
     count_access();
-    flush_guest_locals();
+    flush_touched_locals(addr);
     let result = GUEST_CONTEXT.with(|slot| {
         let mut active = slot.borrow_mut();
         let context = active.as_mut().expect("guest memory is not in scope");
@@ -1122,6 +1122,8 @@ trait DirtyLocal {
     /// # Safety
     /// The local must still be alive and where it was registered.
     unsafe fn flush(&self);
+    /// The guest range the local occupies, `start..end`.
+    fn span(&self) -> (u32, u32);
 }
 
 #[cfg(feature = "guest-memory")]
@@ -1170,6 +1172,32 @@ fn flush_guest_locals() {
     }
 }
 
+/// Writes back the dirty locals that a platform load or store at `addr` touches
+/// (at most 8 bytes). The others stay dirty, because the Rust code may still
+/// hold the `&mut` it is filling one through, as in
+/// `for slot in local.iter_mut() { *slot = read_u32(..) }`: written back here,
+/// its later elements would never reach the guest.
+#[cfg(feature = "guest-memory")]
+#[inline]
+fn flush_touched_locals(addr: u32) {
+    DIRTY_LOCALS.with(|d| {
+        let mut d = d.borrow_mut();
+        let mut i = 0;
+        while i < d.len() {
+            // SAFETY: a local leaves the list when it is dropped.
+            let local = unsafe { &*d[i].1 };
+            let (start, end) = local.span();
+            if addr < end && addr.saturating_add(8) > start {
+                d.swap_remove(i);
+                // SAFETY: as above; `flush` does not touch the list.
+                unsafe { local.flush() };
+            } else {
+                i += 1;
+            }
+        }
+    });
+}
+
 /// A local of an original function whose address the game is given.
 ///
 /// It derefs to the value. `as_ptr`/`as_mut_ptr` return its address: with
@@ -1177,7 +1205,7 @@ fn flush_guest_locals() {
 /// written in the guest's byte order; without it the host address, as
 /// before. Reads through the deref pick up what the guest wrote since; a
 /// write through the deref reaches guest memory before the guest next
-/// runs or the platform helpers next touch memory.
+/// runs or a platform helper next touches the local's bytes.
 ///
 /// Do not move a `GuestLocal` after handing out its address (the rewrite
 /// never does: values are copied out with `*`).
@@ -1378,6 +1406,11 @@ impl<T: GuestPod> DirtyLocal for GuestLocal<T> {
         (*self.value.get()).store(self.addr.get() as usize);
         self.state.set(LOCAL_GUEST);
         self.epoch.set(guest_epoch());
+    }
+
+    fn span(&self) -> (u32, u32) {
+        let start = self.addr.get();
+        (start, start + T::SIZE as u32)
     }
 }
 
@@ -1879,6 +1912,24 @@ mod tests {
             // The area is reused once every local is gone.
             let again = GuestLocal::new(0u16);
             assert_eq!(again.as_ptr() as usize, GUEST_LOCALS.0 as usize);
+        });
+    }
+
+    #[test]
+    fn a_local_filled_from_guest_memory_reaches_the_guest_whole() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        with_guest_memory(&mut mem, || unsafe {
+            let source = 0x8000_0100usize;
+            for word in 0..3 {
+                write_u32(source + word * 4, 10 + word as u32);
+            }
+            let mut local = GuestLocal::new([0u32; 3]);
+            let at = local.as_mut_ptr() as usize;
+            for (word, slot) in local.iter_mut().enumerate() {
+                *slot = read_u32(source + word * 4);
+            }
+            assert_eq!(local.as_mut_ptr() as usize, at);
+            assert_eq!([read_u32(at), read_u32(at + 4), read_u32(at + 8)], [10, 11, 12]);
         });
     }
 
