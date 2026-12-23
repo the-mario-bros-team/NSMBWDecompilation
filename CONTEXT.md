@@ -51,9 +51,12 @@ DeepSeek V4.1 (listing audits; 12-04). The listing audit they held is complete (
   vtables, state tables) and 10,426 read from their bodies. The second kind are listed in
   `docs/rust-plan/renames/zz-inferred*.tsv`; audits found first drafts wrong 2 to 36% of the
   time, the bad ones found were replaced, and the rest are not proof: check the body before
-  relying on such a name. About 11,300 raw `pointer + offset` accesses remain (buffers, tables,
-  vtable calls, registers, and pointers whose class nothing proves); each system's notes in
-  `docs/rust-plan/readable/` say what stays raw.
+  relying on such a name. About 2,200 raw `pointer + offset` accesses remain (from 81,215):
+  virtual-table reads whose class nothing proves, hardware registers, wire bytes, stack frames,
+  and indexed accesses whose index is not proven non-negative. Proven slots are named in
+  `src/game/vslot.rs`. Many new layout views are one-function labels with `unk_` fields, not
+  real types. The 147-course sweep is running; its first courses found real bugs (fixed, the
+  1-1 gate passes, not yet confirmed on those courses).
 - **Phase 3 is at an estimated 90% implementation.** The offline
   save, audio, GX, and SDK integration gates are verified. Codex holds
   the engine-layer scope. Live E1 routing and gameplay parity depend on
