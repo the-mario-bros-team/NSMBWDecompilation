@@ -1,11 +1,27 @@
-//! `daWmCastle_c`: 12 functions.
+//! `daWmCastle_c`: a castle on the world map (`cobCastle` model), 12
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8075ede0`] (the constructor). The fields are typed by the
+//! [`DaWmCastle`] view of guest memory (`layouts/worldmap/daWmCastle_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmCastle, FBase};
+
+/// `"cobCastle"`
+const STR_COBCASTLE: usize = 0x8081_4C90;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_4C80;
+/// `"Koopa"`
+const STR_KOOPA: usize = 0x8081_4C9C;
+/// `daWmCastle_c`'s vtable.
+const VTABLE: u32 = 0x8081_4CA8;
 
 
 /// Constructs the `cobCastle` object in caller-provided storage.
@@ -36,21 +52,22 @@ use crate::game::bases::*;
 /// high - the vtable, the slot stride, the element count and every store are
 /// literal; the two callbacks are recorded by address only.
 pub unsafe fn fn_8075ede0(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_4CA8));
-    abi_call1!(0x8006_9020, actor + 0x18C);
-    platform::write_u32(actor + 0x1A8, 0);
-    abi_call1!(0x8016_A2F0, actor + 0x1AC);
+    let castle = DaWmCastle::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    castle.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmCastle::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, castle.heap_allocator_addr());
+    castle.set_unk_1a8(0);
+    abi_call1!(SMDL_CT, castle.model_addr());
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         actor + 0x1B8,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
         0x38,
         4
     );
-    platform::write_u32(actor + 0x2B4, 0);
+    castle.set_unk_2b4(0);
     actor
 }
 
@@ -81,11 +98,13 @@ pub unsafe fn fn_8075ede0(actor: usize) -> usize {
 /// medium - every store and call is literal; `0x8075F270` is not translated in
 /// this pass and is called by address only.
 pub unsafe fn fn_8075ef20(actor: usize) -> u32 {
+    let wm = DWmActor::at(actor);
+    let body = DBaseActor::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8075_F080u32), || fn_8075f080(actor));
-    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_ECE8)));
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_ECE8))));
     crate::platform::in_frame(crate::platform::rel(0x8075_F1C0u32), || fn_8075f1c0(actor));
     // unknown: 0x8075F270 is the 768-byte per-frame body of the same object; it
     // is outside this pass and is called by address only.
@@ -153,27 +172,28 @@ pub unsafe fn fn_8075f040(actor: usize) -> u32 {
 /// medium - the strides, the flags table and both string arguments are literal;
 /// the `0x801680E0`/`0x80168FE0` pair is identified by argument shape only.
 pub unsafe fn fn_8075f080(actor: usize) {
+    let castle = DaWmCastle::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x18C,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        castle.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let container = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_4C90u32), // observed: "cobCastle"
-        crate::platform::rel(0x8081_4C80u32)  // observed: "g3d/model.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBCASTLE),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(actor + 0x1A8, container);
-    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x1A8, crate::platform::rel(0x8081_4C90u32))]);
+    castle.set_unk_1a8(container);
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(RES_FILE_GET_RES_MDL, actor + 0x1A8, crate::platform::rel(STR_COBCASTLE))]);
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1AC,
+        SMDL_CREATE,
+        castle.model_addr(),
         model.as_mut_ptr() as u32,
-        actor + 0x18C,
+        castle.heap_allocator_addr(),
         0x20,
         1,
         0
@@ -181,25 +201,25 @@ pub unsafe fn fn_8075f080(actor: usize) {
     for index in 0..4usize {
         let name = platform::read_u32(crate::platform::rel(0x8081_4C70) + index * 4);
         let mut binding = crate::platform::GuestLocal::new( model[0]);
-        let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, actor + 0x1A8, name));
+        let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A8, name));
         let slot = actor + 0x1B8 + index * 0x38;
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             slot,
             (binding.as_mut_ptr() as *mut u32) as u32,
             (pane.as_mut_ptr() as *mut u32) as u32,
-            actor + 0x18C,
+            castle.heap_allocator_addr(),
             0
         );
         platform::write_u8(
             actor + 0x1EC + index * 0x38,
             platform::read_u8(crate::platform::rel(0x807C_ECF8) + index),
         );
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
     }
-    abi_call1!(0x800F_2A20, actor + 0x1AC);
-    abi_call1!(0x8006_90E0, actor + 0x18C);
+    abi_call1!(0x800F_2A20, castle.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, castle.heap_allocator_addr());
 }
 
 /// Rebuilds the `cobCastle` transform and binds its scale.
@@ -227,23 +247,25 @@ pub unsafe fn fn_8075f080(actor: usize) {
 /// high - identical to [`fn_8075c930`] except for the node offset, which is
 /// literal.
 pub unsafe fn fn_8075f1c0(actor: usize) {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4);
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let castle = DaWmCastle::at(actor);
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
+    let mut angle_x = crate::platform::GuestLocal::new( [(body.angle().x() as u16)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(body.angle().y() as u16)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(body.angle().z() as u16)]);
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         angle_x.as_mut_ptr(),
         angle_y.as_mut_ptr(),
         angle_z.as_mut_ptr()
     );
-    abi_call2!(0x8016_A170, actor + 0x1AC, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1AC, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1AC, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, castle.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, castle.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, castle.model_addr(), 0);
 }
 
 /// Clears the `cobCastle` door timer at `+0x29C`.
@@ -268,7 +290,8 @@ pub unsafe fn fn_8075f1c0(actor: usize) {
 /// # Confidence
 /// high - single store.
 pub unsafe fn fn_8075f570(actor: usize) {
-    platform::write_u32(actor + 0x29C, 0);
+    let castle = DaWmCastle::at(actor);
+    castle.set_unk_29c(0);
 }
 
 /// Spawns the `0x29D` "open" effect once and latches the door.
@@ -295,14 +318,16 @@ pub unsafe fn fn_8075f570(actor: usize) {
 /// high - same latch/record/effect pattern as [`fn_80791c60`] with a different
 /// effect id.
 pub unsafe fn fn_8075f980(actor: usize) {
-    if platform::read_u8(actor + 0x2B0) == 0 {
-        platform::write_u8(actor + 0x2B0, 1);
+    let castle = DaWmCastle::at(actor);
+    let sub = FBase::at(actor);
+    if castle.unk_2b0() == 0 {
+        castle.set_unk_2b0(1);
         crate::platform::in_frame(crate::platform::rel(0x8075_FB30u32), || fn_8075fb30(actor, actor + 0x2A4));
         abi_call5!(
             0x800F_2A00,
             0x29D,
             actor,
-            platform::read_u32(actor + 4),
+            sub.params(),
             actor + 0x2A4,
             0
         );
@@ -333,12 +358,13 @@ pub unsafe fn fn_8075f980(actor: usize) {
 /// # Confidence
 /// high - the name pointer, the call and the three copies are literal.
 pub unsafe fn fn_8075fb30(actor: usize, destination: usize) -> u32 {
+    let castle = DaWmCastle::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call3!(
-        0x800F_C4F0,
+        D_WM_LIB_GET_MODEL_NODE_POS,
         position.as_mut_ptr() as u32,
-        actor + 0x1AC,
-        crate::platform::rel(0x8081_4C9Cu32) // observed: "Koopa"
+        castle.model_addr(),
+        crate::platform::rel(STR_KOOPA)
     );
     platform::write_u32(destination, position[0]);
     platform::write_u32(destination + 4, position[1]);
@@ -414,68 +440,70 @@ pub unsafe fn fn_8075fb90(destination: usize, actor: usize) {
 /// `r3` is the discarded return of the publish call, so its argument is
 /// `// unknown:`.
 pub unsafe fn fn_8075f270(this: usize) {
+    let castle = DaWmCastle::at(this);
+    let body = DBaseActor::at(this);
     // observed: `stb`/`stw`/`stb` clear the timer latch, the state and the
     // raised flag before any query runs.
-    platform::write_u8(this + 0x2B0, 0);
-    platform::write_i32(this + 0x298, -1);
-    platform::write_u8(this + 0x2A0, 0);
+    castle.set_unk_2b0(0);
+    castle.set_unk_298((-1) as u32);
+    castle.set_unk_2a0(0);
 
     if abi_call1!(0x800F_D8A0, this) == 0 {
         if abi_call1!(0x800F_D820, this) == 1 {
-            platform::write_i32(this + 0x298, 10);
+            castle.set_unk_298((10) as u32);
         }
     } else {
         let mode = abi_call1!(0x800F_D820, this);
         if mode.wrapping_sub(2) <= 2 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
-                0x8016_8FE0,
+                FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_ED08)),
                 (this + 0x1B8) as u32,
             );
             let handle = abi_call1!(0x800F_D920, this);
             if handle == 0 {
-                platform::write_i32(this + 0x298, 9);
+                castle.set_unk_298((9) as u32);
             } else {
-                let inner = abi_call1!(0x800F_C0A0, handle);
+                let inner = abi_call1!(D_WM_LIB_HAS_KOOPA_SHIP_STOP, handle);
                 if inner == 0 {
-                    platform::write_i32(this + 0x298, 0x1B);
+                    castle.set_unk_298((0x1B) as u32);
                 } else {
-                    let leaf = abi_call1!(0x800F_BFB0, inner);
-                    platform::write_i32(this + 0x298, if leaf == 0 { 9 } else { 0x1C });
+                    let leaf = abi_call1!(D_WM_LIB_IS_KOOPA_SHIP_ON_CURRENT_WORLD, inner);
+                    castle.set_unk_298((if leaf == 0 { 9 } else { 0x1C }) as u32);
                 }
             }
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         } else if mode == 6 {
             let sub = abi_call1!(0x800F_D880, this);
-            platform::write_i32(this + 0x298, if sub == 0 { 0xB } else { 10 });
+            castle.set_unk_298((if sub == 0 { 0xB } else { 10 }) as u32);
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         } else if mode == 5 || mode == 7 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
-                0x8016_8FE0,
+                FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_ED08)),
                 (this + 0x1B8) as u32,
             );
-            platform::write_i32(this + 0x298, 9);
+            castle.set_unk_298((9) as u32);
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         } else if (mode == 0 || mode == 8) && abi_call1!(0x800F_D880, this) == 0 {
-            platform::write_u8(this + 0x2A0, 1);
+            castle.set_unk_2a0(1);
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
-                0x8016_8FE0,
-                platform::read_f32(this + 0x1E0) - platform::read_f32(crate::platform::rel(0x807C_ED0C)),
+                FANM_SET_FRAME,
+                castle.unk_1e0() - platform::read_f32(crate::platform::rel(0x807C_ED0C)),
                 (this + 0x1B8) as u32,
             );
             abi_call1!(crate::platform::rel(0x8075_F980), this);
         }
     }
 
-    if platform::read_i32(this + 0x298) >= 0 {
+    if (castle.unk_298() as i32) >= 0 {
         abi_call5!(
             0x8010_16B0,
             platform::read_u32(0x8042_A1AC),
-            platform::read_i32(this + 0x298) as u32,
+            (castle.unk_298() as i32) as u32,
             this,
             platform::read_u32(0x8042_A1A0),
             200u32
@@ -486,8 +514,8 @@ pub unsafe fn fn_8075f270(this: usize) {
     // behind; it takes no proven argument, so it is called as a zero-argument
     // predicate and its result is the handle the next query receives.
     let gate = call0_ret(0x800F_C370);
-    if gate == 0 && abi_call1!(0x800F_BFB0, gate) != 0 {
-        let state = platform::read_i32(this + 0x298);
+    if gate == 0 && abi_call1!(D_WM_LIB_IS_KOOPA_SHIP_ON_CURRENT_WORLD, gate) != 0 {
+        let state = (castle.unk_298() as i32);
         if (state as u32).wrapping_sub(0x1B) <= 1 {
             // observed: the destination of the first message is never read.
             // `addi r6,r1,0x14`, left unwritten: 0x800F2A00 keeps this slot's
@@ -501,12 +529,12 @@ pub unsafe fn fn_8075f270(this: usize) {
                 scratch.as_mut_ptr(),
                 0u32
             );
-            if platform::read_i32(this + 0x298) == 0x1C {
+            if (castle.unk_298() as i32) == 0x1C {
                 // `addi r6,r1,8`: 0x800F2A00 keeps this slot's address in `0x80429D98`.
                 let position = crate::platform::GuestLocal::at_frame(8, [
-                    platform::read_f32(this + 0xAC),
-                    platform::read_f32(this + 0xB0),
-                    platform::read_f32(this + 0xB4) - platform::read_f32(crate::platform::rel(0x807C_ED10)),
+                    body.pos().x(),
+                    body.pos().y(),
+                    body.pos().z() - platform::read_f32(crate::platform::rel(0x807C_ED10)),
                 ]);
                 abi_call5!(
                     0x800F_2A00,
@@ -568,7 +596,7 @@ pub unsafe fn fn_8075f270(this: usize) {
 /// `0x80162d50` lookup, so the first callee argument is that lookup result.
 /// The lookup itself keeps `0x80162d50(id, 0)`'s two literal arguments.
 pub unsafe fn fn_8075f9e0(a: f32, b: f32) {
-    let owner = abi_call2!(0x8016_2D50, 0x272, 0);
+    let owner = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x272, 0);
     if owner != 0 {
         // observed: the guest prototype keeps the owner in `r3` and the pair in
         // `f1`/`f2`; the host wrapper takes the floats first.
@@ -608,29 +636,31 @@ pub unsafe fn fn_8075f9e0(a: f32, b: f32) {
 /// high - every probe, the `0x807CED08` zero constant, the vtable slot `+0x18`
 /// and all four call arguments are literal in the instruction stream.
 pub unsafe fn fn_8075fa40(this: usize, f1: f32, f2: f32) {
-    let probe = abi_call1!(0x8016_9020, this + 0x260);
+    let castle = DaWmCastle::at(this);
+    let body = DBaseActor::at(this);
+    let probe = abi_call1!(FANM_IS_STOP, this + 0x260);
     if probe != 0
         || platform::read_f32(crate::platform::rel(0x807C_ED08)) == f32_of_obj(0x8016_80C0, this + 0x260)
     {
-        abi_call2!(0x8016_8520, this + 0x1AC, 0);
-        let vtable = platform::read_u32(this + 0x1AC) as usize;
+        abi_call2!(BMDL_REMOVE_ANM, castle.model_addr(), 0);
+        let vtable = platform::read_u32(castle.model_addr() as usize) as usize;
         let slot = platform::read_u32(vtable + 0x18) as usize;
-        abi_call2!(slot, this + 0x1AC, this + 0x260);
-        call_f32_u32(0x8016_80E0, f1, (this + 0x260) as u32);
-        call_f32_u32(0x8016_8FE0, f2, (this + 0x260) as u32);
+        abi_call2!(slot, castle.model_addr(), this + 0x260);
+        call_f32_u32(BANM_SET_RATE, f1, (this + 0x260) as u32);
+        call_f32_u32(FANM_SET_FRAME, f2, (this + 0x260) as u32);
         abi_call4!(
-            0x8010_5240,
+            D_WM_SE_MANAGER_PLAY_SOUND,
             platform::read_u32(0x8043_A27C),
             0x4A,
-            this + 0xAC,
+            body.pos().addr,
             1
         );
         abi_call6!(
             0x8010_3310,
             platform::read_u32(0x8043_A26C),
             0x29,
-            this + 0x1AC,
-            crate::platform::rel(0x8081_4C90u32),
+            castle.model_addr(),
+            crate::platform::rel(STR_COBCASTLE),
             0,
             0
         );

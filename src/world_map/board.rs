@@ -1,11 +1,25 @@
-//! `daWmBoard_c`: 7 functions.
+//! `daWmBoard_c`: the signboard on the world map (`cobBoard` model), 7
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8075c320`] (the constructor). The fields are typed by the
+//! [`DaWmBoard`] view of guest memory (`layouts/worldmap/daWmBoard_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmBoard, FBase};
+
+/// `"cobBoard"`
+const STR_COBBOARD: usize = 0x8081_4650;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_4640;
+/// `"group%d"`
+const STR_GROUPN: usize = 0x8081_4660;
 
 
 /// Initialises the shared `0x8075C2xx` course-object base.
@@ -47,18 +61,19 @@ use crate::game::bases::*;
 /// high - every constructor call, vtable word and displacement is literal, and
 /// the shape is byte-for-byte the sibling [`fn_8076b3f0`] shifted by `+4`.
 pub unsafe fn fn_8075c320(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_4668));
-    abi_call1!(0x8006_9020, this + 0x18C);
-    platform::write_u32(this + 0x1A8, 0);
-    abi_call1!(0x8016_A2F0, this + 0x1AC);
-    platform::write_u32(this + 0x1BC, 0);
-    platform::write_u32(this + 0x1B8, 0x8032_95D8);
-    platform::write_u32(this + 0x1C0, 0);
-    abi_call1!(0x8016_A5E0, this + 0x1C4);
-    platform::write_u32(this + 0x1E0, 0);
-    platform::write_u32(this + 0x1B8, 0x8032_9578);
+    let board = DaWmBoard::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    board.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(this + DaWmBoard::OFFSET_VPTR, crate::platform::rel(0x8081_4668));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, this + 0x18C);
+    board.set_unk_1a8(0);
+    abi_call1!(SMDL_CT, this + 0x1AC);
+    board.set_unk_1bc(0);
+    board.set_unk_1b8(0x8032_95D8);
+    board.set_unk_1c0(0);
+    abi_call1!(M_ALLOCATOR_CT, this + 0x1C4);
+    board.set_unk_1e0(0);
+    board.set_unk_1b8(0x8032_9578);
     this
 }
 
@@ -120,23 +135,24 @@ pub unsafe fn fn_8075c320(this: usize) -> usize {
 /// high - the three position loads, the three angle loads and all four calls
 /// are literal.
 pub unsafe fn fn_8075c930(actor: usize) {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4);
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
+    let mut angle_x = crate::platform::GuestLocal::new( [(body.angle().x() as u16)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(body.angle().y() as u16)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(body.angle().z() as u16)]);
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         angle_x.as_mut_ptr(),
         angle_y.as_mut_ptr(),
         angle_z.as_mut_ptr()
     );
-    abi_call2!(0x8016_A170, actor + 0x1AC, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1AC, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1AC, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, actor + 0x1AC, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, actor + 0x1AC, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, actor + 0x1AC, 0);
 }
 
 /// Resets the scale and the effect record for the bubble actor's player.
@@ -166,15 +182,17 @@ pub unsafe fn fn_8075c930(actor: usize) {
 /// high - the mask, the guard and the three identical stores are literal; only
 /// the role of `0x800FC470` is inferred from the argument shape.
 pub unsafe fn fn_8075c9e0(actor: usize) {
-    if abi_call1!(0x800F_C470, platform::read_u32(actor + 4) & 0xF) != 0 {
-        platform::write_u8(actor + 0x124, 0);
+    let body = DBaseActor::at(actor);
+    let sub = FBase::at(actor);
+    if abi_call1!(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, sub.params() & 0xF) != 0 {
+        body.set_draw_enabled(false);
     }
     // observed: the C reloads `DAT_807cec34` for the first store; the same word
     // is copied to all three components.
     let scale = platform::read_u32(crate::platform::rel(0x807C_EC34));
-    platform::write_u32(actor + 0xDC, scale);
-    platform::write_u32(actor + 0xE0, scale);
-    platform::write_u32(actor + 0xE4, scale);
+    body.scale().set_x(f32::from_bits(scale));
+    body.scale().set_y(f32::from_bits(scale));
+    body.scale().set_z(f32::from_bits(scale));
     fn_8075ca40(actor);
 }
 
@@ -200,7 +218,8 @@ pub unsafe fn fn_8075c9e0(actor: usize) {
 /// # Confidence
 /// high - a single literal store.
 pub unsafe fn fn_8075ca40(actor: usize) {
-    platform::write_u32(actor + 0x1E8, 0);
+    let board = DaWmBoard::at(actor);
+    board.set_unk_1e8(0);
 }
 
 /// Loads the `cobBoard` model and attaches its eight `group1..group8` nodes.
@@ -231,7 +250,7 @@ pub unsafe fn fn_8075ca40(actor: usize) {
 /// # Safety
 /// `+0x1B0` may be null; the shipped model always casts to `ScnMdl`, but the
 /// binary still calls slot `+0x20` through the null result when it does not.
-/// `0x8042A038` must hold a live archive table.
+/// `G_RES_MNG` must hold a live archive table.
 ///
 /// # Confidence
 /// medium - all 144 words decode and every string/float/type record is read;
@@ -239,22 +258,22 @@ pub unsafe fn fn_8075ca40(actor: usize) {
 /// null-cast path is a documented quirk.
 pub unsafe fn fn_8075c6f0(board: usize) {
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         board + 0x18C,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
-    let archive = platform::read_u32(0x8042_A038);
+    let archive = platform::read_u32(G_RES_MNG);
     platform::write_u32(
         board + 0x1A8,
-        abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_4650u32), crate::platform::rel(0x8081_4640u32)),
+        abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_COBBOARD), crate::platform::rel(STR_G3D_MODEL_BRRES)),
     );
 
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, board + 0x1A8, crate::platform::rel(0x8081_4650u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, board + 0x1A8, crate::platform::rel(STR_COBBOARD)));
     abi_call6!(
-        0x8016_A3A0,
+        SMDL_CREATE,
         board + 0x1AC,
         (model.as_mut_ptr() as *mut u32) as u32,
         board + 0x18C,
@@ -278,13 +297,13 @@ pub unsafe fn fn_8075c6f0(board: usize) {
     vmethod2(scn, 0x20, 0x30001, 0);
 
     let mut tex = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A270,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
         board + 0x1A8,
         platform::read_u32(crate::platform::rel(0x8081_4638))
     ));
     let mut model_copy = crate::platform::GuestLocal::new( *model);
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         board + 0x1B8,
         (model_copy.as_mut_ptr() as *mut u32) as u32,
         (tex.as_mut_ptr() as *mut u32) as u32,
@@ -292,15 +311,15 @@ pub unsafe fn fn_8075c6f0(board: usize) {
         0,
         1
     );
-    abi_call3!(0x8016_7B60, board + 0x1B8, 0, 0);
+    abi_call3!(ANM_TEX_SRT_SET_PLAY_MODE, board + 0x1B8, 0, 0);
     call_f32_u32x2(
-        0x8016_7B40,
+        ANM_TEX_SRT_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_EC30)),
         (board + 0x1B8) as u32,
         0,
     );
     call_f32_u32x2(
-        0x8016_7B20,
+        ANM_TEX_SRT_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_EC30)),
         (board + 0x1B8) as u32,
         0,
@@ -311,25 +330,25 @@ pub unsafe fn fn_8075c6f0(board: usize) {
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
     for i in 0..8usize {
         abi_call4!(
-            0x802E_16E8,
+            SNPRINTF,
             name.as_mut_ptr() as u32,
             10,
-            crate::platform::rel(0x8081_4660u32),
+            crate::platform::rel(STR_GROUPN),
             (i + 1) as u32
         );
-        let node = abi_call2!(0x8023_B200, (model.as_mut_ptr() as *mut u32) as u32, name.as_ptr() as u32);
+        let node = abi_call2!(RES_MDL_GET_RES_NODE, (model.as_mut_ptr() as *mut u32) as u32, name.as_ptr() as u32);
         if node != 0 {
             let value = platform::read_u32(node as usize + 0xC);
             if i as u32 == active {
-                abi_call3!(0x8000_D660, board + 0x1AC, value, 1);
+                abi_call3!(D3D_SET_NODE_VISIBILITY, board + 0x1AC, value, 1);
             } else {
-                abi_call3!(0x8000_D660, board + 0x1AC, value, 0);
+                abi_call3!(D3D_SET_NODE_VISIBILITY, board + 0x1AC, value, 0);
             }
         }
     }
 
     abi_call1!(0x800F_2A20, board + 0x1AC);
-    abi_call1!(0x8006_90E0, board + 0x18C);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, board + 0x18C);
 }
 
 /// Per-frame body of the `cobKoopaShip` actor built around the `cob` base.
@@ -374,7 +393,9 @@ pub unsafe fn fn_8075c6f0(board: usize) {
 /// `0x802D_CBFC` word for word (see the note in
 /// `docs/COVERAGE_WAVE201_LANEF.md`).
 pub unsafe fn fn_8075c550(this: usize) -> u32 {
-    let node = platform::read_u32(this + 0x1EC) as usize;
+    let board = DaWmBoard::at(this);
+    let body = DBaseActor::at(this);
+    let node = board.unk_1ec() as usize;
     abi_call1!(
         platform::read_u32(platform::read_u32(node) as usize + 0xC) as usize,
         node
@@ -395,7 +416,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         // vtable pointer at `target + table` and the slot at `slot + index`.
         // A negative index is used verbatim as a literal function address
         // (record 0 is `{0, -1, 0x8075_CA50}`, a `blr` stub).
-        let descriptor = crate::platform::rel(0x807C_EC20) + platform::read_u32(this + 0x1E8) as usize * 12;
+        let descriptor = crate::platform::rel(0x807C_EC20) + board.unk_1e8() as usize * 12;
         let target = this.wrapping_add(platform::read_u32(descriptor) as usize);
         let index = platform::read_u32(descriptor + 4) as i32;
         let table = platform::read_u32(descriptor + 8) as usize;
@@ -407,9 +428,9 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         };
         abi_call1!(function, target as u32);
     } else {
-        let current = abi_call1!(0x8010_15E0, players);
+        let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players);
         let dispatch = platform::read_u32(
-            platform::read_u32(this + 0x60) as usize + 0x60,
+            platform::read_u32(this + DaWmBoard::OFFSET_VPTR) as usize + 0x60,
         ) as usize;
         abi_call3!(
             dispatch,
@@ -433,12 +454,12 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         } else {
             (found as isize + offset as isize) as usize
         };
-        abi_call3!(0x8010_06E0, scene as u32, position as u32, this + 0xAC);
+        abi_call3!(DA_WM_MAP_GET_NODE_POS, scene as u32, position as u32, body.pos().addr);
     }
 
-    let surface = platform::read_u32(this + 0x1AC) as usize;
+    let surface = board.unk_1ac() as usize;
     abi_call1!(platform::read_u32(surface + 0x1C) as usize, this + 0x1AC);
-    let effect = platform::read_u32(this + 0x1B8) as usize;
+    let effect = board.unk_1b8() as usize;
     abi_call1!(platform::read_u32(effect + 0x14) as usize, this + 0x1B8);
 
     crate::platform::in_frame(crate::platform::rel(0x8075_C930u32), || fn_8075c930(this));
@@ -474,21 +495,23 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
 /// literal. The nested `if (param_1 != 0)` around the last three calls is a
 /// duplicated null test of the already-checked `this`, so it is not repeated.
 pub unsafe fn fn_8075c3b0(this: usize, free: i32) -> usize {
+    let board = DaWmBoard::at(this);
+    let demo = DWmDemoActor::at(this);
     if this != 0 {
-        let member = platform::read_u32(this + 0x1EC) as usize;
-        platform::write_u32(this + 0x60, crate::platform::rel(0x8081_4668));
+        let member = board.unk_1ec() as usize;
+        platform::write_u32(this + DaWmBoard::OFFSET_VPTR, crate::platform::rel(0x8081_4668));
         if member != 0 {
             let vtable = platform::read_u32(member) as usize;
             abi_call2!(platform::read_u32(vtable + 8) as usize, member, 1);
         }
-        abi_call2!(0x8016_76A0, this + 0x1B8, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A340, this + 0x1AC, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x18C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A340, this + 0x158, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A780, this + 0x13C, 0xFFFF_FFFF);
-        abi_call2!(0x800F_2770, this, 0);
+        abi_call2!(ANM_TEX_SRT_DT, this + 0x1B8, 0xFFFF_FFFF);
+        abi_call2!(SMDL_DT, this + 0x1AC, 0xFFFF_FFFF);
+        abi_call2!(D_HEAP_ALLOCATOR_DT, this + 0x18C, 0xFFFF_FFFF);
+        abi_call2!(SMDL_DT, demo.model_smdl_addr(), 0xFFFF_FFFF);
+        abi_call2!(M_HEAP_ALLOCATOR_DT, demo.heap_view_addr(), 0xFFFF_FFFF);
+        abi_call2!(D_WM_ACTOR_DT, this, 0);
         if free > 0 {
-            abi_call1!(0x8016_2920, this);
+            abi_call1!(F_BASE_DL, this);
         }
     }
     this

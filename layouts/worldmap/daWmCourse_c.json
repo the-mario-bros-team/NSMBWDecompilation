@@ -1,0 +1,56 @@
+{
+  "name": "daWmCourse_c",
+  "base": "dWmDemoActor_c",
+  "size": 596,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_238"
+    },
+    {
+      "offset": 572,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_23c"
+    },
+    {
+      "offset": 576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_240"
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_244"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 592,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_250"
+    }
+  ]
+}

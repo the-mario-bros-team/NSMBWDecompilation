@@ -1,0 +1,52 @@
+address	new_name	evidence
+0x80767210	da_wm_item_class_init	symbol daWmItem_c_classInit
+0x80767240	da_wm_item_ctor	symbol daWmItem_c::daWmItem_c
+0x80767300	da_wm_item_dtor	destroys the ctor's members, then fBase_c::operator delete when asked
+0x80767390	da_wm_item_create	vtable 0x80815DB8 slot 0 (create)
+0x807675a0	da_wm_item_create_model	only loads resources and creates the model members
+0x80767840	da_wm_item_update_anim	applies anim_request when it differs from anim_id
+0x807678c0	da_wm_item_update_visiblity	symbol daWmItem_c::updateVisiblity
+0x80765d90	da_wm_island_ctor	symbol daWmIsland_c::daWmIsland_c
+0x80766250	da_wm_island_create_tex_srt_anim	calls anmTexSrt_c::create/setAnm
+0x80766340	da_wm_island_create_mat_clr_anim	calls anmMatClr_c::create/setAnm
+0x80766430	da_wm_island_create_tex_pat_anim	calls anmTexPat_c::create/setAnm, frame from GetLanguage6
+0x807665a0	da_wm_island_create_model	loads the model and the per-world animations
+0x807667c0	da_wm_island_update_anim	applies anim_request and sets yaw_mode
+0x807668b0	da_wm_island_update_fog	writes the requested fog index into every material
+0x807669b0	da_wm_island_calc_sway_offset	(r sin, 0, r cos)
+0x80766a70	da_wm_island_calc_bob_offset	(0, -r sin, r cos)
+0x80766b30	da_wm_island_calc_depth_scale	linear scale from depth
+0x80766b70	da_wm_island_calc_x_ratio	(h - r sin(bob_angle)) / h
+0x80766be0	da_wm_island_stop_anims	saves and zeroes the animation rates
+0x80766d20	da_wm_island_resume_anims	restores the saved rates
+0x80766df0	da_wm_island_update_motion	per-frame freeze gate and yaw modes
+0x80766f20	da_wm_island_calc_model	builds the model matrix and scale for the frame
+0x80785830	da_wm_tower_ctor	runs the base constructor and installs the vtable
+0x80785a50	da_wm_tower_create_model	creates the frame heap and loads the model resources
+0x80785b00	da_wm_tower_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8075a6c0	da_wm_anchor_ctor	runs the base constructor and installs the vtable
+0x8075a9a0	da_wm_anchor_create_model	creates the frame heap and loads the model resources
+0x8075aa50	da_wm_anchor_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8075ada0	da_wm_antlion_ctor	runs the base constructor and installs the vtable
+0x8075b040	da_wm_antlion_create_model	creates the frame heap and loads the model resources
+0x8075b6b0	da_wm_antlion_mng_ctor	runs the base constructor and installs the vtable
+0x8075c320	da_wm_board_ctor	runs the base constructor and installs the vtable
+0x8075c930	da_wm_board_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8075c6f0	da_wm_board_create_model	creates the frame heap and loads the model resources
+0x8075e900	da_wm_cannon_ctor	runs the base constructor and installs the vtable
+0x8075eb40	da_wm_cannon_create_model	creates the frame heap and loads the model resources
+0x8075ebf0	da_wm_cannon_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8075ede0	da_wm_castle_ctor	runs the base constructor and installs the vtable
+0x8075f080	da_wm_castle_create_model	creates the frame heap and loads the model resources
+0x8075f1c0	da_wm_castle_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8075fd00	da_wm_cloud_ctor	runs the base constructor and installs the vtable
+0x80760070	da_wm_cloud_create_model	creates the frame heap and loads the model resources
+0x807601a0	da_wm_cloud_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807605c0	da_wm_course_ctor	runs the base constructor and installs the vtable
+0x80760b90	da_wm_course_create_model	creates the frame heap and loads the model resources
+0x80760f40	da_wm_course_calc_model	builds the model matrix from position and angle and recalculates the model
+0x8078d290	da_wm_cs_w3_palm_ctor	runs the base constructor and installs the vtable
+0x8078d560	da_wm_cs_w3_palm_create_model	creates the frame heap and loads the model resources
+0x8078d710	da_wm_cs_w3_palm_calc_model	builds the model matrix from position and angle and recalculates the model
+0x807623d0	da_wm_dokan_ctor	runs the base constructor and installs the vtable
+0x80764350	da_wm_grid_ctor	runs the base constructor and installs the vtable

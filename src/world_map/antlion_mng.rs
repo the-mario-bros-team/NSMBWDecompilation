@@ -1,11 +1,19 @@
-//! `daWmAntlionMng_c`: 11 functions.
+//! `daWmAntlionMng_c`: the manager that spawns and times the world-map
+//! antlions, 11 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8075b6b0`] (the constructor). The fields are typed by the
+//! [`DaWmAntlionMng`] view of guest memory
+//! (`layouts/worldmap/daWmAntlionMng_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DaWmAntlionMng};
 
 
 /// Initialises the shared `+0x188` sub-object and installs the class vtable.
@@ -33,10 +41,11 @@ use crate::game::bases::*;
 /// medium - the vtable word, both offsets and both calls are literal; the class
 /// identity behind `0x80814568` and the role of `0x800F5FD0` are not claimed.
 pub unsafe fn fn_8075b6b0(this: usize) -> u32 {
+    let antlion_mng = DaWmAntlionMng::at(this);
     // unknown: 0x800F5FD0 is the shared base hook; it is called with `this`.
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_4568));
-    abi_call1!(0x8006_9020, this + 0x188);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmAntlionMng::OFFSET_VPTR, crate::platform::rel(0x8081_4568));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, this + 0x188);
     this as u32
 }
 
@@ -63,7 +72,8 @@ pub unsafe fn fn_8075b6b0(this: usize) -> u32 {
 /// # Confidence
 /// high - a single literal store.
 pub unsafe fn fn_8075b8b0(this: usize) {
-    platform::write_u32(this + 0x1A8, 0);
+    let antlion_mng = DaWmAntlionMng::at(this);
+    antlion_mng.set_unk_1a8(0);
 }
 
 /// Raises both words at `+0x1A4` and `+0x1A8` to `1`.
@@ -88,8 +98,9 @@ pub unsafe fn fn_8075b8b0(this: usize) {
 /// # Confidence
 /// high - two literal stores.
 pub unsafe fn fn_8075b8d0(this: usize) {
-    platform::write_u32(this + 0x1A4, 1);
-    platform::write_u32(this + 0x1A8, 1);
+    let antlion_mng = DaWmAntlionMng::at(this);
+    antlion_mng.set_unk_1a4(1);
+    antlion_mng.set_unk_1a8(1);
 }
 
 /// Runs `0x8075B8B0(this)` when `0x8075C070(this)` reports non-zero.
@@ -146,41 +157,42 @@ pub unsafe fn fn_8075b8e0(this: usize) {
 /// high - the `0x3C`/`0x14`/`0x1E` timers, the `3064`/`0x1A0` world record
 /// layout and the signed `addic.`/`< 1` tests are literal.
 pub unsafe fn fn_8075c070(this: usize) -> u32 {
+    let antlion_mng = DaWmAntlionMng::at(this);
     let mut finished = 0u32;
-    let state = platform::read_i32(this + 0x1A4);
+    let state = (antlion_mng.unk_1a4() as i32);
     if state == 1 {
-        platform::write_u32(this + 0x1AC, 0x3C);
-        platform::write_u32(this + 0x1A4, 2);
+        antlion_mng.set_unk_1ac(0x3C);
+        antlion_mng.set_unk_1a4(2);
     } else if state == 2 {
-        let timer = platform::read_i32(this + 0x1AC) - 1;
-        platform::write_i32(this + 0x1AC, timer);
+        let timer = (antlion_mng.unk_1ac() as i32) - 1;
+        antlion_mng.set_unk_1ac((timer) as u32);
         if timer < 0 {
-            platform::write_u32(this + 0x1A4, 3);
+            antlion_mng.set_unk_1a4(3);
         }
     } else if state == 3 {
         crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || fn_8075be90(this, 0, 1));
-        platform::write_u32(this + 0x1A4, 4);
+        antlion_mng.set_unk_1a4(4);
     } else if state == 4 {
         crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || fn_8075be90(this, 0, 1));
-        platform::write_u32(this + 0x1A4, 5);
-        platform::write_u32(this + 0x1AC, 0x14);
+        antlion_mng.set_unk_1a4(5);
+        antlion_mng.set_unk_1ac(0x14);
     } else if state == 5 {
-        if platform::read_i32(this + 0x1AC) < 1 {
+        if (antlion_mng.unk_1ac() as i32) < 1 {
             let world = platform::read_u32(0x8042_A18C) as usize;
             let record = platform::read_u32(world + 0x338C) as usize;
             abi_call1!(0x800E_F700, world + record * 0xBF8 + 0x1A0);
-            platform::write_u32(this + 0x1AC, 0x1E);
-            platform::write_u32(this + 0x1A4, 6);
+            antlion_mng.set_unk_1ac(0x1E);
+            antlion_mng.set_unk_1a4(6);
         } else {
-            let timer = platform::read_i32(this + 0x1AC) - 1;
-            platform::write_i32(this + 0x1AC, timer);
+            let timer = (antlion_mng.unk_1ac() as i32) - 1;
+            antlion_mng.set_unk_1ac((timer) as u32);
         }
     } else if state == 6 {
-        if platform::read_i32(this + 0x1AC) < 1 {
-            platform::write_u32(this + 0x1A4, 7);
+        if (antlion_mng.unk_1ac() as i32) < 1 {
+            antlion_mng.set_unk_1a4(7);
         } else {
-            let timer = platform::read_i32(this + 0x1AC) - 1;
-            platform::write_i32(this + 0x1AC, timer);
+            let timer = (antlion_mng.unk_1ac() as i32) - 1;
+            antlion_mng.set_unk_1ac((timer) as u32);
         }
     } else if state == 7 {
         finished = 1;
@@ -246,7 +258,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
 
         platform::write_u8(crate::platform::rel(0x8081_4560), 0);
         // unknown: 0x8006C500 queues an effect/sound by id; 0x28E is literal.
-        abi_call2!(0x8006_C500, 0x28Eu32, 0u32);
+        abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x28Eu32, 0u32);
 
         for slot in 0..2usize {
             let id = found[slot];
@@ -256,12 +268,12 @@ pub unsafe fn fn_8075bd20(this: usize) {
             // unknown: 0x800F56B0 resolves the current element of the actor
             // table; its `+3` byte is a decimal digit.
             // observed: r4 = the slot's id (`lwz r4,0(r26)`), the element index.
-            let entry = abi_call2!(0x800F_56B0, scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394, id);
+            let entry = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394, id);
             let digit = platform::read_u8(entry as usize + 3) as i8;
 
             // observed: `bl 0x800BBBD0` (dInfo_c::SetMapEnemyInfo).
             abi_call5!(
-                0x800B_BBD0,
+                D_INFO_SET_MAP_ENEMY_INFO,
                 names,
                 platform::read_u32(scene + 0x3388),
                 (slot + pass * 2) as u32,
@@ -270,7 +282,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
             );
             // unknown: 0x800EF570 sets one decimal label from `digit - '0'`.
             abi_call4!(
-                0x800E_F570,
+                D_WM_MAP_MODEL_SET_ANTLION,
                 scene + platform::read_u32(scene + 0x338C) as usize * 0xBF8 + 0x1A0,
                 1u32,
                 (digit - 0x30) as u32,
@@ -284,7 +296,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
             // observed: the body copies the three words to a second stack slot
             // before the cue; the copy has no other reader.
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x58u32,
                 point.as_ptr() as u32,
@@ -378,7 +390,7 @@ pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag:
     while picked < count as usize {
         // observed: `0x800B2ED0(found)` returns a draw in `0..found`; the
         // original multiplies it by 4 and masks to 29 bits.
-        let index = (abi_call1!(0x800B_2ED0, found as u32) & 0x3FFF_FFFF) as usize;
+        let index = (abi_call1!(D_GAME_COM_GET_RANDOM, found as u32) & 0x3FFF_FFFF) as usize;
         if index >= ids.len() {
             // unreachable: the generator returns a value below `found`.
             break;
@@ -402,7 +414,7 @@ pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag:
         // unknown: 0x800FC140(world, layer slot) reports whether the slot is
         // live; 0x8042A18C+0x3388 is the world handle.
         let probe = abi_call2!(
-            0x800F_C140,
+            D_WM_LIB_GET_ENEMY_REVIVAL_COUNT,
             platform::read_u32(scene + 0x3388),
             class * 2 + slot
         ) as i32;
@@ -445,7 +457,7 @@ pub unsafe fn fn_8075c010() -> u32 {
     let mut slot = 0u32;
     while slot < 2 {
         let world = platform::read_u8(0x8042_A24D) as u32;
-        if abi_call2!(0x800F_C140, world, slot) == 0 {
+        if abi_call2!(D_WM_LIB_GET_ENEMY_REVIVAL_COUNT, world, slot) == 0 {
             return 1;
         }
         slot += 1;
@@ -482,8 +494,8 @@ pub unsafe fn fn_8075c1c0() {
     let mut slot = 0u32;
     while slot < 2 {
         let world = platform::read_u8(0x8042_A24D) as u32;
-        if abi_call2!(0x800F_C140, world, slot) == 0 {
-            abi_call3!(0x800F_C190, world, slot, 4);
+        if abi_call2!(D_WM_LIB_GET_ENEMY_REVIVAL_COUNT, world, slot) == 0 {
+            abi_call3!(D_WM_LIB_SET_ENEMY_REVIVAL_COUNT, world, slot, 4);
             return;
         }
         slot += 1;
@@ -527,7 +539,7 @@ pub unsafe fn fn_8075bf70() {
             let mut entry = crate::platform::GuestLocal::new( [0u32; 2]);
             // unknown: 0x800BBC10 reads one name/entry pair into the buffer.
             abi_call4!(
-                0x800B_BC10,
+                D_INFO_GET_MAP_ENEMY_INFO,
                 names,
                 platform::read_u32(scene + 0x3388),
                 index,
@@ -537,7 +549,7 @@ pub unsafe fn fn_8075bf70() {
             if (entry[1] as i32) >= 0 {
                 // unknown: 0x800BBBD0 stores/releases one name with count -1.
                 abi_call5!(
-                    0x800B_BBD0,
+                    D_INFO_SET_MAP_ENEMY_INFO,
                     names,
                     platform::read_u32(scene + 0x3388),
                     index,
@@ -596,7 +608,7 @@ pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
         let mut inner = 0u32;
         while inner < 2 {
             abi_call4!(
-                0x800B_BC10,
+                D_INFO_GET_MAP_ENEMY_INFO,
                 course,
                 area,
                 offset + inner,
@@ -604,10 +616,10 @@ pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
             );
             if record[1] as i32 >= 0 {
                 let index = platform::read_u32(scene + 0x338C) as usize;
-                let part = abi_call2!(0x800F_56B0, scene + index * 0x16518 + 0x3394, record[1]);
+                let part = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + index * 0x16518 + 0x3394, record[1]);
                 let character = (platform::read_u8(part as usize + 3) as i8 as i32) - 0x30;
                 abi_call4!(
-                    0x800E_F570,
+                    D_WM_MAP_MODEL_SET_ANTLION,
                     scene + index * 0xBF8 + 0x1A0,
                     first,
                     character as u32,
