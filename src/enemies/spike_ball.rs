@@ -719,7 +719,7 @@ pub unsafe fn fn_8068cb40(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(0x338)) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(0x80)) as i16);
 
-    if raised < crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
+    if !(crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= raised) {
         // observed: f2 still holds `+0xB0` (y) from the compare, and 0x80075270
         // reads it.
         let hit = crate::platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32)(
@@ -885,7 +885,7 @@ pub unsafe fn fn_8068c940(this: usize) {
     }
 
     let elapsed = call_f32_1(0x8016_8080, (this + 0x430) as u32);
-    if platform::read_f32(crate::platform::rel(0x807C_9B20)) < elapsed {
+    if !(elapsed <= platform::read_f32(crate::platform::rel(0x807C_9B20))) {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_AD70));
     } else {
         abi_call1!(0x8016_2510, this);
