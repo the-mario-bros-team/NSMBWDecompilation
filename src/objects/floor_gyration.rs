@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaFloorGyration};
+use crate::game::layouts::{DaFloorGyrationNode};
 
 
 /// Loads the `circle_ground` model selected by the actor's variant index.
@@ -212,7 +213,7 @@ pub unsafe fn fn_80681c50(this: usize) {
     // observed: the node walk reads `next` at +0x00 and the child at +0x04.
     let mut node = DaFloorGyration::at(this).unk_3f4() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaFloorGyrationNode::at(node).unk_4() as usize;
         if child != 0 {
             let kind = DActor::at(child).kind();
             if kind == 1 || kind == 2 {
@@ -226,7 +227,7 @@ pub unsafe fn fn_80681c50(this: usize) {
                 }
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaFloorGyrationNode::at(node).unk_c() as usize;
     }
 
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_970C));
