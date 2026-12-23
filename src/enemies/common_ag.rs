@@ -322,3 +322,115 @@ pub(crate) const ABS: usize = 0x802D_E514;
 pub(crate) const DA_EN_DFPAKKUN_CT: usize = 0x8002_81C0;
 /// `daYoshi_c::getTongueTipMtx( mMtx_c* )`.
 pub(crate) const DA_YOSHI_GET_TONGUE_TIP_MTX: usize = 0x8015_2480;
+/// `daPlBase_c::setBgPressReq( dActor_c*, daPlBase_c::BgPress_e )`.
+pub(crate) const DA_PL_BASE_SET_BG_PRESS_REQ: usize = 0x8005_6370;
+/// `daPlBase_c::isBgPress( dActor_c* )`.
+pub(crate) const DA_PL_BASE_IS_BG_PRESS: usize = 0x8005_63C0;
+/// `dActor_c::construct( unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char )`.
+pub(crate) const D_ACTOR_CONSTRUCT_80064680: usize = 0x8006_4680;
+/// `dBc_c::__ct( void )`.
+pub(crate) const D_BC_CT: usize = 0x8006_CF40;
+/// `dBc_c::getUnitKind( float, float, unsigned char )`.
+pub(crate) const D_BC_GET_UNIT_KIND: usize = 0x8007_0BF0;
+/// `dBc_c::checkWallEnm( float* )`.
+pub(crate) const D_BC_CHECK_WALL_ENM: usize = 0x8007_2CB0;
+/// `dBg_ctr_c::__ct( void )`.
+pub(crate) const D_BG_CTR_CT: usize = 0x8007_F7A0;
+/// `dBg_ctr_c::entry( void )`.
+pub(crate) const D_BG_CTR_ENTRY: usize = 0x8007_F900;
+/// `dBg_ctr_c::setOfsY1( float )`.
+pub(crate) const D_BG_CTR_SET_OFS_Y1: usize = 0x8007_FD10;
+/// `dEn_c::EnBgCheck( void )`.
+pub(crate) const D_EN_EN_BG_CHECK: usize = 0x8009_6E60;
+/// `dAcPy_c::setEatDieHide( void )`.
+pub(crate) const D_AC_PY_SET_EAT_DIE_HIDE: usize = 0x8013_E630;
+/// `dAcPy_c::setEatDieFadeOut( void )`.
+pub(crate) const D_AC_PY_SET_EAT_DIE_FADE_OUT: usize = 0x8013_E6C0;
+/// `dAcPy_c::setEatDieSpitOut( void )`.
+pub(crate) const D_AC_PY_SET_EAT_DIE_SPIT_OUT: usize = 0x8013_E750;
+/// `dAcPy_c::setEatDieScreamVoice( void )`.
+pub(crate) const D_AC_PY_SET_EAT_DIE_SCREAM_VOICE: usize = 0x8013_E7C0;
+/// `fBase_c::getConnectChild( void ) const`.
+pub(crate) const F_BASE_GET_CONNECT_CHILD: usize = 0x8016_25B0;
+/// `m3d::anmTexSrt_c::setFrame( float, long )`.
+pub(crate) const ANM_TEX_SRT_SET_FRAME: usize = 0x8016_7B20;
+/// `m3d::banm_c::getFrame( void ) const`.
+pub(crate) const BANM_GET_FRAME: usize = 0x8016_8080;
+/// `m3d::fanm_c::__dt( void )`.
+pub(crate) const FANM_DT: usize = 0x8016_8D80;
+/// `m3d::fanm_c::setFrame( float )`.
+pub(crate) const FANM_SET_FRAME: usize = 0x8016_8FE0;
+/// `dCc_c::clear( void )`.
+pub(crate) const D_CC_CLEAR: usize = 0x8008_C2C0;
+/// `dEn_c::Normal_VsYoshiHitCheck( dCc_c*, dCc_c* )`.
+pub(crate) const D_EN_NORMAL_VS_YOSHI_HIT_CHECK: usize = 0x8009_5C80;
+/// `dEn_c::Enfumi_check( dCc_c*, dCc_c*, int )`.
+pub(crate) const D_EN_ENFUMI_CHECK: usize = 0x8009_64A0;
+/// `DoStuffAndMarkDead`.
+pub(crate) const DO_STUFF_AND_MARK_DEAD: usize = 0x8009_7170;
+/// `dEn_c::setDeathInfo_Fumi( dActor_c*, mVec2_c, const sStateIDIf_c&, int )`.
+pub(crate) const D_EN_SET_DEATH_INFO_FUMI: usize = 0x800A_0EA0;
+/// `dAcPy_c::getRidePlayer( void )`.
+pub(crate) const D_AC_PY_GET_RIDE_PLAYER: usize = 0x8013_AAA0;
+/// `m3d::anmTexPat_c::releaseAnm( long )`.
+pub(crate) const ANM_TEX_PAT_RELEASE_ANM: usize = 0x8016_6D10;
+/// `m3d::anmTexPat_c::isStop( long ) const`.
+pub(crate) const ANM_TEX_PAT_IS_STOP: usize = 0x8016_6F20;
+/// `m3d::anmTexSrt_c::releaseAnm( long )`.
+pub(crate) const ANM_TEX_SRT_RELEASE_ANM: usize = 0x8016_7940;
+/// `m3d::anmTexSrt_c::isStop( long ) const`.
+pub(crate) const ANM_TEX_SRT_IS_STOP: usize = 0x8016_7B50;
+/// `m3d::banm_c::getRate( void ) const`.
+pub(crate) const BANM_GET_RATE: usize = 0x8016_80C0;
+/// `PSMTXCopy`.
+pub(crate) const PSMTX_COPY: usize = 0x801C_0500;
+/// `PSMTXScale`.
+pub(crate) const PSMTX_SCALE: usize = 0x801C_0C60;
+/// `PSMTXMultVec`.
+pub(crate) const PSMTX_MULT_VEC: usize = 0x801C_1160;
+/// `dBc_c::checkFoot( void )`.
+pub(crate) const D_BC_CHECK_FOOT: usize = 0x8006_DB30;
+/// `dEn_c::initializeState_DieFall( void )`.
+pub(crate) const D_EN_INITIALIZE_STATE_DIE_FALL: usize = 0x800A_16A0;
+/// `dWanKusari_c::getLength( void ) const`.
+pub(crate) const D_WAN_KUSARI_GET_LENGTH: usize = 0x800E_9020;
+/// `sStateMethod_c::__dt( void )`.
+pub(crate) const S_STATE_METHOD_DT: usize = 0x8015_F9F0;
+/// `dEnemyMng_c::multi_item_set( mVec3_c*, unsigned long*, unsigned long, int, unsigned long, signed char, unsigned char )`.
+pub(crate) const D_ENEMY_MNG_MULTI_ITEM_SET: usize = 0x800A_77A0;
+/// `dEn_c::Area_XY_check( float, float )`.
+pub(crate) const D_EN_AREA_XY_CHECK: usize = 0x8009_78C0;
+/// `dEn_c::setDeathSound_Slip( dActor_c* )`.
+pub(crate) const D_EN_SET_DEATH_SOUND_SLIP: usize = 0x800A_1C80;
+/// `dActor_c::screenCullCheck( const mVec3_c&, const sRangeDataF&, sRangeDataF, unsigned char )`.
+pub(crate) const D_ACTOR_SCREEN_CULL_CHECK: usize = 0x800B_56E0;
+/// `m3d::anmMatClr_c::isStop( long ) const`.
+pub(crate) const ANM_MAT_CLR_IS_STOP: usize = 0x8016_6320;
+/// `m3d::anmMatClr_c::setPlayMode( m3d::playMode_e, long )`.
+pub(crate) const ANM_MAT_CLR_SET_PLAY_MODE: usize = 0x8016_6340;
+/// `daEnCarry_c::acmShellPlayerNo( dActor_c* ) const`.
+pub(crate) const DA_EN_CARRY_ACM_SHELL_PLAYER_NO: usize = 0x8002_6C00;
+/// `daEnCarry_c::shellDamageEffect( dCc_c*, dActor_c* )`.
+pub(crate) const DA_EN_CARRY_SHELL_DAMAGE_EFFECT: usize = 0x8002_6CA0;
+/// `daFireBall_Base_c::kill( void )`.
+pub(crate) const DA_FIRE_BALL_BASE_KILL: usize = 0x8004_0EC0;
+/// `dActor_c::clrComboCnt( void )`.
+pub(crate) const D_ACTOR_CLR_COMBO_CNT: usize = 0x8006_5CB0;
+/// `dBc_c::checkWall( const mVec3_c*, const mVec3_c*, float*, unsigned char, unsigned char, dActor_c** )`.
+pub(crate) const D_BC_CHECK_WALL_80075FD0: usize = 0x8007_5FD0;
+/// `dBc_c::checkBombBreak( mVec2_c, mVec2_c )`.
+pub(crate) const D_BC_CHECK_BOMB_BREAK: usize = 0x8007_68D0;
+/// `dEn_c::Bound( float, float, float )`.
+pub(crate) const D_EN_BOUND: usize = 0x8009_57B0;
+/// `dEn_c::EnBgCheckFoot( void )`.
+pub(crate) const D_EN_EN_BG_CHECK_FOOT: usize = 0x8009_6F60;
+/// `dEn_c::EnBgCheckWall( void )`.
+pub(crate) const D_EN_EN_BG_CHECK_WALL: usize = 0x8009_7050;
+/// `dEn_c::calcCarryPos( const mVec3_c& )`.
+pub(crate) const D_EN_CALC_CARRY_POS: usize = 0x8009_7A20;
+/// `dEn_c::setDeathInfo_YoshiFumi( dActor_c* )`.
+pub(crate) const D_EN_SET_DEATH_INFO_YOSHI_FUMI: usize = 0x800A_0FB0;
+/// `dRc_c::setRide( dRide_ctr_c* )`.
+pub(crate) const D_RC_SET_RIDE: usize = 0x800D_98F0;
+/// `dAcPy_c::cancelCarry( dActor_c* )`.
+pub(crate) const D_AC_PY_CANCEL_CARRY: usize = 0x8012_E510;

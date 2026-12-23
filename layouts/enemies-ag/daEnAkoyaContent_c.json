@@ -1,0 +1,67 @@
+{
+  "name": "daEnAkoyaContent_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1733,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c5"
+    },
+    {
+      "offset": 1734,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c6"
+    },
+    {
+      "offset": 1876,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_754"
+    },
+    {
+      "offset": 2221,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8ad"
+    },
+    {
+      "offset": 2222,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8ae"
+    },
+    {
+      "offset": 2712,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a98"
+    },
+    {
+      "offset": 2714,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a9a"
+    },
+    {
+      "offset": 2715,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a9b"
+    },
+    {
+      "offset": 3584,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e00"
+    },
+    {
+      "offset": 3585,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e01"
+    }
+  ]
+}
