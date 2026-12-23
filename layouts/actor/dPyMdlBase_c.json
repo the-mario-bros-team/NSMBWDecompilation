@@ -2,10 +2,22 @@
   "name": "dPyMdlBase_c",
   "fields": [
     {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    },
+    {
       "offset": 80,
       "size": 4,
       "type": "f32",
       "name": "unk_50"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c"
     },
     {
       "offset": 204,
@@ -26,6 +38,30 @@
       "name": "unk_d4"
     },
     {
+      "offset": 324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_144"
+    },
+    {
+      "offset": 328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_148"
+    },
+    {
+      "offset": 332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14c"
+    },
+    {
+      "offset": 337,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_151"
+    },
+    {
       "offset": 338,
       "size": 1,
       "type": "u8",
@@ -42,6 +78,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_160"
+    },
+    {
+      "offset": 380,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_17c"
     },
     {
       "offset": 508,
@@ -66,6 +108,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_204"
+    },
+    {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24c"
     }
   ]
 }
