@@ -1,0 +1,11 @@
+{
+  "name": "RecDMultiCourseSelectSetFavoriteCourseRecord",
+  "fields": [
+    {
+      "offset": 1096,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_448"
+    }
+  ]
+}

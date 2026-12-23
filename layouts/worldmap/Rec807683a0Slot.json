@@ -1,0 +1,11 @@
+{
+  "name": "Rec807683a0Slot",
+  "fields": [
+    {
+      "offset": 516,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_204"
+    }
+  ]
+}

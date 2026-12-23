@@ -1,0 +1,47 @@
+{
+  "name": "Rec8010f8d0This",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e0"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e4"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102"
+    },
+    {
+      "offset": 877,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_36d"
+    },
+    {
+      "offset": 1460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5b4"
+    }
+  ]
+}

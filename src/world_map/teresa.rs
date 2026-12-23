@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, Rec807836f0State, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
 use super::engine::*;
 
 /// `"skl_root"`
@@ -395,17 +395,17 @@ pub unsafe fn fn_807836f0(actor: usize, _unused: u32, node: usize, resource: usi
     };
     if abi_call2!(0x802E_1AB4, node_base, crate::platform::rel(STR_SKL_ROOT)) == 0 {
         let state = fbase.params() as usize;
-        if platform::read_u8(state + 0x440) == 0 {
+        if Rec807836f0State::at(state).unk_440() == 0 {
             let mut translation = crate::platform::GuestLocal::new( [0u32; 3]);
             abi_call2!(CHR_ANM_RESULT_GET_TRANSLATE, node, translation.as_mut_ptr() as u32);
-            platform::write_u32(state + 0x444, translation[0]);
-            platform::write_u32(state + 0x448, translation[1]);
-            platform::write_u32(state + 0x44C, translation[2]);
+            Rec807836f0State::at(state).set_unk_444(translation[0]);
+            Rec807836f0State::at(state).set_unk_448(translation[1]);
+            Rec807836f0State::at(state).set_unk_44c(translation[2]);
         } else {
             let mut saved = crate::platform::GuestLocal::new( [
-                platform::read_u32(state + 0x444),
-                platform::read_u32(state + 0x448),
-                platform::read_u32(state + 0x44C),
+                Rec807836f0State::at(state).unk_444(),
+                Rec807836f0State::at(state).unk_448(),
+                Rec807836f0State::at(state).unk_44c(),
             ]);
             abi_call2!(CHR_ANM_RESULT_SET_TRANSLATE, node, saved.as_mut_ptr() as u32);
         }

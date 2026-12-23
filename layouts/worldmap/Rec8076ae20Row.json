@@ -1,0 +1,17 @@
+{
+  "name": "Rec8076ae20Row",
+  "fields": [
+    {
+      "offset": 917,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_395"
+    },
+    {
+      "offset": 927,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_39f"
+    }
+  ]
+}

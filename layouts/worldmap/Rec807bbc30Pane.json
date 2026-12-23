@@ -1,0 +1,11 @@
+{
+  "name": "Rec807bbc30Pane",
+  "fields": [
+    {
+      "offset": 629,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_275"
+    }
+  ]
+}

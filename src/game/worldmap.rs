@@ -990,7 +990,7 @@
 pub(crate) use crate::engine::globals::SDA_BASE;
 pub(crate) use crate::game::bases::{interface_call2, interface_call3};
 pub(crate) use crate::platform;
-use crate::game::layouts::{DAcCursor, DActor, DBaseActor, DBgGm, DLogoScreen, DSmallScoreManager, DWarningManager, DWmRouteManager, DaEnHatenaBalloon, DaFarBG, DaFireBallPlayer, DaIce, DaMask, DaPlBase, DaYoshi, FBase};
+use crate::game::layouts::{DAcCursor, DActor, DBaseActor, DBgGm, DLogoScreen, DSmallScoreManager, DWarningManager, DWmRouteManager, DaEnHatenaBalloon, DaFarBG, DaFireBallPlayer, DaIce, DaMask, DaPlBase, DaYoshi, FBase, Rec80065cc0Emit, Rec80065ec0Emit, Rec80101110Manager, Rec80101110Record, Rec80108770This, Rec801087f0This, Rec8010c200Node, Rec8010c200Record, Rec8010c200This, Rec8010c380Record, Rec8010cb40Record, Rec8010f3f0Object, Rec8010f4e0Record, Rec8010f4e0This, Rec8010f730Selected, Rec8010f860Object, Rec8010f8d0This, Rec801105e0Manager, Rec80110de0Event, Rec80110ec0Actor, Rec80110ec0Event, Rec80111370Event, Rec80111370Target, Rec80111660Event, Rec80111660Other, Rec80111660Target, Rec80111780Event, Rec8011a570This, Rec8011a5f0This, Rec8011bb30State, Rec8011bfb0Candidate, Rec80123330This, Rec801235e0This, Rec801236d0This, Rec80124e80This, Rec80124f80This, Rec80125000This, Rec8014c570This, Rec8014c780This, Rec8014cc30Controller, Rec8014cc30Record, Rec8014d4a0Record, Rec8014de00Controller, Rec8014e370This, Rec8014e570This, Rec8014e570Values, Rec801508a0This, Rec801508a0World, Rec80150e10Target, Rec80151270Target, Rec80151470Target, Rec80152c20Target, Rec80152fb0Interface, Rec80152fb0Model, Rec80152fb0Target, Rec80153240This, Rec801532b0This, Rec801532d0This, Rec801532f0This, Rec801546c0Object, Rec80154d50Record, Rec80154f60Active, Rec80154f60Camera, Rec80154f60Gate, Rec80154f60Info, Rec80154f60Masks, Rec80154f60Mode, Rec80154f60ModeObject, Rec80154f60Object, Rec80154f60Player, Rec80154f60Record, Rec80154f60RecordBase, Rec80154f60Scene, RecDLastActorCClassInitObject, RecDaEnHatenaBalloonCClassInitObject, RecDaEnemyIceCClassInitObject, RecDaIceBallCClassInitActor, RecDaIceCClassInitObject, RecHash58221C0B6C1B8B4FObject, RecHash62041090F2Deebf6Param1, RecHash7Dfba83EB0F5976CCell, RecHash9055A3813A83830CCamera, RecHash9055A3813A83830CScene, RecHashA7C33Ff9119556CbParam1, RecHashB3515D0F72C66CcfPlayer, RecUnnamedDHbmCppCaptureCaptureBufferObject, RecUnnamedDHbmCppDrawCaptureBuffer80108f70Object};
 // ---------------------------------------------------------------------------
 // Actor field offsets and table addresses
 // ---------------------------------------------------------------------------
@@ -1441,7 +1441,7 @@ pub unsafe fn hash_62041090_f2_deebf6(param_1: usize) -> f64 {
     // observed: 0x8006A230 is `lhz r3,-0x7D52(r13)`; inline that read so the
     // divisor is visible without an unresolved call.
     let divisor = platform::read_u16(SDA_7D52_U16) as f32;
-    let short_ptr = platform::read_u32(param_1 + 0x18) as usize;
+    let short_ptr = RecHash62041090F2Deebf6Param1::at(param_1).unk_18() as usize;
     let signed_value = read_i16(short_ptr) as f32;
     (read_f32(R2_5F18_3600) * signed_value / divisor) as f64
 }
@@ -1472,7 +1472,7 @@ pub unsafe fn hash_62041090_f2_deebf6(param_1: usize) -> f64 {
 /// # Confidence
 /// high - one store and one resolved-constant call.
 pub unsafe fn hash_a7_c33_ff9_119556_cb(param_1: usize, param_2: u32) {
-    platform::write_u32(param_1 + 0x64, param_2);
+    RecHashA7C33Ff9119556CbParam1::at(param_1).set_unk_64(param_2);
     call_f64_f64_u32(
         FUN_8022D2F0,
         read_f32(R2_5E30_SIXTEEN) as f64,
@@ -3749,27 +3749,27 @@ pub unsafe fn da_enemy_ice_c_class_init() -> usize {
     // observed: Ghidra prints `FUN_80066FC0()` with no arguments, but the
     // fresh object is still in r3 (the base constructor's `this`).
     platform::call1(FUN_80066FC0, object as u32);
-    platform::write_u32(object + 0x60, VT_80323890 as u32);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_60(VT_80323890 as u32);
     platform::call1(FUN_80069020, (object + 0x3D0) as u32);
-    platform::write_u32(object + 0x3EC, 0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_3ec(0);
     platform::call1(FUN_80169CD0, (object + 0x3F0) as u32);
-    platform::write_u32(object + 0x430, 0);
-    platform::write_u32(object + 0x434, VT_803295D8 as u32);
-    platform::write_u32(object + 0x438, 0);
-    platform::write_u32(object + 0x43C, 0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_430(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_434(VT_803295D8 as u32);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_438(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_43c(0);
     platform::call1(FUN_8016A5E0, (object + 0x440) as u32);
-    platform::write_u32(object + 0x434, VT_80329578 as u32);
-    platform::write_u32(object + 0x45C, 0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_434(VT_80329578 as u32);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_45c(0);
     platform::call1(FUN_8007F7A0, (object + 0x460) as u32);
-    platform::write_u32(object + 0x588, 0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_588(0);
     platform::call1(FUN_802D7AA0, (object + 0x58C) as u32);
-    platform::write_u32(object + 0x58C, VTABLE_80329958 as u32);
-    platform::write_u32(object + 0x6A0, 0);
-    platform::write_u32(object + 0x6A4, 0);
-    platform::write_u8(object + 0x6A8, 0);
-    platform::write_u8(object + 0x6A9, 0);
-    platform::write_u32(object + 0x6AC, 0);
-    platform::write_u32(object + 0x6B0, 0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_58c(VTABLE_80329958 as u32);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_6a0(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_6a4(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_6a8(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_6a9(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_6ac(0);
+    RecDaEnemyIceCClassInitObject::at(object).set_unk_6b0(0);
     object
 }
 
@@ -3916,12 +3916,12 @@ pub unsafe fn fn_80108770(this: usize) {
         this as u32,
         W286_S_SOFTRESET_80322200 as u32,
     );
-    if platform::read_u8(this + 0x2E) == 0 {
+    if Rec80108770This::at(this).unk_2e() == 0 {
         return;
     }
-    platform::write_u8(this + 0x2E, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u8(this + 0x2D, 1);
+    Rec80108770This::at(this).set_unk_2e(0);
+    Rec80108770This::at(this).set_unk_28(0);
+    Rec80108770This::at(this).set_unk_2d(1);
     crate::platform::in_frame(0x800B_4540, || crate::game::stage::d_game_com_easy_pairing_stop());
     warning_manager_cls_warning_check();
     manage_fade_out_request(this);
@@ -3984,10 +3984,10 @@ pub unsafe fn fn_801087f0(this: usize) {
     if crate::platform::in_frame(0x8010_8330, || manage_is_fader_blank(this)) == 0 {
         return;
     }
-    if platform::read_u32(this + 0x28) != 2 {
+    if Rec801087f0This::at(this).unk_28() != 2 {
         return;
     }
-    let child = platform::read_u32(this + 0x04) as usize;
+    let child = Rec801087f0This::at(this).unk_4() as usize;
     let _ = vcall1(child, 0x08, 1);
     platform::call1(FUN_801BDE50, 0);
     manage_motor_cancel_off();
@@ -4501,12 +4501,12 @@ pub unsafe fn da_ice_ball_c_class_init() -> usize {
     if actor != 0 {
         // inferred: Ghidra drops the r3 argument of this base constructor.
         platform::call1(FUN_80066FC0, actor as u32);
-        platform::write_u32(actor + 0x60, VTABLE_80324770 as u32);
+        RecDaIceBallCClassInitActor::at(actor).set_unk_60(VTABLE_80324770 as u32);
         platform::call1(FUN_80069020, (actor + 0x3F0) as u32);
-        platform::write_u32(actor + 0x40C, VTABLE_80317860 as u32);
-        platform::write_u32(actor + 0x41C, platform::read_u32(R2_5A10_ZERO));
-        platform::write_u32(actor + 0x420, 0);
-        platform::write_u32(actor + 0x424, 0);
+        RecDaIceBallCClassInitActor::at(actor).set_unk_40c(VTABLE_80317860 as u32);
+        RecDaIceBallCClassInitActor::at(actor).set_unk_41c(platform::read_u32(R2_5A10_ZERO));
+        RecDaIceBallCClassInitActor::at(actor).set_unk_420(0);
+        RecDaIceBallCClassInitActor::at(actor).set_unk_424(0);
     }
     actor
 }
@@ -4536,7 +4536,7 @@ pub unsafe fn d_last_actor_c_class_init() -> usize {
     if object != 0 {
         // observed: the fresh object is still in r3 (the constructor's `this`).
         platform::call1(FUN_8006C420, object as u32);
-        platform::write_u32(object + 0x60, VTABLE_803249E0 as u32);
+        RecDLastActorCClassInitObject::at(object).set_unk_60(VTABLE_803249E0 as u32);
     }
     object
 }
@@ -5231,47 +5231,47 @@ pub unsafe fn da_en_hatena_balloon_c_class_init() -> usize {
         // observed: Ghidra prints `FUN_80094E80()` without arguments; the new
         // object is the only candidate receiver.
         platform::call1(FUN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, VT_80323368 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_60(VT_80323368 as u32);
         platform::call1(FUN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_540(0);
         platform::call1(FUN_80169CD0, (object + 0x544) as u32);
         platform::call1(FUN_80169CD0, (object + 0x584) as u32);
         platform::call1(FUN_80168D10, (object + 0x5C4) as u32);
-        platform::write_u32(object + 0x5C4, VTABLE_80303408 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_5c4(VTABLE_80303408 as u32);
         platform::call1(FUN_80168D10, (object + 0x5FC) as u32);
-        platform::write_u32(object + 0x5FC, VTABLE_80303408 as u32);
-        platform::write_u32(object + 0x634, VT_803295D8 as u32);
-        platform::write_u32(object + 0x638, 0);
-        platform::write_u32(object + 0x63C, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_5fc(VTABLE_80303408 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_634(VT_803295D8 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_638(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_63c(0);
         platform::call1(FUN_8016A5E0, (object + 0x640) as u32);
-        platform::write_u32(object + 0x634, VT_80329548 as u32);
-        platform::write_u32(object + 0x65C, 0);
-        platform::write_u32(object + 0x660, VT_803295D8 as u32);
-        platform::write_u32(object + 0x664, 0);
-        platform::write_u32(object + 0x668, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_634(VT_80329548 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_65c(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_660(VT_803295D8 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_664(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_668(0);
         platform::call1(FUN_8016A5E0, (object + 0x66C) as u32);
-        platform::write_u32(object + 0x660, VT_80329548 as u32);
-        platform::write_u32(object + 0x688, 0);
-        platform::write_u32(object + 0x68C, VT_803295D8 as u32);
-        platform::write_u32(object + 0x690, 0);
-        platform::write_u32(object + 0x694, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_660(VT_80329548 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_688(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_68c(VT_803295D8 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_690(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_694(0);
         platform::call1(FUN_8016A5E0, (object + 0x698) as u32);
-        platform::write_u32(object + 0x68C, VT_80329578 as u32);
-        platform::write_u32(object + 0x6B4, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_68c(VT_80329578 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_6b4(0);
         platform::call1(FUN_80169CD0, (object + 0x6B8) as u32);
         platform::call1(FUN_80168D10, (object + 0x6F8) as u32);
-        platform::write_u32(object + 0x6F8, VTABLE_80303408 as u32);
-        platform::write_u32(object + 0x730, VT_803295D8 as u32);
-        platform::write_u32(object + 0x734, 0);
-        platform::write_u32(object + 0x738, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_6f8(VTABLE_80303408 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_730(VT_803295D8 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_734(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_738(0);
         platform::call1(FUN_8016A5E0, (object + 0x73C) as u32);
-        platform::write_u32(object + 0x730, VT_80329548 as u32);
-        platform::write_u32(object + 0x758, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_730(VT_80329548 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_758(0);
         platform::call1(FUN_8016A740, (object + 0x834) as u32);
-        platform::write_u32(object + 0x850, VTABLE_80317860 as u32);
-        platform::write_u32(object + 0x860, platform::read_u32(R2_5D10_ZERO));
-        platform::write_u32(object + 0x864, 0);
-        platform::write_u32(object + 0x868, 0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_850(VTABLE_80317860 as u32);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_860(platform::read_u32(R2_5D10_ZERO));
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_864(0);
+        RecDaEnHatenaBalloonCClassInitObject::at(object).set_unk_868(0);
     }
     // observed: 0x802DCDBC is an empty `blr`, so it only marks the epilogue.
     object // r3: the new actor, or 0 (`mr r3,r27`)
@@ -5658,11 +5658,11 @@ pub(crate) unsafe fn update_state_bit(object: usize, offset: usize, mask: u32, o
 /// high - the two state tests, the store and the single call are literal.
 pub unsafe fn hash_58221_c0_b_6_c1_b8_b4_f(object: usize, request: u32) -> u32 {
     let mut accepted = 0;
-    if platform::read_i32(object + 0x1D0) == 2 && platform::read_i32(object + 0x1D4) == 0 {
+    if RecHash58221C0B6C1B8B4FObject::at(object).unk_1d0() == 2 && RecHash58221C0B6C1B8B4FObject::at(object).unk_1d4() == 0 {
         accepted = 1;
     }
     if accepted != 0 {
-        platform::write_u32(object + 0x1D4, request);
+        RecHash58221C0B6C1B8B4FObject::at(object).set_unk_1d4((request) as i32);
         platform::call0(FUN_80175010);
     }
     accepted
@@ -6501,7 +6501,7 @@ pub unsafe fn hash_b3515_d0_f_72_c66_ccf(object: usize, index: u32, out: usize) 
     let kind = if kind != 0 {
         2usize
     } else {
-        match platform::read_i32(player + 0x1090) {
+        match RecHashB3515D0F72C66CcfPlayer::at(player).unk_1090() {
             3 => 1,
             0 => 0,
             _ => 3,
@@ -7204,84 +7204,84 @@ pub unsafe fn da_ice_c_class_init() -> usize {
     }
     // observed: the fresh object is still in r3 (the base constructor's `this`).
     platform::call1(FUN_80066FC0, object as u32);
-    platform::write_u32(object + 0x60, W94_DATA_80323FD8 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_60(W94_DATA_80323FD8 as u32);
     platform::call1(FUN_80069020, (object + 0x3D0) as u32);
-    platform::write_u32(object + 0x3EC, 0);
+    RecDaIceCClassInitObject::at(object).set_unk_3ec(0);
     platform::call1(FUN_80169CD0, (object + 0x3F0) as u32);
-    platform::write_u32(object + 0x430, 0);
-    platform::write_u32(object + 0x434, VT_803295D8 as u32);
-    platform::write_u32(object + 0x438, 0);
-    platform::write_u32(object + 0x43C, 0);
+    RecDaIceCClassInitObject::at(object).set_unk_430(0);
+    RecDaIceCClassInitObject::at(object).set_unk_434(VT_803295D8 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_438(0);
+    RecDaIceCClassInitObject::at(object).set_unk_43c(0);
     platform::call1(FUN_8016A5E0, (object + 0x440) as u32);
-    platform::write_u32(object + 0x434, VT_80329578 as u32);
-    platform::write_u32(object + 0x45C, 0);
+    RecDaIceCClassInitObject::at(object).set_unk_434(VT_80329578 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_45c(0);
     platform::call1(FUN_8007F7A0, (object + 0x460) as u32);
-    platform::write_u32(object + 0x5DC, 0);
+    RecDaIceCClassInitObject::at(object).set_unk_5dc(0);
     let one = platform::read_u32(R2_5B68_ONE);
-    platform::write_u32(object + 0x608, 0);
-    platform::write_u32(object + 0x60C, 0);
-    platform::write_u32(object + 0x620, 0);
-    platform::write_u32(object + 0x62C, one);
-    platform::write_u32(object + 0x630, one);
-    platform::write_u32(object + 0x634, one);
-    platform::write_u32(object + 0x628, W94_DATA_80324130 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_608(0);
+    RecDaIceCClassInitObject::at(object).set_unk_60c(0);
+    RecDaIceCClassInitObject::at(object).set_unk_620(0);
+    RecDaIceCClassInitObject::at(object).set_unk_62c(one);
+    RecDaIceCClassInitObject::at(object).set_unk_630(one);
+    RecDaIceCClassInitObject::at(object).set_unk_634(one);
+    RecDaIceCClassInitObject::at(object).set_unk_628(W94_DATA_80324130 as u32);
     platform::call1(FUN_802D7AA0, (object + 0x638) as u32);
-    platform::write_u32(object + 0x638, W94_DATA_80308A80 as u32);
-    platform::write_u32(object + 0x750, one);
-    platform::write_u32(object + 0x754, one);
-    platform::write_u32(object + 0x758, one);
-    platform::write_u32(object + 0x74C, W94_DATA_80324120 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_638(W94_DATA_80308A80 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_750(one);
+    RecDaIceCClassInitObject::at(object).set_unk_754(one);
+    RecDaIceCClassInitObject::at(object).set_unk_758(one);
+    RecDaIceCClassInitObject::at(object).set_unk_74c(W94_DATA_80324120 as u32);
     platform::call1(FUN_802D7AA0, (object + 0x75C) as u32);
-    platform::write_u32(object + 0x75C, VTABLE_80329958 as u32);
-    platform::write_u32(object + 0x870, 0);
-    platform::write_u32(object + 0x874, 0);
-    platform::write_u8(object + 0x878, 0);
-    platform::write_u8(object + 0x879, 0);
-    platform::write_u32(object + 0x87C, 0);
-    platform::write_u32(object + 0x880, 0);
-    platform::write_u32(object + 0x888, one);
-    platform::write_u32(object + 0x88C, one);
-    platform::write_u32(object + 0x890, one);
-    platform::write_u32(object + 0x884, W94_DATA_80324110 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_75c(VTABLE_80329958 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_870(0);
+    RecDaIceCClassInitObject::at(object).set_unk_874(0);
+    RecDaIceCClassInitObject::at(object).set_unk_878(0);
+    RecDaIceCClassInitObject::at(object).set_unk_879(0);
+    RecDaIceCClassInitObject::at(object).set_unk_87c(0);
+    RecDaIceCClassInitObject::at(object).set_unk_880(0);
+    RecDaIceCClassInitObject::at(object).set_unk_888(one);
+    RecDaIceCClassInitObject::at(object).set_unk_88c(one);
+    RecDaIceCClassInitObject::at(object).set_unk_890(one);
+    RecDaIceCClassInitObject::at(object).set_unk_884(W94_DATA_80324110 as u32);
     platform::call1(FUN_802D7AA0, (object + 0x894) as u32);
-    platform::write_u32(object + 0x894, W94_DATA_80308A80 as u32);
-    platform::write_u32(object + 0x9AC, one);
-    platform::write_u32(object + 0x9B0, one);
-    platform::write_u32(object + 0x9B4, one);
-    platform::write_u32(object + 0x9A8, W94_DATA_80324100 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_894(W94_DATA_80308A80 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_9ac(one);
+    RecDaIceCClassInitObject::at(object).set_unk_9b0(one);
+    RecDaIceCClassInitObject::at(object).set_unk_9b4(one);
+    RecDaIceCClassInitObject::at(object).set_unk_9a8(W94_DATA_80324100 as u32);
     platform::call1(FUN_802D7AA0, (object + 0x9B8) as u32);
-    platform::write_u32(object + 0x9B8, W94_DATA_80308A80 as u32);
-    platform::write_u32(object + 0xAD0, one);
-    platform::write_u32(object + 0xAD4, one);
-    platform::write_u32(object + 0xAD8, one);
-    platform::write_u32(object + 0xACC, W94_DATA_803240F0 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_9b8(W94_DATA_80308A80 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_ad0(one);
+    RecDaIceCClassInitObject::at(object).set_unk_ad4(one);
+    RecDaIceCClassInitObject::at(object).set_unk_ad8(one);
+    RecDaIceCClassInitObject::at(object).set_unk_acc(W94_DATA_803240F0 as u32);
     platform::call1(FUN_802D7AA0, (object + 0xADC) as u32);
-    platform::write_u32(object + 0xADC, W94_DATA_80308A80 as u32);
-    platform::write_u32(object + 0xBF4, one);
-    platform::write_u32(object + 0xBF8, one);
-    platform::write_u32(object + 0xBFC, one);
-    platform::write_u32(object + 0xBF0, W94_DATA_803240E0 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_adc(W94_DATA_80308A80 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_bf4(one);
+    RecDaIceCClassInitObject::at(object).set_unk_bf8(one);
+    RecDaIceCClassInitObject::at(object).set_unk_bfc(one);
+    RecDaIceCClassInitObject::at(object).set_unk_bf0(W94_DATA_803240E0 as u32);
     platform::call1(FUN_802D7AA0, (object + 0xC00) as u32);
-    platform::write_u32(object + 0xC00, W94_DATA_80308A80 as u32);
-    platform::write_u32(object + 0xD18, one);
-    platform::write_u32(object + 0xD1C, one);
-    platform::write_u32(object + 0xD20, one);
-    platform::write_u32(object + 0xD14, W94_DATA_803240D0 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_c00(W94_DATA_80308A80 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_d18(one);
+    RecDaIceCClassInitObject::at(object).set_unk_d1c(one);
+    RecDaIceCClassInitObject::at(object).set_unk_d20(one);
+    RecDaIceCClassInitObject::at(object).set_unk_d14(W94_DATA_803240D0 as u32);
     platform::call1(FUN_802D7AA0, (object + 0xD24) as u32);
-    platform::write_u32(object + 0xD24, W94_DATA_80308A80 as u32);
-    platform::write_u32(object + 0xE3C, one);
-    platform::write_u32(object + 0xE40, one);
-    platform::write_u32(object + 0xE44, one);
-    platform::write_u32(object + 0xE38, W94_DATA_803240C0 as u32);
-    platform::write_u32(object + 0xE68, object as u32);
-    platform::write_u32(object + 0xE48, (object + 0x628) as u32);
-    platform::write_u32(object + 0xE4C, (object + 0x74C) as u32);
-    platform::write_u32(object + 0xE50, (object + 0x884) as u32);
-    platform::write_u32(object + 0xE54, (object + 0x9A8) as u32);
-    platform::write_u32(object + 0xE58, (object + 0xACC) as u32);
-    platform::write_u32(object + 0xE5C, (object + 0xBF0) as u32);
-    platform::write_u32(object + 0xE60, (object + 0xD14) as u32);
-    platform::write_u32(object + 0xE64, (object + 0xE38) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_d24(W94_DATA_80308A80 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e3c(one);
+    RecDaIceCClassInitObject::at(object).set_unk_e40(one);
+    RecDaIceCClassInitObject::at(object).set_unk_e44(one);
+    RecDaIceCClassInitObject::at(object).set_unk_e38(W94_DATA_803240C0 as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e68(object as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e48((object + 0x628) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e4c((object + 0x74C) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e50((object + 0x884) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e54((object + 0x9A8) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e58((object + 0xACC) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e5c((object + 0xBF0) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e60((object + 0xD14) as u32);
+    RecDaIceCClassInitObject::at(object).set_unk_e64((object + 0xE38) as u32);
     object // r3: the new actor (`mr r3,r31`)
 }
 
@@ -8521,9 +8521,9 @@ pub unsafe fn hash_9055_a381_3_a83830_c(this: usize) -> f64 {
     let body = DBaseActor::at(this);
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
-    let camera_x = read_f32(camera + 0x8FEA8);
+    let camera_x = RecHash9055A3813A83830CCamera::at(camera).unk_8fea8();
     let projected = call_f64_u32_f32(FUN_80082240, body.pos().x() as f64, scene as u32);
-    if (camera_x - projected).abs() < read_f32(scene + 0x40) {
+    if (camera_x - projected).abs() < RecHash9055A3813A83830CScene::at(scene).unk_40() {
         return camera_x as f64;
     }
     call_f64_u32_f32(FUN_80082240, body.pos().x() as f64, scene as u32) as f64
@@ -10485,8 +10485,8 @@ pub unsafe fn const_s_state_id_if_c_base_id_eat_out_d_en_c() -> usize {
 /// # Confidence
 /// high - the bitfield update and the five-argument call are literal.
 pub unsafe fn unnamed_d_hbm_cpp_capture_capture_buffer(object: usize) {
-    let flags = platform::read_u8(object + 0x18);
-    platform::write_u8(object + 0x18, (flags & 0xF0) | 0x30);
+    let flags = RecUnnamedDHbmCppCaptureCaptureBufferObject::at(object).unk_18();
+    RecUnnamedDHbmCppCaptureCaptureBufferObject::at(object).set_unk_18((flags & 0xF0) | 0x30);
     platform::call5(W103_FUN_802C02C0, object as u32, 0, 0, 0, 0xFFFF_FFFF);
 }
 
@@ -10595,8 +10595,8 @@ pub unsafe fn hash_2_f5_f4_d50_88_bc8_fb0(mode: u32) {
 /// conversions are the compiler's unsigned-short-to-double idiom.
 pub unsafe fn unnamed_d_hbm_cpp_draw_capture_buffer_80108f70(object: usize, colour: usize) {
     let inset = read_f32(W103_R2_5E00) as f64;
-    let width = platform::read_u16(object + 4) as u32;
-    let height = platform::read_u16(object + 6) as u32;
+    let width = RecUnnamedDHbmCppDrawCaptureBuffer80108f70Object::at(object).unk_4() as u32;
+    let height = RecUnnamedDHbmCppDrawCaptureBuffer80108f70Object::at(object).unk_6() as u32;
     let right = (zero_extended_to_double(width) - read_f64(W103_R2_5DF8)) as f32 as f64;
     let bottom = (zero_extended_to_double(height) - read_f64(W103_R2_5DF8)) as f32 as f64;
     w103_call_f64x6(
@@ -11107,32 +11107,26 @@ pub unsafe fn hash_7_dfba83_e_b0_f5976_c(object: usize, columns: i32, row: i32) 
         for column in 0..columns {
             let cell = cells + row_offset as usize + offset;
             if remaining == middle {
-                platform::write_u32(cell + 0xC, 1);
-                write_f32(cell + 4, base as f32);
+                RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_c(1);
+                RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_4(base as f32);
             } else if middle < remaining {
-                platform::write_u32(cell + 0xC, 2);
+                RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_c(2);
                 let delta = signed_to_double(remaining - middle, bias) as f32;
-                write_f32(
-                    cell + 4,
-                    (base - (row_step * delta as f64) as f32 as f64) as f32,
-                );
+                RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_4((base - (row_step * delta as f64) as f32 as f64) as f32);
             } else {
-                platform::write_u32(cell + 0xC, 0);
+                RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_c(0);
                 let delta = signed_to_double(middle - remaining, bias) as f32;
-                write_f32(
-                    cell + 4,
-                    (base + (row_step * delta as f64) as f32 as f64) as f32,
-                );
+                RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_4((base + (row_step * delta as f64) as f32 as f64) as f32);
             }
             let x = da_far_bg_get_model_base_pos_x(column_step, object, column, columns);
             write_f32(cell, x as f32);
-            write_f32(cell + 8, sentinel);
+            RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_8(sentinel);
             let step = if remaining == middle {
                 signed_to_double(column, bias)
             } else {
                 signed_to_double(column + 1, bias)
             } as f32;
-            write_f32(cell + 8, read_f32(cell + 8) - inset * step);
+            RecHash7Dfba83EB0F5976CCell::at(cell).set_unk_8(RecHash7Dfba83EB0F5976CCell::at(cell).unk_8() - inset * step);
             offset += 0x10;
         }
         remaining -= 1;
@@ -14947,7 +14941,7 @@ pub(crate) unsafe fn a233_call_f32_f32_u32_u32_u32(
 pub unsafe fn fn_80065cc0(this: usize, emit: usize, scale: f32) {
     let actor = DActor::at(this);
     let x = read_f32(emit);
-    let y = read_f32(emit + 0x04);
+    let y = Rec80065cc0Emit::at(emit).unk_4();
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
     record[0] = x.to_bits();
@@ -15080,7 +15074,7 @@ pub unsafe fn fn_80065dc0(this: usize, emit: usize, scale: f32) {
 pub unsafe fn fn_80065ec0(this: usize, emit: usize, scale: f32) {
     let actor = DActor::at(this);
     let x = read_f32(emit);
-    let y = read_f32(emit + 0x04);
+    let y = Rec80065ec0Emit::at(emit).unk_4();
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
     record[0] = x.to_bits();
@@ -15196,7 +15190,7 @@ pub unsafe fn fn_801508a0(this: usize) {
     }
 
     platform::call1(A233_FN_8004D5C0, this as u32);
-    platform::write_u8(this + 0x1034, act.facing());
+    Rec801508a0This::at(this).set_unk_1034(act.facing());
 
     if platform::call2(FUN_80056CF0, this as u32, 150) != 0
         && platform::call2(FUN_80056CF0, this as u32, 151) != 0
@@ -15248,14 +15242,14 @@ pub unsafe fn fn_801508a0(this: usize) {
     platform::call1(A233_FN_80055EF0, this as u32);
 
     let world = platform::read_u32(SDA_58B0_WORD) as usize;
-    let threshold = read_f32(world + 0x8FE70);
+    let threshold = Rec801508a0World::at(world).unk_8fe70();
     let sum = body.pos().y() + act.visible_offset().y() + act.visible_size().y();
 
     if yoshi.unk_1524() != 0 && sum < threshold {
         platform::call1(FUN_80162510, this as u32);
     } else {
         platform::call2(FUN_80056C70, this as u32, 119);
-        if yoshi.unk_1524() != 0 && platform::read_u8(this + 0xEBD) != 0 {
+        if yoshi.unk_1524() != 0 && Rec801508a0This::at(this).unk_ebd() != 0 {
             let target = platform::call1(FUN_8014E9B0, this as u32);
             if target != 0 {
                 platform::call2(FUN_8005E3B0, target + 0xEA4, 6);
@@ -17718,7 +17712,7 @@ pub unsafe fn fn_80152c20(this: usize, mode: u32) {
 
     let handle = yoshi.unk_1520();
     let target = platform::call1(FUN_80162D00, handle) as usize;
-    if target != 0 && platform::read_u8(target + 0x38C) != 1 {
+    if target != 0 && Rec80152c20Target::at(target).unk_38c() != 1 {
         vcall60_1(target, 0x124, 1);
     }
 }
@@ -24356,7 +24350,7 @@ pub unsafe fn fn_80152fb0(this: usize, param_2: u32) -> u32 {
     let sub = DaPlBase::at(this);
     let target = crate::game::interaction::wm_secondary_target(this) as usize;
     let interface = if target != 0 {
-        platform::read_u32(target + 0xDE8) as usize
+        Rec80152fb0Target::at(target).unk_de8() as usize
     } else {
         0
     };
@@ -24375,9 +24369,9 @@ pub unsafe fn fn_80152fb0(this: usize, param_2: u32) -> u32 {
             );
             let mut id = 90u32;
             if interface != 0 {
-                let model = platform::read_u32(interface + 4) as usize;
-                if platform::read_u8(model + 0x151) <= 1 {
-                    match platform::read_u32(target + 0x1090) {
+                let model = Rec80152fb0Interface::at(interface).unk_4() as usize;
+                if Rec80152fb0Model::at(model).unk_151() <= 1 {
+                    match Rec80152fb0Target::at(target).unk_1090() {
                         4 => {
                             sub.set_unk_3f0(2);
                             id = 93;
@@ -24412,14 +24406,14 @@ pub unsafe fn fn_80152fb0(this: usize, param_2: u32) -> u32 {
             return 0;
         }
         if interface != 0 {
-            let model = platform::read_u32(interface + 4) as usize;
+            let model = Rec80152fb0Interface::at(interface).unk_4() as usize;
             if crate::platform::in_frame(0x8016_90E0, || crate::resource::registry::m3d_fanm_check_frame(
                 read_f32(B240_R2_5598_FIFTY) as f64,
                 model + 0x28,
             )) {
                 crate::game::stage::d_mario_mdl_set_head_id(model, 1);
             }
-            let model = platform::read_u32(interface + 4) as usize;
+            let model = Rec80152fb0Interface::at(interface).unk_4() as usize;
             if crate::platform::in_frame(0x8016_90E0, || crate::resource::registry::m3d_fanm_check_frame(
                 read_f32(B240_R2_5594_130) as f64,
                 model + 0x28,
@@ -24820,7 +24814,7 @@ pub unsafe fn fn_8014c780(this: usize) {
         return;
     }
     if crate::platform::in_frame(0x8005_E7A0, || crate::game::player::d_ac_py_key_button_walk(this + 0xEA4, 0)) != 0
-        && act.facing() != platform::read_u8(this + 0x1034)
+        && act.facing() != Rec8014c780This::at(this).unk_1034()
     {
         let target = crate::game::interaction::wm_secondary_target(this) as usize;
         if target != 0 {
@@ -25015,7 +25009,7 @@ pub unsafe fn fn_8014d4a0(this: usize) {
     let record = sub.unk_14a0() as usize;
     let mut mode = 1u32;
     if record != 0 {
-        mode = platform::read_u32(record + 8);
+        mode = Rec8014d4a0Record::at(record).unk_8();
         if mode == 2 && platform::call1(FUN_8005E740, (this + 0xEA4) as u32) == 0 {
             mode = 0;
         }
@@ -25025,8 +25019,8 @@ pub unsafe fn fn_8014d4a0(this: usize) {
     } else if mode == 1 {
         let _ = platform::call3(FUN_80057E70, this as u32, 241, 0);
     }
-    if record != 0 && read_f32(record + 4) != zero {
-        body.speed().set_y(read_f32(record + 4));
+    if record != 0 && Rec8014d4a0Record::at(record).unk_4() != zero {
+        body.speed().set_y(Rec8014d4a0Record::at(record).unk_4());
     } else {
         crate::platform::in_frame(0x8014_CDD0, || da_yoshi_set_jump_speed(this));
     }
@@ -25614,7 +25608,7 @@ pub unsafe fn fn_8014de00(this: usize) {
     let _ = vcall60_0(this, 0x448);
     crate::platform::in_frame(0x8014_DF60, || da_yoshi_crouch_action_ground(this));
     let controller = yoshi.unk_14d8() as usize;
-    let action = platform::read_u32(controller + 0x154);
+    let action = Rec8014de00Controller::at(controller).unk_154();
     if (action == 21 || action == 120)
         && platform::call1(FUN_80169020, (controller + 0x28) as u32) != 0
     {
@@ -25954,7 +25948,7 @@ pub unsafe fn fn_8014e370(this: usize) {
         }
         1 => {
             crate::platform::in_frame(0x8014_E0E0, || da_yoshi_set_turn_smoke_effect(this));
-            if act.facing() == platform::read_u8(this + 0x1034) {
+            if act.facing() == Rec8014e370This::at(this).unk_1034() {
                 if sub.unk_14a8() == 0 {
                     crate::platform::in_frame(0x8004_D210, || crate::game::player::da_pl_base_fade_out_turn_effect(this));
                     sub.set_unk_14a4(2);
@@ -25974,7 +25968,7 @@ pub unsafe fn fn_8014e370(this: usize) {
         }
         2 => {
             let controller = yoshi.unk_14d8() as usize;
-            if act.facing() != platform::read_u8(this + 0x1034)
+            if act.facing() != Rec8014e370This::at(this).unk_1034()
                 || platform::call1(FUN_80169020, (controller + 0x28) as u32) != 0
             {
                 crate::platform::in_frame(0x8004_8BA0, || crate::game::player::da_pl_base_set_turn_end(this));
@@ -26898,7 +26892,7 @@ pub unsafe fn fn_8014c570(this: usize) -> u32 {
         if crate::platform::in_frame(0x8005_78D0, || crate::game::player::da_pl_base_set_delay_help_jump(this)) != 0 {
             return 1;
         }
-        if platform::read_u32(this + 0x1134) == 0 {
+        if Rec8014c570This::at(this).unk_1134() == 0 {
             let _ = vcall60_2(this, 0x294, B244_STATE_80376C44 as u32, 0);
             return 1;
         }
@@ -26953,13 +26947,13 @@ pub unsafe fn fn_8014c570(this: usize) -> u32 {
 pub unsafe fn fn_8014cc30(this: usize, mode: u32) {
     let yoshi = DaYoshi::at(this);
     let controller = yoshi.unk_14d8() as usize;
-    let flags = platform::read_u32(controller + 0x160);
-    let index = platform::read_u32(controller + 0x158) as i32;
+    let flags = Rec8014cc30Controller::at(controller).unk_160();
+    let index = Rec8014cc30Controller::at(controller).unk_158() as i32;
     if flags & 0x20 != 0 && index != -1 {
         let mut amount = read_f32(B244_R2_5668_ZERO);
         if mode == 1 {
             let record = B244_TBL_80370DA0 + (index as u32 & 0xFF) as usize * 12;
-            amount = read_f32(record + 0x30);
+            amount = Rec8014cc30Record::at(record).unk_30();
             if amount < read_f32(B244_R2_5668_ZERO) {
                 amount = read_f32(B244_R2_5668_ZERO);
             }
@@ -28212,7 +28206,7 @@ pub unsafe fn fn_80151270(this: usize) -> u32 {
         return 1;
     }
     let target = platform::call1(FUN_8014E9B0, this as u32) as usize;
-    (target != 0 && platform::read_u32(target + 0x1078) != 0) as u32
+    (target != 0 && Rec80151270Target::at(target).unk_1078() != 0) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -28498,8 +28492,8 @@ pub unsafe fn fn_8014e570(this: usize, values: usize) -> u32 {
     }
     crate::game::player::da_pl_base_on_status(this, 34);
     sub.set_unk_14b0(read_f32(values));
-    sub.set_unk_14b4(read_f32(values + 4));
-    write_f32(this + 0x14B8, read_f32(values + 8));
+    sub.set_unk_14b4(Rec8014e570Values::at(values).unk_4());
+    Rec8014e570This::at(this).set_unk_14b8(Rec8014e570Values::at(values).unk_8());
     1
 }
 
@@ -28703,7 +28697,7 @@ pub unsafe fn fn_80150e10(this: usize) {
     if yoshi.unk_1524() != 0 {
         let target = platform::call1(FUN_8014E9B0, this as u32) as usize;
         if target != 0 {
-            body.pos().set_z(read_f32(target + 0xB4));
+            body.pos().set_z(Rec80150e10Target::at(target).unk_b4());
         }
         return;
     }
@@ -33386,7 +33380,7 @@ pub unsafe fn fn_80151470(this: usize, a: u32, b: u32) -> u32 {
     } else if b == 17 {
         let _ = vcall60_0(this, 0x108);
     } else {
-        platform::write_u32(target + 0x1074, 0x7F);
+        Rec80151470Target::at(target).set_unk_1074(0x7F);
         let lift = read_f32(B247_R2_55D8_ONE) + read_f32(B247_R2_7838_3628);
         let _ = b246_vcall60_u32x3_f32x2(
             target,
@@ -33825,7 +33819,7 @@ pub unsafe fn fn_80153240(this: usize, object: usize) -> usize {
     if vcall0(object, 0xC) != 0 {
         return 0;
     }
-    platform::write_u32(this + 0xC, object as u32);
+    Rec80153240This::at(this).set_unk_c(object as u32);
     this + 4
 }
 
@@ -33958,7 +33952,7 @@ pub unsafe fn fn_8014b430(this: usize, arg: i32) -> usize {
 pub unsafe fn fn_801532b0(this: usize) -> u32 {
     let fbase = FBase::at(this);
     vcall1(
-        platform::read_u32(this + 8) as usize,
+        Rec801532b0This::at(this).unk_8() as usize,
         0x28,
         fbase.params(),
     )
@@ -33999,7 +33993,7 @@ pub unsafe fn fn_801532b0(this: usize) -> u32 {
 pub unsafe fn fn_801532d0(this: usize) -> u32 {
     let fbase = FBase::at(this);
     vcall1(
-        platform::read_u32(this + 8) as usize,
+        Rec801532d0This::at(this).unk_8() as usize,
         0x2C,
         fbase.params(),
     )
@@ -34041,7 +34035,7 @@ pub unsafe fn fn_801532d0(this: usize) -> u32 {
 pub unsafe fn fn_801532f0(this: usize) -> u32 {
     let fbase = FBase::at(this);
     vcall1(
-        platform::read_u32(this + 8) as usize,
+        Rec801532f0This::at(this).unk_8() as usize,
         0x30,
         fbase.params(),
     )
@@ -35244,12 +35238,12 @@ pub(crate) unsafe fn e268_sound(object: u32, id: u32, x: f32, y: f32) {
 /// # Confidence
 /// high - all four bit fields and both `rlwinm` masks are literal.
 pub unsafe fn fn_8011a570(this: usize) -> u32 {
-    let word = platform::read_u32(this + 0x04);
+    let word = Rec8011a570This::at(this).unk_4();
     let admitted = da_fire_ball_player_is_fire_ball_enable((word & 3) as usize, ((word >> 16) & 3) as i32);
 
     let mode = word & 3;
-    platform::write_u8(this + 0x38D, mode as u8);
-    platform::write_u32(this + 0x554, mode);
+    Rec8011a570This::at(this).set_unk_38d(mode as u8);
+    Rec8011a570This::at(this).set_unk_554(mode);
 
     // observed: `rlwinm r8,r6,2,28,29` = `((word >> 28) & 3) * 4`.
     let index = ((word >> 28) & 3) as usize * 4;
@@ -35258,7 +35252,7 @@ pub unsafe fn fn_8011a570(this: usize) -> u32 {
     let second = platform::read_u32(TBL_80375550 + index) + 1;
     platform::write_u32(TBL_80375550 + index, second);
 
-    platform::write_u32(this + 0x558, 60);
+    Rec8011a570This::at(this).set_unk_558(60);
     admitted as u32
 }
 
@@ -35297,21 +35291,21 @@ pub unsafe fn fn_8011a570(this: usize) -> u32 {
 /// high - the `cror 2,1,2` test is `+0x424 < 2000.0f`, and both fallbacks are
 /// literal.
 pub unsafe fn fn_8011a5f0(this: usize) {
-    let mode = platform::read_u8(this + 0x38F);
+    let mode = Rec8011a5f0This::at(this).unk_38f();
     if mode == 0 {
         // observed: `mr r3,r0` with `r0` the zero mode byte.
-        if e268_terrain_probe(0, read_f32(this + 0xAC), read_f32(this + 0xB0)) != 0 {
-            let height = read_f32(this + 0x424);
+        if e268_terrain_probe(0, Rec8011a5f0This::at(this).unk_ac(), Rec8011a5f0This::at(this).unk_b0()) != 0 {
+            let height = Rec8011a5f0This::at(this).unk_424();
             if height < read_f32(E268_F_5B9C_2000) {
-                write_f32(this + 0xB4, height);
+                Rec8011a5f0This::at(this).set_unk_b4(height);
             } else {
-                write_f32(this + 0xB4, read_f32(E268_F_5B98_NEG1800));
+                Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B98_NEG1800));
             }
         } else {
-            write_f32(this + 0xB4, read_f32(E268_F_5B98_NEG1800));
+            Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B98_NEG1800));
         }
     } else if mode == 1 {
-        write_f32(this + 0xB4, read_f32(E268_F_5B98_NEG1800));
+        Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B98_NEG1800));
     }
 }
 
@@ -35986,7 +35980,7 @@ pub unsafe fn fn_801105e0(this: usize) -> u32 {
     }
     shake_disp_check(this);
     let manager = platform::read_u32(SDA_5770_OBJECT) as usize;
-    if platform::read_u32(manager + 0x15C) != 0 {
+    if Rec801105e0Manager::at(manager).unk_15c() != 0 {
         let component = vcall0(this + 0x394, 0x28) as usize;
         let id = vcall1(component, 0x14, C270_DATA_803751C8 as u32);
         // observed: `neg r0,r3` / `or r0,r0,r3` / `rlwinm. 1,31,31` answers
@@ -36364,7 +36358,7 @@ pub unsafe fn fn_80114340(this: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80110de0(this: usize, event: usize, source: usize) {
     let en_hatena_balloon = DaEnHatenaBalloon::at(this);
     if (en_hatena_balloon.contact_arm_timer() as i32) < 1 && en_hatena_balloon.contact_latched() == 0 {
-        let other = platform::read_u32(event + 4) as usize;
+        let other = Rec80110de0Event::at(event).unk_4() as usize;
         let component = vcall0(other + 0x394, 0x28) as usize;
         let id = vcall1(component, 0x14, DATA_80375248 as u32);
         if id == 0 {
@@ -36420,12 +36414,12 @@ pub unsafe fn fn_80110de0(this: usize, event: usize, source: usize) {
 pub unsafe fn fn_80110ec0(this: usize, event: usize, source: usize) {
     let en_hatena_balloon = DaEnHatenaBalloon::at(this);
     if (en_hatena_balloon.contact_arm_timer() as i32) < 1 && en_hatena_balloon.contact_latched() == 0 {
-        let other = platform::read_u32(event + 4) as usize;
+        let other = Rec80110ec0Event::at(event).unk_4() as usize;
         let component = vcall0(other + 0x394, 0x28) as usize;
         let id = vcall1(component, 0x14, DATA_80375248 as u32);
         if id == 0 {
             let actor = platform::read_u32(source + 4) as usize;
-            if platform::read_u32(actor + 0x1524) != 0 {
+            if Rec80110ec0Actor::at(actor).unk_1524() != 0 {
                 crate::platform::in_frame(0x8011_0CA0, || pl_ys_hit_check(this, actor, other));
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
                 platform::call2(
@@ -36662,13 +36656,13 @@ pub unsafe fn fn_80111660(this: usize, event: usize, source: usize) -> u32 {
     if id == 0 {
         let other = platform::read_u32(source + 4) as usize;
         let scale = read_f32(C270_R2_5CD8);
-        let dx = f32::from_bits(en_hatena_balloon.record_out_x()) - read_f32(other + 0xAC);
-        let dz = f32::from_bits(en_hatena_balloon.record_out_y()) - read_f32(other + 0xB0);
+        let dx = f32::from_bits(en_hatena_balloon.record_out_x()) - Rec80111660Other::at(other).unk_ac();
+        let dz = f32::from_bits(en_hatena_balloon.record_out_y()) - Rec80111660Other::at(other).unk_b0();
         // observed 0x801116E4/0x801116E8: `fmuls f2,f3,f3` / `fmuls f1,f1,f1` -
         // the test is `dx^2 + dz^2 >= 1.44`, not a rescaled sum.
         if dx * dx + dz * dz >= scale {
-            let target = platform::read_u32(event + 4) as usize;
-            if platform::read_u32(target + 0x800) == 0 {
+            let target = Rec80111660Event::at(event).unk_4() as usize;
+            if Rec80111660Target::at(target).unk_800() == 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
                 platform::call2(
                     FUN_8006CED0,
@@ -36684,9 +36678,9 @@ pub unsafe fn fn_80111660(this: usize, event: usize, source: usize) -> u32 {
                     index,
                     position.as_ptr() as usize,
                 ));
-                platform::write_u32(target + 0x7B0, out[0]);
-                platform::write_u32(target + 0x7B4, out[1]);
-                platform::write_u32(target + 0x7B8, out[2]);
+                Rec80111660Target::at(target).set_unk_7b0(out[0]);
+                Rec80111660Target::at(target).set_unk_7b4(out[1]);
+                Rec80111660Target::at(target).set_unk_7b8(out[2]);
             }
         }
     }
@@ -36879,7 +36873,7 @@ pub unsafe fn fn_80111370(this: usize, event: usize, source: usize) -> u32 {
     let en_hatena_balloon = DaEnHatenaBalloon::at(this);
     let body = DBaseActor::at(this);
     let actor = platform::read_u32(source + 4) as usize;
-    let target = platform::read_u32(event + 4) as usize;
+    let target = Rec80111370Event::at(event).unk_4() as usize;
     let component = vcall0(actor + 0x394, 0x28) as usize;
     // observed: `neg`/`or`/`rlwinm. 1,31,31` answers "id != 0"; `beq` lets the
     // body continue only when the descriptor query returns zero.
@@ -36890,13 +36884,13 @@ pub unsafe fn fn_80111370(this: usize, event: usize, source: usize) -> u32 {
     if platform::read_u8(name) as i8 == -1 {
         return 0;
     }
-    if platform::read_u32(target + 0x800) != 0 {
+    if Rec80111370Target::at(target).unk_800() != 0 {
         return 0;
     }
-    if platform::read_u32(target + 0x808) != 0 {
+    if Rec80111370Target::at(target).unk_808() != 0 {
         return 0;
     }
-    platform::write_u32(target + 0x808, 40);
+    Rec80111370Target::at(target).set_unk_808(40);
     if (en_hatena_balloon.contact_arm_timer() as i32) < 1 && en_hatena_balloon.contact_latched() == 0 {
         let mut frame = crate::platform::GuestLocal::new( [0u32; 3]);
         platform::call2(FUN_8006CED0, frame.as_mut_ptr() as u32, actor as u32);
@@ -37068,7 +37062,7 @@ pub unsafe fn fn_80111780(this: usize, event: usize, source: usize) {
     pl_ys_hit_check(
         this,
         platform::read_u32(source + 4) as usize,
-        platform::read_u32(event + 4) as usize,
+        Rec80111780Event::at(event).unk_4() as usize,
     );
 }
 
@@ -37639,7 +37633,7 @@ pub unsafe fn fn_8011bb30(object: usize) -> u32 {
     }
     if ice.unk_60c() == 0 && crate::platform::in_frame(0x8011_CEB0, || da_ice_is_quake_damage(object)) != 0 {
         let state = platform::read_u32(SDA_5678_WORD) as usize;
-        if (platform::read_u32(state + 0x30) & 6) != 0 {
+        if (Rec8011bb30State::at(state).unk_30() & 6) != 0 {
             crate::platform::in_frame(0x8011_D050, || da_ice_quake_damage(object));
             return 0;
         }
@@ -37974,7 +37968,7 @@ pub unsafe fn fn_8011eab0(object: usize) {
 /// literal.
 pub unsafe fn fn_8011bfb0(object: usize, candidate: usize) -> u32 {
     let act = DActor::at(object);
-    if candidate != 0 && (platform::read_u32(candidate + 0xD0) & 0x800) != 0 {
+    if candidate != 0 && (Rec8011bfb0Candidate::at(candidate).unk_d0() & 0x800) != 0 {
         let identity = platform::read_u32(candidate) as usize;
         if platform::call2(B277_FUN_80065FC0, identity as u32, 0) != 0 {
             act.set_unk_34a(0);
@@ -38527,19 +38521,19 @@ pub(crate) const E281_FN_801051C0: usize = 0x8010_51C0;
 /// at `+0x48`/`+0x4C`).
 pub unsafe fn fn_80101110() {
     let manager = platform::read_u32(E281_G_MANAGER_54E0) as usize;
-    if platform::read_i32(manager + 0x2F8) >= 0 {
+    if Rec80101110Manager::at(manager).unk_2f8() >= 0 {
         return;
     }
-    let record = platform::read_u32(manager + 0x1D0) as usize;
+    let record = Rec80101110Manager::at(manager).unk_1d0() as usize;
     let handle = platform::call5(
         E281_FN_801051C0,
         platform::read_u32(E281_G_POOL_5404),
         12,
         E281_ADDR_54E2 as u32,
-        platform::read_u8(record + 0x151) as u32,
-        platform::read_u8(record + 0x152) as u32,
+        Rec80101110Record::at(record).unk_151() as u32,
+        Rec80101110Record::at(record).unk_152() as u32,
     );
-    platform::write_u32(manager + 0x2F8, handle);
+    Rec80101110Manager::at(manager).set_unk_2f8((handle) as i32);
 }
 
 // ===========================================================================
@@ -38690,7 +38684,7 @@ pub(crate) unsafe fn w286_release_layout(layout: usize) -> u32 {
 /// `// inferred:` from the `P_cursor` / `N_cursor` string block at
 /// `0x80322700..0x8032275C`.
 pub unsafe fn fn_8010c200(this: usize) -> u32 {
-    if platform::read_u8(this + 0xD38) != 0 {
+    if Rec8010c200This::at(this).unk_d38() != 0 {
         return 1;
     }
 
@@ -38705,11 +38699,11 @@ pub unsafe fn fn_8010c200(this: usize) -> u32 {
     }
 
     // observed: five unrolled `record_i + 0x1C8` owner stores.
-    platform::write_u32(this + 0x1C8, layout as u32);
-    platform::write_u32(this + 0x42C, layout as u32);
-    platform::write_u32(this + 0x690, layout as u32);
-    platform::write_u32(this + 0x8F4, layout as u32);
-    platform::write_u32(this + 0xB58, layout as u32);
+    Rec8010c200This::at(this).set_unk_1c8(layout as u32);
+    Rec8010c200This::at(this).set_unk_42c(layout as u32);
+    Rec8010c200This::at(this).set_unk_690(layout as u32);
+    Rec8010c200This::at(this).set_unk_8f4(layout as u32);
+    Rec8010c200This::at(this).set_unk_b58(layout as u32);
 
     for index in 0..5usize {
         let record = this + index * 0x264;
@@ -38732,7 +38726,7 @@ pub unsafe fn fn_8010c200(this: usize) -> u32 {
             1,
         );
         let root = platform::call1(W286_FUN_80007220, child as u32);
-        platform::write_u32(record + 0x2DC, root);
+        Rec8010c200Record::at(record).set_unk_2dc(root);
         platform::call4(
             W286_FUN_800C8E40,
             child as u32,
@@ -38748,14 +38742,14 @@ pub unsafe fn fn_8010c200(this: usize) -> u32 {
             5,
         );
 
-        let node = platform::read_u32(record + 0x2DC) as usize;
-        platform::write_u8(node + 0xBB, platform::read_u8(node + 0xBB) & 0xFE);
+        let node = Rec8010c200Record::at(record).unk_2dc() as usize;
+        Rec8010c200Node::at(node).set_unk_bb(Rec8010c200Node::at(node).unk_bb() & 0xFE);
         crate::platform::in_frame(0x8010_C780, || select_cursor_cancel(this, index as u32));
-        platform::write_u8(record + 0x150, if index == 4 { 0x0E } else { 0x93 });
+        Rec8010c200Record::at(record).set_unk_150(if index == 4 { 0x0E } else { 0x93 });
         platform::call2(W286_FUN_800C9380, child as u32, 0);
     }
 
-    platform::write_u8(this + 0xD38, 1);
+    Rec8010c200This::at(this).set_unk_d38(1);
     1
 }
 
@@ -38841,7 +38835,7 @@ pub unsafe fn fn_8010c490(this: usize) -> u32 {
 pub unsafe fn fn_8010c380(this: usize) -> u32 {
     for index in 0..5usize {
         let record = this + index * 0x264;
-        if platform::read_u8(record + 0x304) != 0 {
+        if Rec8010c380Record::at(record).unk_304() != 0 {
             crate::platform::in_frame(0x8010_C510, || select_cursor_pos_set(this, index));
             let child = this + 0x144 + index * 0x264;
             platform::call1(W286_FUN_800C9560, child as u32);
@@ -38998,16 +38992,16 @@ pub unsafe fn fn_8010f4e0(this: usize) -> u32 {
     for index in 0..8usize {
         let record = this + index * 0x98;
         let child = this + 0x144 + index * 0x98;
-        platform::write_u32(record + 0x1C8, layout as u32);
+        Rec8010f4e0Record::at(record).set_unk_1c8(layout as u32);
         let brlyt = platform::read_u32(W286_DATA_80322EB0 + index * 4);
         w286_vcall8_2(child, 0x14, brlyt, 0);
-        platform::write_u8(record + 0x150, 0x99);
+        Rec8010f4e0Record::at(record).set_unk_150(0x99);
         w286_vcall8_0(child, 0x10);
     }
 
     set_lyt(this, 0);
     platform::write_u32(W286_SDA_5398, this as u32);
-    platform::write_u32(this + 0x608, 0);
+    Rec8010f4e0This::at(this).set_unk_608(0);
     1
 }
 
@@ -39093,8 +39087,8 @@ pub unsafe fn fn_8010f730(this: usize) -> u32 {
     let cursor = DAcCursor::at(this);
     if platform::read_u8(W103_SDA_5394) != 0 {
         let selected = cursor.unk_604() as usize;
-        write_f32(selected + 0x88, read_f32(W103_SDA_5390));
-        write_f32(selected + 0x8C, read_f32(W103_SDA_5390 + 4));
+        Rec8010f730Selected::at(selected).set_unk_88(read_f32(W103_SDA_5390));
+        Rec8010f730Selected::at(selected).set_unk_8c(read_f32(W103_SDA_5390 + 4));
         let receiver = cursor.unk_604() as usize;
         w286_vcall8_0(receiver, 0x10);
         platform::call1(
@@ -39207,9 +39201,9 @@ pub unsafe fn fn_8010f860() -> usize {
     let object = platform::call1(FUN_801628C0, 0x5B8) as usize;
     if object != 0 {
         platform::call1(W286_FUN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, W286_VTABLE_80322FA8 as u32);
+        Rec8010f860Object::at(object).set_unk_60(W286_VTABLE_80322FA8 as u32);
         platform::call1(W286_FUN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        Rec8010f860Object::at(object).set_unk_540(0);
         platform::call1(W286_FUN_80169CD0, (object + 0x544) as u32);
     }
     object
@@ -39397,16 +39391,16 @@ pub(crate) const W286_COURSE_INDEX: usize = 0x120E;
 /// `neg`/`or`/`slwi` sign test at `0x8012362C` is the mirror of the
 /// `bc 4,2` skip in [`fn_801235e0`].
 pub unsafe fn fn_80123330(this: usize) -> u32 {
-    let flags = platform::read_u32(this + 0x04);
+    let flags = Rec80123330This::at(this).unk_4();
     let player = (flags & 3) as i32;
-    platform::write_u8(this + 0x38D, player as u8);
+    Rec80123330This::at(this).set_unk_38d(player as u8);
     let kind = ((flags >> 16) & 3) as i32;
     if da_ice_ball_is_ice_ball_enable(player, kind) == 0 {
         crate::platform::in_frame(0x8016_2510, || crate::resource::registry::f_base_delete_request(this));
         return 0;
     }
 
-    platform::write_u32(this + 0x3D0, 60);
+    Rec80123330This::at(this).set_unk_3d0(60);
 
     let slot = player as usize * 4;
     let counter_a = G_80375AA8 + slot;
@@ -39421,26 +39415,26 @@ pub unsafe fn fn_80123330(this: usize) -> u32 {
     );
 
     let lane = ((flags >> 8) & 3) as u8;
-    platform::write_u8(this + 0x38F, lane);
-    platform::write_u8(this + 0x1E8, lane);
-    platform::write_u8(this + 0x2D8, lane);
+    Rec80123330This::at(this).set_unk_38f(lane);
+    Rec80123330This::at(this).set_unk_1e8(lane);
+    Rec80123330This::at(this).set_unk_2d8(lane);
     let other = ((flags >> 12) & 3) as u8;
-    platform::write_u8(this + 0x1E7, other);
-    platform::write_u8(this + 0x2D1, other);
-    platform::write_u8(this + 0x30A, other);
+    Rec80123330This::at(this).set_unk_1e7(other);
+    Rec80123330This::at(this).set_unk_2d1(other);
+    Rec80123330This::at(this).set_unk_30a(other);
 
     let probe_code = crate::platform::in_frame(0x8007_5270, || crate::game::stage::d_bc_check_water(
-        read_f32(this + 0xAC) as f64,
-        read_f32(this + 0xB0) as f64,
+        Rec80123330This::at(this).unk_ac() as f64,
+        Rec80123330This::at(this).unk_b0() as f64,
         lane as u32,
         this + 0x3E0,
     ));
-    platform::write_u32(this + 0x3DC, probe_code as u32);
-    platform::write_u8(this + 0x348, ((flags >> 4) & 1) as u8);
+    Rec80123330This::at(this).set_unk_3dc(probe_code as u32);
+    Rec80123330This::at(this).set_unk_348(((flags >> 4) & 1) as u8);
 
     let mut height = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     if crate::platform::in_frame(0x8012_37F0, || da_ice_ball_check_init_line(this, ((height.as_mut_ptr() as *mut f32)) as usize)) != 0 {
-        write_f32(this + 0xB0, *height + read_f32(R2_5A04_TEN));
+        Rec80123330This::at(this).set_unk_b0(*height + read_f32(R2_5A04_TEN));
     }
 
     if crate::platform::in_frame(0x8012_3740, || da_ice_ball_check_init_vanish(this)) != 0 {
@@ -39453,11 +39447,11 @@ pub unsafe fn fn_80123330(this: usize) -> u32 {
         return 0;
     }
 
-    platform::write_u32(this + 0x120, platform::read_u32(this + 0x120) | 0x80);
-    write_f32(this + 0xD0, read_f32(R2_5A10_ZERO));
-    write_f32(this + 0xD4, read_f32(R2_5A10_ZERO));
-    write_f32(this + 0xD8, read_f32(R2_5A10_ZERO));
-    platform::write_u8(this + 0x36D, 5);
+    Rec80123330This::at(this).set_unk_120(Rec80123330This::at(this).unk_120() | 0x80);
+    Rec80123330This::at(this).set_unk_d0(read_f32(R2_5A10_ZERO));
+    Rec80123330This::at(this).set_unk_d4(read_f32(R2_5A10_ZERO));
+    Rec80123330This::at(this).set_unk_d8(read_f32(R2_5A10_ZERO));
+    Rec80123330This::at(this).set_unk_36d(5);
 
     let info = platform::read_u32(W286_SDA_COURSE_INFO) as usize;
     let table = platform::read_u32(W286_SDA_COURSE_TABLE) as usize;
@@ -39469,33 +39463,33 @@ pub unsafe fn fn_80123330(this: usize) -> u32 {
         0
     };
     let section = crate::resource::course::section4b_entry_at_point(course, this + 0xAC);
-    platform::write_u8(this + 0x349, section);
+    Rec80123330This::at(this).set_unk_349(section);
 
     crate::game::stage::collision_area_set_descriptor(
         this + 0x148,
         this as u32,
         W286_G_802F4D34,
     );
-    platform::write_u8(this + 0x1E8, platform::read_u8(this + 0x38F));
+    Rec80123330This::at(this).set_unk_1e8(Rec80123330This::at(this).unk_38f());
     crate::game::stage::collision_area_register(this + 0x148);
 
     vcall2(this + 0x40C, 0x08, (this + 0x3F0) as u32, 3);
 
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
-    probe[0] = platform::read_u32(this + 0xAC);
-    probe[1] = (read_f32(this + 0xB0) + read_f32(R2_5A04_TEN)).to_bits();
-    probe[2] = platform::read_u32(this + 0xB4);
+    probe[0] = Rec80123330This::at(this).unk_ac().to_bits();
+    probe[1] = (Rec80123330This::at(this).unk_b0() + read_f32(R2_5A04_TEN)).to_bits();
+    probe[2] = Rec80123330This::at(this).unk_b4().to_bits();
     let mut ground = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let found = crate::platform::in_frame(0x8007_5CA0, || crate::game::stage::d_bc_check_tenjou(
         probe.as_ptr() as usize,
         ((ground.as_mut_ptr() as *mut f32)) as usize,
-        platform::read_u8(this + 0x38F) as u32,
+        Rec80123330This::at(this).unk_38f() as u32,
         1,
     ));
     if found != 0 {
         let candidate = *ground - read_f32(W286_F32_SDA2_5A08);
-        if candidate > read_f32(this + 0xB0) {
-            write_f32(this + 0xB0, candidate);
+        if candidate > Rec80123330This::at(this).unk_b0() {
+            Rec80123330This::at(this).set_unk_b0(candidate);
         }
     }
 
@@ -39506,10 +39500,10 @@ pub unsafe fn fn_80123330(this: usize) -> u32 {
         W286_G_802F4D1C as u32,
         W286_G_802F4D28 as u32,
     ));
-    platform::write_u32(this + 0x3D4, 0);
-    write_f32(this + 0x3E4, read_f32(this + 0xAC));
-    write_f32(this + 0x3E8, read_f32(this + 0xB0));
-    write_f32(this + 0x3EC, read_f32(this + 0xB4));
+    Rec80123330This::at(this).set_unk_3d4(0);
+    Rec80123330This::at(this).set_unk_3e4(Rec80123330This::at(this).unk_ac());
+    Rec80123330This::at(this).set_unk_3e8(Rec80123330This::at(this).unk_b0());
+    Rec80123330This::at(this).set_unk_3ec(Rec80123330This::at(this).unk_b4());
     let sound = platform::read_u32(SDA_5920_WORD);
     vcall1(this + 0x394, 0x18, sound.wrapping_add(0x30));
     1
@@ -39550,14 +39544,14 @@ pub unsafe fn fn_80123330(this: usize) -> u32 {
 /// # Confidence
 /// high - the two guards and both decrements are literal.
 pub unsafe fn fn_801236d0(this: usize) -> u32 {
-    let player = platform::read_u8(this + 0x38D) as i8 as i32;
+    let player = Rec801236d0This::at(this).unk_38d() as i8 as i32;
     let slot = player as usize * 4;
     let counter_a = G_80375AA8 + slot;
     let value_a = platform::read_u32(counter_a) as i32;
     if value_a > 0 {
         platform::write_u32(counter_a, (value_a - 1) as u32);
     }
-    if platform::read_u32(this + 0x3D0) != 0 {
+    if Rec801236d0This::at(this).unk_3d0() != 0 {
         let counter_b = G_80375AB8 + slot;
         let value_b = platform::read_u32(counter_b) as i32;
         if value_b > 0 {
@@ -39607,7 +39601,7 @@ pub unsafe fn fn_801236d0(this: usize) -> u32 {
 /// # Confidence
 /// high - every guard, slot offset and event address is literal.
 pub unsafe fn fn_801235e0(this: usize) -> u32 {
-    if platform::read_u32(this + 0x3D4) != 0 {
+    if Rec801235e0This::at(this).unk_3d4() != 0 {
         let target = vcall0(this + 0x394, 0x28) as usize;
         let result = vcall1(target, 0x14, W286_EVENT_80375BD8 as u32);
         if result == 0 {
@@ -40237,7 +40231,7 @@ pub unsafe fn fn_801546c0() -> usize {
         return 0;
     }
     platform::call1(W287_FUN_80077060, object as u32);
-    platform::write_u32(object + 0x60, W287_VTABLE_80327248 as u32);
+    Rec801546c0Object::at(object).set_unk_60(W287_VTABLE_80327248 as u32);
     platform::call1(W287_FUN_800D85D0, (object + 0x90AAC) as u32);
     platform::call1(W287_FUN_80089150, (object + 0x90AC0) as u32);
     platform::call1(W287_FUN_8007E180, (object + 0x90B60) as u32);
@@ -40321,7 +40315,7 @@ pub unsafe fn fn_80154d50(this: usize) -> u32 {
     while index < 3 {
         let record = platform::read_u32(this + 0x90A40 + index as usize * 4) as usize;
         if record != 0 {
-            platform::write_u8(record + 0x36, 1);
+            Rec80154d50Record::at(record).set_unk_36(1);
             let vtable = platform::read_u32(record) as usize;
             let entry = platform::read_u32(vtable + 0x14) as usize;
             platform::call1(entry, record as u32);
@@ -40410,11 +40404,11 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
     let model = bg_gm.unk_90025();
     let player = platform::call1(W287_FUN_8005F900, model as u32) as usize;
     let _current = platform::call1(W287_FUN_8005FD20, player as u32);
-    let player_index = platform::read_u8(info + 0x120E) as usize;
-    let rider = platform::read_u8(info + 0x120F) as u32;
+    let player_index = Rec80154f60Info::at(info).unk_120e() as usize;
+    let rider = Rec80154f60Info::at(info).unk_120f() as u32;
     let mut record_base =
         platform::read_u32(W287_SDA_57E8) as usize + player_index * 0x3B0;
-    if platform::read_u32(record_base + 0x2C) == 0 {
+    if Rec80154f60RecordBase::at(record_base).unk_2c() == 0 {
         record_base = 0;
     }
 
@@ -40441,33 +40435,27 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
 
     platform::call1(W287_FUN_80082180, camera as u32);
     platform::call1(W287_FUN_800821E0, camera as u32);
-    bg_gm.set_unk_8fea8(read_f32(camera + 0x38));
-    bg_gm.set_unk_8feac(read_f32(camera + 0x3C));
-    platform::write_f32(
-        camera + 0x50,
-        read_f32(camera + 0x38) + read_f32(W287_F_HALF) * read_f32(camera + 0x40),
-    );
-    platform::write_f32(
-        camera + 0x54,
-        read_f32(camera + 0x3C) - read_f32(W287_F_HALF) * read_f32(camera + 0x44),
-    );
+    bg_gm.set_unk_8fea8(Rec80154f60Camera::at(camera).unk_38());
+    bg_gm.set_unk_8feac(Rec80154f60Camera::at(camera).unk_3c());
+    Rec80154f60Camera::at(camera).set_unk_50(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * Rec80154f60Camera::at(camera).unk_40());
+    Rec80154f60Camera::at(camera).set_unk_54(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * Rec80154f60Camera::at(camera).unk_44());
 
     // Phase 2: the three zone tests. They only run for player 0 in the
     // "23" scene with the byte trio (1, 23, 0).
-    if platform::read_u8(info + 0x120C) == 1
-        && platform::read_u8(info + 0x120D) == 23
-        && platform::read_u8(info + 0x120E) == 0
+    if Rec80154f60Info::at(info).unk_120c() == 1
+        && Rec80154f60Info::at(info).unk_120d() == 23
+        && Rec80154f60Info::at(info).unk_120e() == 0
     {
         let rect = [
-            read_f32(player + 0x152C),
-            read_f32(player + 0x1530),
-            read_f32(player + 0x1534),
+            Rec80154f60Player::at(player).unk_152c(),
+            Rec80154f60Player::at(player).unk_1530(),
+            Rec80154f60Player::at(player).unk_1534(),
         ];
         let _ = rect;
 
         match read_i16(this + 0x90BE0) {
             0 => {
-                let x = read_f32(camera + 0x38);
+                let x = Rec80154f60Camera::at(camera).unk_38();
                 if x >= read_f32(W287_F_2290) && x <= read_f32(W287_F_2300) {
                     let mask = w287_zone(this, bg_gm.unk_90038(), read_f32(W287_F_NEG350));
                     if mask != 0 {
@@ -40495,7 +40483,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                 }
             }
             1 => {
-                let x = read_f32(camera + 0x38);
+                let x = Rec80154f60Camera::at(camera).unk_38();
                 if x >= read_f32(W287_F_3790) && x <= read_f32(W287_F_3800) {
                     let mask = w287_zone(this, read_f32(W287_F_NEG440), bg_gm.unk_9003c());
                     if mask != 0 {
@@ -40523,7 +40511,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                 }
             }
             2 => {
-                let x = read_f32(camera + 0x38);
+                let x = Rec80154f60Camera::at(camera).unk_38();
                 if x >= read_f32(W287_F_5420) && x <= read_f32(W287_F_5430) {
                     let mask = w287_zone(this, read_f32(W287_F_NEG350), read_f32(W287_F_NEG420));
                     if mask != 0 {
@@ -40555,11 +40543,11 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
 
         // Phase 3a: keep +0x909C8 clear while the camera is inside the box
         // enlarged by 50.
-        let x = read_f32(camera + 0x38);
+        let x = Rec80154f60Camera::at(camera).unk_38();
         let limit = w287_f32_1(W287_FUN_800789A0, this as u32);
         // observed 0x80155434: `bc 4,1` skips when GT is false, so the body runs for x > limit.
         if x > limit {
-            let x = read_f32(camera + 0x38);
+            let x = Rec80154f60Camera::at(camera).unk_38();
             let limit = w287_f32_1(W287_FUN_800789A0, this as u32);
             // observed 0x80155450: `bc 4,0` skips when LT is false -> strict `< limit+50`.
             if x < limit + read_f32(W287_F_50) {
@@ -40586,7 +40574,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
 
     // Phase 4: collection bookkeeping for the live player object.
     if player != 0 {
-        let rider_kind = platform::read_u8(player + 0x349) as u32;
+        let rider_kind = Rec80154f60Player::at(player).unk_349() as u32;
         // observed 0x80155608: `bc 4,0` skips when LT is false -> runs when < 0.
         if bg_gm.unk_90098() < read_f32(W287_F_ZERO) {
             bg_gm.set_unk_900fe(platform::call2(W287_FUN_8008E530, record_base as u32, rider_kind) as u8);
@@ -40620,7 +40608,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                         // to the two mask words tested against the u64 in r3:r4.
                         let masks = platform::read_u32(W287_SDA_5608) as usize;
                         if (((mask >> 32) as u32 & platform::read_u32(masks))
-                            | (mask as u32 & platform::read_u32(masks + 4)))
+                            | (mask as u32 & Rec80154f60Masks::at(masks).unk_4()))
                             != 0
                         {
                             bg_gm.set_unk_90020(index as u8);
@@ -40663,15 +40651,15 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                             // clear the active record's mask (`r29`, not this record).
                             let masks = platform::read_u32(W287_SDA_5608) as usize;
                             let word0 = platform::read_u32(masks);
-                            let word1 = platform::read_u32(masks + 4);
+                            let word1 = Rec80154f60Masks::at(masks).unk_4();
                             if (((mask >> 32) as u32 & word0) | (mask as u32 & word1)) != 0 {
-                                platform::write_u32(masks + 4, word1 | mask as u32);
+                                Rec80154f60Masks::at(masks).set_unk_4(word1 | mask as u32);
                                 platform::write_u32(masks, word0 | (mask >> 32) as u32);
-                                let active_slot = (platform::read_u8(active + 0x12) as u32).wrapping_sub(1);
+                                let active_slot = (Rec80154f60Active::at(active).unk_12() as u32).wrapping_sub(1);
                                 let selected = query(0, 1, active_slot);
                                 let word0b = platform::read_u32(masks);
-                                let word1b = platform::read_u32(masks + 4);
-                                platform::write_u32(masks + 4, word1b & !(selected as u32));
+                                let word1b = Rec80154f60Masks::at(masks).unk_4();
+                                Rec80154f60Masks::at(masks).set_unk_4(word1b & !(selected as u32));
                                 platform::write_u32(masks, word0b & !((selected >> 32) as u32));
                                 bg_gm.set_unk_90020(index as u8);
                                 bg_gm.set_unk_90101(platform::read_u8(record + 0x0C));
@@ -40707,7 +40695,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
     }
 
     let mode = platform::read_u32(W287_SDA_56C0) as usize;
-    if platform::read_u8(mode + 0x18) == 0 {
+    if Rec80154f60Mode::at(mode).unk_18() == 0 {
         if bg_gm.unk_90024() == 0 {
             bg_gm.set_unk_8fe9c(read_f32(W287_F_ZERO));
             platform::call1(W287_FUN_80079710, this as u32);
@@ -40715,9 +40703,9 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
             bg_gm.set_unk_90025(pick);
             let object = platform::call1(W287_FUN_8005F900, pick as u32) as usize;
             let mut position = crate::platform::GuestLocal::new( [
-                read_f32(object + 0x152C),
-                read_f32(object + 0x1530),
-                read_f32(object + 0x1534),
+                Rec80154f60Object::at(object).unk_152c(),
+                Rec80154f60Object::at(object).unk_1530(),
+                Rec80154f60Object::at(object).unk_1534(),
             ]);
             let _ = platform::call3(
                 W287_FUN_8007A6C0,
@@ -40744,7 +40732,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
 
     // Phase 6a: early-out and the interpolated slide box.
     let scene = platform::read_u32(W287_SDA_58B0) as usize;
-    if platform::read_u8(scene + 0x909CA) != 0 {
+    if Rec80154f60Scene::at(scene).unk_909ca() != 0 {
         return 1;
     }
 
@@ -40782,22 +40770,22 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
         changed = 1;
     }
 
-    if platform::read_u8(info + 0x120E) == 0
+    if Rec80154f60Info::at(info).unk_120e() == 0
         && platform::read_u32(W287_SDA_5478) == 1
     {
-        let record = platform::read_u32(record_base + 0x0C) as usize;
-        if platform::read_u8(info + 0x1211) == platform::read_u8(record + 0x10) {
+        let record = Rec80154f60RecordBase::at(record_base).unk_c() as usize;
+        if Rec80154f60Info::at(info).unk_1211() == platform::read_u8(record + 0x10) {
             let state = bg_gm.unk_90114();
             let not_ten = state.wrapping_sub(10) >= 5;
             let not_seventeen = state.wrapping_sub(17) >= 6;
             if not_ten && not_seventeen {
-                let script = platform::read_u8(info + 0x120C);
+                let script = Rec80154f60Info::at(info).unk_120c();
                 let scene_byte = platform::read_u8(0x8031_5B9D);
-                let skip_a = script == 2 && platform::read_u8(info + 0x120D) == 4;
-                let skip_b = script == 0 && platform::read_u8(info + 0x120D) == 41;
+                let skip_a = script == 2 && Rec80154f60Info::at(info).unk_120d() == 4;
+                let skip_b = script == 0 && Rec80154f60Info::at(info).unk_120d() == 41;
                 let skip_c = script == 7
-                    && platform::read_u8(info + 0x120D) == 23
-                    && platform::read_u8(info + 0x120E) == 3;
+                    && Rec80154f60Info::at(info).unk_120d() == 23
+                    && Rec80154f60Info::at(info).unk_120e() == 3;
                 let small = scene_byte.wrapping_add(0xE0) < 2;
                 if !skip_a
                     && !skip_b
@@ -40809,7 +40797,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                     if bg_gm.unk_900c6() != 0 {
                         bg_gm.set_unk_90114(0);
                     } else if platform::read_u8(W287_SDA_5464) != 0
-                        && platform::read_i32(gate + 0xAF4) < 0
+                        && Rec80154f60Gate::at(gate).unk_af4() < 0
                     {
                         bg_gm.set_unk_90114(8);
                         changed = 1;
@@ -40828,16 +40816,16 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
     let mut overlay = crate::platform::GuestLocal::new( bg_gm.unk_90110());
     let mut anim = bg_gm.unk_90118() as u32;
     let cur_y = bg_gm.unk_9003c();
-    let obj_y = read_f32(mode_object + 0x38);
-    let obj_x = read_f32(mode_object + 0x34);
+    let obj_y = Rec80154f60ModeObject::at(mode_object).unk_38();
+    let obj_x = Rec80154f60ModeObject::at(mode_object).unk_34();
     let f25 = dy + bg_gm.unk_9003c();
-    let target_x = read_f32(mode_object + 0x30);
+    let target_x = Rec80154f60ModeObject::at(mode_object).unk_30();
     let stored_x = bg_gm.unk_90038();
     let _ = (cur_y, obj_y, obj_x, target_x, stored_x, f25);
 
     match anim {
         0 => {
-            if (platform::read_u32(mode_object + 0x10) & 1) != 0 {
+            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 1) != 0 {
                 bg_gm.set_unk_90120(base_x - dy);
                 bg_gm.set_unk_90117(1);
                 bg_gm.set_unk_9011c(base_y + read_f32(W287_F_HALF) * dx);
@@ -40870,7 +40858,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
             bg_gm.set_unk_90120(*out_b);
             bg_gm.set_unk_90114(6);
             changed = 1;
-            if (platform::read_u32(mode_object + 0x10) & 2) != 0 {
+            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 2) != 0 {
                 platform::write_u32(W287_SDA_5368, 40);
                 anim += 1;
             }
@@ -40908,7 +40896,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
             bg_gm.set_unk_9011c(*out_a);
             bg_gm.set_unk_90120(*out_b);
             bg_gm.set_unk_90114(5);
-            if (platform::read_u32(mode_object + 0x10) & 4) != 0 {
+            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 4) != 0 {
                 bg_gm.set_unk_90114(7);
                 anim += 1;
                 *overlay = read_f32(W287_F_ZERO);
@@ -40949,7 +40937,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
             bg_gm.set_unk_90120(*out_b);
             bg_gm.set_unk_90114(5);
             changed = 1;
-            if (platform::read_u32(mode_object + 0x10) & 8) != 0 {
+            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 8) != 0 {
                 bg_gm.set_unk_90114(7);
                 anim += 1;
                 *overlay = read_f32(W287_F_ZERO);
@@ -41048,29 +41036,29 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                     (out_b.as_mut_ptr() as *mut f32) as u32,
                 ) == 1
                 {
-                    let flags = platform::read_u16(record + 0x40);
+                    let flags = Rec80154f60Record::at(record).unk_40();
                     if (flags & 0x10) != 0 {
                         if left_seen == 0 {
-                            let hit = -read_f32(record + 0x10);
+                            let hit = -Rec80154f60Record::at(record).unk_10();
                             left_hit_x = hit;
                             let probe = (flags & 0x100) == 0 || *out_a > hit;
                             if probe && base_x < hit {
-                                left_bound_x = -read_f32(record + 0x08);
+                                left_bound_x = -Rec80154f60Record::at(record).unk_8();
                                 left_seen = 1;
                             }
                         }
                     } else if right_seen == 0 {
-                        let raw = -read_f32(record + 0x14);
+                        let raw = -Rec80154f60Record::at(record).unk_14();
                         let hit = raw + dy;
                         right_hit_x = hit;
                         let probe = (flags & 0x200) == 0 || *out_b < raw;
                         if probe && base_x > hit {
-                            right_bound_x = -read_f32(record + 0x0C);
+                            right_bound_x = -Rec80154f60Record::at(record).unk_c();
                             right_seen = 1;
                         }
                     }
                 }
-                if read_f32(record + 0x18) != read_f32(W287_F_ZERO) {
+                if Rec80154f60Record::at(record).unk_18() != read_f32(W287_F_ZERO) {
                     let mut out_c = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                     let mut out_d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                     if platform::call4(
@@ -41081,24 +41069,24 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
                         (out_d.as_mut_ptr() as *mut f32) as u32,
                     ) == 1
                     {
-                        let flags = platform::read_u16(record + 0x40);
+                        let flags = Rec80154f60Record::at(record).unk_40();
                         if (flags & 0x40) != 0 {
                             if left2_seen == 0 {
-                                let hit = read_f32(record + 0x28);
+                                let hit = Rec80154f60Record::at(record).unk_28();
                                 left_hit_y = hit;
                                 let probe = (flags & 0x100) == 0 || *out_c < hit;
                                 if probe && base_y > hit {
-                                    left_bound_y = read_f32(record + 0x20);
+                                    left_bound_y = Rec80154f60Record::at(record).unk_20();
                                     left2_seen = 1;
                                 }
                             }
                         } else if right2_seen == 0 {
-                            let raw = read_f32(record + 0x2C);
+                            let raw = Rec80154f60Record::at(record).unk_2c();
                             let hit = raw - dx - read_f32(W287_F_32);
                             right_hit_y = hit;
                             let probe = (flags & 0x200) == 0 || *out_d > raw;
                             if probe && base_y < hit {
-                                right_bound_y = read_f32(record + 0x24);
+                                right_bound_y = Rec80154f60Record::at(record).unk_24();
                                 right2_seen = 1;
                             }
                         }
@@ -41117,7 +41105,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
         bg_gm.unk_90058()
     });
     let frame = bg_gm.unk_90bd8();
-    let cam_z = read_f32(camera + 0x3C);
+    let cam_z = Rec80154f60Camera::at(camera).unk_3c();
     if *x_value >= left_bound_x && left_hit_x >= cam_z {
         *x_value = left_bound_x;
     } else {
@@ -41245,7 +41233,7 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
     bg_gm.set_unk_90034(l0 + ease * (l1 - l0));
 
     // Phase 6j: clamp the camera box and publish the frame transform.
-    if platform::read_u8(mode + 0x18) == 0 {
+    if Rec80154f60Mode::at(mode).unk_18() == 0 {
         let limit_y = w287_f32_1(W287_FUN_80078A70, this as u32);
         let span = w287_f32_1(W287_FUN_80078C10, this as u32) - dx;
         let x = bg_gm.unk_9003c();
@@ -41264,21 +41252,21 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
             }
         }
     }
-    platform::write_f32(camera + 0x60, base_y);
-    platform::write_f32(camera + 0x64, base_x);
-    if read_f32(camera + 0x58) != read_f32(W287_F_SENTINEL) {
-        base_y = read_f32(camera + 0x58);
+    Rec80154f60Camera::at(camera).set_unk_60(base_y);
+    Rec80154f60Camera::at(camera).set_unk_64(base_x);
+    if Rec80154f60Camera::at(camera).unk_58() != read_f32(W287_F_SENTINEL) {
+        base_y = Rec80154f60Camera::at(camera).unk_58();
     }
-    if read_f32(camera + 0x5C) != read_f32(W287_F_SENTINEL) {
-        base_x = read_f32(camera + 0x5C);
+    if Rec80154f60Camera::at(camera).unk_5c() != read_f32(W287_F_SENTINEL) {
+        base_x = Rec80154f60Camera::at(camera).unk_5c();
     }
-    platform::write_f32(camera + 0x38, base_y + read_f32(camera + 0x78));
-    platform::write_f32(camera + 0x3C, base_x + read_f32(camera + 0x7C));
+    Rec80154f60Camera::at(camera).set_unk_38(base_y + Rec80154f60Camera::at(camera).unk_78());
+    Rec80154f60Camera::at(camera).set_unk_3c(base_x + Rec80154f60Camera::at(camera).unk_7c());
     bg_gm.set_unk_90bd4(_current);
-    platform::write_f32(camera + 0x40, dx);
-    platform::write_f32(camera + 0x44, dy);
-    platform::write_f32(camera + 0x48, read_f32(camera + 0x38) + read_f32(W287_F_HALF) * dx);
-    platform::write_f32(camera + 0x4C, read_f32(camera + 0x3C) - read_f32(W287_F_HALF) * dy);
+    Rec80154f60Camera::at(camera).set_unk_40(dx);
+    Rec80154f60Camera::at(camera).set_unk_44(dy);
+    Rec80154f60Camera::at(camera).set_unk_48(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * dx);
+    Rec80154f60Camera::at(camera).set_unk_4c(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * dy);
 
     // Phase 6k: the layout refresh trio.
     if (platform::read_u8(W287_SDA_5986) & 0x0F) != 0 {
@@ -41875,14 +41863,14 @@ pub unsafe fn fn_8010cb40(this: usize) -> u32 {
     for group in 0..3usize {
         for index in 0..10usize {
             let record = this + 0x148 + (group * 10 + index) * 0x224;
-            platform::write_f32(record + 0x1C4, x);
-            platform::write_f32(record + 0x1C8, y);
+            Rec8010cb40Record::at(record).set_unk_1c4(x);
+            Rec8010cb40Record::at(record).set_unk_1c8(y);
         }
     }
     for index in 0..4usize {
         let record = this + 0x4180 + index * 0x224;
-        platform::write_f32(record + 0x1C4, x);
-        platform::write_f32(record + 0x1C8, y);
+        Rec8010cb40Record::at(record).set_unk_1c4(x);
+        Rec8010cb40Record::at(record).set_unk_1c8(y);
     }
 
     small_score_manager.set_unk_4a10(0);
@@ -42074,18 +42062,18 @@ pub unsafe fn fn_8010cd70(this: usize) -> u32 {
 /// high - the mask, the offsets, the constant and the dispatch are literal; the
 /// style role is `// inferred:` from the name table read by `model_set_8010fb50`.
 pub unsafe fn fn_8010f8d0(this: usize) -> u32 {
-    let style = platform::read_u32(this + 4) & 0xF;
-    platform::write_u32(this + 0x5B4, style);
+    let style = Rec8010f8d0This::at(this).unk_4() & 0xF;
+    Rec8010f8d0This::at(this).set_unk_5b4(style);
     crate::platform::in_frame(0x8010_FB50, || model_set_8010fb50(this));
 
     let extent = platform::read_f32(W288_R2_5D08);
-    platform::write_u8(this + 0x36D, 2);
-    platform::write_f32(this + 0xDC, extent);
-    platform::write_f32(this + 0xE0, extent);
-    platform::write_f32(this + 0xE4, extent);
+    Rec8010f8d0This::at(this).set_unk_36d(2);
+    Rec8010f8d0This::at(this).set_unk_dc(extent);
+    Rec8010f8d0This::at(this).set_unk_e0(extent);
+    Rec8010f8d0This::at(this).set_unk_e4(extent);
 
     let half = platform::read_u16(W288_SDA_5800 + 2);
-    platform::write_u16(this + 0x102, half);
+    Rec8010f8d0This::at(this).set_unk_102(half);
 
     a288_vcall60_2(
         this,
@@ -43080,7 +43068,7 @@ pub unsafe fn fn_8010f3f0() -> usize {
     let object = platform::call1(FUN_801628C0, 0x60C) as usize;
     if object != 0 {
         platform::call1(FUN_8006C420, object as u32);
-        platform::write_u32(object + 0x60, W293_VTABLE_80322EF0 as u32);
+        Rec8010f3f0Object::at(object).set_unk_60(W293_VTABLE_80322EF0 as u32);
         platform::call1(W92_FUN_80006AA0, (object + 0x70) as u32);
         platform::call5(
             FUN_802DC9A0,
@@ -43136,8 +43124,8 @@ pub unsafe fn fn_8010f3f0() -> usize {
 /// stage query are literal; the "piece records" reading is `// inferred:`
 /// from the shared `+0x3D4` five-element array.
 pub unsafe fn fn_80124e80(this: usize) -> u32 {
-    let state = platform::read_u32(this + 4) & 0xF;
-    platform::write_u8(this + 0x392, state as u8);
+    let state = Rec80124e80This::at(this).unk_4() & 0xF;
+    Rec80124e80This::at(this).set_unk_392(state as u8);
     if state >= 8 {
         return 2;
     }
@@ -43146,9 +43134,9 @@ pub unsafe fn fn_80124e80(this: usize) -> u32 {
     vcall2(this + 0x4D0, 0x08, (this + 0x444) as u32, 2);
     vcall2(this + 0x4EC, 0x08, (this + 0x40C) as u32, 4);
     vcall2(this + 0x460, 0x08, (this + 0x428) as u32, 0);
-    platform::write_u8(this + 0x38E, 0);
+    Rec80124e80This::at(this).set_unk_38e(0);
     if platform::call3(W106_FUN_80081BE0, 3, 3, 2) != 0 {
-        platform::write_u8(this + 0x50C, 1);
+        Rec80124e80This::at(this).set_unk_50c(1);
     }
     1
 }
@@ -43192,7 +43180,7 @@ pub unsafe fn fn_80124f80(this: usize) -> u32 {
     platform::call2(W293_FUN_800CCA70, (this + 0x460) as u32, enabled as u32);
     crate::platform::in_frame(0x8012_5450, || da_mask_calculate(this));
     let flag = (platform::read_u8(W100_SDA_5986_INPUT) & 0x02) != 0;
-    platform::write_u8(this + 0x3D0, flag as u8);
+    Rec80124f80This::at(this).set_unk_3d0(flag as u8);
     1
 }
 
@@ -43233,11 +43221,11 @@ pub unsafe fn fn_80125000(this: usize) -> u32 {
     if crate::platform::in_frame(0x8012_5D20, || da_mask_is_draw_mask(this)) == 0 {
         return 1;
     }
-    if read_f32(this + 0x3AC).abs() <= read_f32(W91_R2_599C_EPS) {
+    if Rec80125000This::at(this).unk_3ac().abs() <= read_f32(W91_R2_599C_EPS) {
         crate::platform::in_frame(0x8012_50D0, || da_mask_draw_cave_mask(this));
     }
-    if read_f32(this + 0x3B4).abs() <= read_f32(W91_R2_599C_EPS)
-        || read_f32(this + 0x3B8).abs() <= read_f32(W91_R2_599C_EPS)
+    if Rec80125000This::at(this).unk_3b4().abs() <= read_f32(W91_R2_599C_EPS)
+        || Rec80125000This::at(this).unk_3b8().abs() <= read_f32(W91_R2_599C_EPS)
     {
         crate::platform::in_frame(0x8012_5140, || da_mask_draw_dark_mask(this));
     }

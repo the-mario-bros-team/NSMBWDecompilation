@@ -1,0 +1,11 @@
+{
+  "name": "Rec807bffa0Area",
+  "fields": [
+    {
+      "offset": 13216,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_33a0"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Rec8078dac0Player",
+  "fields": [
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394"
+    }
+  ]
+}

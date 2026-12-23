@@ -1,0 +1,11 @@
+{
+  "name": "Rec8075ea40Manager",
+  "fields": [
+    {
+      "offset": 356,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_164"
+    }
+  ]
+}

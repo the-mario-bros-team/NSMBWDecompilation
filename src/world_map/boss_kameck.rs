@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DWmDemoActor, DaWmBossKameck, Rec8078a8f0P};
 use super::engine::*;
-use crate::game::layouts::{DWmDemoActor, DaWmBossKameck};
 
 /// `"kameck"`
 const STR_KAMECK: usize = 0x8081_9704;
@@ -152,12 +152,12 @@ pub unsafe fn fn_8078a8f0(this: usize) {
     let hit_root = abi_call2!(RES_MDL_GET_RES_NODE, (node.as_ptr() as *const u32) as u32, crate::platform::rel(STR_WAND_MODEL_ROOT));
     if hit_root != 0 {
         let p = hit_root as usize;
-        platform::write_u32(p + 0x14, platform::read_u32(p + 0x14) & !0x100);
+        Rec8078a8f0P::at(p).set_unk_14(Rec8078a8f0P::at(p).unk_14() & !0x100);
     }
     let hit_model = abi_call2!(RES_MDL_GET_RES_NODE, (node.as_ptr() as *const u32) as u32, crate::platform::rel(STR_WAND_MODEL));
     if hit_model != 0 {
         let p = hit_model as usize;
-        platform::write_u32(p + 0x14, platform::read_u32(p + 0x14) & !0x100);
+        Rec8078a8f0P::at(p).set_unk_14(Rec8078a8f0P::at(p).unk_14() & !0x100);
     }
 
     // 8. The two map models.

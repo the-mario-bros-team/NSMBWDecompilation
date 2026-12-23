@@ -1,0 +1,11 @@
+{
+  "name": "Rec80111660Event",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ]
+}

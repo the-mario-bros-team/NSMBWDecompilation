@@ -1,0 +1,23 @@
+{
+  "name": "RecDWorldSelectExecuteStateOnStageWaitPane",
+  "fields": [
+    {
+      "offset": 644,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_284"
+    },
+    {
+      "offset": 664,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_298"
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2a0"
+    }
+  ]
+}

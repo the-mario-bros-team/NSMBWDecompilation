@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase, Rec80791ce0Actor, RecDaWmKoopaCastleCtorObject};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase};
 
 /// `"cobKoopaCastle"`
 const STR_COBKOOPACASTLE: usize = 0x8081_AF58;
@@ -53,15 +53,15 @@ const STR_KOOPA0: usize = 0x8081_AF68;
 pub unsafe fn da_wm_koopa_castle_ctor(object: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, object);
-    platform::write_u32(object + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x8081_AF70));
+    RecDaWmKoopaCastleCtorObject::at(object).set_unk_184(0xFFFF_FFFF);
+    RecDaWmKoopaCastleCtorObject::at(object).set_unk_60(crate::platform::rel(0x8081_AF70));
     // unknown: 0x80069020 initialises the +0x18C animation holder.
     abi_call1!(D_HEAP_ALLOCATOR_CT, object + 0x18C);
-    platform::write_u32(object + 0x1A8, 0);
+    RecDaWmKoopaCastleCtorObject::at(object).set_unk_1a8(0);
     // unknown: 0x8016A2F0 initialises the +0x1AC animation object.
     abi_call1!(SMDL_CT, object + 0x1AC);
     abi_call5!(CONSTRUCT_ARRAY, object + 0x1B8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
-    platform::write_u8(object + 0x284, 0);
+    RecDaWmKoopaCastleCtorObject::at(object).set_unk_284(0);
     object
 }
 
@@ -462,6 +462,6 @@ pub unsafe fn fn_80791ce0() -> u8 {
     if actor == 0 {
         0
     } else {
-        platform::read_u8(actor as usize + 0x284)
+        Rec80791ce0Actor::at(actor as usize).unk_284()
     }
 }

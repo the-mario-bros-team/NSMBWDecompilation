@@ -1,0 +1,17 @@
+{
+  "name": "Rec80101110Manager",
+  "fields": [
+    {
+      "offset": 464,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1d0"
+    },
+    {
+      "offset": 760,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2f8"
+    }
+  ]
+}

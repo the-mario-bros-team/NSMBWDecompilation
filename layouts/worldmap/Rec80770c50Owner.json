@@ -1,0 +1,17 @@
+{
+  "name": "Rec80770c50Owner",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 292,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_124"
+    }
+  ]
+}

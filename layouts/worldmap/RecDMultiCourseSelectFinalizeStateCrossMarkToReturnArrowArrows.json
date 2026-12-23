@@ -1,0 +1,17 @@
+{
+  "name": "RecDMultiCourseSelectFinalizeStateCrossMarkToReturnArrowArrows",
+  "fields": [
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_258"
+    },
+    {
+      "offset": 640,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_280"
+    }
+  ]
+}

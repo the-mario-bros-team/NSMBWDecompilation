@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DWorldSelect, WorldSelectUnk20c, WorldSelectUnk268, WorldSelectUnk26c, WorldSelectUnk26cUnk208, WorldSelectUnk26cUnk220, WorldSelectUnk26cUnk224, WorldSelectUnk270, WorldSelectUnk274, WorldSelectUnk278};
+use crate::game::layouts::{DWorldSelect, Rec807bb9f0Pane, Rec807bba40Pane, Rec807bbc30Pane, RecDWorldSelectExecuteStateIsLandSizeDownEntry, RecDWorldSelectExecuteStateIslandMovePane, RecDWorldSelectExecuteStateIslandMoveRecord, RecDWorldSelectExecuteStateOnStageWaitPane, RecDWorldSelectExecuteStateOnStageWaitReference, RecDWorldSelectExecuteStateSelectExpandSub, RecDWorldSelectExecuteStateSelectRecord, RecDWorldSelectGetIslandMoveAngleFirst, RecDWorldSelectGetIslandMoveAngleSecond, RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane, RecDWorldSelectInitializeStateIsLandSizeDownPane, RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected, WorldSelectUnk20c, WorldSelectUnk268, WorldSelectUnk26c, WorldSelectUnk26cUnk208, WorldSelectUnk26cUnk220, WorldSelectUnk26cUnk224, WorldSelectUnk270, WorldSelectUnk274, WorldSelectUnk278};
 use super::engine::*;
 
 /// `"worldSelectMap/worldSelectMap.arc"`
@@ -367,7 +367,7 @@ pub unsafe fn fn_807bb9f0(value: f32, screen: usize) {
     while index < count {
         let pane = platform::read_u32(slot) as usize;
         slot += 4;
-        platform::write_u16(pane + 0x2C6, value as i32 as u16);
+        Rec807bb9f0Pane::at(pane).set_unk_2c6(value as i32 as u16);
         index += 1;
     }
 }
@@ -405,7 +405,7 @@ pub unsafe fn fn_807bbc30(screen: usize, flag: u8) {
     let mut index = 0;
     while index < count + 1 {
         let pane = platform::read_u32(slot) as usize;
-        platform::write_u8(pane + 0x275, flag);
+        Rec807bbc30Pane::at(pane).set_unk_275(flag);
         // the export shows no arguments for 0x80766F20; r3 holds the pane.
         platform::call1(crate::platform::rel(0x8076_6F20), pane as u32);
         slot += 4;
@@ -543,10 +543,10 @@ pub unsafe fn d_world_select_initialize_state_open_anime_end_wait(screen: usize)
     let selection = select.unk_27c();
     let selected = platform::read_u32(screen + selection as usize * 4 + 0x248) as usize;
     if select.unk_2b7() == 0 {
-        platform::write_u32(selected + 0x2A0, platform::read_u32(crate::platform::rel(0x807D_0A14)));
+        RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected::at(selected).set_unk_2a0(platform::read_u32(crate::platform::rel(0x807D_0A14)));
     }
     if selection != 8 {
-        platform::write_u8(selected + 0x277, 1);
+        RecDWorldSelectInitializeStateOpenAnimeEndWaitSelected::at(selected).set_unk_277(1);
     }
     select.set_unk_2a0((0) as i32);
 }
@@ -622,7 +622,7 @@ pub unsafe fn d_world_select_initialize_state_is_land_size_down(screen: usize) {
     ];
     for slot in PANE_SLOTS {
         let pane = platform::read_u32(screen + slot) as usize;
-        platform::write_u8(pane + 0x277, 0);
+        RecDWorldSelectInitializeStateIsLandSizeDownPane::at(pane).set_unk_277(0);
     }
 }
 
@@ -869,7 +869,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
     }
     let pad_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
-    let pad_word = platform::read_u32(record + 0x1C);
+    let pad_word = RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c();
     if pad_word & 0x2000 != 0 {
         abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 122, 1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x1D0) as u32);
@@ -898,7 +898,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
     // Hold toggle (pad bit 3, mode 0) recomputes the pad word from memory.
     let pad_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
-    let pad_word = platform::read_u32(record + 0x1C);
+    let pad_word = RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c();
     if pad_word & 8 != 0 {
         if abi_call3!(crate::platform::rel(0x807B_B8D0), this, pending, 0) != 0 {
             write_hold_bit(this);
@@ -912,7 +912,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
     // Hold toggle, mode 1 (pad bit 2).
     let pad_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
-    if platform::read_u32(record + 0x1C) & 4 != 0
+    if RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c() & 4 != 0
         && abi_call3!(crate::platform::rel(0x807B_B8D0), this, pending, 1) != 0
     {
         write_hold_bit(this);
@@ -955,16 +955,16 @@ pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
     let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
     let entry = platform::read_u32(this + 0x248 + entry_offset) as usize;
-    let value = platform::read_f32(entry + 0x2A0) - 0.2;
+    let value = RecDWorldSelectExecuteStateIsLandSizeDownEntry::at(entry).unk_2a0() - 0.2;
     // observed: `fcmpo` + `cror 2,0,2` + `bne` runs the block only when
     // `value <= 1.0`, so an unordered value takes the store path.
     if !(value <= 1.0) {
-        platform::write_f32(entry + 0x2A0, value);
+        RecDWorldSelectExecuteStateIsLandSizeDownEntry::at(entry).set_unk_2a0(value);
         return;
     }
 
     if select.unk_2b6() != 0 {
-        platform::write_f32(entry + 0x2A0, 1.0);
+        RecDWorldSelectExecuteStateIsLandSizeDownEntry::at(entry).set_unk_2a0(1.0);
         let next = select.unk_280() as u32;
         select.set_unk_27c((next) as i32);
         let holder = select.unk_26c() as usize;
@@ -984,7 +984,7 @@ pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
     let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
     let entry = platform::read_u32(this + 0x248 + entry_offset) as usize;
-    platform::write_f32(entry + 0x2A0, 1.0);
+    RecDWorldSelectExecuteStateIsLandSizeDownEntry::at(entry).set_unk_2a0(1.0);
 }
 
 /// Runs one frame of `dWorldSelect_c::StateID_OnStageWait`.
@@ -1066,7 +1066,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     // float comes from the clamped pane's `+0x294` and is taken before the loop.
     let raw_sel = select.unk_27c() as u32;
     let reference = platform::read_u32(screen + 0x248 + sel as usize * 4) as usize;
-    let ref_pos = platform::read_f32(reference + 0x294);
+    let ref_pos = RecDWorldSelectExecuteStateOnStageWaitReference::at(reference).unk_294();
     let count = select.unk_294() + 1;
     for i in 0..count {
         let pane = platform::read_u32(screen + 0x248 + i as usize * 4) as usize;
@@ -1080,9 +1080,9 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
             // `bit31((-b) | b)` is 1 exactly when the unlock byte is non-zero.
             2 + (platform::read_u8(screen + 0x2A8 + i as usize) != 0) as u32
         };
-        platform::write_u32(pane + 0x284, state);
-        platform::write_f32(pane + 0x298, ref_pos);
-        platform::write_f32(pane + 0x2A0, platform::read_f32(crate::platform::rel(0x807D_0A10)));
+        RecDWorldSelectExecuteStateOnStageWaitPane::at(pane).set_unk_284(state);
+        RecDWorldSelectExecuteStateOnStageWaitPane::at(pane).set_unk_298(ref_pos);
+        RecDWorldSelectExecuteStateOnStageWaitPane::at(pane).set_unk_2a0(platform::read_f32(crate::platform::rel(0x807D_0A10)));
     }
 
     // 6. tail.
@@ -1212,13 +1212,13 @@ pub unsafe fn fn_807bba40(this: usize) {
             position.as_mut_ptr() as u32,
             input.as_ptr() as u32
         );
-        platform::write_u32(pane + 0xAC, position[0]);
-        platform::write_u32(pane + 0xB0, position[1]);
-        platform::write_u32(pane + 0xB4, position[2]);
-        platform::write_f32(pane + 0x2C0, scale);
-        platform::write_f32(pane + 0x244, platform::read_f32(crate::platform::rel(0x807D_0A00)));
-        platform::write_f32(pane + 0x248, platform::read_f32(crate::platform::rel(0x807D_0A04)));
-        platform::write_f32(pane + 0x24C, platform::read_f32(crate::platform::rel(0x807D_0A00)));
+        Rec807bba40Pane::at(pane).set_unk_ac(position[0]);
+        Rec807bba40Pane::at(pane).set_unk_b0(position[1]);
+        Rec807bba40Pane::at(pane).set_unk_b4(position[2]);
+        Rec807bba40Pane::at(pane).set_unk_2c0(scale);
+        Rec807bba40Pane::at(pane).set_unk_244(platform::read_f32(crate::platform::rel(0x807D_0A00)));
+        Rec807bba40Pane::at(pane).set_unk_248(platform::read_f32(crate::platform::rel(0x807D_0A04)));
+        Rec807bba40Pane::at(pane).set_unk_24c(platform::read_f32(crate::platform::rel(0x807D_0A00)));
 
         index += 1;
     }
@@ -1275,9 +1275,9 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
     let mut index = 0;
     while index < count {
         let pane = platform::read_u32(this + 0x248 + index as usize * 4) as usize;
-        let angle = platform::read_u16(pane + 0x2C6) as i16;
+        let angle = RecDWorldSelectExecuteStateIslandMovePane::at(pane).unk_2c6() as i16;
         let delta = select.unk_2a6() as i16;
-        platform::write_u16(pane + 0x2C6, angle.wrapping_add(delta) as u16);
+        RecDWorldSelectExecuteStateIslandMovePane::at(pane).set_unk_2c6(angle.wrapping_add(delta) as u16);
         index += 1;
     }
 
@@ -1321,7 +1321,7 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
         let pads = platform::read_u32(0x8042_9F50) as usize;
         let slot = platform::read_u32(0x8042_A464) as usize;
         let record = platform::read_u32(pads + slot * 4 + 4) as usize;
-        let pad_word = platform::read_u32(record + 0x14);
+        let pad_word = RecDWorldSelectExecuteStateIslandMoveRecord::at(record).unk_14();
         let confirmed = if select.unk_2b4() == 0 {
             pad_word & 8 != 0
         } else {
@@ -1364,8 +1364,8 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
 pub unsafe fn d_world_select_get_island_move_angle(screen: usize) -> f32 {
     let first = ptr_at(screen + 0x248);
     let second = ptr_at(screen + 0x24C);
-    let a = platform::read_u16(first + 0x2C4) as i16;
-    let b = platform::read_u16(second + 0x2C4) as i16;
+    let a = RecDWorldSelectGetIslandMoveAngleFirst::at(first).unk_2c4() as i16;
+    let b = RecDWorldSelectGetIslandMoveAngleSecond::at(second).unk_2c4() as i16;
     // observed: `xoris`/`0x4330` ladder is a plain signed int -> f32 conversion.
     a as f32 - b as f32
 }
@@ -1409,7 +1409,7 @@ pub unsafe fn d_world_select_execute_state_select_expand(this: usize) {
 
     let index = (select.unk_27c() as u32) as usize;
     let sub = platform::read_u32(this + 0x248 + index * 4) as usize;
-    let mut value = platform::read_f32(sub + 0x2A0) + step;
+    let mut value = RecDWorldSelectExecuteStateSelectExpandSub::at(sub).unk_2a0() + step;
     if limit <= value {
         let vtable = select.unk_20c() as usize;
     let vtable_obj = WorldSelectUnk20c::at(vtable);
@@ -1420,7 +1420,7 @@ pub unsafe fn d_world_select_execute_state_select_expand(this: usize) {
         );
         value = limit;
     }
-    platform::write_f32(sub + 0x2A0, value);
+    RecDWorldSelectExecuteStateSelectExpandSub::at(sub).set_unk_2a0(value);
 }
 
 /// Steps the world-select cursor to the next unlocked pane.
@@ -1554,7 +1554,7 @@ pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usiz
     let count = select.unk_294() + 1;
     for index in 0..count {
         let pane = platform::read_u32(this + index as usize * 4 + 0x248) as usize;
-        platform::write_u32(pane + 0x26C, if index == selected { 3 } else { 2 });
+        RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane::at(pane).set_unk_26c(if index == selected { 3 } else { 2 });
     }
 
     select.set_unk_29c(60);
@@ -1568,8 +1568,8 @@ pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usiz
     };
 
     let pane = platform::read_u32(this + selected as usize * 4 + 0x248) as usize;
-    platform::write_f32(pane + 0x2B0, speed);
-    platform::write_f32(pane + 0x2A8, speed / 25.0);
+    RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane::at(pane).set_unk_2b0(speed);
+    RecDWorldSelectInitializeStateDecisionAnimeEndWaitPane::at(pane).set_unk_2a8(speed / 25.0);
 }
 
 

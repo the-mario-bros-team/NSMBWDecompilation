@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, Rec80769040Entry, Rec80769290Entry, Rec807694b0Candidate, Rec807698a0Record, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
 use super::engine::*;
 
 /// `"killer"`
@@ -419,7 +419,7 @@ pub unsafe fn fn_80769040(actor: usize) {
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
         let entry = fn_80769600(actor);
-        let countdown = platform::read_f32(entry + 0x14);
+        let countdown = Rec80769040Entry::at(entry).unk_14();
         killer_bullet.set_unk_1b0(1);
         killer_bullet.set_unk_1b8(countdown as i32);
         if killer_bullet.unk_1e4() >= 0 {
@@ -560,7 +560,7 @@ pub unsafe fn fn_80769290(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let entry = fn_80769600(actor);
-    body.set_forward_speed(f32::from_bits(platform::read_u32(entry + 0xC)));
+    body.set_forward_speed(f32::from_bits(Rec80769290Entry::at(entry).unk_c()));
 
     let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
     body.scale().set_x(f32::from_bits(colour));
@@ -617,7 +617,7 @@ pub unsafe fn fn_807694b0(actor: usize) -> u32 {
         if candidate == 0 {
             return 0;
         }
-        if platform::read_u32(candidate as usize + 4) & 0xFF == wanted {
+        if Rec807694b0Candidate::at(candidate as usize).unk_4() & 0xFF == wanted {
             return candidate;
         }
         candidate = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x275, candidate);
@@ -971,9 +971,9 @@ pub unsafe fn fn_807698a0(actor: usize, record: usize) -> u32 {
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_F03C));
     let corner_x = platform::read_f32(record);
-    let corner_z = platform::read_f32(record + 8);
-    let center_x = (corner_x + platform::read_f32(record + 12)) * scale;
-    let center_z = (corner_z + platform::read_f32(record + 20)) * scale;
+    let corner_z = Rec807698a0Record::at(record).unk_8();
+    let center_x = (corner_x + Rec807698a0Record::at(record).unk_c()) * scale;
+    let center_z = (corner_z + Rec807698a0Record::at(record).unk_14()) * scale;
     let tolerance_x = platform::read_f32(crate::platform::rel(0x8081_6030)) * scale + (center_x - corner_x).abs();
     let tolerance_z = platform::read_f32(crate::platform::rel(0x8081_6034)) * scale + (center_z - corner_z).abs();
 

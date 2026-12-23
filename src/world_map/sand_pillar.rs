@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmSandPillar, FBase, Rec80778a50Owner};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmSandPillar, FBase};
 
 /// `"cobSandpillar"`
 const STR_COBSANDPILLAR: usize = 0x8081_7830;
@@ -1178,7 +1178,7 @@ pub unsafe fn fn_80779380(state: usize, free: i32) -> usize {
 /// versus `li r3,0`) are all explicit in the raw words.
 pub unsafe fn fn_80778a50(owner: usize, item: usize) -> usize {
     if vmethod0(item, 0xC) == 0 {
-        platform::write_u32(owner + 0xC, item as u32);
+        Rec80778a50Owner::at(owner).set_unk_c(item as u32);
         owner + 4
     } else {
         0

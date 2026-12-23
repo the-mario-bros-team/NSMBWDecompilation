@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DInfo, DWmActor, DWmDemoActor, DaWmPeachCastle};
+use crate::game::layouts::{DBaseActor, DInfo, DWmActor, DWmDemoActor, DaWmPeachCastle, RecDaWmPeachCastleCreateModelRecord};
 use super::engine::*;
 
 /// `"cobPeachCastle"`
@@ -239,7 +239,7 @@ pub unsafe fn da_wm_peach_castle_create_model(this: usize) {
             peach_castle.heap_allocator_addr(),
             0
         );
-        platform::write_u8(record + 0x34, platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
+        RecDaWmPeachCastleCreateModelRecord::at(record).set_unk_34(platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4E0)),

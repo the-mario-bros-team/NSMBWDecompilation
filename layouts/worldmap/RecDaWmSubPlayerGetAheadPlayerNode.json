@@ -1,0 +1,17 @@
+{
+  "name": "RecDaWmSubPlayerGetAheadPlayerNode",
+  "fields": [
+    {
+      "offset": 292,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_124"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_188"
+    }
+  ]
+}
