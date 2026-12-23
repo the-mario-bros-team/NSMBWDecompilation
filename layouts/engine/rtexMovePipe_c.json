@@ -1,0 +1,29 @@
+{
+  "name": "rtexMovePipe_c",
+  "base": null,
+  "size": 60,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 32,
+      "type": "u8[32]",
+      "name": "tex_obj",
+      "note": "0x802C7B70 in create"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "segments",
+      "note": "pointer to 8-byte records whose first f32 is a length, 0x8000e030"
+    },
+    {
+      "offset": 56,
+      "size": 1,
+      "type": "u8",
+      "name": "segment_count",
+      "note": "zeroed by 0x8000e840, read by 0x8000e030"
+    }
+  ]
+}

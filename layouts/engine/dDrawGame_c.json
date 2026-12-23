@@ -1,0 +1,104 @@
+{
+  "name": "dDrawGame_c",
+  "base": null,
+  "size": 596,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 112,
+      "size": 408,
+      "type": "u8[408]",
+      "name": "layout",
+      "note": "embedded d2d::Multi_c"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "layout_vtable",
+      "note": "vtable of the embedded layout, +0x14 builds the .brlyt"
+    },
+    {
+      "offset": 520,
+      "size": 4,
+      "type": "u32",
+      "name": "state_mgr_vtable",
+      "note": "embedded state manager"
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "state_check_vtable"
+    },
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "u32",
+      "name": "state_factory_vtable"
+    },
+    {
+      "offset": 532,
+      "size": 4,
+      "type": "u32",
+      "name": "state_method_vtable"
+    },
+    {
+      "offset": 536,
+      "size": 4,
+      "type": "u32",
+      "name": "state_owner"
+    },
+    {
+      "offset": 540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_21c"
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "root_pane"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u8[4]",
+      "name": "unk_248"
+    },
+    {
+      "offset": 588,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_24c"
+    },
+    {
+      "offset": 589,
+      "size": 1,
+      "type": "u8",
+      "name": "exit_done",
+      "note": "set by 0x806124f0"
+    },
+    {
+      "offset": 590,
+      "size": 1,
+      "type": "u8",
+      "name": "visible",
+      "note": "cleared by 0x806124f0"
+    },
+    {
+      "offset": 592,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_250",
+      "note": "cleared by 0x80612460"
+    }
+  ]
+}

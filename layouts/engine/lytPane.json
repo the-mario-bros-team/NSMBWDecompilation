@@ -1,0 +1,36 @@
+{
+  "name": "lytPane",
+  "base": null,
+  "size": 188,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "first_child",
+      "note": "head of the child list; each link is the child pane + 4"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "width",
+      "note": "pane size; setMessage 0x800C9B50 shrinks the text to it"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "height",
+      "note": "pane size"
+    },
+    {
+      "offset": 187,
+      "size": 1,
+      "type": "u8",
+      "name": "flags_bb",
+      "note": "nw4r::lyt::Pane flag byte; bit 0 set by 0x806123a0"
+    }
+  ]
+}

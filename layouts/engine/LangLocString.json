@@ -1,0 +1,9 @@
+{
+  "name": "LangLocString",
+  "base": null,
+  "size": 180,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 180, "type": "u32[45]", "name": "names", "note": "string pointers stored by 0x80107ad0" }
+  ]
+}

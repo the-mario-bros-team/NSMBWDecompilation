@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DDvdLoader, MDvdToMainRam};
 use crate::game::stage::*;
 
 
@@ -50,11 +51,12 @@ pub unsafe fn ddyl_global_init(priority: u32, heap_a: u32, heap_b: u32) {
 /// # Confidence
 /// high - vtable and four field stores are explicit.
 pub unsafe fn ddyl_slot_construct(this: usize) -> usize {
-    write_u32(this, DDYL_SLOT_VTABLE as u32);
-    write_u32(this + 8, 0);
-    write_u32(this + 4, 0xffff_ffff);
-    write_u32(this + 0xc, 0);
-    write_u32(this + 0x10, 0);
+    let loader = DDvdLoader::at(this);
+    write_u32(this + DDvdLoader::OFFSET_VPTR, DDYL_SLOT_VTABLE as u32);
+    loader.set_command(0);
+    loader.set_file_size(0xffff_ffff);
+    loader.set_heap(0);
+    loader.set_data(0);
     this
 }
 
@@ -121,33 +123,34 @@ pub unsafe fn ddyl_slot_delete(this: usize, size: i32) -> usize {
 /// medium - the field moves are observed; the callback's two arguments are
 /// inferred from the unchanged `r4`/`r5`.
 pub unsafe fn ddyl_slot_acquire(this: usize, name: u32, arg3: u32, heap: u32) -> u32 {
-    let mut value = read_u32(this + 0x10);
+    let loader = DDvdLoader::at(this);
+    let mut value = loader.data();
     if value == 0 {
-        if read_u32(this + 8) == 0 {
-            write_u32(this + 4, 0xffff_ffff);
+        if loader.command() == 0 {
+            loader.set_file_size(0xffff_ffff);
             let heap = if heap == 0 {
                 call0_ret(DDYL_DEFAULT_LOADER)
             } else {
                 heap
             };
-            write_u32(this + 0xc, heap);
+            loader.set_heap(heap);
             let handle = platform::call3(DDYL_LOADER_CREATE, name, arg3, heap);
-            write_u32(this + 8, handle);
+            loader.set_command(handle);
         }
-        let handle = read_u32(this + 8) as usize;
-        if handle == 0 || read_u8(handle + 8) == 0 {
+        let handle = loader.command() as usize;
+        if handle == 0 || MDvdToMainRam::at(handle).done() == 0 {
             value = 0;
         } else {
-            write_u32(this + 0x10, read_u32(handle + 0x10));
-            write_u32(this + 4, read_u32(handle + 0x14));
-            write_u32(handle + 0x10, 0);
-            platform::call1(DDYL_LOADER_RELEASE, read_u32(this + 8));
-            write_u32(this + 8, 0);
+            loader.set_data(MDvdToMainRam::at(handle).data());
+            loader.set_file_size(MDvdToMainRam::at(handle).file_size());
+            MDvdToMainRam::at(handle).set_data(0);
+            platform::call1(DDYL_LOADER_RELEASE, loader.command());
+            loader.set_command(0);
             let callback = read_u32(G_DDYL_CALLBACK);
             if callback != 0 {
-                platform::call2(callback as usize, name, read_u32(this + 0xc));
+                platform::call2(callback as usize, name, loader.heap());
             }
-            value = read_u32(this + 0x10);
+            value = loader.data();
         }
     }
     value
@@ -176,11 +179,12 @@ pub unsafe fn ddyl_slot_acquire(this: usize, name: u32, arg3: u32, heap: u32) ->
 /// # Confidence
 /// high - the three stores and the boolean return are explicit.
 pub unsafe fn ddyl_slot_poll(this: usize) -> u32 {
+    let loader = DDvdLoader::at(this);
     let ok = ddyl_slot_release_if_loaded(this);
     if ok != 0 {
-        write_u32(this + 0x10, 0);
-        write_u32(this + 0xc, 0);
-        write_u32(this + 4, 0xffff_ffff);
+        loader.set_data(0);
+        loader.set_heap(0);
+        loader.set_file_size(0xffff_ffff);
     }
     if ok != 0 {
         1
@@ -213,14 +217,15 @@ pub unsafe fn ddyl_slot_poll(this: usize) -> u32 {
 /// # Confidence
 /// high - the virtual call and the stores are explicit.
 pub unsafe fn ddyl_slot_poll_release(this: usize) -> u32 {
+    let loader = DDvdLoader::at(this);
     let ok = ddyl_slot_release_if_loaded(this);
     if ok != 0 {
-        let vtable = read_u32(this) as usize;
+        let vtable = read_u32(this + DDvdLoader::OFFSET_VPTR) as usize;
         let slot = read_u32(vtable + 0xc) as usize;
         platform::call1(slot, this as u32);
-        write_u32(this + 0x10, 0);
-        write_u32(this + 0xc, 0);
-        write_u32(this + 4, 0xffff_ffff);
+        loader.set_data(0);
+        loader.set_heap(0);
+        loader.set_file_size(0xffff_ffff);
     }
     if ok != 0 {
         1
@@ -252,12 +257,13 @@ pub unsafe fn ddyl_slot_poll_release(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the acquire call and the virtual call are explicit.
 pub unsafe fn ddyl_slot_release_if_loaded(this: usize) -> u32 {
-    if read_u32(this + 8) != 0 {
+    let loader = DDvdLoader::at(this);
+    if loader.command() != 0 {
         let value = ddyl_slot_acquire(this, 0, 0, 0);
         if value == 0 {
             return 0;
         }
-        let vtable = read_u32(this) as usize;
+        let vtable = read_u32(this + DDvdLoader::OFFSET_VPTR) as usize;
         let slot = read_u32(vtable + 0xc) as usize;
         platform::call1(slot, this as u32);
     }

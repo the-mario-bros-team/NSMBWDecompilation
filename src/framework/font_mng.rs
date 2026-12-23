@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DFontMng;
 use crate::game::stage::*;
 
 
@@ -50,16 +51,17 @@ pub unsafe fn fn_800b11d0(this: usize) -> usize {
     );
     platform::call5(
         0x802D_C9A0,
-        (this + 0x70) as u32,
+        DFontMng::at(this).loaders_addr(),
         0x8008_F140,
         0x8008_F170,
         0x14,
         4,
     );
-    write_u32(this + 0xC0, 0);
-    write_u32(this + 0xC4, 0);
-    write_u32(this + 0xC8, 0);
-    write_u32(this + 0xCC, 0);
+    let font_data = DFontMng::at(this).font_data_addr() as usize;
+    write_u32(font_data, 0);
+    write_u32(font_data + 4, 0);
+    write_u32(font_data + 8, 0);
+    write_u32(font_data + 0xC, 0);
     this
 }
 
@@ -93,7 +95,7 @@ pub unsafe fn fn_800b11d0(this: usize) -> usize {
 /// high - both container calls and the release guard are literal.
 pub unsafe fn fn_800b1250(this: usize, release: i32) -> usize {
     if this != 0 {
-        platform::call4(0x802D_CA98, (this + 0x70) as u32, 0x8008_F170, 0x14, 4);
+        platform::call4(0x802D_CA98, DFontMng::at(this).loaders_addr(), 0x8008_F170, 0x14, 4);
         platform::call4(0x802D_CA98, this as u32, 0x8022_C340, 0x1C, 4);
         if release > 0 {
             platform::call1(0x802B_9280, this as u32);
@@ -207,7 +209,7 @@ pub unsafe fn fn_800b1330(param_1: u32) -> u32 {
     let mut slot = 0usize;
     while slot < 4 {
         let record = W50_FONT_RECORDS + slot * 0x1C;
-        let handle_slot = W50_FONT_RECORDS + slot * 4 + 0xC0;
+        let handle_slot = W50_FONT_RECORDS + DFontMng::OFFSET_FONT_DATA + slot * 4;
         if read_u32(handle_slot) == 0 {
             let font = read_u32(W50_FONT_NAMES + slot * 4);
             if font != 0 {

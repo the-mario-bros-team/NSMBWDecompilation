@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::FunctionChain;
 use crate::game::task::*;
 
 
@@ -34,7 +35,8 @@ use crate::game::task::*;
 /// # Confidence
 /// high - the three stores are the whole body.
 pub unsafe fn task_list_init(header: usize, table: u32, count: u16) {
-    platform::write_u32(header, table);
-    platform::write_u16(header + 4, count);
-    platform::write_u16(header + 6, 0);
+    let chain = FunctionChain::at(header);
+    chain.set_functions(table);
+    chain.set_count(count);
+    chain.set_index(0);
 }

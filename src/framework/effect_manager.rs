@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DInfo, GXRenderModeObj};
 use crate::game::stage::*;
 
 
@@ -72,7 +73,7 @@ pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
             0x8016_9290,
             W31_EFFECT_DRAW_OBJECT as u32,
             heap as u32,
-            read_u16(screen + 4) as u32,
+            GXRenderModeObj::at(screen).fb_width() as u32,
             (f32::from_bits(low) as i32 as u32) & 0xFFFF,
             4,
             0,
@@ -112,8 +113,8 @@ pub unsafe fn stage_effect_grid_reset(first: u32, second: u32) {
     let mut descriptor = crate::platform::GuestLocal::new( [0u8;
  8]);
     descriptor[0] = 4;
-    write_u16(descriptor.as_mut_ptr() as usize + 2, read_u16(screen + 4) >> 1);
-    write_u16(descriptor.as_mut_ptr() as usize + 4, read_u16(screen + 6) >> 1);
+    write_u16(descriptor.as_mut_ptr() as usize + 2, GXRenderModeObj::at(screen).fb_width() >> 1);
+    write_u16(descriptor.as_mut_ptr() as usize + 4, GXRenderModeObj::at(screen).efb_height() >> 1);
     platform::call3(
         0x802D_9670,
         read_u32(W31_G_EFFECT_MANAGER),
@@ -585,7 +586,7 @@ pub unsafe fn fn_80093a50() {
         matrix.as_ptr() as u32,
         2,
     );
-    if read_u8(read_u32(W105_G_5704) as usize + 0x394) == 0 {
+    if DInfo::at(read_u32(W105_G_5704) as usize).unk_394() == 0 {
         let mut target = crate::platform::GuestLocal::new( *origin);
         let matrix = crate::platform::GuestLocal::new( w105_effect_matrix(&colours));
         call2_f64_3u32(
@@ -611,7 +612,7 @@ pub unsafe fn fn_80093a50() {
         );
         slot += 1;
     }
-    if read_u8(read_u32(W105_G_5704) as usize + 0x394) == 0 {
+    if DInfo::at(read_u32(W105_G_5704) as usize).unk_394() == 0 {
         let mut target = crate::platform::GuestLocal::new( *origin);
         let matrix = crate::platform::GuestLocal::new( w105_effect_matrix(&colours));
         call2_f64_3u32(

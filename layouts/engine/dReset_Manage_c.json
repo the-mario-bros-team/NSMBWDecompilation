@@ -1,0 +1,21 @@
+{
+  "name": "dReset_Manage_c",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_08",
+      "note": "1 or 5 while a reset or shutdown is under way"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0c"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "dDvdErr_c",
+  "base": null,
+  "size": 448,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_00",
+      "note": "handed to the text writer setup by the draw function 0x80107460"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "error_shown",
+      "note": "0x801076b0"
+    },
+    {
+      "offset": 8,
+      "size": 424,
+      "type": "dDvdErrorWideMsg_c",
+      "name": "message"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "drive_status",
+      "note": "stored every frame by 0x801076b0"
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "u32",
+      "name": "error_status",
+      "note": "0x801076b0"
+    },
+    {
+      "offset": 440,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1b8"
+    },
+    {
+      "offset": 441,
+      "size": 1,
+      "type": "u8",
+      "name": "black_lifted",
+      "note": "result of dSys_c::setBlack(false) when the error appeared; set means setBlack(true) is owed, 0x801076b0"
+    },
+    {
+      "offset": 444,
+      "size": 4,
+      "type": "u32",
+      "name": "clear_frames",
+      "note": "frames without an error, 0x801076b0"
+    }
+  ]
+}

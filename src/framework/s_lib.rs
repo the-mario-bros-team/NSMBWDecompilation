@@ -124,7 +124,8 @@ pub unsafe fn step_short_clamped(value: *mut i16, target: i16, step: i16) -> u32
     let mut delta = step as i32;
     if delta != 0 {
         if target_wide < current as i32 {
-            delta = -delta;
+            // `neg r0,r5; extsh r5,r0` at 0x8015F370: -(-32768) stays -32768.
+            delta = -delta as i16 as i32;
         }
         // observed: `short` add, then `short` step sign-extended again.
         let next = current.wrapping_add(delta as i16);
@@ -175,7 +176,8 @@ pub unsafe fn step_short_clamped_wrap(value: *mut i16, target: i32, step: i32) -
     if delta != 0 {
         let target_short = target as i16;
         if ((platform::read_u16(value as usize) as i16 as i32).wrapping_sub(target_short as i32) as i16) > 0 {
-            delta = -((delta as i16) as i32);
+            // `neg r0,r5; extsh r5,r0` at 0x8015F518.
+            delta = delta.wrapping_neg() as i16 as i32;
         }
         let next = (platform::read_u16(value as usize) as i16).wrapping_add(delta as i16);
         platform::write_u16(value as usize, (next) as u16);
