@@ -111,7 +111,7 @@ pub unsafe fn da_en_middle_kuribo_initialize_state_born(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing((side_speed < zero) as u8);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(SIDE_ANGLE_LARGE + (side ^ 1) * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblSideAngleLarge::at(SIDE_ANGLE_LARGE).item_0_u16(((side ^ 1)) as usize)) as i16);
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(D_BASE_ACTOR_GET_CENTER_POS, position.as_mut_ptr() as u32, this as u32);

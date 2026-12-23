@@ -121,8 +121,8 @@ pub unsafe fn da_boomerang_execute_state_go(actor: usize) {
     if boom.unk_420() < 1 {
         let slot = act.facing() as usize;
         let current = body.speed().x();
-        let factor = platform::read_f32(crate::platform::rel(0x807C_89E8) + slot * 4);
-        let step = platform::read_f32(crate::platform::rel(0x807C_89F0) + (slot ^ 1) * 4);
+        let factor = crate::game::layouts::AgTbl807c89e8::at(crate::platform::rel(0x807C_89E8)).item_0_f32((slot) as usize);
+        let step = crate::game::layouts::AgTbl807c89f0::at(crate::platform::rel(0x807C_89F0)).item_0_f32(((slot ^ 1)) as usize);
         body.speed().set_x(current + step);
         if (current + step) * factor < limit {
             vmethod1(actor + STATE_MGR, 0x18, crate::platform::rel(0x8082_8BA0));

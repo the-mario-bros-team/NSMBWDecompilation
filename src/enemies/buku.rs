@@ -2016,7 +2016,7 @@ pub unsafe fn buku_tick_effect_timer_and_spawn_effect_80a03c30(this: usize) {
     }
 
     let side = act.facing() as usize;
-    let x = buku.effect_anchor_x() + read_f32(crate::platform::rel(F32_80B2A9A8) + side * 4);
+    let x = buku.effect_anchor_x() + crate::game::layouts::AgTblF3280b2a9a8::at(crate::platform::rel(F32_80B2A9A8)).item_0_f32((side) as usize);
     let y = buku.effect_anchor_y();
     // observed: `stw r6,0x69C(r3)` with `r6 = 0x18`.
     buku.set_effect_timer(24);

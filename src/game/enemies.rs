@@ -26381,7 +26381,7 @@ pub unsafe fn fill_death_record_from_side_speed_8009fe40(this: usize, _other: u3
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
-    let side_offset = (platform::read_u8(W235F_SIDE_TABLE_8042_C1A0 + side) as i8) as f32;
+    let side_offset = (crate::game::layouts::AgTblW235fSideTable8042c1a0::at(W235F_SIDE_TABLE_8042_C1A0).item_0_u8((side) as usize) as i8) as f32;
     let delta = side_offset + (read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_SPEED) - DBaseActor::at(this).speed().x());
     let clamped = if delta > read_f32(W235F_CLAMP_MAX_8042_C2E8) {
         read_f32(W235F_CLAMP_MAX_8042_C2E8)
@@ -36036,7 +36036,7 @@ pub unsafe fn rebind_anim_entry1_800ab9f0(this: usize) -> u32 {
     };
 
     let scale = w251c_call1_f32(W251C_FN_800A9FC0, this as u32);
-    let side = platform::read_u8(W251C_SIDE_TABLE + DActor::at(this).facing() as usize) as i8;
+    let side = crate::game::layouts::AgTblW251cSideTable::at(W251C_SIDE_TABLE).item_0_u8((DActor::at(this).facing()) as usize) as i8;
     DBaseActor::at(this).speed().set_y(second);
     DBaseActor::at(this).speed().set_x(side as f32 * scale * first);
 
@@ -36344,7 +36344,7 @@ pub unsafe fn rebind_anim_entry3_800abdb0(this: usize) -> u32 {
     };
 
     let scale = w251c_call1_f32(W251C_FN_800A9FC0, this as u32);
-    let side = platform::read_u8(W251C_SIDE_TABLE + DActor::at(this).facing() as usize) as i8;
+    let side = crate::game::layouts::AgTblW251cSideTable::at(W251C_SIDE_TABLE).item_0_u8((DActor::at(this).facing()) as usize) as i8;
     DBaseActor::at(this).speed().set_y(second);
     DBaseActor::at(this).speed().set_x(side as f32 * scale * first);
 

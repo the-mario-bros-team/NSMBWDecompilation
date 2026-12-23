@@ -113,7 +113,7 @@ pub unsafe fn da_en_jump_puku_execute_state_swim(actor: usize) {
     if crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs() > read_f32(crate::platform::rel(DAT_80B2EF70)) {
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
         // observed: the 2^52 idiom computes the signed table value -1 or +1.
-        let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
+        let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
         let mut out = crate::platform::GuestLocal::new( [0i16; 1]);
         out[0] = call2_f64_f64(
             C_M_ATAN2S,
@@ -180,7 +180,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump_wait(actor: usize) {
 
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
         // observed: the 2^52 idiom computes the signed table value -1 or +1.
-        let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
+        let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
         let mut out = crate::platform::GuestLocal::new( [0i16; 1]);
         out[0] = call2_f64_f64(
             C_M_ATAN2S,
@@ -232,7 +232,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump_reary(actor: usize) {
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     // observed: the 2^52 idiom computes the signed table value -1 or +1.
-    let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
+    let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
     let angle = call2_f64_f64(
         C_M_ATAN2S,
         read_f32(crate::platform::rel(DAT_80B2EF8C)) as f64,
@@ -289,7 +289,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump(actor: usize) {
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     // observed: the 2^52 idiom computes the signed table value -1 or +1.
-    let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
+    let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
     let angle = call2_f64_f64(
         C_M_ATAN2S,
         -(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64),
@@ -382,7 +382,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
     let grid_obj = JumpPukuGrid::at(grid as usize);
     let ground = grid_obj.ground_height();
     if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
-        let base = read_f32(crate::platform::rel(DAT_80B2EFA8) + side * 4);
+        let base = crate::game::layouts::AgTblDat80b2efa8::at(crate::platform::rel(DAT_80B2EFA8)).item_0_f32((side) as usize);
         let speed = base + child_body.speed().x();
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB0))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB4))));
@@ -391,7 +391,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(base);
         }
     } else {
-        let base = read_f32(crate::platform::rel(DAT_80B2EFB0) + side * 4);
+        let base = crate::game::layouts::AgTblDat80b2efb0::at(crate::platform::rel(DAT_80B2EFB0)).item_0_f32((side) as usize);
         let child_speed = child_body.speed().x();
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB4))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB4))));
@@ -401,7 +401,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
         }
     }
 
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16((side) as usize)) as i16);
     platform::write_u16(actor + DEn::OFFSET_UNK_45F + 1, 5);
     platform::write_u8(actor + DEn::OFFSET_UNK_45F + 3, 0);
     crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_5f4(0x3C);
@@ -671,7 +671,7 @@ pub unsafe fn cheep_cheep_jumping_fill_hit_record_from_attacker_80a98780(actor: 
     let act = DActor::at(actor);
     let en = DEn::at(actor);
     let side = act.facing();
-    let first = platform::read_u32(DAT_8042C1B0 + side as usize * 4);
+    let first = crate::game::layouts::AgTblDat8042c1b0::at(DAT_8042C1B0).item_0(side as usize);
     let class_vtable = platform::read_u32(other + VPTR) as usize;
     let class_name =
         call1(platform::read_u32(class_vtable + 0x6C) as usize, other as u32) as usize;

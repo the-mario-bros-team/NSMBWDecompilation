@@ -645,7 +645,7 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
 
     // observed: 0x807C9BA4 is `s16[2] = {0x4000, 0xC000}`.
     let side = act.facing() as usize;
-    let target = platform::read_u16(rel(0x807C_9BA4) + side * 2) as i16;
+    let target = crate::game::layouts::AgTbl807c9ba4::at(rel(0x807C_9BA4)).item_0_u16((side) as usize) as i16;
     abi_call3!(0x8015_F4F0, actor + 0x102, target, 0x1C0);
 
     // observed: 0x807C9BA8 is 896.0f; the floor test is on the sign-extended

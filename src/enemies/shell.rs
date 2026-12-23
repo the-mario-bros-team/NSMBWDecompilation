@@ -965,7 +965,7 @@ pub unsafe fn da_en_shell_block_hit_init(this: usize) {
     );
 
     let side = act.facing();
-    let widened = read_f32(TABLE_SIDE_8042C1B0_D + side as usize * 4);
+    let widened = crate::game::layouts::AgTblTableSide8042c1b0D::at(TABLE_SIDE_8042C1B0_D).item_0_f32(side as usize);
     shell.set_hold_flag(1);
     body.speed().set_x(read_f32(F32_SDA2_7A6C_E) * widened);
     body.speed().set_y(read_f32(F32_SDA2_7A5C_E));
@@ -1019,7 +1019,7 @@ pub unsafe fn da_en_shell_set_slide_throw_speed(this: usize, source: usize) {
     let body = DBaseActor::at(this);
     let direction = act.facing();
     let source_speed = source_body.speed().x();
-    let mut speed = read_f32(TABLE_SDA2_LANE_SPEED_F + direction as usize * 4);
+    let mut speed = crate::game::layouts::AgTblTableSda2LaneSpeedF::at(TABLE_SDA2_LANE_SPEED_F).item_0_f32(direction as usize);
     if direction as u32 == (source_speed < read_f32(F32_SDA2_7AD0_F)) as u32 {
         speed += read_f32(F32_SDA2_7A58_F) * source_speed;
     }
@@ -1077,7 +1077,7 @@ pub unsafe fn da_en_shell_set_slide_kick_speed(this: usize, source: usize) {
     let body = DBaseActor::at(this);
     let direction = act.facing();
     let source_speed = source_body.speed().x();
-    let mut speed = read_f32(TABLE_SDA2_LANE_SPEED_F + direction as usize * 4);
+    let mut speed = crate::game::layouts::AgTblTableSda2LaneSpeedF::at(TABLE_SDA2_LANE_SPEED_F).item_0_f32(direction as usize);
     if direction as u32 == (source_speed < read_f32(F32_SDA2_7AD0_F)) as u32 {
         speed += read_f32(F32_SDA2_7A6C_F) * source_speed;
     }
@@ -1639,7 +1639,7 @@ pub unsafe fn da_en_shell_finalize_state_slide(this: usize) {
         platform::call1(FN_80065CB0_A, p32(this));
     } else {
         let lane = act.facing();
-        body.speed().set_x(read_f32(F32_SDA2_7A08_A + lane as usize * 4));
+        body.speed().set_x(crate::game::layouts::AgTblF32Sda27a08A::at(F32_SDA2_7A08_A).item_0_f32(lane as usize));
 
         let holder = platform::call1(FN_802B9210_A, 4);
         if holder != 0 {

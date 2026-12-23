@@ -3,6 +3,13 @@
   "base": null,
   "fields": [
     {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "item_30_f32",
+      "stride": 4
+    },
+    {
       "offset": 144,
       "size": 4,
       "type": "f32",

@@ -192,11 +192,11 @@ pub unsafe fn da_en_king_killer_initialize_state_move(actor: usize) {
     let act = DActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let x_factor = read_f32(crate::platform::rel(F32_80B2F9F0) + side * 4);
-    let y_factor = read_f32(crate::platform::rel(F32_80B2FA00) + side * 4);
-    let euler_x = platform::read_u16(crate::platform::rel(U16_80B2F9D8) + side * 2);
-    let euler_y = platform::read_u16(crate::platform::rel(U16_80B2F9E0) + side * 2);
-    let euler_z = platform::read_u16(crate::platform::rel(U16_80B2F9E8) + side * 2);
+    let x_factor = crate::game::layouts::AgTblF3280b2f9f0::at(crate::platform::rel(F32_80B2F9F0)).item_0_f32((side) as usize);
+    let y_factor = crate::game::layouts::AgTblF3280b2fa00::at(crate::platform::rel(F32_80B2FA00)).item_0_f32((side) as usize);
+    let euler_x = crate::game::layouts::AgTblU1680b2f9d8::at(crate::platform::rel(U16_80B2F9D8)).item_0_u16((side) as usize);
+    let euler_y = crate::game::layouts::AgTblU1680b2f9e0::at(crate::platform::rel(U16_80B2F9E0)).item_0_u16((side) as usize);
+    let euler_z = crate::game::layouts::AgTblU1680b2f9e8::at(crate::platform::rel(U16_80B2F9E8)).item_0_u16((side) as usize);
 
     king.set_pose_frozen(0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((euler_x) as i16);

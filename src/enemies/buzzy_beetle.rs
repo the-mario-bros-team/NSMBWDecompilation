@@ -139,8 +139,8 @@ pub unsafe fn da_en_met_initialize_state_walk(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_X_BY_SIDE) + side * 4)));
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TBL_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblSpeedXBySide::at(crate::platform::rel(SPEED_X_BY_SIDE)).item_0((side) as usize)));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblTbl8042c1a4::at(TBL_8042C1A4).item_0_u16((side) as usize)) as i16);
     met.set_record_index(1);
 }
 
@@ -259,8 +259,8 @@ pub unsafe fn da_en_met_initialize_state_upmet_walk(this: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_X_BY_SIDE) + side * 4)));
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(ANGLE_Y_BY_SIDE) + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblSpeedXBySide::at(crate::platform::rel(SPEED_X_BY_SIDE)).item_0((side) as usize)));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblAngleYBySide::at(crate::platform::rel(ANGLE_Y_BY_SIDE)).item_0_u16((side) as usize)) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B303F4))));
     met.set_unk_874(0);
     met.set_record_index(2);
@@ -1032,7 +1032,7 @@ pub unsafe fn buzzy_beetle_water_check_ahead_is_3_80ac5220(this: usize) -> u32 {
     let side = act.facing() as usize;
     let probe = call4_f64x2(
         D_BC_CHECK_WATER,
-        (body.pos().x() + read_f32(crate::platform::rel(PROBE_X_OFFSET_BY_SIDE) + side * 4)) as f64,
+        (body.pos().x() + crate::game::layouts::AgTblProbeXOffsetBySide::at(crate::platform::rel(PROBE_X_OFFSET_BY_SIDE)).item_0_f32((side) as usize)) as f64,
         (body.pos().y() - read_f32(crate::platform::rel(FLOAT_80B30420))) as f64,
         act.layer() as u32,
         0,

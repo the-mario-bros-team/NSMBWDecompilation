@@ -406,8 +406,8 @@ pub unsafe fn kanon_contact_update_facing_and_turn_state_80a9f080(actor: usize, 
 
     if state_has_name(controller_state(actor + STATE_MGR), crate::platform::rel(STATE_KANON_GETUP)) == 0 {
         let side = act.facing() as usize;
-        body.angle().set_y((platform::read_u16(crate::platform::rel(SIDE_ANGLE_TABLE) + side * 2)) as i16);
-        body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SIDE_SPEED_TABLE) + side * 4)));
+        body.angle().set_y((crate::game::layouts::AgTblSideAngleTable::at(crate::platform::rel(SIDE_ANGLE_TABLE)).item_0_u16((side) as usize)) as i16);
+        body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedTable::at(crate::platform::rel(SIDE_SPEED_TABLE)).item_0((side) as usize)));
     }
 }
 

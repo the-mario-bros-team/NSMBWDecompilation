@@ -305,9 +305,9 @@ pub unsafe fn shift_ranking_records_up_8062c690(screen: usize, index: i32) {
             let dst = base + 0x450 - j * 0x10;
             let src = base + 0x440 - j * 0x10;
             platform::write_u32(dst, platform::read_u32(src));
-            RecShiftRankingRecordsUpDst::at(dst).set_unk_4(platform::read_u32(src + 4));
-            RecShiftRankingRecordsUpDst::at(dst).set_unk_8(platform::read_u16(src + 8));
-            RecShiftRankingRecordsUpDst::at(dst).set_unk_c(platform::read_u32(src + 0xC));
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_4(crate::game::layouts::RecShiftRankingRecordsUpDst::at(src).unk_4());
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_8(crate::game::layouts::RecShiftRankingRecordsUpDst::at(src).unk_8());
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_c(crate::game::layouts::RecShiftRankingRecordsUpDst::at(src).unk_c());
         }
         base -= 0x40;
         blocks -= 1;

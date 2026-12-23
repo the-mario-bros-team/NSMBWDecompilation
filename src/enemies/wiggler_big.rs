@@ -275,7 +275,7 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
     // observed: `lbz r0,0x348` / `lfsx f1,r4,r0` on 0x80B35230 / `stfs f1,0xE8`
     // then, on a zero slot result, `lfs f0,0xC8(r31)` (0.5) / `fmuls` / `stfs`.
     let side = act.facing() as usize;
-    let speed = read_f32(rel(F_1_5) + side * 4);
+    let speed = crate::game::layouts::AgTblF15::at(rel(F_1_5)).item_0_f32((side) as usize);
     body.speed().set_x(speed);
     if slot_result == 0 {
         body.speed().set_x(speed * ro_f32(F_0_5));
@@ -1423,7 +1423,7 @@ pub unsafe fn wiggler_big_build_segments_80a0f610(this: usize) {
     // observed: `lbz r0,0x348(r3)` / `rlwinm r0,r0,1,0,30` /
     // `lhax r5,r4,r0` with r4 = 0x80B6EF08.
     let side = act.facing() as usize;
-    let angle = platform::read_u16(rel(TABLE_80B6EF08) + side * 2) as i16;
+    let angle = crate::game::layouts::AgTblTable80b6ef08::at(rel(TABLE_80B6EF08)).item_0_u16((side) as usize) as i16;
     // observed: `rlwinm r0,r5,1,0,30` and `sth r5,0x5D2(r3)`.
     let doubled = angle.wrapping_mul(2);
     wiggler.head_ang().set_x(0);

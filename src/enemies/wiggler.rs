@@ -471,7 +471,7 @@ pub unsafe fn da_en_hanachan_execute_state_walk(actor: usize) {
     // observed: the probe point is the signed {+1, -1} entry of the side
     // table, converted from `int` to `f32` by the usual 2^52 bias trick.
     let side = act.facing() as usize;
-    let sign = platform::read_u8(DAT_8042C1A0 + side) as i8;
+    let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8;
     let mut probe = GuestLocal::new([0u32; 4]);
     probe[0] = (sign as f32).to_bits();
 
@@ -626,7 +626,7 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
             wiggler.set_turn_countdown(0x4B);
         } else {
             let side = act.facing() as usize;
-            let sign = platform::read_u8(DAT_8042C1A0 + side) as i8;
+            let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8;
             let mut probe = GuestLocal::new([0u32; 4]);
             probe[0] = (sign as f32).to_bits();
 
@@ -1070,9 +1070,9 @@ pub unsafe fn wiggler_forward_ledge_probe_80a70fe0(actor: usize) -> u32 {
 
     let variant = act.facing() as usize;
     let probe_x = if marked != 0 {
-        body.pos().x() + read_f32(rel(F_10) + variant * 4)
+        body.pos().x() + crate::game::layouts::AgTblF10::at(rel(F_10)).item_0_f32((variant) as usize)
     } else {
-        body.pos().x() + read_f32(rel(F_14) + variant * 4)
+        body.pos().x() + crate::game::layouts::AgTblF14::at(rel(F_14)).item_0_f32((variant) as usize)
     };
     let probe_y = ro_f32(F_4) + body.pos().y();
 
@@ -1296,7 +1296,7 @@ pub unsafe fn wiggler_setup_bg_collision_and_turn_fields_80a71820(actor: usize) 
     let act = DActor::at(actor);
     // observed: the side byte indexes the signed {+1, -1} table at 0x8042C1A0.
     let side = act.facing() as usize;
-    let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as i32;
+    let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as i32;
     let turn = platform::read_i32(rel(DAT_80B2DAF0));
 
     wiggler.set_unk_920(platform::read_u32(rel(DAT_80B2DAEC)));
@@ -1851,7 +1851,7 @@ pub unsafe fn wiggler_build_extra_segments_80a707e0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
-    let halved = (platform::read_u16(rel(H_4000) + side * 2) as i16) / 2;
+    let halved = (crate::game::layouts::AgTblH4000::at(rel(H_4000)).item_0_u16((side) as usize) as i16) / 2;
 
     let mut angles = GuestLocal::new([0u16; 3]);
     angles[1] = halved as u16;
@@ -1867,7 +1867,7 @@ pub unsafe fn wiggler_build_extra_segments_80a707e0(actor: usize) {
     let mut x = wiggler.root_pos().x();
     let y = wiggler.root_pos().y();
     let z = wiggler.root_pos().z();
-    let direction = platform::read_u8(TABLE_8042C1A0 + (side ^ 1)) as i8 as f32;
+    let direction = crate::game::layouts::AgTblTable8042c1a0::at(TABLE_8042C1A0).item_0_u8((side ^ 1) as usize) as i8 as f32;
     let step = direction * ro_f32(STR_A_FF);
     let count = (wiggler.extra_segment_count() as u32) as i32;
 

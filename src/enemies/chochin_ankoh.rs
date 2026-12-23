@@ -746,7 +746,7 @@ pub unsafe fn chochin_ankoh_delete_when_far_from_screen_center_80a339f0(this: us
         + read_f32(crate::platform::rel(F32_80B2C014)) * read_f32(platform::read_u32(DATA_80429E00) as usize + 0x40);
     if reach <= distance.abs() {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
+        let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
         if 0.0 <= sign * distance {
             call1(F_BASE_DELETE_REQUEST, this as u32);
         }

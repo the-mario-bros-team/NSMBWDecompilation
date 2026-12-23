@@ -993,8 +993,8 @@ pub unsafe fn met_toge_is_side_point_blocked_80b10b20(this: usize) -> bool {
         platform::write_u8(rel(FLAG_80B78C80), 1);
     }
     let side = tog.side() as usize;
-    let x = body.pos().x() + read_f32(rel(TBL_80B78C88) + side * 8);
-    let y = body.pos().y() + read_f32(rel(TBL_80B78C88) + side * 8 + 4);
+    let x = body.pos().x() + crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).item_0_by8_f32((side) as usize);
+    let y = body.pos().y() + crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).item_4_by8_f32((side) as usize);
     let mask = call3_f64_f64(
         D_BC_GET_UNIT_TYPE,
         x as f64,
@@ -1080,8 +1080,8 @@ pub unsafe fn met_toge_set_speed_from_side_table_80b10ce0(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let side = tog.side() as usize;
-    let x = read_f32(rel(TBL_80B78AB8) + side * 8);
-    let y = read_f32(rel(TBL_80B78AB8) + side * 8 + 4);
+    let x = crate::game::layouts::AgTblTbl80b78ab8::at(rel(TBL_80B78AB8)).item_0_by8_f32((side) as usize);
+    let y = crate::game::layouts::AgTblTbl80b78ab8::at(rel(TBL_80B78AB8)).item_4_by8_f32((side) as usize);
     if act.facing() == 0 {
         body.speed().set_x(x);
         body.speed().set_y(y);
@@ -1151,10 +1151,10 @@ pub unsafe fn met_toge_fill_trail_points_80b10d50(this: usize) {
     let row = tog.row() as usize;
     let corner = rel(TBL_80B78CD8) + row * 0x20 + side * 8;
     let mut x = body.pos().x()
-        + read_f32(rel(TBL_80B78CB0) + side * 8)
+        + crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).item_0_by8_f32((side) as usize)
         + read_f32(corner);
     let mut y = body.pos().y()
-        + read_f32(rel(TBL_80B78CB0) + side * 8 + 4)
+        + crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).item_4_by8_f32((side) as usize)
         + read_f32(corner + 4);
     let step_x = read_f32(corner) * 0.03125;
     let step_y = read_f32(corner + 4) * 0.03125;
