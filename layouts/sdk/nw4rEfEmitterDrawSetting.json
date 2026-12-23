@@ -19,6 +19,15 @@
     {"offset":112,"size":1,"type":"u8","name":"unk_70"},
     {"offset":113,"size":1,"type":"u8","name":"unk_71"},
     {"offset":144,"size":null,"type":"object","name":"unk_90"},
-    {"offset":168,"size":1,"type":"u8","name":"unk_a8"}
+    {"offset":156,"size":2,"type":"u16","name":"unk_9c"},
+    {"offset":168,"size":1,"type":"u8","name":"unk_a8"},
+    {"offset":169,"size":null,"type":"object","name":"unk_a9"},
+    {"offset":170,"size":null,"type":"object","name":"unk_aa"},
+    {"offset":173,"size":null,"type":"object","name":"unk_ad"},
+    {"offset":174,"size":1,"type":"u8","name":"type_axis"},
+    {"offset":175,"size":1,"type":"u8","name":"unk_af"},
+    {"offset":176,"size":1,"type":"u8","name":"unk_b0"},
+    {"offset":177,"size":1,"type":"u8","name":"unk_b1"},
+    {"offset":178,"size":1,"type":"u8","name":"type_option"}
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "name": "Nw4rLytPaneVtable",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":12,"size":4,"type":"u32","name":"get_runtime_type_info"},
+    {"offset":16,"size":4,"type":"u32","name":"calculate_mtx"},
+    {"offset":20,"size":4,"type":"u32","name":"unk_14"},
+    {"offset":24,"size":4,"type":"u32","name":"unk_18"},
+    {"offset":28,"size":4,"type":"u32","name":"unk_1c"},
+    {"offset":32,"size":4,"type":"u32","name":"unk_20"},
+    {"offset":40,"size":4,"type":"u32","name":"unk_28"},
+    {"offset":52,"size":4,"type":"u32","name":"unk_34"},
+    {"offset":56,"size":4,"type":"u32","name":"unk_38"},
+    {"offset":60,"size":4,"type":"u32","name":"find_pane_by_name"},
+    {"offset":64,"size":4,"type":"u32","name":"find_material_by_name"},
+    {"offset":68,"size":4,"type":"u32","name":"unk_44"},
+    {"offset":72,"size":4,"type":"u32","name":"unk_48"},
+    {"offset":80,"size":4,"type":"u32","name":"unk_50"},
+    {"offset":84,"size":4,"type":"u32","name":"unk_54"},
+    {"offset":92,"size":4,"type":"u32","name":"unk_5c"},
+    {"offset":100,"size":4,"type":"u32","name":"unk_64"},
+    {"offset":108,"size":4,"type":"u32","name":"unk_6c"},
+    {"offset":112,"size":4,"type":"u32","name":"load_mtx"},
+    {"offset":124,"size":4,"type":"u32","name":"unk_7c"}
+  ]
+}

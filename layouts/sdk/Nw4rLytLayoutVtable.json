@@ -1,0 +1,10 @@
+{
+  "name": "Nw4rLytLayoutVtable",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":16,"size":4,"type":"u32","name":"create_anim_transform"},
+    {"offset":32,"size":4,"type":"u32","name":"unk_20"}
+  ]
+}

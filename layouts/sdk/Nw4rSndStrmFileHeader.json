@@ -1,0 +1,11 @@
+{
+  "name": "Nw4rSndStrmFileHeader",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":6,"size":2,"type":"u16","name":"version"},
+    {"offset":16,"size":4,"type":"u32","name":"head_block_offset"}
+  ]
+}

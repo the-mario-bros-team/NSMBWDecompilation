@@ -783,6 +783,7 @@
 //! [`ai_init`], which writes the five `(scratch:scale)` pairs it reads.
 //! None is a stub.
 
+use crate::game::layouts::{AXPB, AXPBADDR, AxfxChorusExpLfo, GXRenderModeObj, NMSndObject, NMSndObjectHandleEntry, NMSndObjectVtable, Nw4rSndDetailBasicSound, OSAlarm, OSContext, OSExecBootBlock, OSExecImageHeader, OSExecParams, OSFontHeader, PlUnk8006b330Row, Yay0Header};
 use crate::game::layouts::{AXFXDelayExpDpl2Unk50, AXFXDelayExpDpl2Unk54, AXFXDelayExpUnk48, AXFXDelayExpUnk4c, AXVPBUnk0, AXVPBUnk4, GlobalJasVoiceDspTableElem168, GlobalJasVoiceParamTableElem140, GlobalSdaJasPendingHead, GlobalSdaOsAppInfo, GlobalSdaOsExceptionPool, GlobalSdaSoundObject, GlobalSdaSoundSeqHandle, GlobalSdaSoundSystem, GlobalSdaSoundSystemUnk0, GlobalSdaSoundSystemUnk5bc, GlobalSdaSoundSystemUnk90c, GlobalSdaSoundSystemUnk910, NMSndObjectBaseCountPlayingSndPrioUnk8, NMSndObjectBaseElem8, NMSndObjectBaseElem8Unk74, Nw4rSndSoundHandleUnk0, SndAudioMgrUnk0, SndAudioMgrUnk90c, SndAudioMgrUnk910, SndAudioMgrUnk910Unk0};
 use crate::game::layouts::{AXFXChorusExp, AXFXChorusExpDpl2, AXFXDelayExp, AXFXDelayExpDpl2, AXFXReverbHi, AXFXReverbHiExp, AXFXReverbHiExpDpl2, AXFXReverbStdExp, AXFXReverbStdExpDpl2, AXVPB};
 use crate::game::layouts::{Nw4rMathVEC2};
@@ -2396,9 +2397,9 @@ pub unsafe fn ax_alloc_init() {
 /// # Confidence
 /// high - three stores are observed.
 pub unsafe fn ax_push_free_stack(node: u32) {
-    write_u32(node as usize, read_u32(JAS_LIST_HEADS));
+    AXVPB::at(node as usize).set_next(read_u32(JAS_LIST_HEADS));
     write_u32(JAS_LIST_HEADS, node);
-    write_u32(node as usize + 0x0C, 0);
+    AXVPB::at(node as usize).set_priority(0);
 }
 
 /// Pushes an object onto the "completed" list.
@@ -2455,7 +2456,7 @@ pub unsafe fn ax_push_callback_stack(node: u32) {
 /// # Confidence
 /// high - every branch is visible in the Ghidra output.
 pub unsafe fn ax_remove_from_stack(node: u32) {
-    let index = AXVPB::at(node as usize).unk_c() as usize;
+    let index = AXVPB::at(node as usize).priority() as usize;
     let head = JAS_LIST_HEADS + index * 4;
     let tail = JAS_LIST_TAILS + index * 4;
 
@@ -2466,7 +2467,7 @@ pub unsafe fn ax_remove_from_stack(node: u32) {
     }
 
     if node == read_u32(head) {
-        let next = AXVPB::at(node as usize).unk_0();
+        let next = AXVPB::at(node as usize).next();
         write_u32(head, next);
         AXVPBUnk0::at(next as usize).set_unk_4(0);
         return;
@@ -2480,7 +2481,7 @@ pub unsafe fn ax_remove_from_stack(node: u32) {
     }
 
     let previous = AXVPB::at(node as usize).unk_4();
-    let next = AXVPB::at(node as usize).unk_0();
+    let next = AXVPB::at(node as usize).next();
     AXVPBUnk4::at(previous as usize).set_unk_0(next);
     AXVPBUnk0::at(next as usize).set_unk_4(previous);
 }
@@ -2514,13 +2515,13 @@ pub unsafe fn ax_remove_from_stack(node: u32) {
 pub unsafe fn ax_free_voice(node: u32) {
     let state = call0_u32(FN_801B1140);
     ax_remove_from_stack(node);
-    if AXVPB::at(node as usize).unk_38() == 1 {
-        AXVPB::at(node as usize).set_unk_20(1);
+    if AXVPB::at(node as usize).state() == 1 {
+        AXVPB::at(node as usize).set_depop(1);
     }
     ax_set_pb_default(node);
-    AXVPB::at(node as usize).set_unk_0(read_u32(JAS_LIST_HEADS));
+    AXVPB::at(node as usize).set_next(read_u32(JAS_LIST_HEADS));
     write_u32(JAS_LIST_HEADS, node);
-    AXVPB::at(node as usize).set_unk_c(0);
+    AXVPB::at(node as usize).set_priority(0);
     platform::call1(FN_801B1180, state);
 }
 
@@ -2557,7 +2558,7 @@ pub unsafe fn ax_set_voice_priority(node: u32, pool: u32) {
     let tail = JAS_LIST_TAILS + pool as usize * 4;
     let old_head = read_u32(head);
 
-    AXVPB::at(node as usize).set_unk_0(old_head);
+    AXVPB::at(node as usize).set_next(old_head);
     AXVPB::at(node as usize).set_unk_4(0);
 
     if old_head == 0 {
@@ -2568,7 +2569,7 @@ pub unsafe fn ax_set_voice_priority(node: u32, pool: u32) {
         write_u32(head, node);
     }
 
-    AXVPB::at(node as usize).set_unk_c(pool);
+    AXVPB::at(node as usize).set_priority(pool);
     platform::call1(FN_801B1180, state);
 }
 
@@ -3146,9 +3147,9 @@ pub unsafe fn ax_depop_voice(param: u32) {
 /// high - every offset and constant is explicit.
 pub unsafe fn ax_set_pb_default(block: u32) {
     let p = block as usize;
-    AXVPB::at(p).set_unk_38(0);
+    AXVPB::at(p).set_state(0);
     AXVPB::at(p).set_unk_6c(0);
-    AXVPB::at(p).set_unk_1c(0x18A8_0024);
+    AXVPB::at(p).set_sync_flags(0x18A8_0024);
     AXVPB::at(p).set_unk_e2(0);
     AXVPB::at(p).set_unk_ea(0);
     AXVPB::at(p).set_unk_fe(0);
@@ -3190,13 +3191,13 @@ pub unsafe fn ax_set_pb_default(block: u32) {
 pub unsafe fn ax_set_voice_state(voice: u32, value: u32) {
     let state = call0_u32(FN_801B1140);
     let p = voice as usize;
-    if AXVPB::at(p).unk_38() as u32 == value {
+    if AXVPB::at(p).state() as u32 == value {
         platform::call1(FN_801B1180, state);
     } else {
-        AXVPB::at(p).set_unk_38(value as u16);
-        AXVPB::at(p).set_unk_1c(AXVPB::at(p).unk_1c() | 4);
+        AXVPB::at(p).set_state(value as u16);
+        AXVPB::at(p).set_sync_flags(AXVPB::at(p).sync_flags() | 4);
         if value == 0 {
-            AXVPB::at(p).set_unk_20(1);
+            AXVPB::at(p).set_depop(1);
         }
         platform::call1(FN_801B1180, state);
     }
@@ -3274,12 +3275,12 @@ pub unsafe fn axfx_reverb_hi_exp_shutdown(voice: u32) {
 pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
     let p = sound as usize;
 
-    write_u8(p + 0x30, 0);
-    write_u8(p + 0x3D, 1);
-    write_u8(p + 0x3F, 0);
-    write_u32(p + 0x40, 0);
-    write_u8(p + 0x44, 0);
-    write_u32(p + 0x34, 0);
+    SndSceneMgr::at(p).set_unk_30(0);
+    SndSceneMgr::at(p).set_unk_3d(1);
+    SndSceneMgr::at(p).set_unk_3f(0);
+    SndSceneMgr::at(p).set_unk_40(0);
+    SndSceneMgr::at(p).set_unk_44(0);
+    SndSceneMgr::at(p).set_unk_34(0);
 
     if next_state == 0 {
         // inferred: the reset helper takes the same object, although Ghidra
@@ -3309,21 +3310,21 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
     }
 
     if next_state == 1 {
-        write_u32(p + 0x10, read_u32(p + 0x14));
-        write_u32(p + 0x14, 1);
+        SndSceneMgr::at(p).set_unk_10((SndSceneMgr::at(p).unk_14() as u32));
+        SndSceneMgr::at(p).set_unk_14(1);
         return 1;
     }
 
-    if next_state == read_i32(p + 0x14) {
+    if next_state == SndSceneMgr::at(p).unk_14() {
         if next_state == 3 {
-            write_u8(p + 0x3D, 0);
+            SndSceneMgr::at(p).set_unk_3d(0);
         }
         return 1;
     }
 
-    write_u32(p + 0x10, read_u32(p + 0x14));
-    write_u32(p + 0x14, next_state as u32);
-    write_u16(p + 0x1C, 0);
+    SndSceneMgr::at(p).set_unk_10((SndSceneMgr::at(p).unk_14() as u32));
+    SndSceneMgr::at(p).set_unk_14((next_state as u32) as i32);
+    SndSceneMgr::at(p).set_unk_1c(0);
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
@@ -3344,24 +3345,24 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
     }
 
     if next_state == 6 {
-        if read_i32(p + 0x10) == 5 {
+        if (SndSceneMgr::at(p).unk_10() as i32) == 5 {
             platform::call3(FN_8019BAF0, sound, 0xF0, 0xFFFF_FFFF);
         } else {
-            write_u32(p + 0x14, 7);
+            SndSceneMgr::at(p).set_unk_14(7);
             platform::call3(FN_8019BAF0, sound, 300, 0x3C);
         }
     }
 
     if next_state == 5 {
-        if read_u32(p + 0x10).wrapping_sub(6) < 2 {
+        if SndSceneMgr::at(p).unk_10().wrapping_sub(6) < 2 {
             platform::call3(FN_8019BAF0, sound, 0x78, 0xFFFF_FFFF);
         }
     } else if next_state == 0x11 {
         platform::call2(FN_80195F10, system as u32, 0x32);
     }
 
-    if read_i32(p + 0x14) == 0x11 {
-        write_u8(p + 0x38, 0);
+    if SndSceneMgr::at(p).unk_14() == 0x11 {
+        SndSceneMgr::at(p).set_unk_38(0);
         return 1;
     }
 
@@ -3676,12 +3677,12 @@ pub unsafe fn ax_set_voice_addr(voice: u32, param: u32) {
     let p = param as usize;
     let state = call0_u32(FN_801B1140);
 
-    AXVPB::at(v).set_unk_96(read_u32(p));
-    AXVPB::at(v).set_unk_9a(read_u32(p + 4));
-    AXVPB::at(v).set_unk_9e(read_u32(p + 8));
-    AXVPB::at(v).set_unk_a2(read_u32(p + 0x0C));
+    AXVPB::at(v).set_unk_96(AXPBADDR::at(p).unk_0());
+    AXVPB::at(v).set_unk_9a(AXPBADDR::at(p).unk_4());
+    AXVPB::at(v).set_unk_9e(AXPBADDR::at(p).unk_8());
+    AXVPB::at(v).set_unk_a2(AXPBADDR::at(p).unk_c());
 
-    let tag = read_u16(p + 2);
+    let tag = read_u16(p + AXPBADDR::OFFSET_UNK_0 + 0x2);
     if tag == 10 || tag == 0x19 {
         for offset in [0xA6usize, 0xAA, 0xAE, 0xB2, 0xB6, 0xBA, 0xBE, 0xC2] {
             write_u32(v + offset, 0);
@@ -3692,7 +3693,7 @@ pub unsafe fn ax_set_voice_addr(voice: u32, param: u32) {
 
     // observed: 0xFFFF87FF clears the waveform/format field; 0x8400 sets the
     // two replacement bits.
-    AXVPB::at(v).set_unk_1c((AXVPB::at(v).unk_1c() & 0xFFFF_87FF) | 0x8400);
+    AXVPB::at(v).set_sync_flags((AXVPB::at(v).sync_flags() & 0xFFFF_87FF) | 0x8400);
     platform::call1(FN_801B1180, state);
 }
 
@@ -3825,11 +3826,11 @@ pub unsafe fn axfx_reverb_hi_exp_init(voice: u32) -> u32 {
     let limit = read_f32(SDA2_VOICE_START_LIMIT);
     AXFXReverbHiExp::at(v).set_unk_10c(1);
 
-    if limit <= AXFXReverbHiExp::at(v).unk_114() {
+    if limit <= AXFXReverbHiExp::at(v).delay_time_max() {
         let scale = read_f32(SDA2_VOICE_START_SCALE);
-        AXFXReverbHiExp::at(v).set_unk_1c(read_u32(DAT_8033145C));
-        let samples = wave5_f32_to_i32(scale * AXFXReverbHiExp::at(v).unk_114());
-        AXFXReverbHiExp::at(v).set_unk_40(samples as u32);
+        AXFXReverbHiExp::at(v).set_delay_length(read_u32(DAT_8033145C));
+        let samples = wave5_f32_to_i32(scale * AXFXReverbHiExp::at(v).delay_time_max());
+        AXFXReverbHiExp::at(v).set_pre_delay_length(samples as u32);
 
         AXFXReverbHiExp::at(v).set_unk_80(read_u32(DAT_80331580));
         AXFXReverbHiExp::at(v).set_unk_84(read_u32(DAT_80331584));
@@ -3906,12 +3907,12 @@ pub unsafe fn bzero_delay_lines(ctx: u32) -> u32 {
     for slot in 0..3usize {
         let main = read_u32(p + slot * 4);
         if main != 0 {
-            platform::call3(FN_800046B4, main, 0, AXFXReverbHiExp::at(p).unk_1c() << 2);
+            platform::call3(FN_800046B4, main, 0, AXFXReverbHiExp::at(p).delay_length() << 2);
         }
 
         let second = read_u32(p + slot * 4 + 0x2C);
         if second != 0 {
-            platform::call3(FN_800046B4, second, 0, AXFXReverbHiExp::at(p).unk_40() << 2);
+            platform::call3(FN_800046B4, second, 0, AXFXReverbHiExp::at(p).pre_delay_length() << 2);
         }
 
         for tap in 0..3usize {
@@ -4902,7 +4903,7 @@ pub unsafe fn on_reset(enabled: u32) -> u32 {
     if enabled != 0 {
         let mut current = read_u32(SDA_JAI_TIMER_HEAD);
         let mut next = if current != 0 {
-            read_u32(current as usize + 0x14)
+            OSAlarm::at(current as usize).next()
         } else {
             0
         };
@@ -4913,7 +4914,7 @@ pub unsafe fn on_reset(enabled: u32) -> u32 {
             }
             current = next;
             next = if next != 0 {
-                read_u32(next as usize + 0x14)
+                OSAlarm::at(next as usize).next()
             } else {
                 0
             };
@@ -4951,19 +4952,19 @@ pub unsafe fn os_cancel_internal_alarms(owner: u32) {
     let state = call0_u32(FN_801B1140);
     let mut current = read_u32(SDA_JAI_TIMER_HEAD);
     let mut next = if current != 0 {
-        read_u32(current as usize + 0x14)
+        OSAlarm::at(current as usize).next()
     } else {
         0
     };
 
     while current != 0 {
         let node = current as usize;
-        if read_i32(node + 4) == -1 && read_i32(node + 0x28) == owner as i32 {
+        if (OSAlarm::at(node).unk_4() as i32) == -1 && OSAlarm::at(node).user_data() == owner as i32 {
             crate::runtime::os::cancel_alarm(current as usize);
         }
         current = next;
         next = if next != 0 {
-            read_u32(next as usize + 0x14)
+            OSAlarm::at(next as usize).next()
         } else {
             0
         };
@@ -5242,7 +5243,7 @@ pub unsafe fn axfx_reverb_hi_shutdown(voice: u32) -> u32 {
 /// constants is `// unknown:`.
 pub unsafe fn axfx_reverb_hi_exp_get_mem_size(voice: u32) -> i32 {
     let v = voice as usize;
-    let scaled = (read_f32(SDA2_VOICE_START_SCALE) * AXFXReverbHiExp::at(v).unk_114()) as i32;
+    let scaled = (read_f32(SDA2_VOICE_START_SCALE) * AXFXReverbHiExp::at(v).delay_time_max()) as i32;
     let words = read_i32(DAT_8033145C)
         .wrapping_add(scaled)
         .wrapping_add(read_i32(DAT_80331580))
@@ -5366,7 +5367,7 @@ pub unsafe fn axfx_reverb_hi_exp_settings_update(voice: u32) -> u32 {
 /// high - every term and multiplier is explicit.
 pub unsafe fn axfx_reverb_hi_exp_get_mem_size_dpl2(voice: u32) -> i32 {
     let v = voice as usize;
-    let scaled = (read_f32(SDA2_VOICE_AUX_SCALE) * AXFXReverbHiExpDpl2::at(v).unk_144()) as i32;
+    let scaled = (read_f32(SDA2_VOICE_AUX_SCALE) * AXFXReverbHiExpDpl2::at(v).delay_time_max()) as i32;
     let words = read_i32(DAT_803315FC)
         .wrapping_add(scaled)
         .wrapping_add(read_i32(DAT_80331738))
@@ -5423,10 +5424,10 @@ pub unsafe fn axfx_reverb_hi_exp_init_dpl2(voice: u32) -> u32 {
 
     AXFXReverbHiExpDpl2::at(v).set_unk_13c(1);
 
-    if read_f32(SDA2_VOICE_AUX_LOW) <= AXFXReverbHiExpDpl2::at(v).unk_144() {
+    if read_f32(SDA2_VOICE_AUX_LOW) <= AXFXReverbHiExpDpl2::at(v).delay_time_max() {
         let scale = read_f32(SDA2_VOICE_AUX_SCALE);
         AXFXReverbHiExpDpl2::at(v).set_unk_20(read_u32(DAT_803315FC));
-        AXFXReverbHiExpDpl2::at(v).set_unk_48((scale * AXFXReverbHiExpDpl2::at(v).unk_144()) as i32 as u32);
+        AXFXReverbHiExpDpl2::at(v).set_unk_48((scale * AXFXReverbHiExpDpl2::at(v).delay_time_max()) as i32 as u32);
         AXFXReverbHiExpDpl2::at(v).set_unk_94(read_u32(DAT_80331738));
         AXFXReverbHiExpDpl2::at(v).set_unk_98(read_u32(DAT_8033173C));
         AXFXReverbHiExpDpl2::at(v).set_unk_9c(read_u32(DAT_80331740));
@@ -5893,7 +5894,7 @@ pub unsafe fn axfx_delay_exp_settings_update(ctx: u32) -> u32 {
 /// high - every term and the multiplier are explicit.
 pub unsafe fn axfx_reverb_std_exp_get_mem_size(ctx: u32) -> i32 {
     let v = ctx as usize;
-    let scaled = (read_f32(SDA2_VOICE_2BUF_SCALE) * AXFXReverbStdExp::at(v).unk_b8()) as i32;
+    let scaled = (read_f32(SDA2_VOICE_2BUF_SCALE) * AXFXReverbStdExp::at(v).delay_time_max()) as i32;
     read_i32(DAT_8033177C)
         .wrapping_add(scaled)
         .wrapping_add(read_i32(DAT_803317E0))
@@ -5936,10 +5937,10 @@ pub unsafe fn axfx_reverb_std_exp_init(voice: u32) -> u32 {
     let state = call0_u32(FN_801B1140);
     AXFXReverbStdExp::at(v).set_unk_b0(1);
 
-    if read_f32(SDA2_VOICE_2BUF_LOW) <= AXFXReverbStdExp::at(v).unk_b8() {
+    if read_f32(SDA2_VOICE_2BUF_LOW) <= AXFXReverbStdExp::at(v).delay_time_max() {
         let scale = read_f32(SDA2_VOICE_2BUF_SCALE);
         AXFXReverbStdExp::at(v).set_unk_14(read_u32(DAT_8033177C));
-        AXFXReverbStdExp::at(v).set_unk_30((scale * AXFXReverbStdExp::at(v).unk_b8()) as i32 as u32);
+        AXFXReverbStdExp::at(v).set_unk_30((scale * AXFXReverbStdExp::at(v).delay_time_max()) as i32 as u32);
         AXFXReverbStdExp::at(v).set_unk_5c(read_u32(DAT_803317E0));
         AXFXReverbStdExp::at(v).set_unk_60(read_u32(DAT_803317E4));
         AXFXReverbStdExp::at(v).set_unk_94(read_u32(DAT_803317E8));
@@ -6003,10 +6004,10 @@ pub unsafe fn axfx_reverb_std_exp_init_dpl2(voice: u32) -> u32 {
 
     AXFXReverbStdExpDpl2::at(v).set_unk_cc(1);
 
-    if read_f32(SDA2_VOICE_SEQ_LOW) <= AXFXReverbStdExpDpl2::at(v).unk_d4() {
+    if read_f32(SDA2_VOICE_SEQ_LOW) <= AXFXReverbStdExpDpl2::at(v).delay_time_max() {
         let scale = read_f32(SDA2_VOICE_SEQ_SCALE);
         AXFXReverbStdExpDpl2::at(v).set_unk_18(read_u32(DAT_8033180C));
-        AXFXReverbStdExpDpl2::at(v).set_unk_38((scale * AXFXReverbStdExpDpl2::at(v).unk_d4()) as i32 as u32);
+        AXFXReverbStdExpDpl2::at(v).set_unk_38((scale * AXFXReverbStdExpDpl2::at(v).delay_time_max()) as i32 as u32);
         AXFXReverbStdExpDpl2::at(v).set_unk_6c(read_u32(DAT_80331870));
         AXFXReverbStdExpDpl2::at(v).set_unk_70(read_u32(DAT_80331874));
         AXFXReverbStdExpDpl2::at(v).set_unk_ac(read_u32(DAT_80331878));
@@ -6465,7 +6466,7 @@ const DAT_8032E418: usize = 0x8032_E418;
 /// `0x801B1140`.
 unsafe fn sequence3_release(v: usize, outer: u32) -> u32 {
     let inner = call0_u32(FN_801B1140);
-    write_u32(v + 0x7C, read_u32(v + 0x7C) | 1);
+    AXFXChorusExp::at(v).set_flags(AXFXChorusExp::at(v).flags() | 1);
     for offset in [0usize, 4, 8] {
         let buffer = read_u32(v + offset);
         if buffer != 0 {
@@ -6491,7 +6492,7 @@ unsafe fn sequence3_release(v: usize, outer: u32) -> u32 {
 /// `0x801B1140`.
 unsafe fn sequence4_release(v: usize, outer: u32) -> u32 {
     let inner = call0_u32(FN_801B1140);
-    write_u32(v + 0x90, read_u32(v + 0x90) | 1);
+    AXFXChorusExpDpl2::at(v).set_flags(AXFXChorusExpDpl2::at(v).flags() | 1);
     for offset in [0usize, 4, 8, 0x0C] {
         let buffer = read_u32(v + offset);
         if buffer != 0 {
@@ -6624,10 +6625,10 @@ pub unsafe fn ax_acquire_voice(pool: u32, callback: u32, owner: u32) -> u32 {
                 }
 
                 if node != 0 {
-                    if read_u16(node as usize + 0x38) == 1 {
-                        write_u32(node as usize + 0x20, 1);
+                    if AXVPB::at(node as usize).state() == 1 {
+                        AXVPB::at(node as usize).set_depop(1);
                     }
-                    let callback = read_u32(node as usize + 0x10);
+                    let callback = AXVPB::at(node as usize).callback();
                     if callback != 0 {
                         platform::call1(callback as usize, node);
                     }
@@ -6643,13 +6644,13 @@ pub unsafe fn ax_acquire_voice(pool: u32, callback: u32, owner: u32) -> u32 {
             }
         }
     } else {
-        write_u32(JAS_LIST_HEADS, read_u32(node as usize));
+        write_u32(JAS_LIST_HEADS, AXVPB::at(node as usize).next());
     }
 
     if node != 0 {
         let head = read_u32(JAS_LIST_HEADS + pool as usize * 4);
-        write_u32(node as usize, head);
-        write_u32(node as usize + 4, 0);
+        AXVPB::at(node as usize).set_next(head);
+        AXVPB::at(node as usize).set_unk_4(0);
 
         if head == 0 {
             write_u32(JAS_LIST_HEADS + pool as usize * 4, node);
@@ -6659,8 +6660,8 @@ pub unsafe fn ax_acquire_voice(pool: u32, callback: u32, owner: u32) -> u32 {
             write_u32(JAS_LIST_HEADS + pool as usize * 4, node);
         }
 
-        write_u64(node as usize + 0x0C, packed);
-        write_u32(node as usize + 0x14, owner);
+        write_u64(node as usize + AXVPB::OFFSET_PRIORITY, packed);
+        AXVPB::at(node as usize).set_user_context(owner);
         ax_set_pb_default(node);
     }
 
@@ -6703,15 +6704,15 @@ pub unsafe fn ax_service_vpb(param: u32) {
         read_u32(SDA_VOICE_COST_COUNTER).wrapping_add(1),
     );
 
-    let flags = AXVPB::at(p).unk_1c();
+    let flags = AXVPB::at(p).sync_flags();
     let d = read_u32(SDA_VOICE_PARAM_TABLE)
-        .wrapping_add(AXVPB::at(p).unk_18().wrapping_mul(0x140) as u32) as usize;
+        .wrapping_add(AXVPB::at(p).index().wrapping_mul(0x140) as u32) as usize;
 
     if flags == 0 {
-        AXVPB::at(p).set_unk_38(read_u16(d + 0x10));
-        AXVPB::at(p).set_unk_92(read_u16(d + 0x6A));
-        write_u16(p + AXVPB::OFFSET_UNK_A2, read_u16(d + 0x7A));
-        AXVPB::at(p).set_unk_a4(read_u16(d + 0x7C));
+        AXVPB::at(p).set_state(AXPB::at(d).state());
+        AXVPB::at(p).set_unk_92(AXPB::at(d).unk_6a());
+        write_u16(p + AXVPB::OFFSET_UNK_A2, read_u16(d + AXPB::OFFSET_UNK_7A));
+        AXVPB::at(p).set_unk_a4(read_u16(d + AXPB::OFFSET_UNK_7A + 0x2));
         return;
     }
 
@@ -6721,33 +6722,33 @@ pub unsafe fn ax_service_vpb(param: u32) {
     }
 
     if flags & 1 != 0 {
-        write_u16(d + 8, AXVPB::at(p).unk_30());
-        write_u16(d + 0x0A, AXVPB::at(p).unk_32());
+        AXPB::at(d).set_unk_8(AXVPB::at(p).unk_30());
+        AXPB::at(d).set_unk_a(AXVPB::at(p).unk_32());
     }
     if flags & 2 != 0 {
-        write_u32(d + 0x0C, AXVPB::at(p).unk_34());
+        AXPB::at(d).set_unk_c(AXVPB::at(p).unk_34());
     }
     if flags & 4 == 0 {
-        AXVPB::at(p).set_unk_38(read_u16(d + 0x10));
+        AXVPB::at(p).set_state(AXPB::at(d).state());
     } else {
-        write_u16(d + 0x10, AXVPB::at(p).unk_38());
+        AXPB::at(d).set_state(AXVPB::at(p).state());
     }
     if flags & 8 != 0 {
-        write_u16(d + 0x12, AXVPB::at(p).unk_3a());
+        AXPB::at(d).set_unk_12(AXVPB::at(p).unk_3a());
     }
     if flags & 0x10 != 0 {
-        platform::call3(FN_80004364, (d + 0x14) as u32, (p + AXVPB::OFFSET_UNK_3C) as u32, 0x30);
+        platform::call3(FN_80004364, (d + AXPB::OFFSET_UNK_14) as u32, (p + AXVPB::OFFSET_UNK_3C) as u32, 0x30);
     }
 
     if flags & 0x40 == 0 {
         if flags & 0x20 != 0 {
-            write_u16(d + 0x44, AXVPB::at(p).unk_6c());
-            write_u16(d + 0x46, AXVPB::at(p).unk_6e());
-            write_u16(d + 0x48, AXVPB::at(p).unk_70());
-            write_u16(d + 0x4A, AXVPB::at(p).unk_72());
-            write_u16(d + 0x4C, AXVPB::at(p).unk_74());
-            write_u16(d + 0x4E, AXVPB::at(p).unk_76());
-            write_u16(d + 0x50, AXVPB::at(p).unk_78());
+            AXPB::at(d).set_unk_44(AXVPB::at(p).unk_6c());
+            AXPB::at(d).set_unk_46(AXVPB::at(p).unk_6e());
+            AXPB::at(d).set_unk_48(AXVPB::at(p).unk_70());
+            AXPB::at(d).set_unk_4a(AXVPB::at(p).unk_72());
+            AXPB::at(d).set_unk_4c(AXVPB::at(p).unk_74());
+            AXPB::at(d).set_unk_4e(AXVPB::at(p).unk_76());
+            AXPB::at(d).set_unk_50(AXVPB::at(p).unk_78());
 
             let clear = AXVPB::at(p).unk_24() as usize;
             for word in 0..16 {
@@ -6755,128 +6756,128 @@ pub unsafe fn ax_service_vpb(param: u32) {
             }
         }
     } else {
-        write_u16(d + 0x4E, AXVPB::at(p).unk_76());
-        write_u16(d + 0x50, AXVPB::at(p).unk_78());
+        AXPB::at(d).set_unk_4e(AXVPB::at(p).unk_76());
+        AXPB::at(d).set_unk_50(AXVPB::at(p).unk_78());
     }
 
     if flags & 0x80 != 0 {
-        platform::call3(FN_80004364, (d + 0x52) as u32, (p + AXVPB::OFFSET_UNK_7A) as u32, 0x18);
+        platform::call3(FN_80004364, (d + AXPB::OFFSET_UNK_52) as u32, (p + AXVPB::OFFSET_UNK_7A) as u32, 0x18);
     }
 
     if flags & 0x200 == 0 {
         if flags & 0x100 != 0 {
-            write_u16(d + 0x6A, AXVPB::at(p).unk_92());
-            write_u16(d + 0x6C, AXVPB::at(p).unk_94());
+            AXPB::at(d).set_unk_6a(AXVPB::at(p).unk_92());
+            AXPB::at(d).set_unk_6c(AXVPB::at(p).unk_94());
         }
     } else {
-        AXVPB::at(p).set_unk_92(read_u16(d + 0x6A));
-        write_u16(d + 0x6C, AXVPB::at(p).unk_94());
+        AXVPB::at(p).set_unk_92(AXPB::at(d).unk_6a());
+        AXPB::at(d).set_unk_6c(AXVPB::at(p).unk_94());
     }
 
     if flags & 0x7800 == 0 {
         if flags & 0x400 == 0 {
-            write_u16(p + AXVPB::OFFSET_UNK_A2, read_u16(d + 0x7A));
-            AXVPB::at(p).set_unk_a4(read_u16(d + 0x7C));
+            write_u16(p + AXVPB::OFFSET_UNK_A2, read_u16(d + AXPB::OFFSET_UNK_7A));
+            AXVPB::at(p).set_unk_a4(read_u16(d + AXPB::OFFSET_UNK_7A + 0x2));
         } else {
-            write_u32(d + 0x6E, AXVPB::at(p).unk_96());
-            write_u32(d + 0x72, AXVPB::at(p).unk_9a());
-            write_u32(d + 0x76, AXVPB::at(p).unk_9e());
-            write_u32(d + 0x7A, AXVPB::at(p).unk_a2());
+            AXPB::at(d).set_unk_6e(AXVPB::at(p).unk_96());
+            AXPB::at(d).set_unk_72(AXVPB::at(p).unk_9a());
+            AXPB::at(d).set_unk_76(AXVPB::at(p).unk_9e());
+            AXPB::at(d).set_unk_7a(AXVPB::at(p).unk_a2());
         }
     } else {
         if flags & 0x800 != 0 {
-            write_u16(d + 0x6E, read_u16(p + AXVPB::OFFSET_UNK_96));
+            write_u16(d + AXPB::OFFSET_UNK_6E, read_u16(p + AXVPB::OFFSET_UNK_96));
         }
         if flags & 0x1000 != 0 {
-            write_u32(d + 0x72, AXVPB::at(p).unk_9a());
+            AXPB::at(d).set_unk_72(AXVPB::at(p).unk_9a());
         }
         if flags & 0x2000 != 0 {
-            write_u32(d + 0x76, AXVPB::at(p).unk_9e());
+            AXPB::at(d).set_unk_76(AXVPB::at(p).unk_9e());
         }
         if flags & 0x4000 == 0 {
-            AXVPB::at(p).set_unk_a2(read_u32(d + 0x7A));
+            AXVPB::at(p).set_unk_a2(AXPB::at(d).unk_7a());
         } else {
-            write_u32(d + 0x7A, AXVPB::at(p).unk_a2());
+            AXPB::at(d).set_unk_7a(AXVPB::at(p).unk_a2());
         }
     }
 
     if flags & 0x8000 != 0 {
         for index in 0..10 {
-            write_u32(d + 0x7E + index * 4, read_u32(p + AXVPB::OFFSET_UNK_A6 + index * 4));
+            write_u32(d + AXPB::OFFSET_UNK_7E + index * 4, read_u32(p + AXVPB::OFFSET_UNK_A6 + index * 4));
         }
     }
 
     if flags & 0x20000 == 0 {
         if flags & 0x10000 != 0 {
             for index in 0..7 {
-                write_u16(d + 0xA6 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_CE + index * 2));
+                write_u16(d + AXPB::OFFSET_UNK_A6 + index * 2, read_u16(p + AXVPB::OFFSET_SRC_RATIO + index * 2));
             }
         }
     } else {
-        write_u16(d + 0xA6, AXVPB::at(p).unk_ce());
-        write_u16(d + 0xA8, AXVPB::at(p).unk_d0());
+        AXPB::at(d).set_unk_a6(AXVPB::at(p).src_ratio());
+        AXPB::at(d).set_unk_a8(AXVPB::at(p).unk_d0());
     }
 
     if flags & 0x40000 != 0 {
-        write_u16(d + 0xB4, AXVPB::at(p).unk_dc());
-        write_u16(d + 0xB6, AXVPB::at(p).unk_de());
-        write_u16(d + 0xB8, AXVPB::at(p).unk_e0());
+        AXPB::at(d).set_unk_b4(AXVPB::at(p).unk_dc());
+        AXPB::at(d).set_unk_b6(AXVPB::at(p).unk_de());
+        AXPB::at(d).set_unk_b8(AXVPB::at(p).unk_e0());
     }
 
     if flags & 0x100000 == 0 {
         if flags & 0x80000 != 0 {
             for index in 0..4 {
-                write_u16(d + 0xBA + index * 2, read_u16(p + AXVPB::OFFSET_UNK_E2 + index * 2));
+                write_u16(d + AXPB::OFFSET_UNK_BA + index * 2, read_u16(p + AXVPB::OFFSET_UNK_E2 + index * 2));
             }
         }
     } else {
-        write_u16(d + 0xBE, AXVPB::at(p).unk_e6());
-        write_u16(d + 0xC0, AXVPB::at(p).unk_e8());
+        AXPB::at(d).set_unk_be(AXVPB::at(p).unk_e6());
+        AXPB::at(d).set_unk_c0(AXVPB::at(p).unk_e8());
     }
 
     if flags & 0x400000 == 0 {
         if flags & 0x200000 != 0 {
             for index in 0..10 {
-                write_u16(d + 0xC2 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_EA + index * 2));
+                write_u16(d + AXPB::OFFSET_UNK_C2 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_EA + index * 2));
             }
         }
     } else {
         for index in 0..5 {
-            write_u16(d + 0xCC + index * 2, read_u16(p + AXVPB::OFFSET_UNK_F4 + index * 2));
+            write_u16(d + AXPB::OFFSET_UNK_CC + index * 2, read_u16(p + AXVPB::OFFSET_UNK_F4 + index * 2));
         }
     }
 
     if flags & 0x800000 != 0 {
-        write_u16(d + 0xD6, AXVPB::at(p).unk_fe());
+        AXPB::at(d).set_unk_d6(AXVPB::at(p).unk_fe());
     }
     if flags & 0x1000000 != 0 {
-        write_u16(d + 0xD8, AXVPB::at(p).unk_100());
+        AXPB::at(d).set_unk_d8(AXVPB::at(p).unk_100());
     }
     if flags & 0x2000000 != 0 {
-        platform::call3(FN_80004364, (d + 0xDA) as u32, (p + AXVPB::OFFSET_UNK_102) as u32, 0x20);
+        platform::call3(FN_80004364, (d + AXPB::OFFSET_UNK_DA) as u32, (p + AXVPB::OFFSET_UNK_102) as u32, 0x20);
     }
     if flags & 0x4000000 != 0 {
-        platform::call3(FN_80004364, (d + 0xFA) as u32, (p + AXVPB::OFFSET_UNK_122) as u32, 0x10);
+        platform::call3(FN_80004364, (d + AXPB::OFFSET_UNK_FA) as u32, (p + AXVPB::OFFSET_UNK_122) as u32, 0x10);
     }
     if flags & 0x8000000 != 0 {
-        platform::call3(FN_80004364, (d + 0x10A) as u32, (p + AXVPB::OFFSET_UNK_132) as u32, 10);
+        platform::call3(FN_80004364, (d + AXPB::OFFSET_UNK_10A) as u32, (p + AXVPB::OFFSET_UNK_132) as u32, 10);
     }
 
     if flags & 0x20000000 == 0 {
         if flags & 0x40000000 == 0 {
             if flags & 0x10000000 != 0 {
                 for index in 0..10 {
-                    write_u16(d + 0x114 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_13C + index * 2));
+                    write_u16(d + AXPB::OFFSET_UNK_114 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_13C + index * 2));
                 }
             }
         } else {
             for index in 0..5 {
-                write_u16(d + 0x11E + index * 2, read_u16(p + AXVPB::OFFSET_UNK_146 + index * 2));
+                write_u16(d + AXPB::OFFSET_UNK_11E + index * 2, read_u16(p + AXVPB::OFFSET_UNK_146 + index * 2));
             }
         }
     } else {
-        write_u16(d + 0x118, AXVPB::at(p).unk_140());
-        write_u16(d + 0x11A, AXVPB::at(p).unk_142());
+        AXPB::at(d).set_unk_118(AXVPB::at(p).unk_140());
+        AXPB::at(d).set_unk_11a(AXVPB::at(p).unk_142());
     }
 }
 
@@ -6934,44 +6935,44 @@ pub unsafe fn ax_sync_p_bs(voice_base: u32) -> u32 {
         let mut node = ax_get_stack_head(class as u32);
         while node != 0 {
             let n = node as usize;
-            if read_u16(n + 0x6C) == 1 {
+            if AXVPB::at(n).unk_6c() == 1 {
                 cost = cost.wrapping_add(0x81);
             }
 
-            let slot = read_u32(n + 0x18);
-            if read_u32(n + 0x20) != 0 {
+            let slot = (AXVPB::at(n).index() as u32);
+            if AXVPB::at(n).depop() != 0 {
                 ax_depop_voice(
                     read_u32(SDA_VOICE_PARAM_TABLE).wrapping_add(slot.wrapping_mul(0x140)),
                 );
             }
 
-            if read_u16(n + 0x38) == 1 {
+            if AXVPB::at(n).state() == 1 {
                 // 0x801A2BD4 and 0x801A2BE4 are `beq` (41820008): each add
                 // is skipped on a zero field.
                 let mut extra = cost.wrapping_add(0x183);
-                if read_u16(n + 0xE2) != 0 {
+                if AXVPB::at(n).unk_e2() != 0 {
                     extra = extra.wrapping_add(0x135);
                 }
-                if read_u16(n + 0xEA) != 0 {
+                if AXVPB::at(n).unk_ea() != 0 {
                     extra = extra.wrapping_add(0x400);
                 }
-                if read_u16(n + 0x6C) == 1 {
+                if AXVPB::at(n).unk_6c() == 1 {
                     extra = extra.wrapping_add(0x1B);
                 }
 
                 // observed 0x801A2C20: `rlwinm r3,r0,16,16,31` keeps only the low
                 // 16 bits of the shifted rate.
-                let rate = (read_u32(n + 0xCE).wrapping_mul(0x200).wrapping_add(0x8000) >> 16)
+                let rate = (read_u32(n + AXVPB::OFFSET_SRC_RATIO).wrapping_mul(0x200).wrapping_add(0x8000) >> 16)
                     & 0xFFFF;
-                let sample_cost = if read_u16(n + 0x30) == 0 {
+                let sample_cost = if AXVPB::at(n).unk_30() == 0 {
                     rate.wrapping_add(0x619)
-                } else if read_u16(n + 0x30) == 1 {
+                } else if AXVPB::at(n).unk_30() == 1 {
                     rate.wrapping_add(0x5BA)
                 } else {
                     0x25D
                 };
 
-                let bits = read_u32(n + 0x34);
+                let bits = AXVPB::at(n).unk_34();
                 cost = extra
                     .wrapping_add(sample_cost)
                     .wrapping_add(read_u32(DAT_8032E398 + ((bits >> 0x18) & 0x7C) as usize))
@@ -6981,16 +6982,16 @@ pub unsafe fn ax_sync_p_bs(voice_base: u32) -> u32 {
                         DAT_8032E398 + ((bits & 0x1F).wrapping_mul(4)) as usize,
                     ));
 
-                if read_u16(n + 0xFE) == 1 {
+                if AXVPB::at(n).unk_fe() == 1 {
                     let mut mix = cost.wrapping_add(0x265);
-                    let kind = read_u16(n + 0x13C);
+                    let kind = AXVPB::at(n).unk_13c();
                     if kind == 1 {
                         mix = cost.wrapping_add(0x2DB);
                     } else if kind == 2 {
                         mix = cost.wrapping_add(0x5A7);
                     }
 
-                    let bits2 = read_u16(n + 0x100);
+                    let bits2 = AXVPB::at(n).unk_100();
                     cost = read_u32(DAT_8032E418 + (((bits2 >> 0x0C) & 0xC) as usize))
                         .wrapping_add(read_u32(
                             DAT_8032E418 + (((bits2 >> 0x0A) & 0xC) as usize),
@@ -7019,20 +7020,20 @@ pub unsafe fn ax_sync_p_bs(voice_base: u32) -> u32 {
                 } else {
                     let block = read_u32(SDA_VOICE_PARAM_TABLE)
                         .wrapping_add(slot.wrapping_mul(0x140));
-                    if read_u16(block as usize + 0x10) == 1 {
+                    if AXPB::at(block as usize).state() == 1 {
                         ax_depop_voice(block);
                     }
-                    write_u16(n + 0x38, 0);
-                    write_u16(block as usize + 0x10, 0);
+                    AXVPB::at(n).set_state(0);
+                    AXPB::at(block as usize).set_state(0);
                     ax_push_callback_stack(node);
                 }
             } else {
                 platform::in_frame(0x801A_25C0, || ax_service_vpb(node));
             }
 
-            write_u32(n + 0x1C, 0);
-            write_u32(n + 0x20, 0);
-            node = read_u32(n);
+            AXVPB::at(n).set_sync_flags(0);
+            AXVPB::at(n).set_depop(0);
+            node = AXVPB::at(n).next();
         }
 
         class -= 1;
@@ -7046,14 +7047,14 @@ pub unsafe fn ax_sync_p_bs(voice_base: u32) -> u32 {
     let mut node = ax_get_stack_head(0);
     while node != 0 {
         let n = node as usize;
-        let slot = read_u32(n + 0x18);
+        let slot = (AXVPB::at(n).index() as u32);
         let block = read_u32(SDA_VOICE_PARAM_TABLE).wrapping_add(slot.wrapping_mul(0x140));
-        if read_u32(n + 0x20) != 0 {
+        if AXVPB::at(n).depop() != 0 {
             ax_depop_voice(block);
         }
-        write_u32(n + 0x20, 0);
-        write_u16(block as usize + 0x10, 0);
-        node = read_u32(n);
+        AXVPB::at(n).set_depop(0);
+        AXPB::at(block as usize).set_state(0);
+        node = AXVPB::at(n).next();
     }
 
     // observed 0x801A2DE8/0x801A2DF8: both flush sizes re-read the voice
@@ -7105,16 +7106,16 @@ pub unsafe fn alloc_delay_line(ctx: u32) -> u32 {
     let p = ctx as usize;
 
     for voice in 0..3usize {
-        let main = wave5_alloc(read_u32(p + 0x1C) << 2);
+        let main = wave5_alloc(AXFXReverbHiExp::at(p).delay_length() << 2);
         write_u32(p + voice * 4, main);
         if main == 0 {
             return 0;
         }
 
-        if read_u32(p + 0x40) == 0 {
+        if AXFXReverbHiExp::at(p).pre_delay_length() == 0 {
             write_u32(p + voice * 4 + 0x2C, 0);
         } else {
-            let second = wave5_alloc(read_u32(p + 0x40) << 2);
+            let second = wave5_alloc(AXFXReverbHiExp::at(p).pre_delay_length() << 2);
             write_u32(p + voice * 4 + 0x2C, second);
             if second == 0 {
                 return 0;
@@ -7122,7 +7123,7 @@ pub unsafe fn alloc_delay_line(ctx: u32) -> u32 {
         }
 
         for tap in 0..3usize {
-            let buffer = wave5_alloc(read_u32(p + 0x80 + tap * 4) << 2);
+            let buffer = wave5_alloc(read_u32(p + AXFXReverbHiExp::OFFSET_UNK_80 + tap * 4) << 2);
             write_u32(p + voice * 12 + tap * 4 + 0x44, buffer);
             if buffer == 0 {
                 return 0;
@@ -7130,14 +7131,14 @@ pub unsafe fn alloc_delay_line(ctx: u32) -> u32 {
         }
 
         for history in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + 0xC0 + history * 4) << 2);
+            let buffer = wave5_alloc(read_u32(p + AXFXReverbHiExp::OFFSET_UNK_C0 + history * 4) << 2);
             write_u32(p + voice * 8 + history * 4 + 0x98, buffer);
             if buffer == 0 {
                 return 0;
             }
         }
 
-        let extra = wave5_alloc(read_u32(p + 0xEC + voice * 4) << 2);
+        let extra = wave5_alloc(read_u32(p + AXFXReverbHiExp::OFFSET_UNK_EC + voice * 4) << 2);
         write_u32(p + voice * 4 + 0xC8, extra);
         if extra == 0 {
             return 0;
@@ -7194,7 +7195,7 @@ pub unsafe fn axfx_delay_exp_get_mem_size_dpl2(ctx: u32) -> i32 {
 /// high - every term and the multiplier are explicit.
 pub unsafe fn axfx_reverb_std_exp_get_mem_size_dpl2(ctx: u32) -> i32 {
     let v = ctx as usize;
-    let scaled = (read_f32(SDA2_VOICE_SEQ_SCALE) * AXFXReverbStdExpDpl2::at(v).unk_d4()) as i32;
+    let scaled = (read_f32(SDA2_VOICE_SEQ_SCALE) * AXFXReverbStdExpDpl2::at(v).delay_time_max()) as i32;
     read_i32(DAT_8033180C)
         .wrapping_add(scaled)
         .wrapping_add(read_i32(DAT_80331870))
@@ -7258,7 +7259,7 @@ pub unsafe fn axfx_chorus_exp_get_mem_size() -> u32 {
 pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
     let v = voice as usize;
     let outer = call0_u32(FN_801B1140);
-    AXFXChorusExp::at(v).set_unk_7c(1);
+    AXFXChorusExp::at(v).set_flags(1);
 
     let mut ok = true;
     AXFXChorusExp::at(v).set_unk_1c(0xC80);
@@ -7295,7 +7296,7 @@ pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
     }
 
     if ok && platform::in_frame(0x801A_8C10, || init_params_801a8c10(voice)) != 0 {
-        AXFXChorusExp::at(v).set_unk_7c(AXFXChorusExp::at(v).unk_7c() & 0xFFFF_FFFE);
+        AXFXChorusExp::at(v).set_flags(AXFXChorusExp::at(v).flags() & 0xFFFF_FFFE);
         platform::call1(FN_801B1180, outer);
         return 1;
     }
@@ -7331,7 +7332,7 @@ pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
 pub unsafe fn axfx_chorus_exp_settings_update(voice: u32) -> u32 {
     let v = voice as usize;
     let outer = call0_u32(FN_801B1140);
-    AXFXChorusExp::at(v).set_unk_7c(AXFXChorusExp::at(v).unk_7c() | 1);
+    AXFXChorusExp::at(v).set_flags(AXFXChorusExp::at(v).flags() | 1);
 
     let mut ok = true;
     for index in 0..3usize {
@@ -7355,7 +7356,7 @@ pub unsafe fn axfx_chorus_exp_settings_update(voice: u32) -> u32 {
     }
 
     if ok && platform::in_frame(0x801A_8C10, || init_params_801a8c10(voice)) != 0 {
-        AXFXChorusExp::at(v).set_unk_7c((AXFXChorusExp::at(v).unk_7c() & 0xFFFF_FFFE) | 2);
+        AXFXChorusExp::at(v).set_flags((AXFXChorusExp::at(v).flags() & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, outer);
         return 1;
     }
@@ -7387,7 +7388,7 @@ pub unsafe fn axfx_chorus_exp_settings_update(voice: u32) -> u32 {
 pub unsafe fn axfx_chorus_exp_shutdown(voice: u32) {
     let v = voice as usize;
     let state = call0_u32(FN_801B1140);
-    AXFXChorusExp::at(v).set_unk_7c(AXFXChorusExp::at(v).unk_7c() | 1);
+    AXFXChorusExp::at(v).set_flags(AXFXChorusExp::at(v).flags() | 1);
     for offset in [0usize, 4, 8] {
         let buffer = read_u32(v + offset);
         if buffer != 0 {
@@ -7509,44 +7510,41 @@ unsafe fn resample_96(dst: u32, state: u32) {
     let mut out = dst as usize;
 
     for _ in 0..0x60 {
-        let mut value = read_u32(p + 0x10) & 0xFFFF_0000;
+        let mut value = AxfxChorusExpLfo::at(p).phase() & 0xFFFF_0000;
 
-        if value == read_u32(p + 0x18) {
-            value = read_u32(p + 0x1C).wrapping_add(read_u32(p + 0x20));
+        if value == AxfxChorusExpLfo::at(p).last_index() {
+            value = AxfxChorusExpLfo::at(p).value().wrapping_add(AxfxChorusExpLfo::at(p).delta());
         } else {
-            write_u32(p + 0x18, value);
-            let index = read_u32(p + 0x10) >> 16;
-            let step = read_u32(p + 0x24);
-            let table = read_u32(p) as usize;
+            AxfxChorusExpLfo::at(p).set_last_index(value);
+            let index = AxfxChorusExpLfo::at(p).phase() >> 16;
+            let step = AxfxChorusExpLfo::at(p).unk_24();
+            let table = AxfxChorusExpLfo::at(p).table() as usize;
             let sample = read_i32(table + index as usize * 4);
             let next = read_i32(
                 table + (index.wrapping_add(1).wrapping_mul(4) & 0x1FC) as usize,
             );
             let diff = next.wrapping_sub(sample);
-            let scale = read_i32(p + 0x0C);
+            let scale = AxfxChorusExpLfo::at(p).depth_scale();
 
             let product = (sample as i64).wrapping_mul(scale as i64);
             value = (((product >> 32) as i32 as u32) << 8)
                 | ((sample.wrapping_mul(scale) as u32) >> 24);
 
             let product = (diff as i64).wrapping_mul(step as i32 as i64);
-            write_u32(
-                p + 0x20,
-                (((product >> 32) as i32 as u32) << 8)
-                    | ((diff.wrapping_mul(step as i32) as u32) >> 24),
-            );
+            AxfxChorusExpLfo::at(p).set_delta((((product >> 32) as i32 as u32) << 8)
+                    | ((diff.wrapping_mul(step as i32) as u32) >> 24));
         }
 
-        write_u32(p + 0x1C, value);
-        if read_u32(p + 0x14) != 0 {
+        AxfxChorusExpLfo::at(p).set_value(value);
+        if AxfxChorusExpLfo::at(p).sign_flip() != 0 {
             value = value.wrapping_neg();
         }
 
-        let phase = read_u32(p + 0x10).wrapping_add(read_u32(p + 4));
-        write_u32(p + 0x10, phase);
+        let phase = AxfxChorusExpLfo::at(p).phase().wrapping_add(AxfxChorusExpLfo::at(p).phase_step());
+        AxfxChorusExpLfo::at(p).set_phase(phase);
         if phase & 0xFF80_0000 != 0 {
-            write_u32(p + 0x10, phase & 0x007F_FFFF);
-            write_u32(p + 0x14, read_u32(p + 0x14) ^ 1);
+            AxfxChorusExpLfo::at(p).set_phase(phase & 0x007F_FFFF);
+            AxfxChorusExpLfo::at(p).set_sign_flip(AxfxChorusExpLfo::at(p).sign_flip() ^ 1);
         }
 
         write_u32(out, value);
@@ -7640,7 +7638,7 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
         return 0;
     }
 
-    AXFXChorusExpDpl2::at(v).set_unk_90(1);
+    AXFXChorusExpDpl2::at(v).set_flags(1);
     let mut ok = true;
     AXFXChorusExpDpl2::at(v).set_unk_20(0xC80);
 
@@ -7676,7 +7674,7 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
     }
 
     if ok && platform::in_frame(0x801A_9780, || init_params_801a9780(voice)) != 0 {
-        AXFXChorusExpDpl2::at(v).set_unk_90(AXFXChorusExpDpl2::at(v).unk_90() & 0xFFFF_FFFE);
+        AXFXChorusExpDpl2::at(v).set_flags(AXFXChorusExpDpl2::at(v).flags() & 0xFFFF_FFFE);
         platform::call1(FN_801B1180, outer);
         return 1;
     }
@@ -7712,7 +7710,7 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
 pub unsafe fn axfx_chorus_exp_settings_update_dpl2(voice: u32) -> u32 {
     let v = voice as usize;
     let outer = call0_u32(FN_801B1140);
-    AXFXChorusExpDpl2::at(v).set_unk_90(AXFXChorusExpDpl2::at(v).unk_90() | 1);
+    AXFXChorusExpDpl2::at(v).set_flags(AXFXChorusExpDpl2::at(v).flags() | 1);
 
     let mut ok = true;
     for index in 0..4usize {
@@ -7736,7 +7734,7 @@ pub unsafe fn axfx_chorus_exp_settings_update_dpl2(voice: u32) -> u32 {
     }
 
     if ok && platform::in_frame(0x801A_9780, || init_params_801a9780(voice)) != 0 {
-        AXFXChorusExpDpl2::at(v).set_unk_90((AXFXChorusExpDpl2::at(v).unk_90() & 0xFFFF_FFFE) | 2);
+        AXFXChorusExpDpl2::at(v).set_flags((AXFXChorusExpDpl2::at(v).flags() & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, outer);
         return 1;
     }
@@ -7768,7 +7766,7 @@ pub unsafe fn axfx_chorus_exp_settings_update_dpl2(voice: u32) -> u32 {
 pub unsafe fn axfx_chorus_exp_shutdown_dpl2(voice: u32) {
     let v = voice as usize;
     let state = call0_u32(FN_801B1140);
-    AXFXChorusExpDpl2::at(v).set_unk_90(AXFXChorusExpDpl2::at(v).unk_90() | 1);
+    AXFXChorusExpDpl2::at(v).set_flags(AXFXChorusExpDpl2::at(v).flags() | 1);
     for offset in [0usize, 4, 8, 0x0C] {
         let buffer = read_u32(v + offset);
         if buffer != 0 {
@@ -9773,11 +9771,11 @@ pub unsafe fn snd_bgm_mgr_ctor(handle: u32) -> u32 {
     let default = read_u32(SDA2_SEQUENCE_DEFAULT);
     SndBgmMgr::at(p).set_unk_0(VTABLE_SEQUENCE);
     SndBgmMgr::at(p).set_unk_10(0xFFFF_FFFF);
-    SndBgmMgr::at(p).set_unk_14(0x76);
-    SndBgmMgr::at(p).set_unk_18(0x76);
-    SndBgmMgr::at(p).set_unk_1c(0);
+    SndBgmMgr::at(p).set_bgm_id(0x76);
+    SndBgmMgr::at(p).set_control_bgm_id(0x76);
+    SndBgmMgr::at(p).set_bgm_kind(0);
     SndBgmMgr::at(p).set_unk_20(0);
-    SndBgmMgr::at(p).set_unk_24(0);
+    SndBgmMgr::at(p).set_samples_per_beat(0);
     SndBgmMgr::at(p).set_unk_28(0);
     SndBgmMgr::at(p).set_unk_2c(0);
     SndBgmMgr::at(p).set_unk_30(0);
@@ -9820,11 +9818,11 @@ pub unsafe fn snd_bgm_mgr_init_bgm(handle: u32) {
     let p = handle as usize;
     let default = read_u32(SDA2_SEQUENCE_DEFAULT);
     SndBgmMgr::at(p).set_unk_10(0xFFFF_FFFF);
-    SndBgmMgr::at(p).set_unk_14(0x76);
-    SndBgmMgr::at(p).set_unk_18(0x76);
-    SndBgmMgr::at(p).set_unk_1c(0);
+    SndBgmMgr::at(p).set_bgm_id(0x76);
+    SndBgmMgr::at(p).set_control_bgm_id(0x76);
+    SndBgmMgr::at(p).set_bgm_kind(0);
     SndBgmMgr::at(p).set_unk_20(0);
-    SndBgmMgr::at(p).set_unk_24(0);
+    SndBgmMgr::at(p).set_samples_per_beat(0);
     SndBgmMgr::at(p).set_unk_28(0);
     SndBgmMgr::at(p).set_unk_2c(0);
     SndBgmMgr::at(p).set_unk_30(0);
@@ -11034,10 +11032,10 @@ pub unsafe fn os_set_periodic_alarm(
 ) {
     let t = timer as usize;
     let state = call0_u32(FN_801B1140);
-    write_u32(t + 0x1C, period);
-    write_u32(t + 0x18, zero);
+    OSAlarm::at(t).set_period_lo(period);
+    OSAlarm::at(t).set_period_hi(zero);
     let deadline = call2_u64(FN_801B6020, base_hi, base_lo);
-    write_u64(t + 0x20, deadline);
+    write_u64(t + OSAlarm::OFFSET_START, deadline);
     platform::call5(
         FN_801AB2F0,
         timer,
@@ -12978,7 +12976,7 @@ pub unsafe fn os_create_alarm(record: u32) {
 /// # Confidence
 /// high - one explicit store.
 pub unsafe fn os_set_alarm_user_data(record: u32, callback: u32) {
-    write_u32(record as usize + 0x28, callback);
+    OSAlarm::at(record as usize).set_user_data(callback as i32);
 }
 
 /// Reads the callback word of a JAI timer record.
@@ -13002,7 +13000,7 @@ pub unsafe fn os_set_alarm_user_data(record: u32, callback: u32) {
 /// # Confidence
 /// high - one explicit load.
 pub unsafe fn os_get_alarm_user_data(record: u32) -> u32 {
-    read_u32(record as usize + 0x28)
+    (OSAlarm::at(record as usize).user_data() as u32)
 }
 
 // ===========================================================================
@@ -14195,76 +14193,73 @@ unsafe fn wave90_call_f64_i32(addr: usize, value: f64) -> i32 {
 /// caller.
 pub unsafe fn init_params_801a73e0(voice: u32) -> u32 {
     let v = voice as usize;
-    let slot = read_u32(v + 0xB4);
+    let slot = AXFXReverbStdExp::at(v).early_table_index();
     let mut result = 0u32;
 
     if slot < 8 {
         let low = read_f32(SDA2_MIX2_LOW);
-        let pitch = read_f32(v + 0xBC);
-        if !(pitch < low) && !(read_f32(v + 0xB8) < pitch) {
-            if read_u32(v + 0xC0) < 6 {
-                if low <= read_f32(v + 0xC4) {
+        let pitch = AXFXReverbStdExp::at(v).delay_time();
+        if !(pitch < low) && !(AXFXReverbStdExp::at(v).delay_time_max() < pitch) {
+            if AXFXReverbStdExp::at(v).table_select() < 6 {
+                if low <= AXFXReverbStdExp::at(v).unk_c4() {
                     let high = read_f32(SDA2_MIX2_HIGH);
-                    if !(read_f32(v + 0xC8) < low || high < read_f32(v + 0xC8))
-                        && !(read_f32(v + 0xCC) < low || high < read_f32(v + 0xCC))
-                        && !(read_f32(v + 0xD0) < low || high < read_f32(v + 0xD0))
-                        && !(read_f32(v + 0xD4) < low || high < read_f32(v + 0xD4))
-                        && !(read_f32(v + 0xE0) < low || high < read_f32(v + 0xE0))
-                        && !(read_f32(v + 0xE4) < low || high < read_f32(v + 0xE4))
+                    if !(AXFXReverbStdExp::at(v).unk_c8() < low || high < AXFXReverbStdExp::at(v).unk_c8())
+                        && !(AXFXReverbStdExp::at(v).unk_cc() < low || high < AXFXReverbStdExp::at(v).unk_cc())
+                        && !(AXFXReverbStdExp::at(v).unk_d0() < low || high < AXFXReverbStdExp::at(v).unk_d0())
+                        && !(AXFXReverbStdExp::at(v).unk_d4() < low || high < AXFXReverbStdExp::at(v).unk_d4())
+                        && !(AXFXReverbStdExp::at(v).unk_e0() < low || high < AXFXReverbStdExp::at(v).unk_e0())
+                        && !(AXFXReverbStdExp::at(v).unk_e4() < low || high < AXFXReverbStdExp::at(v).unk_e4())
                     {
-                        write_u32(v + 0xC, 0);
-                        write_u32(v + 0x10, read_u32(JAS_MIX2_SLOT_TABLE + slot as usize * 4));
-                        write_u32(
-                            v + 0x18,
-                            if slot < 4 {
+                        AXFXReverbStdExp::at(v).set_unk_c(0);
+                        AXFXReverbStdExp::at(v).set_unk_10(read_u32(JAS_MIX2_SLOT_TABLE + slot as usize * 4));
+                        AXFXReverbStdExp::at(v).set_unk_18(f32::from_bits(if slot < 4 {
                                 read_u32(SDA2_MIX2_SLOPE_LOW)
                             } else {
                                 read_u32(SDA2_MIX2_SLOPE_HIGH)
-                            },
-                        );
+                            }));
 
                         let scale = read_f32(SDA2_MIX2_SCALE);
-                        write_u32(v + 0x28, 0);
-                        write_u32(v + 0x2C, wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
+                        AXFXReverbStdExp::at(v).set_unk_28(0);
+                        AXFXReverbStdExp::at(v).set_unk_2c(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
                         let ramp_offset = wave90_read_f64(SDA2_MIX2_RAMP_OFFSET);
                         let ramp_scale = read_f32(SDA2_MIX2_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_MIX2_POW_BASE);
-                        let divisor = scale * read_f32(v + 0xC4);
-                        let selector = read_u32(v + 0xC0) as usize;
+                        let divisor = scale * AXFXReverbStdExp::at(v).unk_c4();
+                        let selector = AXFXReverbStdExp::at(v).table_select() as usize;
 
                         for tap in 0..2usize {
-                            write_u32(v + 0x4C + tap * 4, 0);
+                            write_u32(v + AXFXReverbStdExp::OFFSET_UNK_4C + tap * 4, 0);
                             let index =
                                 read_u32(JAS_MIX2_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
-                            write_u32(v + 0x54 + tap * 4, index);
+                            write_u32(v + AXFXReverbStdExp::OFFSET_UNK_54 + tap * 4, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + 0x64 + tap * 4, ramp as f32);
+                            write_f32(v + AXFXReverbStdExp::OFFSET_UNK_64 + tap * 4, ramp as f32);
                         }
 
-                        write_u32(v + 0x84, 0);
+                        AXFXReverbStdExp::at(v).set_unk_84(0);
                         let table = selector * 0x10;
                         let high = read_f32(SDA2_MIX2_HIGH);
-                        write_u32(v + 0x8C, read_u32(JAS_MIX2_WORD_8C + table));
-                        let ramp = high - read_f32(v + 0xCC);
-                        write_u32(v + 0x88, 0);
-                        write_u32(v + 0x90, read_u32(JAS_MIX2_WORD_90 + table));
-                        write_u32(v + 0x9C, read_u32(v + 0xC8));
+                        AXFXReverbStdExp::at(v).set_unk_8c(read_u32(JAS_MIX2_WORD_8C + table));
+                        let ramp = high - AXFXReverbStdExp::at(v).unk_cc();
+                        AXFXReverbStdExp::at(v).set_unk_88(0);
+                        AXFXReverbStdExp::at(v).set_unk_90(read_u32(JAS_MIX2_WORD_90 + table));
+                        AXFXReverbStdExp::at(v).set_unk_9c(f32::from_bits(AXFXReverbStdExp::at(v).unk_c8().to_bits()));
                         let cap = read_f32(SDA2_MIX2_RAMP_CAP);
-                        write_f32(v + 0xAC, ramp);
+                        AXFXReverbStdExp::at(v).set_unk_ac(ramp);
                         if cap < ramp {
-                            write_f32(v + 0xAC, cap);
+                            AXFXReverbStdExp::at(v).set_unk_ac(cap);
                         }
 
                         let default = read_u32(SDA2_MIX2_LOW);
-                        write_u32(v + 0xA0, default);
-                        write_u32(v + 0xA4, default);
-                        write_u32(v + 0xA8, default);
+                        write_u32(v + AXFXReverbStdExp::OFFSET_UNK_A0, default);
+                        AXFXReverbStdExp::at(v).set_unk_a4(default);
+                        AXFXReverbStdExp::at(v).set_unk_a8(default);
                         result = 1;
                     }
                 }
@@ -14308,82 +14303,76 @@ pub unsafe fn init_params_801a73e0(voice: u32) -> u32 {
 /// the 2-tap sibling [`init_params_801a73e0`].
 pub unsafe fn init_params_801a8150(voice: u32) -> u32 {
     let v = voice as usize;
-    let slot = read_u32(v + 0xD0);
+    let slot = AXFXReverbStdExpDpl2::at(v).early_table_index();
     let mut result = 0u32;
 
     if slot < 8 {
         let low = read_f32(SDA2_MIX4_LOW);
-        let pitch = read_f32(v + 0xD8);
-        if !(pitch < low) && !(read_f32(v + 0xD4) < pitch) {
-            if read_u32(v + 0xDC) < 6 {
-                if low <= read_f32(v + 0xE0) {
+        let pitch = AXFXReverbStdExpDpl2::at(v).delay_time();
+        if !(pitch < low) && !(AXFXReverbStdExpDpl2::at(v).delay_time_max() < pitch) {
+            if AXFXReverbStdExpDpl2::at(v).table_select() < 6 {
+                if low <= AXFXReverbStdExpDpl2::at(v).unk_e0() {
                     let high = read_f32(SDA2_MIX4_HIGH);
-                    if !(read_f32(v + 0xE4) < low || high < read_f32(v + 0xE4))
-                        && !(read_f32(v + 0xE8) < low || high < read_f32(v + 0xE8))
-                        && !(read_f32(v + 0xEC) < low || high < read_f32(v + 0xEC))
-                        && !(read_f32(v + 0xF0) < low || high < read_f32(v + 0xF0))
-                        && !(read_f32(v + 0xFC) < low || high < read_f32(v + 0xFC))
-                        && !(read_f32(v + 0x100) < low || high < read_f32(v + 0x100))
+                    if !(AXFXReverbStdExpDpl2::at(v).unk_e4() < low || high < AXFXReverbStdExpDpl2::at(v).unk_e4())
+                        && !(AXFXReverbStdExpDpl2::at(v).unk_e8() < low || high < AXFXReverbStdExpDpl2::at(v).unk_e8())
+                        && !(AXFXReverbStdExpDpl2::at(v).unk_ec() < low || high < AXFXReverbStdExpDpl2::at(v).unk_ec())
+                        && !(AXFXReverbStdExpDpl2::at(v).unk_f0() < low || high < AXFXReverbStdExpDpl2::at(v).unk_f0())
+                        && !(AXFXReverbStdExpDpl2::at(v).unk_fc() < low || high < AXFXReverbStdExpDpl2::at(v).unk_fc())
+                        && !(AXFXReverbStdExpDpl2::at(v).unk_100() < low || high < AXFXReverbStdExpDpl2::at(v).unk_100())
                     {
-                        write_u32(v + 0x10, 0);
-                        write_u32(v + 0x14, read_u32(JAS_MIX4_SLOT_TABLE + slot as usize * 4));
-                        write_u32(
-                            v + 0x1C,
-                            if slot < 4 {
+                        AXFXReverbStdExpDpl2::at(v).set_unk_10(0);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_14(read_u32(JAS_MIX4_SLOT_TABLE + slot as usize * 4));
+                        AXFXReverbStdExpDpl2::at(v).set_unk_1c(f32::from_bits(if slot < 4 {
                                 read_u32(SDA2_MIX4_SLOPE_LOW)
                             } else {
                                 read_u32(SDA2_MIX4_SLOPE_HIGH)
-                            },
-                        );
+                            }));
 
                         let scale = read_f32(SDA2_MIX4_SCALE);
-                        write_u32(v + 0x30, 0);
-                        write_u32(
-                            v + 0x34,
-                            wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32,
-                        );
+                        AXFXReverbStdExpDpl2::at(v).set_unk_30(0);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_34(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
                         let ramp_offset = wave90_read_f64(SDA2_MIX4_RAMP_OFFSET);
                         let ramp_scale = read_f32(SDA2_MIX4_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_MIX4_POW_BASE);
-                        let divisor = scale * read_f32(v + 0xE0);
-                        let selector = read_u32(v + 0xDC) as usize;
+                        let divisor = scale * AXFXReverbStdExpDpl2::at(v).unk_e0();
+                        let selector = AXFXReverbStdExpDpl2::at(v).table_select() as usize;
 
                         // observed: the loop runs twice, so this builder fills
                         // two ramp taps; the other half is written by its pair.
                         for tap in 0..2usize {
-                            write_u32(v + 0x5C + tap * 4, 0);
+                            write_u32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_5C + tap * 4, 0);
                             let index =
                                 read_u32(JAS_MIX4_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
-                            write_u32(v + 0x64 + tap * 4, index);
+                            write_u32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_64 + tap * 4, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + 0x74 + tap * 4, ramp as f32);
+                            write_f32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_74 + tap * 4, ramp as f32);
                         }
 
-                        write_u32(v + 0x9C, 0);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_9c(0);
                         let table = selector * 0x10;
                         let high = read_f32(SDA2_MIX4_HIGH);
-                        write_u32(v + 0xA4, read_u32(JAS_MIX4_WORD_A4 + table));
-                        let ramp = high - read_f32(v + 0xE8);
-                        write_u32(v + 0xA0, 0);
-                        write_u32(v + 0xA8, read_u32(JAS_MIX4_WORD_A8 + table));
-                        write_u32(v + 0xB4, read_u32(v + 0xE4));
+                        AXFXReverbStdExpDpl2::at(v).set_unk_a4(read_u32(JAS_MIX4_WORD_A4 + table));
+                        let ramp = high - AXFXReverbStdExpDpl2::at(v).unk_e8();
+                        AXFXReverbStdExpDpl2::at(v).set_unk_a0(0);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_a8(read_u32(JAS_MIX4_WORD_A8 + table));
+                        AXFXReverbStdExpDpl2::at(v).set_unk_b4(f32::from_bits(AXFXReverbStdExpDpl2::at(v).unk_e4().to_bits()));
                         let cap = read_f32(SDA2_MIX4_RAMP_CAP);
-                        write_f32(v + 0xC8, ramp);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_c8(ramp);
                         if cap < ramp {
-                            write_f32(v + 0xC8, cap);
+                            AXFXReverbStdExpDpl2::at(v).set_unk_c8(cap);
                         }
 
                         let default = read_u32(SDA2_MIX4_LOW);
-                        write_u32(v + 0xB8, default);
-                        write_u32(v + 0xBC, default);
-                        write_u32(v + 0xC0, default);
-                        write_u32(v + 0xC4, default);
+                        write_u32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_B8, default);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_bc(default);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_c0(default);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_c4(default);
                         result = 1;
                     }
                 }
@@ -14442,8 +14431,8 @@ const SDA2_FIR4_BIAS: usize = SDA2_BASE - 0x4FE4;
 /// are inferred from the already-translated [`calc_lfo`].
 pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
     let s = voice as usize;
-    if AXFXChorusExp::at(s).unk_7c() != 0 {
-        AXFXChorusExp::at(s).set_unk_7c(AXFXChorusExp::at(s).unk_7c() & 0xFFFF_FFFD);
+    if AXFXChorusExp::at(s).flags() != 0 {
+        AXFXChorusExp::at(s).set_flags(AXFXChorusExp::at(s).flags() & 0xFFFF_FFFD);
         return;
     }
 
@@ -14608,8 +14597,8 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
 /// [`axfx_chorus_exp_callback`]/[`calc_lfo_801a9990`].
 pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
     let s = voice as usize;
-    if AXFXChorusExpDpl2::at(s).unk_90() != 0 {
-        AXFXChorusExpDpl2::at(s).set_unk_90(AXFXChorusExpDpl2::at(s).unk_90() & 0xFFFF_FFFD);
+    if AXFXChorusExpDpl2::at(s).flags() != 0 {
+        AXFXChorusExpDpl2::at(s).set_flags(AXFXChorusExpDpl2::at(s).flags() & 0xFFFF_FFFD);
         return;
     }
 
@@ -15209,93 +15198,84 @@ const SDA2_TAP4_CAP: usize = SDA2_BASE - 0x50D8;
 /// arithmetic are inferred from the sibling builders.
 pub unsafe fn init_params(voice: u32) -> u32 {
     let v = voice as usize;
-    let slot = read_u32(v + 0x110);
+    let slot = AXFXReverbHiExp::at(v).early_table_index();
     let mut result = 0u32;
 
     if slot < 8 {
         let low = read_f32(SDA2_TAP3_LOW);
-        let pitch = read_f32(v + 0x118);
-        if !(pitch < low) && !(read_f32(v + 0x114) < pitch) {
-            if read_u32(v + 0x11C) < 6 {
-                if low <= read_f32(v + 0x120) {
+        let pitch = AXFXReverbHiExp::at(v).delay_time();
+        if !(pitch < low) && !(AXFXReverbHiExp::at(v).delay_time_max() < pitch) {
+            if AXFXReverbHiExp::at(v).table_select() < 6 {
+                if low <= AXFXReverbHiExp::at(v).unk_120() {
                     let high = read_f32(SDA2_TAP3_HIGH);
-                    if !(read_f32(v + 0x124) < low || high < read_f32(v + 0x124))
-                        && !(read_f32(v + 0x128) < low || high < read_f32(v + 0x128))
-                        && !(read_f32(v + 0x12C) < low || high < read_f32(v + 0x12C))
-                        && !(read_f32(v + 0x130) < low || high < read_f32(v + 0x130))
-                        && !(read_f32(v + 0x134) < low || high < read_f32(v + 0x134))
-                        && !(read_f32(v + 0x140) < low || high < read_f32(v + 0x140))
-                        && !(read_f32(v + 0x144) < low || high < read_f32(v + 0x144))
+                    if !(AXFXReverbHiExp::at(v).unk_124() < low || high < AXFXReverbHiExp::at(v).unk_124())
+                        && !(AXFXReverbHiExp::at(v).unk_128() < low || high < AXFXReverbHiExp::at(v).unk_128())
+                        && !(AXFXReverbHiExp::at(v).unk_12c() < low || high < AXFXReverbHiExp::at(v).unk_12c())
+                        && !(AXFXReverbHiExp::at(v).unk_130() < low || high < AXFXReverbHiExp::at(v).unk_130())
+                        && !(AXFXReverbHiExp::at(v).unk_134() < low || high < AXFXReverbHiExp::at(v).unk_134())
+                        && !(AXFXReverbHiExp::at(v).unk_140() < low || high < AXFXReverbHiExp::at(v).unk_140())
+                        && !(AXFXReverbHiExp::at(v).unk_144() < low || high < AXFXReverbHiExp::at(v).unk_144())
                     {
-                        let band = read_f32(v + 0x130);
-                        let selector = read_u32(v + 0x11C) as usize;
+                        let band = AXFXReverbHiExp::at(v).unk_130();
+                        let selector = AXFXReverbHiExp::at(v).table_select() as usize;
                         let table = selector * 0xC;
 
                         let mix = read_f32(SDA2_TAP3_MIX);
                         let peak = read_u32(JAS_TAP3_PEAK + table) as i32;
-                        write_u32(v + 0x18, peak as u32);
-                        write_u32(v + 0xC, (peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table)));
-                        write_f32(v + 0x20, mix * band * read_f32(JAS_TAP3_GAIN + table));
-                        write_u32(
-                            v + 0x10,
-                            (peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table + 4)),
-                        );
-                        write_f32(v + 0x24, mix * band * read_f32(JAS_TAP3_GAIN + table + 4));
-                        write_u32(
-                            v + 0x14,
-                            (peak as u32).wrapping_sub(read_u32(JAS_TAP3_PEAK + table)),
-                        );
+                        AXFXReverbHiExp::at(v).set_unk_18(peak as u32);
+                        AXFXReverbHiExp::at(v).set_unk_c((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table)));
+                        AXFXReverbHiExp::at(v).set_unk_20(mix * band * read_f32(JAS_TAP3_GAIN + table));
+                        AXFXReverbHiExp::at(v).set_unk_10((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table + 4)));
+                        AXFXReverbHiExp::at(v).set_unk_24(mix * band * read_f32(JAS_TAP3_GAIN + table + 4));
+                        AXFXReverbHiExp::at(v).set_unk_14((peak as u32).wrapping_sub(read_u32(JAS_TAP3_PEAK + table)));
                         let fVar5 = read_f32(JAS_TAP3_GAIN + table + 8);
-                        write_u32(v + 0x38, 0);
-                        write_f32(v + 0x28, mix * band * fVar5);
+                        AXFXReverbHiExp::at(v).set_unk_38(0);
+                        AXFXReverbHiExp::at(v).set_unk_28(mix * band * fVar5);
                         let scale = read_f32(SDA2_TAP3_SCALE);
-                        write_u32(
-                            v + 0x3C,
-                            wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32,
-                        );
+                        AXFXReverbHiExp::at(v).set_unk_3c(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
                         let ramp_offset = wave90_read_f64(SDA2_TAP3_RAMP_OFFSET);
                         let ramp_scale = read_f32(SDA2_TAP3_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_TAP3_POW_BASE);
-                        let divisor = scale * read_f32(v + 0x120);
+                        let divisor = scale * AXFXReverbHiExp::at(v).unk_120();
                         let selector_offset = selector * 0x20;
 
                         for tap in 0..3usize {
-                            write_u32(v + 0x68 + tap * 4, 0);
+                            write_u32(v + AXFXReverbHiExp::OFFSET_UNK_68 + tap * 4, 0);
                             let index =
                                 read_u32(JAS_TAP3_RAMP + selector_offset + tap * 4) as u32;
-                            write_u32(v + 0x74 + tap * 4, index);
+                            write_u32(v + AXFXReverbHiExp::OFFSET_UNK_74 + tap * 4, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + 0x8C + tap * 4, ramp as f32);
+                            write_f32(v + AXFXReverbHiExp::OFFSET_UNK_8C + tap * 4, ramp as f32);
                         }
 
-                        write_u32(v + 0xB0, 0);
+                        AXFXReverbHiExp::at(v).set_unk_b0(0);
                         let high = read_f32(SDA2_TAP3_HIGH);
-                        let ramp = high - read_f32(v + 0x128);
+                        let ramp = high - AXFXReverbHiExp::at(v).unk_128();
                         let cap = read_f32(SDA2_TAP3_CAP);
-                        write_u32(v + 0xB8, read_u32(JAS_TAP3_WORDS + selector_offset));
-                        write_u32(v + 0xB4, 0);
-                        write_u32(v + 0xBC, read_u32(JAS_TAP3_WORDS + selector_offset + 4));
-                        write_u32(v + 0xD4, 0);
-                        write_u32(v + 0xE0, read_u32(JAS_TAP3_WORDS + selector_offset + 8));
-                        write_u32(v + 0xD8, 0);
-                        write_u32(v + 0xE4, read_u32(JAS_TAP3_WORDS + selector_offset + 0xC));
-                        write_u32(v + 0xDC, 0);
-                        write_u32(v + 0xE8, read_u32(JAS_TAP3_WORDS + selector_offset + 0x10));
-                        write_u32(v + 0xF8, read_u32(v + 0x124));
-                        write_f32(v + 0x108, ramp);
+                        AXFXReverbHiExp::at(v).set_unk_b8(read_u32(JAS_TAP3_WORDS + selector_offset));
+                        AXFXReverbHiExp::at(v).set_unk_b4(0);
+                        AXFXReverbHiExp::at(v).set_unk_bc(read_u32(JAS_TAP3_WORDS + selector_offset + 4));
+                        write_u32(v + AXFXReverbHiExp::OFFSET_UNK_D4, 0);
+                        write_u32(v + AXFXReverbHiExp::OFFSET_UNK_E0, read_u32(JAS_TAP3_WORDS + selector_offset + 8));
+                        AXFXReverbHiExp::at(v).set_unk_d8(0);
+                        AXFXReverbHiExp::at(v).set_unk_e4(read_u32(JAS_TAP3_WORDS + selector_offset + 0xC));
+                        AXFXReverbHiExp::at(v).set_unk_dc(0);
+                        AXFXReverbHiExp::at(v).set_unk_e8(read_u32(JAS_TAP3_WORDS + selector_offset + 0x10));
+                        AXFXReverbHiExp::at(v).set_unk_f8(f32::from_bits(AXFXReverbHiExp::at(v).unk_124().to_bits()));
+                        AXFXReverbHiExp::at(v).set_unk_108(ramp);
                         if cap < ramp {
-                            write_f32(v + 0x108, cap);
+                            AXFXReverbHiExp::at(v).set_unk_108(cap);
                         }
                         let default = read_u32(SDA2_TAP3_LOW);
-                        write_u32(v + 0xFC, default);
-                        write_u32(v + 0x100, default);
-                        write_u32(v + 0x104, default);
+                        write_u32(v + AXFXReverbHiExp::OFFSET_UNK_FC, default);
+                        AXFXReverbHiExp::at(v).set_unk_100(default);
+                        AXFXReverbHiExp::at(v).set_unk_104(default);
                         result = 1;
                     }
                 }
@@ -15336,96 +15316,87 @@ pub unsafe fn init_params(voice: u32) -> u32 {
 /// [`init_params`].
 pub unsafe fn init_params_801a5280(voice: u32) -> u32 {
     let v = voice as usize;
-    let slot = read_u32(v + 0x140);
+    let slot = AXFXReverbHiExpDpl2::at(v).early_table_index();
     let mut result = 0u32;
 
     if slot < 8 {
         let low = read_f32(SDA2_TAP4_LOW);
-        let pitch = read_f32(v + 0x148);
-        if !(pitch < low) && !(read_f32(v + 0x144) < pitch) {
-            if read_u32(v + 0x14C) < 6 {
-                if low <= read_f32(v + 0x150) {
+        let pitch = AXFXReverbHiExpDpl2::at(v).delay_time();
+        if !(pitch < low) && !(AXFXReverbHiExpDpl2::at(v).delay_time_max() < pitch) {
+            if AXFXReverbHiExpDpl2::at(v).table_select() < 6 {
+                if low <= AXFXReverbHiExpDpl2::at(v).unk_150() {
                     let high = read_f32(SDA2_TAP4_HIGH);
-                    if !(read_f32(v + 0x154) < low || high < read_f32(v + 0x154))
-                        && !(read_f32(v + 0x158) < low || high < read_f32(v + 0x158))
-                        && !(read_f32(v + 0x15C) < low || high < read_f32(v + 0x15C))
-                        && !(read_f32(v + 0x160) < low || high < read_f32(v + 0x160))
-                        && !(read_f32(v + 0x164) < low || high < read_f32(v + 0x164))
-                        && !(read_f32(v + 0x170) < low || high < read_f32(v + 0x170))
-                        && !(read_f32(v + 0x174) < low || high < read_f32(v + 0x174))
+                    if !(AXFXReverbHiExpDpl2::at(v).unk_154() < low || high < AXFXReverbHiExpDpl2::at(v).unk_154())
+                        && !(AXFXReverbHiExpDpl2::at(v).unk_158() < low || high < AXFXReverbHiExpDpl2::at(v).unk_158())
+                        && !(AXFXReverbHiExpDpl2::at(v).unk_15c() < low || high < AXFXReverbHiExpDpl2::at(v).unk_15c())
+                        && !(AXFXReverbHiExpDpl2::at(v).unk_160() < low || high < AXFXReverbHiExpDpl2::at(v).unk_160())
+                        && !(AXFXReverbHiExpDpl2::at(v).unk_164() < low || high < AXFXReverbHiExpDpl2::at(v).unk_164())
+                        && !(AXFXReverbHiExpDpl2::at(v).unk_170() < low || high < AXFXReverbHiExpDpl2::at(v).unk_170())
+                        && !(AXFXReverbHiExpDpl2::at(v).unk_174() < low || high < AXFXReverbHiExpDpl2::at(v).unk_174())
                     {
-                        let band = read_f32(v + 0x160);
-                        let selector = read_u32(v + 0x14C) as usize;
+                        let band = AXFXReverbHiExpDpl2::at(v).unk_160();
+                        let selector = AXFXReverbHiExpDpl2::at(v).table_select() as usize;
                         let table = selector * 0xC;
 
                         let mix = read_f32(SDA2_TAP4_MIX);
                         let peak = read_u32(JAS_TAP4_PEAK + table) as i32;
-                        write_u32(v + 0x1C, peak as u32);
-                        write_u32(v + 0x10, (peak as u32).wrapping_sub(read_u32(JAS_TAP4_BASE + table)));
-                        write_f32(v + 0x24, mix * band * read_f32(JAS_TAP4_GAIN + table));
-                        write_u32(
-                            v + 0x14,
-                            (peak as u32).wrapping_sub(read_u32(JAS_TAP4_BASE + table + 4)),
-                        );
-                        write_f32(v + 0x28, mix * band * read_f32(JAS_TAP4_GAIN + table + 4));
-                        write_u32(
-                            v + 0x18,
-                            (peak as u32).wrapping_sub(read_u32(JAS_TAP4_BASE + table + 8)),
-                        );
+                        AXFXReverbHiExpDpl2::at(v).set_unk_1c(peak as u32);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_10((peak as u32).wrapping_sub(read_u32(JAS_TAP4_BASE + table)));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_24(mix * band * read_f32(JAS_TAP4_GAIN + table));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_14((peak as u32).wrapping_sub(read_u32(JAS_TAP4_BASE + table + 4)));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_28(mix * band * read_f32(JAS_TAP4_GAIN + table + 4));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_18((peak as u32).wrapping_sub(read_u32(JAS_TAP4_BASE + table + 8)));
                         let fVar5 = read_f32(JAS_TAP4_GAIN + table + 8);
-                        write_u32(v + 0x40, 0);
-                        write_f32(v + 0x2C, mix * band * fVar5);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_40(0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_2c(mix * band * fVar5);
                         let scale = read_f32(SDA2_TAP4_SCALE);
-                        write_u32(
-                            v + 0x44,
-                            wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32,
-                        );
+                        AXFXReverbHiExpDpl2::at(v).set_unk_44(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
                         let ramp_offset = wave90_read_f64(SDA2_TAP4_RAMP_OFFSET);
                         let ramp_scale = read_f32(SDA2_TAP4_RAMP_SCALE);
                         let pow_base = wave90_read_f64(SDA2_TAP4_POW_BASE);
-                        let divisor = scale * read_f32(v + 0x150);
+                        let divisor = scale * AXFXReverbHiExpDpl2::at(v).unk_150();
                         let selector_offset = selector * 0x24;
 
                         for tap in 0..3usize {
-                            write_u32(v + 0x7C + tap * 4, 0);
+                            write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_7C + tap * 4, 0);
                             let index =
                                 read_u32(JAS_TAP4_RAMP + selector_offset + tap * 4) as u32;
-                            write_u32(v + 0x88 + tap * 4, index);
+                            write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_88 + tap * 4, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + 0xA0 + tap * 4, ramp as f32);
+                            write_f32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_A0 + tap * 4, ramp as f32);
                         }
 
-                        write_u32(v + 0xCC, 0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_cc(0);
                         let high = read_f32(SDA2_TAP4_HIGH);
-                        let ramp = high - read_f32(v + 0x158);
+                        let ramp = high - AXFXReverbHiExpDpl2::at(v).unk_158();
                         let cap = read_f32(SDA2_TAP4_CAP);
-                        write_u32(v + 0xD4, read_u32(JAS_TAP4_WORDS + selector_offset));
-                        write_u32(v + 0xD0, 0);
-                        write_u32(v + 0xD8, read_u32(JAS_TAP4_WORDS + selector_offset + 4));
-                        write_u32(v + 0xF4, 0);
-                        write_u32(v + 0x104, read_u32(JAS_TAP4_WORDS + selector_offset + 8));
-                        write_u32(v + 0xF8, 0);
-                        write_u32(v + 0x108, read_u32(JAS_TAP4_WORDS + selector_offset + 0xC));
-                        write_u32(v + 0xFC, 0);
-                        write_u32(v + 0x10C, read_u32(JAS_TAP4_WORDS + selector_offset + 0x10));
-                        write_u32(v + 0x100, 0);
-                        write_u32(v + 0x110, read_u32(JAS_TAP4_WORDS + selector_offset + 0x14));
-                        write_u32(v + 0x124, read_u32(v + 0x154));
-                        write_f32(v + 0x138, ramp);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_d4(read_u32(JAS_TAP4_WORDS + selector_offset));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_d0(0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_d8(read_u32(JAS_TAP4_WORDS + selector_offset + 4));
+                        write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_F4, 0);
+                        write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_104, read_u32(JAS_TAP4_WORDS + selector_offset + 8));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_f8(0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_108(read_u32(JAS_TAP4_WORDS + selector_offset + 0xC));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_fc(0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_10c(read_u32(JAS_TAP4_WORDS + selector_offset + 0x10));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_100(0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_110(read_u32(JAS_TAP4_WORDS + selector_offset + 0x14));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_124(f32::from_bits(AXFXReverbHiExpDpl2::at(v).unk_154().to_bits()));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_138(ramp);
                         if cap < ramp {
-                            write_f32(v + 0x138, cap);
+                            AXFXReverbHiExpDpl2::at(v).set_unk_138(cap);
                         }
                         let default = read_u32(SDA2_TAP4_LOW);
-                        write_u32(v + 0x128, default);
-                        write_u32(v + 0x12C, default);
-                        write_u32(v + 0x130, default);
-                        write_u32(v + 0x134, default);
+                        write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_128, default);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_12c(default);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_130(default);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_134(default);
                         result = 1;
                     }
                 }
@@ -18810,14 +18781,14 @@ pub unsafe fn os_dump_context(context: usize) {
     platform::call3(
         STR_REPORT,
         STR_CONTEXT_LR_CR as u32,
-        read_u32(context + 0x84),
-        read_u32(context + 0x80),
+        OSContext::at(context).lr(),
+        OSContext::at(context).unk_80(),
     );
     platform::call3(
         STR_REPORT,
         STR_CONTEXT_SRR as u32,
-        read_u32(context + 0x198),
-        read_u32(context + 0x19C),
+        OSContext::at(context).unk_198(),
+        OSContext::at(context).srr1(),
     );
 
     report1(STR_CONTEXT_GQR);
@@ -18827,22 +18798,22 @@ pub unsafe fn os_dump_context(context: usize) {
             STR_REPORT,
             STR_CONTEXT_GQR_LINE as u32,
             i as u32,
-            read_u32(context + 0x1A4 + i * 4),
+            read_u32(context + OSContext::OFFSET_UNK_1A4 + i * 4),
             (i + 4) as u32,
-            read_u32(context + 0x1B4 + i * 4),
+            read_u32(context + OSContext::OFFSET_GQR4 + i * 4),
         );
         i += 1;
     }
 
-    if read_u16(context + 0x1A2) & 1 != 0 {
+    if OSContext::at(context).unk_1a2() & 1 != 0 {
         let saved_interrupts = call0_u32(FN_801B1140);
         let previous_context = read_u32(OS_ACTIVE_CONTEXT);
         let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x2E8]);
         let scratch_ptr = scratch.as_mut_ptr() as u32;
         // inferred: the export zeroes `local_148`/`local_146`, the halfwords
         // that follow the scratch block, before installing it.
-        write_u16(scratch_ptr as usize + 0x1A0, 0);
-        write_u16(scratch_ptr as usize + 0x1A2, 0);
+        OSContext::at(scratch_ptr as usize).set_unk_1a0(0);
+        OSContext::at(scratch_ptr as usize).set_unk_1a2(0);
         if scratch_ptr == read_u32(OS_FP_CONTEXT) {
             write_u32(OS_FP_CONTEXT, 0);
         }
@@ -18851,8 +18822,8 @@ pub unsafe fn os_dump_context(context: usize) {
         report1(STR_CONTEXT_FPR);
         let mut i = 0usize;
         while i < 0x20 {
-            let first = read_f64(context + 0x90 + i * 8);
-            let second = read_f64(context + 0x98 + i * 8);
+            let first = read_f64(context + OSContext::OFFSET_FPR0 + i * 8);
+            let second = read_f64(context + OSContext::OFFSET_FPR1 + i * 8);
             platform::call5(
                 STR_REPORT,
                 STR_CONTEXT_FPR_LINE as u32,
@@ -18867,8 +18838,8 @@ pub unsafe fn os_dump_context(context: usize) {
         report1(STR_CONTEXT_PSF);
         let mut i = 0usize;
         while i < 0x20 {
-            let first = read_f64(context + 0x1C8 + i * 8);
-            let second = read_f64(context + 0x1D0 + i * 8);
+            let first = read_f64(context + OSContext::OFFSET_PSF0 + i * 8);
+            let second = read_f64(context + OSContext::OFFSET_PSF1 + i * 8);
             platform::call5(
                 STR_REPORT,
                 STR_CONTEXT_PSF_LINE as u32,
@@ -18880,8 +18851,8 @@ pub unsafe fn os_dump_context(context: usize) {
             i += 2;
         }
 
-        write_u16(scratch_ptr as usize + 0x1A0, 0);
-        write_u16(scratch_ptr as usize + 0x1A2, 0);
+        OSContext::at(scratch_ptr as usize).set_unk_1a0(0);
+        OSContext::at(scratch_ptr as usize).set_unk_1a2(0);
         if scratch_ptr == read_u32(OS_FP_CONTEXT) {
             write_u32(OS_FP_CONTEXT, 0);
         }
@@ -18890,7 +18861,7 @@ pub unsafe fn os_dump_context(context: usize) {
     }
 
     report1(STR_CONTEXT_STACK);
-    let mut frame = read_u32(context + 4);
+    let mut frame = OSContext::at(context).unk_4();
     let mut depth = 0u32;
     while frame != 0 && frame != 0xFFFF_FFFF && depth < 0x10 {
         report4(
@@ -19175,41 +19146,41 @@ pub unsafe fn os_boot_dol(first: u32, second: u32, args: u32) {
 pub unsafe fn configure_video(fb_width: u16, xfb_height: u16) {
     let mut mode = crate::platform::GuestLocal::new( [0u32; 6]);
     let base = mode.as_mut_ptr() as usize;
-    write_u32(base, 0);
-    write_u16(base + 0x04, fb_width);
-    write_u16(base + 0x06, 0x01E0);
-    write_u16(base + 0x08, xfb_height);
-    write_u16(base + 0x0A, 0x0028);
-    write_u16(base + 0x0C, 0);
-    write_u16(base + 0x0E, 0x0280);
-    write_u16(base + 0x10, xfb_height);
-    write_u32(base + 0x14, 0);
+    GXRenderModeObj::at(base).set_vi_tv_mode(0);
+    GXRenderModeObj::at(base).set_fb_width(fb_width);
+    GXRenderModeObj::at(base).set_efb_height(0x01E0);
+    GXRenderModeObj::at(base).set_unk_8(xfb_height);
+    GXRenderModeObj::at(base).set_vi_x_origin(0x0028);
+    GXRenderModeObj::at(base).set_vi_y_origin(0);
+    GXRenderModeObj::at(base).set_vi_width(0x0280);
+    GXRenderModeObj::at(base).set_unk_10(xfb_height);
+    GXRenderModeObj::at(base).set_xfb_mode(0);
 
     let status = call0_u32(FN_801BE010);
     if status == 0 || status == 2 {
         if read_u32(VIDEO_MODE_STATUS) & 1 == 0 {
-            write_u32(base, 0);
-            write_u16(base + 0x0C, 0);
-            write_u32(base + 0x14, 1);
+            GXRenderModeObj::at(base).set_vi_tv_mode(0);
+            GXRenderModeObj::at(base).set_vi_y_origin(0);
+            GXRenderModeObj::at(base).set_xfb_mode(1);
         } else {
-            write_u32(base, 2);
-            write_u16(base + 0x0C, 0);
-            write_u32(base + 0x14, 0);
+            GXRenderModeObj::at(base).set_vi_tv_mode(2);
+            GXRenderModeObj::at(base).set_vi_y_origin(0);
+            GXRenderModeObj::at(base).set_xfb_mode(0);
         }
     } else if status == 5 {
         if read_u32(VIDEO_MODE_STATUS) & 1 == 0 {
-            write_u32(base, 0x14);
-            write_u16(base + 0x0C, 0);
-            write_u32(base + 0x14, 1);
+            GXRenderModeObj::at(base).set_vi_tv_mode(0x14);
+            GXRenderModeObj::at(base).set_vi_y_origin(0);
+            GXRenderModeObj::at(base).set_xfb_mode(1);
         } else {
-            write_u32(base, 0x16);
-            write_u16(base + 0x0C, 0);
-            write_u32(base + 0x14, 0);
+            GXRenderModeObj::at(base).set_vi_tv_mode(0x16);
+            GXRenderModeObj::at(base).set_vi_y_origin(0);
+            GXRenderModeObj::at(base).set_xfb_mode(0);
         }
     } else if status == 1 {
-        write_u32(base, 4);
-        write_u16(base + 0x0C, 0x2F);
-        write_u32(base + 0x14, 1);
+        GXRenderModeObj::at(base).set_vi_tv_mode(4);
+        GXRenderModeObj::at(base).set_vi_y_origin(0x2F);
+        GXRenderModeObj::at(base).set_xfb_mode(1);
     }
 
     platform::call1(FN_801BD280, base as u32);
@@ -19274,9 +19245,9 @@ pub unsafe fn os_fatal() {}
 /// literal; the eight-way unrolled copy in the export is the same byte loop,
 /// and the record field roles are `// inferred:` from their use.
 pub unsafe fn decode_801afef0(state: u32, output: u32) {
-    let total = read_u32(state as usize + 0x04);
-    let mut back = read_u32(state as usize + 0x08);
-    let mut literal = state.wrapping_add(read_u32(state as usize + 0x0C));
+    let total = Yay0Header::at(state as usize).output_size();
+    let mut back = Yay0Header::at(state as usize).link_offset();
+    let mut literal = state.wrapping_add(Yay0Header::at(state as usize).literal_offset());
     let mut flag_word = state.wrapping_add(0x10);
 
     let mut flags = 0u32;
@@ -19487,7 +19458,7 @@ unsafe fn wave99_release_matching(base: u32, token: i32, argument: u32) {
             let id = if handle == 0 {
                 -1
             } else {
-                read_i32(handle as usize + 0x9C)
+                (Nw4rSndDetailBasicSound::at(handle as usize).unk_9c() as i32)
             };
             if id == token && handle != 0 {
                 platform::call2(FN_80266250, handle, argument);
@@ -19754,14 +19725,14 @@ pub unsafe fn snd_objct_emy_start_sound(param_1: u32, param_2: u32, param_3: u32
     let table = param_1;
     let id = param_2;
     let mut row = table;
-    let mut remaining = read_u32(table as usize + 0x54);
+    let mut remaining = NMSndObject::at(table as usize).unk_54();
     loop {
         if remaining == 0 {
             return;
         }
-        if read_u32(row as usize + 0x74) == 0 {
-            let slot = row + 0x74;
-            write_u32(row as usize + 0x78, read_u32(SDA2_LEVEL_52B8));
+        if NMSndObjectBaseElem8::at(row as usize).handle() == 0 {
+            let slot = row + (NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
+            NMSndObjectBaseElem8::at(row as usize).set_volume(read_u32(SDA2_LEVEL_52B8));
             platform::call4(FN_8027B160, table, slot, id, 0);
             if read_u32(slot as usize) == 0 {
                 return;
@@ -19814,14 +19785,14 @@ pub unsafe fn snd_objct_ply_start_sound(param_1: u32, param_2: u32, param_3: u32
     let table = param_1;
     let id = param_2;
     let mut row = table;
-    let mut remaining = read_u32(table as usize + 0x54);
+    let mut remaining = NMSndObject::at(table as usize).unk_54();
     loop {
         if remaining == 0 {
             return;
         }
-        if read_u32(row as usize + 0x74) == 0 {
-            let slot = row + 0x74;
-            write_u32(row as usize + 0x78, read_u32(SDA2_LEVEL_52A8));
+        if NMSndObjectBaseElem8::at(row as usize).handle() == 0 {
+            let slot = row + (NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
+            NMSndObjectBaseElem8::at(row as usize).set_volume(read_u32(SDA2_LEVEL_52A8));
             platform::call4(FN_8027B160, table, slot, id, 0);
             if read_u32(slot as usize) == 0 {
                 return;
@@ -20007,7 +19978,7 @@ unsafe fn wave99_start_stream(
     param_5: u32,
     default_level: usize,
 ) {
-    let count = read_u32(table as usize + 0x54);
+    let count = NMSndObject::at(table as usize).unk_54();
     let mut slot = 0u32;
 
     // observed: the incoming `r4` (the cue id) is still live at the
@@ -20017,13 +19988,13 @@ unsafe fn wave99_start_stream(
         let mut row = table;
         let mut i = 0u32;
         while i < count {
-            let handle = read_u32(row as usize + 0x64);
+            let handle = PlUnk8006b330Row::at(row as usize).unk_64();
             if handle != 0
-                && id == read_u32(handle as usize + 0x9C)
+                && id == Nw4rSndDetailBasicSound::at(handle as usize).unk_9c()
                 && param_3 != 0
-                && param_3 == read_u32(row as usize + 0x68)
+                && param_3 == PlUnk8006b330Row::at(row as usize).unk_68()
             {
-                slot = row + 0x64;
+                slot = row + (PlUnk8006b330Row::OFFSET_UNK_64) as u32;
                 break;
             }
             row += 0x14;
@@ -20041,21 +20012,21 @@ unsafe fn wave99_start_stream(
             let mut scan = table;
             let mut j = 0u32;
             while j < count {
-                let handle = read_u32(scan as usize + 0x64);
-                if handle != 0 && id == read_u32(handle as usize + 0x9C) {
+                let handle = PlUnk8006b330Row::at(scan as usize).unk_64();
+                if handle != 0 && id == Nw4rSndDetailBasicSound::at(handle as usize).unk_9c() {
                     active += 1;
                 }
                 if free == 0 && handle == 0 {
-                    free = scan + 0x64;
+                    free = scan + (PlUnk8006b330Row::OFFSET_UNK_64) as u32;
                 }
                 scan += 0x14;
                 j += 1;
             }
             if active < limit && free != 0 {
                 if param_3 != 0 {
-                    write_u32(free as usize + 0x04, param_3);
+                    NMSndObjectHandleEntry::at(free as usize).set_tag(param_3);
                 }
-                write_u32(free as usize + 0x0C, read_u32(default_level));
+                NMSndObjectHandleEntry::at(free as usize).set_base_level(read_u32(default_level));
                 slot = free;
             }
         }
@@ -20192,16 +20163,16 @@ pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32,
     let table = param_1;
     let id = param_2;
     let mut row = table;
-    let mut remaining = read_u32(table as usize + 0x54);
+    let mut remaining = NMSndObject::at(table as usize).unk_54();
     let mut slot = 0u32;
 
     loop {
         if remaining == 0 {
             break;
         }
-        let handle = read_u32(row as usize + 0x74);
-        if handle != 0 && id == read_u32(handle as usize + 0x9C) {
-            slot = row + 0x74;
+        let handle = NMSndObjectBaseElem8::at(row as usize).handle();
+        if handle != 0 && id == Nw4rSndDetailBasicSound::at(handle as usize).unk_9c() {
+            slot = row + (NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
             break;
         }
         row += 8;
@@ -20210,11 +20181,11 @@ pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32,
 
     if slot == 0 {
         let mut scan = table;
-        let mut left = read_u32(table as usize + 0x54);
+        let mut left = NMSndObject::at(table as usize).unk_54();
         while left != 0 {
-            if read_u32(scan as usize + 0x74) == 0 {
-                write_u32(scan as usize + 0x78, read_u32(SDA2_LEVEL_52A8));
-                slot = scan + 0x74;
+            if NMSndObjectBaseElem8::at(scan as usize).handle() == 0 {
+                NMSndObjectBaseElem8::at(scan as usize).set_volume(read_u32(SDA2_LEVEL_52A8));
+                slot = scan + (NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
                 break;
             }
             scan += 8;
@@ -20271,22 +20242,22 @@ pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32,
 /// row/level roles are inferred.
 pub unsafe fn start_cue_row_via_vtable_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
     let p = param_1 as usize;
-    let bank = read_u32(p + 0xAC) as usize;
+    let bank = NMSndObject::at(p).cue_bank() as usize;
     if param_2 >= 0x47 || bank >= 4 {
         return 0;
     }
     let arg = read_u32(CUE_TABLE_5FA0 + param_2 as usize * 4 + bank * 0x11C);
     let busy = platform::call2(FN_80275560, param_1, 1) as i32;
-    let vtable = read_u32(p) as usize;
-    let may_reuse = crate::platform::guest_fn!(read_u32(vtable + 0x1C) as usize, fn(u32, u32, u32) -> u32);
-    let start_row = crate::platform::guest_fn!(read_u32(vtable + 0x24) as usize, fn(u32, u32, u32) -> u32);
+    let vtable = NMSndObject::at(p).unk_0() as usize;
+    let may_reuse = crate::platform::guest_fn!(NMSndObjectVtable::at(vtable).unk_1c() as usize, fn(u32, u32, u32) -> u32);
+    let start_row = crate::platform::guest_fn!(NMSndObjectVtable::at(vtable).unk_24() as usize, fn(u32, u32, u32) -> u32);
 
     let accepted = busy >= 1 && (may_reuse(param_1, arg, 1) as u8) != 0;
     if accepted {
         return 0;
     }
     let row = start_row(param_1, arg, param_3);
-    let level = if read_u32(p + 0xB0) == 3 {
+    let level = if NMSndObject::at(p).mode() == 3 {
         read_f32(SDA2_LEVEL_529C)
     } else {
         read_f32(SDA2_LEVEL_52A8)
@@ -20326,15 +20297,15 @@ pub unsafe fn start_cue_row_via_vtable_8019a970(param_1: u32, param_2: u32, para
 /// inferred.
 pub unsafe fn start_cue_row_via_slot28_8019aa70(param_1: u32, param_2: u32) -> u32 {
     let p = param_1 as usize;
-    let bank = read_u32(p + 0xAC) as usize;
+    let bank = NMSndObject::at(p).cue_bank() as usize;
     if param_2 >= 0x47 || bank >= 4 {
         return 0;
     }
     let arg = read_u32(CUE_TABLE_5FA0 + param_2 as usize * 4 + bank * 0x11C);
-    let vtable = read_u32(p) as usize;
-    let start_row = crate::platform::guest_fn!(read_u32(vtable + 0x28) as usize, fn(u32, u32) -> u32);
+    let vtable = NMSndObject::at(p).unk_0() as usize;
+    let start_row = crate::platform::guest_fn!(NMSndObjectVtable::at(vtable).unk_28() as usize, fn(u32, u32) -> u32);
     let row = start_row(param_1, arg);
-    let level = if read_u32(p + 0xB0) == 3 {
+    let level = if NMSndObject::at(p).mode() == 3 {
         read_f32(SDA2_LEVEL_529C)
     } else {
         read_f32(SDA2_LEVEL_52A8)
@@ -20549,8 +20520,8 @@ pub unsafe fn hash_26828_b77_9_fbcfb33(param_1: u32, param_2: u32) {
     let mut level = read_f32(SDA2_LEVEL_526C);
     let mut parameter = 0x14u32;
 
-    write_u32(p + 0x34, param_2);
-    write_u8(p + 0x30, read_u8(p + 0x30) | 1);
+    SndSceneMgr::at(p).set_unk_34(param_2);
+    SndSceneMgr::at(p).set_unk_30(SndSceneMgr::at(p).unk_30() | 1);
 
     match param_2 {
         1 | 9 => {
@@ -20767,22 +20738,22 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     }
 
     let mut started = 1u32;
-    match SndBgmMgr::at(p).unk_1c() {
+    match SndBgmMgr::at(p).bgm_kind() {
         2 => {
             started = snd_audio_mgr_start_prepared_stream_with_control(manager as u32);
             if started == 0 {
                 // observed: `lwz r4,0x14(r31)` / `lwz r5,0x18(r31)`; the
                 // return value is moved to r30 at 0x8019E40C, so the fallback
                 // call's result is the one the body returns.
-                started = snd_audio_mgr_start_stream_with_control(manager as u32, SndBgmMgr::at(p).unk_14(), SndBgmMgr::at(p).unk_18());
+                started = snd_audio_mgr_start_stream_with_control(manager as u32, SndBgmMgr::at(p).bgm_id(), SndBgmMgr::at(p).control_bgm_id());
             }
-            SndBgmMgr::at(p).set_unk_58(SndBgmMgr::at(p).unk_14());
-            SndBgmMgr::at(p).set_unk_38(SndBgmMgr::at(p).unk_14());
-            SndBgmMgr::at(p).set_unk_3c(SndBgmMgr::at(p).unk_18());
+            SndBgmMgr::at(p).set_unk_58(SndBgmMgr::at(p).bgm_id());
+            SndBgmMgr::at(p).set_unk_38(SndBgmMgr::at(p).bgm_id());
+            SndBgmMgr::at(p).set_unk_3c(SndBgmMgr::at(p).control_bgm_id());
         }
         1 | 3 => {
-            SndBgmMgr::at(p).set_unk_58(SndBgmMgr::at(p).unk_14());
-            SndBgmMgr::at(p).set_unk_38(SndBgmMgr::at(p).unk_14());
+            SndBgmMgr::at(p).set_unk_58(SndBgmMgr::at(p).bgm_id());
+            SndBgmMgr::at(p).set_unk_38(SndBgmMgr::at(p).bgm_id());
             SndBgmMgr::at(p).set_unk_3c(0);
         }
         _ => {
@@ -21891,13 +21862,13 @@ pub unsafe fn os_init_audio_system() {
 /// no Rust form, so the body is `partial` at that named boundary.
 pub unsafe fn os_load_context(context: u32) -> u64 {
     let c = context as usize;
-    let saved_lr = read_u32(c + 0x198);
+    let saved_lr = OSContext::at(c).unk_198();
 
     if saved_lr > FN_801B1140 as u32 && saved_lr < 0x801B_114C {
-        write_u32(c + 0x198, FN_801B1140 as u32);
+        OSContext::at(c).set_unk_198(FN_801B1140 as u32);
     }
-    if read_u16(c + 0x1A2) & 2 != 0 {
-        write_u16(c + 0x1A2, read_u16(c + 0x1A2) & 0xFFFD);
+    if OSContext::at(c).unk_1a2() & 2 != 0 {
+        OSContext::at(c).set_unk_1a2(OSContext::at(c).unk_1a2() & 0xFFFD);
     }
 
     // partial: 0x801ACE58..0x801ACF04 is machine state with no Rust form. It
@@ -21908,7 +21879,7 @@ pub unsafe fn os_load_context(context: u32) -> u64 {
     // (0x801ACEDC..E8), sets SRR0/SRR1 from +0x198/+0x19C, moves +0x0C/+0x10
     // into r3/r4 and leaves through `rfi` (0x801ACF04). The saved result pair
     // is returned instead.
-    ((read_u32(c + 0x0C) as u64) << 32) | read_u32(c + 0x10) as u64
+    ((OSContext::at(c).gpr3() as u64) << 32) | OSContext::at(c).gpr4() as u64
 }
 
 /// Probes for and executes an alternative boot image over IOS.
@@ -22884,7 +22855,7 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
         return;
     }
     let p = param_1 as usize;
-    let _ = platform::in_frame(0x8019_6660, || snd_audio_mgr_get3_d_ctrl_flag(param_1, read_u32(stream as usize + 0x9C)));
+    let _ = platform::in_frame(0x8019_6660, || snd_audio_mgr_get3_d_ctrl_flag(param_1, Nw4rSndDetailBasicSound::at(stream as usize).unk_9c()));
 
     let mut record = crate::platform::GuestLocal::new( [0f32; 4]);
     record[0] = read_f32(SDA2_LEVEL_52E8);
@@ -22892,7 +22863,7 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
     record[2] = record[0];
     record[3] = read_f32(SDA2_LEVEL_52E4);
 
-    let id = read_u32(stream as usize + 0x9C);
+    let id = Nw4rSndDetailBasicSound::at(stream as usize).unk_9c();
     let resolved = platform::in_frame(0x8019_6660, || snd_audio_mgr_get3_d_ctrl_flag(param_1, id));
     platform::in_frame(0x8019_ECE0, || snd2_d_calc_fn_8019ee20(
         SndAudioMgr::at(p).unk_94c(),
@@ -23216,7 +23187,7 @@ pub unsafe fn nm_snd_object_base_count_playing_snd_prio_cl(param_1: u32, param_2
     platform::call3(
         FN_80275780,
         read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
-        read_u32(object as usize + 0x9C),
+        Nw4rSndDetailBasicSound::at(object as usize).unk_9c(),
         first.as_mut_ptr() as u32,
     );
     let mut second = crate::platform::GuestLocal::new( [0u32; 8]);
@@ -23285,15 +23256,15 @@ unsafe fn wave104_spawn_player_se(
     let mut row = table;
     let mut index = 0i32;
     while index < count {
-        let handle = read_u32(row as usize + 0x64);
-        if handle == 0 || id != read_u32(handle as usize + 0x9C) {
+        let handle = PlUnk8006b330Row::at(row as usize).unk_64();
+        if handle == 0 || id != Nw4rSndDetailBasicSound::at(handle as usize).unk_9c() {
             if free_index < 0 && handle == 0 {
                 free_index = index;
             }
         } else {
             used += 1;
-            let value = read_i32(row as usize + 0x74) - 1;
-            write_u32(row as usize + 0x74, value as u32);
+            let value = (PlUnk8006b330Row::at(row as usize).unk_74() as i32) - 1;
+            PlUnk8006b330Row::at(row as usize).set_unk_74(value as u32);
             if value < best {
                 best = value;
                 best_index = index;
@@ -23322,8 +23293,8 @@ unsafe fn wave104_spawn_player_se(
         slot = -1;
     } else {
         let base = table + slot as u32 * 0x14;
-        write_u32(base as usize + 0x70, read_u32(default_level));
-        write_u32(base as usize + 0x74, status[3]);
+        PlUnk8006b330Row::at(base as usize).set_unk_70(read_u32(default_level));
+        PlUnk8006b330Row::at(base as usize).set_unk_74(status[3]);
     }
 
     if slot < 0 {
@@ -23345,7 +23316,7 @@ unsafe fn wave104_spawn_player_se(
     // observed: every use below re-reads the row's handle.
     let handle = || read_u32(record_ptr as usize);
     if handle() != 0 {
-        let id_of = |h: u32| if h == 0 { 0xFFFF_FFFF } else { read_u32(h as usize + 0x9C) };
+        let id_of = |h: u32| if h == 0 { 0xFFFF_FFFF } else { Nw4rSndDetailBasicSound::at(h as usize).unk_9c() };
         let flags = !platform::in_frame(0x8019_6660, || snd_audio_mgr_get3_d_ctrl_flag(read_u32(SDA_SOUND_SYSTEM), id_of(handle())));
         let base = table + slot as u32 * 0x14;
         let apply_level = flags & 1 != 0 || {
@@ -23354,7 +23325,7 @@ unsafe fn wave104_spawn_player_se(
             state == 3 || (state == 2 && (GlobalSdaSoundObject::at(sound as usize).unk_10() as u32) == 3)
         };
         if apply_level {
-            write_u32(base as usize + 0x6C, levels[0]);
+            PlUnk8006b330Row::at(base as usize).set_unk_6c(levels[0]);
             if handle() != 0 {
                 call_f32_2(FN_80267420, f32::from_bits(levels[0]), handle(), 0);
             }
@@ -23512,7 +23483,7 @@ unsafe fn call_f32_word(addr: usize, arg: u32) -> f32 {
 /// test (`+7..+10 == "FOOT"`) and mode factors are inferred from the bytes.
 pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3: u32) -> u32 {
     let table = param_2 as usize;
-    if read_u32(table + 0xAC) >= 5 {
+    if NMSndObject::at(table).cue_bank() >= 5 {
         return 0;
     }
 
@@ -23532,25 +23503,25 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
         && read_u8(name as usize + 9) == b'O'
         && read_u8(name as usize + 10) == b'T'
     {
-        if read_u32(table + 0xAC) == 4 {
+        if NMSndObject::at(table).cue_bank() == 4 {
             id = 0xE3;
         }
-        if read_u8(table + 0xB4) == 0 {
-            write_u8(table + 0xB4, 1);
+        if NMSndObject::at(table).foot_toggle() == 0 {
+            NMSndObject::at(table).set_foot_toggle(1);
             id = id.wrapping_add(1);
         } else {
-            write_u8(table + 0xB4, 0);
+            NMSndObject::at(table).set_foot_toggle(0);
         }
     }
 
     let mut row_ptr = 0u32;
-    let count = read_u32(table + 0x54);
+    let count = NMSndObject::at(table).unk_54();
     let mut index = 0u32;
     while index < count {
         let row = table + index as usize * 8;
-        if read_u32(row + 0x74) == 0 {
-            write_u32(row + 0x78, read_u32(SDA2_LEVEL_52A8));
-            row_ptr = (row + 0x74) as u32;
+        if NMSndObjectBaseElem8::at(row).handle() == 0 {
+            NMSndObjectBaseElem8::at(row).set_volume(read_u32(SDA2_LEVEL_52A8));
+            row_ptr = (row + NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
             break;
         }
         index += 1;
@@ -23584,7 +23555,7 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
         );
     }
 
-    let mode = match read_u32(table + 0xB0) {
+    let mode = match NMSndObject::at(table).mode() {
         0 => 5u32,
         3 => 10u32,
         _ => 0u32,
@@ -23599,8 +23570,8 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
         let mut which = 0u32;
         while which < count {
             let slot = table + which as usize * 8;
-            if read_u32(row + 0x74) != 0 && (row + 0x74) as u32 == row_ptr {
-                let value = (read_f32(table + 0x64) * first as f32) as f64;
+            if NMSndObjectBaseElem8::at(row).handle() != 0 && (row + NMSndObjectBaseElem8::OFFSET_HANDLE) as u32 == row_ptr {
+                let value = (NMSndObject::at(table).unk_64() * first as f32) as f64;
                 write_f32(slot + 0x78, first as f32);
                 if read_u32(row_ptr as usize) != 0 {
                     call_f32_2(FN_80267420, value as f32, handle, 0);
@@ -23974,19 +23945,19 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
     let o = object as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM);
     let sound = read_u32(SDA_SOUND_OBJECT);
-    let previous = read_u32(o + 0x14);
+    let previous = SndBgmMgr::at(o).bgm_id();
     let new_id: u32;
     let extra: u32;
 
     'body: {
         if id == 0x11 {
-            write_u32(o + 0x10, param_3);
+            SndBgmMgr::at(o).set_unk_10(param_3);
             new_id = snd_bgm_mgr_get_game_bgm_id(object, param_3);
             extra = snd_bgm_mgr_get_game_control_bgm_id(object, param_3);
             if new_id == 0 {
-                write_u32(o + 0x14, 0);
-                write_u32(o + 0x18, 0);
-                write_u32(o + 0x1C, 0);
+                SndBgmMgr::at(o).set_bgm_id(0);
+                SndBgmMgr::at(o).set_control_bgm_id(0);
+                SndBgmMgr::at(o).set_bgm_kind(0);
                 platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
                 break 'body;
             }
@@ -24005,13 +23976,13 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 }
             }
         } else {
-            write_u32(o + 0x10, id.wrapping_add(0x1D));
+            SndBgmMgr::at(o).set_unk_10(id.wrapping_add(0x1D));
             new_id = snd_bgm_mgr_get_bgm_id(object, id);
             extra = snd_bgm_mgr_get_control_bgm_id(object, id);
             if new_id == 0 {
-                write_u32(o + 0x14, 0);
-                write_u32(o + 0x18, 0);
-                write_u32(o + 0x1C, 0);
+                SndBgmMgr::at(o).set_bgm_id(0);
+                SndBgmMgr::at(o).set_control_bgm_id(0);
+                SndBgmMgr::at(o).set_bgm_kind(0);
                 platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
                 GlobalSdaSoundObject::at(sound as usize).set_unk_3e(1);
                 break 'body;
@@ -24027,27 +23998,27 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
             GlobalSdaSoundObject::at(sound as usize).set_unk_3e(1);
         }
 
-        write_u32(o + 0x14, new_id);
-        write_u32(o + 0x18, extra);
+        SndBgmMgr::at(o).set_bgm_id(new_id);
+        SndBgmMgr::at(o).set_control_bgm_id(extra);
         let kind = platform::call2(
             FN_80275770,
             GlobalSdaSoundSystem::at(manager as usize).unk_100(),
             new_id,
         );
-        write_u32(o + 0x1C, kind);
+        SndBgmMgr::at(o).set_bgm_kind(kind as i32);
         let seed = if id == 3 { 0x2904 } else { 0 };
-        write_u32(o + 0x20, seed);
-        write_u32(o + 0x4C, seed);
-        write_u32(o + 0x50, seed);
+        SndBgmMgr::at(o).set_unk_20(seed);
+        SndBgmMgr::at(o).set_unk_4c(seed);
+        SndBgmMgr::at(o).set_unk_50(seed);
         let status = platform::call2(
             FN_80275760,
             GlobalSdaSoundSystem::at(manager as usize).unk_100(),
             new_id,
         );
-        write_u32(o + 0x24, snd_calc_get_sample_per_beat((status & 0x3FF) as i32) as u32);
+        SndBgmMgr::at(o).set_samples_per_beat(snd_calc_get_sample_per_beat((status & 0x3FF) as i32) as u32);
 
-        if read_u32(o + 0x1C) == 2 {
-            if read_u32(o + 0x14) == 0x749 {
+        if (SndBgmMgr::at(o).bgm_kind() as u32) == 2 {
+            if SndBgmMgr::at(o).bgm_id() == 0x749 {
                 platform::call1(FN_8027A200, manager.wrapping_add(0x910));
             } else {
                 platform::call1(FN_8027A200, manager.wrapping_add(0x910));
@@ -24056,8 +24027,8 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                     platform::call4(
                         FN_80195820,
                         manager,
-                        read_u32(o + 0x14),
-                        read_u32(o + 0x18),
+                        SndBgmMgr::at(o).bgm_id(),
+                        SndBgmMgr::at(o).control_bgm_id(),
                         0,
                     );
                 }
@@ -24133,7 +24104,7 @@ pub unsafe fn snd_bgm_mgr_is_bgm_beat_trig(param_1: u32) -> i32 {
     };
 
     let mut base = SndBgmMgr::at(p).unk_20();
-    let mut step = SndBgmMgr::at(p).unk_24();
+    let mut step = SndBgmMgr::at(p).samples_per_beat();
     if low[0] != 0 {
         base = SndBgmMgr::at(p).unk_28();
         step = SndBgmMgr::at(p).unk_2c();
@@ -25065,7 +25036,7 @@ fn clamp_band(value: f32, upper: f32, lower: f32) -> f32 {
 /// leaves the register file unnamed.
 #[cfg(target_arch = "powerpc")]
 pub unsafe fn os_load_fpu_context(context: usize) {
-    if read_u16(context + 0x1A2) & 1 == 0 {
+    if OSContext::at(context).unk_1a2() & 1 == 0 {
         return;
     }
     core::arch::asm!(
@@ -25198,7 +25169,7 @@ pub unsafe fn os_load_fpu_context(_context: usize) {
 /// paired-single store form and the base-register identity are reconstructed.
 #[cfg(target_arch = "powerpc")]
 pub unsafe fn os_save_fpu_context(context: usize) {
-    write_u16(context + 0x1A2, read_u16(context + 0x1A2) | 1);
+    OSContext::at(context).set_unk_1a2(OSContext::at(context).unk_1a2() | 1);
     core::arch::asm!(
         "stfd 0, 0x90({ctx})",
         "stfd 1, 0x98({ctx})",
@@ -25598,8 +25569,8 @@ pub unsafe fn os_launch_next_firmware() {
     }
 
     // observed: the launch header at +0x184/+0x188 of the 0x4A00 block.
-    let rom_high = read_u32(image + 0x184);
-    let rom_low = read_u32(image + 0x188);
+    let rom_high = OSExecBootBlock::at(image).rom_high();
+    let rom_low = OSExecBootBlock::at(image).rom_low();
     let opened = call0_u32(FN_801D6230);
     if opened != 0 {
         report3(STR_EXEC_FAILED, opened, 0x400);
@@ -25758,14 +25729,14 @@ pub unsafe fn os_boot_dol_simple(
     platform::call1(FN_801B2D00, 0x000B_A2CF);
 
     let record = os_alloc_from_mem1_arena_lo(0x1C, 1) as usize;
-    write_u32(record, 1);
-    write_u32(record + 4, image_flag);
-    write_u32(record + 0xC, param_3);
-    write_u32(record + 0x10, param_4);
-    write_u32(record + 0x14, param_5);
+    OSExecParams::at(record).set_unk_0(1);
+    OSExecParams::at(record).set_unk_4(image_flag);
+    OSExecParams::at(record).set_unk_c(param_3);
+    OSExecParams::at(record).set_unk_10(param_4);
+    OSExecParams::at(record).set_unk_14(param_5);
     if param_5 == 0 {
         let argv = os_alloc_from_mem1_arena_lo(0x2000, 1) as usize;
-        write_u32(record + 0x18, argv as u32);
+        OSExecParams::at(record).set_argv(argv as u32);
         if read_u32(OS_EXEC_MODE) == 2 && read_u32(OS_EXEC_ALT) == 0 {
             platform::in_frame(0x801A_DE80, || pack_installer_args(argv as u32, param_6, param_7));
         } else {
@@ -25800,7 +25771,7 @@ pub unsafe fn os_boot_dol_simple(
             // the preceding call left (nothing sets it), so the model passes 0.
             platform::call6(
                 FN_802E16E8,
-                read_u32(record + 0x18).wrapping_add(read_u32(param_7 as usize + 4)),
+                OSExecParams::at(record).argv().wrapping_add(read_u32(param_7 as usize + 4)),
                 0x11,
                 OS_EXEC_BANNER_BUF as u32,
                 0,
@@ -25814,7 +25785,7 @@ pub unsafe fn os_boot_dol_simple(
         let header = os_alloc_from_mem1_arena_lo(0x20, 0x20) as usize;
         let chunk = exec_chunk_size();
         dvd_transfer(header as u32, 0x20, chunk);
-        let segment_words = (read_u32(header + 0x14).wrapping_add(0x1F)) & 0xFFFF_FFE0;
+        let segment_words = (OSExecImageHeader::at(header).loader_size().wrapping_add(0x1F)) & 0xFFFF_FFE0;
         let next = exec_chunk_size();
         dvd_transfer(OS_EXEC_LOAD_ADDR, segment_words, next.wrapping_add(8));
         platform::call2(FN_801AC560, OS_EXEC_LOAD_ADDR, segment_words);
@@ -25825,8 +25796,8 @@ pub unsafe fn os_boot_dol_simple(
             write_u8(OS_EXEC_TAG_FLAG, 1);
             write_u32(OS_EXEC_ROM_LO, param_4);
             write_u32(OS_EXEC_ROM_HI, param_3);
-            let stage_words = (read_u32(header + 0x18).wrapping_add(0x1F)) & 0xFFFF_FFE0;
-            let offset = (read_u32(header + 0x14).wrapping_add(0x20) >> 2)
+            let stage_words = (OSExecImageHeader::at(header).stage_size().wrapping_add(0x1F)) & 0xFFFF_FFE0;
+            let offset = (OSExecImageHeader::at(header).loader_size().wrapping_add(0x20) >> 2)
                 .wrapping_add(exec_chunk_size());
             dvd_transfer(OS_EXEC_STAGE_ADDR, stage_words, offset);
             platform::call2(FN_801AC560, OS_EXEC_STAGE_ADDR, stage_words);
@@ -25836,13 +25807,13 @@ pub unsafe fn os_boot_dol_simple(
         } else {
             let mut stage_position = stage_word;
             if stage_position == 0xFFFF_FFFF {
-                stage_position = (read_u32(header + 0x14).wrapping_add(0x20) >> 2)
+                stage_position = (OSExecImageHeader::at(header).loader_size().wrapping_add(0x20) >> 2)
                     .wrapping_add(exec_chunk_size());
             }
-            write_u32(record + 8, stage_position);
+            OSExecParams::at(record).set_unk_8(stage_position);
 
             // observed: entry = header+0x10; it returns start/read/stop pointers.
-            let entry = read_u32(header + 0x10);
+            let entry = OSExecImageHeader::at(header).entry();
             let mut start_fn = crate::platform::GuestLocal::<u32>::new( 0u32);
             let mut read_fn = crate::platform::GuestLocal::<u32>::new( 0u32);
             let mut stop_fn = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -26102,7 +26073,7 @@ pub unsafe fn halt_801af7c0() {
         (ink.as_ptr() as *const u32) as u32,
         0x30,
         100,
-        read_u16(font + 0xE) as i32,
+        OSFontHeader::at(font).unk_e() as i32,
         text,
     ));
 
@@ -26630,9 +26601,9 @@ unsafe fn d274_take_first_free_slot(this: usize) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if NMSndObjectBaseElem8::at(base).unk_74() == 0 {
-            NMSndObjectBaseElem8::at(base).set_unk_78(read_u32(SDA2_LEVEL_52B8));
-            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
+        if NMSndObjectBaseElem8::at(base).handle() == 0 {
+            NMSndObjectBaseElem8::at(base).set_volume(read_u32(SDA2_LEVEL_52B8));
+            return base + NMSndObjectBaseElem8::OFFSET_HANDLE;
         }
         index += 1;
     }
@@ -26652,9 +26623,9 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        let handle = NMSndObjectBaseElem8::at(base).unk_74();
+        let handle = NMSndObjectBaseElem8::at(base).handle();
         if handle != 0 && id == NMSndObjectBaseElem8Unk74::at(handle as usize).unk_9c() {
-            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
+            return base + NMSndObjectBaseElem8::OFFSET_HANDLE;
         }
         index += 1;
     }
@@ -27061,9 +27032,9 @@ unsafe fn d275_take_first_free_slot(this: usize) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if NMSndObjectBaseElem8::at(base).unk_74() == 0 {
-            NMSndObjectBaseElem8::at(base).set_unk_78(read_u32(SDA2_LEVEL_52A8));
-            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
+        if NMSndObjectBaseElem8::at(base).handle() == 0 {
+            NMSndObjectBaseElem8::at(base).set_volume(read_u32(SDA2_LEVEL_52A8));
+            return base + NMSndObjectBaseElem8::OFFSET_HANDLE;
         }
         index += 1;
     }
@@ -27546,7 +27517,7 @@ unsafe fn c287_find_link_by_id(this: usize, id: u32) -> u32 {
     while index < count {
         let link = this + index as usize * 4 + 0x64;
         let handle = read_u32(link);
-        if handle != 0 && id == read_u32(handle as usize + 0x9C) {
+        if handle != 0 && id == Nw4rSndDetailBasicSound::at(handle as usize).unk_9c() {
             return link as u32;
         }
         index += 1;

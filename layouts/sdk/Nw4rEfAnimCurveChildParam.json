@@ -1,0 +1,10 @@
+{
+  "name": "Nw4rEfAnimCurveChildParam",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":6,"size":1,"type":"u8","name":"unk_6"},
+    {"offset":10,"size":2,"type":"u16","name":"name_index"}
+  ]
+}

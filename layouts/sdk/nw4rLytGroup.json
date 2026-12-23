@@ -8,10 +8,10 @@
     {"offset":4,"size":4,"type":"u32","name":"unk_4"},
     {"offset":8,"size":4,"type":"u32","name":"unk_8"},
     {"offset":12,"size":4,"type":"u32","name":"unk_c"},
-    {"offset":16,"size":4,"type":"u32","name":"unk_10"},
+    {"offset":16,"size":4,"type":"u32","name":"pane_list"},
     {"offset":20,"size":4,"type":"u32","name":"unk_14"},
     {"offset":24,"size":null,"type":"object","name":"unk_18"},
     {"offset":40,"size":1,"type":"u8","name":"unk_28"},
-    {"offset":41,"size":1,"type":"u8","name":"unk_29"}
+    {"offset":41,"size":1,"type":"u8","name":"is_user_allocated"}
   ]
 }

@@ -28,7 +28,7 @@
     {"offset":108,"size":null,"type":"object","name":"unk_6c"},
     {"offset":124,"size":null,"type":"object","name":"unk_7c"},
     {"offset":140,"size":4,"type":"u32","name":"unk_8c"},
-    {"offset":144,"size":4,"type":"u32","name":"unk_90"},
+    {"offset":144,"size":4,"type":"u32","name":"flags"},
     {"offset":148,"size":4,"type":"f32","name":"unk_94"},
     {"offset":152,"size":4,"type":"f32","name":"unk_98"},
     {"offset":156,"size":4,"type":"f32","name":"unk_9c"},

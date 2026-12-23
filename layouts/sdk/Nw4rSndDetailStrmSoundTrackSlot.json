@@ -1,0 +1,12 @@
+{
+  "name": "Nw4rSndDetailStrmSoundTrackSlot",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3632,"size":4,"type":"f32","name":"start_volume"},
+    {"offset":3636,"size":4,"type":"f32","name":"target_volume"},
+    {"offset":3640,"size":4,"type":"i32","name":"frame_count"},
+    {"offset":3644,"size":4,"type":"i32","name":"frame"}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Nw4rSndDetailChannelParam",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":4,"size":null,"type":"object","name":"unk_4"},
+    {"offset":36,"size":2,"type":"u16","name":"unk_24"},
+    {"offset":38,"size":2,"type":"u16","name":"unk_26"},
+    {"offset":40,"size":2,"type":"u16","name":"unk_28"},
+    {"offset":42,"size":2,"type":"u16","name":"unk_2a"},
+    {"offset":44,"size":2,"type":"u16","name":"unk_2c"},
+    {"offset":46,"size":2,"type":"u16","name":"unk_2e"},
+    {"offset":48,"size":2,"type":"u16","name":"unk_30"}
+  ]
+}

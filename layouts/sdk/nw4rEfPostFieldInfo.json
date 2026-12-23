@@ -14,6 +14,11 @@
     {"offset":48,"size":4,"type":"f32","name":"unk_30"},
     {"offset":52,"size":4,"type":"f32","name":"unk_34"},
     {"offset":56,"size":4,"type":"f32","name":"unk_38"},
-    {"offset":60,"size":null,"type":"object","name":"unk_3c"}
+    {"offset":60,"size":null,"type":"object","name":"unk_3c"},
+    {"offset":70,"size":2,"type":"u16","name":"unk_46"},
+    {"offset":72,"size":1,"type":"u8","name":"transform_flags"},
+    {"offset":76,"size":null,"type":"object","name":"unk_4c"},
+    {"offset":88,"size":null,"type":"object","name":"unk_58"},
+    {"offset":100,"size":null,"type":"object","name":"unk_64"}
   ]
 }
