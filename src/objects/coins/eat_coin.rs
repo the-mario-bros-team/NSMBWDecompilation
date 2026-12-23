@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DBaseActor, DaEnEatCoin, DaEnEatCoinCurrent};
 
 
 /// Compares an object's name with a reference string after the last `:`.
@@ -167,9 +168,9 @@ pub unsafe fn fn_8010f980(object: usize) -> u32 {
     // observed: f1..f3 = the object's position (+0xAC/+0xB0/+0xB4).
     crate::platform::guest_fn!(W103_FUN_801C0BD0, fn(u32, f32, f32, f32))(
         (object + 0x584) as u32,
-        platform::read_f32(object + 0xAC),
-        platform::read_f32(object + 0xB0),
-        platform::read_f32(object + 0xB4),
+        DBaseActor::at(object).pos().x(),
+        DBaseActor::at(object).pos().y(),
+        DBaseActor::at(object).pos().z(),
     );
     let mut half = crate::platform::GuestLocal::new( [axis_102, 0u16]);
     platform::call2(
@@ -242,11 +243,11 @@ pub unsafe fn fn_8010fb50(object: usize) {
         0x8032_2F98,
         0x8032_2F84,
     );
-    platform::write_u32(object + 0x540, model);
-    let style = platform::read_i32(object + 0x5B4) as usize;
+    DaEnEatCoin::at(object).set_unk_540(model);
+    let style = DaEnEatCoin::at(object).unk_5b4() as usize;
     let model_ptr = platform::read_u32(0x8032_2F78 + style * 4);
     let mut record = crate::platform::GuestLocal::new( [0u32; 1]);
-    record[0] = platform::call2(W103_FUN_80239E30, (object + 0x540) as u32, model_ptr);
+    record[0] = platform::call2(W103_FUN_80239E30, (object + DaEnEatCoin::OFFSET_UNK_540) as u32, model_ptr);
     platform::call6(
         W103_FUN_80169D90,
         (object + 0x544) as u32,
@@ -290,7 +291,7 @@ pub unsafe fn fn_8010ff70(object: usize) -> usize {
     // observed 0x8010FF94..0x80110014: exactly five indirect probe pairs, then
     // the miss path recurses on the fifth child (`lwz r3,0x30(r31)`).
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = DaEnEatCoinCurrent::at(current as usize).unk_30() as usize;
         if vcall0(child, 0xC) != 0 {
             return current;
         }
