@@ -1,0 +1,13 @@
+{
+  "name": "agTbl_w99_table_802f0508_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "item_0",
+      "stride": 4
+    }
+  ]
+}

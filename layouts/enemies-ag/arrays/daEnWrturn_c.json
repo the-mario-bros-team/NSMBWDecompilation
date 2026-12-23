@@ -1,0 +1,48 @@
+{
+  "name": "daEnWrturn_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "child_handles_at",
+      "stride": 4
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_height_at",
+      "stride": 4
+    },
+    {
+      "offset": 2180,
+      "size": 2,
+      "type": "u16",
+      "name": "slot_angle_bias_at_u16",
+      "stride": 2
+    },
+    {
+      "offset": 2236,
+      "size": 1,
+      "type": "u8",
+      "name": "player_flag_at_u8",
+      "stride": 1
+    },
+    {
+      "offset": 2240,
+      "size": 1,
+      "type": "u8",
+      "name": "player_1035_at_u8",
+      "stride": 1
+    },
+    {
+      "offset": 2244,
+      "size": 1,
+      "type": "u8",
+      "name": "player_mask_at_u8",
+      "stride": 1
+    }
+  ]
+}

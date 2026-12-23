@@ -1,0 +1,18 @@
+{
+  "name": "agTbl_dat_80304df8_e_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "word_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "word_8"
+    }
+  ]
+}

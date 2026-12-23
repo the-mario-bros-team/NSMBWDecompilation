@@ -79,17 +79,17 @@ pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
     let mut radius = base_radius;
 
     for i in 0..count {
-        platform::write_u16(this + DaEnFireBar::OFFSET_UNK_5E8 + i * 0xA4, 0);
+        crate::game::layouts::DaEnFireBar::at(this).set_unk_5e8_at_bya4_u16(i, 0);
         let phase = (fbar.spin_angle() as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
         let sine = w147_sin16(phase);
-        write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC, radius * cosine);
-        write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + i * 0xC, radius * sine);
+        crate::game::layouts::DaEnFireBar::at(this).set_seg_offset_x_at_byc_f32(i, radius * cosine);
+        crate::game::layouts::DaEnFireBar::at(this).set_seg_offset_y_at_byc_f32(i, radius * sine);
         platform::write_u32(
             this + DaEnFireBar::OFFSET_SEG_X + i * 0xA4,
-            platform::read_u32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC),
+            crate::game::layouts::DaEnFireBar::at(this).seg_offset_x_at_byc(i),
         );
-        write_f32(this + DaEnFireBar::OFFSET_SEG_Y + i * 0xA4, y_offset + radius * sine);
+        crate::game::layouts::DaEnFireBar::at(this).set_seg_y_at_bya4_f32(i, y_offset + radius * sine);
 
         if fbar.mirror() == 1 {
             let j = i + count;
@@ -298,8 +298,8 @@ pub unsafe fn fire_bar_emit_effects_at_center_and_segments_80a56b10(this: usize)
     let count = fbar.segment_count() as usize;
     let mirror = (fbar.mirror() as i16) == 1;
     for i in 0..count {
-        write_f32(base, this_x + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC));
-        pos3.set_y(this_y + (y_bias + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + i * 0xC)));
+        write_f32(base, this_x + crate::game::layouts::DaEnFireBar::at(this).seg_offset_x_at_byc_f32(i));
+        pos3.set_y(this_y + (y_bias + crate::game::layouts::DaEnFireBar::at(this).seg_offset_y_at_byc_f32(i)));
         pos3.set_z(this_z);
 
         w148_emit(fbar.render_holder_a_addr() as usize, crate::platform::rel(EMIT_NAME_A), position.as_ptr(), scale.as_ptr());
@@ -507,8 +507,8 @@ pub unsafe fn fire_bar_classify_segment_sides_80a56620(this: usize) {
 
     let count = fbar.segment_count() as usize;
     for i in 0..count {
-        let px = x + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC);
-        let py = y + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + i * 0xC);
+        let px = x + crate::game::layouts::DaEnFireBar::at(this).seg_offset_x_at_byc_f32(i);
+        let py = y + crate::game::layouts::DaEnFireBar::at(this).seg_offset_y_at_byc_f32(i);
         platform::write_u8(
             this + DaEnFireBar::OFFSET_SEG_SIDE + i * 0xA4,
             w147_classify(px, py, half_width, layer, word),

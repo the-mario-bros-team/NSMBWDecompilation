@@ -439,7 +439,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a95c00(this: usize) {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
         if player != 0
             && call2(DA_PL_BASE_IS_STATUS, player, 0x7D) != 0
-            && platform::read_u8(this + slot + DaEnRemoconCannon::OFFSET_SLOT_ARMED_0) != 0
+            && crate::game::layouts::DaEnRemoconCannon::at(this).slot_armed_0_at_u8(slot) != 0
             && platform::read_u32(rel(BURST_DAT_8082ED60)) != 0
         {
             call2(
@@ -709,7 +709,7 @@ pub unsafe fn remocon_cannon_enqueue_player_80af32b0(this: usize, value: u32) ->
     cannon.set_ammo(0 as i32);
     for i in 0..4usize {
         if platform::read_i32(this + i * 4 + DaEnRemoconCannon::OFFSET_SLOT_0) == -1 {
-            platform::write_u32(this + i * 4 + DaEnRemoconCannon::OFFSET_SLOT_0, value);
+            crate::game::layouts::DaEnRemoconCannon::at(this).set_slot_0_at(i, value);
             return 1;
         }
     }
@@ -1628,7 +1628,7 @@ pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
         let player_body = DBaseActor::at(player as usize);
         if player != 0
             && call2(DA_PL_BASE_IS_STATUS, player as u32, 0x7D) == 0
-            && platform::read_u8(this + slot + DaEnRemoconCannon::OFFSET_SLOT_ARMED_0) != 0
+            && crate::game::layouts::DaEnRemoconCannon::at(this).slot_armed_0_at_u8(slot as usize) != 0
         {
             position[0] = player_body.pos().x().to_bits();
             position[1] = player_body.pos().y().to_bits();

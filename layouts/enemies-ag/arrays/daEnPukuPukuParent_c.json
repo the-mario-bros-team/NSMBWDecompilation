@@ -1,0 +1,13 @@
+{
+  "name": "daEnPukuPukuParent_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "child_ids_at",
+      "stride": 4
+    }
+  ]
+}

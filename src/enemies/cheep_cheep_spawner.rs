@@ -87,11 +87,11 @@ pub unsafe fn da_waki_puku_puku_execute_state_search_waki(this: usize) {
         let player = abi_call1!(0x8005_F900, i as u32);
         if player != 0 {
             let x = DBaseActor::at(player as usize).pos().x();
-            let d = x - platform::read_f32(this + DaWakiPukuPuku::OFFSET_ANCHOR_0 + i * 4);
+            let d = x - crate::game::layouts::DaWakiPukuPuku::at(this).anchor_0_at_f32(i);
             // observed: `fcmpo` + `cror 2,1,2` + `bne` takes the store when
             // `d < 0.0` (or unordered), which Ghidra prints as `d < 0.0`.
             if !(d >= 0.0) {
-                platform::write_f32(this + DaWakiPukuPuku::OFFSET_ANCHOR_0 + i * 4, x);
+                crate::game::layouts::DaWakiPukuPuku::at(this).set_anchor_0_at_f32(i, x);
             } else {
                 abi_call2!(crate::platform::rel(0x8074_C990), this, player);
                 any = true;
@@ -120,7 +120,7 @@ pub unsafe fn da_waki_puku_puku_execute_state_search_waki(this: usize) {
         }
 
         for k in 0..4usize {
-            platform::write_f32(this + DaWakiPukuPuku::OFFSET_TRAVEL_0 + k * 4, 0.0);
+            crate::game::layouts::DaWakiPukuPuku::at(this).set_travel_0_at_f32(k, 0.0);
         }
 
         let mut found = false;

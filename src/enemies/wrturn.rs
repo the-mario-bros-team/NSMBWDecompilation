@@ -116,7 +116,7 @@ pub unsafe fn wrturn_end_masked_players_ami_roll_80b28310(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let mut i: usize = 0;
     loop {
-        if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_MASK) != 0 {
+        if crate::game::layouts::DaEnWrturn::at(this).player_mask_at_u8(i) != 0 {
             let value = (wrturn.raw_angle() as u16) as i16 as i32 as u32;
             let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
             call2(D_AC_PY_END_AMI_ROLL_ACTION, player, value);
@@ -325,7 +325,7 @@ pub unsafe fn wrturn_set_masked_players_ami_roll_pos_80b281c0(this: usize) {
     let mut i: usize = 0;
     let mut slot = this;
     while i < 4 {
-        if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_MASK) != 0 {
+        if crate::game::layouts::DaEnWrturn::at(this).player_mask_at_u8(i) != 0 {
             if variant == 1 {
                 let mut source = GuestLocal::new([
                     WrturnSlot::at(slot as usize).unk_744().to_bits(),
@@ -514,17 +514,17 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     if level != 0 {
         let mut i: usize = 0;
         while i < 4 {
-            if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_MASK) != 0
-                && platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_FLAG) == 0
+            if crate::game::layouts::DaEnWrturn::at(this).player_mask_at_u8(i) != 0
+                && crate::game::layouts::DaEnWrturn::at(this).player_flag_at_u8(i) == 0
             {
                 let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
                 let player_obj = DaPlBase::at(player as usize);
-                if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_1035) == 1 {
+                if crate::game::layouts::DaEnWrturn::at(this).player_1035_at_u8(i) == 1 {
                     player_obj.set_unk_1035(2);
-                    platform::write_u8(this + i + DaEnWrturn::OFFSET_PLAYER_FLAG, 1);
+                    crate::game::layouts::DaEnWrturn::at(this).set_player_flag_at_u8(i, 1);
                 } else if level == 2 {
                     player_obj.set_unk_1035(1);
-                    platform::write_u8(this + i + DaEnWrturn::OFFSET_PLAYER_FLAG, 1);
+                    crate::game::layouts::DaEnWrturn::at(this).set_player_flag_at_u8(i, 1);
                 }
             }
             i += 1;
@@ -621,7 +621,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
 /// the incoming `r4` is recovered from `mr r26,r4` in the prologue.
 pub unsafe fn wrturn_place_child_objects_80b28100(this: usize, angle: i32) {
     for slot in 0..0x11usize {
-        let handle = platform::read_u32(this + slot * 4 + DaEnWrturn::OFFSET_CHILD_HANDLES);
+        let handle = crate::game::layouts::DaEnWrturn::at(this).child_handles_at(slot);
         if handle == 0 {
             continue;
         }
@@ -629,9 +629,9 @@ pub unsafe fn wrturn_place_child_objects_80b28100(this: usize, angle: i32) {
         if child == 0 {
             continue;
         }
-        let local = platform::read_u16(this + slot * 2 + DaEnWrturn::OFFSET_SLOT_ANGLE_BIAS) as i16 as i32;
+        let local = crate::game::layouts::DaEnWrturn::at(this).slot_angle_bias_at_u16(slot) as i16 as i32;
         WrturnChild::at(child).set_angle_y((angle.wrapping_add(local)) as i16);
-        WrturnChild::at(child).set_pos_y(f32::from_bits(platform::read_u32(this + slot * 4 + DaEnWrturn::OFFSET_SLOT_HEIGHT)));
+        WrturnChild::at(child).set_pos_y(f32::from_bits(crate::game::layouts::DaEnWrturn::at(this).slot_height_at(slot)));
         WrturnChild::at(child).set_unk_524(0);
         WrturnChild::at(child).set_scale_x(ro_f32(F_1));
         WrturnChild::at(child).set_scale_y(ro_f32(F_1));
@@ -676,13 +676,13 @@ pub unsafe fn wrturn_place_child_objects_80b28100(this: usize, angle: i32) {
 pub unsafe fn wrturn_reposition_child_slot_80b27ed0(this: usize, angle: i16, slot: u32) {
     let wrturn = DaEnWrturn::at(this);
     let body = DBaseActor::at(this);
-    let handle = platform::read_u32(this + DaEnWrturn::OFFSET_CHILD_HANDLES + slot as usize * 4);
+    let handle = crate::game::layouts::DaEnWrturn::at(this).child_handles_at(slot as usize);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
     if target == 0 {
         return;
     }
 
-    let bias = platform::read_u16(this + DaEnWrturn::OFFSET_SLOT_ANGLE_BIAS + slot as usize * 2) as i16;
+    let bias = crate::game::layouts::DaEnWrturn::at(this).slot_angle_bias_at_u16(slot as usize) as i16;
     WrturnChild::at(target).set_angle_y((angle.wrapping_add(bias)) as i16);
 
     let offset = this + slot as usize * 4;

@@ -1,0 +1,13 @@
+{
+  "name": "agTbl_table_scene_registry_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "item_4_by3c",
+      "stride": 60
+    }
+  ]
+}

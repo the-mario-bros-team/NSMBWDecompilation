@@ -499,7 +499,7 @@ pub unsafe fn da_en_lkuribo_base_hit_callback_fire(this: usize, _unused: u32, co
         );
 
         let side_velocity =
-            platform::read_f32(TABLE_SIDE_8042C1B0_D + side as usize * 4);
+            crate::game::layouts::AgTblTableSide8042c1b0D::at(TABLE_SIDE_8042C1B0_D).item_0_f32(side as usize);
         let lift = platform::read_f32(F32_SDA2_6DAC_D);
         let forward = platform::read_f32(F32_SDA2_6DA8_D);
         let spin = platform::read_f32(F32_SDA2_6DB0_D);
@@ -666,9 +666,9 @@ pub unsafe fn da_en_lkuribo_base_set_death_info_hasami(this: usize) {
     // reinterpreted as a float, exactly as in `da_en_bros_base_hit_callback_hip_attk`.
     let colour = read_f32(TABLE_HIT_COLOURS + side as usize * 4);
     let shared_424 = platform::read_u32(DAT_802EE6A8_E);
-    let shared_428 = platform::read_u32(DAT_802EE6A8_E + 0x04);
-    let shared_42c = platform::read_u32(DAT_802EE6A8_E + 0x08);
-    let flag = platform::read_u8(DAT_802EE6A8_E + 0x0D);
+    let shared_428 = crate::game::layouts::AgTblDat802ee6a8E::at(DAT_802EE6A8_E).word_4();
+    let shared_42c = crate::game::layouts::AgTblDat802ee6a8E::at(DAT_802EE6A8_E).word_8();
+    let flag = crate::game::layouts::AgTblDat802ee6a8E::at(DAT_802EE6A8_E).word_d_u8();
 
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(colour);
     crate::game::layouts::DEn::at(this as usize).set_death_speed_y(read_f32(F32_SDA2_6DAC));
@@ -810,8 +810,8 @@ pub unsafe fn da_en_lkuribo_base_fire_boyo_proc(this: usize) {
             if (next as i32) < 1 {
                 let mut record = crate::platform::GuestLocal::new([
                     platform::read_u32(DAT_80304DF8_E),
-                    platform::read_u32(DAT_80304DF8_E + 0x04),
-                    platform::read_u32(DAT_80304DF8_E + 0x08),
+                    crate::game::layouts::AgTblDat80304df8E::at(DAT_80304DF8_E).word_4(),
+                    crate::game::layouts::AgTblDat80304df8E::at(DAT_80304DF8_E).word_8(),
                 ]);
                 platform::in_frame(0x8003_4060u32, || da_en_lkuribo_base_set_boyo_func(this, record.as_mut_ptr() as usize));
             }
@@ -1007,7 +1007,7 @@ pub unsafe fn da_en_lkuribo_base_set_turn_by_player_hit(this: usize, other: usiz
         platform::call2(attach, this as u32, DAT_803535EC_E as u32);
     }
 
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + side as usize * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblTableAngleLimits::at(TABLE_ANGLE_LIMITS).item_0_u16(side as usize)) as i16);
 
     let refresh = vtable_method(this, 0x60, 0x2C8);
     platform::call1(refresh, this as u32);

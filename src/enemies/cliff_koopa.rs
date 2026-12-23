@@ -518,9 +518,9 @@ pub unsafe fn da_en_gake_noko_initialize_state_hang(actor: usize) {
 pub unsafe fn da_en_gake_noko_execute_state_move(this: usize) {
     if platform::read_u8(crate::platform::rel(BSS_80B71E90)) == 0 {
         write_f32(crate::platform::rel(BSS_80B71E98), read_f32(crate::platform::rel(DATA_80B2D278)));
-        write_f32(crate::platform::rel(BSS_80B71E98) + 4, read_f32(crate::platform::rel(VERTICAL_OFFSET)));
-        write_f32(crate::platform::rel(BSS_80B71E98) + 8, read_f32(crate::platform::rel(DATA_80B2D280)));
-        write_f32(crate::platform::rel(BSS_80B71E98) + 12, read_f32(crate::platform::rel(VERTICAL_OFFSET)));
+        crate::game::layouts::AgTblBss80b71e98::at(crate::platform::rel(BSS_80B71E98)).set_word_4_f32(read_f32(crate::platform::rel(VERTICAL_OFFSET)));
+        crate::game::layouts::AgTblBss80b71e98::at(crate::platform::rel(BSS_80B71E98)).set_word_8_f32(read_f32(crate::platform::rel(DATA_80B2D280)));
+        crate::game::layouts::AgTblBss80b71e98::at(crate::platform::rel(BSS_80B71E98)).set_word_c_f32(read_f32(crate::platform::rel(VERTICAL_OFFSET)));
         platform::write_u8(crate::platform::rel(BSS_80B71E90), 1);
     }
 

@@ -1839,8 +1839,8 @@ pub unsafe fn da_en_killer_hit_callback_shell(this: usize, other: usize, node: u
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_8()));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE)));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(0x80B2_F778)));
     crate::game::layouts::DEn::at(this as usize).set_death_unk_428(combo);
@@ -1903,12 +1903,12 @@ pub unsafe fn bullet_bill_build_player_hit_record_vslot164_80aa8170(this: usize,
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_8()));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE)));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_A)));
     crate::game::layouts::DEn::at(this as usize).set_death_unk_428(value);
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_A) + 8));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(crate::game::layouts::AgTblW90AttackTailA::at(crate::platform::rel(W90_ATTACK_TAIL_A)).word_8());
     crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
     crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind);
 }
@@ -1965,12 +1965,12 @@ pub unsafe fn bullet_bill_build_player_hit_record_vslot158_80aa82f0(this: usize,
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_8()));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE)));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_B)));
     crate::game::layouts::DEn::at(this as usize).set_death_unk_428(value);
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_B) + 8));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(crate::game::layouts::AgTblW90AttackTailB::at(crate::platform::rel(W90_ATTACK_TAIL_B)).word_8());
     crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
     crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind);
 }

@@ -639,10 +639,10 @@ pub unsafe fn da_en_basa_initialize_state_fly(this: usize) {
 
     let side = platform::in_frame(rel(0x80A0_B770u32), || basa_latched_player_side_80a0b770(this)) as u8;
     act.set_facing(side);
-    body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_1_2) + side as usize * 4)));
+    body.speed_target().set_x(f32::from_bits(crate::game::layouts::AgTblF12::at(rel(F_1_2)).item_0(side as usize)));
     body.set_fall_speed_limit(ro_f32(F_0));
     body.angle().set_x(0x4000 as i16);
-    body.angle().set_y((platform::read_u16(rel(DATA_80B2AC08) + side as usize * 2)) as i16);
+    body.angle().set_y((crate::game::layouts::AgTblData80b2ac08::at(rel(DATA_80B2AC08)).item_0_u16(side as usize)) as i16);
     act.cc().set_unk_20(ro_f32(F_0));
     body.speed().set_y(ro_f32(F_NEG_2));
     body.center_offset().set_x(ro_f32(F_0));
@@ -1983,7 +1983,7 @@ pub unsafe fn basa_set_death_fall_params_80a0b690(this: usize) {
     let index = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
 
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(platform::read_u32(TBL_8042C1B0 + index as usize * 4)));
+    en.set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblTbl8042c1b0::at(TBL_8042C1B0).item_0(index as usize)));
     en.set_death_speed_y(ro_f32(F_0_2));
     en.set_death_fall_limit(ro_f32(F_NEG_4_2));
     en.set_death_accel(ro_f32(F_NEG_0_1875));

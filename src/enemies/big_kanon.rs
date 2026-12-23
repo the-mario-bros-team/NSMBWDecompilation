@@ -243,14 +243,14 @@ pub unsafe fn kanon_rebuild_six_part_matrices_80a9ee00(actor: usize) {
 
     while index < 6 {
         let mut position = crate::platform::GuestLocal::new( [
-            read_f32(actor + DaEnKanon::OFFSET_UNK_768 + position_offset),
-            read_f32(actor + DaEnKanon::OFFSET_UNK_76C + position_offset),
-            read_f32(actor + DaEnKanon::OFFSET_UNK_770 + position_offset),
+            crate::game::layouts::DaEnKanon::at(actor).unk_768_at_by1_f32(position_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_76c_at_by1_f32(position_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_770_at_by1_f32(position_offset as usize),
         ]);
         let mut angles = crate::platform::GuestLocal::new( [
-            platform::read_u16(actor + DaEnKanon::OFFSET_UNK_7F8 + angle_offset),
-            platform::read_u16(actor + DaEnKanon::OFFSET_UNK_7FA + angle_offset),
-            platform::read_u16(actor + DaEnKanon::OFFSET_UNK_7FC + angle_offset),
+            crate::game::layouts::DaEnKanon::at(actor).unk_7f8_at_by1_u16(angle_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_7fa_at_by1_u16(angle_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_7fc_at_by1_u16(angle_offset as usize),
         ]);
         call3(
             D_ACTOR_CHANGE_POS_ANGLE,
@@ -788,7 +788,7 @@ pub unsafe fn kanon_bind_karon_model_and_part_holders_80a9faf0(actor: usize) {
         let part = call2(
             RES_FILE_GET_RES_MDL,
             (actor + DaEnKanon::OFFSET_BRRES) as u32,
-            platform::read_u32(crate::platform::rel(PTR_80B52888) + index * 4),
+            crate::game::layouts::AgTblPtr80b52888::at(crate::platform::rel(PTR_80B52888)).item_0((index) as usize),
         );
         let mut word = crate::platform::GuestLocal::new( [part]);
         call6(

@@ -320,12 +320,12 @@ pub unsafe fn waki_ankoh_is_height_clear_of_spawned_80746560(actor: usize, posit
         let camera_y = camera_obj.unk_38();
         let camera_scale = camera_obj.unk_40();
         for index in 0..count as usize {
-            let record = platform::read_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + index * 4) as usize;
+            let record = crate::game::layouts::DaWakiAnkoh::at(actor).unk_3e4_at(index) as usize;
             let y = DBaseActor::at(record).pos().y();
             let upper = y + half;
             let lower = y - half;
             if (upper <= x && x - width <= upper) || (lower <= x && x - width <= lower) {
-                if (platform::read_u32(record + 4) >> 0x1C & 1) == 0
+                if (crate::game::layouts::DBaseActor::at(record).word_4() >> 0x1C & 1) == 0
                     && camera_y + platform::read_f32(rel(0x807C_E3C8)) * camera_scale
                         <= DBaseActor::at(record).pos().x()
                 {

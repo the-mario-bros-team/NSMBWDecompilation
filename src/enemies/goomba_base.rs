@@ -237,11 +237,11 @@ pub unsafe fn da_en_kuribo_base_set_death_info_hasami(this: usize) {
     crate::game::layouts::DEn::at(this as usize).set_death_speed_y(read_f32(F32_SDA2_6DAC));
     crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(read_f32(F32_SDA2_6DB0));
-    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(TABLE_EFFECT_DESC_B + 0x10));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(TABLE_EFFECT_DESC_B + 0x14));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(TABLE_EFFECT_DESC_B + 0x18));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(crate::game::layouts::AgTblTableEffectDescB::at(TABLE_EFFECT_DESC_B).word_10());
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(crate::game::layouts::AgTblTableEffectDescB::at(TABLE_EFFECT_DESC_B).word_14());
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(crate::game::layouts::AgTblTableEffectDescB::at(TABLE_EFFECT_DESC_B).word_18());
     crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
-    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(platform::read_u8(TABLE_EFFECT_DESC_B + 0x1D));
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(crate::game::layouts::AgTblTableEffectDescB::at(TABLE_EFFECT_DESC_B).word_1d_u8());
 }
 
 /// Classifies the two ground cells either side of the object into `+0x1E7`.

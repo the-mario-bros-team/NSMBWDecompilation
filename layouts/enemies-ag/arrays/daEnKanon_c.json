@@ -1,0 +1,55 @@
+{
+  "name": "daEnKanon_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_768_at_by1_f32",
+      "stride": 1
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_76c_at_by1_f32",
+      "stride": 1
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_770_at_by1_f32",
+      "stride": 1
+    },
+    {
+      "offset": 2040,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7f8_at_by1_u16",
+      "stride": 1
+    },
+    {
+      "offset": 2042,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7fa_at_by1_u16",
+      "stride": 1
+    },
+    {
+      "offset": 2044,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7fc_at_by1_u16",
+      "stride": 1
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_81c_at_f32",
+      "stride": 4
+    }
+  ]
+}

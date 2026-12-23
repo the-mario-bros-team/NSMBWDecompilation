@@ -1,0 +1,12 @@
+{
+  "name": "agTbl_w90_attack_tail_b_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "word_8"
+    }
+  ]
+}

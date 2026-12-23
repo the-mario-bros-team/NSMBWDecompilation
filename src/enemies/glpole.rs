@@ -557,7 +557,7 @@ pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
     while (index as i32) < count {
         point[1] = goal.height_offset()
             + (goal.spawn_base_y()
-                + read_f32(crate::platform::rel(TBL_80B2D618) + index * 4));
+                + crate::game::layouts::AgTblTbl80b2d618::at(crate::platform::rel(TBL_80B2D618)).item_0_f32((index) as usize));
         let slot = actor + crate::game::layouts::DaEnGlpole::OFFSET_UNK_A38 + index * 0x10;
         call2(
             W124_FN_800B35D0,

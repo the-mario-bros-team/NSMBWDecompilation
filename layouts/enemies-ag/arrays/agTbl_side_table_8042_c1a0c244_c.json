@@ -1,0 +1,13 @@
+{
+  "name": "agTbl_side_table_8042_c1a0c244_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "item_0_u8",
+      "stride": 1
+    }
+  ]
+}

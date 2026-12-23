@@ -143,8 +143,8 @@ pub unsafe fn d_en_combo_get_combo_score(this: usize, index: u32) -> u32 {
     }
     let index = if index > 8 { 8 } else { index };
     match read_u32(this) {
-        1 => read_u32(W92_T_KIND1 + index as usize * 4),
-        2 => read_u32(W92_T_KIND2 + index as usize * 4),
+        1 => crate::game::layouts::AgTblW92TKind1::at(W92_T_KIND1).item_0(index as usize),
+        2 => crate::game::layouts::AgTblW92TKind2::at(W92_T_KIND2).item_0(index as usize),
         _ => 0xFFFF_FFFF,
     }
 }
@@ -230,7 +230,7 @@ pub unsafe fn d_en_combo_set_score(this: usize, actor: u32, selector: i32, extra
 /// high - one indexed load; `// inferred:` the table holds one descriptor per
 /// kind id.
 pub unsafe fn d_en_combo_get_damage_score(id_record: usize) -> u32 {
-    read_u32(W99_TABLE_802F0508 + read_u32(id_record) as usize * 4)
+    crate::game::layouts::AgTblW99Table802f0508::at(W99_TABLE_802F0508).item_0(read_u32(id_record) as usize)
 }
 
 // ---------------------------------------------------------------------------

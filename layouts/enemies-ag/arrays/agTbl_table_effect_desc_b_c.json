@@ -1,0 +1,30 @@
+{
+  "name": "agTbl_table_effect_desc_b_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "word_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "word_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "word_18"
+    },
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "word_1d_u8"
+    }
+  ]
+}

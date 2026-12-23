@@ -11521,8 +11521,8 @@ pub(crate) fn w96_abs(value: f32) -> f32 {
 /// high - the same four loads and the same negation as [`met_toge_set_speed_from_side_table_80b10ce0`].
 #[inline]
 pub(crate) unsafe fn w96_store_side(this: usize, side: u8) {
-    let x = read_f32(crate::platform::rel(W96_TBL_80B78AB8) + side as usize * 8);
-    let y = read_f32(crate::platform::rel(W96_TBL_80B78AB8) + side as usize * 8 + 4);
+    let x = crate::game::layouts::AgTblW96Tbl80b78ab8::at(crate::platform::rel(W96_TBL_80B78AB8)).item_0_by8_f32(side as usize);
+    let y = crate::game::layouts::AgTblW96Tbl80b78ab8::at(crate::platform::rel(W96_TBL_80B78AB8)).item_4_by8_f32(side as usize);
     if DActor::at(this).facing() == 0 {
         DBaseActor::at(this).speed().set_x(x);
         DBaseActor::at(this).speed().set_y(y);
@@ -21300,7 +21300,7 @@ pub(crate) unsafe fn w145_copy_anim_block(this: usize, base: usize) {
     let mut index = 0;
     while index < OFFSETS.len() {
         let value = platform::read_u32(base + OFFSETS[index]);
-        platform::write_u32(this + crate::game::layouts::DaEnTogezo::OFFSET_BC_SENSOR_2 + index * 4, value);
+        crate::game::layouts::DaEnTogezo::at(this).set_bc_sensor_2_at(index as usize, value);
         index += 1;
     }
 }
@@ -26072,7 +26072,7 @@ pub unsafe fn dispatch_contact_mode2_80098b60(this: usize, other: usize, event: 
             let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
             let index = platform::read_u8(name);
             if index <= 3 {
-                platform::write_u16(this + DEn::OFFSET_TIMER_2 + index as usize * 2, 16);
+                crate::game::layouts::DEn::at(this).set_timer_2_at_u16(index as usize, 16);
             }
         }
     }
@@ -26393,12 +26393,12 @@ pub unsafe fn fill_death_record_from_side_speed_8009fe40(this: usize, _other: u3
     let kind = crate::game::stage::d_en_combo_get_damage_score(this + DEn::OFFSET_UNK_510);
 
     DEn::at(this).set_death_speed_x(clamped);
-    DEn::at(this).set_death_speed_y(read_f32(W235F_RECORD_802F_05E0 + 4));
-    DEn::at(this).set_death_fall_limit(read_f32(W235F_RECORD_802F_05E0 + 8));
-    DEn::at(this).set_death_accel(read_f32(W235F_RECORD_802F_05E0 + 0xC));
-    DEn::at(this).set_death_state(platform::read_u32(W235F_RECORD_802F_05E0 + 0x10));
+    DEn::at(this).set_death_speed_y(crate::game::layouts::AgTblW235fRecord802f05e0::at(W235F_RECORD_802F_05E0).word_4_f32());
+    DEn::at(this).set_death_fall_limit(crate::game::layouts::AgTblW235fRecord802f05e0::at(W235F_RECORD_802F_05E0).word_8_f32());
+    DEn::at(this).set_death_accel(crate::game::layouts::AgTblW235fRecord802f05e0::at(W235F_RECORD_802F_05E0).word_c_f32());
+    DEn::at(this).set_death_state(crate::game::layouts::AgTblW235fRecord802f05e0::at(W235F_RECORD_802F_05E0).word_10());
     DEn::at(this).set_death_unk_428(kind);
-    DEn::at(this).set_death_unk_42c(platform::read_u32(W235F_RECORD_802F_05E0 + 0x18));
+    DEn::at(this).set_death_unk_42c(crate::game::layouts::AgTblW235fRecord802f05e0::at(W235F_RECORD_802F_05E0).word_18());
     DEn::at(this).set_death_variant(side as u8);
     DEn::at(this).set_death_killer_slot(platform::read_u8(name));
     DEn::at(this).set_death_pending(1);
@@ -26973,12 +26973,12 @@ pub unsafe fn fill_hit_record_8009f9d0(this: usize, other: usize, event: usize) 
 
     let side_index = (side << 2) & 0x3FC;
     DEn::at(this).set_death_speed_x(read_f32(W236F_SIDE_FLOAT_TABLE_8042_C1B0 + side_index));
-    DEn::at(this).set_death_speed_y(read_f32(W236F_RECORD_802F_0580 + 4));
-    DEn::at(this).set_death_fall_limit(read_f32(W236F_RECORD_802F_0580 + 8));
-    DEn::at(this).set_death_accel(read_f32(W236F_RECORD_802F_0580 + 0xC));
-    DEn::at(this).set_death_state(platform::read_u32(W236F_RECORD_802F_0580 + 0x10));
+    DEn::at(this).set_death_speed_y(crate::game::layouts::AgTblW236fRecord802f0580::at(W236F_RECORD_802F_0580).word_4_f32());
+    DEn::at(this).set_death_fall_limit(crate::game::layouts::AgTblW236fRecord802f0580::at(W236F_RECORD_802F_0580).word_8_f32());
+    DEn::at(this).set_death_accel(crate::game::layouts::AgTblW236fRecord802f0580::at(W236F_RECORD_802F_0580).word_c_f32());
+    DEn::at(this).set_death_state(crate::game::layouts::AgTblW236fRecord802f0580::at(W236F_RECORD_802F_0580).word_10());
     DEn::at(this).set_death_unk_428(descriptor);
-    DEn::at(this).set_death_unk_42c(platform::read_u32(W236F_RECORD_802F_0580 + 0x18));
+    DEn::at(this).set_death_unk_42c(crate::game::layouts::AgTblW236fRecord802f0580::at(W236F_RECORD_802F_0580).word_18());
     DEn::at(this).set_death_variant(side as u8);
     DEn::at(this).set_death_killer_slot(name_byte);
     DEn::at(this).set_death_pending(1);
@@ -27472,12 +27472,12 @@ pub unsafe fn fill_death_record_spawn_coin_800a03c0(this: usize, other: usize, e
     let side_float = read_f32(W236F_SIDE_FLOAT_TABLE_8042_C1B0 + side_index);
     let kind = crate::game::stage::d_en_combo_get_damage_score(this + DEn::OFFSET_UNK_510);
     DEn::at(this).set_death_speed_x(side_float);
-    DEn::at(this).set_death_speed_y(read_f32(RECORD_802F_0640_D237 + 4));
-    DEn::at(this).set_death_fall_limit(read_f32(RECORD_802F_0640_D237 + 8));
-    DEn::at(this).set_death_accel(read_f32(RECORD_802F_0640_D237 + 0xC));
-    DEn::at(this).set_death_state(platform::read_u32(RECORD_802F_0640_D237 + 0x10));
+    DEn::at(this).set_death_speed_y(crate::game::layouts::AgTblRecord802f0640d237::at(RECORD_802F_0640_D237).word_4_f32());
+    DEn::at(this).set_death_fall_limit(crate::game::layouts::AgTblRecord802f0640d237::at(RECORD_802F_0640_D237).word_8_f32());
+    DEn::at(this).set_death_accel(crate::game::layouts::AgTblRecord802f0640d237::at(RECORD_802F_0640_D237).word_c_f32());
+    DEn::at(this).set_death_state(crate::game::layouts::AgTblRecord802f0640d237::at(RECORD_802F_0640_D237).word_10());
     DEn::at(this).set_death_unk_428(kind);
-    DEn::at(this).set_death_unk_42c(platform::read_u32(RECORD_802F_0640_D237 + 0x18));
+    DEn::at(this).set_death_unk_42c(crate::game::layouts::AgTblRecord802f0640d237::at(RECORD_802F_0640_D237).word_18());
     DEn::at(this).set_death_variant(side as u8);
     DEn::at(this).set_death_killer_slot(name_byte);
     DEn::at(this).set_death_pending(1);
@@ -27544,12 +27544,12 @@ pub unsafe fn fill_death_record_from_template_800a10b0(this: usize, other: usize
         platform::read_u8(name)
     };
     DEn::at(this).set_death_speed_x(read_f32(RECORD_802F_0740_D237));
-    DEn::at(this).set_death_speed_y(read_f32(RECORD_802F_0740_D237 + 4));
-    DEn::at(this).set_death_fall_limit(read_f32(RECORD_802F_0740_D237 + 8));
-    DEn::at(this).set_death_accel(read_f32(RECORD_802F_0740_D237 + 0xC));
-    DEn::at(this).set_death_state(platform::read_u32(RECORD_802F_0740_D237 + 0x10));
-    DEn::at(this).set_death_unk_428(platform::read_u32(RECORD_802F_0740_D237 + 0x14));
-    DEn::at(this).set_death_unk_42c(platform::read_u32(RECORD_802F_0740_D237 + 0x18));
+    DEn::at(this).set_death_speed_y(crate::game::layouts::AgTblRecord802f0740d237::at(RECORD_802F_0740_D237).word_4_f32());
+    DEn::at(this).set_death_fall_limit(crate::game::layouts::AgTblRecord802f0740d237::at(RECORD_802F_0740_D237).word_8_f32());
+    DEn::at(this).set_death_accel(crate::game::layouts::AgTblRecord802f0740d237::at(RECORD_802F_0740_D237).word_c_f32());
+    DEn::at(this).set_death_state(crate::game::layouts::AgTblRecord802f0740d237::at(RECORD_802F_0740_D237).word_10());
+    DEn::at(this).set_death_unk_428(crate::game::layouts::AgTblRecord802f0740d237::at(RECORD_802F_0740_D237).word_14());
+    DEn::at(this).set_death_unk_42c(crate::game::layouts::AgTblRecord802f0740d237::at(RECORD_802F_0740_D237).word_18());
     DEn::at(this).set_death_variant(0xFF);
     DEn::at(this).set_death_killer_slot(name_byte);
     DEn::at(this).set_death_pending(1);
@@ -31717,7 +31717,7 @@ pub unsafe fn enter_mode1_bind_clip_800ae420(this: usize) {
     let scale = call1(DEnTorideKokoopaCVtable::at(vtable).unk_520() as usize, this as u32);
 
     DEnBoss::at(this).set_unk_794(1);
-    let side_scale = (platform::read_u8(SIDE_TABLE_8042_C1A0_C244 + side as usize) as i8) as i32;
+    let side_scale = (crate::game::layouts::AgTblSideTable8042C1a0c244::at(SIDE_TABLE_8042_C1A0_C244).item_0_u8((side) as usize) as i8) as i32;
     DBaseActor::at(this).angle().set_y((side_scale.wrapping_mul(scale as i32) as u16) as i16);
 }
 
@@ -33417,12 +33417,12 @@ pub unsafe fn retire_actor_arm_record_800a9280(this: usize, other: usize) {
     // observed: the eight words are loaded before the second virtual call and
     // stored afterwards; the `+0x1C` low byte is replaced by the flag.
     let w00 = platform::read_u32(REACTION_PARAMS_802F_08E0_C247);
-    let w04 = platform::read_u32(REACTION_PARAMS_802F_08E0_C247 + 0x04);
-    let w08 = platform::read_u32(REACTION_PARAMS_802F_08E0_C247 + 0x08);
-    let w0C = platform::read_u32(REACTION_PARAMS_802F_08E0_C247 + 0x0C);
-    let w10 = platform::read_u32(REACTION_PARAMS_802F_08E0_C247 + 0x10);
-    let w14 = platform::read_u32(REACTION_PARAMS_802F_08E0_C247 + 0x14);
-    let w18 = platform::read_u32(REACTION_PARAMS_802F_08E0_C247 + 0x18);
+    let w04 = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_4();
+    let w08 = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_8();
+    let w0C = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_c();
+    let w10 = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_10();
+    let w14 = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_14();
+    let w18 = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_18();
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
@@ -33915,12 +33915,12 @@ pub unsafe fn retire_actor_arm_record_800a9810(this: usize, other: usize) {
     // observed: the eight words are loaded before the second virtual call and
     // stored afterwards; `w1C` is copied but never consumed.
     let w00 = platform::read_u32(REACTION_PARAMS_802F_0920_C248);
-    let w04 = platform::read_u32(REACTION_PARAMS_802F_0920_C248 + 0x04);
-    let w08 = platform::read_u32(REACTION_PARAMS_802F_0920_C248 + 0x08);
-    let w0C = platform::read_u32(REACTION_PARAMS_802F_0920_C248 + 0x0C);
-    let w10 = platform::read_u32(REACTION_PARAMS_802F_0920_C248 + 0x10);
-    let w14 = platform::read_u32(REACTION_PARAMS_802F_0920_C248 + 0x14);
-    let w18 = platform::read_u32(REACTION_PARAMS_802F_0920_C248 + 0x18);
+    let w04 = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_4();
+    let w08 = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_8();
+    let w0C = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_c();
+    let w10 = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_10();
+    let w14 = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_14();
+    let w18 = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_18();
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
@@ -34033,13 +34033,13 @@ pub unsafe fn retire_actor_notice_800a9a90(this: usize) {
     }
 
     let w00 = platform::read_u32(REACTION_PARAMS_802F_0940_C248);
-    let w04 = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x04);
-    let w08 = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x08);
-    let w0C = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x0C);
-    let w10 = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x10);
-    let w14 = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x14);
-    let w18 = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x18);
-    let w1C = platform::read_u32(REACTION_PARAMS_802F_0940_C248 + 0x1C);
+    let w04 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_4();
+    let w08 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_8();
+    let w0C = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_c();
+    let w10 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_10();
+    let w14 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_14();
+    let w18 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_18();
+    let w1C = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_1c();
 
     DBaseActor::at(this).set_flags_120(DBaseActor::at(this).flags_120() & !0x8);
     DEn::at(this).set_death_pending(1);
@@ -34257,12 +34257,12 @@ pub unsafe fn retire_actor_arm_record_800a9d00(this: usize, other: usize) {
     DBaseActor::at(this).set_flags_120(DBaseActor::at(this).flags_120() & !0x8);
 
     let w00 = platform::read_u32(REACTION_PARAMS_802F_0960_C248);
-    let w04 = platform::read_u32(REACTION_PARAMS_802F_0960_C248 + 0x04);
-    let w08 = platform::read_u32(REACTION_PARAMS_802F_0960_C248 + 0x08);
-    let w0C = platform::read_u32(REACTION_PARAMS_802F_0960_C248 + 0x0C);
-    let w10 = platform::read_u32(REACTION_PARAMS_802F_0960_C248 + 0x10);
-    let w14 = platform::read_u32(REACTION_PARAMS_802F_0960_C248 + 0x14);
-    let w18 = platform::read_u32(REACTION_PARAMS_802F_0960_C248 + 0x18);
+    let w04 = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_4();
+    let w08 = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_8();
+    let w0C = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_c();
+    let w10 = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_10();
+    let w14 = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_14();
+    let w18 = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_18();
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
@@ -38819,11 +38819,11 @@ pub unsafe fn build_child_list_entry_8016cbf0(
     crate::render::gx_band::nw4r_ef_handle_base_as(rec_object.unk_14_addr() as usize, this + 0x74);
 
     let sentinel = E254_LIST2_SENTINEL as u32;
-    if platform::read_u32(E254_LIST2_SENTINEL + 4) == sentinel {
+    if crate::game::layouts::AgTblE254List2Sentinel::at(E254_LIST2_SENTINEL).word_4() == sentinel {
         let count = platform::read_u32(E254_LIST2_COUNT);
         rec_object.set_unk_4(sentinel);
         platform::write_u32(object, sentinel);
-        platform::write_u32(E254_LIST2_SENTINEL + 4, object as u32);
+        crate::game::layouts::AgTblE254List2Sentinel::at(E254_LIST2_SENTINEL).set_word_4(object as u32);
         platform::write_u32(E254_LIST2_SENTINEL, object as u32);
         platform::write_u32(E254_LIST2_COUNT, count.wrapping_add(1));
     } else {

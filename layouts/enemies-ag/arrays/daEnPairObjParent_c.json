@@ -1,0 +1,30 @@
+{
+  "name": "daEnPairObjParent_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "word_4"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "word_358"
+    },
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "word_35c"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "word_524"
+    }
+  ]
+}

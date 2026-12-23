@@ -831,7 +831,7 @@ pub unsafe fn big_togetekkyu_set_accel_and_speed_target_by_slope_80a15490(this: 
     let _ = call1(D_BC_GET_SAKA_DIR, act.bc().addr);
     let mode = fbase.params() & 3;
 
-    body.set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2B13C) + phase as usize * 4)));
+    body.set_accel(f32::from_bits(crate::game::layouts::AgTblDat80b2b13c::at(crate::platform::rel(DAT_80B2B13C)).item_0(phase as usize)));
 
     if mode == 0 {
         if phase != 0 {

@@ -1,0 +1,36 @@
+{
+  "name": "agTbl_table_80b2c9b0_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "word_90_f32"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "word_94_f32"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "f32",
+      "name": "word_98_f32"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "f32",
+      "name": "word_9c_f32"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "f32",
+      "name": "word_f0_f32"
+    }
+  ]
+}

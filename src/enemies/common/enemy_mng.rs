@@ -684,14 +684,14 @@ pub unsafe fn d_enemy_mng_inc_quake_combo_count(this: usize) {
 pub unsafe fn d_enemy_mng_breakdown_se(_this: usize, slot: u32, position: u32) {
     if read_u8(W224_EVENT_IDS_READY_F) == 0 {
         write_u32(W224_EVENT_IDS_F, 0x19D);
-        write_u32(W224_EVENT_IDS_F + 0x04, 0x19E);
-        write_u32(W224_EVENT_IDS_F + 0x08, 0x19F);
-        write_u32(W224_EVENT_IDS_F + 0x0C, 0x1A0);
-        write_u32(W224_EVENT_IDS_F + 0x10, 0x1A1);
-        write_u32(W224_EVENT_IDS_F + 0x14, 0x1A2);
-        write_u32(W224_EVENT_IDS_F + 0x18, 0x1A3);
-        write_u32(W224_EVENT_IDS_F + 0x1C, 0x1A3);
-        write_u32(W224_EVENT_IDS_F + 0x20, 0x1A3);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_4(0x19E);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_8(0x19F);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_c(0x1A0);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_10(0x1A1);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_14(0x1A2);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_18(0x1A3);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_1c(0x1A3);
+        crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).set_word_20(0x1A3);
         write_u8(W224_EVENT_IDS_READY_F, 1);
     }
     if slot < 7 {
@@ -700,7 +700,7 @@ pub unsafe fn d_enemy_mng_breakdown_se(_this: usize, slot: u32, position: u32) {
         platform::call4(
             FN_80197F00_F,
             read_u32(W69_G_EVENT_MANAGER),
-            read_u32(W224_EVENT_IDS_F + slot as usize * 4),
+            crate::game::layouts::AgTblW224EventIdsF::at(W224_EVENT_IDS_F).item_0(slot as usize),
             record.as_mut_ptr() as u32,
             0,
         );

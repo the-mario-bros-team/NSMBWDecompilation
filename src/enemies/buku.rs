@@ -1161,7 +1161,7 @@ pub unsafe fn buku_fade_out_eaten_player_80a03ea0(_actor: usize, player_index: i
 pub unsafe fn buku_play_grab_scream_for_flagged_slots_80a03ed0(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
-        if platform::read_u8(actor + index + DaEnBuku::OFFSET_UNK_6D8) != 0 {
+        if crate::game::layouts::DaEnBuku::at(actor).unk_6d8_at_u8(index as usize) != 0 {
             let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
             if player != 0 {
                 call1(D_AC_PY_SET_EAT_DIE_SCREAM_VOICE, player as u32);
@@ -1215,12 +1215,12 @@ pub unsafe fn buku_hide_pending_eaten_players_80a03f40(actor: usize) -> u32 {
             ) as usize;
             if player != 0 {
                 call1(D_AC_PY_SET_EAT_DIE_HIDE, player as u32);
-                platform::write_u16(actor + index * 2 + DaEnBuku::OFFSET_UNK_6B4, 0x3D);
+                crate::game::layouts::DaEnBuku::at(actor).set_unk_6b4_at_u16(index as usize, 0x3D);
                 any = 1;
                 platform::write_u8(slot + DaEnBuku::OFFSET_UNK_6C4, platform::read_u8(slot + DaEnBuku::OFFSET_UNK_6CC));
                 platform::write_u8(slot + DaEnBuku::OFFSET_UNK_6D4, 0);
                 platform::write_u8(slot + DaEnBuku::OFFSET_UNK_6CC, 0xFF);
-                platform::write_u16(actor + index * 2 + DaEnBuku::OFFSET_UNK_6BC, 0);
+                crate::game::layouts::DaEnBuku::at(actor).set_unk_6bc_at_u16(index as usize, 0);
             }
         }
         index += 1;
@@ -1810,8 +1810,8 @@ pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
     if buku.pull_latch() != 0 {
         let mut index = 0usize;
         while index < 4 {
-            let slot = platform::read_u8(this + index + DaEnBuku::OFFSET_UNK_6C8) as i8;
-            if slot != -1 && platform::read_u8(this + index + DaEnBuku::OFFSET_UNK_6D4) == 0 {
+            let slot = crate::game::layouts::DaEnBuku::at(this).unk_6c8_at_u8(index as usize) as i8;
+            if slot != -1 && crate::game::layouts::DaEnBuku::at(this).unk_6d4_at_u8(index as usize) == 0 {
                 let player = call1(DA_PY_MNG_GET_PLAYER, slot as i32 as u32) as usize;
                 let vtable = platform::read_u32(player + VPTR) as usize;
                 let busy = call1(platform::read_u32(vtable + 0x3D4) as usize, player as u32);
@@ -1823,7 +1823,7 @@ pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
                         12,
                     );
                     if hit != 0 {
-                        platform::write_u8(this + index + DaEnBuku::OFFSET_UNK_6D4, 1);
+                        crate::game::layouts::DaEnBuku::at(this).set_unk_6d4_at_u8(index as usize, 1);
                     }
                 }
             }
@@ -1835,11 +1835,11 @@ pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
             let pull = read_f32(crate::platform::rel(F32_80B2A9C0));
             let mut index = 0usize;
             while index < 4 {
-                let slot = platform::read_u8(this + index + DaEnBuku::OFFSET_UNK_6CC) as i8;
+                let slot = crate::game::layouts::DaEnBuku::at(this).unk_6cc_at_u8(index as usize) as i8;
                 if slot != -1 {
                     let player = call1(DA_PY_MNG_GET_PLAYER, slot as i32 as u32) as usize;
-                    if platform::read_u16(this + index * 2 + DaEnBuku::OFFSET_UNK_6BC) == 0
-                        && platform::read_u8(this + index + DaEnBuku::OFFSET_UNK_6D4) != 0
+                    if crate::game::layouts::DaEnBuku::at(this).unk_6bc_at_u16(index as usize) == 0
+                        && crate::game::layouts::DaEnBuku::at(this).unk_6d4_at_u8(index as usize) != 0
                     {
                         let px = DBaseActor::at(player as usize).pos().x();
                         let py = DBaseActor::at(player as usize).pos().y();
@@ -1850,13 +1850,13 @@ pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
                             zero,
                         ]);
                         call1(D_AC_PY_SET_EAT_DIE_HIDE, player as u32);
-                        platform::write_u16(this + index * 2 + DaEnBuku::OFFSET_UNK_6BC, 1);
-                        platform::write_u16(this + index * 2 + DaEnBuku::OFFSET_UNK_6B4, 0x3D);
+                        crate::game::layouts::DaEnBuku::at(this).set_unk_6bc_at_u16(index as usize, 1);
+                        crate::game::layouts::DaEnBuku::at(this).set_unk_6b4_at_u16(index as usize, 0x3D);
                         platform::write_u8(
                             this + index + DaEnBuku::OFFSET_UNK_6C4,
-                            platform::read_u8(this + index + DaEnBuku::OFFSET_UNK_6CC),
+                            crate::game::layouts::DaEnBuku::at(this).unk_6cc_at_u8(index as usize),
                         );
-                        platform::write_u8(this + index + DaEnBuku::OFFSET_UNK_6D8, 1);
+                        crate::game::layouts::DaEnBuku::at(this).set_unk_6d8_at_u8(index as usize, 1);
                         call1(W146_FN_80170A00, offset.as_mut_ptr() as u32);
                         DBaseActor::at(player as usize).pos().set_x(px + offset[0] * pull);
                         DBaseActor::at(player as usize).pos().set_y(py + offset[1] * pull);

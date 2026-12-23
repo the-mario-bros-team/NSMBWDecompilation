@@ -599,7 +599,7 @@ pub unsafe fn da_en_bomhei_initialize_state_carry(this: usize) {
         (player_sup.unk_1035() != 1) as u8,
     );
 
-    let flag = platform::read_u8(TBL_8042BB18 + platform::read_u8(this + DActor::OFFSET_UNK_391) as usize);
+    let flag = crate::game::layouts::AgTblTbl8042bb18::at(TBL_8042BB18).item_0_u8((platform::read_u8(this + DActor::OFFSET_UNK_391)) as usize);
     bomhei.set_unk_610(crate::game::layouts::DActor::at(this as usize).cc().unk_1c().to_bits());
     bomhei.set_unk_614(crate::game::layouts::DActor::at(this as usize).cc().unk_20().to_bits());
     bomhei.set_unk_618(crate::game::layouts::DActor::at(this as usize).cc().unk_24().to_bits());
@@ -2521,12 +2521,12 @@ pub unsafe fn bomhei_reset_cc_and_clip_it_at_wall_80a26b30(this: usize) {
     let lane = if sign == 0 {
         read_f32(crate::platform::rel(TBL_80B2B958))
     } else {
-        read_f32(crate::platform::rel(TBL_80B2B958) + 4)
+        crate::game::layouts::AgTblTbl80b2b958::at(crate::platform::rel(TBL_80B2B958)).word_4_f32()
     };
     let step_byte = if sign == 0 {
         platform::read_u8(TBL_8042C1A0) as i8
     } else {
-        platform::read_u8(TBL_8042C1A0 + 1) as i8
+        crate::game::layouts::AgTblTbl8042c1a0::at(TBL_8042C1A0).word_1_u8() as i8
     };
     let step = step_byte as f32;
 
@@ -2646,7 +2646,7 @@ pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u
     }
 
     owner_en.set_death_pending(1);
-    owner_en.set_death_speed_x(f32::from_bits(platform::read_u32(DAT_8042C1B0 + side as usize * 4)));
+    owner_en.set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblDat8042c1b0::at(DAT_8042C1B0).item_0(side as usize)));
     owner_en.set_death_speed_y(f32::from_bits(platform::read_u32(DAT_8042C2D4)));
     owner_en.set_death_fall_limit(f32::from_bits(platform::read_u32(DAT_8042C2D8)));
     owner_en.set_death_accel(f32::from_bits(platform::read_u32(DAT_8042C2D0)));

@@ -592,8 +592,8 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                 // observed: `lbu 0x80B73158` seeds the three shared scales once.
                 if platform::read_u8(crate::platform::rel(SMOKE_SEEDED)) == 0 {
                     write_f32(crate::platform::rel(SMOKE_SCALES), smoke_scale);
-                    write_f32(crate::platform::rel(SMOKE_SCALES) + 4, smoke_scale);
-                    write_f32(crate::platform::rel(SMOKE_SCALES) + 8, smoke_scale);
+                    crate::game::layouts::AgTblSmokeScales::at(crate::platform::rel(SMOKE_SCALES)).set_word_4_f32(smoke_scale);
+                    crate::game::layouts::AgTblSmokeScales::at(crate::platform::rel(SMOKE_SCALES)).set_word_8_f32(smoke_scale);
                     platform::write_u8(crate::platform::rel(SMOKE_SEEDED), 1);
                 }
                 call5(
@@ -3033,7 +3033,7 @@ pub unsafe fn ibaramushi_place_boxes_along_placement_rows_80a7a460(actor: usize)
         let mut entry = 0usize;
         let mut row = band;
         loop {
-            let count = platform::read_u32(crate::platform::rel(U32_80B2E09C) + entry * 4);
+            let count = crate::game::layouts::AgTblU3280b2e09c::at(crate::platform::rel(U32_80B2E09C)).item_0((entry) as usize);
             let units = count as f32;
             let mut k = 1u32;
             let mut at = cursor;

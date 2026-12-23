@@ -106,8 +106,8 @@ pub unsafe fn da_en_water_stream_c_class_init_80b24b60() -> usize {
         call1(D_EN_CT, actor as u32);
         platform::write_u32(actor + VPTR, rel(VTABLE_80B6CF40));
         water_stream.set_unk_528(platform::read_u32(W_802FD328));
-        water_stream.set_unk_52c(platform::read_u32(W_802FD328 + 4));
-        water_stream.set_unk_530(platform::read_u32(W_802FD328 + 8));
+        water_stream.set_unk_52c(crate::game::layouts::AgTblW802fd328::at(W_802FD328).word_4());
+        water_stream.set_unk_530(crate::game::layouts::AgTblW802fd328::at(W_802FD328).word_8());
         water_stream.set_emitter_running(0);
         water_stream.set_tracked_base_id(0);
         call1(EFFECT_CT, water_stream.stream_spawner_addr());
@@ -148,42 +148,42 @@ pub unsafe fn water_stream_set_fields_164_170_by_variant_80b24d90(actor: usize) 
     // observed: the three tables live in BSS with one-byte init guards.
     if platform::read_u8(rel(BSS_80B797A8)) == 0 {
         let zero = platform::read_u32(rel(DATA_80B32A1C));
-        let one = platform::read_u32(rel(DATA_80B32A1C) + 4);
-        let minus_one = platform::read_u32(rel(DATA_80B32A1C) + 8);
-        platform::write_u32(rel(BSS_80B797B0) + 0x00, zero);
-        platform::write_u32(rel(BSS_80B797B0) + 0x04, one);
-        platform::write_u32(rel(BSS_80B797B0) + 0x08, zero);
-        platform::write_u32(rel(BSS_80B797B0) + 0x0C, minus_one);
-        platform::write_u32(rel(BSS_80B797B0) + 0x10, one);
-        platform::write_u32(rel(BSS_80B797B0) + 0x14, zero);
-        platform::write_u32(rel(BSS_80B797B0) + 0x18, minus_one);
-        platform::write_u32(rel(BSS_80B797B0) + 0x1C, zero);
+        let one = crate::game::layouts::AgTblData80b32a1c::at(rel(DATA_80B32A1C)).word_4();
+        let minus_one = crate::game::layouts::AgTblData80b32a1c::at(rel(DATA_80B32A1C)).word_8();
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_0(zero);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_4(one);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_8(zero);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_c(minus_one);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_10(one);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_14(zero);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_18(minus_one);
+        crate::game::layouts::AgTblBss80b797b0::at(rel(BSS_80B797B0)).set_word_1c(zero);
         platform::write_u8(rel(BSS_80B797A8), 1);
     }
     if platform::read_u8(rel(BSS_80B797D0)) == 0 {
         let zero = platform::read_u32(rel(DATA_80B32A1C));
-        let one = platform::read_u32(rel(DATA_80B32A1C) + 4);
-        platform::write_u32(rel(BSS_80B797D8) + 0x00, one);
-        platform::write_u32(rel(BSS_80B797D8) + 0x04, zero);
-        platform::write_u32(rel(BSS_80B797D8) + 0x08, one);
-        platform::write_u32(rel(BSS_80B797D8) + 0x0C, zero);
-        platform::write_u32(rel(BSS_80B797D8) + 0x10, zero);
-        platform::write_u32(rel(BSS_80B797D8) + 0x14, one);
-        platform::write_u32(rel(BSS_80B797D8) + 0x18, zero);
-        platform::write_u32(rel(BSS_80B797D8) + 0x1C, one);
+        let one = crate::game::layouts::AgTblData80b32a1c::at(rel(DATA_80B32A1C)).word_4();
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_0(one);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_4(zero);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_8(one);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_c(zero);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_10(zero);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_14(one);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_18(zero);
+        crate::game::layouts::AgTblBss80b797d8::at(rel(BSS_80B797D8)).set_word_1c(one);
         platform::write_u8(rel(BSS_80B797D0), 1);
     }
     if platform::read_u8(rel(BSS_80B797F8)) == 0 {
         let zero = platform::read_u32(rel(DATA_80B32A1C));
-        let one = platform::read_u32(rel(DATA_80B32A1C) + 4);
-        platform::write_u32(rel(BSS_80B79800) + 0x00, zero);
-        platform::write_u32(rel(BSS_80B79800) + 0x04, one);
-        platform::write_u32(rel(BSS_80B79800) + 0x08, zero);
-        platform::write_u32(rel(BSS_80B79800) + 0x0C, one);
-        platform::write_u32(rel(BSS_80B79800) + 0x10, one);
-        platform::write_u32(rel(BSS_80B79800) + 0x14, zero);
-        platform::write_u32(rel(BSS_80B79800) + 0x18, one);
-        platform::write_u32(rel(BSS_80B79800) + 0x1C, zero);
+        let one = crate::game::layouts::AgTblData80b32a1c::at(rel(DATA_80B32A1C)).word_4();
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_0(zero);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_4(one);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_8(zero);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_c(one);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_10(one);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_14(zero);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_18(one);
+        crate::game::layouts::AgTblBss80b79800::at(rel(BSS_80B79800)).set_word_1c(zero);
         platform::write_u8(rel(BSS_80B797F8), 1);
     }
 

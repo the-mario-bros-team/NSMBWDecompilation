@@ -1088,12 +1088,12 @@ pub unsafe fn buzzy_beetle_create_ice_from_record_80ac53e0(this: usize) -> u32 {
             platform::read_u32(crate::platform::rel(FLOAT_80B303F8)),
         );
         let shared = platform::read_u32(crate::platform::rel(FLOAT_80B30428));
-        platform::write_u32(crate::platform::rel(DATA_80B75DA4) + 0x0C, shared);
-        platform::write_u32(crate::platform::rel(DATA_80B75DA4) + 0x10, shared);
-        platform::write_u32(crate::platform::rel(DATA_80B75DA4) + 0x14, shared);
-        platform::write_u32(crate::platform::rel(DATA_80B75DA4) + 0x18, shared);
-        platform::write_u32(crate::platform::rel(DATA_80B75DA4) + 0x1C, shared);
-        platform::write_u32(crate::platform::rel(DATA_80B75DA4) + 0x20, shared);
+        crate::game::layouts::AgTblData80b75da4::at(crate::platform::rel(DATA_80B75DA4)).set_word_c(shared);
+        crate::game::layouts::AgTblData80b75da4::at(crate::platform::rel(DATA_80B75DA4)).set_word_10(shared);
+        crate::game::layouts::AgTblData80b75da4::at(crate::platform::rel(DATA_80B75DA4)).set_word_14(shared);
+        crate::game::layouts::AgTblData80b75da4::at(crate::platform::rel(DATA_80B75DA4)).set_word_18(shared);
+        crate::game::layouts::AgTblData80b75da4::at(crate::platform::rel(DATA_80B75DA4)).set_word_1c(shared);
+        crate::game::layouts::AgTblData80b75da4::at(crate::platform::rel(DATA_80B75DA4)).set_word_20(shared);
         platform::write_u8(crate::platform::rel(DATA_80B75DA0), 1);
     }
 
