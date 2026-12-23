@@ -459,6 +459,10 @@ use crate::game::layouts::{HbmTplEntry};
 use crate::game::layouts::{HbmLytAnimLink};
 use crate::game::layouts::{HbmLytResWindowContent};
 use crate::game::layouts::{UtLinkNode};
+use crate::game::layouts::{HbmSeqOwner};
+use crate::game::layouts::{HbmAxVoice};
+use crate::game::layouts::{HbmSeqText};
+use crate::game::layouts::{WndMessageRecord};
 
 // ===========================================================================
 // Small-data anchors
@@ -11931,12 +11935,13 @@ pub unsafe fn hbmsyn_quit_synth(message: usize) {
     if read_u32(message + 0x404) != 0 {
         for index in 0..16 {
             let record = read_u32(WND_MESSAGE_TABLE) as usize + index * 0x4C;
-            if read_u32(record + 0x08) == message as u32 {
-                let window = read_u32(record + 0x04) as usize;
+            let message_view = WndMessageRecord::at(record);
+            if message_view.unk_8() == message as u32 {
+                let window = message_view.unk_4() as usize;
                 hbmmix_release_channel(window);
                 let _ = platform::call1(FN_801928D0, read_u32(window + 0x18));
                 let _ = platform::call1(FN_801A0300, window as u32);
-                write_u32(record + 0x08, 0);
+                message_view.set_unk_8(0);
             }
         }
     }
@@ -12776,8 +12781,9 @@ pub unsafe fn hbmsyn_note_on(object: usize, column: u32, row: u32, value: u32) {
         return;
     }
     let text = text as usize;
+    let text_view = HbmSeqText::at(text);
 
-    let slot_index = platform::call1(FN_80192820, read_u32(text + 0x18)) as i32;
+    let slot_index = platform::call1(FN_80192820, text_view.unk_18()) as i32;
     if slot_index < 0 {
         platform::call1(FN_801A0300, text as u32);
         return;
@@ -12831,8 +12837,8 @@ pub unsafe fn hbmsyn_note_on(object: usize, column: u32, row: u32, value: u32) {
 
     hbmsyn_setup_sample(record);
     platform::in_frame(0x8019_38C0, || hbmsyn_setup_src(record));
-    write_u16(text + 0x38, 1);
-    write_u32(text + 0x1C, read_u32(text + 0x1C) | 4);
+    text_view.set_unk_38(1);
+    text_view.set_unk_1c(text_view.unk_1c() | 4);
 }
 
 /// Reads the window-manager pointer stored at `manager + 0x04`.
@@ -13119,10 +13125,11 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
 
         if tag == b'/' as i8 {
             let owner = read_u32(command) as usize;
-            write_u32(owner + 0x0C, read_u32(owner + 0x0C).wrapping_sub(1));
+            let owner_view = HbmSeqOwner::at(owner);
+            owner_view.set_unk_c(owner_view.unk_c().wrapping_sub(1));
             track.set_unk_24(0);
-            if read_u32(owner + 0x0C) == 0 {
-                write_u32(owner + 0x10, 1);
+            if owner_view.unk_c() == 0 {
+                owner_view.set_unk_10(1);
             }
         } else if tag == b'Q' as i8 {
             let mut byte = read_u8(cursor as usize);
@@ -13178,10 +13185,11 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
 
     if track.unk_8() <= track.unk_c() {
         let owner = read_u32(command) as usize;
-        write_u32(owner + 0x0C, read_u32(owner + 0x0C).wrapping_sub(1));
+        let owner_view_2 = HbmSeqOwner::at(owner);
+        owner_view_2.set_unk_c(owner_view_2.unk_c().wrapping_sub(1));
         track.set_unk_24(0);
-        if read_u32(owner + 0x0C) == 0 {
-            write_u32(owner + 0x10, 1);
+        if owner_view_2.unk_c() == 0 {
+            owner_view_2.set_unk_10(1);
         }
     }
 }
@@ -13224,15 +13232,16 @@ pub unsafe fn hbmsyn_setup_src(record: usize) {
     let value = (read_f32(WND_F32_5F70) * product) as i32;
 
     let window = window_record_view.unk_4() as usize;
+    let voice_view = HbmAxVoice::at(window);
     let text_view = HbmLytTextBox::at(window);
     text_view.set_unk_30(1);
-    write_u16(window + 0xCE, ((value as u32) >> 16) as u16);
+    voice_view.set_unk_ce(((value as u32) >> 16) as u16);
     text_view.set_unk_d0(value as u16);
     text_view.set_unk_d2(0);
-    write_u16(window + 0xD4, 0);
-    write_u16(window + 0xD6, 0);
-    write_u16(window + 0xD8, 0);
-    write_u16(window + 0xDA, 0);
+    voice_view.set_unk_d4(0);
+    voice_view.set_unk_d6(0);
+    voice_view.set_unk_d8(0);
+    voice_view.set_unk_da(0);
     text_view.set_unk_1c((text_view.unk_1c() & 0xFFFD_FFFF) | 0x0001_0001);
 }
 
@@ -13304,6 +13313,7 @@ pub unsafe fn hbmsyn_setup_adpcm(record: usize) {
     let glyph = window_record.unk_10() as usize;
     let glyph_ref = LytGlyphRef::at(glyph);
     let window = window_record.unk_4() as usize;
+    let voice_view = HbmAxVoice::at(window);
     let text_view = HbmLytTextBox::at(window);
     let start = glyph_ref.unk_8();
     let count = glyph_ref.unk_c();
@@ -13327,9 +13337,9 @@ pub unsafe fn hbmsyn_setup_adpcm(record: usize) {
         text_view.set_unk_a2(base.wrapping_add(2));
         copy_colour_words(colours, window + 0xA6);
         // observed: only the multi-glyph branch copies the three halfwords.
-        write_u16(window + 0xDC, read_u16(colours + 0x28));
-        write_u16(window + 0xDE, read_u16(colours + 0x2A));
-        write_u16(window + 0xE0, read_u16(colours + 0x2C));
+        voice_view.set_unk_dc(read_u16(colours + 0x28));
+        voice_view.set_unk_de(read_u16(colours + 0x2A));
+        voice_view.set_unk_e0(read_u16(colours + 0x2C));
         text_view.set_unk_1c((text_view.unk_1c() & 0xFFFF_87FF) | 0x0004_8400);
     } else {
         window_record.set_unk_20(0);
@@ -13558,15 +13568,16 @@ pub unsafe fn hbmsyn_clear_voice_references(text: usize) {
     platform::call1(FN_801928A0, slot);
 
     let record = read_u32(WND_MESSAGE_TABLE) as usize + slot as usize * 0x4C;
+    let message_view = WndMessageRecord::at(record);
     hbmmix_release_channel(text);
 
     let cell = message
-        + read_u8(record + 0x0C) as usize * 0x200
-        + read_u8(record + 0x0D) as usize * 4;
+        + message_view.unk_c() as usize * 0x200
+        + message_view.unk_d() as usize * 4;
     if read_u32(cell + 0x408) == record as u32 {
         write_u32(cell + 0x408, 0);
     }
-    write_u32(record + 0x08, 0);
+    message_view.set_unk_8(0);
     write_u32(message + 0x404, read_u32(message + 0x404).wrapping_sub(1));
 }
 

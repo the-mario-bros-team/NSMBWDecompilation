@@ -478,6 +478,15 @@ use crate::game::layouts::{HbmPrintRecord};
 use crate::game::layouts::{HbmPadState};
 use crate::game::layouts::{HbmCreateBlock};
 use crate::game::layouts::{HbmMenuNode};
+use crate::game::layouts::{HbmPlayerSlice};
+use crate::game::layouts::{HbmPlayerRecord};
+use crate::game::layouts::{HbmPaneGroup};
+use crate::game::layouts::{HbmComponentEntry};
+use crate::game::layouts::{HbmPaneEntry};
+use crate::game::layouts::{HbmChildPane};
+use crate::game::layouts::{HbmCursorPane};
+use crate::game::layouts::{LytHermiteKey};
+use crate::game::layouts::{MyPrintContext};
 
 // ---------------------------------------------------------------------------
 // Name tables and callees (called by address; definitions live outside)
@@ -3158,16 +3167,18 @@ pub unsafe fn unnamed_lyt_animation_cpp_get_hermite_curve_value(value: f64, tabl
     }
 
     let low_key = table + low as usize * 12;
+    let key_view_2 = LytHermiteKey::at(low_key);
     let high_key = table + high as usize * 12;
+    let key_view = LytHermiteKey::at(high_key);
     let delta = (value - platform::read_f32(high_key) as f64) as f32;
 
     if platform::read_f32(DAT_802F5E10) < delta && delta < platform::read_f32(DAT_802F5E14) {
         if high < count as u32 - 1
-            && platform::read_f32(high_key) == platform::read_f32(high_key + 12)
+            && platform::read_f32(high_key) == key_view.unk_c()
         {
-            return platform::read_f32(high_key + 16) as f64;
+            return key_view.unk_10() as f64;
         }
-        return platform::read_f32(high_key + 4) as f64;
+        return key_view.unk_4() as f64;
     }
 
     let t = (value - platform::read_f32(low_key) as f64) as f32;
@@ -3179,14 +3190,14 @@ pub unsafe fn unnamed_lyt_animation_cpp_get_hermite_curve_value(value: f64, tabl
     let t3 = t * (t2 * inverse_span);
     let t4 = platform::read_f32(DAT_802F5E20) * (t2 * inverse_span);
 
-    let result = platform::read_f32(low_key + 4)
+    let result = key_view_2.unk_4()
         * (platform::read_f32(DAT_802F5E18)
             + (platform::read_f32(DAT_802F5E1C) * (t3 * inverse_span) - t4))
-        + platform::read_f32(high_key + 4)
+        + key_view.unk_4()
             * (platform::read_f32(DAT_802F5E24) * (t3 * inverse_span) + t4)
-        + platform::read_f32(low_key + 8)
+        + key_view_2.unk_8()
             * (t + (t3 - platform::read_f32(DAT_802F5E1C) * t2))
-        + platform::read_f32(high_key + 8) * (t3 - t2);
+        + key_view.unk_8() * (t3 - t2);
 
     result as f64
 }
@@ -8142,15 +8153,16 @@ unsafe fn build_pane_group(
             p32(layout),
         );
         let list = platform::read_u32(this + field + index * 4) as usize;
-        platform::write_u32(list + 0x24, handle);
+        let list_view = HbmPaneGroup::at(list);
+        list_view.set_unk_24(handle);
 
         let child_name =
             platform::read_u32(pane_table + (pane_base + index * pane_stride) * 4);
         let child =
             dialog_find_child_by_name(gui.unk_14() as usize, child_name);
-        platform::write_u32(list + 0x20, p32(child));
+        list_view.set_unk_20(p32(child));
 
-        let child_object = platform::read_u32(list + 0x20) as usize;
+        let child_object = list_view.unk_20() as usize;
         let sentinel = child_object + 0x10;
         let mut node = platform::read_u32(child_object + 0x10) as usize;
         while node != sentinel {
@@ -8158,13 +8170,13 @@ unsafe fn build_pane_group(
             platform::call3(
                 vtable_method(object, 0, 0x44),
                 p32(object),
-                platform::read_u32(list + 0x24),
+                list_view.unk_24(),
                 0,
             );
             node = platform::read_u32(node) as usize;
         }
 
-        let ticks = anim_transform_get_frame_size(platform::read_u32(list + 0x24) as usize);
+        let ticks = anim_transform_get_frame_size(list_view.unk_24() as usize);
         let scale = read_f32(home_button.unk_4() as usize + 0x30);
         frame_controller_init(
             (ticks as f64) as f32 as f64,
@@ -8283,8 +8295,8 @@ pub unsafe fn home_button_create(this: usize) {
     while walk != sentinel {
         if platform::call2(FN_802E1AB4, p32(walk + 0xB0), S_BACK_01 as u32) == 0 {
             let value = platform::read_u32(DAT_802F5D8C);
-            platform::write_u32(walk + 0x40, value);
-            platform::write_u32(walk + 0x44, value);
+            HbmChildPane::at(walk).set_unk_40(value);
+            HbmChildPane::at(walk).set_unk_44(value);
             break;
         }
         walk = platform::read_u32(walk) as usize;
@@ -8948,31 +8960,32 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
     // state switch, exactly like home_button_update.
     for player in 0..4usize {
         let slice = menu + player * 4;
+        let slice_view = HbmPlayerSlice::at(slice);
         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
         let widget_view = HbmController::at(widget);
-        let current = read_f32(slice + 0x210);
+        let current = slice_view.unk_210();
         if current as f64 <= read_f32(DAT_802F5D90) as f64 {
-            if read_f32(slice + 0x220) as f64 > read_f32(DAT_802F5D90) as f64 {
-                let mut target = read_f32(slice + 0x220) - data_info.unk_30();
-                platform::write_f32(slice + 0x220, target);
+            if slice_view.unk_220() as f64 > read_f32(DAT_802F5D90) as f64 {
+                let mut target = slice_view.unk_220() - data_info.unk_30();
+                slice_view.set_unk_220(target);
                 if target as f64 <= read_f32(DAT_802F5D90) as f64 {
                     target = read_f32(DAT_802F5D90);
-                    platform::write_f32(slice + 0x220, target);
+                    slice_view.set_unk_220(target);
                 }
             }
         } else if read_byte(menu, 0x80 + player) == 0 || widget_view.unk_1c() == 0 {
-            platform::write_f32(slice + 0x210, read_f32(DAT_802F5D90));
-            platform::write_f32(slice + 0x220, read_f32(DAT_802F5D90));
+            slice_view.set_unk_210(read_f32(DAT_802F5D90));
+            slice_view.set_unk_220(read_f32(DAT_802F5D90));
             if widget_view.unk_1c() != 0 {
                 controller_stop_motor(widget);
             }
         } else {
             let mut value = current - data_info.unk_30();
-            platform::write_f32(slice + 0x210, value);
+            slice_view.set_unk_210(value);
             if value as f64 <= read_f32(DAT_802F5D90) as f64 || (home_button.unk_14() as i32) == 0x11 {
                 controller_stop_motor(widget);
-                platform::write_f32(slice + 0x210, read_f32(DAT_802F5D90));
-                platform::write_f32(slice + 0x220, settle);
+                slice_view.set_unk_210(read_f32(DAT_802F5D90));
+                slice_view.set_unk_220(settle);
             }
         }
     }
@@ -9658,11 +9671,13 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
 
     for player in 0..4usize {
         let record = records + player * 0x10;
+        let record_view = HbmPlayerRecord::at(record);
         let slice = menu + player * 4;
+        let slice_view = HbmPlayerSlice::at(slice);
         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
-        let mut state = read_word(record, 0) as usize;
+        let mut state = record_view.unk_0() as usize;
         let sound_state = HbmSoundState::at(state);
-        let record_mode = read_i32(record, 0xC);
+        let record_mode = record_view.unk_c();
 
         if state == 0 {
             if read_byte(menu, 0x80 + player) != 0 {
@@ -9678,7 +9693,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                 }
 
                 // observed: `iVar18 + 0x58` is the per-player hold timer.
-                write_word(slice, 0x58, 0);
+                slice_view.set_unk_58(0);
                 write_byte(menu, 0x80 + player, 0);
                 controller_set_in_valid_pos(widget);
                 controller_clr_kpad_button(widget);
@@ -9707,7 +9722,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                     set_pane_visible(layout_pane(menu, 0x23C, platform::read_u32(S_N_TRANS) as usize), false);
                 }
             } else {
-                let hold = read_i32(slice, 0x58);
+                let hold = slice_view.unk_58() as i32;
                 if frames < hold {
                     if phase == 0 || phase == -7 {
                         let flag = if record_mode == 2 && sound_state.unk_5c() as i8 == 2 {
@@ -9723,7 +9738,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                         }
                     }
                 } else {
-                    write_word(slice, 0x58, hold as u32 + 1);
+                    slice_view.set_unk_58(hold as u32 + 1);
                 }
 
                 if (record_mode != 2 || sound_state.unk_5c() as i8 != 2)
@@ -9782,7 +9797,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                 );
             }
 
-            state = read_word(record, 0) as usize;
+            state = record_view.unk_0() as usize;
             let phase = platform::read_u8(state + 0x5D) as i8;
             if phase == 0 || phase == -7 {
                 let z = if record_mode == 2 && platform::read_u8(state + 0x5C) as i8 == 2 {
@@ -9798,13 +9813,15 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
 
                 if data_info.unk_20() == 0 {
                     let pane = layout_pane(menu, 0x23C, platform::read_u32(S_N_ROT) as usize);
-                    write_word(pane, 0x38, 0);
-                    write_word(pane, 0x3C, 0);
-                    platform::write_f32(pane + 0x40, z);
+                    let pane_view_2 = HbmCursorPane::at(pane);
+                    pane_view_2.set_unk_38(0);
+                    pane_view_2.set_unk_3c(0);
+                    pane_view_2.set_unk_40(z);
                     let pane = layout_pane(menu, 0x23C, platform::read_u32(S_N_SROT) as usize);
-                    write_word(pane, 0x38, 0);
-                    write_word(pane, 0x3C, 0);
-                    platform::write_f32(pane + 0x40, z);
+                    let pane_view = HbmCursorPane::at(pane);
+                    pane_view.set_unk_38(0);
+                    pane_view.set_unk_3c(0);
+                    pane_view.set_unk_40(z);
                 }
 
                 if (home_button.unk_7c() as i32) > 100 {
@@ -10788,6 +10805,7 @@ pub unsafe fn my_print_base_flush(page: usize) {
     // give the paired-single helpers room and keep the base 8-byte aligned.
     let mut stream = crate::platform::GuestLocal::new( [0u64; 0x20]);
     let ctx = stream.as_mut_ptr() as usize;
+    let context_view = MyPrintContext::at(ctx);
 
     platform::call1(FN_80230780, ctx as u32);
     if read_byte(page, 0x15) == 0 || read_i32(page, 4) == 0 {
@@ -10808,8 +10826,8 @@ pub unsafe fn my_print_base_flush(page: usize) {
 
             // observed: the original turns the flag byte into `byte != 0`
             // with `neg`/`or`/`rlwinm` before storing it at `+0x43`.
-            write_byte(ctx, 0x43, (HbmPrintGlyphPage::at(record).unk_1c() != 0) as u8);
-            platform::write_f32(ctx + 0x44, draw_scale * scale);
+            context_view.set_unk_43((HbmPrintGlyphPage::at(record).unk_1c() != 0) as u8);
+            context_view.set_unk_44(draw_scale * scale);
             write_stream_colour(ctx, HbmPrintGlyphPage::at(record).unk_c());
             platform::call1(FN_8022D9A0, ctx as u32);
             platform::call1(FN_8022C9C0, ctx as u32);
@@ -10817,8 +10835,8 @@ pub unsafe fn my_print_base_flush(page: usize) {
             let x = HbmPrintGlyphPage::at(record).unk_0() as i16 as i32;
             let y = HbmPrintGlyphPage::at(record).unk_2() as i16 as i32;
             let shift = shift_scale * scale;
-            platform::write_f32(ctx + 0x30, y as f32 + shift);
-            platform::write_f32(ctx + 0x2C, x as f32 + shift);
+            context_view.set_unk_30(y as f32 + shift);
+            context_view.set_unk_2c(x as f32 + shift);
             let run_len = ((HbmPrintGlyphPage::at(record).unk_6() as i16 as i32) as u32) >> 1;
             platform::call3(
                 FN_80231870,
@@ -10830,8 +10848,8 @@ pub unsafe fn my_print_base_flush(page: usize) {
             write_stream_colour(ctx, HbmPrintGlyphPage::at(record).unk_8());
             platform::call1(FN_8022D9A0, ctx as u32);
             platform::call1(FN_8022C9C0, ctx as u32);
-            platform::write_f32(ctx + 0x30, y as f32);
-            platform::write_f32(ctx + 0x2C, x as f32);
+            context_view.set_unk_30(y as f32);
+            context_view.set_unk_2c(x as f32);
             platform::call3(
                 FN_80231870,
                 ctx as u32,
@@ -10983,7 +11001,8 @@ pub unsafe fn fn_80171bc0(this: usize) {
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
-        let object = read_word(entry, 4) as usize;
+        let entry_view = HbmComponentEntry::at(entry);
+        let object = entry_view.unk_4() as usize;
         platform::call1(vtable_method(object, 0, 0x0C), p32(object));
         index += 1;
     }
@@ -11017,7 +11036,8 @@ pub unsafe fn fn_80172080(this: usize) {
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
-        let object = read_word(entry, 4) as usize;
+        let entry_view = HbmComponentEntry::at(entry);
+        let object = entry_view.unk_4() as usize;
         platform::call1(vtable_method(object, 0, 0x18), p32(object));
         index += 1;
     }
@@ -11070,10 +11090,10 @@ pub unsafe fn fn_80172190(this: usize, flags: u32) -> usize {
         ut_list_remove((this + 0x18) as *mut u8, node as *mut u8);
         let heap = pane_manager.unk_14() as usize;
         if heap != 0 {
-            platform::call2(FN_801D5550, p32(heap), read_word(node, 4));
+            platform::call2(FN_801D5550, p32(heap), HbmPaneEntry::at(node).unk_4());
             platform::call2(FN_801D5550, p32(heap), p32(node));
         } else {
-            let payload = read_word(node, 4) as usize;
+            let payload = HbmPaneEntry::at(node).unk_4() as usize;
             if payload != 0 {
                 platform::call2(vtable_method(payload, 0, 0x1C), p32(payload), 1);
             }
@@ -11249,7 +11269,8 @@ pub unsafe fn fn_80171e10(
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
-        let object = read_word(entry, 4) as usize;
+        let entry_view = HbmComponentEntry::at(entry);
+        let object = entry_view.unk_4() as usize;
         let accepted = call_f32x2_u32x6(
             vtable_method(object, 0, 0x48),
             f1,
@@ -11327,7 +11348,8 @@ pub unsafe fn fn_80172100(this: usize, value: u32) {
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
-        let object = read_word(entry, 4) as usize;
+        let entry_view = HbmComponentEntry::at(entry);
+        let object = entry_view.unk_4() as usize;
         platform::call2(vtable_method(object, 0, 0x50), p32(object), value);
         index += 1;
     }
@@ -11363,8 +11385,9 @@ pub unsafe fn fn_801727c0(this: usize, key: u32) -> u32 {
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = ut_list_get_nth((this + 0x18) as *const u8, (index & 0xFFFF) as i32) as usize;
-        if read_word(entry, 0) == key {
-            return read_word(entry, 4);
+        let entry_view = HbmPaneEntry::at(entry);
+        if entry_view.unk_0() == key {
+            return entry_view.unk_4();
         }
         index += 1;
     }
@@ -11405,9 +11428,10 @@ pub unsafe fn fn_80172840(this: usize, value: u32) {
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = ut_list_get_nth((this + 0x18) as *const u8, (index & 0xFFFF) as i32) as usize;
-        let object = read_word(entry, 0) as usize;
+        let entry_view = HbmPaneEntry::at(entry);
+        let object = entry_view.unk_0() as usize;
         if type_chain_contains_b273(object, TYPE_80377FD8_B273) {
-            let target = read_word(entry, 4) as usize;
+            let target = entry_view.unk_4() as usize;
             platform::call2(vtable_method(target, 0, 0x50), p32(target), value);
         }
         index += 1;
@@ -11746,13 +11770,13 @@ pub unsafe fn fn_801726a0(this: usize, list: usize) {
         let key = (node - 4) as u32;
         let mut entry = ut_list_get_next((this + 0x18) as *const u8, core::ptr::null()) as usize;
         while entry != 0 {
-            if read_word(entry, 0) == key {
+            if HbmPaneEntry::at(entry).unk_0() == key {
                 break;
             }
             entry = ut_list_get_next((this + 0x18) as *const u8, entry as *const u8) as usize;
         }
 
-        platform::call2(vtable_method(this, 0, 0x24), p32(this), read_word(entry, 4));
+        platform::call2(vtable_method(this, 0, 0x24), p32(this), platform::read_u32(entry + 4));
         ut_list_remove((this + 0x18) as *mut u8, entry as *mut u8);
         platform::write_u32(
             DAT_80377DF8_B273,
@@ -11761,10 +11785,10 @@ pub unsafe fn fn_801726a0(this: usize, list: usize) {
 
         let heap = pane_manager.unk_14() as usize;
         if heap != 0 {
-            platform::call2(FN_801D5550, p32(heap), read_word(entry, 4));
+            platform::call2(FN_801D5550, p32(heap), platform::read_u32(entry + 4));
             platform::call2(FN_801D5550, p32(heap), p32(entry));
         } else {
-            let payload = read_word(entry, 4) as usize;
+            let payload = platform::read_u32(entry + 4) as usize;
             if payload != 0 {
                 platform::call2(vtable_method(payload, 0, 0x1C), p32(payload), 1);
             }
