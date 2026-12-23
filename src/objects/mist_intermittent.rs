@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaMistIntermittent};
 
 
 /// Advances the two-phase alternating timer used by the `+0x394` object.
@@ -36,27 +37,27 @@ use crate::game::bases::*;
 /// high - every load, `addic.`/`bgtlr` early exit, the `0x78` reload and both
 /// phase ids are literal; any other phase value returns immediately.
 pub unsafe fn fn_806ff390(this: usize) {
-    let phase = platform::read_i32(this + 0x39C);
+    let phase = DaMistIntermittent::at(this).unk_39c();
     if phase == 0 {
-        let remaining = platform::read_i32(this + 0x394) - 1;
-        platform::write_u32(this + 0x394, remaining as u32);
+        let remaining = DaMistIntermittent::at(this).unk_394() - 1;
+        DaMistIntermittent::at(this).set_unk_394((remaining as u32) as i32);
         if remaining > 0 {
             return;
         }
-        platform::write_u32(this + 0x398, 0x78);
-        platform::write_u32(this + 0x39C, 1);
+        DaMistIntermittent::at(this).set_unk_398(0x78);
+        DaMistIntermittent::at(this).set_unk_39c(1);
         return;
     }
     if phase != 1 {
         return;
     }
-    let remaining = platform::read_i32(this + 0x398) - 1;
-    platform::write_u32(this + 0x398, remaining as u32);
+    let remaining = DaMistIntermittent::at(this).unk_398() - 1;
+    DaMistIntermittent::at(this).set_unk_398((remaining as u32) as i32);
     if remaining > 0 {
         return;
     }
-    platform::write_u32(this + 0x394, 0x78);
-    platform::write_u32(this + 0x39C, 0);
+    DaMistIntermittent::at(this).set_unk_394(0x78);
+    DaMistIntermittent::at(this).set_unk_39c(0);
 }
 
 /// Releases a wire-mesh object through its own pair of helpers.

@@ -1,0 +1,21 @@
+{
+  "name": "sEffectSource_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_point_x",
+      "evidence": "word copied into the 0x800954D0 point in fn_8009f840/fn_8009fb50"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_point_y",
+      "evidence": "word copied into the 0x800954D0 point in fn_8009f840/fn_8009fb50"
+    }
+  ]
+}

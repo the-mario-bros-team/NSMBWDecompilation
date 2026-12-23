@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DScWorld9DeMo, DScene};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
+use crate::game::layouts::{DYesNoWindow};
 
 
 /// Constructs the object whose class vtable is `0x8081E718`.
@@ -191,8 +192,8 @@ pub unsafe fn fn_807b02d0(this: usize) {
 /// roles are inferred from the surrounding screen code.
 pub unsafe fn fn_807b03b0(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
-    let source = world9_de_mo.unk_c0() as usize;
-    if platform::read_u8(source + 0x297) != 0 {
+    let source = world9_de_mo.yes_no_window() as usize;
+    if DYesNoWindow::at(source).unk_297() != 0 {
         return;
     }
 
@@ -310,19 +311,19 @@ pub unsafe fn fn_807afb30(this: usize, count: u32) -> usize {
 /// `0x800B53A0` fallback are literal, mirroring the Wave 168 state twins.
 pub unsafe fn fn_807b00c0(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
-    let state = world9_de_mo.unk_c0() as usize;
-    if platform::read_u8(state + 0x297) != 0 {
+    let state = world9_de_mo.yes_no_window() as usize;
+    if DYesNoWindow::at(state).unk_297() != 0 {
         return;
     }
     let world = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let flags = platform::read_u32(platform::read_u32(world + index * 4 + 4) as usize + 0x1C);
     if flags & 8 != 0 {
-        platform::write_u32(state + 0x284, 1);
+        DYesNoWindow::at(state).set_unk_284(1);
         return;
     }
     if flags & 4 != 0 {
-        platform::write_u32(state + 0x284, 0);
+        DYesNoWindow::at(state).set_unk_284(0);
         return;
     }
 
@@ -330,16 +331,16 @@ pub unsafe fn fn_807b00c0(this: usize) {
     let allocated = vmethod1(allocator, 0x20, 0x900);
     if allocated == 0 {
         if abi_call1!(0x800B_53A0, 0) != 0 {
-            platform::write_u8(state + 0x299, 1);
-            platform::write_u32(state + 0x284, 1);
+            DYesNoWindow::at(state).set_unk_299(1);
+            DYesNoWindow::at(state).set_unk_284(1);
             vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8083_3B20));
         }
         return;
     }
 
-    platform::write_u8(state + 0x296, 1);
-    if platform::read_u32(state + 0x284) != 1 {
-        platform::write_u8(state + 0x29A, 1);
+    DYesNoWindow::at(state).set_unk_296(1);
+    if DYesNoWindow::at(state).unk_284() != 1 {
+        DYesNoWindow::at(state).set_unk_29a(1);
         let frame = call0_ret(0x8010_9340) as usize;
         platform::write_u32(frame + 0x1D8, platform::read_u32(frame + 0x1D8) | 0x20);
         let handle = call0_ret(0x8010_7F10);
@@ -910,27 +911,27 @@ pub unsafe fn fn_807b08b0(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = GXRenderModeObj::at(screen).efb_height() as f32;
-    let raw_height = GXRenderModeObj::at(screen).fb_width() as f32;
-    let mut height = raw_height;
+    let efb_height = GXRenderModeObj::at(screen).efb_height() as f32;
+    let fb_width = GXRenderModeObj::at(screen).fb_width() as f32;
+    let mut view_width = fb_width;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
         // result is converted back through the `0x43300000` pair.
-        height = call_f32_i32(
+        view_width = call_f32_i32(
             0x802D_CC4C,
-            height * platform::read_f32(0x8042_8750),
+            view_width * platform::read_f32(0x8042_8750),
         ) as u32 as f32;
     }
 
-    call_f32x4_u32(0x802B_F420, width, 0.0, 0.0, height, (this + 0xD4) as u32);
+    call_f32x4_u32(0x802B_F420, efb_height, 0.0, 0.0, view_width, (this + 0xD4) as u32);
     // observed 0x807B09B8: the second rect re-reads the raw height/width
     // from the screen; the scaled value only feeds 0x802BF420.
     call_f32x4_u32(
         0x802B_FFF0,
         0.0,
         0.0,
-        raw_height,
-        width,
+        fb_width,
+        efb_height,
         (this + 0x1BC) as u32,
     );
 

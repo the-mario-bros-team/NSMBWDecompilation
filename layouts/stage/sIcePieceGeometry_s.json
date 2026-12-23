@@ -1,0 +1,70 @@
+{
+  "name": "sIcePieceGeometry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "base_y",
+      "evidence": "base y of the geometry record (fn_800909a0)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "variant0_x",
+      "evidence": "offset x for variant 0 (fn_800909a0)"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "variant0_y",
+      "evidence": "offset y for variant 0 (fn_800909a0)"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "variant1_x",
+      "evidence": "offset x for variant 1 (fn_800909a0)"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "variant1_y",
+      "evidence": "offset y for variant 1 (fn_800909a0)"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "variant2_x",
+      "evidence": "offset x for variant 2 (fn_800909a0)"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "variant2_y",
+      "evidence": "offset y for variant 2 (fn_800909a0)"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "variant3_x",
+      "evidence": "offset x for variant 3 (fn_800909a0)"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "variant3_y",
+      "evidence": "offset y for variant 3 (fn_800909a0)"
+    }
+  ]
+}

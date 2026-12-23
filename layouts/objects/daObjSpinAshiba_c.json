@@ -1,0 +1,13 @@
+{
+  "name": "daObjSpinAshiba_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1248,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4e0"
+    }
+  ]
+}

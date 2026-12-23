@@ -1,0 +1,28 @@
+{
+  "name": "sBgCheckCell_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2",
+      "evidence": "accessed as u16 in bg_unit.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "word_b",
+      "evidence": "8-byte cell record of the BG check table; second word"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in bg_unit.rs"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "name": "sStageBlock_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_x",
+      "evidence": "f32 position x copied in stage_block_insert"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_y",
+      "evidence": "f32 position y copied in stage_block_insert"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_z",
+      "evidence": "f32 position z copied in stage_block_insert"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "param_word_44",
+      "evidence": "u32 stored by stage_block_insert"
+    },
+    {
+      "offset": 76,
+      "size": 1,
+      "type": "u8",
+      "name": "param_byte_4c",
+      "evidence": "u8 stored by stage_block_insert"
+    },
+    {
+      "offset": 208,
+      "size": 1,
+      "type": "u8",
+      "name": "block_type",
+      "evidence": "u8; dispatch runs only when it equals 0x7f"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "model_ptr",
+      "evidence": "u32 pointer to the model object used by block_model_dispatch"
+    }
+  ]
+}

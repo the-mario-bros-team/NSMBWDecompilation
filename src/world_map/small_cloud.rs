@@ -1,11 +1,23 @@
-//! `daWmSmallCloud_c`: 6 functions.
+//! `daWmSmallCloud_c`: the small cloud of the world map, 6 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80779ca0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmSmallCloud`] view of guest memory
+//! (`layouts/worldmap/daWmSmallCloud_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmSmallCloud, FBase};
+
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_7EF8;
+/// `daWmSmallCloud_c`'s vtable.
+const VTABLE: u32 = 0x8081_7F48;
 
 
 /// Constructs the larger `+0x1B8`-array class in caller-provided storage.
@@ -34,16 +46,17 @@ use crate::game::bases::*;
 /// high - identical shape to [`fn_8075a6c0`]; the vtable, offsets, size `0x38`
 /// and count `1` are literal.
 pub unsafe fn fn_80779900(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_7F48));
-    abi_call1!(0x8006_9020, actor + 0x18C);
-    platform::write_u32(actor + 0x1A8, 0);
-    abi_call1!(0x8016_A2F0, actor + 0x1AC);
+    let small_cloud = DaWmSmallCloud::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    small_cloud.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmSmallCloud::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, small_cloud.heap_allocator_addr());
+    small_cloud.set_unk_1a8(0);
+    abi_call1!(SMDL_CT, small_cloud.model_addr());
     // unknown: 0x802DC9A0 is the static array builder; the per-element
     // constructor 0x806F0060 and destructor 0x8064B270 are address-only.
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         actor + 0x1B8,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
@@ -76,7 +89,8 @@ pub unsafe fn fn_80779900(actor: usize) -> usize {
 /// # Confidence
 /// high - one store; only the field's role is `// unknown:`.
 pub unsafe fn fn_80779f90(this: usize) {
-    platform::write_u32(this + 0x1F4, 0);
+    let small_cloud = DaWmSmallCloud::at(this);
+    small_cloud.set_unk_1f4(0);
 }
 
 /// Tail-calls `0x801006E0` with a table entry selected by `+0x04`.
@@ -105,12 +119,14 @@ pub unsafe fn fn_80779f90(this: usize) {
 /// high - the `rlwinm 2,22,29` byte index, the `lwzx` and the tail branch are
 /// literal; only the unused incoming `r4`/`r5` are ignored.
 pub unsafe fn fn_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
-    let index = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let index = (fbase.params() & 0xFF) as usize;
     abi_call4!(
-        0x8010_06E0,
+        DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
         platform::read_u32(crate::platform::rel(0x8081_7F38) + index * 4),
-        this + 0xAC,
+        body.pos().addr,
         r6
     )
 }
@@ -142,7 +158,7 @@ pub unsafe fn fn_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
 ///
 /// # Safety
 /// `this` must be a live object of this family; the resource manager at
-/// `0x8042A038` and the globals must be initialised.
+/// `G_RES_MNG` and the globals must be initialised.
 ///
 /// # Confidence
 /// high - the body is the same sequence as the already translated twin
@@ -151,11 +167,13 @@ pub unsafe fn fn_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
 /// out of the REL. `0x802E17DC` is an unnamed `sprintf`-style formatter whose
 /// destination is the 44-byte stack buffer.
 pub unsafe fn fn_80779ca0(this: usize) {
+    let small_cloud = DaWmSmallCloud::at(this);
+    let fbase = FBase::at(this);
     abi_call5!(
-        0x8006_90C0,
-        this + 0x18C,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        small_cloud.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
@@ -169,24 +187,24 @@ pub unsafe fn fn_80779ca0(this: usize) {
         platform::read_u8(0x8042_A24D) as u32 + 1
     );
     let holder = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
         name.as_mut_ptr() as u32,
-        crate::platform::rel(0x8081_7EF8u32) // "g3d/model.brres"
+        crate::platform::rel(STR_G3D_MODEL_BRRES) // "g3d/model.brres"
     );
-    platform::write_u32(this + 0x1A8, holder);
+    small_cloud.set_unk_1a8(holder);
 
-    let variant = (platform::read_u32(this + 0x4) & 0xFF) as usize;
+    let variant = (fbase.params() & 0xFF) as usize;
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(
-        0x8023_9E30,
+        RES_FILE_GET_RES_MDL,
         this + 0x1A8,
         platform::read_u32(crate::platform::rel(0x8081_7EE0) + variant * 4)
     )]);
     abi_call6!(
-        0x8016_A3A0,
-        this + 0x1AC,
+        SMDL_CREATE,
+        small_cloud.model_addr(),
         model.as_mut_ptr() as u32,
-        this + 0x18C,
+        small_cloud.heap_allocator_addr(),
         0x20,
         1,
         0
@@ -204,34 +222,34 @@ pub unsafe fn fn_80779ca0(this: usize) {
     }
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         this + 0x1A8,
         platform::read_u32(crate::platform::rel(0x8083_2BB0) + variant * 4)
     )]);
     let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         this + 0x1B8,
         model_copy.as_mut_ptr() as u32,
         clip.as_mut_ptr() as u32,
-        this + 0x18C,
+        small_cloud.heap_allocator_addr(),
         0
     );
 
-    platform::write_u8(this + 0x1EC, platform::read_u8(crate::platform::rel(0x807C_F5C0)));
+    small_cloud.set_unk_1ec(platform::read_u8(crate::platform::rel(0x807C_F5C0)));
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F5C4)),
         (this + 0x1B8) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_F5C4)),
         (this + 0x1B8) as u32,
     );
     vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
-    abi_call1!(0x800F_2A10, this + 0x1AC);
-    abi_call1!(0x8006_90E0, this + 0x18C);
+    abi_call1!(0x800F_2A10, small_cloud.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, small_cloud.heap_allocator_addr());
 }
 
 /// Rebuilds the actor matrix and binds it to the `+0x1AC` holder.
@@ -259,25 +277,27 @@ pub unsafe fn fn_80779ca0(this: usize) {
 /// high - the instruction stream is identical to [`fn_80777d20`]; the two
 /// bodies are duplicated in the REL.
 pub unsafe fn fn_80779e40(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(this + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104));
+    let small_cloud = DaWmSmallCloud::at(this);
+    let body = DBaseActor::at(this);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
 
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + 0x7C) as u32);
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
 
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, this + 0x1AC, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1AC, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1AC, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, small_cloud.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, small_cloud.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, small_cloud.model_addr(), 0);
 }
 
 /// Re-arms the `+0x1B8` effect slot and refreshes the state flag of an object.
@@ -309,24 +329,27 @@ pub unsafe fn fn_80779e40(this: usize) {
 /// `0x8077A000` is called with only `this` because `r4`-`r6` still hold the
 /// leftovers of the preceding `bl`; Ghidra likewise prints one argument.
 pub unsafe fn fn_80779ef0(this: usize) {
+    let small_cloud = DaWmSmallCloud::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F5C8)),
         (this + 0x1B8) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_F5C4)),
         (this + 0x1B8) as u32,
     );
     abi_call1!(crate::platform::rel(0x8077_A000), this);
     fn_80779f90(this);
-    if (platform::read_u32(this + 4) & 0xFF) == 3 {
-        abi_call3!(0x8016_A2A0, this + 0x1AC, 0, 0);
-        if abi_call2!(0x800F_AE40, 5, 0x17) == 0 {
-            platform::write_u8(this + 0x124, 0);
+    if (fbase.params() & 0xFF) == 3 {
+        abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, small_cloud.model_addr(), 0, 0);
+        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, 5, 0x17) == 0 {
+            body.set_draw_enabled(false);
         } else {
-            platform::write_u8(this + 0x124, 1);
+            body.set_draw_enabled(true);
         }
     }
 }

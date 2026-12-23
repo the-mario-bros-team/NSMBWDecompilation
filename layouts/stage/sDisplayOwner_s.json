@@ -1,0 +1,14 @@
+{
+  "name": "sDisplayOwner_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_24",
+      "evidence": "chukan fn_806752a0 writes 1 here"
+    }
+  ]
+}

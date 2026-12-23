@@ -1,0 +1,15 @@
+{
+  "name": "m3dAnmTexSrt_c",
+  "base": "m3dBanm_c",
+  "size": 44,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "children",
+      "note": "anmTexSrt_c::child_c array, stride 0x38"
+    }
+  ]
+}

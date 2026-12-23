@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaLiftFall};
 
 
 /// Counts the riders attached to the `lift_huriko` axle actor and compares the
@@ -39,7 +40,7 @@ use crate::game::bases::*;
 /// verbatim.
 pub unsafe fn fn_806ca130(actor: usize) -> u32 {
     let mut count = 0i32;
-    let mut node = platform::read_u32(actor + 0x518) as usize;
+    let mut node = DaLiftFall::at(actor).unk_518() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(object + 0x38C);
@@ -128,24 +129,24 @@ pub unsafe fn fn_806ca240(actor: usize) {
 /// `0x800B2F50` is called with no arguments in the C and is modelled by
 /// [`call0_f32`] as a float-valued query. Its role is `// unknown:`.
 pub unsafe fn fn_806ca300(actor: usize) {
-    let counter = platform::read_i32(actor + 0x580);
+    let counter = DaLiftFall::at(actor).unk_580();
     if counter % 3 == 0 {
         let x_amp = platform::read_f32(crate::platform::rel(0x807F_996C)) as f64;
         let jitter = call0_f32(0x800B_2F50) as f64;
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(platform::read_f32(actor + 0x584) + (x_amp * jitter) as f32);
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(DaLiftFall::at(actor).unk_584() + (x_amp * jitter) as f32);
 
         let y_amp = platform::read_f32(crate::platform::rel(0x807F_9970)) as f64;
         let jitter = call0_f32(0x800B_2F50) as f64;
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(platform::read_f32(actor + 0x588) + (y_amp * jitter) as f32);
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(DaLiftFall::at(actor).unk_588() + (y_amp * jitter) as f32);
     }
 
     if platform::read_i32(crate::platform::rel(0x807F_9974)) <= counter {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x584)));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x588)));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x58C)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaLiftFall::at(actor).unk_584().to_bits()));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaLiftFall::at(actor).unk_588().to_bits()));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaLiftFall::at(actor).unk_58c()));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D208));
     }
-    platform::write_i32(actor + 0x580, counter + 1);
+    DaLiftFall::at(actor).set_unk_580(counter + 1);
 }
 
 /// Runs the shared reset followed by the actor's own reset.
@@ -239,59 +240,9 @@ pub unsafe fn fn_806ca820(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806ca940` at `0x806CA940` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ca940_FUN_806ca940.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806ca940(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806ca970` at `0x806CA970` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ca970_FUN_806ca970.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

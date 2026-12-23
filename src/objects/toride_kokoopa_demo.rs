@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaTorideKokoopaDemo};
 
 
 /// Constructs a `daTorchiLight_c` actor (`0x3F0` bytes).
@@ -40,42 +41,18 @@ pub unsafe fn fn_80743f50() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x3D8, 0);
+        DaTorideKokoopaDemo::at(actor).set_unk_3d8(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_04B4));
     }
     actor
 }
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80744ab0` at `0x80744AB0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80744ab0_FUN_80744ab0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
-/// the callee is the shipped `0x802DCBFC` dispatcher.
-
+/// Reads the entry of a seven-halfword stack table selected by the word at `+0x3E0`.
 pub unsafe fn fn_80744010(actor: usize) -> i32 {
     // observed: the seven halfwords are stored at `r1+8` and `lhax` reads
     // `r1 + 8 + index * 2` with no bounds check.
     let table = crate::platform::GuestLocal::at_frame(8, [0x11u16, 0x2D, 0x2D, 0x2D, 0x2D, 0x28, 0x2D]);
-    let index = platform::read_u32(actor + 0x3E0);
+    let index = DaTorideKokoopaDemo::at(actor).unk_3e0();
     platform::read_u16((table.as_ptr() as u32).wrapping_add(index << 1) as usize) as i16 as i32
 }
 

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
 
 
 /// Returns `1`.
@@ -69,20 +70,20 @@ pub unsafe fn fn_807c5b00() -> u32 {
 /// arithmetic is kept verbatim but its results land in stack slots that
 /// nothing reads afterwards.
 pub unsafe fn fn_807c5b10(this: usize) {
-    let x = platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x8083_4D40));
-    let y = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x8083_4D44));
-    let z = platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x8083_4D48));
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + 0x7C) as u32);
+    let x = DBaseActor::at(this).pos().x() + platform::read_f32(crate::platform::rel(0x8083_4D40));
+    let y = DBaseActor::at(this).pos().y() + platform::read_f32(crate::platform::rel(0x8083_4D44));
+    let z = DBaseActor::at(this).pos().z() + platform::read_f32(crate::platform::rel(0x8083_4D48));
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (this + DBaseActor::OFFSET_MATRIX) as u32);
 
     let mut angle_x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut angle_y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut angle_z = crate::platform::GuestLocal::new( [0u16; 2]);
-    angle_x[0] = platform::read_u16(this + 0x100);
-    angle_y[0] = platform::read_u16(this + 0x102);
-    angle_z[0] = platform::read_u16(this + 0x104);
+    angle_x[0] = DBaseActor::at(this).angle().x() as u16;
+    angle_y[0] = DBaseActor::at(this).angle().y() as u16;
+    angle_z[0] = DBaseActor::at(this).angle().z() as u16;
     abi_call4!(
         0x8016_EF50,
-        this + 0x7C,
+        this + DBaseActor::OFFSET_MATRIX,
         angle_x.as_mut_ptr() as u32,
         angle_y.as_mut_ptr() as u32,
         angle_z.as_mut_ptr() as u32

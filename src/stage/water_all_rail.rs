@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DBaseActor, DBg, DaWaterAllRail};
 use crate::game::bases::*;
 
 
@@ -35,7 +36,7 @@ pub unsafe fn fn_80754740(actor: usize) {
     if owner != 0 {
         fn_807546b0(actor, owner);
         crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor));
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2090));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_2090));
     }
 }
 
@@ -65,15 +66,16 @@ pub unsafe fn fn_80754740(actor: usize) {
 /// in `f1` (`fmuls` at `0x8075465C`/`0x80754660`), so its modelled body is
 /// called directly.
 pub unsafe fn fn_807547d0(actor: usize) {
+    let water_all_rail = DaWaterAllRail::at(actor);
     if !crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor)) {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_20D0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_20D0));
     }
     // observed: 0x80754620 leaves its single-precision delta in `f1`.
     let delta =
         crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || fn_80754620(actor));
-    fn_807545c0(platform::read_f32(actor + 0x1A4AC) + delta, actor);
-    let phase = platform::read_u16(actor + 0x1A4B8).wrapping_add(1) & 0x7F;
-    platform::write_u16(actor + 0x1A4B8, phase);
+    fn_807545c0(water_all_rail.unk_1a4ac() + delta, actor);
+    let phase = water_all_rail.unk_1a4b8().wrapping_add(1) & 0x7F;
+    water_all_rail.set_unk_1a4b8(phase);
 }
 
 /// Advances the preserved rail height by one frame.
@@ -100,11 +102,12 @@ pub unsafe fn fn_807547d0(actor: usize) {
 /// medium - same shape as [`fn_807547d0`] without the owner check; the delta
 /// is the single that `0x80754620` leaves in `f1`.
 pub unsafe fn fn_80754870(actor: usize) {
+    let water_all_rail = DaWaterAllRail::at(actor);
     let delta =
         crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || fn_80754620(actor));
-    fn_807545c0(platform::read_f32(actor + 0x1A498) + delta, actor);
-    let phase = platform::read_u16(actor + 0x1A4B8).wrapping_add(1) & 0x7F;
-    platform::write_u16(actor + 0x1A4B8, phase);
+    fn_807545c0(water_all_rail.unk_1a498() + delta, actor);
+    let phase = water_all_rail.unk_1a4b8().wrapping_add(1) & 0x7F;
+    water_all_rail.set_unk_1a4b8(phase);
 }
 
 
@@ -225,46 +228,46 @@ pub unsafe fn fn_807540e0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_3240));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8016_9CD0, actor + 0x430);
-        platform::write_u32(actor + 0x470, 0x8032_95D8);
-        platform::write_u32(actor + 0x474, 0);
-        platform::write_u32(actor + 0x478, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x47C);
-        platform::write_u32(actor + 0x470, 0x8032_9578);
-        platform::write_u32(actor + 0x498, 0);
-        platform::write_u32(actor + 0x49C, 0x8032_95D8);
-        platform::write_u32(actor + 0x4A0, 0);
-        platform::write_u32(actor + 0x4A4, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x4A8);
-        platform::write_u32(actor + 0x49C, 0x8032_9578);
-        platform::write_u32(actor + 0x4C4, 0);
-        abi_call1!(0x8006_9020, actor + 0x514);
-        abi_call1!(0x8006_9020, actor + 0x530);
-        platform::write_u32(actor + 0x54C, 0);
-        platform::write_u32(actor + 0x550, 0);
-        abi_call1!(0x8016_A010, actor + 0x554);
-        platform::write_u32(actor + 0x554, crate::platform::rel(0x807E_35A8));
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_3240));
+        abi_call1!(0x8006_9020, actor + DaWaterAllRail::OFFSET_UNK_3D0);
+        DaWaterAllRail::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaWaterAllRail::OFFSET_UNK_3F0);
+        abi_call1!(0x8016_9CD0, actor + DaWaterAllRail::OFFSET_UNK_430);
+        DaWaterAllRail::at(actor as usize).set_unk_470(0x8032_95D8);
+        DaWaterAllRail::at(actor as usize).set_unk_474(0);
+        DaWaterAllRail::at(actor as usize).set_unk_478(0);
+        abi_call1!(0x8016_A5E0, actor + DaWaterAllRail::OFFSET_UNK_47C);
+        DaWaterAllRail::at(actor as usize).set_unk_470(0x8032_9578);
+        DaWaterAllRail::at(actor as usize).set_unk_498(0);
+        DaWaterAllRail::at(actor as usize).set_unk_49c(0x8032_95D8);
+        DaWaterAllRail::at(actor as usize).set_unk_4a0(0);
+        DaWaterAllRail::at(actor as usize).set_unk_4a4(0);
+        abi_call1!(0x8016_A5E0, actor + DaWaterAllRail::OFFSET_UNK_4A8);
+        DaWaterAllRail::at(actor as usize).set_unk_49c(0x8032_9578);
+        DaWaterAllRail::at(actor as usize).set_unk_4c4(0);
+        abi_call1!(0x8006_9020, actor + DaWaterAllRail::OFFSET_UNK_514);
+        abi_call1!(0x8006_9020, actor + DaWaterAllRail::OFFSET_UNK_530);
+        DaWaterAllRail::at(actor as usize).set_unk_54c(0);
+        DaWaterAllRail::at(actor as usize).set_unk_550(0);
+        abi_call1!(0x8016_A010, actor + DaWaterAllRail::OFFSET_UNK_554);
+        DaWaterAllRail::at(actor as usize).set_unk_554(crate::platform::rel(0x807E_35A8));
         // unknown: 0x80601CD0 is the element constructor used by the array
         // builder 0x802DC9A0; the counts/sizes are explicit.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x59C,
+            actor + DaWaterAllRail::OFFSET_UNK_59C,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
             0x1130
         );
-        platform::write_u32(actor + 0xD3DC, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0xD3E0, 0xFF);
-        abi_call1!(0x8016_A010, actor + 0xD3F0);
-        platform::write_u32(actor + 0xD3F0, crate::platform::rel(0x807E_35C8));
+        DaWaterAllRail::at(actor as usize).set_unk_d3dc(0xFFFF_FFFF);
+        DaWaterAllRail::at(actor as usize).set_unk_d3e0(0xFF);
+        abi_call1!(0x8016_A010, actor + DaWaterAllRail::OFFSET_UNK_D3F0);
+        DaWaterAllRail::at(actor as usize).set_unk_d3f0(crate::platform::rel(0x807E_35C8));
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xD578,
+            actor + DaWaterAllRail::OFFSET_UNK_D578,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
@@ -272,7 +275,7 @@ pub unsafe fn fn_807540e0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xD6E0,
+            actor + DaWaterAllRail::OFFSET_UNK_D6E0,
             crate::platform::rel(0x8064_6D50u32),
             crate::platform::rel(0x8064_6C90u32),
             4,
@@ -280,14 +283,14 @@ pub unsafe fn fn_807540e0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xD730,
+            actor + DaWaterAllRail::OFFSET_UNK_D730,
             crate::platform::rel(0x8064_6D50u32),
             crate::platform::rel(0x8064_6C90u32),
             4,
             0x14
         );
-        platform::write_u32(actor + 0xD814, 0);
-        platform::write_u32(actor + 0xD818, 0);
+        DaWaterAllRail::at(actor as usize).set_unk_d814(0);
+        DaWaterAllRail::at(actor as usize).set_unk_d818(0);
     }
     actor // r3: the new actor, or 0 (`mr r3,r28`)
 }
@@ -316,9 +319,9 @@ pub unsafe fn fn_807540e0() -> usize {
 /// # Confidence
 /// high - the virtual slot and both releases are literal.
 pub unsafe fn fn_80754370(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
-    abi_call1!(0x800E_AA70, actor + 0x3D0);
-    abi_call1!(0x800E_CAE0, actor + 0x514);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
+    abi_call1!(0x800E_AA70, actor + DaWaterAllRail::OFFSET_UNK_3D0);
+    abi_call1!(0x800E_CAE0, actor + DaWaterAllRail::OFFSET_UNK_514);
     1
 }
 
@@ -344,8 +347,8 @@ pub unsafe fn fn_80754370(actor: usize) -> u32 {
 /// # Confidence
 /// high - both calls and the `0x5A` argument are literal.
 pub unsafe fn fn_807543c0(actor: usize) -> u32 {
-    abi_call1!(0x800E_DE10, actor + 0x514);
-    abi_call2!(0x800E_AB20, actor + 0x3D0, 0x5A);
+    abi_call1!(0x800E_DE10, actor + DaWaterAllRail::OFFSET_UNK_514);
+    abi_call2!(0x800E_AB20, actor + DaWaterAllRail::OFFSET_UNK_3D0, 0x5A);
     1
 }
 
@@ -371,7 +374,7 @@ pub unsafe fn fn_807543c0(actor: usize) -> u32 {
 /// # Confidence
 /// high - single call and constant result.
 pub unsafe fn fn_80754400(actor: usize) -> u32 {
-    abi_call1!(0x800E_DEB0, actor + 0x514);
+    abi_call1!(0x800E_DEB0, actor + DaWaterAllRail::OFFSET_UNK_514);
     1
 }
 
@@ -399,8 +402,8 @@ pub unsafe fn fn_80754400(actor: usize) -> u32 {
 /// high - two identical stores of the argument.
 pub unsafe fn fn_807545a0(value: f32) {
     let world = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_f32(world + 0x8FEC4, value);
-    platform::write_f32(world + 0x8FEC8, value);
+    platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
+    platform::write_f32(world + DBg::OFFSET_UNK_8FEC8, value);
 }
 
 /// Advances the rail height record and publishes the new value.
@@ -427,18 +430,17 @@ pub unsafe fn fn_807545a0(value: f32) {
 /// # Confidence
 /// high - the arithmetic and all five stores are literal.
 pub unsafe fn fn_807545c0(value: f32, actor: usize) {
+    let water_all_rail = DaWaterAllRail::at(actor);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     let reference = platform::read_f32(crate::platform::rel(0x807C_E8B8));
     let delta = value - reference;
-    platform::write_f32(actor + 0xD784, value);
-    platform::write_f32(actor + 0x4CC, delta);
-    platform::write_f32(
-        actor + 0x504,
-        platform::read_f32(actor + 0x1A4A8)
-            + (delta - (platform::read_f32(actor + 0x1A48C) - reference)),
+    water_all_rail.set_unk_d784(value);
+    water_all_rail.set_unk_4cc(delta);
+    water_all_rail.set_unk_504(water_all_rail.unk_1a4a8()
+            + (delta - (water_all_rail.unk_1a48c() - reference)),
     );
-    platform::write_u32(world + 0x8FEC8, platform::read_u32(world + 0x8FEC4));
-    platform::write_f32(world + 0x8FEC4, value);
+    DBg::at(world as usize).set_unk_8fec8(DBg::at(world as usize).unk_8fec4());
+    platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
 }
 
 /// Finds the actor of type `0x1DC` that owns the rail.
@@ -490,7 +492,7 @@ pub unsafe fn fn_80754670() -> usize {
 /// # Confidence
 /// high - single load and single store.
 pub unsafe fn fn_807546b0(actor: usize, source: usize) {
-    platform::write_u32(actor + 0x1A484, platform::read_u32(source));
+    DaWaterAllRail::at(actor).set_unk_1a484(platform::read_u32(source));
 }
 
 /// Resolves the stored owner handle and caches its height.
@@ -516,9 +518,9 @@ pub unsafe fn fn_807546b0(actor: usize, source: usize) {
 /// high - the lookup, the guard and the copy are literal.
 pub unsafe fn fn_807546c0(actor: usize) -> bool {
     let owner =
-        abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x1A484)) as usize;
+        abi_call1!(0x8016_2D00, DaWaterAllRail::at(actor).unk_1a484()) as usize;
     if owner != 0 {
-        platform::write_u32(actor + 0x1A4AC, platform::read_u32(owner + 0xB0));
+        platform::write_u32(actor + DaWaterAllRail::OFFSET_UNK_1A4AC, platform::read_u32(owner + DBaseActor::OFFSET_POS + 4));
     }
     owner != 0
 }
@@ -546,7 +548,7 @@ pub unsafe fn fn_807546c0(actor: usize) -> bool {
 /// high - the `addis`-scaled global store and the `bctr` tail are literal.
 pub unsafe fn fn_80754570(this: usize) -> u32 {
     let base = (platform::read_u32(0x8042_9DD0) + 0x9_0000) as usize;
-    platform::write_u8(base + 0x2C, 1);
+    DBg::at(base as usize).set_unk_2c(1);
     actor_method0(this, 0x20)
 }
 
@@ -578,7 +580,7 @@ pub unsafe fn fn_80754570(this: usize) -> u32 {
 /// high - the `rlwinm` mask folds to `(x & 0x7F) << 9`, and the constants are
 /// `0.00390625` at `0x807C_E8C0` and `3.0` at `0x807C_E8C4`.
 pub unsafe fn fn_80754620(this: usize) -> f32 {
-    let raw = platform::read_u16(this + 0x1A4B8);
+    let raw = DaWaterAllRail::at(this).unk_1a4b8();
     let angle = ((raw as u32) << 9) & 0xFE00;
     let sine = f32_of_f32(0x8023_7BD0, platform::read_f32(crate::platform::rel(0x807C_E8C0)) * angle as f32);
     platform::read_f32(crate::platform::rel(0x807C_E8C4)) * sine
@@ -623,50 +625,52 @@ pub unsafe fn fn_80754620(this: usize) -> f32 {
 /// three-float point are literal. `0x800789A0`/`0x80078B40` are float getters
 /// (`fsubs` on their results), matching their documented `f32` returns.
 pub unsafe fn fn_80754430(this: usize) {
+    let base_actor = DBaseActor::at(this);
+    let water_all_rail = DaWaterAllRail::at(this);
     let scene = platform::read_u32(0x8042_9DD0) as usize;
 
     let x = call_f32_1(0x8007_89A0, scene as u32);
-    platform::write_f32(this + 0xAC, x);
-    platform::write_f32(this + 0x1A494, x);
-    platform::write_f32(this + 0x1A498, platform::read_f32(this + 0xB0));
-    platform::write_u32(this + 0x1A49C, platform::read_u32(this + 0xB4));
+    base_actor.pos().set_x(x);
+    water_all_rail.set_unk_1a494(x);
+    water_all_rail.set_unk_1a498(base_actor.pos().y());
+    water_all_rail.set_unk_1a49c(platform::read_u32(this + DBaseActor::OFFSET_POS + 8));
 
-    let y = platform::read_f32(this + 0xB0);
+    let y = base_actor.pos().y();
     call_f32_u32(crate::platform::rel(0x8075_45A0), y, this as u32);
 
     let bias = platform::read_f32(crate::platform::rel(0x807C_E8B8)); // observed: 8.0
-    platform::write_f32(this + 0x1A4A8, y - platform::read_f32(scene + 0x8FE70));
+    water_all_rail.set_unk_1a4a8(y - DBg::at(scene as usize).area_bottom());
 
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
+        base_actor.pos().x(),
         y,
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().z(),
     ]);
     let low = call_f32_1(0x8007_89A0, scene as u32);
     let high = call_f32_1(0x8007_8B40, scene as u32);
-    platform::write_f32(this + 0x1A4A4, high - low);
+    water_all_rail.set_unk_1a4a4(high - low);
 
     // observed: the stale `+0x1A4A8` is folded with the same `8.0` bias.
     point[1] = y - bias;
-    platform::write_f32(this + 0x1A4A8, platform::read_f32(this + 0x1A4A8) - bias);
+    water_all_rail.set_unk_1a4a8(water_all_rail.unk_1a4a8() - bias);
     point[2] = platform::read_f32(crate::platform::rel(0x807C_E8B4)); // observed: 6000.0
 
     // observed: f1/f2 = the `+0x1A4A4`/`+0x1A4A8` values just stored.
     crate::platform::guest_fn!(0x800E_AA00usize, fn(u32, u32, u32, u32, f32, f32) -> u32)(
-        (this + 0x3D0) as u32,
+        (this + DaWaterAllRail::OFFSET_UNK_3D0) as u32,
         point.as_ptr() as u32,
         0x5A,
-        platform::read_u8(this + 0x1A4B1) as u32,
-        platform::read_f32(this + 0x1A4A4),
-        platform::read_f32(this + 0x1A4A8),
+        water_all_rail.unk_1a4b1() as u32,
+        water_all_rail.unk_1a4a4(),
+        water_all_rail.unk_1a4a8(),
     );
     call_f32_u32x4(
         0x800E_BBE0,
         platform::read_f32(crate::platform::rel(0x807C_E8BC)), // observed: 8800.0
-        (this + 0x514) as u32,
-        (this + 0xAC) as u32,
-        platform::read_u32(this + 0x1A4A0),
-        platform::read_u8(this + 0x1A4B0) as u32
+        (this + DaWaterAllRail::OFFSET_UNK_514) as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
+        water_all_rail.unk_1a4a0(),
+        water_all_rail.unk_1a4b0() as u32
     );
 }
 

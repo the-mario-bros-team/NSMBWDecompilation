@@ -1,0 +1,35 @@
+{
+  "name": "dKADr_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in ka_dr.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "address taken in ka_dr.rs (sub-object)"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "evidence": "accessed as u32 in ka_dr.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "address taken in ka_dr.rs (sub-object)"
+    }
+  ]
+}

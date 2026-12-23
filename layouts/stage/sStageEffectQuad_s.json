@@ -1,0 +1,14 @@
+{
+  "name": "sStageEffectQuad_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "matrix_30",
+      "evidence": "f32 word 0 of the 12-word quad matrix written by stage_effect_screen_matrix"
+    }
+  ]
+}

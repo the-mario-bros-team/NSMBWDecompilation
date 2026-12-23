@@ -1,0 +1,14 @@
+{
+  "name": "sContactEvent_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "contacted_actor",
+      "evidence": "read_u32(event+4) is the other actor in every contact fill"
+    }
+  ]
+}

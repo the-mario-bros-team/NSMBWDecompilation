@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPeachCastleSequenceMgrObj, SPeachCastlePoolS};
 use crate::game::bases::*;
 
 
@@ -35,24 +36,25 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the body is explicit; the class identity is `// unknown:`.
 pub unsafe fn fn_80720720(actor: usize) -> usize {
+    let peach_castle_sequence_mgr_obj = DaPeachCastleSequenceMgrObj::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_A010));
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x8080_A090));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x8080_A0C0));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8080_A0D8));
-    platform::write_u32(actor + 0x80, actor as u32);
-    platform::write_u32(actor + 0x84, 0);
+    platform::write_u32(actor + DaPeachCastleSequenceMgrObj::OFFSET_VPTR, crate::platform::rel(0x8080_A010));
+    peach_castle_sequence_mgr_obj.set_unk_70(crate::platform::rel(0x8080_A090));
+    peach_castle_sequence_mgr_obj.set_unk_74(crate::platform::rel(0x807D_1018));
+    peach_castle_sequence_mgr_obj.set_unk_78(crate::platform::rel(0x8080_A0C0));
+    peach_castle_sequence_mgr_obj.set_unk_7c(crate::platform::rel(0x8080_A0D8));
+    peach_castle_sequence_mgr_obj.set_unk_80(actor as u32);
+    peach_castle_sequence_mgr_obj.set_unk_84(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x88,
-        actor + 0x74,
-        actor + 0x78,
+        actor + DaPeachCastleSequenceMgrObj::OFFSET_UNK_88,
+        actor + DaPeachCastleSequenceMgrObj::OFFSET_UNK_74,
+        actor + DaPeachCastleSequenceMgrObj::OFFSET_UNK_78,
         crate::platform::rel(0x8083_01C8u32)
     );
-    platform::write_u32(actor + 0x70, crate::platform::rel(0x8080_A060));
+    peach_castle_sequence_mgr_obj.set_unk_70(crate::platform::rel(0x8080_A060));
     actor
 }
 
@@ -226,7 +228,7 @@ pub unsafe fn fn_807208d0(this: usize, count: u32) -> usize {
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
 pub unsafe fn fn_80720920(this: usize) -> u32 {
-    vmethod0(this + 0x70, 0x10);
+    vmethod0(this + DaPeachCastleSequenceMgrObj::OFFSET_UNK_70, 0x10);
     1
 }
 
@@ -263,8 +265,8 @@ pub unsafe fn fn_807209b0(this: usize) {
         crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b4(1);
         fn_80720980(this, 0);
         let pool = platform::read_u32(0x8042_9C94) as usize;
-        platform::write_u32(pool + 0x58, 1);
-        platform::write_u32(pool + 0x94, 1);
+        SPeachCastlePoolS::at(pool as usize).set_unk_58(1);
+        SPeachCastlePoolS::at(pool as usize).set_unk_94(1);
     }
 }
 

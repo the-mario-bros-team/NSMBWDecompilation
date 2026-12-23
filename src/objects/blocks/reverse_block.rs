@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaReverseBlock};
 
 
 // ---------------------------------------------------------------------------
@@ -38,7 +40,7 @@ use crate::game::layouts::DBase;
 /// the constructor size.
 pub unsafe fn fn_8072ac00(this: usize) {
     for index in 0..8usize {
-        platform::write_u32(this + 0x584 + index * 4, 0);
+        platform::write_u32(this + DaReverseBlock::OFFSET_UNK_584 + index * 4, 0);
     }
 }
 
@@ -73,7 +75,7 @@ pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
     let base = actor + slot as usize * 8;
     let first = platform::read_u32(base + 0x584);
     let second = platform::read_u32(base + 0x588);
-    let flag = platform::read_u8(rider + 0x38F) as i8;
+    let flag = DActor::at(rider).layer() as i8;
 
     let mut write = false;
     let mut value = 0u8;
@@ -88,7 +90,7 @@ pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
     }
 
     if write {
-        platform::write_u8(rider + 0x38F, value);
+        DActor::at(rider).set_layer(value);
     }
 }
 

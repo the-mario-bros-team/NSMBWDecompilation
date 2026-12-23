@@ -1,0 +1,109 @@
+{
+  "name": "daEnBigBlock_c",
+  "base": "daEnBlockMain_c",
+  "size": 2080,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "archive_handle",
+      "note": "fn_80a160d0 stores the 0x800DF180 archive result here"
+    },
+    {
+      "offset": 2052,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_x",
+      "note": "fn_80a15cb0 copies pos.x here; fn_80a161b0 and fn_80a16410 pass it as x to effect/lookup calls"
+    },
+    {
+      "offset": 2056,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_y",
+      "note": "fn_80a15cb0 copies pos.y here; fn_80a161b0 and fn_80a15cb0 pass it as y to lookup 0x800B0FD0 and effect 0x800B1100"
+    },
+    {
+      "offset": 2060,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_z",
+      "note": "fn_80a15cb0 copies pos.z here"
+    },
+    {
+      "offset": 2064,
+      "size": 4,
+      "type": "u32",
+      "name": "armed",
+      "note": "fn_80a15cb0 and fn_80a16820 store 1; fn_80a16760 runs the break path fn_80a161b0 when it is non-zero"
+    },
+    {
+      "offset": 2068,
+      "size": 1,
+      "type": "u8",
+      "name": "brick_type",
+      "note": "fn_80a15cb0 stores the low nibble of the spawn word; fn_80a16410 indexes the effect table 0x80B2B178 with it"
+    },
+    {
+      "offset": 2069,
+      "size": 1,
+      "type": "u8",
+      "name": "stack_count",
+      "note": "fn_80a15cb0 stores bits 4..7 of the spawn word (zero raised to one)"
+    },
+    {
+      "offset": 2070,
+      "size": 1,
+      "type": "u8",
+      "name": "stack_remaining",
+      "note": "fn_80a15cb0 stores count-1; fn_80a161b0 takes the single-brick path when it is zero"
+    },
+    {
+      "offset": 2071,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_817"
+    },
+    {
+      "offset": 2072,
+      "size": 1,
+      "type": "u8",
+      "name": "selection_mode",
+      "note": "fn_80a161b0 writes 2 or 3 here; fn_80a16410 shifts it into the effect mode word"
+    },
+    {
+      "offset": 2073,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_819"
+    },
+    {
+      "offset": 2074,
+      "size": 1,
+      "type": "u8",
+      "name": "scene_latch",
+      "note": "fn_80a15cb0 latches the scene byte 0x80429D19 here; fn_80a16760 tests it as a gate"
+    },
+    {
+      "offset": 2075,
+      "size": 1,
+      "type": "u8",
+      "name": "selected_byte",
+      "note": "fn_80a161b0 copies the last non-0xFF candidate of +0x668..+0x66B here"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "daRotBlockFullColor_c",
+  "base": "daRotBlock_c",
+  "size": 19000,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 18972,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "rotated_pos",
+      "note": "fn_8072ce80 writes pos.x and pos.y plus the rotated offset to +0x4A1C/+0x4A20, and pos.z to +0x4A24"
+    },
+    {
+      "offset": 18984,
+      "size": 2,
+      "type": "u16",
+      "name": "published_angle",
+      "note": "fn_8072ce80 copies the raw facing angle here"
+    },
+    {
+      "offset": 18992,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_x",
+      "note": "fn_8072ce80 reads it as the x input of the rotation (weighted by cosine and sine)"
+    },
+    {
+      "offset": 18996,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_z",
+      "note": "fn_8072ce80 reads it as the z input of the rotation (weighted by sine and cosine)"
+    }
+  ]
+}

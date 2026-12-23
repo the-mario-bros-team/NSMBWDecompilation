@@ -1,0 +1,14 @@
+{
+  "name": "sCameraFrame_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "frames",
+      "evidence": "u16 frame counter used by the wide-arm shrink"
+    }
+  ]
+}

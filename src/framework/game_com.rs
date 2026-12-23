@@ -7,7 +7,7 @@
 
 use crate::game::layouts::{
     Bmdl, DBgParameter, DHbmManage, DInfo, DProfile2b9, DRemoconMng, DRemoconMngDConnect, DSaveMng,
-    DfukidashiInfo, GXRenderModeObj, LytMaterial,
+    DfukidashiInfo, DfukidashiManager, GXRenderModeObj, LytMaterial,
 };
 use crate::game::stage::*;
 
@@ -579,8 +579,8 @@ pub unsafe fn fn_800b35b0(text: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// May start an actor through `0x801571A0`, or rewrite `+0x36C`/`+0x37C` of
-/// the matching scene record.
+/// May start an actor through `0x801571A0`, or rewrite `+0x224`/`+0x234` of
+/// the matching bubble record.
 ///
 /// # Safety
 /// The scene pointer and the actor-status base must be readable; `slot` and
@@ -594,8 +594,11 @@ pub unsafe fn fn_800b3600(slot: i32, kind: i32) {
         return;
     }
     let scene = read_u32(W62_SCENE_OBJECT) as usize;
-    // One 0x23C-byte speech bubble slot per player.
-    let slot_info = |i: usize| DfukidashiInfo::at(scene + i * 0x23C);
+    // One speech bubble record per player.
+    let slot_info = |i: usize| {
+        let infos = DfukidashiManager::at(scene).infos_addr() as usize;
+        DfukidashiInfo::at(infos + i * DfukidashiInfo::SIZE)
+    };
     if read_u8(W62_ACTOR_KIND_TABLE + kind as usize) != 0 {
         // observed: four active-slot records, one per scene record.
         if slot_info(0).active() != 0 && kind == slot_info(0).kind() {
@@ -629,8 +632,8 @@ pub unsafe fn fn_800b3600(slot: i32, kind: i32) {
     if kind != record.kind() {
         return;
     }
-    record.set_unk_36c(record.unk_370());
-    record.set_unk_37c(0);
+    record.set_unk_224(record.unk_228());
+    record.set_unk_234(0);
 }
 
 // ---------------------------------------------------------------------------

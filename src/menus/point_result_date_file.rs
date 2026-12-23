@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DPointResultDateFile};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dOtehonClear_c` screen in place.
@@ -40,10 +42,11 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dOtehonClear_c` table and vtable family.
 pub unsafe fn fn_80636900(actor: usize) -> usize {
+    let point_result_date_file = DPointResultDateFile::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_F470));
-    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + DPointResultDateFile::OFFSET_VPTR, crate::platform::rel(0x807D_F470));
+    abi_call1!(0x800C_8950, actor + DPointResultDateFile::OFFSET_LAYOUT);
     // unknown: 0x802DC9A0 builds a fixed array of four 0x128-byte elements.
     abi_call5!(
         0x802D_C9A0,
@@ -53,22 +56,22 @@ pub unsafe fn fn_80636900(actor: usize) -> usize {
         0x128,
         4
     );
-    platform::write_u32(actor + 0x6A8, crate::platform::rel(0x807D_F4F0));
-    platform::write_u32(actor + 0x6AC, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x6B0, crate::platform::rel(0x807D_F520));
-    platform::write_u32(actor + 0x6B4, crate::platform::rel(0x807D_F538));
-    platform::write_u32(actor + 0x6B8, actor as u32);
-    platform::write_u32(actor + 0x6BC, 0);
+    platform::write_u32(point_result_date_file.state_mgr_addr() as usize, crate::platform::rel(0x807D_F4F0));
+    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_F520));
+    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_F538));
+    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x6C0,
-        actor + 0x6AC,
-        actor + 0x6B0,
+        actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x18,
+        actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x4,
+        actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_6AA0u32)
     );
-    platform::write_u8(actor + 0x8AC, 0);
-    platform::write_u32(actor + 0x6A8, crate::platform::rel(0x807D_F4C0));
+    point_result_date_file.set_unk_8ac(0);
+    platform::write_u32(point_result_date_file.state_mgr_addr() as usize, crate::platform::rel(0x807D_F4C0));
     actor
 }
 
@@ -110,37 +113,38 @@ pub unsafe fn fn_80636900(actor: usize) -> usize {
 /// high - the archive/layout/animation strings and every pane offset are
 /// literal in the export.
 pub unsafe fn fn_80636cb0(screen: usize) -> bool {
-    if platform::read_u8(screen + 0x8AC) != 0 {
+    let point_result_date_file = DPointResultDateFile::at(screen);
+    if point_result_date_file.unk_8ac() != 0 {
         return true;
     }
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807D_F400u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DPointResultDateFile::OFFSET_LAYOUT, crate::platform::rel(0x807D_F400u32), 0);
     if loaded == 0 {
         return false;
     }
     // observed: this layout keeps its vtable at +0x78 while `this` is +0x70.
-    let layout_vtable = ptr_at(screen + 0x78);
+    let layout_vtable = ptr_at(screen + DPointResultDateFile::OFFSET_LAYOUT + 0x8);
     let load_layout = ptr_at(layout_vtable + 0x14);
-    abi_call3!(load_layout, screen + 0x70, crate::platform::rel(0x807D_F42Cu32), 0);
-    abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_EB18u32), 8);
+    abi_call3!(load_layout, screen + DPointResultDateFile::OFFSET_LAYOUT, crate::platform::rel(0x807D_F42Cu32), 0);
+    abi_call3!(0x800C_8FB0, screen + DPointResultDateFile::OFFSET_LAYOUT, crate::platform::rel(0x807D_EB18u32), 8);
     abi_call4!(
         0x800C_90F0,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_ECC0u32),
         crate::platform::rel(0x807C_7D4Cu32),
         0x2D
     );
-    let handle = abi_call1!(0x8000_7220, screen + 0x70);
-    platform::write_u32(screen + 0x6E4, handle);
+    let handle = abi_call1!(0x8000_7220, screen + DPointResultDateFile::OFFSET_LAYOUT);
+    point_result_date_file.set_unk_6e4(handle);
     abi_call4!(
         0x800C_8D60,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_EDF8u32),
         screen + 0x6E8,
         9
     );
     abi_call5!(
         0x800C_8F20,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_EEB0u32),
         crate::platform::rel(0x807C_7E00u32),
         0x65,
@@ -148,7 +152,7 @@ pub unsafe fn fn_80636cb0(screen: usize) -> bool {
     );
     abi_call5!(
         0x800C_8F20,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_F050u32),
         crate::platform::rel(0x807C_7E20u32),
         0x67,
@@ -156,21 +160,21 @@ pub unsafe fn fn_80636cb0(screen: usize) -> bool {
     );
     abi_call4!(
         0x800C_8EB0,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_F210u32),
         screen + 0x70C,
         0x18
     );
     abi_call4!(
         0x800C_8E40,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_F370u32),
         screen + 0x76C,
         0x10
     );
     abi_call4!(
         0x800C_8DD0,
-        screen + 0x70,
+        screen + DPointResultDateFile::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_F3F0u32),
         screen + 0x7AC,
         4
@@ -408,7 +412,7 @@ pub unsafe fn fn_80636ab0(this: usize, free: i32) -> usize {
 pub unsafe fn fn_80638000(this: usize) {
     // observed: 0x807DF638 holds this address.
     for slot in 0..4u32 {
-        abi_call3!(0x800C_93D0, this + 0x70, slot + 12, 0);
+        abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 12, 0);
     }
 }
 
@@ -439,9 +443,9 @@ pub unsafe fn fn_80638000(this: usize) {
 /// `0x800C9610` is inferred from its `(handle, tag)` shape.
 pub unsafe fn fn_80638050(this: usize) {
     // observed: 0x807DF62C holds this address.
-    let state = abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFFu32);
+    let state = abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, 0xFFFF_FFFFu32);
     if state == 0 {
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6B60));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6B60));
     }
 }
 
@@ -476,6 +480,7 @@ pub unsafe fn fn_80638050(this: usize) {
 /// slot adds to `idle` only on the frame its `+0x7E6` latch flips, while an
 /// inactive slot adds on every frame, so the two contributions are not symmetric.
 pub unsafe fn fn_80638120(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     let allocator = platform::read_u32(0x8042_A468) as usize;
     let block = vmethod1(allocator, 0x20, 0x900);
 
@@ -492,7 +497,7 @@ pub unsafe fn fn_80638120(this: usize) {
             if platform::read_u8(b + 0x7E6) == 0 {
                 platform::write_u8(b + 0x7E6, 1);
                 let index = platform::read_u32(b + 0x7E0) + 25;
-                abi_call3!(0x800C_92F0, this + 0x70, index, 0);
+                abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, index, 0);
             }
             if platform::read_u32(b + 0x7CC) != 0 {
                 busy = true;
@@ -502,16 +507,16 @@ pub unsafe fn fn_80638120(this: usize) {
         if busy {
             abi_call3!(0x8019_53A0, platform::read_u32(0x8042_A488), 150, 1);
         }
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6BE0));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6BE0));
         return;
     }
 
-    let delay = platform::read_i32(this + 0x8C0);
+    let delay = point_result_date_file.unk_8c0() as i32;
     if delay != 0 {
-        platform::write_i32(this + 0x8C0, delay - 1);
+        point_result_date_file.set_unk_8c0((delay - 1) as u32);
         return;
     }
-    platform::write_i32(this + 0x8C0, 0);
+    point_result_date_file.set_unk_8c0((0) as u32);
 
     let mut idle = 0i32;
     for i in 0..4 {
@@ -527,7 +532,7 @@ pub unsafe fn fn_80638120(this: usize) {
             pending -= 1;
         } else if platform::read_u8(b + 0x7E6) == 0 {
             platform::write_u8(b + 0x7E6, 1);
-            abi_call3!(0x800C_92F0, this + 0x70, channel + 25, 0);
+            abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel + 25, 0);
             idle += 1;
         }
         platform::write_i32(b + 0x7C8, pending);
@@ -549,7 +554,7 @@ pub unsafe fn fn_80638120(this: usize) {
     if any != 0 {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 151, 1);
     }
-    vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6BE0));
+    vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6BE0));
 }
 
 /// Reorders the four `0x3C`-byte player records at `+0x7BC` into controller
@@ -665,7 +670,8 @@ pub unsafe fn fn_80637380(this: usize, key: u32) -> u32 {
 /// export's `7`/`8` ambiguity) and one transform word is left uninitialised by
 /// the original body.
 pub unsafe fn fn_80637910(this: usize) {
-    let slot = platform::read_u32(this + 0x8D0) as usize;
+    let point_result_date_file = DPointResultDateFile::at(this);
+    let slot = point_result_date_file.unk_8d0() as usize;
     let lane = this + slot * 0x3C;
     if platform::read_u32(lane + 0x7DC) != 0 {
         return;
@@ -679,21 +685,21 @@ pub unsafe fn fn_80637910(this: usize) {
     };
     let record = platform::read_u32(this + index * 4 + 0x6E8) as usize;
     let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
-    transform[0] = platform::read_u32(record + 0x90);
-    transform[1] = platform::read_u32(record + 0xA0);
+    transform[0] = LytPane::at(record as usize).glb_mtx_03().to_bits();
+    transform[1] = LytPane::at(record as usize).glb_mtx_13().to_bits();
     transform[2] = platform::read_u32(crate::platform::rel(0x807C_7EB8));
-    transform[4] = platform::read_u32(record + 0x84);
-    transform[5] = platform::read_u32(record + 0x88);
-    transform[6] = platform::read_u32(record + 0x8C);
-    transform[7] = platform::read_u32(record + 0x90);
-    transform[8] = platform::read_u32(record + 0x94);
-    transform[9] = platform::read_u32(record + 0x98);
-    transform[10] = platform::read_u32(record + 0x9C);
-    transform[11] = platform::read_u32(record + 0xA0);
-    transform[12] = platform::read_u32(record + 0xA4);
-    transform[13] = platform::read_u32(record + 0xA8);
-    transform[14] = platform::read_u32(record + 0xAC);
-    transform[15] = platform::read_u32(record + 0xB0);
+    transform[4] = LytPane::at(record as usize).glb_mtx_00().to_bits();
+    transform[5] = LytPane::at(record as usize).glb_mtx_01().to_bits();
+    transform[6] = LytPane::at(record as usize).glb_mtx_02().to_bits();
+    transform[7] = LytPane::at(record as usize).glb_mtx_03().to_bits();
+    transform[8] = LytPane::at(record as usize).glb_mtx_10().to_bits();
+    transform[9] = LytPane::at(record as usize).glb_mtx_11().to_bits();
+    transform[10] = LytPane::at(record as usize).glb_mtx_12().to_bits();
+    transform[11] = LytPane::at(record as usize).glb_mtx_13().to_bits();
+    transform[12] = LytPane::at(record as usize).glb_mtx_20().to_bits();
+    transform[13] = LytPane::at(record as usize).glb_mtx_21().to_bits();
+    transform[14] = LytPane::at(record as usize).glb_mtx_22().to_bits();
+    transform[15] = LytPane::at(record as usize).glb_mtx_23().to_bits();
     abi_call2!(0x800B_37E0, transform.as_mut_ptr() as u32, 0);
     abi_call5!(
         0x8016_C890,
@@ -756,11 +762,11 @@ pub unsafe fn fn_80638960(this: usize) {
 
         // observed: the export loads the unchanged `+0x2C`/`+0x34` words into
         // locals and stores them back after the clamp; only `+0x30` can change.
-        let before = platform::read_u32(panel + 0x2C);
-        let after = platform::read_u32(panel + 0x34);
+        let before = LytPane::at(panel as usize).translate().x().to_bits();
+        let after = LytPane::at(panel as usize).translate().z().to_bits();
         let bound = platform::read_f32(record + 0x7E8);
         let offset = platform::read_f32(record + 0x7EC);
-        let mut value = platform::read_f32(panel + 0x30) + offset;
+        let mut value = LytPane::at(panel as usize).translate().y() + offset;
 
         // observed: `0.0 <= offset` uses `> bound`, the negative arm uses
         // `< bound`; both pin `+0x30` to the bound and zero the offset.
@@ -774,9 +780,9 @@ pub unsafe fn fn_80638960(this: usize) {
             value = bound;
         }
 
-        platform::write_u32(panel + 0x2C, before);
-        platform::write_f32(panel + 0x30, value);
-        platform::write_u32(panel + 0x34, after);
+        LytPane::at(panel as usize).translate().set_x(f32::from_bits(before));
+        LytPane::at(panel as usize).translate().set_y(value);
+        LytPane::at(panel as usize).translate().set_z(f32::from_bits(after));
     }
 
     // observed: each guard is `fctiwz` + `cmpi`, i.e. the truncation of the
@@ -786,7 +792,7 @@ pub unsafe fn fn_80638960(this: usize) {
             return;
         }
     }
-    vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6D60));
+    vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6D60));
 }
 
 /// Spawns the `Wm_2d_result` effect for every lane record that is not occupied.
@@ -821,9 +827,10 @@ pub unsafe fn fn_80638960(this: usize) {
 /// `0x807C7EB8` (= `0.0f`) fill are literal; the tag clamp is the raw
 /// `nor`/`srawi` pair, which yields `2` for tag `2` and `3` otherwise.
 pub unsafe fn fn_806377a0(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     // observed: 0x807C7EB8 is 0.0f, the shared "no extra offset" word.
     let zero = platform::read_u32(crate::platform::rel(0x807C_7EB8));
-    if platform::read_u8(this + 0x8B1) == 0 {
+    if point_result_date_file.unk_8b1() == 0 {
         return;
     }
     for lane in 0..4usize {
@@ -905,6 +912,7 @@ pub unsafe fn fn_806377a0(this: usize) {
 /// `table[lane]` from `0x80354E60`; (b) the `+0x14` slot is written only when a
 /// player exists, so it is deliberately not cleared in the zero branch.
 pub unsafe fn fn_80637d20(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     let base = platform::read_u32(0x8042_9FB0) as usize; // main.dol pointer
     let empty = platform::read_f32(crate::platform::rel(0x807C_7EB8)); // 0.0
 
@@ -951,16 +959,16 @@ pub unsafe fn fn_80637d20(this: usize) {
 
     abi_call1!(crate::platform::rel(0x8063_7A40), this);
     for index in 0x21..=0x2C {
-        abi_call3!(0x800C_93D0, this + 0x70, index, 0);
+        abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, index, 0);
     }
     abi_call1!(crate::platform::rel(0x8063_7050), this);
     abi_call1!(crate::platform::rel(0x8063_7310), this);
     abi_call2!(crate::platform::rel(0x8063_7610), this, 1);
 
-    platform::write_u8(this + 0x8AE, 0);
-    platform::write_u8(this + 0x8AD, 1);
-    platform::write_u8(this + 0x8B0, 0);
-    vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6AE0));
+    point_result_date_file.set_unk_8ae(0);
+    point_result_date_file.set_unk_8ad(1);
+    point_result_date_file.set_unk_8b0(0);
+    vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6AE0));
 }
 
 /// Advances the four per-panel score counters and cues the count-up sound.
@@ -1006,8 +1014,9 @@ pub unsafe fn fn_80637d20(this: usize) {
 /// `0x802DCD70` thunk forwards the incoming `r3` unchanged, which the brief
 /// establishes for `0x802DCD40..0x802DCD74`.
 pub unsafe fn fn_80639000(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     // observed: 0x800C9610 queries the NW4R layout animation; -1 means "any".
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) != 0 {
+    if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
 
@@ -1069,8 +1078,8 @@ pub unsafe fn fn_80639000(this: usize) {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), cue, 1);
     }
 
-    platform::write_u8(this + 0x8AF, 0);
-    vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6E60));
+    point_result_date_file.set_unk_8af(0);
+    vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6E60));
 }
 
 /// Sorts one record of the four-entry `+0x7BC` table one pass toward the front.
@@ -1252,9 +1261,9 @@ pub unsafe fn fn_80637310(this: usize) {
 /// sibling `0x80602B70`.
 pub unsafe fn fn_80637cb0(this: usize) {
     for index in 0..4usize {
-        abi_call3!(0x800C_93D0, this + 0x70, index as u32, 0);
+        abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, index as u32, 0);
         let pane = platform::read_u32(this + 0x76C + index * 4) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
     }
 }
 
@@ -1294,7 +1303,7 @@ pub unsafe fn fn_80638720(this: usize) {
         if platform::read_u8(record + 0x7E4) != 0 && platform::read_u8(record + 0x7E5) != 0 {
             abi_call3!(
                 0x800C_92F0,
-                this + 0x70,
+                this + DPointResultDateFile::OFFSET_LAYOUT,
                 platform::read_u32(record + 0x7E0) + 8,
                 0
             );
@@ -1337,11 +1346,11 @@ pub unsafe fn fn_80638720(this: usize) {
 /// `0x8063A000`.
 pub unsafe fn fn_806387a0(this: usize) {
     for index in 0..4u32 {
-        if abi_call2!(0x800C_9610, this + 0x70, index + 8) != 0 {
+        if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, index + 8) != 0 {
             return;
         }
     }
-    vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6D20));
+    vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6D20));
 }
 
 /// Copies one ranking record's flag bits onto the three result panes.
@@ -1383,8 +1392,8 @@ pub unsafe fn fn_806373c0(this: usize, slot: i32) {
     for (bit, table) in tables.iter().enumerate() {
         let pane_index = platform::read_i32(table + panel * 4) as usize;
         let pane = platform::read_u32(this + pane_index * 4 + 0x76C) as usize;
-        let state = (platform::read_u8(pane + 0xBB) & 0xFE) | ((bits >> bit) & 1);
-        platform::write_u8(pane + 0xBB, state);
+        let state = (LytPane::at(pane as usize).flags_bb() & 0xFE) | ((bits >> bit) & 1);
+        LytPane::at(pane as usize).set_flags_bb(state);
     }
 }
 
@@ -1414,13 +1423,14 @@ pub unsafe fn fn_806373c0(this: usize, slot: i32) {
 /// are the `+0x04` word of records 0..3 (`0x7C0 + n*0x3C`). The comparisons are
 /// signed `i32`: the raw instruction is `cmp` (`0x7C002000`), not `cmpl`.
 pub unsafe fn fn_80637560(this: usize) -> u32 {
+    let point_result_date_file = DPointResultDateFile::at(this);
     let key = |offset: usize| platform::read_u32(this + offset) as i32;
-    if platform::read_u8(this + 0x899) != 0 {
+    if point_result_date_file.unk_899() != 0 {
         let ordered = key(0x7FC) <= key(0x7C0) && key(0x838) <= key(0x7FC) && key(0x874) <= key(0x838);
         return ordered as u32;
     }
-    if platform::read_u8(this + 0x85D) == 0 {
-        let ordered = platform::read_u8(this + 0x821) != 0 && key(0x7FC) <= key(0x7C0);
+    if point_result_date_file.unk_85d() == 0 {
+        let ordered = point_result_date_file.unk_821() != 0 && key(0x7FC) <= key(0x7C0);
         return ordered as u32;
     }
     let ordered = key(0x7FC) <= key(0x7C0) && key(0x838) <= key(0x7FC);
@@ -1455,7 +1465,8 @@ pub unsafe fn fn_80637560(this: usize) -> u32 {
 /// constants are literal, and the single reload/add/store at `0x80637778` is the
 /// only write to `+0x8D4`.
 pub unsafe fn fn_806376e0(this: usize) {
-    let step = platform::read_i32(this + 0x8D4);
+    let point_result_date_file = DPointResultDateFile::at(this);
+    let step = point_result_date_file.unk_8d4() as i32;
     let cue = match step {
         0 => Some(0x9Bu32),
         1 => Some(0x9C),
@@ -1466,7 +1477,7 @@ pub unsafe fn fn_806376e0(this: usize) {
     if let Some(cue) = cue {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), cue, 1);
     }
-    platform::write_u32(this + 0x8D4, step.wrapping_add(1) as u32);
+    point_result_date_file.set_unk_8d4(step.wrapping_add(1) as u32);
 }
 
 /// Advances the four-player start countdown once the pane animation is idle.
@@ -1502,20 +1513,21 @@ pub unsafe fn fn_806376e0(this: usize) {
 /// `0x21..0x2C` word array), the loop bound is the raw `cmpli ...,12`, and the
 /// `cmpi ...,3` + `bc 12,1` pair matches Ghidra's `count < 4`.
 pub unsafe fn fn_806385a0(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     for index in 0..12usize {
         let pane = platform::read_u32(crate::platform::rel(0x807C_7EF0) + index * 4);
-        if abi_call2!(0x800C_9610, this + 0x70, pane) != 0 {
+        if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, pane) != 0 {
             return;
         }
     }
 
-    let count = platform::read_u32(this + 0x8C4) + 1;
-    platform::write_u32(this + 0x8C4, count);
+    let count = point_result_date_file.unk_8c4() + 1;
+    point_result_date_file.set_unk_8c4(count);
     if count < 4 {
-        platform::write_u32(this + 0x8C8, 0x1E);
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6C20));
+        point_result_date_file.set_unk_8c8(0x1E);
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6C20));
     } else {
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6CA0));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6CA0));
     }
 }
 
@@ -1551,15 +1563,16 @@ pub unsafe fn fn_806385a0(this: usize) {
 /// because of the `_savegpr` prologue, and the raw words never reload `r3`
 /// before the calls.
 pub unsafe fn fn_80638680(this: usize) {
-    if platform::read_u8(this + 0x8AF) == 0 {
+    let point_result_date_file = DPointResultDateFile::at(this);
+    if point_result_date_file.unk_8af() == 0 {
         return;
     }
     if abi_call1!(crate::platform::rel(0x8063_7560), this) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8063_7310u32), || fn_80637310(this));
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6D20));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6D20));
     } else {
         abi_call2!(crate::platform::rel(0x8063_7610), this, 0);
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6D60));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6D60));
     }
 }
 
@@ -1593,7 +1606,8 @@ pub unsafe fn fn_80638680(this: usize) {
 /// picking `pane` vs `pane + 4`, and the `+0x7E0`/`+0x7E5` displacements are all
 /// visible in the raw words.
 pub unsafe fn fn_80638ad0(this: usize) {
-    let reference = platform::read_u32(this + 0x7C0);
+    let point_result_date_file = DPointResultDateFile::at(this);
+    let reference = point_result_date_file.unk_7c0();
     for index in 0..4usize {
         let record = this + index * 0x3C;
         if platform::read_u8(record + 0x7E5) == 0 {
@@ -1605,7 +1619,7 @@ pub unsafe fn fn_80638ad0(this: usize) {
         } else {
             pane + 4
         };
-        abi_call3!(0x800C_92F0, this + 0x70, pane, 0);
+        abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane, 0);
     }
 }
 
@@ -1710,10 +1724,11 @@ pub unsafe fn fn_80637610(this: usize, flag: u32) {
 /// both record-byte writes are literal; the Ghidra export is instruction-faithful
 /// here, including the `+0x7C8` polarity.
 pub unsafe fn fn_80637ed0(this: usize) {
-    let pane = platform::read_u32(this + 0x6E4) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    let point_result_date_file = DPointResultDateFile::at(this);
+    let pane = point_result_date_file.unk_6e4() as usize;
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
-    let manager = platform::read_u32(this + 0x6E8);
+    let manager = point_result_date_file.unk_6e8();
     for offset in [0x6ECusize, 0x6F0, 0x6F4, 0x6F8] {
         abi_call2!(0x802A_B810, manager, platform::read_u32(this + offset));
     }
@@ -1731,10 +1746,10 @@ pub unsafe fn fn_80637ed0(this: usize) {
         );
         if platform::read_u32(record + 0x7C8) == 0 {
             platform::write_u8(record + 0x7E6, 1);
-            abi_call3!(0x800C_92F0, this + 0x70, slot + 0x19, 1);
+            abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0x19, 1);
         } else {
             platform::write_u8(record + 0x7E6, 0);
-            abi_call3!(0x800C_93D0, this + 0x70, slot + 0x19, 0);
+            abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0x19, 0);
         }
     }
 }
@@ -1770,29 +1785,30 @@ pub unsafe fn fn_80637ed0(this: usize) {
 /// `0x80826E60` descriptors and the `+0x8AF` clear are literal (the `+0x78`
 /// base register for the last two keys explains Ghidra's `0x838`/`0x899`/`0x874`).
 pub unsafe fn fn_80638b70(this: usize) {
-    if abi_call1!(0x800C_9640, this + 0x70) != 0 {
+    let point_result_date_file = DPointResultDateFile::at(this);
+    if abi_call1!(0x800C_9640, this + DPointResultDateFile::OFFSET_LAYOUT) != 0 {
         return;
     }
 
     let mut waiting = false;
-    if platform::read_u8(this + 0x7E5) != 0 && platform::read_u32(this + 0x7C0) != 0 {
+    if point_result_date_file.unk_7e5() != 0 && point_result_date_file.unk_7c0() != 0 {
         waiting = true;
     }
-    if platform::read_u8(this + 0x821) != 0 && platform::read_u32(this + 0x7FC) != 0 {
+    if point_result_date_file.unk_821() != 0 && point_result_date_file.unk_7fc() != 0 {
         waiting = true;
     }
-    if platform::read_u8(this + 0x85D) != 0 && platform::read_u32(this + 0x838) != 0 {
+    if point_result_date_file.unk_85d() != 0 && point_result_date_file.unk_838() != 0 {
         waiting = true;
     }
-    if platform::read_u8(this + 0x899) != 0 && platform::read_u32(this + 0x874) != 0 {
+    if point_result_date_file.unk_899() != 0 && point_result_date_file.unk_874() != 0 {
         waiting = true;
     }
 
     if waiting {
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6DA0));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6DA0));
     } else {
-        platform::write_u8(this + 0x8AF, 0);
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6E60));
+        point_result_date_file.set_unk_8af(0);
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6E60));
     }
 }
 
@@ -1828,25 +1844,26 @@ pub unsafe fn fn_80638b70(this: usize) {
 /// high - the four channel ids, the `0x1E` reload, the `0x3C` record stride, the
 /// `+12` channel offset and the two tail calls are literal.
 pub unsafe fn fn_80638d90(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     for pane in 0xCu32..=0xFu32 {
-        if abi_call2!(0x800C_9610, this + 0x70, pane) != 0 {
+        if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, pane) != 0 {
             return;
         }
     }
 
-    if platform::read_u32(this + 0x8D8) != 0 {
-        platform::write_u32(this + 0x8D8, platform::read_u32(this + 0x8D8) - 1);
+    if point_result_date_file.unk_8d8() != 0 {
+        point_result_date_file.set_unk_8d8(point_result_date_file.unk_8d8() - 1);
         return;
     }
 
-    platform::write_u32(this + 0x8D8, 0x1E);
-    if platform::read_u32(this + 0x8D0) == 0 {
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6DE0));
+    point_result_date_file.set_unk_8d8(0x1E);
+    if point_result_date_file.unk_8d0() == 0 {
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6DE0));
     } else {
-        let remaining = platform::read_u32(this + 0x8D0) - 1;
-        platform::write_u32(this + 0x8D0, remaining);
+        let remaining = point_result_date_file.unk_8d0() - 1;
+        point_result_date_file.set_unk_8d0(remaining);
         let slot = platform::read_u32(this + remaining as usize * 0x3C + 0x7E0);
-        abi_call3!(0x800C_92F0, this + 0x70, slot + 0xC, 0);
+        abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0xC, 0);
         crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || fn_806376e0(this));
         crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || fn_80637910(this));
     }
@@ -1885,38 +1902,33 @@ pub unsafe fn fn_80638d90(this: usize) {
 /// high - the two `0x78` blocks, the four sub-blocks, the `& 0xFE`/`| 1` pair,
 /// the `0x10` channel and the `0x9F` sound id are literal.
 pub unsafe fn fn_80638f00(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     let mut block = this;
     for _ in 0..2usize {
         let active = platform::read_u32(block + 0x7DC);
         let first_slot = platform::read_u32(block + 0x7E0) as usize;
         let first_pane = platform::read_u32(this + first_slot * 4 + 0x76C) as usize;
         if active == 0 {
-            platform::write_u32(this + 0x8B4, first_slot as u32);
-            platform::write_u8(
-                first_pane + 0xBB,
-                (platform::read_u8(first_pane + 0xBB) & 0xFE) | 1,
-            );
+            point_result_date_file.set_unk_8b4(first_slot as u32);
+            LytPane::at(first_pane as usize).set_flags_bb((LytPane::at(first_pane as usize).flags_bb() & 0xFE) | 1);
         } else {
-            platform::write_u8(first_pane + 0xBB, platform::read_u8(first_pane + 0xBB) & 0xFE);
+            LytPane::at(first_pane as usize).set_flags_bb(LytPane::at(first_pane as usize).flags_bb() & 0xFE);
         }
 
         let active = platform::read_u32(block + 0x818);
         let second_slot = platform::read_u32(block + 0x81C) as usize;
         let second_pane = platform::read_u32(this + second_slot * 4 + 0x76C) as usize;
         if active == 0 {
-            platform::write_u32(this + 0x8B4, second_slot as u32);
-            platform::write_u8(
-                second_pane + 0xBB,
-                (platform::read_u8(second_pane + 0xBB) & 0xFE) | 1,
-            );
+            point_result_date_file.set_unk_8b4(second_slot as u32);
+            LytPane::at(second_pane as usize).set_flags_bb((LytPane::at(second_pane as usize).flags_bb() & 0xFE) | 1);
         } else {
-            platform::write_u8(second_pane + 0xBB, platform::read_u8(second_pane + 0xBB) & 0xFE);
+            LytPane::at(second_pane as usize).set_flags_bb(LytPane::at(second_pane as usize).flags_bb() & 0xFE);
         }
 
         block += 0x78;
     }
 
-    abi_call4!(0x800C_92F0, this + 0x70, 0x10, 0, 2);
+    abi_call4!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, 0x10, 0, 2);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x9F, 1);
 }
 
@@ -2080,12 +2092,13 @@ pub unsafe fn fn_80637450(this: usize) {
 /// the `0x807C7EC0 + pane*12 + count*4` table read and both branch polarities
 /// are literal (`bc 4,1` after `cmpi 3` branches when the count exceeds `3`).
 pub unsafe fn fn_80638440(this: usize) {
-    if platform::read_i32(this + 0x8C8) != 0 {
-        platform::write_i32(this + 0x8C8, platform::read_i32(this + 0x8C8) - 1);
+    let point_result_date_file = DPointResultDateFile::at(this);
+    if (point_result_date_file.unk_8c8() as i32) != 0 {
+        point_result_date_file.set_unk_8c8(((point_result_date_file.unk_8c8() as i32) - 1) as u32);
         return;
     }
 
-    let count = platform::read_u32(this + 0x8C4);
+    let count = point_result_date_file.unk_8c4();
     let mask = 1u32.wrapping_shl(count) & 0xFF;
     for slot in 0..4usize {
         let record = this + slot * 0x3C;
@@ -2094,18 +2107,18 @@ pub unsafe fn fn_80638440(this: usize) {
         }
         platform::write_i32(record + 0x7C0, platform::read_i32(record + 0x7C0) + 10);
         let pane = platform::read_u32(record + 0x7E0);
-        abi_call3!(0x800C_92F0, this + 0x70, pane + 0x1D, 0);
+        abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0x1D, 0);
         let channel = platform::read_u32(crate::platform::rel(0x807C_7EC0) + pane as usize * 12 + count as usize * 4);
-        abi_call3!(0x800C_92F0, this + 0x70, channel, 0);
+        abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel, 0);
         crate::platform::in_frame(crate::platform::rel(0x8063_7050u32), || fn_80637050(this));
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6C60));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6C60));
         return;
     }
 
     let advanced = count + 1;
-    platform::write_u32(this + 0x8C4, advanced);
+    point_result_date_file.set_unk_8c4(advanced);
     if advanced > 3 {
-        vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6CA0));
+        vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6CA0));
     }
 }
 
@@ -2144,15 +2157,16 @@ pub unsafe fn fn_80638440(this: usize) {
 /// `index+1` message promotion, the `0x3C` stride and the `+0x1E` delay are
 /// literal; unlike the exported Ghidra body this loop does not clear `+0x7E4`.
 pub unsafe fn fn_80638c80(this: usize) {
+    let point_result_date_file = DPointResultDateFile::at(this);
     let token = call0_ret(0x800C_DC60);
-    platform::write_u32(this + 0x8D0, 0);
+    point_result_date_file.set_unk_8d0(0);
 
     let mut message = 0u32;
     for index in 0..4usize {
         let record = this + index * 0x3C;
         platform::write_u32(record + 0x7DC, message);
         if platform::read_u8(record + 0x7E5) != 0 {
-            platform::write_u32(this + 0x8D0, index as u32);
+            point_result_date_file.set_unk_8d0(index as u32);
             let pane = platform::read_u32(record + 0x7E0) as usize;
             let handles = this + pane * 4;
             abi_call5!(
@@ -2178,11 +2192,11 @@ pub unsafe fn fn_80638c80(this: usize) {
         }
     }
 
-    let page = platform::read_u32(this + 0x8D0) as usize;
+    let page = point_result_date_file.unk_8d0() as usize;
     let pane = platform::read_u32(this + page * 0x3C + 0x7E0);
-    abi_call3!(0x800C_92F0, this + 0x70, pane + 0xC, 0);
-    platform::write_u32(this + 0x8D4, 0);
-    platform::write_u32(this + 0x8D8, 0x1E);
+    abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0xC, 0);
+    point_result_date_file.set_unk_8d4(0);
+    point_result_date_file.set_unk_8d8(0x1E);
     crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || fn_806376e0(this));
     crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || fn_80637910(this));
 }
@@ -2223,7 +2237,8 @@ pub unsafe fn fn_80638c80(this: usize) {
 /// `0.0` arms are literal. `0x807C7F20`/`0x807C7F24`/`0x807C7EB8` were read out
 /// of the REL as `10.0`/`0.5`/`0.0`.
 pub unsafe fn fn_80638820(this: usize) {
-    platform::write_f32(this + 0x8DC, platform::read_f32(crate::platform::rel(0x807C_7F20))); // observed: 10.0
+    let point_result_date_file = DPointResultDateFile::at(this);
+    point_result_date_file.set_unk_8dc(platform::read_f32(crate::platform::rel(0x807C_7F20))); // observed: 10.0
 
     let bias = platform::read_f32(crate::platform::rel(0x807C_7F24)); // observed: 0.5
     for index in 0..4usize {
@@ -2239,9 +2254,9 @@ pub unsafe fn fn_80638820(this: usize) {
         let right = (bias + platform::read_f32(other_record + 0x30)) as i32;
 
         if left < right {
-            platform::write_f32(this + index * 0x3C + 0x7EC, -platform::read_f32(this + 0x8DC));
+            platform::write_f32(this + index * 0x3C + 0x7EC, -point_result_date_file.unk_8dc());
         } else if right < left {
-            platform::write_f32(this + index * 0x3C + 0x7EC, platform::read_f32(this + 0x8DC));
+            platform::write_f32(this + index * 0x3C + 0x7EC, point_result_date_file.unk_8dc());
         } else {
             platform::write_f32(
                 this + index * 0x3C + 0x7EC,

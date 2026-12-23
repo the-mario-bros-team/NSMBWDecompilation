@@ -1,11 +1,29 @@
-//! `daWmJugem_c`: 5 functions.
+//! `daWmJugem_c`: the Lakitu cloud actor (`jugem` and `cloud` models), 5
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80790840`] (it loads the models). The fields are typed by the
+//! [`DaWmJugem`] view of guest memory (`layouts/worldmap/daWmJugem_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DaWmJugem, FBase};
+
+/// `"jugem"`
+const STR_JUGEM: usize = 0x8081_AD70;
+/// `"g3d/jugem.brres"`
+const STR_G3D_JUGEM_BRRES: usize = 0x8081_AD60;
+/// `"cloud"`
+const STR_CLOUD: usize = 0x8081_AD78;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_AD80;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_AD90;
 
 
 /// Builds the cloud-platform actor's animation rig in caller-provided storage.
@@ -40,20 +58,20 @@ use crate::game::bases::*;
 /// site, and the role of `+0x7FC` is unknown.
 pub unsafe fn fn_80790470(object: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, object);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, object);
     platform::write_u32(object + 0x60, 0x8031_BF68);
     // unknown: 0x800F6F40 initialises the +0x184 sub-object.
     abi_call1!(0x800F_6F40, object + 0x184);
     platform::write_u32(object + 0x60, crate::platform::rel(0x8081_ADB0));
     // unknown: 0x80069020 initialises the +0x6E8 animation holder.
-    abi_call1!(0x8006_9020, object + 0x6E8);
+    abi_call1!(D_HEAP_ALLOCATOR_CT, object + 0x6E8);
     // unknown: 0x802DC9A0 builds one 0x38-byte element at +0x704.
-    abi_call5!(0x802D_C9A0, object + 0x704, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
+    abi_call5!(CONSTRUCT_ARRAY, object + 0x704, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     // unknown: 0x80169CD0 initialises the +0x73C pane holder.
-    abi_call1!(0x8016_9CD0, object + 0x73C);
+    abi_call1!(MDL_CT, object + 0x73C);
     // unknown: 0x80169CD0 initialises the +0x77C pane holder.
-    abi_call1!(0x80169CD0, object + 0x77C);
-    abi_call5!(0x802D_C9A0, object + 0x7BC, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
+    abi_call1!(MDL_CT, object + 0x77C);
+    abi_call5!(CONSTRUCT_ARRAY, object + 0x7BC, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     // unknown: 0x807CFE38 is copied verbatim; float or handle not provable.
     platform::write_u32(object + 0x7FC, platform::read_u32(crate::platform::rel(0x807C_FE38)));
     object
@@ -89,8 +107,9 @@ pub unsafe fn fn_80790470(object: usize) -> usize {
 /// medium - the guard, the four receivers and the slot are literal; the value
 /// returned by `0x8016A5D0` and the meaning of `+0x6FC` are inferred.
 pub unsafe fn fn_807907b0(this: usize) -> u32 {
+    let jugem = DaWmJugem::at(this);
     let marker = call0_ret(0x8016_A5D0);
-    if platform::read_u32(this + 0x6FC) != marker {
+    if jugem.unk_6fc() != marker {
         vmethod0(this + 0x704, 0x10);
         vmethod0(this + 0x73C, 0x10);
         vmethod0(this + 0x7BC, 0x10);
@@ -123,7 +142,7 @@ pub unsafe fn fn_807907b0(this: usize) -> u32 {
 /// `+0x738`, `+0x73C`, `+0x77C`, `+0x7BC`, `+0x7F0` and the model at `+0x00`.
 ///
 /// # Safety
-/// `this` must be a constructed actor, the resource manager at `0x8042A038`
+/// `this` must be a constructed actor, the resource manager at `G_RES_MNG`
 /// must be up and the two string-table entries must be readable.
 ///
 /// # Confidence
@@ -131,23 +150,24 @@ pub unsafe fn fn_807907b0(this: usize) -> u32 {
 /// the callees are unnamed NW4R helpers whose argument order follows the other
 /// loaders in this file.
 pub unsafe fn fn_80790840(this: usize) {
+    let jugem = DaWmJugem::at(this);
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         this + 0x6E8,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let mut archive = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_AD70u32), // observed: "jugem"
-        crate::platform::rel(0x8081_AD60u32)  // observed: "g3d/jugem.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_JUGEM),
+        crate::platform::rel(STR_G3D_JUGEM_BRRES)
     )]);
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, crate::platform::rel(0x8081_AD70u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, crate::platform::rel(STR_JUGEM)));
     abi_call6!(
-        0x8016_9D90,
+        MDL_CREATE,
         this + 0x73C,
         (model.as_mut_ptr() as *mut u32) as u32,
         this + 0x6E8,
@@ -155,9 +175,9 @@ pub unsafe fn fn_80790840(this: usize) {
         1,
         0
     );
-    let mut cloud = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, crate::platform::rel(0x8081_AD78u32)));
+    let mut cloud = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, crate::platform::rel(STR_CLOUD)));
     abi_call6!(
-        0x8016_9D90,
+        MDL_CREATE,
         this + 0x77C,
         (cloud.as_mut_ptr() as *mut u32) as u32,
         this + 0x6E8,
@@ -166,42 +186,42 @@ pub unsafe fn fn_80790840(this: usize) {
         0
     );
     let mut wait = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         archive.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(0x8081_AD48)) // observed: "cs_wait"
+        platform::read_u32(crate::platform::rel(0x8081_AD48))
     ));
     let mut pair = crate::platform::GuestLocal::new( [*model, *wait]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         this + 0x704,
         (pair.as_mut_ptr().add(0) as *mut u32) as u32,
         (wait.as_mut_ptr() as *mut u32) as u32,
         this + 0x6E8,
         0
     );
-    platform::write_u8(this + 0x738, 0);
+    jugem.set_unk_738(0);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FE40)),
         (this + 0x704) as u32,
     );
     let mut cloud_wait = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         archive.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(0x8081_AD58)) // observed: "cloud_wait"
+        platform::read_u32(crate::platform::rel(0x8081_AD58))
     ));
     let mut cloud_pair = crate::platform::GuestLocal::new( [*cloud, *cloud_wait]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         this + 0x7BC,
         (cloud_pair.as_mut_ptr().add(0) as *mut u32) as u32,
         (cloud_wait.as_mut_ptr() as *mut u32) as u32,
         this + 0x6E8,
         0
     );
-    platform::write_u8(this + 0x7F0, 0);
+    jugem.set_unk_7f0(0);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FE40)),
         (this + 0x7BC) as u32,
     );
@@ -209,13 +229,13 @@ pub unsafe fn fn_80790840(this: usize) {
     vmethod1(this + 0x77C, 0x18, (this + 0x7BC) as u32);
     abi_call1!(0x800F_2A30, this + 0x73C);
     abi_call1!(0x800F_2A30, this + 0x77C);
-    abi_call1!(0x8006_90E0, this + 0x6E8);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, this + 0x6E8);
     abi_call5!(
         0x800F_6710,
         this,
-        crate::platform::rel(0x8081_AD80u32), // observed: "character_SV"
-        crate::platform::rel(0x8081_AD90u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_AD80u32),
+        crate::platform::rel(STR_CHARACTER_SV),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
 }
@@ -245,12 +265,13 @@ pub unsafe fn fn_80790840(this: usize) {
 /// # Confidence
 /// high - the nibble mask, the table address and both calls are literal.
 pub unsafe fn fn_80790be0(this: usize) {
-    if platform::read_u32(this + 4) & 0xF == 0 {
+    let fbase = FBase::at(this);
+    if fbase.params() & 0xF == 0 {
         // unknown: 0x800F7560 binds the animation table 0x8031BEFC.
         abi_call4!(0x800F_7560, this, 0x8031_BEFC, 0xFFFF_FFFF, 1);
     }
     // unknown: 0x800F78E0 advances the bound animation.
-    abi_call1!(0x800F_78E0, this);
+    abi_call1!(D_WM_ENEMY_INIT_EXEC, this);
 }
 
 /// Resets the two animation counters to state 1.
@@ -276,7 +297,8 @@ pub unsafe fn fn_80790be0(this: usize) {
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role (animation reset) is inferred.
 pub unsafe fn fn_80790cb0(this: usize) {
+    let jugem = DaWmJugem::at(this);
     platform::call1(0x800F_84C0, this as u32);
-    platform::write_u32(this + 0x6C8, 1);
-    platform::write_u32(this + 0x6CC, 1);
+    jugem.set_unk_6c8(1);
+    jugem.set_unk_6cc(1);
 }

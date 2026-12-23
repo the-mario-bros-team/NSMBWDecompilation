@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftObjbgHMove};
 
 
 /// Selects the next pose from the two-word table and republishes the default
@@ -37,11 +39,11 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - both table reads, the index write and the input test are explicit.
 pub unsafe fn fn_806cd950(actor: usize) {
-    let index = platform::read_u8(actor + 0x348) & 1;
+    let index = DActor::at(actor).facing() & 1;
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
-        platform::read_u32(actor + 0x9B18),
+        DaLiftObjbgHMove::at(actor).unk_9b18(),
         platform::read_u32(actor + 0x9B04 + index as usize * 4),
         platform::read_u32(actor + 0x9B04 + ((next as usize * 4) & 4)),
     ]);
@@ -49,17 +51,17 @@ pub unsafe fn fn_806cd950(actor: usize) {
         0x800C_0260,
         actor + 0x9B00,
         selection.as_mut_ptr() as u32,
-        actor + 0x9B10
+        actor + DaLiftObjbgHMove::OFFSET_UNK_9B10
     ) != 0
     {
-        platform::write_u8(actor + 0x348, (next & 1) as u8);
+        DActor::at(actor).set_facing((next & 1) as u8);
     }
-    if platform::read_u32(actor + 0x9B30) != 0 {
+    if DaLiftObjbgHMove::at(actor).unk_9b30() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
-        if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+        if (input_a & DaLiftObjbgHMove::at(actor).unk_35c()) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D3D0));
         }
@@ -248,59 +250,9 @@ pub unsafe fn fn_806cdce0(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806cde00` at `0x806CDE00` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cde00_FUN_806cde00.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806cde00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806cde30` at `0x806CDE30` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cde30_FUN_806cde30.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -357,9 +309,9 @@ pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
 /// high - the probe inputs and the nonzero normalisation are explicit.
 pub unsafe fn fn_806cd760(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x9B10),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x() + DaLiftObjbgHMove::at(actor).unk_9b10(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut extents = crate::platform::GuestLocal::new( [
         platform::read_f32(crate::platform::rel(0x807C_B374)),
@@ -374,7 +326,7 @@ pub unsafe fn fn_806cd760(actor: usize) -> u32 {
         position.as_mut_ptr() as u32,
         actor + 0x9AF0,
         extents.as_mut_ptr() as u32,
-        platform::read_u8(actor + 0x349)
+        DActor::at(actor).unk_349()
     );
     if hit != 0 {
         1

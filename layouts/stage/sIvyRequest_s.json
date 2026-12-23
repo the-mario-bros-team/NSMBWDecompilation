@@ -1,0 +1,21 @@
+{
+  "name": "sIvyRequest_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "kind",
+      "evidence": "byte 0..3 copied into a free sIvyRecord_s by fn_80741010"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "prev_kind",
+      "evidence": "byte compared with kind in fn_80741010"
+    }
+  ]
+}

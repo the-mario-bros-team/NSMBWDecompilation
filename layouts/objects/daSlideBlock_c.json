@@ -1,0 +1,223 @@
+{
+  "name": "daSlideBlock_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 356,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_164"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_168"
+    },
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_16c"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_170"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_80737f30 stores the return value of loader 0x800DF180 at actor+0x3EC, then passes that word to 0x8023_9E30 and 0x8023_A270"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "clip_handle",
+      "note": "fn_80737f30 writes the 0x8023_A270 result to actor+0x430 and reads it back as the clip_slot argument to 0x8016_7800"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "i32",
+      "name": "landing_latch",
+      "note": "fn_80738f00 and fn_807394b0 queue sound 0x26F only while the word is 0 and then set it to 1; fn_80739300 clears it to 0"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "f32",
+      "name": "half_extent_x",
+      "note": "fn_80738ff0, fn_80739300 and fn_807382f0 take 0.5 times this word; fn_80738580 and fn_80738690 build the x extents of the collision records from it"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "half_extent_y",
+      "note": "fn_80738ff0, fn_80739300 and fn_80739880 take 0.5 times this word (fn_80739880 as the fall speed); fn_80738580 and fn_80738690 build the y extents from it"
+    },
+    {
+      "offset": 1132,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_record_a",
+      "note": "fn_80738580 and fn_80738690 write its kind word 0x81 or 1 and its extents, then pass its address to 0x8006_D090"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_470"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_474"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_478"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_record_b",
+      "note": "fn_80738580 and fn_80738690 write its kind word and extents, then pass its address to 0x8006_D090"
+    },
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1156,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_484"
+    },
+    {
+      "offset": 1160,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_488"
+    },
+    {
+      "offset": 1164,
+      "size": 4,
+      "type": "u32",
+      "name": "collision_record_c",
+      "note": "fn_80738580 and fn_80738690 write its kind word and extents, then pass its address to 0x8006_D090"
+    },
+    {
+      "offset": 1168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_490"
+    },
+    {
+      "offset": 1172,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_494"
+    },
+    {
+      "offset": 1176,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_498"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "i32",
+      "name": "release_frames",
+      "note": "fn_80739880 sets it to 0x3C; fn_80739950 decrements it each frame and calls 0x80064D10 when it goes negative"
+    },
+    {
+      "offset": 1184,
+      "size": 4,
+      "type": "f32",
+      "name": "release_step_x",
+      "note": "fn_80739880 stores scale.x / 60; fn_80739950 subtracts it from scale.x each frame"
+    },
+    {
+      "offset": 1188,
+      "size": 4,
+      "type": "f32",
+      "name": "release_step_y",
+      "note": "fn_80739880 stores scale.y / 60; fn_80739950 subtracts it from scale.y each frame"
+    },
+    {
+      "offset": 1192,
+      "size": 4,
+      "type": "f32",
+      "name": "release_step_z",
+      "note": "fn_80739880 stores scale.z / 60; fn_80739950 subtracts it from scale.z each frame"
+    },
+    {
+      "offset": 1208,
+      "size": 4,
+      "type": "u32",
+      "name": "occupant_list_head",
+      "note": "fn_80738d40 starts its walk from the word at actor+0x4B8 and follows node+0x6C links, reading the occupant at node+4"
+    },
+    {
+      "offset": 1216,
+      "size": 4,
+      "type": "u32",
+      "name": "child_list_head",
+      "note": "fn_80738db0 starts its walk from the word at this+0x4C0 and steps with 0x80075230(node, this+0x4AC)"
+    },
+    {
+      "offset": 1252,
+      "size": 4,
+      "type": "u32",
+      "name": "player_object",
+      "note": "fn_807383f0 stores its player argument at actor+0x4E4"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "restart_flags",
+      "note": "fn_80738950, fn_80738a40 and fn_80738b30 restart the clip when the word & 0xE is non-zero and neither clip 0x80831028 nor 0x808310E8 is playing"
+    },
+    {
+      "offset": 1418,
+      "size": 1,
+      "type": "u8",
+      "name": "layer_copy",
+      "note": "fn_807382f0 writes the actor layer accessor result into the byte at this+0x58A"
+    },
+    {
+      "offset": 1424,
+      "size": 4,
+      "type": "u32",
+      "name": "interface_bits",
+      "note": "fn_807395b0 and fn_80739880 clear bit 2 and pass the address to 0x800B_8250 and 0x800B_82D0; fn_80738050 releases it through 0x800B_8110"
+    }
+  ]
+}

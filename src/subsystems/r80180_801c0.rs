@@ -2466,7 +2466,10 @@ pub unsafe fn fn_80198fc0(
 
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
     let handle = read_u32(manager as usize + 0x100);
-    let low = platform::call2(0x8027_5760, handle, id) & 0x0F;
+    let low = match platform::call2(0x8027_5760, handle, id) & 0x0F {
+        0 => 2,
+        nibble => nibble,
+    };
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
     let handle = read_u32(manager as usize + 0x100);
     let high = platform::call2(0x8027_5760, handle, id) & 0xF0;

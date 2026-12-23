@@ -6,6 +6,33 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnJumpPuku, JumpPukuContact, JumpPukuEvent, JumpPukuGrid, JumpPukuReference, JumpPukuShared};
+
+/// daEnJumpPuku_c Swim state record (states.txt).
+const STATE_SWIM: usize = 0x80B7_42C8;
+/// daEnJumpPuku_c JumpWait state record (states.txt).
+const STATE_JUMP_WAIT: usize = 0x80B7_4308;
+/// daEnJumpPuku_c JumpReary state record (states.txt).
+const STATE_JUMP_REARY: usize = 0x80B7_4348;
+/// daEnJumpPuku_c Jump state record (states.txt).
+const STATE_JUMP: usize = 0x80B7_4388;
+/// Module data at `0x80B2_EEE0`.
+const DATA_80B2EEE0: usize = 0x80B2_EEE0;
+/// Module data at `0x80B5_16E4`.
+const STR_80B516E4: usize = 0x80B5_16E4;
+/// Module data at `0x80B5_1708`.
+const STR_80B51708: usize = 0x80B5_1708;
+/// Module data at `0x80B5_16F4`.
+const STR_80B516F4: usize = 0x80B5_16F4;
+/// Module data at `0x80B5_1714`.
+const STR_80B51714: usize = 0x80B5_1714;
+/// Module data at `0x80B2_EEB0`.
+const DATA_80B2EEB0: usize = 0x80B2_EEB0;
+/// Module data at `0x80B2_EF18`.
+const DATA_80B2EF18: usize = 0x80B2_EF18;
+/// Module data at `0x80B2_EEB4`.
+const DATA_80B2EEB4: usize = 0x80B2_EEB4;
 
 
 /// Per-frame wrapper that runs the base update and re-enters the `Swim` arm.
@@ -30,8 +57,8 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the two calls and the `mode 0` argument are explicit.
 pub unsafe fn fn_80a990f0(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
     platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
 }
 
@@ -63,11 +90,13 @@ pub unsafe fn fn_80a990f0(actor: usize) {
 /// high - both height arms, the turn condition and the timer branch are
 /// explicit; the `2^52` idiom is modelled as the signed side value.
 pub unsafe fn fn_80a991f0(actor: usize) {
-    call1(FN_8006CD90, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let puku = DaEnJumpPuku::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let grid = platform::read_u32(DAT_80429DD0) as usize;
-    let ground = read_f32(grid + 0x8FEC4);
+    let grid_obj = JumpPukuGrid::at(grid as usize);
+    let ground = grid_obj.ground_height();
     let mut terminal = read_f32(crate::platform::rel(DAT_80B2EF6C));
     if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
         terminal = ground - read_f32(crate::platform::rel(DAT_80B2EF40));
@@ -87,7 +116,7 @@ pub unsafe fn fn_80a991f0(actor: usize) {
         let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
         let mut out = crate::platform::GuestLocal::new( [0i16; 1]);
         out[0] = call2_f64_f64(
-            FN_801611C0,
+            C_M_ATAN2S,
             -(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64),
             (crate::game::layouts::DBaseActor::at(actor as usize).speed().x() * sign) as f64,
         ) as u16 as i16;
@@ -101,18 +130,18 @@ pub unsafe fn fn_80a991f0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((out[0] as u16) as i16);
     }
 
-    crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_5fe((1) as i16);
-    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_5f8() != 0 {
-        crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_5f8(crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_5f8() - 1);
+    crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_scale_mode((1) as i16);
+    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).state_timer() != 0 {
+        crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_state_timer(crate::game::layouts::DaEnJumpPuku::at(actor as usize).state_timer() - 1);
     }
-    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_5f8() == 0 {
+    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).state_timer() == 0 {
         switch_state(actor, crate::platform::rel(STATE_80B74308));
     }
 
-    let holder_vtable = crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_544() as usize;
+    let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        puku.holder_addr(),
     );
 }
 
@@ -140,8 +169,9 @@ pub unsafe fn fn_80a991f0(actor: usize) {
 /// # Confidence
 /// high - the state test, the pitch equality and both angle calls are explicit.
 pub unsafe fn fn_80a99460(actor: usize) {
-    call1(FN_8006CE70, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let puku = DaEnJumpPuku::at(actor);
+    call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     if platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 1)) == 0 {
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() == crate::game::layouts::DBaseActor::at(actor as usize).fall_speed_limit() {
@@ -153,7 +183,7 @@ pub unsafe fn fn_80a99460(actor: usize) {
         let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
         let mut out = crate::platform::GuestLocal::new( [0i16; 1]);
         out[0] = call2_f64_f64(
-            FN_801611C0,
+            C_M_ATAN2S,
             -(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64),
             (crate::game::layouts::DBaseActor::at(actor as usize).speed().x() * sign) as f64,
         ) as u16 as i16;
@@ -166,10 +196,10 @@ pub unsafe fn fn_80a99460(actor: usize) {
         );
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((out[0] as u16) as i16);
 
-        let holder_vtable = crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_544() as usize;
+        let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
         call1(
             platform::read_u32(holder_vtable + 0x1C) as usize,
-            (actor + 0x544) as u32,
+            puku.holder_addr(),
         );
     }
 }
@@ -198,13 +228,13 @@ pub unsafe fn fn_80a99460(actor: usize) {
 /// # Confidence
 /// high - the constant `7.0`, the mask and the timer branch are explicit.
 pub unsafe fn fn_80a99580(actor: usize) {
-    call1(FN_8006CD40, actor as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     // observed: the 2^52 idiom computes the signed table value -1 or +1.
     let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
     let angle = call2_f64_f64(
-        FN_801611C0,
+        C_M_ATAN2S,
         read_f32(crate::platform::rel(DAT_80B2EF8C)) as f64,
         (crate::game::layouts::DBaseActor::at(actor as usize).speed().x() * sign) as f64,
     ) as u16 as i16;
@@ -219,10 +249,10 @@ pub unsafe fn fn_80a99580(actor: usize) {
     );
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((out[0] as u16) as i16);
 
-    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_5f8() != 0 {
-        crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_5f8(crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_5f8() - 1);
+    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).state_timer() != 0 {
+        crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_state_timer(crate::game::layouts::DaEnJumpPuku::at(actor as usize).state_timer() - 1);
     }
-    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_5f8() == 0 {
+    if crate::game::layouts::DaEnJumpPuku::at(actor as usize).state_timer() == 0 {
         switch_state(actor, crate::platform::rel(STATE_80B74388));
     }
 }
@@ -253,14 +283,15 @@ pub unsafe fn fn_80a99580(actor: usize) {
 /// # Confidence
 /// high - all three arms and the one-shot sound latch are explicit.
 pub unsafe fn fn_80a996d0(actor: usize) {
-    call1(FN_8006CD40, actor as u32);
-    call1(FN_8006CE70, actor as u32);
+    let puku = DaEnJumpPuku::at(actor);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+    call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     // observed: the 2^52 idiom computes the signed table value -1 or +1.
     let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
     let angle = call2_f64_f64(
-        FN_801611C0,
+        C_M_ATAN2S,
         -(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64),
         (crate::game::layouts::DBaseActor::at(actor as usize).speed().x() * sign) as f64,
     ) as u16 as i16;
@@ -276,34 +307,35 @@ pub unsafe fn fn_80a996d0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((out[0] as u16) as i16);
 
     let grid = platform::read_u32(DAT_80429DD0) as usize;
-    let ground = read_f32(grid + 0x8FEC4);
+    let grid_obj = JumpPukuGrid::at(grid as usize);
+    let ground = grid_obj.ground_height();
     if read_f32(crate::platform::rel(DAT_80B2EEB4)) <= crate::game::layouts::DBaseActor::at(actor as usize).speed().y() {
         if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
-            && crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_601() == 0
+            && crate::game::layouts::DaEnJumpPuku::at(actor as usize).landing_sound_armed() == 0
         {
             let sound = platform::read_u32(DAT_80429D5C);
             let input = crate::platform::GuestLocal::new( [
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
-                platform::read_u32(grid + 0x8FEC4),
+                grid_obj.ground_height().to_bits(),
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits(),
             ]);
             let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
             call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 point.as_mut_ptr() as u32,
                 input.as_ptr() as u32,
             );
-            call4(FN_80197F00, sound, 0x1DB, point.as_ptr() as u32, 0);
-            crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_601(1);
+            call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x1DB, point.as_ptr() as u32, 0);
+            crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_landing_sound_armed(1);
         }
     } else {
         platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
     }
 
-    let holder_vtable = crate::game::layouts::DaEnJumpPuku::at(actor as usize).unk_544() as usize;
+    let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        puku.holder_addr(),
     );
 }
 
@@ -338,18 +370,20 @@ pub unsafe fn fn_80a996d0(actor: usize) {
 /// medium - every branch and store is explicit, but the accessor call prints
 /// no argument and the child's receiver is inferred from the method shape.
 pub unsafe fn fn_80a99a10(actor: usize) {
-    let child = call1(FN_80162D00, crate::game::layouts::DActor::at(actor as usize).unk_368()) as usize;
-    let child_vtable = platform::read_u32(child + 0x60) as usize;
+    let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, crate::game::layouts::DActor::at(actor as usize).unk_368()) as usize;
+    let child_body = DBaseActor::at(child as usize);
+    let child_vtable = platform::read_u32(child + VPTR) as usize;
     // inferred: the accessor is a method of `child`; Ghidra prints no argument.
     let name = call1(platform::read_u32(child_vtable + 0x6C) as usize, child as u32) as usize;
     crate::game::layouts::DActor::at(actor as usize).set_owner_player((platform::read_u8(name)) as i8);
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let grid = platform::read_u32(DAT_80429DD0) as usize;
-    let ground = read_f32(grid + 0x8FEC4);
+    let grid_obj = JumpPukuGrid::at(grid as usize);
+    let ground = grid_obj.ground_height();
     if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
         let base = read_f32(crate::platform::rel(DAT_80B2EFA8) + side * 4);
-        let speed = base + read_f32(child + 0xE8);
+        let speed = base + child_body.speed().x();
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB0))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB4))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
@@ -358,7 +392,7 @@ pub unsafe fn fn_80a99a10(actor: usize) {
         }
     } else {
         let base = read_f32(crate::platform::rel(DAT_80B2EFB0) + side * 4);
-        let child_speed = read_f32(child + 0xE8);
+        let child_speed = child_body.speed().x();
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB4))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB4))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(base + child_speed);
@@ -407,7 +441,7 @@ pub unsafe fn fn_80a99360(this: usize) {
 
     let height = fn_80a98dc0() as f32;
     let mut scale = read_f32(crate::platform::rel(0x80B2_EF18));
-    if crate::game::layouts::DaEnJumpPuku::at(this as usize).unk_5fe() == 1 {
+    if crate::game::layouts::DaEnJumpPuku::at(this as usize).scale_mode() == 1 {
         if height.abs() < read_f32(crate::platform::rel(0x80B2_EF78)) {
             scale = read_f32(crate::platform::rel(0x80B2_EEB0));
         }
@@ -449,7 +483,7 @@ pub unsafe fn fn_80a99360(this: usize) {
 pub unsafe fn register_jump_puku_states() {
     register_state(
         crate::platform::rel(0x80B7_42B8),
-        crate::platform::rel(0x80B7_42C8),
+        crate::platform::rel(STATE_SWIM),
         crate::platform::rel(0x80B5_1AD8), // s__daEnJumpPuku_c__StateID_Swim_ + 1
         crate::platform::rel(0x80B5_1C1C),
         crate::platform::rel(0x80B5_19B8),
@@ -458,7 +492,7 @@ pub unsafe fn register_jump_puku_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_42F8),
-        crate::platform::rel(0x80B7_4308),
+        crate::platform::rel(STATE_JUMP_WAIT),
         crate::platform::rel(0x80B5_1AF8), // StateID_JumpWait
         crate::platform::rel(0x80B5_1C1C),
         crate::platform::rel(0x80B5_19DC),
@@ -467,7 +501,7 @@ pub unsafe fn register_jump_puku_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_4338),
-        crate::platform::rel(0x80B7_4348),
+        crate::platform::rel(STATE_JUMP_REARY),
         crate::platform::rel(0x80B5_1B1C), // StateID_JumpRear
         crate::platform::rel(0x80B5_1C1C),
         crate::platform::rel(0x80B5_1A00),
@@ -476,7 +510,7 @@ pub unsafe fn register_jump_puku_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_4378),
-        crate::platform::rel(0x80B7_4388),
+        crate::platform::rel(STATE_JUMP),
         crate::platform::rel(0x80B5_1B40), // StateID_Jump
         crate::platform::rel(0x80B5_1C1C),
         crate::platform::rel(0x80B5_1A24),
@@ -549,24 +583,25 @@ pub unsafe fn register_jump_puku_states() {
 /// high - the allocation, all six vtable stores and every constructor call are
 /// explicit.
 pub unsafe fn fn_80a98250() -> usize {
-    let object = call1(FN_801628C0, 0x608) as usize;
+    let object = call1(F_BASE_NW, 0x608) as usize;
+    let object_puku = DaEnJumpPuku::at(object as usize);
     if object != 0 {
         // inferred: the base constructor takes the receiver in r3; Ghidra
         // prints it without arguments, like every other constructor here.
-        call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(VT_80B51720) as u32);
-        call1(FN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(FN_80169CD0, (object + 0x544) as u32);
-        call1(FN_80168D10, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
-        platform::write_u32(object + 0x5BC, 0);
-        platform::write_u32(object + 0x5C0, 0x8032_95D8);
-        platform::write_u32(object + 0x5C4, 0);
-        platform::write_u32(object + 0x5C8, 0);
-        call1(FN_8016A5E0, (object + 0x5CC) as u32);
-        platform::write_u32(object + 0x5C0, 0x8032_9548);
-        platform::write_u32(object + 0x5E8, 0);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + VPTR, crate::platform::rel(VT_80B51720) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, object_puku.model_loader_addr());
+        object_puku.set_brres(0);
+        call1(MDL_CT, object_puku.holder_addr());
+        call1(FANM_CT, object_puku.anim_holder_addr());
+        platform::write_u32(object_puku.anim_holder_addr() as usize, crate::platform::rel(DAT_80B330E0) as u32);
+        object_puku.set_anim_part(0);
+        platform::write_u32(object_puku.part_holder_addr() as usize, 0x8032_95D8);
+        object_puku.set_unk_5c4(0);
+        object_puku.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, object_puku.unk_5cc_addr());
+        platform::write_u32(object_puku.part_holder_addr() as usize, 0x8032_9548);
+        object_puku.set_unk_5e8(0);
     }
     object
 }
@@ -597,12 +632,12 @@ pub unsafe fn fn_80a98250() -> usize {
 /// high - the single virtual call, the mode write and the return value are
 /// explicit.
 pub unsafe fn fn_80a98420(actor: usize) -> u32 {
-    let vtable = platform::read_u32(actor + 0x394) as usize;
+    let vtable = platform::read_u32(actor + STATE_MGR) as usize;
     call1(
         platform::read_u32(vtable + 0x10) as usize,
-        (actor + 0x394) as u32,
+        (actor + STATE_MGR) as u32,
     );
-    call2(FN_80064F50, actor as u32, 0);
+    call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 0);
     1
 }
 
@@ -633,23 +668,25 @@ pub unsafe fn fn_80a98420(actor: usize) -> u32 {
 /// # Confidence
 /// high - the seven stores, the side index and the vtable call are explicit.
 pub unsafe fn fn_80a98780(actor: usize, other: usize) {
-    let side = platform::read_u8(actor + 0x348);
+    let act = DActor::at(actor);
+    let en = DEn::at(actor);
+    let side = act.facing();
     let first = platform::read_u32(DAT_8042C1B0 + side as usize * 4);
-    let class_vtable = platform::read_u32(other + 0x60) as usize;
+    let class_vtable = platform::read_u32(other + VPTR) as usize;
     let class_name =
         call1(platform::read_u32(class_vtable + 0x6C) as usize, other as u32) as usize;
     let class_byte = platform::read_u8(class_name);
 
-    platform::write_u8(actor + 0x432, 1);
-    platform::write_u32(actor + 0x414, first);
-    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(DAT_80B2EEC4)));
-    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(DAT_80B2EEC8)));
-    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(DAT_80B2EECC)));
-    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(DAT_80B2EED0)));
-    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(DAT_80B2EED4)));
-    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(DAT_80B2EED8)));
-    platform::write_u8(actor + 0x430, side);
-    platform::write_u8(actor + 0x431, class_byte);
+    en.set_death_pending(1);
+    en.set_death_speed_x(f32::from_bits(first));
+    en.set_death_speed_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEC4))));
+    en.set_death_fall_limit(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEC8))));
+    en.set_death_accel(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EECC))));
+    en.set_death_state(platform::read_u32(crate::platform::rel(DAT_80B2EED0)));
+    en.set_death_unk_428(platform::read_u32(crate::platform::rel(DAT_80B2EED4)));
+    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(DAT_80B2EED8)));
+    en.set_death_variant(side);
+    en.set_death_killer_slot(class_byte);
 }
 
 /// Returns the actor's height above the stage ground.
@@ -676,8 +713,10 @@ pub unsafe fn fn_80a98780(actor: usize, other: usize) {
 /// high - the two pointer dereferences and the subtraction are explicit.
 pub unsafe fn fn_80a98dc0() -> f64 {
     let reference = platform::read_u32(DAT_80429E00) as usize;
+    let ref_view = JumpPukuReference::at(reference as usize);
     let grid = platform::read_u32(DAT_80429DD0) as usize;
-    (read_f32(reference + 0x38) - read_f32(grid + 0x8FEA8)) as f64
+    let grid_obj = JumpPukuGrid::at(grid as usize);
+    (ref_view.ground_origin() - grid_obj.ground_surface()) as f64
 }
 
 /// Fills a hit record from four world-space floats and a class byte.
@@ -713,16 +752,18 @@ pub unsafe fn fn_80a98df0(
     actor: usize,
     class_byte: u8,
 ) {
-    platform::write_u8(actor + 0x432, 1);
-    write_f32(actor + 0x414, first as f32);
-    write_f32(actor + 0x418, second as f32);
-    write_f32(actor + 0x41C, third as f32);
-    write_f32(actor + 0x420, fourth as f32);
-    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(DAT_80B2EF30)));
-    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(DAT_80B2EF34)));
-    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(DAT_80B2EF38)));
-    platform::write_u8(actor + 0x430, platform::read_u8(actor + 0x348));
-    platform::write_u8(actor + 0x431, class_byte);
+    let act = DActor::at(actor);
+    let en = DEn::at(actor);
+    en.set_death_pending(1);
+    en.set_death_speed_x(first as f32);
+    en.set_death_speed_y(second as f32);
+    en.set_death_fall_limit(third as f32);
+    en.set_death_accel(fourth as f32);
+    en.set_death_state(platform::read_u32(crate::platform::rel(DAT_80B2EF30)));
+    en.set_death_unk_428(platform::read_u32(crate::platform::rel(DAT_80B2EF34)));
+    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(DAT_80B2EF38)));
+    en.set_death_variant(act.facing());
+    en.set_death_killer_slot(class_byte);
 }
 
 /// Enters one of the two pukupuku ride/air states.
@@ -757,40 +798,42 @@ pub unsafe fn fn_80a98df0(
 /// # Confidence
 /// high - both states, the table index and the sound vector are explicit.
 pub unsafe fn fn_80a98ea0(actor: usize, mode: i32) -> u32 {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let puku = DaEnJumpPuku::at(actor);
     let grid = platform::read_u32(DAT_80429DD0) as usize;
-    let ground = read_f32(grid + 0x8FEC4);
-    if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + read_f32(actor + 0xB0) {
+    let grid_obj = JumpPukuGrid::at(grid as usize);
+    let ground = grid_obj.ground_height();
+    if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + body.pos().y() {
         return 0;
     }
 
     if mode == 0 {
-        if platform::read_i32(actor + 0x5F0) == 0 {
-            let side = platform::read_u8(actor + 0x348) as usize;
-            let row = platform::read_u16(actor + 0x5FC) as usize;
-            platform::write_u32(
-                actor + 0xE8,
-                platform::read_u32(crate::platform::rel(DAT_80B2EE90) + side * 4 + row * 8),
-            );
+        if puku.use_shared_speed() == 0 {
+            let side = act.facing() as usize;
+            let row = puku.table_row() as usize;
+            body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EE90) + side * 4 + row * 8)));
         } else {
             let holder = platform::read_u32(DAT_8042A100) as usize;
-            platform::write_u32(actor + 0xE8, platform::read_u32(holder + 0x8C0));
+            let shared = JumpPukuShared::at(holder as usize);
+            body.speed().set_x(f32::from_bits(shared.shared_speed()));
         }
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2EF44)));
+        body.speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EF44))));
         switch_state(actor, crate::platform::rel(STATE_80B742C8));
 
         let sound = platform::read_u32(DAT_80429D5C);
         let input = crate::platform::GuestLocal::new( [
-            platform::read_u32(actor + 0xAC),
-            platform::read_u32(grid + 0x8FEC4),
-            platform::read_u32(actor + 0xB4),
+            body.pos().x().to_bits(),
+            grid_obj.ground_height().to_bits(),
+            body.pos().z().to_bits(),
         ]);
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             point.as_mut_ptr() as u32,
             input.as_ptr() as u32,
         );
-        call4(FN_80197F00, sound, 0x1DC, point.as_ptr() as u32, 0);
+        call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x1DC, point.as_ptr() as u32, 0);
     } else {
         switch_state(actor, crate::platform::rel(STATE_80B74348));
     }
@@ -825,16 +868,17 @@ pub unsafe fn fn_80a98ea0(actor: usize, mode: i32) -> u32 {
 /// high - the null guard, the four releases and the conditional free are
 /// explicit.
 pub unsafe fn fn_80a99d30(actor: usize, free: i32) -> usize {
+    let puku = DaEnJumpPuku::at(actor);
     if actor != 0 {
-        call2(FN_80166A70, (actor + 0x5C0) as u32, 0xFFFF_FFFF);
-        if actor + 0x584 != 0 {
-            call2(FN_80168D80, (actor + 0x584) as u32, 0);
+        call2(ANM_TEX_PAT_DT, puku.part_holder_addr(), 0xFFFF_FFFF);
+        if puku.anim_holder_addr() as usize != 0 {
+            call2(FANM_DT, puku.anim_holder_addr(), 0);
         }
-        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(MDL_DT, puku.holder_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, puku.model_loader_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
         if free > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
@@ -867,9 +911,9 @@ pub unsafe fn fn_80a99d30(actor: usize, free: i32) -> usize {
 /// high - identical to [`fn_80a959a0`].
 pub unsafe fn fn_80a9a430(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(FN_8015F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(FN_802B9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node
@@ -902,9 +946,9 @@ pub unsafe fn fn_80a9a430(node: usize, count: i32) -> usize {
 /// high - identical to [`fn_80a9a430`].
 pub unsafe fn fn_80a9a490(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(FN_8015F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(FN_802B9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node
@@ -1012,7 +1056,7 @@ pub unsafe fn fn_80a9a510() -> u32 {
 pub unsafe fn fn_80a9a600(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
@@ -1051,15 +1095,15 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
 /// compare result.
 pub unsafe fn fn_80a9a6e0(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, suffix as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
         suffix = colon + 1;
     }
 
     let vtable = platform::read_u32(object) as usize;
     let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let own_colon = call2(FN_802E1C40, own_name as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+    let own_colon = call2(STRRCHR, own_name as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, suffix as u32) == 0
 }
 
 /// Builds the damage-flash record of a `pukupuku` hit.
@@ -1100,15 +1144,16 @@ pub unsafe fn fn_80a9a6e0(object: usize, name: usize) -> bool {
 /// medium - every call and index is literal; the three arguments are the
 /// incoming `r3`/`r4`/`r5` and the two float constants' width is inferred.
 pub unsafe fn fn_80a98950(actor: usize, contact: usize, event: usize) -> u32 {
-    let attacker = platform::read_u32(event + 4) as usize;
+    let contact_rec = JumpPukuContact::at(contact);
+    let ev = JumpPukuEvent::at(event);
+    let attacker = ev.attacker() as usize;
 
-    let vtable = platform::read_u32(attacker + 0x60) as usize;
-    let name = call1(platform::read_u32(vtable + 0x6C) as usize, attacker as u32) as usize;
+    let name = call1(vmethod(attacker, VPTR, 0x6C), attacker as u32) as usize;
     let class = platform::read_u8(name) as i8 as u32;
-    let variant = call1(W118_FN_8009F5F0, attacker as u32);
+    let variant = call1(D_EN_COMBO_CALC_PL_FUMI_CNT, attacker as u32);
 
     call6_f64x2(
-        W118_FN_800E20A0,
+        D_SCORE_MNG_SCORE_SET,
         read_f32(DAT_8042CC88) as f64,
         read_f32(DAT_8042CC8C) as f64,
         platform::read_u32(DAT_8042A050),
@@ -1118,20 +1163,20 @@ pub unsafe fn fn_80a98950(actor: usize, contact: usize, event: usize) -> u32 {
     );
 
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_u32(contact + 0x90),
-        platform::read_u32(contact + 0x94),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2EEE0)),
+        contact_rec.point_x(),
+        contact_rec.point_y(),
+        platform::read_u32(crate::platform::rel(DATA_80B2EEE0)),
     ]);
     call5(
-        W118_FN_8008F9F0,
-        crate::platform::rel(W118_STR_80B516E4) as u32,
+        D_EF_CREATE_EFFECT_CHANGE,
+        crate::platform::rel(STR_80B516E4) as u32,
         0,
         point.as_mut_ptr() as u32,
         0,
         0,
     );
 
-    crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_600(1);
+    crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_hit_latch(1);
     platform::in_frame(crate::platform::rel(0x80A9_8780u32), || fn_80a98780(actor, attacker));
     1
 }
@@ -1168,121 +1213,122 @@ pub unsafe fn fn_80a98950(actor: usize, contact: usize, event: usize) -> u32 {
 /// medium - the asset strings, ids, blends and every call are literal; the
 /// export passes adjacent stack slots whose width is not printed.
 pub unsafe fn fn_80a98c10(actor: usize) {
+    let puku = DaEnJumpPuku::at(actor);
     call5(
-        W118_FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        puku.model_loader_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
         0x20,
     );
     let resource = call3(
-        W118_FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W118_STR_80B51708) as u32,
-        crate::platform::rel(W118_STR_80B516F4) as u32,
+        crate::platform::rel(STR_80B51708) as u32,
+        crate::platform::rel(STR_80B516F4) as u32,
     );
-    platform::write_u32(actor + 0x540, resource);
+    puku.set_brres(resource);
 
     let model = call2(
-        W118_FN_80239E30,
+        RES_FILE_GET_RES_MDL,
         (actor + 0x540) as u32,
-        crate::platform::rel(W118_STR_80B51708) as u32,
+        crate::platform::rel(STR_80B51708) as u32,
     );
     let mut model_word = crate::platform::GuestLocal::new( [model]);
     call6(
-        W118_FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        puku.holder_addr(),
         model_word.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        puku.model_loader_addr(),
         0x23,
         1,
         0,
     );
-    call1(W118_FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, puku.holder_addr());
 
     let clip = call2(
-        W118_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x540) as u32,
-        crate::platform::rel(W118_STR_80B51714) as u32,
+        crate::platform::rel(STR_80B51714) as u32,
     );
     // unknown: 0x801650D0 receives adjacent stack slots; the callee may read
     // more than the one word each array holds.
     let mut body_word = crate::platform::GuestLocal::new( [model]);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
     call5(
-        W118_FN_801650D0,
-        (actor + 0x584) as u32,
+        ANM_CHR_CREATE,
+        puku.anim_holder_addr(),
         body_word.as_mut_ptr() as u32,
         clip_word.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        puku.model_loader_addr(),
         0,
     );
     call4(
-        W118_FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        puku.anim_holder_addr(),
+        puku.holder_addr(),
         clip_word.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        W118_FN_80169F80,
-        read_f32(crate::platform::rel(W118_DAT_80B2EEB0)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(DATA_80B2EEB0)) as f64,
+        puku.holder_addr(),
+        puku.anim_holder_addr(),
     );
     call2_f64(
-        W118_FN_801680E0,
-        read_f32(crate::platform::rel(W118_DAT_80B2EF18)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(DATA_80B2EF18)) as f64,
+        puku.anim_holder_addr(),
     );
 
     let part = call2(
-        W118_FN_8023A200,
+        RES_FILE_GET_RES_ANM_TEX_PAT,
         (actor + 0x540) as u32,
-        crate::platform::rel(W118_STR_80B51708) as u32,
+        crate::platform::rel(STR_80B51708) as u32,
     );
-    platform::write_u32(actor + 0x5BC, part);
+    puku.set_anim_part(part);
 
     let mut model_word = crate::platform::GuestLocal::new( [model]);
     let mut part_word = crate::platform::GuestLocal::new( [part]);
     call6(
-        W118_FN_80166830,
-        (actor + 0x5C0) as u32,
+        ANM_TEX_PAT_CREATE,
+        puku.part_holder_addr(),
         model_word.as_mut_ptr() as u32,
         part_word.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        puku.model_loader_addr(),
         0,
         1,
     );
-    let mut current = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5BC)]);
+    let mut current = crate::platform::GuestLocal::new( [puku.anim_part()]);
     call5(
-        W118_FN_80166BD0,
-        (actor + 0x5C0) as u32,
-        (actor + 0x544) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        puku.part_holder_addr(),
+        puku.holder_addr(),
         current.as_mut_ptr() as u32,
         0,
         1,
     );
-    let holder_vtable = platform::read_u32(actor + 0x544) as usize;
+    let holder_vtable = platform::read_u32(puku.holder_addr() as usize) as usize;
     call2(
         platform::read_u32(holder_vtable + 0x18) as usize,
-        (actor + 0x544) as u32,
-        (actor + 0x5C0) as u32,
+        puku.holder_addr(),
+        puku.part_holder_addr(),
     );
     call3_f64(
-        W118_FN_80166EF0,
-        read_f32(crate::platform::rel(W118_DAT_80B2EEB4)) as f64,
-        (actor + 0x5C0) as u32,
+        ANM_TEX_PAT_SET_FRAME,
+        read_f32(crate::platform::rel(DATA_80B2EEB4)) as f64,
+        puku.part_holder_addr(),
         0,
     );
     call3_f64(
-        W118_FN_80166F10,
-        read_f32(crate::platform::rel(W118_DAT_80B2EEB4)) as f64,
-        (actor + 0x5C0) as u32,
+        ANM_TEX_PAT_SET_RATE,
+        read_f32(crate::platform::rel(DATA_80B2EEB4)) as f64,
+        puku.part_holder_addr(),
         0,
     );
-    call1(W118_FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, puku.model_loader_addr());
 }
 
 /// Eleventh `0x802DCBFC` state trampoline, `+0x18` adjustor.

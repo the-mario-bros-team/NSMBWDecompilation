@@ -1,0 +1,259 @@
+{
+  "name": "daAutoScroolSwich_c",
+  "base": "dEn_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_534",
+      "evidence": "address taken in auto_scrool_swich.rs (sub-object)"
+    },
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_574",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_630",
+      "evidence": "accessed as f32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_698",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_69c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1696,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a0",
+      "evidence": "address taken in auto_scrool_swich.rs (sub-object)"
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6bc",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c0",
+      "evidence": "address taken in auto_scrool_swich.rs (sub-object)"
+    },
+    {
+      "offset": 1792,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_700",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_704",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_708",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_710",
+      "evidence": "address taken in auto_scrool_swich.rs (sub-object)"
+    },
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_72c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_730",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_734",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_738",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_740",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_744",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_748",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1868,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_750",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_754",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1880,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_758",
+      "evidence": "accessed as u16 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1882,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_75a",
+      "evidence": "accessed as u16 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1884,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_75c",
+      "evidence": "accessed as u16 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_768",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_76c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_770",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_774",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_778",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    }
+  ]
+}

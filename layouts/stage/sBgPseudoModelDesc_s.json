@@ -1,0 +1,35 @@
+{
+  "name": "sBgPseudoModelDesc_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 3072,
+      "size": 4,
+      "type": "u32",
+      "name": "tile_data",
+      "evidence": "u32 pointer to the 0xFE-terminated cell run data (fn_80083fc0)"
+    },
+    {
+      "offset": 3082,
+      "size": 2,
+      "type": "u16",
+      "name": "follow_hook_id",
+      "evidence": "u16; not 0xFFFF enables the two follow-up hooks in w108_tile_emit"
+    },
+    {
+      "offset": 3084,
+      "size": 2,
+      "type": "u16",
+      "name": "cursor_x",
+      "evidence": "u16 cursor advanced and restored by fn_80083fc0"
+    },
+    {
+      "offset": 3086,
+      "size": 2,
+      "type": "u16",
+      "name": "cursor_row",
+      "evidence": "u16 row cursor incremented at the end of fn_80083fc0 runs"
+    }
+  ]
+}

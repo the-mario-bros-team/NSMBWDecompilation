@@ -1,11 +1,23 @@
-//! `daWmIbara_c`: 10 functions.
+//! `daWmIbara_c`: the World 5 bramble (`CS_W5_Ibara` model), 10 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8078f880`] (it loads the model and its clips). The fields are
+//! typed by the [`DaWmIbara`] view of guest memory
+//! (`layouts/worldmap/daWmIbara_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmIbara};
+
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_A950;
+/// `"CS_W5_Ibara"`
+const STR_CS_W5_IBARA: usize = 0x8081_A968;
 
 
 /// Constructs the course-tree node's resource, transform and interface members.
@@ -37,19 +49,20 @@ use crate::game::bases::*;
 /// high - the two `addi`-built vtable addresses decode to `0x807E3E98`,
 /// `0x803295D8` and `0x80329578`, and every store is literal.
 pub unsafe fn fn_8078f500(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_i32(this + 0x184, -1);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_ABF8));
-    abi_call1!(0x8006_9020, this + 0x188);
-    abi_call1!(0x8016_A2F0, this + 0x1A4);
-    abi_call1!(0x8016_8D10, this + 0x1B0);
-    platform::write_u32(this + 0x1EC, 0);
-    platform::write_u32(this + 0x1B0, crate::platform::rel(0x807E_3E98));
-    platform::write_u32(this + 0x1E8, 0x8032_95D8);
-    platform::write_u32(this + 0x1F0, 0);
-    abi_call1!(0x8016_A5E0, this + 0x1F4);
-    platform::write_u32(this + 0x210, 0);
-    platform::write_u32(this + 0x1E8, 0x8032_9578);
+    let ibara = DaWmIbara::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    ibara.set_unk_184(-1);
+    platform::write_u32(this + DaWmIbara::OFFSET_VPTR, crate::platform::rel(0x8081_ABF8));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, this + 0x188);
+    abi_call1!(SMDL_CT, this + 0x1A4);
+    abi_call1!(FANM_CT, this + 0x1B0);
+    ibara.set_unk_1ec(0);
+    ibara.set_unk_1b0(crate::platform::rel(0x807E_3E98));
+    ibara.set_unk_1e8(0x8032_95D8);
+    ibara.set_unk_1f0(0);
+    abi_call1!(M_ALLOCATOR_CT, this + 0x1F4);
+    ibara.set_unk_210(0);
+    ibara.set_unk_1e8(0x8032_9578);
     this
 }
 
@@ -91,7 +104,8 @@ pub unsafe fn fn_8078f500(this: usize) -> usize {
 /// medium - the bound, stride and stores are literal; the record index at
 /// `+0x214` and the marker string are named only by address.
 pub unsafe fn fn_807900b0(this: usize) {
-    let record = crate::platform::rel(0x8081_AA40) + platform::read_i32(this + 0x214) as usize * 0x44;
+    let ibara = DaWmIbara::at(this);
+    let record = crate::platform::rel(0x8081_AA40) + ibara.unk_214() as usize * 0x44;
     let mut slot = 0usize;
     while slot < 0x11 {
         let name = platform::read_u32(record + slot * 4);
@@ -139,7 +153,7 @@ pub unsafe fn fn_80790160(this: usize) {
     let mut slot = 0usize;
     while slot < 0x11 {
         if platform::read_i32(this + 0x21C + slot * 4) >= 0 {
-            abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(this + 0x21C + slot * 4));
+            abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), platform::read_u32(this + 0x21C + slot * 4));
             platform::write_u32(this + 0x21C + slot * 4, 0xFFFF_FFFF);
         }
         slot += 1;
@@ -183,8 +197,8 @@ pub unsafe fn fn_807901e0(this: usize) {
         if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8081_AB94u32)) == 0 {
             platform::write_u32(this + 0x260 + slot * 4, 0xFFFF_FFFF);
         } else {
-            let mut request = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, this + 0x1A4)]);
-            let handle = abi_call2!(0x8016_4F00, request.as_mut_ptr() as u32, name);
+            let mut request = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, this + 0x1A4)]);
+            let handle = abi_call2!(M3D_GET_NODE_ID, request.as_mut_ptr() as u32, name);
             platform::write_u32(this + 0x260 + slot * 4, handle);
         }
         slot += 1;
@@ -227,12 +241,12 @@ pub unsafe fn fn_8078fc80(_this: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let slot = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
     let player = platform::read_u32(manager + 0x54) & 0xFF;
-    let class = abi_call1!(0x800F_9840, player);
+    let class = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, player);
     let sub_type = platform::read_u32(manager + 0x60);
-    let mode = abi_call2!(0x800B_BC70, manager, slot);
+    let mode = abi_call2!(D_INFO_GET_IBARA_NOW, manager, slot);
     let mut name = crate::platform::GuestLocal::new( [0u8; 0x28]);
     abi_call3!(
-        0x800F_9370,
+        D_WM_LIB_MAKE_POINT_NAME_FROM_COURSE_NO,
         slot,
         player,
         (name.as_mut_ptr() as *mut [u8; 0x28]) as usize
@@ -241,13 +255,13 @@ pub unsafe fn fn_8078fc80(_this: usize) {
     // Classes 4/5 and class 7 each pass the mode through unchanged; the binary
     // uses two separate arms (`0x8078FCE4` and `0x8078FCF0`) with the same body.
     if class.wrapping_sub(4) <= 1 {
-        abi_call3!(0x800B_BC60, manager, slot, mode);
-        abi_call3!(0x800B_BC50, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, mode);
         return;
     }
     if class == 7 {
-        abi_call3!(0x800B_BC60, manager, slot, mode);
-        abi_call3!(0x800B_BC50, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, mode);
         return;
     }
 
@@ -256,11 +270,11 @@ pub unsafe fn fn_8078fc80(_this: usize) {
     let is_w502 = abi_call2!(0x802E_1AB4, name_ptr, crate::platform::rel(0x8081_A974u32)) == 0
         || abi_call2!(0x802E_1AB4, name_ptr, crate::platform::rel(0x8081_A97Cu32)) == 0;
     if is_w502 && sub_type == 1 {
-        abi_call3!(0x800B_BC60, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, mode);
         if mode == 1 || mode == 2 {
-            abi_call3!(0x800B_BC50, manager, slot, 3);
+            abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 3);
         } else if mode == 3 {
-            abi_call3!(0x800B_BC50, manager, slot, 1);
+            abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 1);
         }
         return;
     }
@@ -269,11 +283,11 @@ pub unsafe fn fn_8078fc80(_this: usize) {
     let is_w503 = abi_call2!(0x802E_1AB4, name_ptr, crate::platform::rel(0x8081_A984u32)) == 0
         || abi_call2!(0x802E_1AB4, name_ptr, crate::platform::rel(0x8081_A98Cu32)) == 0;
     if is_w503 && sub_type == 1 {
-        abi_call3!(0x800B_BC60, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, mode);
         if mode == 1 || mode == 2 {
-            abi_call3!(0x800B_BC50, manager, slot, 3);
+            abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 3);
         } else if mode == 3 {
-            abi_call3!(0x800B_BC50, manager, slot, 2);
+            abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 2);
         }
         return;
     }
@@ -283,17 +297,17 @@ pub unsafe fn fn_8078fc80(_this: usize) {
         if sub_type != 0 {
             return;
         }
-        abi_call3!(0x800B_BC60, manager, slot, mode);
-        abi_call3!(0x800B_BC50, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, mode);
+        abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, mode);
         return;
     }
-    abi_call3!(0x800B_BC60, manager, slot, mode);
+    abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, mode);
     if mode == 1 {
-        abi_call3!(0x800B_BC50, manager, slot, 2);
+        abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 2);
     } else if mode == 2 {
-        abi_call3!(0x800B_BC50, manager, slot, 3);
+        abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 3);
     } else if mode == 3 {
-        abi_call3!(0x800B_BC50, manager, slot, 1);
+        abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 1);
     }
 }
 
@@ -324,7 +338,7 @@ pub unsafe fn fn_8078fc80(_this: usize) {
 ///
 /// # Safety
 /// `+0x1A4`/`+0x1B0`/`+0x1E8` must expose a vtable with slot `+0x18`, the
-/// cell `0x8042A038` must hold a live archive table, and `+0x214` must be in
+/// cell `G_RES_MNG` must hold a live archive table, and `+0x214` must be in
 /// `0..5` (the body performs no range check; values above 4 read a string tail).
 ///
 /// # Confidence
@@ -332,27 +346,28 @@ pub unsafe fn fn_8078fc80(_this: usize) {
 /// `0x80069xxx`/`0x800F2Axx` helpers are thin unledgered tail calls and
 /// `0x8016A3A0`'s kind word is named by its shape, not by a symbol.
 pub unsafe fn fn_8078f880(actor: usize) {
+    let ibara = DaWmIbara::at(actor);
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         actor + 0x188,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
 
-    let archive = platform::read_u32(0x8042_A038);
-    let mut resource = crate::platform::GuestLocal::new( abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_A960u32), crate::platform::rel(0x8081_A950u32)));
-    let variant = platform::read_u32(actor + 0x214) as usize;
+    let archive = platform::read_u32(G_RES_MNG);
+    let mut resource = crate::platform::GuestLocal::new( abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(0x8081_A960u32), crate::platform::rel(STR_G3D_MODEL_BRRES)));
+    let variant = (ibara.unk_214() as u32) as usize;
     // observed: `0x8081A938` is `{0x8081A8E8, 0x8081A8F8, 0x8081A908,
     // 0x8081A918, 0x8081A928}`; variant 0 is `CS_W5_Ibara_AB`.
     let clip_name = platform::read_u32(crate::platform::rel(0x8081_A938) + variant * 4);
 
     // The model/resource name is `CS_W5_Ibara`; the factories take the address
     // of the word holding the resource pointer.
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, (resource.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x8081_A968u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, (resource.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(STR_CS_W5_IBARA)));
     abi_call6!(
-        0x8016_A3A0,
+        SMDL_CREATE,
         actor + 0x1A4,
         (model.as_mut_ptr() as *mut u32) as u32,
         actor + 0x188,
@@ -361,10 +376,10 @@ pub unsafe fn fn_8078f880(actor: usize) {
         0
     );
 
-    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, (resource.as_mut_ptr() as *mut u32) as u32, clip_name));
+    let mut clip = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, (resource.as_mut_ptr() as *mut u32) as u32, clip_name));
     let mut model_copy = crate::platform::GuestLocal::new( *model);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         actor + 0x1B0,
         (model_copy.as_mut_ptr() as *mut u32) as u32,
         (clip.as_mut_ptr() as *mut u32) as u32,
@@ -372,22 +387,22 @@ pub unsafe fn fn_8078f880(actor: usize) {
         0
     );
     vmethod1(actor + 0x1A4, 0x18, (actor + 0x1B0) as u32);
-    platform::write_u8(actor + 0x1E4, 1);
+    ibara.set_unk_1e4(1);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FD8C)),
         (actor + 0x1B0) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_FD8C)),
         (actor + 0x1B0) as u32,
     );
 
-    let mut tex = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, (resource.as_mut_ptr() as *mut u32) as u32, clip_name));
+    let mut tex = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, (resource.as_mut_ptr() as *mut u32) as u32, clip_name));
     let mut model_copy2 = crate::platform::GuestLocal::new( *model);
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         actor + 0x1E8,
         (model_copy2.as_mut_ptr() as *mut u32) as u32,
         (tex.as_mut_ptr() as *mut u32) as u32,
@@ -396,15 +411,15 @@ pub unsafe fn fn_8078f880(actor: usize) {
         1
     );
     vmethod1(actor + 0x1A4, 0x18, (actor + 0x1E8) as u32);
-    abi_call3!(0x8016_7B60, actor + 0x1E8, 1, 0);
+    abi_call3!(ANM_TEX_SRT_SET_PLAY_MODE, actor + 0x1E8, 1, 0);
     call_f32_u32x2(
-        0x8016_7B40,
+        ANM_TEX_SRT_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_FD8C)),
         (actor + 0x1E8) as u32,
         0,
     );
     call_f32_u32x2(
-        0x8016_7B20,
+        ANM_TEX_SRT_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_FD8C)),
         (actor + 0x1E8) as u32,
         0,
@@ -412,23 +427,23 @@ pub unsafe fn fn_8078f880(actor: usize) {
 
     // observed: this second `0x8023A270` call is kept by the compiler and its
     // result is discarded (`0x8078FA14`).
-    let _ = abi_call2!(0x8023_A270, (resource.as_mut_ptr() as *mut u32) as u32, clip_name);
+    let _ = abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, (resource.as_mut_ptr() as *mut u32) as u32, clip_name);
 
-    if platform::read_u8(actor + 0x218) == 0 {
-        let rate = platform::read_f32(actor + 0x1D8);
-        call_f32_u32(0x8016_80E0, 0.0, (actor + 0x1B0) as u32);
-        call_f32_u32(0x8016_8FE0, rate, (actor + 0x1B0) as u32);
-        call_f32_u32x2(0x8016_7B40, 0.0, (actor + 0x1E8) as u32, 0);
-        call_f32_u32x2(0x8016_7B20, rate, (actor + 0x1E8) as u32, 0);
+    if ibara.unk_218() == 0 {
+        let rate = ibara.unk_1d8();
+        call_f32_u32(BANM_SET_RATE, 0.0, (actor + 0x1B0) as u32);
+        call_f32_u32(FANM_SET_FRAME, rate, (actor + 0x1B0) as u32);
+        call_f32_u32x2(ANM_TEX_SRT_SET_RATE, 0.0, (actor + 0x1E8) as u32, 0);
+        call_f32_u32x2(ANM_TEX_SRT_SET_FRAME, rate, (actor + 0x1E8) as u32, 0);
     } else {
-        call_f32_u32(0x8016_80E0, 0.0, (actor + 0x1B0) as u32);
-        call_f32_u32(0x8016_8FE0, 0.0, (actor + 0x1B0) as u32);
-        call_f32_u32x2(0x8016_7B40, 0.0, (actor + 0x1E8) as u32, 0);
-        call_f32_u32x2(0x8016_7B20, 0.0, (actor + 0x1E8) as u32, 0);
+        call_f32_u32(BANM_SET_RATE, 0.0, (actor + 0x1B0) as u32);
+        call_f32_u32(FANM_SET_FRAME, 0.0, (actor + 0x1B0) as u32);
+        call_f32_u32x2(ANM_TEX_SRT_SET_RATE, 0.0, (actor + 0x1E8) as u32, 0);
+        call_f32_u32x2(ANM_TEX_SRT_SET_FRAME, 0.0, (actor + 0x1E8) as u32, 0);
     }
 
     abi_call1!(0x800F_2A10, actor + 0x1A4);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, actor + 0x188);
 }
 
 /// Maps the current pad's class pair onto the pointer mode of this object.
@@ -456,40 +471,41 @@ pub unsafe fn fn_8078f880(actor: usize) {
 /// high - the two queries, the equality gate, both ladders and the fallback
 /// writes are literal; the layout mirrors the adjacent `fn_8078fc80`.
 pub unsafe fn fn_8078ff30(this: usize) {
+    let ibara = DaWmIbara::at(this);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let slot = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
 
-    platform::write_u32(this + 0x214, 5);
+    ibara.set_unk_214((5) as i32);
     let previous = abi_call2!(0x800B_BC80, manager, slot);
-    let current = abi_call2!(0x800B_BC70, manager, slot);
+    let current = abi_call2!(D_INFO_GET_IBARA_NOW, manager, slot);
 
     if previous == current {
         match current {
-            1 => platform::write_u32(this + 0x214, 3),
-            2 => platform::write_u32(this + 0x214, 0),
-            3 => platform::write_u32(this + 0x214, 1),
+            1 => ibara.set_unk_214((3) as i32),
+            2 => ibara.set_unk_214((0) as i32),
+            3 => ibara.set_unk_214((1) as i32),
             _ => {
-                abi_call3!(0x800B_BC60, manager, slot, 1);
-                abi_call3!(0x800B_BC50, manager, slot, 2);
-                platform::write_u32(this + 0x214, 0);
+                abi_call3!(D_INFO_SET_IBARA_OLD, manager, slot, 1);
+                abi_call3!(D_INFO_SET_IBARA_NOW, manager, slot, 2);
+                ibara.set_unk_214((0) as i32);
             }
         }
-        platform::write_u8(this + 0x218, 0);
+        ibara.set_unk_218(0);
         return;
     }
 
     if previous == 1 && current == 2 {
-        platform::write_u32(this + 0x214, 0);
+        ibara.set_unk_214((0) as i32);
     } else if previous == 1 && current == 3 {
-        platform::write_u32(this + 0x214, 1);
+        ibara.set_unk_214((1) as i32);
     } else if previous == 2 && current == 3 {
-        platform::write_u32(this + 0x214, 2);
+        ibara.set_unk_214((2) as i32);
     } else if previous == 3 && current == 1 {
-        platform::write_u32(this + 0x214, 3);
+        ibara.set_unk_214((3) as i32);
     } else if previous == 3 && current == 2 {
-        platform::write_u32(this + 0x214, 4);
+        ibara.set_unk_214((4) as i32);
     }
-    platform::write_u8(this + 0x218, 1);
+    ibara.set_unk_218(1);
 }
 
 /// Rebuilds the model transform from the position and the source angles.
@@ -523,14 +539,15 @@ pub unsafe fn fn_8078ff30(this: usize) {
 /// [`fn_8075aa50`] with the animation object moved from `+0x1A8` to `+0x1A4`;
 /// the angle loads are `lha` and are copied bit-exactly into `u16` slots.
 pub unsafe fn fn_8078fad0(this: usize) {
+    let body = DBaseActor::at(this);
     // observed: f1..f3 are the position arguments and the integer r3 is the
     // matrix pointer, exactly as in fn_8075aa50.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     // observed: each local is a two-halfword slot; the C sets only element 0
@@ -538,12 +555,12 @@ pub unsafe fn fn_8078fad0(this: usize) {
     let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
-    x[0] = platform::read_u16(this + 0x100);
-    y[0] = platform::read_u16(this + 0x102);
-    z[0] = platform::read_u16(this + 0x104);
+    x[0] = body.angle().x() as u16;
+    y[0] = body.angle().y() as u16;
+    z[0] = body.angle().z() as u16;
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         x.as_mut_ptr() as u32,
         y.as_mut_ptr() as u32,
         z.as_mut_ptr() as u32
@@ -551,9 +568,9 @@ pub unsafe fn fn_8078fad0(this: usize) {
 
     // unknown: 0x8016A170 copies the matrix, 0x8016A150 installs the parent
     // matrix and 0x8016A1A0 sets draw mode 0.
-    abi_call2!(0x8016_A170, this + 0x1A4, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1A4, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1A4, 0u32);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, this + 0x1A4, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, this + 0x1A4, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, this + 0x1A4, 0u32);
 }
 
 /// Starts and finishes the actor's ride animation for mode `4` events.
@@ -592,28 +609,29 @@ pub unsafe fn fn_8078fad0(this: usize) {
 /// entered with `this` in `r3`; the wrapper recovers `r3` through the
 /// `0x802DCD68` save helper, so it is called with an explicit `abi_call1!`.
 pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
+    let demo = DWmDemoActor::at(this);
     if mode == -1 {
         return;
     }
 
     if active != 0 && mode == 4 {
         call_f32_u32x2(
-            0x8016_7B40,
+            ANM_TEX_SRT_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_FD90)),
             (this + 0x1E8) as u32,
             0,
         );
         call_f32_u32(
-            0x8016_80E0,
+            BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_FD90)),
             (this + 0x1B0) as u32,
         );
         abi_call1!(crate::platform::rel(0x8079_00B0), this);
 
-        if abi_call1!(0x8016_9020, this + 0x1B0) == 0 {
+        if abi_call1!(FANM_IS_STOP, this + 0x1B0) == 0 {
             let silence = crate::platform::GuestLocal::new( [platform::read_f32(crate::platform::rel(0x807C_FD8C)); 3]);
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x6E,
                 silence.as_ptr() as u32,
@@ -623,14 +641,14 @@ pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
     }
 
     if mode == 4 {
-        if abi_call2!(0x8016_7B50, this + 0x1E8, 0) != 0
-            && abi_call1!(0x8016_9020, this + 0x1B0) != 0
+        if abi_call2!(ANM_TEX_SRT_IS_STOP, this + 0x1E8, 0) != 0
+            && abi_call1!(FANM_IS_STOP, this + 0x1B0) != 0
         {
             crate::platform::in_frame(crate::platform::rel(0x8079_0160u32), || fn_80790160(this));
-            platform::write_u8(this + 0x139, 1);
+            demo.set_unk_139(1);
         }
     } else {
-        platform::write_u8(this + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -676,6 +694,7 @@ pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
 /// literal and match the translated sibling [`fn_807603d0`]; the only
 /// `// inferred:` item is the exact meaning of `+0x2C0`.
 pub unsafe fn fn_80790280(this: usize) {
+    let ibara = DaWmIbara::at(this);
     let collision = platform::read_u32(0x8042_A284) as usize;
 
     for index in 0..0x15usize {
@@ -693,16 +712,16 @@ pub unsafe fn fn_80790280(this: usize) {
             (this + 0x1A4) as u32,
             clip_id as u32
         );
-        platform::write_f32(this + 0x2B4, position[0]);
-        platform::write_f32(this + 0x2B8, position[1]);
-        platform::write_f32(this + 0x2BC, position[2]);
-        platform::write_f32(this + 0x2C0, platform::read_f32(crate::platform::rel(0x807C_FD94)));
+        ibara.set_unk_2b4(position[0]);
+        ibara.set_unk_2b8(position[1]);
+        ibara.set_unk_2bc(position[2]);
+        ibara.set_unk_2c0(platform::read_f32(crate::platform::rel(0x807C_FD94)));
 
-        let mut part = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, this + 0x1A4)]);
+        let mut part = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, this + 0x1A4)]);
         let clip_object =
-            abi_call2!(0x8023_B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;
+            abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;
         let overlap = abi_call2!(
-            0x800F_E040,
+            D_WM_VIEW_CLIP_CHECK_CLIP_SPHERE,
             (collision + 0x4F8) as u32,
             (this + 0x2B4) as u32
         ) != 0;

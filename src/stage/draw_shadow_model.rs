@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DDrawShadowModel};
 use crate::game::stage::*;
 
 
@@ -57,7 +58,7 @@ pub unsafe fn stage_block_resources_ready(this: usize, resource: u32, a3: u32) -
 /// # Confidence
 /// high - four calls and one store with literal offsets.
 pub unsafe fn stage_block_render_setup(this: usize) {
-    write_u32(this + 8, 0);
+    DDrawShadowModel::at(this).set_unk_8(0);
     platform::call1(0x8024_D5E0, 0x7ff);
     let owner = call0_ret(0x8016_4B10) as usize;
     let vtable = read_u32(owner) as usize;

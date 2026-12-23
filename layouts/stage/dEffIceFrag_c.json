@@ -1,0 +1,210 @@
+{
+  "name": "dEffIceFrag_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c",
+      "evidence": "accessed as f32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 72,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_48",
+      "evidence": "accessed as u16 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "address taken in eff_ice_frag.rs (sub-object)"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "address taken in eff_ice_frag.rs (sub-object)"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0",
+      "evidence": "address taken in eff_ice_frag.rs (sub-object)"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e8",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ec",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f0",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 248,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f8",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 252,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_fc",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_100",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 260,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_104",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 264,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_108",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10c",
+      "evidence": "accessed as u32 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_110",
+      "evidence": "address taken in eff_ice_frag.rs (sub-object)"
+    },
+    {
+      "offset": 276,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_114",
+      "evidence": "accessed as u16 in eff_ice_frag.rs"
+    },
+    {
+      "offset": 282,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_11a",
+      "evidence": "accessed as u16 in eff_ice_frag.rs"
+    }
+  ]
+}

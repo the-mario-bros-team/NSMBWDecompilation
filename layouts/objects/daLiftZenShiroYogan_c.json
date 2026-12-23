@@ -1,0 +1,101 @@
+{
+  "name": "daLiftZenShiroYogan_c",
+  "base": "dActorState_c",
+  "size": 1376,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "note": "fn_806e6c10 clears it and fn_806e6f00 stores the BRRES load result here before the model lookup."
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "platform_state",
+      "note": "fn_806e7080 initialises it with 0x800D77D0 and fn_806e7450 and fn_806e7010 release it; fn_806e6c10 writes a vtable word into it."
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1028,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_404"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_408"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40c"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_410"
+    },
+    {
+      "offset": 1112,
+      "size": 4,
+      "type": "f32",
+      "name": "axis_delta",
+      "note": "fn_806e6fe0 adds it to the latched scratch value to get the new axis position."
+    },
+    {
+      "offset": 1137,
+      "size": 1,
+      "type": "u8",
+      "name": "axis_select",
+      "note": "fn_806e6fb0 and fn_806e6fe0 test it to choose the x or y position component."
+    },
+    {
+      "offset": 1216,
+      "size": 4,
+      "type": "u32",
+      "name": "post_element_cb_0",
+      "note": "fn_806e7080 stores the code address 0x806E6E40 here."
+    },
+    {
+      "offset": 1220,
+      "size": 4,
+      "type": "u32",
+      "name": "post_element_cb_1",
+      "note": "fn_806e7080 stores the code address 0x806E6E70 here."
+    },
+    {
+      "offset": 1224,
+      "size": 4,
+      "type": "u32",
+      "name": "post_element_cb_2",
+      "note": "fn_806e7080 stores the code address 0x806E6EA0 here."
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "spawn_done",
+      "note": "fn_806e7080 writes 1 here after building the path element."
+    },
+    {
+      "offset": 1368,
+      "size": 4,
+      "type": "f32",
+      "name": "latched_axis_pos",
+      "note": "fn_806e6fb0 stores the current x or y position here and fn_806e6fe0 adds the delta to it."
+    }
+  ]
+}

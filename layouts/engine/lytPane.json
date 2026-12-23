@@ -12,6 +12,20 @@
       "note": "head of the child list; each link is the child pane + 4"
     },
     {
+      "offset": 44,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "translate",
+      "note": "nw4r::lyt::Pane position; the game writes screen coordinates here"
+    },
+    {
+      "offset": 68,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "scale",
+      "note": "nw4r::lyt::Pane scale factors"
+    },
+    {
       "offset": 76,
       "size": 4,
       "type": "f32",
@@ -24,6 +38,90 @@
       "type": "f32",
       "name": "height",
       "note": "pane size"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_00",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_01",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_02",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_03",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_10",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_11",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_12",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_13",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_20",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_21",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_22",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "glb_mtx_23",
+      "note": "nw4r::lyt::Pane global matrix; the game copies the pane position and scale out of it"
     },
     {
       "offset": 187,

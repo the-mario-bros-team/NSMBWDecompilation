@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLadder, FBase};
 
 
 /// Allocates `0x528` bytes and constructs the `hashigo` actor whose vtable is
@@ -102,10 +104,10 @@ pub unsafe fn fn_806c0e10(actor: usize, variant: u32) {
         crate::platform::rel(0x807F_7978u32),
         crate::platform::rel(0x807F_7960u32)
     );
-    platform::write_u32(actor + 0x3B8, resource);
+    DaLadder::at(actor).set_unk_3b8(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807C_AF5C) + variant as usize * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B8, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaLadder::OFFSET_UNK_3B8, pane);
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -214,7 +216,7 @@ pub unsafe fn fn_806c0c70(object: usize, free: i32) -> usize {
 /// high - the two literal offsets and the loop are explicit.
 pub unsafe fn fn_806c0ed0(actor: usize) -> u32 {
     let mut count = 0u32;
-    let mut node = platform::read_u32(actor + 0x40C) as usize;
+    let mut node = DaLadder::at(actor).unk_40c() as usize;
     while node != 0 {
         count += 1;
         node = platform::read_u32(node + 8) as usize;
@@ -246,7 +248,7 @@ pub unsafe fn fn_806c0ed0(actor: usize) -> u32 {
 /// high - the loop bounds and the store are literal.
 pub unsafe fn fn_806c1020(actor: usize, value: u16) {
     let mut cursor = actor + 0x4E4;
-    while cursor < actor + 0x524 {
+    while cursor < actor + DaLadder::OFFSET_UNK_524 {
         platform::write_u16(cursor, value);
         cursor += 2;
     }
@@ -323,7 +325,7 @@ pub unsafe fn fn_806c0cd0(this: usize, size: i32) -> usize {
 /// and `f1`/`f2` are both the `0.0` at `0x807CAF68`; the meaning of the
 /// `0x400`/`0x434` slots and of the `0x1E` word is `// unknown:`.
 pub unsafe fn fn_806c12f0(this: usize) {
-    let mut node = platform::read_u32(this + 0x40C) as usize;
+    let mut node = DaLadder::at(this).unk_40c() as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
         let model = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
@@ -391,11 +393,11 @@ pub unsafe fn fn_806c12f0(this: usize) {
 /// high - the cursor mask, the signed `divw` weight formula, the `& 0x1F` ring
 /// stride, the `+-0xC00` limiter and the post-tested loop are all literal.
 pub unsafe fn fn_806c1040(this: usize, value: i16) {
-    let n = platform::read_u8(this + 0x527).wrapping_add(1) & 0x1F;
-    platform::write_u8(this + 0x527, n);
+    let n = DaLadder::at(this).unk_527().wrapping_add(1) & 0x1F;
+    DaLadder::at(this).set_unk_527(n);
     platform::write_u16(this + 0x4E4 + n as usize * 2, value as u16);
 
-    let cnt = platform::read_u8(this + 0x526);
+    let cnt = DaLadder::at(this).unk_526();
     let den = cnt as i32 * cnt as i32;
     if cnt != 0 {
         let mut i: i32 = 0;
@@ -464,7 +466,7 @@ pub unsafe fn fn_806c1040(this: usize, value: i16) {
 /// and all nine argument registers of `0x800D2610` were re-read from the raw
 /// words.
 pub unsafe fn fn_806c13b0(this: usize) -> u32 {
-    let mut variant = platform::read_u32(this + 4) & 3;
+    let mut variant = FBase::at(this).params() & 3;
     if variant > 2 {
         variant = 2;
     }
@@ -472,23 +474,23 @@ pub unsafe fn fn_806c13b0(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806C_0E10u32), || fn_806c0e10(this, variant));
 
     let one = platform::read_f32(crate::platform::rel(0x807C_AF84)); // 1.0
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
+    DBaseActor::at(this).scale().set_x(one);
+    DBaseActor::at(this).scale().set_y(one);
+    DBaseActor::at(this).scale().set_z(one);
 
     abi_call1!(crate::platform::rel(0x806C_0F00), this);
-    fn_806c1020(this, platform::read_u16(this + 0x104));
+    fn_806c1020(this, DBaseActor::at(this).angle().z() as u16);
 
     // observed: 0x807CAF80 holds [8, 12, 16, 0]; only the clamped variants
     // 0..2 are reachable.
     let panes = [8u8, 12, 16, 0];
     let pane = panes[variant as usize];
 
-    platform::write_f32(this + 0x318, platform::read_f32(crate::platform::rel(0x807C_AF74))); // 512.0
-    platform::write_f32(this + 0x31C, platform::read_f32(crate::platform::rel(0x807C_AF8C))); // 256.0
-    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_AF68))); // 0.0
-    platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x807C_AF88))); // -128.0
-    platform::write_u8(this + 0x526, pane);
+    DActor::at(this).visible_size().set_x(platform::read_f32(crate::platform::rel(0x807C_AF74))); // 512.0
+    DActor::at(this).visible_size().set_y(platform::read_f32(crate::platform::rel(0x807C_AF8C))); // 256.0
+    DActor::at(this).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_AF68))); // 0.0
+    DActor::at(this).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_AF88))); // -128.0
+    DaLadder::at(this).set_unk_526(pane);
 
     // observed: r3..r10 hold the eight integer arguments and the ninth, a
     // constant zero, is the single stack argument at 0x8(r1).
@@ -552,8 +554,8 @@ pub unsafe fn fn_806c0f00(this: usize) -> f32 {
     if (biased as i16) < 0 {
         biased = step.wrapping_sub(0x400);
     }
-    let phase = (platform::read_u16(this + 0x524) as i16 as i32).wrapping_add(biased as i16 as i32);
-    platform::write_u16(this + 0x524, phase as u16);
+    let phase = (DaLadder::at(this).unk_524() as i32).wrapping_add(biased as i16 as i32);
+    DaLadder::at(this).set_unk_524((phase as u16) as i16);
 
     let mut swing = platform::read_f32(crate::platform::rel(0x807C_AF70)) * scale;
     let bias = platform::read_f32(crate::platform::rel(0x807C_AF74));
@@ -568,7 +570,7 @@ pub unsafe fn fn_806c0f00(this: usize) -> f32 {
         (phase as u16) as f32 * platform::read_f32(crate::platform::rel(0x807C_AF78)),
     );
     let value = platform::read_f32(crate::platform::rel(0x807C_AF7C)) * scale + swing * sine;
-    platform::write_u16(this + 0x104, value as i32 as u16);
+    DBaseActor::at(this).angle().set_z((value as i32 as u16) as i16);
 
     scale
 }

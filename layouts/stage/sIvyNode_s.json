@@ -1,0 +1,35 @@
+{
+  "name": "sIvyNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "actor",
+      "evidence": "fn_80740c90 reads the actor at node+4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "next",
+      "evidence": "fn_80740c90 follows node+8"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "score",
+      "evidence": "copied to the player slot score in fn_80740c90"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "rate",
+      "evidence": "copied to the slot rate and the plrInfo2 value in fn_80740c90"
+    }
+  ]
+}

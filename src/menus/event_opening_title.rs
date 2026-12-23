@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DEventOpeningTitle};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dEasyPairing_c` screen object in place.
@@ -35,27 +37,28 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dEasyPairing_c` table.
 pub unsafe fn fn_80614330(actor: usize) -> usize {
+    let event_opening_title = DEventOpeningTitle::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_5C40));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_5CC0));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_5CF0));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_5D08));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DEventOpeningTitle::OFFSET_VPTR, crate::platform::rel(0x807D_5C40));
+    abi_call1!(0x800C_8950, actor + DEventOpeningTitle::OFFSET_LAYOUT);
+    platform::write_u32(event_opening_title.state_mgr_addr() as usize, crate::platform::rel(0x807D_5CC0));
+    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_5CF0));
+    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_5D08));
+    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x18,
+        actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x4,
+        actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_3EF0u32)
     );
-    platform::write_u8(actor + 0x274, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_5C90));
-    platform::write_u8(actor + 0x276, 0);
+    event_opening_title.set_unk_274(0);
+    platform::write_u32(event_opening_title.state_mgr_addr() as usize, crate::platform::rel(0x807D_5C90));
+    event_opening_title.set_unk_276(0);
     actor
 }
 
@@ -97,18 +100,19 @@ pub unsafe fn fn_80614330(actor: usize) -> usize {
 /// # Confidence
 /// high - every string, count, table and store is literal.
 pub unsafe fn fn_80614680(screen: usize) -> bool {
-    let loaded = abi_call2!(0x800C_8CC0, screen + 0x70, crate::platform::rel(0x807D_5C00u32));
+    let event_opening_title = DEventOpeningTitle::at(screen);
+    let loaded = abi_call2!(0x800C_8CC0, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5C00u32));
     if loaded != 0 {
-        let load_layout = ptr_at(ptr_at(screen + 0x78) + 0x14);
-        abi_call3!(load_layout, screen + 0x70, crate::platform::rel(0x807D_5C20u32), 0);
-        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_5B78u32), 4);
-        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_5BA0u32), crate::platform::rel(0x807C_6AE0u32), 4);
-        let animation = abi_call1!(0x8000_7220, screen + 0x70);
-        platform::write_u32(screen + 0x244, animation);
-        abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807D_5BC0u32), screen + 0x248, 1);
+        let load_layout = ptr_at(ptr_at(screen + DEventOpeningTitle::OFFSET_LAYOUT + 0x8) + 0x14);
+        abi_call3!(load_layout, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5C20u32), 0);
+        abi_call3!(0x800C_8FB0, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5B78u32), 4);
+        abi_call4!(0x800C_90F0, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5BA0u32), crate::platform::rel(0x807C_6AE0u32), 4);
+        let animation = abi_call1!(0x8000_7220, screen + DEventOpeningTitle::OFFSET_LAYOUT);
+        event_opening_title.set_unk_244(animation);
+        abi_call4!(0x800C_8EB0, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5BC0u32), screen + 0x248, 1);
         abi_call5!(
             0x800C_8F20,
-            screen + 0x70,
+            screen + DEventOpeningTitle::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_5BD4u32),
             crate::platform::rel(0x807C_6AF0u32),
             0x3E9,
@@ -116,13 +120,13 @@ pub unsafe fn fn_80614680(screen: usize) -> bool {
         );
         abi_call5!(
             0x800C_8F20,
-            screen + 0x70,
+            screen + DEventOpeningTitle::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_5BE4u32),
             crate::platform::rel(0x807C_6AF4u32),
             0x32,
             1
         );
-        abi_call4!(0x800C_8D60, screen + 0x70, crate::platform::rel(0x807D_5BFCu32), screen + 0x24C, 1);
+        abi_call4!(0x800C_8D60, screen + DEventOpeningTitle::OFFSET_LAYOUT, crate::platform::rel(0x807D_5BFCu32), screen + 0x24C, 1);
     }
     loaded != 0
 }
@@ -152,16 +156,17 @@ pub unsafe fn fn_80614680(screen: usize) -> bool {
 /// # Confidence
 /// high - the call order and every animation index are literal.
 pub unsafe fn fn_80614a30(screen: usize) {
-    platform::write_u8(screen + 0x275, 1);
-    let pane = platform::read_u32(screen + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) | 1);
-    abi_call3!(0x800C_93D0, screen + 0x70, 3, 0);
-    abi_call1!(0x800C_9560, screen + 0x70);
+    let event_opening_title = DEventOpeningTitle::at(screen);
+    event_opening_title.set_unk_275(1);
+    let pane = event_opening_title.unk_244() as usize;
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() | 1);
+    abi_call3!(0x800C_93D0, screen + DEventOpeningTitle::OFFSET_LAYOUT, 3, 0);
+    abi_call1!(0x800C_9560, screen + DEventOpeningTitle::OFFSET_LAYOUT);
     // observed: vtable word is at +0x78 while `this` is +0x70.
-    let stop = ptr_at(ptr_at(screen + 0x78) + 0x10);
-    abi_call1!(stop, screen + 0x70);
-    abi_call3!(0x800C_93D0, screen + 0x70, 1, 0);
-    abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
+    let stop = ptr_at(ptr_at(screen + DEventOpeningTitle::OFFSET_LAYOUT + 0x8) + 0x10);
+    abi_call1!(stop, screen + DEventOpeningTitle::OFFSET_LAYOUT);
+    abi_call3!(0x800C_93D0, screen + DEventOpeningTitle::OFFSET_LAYOUT, 1, 0);
+    abi_call3!(0x800C_92F0, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0, 0);
 }
 
 /// Advances the title screen when its layout is idle.
@@ -186,8 +191,8 @@ pub unsafe fn fn_80614a30(screen: usize) {
 /// # Confidence
 /// high - the guard, slot and descriptor are literal.
 pub unsafe fn fn_80614ac0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3F70));
+    if abi_call2!(0x800C_9610, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DEventOpeningTitle::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3F70));
     }
 }
 
@@ -213,8 +218,8 @@ pub unsafe fn fn_80614ac0(screen: usize) {
 /// # Confidence
 /// high - identical shape to [`fn_80614ac0`] with another descriptor.
 pub unsafe fn fn_80614b40(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3FB0));
+    if abi_call2!(0x800C_9610, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DEventOpeningTitle::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3FB0));
     }
 }
 
@@ -246,7 +251,7 @@ pub unsafe fn fn_80614bc0(screen: usize) {
     if platform::read_u16(0x8042_8730) == 0x2EE {
         let view = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(view, 0x20, 0x7F1F) != 0 {
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3FF0));
+            vmethod1(screen + DEventOpeningTitle::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3FF0));
         }
     }
 }
@@ -275,10 +280,11 @@ pub unsafe fn fn_80614bc0(screen: usize) {
 /// # Confidence
 /// high - the cue, flags, animation index and call are literal.
 pub unsafe fn fn_80614c50(screen: usize) {
-    platform::write_u8(screen + 0x276, 1);
+    let event_opening_title = DEventOpeningTitle::at(screen);
+    event_opening_title.set_unk_276(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x77, 1);
-    abi_call2!(0x800C_9490, screen + 0x70, 2);
-    abi_call3!(0x800C_92F0, screen + 0x70, 3, 0);
+    abi_call2!(0x800C_9490, screen + DEventOpeningTitle::OFFSET_LAYOUT, 2);
+    abi_call3!(0x800C_92F0, screen + DEventOpeningTitle::OFFSET_LAYOUT, 3, 0);
     // unknown: 0x800B0DB0 releases a scene-screen argument.
     abi_call1!(0x800B_0DB0, 0);
 }
@@ -309,7 +315,7 @@ pub unsafe fn fn_80614c50(screen: usize) {
 /// `0x80102260` is `// inferred:` from the game-mode word.
 pub unsafe fn fn_80614cc0(screen: usize) {
     if platform::read_i32(0x8042_A204) != 2
-        || abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0
+        || abi_call2!(0x800C_9610, screen + DEventOpeningTitle::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     {
         if platform::read_i32(0x8042_A204) == 2 {
             abi_call4!(0x8010_2260, 10, 0, 2, 5);
@@ -346,11 +352,12 @@ pub unsafe fn fn_80614cc0(screen: usize) {
 /// medium - the `cntlzw` pair is `count == 1`; the block address and slot are
 /// literal, their meaning stays `// unknown:`.
 pub unsafe fn fn_806149a0(this: usize) {
+    let event_opening_title = DEventOpeningTitle::at(this);
     let singleton = platform::read_u32(0x8042_A440) as usize;
     let vtable = ptr_at(singleton);
     let count = abi_call1!(ptr_at(vtable + 0x10), singleton) as i32;
     if count == 1 {
-        let wrapper = this + 0x208;
+        let wrapper = event_opening_title.state_mgr_addr() as usize;
         let wrapper_vtable = ptr_at(wrapper);
         abi_call2!(ptr_at(wrapper_vtable + 0x18), wrapper, crate::platform::rel(0x8082_3F30u32));
     }
@@ -504,7 +511,8 @@ pub unsafe fn fn_806144d0(this: usize, free: i32) -> usize {
 /// the sibling [`fn_80614cc0`], which uses the same pair for its demo and
 /// normal exits.
 pub unsafe fn fn_806148f0(this: usize) {
-    if platform::read_u8(this + 0x276) != 0 {
+    let event_opening_title = DEventOpeningTitle::at(this);
+    if event_opening_title.unk_276() != 0 {
         return;
     }
     let mode = platform::read_i32(0x8042_A204);

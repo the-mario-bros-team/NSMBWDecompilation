@@ -1,0 +1,50 @@
+{
+  "name": "daDokanWakidashi_c",
+  "base": "dActor_c",
+  "size": 960,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_394"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_398"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_39c"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 932,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a4"
+    },
+    {
+      "offset": 936,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a8"
+    },
+    {
+      "offset": 940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ac"
+    }
+  ]
+}

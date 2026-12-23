@@ -1,0 +1,21 @@
+{
+  "name": "dBgGlobal_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4",
+      "evidence": "address taken in bg_global.rs (sub-object)"
+    },
+    {
+      "offset": 740,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e4",
+      "evidence": "accessed as u32 in bg_global.rs"
+    }
+  ]
+}

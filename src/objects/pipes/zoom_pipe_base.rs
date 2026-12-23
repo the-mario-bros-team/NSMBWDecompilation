@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaZoomPipeBase};
 
 
 // ---------------------------------------------------------------------------
@@ -70,10 +71,10 @@ pub unsafe fn fn_80063f80(this: usize, index: u32) {
     let low = (((bits >> 4) & 0xF) as f32) * sixteen + sixteen;
     let selector = (((bits >> 16) & 3) as f32) as f64;
 
-    write_f32(this + 0x5D4, step);
-    write_f32(this + 0x5D0, high);
-    write_f32(this + 0x5CC, low);
-    write_f32(this + 0x5D8, low);
+    DaZoomPipeBase::at(this).set_unk_5d4(step);
+    DaZoomPipeBase::at(this).set_unk_5d0(high);
+    DaZoomPipeBase::at(this).set_unk_5cc(low);
+    DaZoomPipeBase::at(this).set_unk_5d8(low);
 
     // observed 0x8006401C: `r5 = 1`, `r6 = 0`, `r7 = 0`, `r3 = this`,
     // `r4 = index`; `f1` carries the `+0x5D0` value, `f2` the two-bit field.
@@ -143,9 +144,9 @@ pub unsafe fn fn_80064030(this: usize) -> u32 {
         return 1;
     }
 
-    let target = read_f32(this + 0x5C8);
-    let step = read_f32(this + 0x5D4);
-    let current = read_f32(this + 0x5D8);
+    let target = DaZoomPipeBase::at(this).unk_5c8();
+    let step = DaZoomPipeBase::at(this).unk_5d4();
+    let current = DaZoomPipeBase::at(this).unk_5d8();
 
     // Two paths, each with its own overshoot test (0x80064068 and 0x800640b0):
     // * target <= current: value = target + step, flip when `value >= current`
@@ -163,10 +164,10 @@ pub unsafe fn fn_80064030(this: usize) -> u32 {
     };
 
     if flip {
-        let next = platform::read_u8(this + 0x5DC).wrapping_add(1) & 1;
-        platform::write_u8(this + 0x5DC, next);
+        let next = DaZoomPipeBase::at(this).unk_5dc().wrapping_add(1) & 1;
+        DaZoomPipeBase::at(this).set_unk_5dc(next);
         let endpoint = platform::read_u32(this + next as usize * 4 + 0x5CC);
-        platform::write_u32(this + 0x5D8, endpoint);
+        DaZoomPipeBase::at(this).set_unk_5d8(f32::from_bits(endpoint));
         value = current;
     }
 

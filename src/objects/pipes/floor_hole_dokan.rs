@@ -7,6 +7,9 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaFloorHoleDokan, FBase};
 
 
 /// Runs one frame of the pendulum actor's pivot update.
@@ -53,7 +56,7 @@ pub unsafe fn fn_80683200(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8068_2F40u32), || fn_80682f40(this));
     abi_call1!(crate::platform::rel(0x8068_30D0), this);
 
-    let step = platform::read_u16(this + 0xAB2) as i16;
+    let step = DaFloorHoleDokan::at(this).unk_ab2();
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         let yaw = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((yaw.wrapping_add(step) as u16) as i16);
@@ -92,10 +95,10 @@ pub unsafe fn fn_80683200(this: usize) {
         abi_call1!(0x8007_FDA0, this + 0x680 + k * 0xE4);
     }
 
-    if platform::read_u32(this + 0xAA8) != 0 {
+    if DaFloorHoleDokan::at(this).unk_aa8() != 0 {
         let neutral = platform::read_f32(crate::platform::rel(0x807C_9758)); // 0.0
         for i in 0..4usize {
-            let value = platform::read_f32(this + 0xABC + i * 4);
+            let value = platform::read_f32(this + DaFloorHoleDokan::OFFSET_UNK_ABC + i * 4);
             // observed: `fc1f0000` compares against the `f31` copy of 0.0.
             if value != neutral {
                 let player = abi_call1!(0x8005_F900, i as u32) as usize;
@@ -142,7 +145,7 @@ pub unsafe fn fn_80682900(actor: usize) {
         0x20
     );
 
-    let variant = platform::read_i32(actor + 0xAAC) as usize;
+    let variant = DaFloorHoleDokan::at(actor).unk_aac() as usize;
     // unknown: 0x800DF180 is the main.dol BRRES loader.
     let resource = abi_call3!(
         0x800D_F180,
@@ -150,10 +153,10 @@ pub unsafe fn fn_80682900(actor: usize) {
         platform::read_u32(crate::platform::rel(0x807E_D188) + variant * 4),
         platform::read_u32(crate::platform::rel(0x807E_D1D8) + variant * 4)
     );
-    platform::write_u32(actor + 0x9D8, resource);
+    DaFloorHoleDokan::at(actor).set_unk_9d8(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807E_D1E0) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x9D8, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaFloorHoleDokan::OFFSET_UNK_9D8, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -208,9 +211,9 @@ pub unsafe fn fn_806829c0(actor: usize) {
         crate::platform::rel(0x807E_D1FCu32),
         crate::platform::rel(0x807E_D1E8u32)
     );
-    platform::write_u32(actor + 0x9DC, resource);
+    DaFloorHoleDokan::at(actor).set_unk_9dc(resource);
 
-    let pane_a = abi_call2!(0x8023_9E30, actor + 0x9DC, crate::platform::rel(0x807E_D208u32));
+    let pane_a = abi_call2!(0x8023_9E30, actor + DaFloorHoleDokan::OFFSET_UNK_9DC, crate::platform::rel(0x807E_D208u32));
     let mut pane_a_binding = crate::platform::GuestLocal::new( [pane_a]);
     abi_call6!(
         0x8016_9D90,
@@ -223,7 +226,7 @@ pub unsafe fn fn_806829c0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0xA20);
 
-    let pane_b = abi_call2!(0x8023_9E30, actor + 0x9DC, crate::platform::rel(0x807E_D214u32));
+    let pane_b = abi_call2!(0x8023_9E30, actor + DaFloorHoleDokan::OFFSET_UNK_9DC, crate::platform::rel(0x807E_D214u32));
     let mut pane_b_binding = crate::platform::GuestLocal::new( [pane_b]);
     abi_call6!(
         0x8016_9D90,
@@ -342,7 +345,7 @@ pub unsafe fn fn_80682120() -> usize {
 /// medium - every guard, both offsets and the event call are literal; the
 /// `0xA4` query through `0x80056CF0` is `// unknown:`.
 pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
-    let kind = platform::read_u8(player + 0x38C);
+    let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
     }
@@ -393,7 +396,7 @@ pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
 /// # Confidence
 /// high - the state guard, the slot arithmetic and the single call are literal.
 pub unsafe fn fn_80682e20(slot: i32, board: usize, player: usize) {
-    let kind = platform::read_u8(player + 0x38C);
+    let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
     }
@@ -468,7 +471,7 @@ pub unsafe fn fn_806835a0(actor: usize, free: i32) -> usize {
 /// twelve-argument constructor has no `abi_callN!` macro (see
 /// [`call_f64x5_u32x7`]).
 pub unsafe fn fn_806822b0(this: usize) -> u32 {
-    let spawn = platform::read_u32(this + 4);
+    let spawn = FBase::at(this).params();
 
     let one = platform::read_f32(crate::platform::rel(0x807C_973C)); // 1.0
     let tenth = platform::read_f32(crate::platform::rel(0x807C_9744)); // 10.0
@@ -478,33 +481,30 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
     // the 0x?000 angle range.
     let angle = (-(((((spawn >> 12) as u16) & 0xF000) as i32))) as i16;
 
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
-    platform::write_u8(this + 0x348, (spawn & 1) as u8);
-    platform::write_u8(this + 0xAD4, ((spawn >> 8) & 0xF) as u8);
-    platform::write_u32(this + 0xAAC, (spawn >> 20) & 0xF);
-    platform::write_u16(this + 0xAB0, angle as u16);
-    platform::write_u16(this + 0x104, angle as u16);
-    platform::write_u16(
-        this + 0xAB2,
-        (ratio
+    DBaseActor::at(this).scale().set_x(one);
+    DBaseActor::at(this).scale().set_y(one);
+    DBaseActor::at(this).scale().set_z(one);
+    DActor::at(this).set_facing((spawn & 1) as u8);
+    DaFloorHoleDokan::at(this).set_unk_ad4(((spawn >> 8) & 0xF) as u8);
+    DaFloorHoleDokan::at(this).set_unk_aac(((spawn >> 20) & 0xF) as i32);
+    DaFloorHoleDokan::at(this).set_unk_ab0((angle as u16) as i16);
+    DBaseActor::at(this).angle().set_z((angle as u16) as i16);
+    DaFloorHoleDokan::at(this).set_unk_ab2(((ratio
             * (platform::read_f32(crate::platform::rel(0x807C_9748))
                 * (one + ((spawn >> 4) & 0xF) as f32)))
-            as i32 as i16 as u16,
-    );
+            as i32 as i16 as u16) as i16);
 
     // observed 0x806822E4 loads 0x807C9740 (25.0) only as the 1/25 divisor; the
     // 0xB4 store at 0x80682370 uses the -10.0 word reloaded at 0x8068232C
     // (`lfs r0,0x34(r30)` = 0x807C974C). The 25.0 reading is rejected.
     let mut depth = platform::read_u32(crate::platform::rel(0x807C_974C)); // -10.0
-    if platform::read_u8(this + 0x38F) == 1 {
+    if DActor::at(this).layer() == 1 {
         depth = platform::read_u32(crate::platform::rel(0x807C_9750)); // -3490.0
     }
-    platform::write_u32(this + 0xB4, depth);
+    DBaseActor::at(this).pos().set_z(f32::from_bits(depth));
     platform::write_f32(
-        this + 0xB4,
-        platform::read_f32(this + 0xB4) - tenth * ((spawn >> 16) & 0xF) as f32,
+        this + DBaseActor::OFFSET_POS + 8,
+        DBaseActor::at(this).pos().z() - tenth * ((spawn >> 16) & 0xF) as f32,
     );
 
     // unknown: 0x80682900 and 0x806829C0 are REL-local initialisers.
@@ -513,7 +513,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
 
     let radius = platform::read_f32(crate::platform::rel(0x807C_9754)); // 400.0
     let origin = platform::read_f32(crate::platform::rel(0x807C_9758)); // 0.0
-    let angle_full = ((platform::read_u16(this + 0xAB0) as i16 as i32) + 0x3EE3) as i16 as i32;
+    let angle_full = ((DaFloorHoleDokan::at(this).unk_ab0() as i32) + 0x3EE3) as i16 as i32;
     call_f64x5_u32x7(
         0x800D_B740,
         radius as f64,
@@ -530,18 +530,18 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
         1,
     );
 
-    platform::write_u8(this + 0x976, platform::read_u8(0x8042_9D28));
-    platform::write_u32(this + 0x968, 0x1_0000);
-    if platform::read_u32(this + 0xAAC) == 0 {
-        platform::write_u8(this + 0x973, 0x0D);
+    DaFloorHoleDokan::at(this).set_unk_976(platform::read_u8(0x8042_9D28));
+    DaFloorHoleDokan::at(this).set_unk_968(0x1_0000);
+    if DaFloorHoleDokan::at(this).unk_aac() as u32 == 0 {
+        DaFloorHoleDokan::at(this).set_unk_973(0x0D);
     }
     // unknown: 0x800DAE80 binds the object created by 0x800DB740.
     abi_call1!(0x800D_AE80, this + 0x92C);
 
-    platform::write_f32(this + 0xAA0, radius - platform::read_f32(crate::platform::rel(0x807C_975C))); // 400 - 48
-    platform::write_f32(this + 0xD0, origin);
-    platform::write_f32(this + 0xD4, -radius);
-    platform::write_f32(this + 0xD8, origin);
+    DaFloorHoleDokan::at(this).set_unk_aa0(radius - platform::read_f32(crate::platform::rel(0x807C_975C))); // 400 - 48
+    DBaseActor::at(this).center_offset().set_x(origin);
+    DBaseActor::at(this).center_offset().set_y(-radius);
+    DBaseActor::at(this).center_offset().set_z(origin);
 
     // observed: the nine-pane grid. The compiler built two six-float tables
     // from the pool at 0x807C9760..0x807C9784 and duplicated three entries;
@@ -583,7 +583,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
             platform::read_u32(table + 4),
             platform::read_u32(table + 8),
             1,
-            platform::read_u8(this + 0x38F) as u32,
+            DActor::at(this).layer() as u32,
             scale.as_ptr() as u32,
         );
         let mut vec_a2 = crate::platform::GuestLocal::new( [pairs_a2[pane].0, pairs_a2[pane].1]);
@@ -598,12 +598,12 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
             platform::read_u32(table + 4),
             platform::read_u32(table + 8),
             1,
-            platform::read_u8(this + 0x38F) as u32,
+            DActor::at(this).layer() as u32,
             scale.as_ptr() as u32,
         );
 
-        let angles = this + 0xAB4 + pane * 2;
-        platform::write_u16(angles, platform::read_u16(this + 0xAB0));
+        let angles = this + DaFloorHoleDokan::OFFSET_UNK_AB4 + pane * 2;
+        platform::write_u16(angles, DaFloorHoleDokan::at(this).unk_ab0() as u16);
         // unknown: 0x8007FD80 commits the two pane transforms.
         abi_call2!(0x8007_FD80, dest_a, angles);
         abi_call2!(0x8007_FD80, dest_b, angles);
@@ -630,13 +630,13 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
         pane += 1;
     }
 
-    platform::write_u8(this + 0xAD5, 0xFF);
+    DaFloorHoleDokan::at(this).set_unk_ad5((0xFF as u8) as i8);
 
     // observed: four-word effect descriptor at r1+0x30: position x, position y
     // minus the 400.0 radius, the radius itself and a zero field.
     let mut descriptor = crate::platform::GuestLocal::new( [0u32; 4]);
-    descriptor[0] = platform::read_u32(this + 0xAC);
-    descriptor[1] = (platform::read_f32(this + 0xB0) - radius).to_bits();
+    descriptor[0] = DBaseActor::at(this).pos().x().to_bits();
+    descriptor[1] = (DBaseActor::at(this).pos().y() - radius).to_bits();
     descriptor[2] = radius.to_bits();
     descriptor[3] = 0;
     let effect = abi_call2!(
@@ -644,10 +644,10 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
         platform::read_u32(0x8042_9D40),
         descriptor.as_mut_ptr() as u32
     );
-    platform::write_u32(this + 0xAA4, effect);
+    DaFloorHoleDokan::at(this).set_unk_aa4(effect);
 
-    let dispatch = ptr_at(ptr_at(this + 0x394) + 0x18);
-    abi_call2!(dispatch, this + 0x394, crate::platform::rel(0x8082_A7A8u32));
+    let dispatch = ptr_at(ptr_at(this + DActorState::OFFSET_STATE_MGR) + 0x18);
+    abi_call2!(dispatch, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_A7A8u32));
     1
 }
 
@@ -686,12 +686,12 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
 /// `cos`/`sin` pair is called through the `f64` prototype already used elsewhere
 /// in this tree while the export leaves it unprototyped.
 pub unsafe fn fn_80682aa0(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
-    let a1 = platform::read_u16(this + 0x100) as i16;
-    let a2 = platform::read_u16(this + 0x102) as i16;
-    let a3 = platform::read_u16(this + 0x104) as i16;
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let z = DBaseActor::at(this).pos().z();
+    let a1 = DBaseActor::at(this).angle().x();
+    let a2 = DBaseActor::at(this).angle().y();
+    let a3 = DBaseActor::at(this).angle().z();
 
     let one = crate::platform::GuestLocal::new( [1.0f32; 3]);
     let ybase = y - 400.0;
@@ -711,12 +711,12 @@ pub unsafe fn fn_80682aa0(this: usize) {
     let s = call_f64_f64(0x8023_7BD0, angle as f64) as f32;
     let py = ybase + rad1 * s;
     // unknown: 0x801C0BD0 writes an identity-with-translation matrix into `out`.
-    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + DBaseActor::OFFSET_MATRIX) as u32);
 
-    abi_call2!(0x8016_EDD0, this + 0x7C, (s2.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (s1.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (s3.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_A170, this + 0xA20, this + 0x7C);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (s2.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (s1.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (s3.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_A170, this + 0xA20, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, this + 0xA20, one.as_ptr() as usize);
     abi_call2!(0x8016_A1A0, this + 0xA20, 0);
     vmethod0(this + 0xA20, 0x14);
@@ -725,12 +725,12 @@ pub unsafe fn fn_80682aa0(this: usize) {
     let px = x + rad2 * c;
     let s = call_f64_f64(0x8023_7BD0, angle as f64) as f32;
     let py = ybase + rad2 * s;
-    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + 0x7C) as u32);
+    call_f32x3_u32(0x801C_0BD0, px, py, zbase, (this + DBaseActor::OFFSET_MATRIX) as u32);
 
-    abi_call2!(0x8016_EDD0, this + 0x7C, (s2.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_ECB0, this + 0x7C, (s1.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_EEF0, this + 0x7C, (s3.as_mut_ptr() as *mut u16) as usize);
-    abi_call2!(0x8016_A170, this + 0xA60, this + 0x7C);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, (s2.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, (s1.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, (s3.as_mut_ptr() as *mut u16) as usize);
+    abi_call2!(0x8016_A170, this + 0xA60, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, this + 0xA60, one.as_ptr() as usize);
     abi_call2!(0x8016_A1A0, this + 0xA60, 0);
     vmethod0(this + 0xA60, 0x14);
@@ -777,21 +777,21 @@ pub unsafe fn fn_80682aa0(this: usize) {
 /// `0xAB2` is loaded with `lha`, stored back as a halfword and then read by a
 /// `psq_l` under `GQR3` type 5, so the sample is the unsigned 16-bit pattern.
 pub unsafe fn fn_80682f40(this: usize) {
-    platform::write_u32(this + 0xAA8, 0);
-    platform::write_u8(this + 0xACC, 0);
-    platform::write_f32(this + 0xABC, 0.0);
-    platform::write_u8(this + 0xACD, 0);
-    platform::write_f32(this + 0xAC0, 0.0);
-    platform::write_u8(this + 0xACE, 0);
-    platform::write_f32(this + 0xAC4, 0.0);
-    platform::write_u8(this + 0xACF, 0);
-    platform::write_f32(this + 0xAC8, 0.0);
+    DaFloorHoleDokan::at(this).set_unk_aa8(0);
+    DaFloorHoleDokan::at(this).set_unk_acc(0);
+    DaFloorHoleDokan::at(this).set_unk_abc(0.0);
+    DaFloorHoleDokan::at(this).set_unk_acd(0);
+    DaFloorHoleDokan::at(this).set_unk_ac0(0.0);
+    DaFloorHoleDokan::at(this).set_unk_ace(0);
+    DaFloorHoleDokan::at(this).set_unk_ac4(0.0);
+    DaFloorHoleDokan::at(this).set_unk_acf(0);
+    DaFloorHoleDokan::at(this).set_unk_ac8(0.0);
 
-    let mut node = platform::read_u32(this + 0x93C) as usize;
+    let mut node = DaFloorHoleDokan::at(this).unk_93c() as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
         if actor != 0 {
-            let kind = platform::read_u8(actor + 0x38C);
+            let kind = DActor::at(actor).kind();
             if kind == 1 || kind == 2 {
                 // observed: the vtable lives at +0x60 and slot +0x6C returns a
                 // pointer whose first byte is the player slot (0xFF = none).
@@ -811,20 +811,20 @@ pub unsafe fn fn_80682f40(this: usize) {
         if platform::read_u8(this + index + 0xAD0) == 1
             && platform::read_u8(this + index + 0xACC) == 0
         {
-            let raw = platform::read_u16(this + 0xAB2) as f32;
+            let raw = DaFloorHoleDokan::at(this).unk_ab2() as u16 as f32;
             let mut value = f32_of_f32(0x8023_7BD0, raw * scale) * amplitude;
-            if platform::read_u8(this + 0x348) == 0 {
+            if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + 0xABC + index * 4, value * half);
-            platform::write_u32(this + 0xAA8, 1);
+            platform::write_f32(this + DaFloorHoleDokan::OFFSET_UNK_ABC + index * 4, value * half);
+            DaFloorHoleDokan::at(this).set_unk_aa8(1);
         }
     }
 
-    platform::write_u8(this + 0xAD0, platform::read_u8(this + 0xACC));
-    platform::write_u8(this + 0xAD1, platform::read_u8(this + 0xACD));
-    platform::write_u8(this + 0xAD2, platform::read_u8(this + 0xACE));
-    platform::write_u8(this + 0xAD3, platform::read_u8(this + 0xACF));
+    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD0, DaFloorHoleDokan::at(this).unk_acc());
+    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD1, DaFloorHoleDokan::at(this).unk_acd());
+    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD2, DaFloorHoleDokan::at(this).unk_ace());
+    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD3, DaFloorHoleDokan::at(this).unk_acf());
 }
 
 /// Places the actor at its facing offset from the player it follows.
@@ -862,21 +862,21 @@ pub unsafe fn fn_80682f40(this: usize) {
 /// literal; only the physical roles of `0x80237C40`/`0x80237BD0` (the same
 /// table-lookup pair used elsewhere as cosine/sine) are named by use.
 pub unsafe fn fn_806830d0(this: usize) {
-    let selector = platform::read_u8(this + 0xAD5) as i8;
+    let selector = DaFloorHoleDokan::at(this).unk_ad5();
     if selector == -1 {
         return;
     }
 
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
+    let x = DBaseActor::at(this).pos().x();
+    let y = DBaseActor::at(this).pos().y();
+    let z = DBaseActor::at(this).pos().z();
 
     // observed: `angle + 0x4000` is materialised as `addis -1` / `addi 0x4000`
     // and then truncated by `sth`, so the halfword is `angle + 0x4000`.
-    let phase = platform::read_u16(this + 0xAB4)
+    let phase = DaFloorHoleDokan::at(this).unk_ab4()
         .wrapping_add(0x4000) as u16 as f32;
     let radians = phase * platform::read_f32(crate::platform::rel(0x807C_979C)); // 1/256
-    let radius = platform::read_f32(this + 0xAA0);
+    let radius = DaFloorHoleDokan::at(this).unk_aa0();
 
     let placed_x = x + radius * f32_of_f32(0x8023_7C40, radians);
     let placed_y =
@@ -890,7 +890,7 @@ pub unsafe fn fn_806830d0(this: usize) {
             owner,
             this + 0x680,
             position.as_ptr() as u32,
-            platform::read_u8(this + 0xAD4)
+            DaFloorHoleDokan::at(this).unk_ad4()
         );
     }
 }
@@ -919,59 +919,9 @@ pub unsafe fn fn_806830d0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806836c0` at `0x806836C0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806836c0_FUN_806836c0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806836c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806836f0` at `0x806836F0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806836f0_FUN_806836f0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

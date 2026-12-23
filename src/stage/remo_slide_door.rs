@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DBaseActor, DaRemoSlideDoor};
 use crate::game::bases::*;
 
 
@@ -37,7 +38,7 @@ pub unsafe fn fn_8072a270(actor: usize) {
         // unknown: same `0x800B5C50` halfword result as fn_80728550.
         let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
         if value > 0x1FFF {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0898));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0898));
         }
     }
 }
@@ -70,11 +71,11 @@ pub unsafe fn fn_8072a270(actor: usize) {
 pub unsafe fn fn_8072a310(actor: usize) {
     let returned = call_f32x4_u32(
         0x8015_F140,
-        platform::read_f32(actor + 0x434),
+        DaRemoSlideDoor::at(actor).unk_434(),
         platform::read_f32(crate::platform::rel(0x807C_D3C8)),
         platform::read_f32(crate::platform::rel(0x807C_D3CC)),
         platform::read_f32(crate::platform::rel(0x807C_D3C8)),
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
 
     if returned == platform::read_f32(crate::platform::rel(0x807C_D3C4)) {
@@ -83,7 +84,7 @@ pub unsafe fn fn_8072a310(actor: usize) {
             let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
             let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
             if value < 0x1001 {
-                vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_08D8));
+                vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_08D8));
             }
         }
     }
@@ -114,15 +115,15 @@ pub unsafe fn fn_8072a310(actor: usize) {
 pub unsafe fn fn_8072a3e0(actor: usize) {
     let returned = call_f32x4_u32(
         0x8015_F140,
-        platform::read_f32(actor + 0x430),
+        DaRemoSlideDoor::at(actor).unk_430(),
         platform::read_f32(crate::platform::rel(0x807C_D3C8)),
         platform::read_f32(crate::platform::rel(0x807C_D3CC)),
         platform::read_f32(crate::platform::rel(0x807C_D3C8)),
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
 
     if returned == platform::read_f32(crate::platform::rel(0x807C_D3C4)) {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0858));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0858));
     }
 }
 
@@ -157,10 +158,10 @@ pub unsafe fn fn_80729fb0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_B848));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8080_B848));
+        abi_call1!(0x8006_9020, actor + DaRemoSlideDoor::OFFSET_UNK_3D0);
+        DaRemoSlideDoor::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaRemoSlideDoor::OFFSET_UNK_3F0);
     }
     actor
 }
@@ -191,7 +192,7 @@ pub unsafe fn fn_80729fb0() -> usize {
 pub unsafe fn fn_8072a020(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaRemoSlideDoor::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -205,21 +206,21 @@ pub unsafe fn fn_8072a020(actor: usize) {
         crate::platform::rel(0x8080_B830u32),
         crate::platform::rel(0x8080_B81Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaRemoSlideDoor::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_B83Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaRemoSlideDoor::OFFSET_UNK_3EC, crate::platform::rel(0x8080_B83Cu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaRemoSlideDoor::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaRemoSlideDoor::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaRemoSlideDoor::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaRemoSlideDoor::OFFSET_UNK_3D0);
 }
 
 /// Returns `1` and re-enters the base state when the actor left the play field.
@@ -249,7 +250,7 @@ pub unsafe fn fn_8072a180(actor: usize) -> u32 {
     // unknown: 0x80064F50(actor, 0) is a shared liveness/despawn query.
     let alive = abi_call2!(0x8006_4F50, actor, 0);
     if alive == 0 {
-        vmethod0(actor + 0x394, 0x10);
+        vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     }
     1
 }

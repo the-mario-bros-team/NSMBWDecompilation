@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::ui::hud::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnCoinMain};
 
 
 /// Probes the world-map terrain under the scene and spawns the quicksand
@@ -88,15 +90,15 @@ pub unsafe fn fn_800275f0(this: usize) {
 /// medium - the branch structure and all three field writes are literal; the
 /// meaning of the flag word is unknown.
 pub unsafe fn fn_80027a70(this: usize) -> u32 {
-    if platform::read_u8(this + 0x74A) == 0 {
-        let handle = platform::call1(FN_80072BC0, p32(this + 0x1EC));
-        let armed = platform::call2(FN_8006EF40, p32(this + 0x1EC), handle);
+    if DaEnCoinMain::at(this).unk_74a() == 0 {
+        let handle = platform::call1(FN_80072BC0, p32(this + DActor::OFFSET_BC));
+        let armed = platform::call2(FN_8006EF40, p32(this + DActor::OFFSET_BC), handle);
         if handle != 0 || armed != 0 {
             return 1;
         }
-        platform::write_u32(this + 0x728, 0);
-        platform::write_u32(this + 0x734, 0);
-        platform::write_u8(this + 0x74A, 1);
+        DaEnCoinMain::at(this).set_unk_728(0);
+        DaEnCoinMain::at(this).set_unk_734(0);
+        DaEnCoinMain::at(this).set_unk_74a(1);
     }
     0
 }

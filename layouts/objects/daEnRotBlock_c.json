@@ -1,0 +1,42 @@
+{
+  "name": "daEnRotBlock_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "note": "fn_80af5da0 stores the 0x800DF180 loader result here and looks up the node in it; fn_80af57a0 clears it"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "u32",
+      "name": "target_id",
+      "note": "fn_80af5ee0 stores the first word of the found player here; fn_80af5c60 resolves it through 0x80162D00"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "f32",
+      "name": "radius_x",
+      "note": "fn_80af5ee0 writes sample_x minus the target x; fn_80af5c60 uses it as the first radius term"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "f32",
+      "name": "radius_z",
+      "note": "fn_80af5ee0 writes sample_y minus the target y; fn_80af5c60 uses it as the second radius term"
+    },
+    {
+      "offset": 1612,
+      "size": 1,
+      "type": "u8",
+      "name": "side",
+      "note": "fn_80af5e50 matches it against the byte at +0x39C and then the byte at +0x3E2 of the player entries"
+    }
+  ]
+}

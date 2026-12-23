@@ -1,11 +1,25 @@
-//! `daWmTreasureShip_c`: 11 functions.
+//! `daWmTreasureShip_c`: the treasure ship of the world map, 11 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80785ea0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmTreasureShip`] view of guest memory
+//! (`layouts/worldmap/daWmTreasureShip_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase};
+
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_8D98;
+/// `"cobTreasureShip"`
+const STR_COBTREASURESHIP: usize = 0x8081_8DA8;
+/// `daWmTreasureShip_c`'s vtable.
+const VTABLE: u32 = 0x8081_8DB8;
 
 
 /// Builds the `cobTreasureShip` course object in caller-provided storage.
@@ -31,10 +45,11 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every constant and offset is literal.
 pub unsafe fn fn_80785c90(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_8DB8));
-    abi_call1!(0x8006_9020, actor + 0x184);
-    abi_call1!(0x8016_A2F0, actor + 0x1A0);
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    platform::write_u32(actor + DaWmTreasureShip::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, treasure_ship.heap_allocator_addr());
+    abi_call1!(SMDL_CT, treasure_ship.model_addr());
     actor
 }
 
@@ -63,11 +78,12 @@ pub unsafe fn fn_80785c90(actor: usize) -> usize {
 /// medium - the flag test and the vtable slot are literal; the export loses
 /// the virtual call's arguments, so the interface object is passed as `this`.
 pub unsafe fn fn_80785e50(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x1AC) != 0 {
-        let vtable = platform::read_u32(actor + 0x1A0) as usize;
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    if treasure_ship.unk_1ac() != 0 {
+        let vtable = platform::read_u32(treasure_ship.model_addr() as usize) as usize;
         // inferred: the interface object at +0x1A0 is the `this` pointer that
         // Ghidra dropped from the indirect call.
-        abi_call1!(platform::read_u32(vtable + 0x14) as usize, actor + 0x1A0);
+        abi_call1!(platform::read_u32(vtable + 0x14) as usize, treasure_ship.model_addr());
     }
     1
 }
@@ -95,37 +111,38 @@ pub unsafe fn fn_80785e50(actor: usize) -> u32 {
 /// # Confidence
 /// high - both resource strings and every offset are literal.
 pub unsafe fn fn_80785ea0(actor: usize) {
+    let treasure_ship = DaWmTreasureShip::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x184,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        treasure_ship.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let mut resource = crate::platform::GuestLocal::new( abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_8D98u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_8DA8u32)  // observed: "cobTreasureShip"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_COBTREASURESHIP)
     ));
     let pane = abi_call2!(
-        0x8023_9E30,
+        RES_FILE_GET_RES_MDL,
         (resource.as_mut_ptr() as *mut u32) as u32,
-        crate::platform::rel(0x8081_8DA8u32)
+        crate::platform::rel(STR_COBTREASURESHIP)
     );
     let mut root = crate::platform::GuestLocal::new( pane);
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1A0,
+        SMDL_CREATE,
+        treasure_ship.model_addr(),
         (root.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x184,
+        treasure_ship.heap_allocator_addr(),
         0x20,
         1,
         0
     );
-    abi_call1!(0x800F_2A20, actor + 0x1A0);
-    abi_call1!(0x8006_90E0, actor + 0x184);
+    abi_call1!(0x800F_2A20, treasure_ship.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, treasure_ship.heap_allocator_addr());
 }
 
 /// Copies the treasure-ship transform into its model object.
@@ -151,26 +168,28 @@ pub unsafe fn fn_80785ea0(actor: usize) {
 /// medium - the rotation copies are literal; the `0x8016xxxx` callees are
 /// identified by argument shape only.
 pub unsafe fn fn_80785f50(actor: usize) {
-    let mut rot_x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    let mut rot_y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    let mut rot_z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut rot_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut rot_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut rot_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (rot_x.as_mut_ptr() as *mut u16) as u32,
         (rot_y.as_mut_ptr() as *mut u16) as u32,
         (rot_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, actor + 0x1A0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1A0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1A0, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, treasure_ship.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, treasure_ship.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, treasure_ship.model_addr(), 0);
 }
 
 /// Dispatches a course-object event to the moving-platform actor's handlers.
@@ -207,15 +226,18 @@ pub unsafe fn fn_80785f50(actor: usize) {
 /// export) and `0x80786180` is called by address because its float-spline
 /// body is deferred.
 pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    let demo = DWmDemoActor::at(actor);
+    let body = DBaseActor::at(actor);
     if event == -1 {
         return;
     }
     if flag != 0 {
         if event == 0x21 {
-            platform::write_u8(actor + 0x1AC, 1);
-            platform::write_u16(actor + 0x102, 0x4000);
-            let target = abi_call2!(0x8016_2D50, 0x296, 0) as usize;
-            platform::write_u32(actor + 0x1C4, platform::read_u32(target + 0x1B4));
+            treasure_ship.set_unk_1ac(1);
+            body.angle().set_y(0x4000);
+            let target = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x296, 0) as usize;
+            treasure_ship.set_unk_1c4(platform::read_u32(target + 0x1B4));
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
             // observed: the export shows only two arguments; the index that
             // every other caller passes is not recoverable here.
@@ -225,38 +247,35 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
                 platform::read_u32(0x8042_A18C),
                 platform::read_u32(target + 0x1B4)
             );
-            platform::write_u32(actor + 0x1B8, point[0].to_bits());
-            platform::write_u32(actor + 0x1BC, point[1].to_bits());
-            platform::write_u32(actor + 0x1C0, point[2].to_bits());
-            platform::write_u32(actor + 0xAC, point[0].to_bits());
-            platform::write_u32(actor + 0xB4, point[2].to_bits());
-            platform::write_f32(
-                actor + 0xB0,
-                point[1] + platform::read_f32(crate::platform::rel(0x807C_F934)),
-            );
+            treasure_ship.set_unk_1b8(point[0].to_bits());
+            treasure_ship.set_unk_1bc(point[1]);
+            treasure_ship.set_unk_1c0(point[2].to_bits());
+            body.pos().set_x(point[0]);
+            body.pos().set_z(point[2]);
+            body.pos().set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F934)));
             let course = platform::read_u32(0x8042_9F7C) as usize;
-            platform::write_u32(course + 0x37C, platform::read_u32(actor + 0x1C4));
+            platform::write_u32(course + 0x37C, treasure_ship.unk_1c4());
             platform::write_u32(
                 course + 0x378,
                 platform::read_u8(0x8042_A24E) as u32,
             );
-            platform::write_u8(actor + 0x1AD, 0);
+            treasure_ship.set_unk_1ad(0);
         } else if event == 0x22 {
             fn_80786170(actor);
-        } else if event == 4 && platform::read_u8(actor + 0x1AD) != 0 {
+        } else if event == 4 && treasure_ship.unk_1ad() != 0 {
             crate::platform::in_frame(crate::platform::rel(0x8078_6290u32), || fn_80786290(actor));
         }
     }
     if event == 0x22 {
         abi_call1!(crate::platform::rel(0x8078_6180), actor);
     } else if event == 4 {
-        if platform::read_u8(actor + 0x1AD) == 0 {
-            platform::write_u8(actor + 0x139, 1);
+        if treasure_ship.unk_1ad() == 0 {
+            demo.set_unk_139(1);
         } else {
             fn_80786330(actor);
         }
     } else {
-        platform::write_u8(actor + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -284,7 +303,8 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
 /// medium - a single literal store; the argument is recovered from the caller
 /// because Ghidra prints the callee as `void f(void)`.
 pub unsafe fn fn_80786170(actor: usize) {
-    platform::write_u32(actor + 0x1B0, 5);
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    treasure_ship.set_unk_1b0((5) as i32);
 }
 
 /// Restarts the path from a new target object.
@@ -314,10 +334,11 @@ pub unsafe fn fn_80786170(actor: usize) {
 /// medium - all offsets and the call order are literal; `0x80772BD0` is
 /// identified as a position lookup by its arguments and result use.
 pub unsafe fn fn_80786290(actor: usize) {
+    let treasure_ship = DaWmTreasureShip::at(actor);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let course = platform::read_u32(0x8042_9F7C) as usize;
-    let target = abi_call3!(crate::platform::rel(0x8077_2BD0), scene, 0, platform::read_u32(actor + 0x1C4));
-    platform::write_u32(actor + 0x1B4, target);
+    let target = abi_call3!(crate::platform::rel(0x8077_2BD0), scene, 0, treasure_ship.unk_1c4());
+    treasure_ship.set_unk_1b4(target);
     let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call3!(
         0x8010_0200,
@@ -325,12 +346,12 @@ pub unsafe fn fn_80786290(actor: usize) {
         scene,
         target
     );
-    platform::write_u32(actor + 0x1B8, point[0].to_bits());
-    platform::write_u32(actor + 0x1BC, point[1].to_bits());
-    platform::write_u32(actor + 0x1C0, point[2].to_bits());
-    platform::write_u32(course + 0x37C, platform::read_u32(actor + 0x1B4));
+    treasure_ship.set_unk_1b8(point[0].to_bits());
+    treasure_ship.set_unk_1bc(point[1]);
+    treasure_ship.set_unk_1c0(point[2].to_bits());
+    platform::write_u32(course + 0x37C, treasure_ship.unk_1b4());
     platform::write_u32(course + 0x378, platform::read_u8(0x8042_A24E) as u32);
-    platform::write_u32(actor + 0x1B0, 0);
+    treasure_ship.set_unk_1b0((0) as i32);
 }
 
 /// Restores the saved position and marks the platform done.
@@ -356,11 +377,14 @@ pub unsafe fn fn_80786290(actor: usize) {
 /// # Confidence
 /// high - five literal copies and one flag store.
 pub unsafe fn fn_80786330(actor: usize) {
-    platform::write_u32(actor + 0x1C4, platform::read_u32(actor + 0x1B4));
-    platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0x1B8));
-    platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x1BC));
-    platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x1C0));
-    platform::write_u8(actor + 0x139, 1);
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    let demo = DWmDemoActor::at(actor);
+    let body = DBaseActor::at(actor);
+    treasure_ship.set_unk_1c4(treasure_ship.unk_1b4());
+    body.pos().set_x(f32::from_bits(treasure_ship.unk_1b8()));
+    body.pos().set_y(treasure_ship.unk_1bc());
+    body.pos().set_z(f32::from_bits(treasure_ship.unk_1c0()));
+    demo.set_unk_139(1);
 }
 
 /// Reads the object id packed into bits `16..23` of the actor flags word.
@@ -385,7 +409,8 @@ pub unsafe fn fn_80786330(actor: usize) {
 /// # Confidence
 /// high - one shift/mask and one sentinel test.
 pub unsafe fn fn_80786360(actor: usize) -> u32 {
-    let value = (platform::read_u32(actor + 4) >> 0x10) & 0xFF;
+    let fbase = FBase::at(actor);
+    let value = (fbase.params() >> 0x10) & 0xFF;
     if value == 0xFF {
         return 0xFFFF_FFFF;
     }
@@ -421,29 +446,29 @@ pub unsafe fn fn_80786360(actor: usize) -> u32 {
 /// medium - every offset and call is literal; the first `0x80786360` call
 /// prints with no argument and is re-issued with the actor below.
 pub unsafe fn fn_80786380(actor: usize) {
+    let treasure_ship = DaWmTreasureShip::at(actor);
+    let wm = DWmActor::at(actor);
+    let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_A18C);
     let target = fn_80786360(actor);
     if target == 0xFFFF_FFFF {
-        platform::write_u8(actor + 0x1AD, 0);
-        platform::write_u8(actor + 0x1AC, 0);
+        treasure_ship.set_unk_1ad(0);
+        treasure_ship.set_unk_1ac(0);
     } else {
-        platform::write_u8(actor + 0x1AD, 1);
-        platform::write_u8(actor + 0x1AC, 1);
+        treasure_ship.set_unk_1ad(1);
+        treasure_ship.set_unk_1ac(1);
         let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call3!(0x8010_0200, (point.as_mut_ptr() as *mut f32) as u32, scene, target);
-        platform::write_u32(actor + 0xAC, point[0].to_bits());
-        platform::write_u32(actor + 0xB4, point[2].to_bits());
-        platform::write_f32(
-            actor + 0xB0,
-            point[1] + platform::read_f32(crate::platform::rel(0x807C_F948)),
-        );
-        platform::write_u32(actor + 0x1C4, fn_80786360(actor));
+        body.pos().set_x(point[0]);
+        body.pos().set_z(point[2]);
+        body.pos().set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F948)));
+        treasure_ship.set_unk_1c4(fn_80786360(actor));
     }
-    platform::write_u16(actor + 0x102, 0x4000);
-    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_F94C)));
+    body.angle().set_y(0x4000);
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F94C))));
 }
 
 /// Runs the three-state rail alignment machine of the `cobKoopaShip`-family
@@ -483,13 +508,16 @@ pub unsafe fn fn_80786380(actor: usize) {
 /// high - the state ids, the four float constants, the branch polarity and all
 /// six scene words are literal.
 pub unsafe fn fn_80786180(this: usize) {
+    let treasure_ship = DaWmTreasureShip::at(this);
+    let demo = DWmDemoActor::at(this);
+    let body = DBaseActor::at(this);
     let scene = platform::read_u32(0x8042_A284) as usize;
 
-    match platform::read_i32(this + 0x1B0) {
+    match treasure_ship.unk_1b0() {
         5 => {
             let delta = call_f32x4_u32(
-                0x8015_F140,
-                platform::read_f32(this + 0x1BC),
+                S_LIB_ADD_CALC,
+                treasure_ship.unk_1bc(),
                 platform::read_f32(crate::platform::rel(0x807C_F938)),
                 platform::read_f32(crate::platform::rel(0x807C_F93C)),
                 platform::read_f32(crate::platform::rel(0x807C_F940)),
@@ -497,26 +525,26 @@ pub unsafe fn fn_80786180(this: usize) {
             )
             .abs();
             if delta <= platform::read_f32(crate::platform::rel(0x807C_F944)) {
-                platform::write_i32(this + 0x1C8, 0x3C);
-                platform::write_i32(this + 0x1B0, 6);
+                treasure_ship.set_unk_1c8(0x3C);
+                treasure_ship.set_unk_1b0(6);
             }
         }
         6 => {
-            if platform::read_i32(this + 0x1C8) > 0 {
-                platform::write_i32(this + 0x1C8, platform::read_i32(this + 0x1C8) - 1);
+            if treasure_ship.unk_1c8() > 0 {
+                treasure_ship.set_unk_1c8(treasure_ship.unk_1c8() - 1);
             }
-            if platform::read_i32(this + 0x1C8) == 0 {
+            if treasure_ship.unk_1c8() == 0 {
                 platform::write_i32(scene + 0x604, 7);
-                platform::write_u32(scene + 0x5F4, (this + 0xAC) as u32);
+                platform::write_u32(scene + 0x5F4, body.pos().addr);
                 platform::write_u32(scene + 0x5F0, 0);
                 platform::write_u8(scene + 0x624, 0);
                 platform::write_u32(scene + 0x608, 0);
-                platform::write_i32(this + 0x1B0, 7);
+                treasure_ship.set_unk_1b0(7);
             }
         }
         7 => {
             if platform::read_u32(scene + 0x5F4) == 0 {
-                platform::write_u8(this + 0x139, 1);
+                demo.set_unk_139(1);
             }
         }
         _ => {}

@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DSelectCursor};
+use crate::game::layouts::LytPane;
 
 /// Closes one entry of the `0x264`-stride record array.
 ///
@@ -42,7 +44,7 @@ pub unsafe fn fn_8010c780(this: usize, index: u32) {
             W92_SDA_6460 as u32,
         );
         let child = platform::read_u32(record + 0x2DC) as usize;
-        platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE);
+        LytPane::at(child as usize).set_flags_bb(LytPane::at(child as usize).flags_bb() & 0xFE);
     }
 }
 
@@ -109,6 +111,7 @@ pub unsafe fn fn_8010c9a0(this: usize, source: usize, index: u32) {
 /// high - the vtable, element size, element count and the two callbacks are
 /// literal.
 pub unsafe fn fn_8010c050(this: usize) -> usize {
+    let select_cursor = DSelectCursor::at(this);
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DSelectCursor::OFFSET_VPTR, W97_VTABLE_803227B0 as u32);
     platform::call1(W92_FUN_80006AA0, (this + 0x70) as u32);
@@ -121,7 +124,7 @@ pub unsafe fn fn_8010c050(this: usize) -> usize {
         5,
     );
     platform::write_u32(W97_SDA_53B8, this as u32);
-    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_d38(0);
+    select_cursor.set_unk_d38(0);
     this
 }
 
@@ -149,12 +152,13 @@ pub unsafe fn fn_8010c050(this: usize) -> usize {
 /// `0x8010C110` passes the same record pointer to its `0x800C89A0`
 /// counterpart, which fixes the receiver to `this`.
 pub unsafe fn fn_8010c0c0(this: usize) -> usize {
+    let select_cursor = DSelectCursor::at(this);
     platform::call1(W97_FUN_800C8950, this as u32);
     let zero = platform::read_f32(W97_R2_5D78_ZERO);
-    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_228(zero);
-    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_22c(zero);
-    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_230(zero);
-    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_234(zero);
+    select_cursor.set_unk_228(zero);
+    select_cursor.set_unk_22c(zero);
+    select_cursor.set_unk_230(zero);
+    select_cursor.set_unk_234(zero);
     this
 }
 
@@ -225,10 +229,7 @@ pub unsafe fn fn_8010c110(this: usize, free_base: i32) -> usize {
 pub unsafe fn fn_8010c510(this: usize, index: usize) {
     let record = this + index * 0x264;
     let child = platform::read_u32(record + 0x2DC) as usize;
-    platform::write_u8(
-        child + 0xBB,
-        (platform::read_u8(child + 0xBB) & 0xFE) | 1,
-    );
+    LytPane::at(child as usize).set_flags_bb((LytPane::at(child as usize).flags_bb() & 0xFE) | 1);
     let half = platform::read_f32(W97_R2_5D74_HALF);
     let scaled_x = read_f32(record + 0x36C) * half;
     let scaled_y = read_f32(record + 0x370) * half;
@@ -247,9 +248,9 @@ pub unsafe fn fn_8010c510(this: usize, index: usize) {
         _ => {}
     }
     let zero = platform::read_u32(W97_R2_5D78_ZERO);
-    write_f32(child + 0x2C, x);
-    write_f32(child + 0x30, y);
-    platform::write_u32(child + 0x34, zero);
+    LytPane::at(child as usize).translate().set_x(x);
+    LytPane::at(child as usize).translate().set_y(y);
+    LytPane::at(child as usize).translate().set_z(f32::from_bits(zero));
     let out_x = read_f32(record + 0x374);
     let out_y = read_f32(record + 0x378);
     for corner in 0..4usize {
@@ -311,16 +312,17 @@ pub unsafe fn fn_8010c510(this: usize, index: usize) {
 /// `0x802DCD70` register-save prologue, which Ghidra prints as a packed
 /// `r3:r4` return (the convention documented in `src/audio/ax.rs`).
 pub unsafe fn fn_8010c7f0(this: usize, source: usize, index: usize, mode: i32) {
+    let select_cursor = DSelectCursor::at(this);
     let record = this + index * 0x264;
     platform::write_u8(record + 0x304, 1);
     platform::call2(W92_FUN_802E1938, (record + 0x305) as u32, (source + 0xBC) as u32);
     platform::write_u32(record + 0x36C, platform::read_u32(source + 0x4C));
     platform::write_u32(record + 0x370, platform::read_u32(source + 0x50));
     let depth = platform::read_u32(W97_R2_5D78_ZERO);
-    let f_84 = platform::read_u32(source + 0x84);
-    let f_98 = platform::read_u32(source + 0x98);
-    let f_a0 = platform::read_u32(source + 0xA0);
-    platform::write_u32(record + 0x384, platform::read_u32(source + 0x90));
+    let f_84 = LytPane::at(source as usize).glb_mtx_00().to_bits();
+    let f_98 = LytPane::at(source as usize).glb_mtx_11().to_bits();
+    let f_a0 = LytPane::at(source as usize).glb_mtx_13().to_bits();
+    platform::write_u32(record + 0x384, LytPane::at(source as usize).glb_mtx_03().to_bits());
     platform::write_u32(record + 0x388, f_a0);
     platform::write_u32(record + 0x37C, f_84);
     platform::write_u32(record + 0x380, f_98);
@@ -335,11 +337,11 @@ pub unsafe fn fn_8010c7f0(this: usize, source: usize, index: usize, mode: i32) {
     platform::write_u32(record + 0x3A0, 0xFF);
     platform::write_u8(record + 0x3A4, 0);
     if mode == 0 {
-        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_150(0x93);
-        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_3b4(0x93);
-        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_618(0x93);
-        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_87c(0x93);
-        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_ae0(0x0E);
+        select_cursor.set_unk_150(0x93);
+        select_cursor.set_unk_3b4(0x93);
+        select_cursor.set_unk_618(0x93);
+        select_cursor.set_unk_87c(0x93);
+        select_cursor.set_unk_ae0(0x0E);
     } else {
         platform::write_u8(record + 0x150, 0x98);
     }

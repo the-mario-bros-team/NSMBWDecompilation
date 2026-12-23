@@ -1,0 +1,29 @@
+{
+  "name": "m3dBanm_c",
+  "base": null,
+  "size": 40,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "anm_obj",
+      "note": "the nw4r animation object; every banm wrapper dispatches through it"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "heap_buffer",
+      "note": "from createAllocator; freed by remove"
+    },
+    {
+      "offset": 12,
+      "size": 28,
+      "type": "u8[28]",
+      "name": "allocator",
+      "note": "embedded mAllocator_c, only its address is used"
+    }
+  ]
+}

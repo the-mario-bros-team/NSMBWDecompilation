@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftHuriko, FBase};
 
 
 /// Allocates and constructs the `lift_huriko` axle actor (`0x550` bytes).
@@ -75,7 +77,7 @@ pub unsafe fn fn_806ca9a0() -> usize {
 /// `0x8025C4xx`/`0x8023Cxxx` rendering chain is `// unknown:`.
 pub unsafe fn fn_806caad0(actor: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
-    let mut object = platform::read_u32(actor + 4) as usize;
+    let mut object = FBase::at(actor).params() as usize;
     let accepted =
         object != 0 && vmethod1(object, 0x08, (type_word.as_mut_ptr() as *mut u32) as u32) != 0;
     if !accepted {
@@ -94,7 +96,7 @@ pub unsafe fn fn_806caad0(actor: usize) {
     let mut offset = crate::platform::GuestLocal::new( abi_call2!(0x8025_C470, scratch.as_mut_ptr() as u32, 0));
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(actor + 0x40),
+        platform::read_f32(actor + FBase::OFFSET_MANAGER + 48),
         1.0,
         1.0,
         matrix.as_mut_ptr() as u32,
@@ -186,11 +188,11 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
         crate::platform::rel(0x807F_9C04u32),
         crate::platform::rel(0x807F_9BECu32)
     );
-    platform::write_u32(actor + 0x3F0, resource);
+    DaLiftHuriko::at(actor).set_unk_3f0(resource);
 
     let mut binding = crate::platform::GuestLocal::new( [abi_call2!(
         0x8023_9E30,
-        actor + 0x3F0,
+        actor + DaLiftHuriko::OFFSET_UNK_3F0,
         platform::read_u32(names)
     )]);
     abi_call6!(
@@ -206,7 +208,7 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
 
     binding[0] = abi_call2!(
         0x8023_9E30,
-        actor + 0x3F0,
+        actor + DaLiftHuriko::OFFSET_UNK_3F0,
         platform::read_u32(names + 4)
     );
     abi_call6!(
@@ -221,8 +223,8 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
     abi_call1!(0x8006_4BF0, actor + 0x400);
 
     let mut slot = actor + 0x484;
-    while slot < actor + 0x53C {
-        crate::platform::in_frame(crate::platform::rel(0x806C_ABD0u32), || fn_806cabd0(slot, actor + 0x3D4, actor + 0x3F0));
+    while slot < actor + DaLiftHuriko::OFFSET_UNK_53C {
+        crate::platform::in_frame(crate::platform::rel(0x806C_ABD0u32), || fn_806cabd0(slot, actor + 0x3D4, actor + DaLiftHuriko::OFFSET_UNK_3F0));
         slot += 0x5C;
     }
     abi_call1!(0x8006_90E0, actor + 0x3D4);
@@ -351,7 +353,7 @@ pub unsafe fn fn_806cb010(kind: u32) {
 /// `+0x6C` virtual, so both dropped receivers are recovered.
 pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
     let mut mask = 0u32;
-    let mut node = platform::read_u32(actor + 0x420) as usize;
+    let mut node = DaLiftHuriko::at(actor).unk_420() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(object + 0x38C);
@@ -416,9 +418,9 @@ pub unsafe fn fn_806cac40(this: usize, position: *const f32, offset: *mut f32) {
     let px = platform::read_f32(position as usize);
     let py = platform::read_f32(position as usize + (1) * 4);
     let pz = platform::read_f32(position as usize + (2) * 4);
-    platform::write_f32(this + 0x4C, px);
-    platform::write_f32(this + 0x50, py);
-    platform::write_f32(this + 0x54, pz);
+    platform::write_f32(this + FBase::OFFSET_MANAGER + 60, px);
+    platform::write_f32(this + FBase::OFFSET_MANAGER + 64, py);
+    platform::write_f32(this + FBase::OFFSET_MANAGER + 68, pz);
 
     let ox = platform::read_f32(offset as usize) + px;
     let oy = platform::read_f32(offset as usize + (1) * 4) + py;
@@ -428,12 +430,12 @@ pub unsafe fn fn_806cac40(this: usize, position: *const f32, offset: *mut f32) {
     let speed = f32_of_f32(0x802B_E470, ox * ox + oy * oy)
         * platform::read_f32(crate::platform::rel(0x807C_B24C));
     let angle = call_f32x2(0x8023_7ED0, -oy, -ox) as u16;
-    platform::write_u16(this + 0x58, angle);
+    platform::write_u16(this + FBase::OFFSET_MANAGER + 72, angle);
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_B248));
-    platform::write_f32(this + 0x40, speed);
-    platform::write_f32(this + 0x44, scale);
-    platform::write_f32(this + 0x48, scale);
+    platform::write_f32(this + FBase::OFFSET_MANAGER + 48, speed);
+    platform::write_f32(this + FBase::OFFSET_MANAGER + 52, scale);
+    platform::write_f32(this + FBase::OFFSET_MANAGER + 56, scale);
     abi_call1!(crate::platform::rel(0x806C_AAD0), this);
 }
 
@@ -469,9 +471,9 @@ pub unsafe fn fn_806cb270(this: usize, param: u32) -> usize {
     if found != 0 {
         abi_call2!(crate::platform::rel(0x806C_B050), this, found);
         crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || fn_806cb140(this, found as usize));
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
-        abi_call2!(method, (this + 0x394) as u32, crate::platform::rel(0x8082_D2D0u32));
+        abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D2D0u32));
     }
     found
 }
@@ -571,7 +573,7 @@ pub unsafe fn fn_806caa70(this: usize, free: i32) -> usize {
 /// high - the load, the null branch, the two-argument call and the returned
 /// register (`mr r3,r31` at `0x806CB248`) are literal.
 pub unsafe fn fn_806cb210(this: usize) -> usize {
-    let found = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x40C));
+    let found = abi_call1!(0x8016_2D00, DaLiftHuriko::at(this).unk_40c());
     if found != 0 {
         crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || fn_806cb140(this, found as usize));
     }
@@ -647,16 +649,16 @@ pub unsafe fn fn_806cbaf0(actor: usize, free: i32) -> usize {
 /// third float of the stack vector at `0x18(r1)`.
 pub unsafe fn fn_806cb050(this: usize, other: usize) {
     let height =
-        platform::read_f32(crate::platform::rel(0x807C_B258) + platform::read_u8(this + 0x54C) as usize * 4);
-    let dx = platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC);
-    let dy = platform::read_f32(this + 0xB0) - platform::read_f32(other + 0xB0);
-    let dz = height - platform::read_f32(this + 0xB4);
+        platform::read_f32(crate::platform::rel(0x807C_B258) + DaLiftHuriko::at(this).unk_54c() as usize * 4);
+    let dx = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
+    let dy = DBaseActor::at(this).pos().y() - DBaseActor::at(other).pos().y();
+    let dz = height - DBaseActor::at(this).pos().z();
 
-    platform::write_u32(this + 0x40C, platform::read_u32(other));
-    platform::write_f32(this + 0x53C, dx);
-    platform::write_f32(this + 0x540, dy);
+    DaLiftHuriko::at(this).set_unk_40c(platform::read_u32(other));
+    DaLiftHuriko::at(this).set_unk_53c(dx);
+    DaLiftHuriko::at(this).set_unk_540(dy);
 
-    let points = platform::read_u32(this + 0x548) as usize;
+    let points = DaLiftHuriko::at(this).unk_548() as usize;
     for index in 0..2usize {
         let base = points + index * 8;
         let position = crate::platform::GuestLocal::new( [
@@ -704,26 +706,20 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
 /// the sine helper; all four `fmuls`/`fadds`/`fsubs` operand registers were
 /// checked against the raw words.
 pub unsafe fn fn_806cb140(this: usize, other: usize) {
-    let angle = platform::read_u16(other + 0x104).wrapping_add(0x4000);
-    platform::write_u16(this + 0x104, angle);
+    let angle = (DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000);
+    DBaseActor::at(this).angle().set_z((angle) as i16);
 
     let radians = angle as f32 * platform::read_f32(crate::platform::rel(0x807C_B250)); // 0.00390625
     let cosine = f32_of_f32(0x8023_7C40, radians);
     let sine = f32_of_f32(0x8023_7BD0, radians);
 
-    let dx = platform::read_f32(this + 0x53C);
-    let dy = platform::read_f32(this + 0x540);
-    let origin_x = platform::read_f32(other + 0xAC);
-    let origin_y = platform::read_f32(other + 0xB0);
+    let dx = DaLiftHuriko::at(this).unk_53c();
+    let dy = DaLiftHuriko::at(this).unk_540();
+    let origin_x = DBaseActor::at(other).pos().x();
+    let origin_y = DBaseActor::at(other).pos().y();
 
-    platform::write_f32(
-        this + 0xAC,
-        origin_x + (dx * cosine - dy * sine),
-    );
-    platform::write_f32(
-        this + 0xB0,
-        origin_y + (dx * sine + dy * cosine),
-    );
+    DBaseActor::at(this).pos().set_x(origin_x + (dx * cosine - dy * sine));
+    DBaseActor::at(this).pos().set_y(origin_y + (dx * sine + dy * cosine));
 }
 
 /// Rotates a position by a 16-bit angle and pushes it through the model nodes.
@@ -772,9 +768,9 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
     let cosine = call_f32_f32(0x8023_7C40, phase);
     let sine = call_f32_f32(0x8023_7BD0, phase);
 
-    let rot_x = platform::read_f32(this + 0x4C);
-    let rot_y = platform::read_f32(this + 0x50);
-    let advance = platform::read_f32(this + 0x54);
+    let rot_x = platform::read_f32(this + FBase::OFFSET_MANAGER + 60);
+    let rot_y = platform::read_f32(this + FBase::OFFSET_MANAGER + 64);
+    let advance = platform::read_f32(this + FBase::OFFSET_MANAGER + 68);
 
     let x = platform::read_f32(position) + (rot_x * cosine - rot_y * sine);
     platform::write_f32(position, x);
@@ -783,7 +779,7 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
     let z = platform::read_f32(position + 8) + advance;
     platform::write_f32(position + 8, z);
 
-    let spin = platform::read_u16(this + 0x58) as i16;
+    let spin = platform::read_u16(this + FBase::OFFSET_MANAGER + 72) as i16;
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, x, y, z, matrix.as_mut_ptr() as u32);
     let mut rotation = crate::platform::GuestLocal::new( [0u16; 2]);
@@ -794,34 +790,9 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
         rotation.as_mut_ptr()
     );
     abi_call2!(0x8016_A170, this, matrix.as_mut_ptr());
-    abi_call2!(0x8016_A150, this, this + 0x40);
+    abi_call2!(0x8016_A150, this, this + FBase::OFFSET_MANAGER + 48);
     vmethod0(this, 0x14);
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806cbc10` at `0x806CBC10` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cbc10_FUN_806cbc10.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
@@ -850,31 +821,6 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
 pub unsafe fn fn_806cbc10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806cbc40` at `0x806CBC40` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cbc40_FUN_806cbc40.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

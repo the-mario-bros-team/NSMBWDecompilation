@@ -6,6 +6,57 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DAcPy, DActor, DBaseActor, DEn, DaEnAkoya, DaEnAkoyaContent};
+
+/// The float 0.0, the at-rest speed value.
+const ZERO: usize = 0x80B2_A854;
+/// The float 3.0, the snap window for carried players.
+const CARRY_SNAP: usize = 0x80B2_A850;
+/// The float 17.0, height above the shell where carried players sit.
+const CARRY_HEIGHT: usize = 0x80B2_A86C;
+/// The float 2.0, distance a carried player is pulled per frame.
+const CARRY_STEP: usize = 0x80B2_A870;
+/// The float 24.0, added to the effect x in fn_80a01700.
+const EFFECT_X_OFFSET: usize = 0x80B2_A860;
+/// The float written to speed.y at launch and to speed_target.y on reset (+0xF8).
+const LAUNCH_UP: usize = 0x80B2_A8A8;
+/// The float written to +0x114 (gravity) on reset.
+const SHELL_GRAVITY: usize = 0x80B2_A8A4;
+/// The float duration of the first shell phase, stored as an integer in +0x900.
+const SHELL_DURATION_1: usize = 0x80B3_2DD0;
+/// The float duration of the second shell phase, stored as an integer in +0x900.
+const SHELL_DURATION_2: usize = 0x80B3_2DD4;
+/// The resource path g3d/shell_fish.brres.
+const SHELL_MODEL_PATH: usize = 0x80B3_2DE4;
+/// The model name shell_fish.
+const SHELL_MODEL_NAME: usize = 0x80B3_2DFC;
+/// The clip name close, bound to the +0x5C4 holder.
+const CLIP_CLOSE: usize = 0x80B3_2E08;
+/// Table of four clip-name pointers indexed by fn_80a01600.
+const CLIP_NAMES: usize = 0x80B3_2E30;
+/// The Wm_mr_sealandsmk_s effect name, played on a bounce.
+const EFFECT_SEALANDSMK_S: usize = 0x80B3_2E3C;
+/// The Wm_shellopen effect name, spawned at +0x8EC when the shell opens.
+const EFFECT_SHELLOPEN: usize = 0x80B3_2E50;
+/// Class vtable installed at +0x060 by the constructor.
+const VTABLE_SHELL: usize = 0x80B3_2E60;
+/// State ID VibrationMove (states.txt), entered after the bounces.
+const STATE_VIBRATION_MOVE: usize = 0x80B6_E598;
+/// State ID OpenWait (states.txt), entered when the open clip ends.
+const STATE_OPEN_WAIT: usize = 0x80B6_E5D8;
+/// State ID Close (states.txt).
+const STATE_CLOSE: usize = 0x80B6_E658;
+/// State ID CloseWait (states.txt).
+const STATE_CLOSE_WAIT: usize = 0x80B6_E698;
+/// State ID Open (states.txt), entered when the state timer runs out.
+const STATE_OPEN: usize = 0x80B6_E6D8;
+/// State ID AngleDown (states.txt), the damaged state.
+const STATE_ANGLE_DOWN: usize = 0x80B6_E718;
+/// State ID AngleFallDown (states.txt), entered past the launch limit.
+const STATE_ANGLE_FALL_DOWN: usize = 0x80B6_E758;
+/// Module data at `0x8042_9DD0`.
+const PTR_80429DD0: usize = 0x8042_9DD0;
 
 
 /// Selects the open clip and resets the rocking speeds of the shell actor.
@@ -35,13 +86,14 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - all eight stores and the three constants are literal.
 pub unsafe fn fn_80a019c0(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
-    call2_f64(FN_80168FE0, read_f32(actor + 0x5EC) as f64, (actor + 0x5C4) as u32);
+    call2_f64(FANM_SET_FRAME, akoya.clip_rate() as f64, akoya.clip_addr());
 
     // observed: the three `DAT_80b2a8xx` words are copied verbatim.
-    let rest = platform::read_u32(crate::platform::rel(0x80B2_A854));
-    let tilt = platform::read_u32(crate::platform::rel(0x80B2_A8A8));
-    let extra = platform::read_u32(crate::platform::rel(0x80B2_A8A4));
+    let rest = platform::read_u32(crate::platform::rel(ZERO));
+    let tilt = platform::read_u32(crate::platform::rel(LAUNCH_UP));
+    let extra = platform::read_u32(crate::platform::rel(SHELL_GRAVITY));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(rest));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(rest));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(rest));
@@ -49,7 +101,7 @@ pub unsafe fn fn_80a019c0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(rest));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(tilt));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(rest));
-    platform::write_u16(actor + 0x926, 0);
+    akoya.set_spin_angle(0);
 }
 
 /// Main per-frame handler of the shell actor.
@@ -92,72 +144,74 @@ pub unsafe fn fn_80a019c0(actor: usize) {
 /// conversion into GQR noise, so the sine argument is reconstructed as
 /// `(i16)angle as f32`.
 pub unsafe fn fn_80a01a90(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
     // observed: the export prints `FUN_80a01690()` without arguments, but the
     // actor is live in `r3` at the call.
-    if platform::in_frame(crate::platform::rel(0x80A0_1690u32), || fn_80a01690(actor)) != 0 || platform::read_u32(actor + 0x90C) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_1690u32), || fn_80a01690(actor)) != 0 || akoya.stop_flag() != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A85C))));
     }
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let mut status = platform::in_frame(crate::platform::rel(0x80A0_1040u32), || fn_80a01040(actor)) as u8;
-    let input = call1(FN_80096E60, actor as u32);
+    let input = call1(D_EN_EN_BG_CHECK, actor as u32);
 
     if input & 4 != 0 {
-        let side = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(0x80B2_A854)) { 1 } else { 2 };
+        let side = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(ZERO)) { 1 } else { 2 };
         crate::game::layouts::DActor::at(actor as usize).set_facing(side);
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E718));
+        switch_state(actor, crate::platform::rel(STATE_ANGLE_DOWN));
         return;
     }
 
     if input & 1 != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B2_A854)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
         // "Wm_mr_sealandsmk_s" seed effect at the actor position.
-        call5(FN_8016C890, crate::platform::rel(0x80B3_2E3C), 0, (actor + 0xAC) as u32, 0, 0);
+        call5(M_EF_CREATE_EFFECT, crate::platform::rel(EFFECT_SEALANDSMK_S as u32), 0, body.pos().addr, 0, 0);
         if status == 3 || status == 0 {
-            let count = platform::read_u32(actor + 0x908) + 1;
-            platform::write_u32(actor + 0x908, count);
+            let count = akoya.bounce_count() + 1;
+            akoya.set_bounce_count(count);
             if count < 3 {
                 if count == 1 {
-                    platform::write_u8(actor + 0x92C, 0);
+                    akoya.set_roll_step_index(0);
                     let direction = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16) < 1 {
                         1
                     } else {
                         0
                     };
-                    platform::write_u8(actor + 0x92D, direction);
+                    akoya.set_roll_direction(direction);
                     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A8B4))));
                 } else {
                     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A8B8))));
                 }
             } else {
-                platform::write_u32(actor + 0x908, 0);
-                switch_state(actor, crate::platform::rel(W71_STATE_80B6E598));
+                akoya.set_bounce_count(0);
+                switch_state(actor, crate::platform::rel(STATE_VIBRATION_MOVE));
             }
         } else {
             crate::game::layouts::DActor::at(actor as usize).set_facing(status);
-            switch_state(actor, crate::platform::rel(W71_STATE_80B6E718));
+            switch_state(actor, crate::platform::rel(STATE_ANGLE_DOWN));
         }
         return;
     }
 
-    if platform::read_u32(actor + 0x908) != 0 {
+    if akoya.bounce_count() != 0 {
         platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor));
         return;
     }
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(0x80B2_A854)) {
-        let spun = platform::read_u16(actor + 0x926).wrapping_add(0x200);
-        platform::write_u16(actor + 0x926, spun);
-        let hit = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(ZERO)) {
+        let spun = akoya.spin_angle().wrapping_add(0x200);
+        akoya.set_spin_angle(spun);
+        let hit = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
 
         // observed: `sth` to r1+8, then `psq_l f1,0(r4),1,qr3`; GQR3 is
         // 0x00050005 (u16), so the halfword converts unsigned.
         let angle = spun as f32 as f64;
         // observed: the product is rounded back to `f32` before the call.
         let argument = (read_f32(crate::platform::rel(0x80B2_A8BC)) as f64 * angle) as f32;
-        let wave = call1_f64_ret_f32(FN_80237BD0, argument as f64) as f64;
+        let wave = call1_f64_ret_f32(MATH_SIN_F_IDX, argument as f64) as f64;
         let amplitude = read_f32(crate::platform::rel(0x80B2_A8B4)) as f64 * wave;
         let speed = if hit == 0 {
             amplitude as f32 + read_f32(crate::platform::rel(0x80B2_A8C0))
@@ -168,7 +222,7 @@ pub unsafe fn fn_80a01a90(actor: usize) {
 
         // observed: `fVar4 < fVar3` indexes the two halfword tables, with
         // `fVar4 = DAT_80b2a854` (the rest speed).
-        let index = usize::from(read_f32(crate::platform::rel(0x80B2_A854)) < speed);
+        let index = usize::from(read_f32(crate::platform::rel(ZERO)) < speed);
         let angle = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16)
             + (platform::read_u16(crate::platform::rel(0x80B2_A8AC) + index * 2) as i16);
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
@@ -202,7 +256,7 @@ pub unsafe fn fn_80a01a90(actor: usize) {
 /// `0x80A01900`, but the actor is live in `r3` at the call.
 pub unsafe fn fn_80a01d50(actor: usize) {
     if platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor)) != 0 {
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E698));
+        switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
 }
 
@@ -230,8 +284,9 @@ pub unsafe fn fn_80a01d50(actor: usize) {
 /// `0x80B32DD0` to `int`, so the duration is stored as its truncated integer
 /// value.
 pub unsafe fn fn_80a01da0(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
     // observed: `(int)DAT_80b32dd0` - a float->int conversion of the constant.
-    platform::write_u32(actor + 0x900, read_f32(crate::platform::rel(0x80B3_2DD0)) as i32 as u32);
+    akoya.set_state_timer(read_f32(crate::platform::rel(SHELL_DURATION_1)) as i32 as u32);
 }
 
 /// Ends the shell's open animation and switches to `0x80B6E658`.
@@ -260,11 +315,12 @@ pub unsafe fn fn_80a01da0(actor: usize) {
 /// # Confidence
 /// high - the guard, switch and vtable slot are literal.
 pub unsafe fn fn_80a01e40(actor: usize) {
-    if call1(FN_80169020, (actor + 0x5C4) as u32) != 0 {
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E658));
+    let akoya = DaEnAkoya::at(actor);
+    if call1(FANM_IS_STOP, akoya.clip_addr()) != 0 {
+        switch_state(actor, crate::platform::rel(STATE_CLOSE));
     }
-    let vtable = platform::read_u32(actor + 0x544) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
+    let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
 }
 
 /// Resets the shell's rocking state and plays its open sound.
@@ -293,15 +349,17 @@ pub unsafe fn fn_80a01e40(actor: usize) {
 /// # Confidence
 /// high - the binder, the two byte stores and the sound id are literal.
 pub unsafe fn fn_80a01eb0(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
-    platform::write_u8(actor + 0x932, 0);
-    platform::write_u8(actor + 0x934, 0);
+    akoya.set_anim_window_flag(0);
+    akoya.set_release_done(0);
     fn_80a00ab0(actor);
 
     let sound = platform::read_u32(DAT_80429D5C);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
-    call4(FN_80197F00, sound, 0x205, point.as_ptr() as u32, 0);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
+    call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x205, point.as_ptr() as u32, 0);
 }
 
 /// Per-frame handler of the shell's closing phase.
@@ -335,14 +393,16 @@ pub unsafe fn fn_80a01eb0(actor: usize) {
 /// medium - the frame windows are literal, but Ghidra removed an unreachable
 /// block at `0x80A020B8` and the two `double` promotions come from GQR noise.
 pub unsafe fn fn_80a01f40(actor: usize) {
-    let frame = call1_ret_f32(FN_80168080, (actor + 0x5C4) as u32) as f64;
-    let rest = read_f32(crate::platform::rel(0x80B2_A854));
+    let act = DActor::at(actor);
+    let akoya = DaEnAkoya::at(actor);
+    let frame = call1_ret_f32(BANM_GET_FRAME, akoya.clip_addr()) as f64;
+    let rest = read_f32(crate::platform::rel(ZERO));
 
     if frame <= read_f32(crate::platform::rel(0x80B2_A8C4)) as f64 {
-        let ramp = read_f32(actor + 0x8F8) - read_f32(crate::platform::rel(0x80B2_A8B4));
-        write_f32(actor + 0x8F8, ramp);
+        let ramp = akoya.open_ramp() - read_f32(crate::platform::rel(0x80B2_A8B4));
+        akoya.set_open_ramp(ramp);
         if ramp <= rest {
-            write_f32(actor + 0x8F8, rest);
+            akoya.set_open_ramp(rest);
         }
     }
 
@@ -352,33 +412,33 @@ pub unsafe fn fn_80a01f40(actor: usize) {
     let late_bound = read_f32(crate::platform::rel(0x80B2_A888)) as f64 + read_f32(crate::platform::rel(0x80B3_2DDC)) as f64;
     let window = late_bound as f32 as f64;
     if frame < read_f32(crate::platform::rel(0x80B3_2DDC)) as f64 || window <= frame {
-        if late_bound <= frame && platform::read_u8(actor + 0x932) != 0 {
+        if late_bound <= frame && akoya.anim_window_flag() != 0 {
             platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || fn_80a00af0(actor));
-            platform::write_u8(actor + 0x932, 0);
-            call1(FN_8008C380, (actor + 0x148) as u32);
-            call2_f64(W71_FN_8007FD10, read_f32(crate::platform::rel(0x80B2_A858)) as f64, (actor + 0x628) as u32);
+            akoya.set_anim_window_flag(0);
+            call1(D_CC_RELEASE, act.cc().addr);
+            call2_f64(D_BG_CTR_SET_OFS_Y1, read_f32(crate::platform::rel(0x80B2_A858)) as f64, akoya.mesh_addr());
         }
     } else {
-        if platform::read_u8(actor + 0x932) == 0 {
-            platform::write_u8(actor + 0x932, 1);
-            call1(FN_8008C330, (actor + 0x148) as u32);
+        if akoya.anim_window_flag() == 0 {
+            akoya.set_anim_window_flag(1);
+            call1(D_CC_ENTRY, act.cc().addr);
         }
         platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || fn_80a00af0(actor));
     }
 
-    if read_f32(crate::platform::rel(0x80B2_A8C8)) as f64 <= frame && platform::read_u8(actor + 0x934) == 0 {
+    if read_f32(crate::platform::rel(0x80B2_A8C8)) as f64 <= frame && akoya.release_done() == 0 {
         platform::in_frame(crate::platform::rel(0x80A0_12F0u32), || fn_80a012f0(actor));
-        platform::write_u8(actor + 0x934, 1);
+        akoya.set_release_done(1);
     }
 
-    if call1(FN_80169020, (actor + 0x5C4) as u32) != 0 {
+    if call1(FANM_IS_STOP, akoya.clip_addr()) != 0 {
         // observed: the image passes `actor` in `r3` (`mr r3,r30` right before
         // the call); the callee declares no parameter in the export.
         platform::in_frame(crate::platform::rel(0x80A0_0B80u32), || fn_80a00b80(actor));
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E698));
+        switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
-    let vtable = platform::read_u32(actor + 0x544) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
+    let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
 }
 
 /// Arms the `+0x900` timer with the second shell duration and clears the flag.
@@ -406,11 +466,13 @@ pub unsafe fn fn_80a01f40(actor: usize) {
 /// medium - the stores are literal; the duration constant at `0x80B32DD4` is
 /// converted from `f32` to `int` by the original code.
 pub unsafe fn fn_80a020e0(actor: usize) {
-    platform::write_u32(actor + 0x900, read_f32(crate::platform::rel(0x80B3_2DD4)) as i32 as u32);
-    if platform::read_u8(actor + 0x932) != 0 {
-        call1(FN_8008C380, (actor + 0x148) as u32);
+    let act = DActor::at(actor);
+    let akoya = DaEnAkoya::at(actor);
+    akoya.set_state_timer(read_f32(crate::platform::rel(SHELL_DURATION_2)) as i32 as u32);
+    if akoya.anim_window_flag() != 0 {
+        call1(D_CC_RELEASE, act.cc().addr);
     }
-    platform::write_u8(actor + 0x932, 0);
+    akoya.set_anim_window_flag(0);
 }
 
 /// Unwinds the roll angle and counts the `+0x900` timer down.
@@ -442,24 +504,25 @@ pub unsafe fn fn_80a020e0(actor: usize) {
 /// medium - every branch is literal, but `0x80A00D00` is an untranslated
 /// sibling and `0x802DE514` is an untranslated magnitude helper.
 pub unsafe fn fn_80a02150(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
         let direction = usize::from(((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16) > 0);
         let angle = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16 as i32)
             + (platform::read_u16(crate::platform::rel(0x80B2_A8CC) + direction * 2) as i16 as i32);
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
-        if call1(FN_802DE514, angle as u32) < 0x201 {
+        if call1(ABS, angle as u32) < 0x201 {
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
         }
     }
 
     call1(crate::platform::rel(W71_FN_80A00D00), actor as u32);
 
-    if platform::read_u32(actor + 0x900) != 0 {
-        let next = platform::read_u32(actor + 0x900) - 1;
-        platform::write_u32(actor + 0x900, next);
+    if akoya.state_timer() != 0 {
+        let next = akoya.state_timer() - 1;
+        akoya.set_state_timer(next);
     }
-    if platform::read_u32(actor + 0x900) == 0 {
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E6D8));
+    if akoya.state_timer() == 0 {
+        switch_state(actor, crate::platform::rel(STATE_OPEN));
     }
 }
 
@@ -490,29 +553,30 @@ pub unsafe fn fn_80a02150(actor: usize) {
 /// # Confidence
 /// high - every store and the effect name pointer are literal.
 pub unsafe fn fn_80a02210(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
     platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 0));
     // "Wm_shellopen" effect at `+0x8EC`.
-    call5(FN_8016C890, crate::platform::rel(0x80B3_2E50), 0, (actor + 0x8EC) as u32, 0, 0);
+    call5(M_EF_CREATE_EFFECT, crate::platform::rel(EFFECT_SHELLOPEN as u32), 0, (actor + 0x8EC) as u32, 0, 0);
 
-    platform::write_u8(actor + 0x934, 0);
-    platform::write_u8(actor + 0x935, 0);
-    platform::write_u8(actor + 0x932, 0);
+    akoya.set_release_done(0);
+    akoya.set_slots_cleared(0);
+    akoya.set_anim_window_flag(0);
 
-    let rest = platform::read_u32(crate::platform::rel(0x80B2_A854));
+    let rest = platform::read_u32(crate::platform::rel(ZERO));
     let second = platform::read_u32(crate::platform::rel(0x80B2_A8D0));
     let third = platform::read_u32(crate::platform::rel(0x80B2_A868));
     let fourth = platform::read_u32(crate::platform::rel(0x80B2_A878));
-    platform::write_u32(actor + 0x8C8, rest);
-    platform::write_u32(actor + 0x8CC, second);
-    platform::write_u32(actor + 0x8D0, third);
-    platform::write_u32(actor + 0x8D4, fourth);
-    platform::write_u32(actor + 0x840, rest);
-    platform::write_u32(actor + 0x844, second);
-    platform::write_u32(actor + 0x848, third);
-    platform::write_u32(actor + 0x84C, fourth);
+    akoya.set_unk_8c8(rest);
+    akoya.set_unk_8cc(second);
+    akoya.set_unk_8d0(third);
+    akoya.set_unk_8d4(fourth);
+    akoya.set_unk_840(rest);
+    akoya.set_unk_844(second);
+    akoya.set_unk_848(third);
+    akoya.set_unk_84c(fourth);
 
-    platform::write_u32(actor + 0x904, 0);
-    platform::write_u32(actor + 0x8FC, platform::read_u32(crate::platform::rel(0x80B2_A858)));
+    akoya.set_sound_latch(0);
+    akoya.set_unk_8fc(platform::read_u32(crate::platform::rel(0x80B2_A858)));
 }
 
 /// Main per-frame handler of the shell's open phase.
@@ -547,72 +611,74 @@ pub unsafe fn fn_80a02210(actor: usize) {
 /// removed one unreachable block at `0x80A02510` and the `double` promotions
 /// come from GQR noise.
 pub unsafe fn fn_80a022d0(actor: usize) {
-    let frame = call1_ret_f32(FN_80168080, (actor + 0x5C4) as u32) as f64;
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
+    let frame = call1_ret_f32(BANM_GET_FRAME, akoya.clip_addr()) as f64;
     let one = read_f32(crate::platform::rel(0x80B2_A85C));
 
     if read_f32(crate::platform::rel(0x80B2_A8D4)) as f64 <= frame {
-        let ramp = read_f32(actor + 0x8F8) + read_f32(crate::platform::rel(0x80B2_A8D8));
-        write_f32(actor + 0x8F8, ramp);
+        let ramp = akoya.open_ramp() + read_f32(crate::platform::rel(0x80B2_A8D8));
+        akoya.set_open_ramp(ramp);
         if one <= ramp {
-            write_f32(actor + 0x8F8, one);
+            akoya.set_open_ramp(one);
         }
     }
 
     if read_f32(crate::platform::rel(0x80B2_A8DC)) as f64 <= frame
         && frame < read_f32(crate::platform::rel(0x80B2_A8E0)) as f64
-        && platform::read_u8(actor + 0x932) == 0
+        && akoya.anim_window_flag() == 0
     {
-        call1(FN_8008C330, (actor + 0x824) as u32);
-        platform::write_u8(actor + 0x932, 1);
+        call1(D_CC_ENTRY, akoya.anim_holder_addr());
+        akoya.set_anim_window_flag(1);
     }
 
     if read_f32(crate::platform::rel(0x80B2_A8E0)) as f64 <= frame
         && frame < read_f32(crate::platform::rel(0x80B2_A8E4)) as f64
-        && platform::read_u8(actor + 0x932) == 1
+        && akoya.anim_window_flag() == 1
     {
-        platform::write_u32(actor + 0x8CC, platform::read_u32(crate::platform::rel(0x80B2_A8E8)));
-        platform::write_u32(actor + 0x8D4, platform::read_u32(crate::platform::rel(0x80B2_A8EC)));
-        platform::write_u32(actor + 0x840, platform::read_u32(actor + 0x8C8));
-        platform::write_u32(actor + 0x844, platform::read_u32(crate::platform::rel(0x80B2_A8E8)));
-        platform::write_u32(actor + 0x848, platform::read_u32(actor + 0x8D0));
-        platform::write_u32(actor + 0x84C, platform::read_u32(crate::platform::rel(0x80B2_A8EC)));
-        platform::write_u8(actor + 0x932, 2);
-        call2_f64(W71_FN_8007FD10, read_f32(crate::platform::rel(0x80B2_A860)) as f64, (actor + 0x628) as u32);
+        akoya.set_unk_8cc(platform::read_u32(crate::platform::rel(0x80B2_A8E8)));
+        akoya.set_unk_8d4(platform::read_u32(crate::platform::rel(0x80B2_A8EC)));
+        akoya.set_unk_840(akoya.unk_8c8());
+        akoya.set_unk_844(platform::read_u32(crate::platform::rel(0x80B2_A8E8)));
+        akoya.set_unk_848(akoya.unk_8d0());
+        akoya.set_unk_84c(platform::read_u32(crate::platform::rel(0x80B2_A8EC)));
+        akoya.set_anim_window_flag(2);
+        call2_f64(D_BG_CTR_SET_OFS_Y1, read_f32(crate::platform::rel(EFFECT_X_OFFSET)) as f64, akoya.mesh_addr());
     }
 
-    if read_f32(crate::platform::rel(0x80B2_A8E4)) as f64 <= frame && platform::read_u8(actor + 0x932) != 0 {
-        call1(FN_8008C380, (actor + 0x824) as u32);
-        platform::write_u8(actor + 0x932, 0);
+    if read_f32(crate::platform::rel(0x80B2_A8E4)) as f64 <= frame && akoya.anim_window_flag() != 0 {
+        call1(D_CC_RELEASE, akoya.anim_holder_addr());
+        akoya.set_anim_window_flag(0);
     }
 
-    if read_f32(crate::platform::rel(0x80B2_A8F0)) as f64 <= frame && platform::read_u32(actor + 0x904) == 0 {
-        platform::write_u32(actor + 0x904, 1);
+    if read_f32(crate::platform::rel(0x80B2_A8F0)) as f64 <= frame && akoya.sound_latch() == 0 {
+        akoya.set_sound_latch(1);
         let sound = platform::read_u32(DAT_80429D5C);
         let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-        call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
-        call4(FN_80197F00, sound, 0x206, point.as_ptr() as u32, 0);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
+        call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x206, point.as_ptr() as u32, 0);
     }
 
     call1(crate::platform::rel(W71_FN_80A00D00), actor as u32);
 
-    if read_f32(crate::platform::rel(0x80B3_2DE0)) as f64 <= frame && platform::read_u8(actor + 0x935) == 0 {
+    if read_f32(crate::platform::rel(0x80B3_2DE0)) as f64 <= frame && akoya.slots_cleared() == 0 {
         platform::in_frame(crate::platform::rel(0x80A0_0C10u32), || fn_80a00c10(actor));
         fn_80a00ab0(actor);
         fn_80a00a90(actor);
         fn_80a00ad0(actor);
-        platform::write_u8(actor + 0x935, 1);
+        akoya.set_slots_cleared(1);
     }
 
-    if read_f32(crate::platform::rel(0x80B2_A8F4)) as f64 <= frame && platform::read_u8(actor + 0x934) == 0 {
+    if read_f32(crate::platform::rel(0x80B2_A8F4)) as f64 <= frame && akoya.release_done() == 0 {
         platform::in_frame(crate::platform::rel(0x80A0_1450u32), || fn_80a01450(actor));
-        platform::write_u8(actor + 0x934, 1);
+        akoya.set_release_done(1);
     }
 
-    if call1(FN_80169020, (actor + 0x5C4) as u32) != 0 {
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E5D8));
+    if call1(FANM_IS_STOP, akoya.clip_addr()) != 0 {
+        switch_state(actor, crate::platform::rel(STATE_OPEN_WAIT));
     }
-    let vtable = platform::read_u32(actor + 0x544) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
+    let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
 }
 
 /// Resets the shell to its rideable state.
@@ -642,11 +708,12 @@ pub unsafe fn fn_80a022d0(actor: usize) {
 /// # Confidence
 /// high - every store, the side test and the controller arguments are literal.
 pub unsafe fn fn_80a02530(actor: usize) {
-    call1(FN_8007F950, (actor + 0x628) as u32);
-    call1(FN_8008C380, (actor + 0x824) as u32);
+    let akoya = DaEnAkoya::at(actor);
+    call1(D_BG_CTR_RELEASE, akoya.mesh_addr());
+    call1(D_CC_RELEASE, akoya.anim_holder_addr());
     platform::in_frame(crate::platform::rel(0x80A0_15B0u32), || fn_80a015b0(actor));
 
-    let rest = platform::read_u32(crate::platform::rel(0x80B2_A854));
+    let rest = platform::read_u32(crate::platform::rel(ZERO));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(rest));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(rest));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(rest));
@@ -656,19 +723,19 @@ pub unsafe fn fn_80a02530(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A8F8))));
     }
 
-    platform::write_u32(actor + 0x910, 0);
-    platform::write_u32(actor + 0x81C, 0x2_0000);
-    platform::write_u32(actor + 0x820, 0);
-    platform::write_u32(actor + 0x818, 0);
+    akoya.set_launch_latch(0);
+    akoya.set_unk_81c(0x2_0000);
+    akoya.set_unk_820(0);
+    platform::write_u32(akoya.controller_params_addr() as usize, 0);
     call5(
-        FN_8006D090,
-        (actor + 0x728) as u32,
+        D_BC_SET,
+        akoya.controller_addr(),
         actor as u32,
         0,
         0,
-        (actor + 0x818) as u32,
+        akoya.controller_params_addr(),
     );
-    platform::write_u32(actor + 0x914, 0);
+    akoya.set_bounce_latch(0);
 }
 
 /// One frame of the shell's launch ramp.
@@ -702,7 +769,9 @@ pub unsafe fn fn_80a02530(actor: usize) {
 /// medium - every threshold and store is literal; `0x80072CB0` is an
 /// untranslated contact query whose `bool` result is used to flip the speed.
 pub unsafe fn fn_80a02600(actor: usize) {
-    call1(FN_800955F0, actor as u32);
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     if crate::game::layouts::DActor::at(actor as usize).facing() & 2 == 0 {
         let angle = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16 as i32) - 0x60;
@@ -712,33 +781,33 @@ pub unsafe fn fn_80a02600(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
     }
 
-    let timer = platform::read_u16(actor + 0x924).wrapping_add(0x60);
-    platform::write_u16(actor + 0x924, timer);
+    let timer = akoya.launch_counter().wrapping_add(0x60);
+    akoya.set_launch_counter(timer);
 
     if timer > 0x1FFF {
-        if platform::read_u32(actor + 0x910) == 0 {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A8A8))));
+        if akoya.launch_latch() == 0 {
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(LAUNCH_UP))));
             if crate::game::layouts::DActor::at(actor as usize).facing() & 2 == 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A8B4))));
             } else {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A900))));
             }
-            platform::write_u32(actor + 0x910, 1);
+            akoya.set_launch_latch(1);
         }
 
-        fn_80a01760(actor, platform::read_u8(actor + 0x93A) as u32, 0x80, 8);
-        fn_80a01830(actor, platform::read_u8(actor + 0x93B) as u32, 0x10, 4);
+        fn_80a01760(actor, akoya.yaw_rock_phase() as u32, 0x80, 8);
+        fn_80a01830(actor, akoya.pitch_rock_phase() as u32, 0x10, 4);
 
-        if platform::read_u32(actor + 0x914) == 0
-            && call2(W71_FN_80072CB0, (actor + 0x728) as u32, (actor + 0xE8) as u32) != 0
+        if akoya.bounce_latch() == 0
+            && call2(D_BC_CHECK_WALL_ENM, akoya.controller_addr(), body.speed().addr) != 0
         {
-            platform::write_u32(actor + 0x914, 1);
+            akoya.set_bounce_latch(1);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
         }
     }
 
-    if platform::read_u16(actor + 0x924) > 0x3FFF {
-        switch_state(actor, crate::platform::rel(W71_STATE_80B6E758));
+    if akoya.launch_counter() > 0x3FFF {
+        switch_state(actor, crate::platform::rel(STATE_ANGLE_FALL_DOWN));
     }
 }
 
@@ -769,15 +838,17 @@ pub unsafe fn fn_80a02600(actor: usize) {
 /// medium - the guard and both rocking calls are literal; the contact helper
 /// `0x80072CB0` is untranslated.
 pub unsafe fn fn_80a02760(actor: usize) {
-    call1(FN_800955F0, actor as u32);
-    if platform::read_u32(actor + 0x914) == 0
-        && call2(W71_FN_80072CB0, (actor + 0x728) as u32, (actor + 0xE8) as u32) != 0
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_EN_POS_MOVE, actor as u32);
+    if akoya.bounce_latch() == 0
+        && call2(D_BC_CHECK_WALL_ENM, akoya.controller_addr(), body.speed().addr) != 0
     {
-        platform::write_u32(actor + 0x914, 1);
+        akoya.set_bounce_latch(1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
     }
-    fn_80a01760(actor, platform::read_u8(actor + 0x93A) as u32, 0x80, 8);
-    fn_80a01830(actor, platform::read_u8(actor + 0x93B) as u32, 0x10, 4);
+    fn_80a01760(actor, akoya.yaw_rock_phase() as u32, 0x80, 8);
+    fn_80a01830(actor, akoya.pitch_rock_phase() as u32, 0x10, 4);
 }
 
 
@@ -814,25 +885,26 @@ pub unsafe fn fn_80a02760(actor: usize) {
 /// high - the allocation size and every store are explicit; only the concrete
 /// enemy class that reuses this base is not established.
 pub unsafe fn fn_80a00280() -> usize {
-    let base = call1(FN_801628C0, 0x940) as usize;
+    let base = call1(F_BASE_NW, 0x940) as usize;
+    let base_akoya = DaEnAkoya::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_2E60));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        call1(FN_80169CD0, (base + 0x584) as u32);
-        call1(FN_80168D10, (base + 0x5C4) as u32);
-        platform::write_u32(base + 0x5C4, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(base + 0x5FC, 0x8032_95D8);
-        platform::write_u32(base + 0x600, 0);
-        platform::write_u32(base + 0x604, 0);
-        call1(FN_8016A5E0, (base + 0x608) as u32);
-        platform::write_u32(base + 0x5FC, 0x8032_9578);
-        platform::write_u32(base + 0x624, 0);
-        call1(FN_8007F7A0, (base + 0x628) as u32);
-        call1(FN_8006CF40, (base + 0x728) as u32);
-        call1(FN_8008C200, (base + 0x824) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(VTABLE_SHELL as u32));
+        call1(D_HEAP_ALLOCATOR_CT, base_akoya.unk_524_addr());
+        base_akoya.set_model(0);
+        call1(MDL_CT, base_akoya.body_addr());
+        call1(MDL_CT, base_akoya.unk_584_addr());
+        call1(FANM_CT, base_akoya.clip_addr());
+        platform::write_u32(base_akoya.clip_addr() as usize, crate::platform::rel(0x80B3_30E0));
+        platform::write_u32(base_akoya.second_clip_addr() as usize, 0x8032_95D8);
+        base_akoya.set_unk_600(0);
+        base_akoya.set_unk_604(0);
+        call1(M_ALLOCATOR_CT, base_akoya.unk_608_addr());
+        platform::write_u32(base_akoya.second_clip_addr() as usize, 0x8032_9578);
+        base_akoya.set_unk_624(0);
+        call1(D_BG_CTR_CT, base_akoya.mesh_addr());
+        call1(D_BC_CT, base_akoya.controller_addr());
+        call1(D_CC_CT, base_akoya.anim_holder_addr());
     }
     base
 }
@@ -866,9 +938,9 @@ pub unsafe fn fn_80a00280() -> usize {
 /// high - the guard, call order and `> 0` test are explicit.
 pub unsafe fn fn_80a00360(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_80168D80, state as u32, 0);
+        call2(FANM_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -900,10 +972,11 @@ pub unsafe fn fn_80a00360(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the slot and receiver are explicit; only the slot name is unknown.
 pub unsafe fn fn_80a00690(actor: usize) -> u32 {
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let akoya = DaEnAkoya::at(actor);
+    let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
     call1(
         platform::read_u32(vtable + 0x14) as usize,
-        (actor + 0x544) as u32,
+        akoya.body_addr(),
     );
     1
 }
@@ -932,8 +1005,9 @@ pub unsafe fn fn_80a00690(actor: usize) -> u32 {
 /// # Confidence
 /// high - the two calls and the delegate call are explicit.
 pub unsafe fn fn_80a006c0(actor: usize) -> u32 {
-    call1(FN_8007F950, (actor + 0x628) as u32);
-    call1(FN_8008C380, (actor + 0x824) as u32);
+    let akoya = DaEnAkoya::at(actor);
+    call1(D_BG_CTR_RELEASE, akoya.mesh_addr());
+    call1(D_CC_RELEASE, akoya.anim_holder_addr());
     platform::in_frame(crate::platform::rel(0x80A0_0C90u32), || fn_80a00c90(actor));
     1
 }
@@ -967,16 +1041,18 @@ pub unsafe fn fn_80a006c0(actor: usize) -> u32 {
 /// high - the branch order and every call/store are explicit; the meaning of
 /// `+0x90C` is inferred from its use as a one-shot flag.
 pub unsafe fn fn_80a00710(actor: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) == 1
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
+    let other_obj = DActor::at(other);
+    if other_obj.kind() == 1
         && other != 0
-        && read_f32(actor + 0xEC) < read_f32(crate::platform::rel(0x80B2_A854))
+        && body.speed().y() < read_f32(crate::platform::rel(ZERO))
     {
-        let vtable = platform::read_u32(other + 0x60) as usize;
-        let blocked = call1(platform::read_u32(vtable + 0x3D4) as usize, other as u32);
+        let blocked = call1(vmethod(other, VPTR, 0x3D4), other as u32);
         if blocked == 0 {
-            call3(FN_80056370, other as u32, actor as u32, 2);
-        } else if call1(FN_80070CB0, (other + 0x1EC) as u32) != 0 {
-            platform::write_u32(actor + 0x90C, 1);
+            call3(DA_PL_BASE_SET_BG_PRESS_REQ, other as u32, actor as u32, 2);
+        } else if call1(D_BC_IS_FOOT, other_obj.bc().addr) != 0 {
+            akoya.set_stop_flag(1);
         }
     }
 }
@@ -1010,19 +1086,22 @@ pub unsafe fn fn_80a00710(actor: usize, other: usize) {
 /// high - the stack matrix in Ghidra is a 12-word 3x4 matrix; words 3, 7 and
 /// 11 correspond exactly to the three locals copied in the export.
 pub unsafe fn fn_80a00940(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
+    let en = DEn::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        body.pos().x().to_bits(),
+        body.pos().y().to_bits(),
+        body.pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
@@ -1031,67 +1110,67 @@ pub unsafe fn fn_80a00940(actor: usize) {
     let y = f32::from_bits(position[1]);
     let z = f32::from_bits(position[2]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         x as f64,
         y as f64,
         z as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // observed: 0x8016EDD0 receives the middle angle, 0x8016ECB0 the first
     // and 0x8016EEF0 the third.
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
-        FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
-        FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, akoya.body_addr(), body.matrix_addr());
     let mut vector = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0x464),
-        platform::read_u32(actor + 0x468),
-        platform::read_u32(actor + 0x46C),
+        en.boyo_scale().x().to_bits(),
+        en.boyo_scale().y().to_bits(),
+        en.boyo_scale().z().to_bits(),
     ]);
     call2(
-        FN_8016A150,
-        (actor + 0x544) as u32,
+        SCN_LEAF_SET_SCALE,
+        akoya.body_addr(),
         vector.as_mut_ptr() as u32,
     );
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, akoya.body_addr(), 0);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call3(
-        FN_80168180,
-        (actor + 0x544) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        akoya.body_addr(),
         6,
         matrix.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x8E0, matrix[3]);
-    platform::write_u32(actor + 0x8E4, matrix[7]);
-    platform::write_u32(actor + 0x8E8, matrix[11]);
+    akoya.set_unk_8e0(matrix[3]);
+    akoya.set_unk_8e4(matrix[7]);
+    akoya.set_unk_8e8(matrix[11]);
 
     call3(
-        FN_80168180,
-        (actor + 0x544) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        akoya.body_addr(),
         5,
         matrix.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x8EC, matrix[3]);
-    platform::write_u32(actor + 0x8F0, matrix[7]);
-    platform::write_u32(actor + 0x8F4, matrix[11]);
+    akoya.set_effect_x(f32::from_bits(matrix[3]));
+    akoya.set_effect_y(f32::from_bits(matrix[7]));
+    akoya.set_unk_8f4(matrix[11]);
 }
 
 /// Clears the four per-player bytes at `+0x936..+0x939`.
@@ -1116,10 +1195,11 @@ pub unsafe fn fn_80a00940(actor: usize) {
 /// # Confidence
 /// high - four explicit stores.
 pub unsafe fn fn_80a00a90(actor: usize) {
-    platform::write_u8(actor + 0x936, 0);
-    platform::write_u8(actor + 0x937, 0);
-    platform::write_u8(actor + 0x938, 0);
-    platform::write_u8(actor + 0x939, 0);
+    let akoya = DaEnAkoya::at(actor);
+    akoya.set_unk_936(0);
+    akoya.set_unk_937(0);
+    akoya.set_unk_938(0);
+    akoya.set_unk_939(0);
 }
 
 /// Clears the four per-player bytes at `+0x93C..+0x93F`.
@@ -1141,10 +1221,11 @@ pub unsafe fn fn_80a00a90(actor: usize) {
 /// # Confidence
 /// high - four explicit stores.
 pub unsafe fn fn_80a00ab0(actor: usize) {
-    platform::write_u8(actor + 0x93C, 0);
-    platform::write_u8(actor + 0x93D, 0);
-    platform::write_u8(actor + 0x93E, 0);
-    platform::write_u8(actor + 0x93F, 0);
+    let akoya = DaEnAkoya::at(actor);
+    akoya.set_unk_93c(0);
+    akoya.set_unk_93d(0);
+    akoya.set_unk_93e(0);
+    akoya.set_unk_93f(0);
 }
 
 /// Clears the four per-player bytes at `+0x92E..+0x931`.
@@ -1166,10 +1247,11 @@ pub unsafe fn fn_80a00ab0(actor: usize) {
 /// # Confidence
 /// high - four explicit stores.
 pub unsafe fn fn_80a00ad0(actor: usize) {
-    platform::write_u8(actor + 0x92E, 0);
-    platform::write_u8(actor + 0x92F, 0);
-    platform::write_u8(actor + 0x930, 0);
-    platform::write_u8(actor + 0x931, 0);
+    let akoya = DaEnAkoya::at(actor);
+    akoya.set_unk_92e(0);
+    akoya.set_unk_92f(0);
+    akoya.set_unk_930(0);
+    akoya.set_unk_931(0);
 }
 
 /// Advances slots in state `1` at `+0x93C` to state `2` and starts their
@@ -1201,10 +1283,10 @@ pub unsafe fn fn_80a00af0(actor: usize) {
         let slot = actor + index + 0x93C;
         if platform::read_u8(slot) == 1 {
             platform::write_u8(slot, 2);
-            let player = call1(FN_8005F900, index as u32) as usize;
+            let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
             if player != 0 {
-                call1(FN_8013E630, player as u32);
-                call1(FN_8013E7C0, player as u32);
+                call1(D_AC_PY_SET_EAT_DIE_HIDE, player as u32);
+                call1(D_AC_PY_SET_EAT_DIE_SCREAM_VOICE, player as u32);
             }
         }
         index += 1;
@@ -1241,15 +1323,16 @@ pub unsafe fn fn_80a00b80(base: usize) {
     let mut index = 0usize;
     while index < 4 {
         let slot = base + index;
-        if platform::read_u8(slot + 0x93C) == 2 {
-            let player = call1(FN_8005F900, index as u32) as usize;
+        if platform::read_u8(slot + DaEnAkoya::OFFSET_UNK_93C) == 2 {
+            let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
+            let player_obj = DAcPy::at(player as usize);
             if player != 0 {
-                if platform::read_u32(player + 0x2A80) == 0 {
-                    platform::write_u8(slot + 0x93C, 3);
-                    platform::write_u8(slot + 0x92E, 1);
+                if player_obj.unk_2a80() == 0 {
+                    platform::write_u8(slot + DaEnAkoya::OFFSET_UNK_93C, 3);
+                    platform::write_u8(slot + DaEnAkoya::OFFSET_UNK_92E, 1);
                 } else {
-                    call1(FN_8013E6C0, player as u32);
-                    platform::write_u8(slot + 0x93C, 0);
+                    call1(D_AC_PY_SET_EAT_DIE_FADE_OUT, player as u32);
+                    platform::write_u8(slot + DaEnAkoya::OFFSET_UNK_93C, 0);
                 }
             }
         }
@@ -1283,9 +1366,9 @@ pub unsafe fn fn_80a00c10(actor: usize) {
         let slot = actor + index + 0x93C;
         if platform::read_u8(slot) == 3 {
             platform::write_u8(slot, 0);
-            let player = call1(FN_8005F900, index as u32) as usize;
+            let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
             if player != 0 {
-                call1(FN_8013E750, player as u32);
+                call1(D_AC_PY_SET_EAT_DIE_SPIT_OUT, player as u32);
             }
         }
         index += 1;
@@ -1314,10 +1397,10 @@ pub unsafe fn fn_80a00c10(actor: usize) {
 pub unsafe fn fn_80a00c90(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
-        if platform::read_u8(actor + index + 0x93C) != 0 {
-            let player = call1(FN_8005F900, index as u32) as usize;
+        if platform::read_u8(actor + index + DaEnAkoya::OFFSET_UNK_93C) != 0 {
+            let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
             if player != 0 {
-                call1(FN_8013E750, player as u32);
+                call1(D_AC_PY_SET_EAT_DIE_SPIT_OUT, player as u32);
             }
         }
         index += 1;
@@ -1351,9 +1434,10 @@ pub unsafe fn fn_80a00c90(actor: usize) {
 /// high - the asset strings, holder offsets and binder call shapes are
 /// explicit.
 pub unsafe fn fn_80a00eb0(actor: usize) {
+    let akoya = DaEnAkoya::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        akoya.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -1361,90 +1445,90 @@ pub unsafe fn fn_80a00eb0(actor: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         // "shell_fish"
-        crate::platform::rel(0x80B3_2DFC),
+        crate::platform::rel(SHELL_MODEL_NAME as u32),
         // "g3d/shell_fish.brres"
-        crate::platform::rel(0x80B3_2DE4),
+        crate::platform::rel(SHELL_MODEL_PATH as u32),
     );
-    platform::write_u32(actor + 0x540, model);
+    akoya.set_model(model);
 
-    let body = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(0x80B3_2DFC));
+    let body = call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, crate::platform::rel(SHELL_MODEL_NAME as u32));
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        akoya.body_addr(),
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        akoya.unk_524_addr(),
         0x224,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, akoya.body_addr());
 
     // "close"
-    let close = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(0x80B3_2E08));
+    let close = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(CLIP_CLOSE as u32));
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut close_slot = crate::platform::GuestLocal::new( [close]);
     call5(
-        FN_801650D0,
-        (actor + 0x5C4) as u32,
+        ANM_CHR_CREATE,
+        akoya.clip_addr(),
         body_ref.as_mut_ptr() as u32,
         close_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        akoya.unk_524_addr(),
         0,
     );
     let mut close_ptr = crate::platform::GuestLocal::new( [close]);
     call4(
-        FN_801651F0,
-        (actor + 0x5C4) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        akoya.clip_addr(),
+        akoya.body_addr(),
         close_ptr.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(0x80B2_A85C)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5C4) as u32,
+        akoya.body_addr(),
+        akoya.clip_addr(),
     );
 
-    let clip = call2(FN_8023A270, (actor + 0x540) as u32, crate::platform::rel(0x80B3_2DFC));
+    let clip = call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + 0x540) as u32, crate::platform::rel(SHELL_MODEL_NAME as u32));
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call6(
-        FN_80167420,
-        (actor + 0x5FC) as u32,
+        ANM_TEX_SRT_CREATE,
+        akoya.second_clip_addr(),
         body_ref.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        akoya.unk_524_addr(),
         0,
         1,
     );
     let mut clip_ptr = crate::platform::GuestLocal::new( [clip]);
     call5(
-        FN_80167800,
-        (actor + 0x5FC) as u32,
-        (actor + 0x544) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        akoya.second_clip_addr(),
+        akoya.body_addr(),
         clip_ptr.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(0x80B2_A85C)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5FC) as u32,
+        akoya.body_addr(),
+        akoya.second_clip_addr(),
     );
     call3_f64(
-        FN_80167B20,
-        read_f32(crate::platform::rel(0x80B2_A854)) as f64,
-        (actor + 0x5FC) as u32,
+        ANM_TEX_SRT_SET_FRAME,
+        read_f32(crate::platform::rel(ZERO)) as f64,
+        akoya.second_clip_addr(),
         0,
     );
 
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, akoya.unk_524_addr());
 }
 
 // ---------------------------------------------------------------------------
@@ -1481,9 +1565,9 @@ pub unsafe fn fn_80a00eb0(actor: usize) {
 /// high - the guard, call order and `> 0` test are explicit.
 pub unsafe fn fn_80a03150(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -1519,20 +1603,21 @@ pub unsafe fn fn_80a03150(state: usize, mode: i32) -> usize {
 /// shows the two `f32` values were promoted to `double`; the callee roles are
 /// inferred from the surrounding base-enemy probe code.
 pub unsafe fn fn_80a01040(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
     // observed: `0x80B2A874` is subtracted from x once, `0x80B2A878` is the
     // per-step x increment.
     // observed: `fsubs` and `fadds`: x stays a single.
     let step = read_f32(crate::platform::rel(0x80B2_A878));
-    let mut x = read_f32(actor + 0xAC) - read_f32(crate::platform::rel(0x80B2_A874));
-    let y = read_f32(actor + 0xB0) as f64;
+    let mut x = body.pos().x() - read_f32(crate::platform::rel(0x80B2_A874));
+    let y = body.pos().y() as f64;
 
     let mut mask = 0u32;
     let mut bit = 1u32;
     let mut index = 0;
     while index < 2 {
-        if call3_f64_f64(FN_80070BA0, x as f64, y, 0) != 0 {
+        if call3_f64_f64(D_BC_GET_UNIT_TYPE, x as f64, y, 0) != 0 {
             mask |= bit;
-        } else if call3_f64_f64(FN_80070BF0, x as f64, y, 0) != 0 {
+        } else if call3_f64_f64(D_BC_GET_UNIT_KIND, x as f64, y, 0) != 0 {
             mask |= bit;
         }
         index += 1;
@@ -1581,7 +1666,9 @@ pub unsafe fn fn_80a01040(actor: usize) -> u32 {
 /// decoded.
 pub unsafe fn fn_80a01120(actor: usize) {
     let owner = actor;
-    let mut mode = platform::read_u8(owner + 0x933);
+    let owner_act = DActor::at(owner as usize);
+    let owner_akoya = DaEnAkoya::at(owner as usize);
+    let mut mode = owner_akoya.spawn_mode();
     if mode == 0 {
         return;
     }
@@ -1589,11 +1676,11 @@ pub unsafe fn fn_80a01120(actor: usize) {
     // observed: the three floats at +0x8E0 are copied to the stack and used as
     // the spawn position; `mode` selects the per-mode nudges below.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_u32(owner + 0x8E0),
-        platform::read_u32(owner + 0x8E4),
-        platform::read_u32(owner + 0x8E8),
+        owner_akoya.unk_8e0(),
+        owner_akoya.unk_8e4(),
+        owner_akoya.unk_8e8(),
     ]);
-    let mut flags = platform::read_u32(owner + 0x920);
+    let mut flags = owner_akoya.spawn_flags();
     if mode == 1 {
         flags |= 0x1000_0000;
         let y = f32::from_bits(position[1]) + read_f32(crate::platform::rel(0x80B2_A878));
@@ -1610,63 +1697,66 @@ pub unsafe fn fn_80a01120(actor: usize) {
 
     let kind = platform::read_u16(crate::platform::rel(0x80B2_A880) + (mode as usize - 1) * 2);
     let spawned = call6(
-        FN_80064680,
+        D_ACTOR_CONSTRUCT_80064680,
         kind as u32,
         owner as u32,
         flags,
         position.as_mut_ptr() as u32,
         0,
-        platform::read_u8(owner + 0x38F) as u32,
+        owner_act.layer() as u32,
     ) as usize;
+    let spawned_body = DBaseActor::at(spawned as usize);
+    let spawned_content = DaEnAkoyaContent::at(spawned as usize);
     if spawned == 0 {
         return;
     }
 
     // observed: the mode byte is re-read after the spawn call.
-    mode = platform::read_u8(owner + 0x933);
-    platform::write_u32(owner + 0x8D8, platform::read_u32(spawned));
+    mode = owner_akoya.spawn_mode();
+    owner_akoya.set_shell_handle(platform::read_u32(spawned));
     if mode == 1 {
-        platform::write_u8(spawned + 0x6C6, 1);
-        if platform::read_u8(owner + 0x38F) == 1 {
+        spawned_content.set_unk_6c6(1);
+        if owner_act.layer() == 1 {
             // observed: the three position words are copied back unchanged
             // except for z, which is raised by `0x80B2A858`.
             // observed: the copy goes through the stack position (`r1 + 8`).
-            let x = platform::read_u32(spawned + 0xAC);
-            let y = platform::read_u32(spawned + 0xB0);
-            let z = f32::from_bits(platform::read_u32(spawned + 0xB4)) + read_f32(crate::platform::rel(0x80B2_A858));
+            let x = spawned_body.pos().x().to_bits();
+            let y = spawned_body.pos().y().to_bits();
+            let z = spawned_body.pos().z() + read_f32(crate::platform::rel(0x80B2_A858));
             position[0] = x;
             position[1] = y;
             position[2] = z.to_bits();
-            platform::write_u32(spawned + 0xAC, x);
-            platform::write_u32(spawned + 0xB0, y);
-            write_f32(spawned + 0xB4, z);
+            spawned_body.pos().set_x(f32::from_bits(x));
+            spawned_body.pos().set_y(f32::from_bits(y));
+            spawned_body.pos().set_z(z);
         }
     } else if mode == 2 {
-        platform::write_u8(spawned + 0xA9B, 1);
+        spawned_content.set_unk_a9b(1);
         // observed: `(puVar5 + 0x2A6)` on an `undefined4 *` is byte offset
         // 0xA98, the second of the pair's two flag bytes.
-        platform::write_u8(spawned + 0xA98, 0);
+        spawned_content.set_unk_a98(0);
 
         let x = f32::from_bits(position[0]) - read_f32(crate::platform::rel(0x80B2_A88C));
         position[0] = x.to_bits();
         let second = call6(
-            FN_80064680,
+            D_ACTOR_CONSTRUCT_80064680,
             kind as u32,
             owner as u32,
             flags,
             position.as_mut_ptr() as u32,
             0,
-            platform::read_u8(owner + 0x38F) as u32,
+            owner_act.layer() as u32,
         ) as usize;
+        let second_content = DaEnAkoyaContent::at(second as usize);
         if second != 0 {
-            platform::write_u32(owner + 0x8DC, platform::read_u32(second));
-            platform::write_u8(second + 0xA9B, 1);
-            platform::write_u8(second + 0xA98, 1);
+            owner_akoya.set_second_shell_handle(platform::read_u32(second));
+            second_content.set_unk_a9b(1);
+            second_content.set_unk_a98(1);
         }
     } else if mode == 3 {
-        platform::write_u8(spawned + 0xE01, 1);
+        spawned_content.set_unk_e01(1);
     } else if mode == 4 {
-        platform::write_u8(spawned + 0x8AE, 1);
+        spawned_content.set_unk_8ae(1);
     }
 }
 
@@ -1698,55 +1788,57 @@ pub unsafe fn fn_80a01120(actor: usize) {
 /// medium - the mode switch and flags are literal; `0x80162D00` is an
 /// untranslated engine sibling whose handle-to-object role is inferred.
 pub unsafe fn fn_80a012f0(actor: usize) {
-    let handle = platform::read_u32(actor + 0x8D8);
+    let akoya = DaEnAkoya::at(actor);
+    let handle = akoya.shell_handle();
     if handle != 0 {
-        let mode = platform::read_u8(actor + 0x933);
+        let mode = akoya.spawn_mode();
         if mode == 1 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0x6C5, 1);
-                call1(FN_8008C380, (child + 0x148) as u32);
+                DaEnAkoyaContent::at(child as usize).set_unk_6c5(1);
+                call1(D_CC_RELEASE, DActor::at(child as usize).cc().addr);
             }
         } else if mode == 2 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0xA9A, 1);
+                DaEnAkoyaContent::at(child as usize).set_unk_a9a(1);
             }
-            let second = call1(FN_80162D00, platform::read_u32(actor + 0x8DC)) as usize;
+            let second = call1(F_MANAGER_SEARCH_BASE_BY_ID, akoya.second_shell_handle()) as usize;
+            let second_content = DaEnAkoyaContent::at(second as usize);
             if second == 0 {
-                platform::write_u32(actor + 0x8DC, 0);
+                akoya.set_second_shell_handle(0);
             } else {
-                platform::write_u8(second + 0xA9A, 1);
+                second_content.set_unk_a9a(1);
             }
         } else if mode == 3 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0xE00, 1);
-                call1(FN_8008C380, (child + 0x148) as u32);
+                DaEnAkoyaContent::at(child as usize).set_unk_e00(1);
+                call1(D_CC_RELEASE, DActor::at(child as usize).cc().addr);
             }
         } else if mode == 4 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0x8AD, 1);
-                call1(FN_8007F950, (child + 0x754) as u32);
+                DaEnAkoyaContent::at(child as usize).set_unk_8ad(1);
+                call1(D_BG_CTR_RELEASE, DaEnAkoyaContent::at(child as usize).unk_754_addr());
             }
         }
     }
-    if platform::read_u32(actor + 0x8DC) != 0 {
+    if akoya.second_shell_handle() != 0 {
         // observed: Ghidra prints no argument, but the live handle is `+0x8DC`.
-        let child = call1(FN_80162D00, platform::read_u32(actor + 0x8DC)) as usize;
+        let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, akoya.second_shell_handle()) as usize;
         if child == 0 {
-            platform::write_u32(actor + 0x8DC, 0);
+            akoya.set_second_shell_handle(0);
         } else {
-            platform::write_u8(child + 0xA9A, 1);
+            DaEnAkoyaContent::at(child as usize).set_unk_a9a(1);
         }
     }
 }
@@ -1779,55 +1871,57 @@ pub unsafe fn fn_80a012f0(actor: usize) {
 /// medium - byte-identical shape to [`fn_80a012f0`] with the constants
 /// flipped; the engine sibling `0x80162D00` is untranslated.
 pub unsafe fn fn_80a01450(actor: usize) {
-    let handle = platform::read_u32(actor + 0x8D8);
+    let akoya = DaEnAkoya::at(actor);
+    let handle = akoya.shell_handle();
     if handle != 0 {
-        let mode = platform::read_u8(actor + 0x933);
+        let mode = akoya.spawn_mode();
         if mode == 1 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0x6C5, 0);
-                call1(FN_8008C330, (child + 0x148) as u32);
+                DaEnAkoyaContent::at(child as usize).set_unk_6c5(0);
+                call1(D_CC_ENTRY, DActor::at(child as usize).cc().addr);
             }
         } else if mode == 2 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0xA9A, 0);
+                DaEnAkoyaContent::at(child as usize).set_unk_a9a(0);
             }
-            let second = call1(FN_80162D00, platform::read_u32(actor + 0x8DC)) as usize;
+            let second = call1(F_MANAGER_SEARCH_BASE_BY_ID, akoya.second_shell_handle()) as usize;
+            let second_content = DaEnAkoyaContent::at(second as usize);
             if second == 0 {
-                platform::write_u32(actor + 0x8DC, 0);
+                akoya.set_second_shell_handle(0);
             } else {
-                platform::write_u8(second + 0xA9A, 0);
+                second_content.set_unk_a9a(0);
             }
         } else if mode == 3 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0xE00, 0);
-                call1(FN_8008C330, (child + 0x148) as u32);
+                DaEnAkoyaContent::at(child as usize).set_unk_e00(0);
+                call1(D_CC_ENTRY, DActor::at(child as usize).cc().addr);
             }
         } else if mode == 4 {
-            let child = call1(FN_80162D00, handle) as usize;
+            let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if child == 0 {
-                platform::write_u32(actor + 0x8D8, 0);
+                akoya.set_shell_handle(0);
             } else {
-                platform::write_u8(child + 0x8AD, 0);
-                call1(FN_8007F900, (child + 0x754) as u32);
+                DaEnAkoyaContent::at(child as usize).set_unk_8ad(0);
+                call1(D_BG_CTR_ENTRY, DaEnAkoyaContent::at(child as usize).unk_754_addr());
             }
         }
     }
-    if platform::read_u32(actor + 0x8DC) != 0 {
+    if akoya.second_shell_handle() != 0 {
         // observed: Ghidra prints no argument, but the live handle is `+0x8DC`.
-        let child = call1(FN_80162D00, platform::read_u32(actor + 0x8DC)) as usize;
+        let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, akoya.second_shell_handle()) as usize;
         if child == 0 {
-            platform::write_u32(actor + 0x8DC, 0);
+            akoya.set_second_shell_handle(0);
         } else {
-            platform::write_u8(child + 0xA9A, 0);
+            DaEnAkoyaContent::at(child as usize).set_unk_a9a(0);
         }
     }
 }
@@ -1860,10 +1954,10 @@ pub unsafe fn fn_80a01450(actor: usize) {
 /// helpers are untranslated and their roles are inferred from the call shape.
 pub unsafe fn fn_80a015b0(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
-    let mut node = call1(FN_801625B0, this as u32) as usize;
+    let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         // observed: the export frees the node before reading its successor.
-        call1(FN_80162510, node as u32);
+        call1(F_BASE_DELETE_REQUEST, node as u32);
         node = call1(W71_FN_801625D0, node as u32) as usize;
     }
 }
@@ -1898,26 +1992,27 @@ pub unsafe fn fn_80a015b0(this: usize) {
 /// medium - the table indices and both binders are literal, but the clip
 /// names themselves live in the data section and were not decoded.
 pub unsafe fn fn_80a01600(actor: usize, index: usize) {
+    let akoya = DaEnAkoya::at(actor);
     // observed: `PTR_DAT_80b32e30` is a four-entry array of clip-name pointers.
-    let mut clip = call2(FN_8023A0B0,
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x540) as u32,
-        platform::read_u32(crate::platform::rel(0x80B3_2E30) + index * 4),
+        platform::read_u32(crate::platform::rel(CLIP_NAMES) + index * 4),
     );
     let mut record = crate::platform::GuestLocal::new( [clip]);
     call4(
-        FN_801651F0,
-        (actor + 0x5C4) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        akoya.clip_addr(),
+        akoya.body_addr(),
         record.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(0x80B2_A890) + index * 4),
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(0x80B2_A85C)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5C4) as u32,
+        akoya.body_addr(),
+        akoya.clip_addr(),
     );
-    call2_f64(FN_801680E0, read_f32(crate::platform::rel(0x80B2_A85C)) as f64, (actor + 0x5C4) as u32);
+    call2_f64(BANM_SET_RATE, read_f32(crate::platform::rel(0x80B2_A85C)) as f64, akoya.clip_addr());
 }
 
 /// Reports whether any of the four players overlaps this actor.
@@ -1948,8 +2043,8 @@ pub unsafe fn fn_80a01600(actor: usize, index: usize) {
 pub unsafe fn fn_80a01690(actor: usize) -> u32 {
     let mut index = 0u32;
     while index <= 3 {
-        let player = call1(FN_8005F900, index) as usize;
-        if player != 0 && call2(W71_FN_800563C0, player as u32, actor as u32) != 0 {
+        let player = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
+        if player != 0 && call2(DA_PL_BASE_IS_BG_PRESS, player as u32, actor as u32) != 0 {
             return 1;
         }
         index += 1;
@@ -1987,44 +2082,46 @@ pub unsafe fn fn_80a01690(actor: usize) -> u32 {
 /// # Confidence
 /// high - every branch, clamp and store is literal in the export.
 pub unsafe fn fn_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
     let mut step = step as i32;
     let mut clamp_back = false;
     if side == 0 {
-        if (platform::read_u16(actor + 0x100) as i16) > 0x4FF {
+        if (body.angle().x()) > 0x4FF {
             clamp_back = true;
         }
-    } else if (platform::read_u16(actor + 0x100) as i16) < -0x4FF {
+    } else if (body.angle().x()) < -0x4FF {
         clamp_back = true;
     }
 
     if clamp_back {
-        step = (platform::read_u16(actor + 0x928) as i16 as i32) - step;
-        platform::write_u16(actor + 0x928, step as u16);
+        step = (akoya.yaw_rock_step() as i16 as i32) - step;
+        akoya.set_yaw_rock_step(step as u16);
         // observed: `extsh.` of the stored halfword before each test.
         if (step as i16 as i32) < 1 {
-            platform::write_u16(actor + 0x928, 0);
+            akoya.set_yaw_rock_step(0);
         }
     } else {
-        step = (platform::read_u16(actor + 0x928) as i16 as i32) + step;
-        platform::write_u16(actor + 0x928, step as u16);
+        step = (akoya.yaw_rock_step() as i16 as i32) + step;
+        akoya.set_yaw_rock_step(step as u16);
         if limit <= step as i16 as i32 {
-            platform::write_u16(actor + 0x928, limit as u16);
+            akoya.set_yaw_rock_step(limit as u16);
         }
     }
 
-    if platform::read_u8(actor + 0x93A) == 0 {
-        let angle = (platform::read_u16(actor + 0x100) as i16 as i32)
-            + (platform::read_u16(actor + 0x928) as i16 as i32);
-        platform::write_u16(actor + 0x100, angle as u16);
-        if platform::read_u16(actor + 0x928) == 0 {
-            platform::write_u8(actor + 0x93A, 1);
+    if akoya.yaw_rock_phase() == 0 {
+        let angle = (body.angle().x() as i32)
+            + (akoya.yaw_rock_step() as i16 as i32);
+        body.angle().set_x((angle) as i16);
+        if akoya.yaw_rock_step() == 0 {
+            akoya.set_yaw_rock_phase(1);
         }
     } else {
-        let angle = (platform::read_u16(actor + 0x100) as i16 as i32)
-            - (platform::read_u16(actor + 0x928) as i16 as i32);
-        platform::write_u16(actor + 0x100, angle as u16);
-        if platform::read_u16(actor + 0x928) == 0 {
-            platform::write_u8(actor + 0x93A, 0);
+        let angle = (body.angle().x() as i32)
+            - (akoya.yaw_rock_step() as i16 as i32);
+        body.angle().set_x((angle) as i16);
+        if akoya.yaw_rock_step() == 0 {
+            akoya.set_yaw_rock_phase(0);
         }
     }
 }
@@ -2057,44 +2154,46 @@ pub unsafe fn fn_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
 /// # Confidence
 /// high - every branch, clamp and store is literal in the export.
 pub unsafe fn fn_80a01830(actor: usize, side: u32, limit: i32, step: i16) {
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
     let mut step = step as i32;
     let mut clamp_back = false;
     if side == 0 {
-        if (platform::read_u16(actor + 0x102) as i16) > 0x1FF {
+        if (body.angle().y()) > 0x1FF {
             clamp_back = true;
         }
-    } else if (platform::read_u16(actor + 0x102) as i16) < -0x1FF {
+    } else if (body.angle().y()) < -0x1FF {
         clamp_back = true;
     }
 
     if clamp_back {
-        step = (platform::read_u16(actor + 0x92A) as i16 as i32) - step;
-        platform::write_u16(actor + 0x92A, step as u16);
+        step = (akoya.pitch_rock_step() as i16 as i32) - step;
+        akoya.set_pitch_rock_step(step as u16);
         // observed: `extsh.` of the stored halfword before each test.
         if (step as i16 as i32) < 1 {
-            platform::write_u16(actor + 0x92A, 0);
+            akoya.set_pitch_rock_step(0);
         }
     } else {
-        step = (platform::read_u16(actor + 0x92A) as i16 as i32) + step;
-        platform::write_u16(actor + 0x92A, step as u16);
+        step = (akoya.pitch_rock_step() as i16 as i32) + step;
+        akoya.set_pitch_rock_step(step as u16);
         if limit <= step as i16 as i32 {
-            platform::write_u16(actor + 0x92A, limit as u16);
+            akoya.set_pitch_rock_step(limit as u16);
         }
     }
 
-    if platform::read_u8(actor + 0x93B) == 0 {
-        let angle = (platform::read_u16(actor + 0x102) as i16 as i32)
-            + (platform::read_u16(actor + 0x92A) as i16 as i32);
-        platform::write_u16(actor + 0x102, angle as u16);
-        if platform::read_u16(actor + 0x92A) == 0 {
-            platform::write_u8(actor + 0x93B, 1);
+    if akoya.pitch_rock_phase() == 0 {
+        let angle = (body.angle().y() as i32)
+            + (akoya.pitch_rock_step() as i16 as i32);
+        body.angle().set_y((angle) as i16);
+        if akoya.pitch_rock_step() == 0 {
+            akoya.set_pitch_rock_phase(1);
         }
     } else {
-        let angle = (platform::read_u16(actor + 0x102) as i16 as i32)
-            - (platform::read_u16(actor + 0x92A) as i16 as i32);
-        platform::write_u16(actor + 0x102, angle as u16);
-        if platform::read_u16(actor + 0x92A) == 0 {
-            platform::write_u8(actor + 0x93B, 0);
+        let angle = (body.angle().y() as i32)
+            - (akoya.pitch_rock_step() as i16 as i32);
+        body.angle().set_y((angle) as i16);
+        if akoya.pitch_rock_step() == 0 {
+            akoya.set_pitch_rock_phase(0);
         }
     }
 }
@@ -2127,27 +2226,29 @@ pub unsafe fn fn_80a01830(actor: usize, side: u32, limit: i32, step: i16) {
 /// medium - the loop bound, table index and result values are literal; the
 /// angle-stepper role of `0x8015F4F0` is inferred from its call shape.
 pub unsafe fn fn_80a01900(actor: usize) -> u32 {
-    let index = platform::read_u8(actor + 0x92C);
+    let akoya = DaEnAkoya::at(actor);
+    let body = DBaseActor::at(actor);
+    let index = akoya.roll_step_index();
     if index >= 2 {
         return 1;
     }
 
-    let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let mut angle = crate::platform::GuestLocal::new( [(body.angle().z() as u16)]);
     let mut step = platform::read_u16(crate::platform::rel(0x80B2_A8A0) + index as usize * 2) as i16 as i32;
-    if platform::read_u8(actor + 0x92D) == 0 {
+    if akoya.roll_direction() == 0 {
         step = -step;
     }
-    let arrived = call3(FN_8015F4F0, angle.as_mut_ptr() as u32, step as u32, 0x40) != 0;
+    let arrived = call3(S_LIB_CHASE_ANGLE, angle.as_mut_ptr() as u32, step as u32, 0x40) != 0;
 
     let mut result = 0;
     if arrived {
-        let next = platform::read_u8(actor + 0x92C).wrapping_add(1);
-        platform::write_u8(actor + 0x92C, next);
+        let next = akoya.roll_step_index().wrapping_add(1);
+        akoya.set_roll_step_index(next);
         if next > 1 {
             result = 1;
         }
     }
-    platform::write_u16(actor + 0x104, angle[0]);
+    body.angle().set_z((angle[0]) as i16);
     result
 }
 
@@ -2229,19 +2330,20 @@ pub unsafe fn fn_80a032a0(first: u32, second: u32) {
 /// truncated export up to the `li r0,24` reload; the `3` layer is literal even
 /// though other callers of `0x80078470` use `0`/`1`/`2`.
 pub unsafe fn fn_80a01700(this: usize) {
-    let timer = platform::read_u32(this + 0x918);
+    let akoya = DaEnAkoya::at(this);
+    let timer = akoya.effect_timer();
     if timer != 0 {
-        platform::write_u32(this + 0x918, timer - 1);
+        akoya.set_effect_timer(timer - 1);
     }
-    if platform::read_u32(this + 0x918) != 0 {
+    if akoya.effect_timer() != 0 {
         return;
     }
 
-    platform::write_u32(this + 0x918, 24);
+    akoya.set_effect_timer(24);
     // observed: `lis r4,0x80B3` + `lfs -0x57A0(r4)` resolves to 0x80B2A860.
-    let x = read_f32(crate::platform::rel(W139_DAT_80B2A860)) + read_f32(this + 0x8EC);
-    let y = read_f32(this + 0x8F0);
-    let manager = platform::read_u32(W139_PTR_80429DD0);
+    let x = read_f32(crate::platform::rel(EFFECT_X_OFFSET)) + akoya.effect_x();
+    let y = akoya.effect_y();
+    let manager = platform::read_u32(PTR_80429DD0);
     let _ = w139_call5_f32x2(W139_FN_80078470, x, y, manager, 3, 1);
 }
 
@@ -2280,39 +2382,41 @@ pub unsafe fn fn_80a01700(this: usize) {
 /// window are literal in the export; the four-byte marker table and the
 /// `17.0` carry height are `// inferred:` roles from the caller.
 pub unsafe fn fn_80a00d00(this: usize) {
-    let snap = read_f32(crate::platform::rel(0x80B2_A850));
-    let carry = read_f32(crate::platform::rel(0x80B2_A86C));
-    let step = read_f32(crate::platform::rel(0x80B2_A870));
+    let body = DBaseActor::at(this);
+    let snap = read_f32(crate::platform::rel(CARRY_SNAP));
+    let carry = read_f32(crate::platform::rel(CARRY_HEIGHT));
+    let step = read_f32(crate::platform::rel(CARRY_STEP));
 
     for slot in 0..4usize {
-        if platform::read_u8(this + 0x92E + slot) != 1 {
+        if platform::read_u8(this + DaEnAkoya::OFFSET_UNK_92E + slot) != 1 {
             continue;
         }
-        let player = call1(FN_8005F900, slot as u32) as usize;
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
+        let player_body = DBaseActor::at(player as usize);
 
         let mut direction = crate::platform::GuestLocal::new( [
-            read_f32(this + 0xAC) - read_f32(player + 0xAC),
-            (read_f32(this + 0xB0) + carry) - read_f32(player + 0xB0),
-            read_f32(crate::platform::rel(0x80B2_A854)),
+            body.pos().x() - player_body.pos().x(),
+            (body.pos().y() + carry) - player_body.pos().y(),
+            read_f32(crate::platform::rel(ZERO)),
         ]);
         call1(0x8017_0A00, direction.as_mut_ptr() as u32);
 
-        let next_x = read_f32(player + 0xAC) + step * direction[0];
-        let next_y = read_f32(player + 0xB0) + step * direction[1];
-        let target_y = read_f32(this + 0xB0) + carry;
+        let next_x = player_body.pos().x() + step * direction[0];
+        let next_y = player_body.pos().y() + step * direction[1];
+        let target_y = body.pos().y() + carry;
 
-        let (x, y, z) = if (read_f32(this + 0xAC) - next_x).abs() < snap
+        let (x, y, z) = if (body.pos().x() - next_x).abs() < snap
             && (target_y - next_y).abs() < snap
         {
-            platform::write_u8(this + 0x92E + slot, 0);
-            (read_f32(this + 0xAC), target_y, read_f32(this + 0xB4))
+            platform::write_u8(this + DaEnAkoya::OFFSET_UNK_92E + slot, 0);
+            (body.pos().x(), target_y, body.pos().z())
         } else {
             // observed: the pull arm leaves the player's z untouched.
-            (next_x, next_y, read_f32(player + 0xB4))
+            (next_x, next_y, player_body.pos().z())
         };
 
-        write_f32(player + 0xAC, x);
-        write_f32(player + 0xB0, y);
-        write_f32(player + 0xB4, z);
+        player_body.pos().set_x(x);
+        player_body.pos().set_y(y);
+        player_body.pos().set_z(z);
     }
 }

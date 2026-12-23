@@ -1,0 +1,14 @@
+{
+  "name": "sKinopioTuningRows_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58",
+      "evidence": "address taken in stage.rs (sub-object)"
+    }
+  ]
+}

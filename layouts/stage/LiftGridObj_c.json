@@ -1,0 +1,441 @@
+{
+  "name": "LiftGridObj_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "cell0_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 0 (six-word group at 0x6c, 0x84 stride)"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "cell0_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 0 (six-word group at 0x6c, 0x84 stride)"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "cell0_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 0 (six-word group at 0x6c, 0x84 stride)"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "cell0_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 0 (six-word group at 0x6c, 0x84 stride)"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "f32",
+      "name": "cell0_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 0 (six-word group at 0x6c, 0x84 stride)"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "cell0_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 0 (six-word group at 0x6c, 0x84 stride)"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "cell0_xform",
+      "evidence": "vector target of fn_800be7b0 in fn_800bef00 (this+0x84); fn_800bef00 passes this+0x84 for cell 1's vector too"
+    },
+    {
+      "offset": 192,
+      "size": 4,
+      "type": "f32",
+      "name": "half_extent_f32",
+      "evidence": "f32 store of the extent argument in fn_800bc2e0 and fn_800bc5d0; fn_800bc5a0 splits it"
+    },
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cc",
+      "evidence": "address taken in stage.rs (sub-object)"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "f32",
+      "name": "cell1_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 1 (six-word group at 0xf0, 0x84 stride)"
+    },
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "cell1_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 1 (six-word group at 0xf0, 0x84 stride)"
+    },
+    {
+      "offset": 248,
+      "size": 4,
+      "type": "u32",
+      "name": "cell1_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 1 (six-word group at 0xf0, 0x84 stride)"
+    },
+    {
+      "offset": 252,
+      "size": 4,
+      "type": "f32",
+      "name": "cell1_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 1 (six-word group at 0xf0, 0x84 stride)"
+    },
+    {
+      "offset": 256,
+      "size": 4,
+      "type": "f32",
+      "name": "cell1_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 1 (six-word group at 0xf0, 0x84 stride)"
+    },
+    {
+      "offset": 260,
+      "size": 4,
+      "type": "u32",
+      "name": "cell1_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 1 (six-word group at 0xf0, 0x84 stride)"
+    },
+    {
+      "offset": 372,
+      "size": 4,
+      "type": "u32",
+      "name": "cell2_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 2 (six-word group at 0x174, 0x84 stride)"
+    },
+    {
+      "offset": 376,
+      "size": 4,
+      "type": "u32",
+      "name": "cell2_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 2 (six-word group at 0x174, 0x84 stride)"
+    },
+    {
+      "offset": 380,
+      "size": 4,
+      "type": "u32",
+      "name": "cell2_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 2 (six-word group at 0x174, 0x84 stride)"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "f32",
+      "name": "cell2_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 2 (six-word group at 0x174, 0x84 stride)"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "f32",
+      "name": "cell2_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 2 (six-word group at 0x174, 0x84 stride)"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "u32",
+      "name": "cell2_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 2 (six-word group at 0x174, 0x84 stride)"
+    },
+    {
+      "offset": 396,
+      "size": 4,
+      "type": "u32",
+      "name": "cell2_xform",
+      "evidence": "vector target of fn_800be7b0 in fn_800bef00 (this+0x18c); fn_800bef00 passes this+0x84 for cell 1's vector too"
+    },
+    {
+      "offset": 504,
+      "size": 4,
+      "type": "f32",
+      "name": "cell3_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 3 (six-word group at 0x1f8, 0x84 stride)"
+    },
+    {
+      "offset": 508,
+      "size": 4,
+      "type": "f32",
+      "name": "cell3_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 3 (six-word group at 0x1f8, 0x84 stride)"
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "u32",
+      "name": "cell3_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 3 (six-word group at 0x1f8, 0x84 stride)"
+    },
+    {
+      "offset": 516,
+      "size": 4,
+      "type": "f32",
+      "name": "cell3_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 3 (six-word group at 0x1f8, 0x84 stride)"
+    },
+    {
+      "offset": 520,
+      "size": 4,
+      "type": "f32",
+      "name": "cell3_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 3 (six-word group at 0x1f8, 0x84 stride)"
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "cell3_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 3 (six-word group at 0x1f8, 0x84 stride)"
+    },
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "u32",
+      "name": "cell3_xform",
+      "evidence": "vector target of fn_800be7b0 in fn_800bef00 (this+0x210); fn_800bef00 passes this+0x84 for cell 1's vector too"
+    },
+    {
+      "offset": 636,
+      "size": 4,
+      "type": "f32",
+      "name": "cell4_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 4 (six-word group at 0x27c, 0x84 stride)"
+    },
+    {
+      "offset": 640,
+      "size": 4,
+      "type": "f32",
+      "name": "cell4_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 4 (six-word group at 0x27c, 0x84 stride)"
+    },
+    {
+      "offset": 644,
+      "size": 4,
+      "type": "u32",
+      "name": "cell4_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 4 (six-word group at 0x27c, 0x84 stride)"
+    },
+    {
+      "offset": 648,
+      "size": 4,
+      "type": "f32",
+      "name": "cell4_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 4 (six-word group at 0x27c, 0x84 stride)"
+    },
+    {
+      "offset": 652,
+      "size": 4,
+      "type": "f32",
+      "name": "cell4_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 4 (six-word group at 0x27c, 0x84 stride)"
+    },
+    {
+      "offset": 656,
+      "size": 4,
+      "type": "u32",
+      "name": "cell4_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 4 (six-word group at 0x27c, 0x84 stride)"
+    },
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "u32",
+      "name": "cell4_xform",
+      "evidence": "vector target of fn_800be7b0 in fn_800bef00 (this+0x294); fn_800bef00 passes this+0x84 for cell 1's vector too"
+    },
+    {
+      "offset": 768,
+      "size": 4,
+      "type": "f32",
+      "name": "cell5_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 5 (six-word group at 0x300, 0x84 stride)"
+    },
+    {
+      "offset": 772,
+      "size": 4,
+      "type": "f32",
+      "name": "cell5_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 5 (six-word group at 0x300, 0x84 stride)"
+    },
+    {
+      "offset": 776,
+      "size": 4,
+      "type": "u32",
+      "name": "cell5_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 5 (six-word group at 0x300, 0x84 stride)"
+    },
+    {
+      "offset": 780,
+      "size": 4,
+      "type": "f32",
+      "name": "cell5_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 5 (six-word group at 0x300, 0x84 stride)"
+    },
+    {
+      "offset": 784,
+      "size": 4,
+      "type": "f32",
+      "name": "cell5_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 5 (six-word group at 0x300, 0x84 stride)"
+    },
+    {
+      "offset": 788,
+      "size": 4,
+      "type": "u32",
+      "name": "cell5_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 5 (six-word group at 0x300, 0x84 stride)"
+    },
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "cell6_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 6 (six-word group at 0x384, 0x84 stride)"
+    },
+    {
+      "offset": 904,
+      "size": 4,
+      "type": "u32",
+      "name": "cell6_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 6 (six-word group at 0x384, 0x84 stride)"
+    },
+    {
+      "offset": 908,
+      "size": 4,
+      "type": "u32",
+      "name": "cell6_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 6 (six-word group at 0x384, 0x84 stride)"
+    },
+    {
+      "offset": 912,
+      "size": 4,
+      "type": "f32",
+      "name": "cell6_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 6 (six-word group at 0x384, 0x84 stride)"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "f32",
+      "name": "cell6_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 6 (six-word group at 0x384, 0x84 stride)"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "u32",
+      "name": "cell6_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 6 (six-word group at 0x384, 0x84 stride)"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "u32",
+      "name": "cell6_xform",
+      "evidence": "vector target of fn_800be7b0 in fn_800bef00 (this+0x39c); fn_800bef00 passes this+0x84 for cell 1's vector too"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "f32",
+      "name": "cell7_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 7 (six-word group at 0x408, 0x84 stride)"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "f32",
+      "name": "cell7_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 7 (six-word group at 0x408, 0x84 stride)"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "cell7_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 7 (six-word group at 0x408, 0x84 stride)"
+    },
+    {
+      "offset": 1044,
+      "size": 4,
+      "type": "f32",
+      "name": "cell7_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 7 (six-word group at 0x408, 0x84 stride)"
+    },
+    {
+      "offset": 1048,
+      "size": 4,
+      "type": "f32",
+      "name": "cell7_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 7 (six-word group at 0x408, 0x84 stride)"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "u32",
+      "name": "cell7_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 7 (six-word group at 0x408, 0x84 stride)"
+    },
+    {
+      "offset": 1164,
+      "size": 4,
+      "type": "u32",
+      "name": "cell8_w0",
+      "evidence": "fn_800bef00 writes word 0 of cell 8 (six-word group at 0x48c, 0x84 stride)"
+    },
+    {
+      "offset": 1168,
+      "size": 4,
+      "type": "u32",
+      "name": "cell8_w1",
+      "evidence": "fn_800bef00 writes word 1 of cell 8 (six-word group at 0x48c, 0x84 stride)"
+    },
+    {
+      "offset": 1172,
+      "size": 4,
+      "type": "u32",
+      "name": "cell8_w2",
+      "evidence": "fn_800bef00 writes word 2 of cell 8 (six-word group at 0x48c, 0x84 stride)"
+    },
+    {
+      "offset": 1176,
+      "size": 4,
+      "type": "f32",
+      "name": "cell8_w3",
+      "evidence": "fn_800bef00 writes word 3 of cell 8 (six-word group at 0x48c, 0x84 stride)"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "f32",
+      "name": "cell8_w4",
+      "evidence": "fn_800bef00 writes word 4 of cell 8 (six-word group at 0x48c, 0x84 stride)"
+    },
+    {
+      "offset": 1184,
+      "size": 4,
+      "type": "u32",
+      "name": "cell8_w5",
+      "evidence": "fn_800bef00 writes word 5 of cell 8 (six-word group at 0x48c, 0x84 stride)"
+    },
+    {
+      "offset": 8844,
+      "size": 1,
+      "type": "u8",
+      "name": "grid_rebuild_flag",
+      "evidence": "u8 read in fn_800bef00; nonzero calls fn_800bec00 to rebuild the grid"
+    }
+  ]
+}
