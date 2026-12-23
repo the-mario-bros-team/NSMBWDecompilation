@@ -316,27 +316,27 @@ pub unsafe fn fn_80a65ce0(actor: usize, position: usize) {
 /// high - the clip name, frame, blend and both calls are explicit.
 pub unsafe fn fn_80a65d40(actor: usize) {
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_DEAD_80B48C7C) as u32,
     ) as usize;
     let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
     call4(
         ANM_CHR_SET_ANM,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2D4C8)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DAT_80B2D4E8)) as f64,
-        (actor + 0x584) as u32,
+        (actor + DaEnGessoChild::OFFSET_UNK_584) as u32,
     );
 }
 
@@ -369,12 +369,13 @@ pub unsafe fn fn_80a65d40(actor: usize) {
 /// high - the four release calls and the free guard are explicit; the
 /// `+0x584` non-null test is always true for a non-null actor, as printed.
 pub unsafe fn fn_80a66110(actor: usize, mode: i32) -> usize {
+    let gesso_child = DaEnGessoChild::at(actor);
     if actor != 0 {
-        if actor + 0x584 != 0 {
-            call2(FANM_DT, (actor + 0x584) as u32, 0);
+        if actor + DaEnGessoChild::OFFSET_UNK_584 != 0 {
+            call2(FANM_DT, (actor + DaEnGessoChild::OFFSET_UNK_584) as u32, 0);
         }
-        call2(MDL_DT, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(D_HEAP_ALLOCATOR_DT, (actor + 0x524) as u32, 0xFFFF_FFFF);
+        call2(MDL_DT, (actor + DaEnGessoChild::OFFSET_UNK_544) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, gesso_child.unk_524_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
             call1(F_BASE_DL, actor as u32);
