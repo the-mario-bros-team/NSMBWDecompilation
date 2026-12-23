@@ -1,42 +1,100 @@
-//! `dEnBoss_c`: 16 functions.
+//! `dEnBoss_c`, the base of every boss actor (16 functions, `0x800983C0..0x8009AC70`).
 //!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! `dEnBoss_c` adds to `dEn_c` what all bosses share: the reaction to a stomp
+//! ([`fn_80098d90`], `fumiProc`), the countdown that runs while the boss recovers
+//! ([`fn_80098830`], `preExecute`), its own heap ([`fn_80098700`], `allocate`) and a sound
+//! object whose playing sounds follow the boss ([`fn_80098900`], `postExecute`). Start with the
+//! constructor [`fn_800983c0`]; the fields are in `layouts/bosses/dEnBoss_c.json`. The rest are
+//! the state-ID helpers and the two states that forward to `dEn_c`'s.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DEnBoss};
 use crate::game::stage::*;
 
+/// `dEnBoss_c`'s own vtable (stored at `+0x60` by the constructor).
+const VTABLE: u32 = W84_VT_80311F88 as u32;
+/// The two vtables the constructor installs on the sound object at `+0x544`.
+const SOUND_BASE_VTABLE: u32 = W84_VT_80308A40 as u32;
+const SOUND_VTABLE: u32 = W84_VT_80312318 as u32;
+/// Number of sound handles (`NMSndObject<4>::SoundHandlePrm`) at `+0x5B8`.
+const HANDLE_COUNT: u32 = 6;
+/// Size of one of them.
+const HANDLE_SIZE: usize = 8;
+/// Constructor and destructor of one of them.
+const HANDLE_CTOR: u32 = 0x8004_6470;
+const HANDLE_DTOR: u32 = 0x8004_6490;
+/// Byte that makes any hit drain all hit points at once.
+const FLAG_INSTANT_DEFEAT: usize = W84_B_DRAIN_MODE;
+
+/// Slots of `dEnBoss_c`'s actor vtable that [`fn_80098d90`], [`fn_80098830`] and
+/// [`fn_80098700`] call. The `_34C`-style suffix is the slot; what a subclass does there is
+/// not known from the base class.
+mod slot {
+    /// Called by `allocate` with the boss's heap current: the hooks that load models.
+    pub(super) const ALLOCATE_A: usize = 0x2CC;
+    pub(super) const ALLOCATE_B: usize = 0x2D0;
+    /// Called after the hit timer has been set.
+    pub(super) const ON_HIT: usize = 0x2D8;
+    /// Called while the hit timer counts down.
+    pub(super) const ON_TIMER_TICK: usize = 0x2DC;
+    /// Called when the hit timer runs out.
+    pub(super) const ON_TIMER_END: usize = 0x2E0;
+    /// Returns the frames the hit timer starts with.
+    pub(super) const HIT_TIMER_LENGTH: usize = 0x2EC;
+    // Called when the hit leaves no hit points, in this order.
+    pub(super) const DEFEAT_34C: usize = 0x34C;
+    pub(super) const DEFEAT_360: usize = 0x360;
+    pub(super) const DEFEAT_384: usize = 0x384;
+    pub(super) const DEFEAT_2F0: usize = 0x2F0;
+    pub(super) const DEFEAT_2F8: usize = 0x2F8;
+    pub(super) const DEFEAT_330: usize = 0x330;
+    // Called when the boss survives the hit, in this order.
+    pub(super) const HURT_350: usize = 0x350;
+    pub(super) const HURT_35C: usize = 0x35C;
+    pub(super) const HURT_2F4: usize = 0x2F4;
+    pub(super) const HURT_32C: usize = 0x32C;
+    /// Returns a pointer to the byte naming the player that hit (slot of the *other* actor).
+    pub(super) const PLAYER_NO: usize = 0x6C;
+    /// The two slots that the forwarders call.
+    pub(super) const FORWARD_16C: usize = 0x16C;
+    pub(super) const FORWARD_170: usize = 0x170;
+}
+
+/// The function in `slot` of an actor's vtable. The vtable pointer at `+0x60` is loaded for
+/// every call, as the original does.
+///
+/// # Safety
+/// `actor` must be a live actor.
+pub(crate) unsafe fn actor_method(actor: usize, slot: usize) -> usize {
+    read_u32(read_u32(actor + DActor::OFFSET_VPTR) as usize + slot) as usize
+}
 
 // ---------------------------------------------------------------------------
 // 0x8009A960
 // ---------------------------------------------------------------------------
 
-/// Releases an object through `0x8015F800` and frees it when a size is given.
+/// Destructor of the class's `sFStateVirtualID_c`: destroys it through `sStateID_c::__dt` and
+/// frees its memory when `size` is positive.
 ///
 /// # Original
-/// - Ghidra: `FUN_8009a960` at `0x8009A960` (92 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8009a960_FUN_8009a960.c`
-/// - observed: `if ((param_1 != 0) && (FUN_8015f800(param_1,0), 0 < param_2)) {
-///   FUN_802b9280(param_1); } return param_1;`
+/// - `FUN_8009a960` at `0x8009A960` (92 bytes).
 ///
 /// # Arguments
-/// - `this`: object to release, or `0`.
-/// - `size`: byte size; the delete only happens when it is positive.
+/// - `this`: object to destroy, or `0`.
+/// - `size`: byte size; `operator delete` runs only when it is positive.
 ///
 /// # Returns
-/// `this`, unchanged.
+/// `this`.
 ///
 /// # Side effects
-/// Calls `0x8015F800(this, 0)` and, when `size > 0`, `0x802B9280` ([`DELETE_ONE`]).
+/// Calls `0x8015F800(this, 0)` and, when `size > 0`, `0x802B9280` (which ignores `r4`).
 ///
 /// # Safety
-/// A non-null `this` must be a live heap object of the class that installs the
-/// `0x80308A80` vtable (`0x8009AEC0`) and `size` its allocation size.
+/// A non-null `this` must be a live heap object of the class that owns this destructor.
 ///
 /// # Confidence
-/// high - the null guard, the comma-sequenced call and the free condition are
-/// literal; the export drops the callee's arguments.
+/// high - the null guard, both calls and the free condition match the listing.
 pub unsafe fn fn_8009a960(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
@@ -51,33 +109,28 @@ pub unsafe fn fn_8009a960(this: usize, size: i32) -> usize {
 // 0x8009AAA0
 // ---------------------------------------------------------------------------
 
-/// Walks up to five `+0x30` parent links looking for a positive child query.
+/// `sFStateVirtualID_c::superID`: climbs the `+0x30` chain of state IDs to the first one whose
+/// next link answers yes to vtable slot `+0x0C`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8009aaa0` at `0x8009AAA0` (224 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8009aaa0_FUN_8009aaa0.c`
-/// - observed: five copies of
-///   `iVar1 = (**(code **)(**(int **)(param_1 + 0x30) + 0xc))();` each followed
-///   by `param_1 = *(int *)(param_1 + 0x30);` when the result is zero, and the
-///   recursive tail `param_1 = FUN_8009aaa0(*(undefined4 *)(param_1 + 0x30));`
+/// - `FUN_8009aaa0` at `0x8009AAA0` (224 bytes): five probes, then a recursive call on the
+///   fifth parent (`0x8009AB54 lwz r3,0x30(r31)`).
 ///
 /// # Arguments
-/// - `this`: node whose parent chain is scanned.
+/// - `this`: node to start from.
 ///
 /// # Returns
-/// The first node whose parent's vtable slot `+0x0C` returned non-zero, or the
-/// result of the recursive continuation after five links.
+/// The first node whose parent's probe returned non-zero, or what the recursive call returns.
 ///
 /// # Side effects
-/// Calls vtable slot `+0x0C` on each visited parent.
+/// Calls vtable slot `+0x0C` on each parent it visits.
 ///
 /// # Safety
-/// Every visited `+0x30` link must be null-or-readable with a readable vtable;
-/// the recursion is unbounded in the original and is unbounded here.
+/// Every visited `+0x30` link must be a live object with a readable vtable. The recursion is
+/// unbounded, as in the original.
 ///
 /// # Confidence
-/// high - the five unrolled levels, the `+0x0C` slot and the recursive tail are
-/// literal.
+/// high - matches the listing.
 pub unsafe fn fn_8009aaa0(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
@@ -88,128 +141,102 @@ pub unsafe fn fn_8009aaa0(this: usize) -> usize {
         }
         node = parent;
     }
-    platform::in_frame(0x8009_AAA0u32, || fn_8009aaa0(read_u32(node + 0x30) as usize))
+    platform::in_frame(0x8009_AAA0u32, || fn_8009aaa0(node))
 }
 
 // ---------------------------------------------------------------------------
 // 0x8009AB80
 // ---------------------------------------------------------------------------
 
-/// Compares the tail of one path with the tail of the object's path.
-///
-/// Both strings are truncated after their last `:` (`0x3A`) and compared with
-/// `0x802E1AB4`; equal tails yield `true`.
+/// `sFStateID_c::isSameName`: whether this state's name and `path` end in the same text after
+/// their last `:`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8009ab80` at `0x8009AB80` (136 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8009ab80_FUN_8009ab80.c`
-/// - observed: `FUN_802e1c40(param_2,0x3a)`, the virtual call
-///   `(**(code **)(*param_1 + 0x20))(param_1)`, a second `FUN_802e1c40`, then
-///   `FUN_802e1ab4(iVar1 + 1,param_2)` and `return iVar1 == 0;`
+/// - `FUN_8009ab80` at `0x8009AB80` (136 bytes). The same body as `fn_800b0690`.
 ///
 /// # Arguments
-/// - `this`: object whose vtable slot `+0x20` returns its path string.
-/// - `path`: candidate path.
+/// - `this`: object whose vtable slot `+0x20` returns its name string.
+/// - `path`: NUL-terminated string to compare with.
 ///
 /// # Returns
-/// `true` when both tails are equal.
+/// `true` when the two tails are equal.
 ///
 /// # Side effects
-/// Calls the virtual path getter and the two string helpers.
+/// Calls the name getter, `strrchr` (`0x802E1C40`) twice and `strcmp` (`0x802E1AB4`).
 ///
 /// # Safety
-/// `this` must be a live object with a readable vtable and a callable `+0x20`
-/// slot; `path` must be a readable NUL-terminated string.
+/// `this` must be a live object with a callable `+0x20` slot; `path` must be readable.
 ///
 /// # Confidence
-/// high - this is the same body as [`fn_800b0690`] at a different address.
+/// high - matches the listing.
 pub unsafe fn fn_8009ab80(this: usize, path: usize) -> bool {
-    let mut rhs = path;
-    let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
+    let mut wanted = path;
+    let colon = platform::call2(0x802E_1C40, path as u32, b':' as u32);
     if colon != 0 {
-        rhs = colon as usize + 1;
+        wanted = colon as usize + 1;
     }
     let vtable = read_u32(this) as usize;
-    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
-    let object_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
-    platform::call2(0x802E_1AB4, object_colon + 1, rhs as u32) == 0
+    let name = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let name_colon = platform::call2(0x802E_1C40, name, b':' as u32);
+    platform::call2(0x802E_1AB4, name_colon + 1, wanted as u32) == 0
 }
 
 // ---------------------------------------------------------------------------
 // 0x800983C0
 // ---------------------------------------------------------------------------
 
-/// Constructs the course-actor subclass: base object, vtable, list head and
-/// the three tail members.
+/// The `dEnBoss_c` constructor: builds the `dEn_c` base, the heap allocator, the sound object
+/// and its handles, and clears the hit-reaction fields.
 ///
 /// # Original
-/// - Ghidra: `FUN_800983c0` at `0x800983C0` (240 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800983c0_FUN_800983c0.c`
-/// - observed: the base-constructor call, `*(param_1 + 0x60) = &DAT_80311f88;`,
-///   `FUN_80069020(param_1 + 0x524)`, `+0x540 = 0`, the
-///   `FUN_80197300(+0x544,0,manager->+0x5BC)` list init, the two `r2-0x6E58`/
-///   `-0x6E54` words stored at `+0x5A8`/`+0x5B0`/`+0x5B4`, the two vtable
-///   installs on `+0x544`, `FUN_802dc9a0(+0x5B8,&LAB_80046470,0x80046490,8,6)`,
-///   `FUN_80275570(+0x544,0,4)`, `+0x598 = 6`, `+0x59C = 1`, and the three tail
-///   clears `+0x5F0` (u16), `+0x5F4`, `+0x5F8`; returns `param_1`.
+/// - `FUN_800983c0` at `0x800983C0` (240 bytes).
 ///
 /// # Arguments
-/// - `this`: storage of the object being constructed (at least `0x5FC` bytes).
+/// - `this`: storage for the object (at least `0x5FC` bytes).
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Installs three vtables, initialises one list header and one callback pair,
-/// and writes fourteen words/bytes.
+/// Calls the `dEn_c` constructor `0x80094E80`, `0x80069020`, `0x80197300`, the array
+/// constructor `0x802DC9A0` and `0x80275570`; writes the vtables and fields.
 ///
 /// # Safety
-/// `this` must be writable through `+0x5FC`; the manager behind
-/// [`W84_G_RESOURCE_MANAGER`] must be live.
+/// `this` must be writable through `+0x5FC` and the resource manager must be live.
 ///
 /// # Confidence
-/// medium - every store and call is literal, but the base constructor is printed
-/// as `FUN_80094e80()` without its receiver. `r3` still holds `this` at the call
-/// site, so the body passes it explicitly and marks the two `sdata2` words as
-/// re-read slots rather than hard-coded values.
+/// high - every store and call matches the listing.
 pub unsafe fn fn_800983c0(this: usize) -> usize {
-    // observed: `FUN_80094e80();` with `r3 = param_1`. The wave-69 body
-    // [`fn_80094e80`] takes no arguments, so the address call is used here to
-    // keep the receiver in `r3` exactly as the original does.
     platform::call1(0x8009_4E80, this as u32);
-    write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, W84_VT_80311F88 as u32);
-    platform::call1(0x8006_9020, (this + 0x524) as u32);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_540(0);
-    let list = this + 0x544;
+    let boss = DEnBoss::at(this);
+    write_u32(this + DEnBoss::OFFSET_VPTR, VTABLE);
+    platform::call1(0x8006_9020, boss.allocator_addr());
+    boss.set_hit_timer(0);
+    let sound = boss.sound_addr();
     let manager = read_u32(W84_G_RESOURCE_MANAGER) as usize;
-    platform::call3(
-        0x8019_7300,
-        list as u32,
-        0,
-        read_u32(manager + 0x5BC),
-    );
-    let vec_a = read_u32(W84_W_VEC_A);
-    let vec_b = read_u32(W84_W_VEC_B);
-    write_u32(list, W84_VT_80308A40 as u32);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5a8(f32::from_bits(vec_a));
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5ac(0);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5b0(vec_a);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5b4(f32::from_bits(vec_b));
+    platform::call3(0x8019_7300, sound, 0, read_u32(manager + 0x5BC));
+    let one = read_u32(W84_W_VEC_A);
+    let other = read_u32(W84_W_VEC_B);
+    write_u32(sound as usize, SOUND_BASE_VTABLE);
+    boss.set_volume(f32::from_bits(one));
+    boss.set_priority_offset(0);
+    boss.set_unk_5b0(f32::from_bits(one));
+    boss.set_pan(f32::from_bits(other));
     platform::call5(
         0x802D_C9A0,
-        (this + 0x5B8) as u32,
-        0x8004_6470,
-        0x8004_6490,
-        8,
-        6,
+        boss.handles_addr(),
+        HANDLE_CTOR,
+        HANDLE_DTOR,
+        HANDLE_SIZE as u32,
+        HANDLE_COUNT,
     );
-    platform::call3(0x8027_5570, list as u32, 0, 4);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_598(6);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_59c(1);
-    write_u32(list, W84_VT_80312318 as u32);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f0(0);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f4(0);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f8(0);
+    platform::call3(0x8027_5570, sound, 0, 4);
+    boss.set_handle_count(HANDLE_COUNT);
+    boss.set_unk_59c(1);
+    write_u32(sound as usize, SOUND_VTABLE);
+    boss.set_unk_5f0(0);
+    boss.set_quake_taken(0);
+    boss.set_hit_points(0);
     this
 }
 
@@ -217,43 +244,34 @@ pub unsafe fn fn_800983c0(this: usize) -> usize {
 // 0x800985B0
 // ---------------------------------------------------------------------------
 
-/// Full destructor of the course-actor subclass.
+/// `dEnBoss_c::~dEnBoss_c`: destroys the sound handles, the sound object, the heap allocator and
+/// the `dEn_c` base, and frees the memory when `size` is positive.
 ///
 /// # Original
-/// - Ghidra: `FUN_800985b0` at `0x800985B0` (164 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/800985b0_FUN_800985b0.c`
-/// - observed: the `param_1 != 0` guard, the trivial `param_1 + 0x544 != 0`
-///   test around `FUN_802dca98(param_1 + 0x5b8,...,8,6)` /
-///   `FUN_80197380(param_1 + 0x544,0)`, then
-///   `FUN_80069060(param_1 + 0x524,0xffffffff)`, `FUN_80095130(param_1,0)`,
-///   the `0 < param_2` guard around `FUN_80162920(param_1)` and
-///   `return param_1;`.
+/// - `FUN_800985b0` at `0x800985B0` (vtable slot `+0x48`). The `+0x544` null tests in the
+///   listing can never fail, so its release is unconditional.
 ///
 /// # Arguments
-/// - `this`: object to destroy.
-/// - `size`: when positive, the storage is released by `0x80162920`.
+/// - `this`: boss to destroy, or `0`.
+/// - `size`: the memory is freed (`0x80162920`) when this is positive.
 ///
 /// # Returns
-/// `this`, unchanged.
+/// `this`.
 ///
 /// # Side effects
-/// Unregisters two callback pairs, releases the `+0x524` and `+0x544` members,
-/// runs the `Wm` teardown `0x80095130`, and frees when `size > 0`.
+/// Calls the sub-object destructors and `dEn_c::~dEn_c`.
 ///
 /// # Safety
-/// `this` must be null or a live object of at least `0x5FC` bytes.
+/// A non-null `this` must be a constructed `dEnBoss_c`.
 ///
 /// # Confidence
-/// high - all five calls and the free guard are literal; the nested
-/// `+0x544 != 0` test is a compiler artefact (an address is never null) and is
-/// kept as a comment instead of a branch.
+/// high - matches the listing.
 pub unsafe fn fn_800985b0(this: usize, size: i32) -> usize {
     if this != 0 {
-        // observed: `if (param_1 + 0x544 != 0)` - always true, so the pair is
-        // unconditional.
-        platform::call4(0x802D_CA98, (this + 0x5B8) as u32, 0x8004_6490, 8, 6);
-        platform::call2(0x8019_7380, (this + 0x544) as u32, 0);
-        platform::call2(0x8006_9060, (this + 0x524) as u32, 0xFFFF_FFFF);
+        let boss = DEnBoss::at(this);
+        platform::call4(0x802D_CA98, boss.handles_addr(), HANDLE_DTOR, HANDLE_SIZE as u32, HANDLE_COUNT);
+        platform::call2(0x8019_7380, boss.sound_addr(), 0);
+        platform::call2(0x8006_9060, boss.allocator_addr(), 0xFFFF_FFFF);
         platform::call2(0x8009_5130, this as u32, 0);
         if size > 0 {
             platform::call1(0x8016_2920, this as u32);
@@ -266,93 +284,79 @@ pub unsafe fn fn_800985b0(this: usize, size: i32) -> usize {
 // 0x80098700
 // ---------------------------------------------------------------------------
 
-/// Re-initialises the `+0x524` list and runs two of its refresh callbacks.
+/// `dEnBoss_c::allocate`: makes a frame heap for the boss current, lets the two hooks load into
+/// it, then shrinks the heap to what they used.
 ///
 /// # Original
-/// - Ghidra: `FUN_80098700` at `0x80098700` (120 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80098700_FUN_80098700.c`
-/// - observed: `FUN_8016a960(param_1 + 0x524,0xffffffff,DAT_80377c48,0,0x20,0);`
-///   then the two virtual calls at `*(param_1 + 0x60) + 0x2cc` and `+0x2d0`
-///   and `FUN_8016a9b0(param_1 + 0x524);`.
+/// - `FUN_80098700` at `0x80098700`.
 ///
 /// # Arguments
-/// - `this`: actor; `+0x60` is its vtable.
+/// - `this`: the boss.
 ///
 /// # Side effects
-/// Six-argument list reset, two `+0x2CC`/`+0x2D0` callbacks and one
-/// `0x8016A9B0` finaliser.
+/// Calls `mHeapAllocator_c::createFrmHeapToCurrent` (parent heap from `0x80377C48`), slots
+/// `+0x2CC` and `+0x2D0`, then `adjustFrmHeapRestoreCurrent`.
 ///
 /// # Safety
-/// `this + 0x60` must hold a live vtable; `+0x524` must be an initialised list.
+/// `this` must be a live `dEnBoss_c`.
 ///
 /// # Confidence
-/// high - the six call-site arguments and both slots are literal.
+/// high - matches the listing; the callee names come from the symbol map.
 pub unsafe fn fn_80098700(this: usize) {
+    let allocator = DEnBoss::at(this).allocator_addr();
     platform::call6(
         0x8016_A960,
-        (this + 0x524) as u32,
+        allocator,
         0xFFFF_FFFF,
-        platform::read_u32(W84_DAT_80377C48 as usize),
+        read_u32(W84_DAT_80377C48),
         0,
         0x20,
         0,
     );
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x2CC) as usize, this as u32);
-    platform::call1(read_u32(vtable + 0x2D0) as usize, this as u32);
-    platform::call1(0x8016_A9B0, (this + 0x524) as u32);
+    platform::call1(actor_method(this, slot::ALLOCATE_A), this as u32);
+    platform::call1(actor_method(this, slot::ALLOCATE_B), this as u32);
+    platform::call1(0x8016_A9B0, allocator);
 }
 
 // ---------------------------------------------------------------------------
 // 0x80098830
 // ---------------------------------------------------------------------------
 
-/// One frame of the course-actor state machine, gated on the base update.
+/// `dEnBoss_c::preExecute`: after the `dEn_c` one passes, counts the hit timer down and
+/// forgets the taken quake once the quake is over.
 ///
 /// # Original
-/// - Ghidra: `FUN_80098830` at `0x80098830` (168 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80098830_FUN_80098830.c`
-/// - observed: `iVar1 = FUN_80095240();`, the `iVar1 == 0` early return,
-///   the `0 < *(int *)(param_1 + 0x540)` countdown that calls vtable `+0x2e0`
-///   when it reaches zero and `+0x2dc` otherwise, the
-///   `+0x5f4 != 0` / `(*(r13-0x5678)+0x30 & 2) == 0` clear, and `return 1`.
+/// - `FUN_80098830` at `0x80098830` (vtable slot `+0x24`, `preExecute`).
 ///
 /// # Arguments
-/// - `this`: actor; `+0x540` is a countdown and `+0x5F4` a latch.
+/// - `this`: the boss.
 ///
 /// # Returns
-/// `0` when the base update [`fn_80095240`] reported "not alive", else `1`.
+/// `0` when `dEn_c::preExecute` (`0x80095240`) says to skip this frame, else `1`.
 ///
 /// # Side effects
-/// Decrements `+0x540`, dispatches one of two vtable callbacks, and may clear
-/// `+0x5F4`.
+/// Decrements the hit timer and calls slot `+0x2DC` while it runs or `+0x2E0` when it ends.
 ///
 /// # Safety
-/// `this` must be a live `Wm` actor and `r13-0x5678` must hold the input-state
-/// object.
+/// `this` must be a live `dEnBoss_c`.
 ///
 /// # Confidence
-/// high - the guard, the countdown and both dispatch slots are literal; the
-/// base-update receiver is printed without arguments but is restored from the
-/// callee's own signature.
+/// high - matches the listing.
 pub unsafe fn fn_80098830(this: usize) -> u32 {
     if platform::in_frame(0x8009_5240u32, || fn_80095240(this)) == 0 {
         return 0;
     }
-    if (crate::game::layouts::DEnBoss::at(this as usize).unk_540() as i32) > 0 {
-        let next = (crate::game::layouts::DEnBoss::at(this as usize).unk_540() as i32) - 1;
-        crate::game::layouts::DEnBoss::at(this as usize).set_unk_540(next as u32);
-        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        if next < 1 {
-            platform::call1(read_u32(vtable + 0x2E0) as usize, this as u32);
-        } else {
-            platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32);
-        }
+    let boss = DEnBoss::at(this);
+    if boss.hit_timer() > 0 {
+        let left = boss.hit_timer() - 1;
+        boss.set_hit_timer(left);
+        let hook = if left < 1 { slot::ON_TIMER_END } else { slot::ON_TIMER_TICK };
+        platform::call1(actor_method(this, hook), this as u32);
     }
-    if crate::game::layouts::DEnBoss::at(this as usize).unk_5f4() != 0 {
+    if boss.quake_taken() != 0 {
         let input = read_u32(W69_G_INPUT_STATE) as usize;
         if read_u32(input + 0x30) & 2 == 0 {
-            crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f4(0);
+            boss.set_quake_taken(0);
         }
     }
     1
@@ -362,50 +366,41 @@ pub unsafe fn fn_80098830(this: usize) -> u32 {
 // 0x80098AD0
 // ---------------------------------------------------------------------------
 
-/// Tests whether the actor's interface reports the "allowed" tag.
+/// `dEnBoss_c::isQuakeDamage`: whether a quake hurts the boss now: it stands on the ground
+/// (`dBc_c::isFoot`), has not taken this quake yet and its state carries no tag.
 ///
 /// # Original
-/// - Ghidra: `FUN_80098ad0` at `0x80098AD0` (132 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80098ad0_FUN_80098ad0.c`
-/// - observed: the `+0x5f4 == 0` guard, `lwzu r12,r3,0x394` (loads the vtable
-///   word and advances `r3` to `this + 0x394`), the virtual `+0x28` call
-///   dispatched with `r3 = this + 0x394` itself, the virtual `+0x14` call on
-///   its result with `&DAT_803576b4`, the `(int)(-uVar3 | uVar3) < 0` sign test
-///   (i.e. `uVar3 > 0`) and the tail call `FUN_80070cb0(param_1 + 0x1ec)`.
+/// - `FUN_80098ad0` at `0x80098AD0` (vtable slot `+0x150`).
 ///
 /// # Arguments
-/// - `this`: actor; `+0x394` is the interface sub-object whose first word is
-///   its vtable (the sub-object address itself is the callee argument), and
-///   `+0x1EC` the probe record.
+/// - `this`: the boss.
 ///
 /// # Returns
-/// `0` when the latch is set or the tag is not positive, else the word
-/// returned by `0x80070CB0`.
+/// The `isFoot` result, or `0` when blocked.
 ///
 /// # Side effects
-/// Two virtual calls and one `0x80070CB0` probe.
+/// Calls slot `+0x28` of the state manager at `+0x394`, slot `+0x14` of the object it returns
+/// (with the descriptor at `0x803576B4`), then `0x80070CB0`.
 ///
 /// # Safety
-/// `this + 0x394` must hold a sub-object whose vtable has a `+0x28` slot, and
-/// that result must be a live object with a `+0x14` slot.
+/// `this` must be a live `dEnBoss_c`.
 ///
 /// # Confidence
-/// high - the guard, both slots, the descriptor and the sign test are literal.
+/// high - matches the listing; what the tag means is not known.
 pub unsafe fn fn_80098ad0(this: usize) -> u32 {
-    if crate::game::layouts::DEnBoss::at(this as usize).unk_5f4() != 0 {
+    if DEnBoss::at(this).quake_taken() != 0 {
         return 0;
     }
-    let interface = this + 0x394;
-    let vtable = read_u32(interface) as usize;
-    let object = platform::call1(read_u32(vtable + 0x28) as usize, interface as u32) as usize;
-    let object_vtable = read_u32(object) as usize;
-    let tag = platform::call2(
-        read_u32(object_vtable + 0x14) as usize,
-        object as u32,
+    let state_manager = this + 0x394;
+    let vtable = read_u32(state_manager) as usize;
+    let state = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
+    let state_vtable = read_u32(state) as usize;
+    let tagged = platform::call2(
+        read_u32(state_vtable + 0x14) as usize,
+        state as u32,
         W84_DESC_803576B4 as u32,
-    ) as i32;
-    // `neg`/`or`/`rlwinm. 1,31,31` is `tag != 0`; only a zero goes on to the ground probe.
-    if tag != 0 {
+    );
+    if tagged != 0 {
         return 0;
     }
     platform::call1(0x8007_0CB0, (this + 0x1EC) as u32)
@@ -415,76 +410,61 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
 // 0x80098D90
 // ---------------------------------------------------------------------------
 
-/// Advanced one frame of the subclass: drains the `+0x5F8` source and drives the
-/// `+0x60` vtable state callbacks.
+/// `dEnBoss_c::fumiProc`: applies one stomp: takes its damage off the hit points, starts the hit
+/// timer, and runs the defeat hooks when no hit points are left or the hurt hooks when some
+/// are.
 ///
 /// # Original
-/// - Ghidra: `FUN_80098d90` at `0x80098D90` (476 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80098d90_FUN_80098d90.c`
-/// - observed: the `r2-0x3498` byte switch, the
-///   `(**(code **)(*piVar5 + 0x20))` amount query and
-///   `piVar5[1] -= amount` / `+0x3c` release pair, the `+0x2ec` count store into
-///   `+0x540`, the `+0x2d8` callback, the `+0x5F8[+4] < 1` two-arm tail: the
-///   `+0x34c`/`+0x360`/`+0x384` callbacks plus the `0x8005CB60(handle,
-///   *name)` sound submit and the `+0x2f8(this,param_2)`/`+0x330` pair, or the
-///   `+0x350`/`+0x35c`/`+0x2f4`/`+0x32c` callbacks.
+/// - `FUN_80098d90` at `0x80098D90`.
 ///
 /// # Arguments
-/// - `this`: actor of at least `0x5FC` bytes.
-/// - `other`: the second object handed to the `+0x2F4`/`+0x2F8` callbacks.
+/// - `this`: the boss being hit.
+/// - `other`: the actor that hit it.
 ///
 /// # Side effects
-/// Writes the source count, the `+0x540` countdown, and dispatches up to eight
-/// virtual callbacks plus one sound submission.
+/// The hit-point record at `+0x5F8` gets `+4` reduced (or zeroed when the instant-defeat byte
+/// is set); its slot `+0x20` gives the damage and `+0x3C` hears about a survived hit. A defeat
+/// also tells the demo manager which player beat the boss (`setBossDownPlayerNo`).
 ///
 /// # Safety
-/// `+0x60` and `+0x5F8` must hold live vtable-bearing objects; `other + 0x60`
-/// must too for the name query.
+/// `this`, `other` and the hit-point record must be live.
 ///
 /// # Confidence
-/// medium - all offsets, slots and the `900` (`0x384`) slot are literal; the
-/// role of the `r2-0x3498` byte and of the `+0x540` count is `// inferred:`
-/// from the two branches they select.
+/// high - matches the listing.
 pub unsafe fn fn_80098d90(this: usize, other: usize) {
-    let source = crate::game::layouts::DEnBoss::at(this as usize).unk_5f8() as usize;
-    if read_u8(W84_B_DRAIN_MODE) == 0 {
-        let source_vtable = read_u32(source) as usize;
-        let amount = platform::call1(read_u32(source_vtable + 0x20) as usize, source as u32) as i32;
-        let before = read_i32(source + 4);
-        write_u32(source + 4, before.wrapping_sub(amount) as u32);
-        if before.wrapping_sub(amount) > 0 {
-            platform::call2(
-                read_u32(source_vtable + 0x3C) as usize,
-                source as u32,
-                amount as u32,
-            );
+    let boss = DEnBoss::at(this);
+    let record = boss.hit_points() as usize;
+    if read_u8(FLAG_INSTANT_DEFEAT) == 0 {
+        let record_vtable = read_u32(record) as usize;
+        let damage = platform::call1(read_u32(record_vtable + 0x20) as usize, record as u32) as i32;
+        let left = read_i32(record + 4).wrapping_sub(damage);
+        write_u32(record + 4, left as u32);
+        if left > 0 {
+            platform::call2(read_u32(record_vtable + 0x3C) as usize, record as u32, damage as u32);
         }
     } else {
-        write_u32(source + 4, 0);
+        write_u32(record + 4, 0);
     }
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let count = platform::call1(read_u32(vtable + 0x2EC) as usize, this as u32);
-    crate::game::layouts::DEnBoss::at(this as usize).set_unk_540(count);
-    platform::call1(read_u32(vtable + 0x2D8) as usize, this as u32);
-    let source = crate::game::layouts::DEnBoss::at(this as usize).unk_5f8() as usize;
-    if read_i32(source + 4) < 1 {
-        platform::call1(read_u32(vtable + 0x34C) as usize, this as u32);
-        platform::call1(read_u32(vtable + 0x360) as usize, this as u32);
-        platform::call1(read_u32(vtable + 0x384) as usize, this as u32);
-        write_u32(source + 4, 0);
-        platform::call1(read_u32(vtable + 0x2F0) as usize, this as u32);
-        let handle = read_u32(W84_G_SOUND_MANAGER);
-        let other_vtable = read_u32(other + 0x60) as usize;
-        let name = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
-        // `lbz` then `extsb r4`: the byte goes signed.
-        platform::call2(0x8005_CB60, handle, read_u8(name) as i8 as i32 as u32);
-        platform::call2(read_u32(vtable + 0x2F8) as usize, this as u32, other as u32);
-        platform::call1(read_u32(vtable + 0x330) as usize, this as u32);
+    let frames = platform::call1(actor_method(this, slot::HIT_TIMER_LENGTH), this as u32);
+    boss.set_hit_timer(frames as i32);
+    platform::call1(actor_method(this, slot::ON_HIT), this as u32);
+    let record = boss.hit_points() as usize;
+    if read_i32(record + 4) < 1 {
+        platform::call1(actor_method(this, slot::DEFEAT_34C), this as u32);
+        platform::call1(actor_method(this, slot::DEFEAT_360), this as u32);
+        platform::call1(actor_method(this, slot::DEFEAT_384), this as u32);
+        write_u32(record + 4, 0);
+        platform::call1(actor_method(this, slot::DEFEAT_2F0), this as u32);
+        let demo_manager = read_u32(W84_G_SOUND_MANAGER);
+        let player_no = platform::call1(actor_method(other, slot::PLAYER_NO), other as u32) as usize;
+        platform::call2(0x8005_CB60, demo_manager, read_u8(player_no) as i8 as i32 as u32);
+        platform::call2(actor_method(this, slot::DEFEAT_2F8), this as u32, other as u32);
+        platform::call1(actor_method(this, slot::DEFEAT_330), this as u32);
     } else {
-        platform::call1(read_u32(vtable + 0x350) as usize, this as u32);
-        platform::call1(read_u32(vtable + 0x35C) as usize, this as u32);
-        platform::call2(read_u32(vtable + 0x2F4) as usize, this as u32, other as u32);
-        platform::call1(read_u32(vtable + 0x32C) as usize, this as u32);
+        platform::call1(actor_method(this, slot::HURT_350), this as u32);
+        platform::call1(actor_method(this, slot::HURT_35C), this as u32);
+        platform::call2(actor_method(this, slot::HURT_2F4), this as u32, other as u32);
+        platform::call1(actor_method(this, slot::HURT_32C), this as u32);
     }
 }
 
@@ -492,338 +472,216 @@ pub unsafe fn fn_80098d90(this: usize, other: usize) {
 // 0x8009AC40 / 0x8009AC70
 // ---------------------------------------------------------------------------
 
-/// Forwards two arguments to `0x802DCBFC`, duplicating the second in the
-/// third position.
+/// `sFStateID_c::executeState`: calls the state ID's execute member (`+0x18`) on `second`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8009ac40` at `0x8009AC40` (48 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8009ac40_FUN_8009ac40.c`
-/// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`.
+/// - `FUN_8009ac40` at `0x8009AC40` (48 bytes).
 ///
 /// # Arguments
-/// - `first`: value passed in the third callee slot.
-/// - `second`: value passed in the first and second callee slots.
-///
-/// # Returns
-/// Nothing.
+/// - `first`: holds the pointer-to-member record and is passed on as the second argument.
+/// - `second`: object the member is called on.
 ///
 /// # Side effects
-/// Whatever `0x802DCBFC` does; this body has no other statements.
+/// Those of the member.
 ///
 /// # Safety
-/// The callee must accept the three integer arguments.
+/// Both must be what the member expects.
 ///
 /// # Confidence
-/// high - the single call and its exact argument order are literal.
+/// high - matches the listing.
 pub unsafe fn fn_8009ac40(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Identical sibling of [`fn_8009ac40`].
+/// `sFStateID_c::finalizeState`: as [`fn_8009ac40`], with the record at `+0x24`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8009ac70` at `0x8009AC70` (48 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8009ac70_FUN_8009ac70.c`
-/// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`.
+/// - `FUN_8009ac70` at `0x8009AC70` (48 bytes).
 ///
 /// # Arguments
-/// - `first`: value passed in the third callee slot.
-/// - `second`: value passed in the first and second callee slots.
-///
-/// # Returns
-/// Nothing.
+/// - `first`, `second`: as [`fn_8009ac40`].
 ///
 /// # Side effects
-/// Whatever `0x802DCBFC` does.
+/// Those of the member.
 ///
 /// # Safety
-/// Same contract as [`fn_8009ac40`].
+/// As [`fn_8009ac40`].
 ///
 /// # Confidence
-/// high - the export is byte-for-byte the same call.
+/// high - matches the listing.
 pub unsafe fn fn_8009ac70(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // ---------------------------------------------------------------------------
-// 0x80099F80
+// 0x80099F80..0x8009A000
 // ---------------------------------------------------------------------------
 
-/// Tail-dispatches to the `+0x16C` slot of the actor's own vtable.
-///
-/// Ghidra cannot recover the indirect jump and prints the whole body as
-/// `(**(code **)(*(int *)(param_1 + 0x60) + 0x16c))();`. The slot is taken from
-/// the vtable at `+0x60` and `this` is still in `r3` when control transfers, so
-/// the dispatch is reproduced as a one-argument call.
+/// `dEnBoss_c::initializeState_DieFire`: does what vtable slot `+0x16C` does.
 ///
 /// # Original
-/// - Ghidra: `FUN_80099f80` at `0x80099F80` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80099f80_FUN_80099f80.c`
-/// - observed: `/* WARNING: Could not recover jumptable at 0x80099f8c. Too many
-///   branches */` and the `(**(code **)(*(int *)(param_1 + 0x60) + 0x16c))();`
-///   expression.
-/// - inferred: the jump is a virtual-method tail call that forwards `r3`.
+/// - `FUN_80099f80` at `0x80099F80` (16 bytes, a tail call; the table lists it at `+0x28C`).
 ///
 /// # Arguments
-/// - `this`: object whose `+0x60` word is its vtable.
-///
-/// # Returns
-/// Nothing (the callee's result, if any, is discarded).
+/// - `this`: the boss.
 ///
 /// # Side effects
-/// Whatever the target slot does.
+/// Those of the slot.
 ///
 /// # Safety
-/// `this + 0x60` must hold a live vtable and slot `+0x16C` must be a code
-/// address taking one word.
+/// `this` must be a live actor.
 ///
 /// # Confidence
-/// low - the slot expression is literal but Ghidra calls the transfer an
-/// unrecovered jump table, so the call/return shape is inferred.
+/// high - matches the listing.
 pub unsafe fn fn_80099f80(this: usize) {
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x16C) as usize, this as u32);
+    platform::call1(actor_method(this, slot::FORWARD_16C), this as u32);
 }
 
-// ---------------------------------------------------------------------------
-// 0x80099FA0
-// ---------------------------------------------------------------------------
-
-/// Tail-dispatches to the `+0x170` slot of the actor's own vtable.
-///
-/// Same shape as [`fn_80099f80`] with the neighbouring slot.
+/// `dEnBoss_c::executeState_DieFire`: does what vtable slot `+0x170` does.
 ///
 /// # Original
-/// - Ghidra: `FUN_80099fa0` at `0x80099FA0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80099fa0_FUN_80099fa0.c`
-/// - observed: the unrecovered-jumptable warning at `0x80099fac` and
-///   `(**(code **)(*(int *)(param_1 + 0x60) + 0x170))();`.
+/// - `FUN_80099fa0` at `0x80099FA0` (16 bytes; table slot `+0x290`).
 ///
 /// # Arguments
-/// - `this`: object whose `+0x60` word is its vtable.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the boss.
 ///
 /// # Side effects
-/// Whatever the target slot does.
+/// Those of the slot.
 ///
 /// # Safety
-/// Same contract as [`fn_80099f80`] for slot `+0x170`.
+/// `this` must be a live actor.
 ///
 /// # Confidence
-/// low - identical inference to [`fn_80099f80`].
+/// high - matches the listing.
 pub unsafe fn fn_80099fa0(this: usize) {
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x170) as usize, this as u32);
+    platform::call1(actor_method(this, slot::FORWARD_170), this as u32);
 }
 
-// ---------------------------------------------------------------------------
-// 0x80099FE0
-// ---------------------------------------------------------------------------
-
-/// Tail-dispatches to the `+0x16C` slot of a second class's vtable.
-///
-/// Byte-identical to [`fn_80099f80`]; it sits 0x60 bytes later, so it is the
-/// same method of a sibling class.
+/// `dEnBoss_c::initializeState_DieShell`: the same body as [`fn_80099f80`].
 ///
 /// # Original
-/// - Ghidra: `FUN_80099fe0` at `0x80099FE0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80099fe0_FUN_80099fe0.c`
-/// - observed: the unrecovered-jumptable warning at `0x80099fec` and
-///   `(**(code **)(*(int *)(param_1 + 0x60) + 0x16c))();`.
+/// - `FUN_80099fe0` at `0x80099FE0` (16 bytes; table slot `+0x2A4`).
 ///
 /// # Arguments
-/// - `this`: object whose `+0x60` word is its vtable.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the boss.
 ///
 /// # Side effects
-/// Whatever the target slot does.
+/// Those of the slot.
 ///
 /// # Safety
-/// Same contract as [`fn_80099f80`].
+/// `this` must be a live actor.
 ///
 /// # Confidence
-/// low - identical inference to [`fn_80099f80`].
+/// high - matches the listing.
 pub unsafe fn fn_80099fe0(this: usize) {
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x16C) as usize, this as u32);
+    platform::call1(actor_method(this, slot::FORWARD_16C), this as u32);
 }
 
-// ---------------------------------------------------------------------------
-// 0x8009A000
-// ---------------------------------------------------------------------------
-
-/// Tail-dispatches to the `+0x170` slot of a second class's vtable.
-///
-/// Byte-identical to [`fn_80099fa0`].
+/// `dEnBoss_c::executeState_DieShell`: the same body as [`fn_80099fa0`].
 ///
 /// # Original
-/// - Ghidra: `FUN_8009a000` at `0x8009A000` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8009a000_FUN_8009a000.c`
-/// - observed: the unrecovered-jumptable warning at `0x8009a00c` and
-///   `(**(code **)(*(int *)(param_1 + 0x60) + 0x170))();`.
+/// - `FUN_8009a000` at `0x8009A000` (16 bytes; table slot `+0x2A8`).
 ///
 /// # Arguments
-/// - `this`: object whose `+0x60` word is its vtable.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the boss.
 ///
 /// # Side effects
-/// Whatever the target slot does.
+/// Those of the slot.
 ///
 /// # Safety
-/// Same contract as [`fn_80099f80`] for slot `+0x170`.
+/// `this` must be a live actor.
 ///
 /// # Confidence
-/// low - identical inference to [`fn_80099f80`].
+/// high - matches the listing.
 pub unsafe fn fn_8009a000(this: usize) {
-    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x170) as usize, this as u32);
+    platform::call1(actor_method(this, slot::FORWARD_170), this as u32);
 }
 
 // ---------------------------------------------------------------------------
 // 0x80098900
 // ---------------------------------------------------------------------------
 
-/// Re-targets the `Wm` actor's ground effect after a mode-`2` event.
-///
-/// In mode `2` the actor's world position is normalised into two screen words
-/// (`0x8006A4B0`) and stored at `+0x5E8`/`+0x5EC`. The four `+0x544` slots are
-/// then scanned through `0x80275560`; the first slot with a positive value
-/// selects the render block behind `+0x5B8` records, whose count is `+0x598`.
-/// For every live record the state mask of its id (`+0x9C`) is fetched from
-/// the `r13-0x51F8` manager with `0x80196660`, and the mask bits drive four
-/// actions: the ground lerp `0x80267420` (bit `0`), the byte store
-/// `0x80267390` with the `0x80275780` layer word (bit `3`), and the single
-/// word store `0x802674C0` (bit `2`). Finally the generic mode handler
-/// [`fn_80095480`] runs with the same arguments.
+/// `dEnBoss_c::postExecute`: after a finished frame (`mode` 2), if the boss's sound object has a
+/// sound playing, sets the volume, priority and pan of its handles for where the boss is now.
+/// Then runs `dEn_c::postExecute`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80098900` at `0x80098900` (464 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80098900_FUN_80098900.c`
-/// - observed: `uVar8 = FUN_802dcd74(); iVar1 = (int)((ulonglong)uVar8 >> 0x20);`
-///   (the save helper's `r3`/`r4` pair is `this`/`mode`), the `== 2` guard,
-///   `FUN_8006a4b0(&local_48,iVar1 + 0xac)`, the two `+0x5E8`/`+0x5EC` stores,
-///   the `FUN_80275560(iVar1 + 0x544,iVar5)` scan, `FUN_8019ece0(...)`, the
-///   `*(uint *)(iVar1 + 0x598)` record walk with `*(int *)(iVar5 + 0x5b8)`,
-///   `uVar3 = ~FUN_80196660(...)`, the `&1`/`&8`/`&2` tests with the
-///   `*(r13-0x51d8)+0x14` (`== 3`, `== 2 && +0x10 == 3`) gate, and
-///   `FUN_80095480(iVar1,(int)uVar8)`.
-/// - observed: `FUN_8019ece0` and `FUN_80196660` are printed with an `f1`
-///   argument that neither callee reads (the first one's result is discarded,
-///   the second one's prototype starts at `r3`), so the `f1` value is not
-///   modelled; the arguments the export does print are kept.
-/// - observed: `FUN_80267420(dVar7,obj,0)` and `FUN_802674C0(dVar7,obj)` print
-///   their `f1` value separately from the two integer arguments, which is why
-///   they are called with `call1_f64_ptr2`/`call1_f64_ptr`.
+/// - `FUN_80098900` at `0x80098900` (vtable slot `+0x28`, `postExecute`).
 ///
 /// # Arguments
-/// - `this`: `r3`, the `Wm` actor.
-/// - `mode`: `r4`, the event id; only `2` runs the retarget pass.
-///
-/// # Returns
-/// Nothing.
+/// - `this`: the boss.
+/// - `mode`: the `postExecute` result of the frame; only `2` does the sound work.
 ///
 /// # Side effects
-/// Writes `+0x5E8`/`+0x5EC` and the per-record words `+0x98`, `+0xA0..+0xAC`,
-/// `+0xB4`; calls [`fn_80095480`] with the same arguments.
+/// Writes the sound position at `+0x5E8`; calls `Snd2DCalc`, `BasicSound::SetVolume`,
+/// `SetPlayerPriority` and `SetPan` on the handles, and `dEn_c::postExecute`.
 ///
 /// # Safety
-/// `this` must be a live `Wm` actor whose `+0x5B8` record pointers are null or
-/// live, and the `r13-0x51F8` manager must be initialised.
+/// `this` must be a live `dEnBoss_c`.
 ///
 /// # Confidence
-/// medium - the mask tests, the loop bounds, all offsets and the call order are
-/// literal; the `f1` inputs of the two lerp callees are restored from the
-/// preceding loads, and the two helper calls keep only the arguments their own
-/// exports declare.
+/// high - matches the listing; callee names from the symbol map.
 pub unsafe fn fn_80098900(this: usize, mode: u32) {
     if mode == 2 {
-        let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
+        let boss = DEnBoss::at(this);
+        let mut screen = crate::platform::GuestLocal::new([0u32; 2]);
         platform::call2(
             W113_CALL_8006A4B0,
-            point.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            screen.as_mut_ptr() as u32,
+            (this + DBaseActor::OFFSET_POS) as u32,
         );
-        crate::game::layouts::DEnBoss::at(this as usize).set_unk_5e8(point[0]);
-        crate::game::layouts::DEnBoss::at(this as usize).set_unk_5ec(point[1]);
+        boss.sound_pos().set_x(f32::from_bits(screen[0]));
+        boss.sound_pos().set_y(f32::from_bits(screen[1]));
 
-        let mut slot = 0u32;
-        while slot < 4 {
-            let found =
-                platform::call2(W113_CALL_80275560, (this + 0x544) as u32, slot) as i32;
-            if found > 0 {
-                platform::call4(
-                    W113_CALL_8019ECE0,
-                    crate::game::layouts::DEnBoss::at(this as usize).unk_5a0(),
-                    (this + 0x5A8) as u32,
-                    (this + 0x5E8) as u32,
-                    0,
-                );
-                let manager = read_u32(W113_G_51F8);
-                let count = crate::game::layouts::DEnBoss::at(this as usize).unk_598() as usize;
-                let mut index = 0usize;
-                while index < count {
-                    let object = read_u32(this + 0x5B8 + index * 8) as usize;
-                    if object != 0 {
-                        let mask = !platform::call2(
-                            W113_CALL_80196660,
-                            manager,
-                            read_u32(object + 0x9C),
-                        );
-                        if mask & 1 == 0 {
-                            let state = read_u32(W113_G_51D8) as usize;
-                            let kind = read_u32(state + 0x14);
-                            if kind == 3 || (kind == 2 && read_u32(state + 0x10) == 3) {
-                                let value = crate::game::layouts::DEnBoss::at(this as usize).unk_5a8() as f64;
-                                call1_f64_ptr2(W113_CALL_80267420, value, object as u32, 0);
-                            }
-                        } else {
-                            let value = crate::game::layouts::DEnBoss::at(this as usize).unk_5a8() as f64;
-                            call1_f64_ptr2(W113_CALL_80267420, value, object as u32, 0);
-                        }
-                        if mask & 8 != 0 {
-                            // observed: the export's `0xFFFFFFFF` fallback is
-                            // unreachable here because the record is non-null.
-                            let id = read_u32(object + 0x9C);
-                            let mut out = crate::platform::GuestLocal::new( [0u32; 8]);
-                            platform::call3(
-                                W113_CALL_80275780,
-                                read_u32(manager as usize + 0x100),
-                                id,
-                                out.as_mut_ptr() as u32,
-                            );
-                            let offset = crate::game::layouts::DEnBoss::at(this as usize).unk_5ac() as i32;
-                            // `lwz r0,0x1C(r1)` with the record at `r1+0x10`: its
-                            // fourth word, added as a full word (`add r4,r0,r4`).
-                            let layer = if offset < 0 {
-                                out[3].wrapping_add(offset as u32)
-                            } else {
-                                out[3]
-                            };
-                            platform::call2(
-                                W113_CALL_80267390,
-                                object as u32,
-                                layer,
-                            );
-                        }
-                        if mask & 2 != 0 {
-                            call1_f64_ptr(
-                                W113_CALL_802674C0,
-                                crate::game::layouts::DEnBoss::at(this as usize).unk_5b4() as f64,
-                                object as u32,
-                            );
-                        }
-                    }
-                    index += 1;
-                }
-                break;
+        let sound = boss.sound_addr();
+        for slot in 0..4u32 {
+            if platform::call2(W113_CALL_80275560, sound, slot) as i32 <= 0 {
+                continue;
             }
-            slot += 1;
+            platform::call4(
+                W113_CALL_8019ECE0,
+                boss.unk_5a0(),
+                (this + DEnBoss::OFFSET_VOLUME) as u32,
+                (this + DEnBoss::OFFSET_SOUND_POS) as u32,
+                0,
+            );
+            let manager = read_u32(W113_G_51F8);
+            let count = boss.handle_count() as usize;
+            for index in 0..count {
+                let sound_handle = read_u32(boss.handles_addr() as usize + index * HANDLE_SIZE) as usize;
+                if sound_handle == 0 {
+                    continue;
+                }
+                let sound_id = read_u32(sound_handle + 0x9C);
+                let clear_flags = !platform::call2(W113_CALL_80196660, manager, sound_id);
+                if clear_flags & 1 == 0 {
+                    let state = read_u32(W113_G_51D8) as usize;
+                    let kind = read_u32(state + 0x14);
+                    if kind == 3 || (kind == 2 && read_u32(state + 0x10) == 3) {
+                        call1_f64_ptr2(W113_CALL_80267420, boss.volume() as f64, sound_handle as u32, 0);
+                    }
+                } else {
+                    call1_f64_ptr2(W113_CALL_80267420, boss.volume() as f64, sound_handle as u32, 0);
+                }
+                if clear_flags & 8 != 0 {
+                    let id = read_u32(sound_handle + 0x9C);
+                    let mut info = crate::platform::GuestLocal::new([0u32; 8]);
+                    platform::call3(
+                        W113_CALL_80275780,
+                        read_u32(manager as usize + 0x100),
+                        id,
+                        info.as_mut_ptr() as u32,
+                    );
+                    // A negative offset is added to the sound info's fourth word.
+                    let offset = boss.priority_offset();
+                    let priority = if offset < 0 { info[3].wrapping_add(offset as u32) } else { info[3] };
+                    platform::call2(W113_CALL_80267390, sound_handle as u32, priority);
+                }
+                if clear_flags & 2 != 0 {
+                    call1_f64_ptr(W113_CALL_802674C0, boss.pan() as f64, sound_handle as u32);
+                }
+            }
+            break;
         }
     }
     fn_80095480(this, mode);
