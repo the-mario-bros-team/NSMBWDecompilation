@@ -139839,18 +139839,6 @@ impl UirFileSelectPad {
     #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
 }
 
-/// `UirFileSelectRow4`
-#[derive(Clone, Copy)]
-pub struct UirFileSelectRow4 { pub addr: u32 }
-impl UirFileSelectRow4 {
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_UNK_24C: usize = 0x24c;
-    #[inline] pub unsafe fn unk_24c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_24C) }
-    #[inline] pub unsafe fn set_unk_24c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_24C, v) }
-}
-
 /// `UirFileSelectSlot`
 #[derive(Clone, Copy)]
 pub struct UirFileSelectSlot { pub addr: u32 }
@@ -217055,11 +217043,6 @@ mod tests {
     #[test]
     fn uir_file_select_pad_layout() {
         assert_eq!(UirFileSelectPad::OFFSET_UNK_1C, 0x1c);
-    }
-
-    #[test]
-    fn uir_file_select_row4_layout() {
-        assert_eq!(UirFileSelectRow4::OFFSET_UNK_24C, 0x24c);
     }
 
     #[test]
