@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DaObjSparks};
+use crate::game::layouts::{FBase};
 
 
 /// Loads `g3d/obj_magmadeco.brres` and its spark-fire effect.
@@ -36,11 +37,11 @@ use crate::game::layouts::{DaObjSparks};
 /// # Confidence
 /// high - the three-way branch and all data reads are explicit.
 pub unsafe fn fn_8071aff0(actor: usize) -> u32 {
-    platform::write_u32(actor + DaObjSparks::OFFSET_UNK_12F8, platform::read_u32(actor + 4) & 0xF);
+    platform::write_u32(actor + DaObjSparks::OFFSET_UNK_12F8, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xF);
 
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaObjSparks::OFFSET_UNK_524,
         0x244,
         platform::read_u32(0x8037_7C48),
         0,
@@ -60,13 +61,13 @@ pub unsafe fn fn_8071aff0(actor: usize) -> u32 {
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call5!(
         0x8000_8440,
-        actor + 0x544,
+        actor + DaObjSparks::OFFSET_UNK_544,
         model_binding.as_mut_ptr() as u32,
         0xFFFF_FFFF,
         0x7F,
-        actor + 0x524
+        actor + DaObjSparks::OFFSET_UNK_524
     );
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_90E0, actor + DaObjSparks::OFFSET_UNK_524);
 
     let third = platform::read_u32(crate::platform::rel(0x807C_CF00));
     let second = platform::read_u32(crate::platform::rel(0x807C_CF04));
