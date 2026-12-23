@@ -996,24 +996,6 @@
       "name": "unk_1198"
     },
     {
-      "offset": 4620,
-      "size": 1,
-      "type": "u8",
-      "name": "unk_120c"
-    },
-    {
-      "offset": 4621,
-      "size": 1,
-      "type": "u8",
-      "name": "unk_120d"
-    },
-    {
-      "offset": 4622,
-      "size": 1,
-      "type": "u8",
-      "name": "unk_120e"
-    },
-    {
       "offset": 4644,
       "size": 4,
       "type": "u32",
