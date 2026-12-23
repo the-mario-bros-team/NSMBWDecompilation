@@ -16428,6 +16428,41 @@ impl DaEnFireSnake {
     #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
 }
 
+/// `daEnFixationIcicle_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnFixationIcicle { pub addr: u32 }
+impl DaEnFixationIcicle {
+    pub const SIZE: usize = 0x5b8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x524;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_HOLDER: usize = 0x544;
+    #[inline] pub fn holder_addr(&self) -> u32 { self.addr + Self::OFFSET_HOLDER as u32 }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x584;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
+    #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
+    pub const OFFSET_UNK_590: usize = 0x590;
+    #[inline] pub fn unk_590_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_590 as u32 }
+    pub const OFFSET_UNK_5AC: usize = 0x5ac;
+    #[inline] pub unsafe fn unk_5ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5AC) }
+    #[inline] pub unsafe fn set_unk_5ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
+    pub const OFFSET_VARIANT: usize = 0x5b0;
+    #[inline] pub unsafe fn variant(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+}
+
 /// `daEnGakeNoko_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnGakeNoko { pub addr: u32 }
@@ -19404,6 +19439,19 @@ impl FirebarVec3 {
     pub const OFFSET_Z: usize = 0x8;
     #[inline] pub unsafe fn z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Z) }
     #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
+}
+
+/// `fixationIcicleContact_c`
+#[derive(Clone, Copy)]
+pub struct FixationIcicleContact { pub addr: u32 }
+impl FixationIcicleContact {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_OTHER: usize = 0x4;
+    #[inline] pub unsafe fn other(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OTHER) }
+    #[inline] pub unsafe fn set_other(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OTHER, v) }
 }
 
 /// `gokubutoUnderVec3_c`
@@ -53263,6 +53311,20 @@ mod tests {
     }
 
     #[test]
+    fn da_en_fixation_icicle_c_layout() {
+        assert_eq!(DaEnFixationIcicle::SIZE, 0x5b8);
+        assert_eq!(DaEnFixationIcicle::OFFSET_MODEL_HOLDER, 0x524);
+        assert_eq!(DaEnFixationIcicle::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnFixationIcicle::OFFSET_HOLDER, 0x544);
+        assert_eq!(DaEnFixationIcicle::OFFSET_ANIM_HOLDER, 0x584);
+        assert_eq!(DaEnFixationIcicle::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaEnFixationIcicle::OFFSET_UNK_58C, 0x58c);
+        assert_eq!(DaEnFixationIcicle::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaEnFixationIcicle::OFFSET_UNK_5AC, 0x5ac);
+        assert_eq!(DaEnFixationIcicle::OFFSET_VARIANT, 0x5b0);
+    }
+
+    #[test]
     fn da_en_gake_noko_c_layout() {
         assert_eq!(DaEnGakeNoko::SIZE, 0x720);
         assert_eq!(DaEnGakeNoko::OFFSET_HEAP_ALLOCATOR, 0x524);
@@ -54345,6 +54407,11 @@ mod tests {
         assert_eq!(FirebarVec3::OFFSET_X, 0x0);
         assert_eq!(FirebarVec3::OFFSET_Y, 0x4);
         assert_eq!(FirebarVec3::OFFSET_Z, 0x8);
+    }
+
+    #[test]
+    fn fixation_icicle_contact_c_layout() {
+        assert_eq!(FixationIcicleContact::OFFSET_OTHER, 0x4);
     }
 
     #[test]
