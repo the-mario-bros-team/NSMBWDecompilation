@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DStockItem};
+use crate::game::layouts::{FBase};
 
 
 /// Constructs a `dStockItem_c` object in place.
@@ -44,17 +45,17 @@ pub unsafe fn fn_80641d20(actor: usize) -> usize {
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2660));
     abi_call1!(0x800C_8950, actor + DStockItem::OFFSET_LAYOUT_CONTEXT);
     platform::write_u32(actor + DStockItem::OFFSET_INTERFACE, crate::platform::rel(0x807E_26E0));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_2710));
-    platform::write_u32(actor + 0x218, crate::platform::rel(0x807E_2728));
+    DStockItem::at(actor).set_unk_210(crate::platform::rel(0x807D_1018));
+    DStockItem::at(actor).set_unk_214(crate::platform::rel(0x807E_2710));
+    DStockItem::at(actor).set_unk_218(crate::platform::rel(0x807E_2728));
     DStockItem::at(actor).set_self_pointer(actor as u32);
-    platform::write_u32(actor + 0x220, 0);
+    DStockItem::at(actor).set_unk_220(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
         actor + DStockItem::OFFSET_INTERFACE_WRAPPER,
-        actor + 0x210,
-        actor + 0x214,
+        actor + DStockItem::OFFSET_UNK_210,
+        actor + DStockItem::OFFSET_UNK_214,
         crate::platform::rel(0x8082_78E8u32)
     );
     platform::write_u32(actor + DStockItem::OFFSET_INTERFACE, crate::platform::rel(0x807E_26B0));
@@ -1362,7 +1363,7 @@ pub unsafe fn fn_80641f30(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C also tests `this + 0x18 != 0`, which is dead for a
         // non-null base.
-        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, this);
         }
@@ -1394,7 +1395,7 @@ pub unsafe fn fn_80641f30(this: usize, free: i32) -> usize {
 /// high - identical body to [`fn_80641f30`], only the allocation size differs.
 pub unsafe fn fn_80641f90(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, this);
         }
@@ -1817,19 +1818,19 @@ pub unsafe fn fn_80642d20(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
 
     for i in 0..4usize {
-        let state = platform::read_u32(this + 0x890 + 4 * i);
+        let state = platform::read_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4 * i);
         // observed: `cmpi cr0,0,r0,4` + `beq` skips the pane when state == 4.
         if state == 4 {
             continue;
         }
 
         // observed: the actor array is indexed by the *state* value, not by `i`.
-        let actor = platform::read_u32(this + 0x2E4 + 4 * state as usize) as usize;
+        let actor = platform::read_u32(this + DStockItem::OFFSET_PLAYER_ACTOR + 4 * state as usize) as usize;
         position[0] = platform::read_f32(actor + 0xAC);
         position[1] = platform::read_f32(actor + 0xB0) + lift;
         position[2] = platform::read_f32(actor + 0xB4);
 
-        let pane = this + 0x32C + 0x114 * i;
+        let pane = this + DStockItem::OFFSET_ITEM_ELEMENT_ARRAY + 0x114 * i;
         // unknown: vmethod(pane, 0xB0)(pane, &[f32; 3], 0, 0) submits a position.
         let submit = ptr_at(ptr_at(pane) + 0xB0);
         abi_call4!(submit, pane, position.as_ptr(), 0, 0);
