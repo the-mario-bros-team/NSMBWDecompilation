@@ -12445,14 +12445,14 @@ impl DaLemmyBall {
     pub const OFFSET_UNK_6D0: usize = 0x6d0;
     #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
     #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
-    pub const OFFSET_UNK_6F4: usize = 0x6f4;
-    #[inline] pub unsafe fn unk_6f4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6F4) }
-    #[inline] pub unsafe fn set_unk_6f4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6F4, v) }
-    pub const OFFSET_UNK_6F8: usize = 0x6f8;
-    #[inline] pub unsafe fn unk_6f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F8) }
-    #[inline] pub unsafe fn set_unk_6f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F8, v) }
-    pub const OFFSET_UNK_6FC: usize = 0x6fc;
-    #[inline] pub fn unk_6fc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6FC as u32 }
+    pub const OFFSET_TIMER: usize = 0x6f4;
+    #[inline] pub unsafe fn timer(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TIMER) as i16 }
+    #[inline] pub unsafe fn set_timer(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TIMER, v as u16) }
+    pub const OFFSET_ATTACK_ACTIVE: usize = 0x6f8;
+    #[inline] pub unsafe fn attack_active(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_ATTACK_ACTIVE) }
+    #[inline] pub unsafe fn set_attack_active(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_ATTACK_ACTIVE, v) }
+    pub const OFFSET_SPAWN_HOLDER: usize = 0x6fc;
+    #[inline] pub fn spawn_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_SPAWN_HOLDER as u32 }
     pub const OFFSET_UNK_824: usize = 0x824;
     #[inline] pub unsafe fn unk_824(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_824) }
     #[inline] pub unsafe fn set_unk_824(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_824, v) }
@@ -12470,21 +12470,21 @@ impl DaLemmyBall {
     pub const OFFSET_UNK_86C: usize = 0x86c;
     #[inline] pub unsafe fn unk_86c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_86C) }
     #[inline] pub unsafe fn set_unk_86c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_86C, v) }
-    pub const OFFSET_UNK_880: usize = 0x880;
-    #[inline] pub unsafe fn unk_880(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_880) }
-    #[inline] pub unsafe fn set_unk_880(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_880, v) }
-    pub const OFFSET_UNK_884: usize = 0x884;
-    #[inline] pub unsafe fn unk_884(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_884) }
-    #[inline] pub unsafe fn set_unk_884(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_884, v) }
-    pub const OFFSET_UNK_888: usize = 0x888;
-    #[inline] pub unsafe fn unk_888(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_888) }
-    #[inline] pub unsafe fn set_unk_888(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_888, v) }
-    pub const OFFSET_UNK_88C: usize = 0x88c;
-    #[inline] pub unsafe fn unk_88c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_88C) }
-    #[inline] pub unsafe fn set_unk_88c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_88C, v) }
-    pub const OFFSET_UNK_898: usize = 0x898;
-    #[inline] pub unsafe fn unk_898(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_898) }
-    #[inline] pub unsafe fn set_unk_898(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_898, v) }
+    pub const OFFSET_BONE_ATTACK_ST: usize = 0x880;
+    #[inline] pub unsafe fn bone_attack_st(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK_ST) }
+    #[inline] pub unsafe fn set_bone_attack_st(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK_ST, v) }
+    pub const OFFSET_BONE_ATTACK_SEARCH: usize = 0x884;
+    #[inline] pub unsafe fn bone_attack_search(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK_SEARCH) }
+    #[inline] pub unsafe fn set_bone_attack_search(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK_SEARCH, v) }
+    pub const OFFSET_BONE_ATTACK: usize = 0x888;
+    #[inline] pub unsafe fn bone_attack(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK) }
+    #[inline] pub unsafe fn set_bone_attack(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK, v) }
+    pub const OFFSET_BONE_ATTACK_END: usize = 0x88c;
+    #[inline] pub unsafe fn bone_attack_end(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK_END) }
+    #[inline] pub unsafe fn set_bone_attack_end(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BONE_ATTACK_END, v) }
+    pub const OFFSET_VEC_X_BIAS: usize = 0x898;
+    #[inline] pub unsafe fn vec_x_bias(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_VEC_X_BIAS) }
+    #[inline] pub unsafe fn set_vec_x_bias(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_VEC_X_BIAS, v) }
 }
 
 /// `daLemmyFootholdMain_c` : `dEn_c`
@@ -23516,20 +23516,20 @@ mod tests {
         assert_eq!(DaLemmyBall::OFFSET_BG_COLLISION_5E0, 0x5e0);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6C4, 0x6c4);
         assert_eq!(DaLemmyBall::OFFSET_UNK_6D0, 0x6d0);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_6F4, 0x6f4);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_6F8, 0x6f8);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_6FC, 0x6fc);
+        assert_eq!(DaLemmyBall::OFFSET_TIMER, 0x6f4);
+        assert_eq!(DaLemmyBall::OFFSET_ATTACK_ACTIVE, 0x6f8);
+        assert_eq!(DaLemmyBall::OFFSET_SPAWN_HOLDER, 0x6fc);
         assert_eq!(DaLemmyBall::OFFSET_UNK_824, 0x824);
         assert_eq!(DaLemmyBall::OFFSET_BG_COLLISION_828, 0x828);
         assert_eq!(DaLemmyBall::OFFSET_BG_COLLISION_82C, 0x82c);
         assert_eq!(DaLemmyBall::OFFSET_UNK_830, 0x830);
         assert_eq!(DaLemmyBall::OFFSET_UNK_834, 0x834);
         assert_eq!(DaLemmyBall::OFFSET_UNK_86C, 0x86c);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_880, 0x880);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_884, 0x884);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_888, 0x888);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_88C, 0x88c);
-        assert_eq!(DaLemmyBall::OFFSET_UNK_898, 0x898);
+        assert_eq!(DaLemmyBall::OFFSET_BONE_ATTACK_ST, 0x880);
+        assert_eq!(DaLemmyBall::OFFSET_BONE_ATTACK_SEARCH, 0x884);
+        assert_eq!(DaLemmyBall::OFFSET_BONE_ATTACK, 0x888);
+        assert_eq!(DaLemmyBall::OFFSET_BONE_ATTACK_END, 0x88c);
+        assert_eq!(DaLemmyBall::OFFSET_VEC_X_BIAS, 0x898);
     }
 
     #[test]

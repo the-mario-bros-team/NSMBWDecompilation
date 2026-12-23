@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// medium - the call sequence is literal; the `+0x880` role as a bone-name
 /// word is `// inferred:` from `0x8023A0B0`'s use in the loaders.
 pub unsafe fn fn_806c43d0(actor: usize) {
-    let bone = DaLemmyBall::at(actor).unk_880();
+    let bone = DaLemmyBall::at(actor).bone_attack_st();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call4!(
@@ -56,7 +56,7 @@ pub unsafe fn fn_806c43d0(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_B050)),
         (actor + DaLemmyBall::OFFSET_CHR_ANIM) as u32,
     );
-    DaLemmyBall::at(actor).set_unk_6f8(1);
+    DaLemmyBall::at(actor).set_attack_active(1);
 }
 
 /// Destroys the second actor of the sibling family.
@@ -114,7 +114,7 @@ pub unsafe fn fn_806c4460(actor: usize) {
 /// medium - the differing bone slot and clip index are literal; the bone-name
 /// role is `// inferred:`.
 pub unsafe fn fn_806c44d0(actor: usize) {
-    let bone = DaLemmyBall::at(actor).unk_884();
+    let bone = DaLemmyBall::at(actor).bone_attack_search();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call4!(
@@ -135,7 +135,7 @@ pub unsafe fn fn_806c44d0(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_B050)),
         (actor + DaLemmyBall::OFFSET_CHR_ANIM) as u32,
     );
-    DaLemmyBall::at(actor).set_unk_6f8(1);
+    DaLemmyBall::at(actor).set_attack_active(1);
 }
 
 /// Destroys the third actor of the sibling family.
@@ -192,7 +192,7 @@ pub unsafe fn fn_806c4560(actor: usize) {
 /// medium - the differing bone slot is literal; the bone-name role is
 /// `// inferred:`.
 pub unsafe fn fn_806c45d0(actor: usize) {
-    let bone = DaLemmyBall::at(actor).unk_888();
+    let bone = DaLemmyBall::at(actor).bone_attack();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call4!(
@@ -213,7 +213,7 @@ pub unsafe fn fn_806c45d0(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_B050)),
         (actor + DaLemmyBall::OFFSET_CHR_ANIM) as u32,
     );
-    DaLemmyBall::at(actor).set_unk_6f8(1);
+    DaLemmyBall::at(actor).set_attack_active(1);
 }
 
 /// Destroys the fourth actor of the sibling family.
@@ -270,7 +270,7 @@ pub unsafe fn fn_806c4660(actor: usize) {
 /// medium - the differing bone slot is literal; the bone-name role is
 /// `// inferred:`.
 pub unsafe fn fn_806c46d0(actor: usize) {
-    let bone = DaLemmyBall::at(actor).unk_88c();
+    let bone = DaLemmyBall::at(actor).bone_attack_end();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call4!(
@@ -291,7 +291,7 @@ pub unsafe fn fn_806c46d0(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_B050)),
         (actor + DaLemmyBall::OFFSET_CHR_ANIM) as u32,
     );
-    DaLemmyBall::at(actor).set_unk_6f8(1);
+    DaLemmyBall::at(actor).set_attack_active(1);
 }
 
 /// Destroys the fifth actor of the sibling family.
@@ -366,7 +366,7 @@ pub unsafe fn fn_806c49e0(actor: usize) {
     DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B03C))));
     DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B040))));
     abi_call1!(0x8007_F950, actor + DaLemmyBall::OFFSET_BG_COLLISION_5E0);
-    DaLemmyBall::at(actor).set_unk_6f8(0);
+    DaLemmyBall::at(actor).set_attack_active(0);
     actor_method0(actor, 0x98);
 }
 
@@ -702,11 +702,11 @@ pub unsafe fn fn_806c3990(actor: usize) -> u32 {
     DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B040))));
     DActor::at(actor).set_facing(1);
     DaLemmyBall::at(actor).set_unk_86c(1);
-    DaLemmyBall::at(actor).set_unk_898(f32::from_bits(zero));
+    DaLemmyBall::at(actor).set_vec_x_bias(f32::from_bits(zero));
     DaLemmyBall::at(actor).set_bg_collision_828(f32::from_bits(zero));
     DaLemmyBall::at(actor).set_bg_collision_82c(f32::from_bits(zero));
     DaLemmyBall::at(actor).set_unk_830(zero);
-    DaLemmyBall::at(actor).set_unk_6f8(1);
+    DaLemmyBall::at(actor).set_attack_active(1);
 
     if platform::read_u32(actor + 4) & 1 == 0 {
         DaLemmyBall::at(actor).set_unk_6d0(1);
@@ -749,12 +749,12 @@ pub unsafe fn fn_806c3da0(actor: usize) -> u32 {
     call_f32_u32(0x8007_FD10, DaLemmyBall::at(actor).bg_collision_82c(), (actor + DaLemmyBall::OFFSET_BG_COLLISION_5E0) as u32);
     abi_call1!(0x8007_FDA0, actor + DaLemmyBall::OFFSET_BG_COLLISION_5E0);
 
-    let timer = DaLemmyBall::at(actor).unk_6f4() as i16;
+    let timer = DaLemmyBall::at(actor).timer();
     if timer > 0 {
-        DaLemmyBall::at(actor).set_unk_6f4((timer - 1) as u16);
+        DaLemmyBall::at(actor).set_timer((timer - 1) as i16);
     }
 
-    if DaLemmyBall::at(actor).unk_6f8() != 0 {
+    if (DaLemmyBall::at(actor).attack_active() as u32) != 0 {
         actor_method0(actor, 0x36C);
 
         let event = vmethod0(actor + DaLemmyBall::OFFSET_UNK_394, 0x28) as usize;
@@ -770,7 +770,7 @@ pub unsafe fn fn_806c3da0(actor: usize) -> u32 {
             let drop = actor_method0_f32(actor, 0x288);
             position[1] = (f32::from_bits(position[1]) - drop).to_bits();
 
-            let holder = actor + DaLemmyBall::OFFSET_UNK_6FC;
+            let holder = actor + DaLemmyBall::OFFSET_SPAWN_HOLDER;
             let holder_vtable = ptr_at(holder);
             let spawn = ptr_at(holder_vtable + 0xA0);
             abi_call6!(
@@ -1089,7 +1089,7 @@ pub unsafe fn fn_806c3790(this: usize, other: usize) {
     vector[1] *= scale;
     vector[2] *= scale;
 
-    let ground = DaLemmyBall::at(this).unk_898();
+    let ground = DaLemmyBall::at(this).vec_x_bias();
     if vector[0] * ground > zero {
         vector[0] += ground;
     }
