@@ -17,27 +17,27 @@ const STATE_KANON_TURN: usize = 0x80B7_4688;
 const STATE_KANON_DAMAGE: usize = 0x80B7_4708;
 /// daEnKanon_c::StateID_GetUp (states.txt).
 const STATE_KANON_GETUP: usize = 0x80B7_4788;
-/// The float 0.0 used as the x and z of the sway translation (fn_80a9ec50).
+/// The float 0.0 used as the x and z of the sway translation (kanon_rebuild_body_matrix_with_sway_80a9ec50).
 const ZERO: usize = 0x80B2_F2F4;
-/// Scale applied to the +0x318 and +0x31C visible sizes for the hit box (fn_80a9fde0).
+/// Scale applied to the +0x318 and +0x31C visible sizes for the hit box (kanon_delete_if_out_of_zone_80a9fde0).
 const HIT_BOX_SCALE: usize = 0x80B2_F350;
-/// Float added to the contact point's y before the effect call (fn_80a9f460).
+/// Float added to the contact point's y before the effect call (kanon_contact_score_effect_and_sound_80a9f460).
 const CONTACT_Y_OFFSET: usize = 0x80B2_F2FC;
-/// Third word of the contact point passed to the effect call (fn_80a9f460).
+/// Third word of the contact point passed to the effect call (kanon_contact_score_effect_and_sound_80a9f460).
 const CONTACT_Z: usize = 0x80B2_F300;
-/// Data record passed to the flash effect call (fn_80a9f460).
+/// Data record passed to the flash effect call (kanon_contact_score_effect_and_sound_80a9f460).
 const FLASH_RECORD: usize = 0x80B5_2818;
-/// Halfword side angles indexed by the facing byte (fn_80a9f080).
+/// Halfword side angles indexed by the facing byte (kanon_contact_update_facing_and_turn_state_80a9f080).
 const SIDE_ANGLE_TABLE: usize = 0x80B2_F234;
-/// Word side speeds indexed by the facing byte times four (fn_80a9f080).
+/// Word side speeds indexed by the facing byte times four (kanon_contact_update_facing_and_turn_state_80a9f080).
 const SIDE_SPEED_TABLE: usize = 0x80B2_F240;
-/// Float passed to the holder bind call when the body is bound (fn_80a9faf0).
+/// Float passed to the holder bind call when the body is bound (kanon_bind_karon_model_and_part_holders_80a9faf0).
 const HOLDER_ARG: usize = 0x80B2_F2E0;
-/// Archive path g3d/karon.brres (fn_80a9faf0).
+/// Archive path g3d/karon.brres (kanon_bind_karon_model_and_part_holders_80a9faf0).
 const BRRES_PATH: usize = 0x80B5_28A0;
-/// Model name karon (fn_80a9faf0).
+/// Model name karon (kanon_bind_karon_model_and_part_holders_80a9faf0).
 const MODEL_NAME: usize = 0x80B5_28B0;
-/// Clip name bound to +0x70C (fn_80a9faf0).
+/// Clip name bound to +0x70C (kanon_bind_karon_model_and_part_holders_80a9faf0).
 const CLIP_NAME: usize = 0x80B5_28B8;
 /// Class vtable written at +0x60 by the constructor (da_en_big_kanon_c_class_init).
 const VT_BIG_KANON: usize = 0x80B5_2918;
@@ -83,7 +83,7 @@ const PTR_80B52888: usize = 0x80B5_2888;
 /// # Confidence
 /// high - the rotations, the two translations, the three node indices and the
 /// nine stores are literal.
-pub unsafe fn fn_80a9ec50(actor: usize) {
+pub unsafe fn kanon_rebuild_body_matrix_with_sway_80a9ec50(actor: usize) {
     let body = DBaseActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -233,7 +233,7 @@ pub unsafe fn fn_80a9ec50(actor: usize) {
 /// # Confidence
 /// medium - the loop count, the strides, the six calls and the angle order are
 /// literal.
-pub unsafe fn fn_80a9ee00(actor: usize) {
+pub unsafe fn kanon_rebuild_six_part_matrices_80a9ee00(actor: usize) {
     let body = DBaseActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     let mut index = 0;
@@ -323,7 +323,7 @@ pub unsafe fn fn_80a9ee00(actor: usize) {
 /// # Confidence
 /// medium - the three modes, the stores and the state switch are literal; the
 /// meaning of the `0x800964A0` result is inferred from the return values.
-pub unsafe fn fn_80a9efe0(actor: usize, cc: u32, other: u32) -> u32 {
+pub unsafe fn kanon_enfumi_check_and_enter_damage_80a9efe0(actor: usize, cc: u32, other: u32) -> u32 {
     let kanon = DaEnKanon::at(actor);
     // `dEn_c::Enfumi_check(this, cc, other, 0)`.
     let mode = call4(D_EN_ENFUMI_CHECK, actor as u32, cc, other, 0);
@@ -370,7 +370,7 @@ pub unsafe fn fn_80a9efe0(actor: usize, cc: u32, other: u32) -> u32 {
 /// # Confidence
 /// medium - the guards, the three name tests and every store are literal; the
 /// byte return of `0x80064A30` and the `+0x3F4` slot role are inferred.
-pub unsafe fn fn_80a9f080(actor: usize, event: usize) {
+pub unsafe fn kanon_contact_update_facing_and_turn_state_80a9f080(actor: usize, event: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let event_view = KanonContactEvent::at(event);
@@ -448,7 +448,7 @@ pub unsafe fn fn_80a9f080(actor: usize, event: usize) {
 /// medium - every call, index and store is literal; the arguments are the
 /// incoming `r3`..`r6` and the float width of the two wide constants is
 /// inferred.
-pub unsafe fn fn_80a9f460(actor: usize, contact: usize, record: usize, variant: u32) {
+pub unsafe fn kanon_contact_score_effect_and_sound_80a9f460(actor: usize, contact: usize, record: usize, variant: u32) {
     let body = DBaseActor::at(actor);
     let contact_view = KanonContact::at(contact);
     let kanon = DaEnKanon::at(actor);
@@ -550,7 +550,7 @@ pub unsafe fn fn_80a9f460(actor: usize, contact: usize, record: usize, variant: 
 /// medium - every instruction is literal, but the 28-byte callee
 /// `0x80A9F750` also reads `r4`, which this stream never sets; only its `r3`
 /// argument is reproduced here.
-pub unsafe fn fn_80a9f770(this: usize, param: u32) {
+pub unsafe fn kanon_play_sound_1d2_80a9f770(this: usize, param: u32) {
     let body = DBaseActor::at(this);
     let kanon = DaEnKanon::at(this);
     if kanon.variant() != 0 {
@@ -677,7 +677,7 @@ pub unsafe fn da_en_big_kanon_c_class_init() -> usize {
 /// medium - the load, the signed compare and the tail target are exact; the
 /// only inferred datum is the caller-side name of `r4` (the conditional part
 /// recorded by `docs/SPEC_WAVE139_ENEMIES.md` and wave 135).
-pub unsafe fn fn_80a9f750(_self: usize, other: usize) {
+pub unsafe fn kanon_clap_se_if_other_state_ge7_80a9f750(_self: usize, other: usize) {
     let other_obj = BigKanonOther::at(other);
     let state = (other_obj.unk_1080() as i8) as i32;
     // observed: `extsb` then `cmpi` against 7, `bltlr`.
@@ -711,7 +711,7 @@ pub unsafe fn fn_80a9f750(_self: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the asset strings, the six-entry table and every call are literal.
-pub unsafe fn fn_80a9faf0(actor: usize) {
+pub unsafe fn kanon_bind_karon_model_and_part_holders_80a9faf0(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -834,7 +834,7 @@ pub unsafe fn fn_80a9faf0(actor: usize) {
 /// # Confidence
 /// medium - the box words, the scale and the two calls are literal; the role
 /// of the `0x80064DA0`/`0x80064D10` pair is inferred from the retire call.
-pub unsafe fn fn_80a9fde0(actor: usize) -> bool {
+pub unsafe fn kanon_delete_if_out_of_zone_80a9fde0(actor: usize) -> bool {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut box_ = crate::platform::GuestLocal::new( [
@@ -884,7 +884,7 @@ pub unsafe fn fn_80a9fde0(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - both state probes and the three stores are explicit.
-pub unsafe fn fn_80aa0370(actor: usize) {
+pub unsafe fn kanon_start_reaction_if_walk_or_turn_80aa0370(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     let active = call1(FN_800665A0, platform::read_u32(0x8042_9D40));
     if active == 0 || kanon.reaction_active() != 0 {
@@ -943,7 +943,7 @@ pub unsafe fn fn_80aa0370(actor: usize) {
 ///
 /// # Confidence
 /// high - the floor, the accumulator and the wrap point are explicit.
-pub unsafe fn fn_80aa0450(actor: usize) {
+pub unsafe fn kanon_step_decaying_reaction_angle_80aa0450(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     if kanon.reaction_active() == 0 {
         return;

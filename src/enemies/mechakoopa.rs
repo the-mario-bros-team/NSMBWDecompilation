@@ -1001,7 +1001,7 @@ pub unsafe fn fn_80ac1920(this: usize) {
 ///
 /// # Confidence
 /// high - the table base, index expression and store are literal.
-pub unsafe fn fn_80ac1ae0(this: usize) {
+pub unsafe fn set_field_1c_80ac1ae0(this: usize) {
     let act = DActor::at(this);
     let variant = act.facing() as usize;
     act.cc().set_unk_1c(f32::from_bits(platform::read_u32(rel(TBL_80B30280) + variant * 4)));
@@ -1166,7 +1166,7 @@ pub unsafe fn fn_80ac1bf0(this: usize, holder: usize) {
 /// # Confidence
 /// medium - the call and scratch size are literal; the callee role is
 /// inferred from its use in the state machine.
-pub unsafe fn fn_80ac1cd0(this: usize) -> u32 {
+pub unsafe fn forward_to_d_actor_search_near_player_80ac1cd0(this: usize) -> u32 {
     let mut scratch = GuestLocal::new([0u32; 2]);
     call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, scratch.as_mut_ptr() as u32)
 }

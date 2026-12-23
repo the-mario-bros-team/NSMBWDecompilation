@@ -38,8 +38,8 @@ const HOUDAI_BALL_G3D_PATH: usize = 0x80B3_CB24;
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal; the
-/// body is the same skeleton as [`fn_80a35b10`].
-pub unsafe fn fn_80a31800(descriptor: usize, mode: i32) -> u32 {
+/// body is the same skeleton as [`chorobon_release_state_descriptor_80a35b10`].
+pub unsafe fn cannon_bullet_release_state_descriptor_80a31800(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -122,7 +122,7 @@ pub unsafe fn s_f_state_id_da_en_cannon_bullet_finalize_state(param_1: u32, para
 /// # Confidence
 /// high - every string, size and call argument is literal; the class that owns
 /// the binder is not printed, so it is named by its model only.
-pub unsafe fn fn_80a313c0(this: usize) {
+pub unsafe fn cannon_bullet_bind_houdai_ball_model_80a313c0(this: usize) {
     let cannon = DaEnCannonBullet::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -179,7 +179,7 @@ pub unsafe fn fn_80a313c0(this: usize) {
 /// high - the six loads, the transform call, the three angle setters and the
 /// three holder calls are literal; the `+0x7C` block is named a matrix from
 /// its address shape and the `0x801C0BD0` use.
-pub unsafe fn fn_80a31190(this: usize) {
+pub unsafe fn cannon_bullet_commit_transform_matrix_80a31190(this: usize) {
     let body = DBaseActor::at(this);
     let cannon = DaEnCannonBullet::at(this);
     let mut position = crate::platform::GuestLocal::new( [

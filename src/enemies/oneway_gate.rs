@@ -385,7 +385,7 @@ pub unsafe fn fn_80ad93c0(this: usize) {
 ///
 /// # Confidence
 /// high - one indexed halfword load and one store.
-pub unsafe fn fn_80ad9450(this: usize) {
+pub unsafe fn set_z_80ad9450(this: usize) {
     let gate = DaEnOnewayGate::at(this);
     let index = ((gate.direction() as u32) as i32) as usize;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(rel(EN80_DAT_80B30A18) + index * 2)) as i16);

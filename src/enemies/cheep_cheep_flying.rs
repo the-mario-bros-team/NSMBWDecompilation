@@ -268,7 +268,7 @@ pub unsafe fn da_en_tobi_puku_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every call, offset and component is literal.
-pub unsafe fn fn_80b0f4a0(this: usize) {
+pub unsafe fn cheep_cheep_flying_commit_transform_matrix_80b0f4a0(this: usize) {
     let body = DBaseActor::at(this);
     let tobi_puku = DaEnTobiPuku::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -340,7 +340,7 @@ pub unsafe fn fn_80b0f4a0(this: usize) {
 ///
 /// # Confidence
 /// high - every release and the two guards are literal.
-pub unsafe fn fn_80b0fa30(this: usize, mode: i32) -> usize {
+pub unsafe fn cheep_cheep_flying_destroy_80b0fa30(this: usize, mode: i32) -> usize {
     let tobi_puku = DaEnTobiPuku::at(this);
     if this != 0 {
         if this + DaEnTobiPuku::OFFSET_UNK_604 != 0 {
@@ -472,7 +472,7 @@ pub unsafe fn s_f_state_id_da_en_tobi_puku_finalize_state(param_1: u32, param_2:
 /// # Confidence
 /// high - every call argument is literal; the `r1+0x08..0x20` duplicates are
 /// reproduced as the exact stack slots the four pointer calls read.
-pub unsafe fn fn_80b0f5a0(this: usize) {
+pub unsafe fn cheep_cheep_flying_bind_model_and_clips_80b0f5a0(this: usize) {
     let tobi_puku = DaEnTobiPuku::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

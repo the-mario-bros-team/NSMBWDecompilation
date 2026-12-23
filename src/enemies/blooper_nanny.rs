@@ -15,17 +15,17 @@ const STATE_BARAMAKI_GESSO_ATTACK: usize = 0x80B6_E8F4;
 const VT_BARAMAKI_GESSO: usize = 0x80B3_3B18;
 /// Vtable of the +0x584 holder.
 const VT_HOLDER: usize = 0x80B3_30E0;
-/// Data object returned by fn_80a06f90 as the extra state word. Not a state.
+/// Data object returned by get_data_baramaki_gesso_extra_80a06f90 as the extra state word. Not a state.
 const DATA_BARAMAKI_GESSO_EXTRA: usize = 0x80B7_238C;
-/// Multiplier that turns a u16 angle into the circle phase used by the placement step (fn_80a06560).
+/// Multiplier that turns a u16 angle into the circle phase used by the placement step (baramaki_gesso_place_occupants_80a06560).
 const PHASE_PER_ANGLE: usize = 0x80B2_AA9C;
-/// The 16.0 radius of the placement circle (fn_80a06560).
+/// The 16.0 radius of the placement circle (baramaki_gesso_place_occupants_80a06560).
 const CIRCLE_RADIUS: usize = 0x80B2_AA98;
-/// The 0.125 rate and dead-band of the placement step (fn_80a06560).
+/// The 0.125 rate and dead-band of the placement step (baramaki_gesso_place_occupants_80a06560).
 const PLACEMENT_RATE: usize = 0x80B2_AAA0;
 /// Initial value of the +0x1154 and +0x1158 step limits (da_en_baramaki_gesso_initialize_state_attack).
 const STEP_LIMIT_INIT: usize = 0x80B2_AAA8;
-/// Per-slot i16 angle offsets added to the base angle (fn_80a06560).
+/// Per-slot i16 angle offsets added to the base angle (baramaki_gesso_place_occupants_80a06560).
 const SLOT_ANGLE_TABLE: usize = 0x80B2_AA90;
 /// First float argument of the 0x80A61A80 call in da_en_baramaki_gesso_initialize_state_attack.
 const CLIP_ARG_FIRST: usize = 0x80B2_D384;
@@ -62,7 +62,7 @@ const VTABLE_80329958: u32 = 0x8032_9958;
 /// constants are literal.
 pub unsafe fn da_en_baramaki_gesso_initialize_state_attack(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
-    platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
+    platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || gesso_set_clip_by_index_with_frame_and_rate_80a61a80(
         read_f32(crate::platform::rel(CLIP_ARG_FIRST)) as f64,
         read_f32(crate::platform::rel(CLIP_ARG_SECOND)) as f64,
         this,
@@ -224,7 +224,7 @@ pub unsafe fn alloc_buku_actor() -> usize {
 ///
 /// # Confidence
 /// high - loop bounds, record layout and seed values are explicit.
-pub unsafe fn fn_80a05f80(table: usize, sample: usize, timing: usize) {
+pub unsafe fn baramaki_fill_record_table_from_sample_80a05f80(table: usize, sample: usize, timing: usize) {
     let records = BaramakiRecordTable::at(table);
     let sample_rec = BaramakiSpawnRecord::at(sample);
     let timing_view = BaramakiTiming::at(timing);
@@ -261,7 +261,7 @@ pub unsafe fn fn_80a05f80(table: usize, sample: usize, timing: usize) {
 ///
 /// The counter at `+0xA05` is incremented first; the low seven bits index the
 /// 128-entry record table. The six source fields are copied in the same order
-/// as [`fn_80a05f80`] (three words then three halfwords).
+/// as [`baramaki_fill_record_table_from_sample_80a05f80`] (three words then three halfwords).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a06030` at `0x80A06030` (76 bytes)
@@ -281,7 +281,7 @@ pub unsafe fn fn_80a05f80(table: usize, sample: usize, timing: usize) {
 ///
 /// # Confidence
 /// high - index mask, stride and field order are explicit.
-pub unsafe fn fn_80a06030(table: usize, sample: usize) {
+pub unsafe fn baramaki_append_record_rotating_80a06030(table: usize, sample: usize) {
     let records = BaramakiRecordTable::at(table);
     let sample_rec = BaramakiSpawnRecord::at(sample);
     let first = platform::read_u32(sample);
@@ -327,7 +327,7 @@ pub unsafe fn fn_80a06030(table: usize, sample: usize) {
 ///
 /// # Confidence
 /// high - the loop and the four staggered limits are explicit.
-pub unsafe fn fn_80a06080(table: usize) {
+pub unsafe fn baramaki_grow_record_lags_80a06080(table: usize) {
     let records = BaramakiRecordTable::at(table);
     let mut age = records.record_age();
     if age < 0x80 {
@@ -353,7 +353,7 @@ pub unsafe fn fn_80a06080(table: usize) {
 ///
 /// A counter below its target is incremented; a counter above it is
 /// decremented; a counter exactly equal is left alone. This is the
-/// "settle toward target" counterpart of [`fn_80a06080`].
+/// "settle toward target" counterpart of [`baramaki_grow_record_lags_80a06080`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a060e0` at `0x80A060E0` (72 bytes)
@@ -371,7 +371,7 @@ pub unsafe fn fn_80a06080(table: usize) {
 ///
 /// # Confidence
 /// high - the signed comparison and staggered targets are explicit.
-pub unsafe fn fn_80a060e0(table: usize) {
+pub unsafe fn baramaki_settle_record_lags_toward_targets_80a060e0(table: usize) {
     let records = BaramakiRecordTable::at(table);
     let mut cursor = records.unk_a01_addr() as usize;
     let mut target: i32 = 0x12;
@@ -416,7 +416,7 @@ pub unsafe fn fn_80a060e0(table: usize) {
 ///
 /// # Confidence
 /// high - the masked subtraction and field layout are explicit.
-pub unsafe fn fn_80a06130(out: usize, table: usize, index: usize) {
+pub unsafe fn baramaki_copy_record_by_slot_index_80a06130(out: usize, table: usize, index: usize) {
     let out_rec = BaramakiSpawnRecord::at(out);
     let records = BaramakiRecordTable::at(table);
     let head = records.record_head();
@@ -463,7 +463,7 @@ pub unsafe fn fn_80a06130(out: usize, table: usize, index: usize) {
 /// # Confidence
 /// medium - the loop and checks are explicit; the callee's identity and input
 /// are unknown.
-pub unsafe fn fn_80a06190(slots: usize) -> u32 {
+pub unsafe fn baramaki_find_first_free_slot_80a06190(slots: usize) -> u32 {
     let mut cursor = slots;
     let mut count: u32 = 0;
     while count < 4 {
@@ -552,7 +552,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_baramaki_gesso_destruct(state: usize, m
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a06f90() -> usize {
+pub unsafe fn get_data_baramaki_gesso_extra_80a06f90() -> usize {
     crate::platform::rel(DATA_BARAMAKI_GESSO_EXTRA)
 }
 
@@ -577,7 +577,7 @@ pub unsafe fn fn_80a06f90() -> usize {
 ///
 /// # Confidence
 /// high - the `s16` load, the two early returns and the clamp are literal.
-pub unsafe fn fn_80a06480(this: usize) {
+pub unsafe fn baramaki_gesso_step_countdown_clamp_zero_80a06480(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
     let value = gesso.countdown();
     if value < 0 {
@@ -693,7 +693,7 @@ pub unsafe fn s_f_state_id_da_en_baramaki_gesso_is_same_name(this: usize, name: 
 /// # Confidence
 /// high - the loop bound, the occupant load, the `+0x5BC` gate, the dispatch
 /// and the trailing byte clear are literal (the receiver is the slot word).
-pub unsafe fn fn_80a06760(this: usize) {
+pub unsafe fn baramaki_gesso_call_state_on_occupants_80a06760(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
     for index in 0..4 {
         let occupant = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + index * 4);
@@ -733,8 +733,8 @@ pub unsafe fn fn_80a06760(this: usize) {
 ///
 /// # Confidence
 /// high - the loop, the gate and the receiver are the same shape as
-/// [`fn_80a06760`] and literal in the export.
-pub unsafe fn fn_80a06800(this: usize) {
+/// [`baramaki_gesso_call_state_on_occupants_80a06760`] and literal in the export.
+pub unsafe fn baramaki_gesso_request_delete_occupants_80a06800(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
     for index in 0..4 {
         let occupant = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + index * 4);
@@ -831,7 +831,7 @@ pub unsafe fn s_f_state_id_da_en_baramaki_gesso_finalize_state(first: u32, secon
 /// # Confidence
 /// high - the two guards, the single call and the `r3` return are literal; the
 /// callee is the ledgered `arc_heap_free_object`, which reads only `r3`.
-pub unsafe fn fn_80a05f40(ptr: usize, count: i32) -> usize {
+pub unsafe fn free_object_if_count_positive_80a05f40(ptr: usize, count: i32) -> usize {
     if ptr != 0 && count > 0 {
         // observed: `r4` still holds `count` at the `bl`, but the callee takes
         // the block in `r3` only.
@@ -862,7 +862,7 @@ pub unsafe fn fn_80a05f40(ptr: usize, count: i32) -> usize {
 ///   `+0x1158` step limits, `+0x1162` mode byte, `+0x74C` record table.
 ///
 /// # Side effects
-/// Moves each attachment through [`fn_80a65ce0`] and writes its three angles.
+/// Moves each attachment through [`gesso_child_copy_spawn_pos_with_index_z_80a65ce0`] and writes its three angles.
 ///
 /// # Safety
 /// The target ids, the record table and both actors must be live.
@@ -871,7 +871,7 @@ pub unsafe fn fn_80a05f40(ptr: usize, count: i32) -> usize {
 /// high - the two `qr3` sites are `(f32)(u16)`; the raw `bc 12,2` at
 /// `0x80A065E4` confirms `+0x1162 == 0` is the circle mode, the reverse of the
 /// export's branch nesting.
-pub unsafe fn fn_80a06560(this: usize) {
+pub unsafe fn baramaki_gesso_place_occupants_80a06560(this: usize) {
     let body = DBaseActor::at(this);
     let gesso = DaEnBaramakiGesso::at(this);
     let unit = read_f32(crate::platform::rel(PHASE_PER_ANGLE));
@@ -932,7 +932,7 @@ pub unsafe fn fn_80a06560(this: usize) {
             platform::write_u32(base, platform::read_u32(stepped_x.as_ptr() as usize));
             BaramakiSpawnRecord::at(base as usize).set_unk_4(f32::from_bits(platform::read_u32(stepped_y.as_ptr() as usize)));
             BaramakiSpawnRecord::at(base as usize).set_unk_8(this_z);
-            fn_80a65ce0(target, base);
+            gesso_child_copy_spawn_pos_with_index_z_80a65ce0(target, base);
 
             target_body.angle().set_x((body.angle().x()) as i16);
             target_body.angle().set_y((body.angle().y()) as i16);
@@ -941,8 +941,8 @@ pub unsafe fn fn_80a06560(this: usize) {
             let index = target_obj.unk_5c0() as usize + 1;
             let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
             let base = record.as_mut_ptr() as usize;
-            fn_80a06130(base, gesso.record_table_addr() as usize, index);
-            fn_80a65ce0(target, base);
+            baramaki_copy_record_by_slot_index_80a06130(base, gesso.record_table_addr() as usize, index);
+            gesso_child_copy_spawn_pos_with_index_z_80a65ce0(target, base);
             target_body.angle().set_x((BaramakiSpawnRecord::at(base as usize).unk_c()) as i16);
             target_body.angle().set_y((BaramakiSpawnRecord::at(base as usize).unk_e()) as i16);
             target_body.angle().set_z((BaramakiSpawnRecord::at(base as usize).unk_10()) as i16);
@@ -955,8 +955,8 @@ pub unsafe fn fn_80a06560(this: usize) {
 
 /// Spawns one fire-cannon record into the first free slot of a four-word array.
 ///
-/// [`fn_80a06190`] returns the slot index (`0..3`) or `0xFFFFFFFF`; a negative
-/// result means "no slot" and the body returns `0`. [`fn_80a06130`] copies the
+/// [`baramaki_find_first_free_slot_80a06190`] returns the slot index (`0..3`) or `0xFFFFFFFF`; a negative
+/// result means "no slot" and the body returns `0`. [`baramaki_copy_record_by_slot_index_80a06130`] copies the
 /// `0x14`-byte record at `*(this+0x10) + 0x74C + 0x14*index` (three words and
 /// three halfwords). Only its first three words are used: the position becomes
 /// `(x, y, z - 10.0 * (index + 1))`. The five-argument spawn wrapper
@@ -985,9 +985,9 @@ pub unsafe fn fn_80a06560(this: usize) {
 /// high - the negative-index gate, both helper calls, the `10.0 * (index+1)`
 /// fold and the `stwx` are literal; the spawn wrapper is documented in the
 /// specification.
-pub unsafe fn fn_80a06220(this: usize) -> usize {
+pub unsafe fn baramaki_cannon_spawn_record_into_free_slot_80a06220(this: usize) -> usize {
     let cannon = BaramakiCannon::at(this);
-    let index = platform::in_frame(crate::platform::rel(0x80A0_6190u32), || fn_80a06190(this)) as i32;
+    let index = platform::in_frame(crate::platform::rel(0x80A0_6190u32), || baramaki_find_first_free_slot_80a06190(this)) as i32;
     if index < 0 {
         return 0;
     }
@@ -997,7 +997,7 @@ pub unsafe fn fn_80a06220(this: usize) -> usize {
     // keeps both addresses in globals (`0x80429D98`/`0x80429D9C`).
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u32; 5]);
     let table = cannon.table_owner() as usize + 0x74C;
-    fn_80a06130(record.as_mut_ptr() as usize, table, index as usize);
+    baramaki_copy_record_by_slot_index_80a06130(record.as_mut_ptr() as usize, table, index as usize);
 
     let base = record.as_ptr() as usize;
     let base_rec = BaramakiSpawnRecord::at(base as usize);
@@ -1052,7 +1052,7 @@ pub unsafe fn fn_80a06220(this: usize) -> usize {
 /// # Confidence
 /// medium - the guard, the vtable word, the three calls and the `> 0` test are
 /// literal; the class that owns `0x80329958` is not named by this module.
-pub unsafe fn fn_80a05df0(object: usize, mode: i32) -> usize {
+pub unsafe fn destruct_level_effect_and_free_80a05df0(object: usize, mode: i32) -> usize {
     if object != 0 {
         platform::write_u32(object, VTABLE_80329958);
         call1(LEVEL_EFFECT_CLEANUP, object as u32);

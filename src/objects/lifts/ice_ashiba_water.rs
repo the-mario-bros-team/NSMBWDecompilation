@@ -38,7 +38,7 @@ use crate::game::layouts::{DBg};
 /// at `0x8082AFD0` is filled at runtime, so its state name is unknown.
 pub unsafe fn execute_state_move_under_water_appear(actor: usize) {
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
-    if step_ice_hand_up_80691c30(actor) {
+    if rise_until_above_water_80691c30(actor) {
         // unknown: state descriptor; `0x8082AFD0` holds the name at runtime.
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
@@ -71,7 +71,7 @@ pub unsafe fn execute_state_move_under_water_appear(actor: usize) {
 pub unsafe fn execute_state_move_upper_water(actor: usize) {
     DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x());
     // inferred: Ghidra prints `0x80691CA0()` with no arguments.
-    if step_ice_hand_down_80691ca0(actor) {
+    if sink_until_below_water_80691ca0(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B010));
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
@@ -107,7 +107,7 @@ pub unsafe fn execute_state_move_upper_water(actor: usize) {
 pub unsafe fn execute_state_move_under_water(actor: usize) {
     DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x());
     // inferred: Ghidra prints `0x80691C30()` with no arguments.
-    if step_ice_hand_up_80691c30(actor) {
+    if rise_until_above_water_80691c30(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
@@ -143,7 +143,7 @@ pub unsafe fn execute_state_move_under_water(actor: usize) {
 /// medium - the gate and both branches are literal; the `this` argument of
 /// `0x80691CA0` and of `0x80162510` are dropped by Ghidra and are inferred.
 pub unsafe fn execute_state_move_under_water_disappear(actor: usize) {
-    step_ice_hand_down_80691ca0(actor);
+    sink_until_below_water_80691ca0(actor);
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     if DBaseActor::at(actor).pos().y() + DaIceAshibaWater::at(actor).unk_4fc()
@@ -184,7 +184,7 @@ pub unsafe fn execute_state_move_under_water_disappear(actor: usize) {
 ///
 /// # Confidence
 /// high - same three-instruction shape as [`da_hammer_create`].
-pub unsafe fn delete_ice_water_806927a0(owner: usize, free: i32) -> usize {
+pub unsafe fn delete_state_806927a0(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -218,7 +218,7 @@ pub unsafe fn delete_ice_water_806927a0(owner: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806928c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806928c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -246,7 +246,7 @@ pub unsafe fn fn_806928c0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806928f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806928f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -273,7 +273,7 @@ pub unsafe fn fn_806928f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the clamp, both stores and the comparison are literal; the constants
 /// are `0.0125` (`0x807C9DE4`), `+/-0.5` (`0x807C9DE8`, `0x807C9DEC`).
-pub unsafe fn step_ice_hand_up_80691c30(actor: usize) -> bool {
+pub unsafe fn rise_until_above_water_80691c30(actor: usize) -> bool {
     let mut step = DBaseActor::at(actor).speed().y() + 0.0125;
     if step > 0.5 {
         step = 0.5;
@@ -308,8 +308,8 @@ pub unsafe fn step_ice_hand_up_80691c30(actor: usize) -> bool {
 /// `actor` and the world pointer at `0x80429DD0` must be readable.
 ///
 /// # Confidence
-/// high - mirror of [`step_ice_hand_up_80691c30`] with a negated step and a `<=` test.
-pub unsafe fn step_ice_hand_down_80691ca0(actor: usize) -> bool {
+/// high - mirror of [`rise_until_above_water_80691c30`] with a negated step and a `<=` test.
+pub unsafe fn sink_until_below_water_80691ca0(actor: usize) -> bool {
     let mut step = DBaseActor::at(actor).speed().y() - 0.0125;
     if step > 0.5 {
         step = 0.5;
@@ -347,7 +347,7 @@ pub unsafe fn step_ice_hand_down_80691ca0(actor: usize) -> bool {
 /// # Confidence
 /// high - both calls are literal; `0x80691D20` is the `GQR` conversion body
 /// and is invoked by address (see the coverage doc).
-pub unsafe fn fn_80691f30(actor: usize) {
+pub unsafe fn call_indirect_80691f30(actor: usize) {
     vmethod0(actor + 0x394, 0x10);
     abi_call1!(crate::platform::rel(0x8069_1D20), actor);
 }

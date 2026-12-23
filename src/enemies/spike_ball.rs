@@ -1,8 +1,8 @@
 //! daGabonRock_c: the gabon rock enemy (class string "gabon_rock" in the scan; the file name spike_ball.rs does not match its contents, see notes c).
-//! The actor is 0x720 bytes, built by da_gabon_rock_c_class_init and given its model and throw_rock clip by fn_8068b5f0.
+//! The actor is 0x720 bytes, built by da_gabon_rock_c_class_init and given its model and throw_rock clip by gabon_rock_load_model_and_clip_8068b5f0.
 //! States: Bind (da_gabon_rock_initialize_state_bind init, da_gabon_rock_finalize_state_bind finish, da_gabon_rock_execute_state_bind exec), Fall (da_gabon_rock_initialize_state_fall, da_gabon_rock_execute_state_fall), FallWater (da_gabon_rock_initialize_state_fall_water, da_gabon_rock_execute_state_fall_water), FallWater2 (da_gabon_rock_initialize_state_fall_water2, da_gabon_rock_execute_state_fall_water2), Roll (da_gabon_rock_initialize_state_roll, da_gabon_rock_execute_state_roll), Drop (da_gabon_rock_initialize_state_drop, da_gabon_rock_execute_state_drop), Crush (da_gabon_rock_execute_state_crush), DropOut (da_gabon_rock_execute_state_drop_out).
-//! Interface state changes come from fn_8068c030, fn_8068c140 and fn_8068c210; scene bounds from fn_8068c080.
-//! Ground and effects: fn_8068c5a0 (floor snap), fn_8068c400 (sound volume), fn_8068c720 (landing smoke), fn_8068bb70 and fn_8068bbf0 (lift check and report), fn_8068bc40 (contact hit).
+//! Interface state changes come from gabon_rock_request_state_by_mode_8068c030, gabon_rock_play_sound_2d8_and_set_mode_2_8068c140 and gabon_rock_play_sound_2c8_and_launch_mode_3_8068c210; scene bounds from gabon_rock_is_in_scene_bounds_8068c080.
+//! Ground and effects: gabon_rock_scan_floor_below_8068c5a0 (floor snap), gabon_rock_sound_volume_from_speed_8068c400 (sound volume), gabon_rock_spawn_landing_smoke_8068c720 (landing smoke), gabon_rock_is_on_unit_type_8000_kind_3_8068bb70 and gabon_rock_pass_xy_position_to_800943f0_8068bbf0 (lift check and report), gabon_rock_handle_contact_hit_8068bc40 (contact hit).
 //! Start at da_gabon_rock_execute_state_fall (Fall), da_gabon_rock_execute_state_roll (Roll) and da_gabon_rock_execute_state_bind (Bind) for the logic, and at da_gabon_rock_c_class_init for construction.
 
 #![allow(unused_imports)]
@@ -631,7 +631,7 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
-    platform::in_frame(rel(0x8068_C450u32), || fn_8068c450(actor));
+    platform::in_frame(rel(0x8068_C450u32), || gabon_rock_set_accel_and_speed_target_x_8068c450(actor));
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
@@ -671,8 +671,8 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
         }
     } else {
         if contact == 0 {
-            platform::in_frame(rel(0x8068_C720u32), || fn_8068c720(actor));
-            let volume = fn_8068c400(actor);
+            platform::in_frame(rel(0x8068_C720u32), || gabon_rock_spawn_landing_smoke_8068c720(actor));
+            let volume = gabon_rock_sound_volume_from_speed_8068c400(actor);
             let mut sample = GuestLocal::new([0u32; 2]);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
             abi_call5!(
@@ -690,7 +690,7 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
         body.speed().set_y(vertical);
         if vertical.abs() < platform::read_f32(rel(0x807C_9BB0)) {
             body.speed().set_y(0.0);
-            let volume = fn_8068c400(actor);
+            let volume = gabon_rock_sound_volume_from_speed_8068c400(actor);
             let handle = fbase.id();
             let mut sample = GuestLocal::new([0u32; 2]);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
@@ -715,15 +715,15 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
             rock.set_unk_494(mode);
         }
 
-        if platform::in_frame(rel(0x8068_BB70u32), || fn_8068bb70(actor)) != 0 {
-            platform::in_frame(rel(0x8068_BBF0u32), || fn_8068bbf0(actor));
+        if platform::in_frame(rel(0x8068_BB70u32), || gabon_rock_is_on_unit_type_8000_kind_3_8068bb70(actor)) != 0 {
+            platform::in_frame(rel(0x8068_BBF0u32), || gabon_rock_pass_xy_position_to_800943f0_8068bbf0(actor));
         } else if body.speed().x() != 0.0 {
-            platform::in_frame(rel(0x8068_C6B0u32), || fn_8068c6b0(actor));
+            platform::in_frame(rel(0x8068_C6B0u32), || gabon_rock_emit_iron_effect_8068c6b0(actor));
         }
     }
 
     if abi_call2!(0x8006_FA40, act.bc().addr as usize, 0) != 0 {
-        platform::in_frame(rel(0x8068_C140u32), || fn_8068c140(actor, rock.unk_484() ^ 1));
+        platform::in_frame(rel(0x8068_C140u32), || gabon_rock_play_sound_2d8_and_set_mode_2_8068c140(actor, rock.unk_484() ^ 1));
     }
 }
 
@@ -968,7 +968,7 @@ pub unsafe fn da_gabon_rock_execute_state_bind(this: usize) {
 ///
 /// # Confidence
 /// high - the flag mask, all four tables and the clip call are explicit.
-pub unsafe fn fn_8068b5f0(actor: usize) {
+pub unsafe fn gabon_rock_load_model_and_clip_8068b5f0(actor: usize) {
     let rock = DaGabonRock::at(actor);
     let fbase = FBase::at(actor);
     abi_call5!(
@@ -1090,7 +1090,7 @@ pub unsafe fn da_gabon_rock_c_class_init() -> usize {
 // Wave 97, cluster 3: `gabon_rock` state bodies (0x8068C030..0x8068D510)
 //
 // The `0x720`-byte actor built by [`da_gabon_rock_c_class_init`] (vtable `0x807EF0B8`) and
-// modelled by [`fn_8068b5f0`] from the `PTR_s_throw_rock` table at
+// modelled by [`gabon_rock_load_model_and_clip_8068b5f0`] from the `PTR_s_throw_rock` table at
 // `0x807EF008`; the class string `gabon_rock` sits at `0x807EF010`. The bodies
 // below are its `+0x394` interface transitions, landing/fall updates and the
 // `Wm_en_iron` / landing-smoke effects.
@@ -1121,7 +1121,7 @@ pub unsafe fn da_gabon_rock_c_class_init() -> usize {
 /// medium - both comparisons and both descriptors are literal; the export
 /// warns that the switch jump table could not be recovered, so the remaining
 /// cases are a plain return.
-pub unsafe fn fn_8068c030(actor: usize) {
+pub unsafe fn gabon_rock_request_state_by_mode_8068c030(actor: usize) {
     let rock = DaGabonRock::at(actor);
     match rock.unk_48c() {
         2 => {
@@ -1159,7 +1159,7 @@ pub unsafe fn fn_8068c030(actor: usize) {
 /// medium - the four scene offsets, the flag bit and all comparisons are
 /// literal; the meaning of the scene fields is `// inferred:` as a rectangle
 /// (`+0x38`/`+0x40` x span, `+0x3C`/`+0x44` z span) from [`big_hana_mgr_advance_state_on_clock`].
-pub unsafe fn fn_8068c080(actor: usize) -> bool {
+pub unsafe fn gabon_rock_is_in_scene_bounds_8068c080(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let scene = platform::read_u32(0x8042_9E00) as usize;
@@ -1214,14 +1214,14 @@ pub unsafe fn fn_8068c080(actor: usize) -> bool {
 /// `-1 < (int)(-uVar3 | uVar3)` is written as `state == 0`, and the role of the
 /// virtual `+0x14` (bound-state query) is `// inferred:` from the same pattern
 /// in the `0x806F` rider bodies.
-pub unsafe fn fn_8068c140(actor: usize, arg: u32) {
+pub unsafe fn gabon_rock_play_sound_2d8_and_set_mode_2_8068c140(actor: usize, arg: u32) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
     let view = vmethod0(actor + crate::enemies::common_ag::STATE_MGR, 0x28) as usize;
     // observed: `-1 < (int)(-uVar3 | uVar3)` is the compiler's zero test.
     let state = vmethod1(view, 0x14, rel(0x8082_ADB0));
     if state == 0 {
-        let volume = fn_8068c400(actor);
+        let volume = gabon_rock_sound_volume_from_speed_8068c400(actor);
         let mut sample = GuestLocal::new([0u32; 2]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
         abi_call5!(
@@ -1258,7 +1258,7 @@ pub unsafe fn fn_8068c140(actor: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the absolute values, the maximum and the truncating cast are literal.
-pub unsafe fn fn_8068c400(actor: usize) -> i32 {
+pub unsafe fn gabon_rock_sound_volume_from_speed_8068c400(actor: usize) -> i32 {
     let body = DBaseActor::at(actor);
     let mut scale = body.speed().y().abs();
     let other = body.speed().x().abs();
@@ -1295,7 +1295,7 @@ pub unsafe fn fn_8068c400(actor: usize) -> i32 {
 /// medium - the two modes, the per-player table at `0x807C9B48` and every store
 /// are literal; the character table at `0x8042C1A0` and the `0x80070720`
 /// ground-type code `3` are `// inferred:`.
-pub unsafe fn fn_8068c450(actor: usize) {
+pub unsafe fn gabon_rock_set_accel_and_speed_target_x_8068c450(actor: usize) {
     let rock = DaGabonRock::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1365,7 +1365,7 @@ pub unsafe fn fn_8068c450(actor: usize) {
 /// literal; the third position component is the constant at `0x807C9B14` and
 /// the six-argument prototype is `// inferred:` from
 /// [`nice_boat_emit_boat_effect_right`].
-pub unsafe fn fn_8068c6b0(actor: usize) {
+pub unsafe fn gabon_rock_emit_iron_effect_8068c6b0(actor: usize) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
     // observed: the z component is the float constant 5500.0 at 0x807C9B14.
@@ -1412,7 +1412,7 @@ pub unsafe fn fn_8068c6b0(actor: usize) {
 /// # Confidence
 /// medium - both queries, both name tables and the scale triple are literal;
 /// the meaning of the `0x8000` / `0x10..0x18` bits is `// unknown:`.
-pub unsafe fn fn_8068c720(actor: usize) {
+pub unsafe fn gabon_rock_spawn_landing_smoke_8068c720(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let x = body.pos().x();
@@ -1466,10 +1466,10 @@ pub unsafe fn fn_8068c720(actor: usize) {
 /// # Side effects
 /// Asks the interface's virtual `+0x28` for an object, probes its virtual
 /// `+0x14` with `0x8082AC30`, and when that answers non-zero copies the twelve
-/// words [`fn_8068b9f0`] produced into `+0x7C`. Otherwise it rebuilds `+0x7C`
+/// words [`gabon_rock_fill_matrix_from_target_8068b9f0`] produced into `+0x7C`. Otherwise it rebuilds `+0x7C`
 /// from `+0xAC..+0xB4` and `+0x100..+0x104` exactly as [`foo_ball_rebuild_model_transform`] does.
 /// Either way the `+0x3F0` context is then bound to the matrix, `+0xDC` and a
-/// zero argument, and [`fn_8068bb00`] is called last.
+/// zero argument, and [`gabon_rock_copy_node0_world_pos_8068bb00`] is called last.
 ///
 /// # Safety
 /// `actor` must be live, `+0x394` and `+0x3F0` constructed.
@@ -1477,7 +1477,7 @@ pub unsafe fn fn_8068c720(actor: usize) {
 /// # Confidence
 /// medium - the probe, the twelve-word copy and both matrix paths are literal;
 /// the identity of the object behind `+0x28` is unknown.
-pub unsafe fn fn_8068b860(actor: usize) {
+pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
     let source = vmethod0(actor + STATE_MGR, 0x28) as usize;
@@ -1485,7 +1485,7 @@ pub unsafe fn fn_8068b860(actor: usize) {
 
     if attached != 0 {
         let mut matrix = GuestLocal::new([0u32; 12]);
-        platform::in_frame(rel(0x8068_B9F0u32), || fn_8068b9f0(matrix.as_mut_ptr() as usize, actor));
+        platform::in_frame(rel(0x8068_B9F0u32), || gabon_rock_fill_matrix_from_target_8068b9f0(matrix.as_mut_ptr() as usize, actor));
         for (index, word) in matrix.iter().enumerate() {
             platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + index * 4, *word);
         }
@@ -1526,7 +1526,7 @@ pub unsafe fn fn_8068b860(actor: usize) {
     abi_call2!(0x8016_A170, rock.unk_3f0_addr() as usize, body.matrix_addr() as usize);
     abi_call2!(0x8016_A150, rock.unk_3f0_addr() as usize, body.scale().addr as usize);
     abi_call2!(0x8016_A1A0, rock.unk_3f0_addr() as usize, 0);
-    platform::in_frame(rel(0x8068_BB00u32), || fn_8068bb00(actor));
+    platform::in_frame(rel(0x8068_BB00u32), || gabon_rock_copy_node0_world_pos_8068bb00(actor));
 }
 
 /// Fills the output block with the default matrix and, when the owner exists, overwrites it with
@@ -1555,7 +1555,7 @@ pub unsafe fn fn_8068b860(actor: usize) {
 /// # Confidence
 /// medium - the twelve copied words and the resolver are literal; the export
 /// prints `0x8016F150` without arguments, so `out` is the inferred `r3`.
-pub unsafe fn fn_8068b9f0(out: usize, actor: usize) {
+pub unsafe fn gabon_rock_fill_matrix_from_target_8068b9f0(out: usize, actor: usize) {
     let gabon_rock = DaGabonRock::at(actor);
     // inferred: the default-matrix fill receives the output block in `r3`.
     abi_call1!(0x8016_F150, out);
@@ -1591,7 +1591,7 @@ pub unsafe fn fn_8068b9f0(out: usize, actor: usize) {
 /// # Confidence
 /// medium - the call order, the index `0` and the 60-byte block are literal; the
 /// block layout itself is unknown.
-pub unsafe fn fn_8068bb00(actor: usize) {
+pub unsafe fn gabon_rock_copy_node0_world_pos_8068bb00(actor: usize) {
     let rock = DaGabonRock::at(actor);
     abi_call1!(0x8016_8400, rock.unk_3f0_addr() as usize);
 
@@ -1626,7 +1626,7 @@ pub unsafe fn fn_8068bb00(actor: usize) {
 /// # Confidence
 /// medium - the two probes and the bit tests are literal, but the callees are
 /// unprototyped, so the bit meanings stay `// unknown:`.
-pub unsafe fn fn_8068bb70(actor: usize) -> u32 {
+pub unsafe fn gabon_rock_is_on_unit_type_8000_kind_3_8068bb70(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let mut point = GuestLocal::new([0f32; 3]);
     abi_call2!(0x8006_CED0, point.as_mut_ptr() as u32, actor);
@@ -1666,7 +1666,7 @@ pub unsafe fn fn_8068bb70(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the stack copy, the constant and the call are literal; the meaning
 /// of the fixed height stays `// unknown:`.
-pub unsafe fn fn_8068bbf0(actor: usize) {
+pub unsafe fn gabon_rock_pass_xy_position_to_800943f0_8068bbf0(actor: usize) {
     let mut pair = GuestLocal::new([0f32; 3]);
     abi_call2!(0x8006_CED0, pair.as_mut_ptr() as u32, actor);
 
@@ -1708,7 +1708,7 @@ pub unsafe fn fn_8068bbf0(actor: usize) {
 /// # Confidence
 /// medium - every call, offset and argument is literal; the meaning of the
 /// descriptor byte and the two scene constants is unresolved.
-pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
+pub unsafe fn gabon_rock_handle_contact_hit_8068bc40(actor: usize, other: usize) {
     let other_body = DBaseActor::at(other);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1769,7 +1769,7 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
 /// * `actor` - the `gabon_rock` actor; interface block `+0x394`, position
 ///   `+0xAC`, velocities `+0xE8`/`+0xEC`/`+0xF4`, rate `+0x114`, mode `+0x48C`.
 /// * `slot` - `0` or `1`, the comparison flag the caller derives from the two
-///   objects' `+0xAC` (see `0x8068BD70`) and forwards to [`fn_8068c140`]; it
+///   objects' `+0xAC` (see `0x8068BD70`) and forwards to [`gabon_rock_play_sound_2d8_and_set_mode_2_8068c140`]; it
 ///   indexes the per-player character table at `0x8042C1A0`. Ghidra drops the
 ///   `r4` parameter even though `lbzx r0,r3,r30` at `0x8068C340`/`0x8068C39C`
 ///   reads through it.
@@ -1792,11 +1792,11 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
 /// high - every branch, store and constant is taken from the raw words
 /// `0x8068C210..0x8068C3F8`; the three state queries are the same
 /// `vmethod0(+0x394, 0x28)` / `vmethod1(view, 0x14, descriptor)` pair already
-/// used by [`fn_8068c140`], and the character byte is converted with the same
-/// `0x4330000080000000` magic at `0x807C9B38` as [`fn_8068c450`]. The role of
-/// `+0x48C` (mode word) is `// inferred:` from [`fn_8068c030`], which maps value
+/// used by [`gabon_rock_play_sound_2d8_and_set_mode_2_8068c140`], and the character byte is converted with the same
+/// `0x4330000080000000` magic at `0x807C9B38` as [`gabon_rock_set_accel_and_speed_target_x_8068c450`]. The role of
+/// `+0x48C` (mode word) is `// inferred:` from [`gabon_rock_request_state_by_mode_8068c030`], which maps value
 /// `3` to the `0x8082ADF0` descriptor tested here.
-pub unsafe fn fn_8068c210(actor: usize, slot: u32) {
+pub unsafe fn gabon_rock_play_sound_2c8_and_launch_mode_3_8068c210(actor: usize, slot: u32) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
     // observed: `-1 < (int)(-state | state)` is the compiler's zero test.
@@ -1911,7 +1911,7 @@ pub unsafe fn s_f_state_virtual_id_da_gabon_rock_destruct(state: usize, free: i3
 /// `bc 4,0` pair loops while the counter is `>= 0` (33 probes), the hit mask is
 /// `0x88001`, `0x807C9B70` = 0.0625, `0x807C9B74` = 16.0 and `0x807C9B78` =
 /// -10000000.0. The `fctiwz` truncation is reproduced with `as i32`.
-pub unsafe fn fn_8068c5a0(height: f32, this: usize) -> f32 {
+pub unsafe fn gabon_rock_scan_floor_below_8068c5a0(height: f32, this: usize) -> f32 {
     let mut probe = height;
     let mut found = false;
     let mut remaining = 0x20i32;

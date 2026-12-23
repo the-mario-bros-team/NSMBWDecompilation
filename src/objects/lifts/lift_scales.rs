@@ -32,7 +32,7 @@ use crate::game::layouts::{DaLiftScalesBase, DaLiftScalesNode};
 /// # Side effects
 /// When either mask intersects the global pad words at `0x8042A078`/
 /// `0x8042A07C`, copies `+0x5A0` into `+0x5AC`, re-requests the contact volumes
-/// ([`request_lift_scales_contacts_806d9e80`]), runs the paired-single rebuild `0x806D9FC0`, and switches
+/// ([`spawn_lift_scales_children_806d9e80`]), runs the paired-single rebuild `0x806D9FC0`, and switches
 /// the state to `0x8082DA28`.
 ///
 /// # Safety
@@ -46,7 +46,7 @@ pub unsafe fn execute_state_no_disp_806da220(this: usize) {
         || (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
     if pressed {
         crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5ac(f32::from_bits(crate::game::layouts::DaLiftScales::at(this as usize).unk_5a0()));
-        crate::platform::in_frame(crate::platform::rel(0x806D_9E80u32), || request_lift_scales_contacts_806d9e80(this));
+        crate::platform::in_frame(crate::platform::rel(0x806D_9E80u32), || spawn_lift_scales_children_806d9e80(this));
         // unknown: 0x806D9FC0 rebuilds the same matrix; its export contains
         // unrecovered GQR lane extraction, so it is invoked by address.
         abi_call1!(crate::platform::rel(0x806D_9FC0), this);
@@ -70,9 +70,9 @@ pub unsafe fn execute_state_no_disp_806da220(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// With the exit flag set and no pad input, drops every rider ([`drop_lift_scales_riders_806d9f70`])
+/// With the exit flag set and no pad input, drops every rider ([`call_80162510_on_lift_scales_children_806d9f70`])
 /// and enters state `0x8082D9E8`. Otherwise rebuilds the matrix, re-runs
-/// [`classify_lift_scales_load_806da120`], and for every selected slot calls [`step_lift_scales_step_player_806db9f0`] before
+/// [`classify_lift_scales_load_806da120`], and for every selected slot calls [`advance_lift_scales_step_phases_806db9f0`] before
 /// entering `0x8082DA68`.
 ///
 /// # Safety
@@ -86,7 +86,7 @@ pub unsafe fn execute_state_hold_stop(this: usize) {
     let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
         && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
-        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || drop_lift_scales_riders_806d9f70(this));
+        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || call_80162510_on_lift_scales_children_806d9f70(this));
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9E8));
         return;
     }
@@ -99,7 +99,7 @@ pub unsafe fn execute_state_hold_stop(this: usize) {
         let mut node = abi_call1!(0x8016_25B0, this) as usize;
         while node != 0 {
             if (selection & bit) != 0 {
-                step_lift_scales_step_player_806db9f0(node);
+                advance_lift_scales_step_phases_806db9f0(node);
             }
             bit >>= 1;
             node = abi_call1!(0x8016_25D0, node) as usize;
@@ -139,7 +139,7 @@ pub unsafe fn execute_state_hold_stop_move(this: usize) {
     let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
         && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
     if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
-        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || drop_lift_scales_riders_806d9f70(this));
+        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || call_80162510_on_lift_scales_children_806d9f70(this));
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9E8));
         return;
     }
@@ -175,7 +175,7 @@ pub unsafe fn execute_state_hold_stop_move(this: usize) {
 ///
 /// # Side effects
 /// If the exit flag is set and no pad input arrives, drops the riders
-/// ([`drop_lift_scales_riders_806d9f70`]) and enters `0x8082D9E8`; then always decrements `+0x5BC`
+/// ([`call_80162510_on_lift_scales_children_806d9f70`]) and enters `0x8082D9E8`; then always decrements `+0x5BC`
 /// and enters `0x8082DB28` when it reaches zero.
 ///
 /// # Safety
@@ -190,7 +190,7 @@ pub unsafe fn execute_state_still(this: usize) {
         let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
             && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
         if quiet {
-            crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || drop_lift_scales_riders_806d9f70(this));
+            crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || call_80162510_on_lift_scales_children_806d9f70(this));
             vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9E8));
         }
     }
@@ -236,7 +236,7 @@ pub unsafe fn execute_state_still(this: usize) {
 ///
 /// # Side effects
 /// Writes `+0x5AC`, `+0x5B0`, `+0x530..+0x538` and `+0x5BD`; drops every rider
-/// ([`drop_lift_scales_riders_806d9f70`]) and posts `0x8082D9E8`, then returns, when the
+/// ([`call_80162510_on_lift_scales_children_806d9f70`]) and posts `0x8082D9E8`, then returns, when the
 /// presence word is set but no pad word matches; posts up to one state message;
 /// plays cue `0x2B5` through `0x80199390` with the audio manager from
 /// `0x80429D60`.
@@ -260,7 +260,7 @@ pub unsafe fn execute_state_hold_move(this: usize) {
             || (FBase::at(mask).params() & DaLiftScales::at(this).unk_35c()) != 0;
     }
     if present != 0 && !hit {
-        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || drop_lift_scales_riders_806d9f70(this));
+        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || call_80162510_on_lift_scales_children_806d9f70(this));
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9E8));
         return;
     }
@@ -335,7 +335,7 @@ pub unsafe fn execute_state_hold_move(this: usize) {
     }
 
     crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5b0(rate);
-    crate::platform::in_frame(crate::platform::rel(0x806D_9FC0u32), || set_lift_scales_rider_heights_806d9fc0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_9FC0u32), || set_lift_scales_child_heights_806d9fc0(this));
 
     if stop != 0 {
         crate::game::layouts::DaLiftScales::at(this as usize).set_unk_530(0.0);
@@ -572,7 +572,7 @@ pub unsafe fn class_init_806d9260() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn destroy_lift_scales_copy_806daf30(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806daf30(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -633,7 +633,7 @@ pub unsafe fn destroy_lift_scales_copy_806daf30(actor: usize, free: i32) -> usiz
 /// # Confidence
 /// high - every load, product and store is literal; only the meaning of the
 /// three constants at `0x807CB88C..0x807CB894` is `// inferred:`.
-pub unsafe fn rebuild_lift_scales_ramps_806d9810(this: usize) {
+pub unsafe fn update_lift_scales_lengths_806d9810(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_B88C));
     let bias = platform::read_f32(crate::platform::rel(0x807C_B890));
     let ratio = platform::read_f32(crate::platform::rel(0x807C_B894));
@@ -676,7 +676,7 @@ pub unsafe fn rebuild_lift_scales_ramps_806d9810(this: usize) {
 /// medium - the tag test, the null fallback and the two pointer arguments are
 /// literal; the roles of `0x8025C660`/`0x8025C420`/`0x8025C470` and
 /// `0x8023CC90`/`0x8023CFA0` are `// inferred:` from their call shape.
-pub unsafe fn place_lift_scales_player_806d9870(this: usize, slot: u32) {
+pub unsafe fn scale_lift_scales_line_806d9870(this: usize, slot: u32) {
     let element = this + (slot & 0xFF) as usize * 0x40 + 0x474;
     let mut model = ActUnk806d9260Element::at(element).unk_0() as usize;
 
@@ -732,16 +732,16 @@ pub unsafe fn place_lift_scales_player_806d9870(this: usize, slot: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`place_lift_scales_player_806d9870`] for slot `0` and slot `1`.
+/// Calls [`scale_lift_scales_line_806d9870`] for slot `0` and slot `1`.
 ///
 /// # Safety
 /// `this` must be live.
 ///
 /// # Confidence
 /// high - the two calls and both slot constants are literal.
-pub unsafe fn fn_806d9990(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || place_lift_scales_player_806d9870(this, 0));
-    crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || place_lift_scales_player_806d9870(this, 1));
+pub unsafe fn forward_to_place_lift_scales_player_806d9990(this: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || scale_lift_scales_line_806d9870(this, 0));
+    crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || scale_lift_scales_line_806d9870(this, 1));
 }
 
 /// Places the lift's two mid-level parts from its position and heading.
@@ -925,7 +925,7 @@ pub unsafe fn rebuild_lift_scales_rig_806d9bf0(this: usize) {
 /// # Confidence
 /// medium - both six-argument calls, the id and the `0x10` mask are literal; the
 /// semantics of `0x80064680` are `// unknown:`.
-pub unsafe fn request_lift_scales_contacts_806d9e80(this: usize) {
+pub unsafe fn spawn_lift_scales_children_806d9e80(this: usize) {
     // observed: `r1 + 8`, whose address 0x80064680 keeps in `0x80429D98`.
     let mut point = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() - platform::read_f32(crate::platform::rel(0x807C_B89C)),
@@ -983,7 +983,7 @@ pub unsafe fn request_lift_scales_contacts_806d9e80(this: usize) {
 /// # Confidence
 /// medium - the loop shape is literal; the three list accessors are unnamed, so
 /// `0x80162510` is only known to take the node.
-pub unsafe fn drop_lift_scales_riders_806d9f70(this: usize) {
+pub unsafe fn call_80162510_on_lift_scales_children_806d9f70(this: usize) {
     let mut node = abi_call1!(0x8016_25B0, this) as usize;
     while node != 0 {
         abi_call1!(0x8016_2510, node);
@@ -1006,7 +1006,7 @@ pub unsafe fn drop_lift_scales_riders_806d9f70(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Walks the player list (`0x801625B0`/`0x801625D0`) and calls [`step_lift_scales_step_player_806db9f0`]
+/// Walks the player list (`0x801625B0`/`0x801625D0`) and calls [`advance_lift_scales_step_phases_806db9f0`]
 /// on every entry, which steps each player's two frame counters.
 ///
 /// # Safety
@@ -1014,10 +1014,10 @@ pub unsafe fn drop_lift_scales_riders_806d9f70(this: usize) {
 ///
 /// # Confidence
 /// medium - the loop is literal; the list accessors are unnamed.
-pub unsafe fn advance_lift_scales_players_806da050(this: usize) {
+pub unsafe fn advance_lift_scales_child_phases_806da050(this: usize) {
     let mut node = abi_call1!(0x8016_25B0, this) as usize;
     while node != 0 {
-        step_lift_scales_step_player_806db9f0(node);
+        advance_lift_scales_step_phases_806db9f0(node);
         node = abi_call1!(0x8016_25D0, node) as usize;
     }
 }
@@ -1144,7 +1144,7 @@ pub unsafe fn destroy_lift_scales_806da9b0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - both expressions, the list helpers and the two stores are literal; the
 /// paired-single prologue only widens the same `f32` loads.
-pub unsafe fn set_lift_scales_rider_heights_806d9fc0(actor: usize) {
+pub unsafe fn set_lift_scales_child_heights_806d9fc0(actor: usize) {
     let lift = platform::read_f32(crate::platform::rel(0x807C_B884));
     let height_a =
         lift + (DBaseActor::at(actor).pos().y() - DaLiftScales::at(actor).unk_5ac());
@@ -1188,7 +1188,7 @@ pub unsafe fn set_lift_scales_rider_heights_806d9fc0(actor: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806db050(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806db050(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1216,6 +1216,6 @@ pub unsafe fn fn_806db050(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806db080(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806db080(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

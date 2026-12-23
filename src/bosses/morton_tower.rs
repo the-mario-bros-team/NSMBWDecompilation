@@ -258,7 +258,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_shell_atk(actor: usize) {
 /// `0x800AB9F0` runs first. The elevation starts at `30.0` (0x80C58B38); when
 /// the object stored at `+0x5F8` reports nonzero through vtable slot `+0x14`,
 /// the elevation becomes `45.0` (0x80C58B3C). The chosen value is handed to
-/// [`clamp_vertical_aim_80c43b20`] with `this`.
+/// [`adjust_x_speed_for_terrain_80c43b20`] with `this`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -272,7 +272,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_shell_atk(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// One vtable predicate call, `0x800AB9F0` and one [`clamp_vertical_aim_80c43b20`] call.
+/// One vtable predicate call, `0x800AB9F0` and one [`adjust_x_speed_for_terrain_80c43b20`] call.
 ///
 /// # Safety
 /// The object at `+0x5F8` must be live and expose vtable slot `+0x14`.
@@ -288,7 +288,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_jump(this: usize) {
     if probe != 0 {
         elevation = platform::read_f32(crate::platform::rel(0x80C5_8B3C)); // observed: 45.0
     }
-    platform::in_frame(crate::platform::rel(0x80C4_3B20u32), || clamp_vertical_aim_80c43b20(elevation, this));
+    platform::in_frame(crate::platform::rel(0x80C4_3B20u32), || adjust_x_speed_for_terrain_80c43b20(elevation, this));
 }
 
 
@@ -422,7 +422,7 @@ pub unsafe fn forward_80c464b0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - control flow and offsets are exact; the table fields and vtable
 /// slots are named by position only.
-pub unsafe fn play_drop_effect_80c43d10(actor: usize, flag: i32) {
+pub unsafe fn emit_speed_based_effects_80c43d10(actor: usize, flag: i32) {
     let table = DEnTorideKokoopa::at(actor).effect_names() as usize;
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_8B00));
     let speed = DBaseActor::at(actor).speed().x();
@@ -727,7 +727,7 @@ pub unsafe fn relay_stomp_to_players_80c43860(base: usize) {
 ///
 /// # Confidence
 /// high - the query and the three clip ids are literal.
-pub unsafe fn play_hit_guard_sounds_80c43fd0(actor: usize) {
+pub unsafe fn play_sounds_by_state_80c43fd0(actor: usize) {
     let controller = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     let found = vcall2(controller, 0x14, controller as u32, crate::platform::rel(0x80C7_06C4));
 
@@ -803,7 +803,7 @@ pub unsafe fn step_countdown_80c430d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the table index, the integer-to-double idiom and all four constants
 /// are literal.
-pub unsafe fn write_angle_block_80c43490(actor: usize) {
+pub unsafe fn set_collider_offset_and_size_80c43490(actor: usize) {
     let bias = read_f64(crate::platform::rel(0x80C5_8B20)); // 2^52 + 2^31
     let side = platform::read_u8(0x8042_C1A0 + DActor::at(actor).facing() as usize) as i8;
 
@@ -835,7 +835,7 @@ pub unsafe fn write_angle_block_80c43490(actor: usize) {
 /// # Confidence
 /// medium - the loop and guard are literal; `0x80137650` is printed without
 /// arguments, so its receiver is recovered by convention.
-pub unsafe fn run_player_radius_hook_80c43900(mut owner: usize) {
+pub unsafe fn release_flagged_players_80c43900(mut owner: usize) {
     let mut index = 0u32;
     while index < 4 {
         let player = platform::call1(0x8005_F900, index) as usize;
@@ -908,10 +908,10 @@ pub unsafe fn da_en_boss_morton_c_class_init() -> usize {
 /// `this` must be live; the partner must accept the buffer.
 ///
 /// # Confidence
-/// high - the original body is byte-identical to [`transfer_contact_result_80c191a0`]; this
+/// high - the original body is byte-identical to [`send_player_position_to_linked_actor_80c191a0`]; this
 /// translation dispatches through `target + 0x60`, as the C expression
 /// `*(int *)(target + 0x60)` requires. Only the address differs.
-pub unsafe fn send_handle_block_to_partner_80c43670(this: usize) {
+pub unsafe fn send_player_position_to_linked_actor_80c43670(this: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(this).look_player_no());
     if source != 0 {
         let target = if DEnTorideKokoopa::at(this).base_id() == 0 {
@@ -1012,7 +1012,7 @@ pub unsafe fn find_pending_chain_node_80c46640(node: usize) -> usize {
 /// paired-single/GQR preamble and its `double` promotion of single-precision
 /// values are decompiler artifacts, modelled as `f32` here, and the direction
 /// table's role is inferred from [`da_en_boss_ludwig_initialize_state_air_rise_1st`]/[`da_en_boss_koopa_initialize_state_defeat`].
-pub unsafe fn clamp_vertical_aim_80c43b20(target: f32, actor: usize) {
+pub unsafe fn adjust_x_speed_for_terrain_80c43b20(target: f32, actor: usize) {
     // unknown: the export opens with four `unaff_GQR0`/`ldexpf` blocks from the
     // paired-single register save area; they have no memory effect.
     let base = DBaseActor::at(actor).pos().x() as f64;
@@ -1457,7 +1457,7 @@ pub unsafe fn return_data_803576f4_80c46550() -> u32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the Roy teardown pair; the sibling
-/// [`fn_80c46810`] differs only in the hidden `r12` adjustment (`+0x18` here,
+/// [`call_interface_slot_24_80c46810`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there). The pair sits immediately before the Roy base constructor
 /// [`da_en_boss_roy_c_class_init`] and the `0x80C468E0` factory block.
 ///
@@ -1474,13 +1474,13 @@ pub unsafe fn return_data_803576f4_80c46550() -> u32 {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c467e0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c467e0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1488,7 +1488,7 @@ pub unsafe fn fn_80c467e0(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the Roy teardown pair; byte-identical to
-/// [`fn_80c467e0`] except for the hidden `r12` adjustment, which is `+0x24`.
+/// [`call_interface_slot_18_80c467e0`] except for the hidden `r12` adjustment, which is `+0x24`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1503,13 +1503,13 @@ pub unsafe fn fn_80c467e0(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c46810(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c46810(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

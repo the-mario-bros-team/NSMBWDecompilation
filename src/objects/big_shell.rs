@@ -143,13 +143,13 @@ pub unsafe fn fn_806511d0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` are the
 /// whole body, so both the descriptor base and the receiver are literal.
-pub unsafe fn fn_806512f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_806512f0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the `param_1 + 0x24` state-destructor forwarder.
 ///
-/// Byte-for-byte identical to [`fn_806512f0`] except for the descriptor
+/// Byte-for-byte identical to [`call_interface_slot_18_806512f0`] except for the descriptor
 /// displacement: `addi r12,r5,0x24`.
 ///
 /// # Original
@@ -172,9 +172,9 @@ pub unsafe fn fn_806512f0(param_1: u32, param_2: u32) {
 /// whose resolved slot is a callable destructor for `param_2`.
 ///
 /// # Confidence
-/// high - same four-instruction shape as [`fn_806512f0`] with a literal `0x24`
+/// high - same four-instruction shape as [`call_interface_slot_18_806512f0`] with a literal `0x24`
 /// displacement.
-pub unsafe fn fn_80651320(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80651320(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

@@ -2201,7 +2201,7 @@ pub unsafe fn da_py_mng_start_star_bgm() {
 ///
 /// # Side effects
 /// Clears a bit in [`W210_PRESENCE_80429CE4_B`] and clears cue `4` through
-/// [`crate::audio::ax::clear_cue_bit_8019bd20`].
+/// [`crate::audio::ax::clear_scene_state_bit_8019bd20`].
 ///
 /// # Safety
 /// The slot table and every resolved actor's `+0x1070` word must be readable;
@@ -2224,7 +2224,7 @@ pub unsafe fn da_py_mng_stop_star_bgm() {
     }
     let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !1);
-    crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 4);
+    crate::audio::ax::clear_scene_state_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 4);
 }
 
 // ---------------------------------------------------------------------------
@@ -2293,7 +2293,7 @@ pub unsafe fn da_py_mng_start_miss_bgm(index: usize) {
 ///
 /// # Side effects
 /// Writes [`W210_PRESENCE_80429CE4_B`] and calls
-/// [`crate::audio::ax::apply_cue_to_scene_mgr_8019bc50`] with cue `0x200`.
+/// [`crate::audio::ax::set_scene_state_bit_8019bc50`] with cue `0x200`.
 ///
 /// # Safety
 /// The game-sound object at [`W74_SOUND_8042A4A8`] must be initialised.
@@ -2307,7 +2307,7 @@ pub unsafe fn da_py_mng_start_yoshi_bgm() {
         return;
     }
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags | 2);
-    crate::audio::ax::apply_cue_to_scene_mgr_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
+    crate::audio::ax::set_scene_state_bit_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
 }
 
 // ---------------------------------------------------------------------------
@@ -2330,7 +2330,7 @@ pub unsafe fn da_py_mng_start_yoshi_bgm() {
 ///
 /// # Side effects
 /// Clears bit 1 of [`W210_PRESENCE_80429CE4_B`] and clears cue `0x200`
-/// through [`crate::audio::ax::clear_cue_bit_8019bd20`].
+/// through [`crate::audio::ax::clear_scene_state_bit_8019bd20`].
 ///
 /// # Safety
 /// The slot table must resolve; each actor's event-flag array must be valid
@@ -2353,7 +2353,7 @@ pub unsafe fn da_py_mng_stop_yoshi_bgm() {
     }
     let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !2);
-    crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
+    crate::audio::ax::clear_scene_state_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
 }
 
 // ---------------------------------------------------------------------------
@@ -2398,14 +2398,14 @@ pub unsafe fn da_py_mng_check_last_alive_player() {
         if platform::read_u32(W210_PRESENCE_80429CE4_B) & 4 != 0 {
             let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
             platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !4);
-            crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
+            crate::audio::ax::clear_scene_state_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
         }
         return;
     }
     if platform::read_u32(W210_PRESENCE_80429CE4_B) & 4 == 0 {
         let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
         platform::write_u32(W210_PRESENCE_80429CE4_B, flags | 4);
-        crate::audio::ax::apply_cue_to_scene_mgr_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
+        crate::audio::ax::set_scene_state_bit_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
     }
 }
 

@@ -242,7 +242,7 @@ pub unsafe fn register_yes_no_states() {
 ///
 /// # Confidence
 /// medium - the free call is observed, the owning class is not.
-pub unsafe fn fn_805006a0(param_1: usize, param_2: i32) -> usize {
+pub unsafe fn free_object_when_flagged_805006a0(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         // observed: Ghidra dropped the argument; the pointer is still in r3.
         call1(0x802B_9280, param_1 as u32);
@@ -252,7 +252,7 @@ pub unsafe fn fn_805006a0(param_1: usize, param_2: i32) -> usize {
 
 /// Second of seven identical deleting-destructor stubs.
 ///
-/// See [`fn_805006a0`] for the shared body and the unresolved owner.
+/// See [`free_object_when_flagged_805006a0`] for the shared body and the unresolved owner.
 ///
 /// # Original
 /// - Ghidra: `FUN_805006e0` at `0x805006E0` (64 bytes)
@@ -273,8 +273,8 @@ pub unsafe fn fn_805006a0(param_1: usize, param_2: i32) -> usize {
 /// `param_1` must be null or a heap object from this module.
 ///
 /// # Confidence
-/// medium - identical to [`fn_805006a0`]; owner unresolved.
-pub unsafe fn fn_805006e0(param_1: usize, param_2: i32) -> usize {
+/// medium - identical to [`free_object_when_flagged_805006a0`]; owner unresolved.
+pub unsafe fn free_object_when_flagged_805006e0(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         call1(0x802B_9280, param_1 as u32);
     }
@@ -302,8 +302,8 @@ pub unsafe fn fn_805006e0(param_1: usize, param_2: i32) -> usize {
 /// `param_1` must be null or a heap object from this module.
 ///
 /// # Confidence
-/// medium - identical to [`fn_805006a0`]; owner unresolved.
-pub unsafe fn fn_80500720(param_1: usize, param_2: i32) -> usize {
+/// medium - identical to [`free_object_when_flagged_805006a0`]; owner unresolved.
+pub unsafe fn free_object_when_flagged_80500720(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         call1(0x802B_9280, param_1 as u32);
     }
@@ -331,8 +331,8 @@ pub unsafe fn fn_80500720(param_1: usize, param_2: i32) -> usize {
 /// `param_1` must be null or a heap object from this module.
 ///
 /// # Confidence
-/// medium - identical to [`fn_805006a0`]; owner unresolved.
-pub unsafe fn fn_80500760(param_1: usize, param_2: i32) -> usize {
+/// medium - identical to [`free_object_when_flagged_805006a0`]; owner unresolved.
+pub unsafe fn free_object_when_flagged_80500760(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         call1(0x802B_9280, param_1 as u32);
     }
@@ -360,8 +360,8 @@ pub unsafe fn fn_80500760(param_1: usize, param_2: i32) -> usize {
 /// `param_1` must be null or a heap object from this module.
 ///
 /// # Confidence
-/// medium - identical to [`fn_805006a0`]; owner unresolved.
-pub unsafe fn fn_805007a0(param_1: usize, param_2: i32) -> usize {
+/// medium - identical to [`free_object_when_flagged_805006a0`]; owner unresolved.
+pub unsafe fn free_object_when_flagged_805007a0(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         call1(0x802B_9280, param_1 as u32);
     }
@@ -389,8 +389,8 @@ pub unsafe fn fn_805007a0(param_1: usize, param_2: i32) -> usize {
 /// `param_1` must be null or a heap object from this module.
 ///
 /// # Confidence
-/// medium - identical to [`fn_805006a0`]; owner unresolved.
-pub unsafe fn fn_805007e0(param_1: usize, param_2: i32) -> usize {
+/// medium - identical to [`free_object_when_flagged_805006a0`]; owner unresolved.
+pub unsafe fn free_object_when_flagged_805007e0(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         call1(0x802B_9280, param_1 as u32);
     }
@@ -418,8 +418,8 @@ pub unsafe fn fn_805007e0(param_1: usize, param_2: i32) -> usize {
 /// `param_1` must be null or a heap object from this module.
 ///
 /// # Confidence
-/// medium - identical to [`fn_805006a0`]; owner unresolved.
-pub unsafe fn fn_80500820(param_1: usize, param_2: i32) -> usize {
+/// medium - identical to [`free_object_when_flagged_805006a0`]; owner unresolved.
+pub unsafe fn free_object_when_flagged_80500820(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 && param_2 > 0 {
         call1(0x802B_9280, param_1 as u32);
     }
@@ -451,7 +451,7 @@ pub unsafe fn fn_80500820(param_1: usize, param_2: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the two-step destructor is observed; the owning class is not.
-pub unsafe fn fn_80500860(param_1: usize, param_2: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80500860(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 {
         if param_1 + 0x18 != 0 {
             call2(0x8015_F9F0, (param_1 + 0x18) as u32, 0);
@@ -478,14 +478,14 @@ pub unsafe fn fn_80500860(param_1: usize, param_2: i32) -> usize {
 /// `param_1`.
 ///
 /// # Side effects
-/// Same two-step destructor as [`fn_80500860`].
+/// Same two-step destructor as [`destroy_member_then_free_when_flagged_80500860`].
 ///
 /// # Safety
-/// Same as [`fn_80500860`].
+/// Same as [`destroy_member_then_free_when_flagged_80500860`].
 ///
 /// # Confidence
-/// medium - identical body to [`fn_80500860`].
-pub unsafe fn fn_805008c0(param_1: usize, param_2: i32) -> usize {
+/// medium - identical body to [`destroy_member_then_free_when_flagged_80500860`].
+pub unsafe fn destroy_member_then_free_when_flagged_805008c0(param_1: usize, param_2: i32) -> usize {
     if param_1 != 0 {
         if param_1 + 0x18 != 0 {
             call2(0x8015_F9F0, (param_1 + 0x18) as u32, 0);
@@ -1150,7 +1150,7 @@ pub unsafe fn state_poll_close(param_1: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80501920(param_1: usize, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80501920(param_1: usize, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1158,7 +1158,7 @@ pub unsafe fn fn_80501920(param_1: usize, param_2: u32) {
 /// Vtable forwarder at `0x80503850 + 0x28` with hidden `this` adjustment
 /// `+0x0C`.
 ///
-/// Identical to [`fn_80501920`] except that `r12` is `self + 0x0C`.
+/// Identical to [`call_interface_slot_18_80501920`] except that `r12` is `self + 0x0C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80501950` at `0x80501950` (48 bytes)
@@ -1179,7 +1179,7 @@ pub unsafe fn fn_80501920(param_1: usize, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0xc` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80501950(param_1: usize, param_2: u32) {
+pub unsafe fn call_interface_slot_c_80501950(param_1: usize, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }

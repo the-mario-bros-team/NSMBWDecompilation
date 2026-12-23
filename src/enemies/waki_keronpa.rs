@@ -13,7 +13,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaWakiKeronpa, WakiKeronpaChild, 
 /// Routes the frame update to the per-player handler or to the release path.
 ///
 /// When `0x807486E0` finds a player with the same character byte the two-slot
-/// handler [`fn_80748510`] runs; otherwise the actor is released through
+/// handler [`waki_keronpa_update_child_for_player_80748510`] runs; otherwise the actor is released through
 /// `0x80064D10(actor, 0)`.
 ///
 /// # Original
@@ -28,7 +28,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaWakiKeronpa, WakiKeronpaChild, 
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x807486E0`, then either `0x80064D10` or [`fn_80748510`].
+/// Calls `0x807486E0`, then either `0x80064D10` or [`waki_keronpa_update_child_for_player_80748510`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -37,12 +37,12 @@ use crate::game::layouts::{DActor, DBaseActor, DaWakiKeronpa, WakiKeronpaChild, 
 /// medium - the branch and the literal `0` argument are explicit; the export
 /// drops the argument of `0x807486E0`, which is restored as `actor` because
 /// that callee compares `+0x349` of its argument with the same field.
-pub unsafe fn fn_807484c0(actor: usize) {
+pub unsafe fn waki_keronpa_route_frame_807484c0(actor: usize) {
     let player = abi_call1!(crate::platform::rel(0x8074_86E0), actor) as usize;
     if player == 0 {
         abi_call2!(0x8006_4D10, actor, 0);
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x8074_8510u32), || fn_80748510(actor, player));
+        crate::platform::in_frame(crate::platform::rel(0x8074_8510u32), || waki_keronpa_update_child_for_player_80748510(actor, player));
     }
 }
 
@@ -51,7 +51,7 @@ pub unsafe fn fn_807484c0(actor: usize) {
 /// `0x807485D0` tests the matched player against the rectangle at `+0x394`.
 /// While the player is outside, a live child handle at `+0x398` is retired by
 /// `0x80162D00` (its `+0x438` halfword set to `1`); while the player is inside
-/// and no child exists, the `0xE0` spawn [`fn_80748750`] runs after the
+/// and no child exists, the `0xE0` spawn [`waki_keronpa_spawn_child_80748750`] runs after the
 /// countdown at `+0x39C` reaches zero.
 ///
 /// # Original
@@ -62,7 +62,7 @@ pub unsafe fn fn_807484c0(actor: usize) {
 /// # Arguments
 /// * `actor` - the owning object; rectangle `+0x394`, child `+0x398`,
 ///   countdown `+0x39C`, reload value `+0x39E`.
-/// * `player` - the player returned by [`fn_807486e0`].
+/// * `player` - the player returned by [`waki_keronpa_find_player_with_matching_byte_349_807486e0`].
 ///
 /// # Returns
 /// Nothing.
@@ -77,7 +77,7 @@ pub unsafe fn fn_807484c0(actor: usize) {
 /// medium - every guard and store is literal; `0x807485D0`'s two arguments
 /// are dropped by the export and are restored from that body, which reads the
 /// rectangle owner and the player position (`// inferred:`).
-pub unsafe fn fn_80748510(actor: usize, player: usize) {
+pub unsafe fn waki_keronpa_update_child_for_player_80748510(actor: usize, player: usize) {
     let keronpa = DaWakiKeronpa::at(actor);
     let inside = abi_call2!(crate::platform::rel(0x8074_85D0), actor, player);
     let child = keronpa.child_handle() as usize;
@@ -96,7 +96,7 @@ pub unsafe fn fn_80748510(actor: usize, player: usize) {
         // observed 0x80748544: `bc 4,1` branches to the spawn when NOT `r3 > 0`,
         // i.e. spawn while the count is <= 0.
         if (keronpa.countdown() as i16) < 1 {
-            let spawned = crate::platform::in_frame(crate::platform::rel(0x8074_8750u32), || fn_80748750(actor));
+            let spawned = crate::platform::in_frame(crate::platform::rel(0x8074_8750u32), || waki_keronpa_spawn_child_80748750(actor));
             keronpa.set_child_handle(spawned);
         } else {
             keronpa.set_countdown(keronpa.countdown().wrapping_sub(1));
@@ -131,7 +131,7 @@ pub unsafe fn fn_80748510(actor: usize, player: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the signed-byte compare and both exits are literal.
-pub unsafe fn fn_807486e0(actor: usize) -> u32 {
+pub unsafe fn waki_keronpa_find_player_with_matching_byte_349_807486e0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let character = act.unk_349() as i8;
     let mut index = 0u32;
@@ -179,7 +179,7 @@ pub unsafe fn fn_807486e0(actor: usize) -> u32 {
 /// the `CONCAT44(0x43300000, byte ^ 0x80000000)` block is the compiler's
 /// signed-byte-to-double construction, so it is written as the equivalent
 /// bit pattern, and the spawn record's role is inferred from its use.
-pub unsafe fn fn_80748750(actor: usize) -> u32 {
+pub unsafe fn waki_keronpa_spawn_child_80748750(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let smgr = WakiKeronpaSceneMgr::at(scene as usize);
@@ -249,7 +249,7 @@ pub unsafe fn fn_80748750(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both calls and the sign test are literal.
-pub unsafe fn fn_80748840(state: usize, free: i32) -> usize {
+pub unsafe fn waki_keronpa_destruct_80748840(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8006_42B0, state, 0);
         if free > 0 {
@@ -291,7 +291,7 @@ pub unsafe fn fn_80748840(state: usize, free: i32) -> usize {
 /// medium - the rectangle fetch, the transform and the four ordered compares
 /// are literal; the rectangle's component meaning is inferred, so it stays
 /// `// unknown:`.
-pub unsafe fn fn_807485d0(this: usize, other: usize) -> u32 {
+pub unsafe fn waki_keronpa_point_in_stage_rect_807485d0(this: usize, other: usize) -> u32 {
     let keronpa = DaWakiKeronpa::at(this);
     let other_body = DBaseActor::at(other);
     let stage = platform::read_u32(0x8042_A1C8) as usize;

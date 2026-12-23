@@ -13,9 +13,9 @@ use crate::game::layouts::{DaEnDoor, DaEnTorideDoor};
 const BASE_VTABLE: usize = 0x8030_3658;
 /// Vtable stored into the +0x584 animation object after its initialiser runs.
 const ANIM_OBJECT_VTABLE: usize = 0x80B3_30E0;
-/// Float playback rate seeded on the animation object (fn_80b15490, reused by fn_80b15630).
+/// Float playback rate seeded on the animation object (toride_door_bind_torideboss_clip_80b15490, reused by toride_door_reset_anim_80b15630).
 const PLAY_RATE: usize = 0x80B3_21DC;
-/// Float playback rate written by fn_80b155f0, which stops the animation.
+/// Float playback rate written by toride_door_stop_anim_80b155f0, which stops the animation.
 const STOP_RATE: usize = 0x80B3_21E4;
 /// Module data at `0x80B6_98B0`.
 const VTABLE_DOOR_TORIDE: usize = 0x80B6_98B0;
@@ -38,7 +38,7 @@ const DATA_80353090: usize = 0x8035_3090;
 /// Allocates `0x5E0` bytes and builds the `obj_door_torideboss` actor
 /// (the ride-on door of the boss arena).
 ///
-/// The class name comes from [`fn_80b15490`], which looks up the clip string
+/// The class name comes from [`toride_door_bind_torideboss_clip_80b15490`], which looks up the clip string
 /// `s_obj_door_torideboss`.
 ///
 /// # Original
@@ -100,7 +100,7 @@ pub unsafe fn da_en_toride_door_c_class_init() -> usize {
 /// # Confidence
 /// medium - the clip string is literal, but the `0x80B321DC` reads are printed
 /// as `(double)` casts, so the constant width is inferred.
-pub unsafe fn fn_80b15490(this: usize) {
+pub unsafe fn toride_door_bind_torideboss_clip_80b15490(this: usize) {
     let sup = DaEnDoor::at(this);
     let toride = DaEnTorideDoor::at(this);
     let mut name = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -148,7 +148,7 @@ pub unsafe fn fn_80b15490(this: usize) {
 /// # Confidence
 /// medium - both writes are literal; the meaning of `+0x5B8` is inferred from
 /// its use in the neighbouring handlers.
-pub unsafe fn fn_80b155f0(this: usize) {
+pub unsafe fn toride_door_stop_anim_80b155f0(this: usize) {
     let toride = DaEnTorideDoor::at(this);
     call2_f64(
         BANM_SET_RATE,
@@ -178,7 +178,7 @@ pub unsafe fn fn_80b155f0(this: usize) {
 /// # Confidence
 /// medium - both calls and the shared constant are literal; the callee roles
 /// are inferred from the sibling helpers.
-pub unsafe fn fn_80b15630(this: usize) {
+pub unsafe fn toride_door_reset_anim_80b15630(this: usize) {
     let toride = DaEnTorideDoor::at(this);
     call2_f64(
         BANM_SET_RATE,
@@ -211,7 +211,7 @@ pub unsafe fn fn_80b15630(this: usize) {
 ///
 /// # Confidence
 /// high - the sound id, the vector copy and the manager call are literal.
-pub unsafe fn fn_80b156e0(this: usize) {
+pub unsafe fn toride_door_play_sound_291_80b156e0(this: usize) {
     let toride = DaEnTorideDoor::at(this);
     let mut vector = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(
@@ -239,14 +239,14 @@ pub unsafe fn fn_80b156e0(this: usize) {
 /// - `this`: the door actor.
 ///
 /// # Side effects
-/// Same shape as [`fn_80b156e0`]; only the sound id differs.
+/// Same shape as [`toride_door_play_sound_291_80b156e0`]; only the sound id differs.
 ///
 /// # Safety
 /// `this` must be a live actor with a readable position vector.
 ///
 /// # Confidence
 /// high - every operand is literal.
-pub unsafe fn fn_80b15730(this: usize) {
+pub unsafe fn toride_door_play_sound_28f_80b15730(this: usize) {
     let toride = DaEnTorideDoor::at(this);
     let mut vector = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(
@@ -288,7 +288,7 @@ pub unsafe fn fn_80b15730(this: usize) {
 /// # Confidence
 /// medium - the call sequence is literal; the two vtable slot roles are
 /// inferred from the sibling predicate.
-pub unsafe fn fn_80b15780(this: usize) -> u32 {
+pub unsafe fn toride_door_compare_owner_state_name_80b15780(this: usize) -> u32 {
     let owner = this + STATE_MGR;
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
@@ -326,7 +326,7 @@ pub unsafe fn fn_80b15780(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every teardown call and the release flag are literal.
-pub unsafe fn fn_80b157d0(this: usize, flags: i32) -> usize {
+pub unsafe fn toride_door_destruct_80b157d0(this: usize, flags: i32) -> usize {
     let sup = DaEnDoor::at(this);
     let toride = DaEnTorideDoor::at(this);
     if this != 0 {

@@ -76,8 +76,8 @@ pub unsafe fn da_en_wan_pile_execute_state_damage(actor: usize) {
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= target {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(target);
         if (wan_pile.unk_568() as i32) < 1 {
-            platform::in_frame(crate::platform::rel(0x80B2_0450u32), || fn_80b20450(actor));
-            platform::in_frame(crate::platform::rel(0x80B2_04A0u32), || fn_80b204a0(actor));
+            platform::in_frame(crate::platform::rel(0x80B2_0450u32), || chain_chomp_stake_call_80b1d9b0_on_linked_actor_once_80b20450(actor));
+            platform::in_frame(crate::platform::rel(0x80B2_04A0u32), || chain_chomp_stake_spawn_chain_effect_80b204a0(actor));
             call2(D_ACTOR_DELETE_ACTOR, actor as u32, 1);
         } else {
             switch_state(actor, crate::platform::rel(DESC_80B794B8));
@@ -114,7 +114,7 @@ pub unsafe fn da_en_wan_pile_execute_state_damage(actor: usize) {
 /// # Confidence
 /// medium - every call and both position formulas are literal; the roles of
 /// `0x80064AF0` and `0x8016A150` are `// inferred:` from their argument shape.
-pub unsafe fn fn_80b201e0(actor: usize) {
+pub unsafe fn chain_chomp_stake_commit_holder_matrices_80b201e0(actor: usize) {
     let body = DBaseActor::at(actor);
     let wan_pile = DaEnWanPile::at(actor);
     // First holder (+0x544): actor position with a +16.0 y bias.
@@ -180,7 +180,7 @@ pub unsafe fn fn_80b201e0(actor: usize) {
 /// medium - the two mode branches and the retraction block are literal; the
 /// role of `0x80056BD0` is `// unknown:` and the descriptor is only known by
 /// its address.
-pub unsafe fn fn_80b20300(actor: usize, other: usize) {
+pub unsafe fn chain_chomp_stake_count_down_on_player_status_1c_80b20300(actor: usize, other: usize) {
     let other_act = DActor::at(other);
     let wan_pile = DaEnWanPile::at(actor);
     let mode = other_act.kind();
@@ -228,7 +228,7 @@ pub unsafe fn fn_80b20300(actor: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the guard, the probe, the call and the store are literal.
-pub unsafe fn fn_80b20450(actor: usize) {
+pub unsafe fn chain_chomp_stake_call_80b1d9b0_on_linked_actor_once_80b20450(actor: usize) {
     let wan_pile = DaEnWanPile::at(actor);
     if wan_pile.unk_650() == 0 {
         let found = call1(F_MANAGER_SEARCH_BASE_BY_ID, wan_pile.unk_654());
@@ -263,7 +263,7 @@ pub unsafe fn fn_80b20450(actor: usize) {
 /// # Confidence
 /// medium - the copy and the call are literal; the manager's role is
 /// `// inferred:` from the shared `0x80429D60` handle.
-pub unsafe fn fn_80b204a0(actor: usize) {
+pub unsafe fn chain_chomp_stake_spawn_chain_effect_80b204a0(actor: usize) {
     let wan_pile = DaEnWanPile::at(actor);
     let position = crate::platform::GuestLocal::new( [
         wan_pile.unk_55c().to_bits(),
@@ -306,7 +306,7 @@ pub unsafe fn fn_80b204a0(actor: usize) {
 /// # Confidence
 /// high - every release call, its sentinel argument and the mode test are
 /// literal.
-pub unsafe fn fn_80b20610(actor: usize, mode: i32) -> usize {
+pub unsafe fn chain_chomp_stake_destroy_80b20610(actor: usize, mode: i32) -> usize {
     let wan_pile = DaEnWanPile::at(actor);
     if actor != 0 {
         call2(D_BG_CTR_DT, wan_pile.unk_56c_addr(), 0xFFFF_FFFF);
@@ -474,7 +474,7 @@ pub unsafe fn da_en_wan_pile_c_class_init() -> usize {
 /// # Confidence
 /// high - both node names, the model file, the two bind calls and the release
 /// are literal.
-pub unsafe fn fn_80b1ff30(this: usize) {
+pub unsafe fn chain_chomp_stake_bind_two_models_80b1ff30(this: usize) {
     let wan_pile = DaEnWanPile::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -553,7 +553,7 @@ pub unsafe fn fn_80b1ff30(this: usize) {
 /// medium - the record, the two offsets and the effect id are literal; the index
 /// returned by `0x80096240` selects among entries of `0x80B32760` whose count
 /// the export does not bound.
-pub unsafe fn fn_80b20010(this: usize) {
+pub unsafe fn chain_chomp_stake_construct_actor_bd_80b20010(this: usize) {
     let body = DBaseActor::at(this);
     let index = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as i32;
     let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);

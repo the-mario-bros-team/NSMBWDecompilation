@@ -633,7 +633,7 @@ pub unsafe fn da_en_boss_roy_c_class_init() -> usize {
 /// # Confidence
 /// high - the loop, the `lha` constant (`0x80C698EC = 150`) and the lock pair
 /// are literal. This is the wave-15 sibling of [`relay_stomp_to_players_80c43860`].
-pub unsafe fn relay_damage_to_players_80c47340(base: usize) {
+pub unsafe fn flag_grounded_players_80c47340(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
         platform::write_u32(slot + 0xE98, 0);
@@ -649,7 +649,7 @@ pub unsafe fn relay_damage_to_players_80c47340(base: usize) {
     }
 }
 
-/// Releases the four damage relays set by [`relay_damage_to_players_80c47340`].
+/// Releases the four damage relays set by [`flag_grounded_players_80c47340`].
 ///
 /// Walks the same four slots and calls `0x80137650` for every live player whose
 /// slot flag at `+0xE98` is non-zero.
@@ -672,7 +672,7 @@ pub unsafe fn relay_damage_to_players_80c47340(base: usize) {
 /// medium - the loop and the slot test are exact; the export drops the
 /// argument to `0x80137650`, which is recovered as the player pointer from
 /// the register state at the call.
-pub unsafe fn release_damage_relays_80c473f0(base: usize) {
+pub unsafe fn release_flagged_players_80c473f0(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
         let player = platform::call1(0x8005_F900, index) as usize;
@@ -703,7 +703,7 @@ pub unsafe fn release_damage_relays_80c473f0(base: usize) {
 ///
 /// # Confidence
 /// high - the comparison and both branch bodies are literal.
-pub unsafe fn branch_damage_state_80c477b0(actor: usize) {
+pub unsafe fn branch_by_state_query_80c477b0(actor: usize) {
     let controller = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     let found = vcall2(controller, 0x14, controller as u32, 0x8035_85C4);
 
@@ -721,7 +721,7 @@ pub unsafe fn branch_damage_state_80c477b0(actor: usize) {
 /// Plays clip `0x529` or `0x52A` on the `+0x544` animation controller.
 ///
 /// `// observed:` the selector is virtual slot `+0x14` on the object at
-/// `+0x5F8`; slot `+0x24` differs from the wave-16 sibling [`select_clip_80c194e0`].
+/// `+0x5F8`; slot `+0x24` differs from the wave-16 sibling [`play_sound_496_or_497_80c194e0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -740,7 +740,7 @@ pub unsafe fn branch_damage_state_80c477b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch and both clip ids are literal.
-pub unsafe fn play_damage_clip_80c476d0(actor: usize) {
+pub unsafe fn play_sound_by_hit_points_80c476d0(actor: usize) {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let value = vcall1(object, 0x14, object as u32);
     let clip = if value == 0 { 0x529u32 } else { 0x52Au32 };
@@ -750,7 +750,7 @@ pub unsafe fn play_damage_clip_80c476d0(actor: usize) {
 /// Copies class slot `+0x4B4` into the vertical acceleration and switches to
 /// the `0x80358204` state.
 ///
-/// This is the second half of the wave-16 [`branch_damage_state_80c477b0`] damage response,
+/// This is the second half of the wave-16 [`branch_by_state_query_80c477b0`] damage response,
 /// split out for callers that do not need the `0x803585C4` test.
 ///
 /// # Original
@@ -864,9 +864,9 @@ pub unsafe fn compare_object_name_80c4a750(object: usize, name: usize) -> bool {
 /// `this` must be live; the partner must accept the buffer.
 ///
 /// # Confidence
-/// high - byte-identical to the translated [`send_handle_block_to_partner_80c43670`]; the dispatch reads
+/// high - byte-identical to the translated [`send_player_position_to_linked_actor_80c43670`]; the dispatch reads
 /// the partner vtable at `target + 0x60`, as the C expression requires.
-pub unsafe fn send_handle_block_to_partner_80c47210(this: usize) {
+pub unsafe fn send_player_position_to_partner_80c47210(this: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(this).look_player_no());
     if source != 0 {
         let target = if DEnTorideKokoopa::at(this).base_id() == 0 {
@@ -952,7 +952,7 @@ pub unsafe fn return_1_80c46d10() -> i32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the Wendy teardown pair; the sibling
-/// [`fn_80c4a840`] differs only in the hidden `r12` adjustment (`+0x18` here,
+/// [`call_interface_slot_24_80c4a840`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there). The pair sits immediately before the Wendy base constructor
 /// [`da_en_boss_wendy_c_class_init`] and the `0x80C4A8F0` factory block.
 ///
@@ -969,13 +969,13 @@ pub unsafe fn return_1_80c46d10() -> i32 {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c4a810(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c4a810(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -983,7 +983,7 @@ pub unsafe fn fn_80c4a810(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the Wendy teardown pair; byte-identical to
-/// [`fn_80c4a810`] except for the hidden `r12` adjustment, which is `+0x24`.
+/// [`call_interface_slot_18_80c4a810`] except for the hidden `r12` adjustment, which is `+0x24`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -998,13 +998,13 @@ pub unsafe fn fn_80c4a810(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c4a840(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c4a840(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

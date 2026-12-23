@@ -98,7 +98,7 @@ pub unsafe fn class_init_807a6360() -> usize {
 /// # Confidence
 /// high - the four constants at `0x807D0560..0x807D056C` are `0.0f`,
 /// `136.0f`, `32.0f` and `272.0f` in the REL bytes, and the stores are literal.
-pub unsafe fn switch_zoom_pipe_motion_807a6430(actor: usize) -> u32 {
+pub unsafe fn init_zoom_pipe_bounds_807a6430(actor: usize) -> u32 {
     abi_call2!(0x8006_3F80, actor, 2);
     // observed: 0x807D0560 = 0.0f, 0x807D0564 = 136.0f, 0x807D0568 = 32.0f,
     // 0x807D056C = 272.0f.

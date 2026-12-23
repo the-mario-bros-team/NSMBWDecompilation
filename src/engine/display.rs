@@ -25952,7 +25952,7 @@ pub unsafe fn setup_model_block_800d4240(
 /// # Confidence
 /// high - both child offsets, the slot indices, the five key/flag pairs and
 /// their order are literal.
-pub unsafe fn apply_model_flags_800d4520(this: usize) {
+pub unsafe fn bind_model_entries_800d4520(this: usize) {
     let view = read_word(this, 0x770) as usize;
     let records = read_word(this, 0x778) as usize;
     let model_name = read_global_word(records + view * 4 + 0x08);
@@ -25988,12 +25988,12 @@ pub unsafe fn apply_model_flags_800d4520(this: usize) {
 // | `0x800DB130` | `0x800DB130..0x800DB174` | 68 | derived node constructor, vtable `0x80318E40` |
 // | `0x800DB6F0` | `0x800DB6F0..0x800DB734` | 68 | derived node constructor, vtable `0x80318E10` |
 
-/// `0x80318E40`: vtable installed by [`reset_object_vtable_800db130`]. The two RTTI header words
+/// `0x80318E40`: vtable installed by [`construct_ride_node_800db130`]. The two RTTI header words
 /// are zero and the methods are `0x80044400`, `0x800DB2F0`, `0x800DAF40` and
 /// `0x800DB120`.
 const W273_VTABLE_80318E40: u32 = 0x8031_8E40;
 
-/// `0x80318E10`: vtable installed by [`reset_object_vtable_800db6f0`]. The two RTTI header words
+/// `0x80318E10`: vtable installed by [`construct_ride_node_800db6f0`]. The two RTTI header words
 /// are zero and the methods are `0x800DBC60`, `0x800DB800`, `0x800DB9D0` and
 /// `0x800DBBF0`.
 const W273_VTABLE_80318E10: u32 = 0x8031_8E10;
@@ -26035,7 +26035,7 @@ const W273_VTABLE_80318E10: u32 = 0x8031_8E10;
 ///
 /// # Confidence
 /// high - the two guards, the free call and the returned receiver are literal.
-pub unsafe fn fn_800d7310(this: usize, release: i32) -> usize {
+pub unsafe fn release_object_800d7310(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         let _ = platform::call1(FN_802B9280, this as u32);
     }
@@ -26044,7 +26044,7 @@ pub unsafe fn fn_800d7310(this: usize, release: i32) -> usize {
 
 /// Deletes the object named by the `0x80318D80` record when `release` is positive.
 ///
-/// Same scalar-release shape as [`fn_800d7310`]. The data word `0x80318D80` is
+/// Same scalar-release shape as [`release_object_800d7310`]. The data word `0x80318D80` is
 /// the first word of the four-word record `{0x800D9720, 0x800D9420, 0, -1}`
 /// that follows the `0x80318D78` object, so this body is the record's release
 /// hook (`0x800D9420` is its sibling body).
@@ -26077,7 +26077,7 @@ pub unsafe fn fn_800d7310(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the two guards, the free call and the returned receiver are literal.
-pub unsafe fn fn_800d9720(this: usize, release: i32) -> usize {
+pub unsafe fn release_object_800d9720(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         let _ = platform::call1(FN_802B9280, this as u32);
     }
@@ -26120,7 +26120,7 @@ pub unsafe fn fn_800d9720(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the call, the address pair and both stores are literal; low for the
 /// derived-class identity (no RTTI name in the image).
-pub unsafe fn reset_object_vtable_800db130(this: usize) -> usize {
+pub unsafe fn construct_ride_node_800db130(this: usize) -> usize {
     let _ = platform::call1(FN_800DADB0, this as u32);
     write_word(this, 0, W273_VTABLE_80318E40);
     write_byte(this, 0x42, 0);
@@ -26129,7 +26129,7 @@ pub unsafe fn reset_object_vtable_800db130(this: usize) -> usize {
 
 /// Constructs the derived actor-list node whose vtable is `0x80318E10`.
 ///
-/// Same derived-constructor shape as [`reset_object_vtable_800db130`]: base constructor
+/// Same derived-constructor shape as [`construct_ride_node_800db130`]: base constructor
 /// [`d_ride_ctr_construct`], then the `0x80318E10` table and kind byte `4` at `+0x42`.
 ///
 /// # Original (untabled)
@@ -26162,7 +26162,7 @@ pub unsafe fn reset_object_vtable_800db130(this: usize) -> usize {
 /// # Confidence
 /// high - the call, the address pair and both stores are literal; low for the
 /// derived-class identity.
-pub unsafe fn reset_object_vtable_800db6f0(this: usize) -> usize {
+pub unsafe fn construct_ride_node_800db6f0(this: usize) -> usize {
     let _ = platform::call1(FN_800DADB0, this as u32);
     write_word(this, 0, W273_VTABLE_80318E10);
     write_byte(this, 0x42, 4);
@@ -26289,7 +26289,7 @@ pub unsafe fn alloc_and_construct_pausewindow_8015a340() -> usize {
 /// In plain English: when the `+0x0D` busy byte is clear, clear the `+0x10`
 /// again byte, ask the `+0x14` holder's `+0x0C` query whether it is busy and,
 /// when that replies zero, set `+0x0D`, run the object's `+0x34` slot (slot 11,
-/// [`fn_8015fd40`]) and clear `+0x0D` again. Then stop when `+0x10` stayed
+/// [`execute_current_state_8015fd40`]) and clear `+0x0D` again. Then stop when `+0x10` stayed
 /// clear; otherwise repeat only while the `+0x0F` repeat byte is set.
 ///
 /// # Original (untabled)
@@ -26331,7 +26331,7 @@ pub unsafe fn alloc_and_construct_pausewindow_8015a340() -> usize {
 /// # Confidence
 /// high - every offset, the busy guard, the two-part loop condition and both
 /// call sites are literal.
-pub unsafe fn fn_8015fae0(state: usize) {
+pub unsafe fn pump_state_manager_while_idle_8015fae0(state: usize) {
     if read_byte(state, 0x0D) != 0 {
         return;
     }
@@ -26358,7 +26358,7 @@ pub unsafe fn fn_8015fae0(state: usize) {
 ///
 /// In plain English: ask `descriptor`'s `+0x0C` query whether it is busy; when
 /// it replies zero, store it at `+0x14`, run the object's `+0x3C` slot (slot
-/// 13, [`fn_8015fdf0`]) and set the `+0x0F` repeat byte.
+/// 13, [`forward_to_vcall0_8015fdf0`]) and set the `+0x0F` repeat byte.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8015FC10`.
@@ -26427,14 +26427,14 @@ pub unsafe fn acquire_descriptor_8015fc10(state: usize, descriptor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Sets `+0x10` to 1; [`fn_8015fae0`] consumes and clears it.
+/// Sets `+0x10` to 1; [`pump_state_manager_while_idle_8015fae0`] consumes and clears it.
 ///
 /// # Safety
 /// `state` must be a live state object.
 ///
 /// # Confidence
 /// high - the store and the constant are literal.
-pub unsafe fn fn_80012880(state: usize) {
+pub unsafe fn store_value_80012880(state: usize) {
     write_byte(state, 0x10, 1);
 }
 
@@ -26468,7 +26468,7 @@ pub unsafe fn fn_80012880(state: usize) {
 ///
 /// # Confidence
 /// high - the load offset is literal.
-pub unsafe fn fn_800128a0(state: usize) -> u32 {
+pub unsafe fn get_field_0_800128a0(state: usize) -> u32 {
     read_word(state, 0x20)
 }
 
@@ -26503,7 +26503,7 @@ pub unsafe fn fn_800128a0(state: usize) -> u32 {
 /// # Confidence
 /// high - the load offset is literal; the holder role comes from
 /// [`acquire_descriptor_8015fc10`] and [`crate::game::task::state_object_init`].
-pub unsafe fn fn_800128c0(state: usize) -> u32 {
+pub unsafe fn get_field_0_800128c0(state: usize) -> u32 {
     read_word(state, 0x14)
 }
 
@@ -26538,7 +26538,7 @@ pub unsafe fn fn_800128c0(state: usize) -> u32 {
 /// # Confidence
 /// high - the load offset is literal; [`s_state_method_initialize_state_method`] publishes `+0x14` here
 /// and [`s_state_method_finalize_state_method`] copies it to `+0x18`.
-pub unsafe fn fn_800128e0(state: usize) -> u32 {
+pub unsafe fn get_field_0_800128e0(state: usize) -> u32 {
     read_word(state, 0x1C)
 }
 
@@ -26573,7 +26573,7 @@ pub unsafe fn fn_800128e0(state: usize) -> u32 {
 /// # Confidence
 /// high - the load offset is literal; the base constructor seeds `+0x18` with
 /// `0x80377A04` and [`s_state_method_finalize_state_method`] replaces it with `+0x1C`.
-pub unsafe fn fn_80012900(state: usize) -> u32 {
+pub unsafe fn get_field_0_80012900(state: usize) -> u32 {
     read_word(state, 0x18)
 }
 
@@ -26584,7 +26584,7 @@ pub unsafe fn fn_80012900(state: usize) -> u32 {
 /// Builds the enter-step result object and publishes it at `+0x20`.
 ///
 /// In plain English: fetch the attached holder through the object's `+0x24`
-/// slot (slot 7, [`fn_800128c0`]), pass it to the `+0x08` interface's `+0x0C`
+/// slot (slot 7, [`get_field_0_800128c0`]), pass it to the `+0x08` interface's `+0x0C`
 /// slot, store the returned object at `+0x20`, run that object's `+0x0C` slot
 /// and report success (`1`).
 ///
@@ -26622,7 +26622,7 @@ pub unsafe fn fn_80012900(state: usize) -> u32 {
 /// medium - the offsets, the `r4` holder operand and the `+0x20` store are
 /// literal; the last dispatch reloads neither `r3` nor `r4`, so only its
 /// receiver is modelled and the leftover `r4` is not claimed.
-pub unsafe fn fn_8015fcd0(state: usize) -> u32 {
+pub unsafe fn create_and_initialize_state_8015fcd0(state: usize) -> u32 {
     let holder = vcall0(state, 0x24);
     let interface_b = read_word(state, 0x08) as usize;
     let result = vcall1(interface_b, 0x0C, holder);
@@ -26647,7 +26647,7 @@ pub unsafe fn fn_8015fcd0(state: usize) -> u32 {
 ///   the `blr` at `0x8015FD88`; one zero word at `0x8015FD8C` precedes slot 12.
 /// - Reach: no `b`, `bc` or `bl` in the executable segments targets it and no
 ///   `lis`/`addi` pair materialises it; the only data word naming it is the
-///   slot-11 word `0x80328AB4` in this table. [`fn_8015fae0`] calls it through
+///   slot-11 word `0x80328AB4` in this table. [`pump_state_manager_while_idle_8015fae0`] calls it through
 ///   vtable `+0x34`.
 /// - Observed: `stwu r1,-0x10(r1)`; `mflr r0`; `stw r0,0x14(r1)`;
 ///   `stw r31,0xC(r1)`; `mr r31,r3`; `lwz r12,0(r3)`; `lwz r12,0xC(r12)`;
@@ -26668,7 +26668,7 @@ pub unsafe fn fn_8015fcd0(state: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both receivers, both vtable offsets and the order are literal.
-pub unsafe fn fn_8015fd40(state: usize) {
+pub unsafe fn execute_current_state_8015fd40(state: usize) {
     let _ = vcall0(state, 0x0C);
     let result = read_word(state, 0x20) as usize;
     let _ = vcall0(result, 0x10);
@@ -26715,7 +26715,7 @@ pub unsafe fn fn_8015fd40(state: usize) {
 ///
 /// # Confidence
 /// high - the `addi r4,r31,32` operand and both vtable offsets are literal.
-pub unsafe fn fn_8015fd90(state: usize) {
+pub unsafe fn finalize_and_dispose_state_8015fd90(state: usize) {
     let result = read_word(state, 0x20) as usize;
     let _ = vcall0(result, 0x14);
     let interface_b = read_word(state, 0x08) as usize;
@@ -26760,7 +26760,7 @@ pub unsafe fn fn_8015fd90(state: usize) {
 ///
 /// # Confidence
 /// high - the two offsets, the order and the receiver reload are literal.
-pub unsafe fn fn_8015fdf0(state: usize) {
+pub unsafe fn forward_to_vcall0_8015fdf0(state: usize) {
     let _ = vcall0(state, 0x14);
     let _ = vcall0(state, 0x0C);
 }

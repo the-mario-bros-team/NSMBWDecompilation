@@ -2,7 +2,7 @@
 //! The actor is derived from dEn_c (layouts/actor/dEn_c.json); its first segment is stored inline at the segment chain root and the other segments are allocated 0x278-byte objects linked through their next pointer.
 //! States, in registration order: Walk, Angry, Dush, Down, Recover, DieFall (register_hanachan_states).
 //! Walk (da_en_hanachan_execute_state_walk) and Dush (da_en_hanachan_execute_state_dush) are per-frame heading and ground updates; Angry, Down and Recover (da_en_hanachan_execute_state_angry, da_en_hanachan_execute_state_down, da_en_hanachan_execute_state_recover) are timed phase sequences over the segments.
-//! Construction starts at da_en_hanachan_c_class_init; the segment chain is built by fn_80a707e0, and the render list by fn_80a70770.
+//! Construction starts at da_en_hanachan_c_class_init; the segment chain is built by wiggler_build_extra_segments_80a707e0, and the render list by wiggler_init_heap_and_segments_80a70770.
 //! Start with da_en_hanachan_c_class_init and register_hanachan_states, then the state update functions.
 
 #![allow(unused_imports)]
@@ -454,15 +454,15 @@ pub unsafe fn da_en_hanachan_execute_state_walk(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    let reached = platform::in_frame(rel(0x80A7_0EB0u32), || fn_80a70eb0(actor));
-    platform::in_frame(rel(0x80A7_0F40u32), || fn_80a70f40(actor));
+    let reached = platform::in_frame(rel(0x80A7_0EB0u32), || wiggler_turn_heading_toward_side_target_80a70eb0(actor));
+    platform::in_frame(rel(0x80A7_0F40u32), || wiggler_set_velocity_from_heading_80a70f40(actor));
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let mut contact = false;
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
         body.speed().set_y(ro_f32(F_0));
-        if platform::in_frame(rel(0x80A7_0FE0u32), || fn_80a70fe0(actor)) != 0 {
+        if platform::in_frame(rel(0x80A7_0FE0u32), || wiggler_forward_ledge_probe_80a70fe0(actor)) != 0 {
             contact = true;
         }
     }
@@ -540,7 +540,7 @@ pub unsafe fn da_en_hanachan_initialize_state_angry(actor: usize) {
     let body = DBaseActor::at(actor);
     // The callee's guest calls run one original frame lower, as in the
     // original, so `mEf::createEffect` below sees the same stack leftovers.
-    platform::in_frame(rel(0x80A7_1700u32), || fn_80a71700(actor));
+    platform::in_frame(rel(0x80A7_1700u32), || wiggler_start_walk_angly_clips_80a71700(actor));
 
     // The original's slot `r1 + 8`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -600,15 +600,15 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    let reached = platform::in_frame(rel(0x80A7_0EB0u32), || fn_80a70eb0(actor));
-    platform::in_frame(rel(0x80A7_0F40u32), || fn_80a70f40(actor));
+    let reached = platform::in_frame(rel(0x80A7_0EB0u32), || wiggler_turn_heading_toward_side_target_80a70eb0(actor));
+    platform::in_frame(rel(0x80A7_0F40u32), || wiggler_set_velocity_from_heading_80a70f40(actor));
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let mut contact = false;
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
         body.speed().set_y(ro_f32(F_0));
-        if platform::in_frame(rel(0x80A7_0FE0u32), || fn_80a70fe0(actor)) != 0 {
+        if platform::in_frame(rel(0x80A7_0FE0u32), || wiggler_forward_ledge_probe_80a70fe0(actor)) != 0 {
             contact = true;
         }
     }
@@ -853,8 +853,8 @@ pub unsafe fn da_en_hanachan_c_class_init() -> usize {
 /// * `actor` - the `0x988`-byte actor.
 ///
 /// # Side effects
-/// Calls five helpers, two of them translated here ([`fn_80a70a70`] and
-/// [`fn_80a70b00`]).
+/// Calls five helpers, two of them translated here ([`wiggler_run_segment_hooks_80a70a70`] and
+/// [`wiggler_create_segment_container_80a70b00`]).
 ///
 /// # Safety
 /// The actor and its render holder must be valid.
@@ -862,7 +862,7 @@ pub unsafe fn da_en_hanachan_c_class_init() -> usize {
 /// # Confidence
 /// high - the five-call sequence is explicit; the first callee keeps its
 /// Ghidra argument count.
-pub unsafe fn fn_80a70770(actor: usize) {
+pub unsafe fn wiggler_init_heap_and_segments_80a70770(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     call6(
         M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT,
@@ -876,8 +876,8 @@ pub unsafe fn fn_80a70770(actor: usize) {
     // unknown: 0x80A707E0 allocates one 0x278-byte object per missing segment,
     // but its export has removed unreachable blocks and GQR artefacts.
     call1(rel(FN_80A707E0), actor as u32);
-    platform::in_frame(rel(0x80A7_0A70u32), || fn_80a70a70(actor));
-    platform::in_frame(rel(0x80A7_0B00u32), || fn_80a70b00(actor));
+    platform::in_frame(rel(0x80A7_0A70u32), || wiggler_run_segment_hooks_80a70a70(actor));
+    platform::in_frame(rel(0x80A7_0B00u32), || wiggler_create_segment_container_80a70b00(actor));
     call1(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, wiggler.render_heap_addr());
 }
 
@@ -900,7 +900,7 @@ pub unsafe fn fn_80a70770(actor: usize) {
 ///
 /// # Confidence
 /// high - loop bound, both slots and the `+0x238` step are explicit.
-pub unsafe fn fn_80a70a70(actor: usize) {
+pub unsafe fn wiggler_run_segment_hooks_80a70a70(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let count = wiggler.extra_segment_count() + 1;
     let mut segment = wiggler.head_addr() as usize;
@@ -937,7 +937,7 @@ pub unsafe fn fn_80a70a70(actor: usize) {
 ///
 /// # Confidence
 /// high - the size expression and the five constructor arguments are explicit.
-pub unsafe fn fn_80a70b00(actor: usize) {
+pub unsafe fn wiggler_create_segment_container_80a70b00(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let count = wiggler.extra_segment_count() + 1;
     let raw = call1(NWA, count as u32 * 0xC + 0x10);
@@ -1010,7 +1010,7 @@ pub unsafe fn da_en_hanachan_post_execute(actor: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the two table reads, the clamp and the `abs` helper are explicit.
-pub unsafe fn fn_80a70eb0(actor: usize) -> bool {
+pub unsafe fn wiggler_turn_heading_toward_side_target_80a70eb0(actor: usize) -> bool {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let index = act.facing() as usize * 2;
@@ -1052,7 +1052,7 @@ pub unsafe fn fn_80a70eb0(actor: usize) -> bool {
 /// # Confidence
 /// medium - the probe and both thresholds are explicit; the marker test's
 /// gameplay meaning is `// inferred:`.
-pub unsafe fn fn_80a70fe0(actor: usize) -> u32 {
+pub unsafe fn wiggler_forward_ledge_probe_80a70fe0(actor: usize) -> u32 {
     let multi = DActorMultiState::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1290,7 +1290,7 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
 /// # Confidence
 /// high - every store and call is explicit; the two segment binders keep
 /// addresses because their names are outside the export.
-pub unsafe fn fn_80a71820(actor: usize) {
+pub unsafe fn wiggler_setup_bg_collision_and_turn_fields_80a71820(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let act = DActor::at(actor);
     // observed: the side byte indexes the signed {+1, -1} table at 0x8042C1A0.
@@ -1343,7 +1343,7 @@ pub unsafe fn fn_80a71820(actor: usize) {
 ///
 /// # Confidence
 /// high - the arithmetic and the two output pairs are literal.
-pub unsafe fn fn_80a71910(actor: usize) {
+pub unsafe fn wiggler_recompute_segment_offsets_80a71910(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let mut segment = wiggler.head_addr() as usize;
     let count = wiggler.extra_segment_count();
@@ -1379,7 +1379,7 @@ pub unsafe fn fn_80a71910(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop and both call sites are literal.
-pub unsafe fn fn_80a719a0(actor: usize) {
+pub unsafe fn wiggler_release_collision_blocks_80a719a0(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let mut segment = wiggler.head_addr() as usize;
     let count = wiggler.extra_segment_count();
@@ -1641,7 +1641,7 @@ pub unsafe fn s_f_state_id_da_en_hanachan_finalize_state(state: u32, object: u32
 /// # Confidence
 /// medium - the compare chain is literal, but the query's exact output layout
 /// is only established to "word 0 is x".
-pub unsafe fn fn_80a70e20(point: usize) -> bool {
+pub unsafe fn wiggler_point_in_stage_band_80a70e20(point: usize) -> bool {
     let mut probe = GuestLocal::new([0u32; 6]);
     call2(D_BASE_ACTOR_GET_CENTER_POS, probe.as_mut_ptr() as u32, point as u32);
     let x = f32::from_bits(probe[0]);
@@ -1683,7 +1683,7 @@ pub unsafe fn fn_80a70e20(point: usize) -> bool {
 /// # Confidence
 /// medium - both stores and the `1/256` unit are literal; `0x80237C40` is
 /// the cosine and `0x80237BD0` the sine (interleaved table at `0x802F74A0`).
-pub unsafe fn fn_80a70f40(actor: usize) {
+pub unsafe fn wiggler_set_velocity_from_heading_80a70f40(actor: usize) {
     let body = DBaseActor::at(actor);
     // observed: `lfs 0x80B2DB80` / `psq_l f1,0(r4),1,qr3` / `fmuls` keep the
     // whole chain in single precision; GQR3 is 0x00050005 (u16), so the
@@ -1725,14 +1725,14 @@ pub unsafe fn fn_80a70f40(actor: usize) {
 ///
 /// # Confidence
 /// high - the same five-frame loop and the same `walk_normal` binder are
-/// already proven by `fn_80a10730`.
-pub unsafe fn fn_80a715e0(actor: usize) {
+/// already proven by `wiggler_big_start_walk_clips_80a10730`.
+pub unsafe fn wiggler_start_walk_normal_clips_80a715e0(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     // observed: the five stack words the export encodes with the 2^52 bias.
     const FRAMES: [f32; 5] = [0.0, 0.0, 4.0, 8.0, 12.0];
 
     // observed: the array sits at `r1+8` and the last two bias doubles at
-    // `r1+0x20`/`r1+0x28` of the original's frame (as in [`fn_80a71700`]),
+    // `r1+0x20`/`r1+0x28` of the original's frame (as in [`wiggler_start_walk_angly_clips_80a71700`]),
     // so they are written to the same slots.
     let frames = crate::platform::GuestLocal::at_frame(8, FRAMES);
     let bias = crate::platform::GuestLocal::at_frame(
@@ -1777,12 +1777,12 @@ pub unsafe fn fn_80a715e0(actor: usize) {
 /// Binds one clip and one frame per segment, then closes the frame.
 ///
 /// # Safety
-/// Same requirements as [`fn_80a715e0`].
+/// Same requirements as [`wiggler_start_walk_normal_clips_80a715e0`].
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a715e0`]; only the clip name and the four
+/// high - identical flow to [`wiggler_start_walk_normal_clips_80a715e0`]; only the clip name and the four
 /// bias-encoded frame words differ.
-pub unsafe fn fn_80a71700(actor: usize) {
+pub unsafe fn wiggler_start_walk_angly_clips_80a71700(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     // observed: `4503601774854144.0 - bias` through `4503601774854150.0 - bias`
     // in steps of two.
@@ -1845,7 +1845,7 @@ pub unsafe fn fn_80a71700(actor: usize) {
 /// (the first use of the halfword is the `lhax` read of `0x80B2DAE4`), so the
 /// signature takes only `actor`. `docs/SPEC_WAVE151_ENEMIES.md` guessed a
 /// `u16` argument and a write-back there; the stream has neither.
-pub unsafe fn fn_80a707e0(actor: usize) {
+pub unsafe fn wiggler_build_extra_segments_80a707e0(actor: usize) {
     let wiggler = DaEnHanachan::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);

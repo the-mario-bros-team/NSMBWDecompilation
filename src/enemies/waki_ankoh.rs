@@ -2,7 +2,7 @@
 //! It places a column of records for the current stage world and spawns its actors when the camera reaches the recorded start height.
 //! States: da_waki_ankoh_execute_state_wait is the watch step, s_f_state_virtual_id_da_waki_ankoh_destruct the state destructor.
 //! The per-frame entry points are da_waki_ankoh_execute_state_waki (placement gate) and da_waki_ankoh_execute_state_wait (watched-actor check).
-//! Start reading at da_waki_ankoh_execute_state_waki, then fn_80746640 for the placement builder.
+//! Start reading at da_waki_ankoh_execute_state_waki, then waki_ankoh_reset_and_spawn_from_pattern_80746640 for the placement builder.
 
 #![allow(unused_imports)]
 
@@ -36,13 +36,13 @@ use crate::platform::rel;
 ///
 /// # Confidence
 /// medium - the gate arithmetic, the event pointer and the virtual call are
-/// literal; Ghidra prints [`fn_80746510`] without arguments, and the receiver
+/// literal; Ghidra prints [`waki_ankoh_tick_wait_or_scroll_x_advanced_80746510`] without arguments, and the receiver
 /// is restored from that function's own export.
 pub unsafe fn da_waki_ankoh_execute_state_waki(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);
     let reference = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8);
-    if !(camera_y - reference < platform::read_f32(rel(0x807C_E47C))) && fn_80746510(actor) {
+    if !(camera_y - reference < platform::read_f32(rel(0x807C_E47C))) && waki_ankoh_tick_wait_or_scroll_x_advanced_80746510(actor) {
         abi_call1!(rel(0x8074_6640), actor);
         let interface = wa.unk_394() as usize;
         let interface_obj = WakiAnkohInterface::at(interface as usize);
@@ -271,7 +271,7 @@ pub unsafe fn s_f_state_id_da_waki_ankoh_finalize_state(interface: usize, object
 /// # Confidence
 /// medium - the decrement and compare are literal; the camera field roles
 /// (`0x80429E00 + 0x38`) are inferred from use in neighbouring actors.
-pub unsafe fn fn_80746510(actor: usize) -> bool {
+pub unsafe fn waki_ankoh_tick_wait_or_scroll_x_advanced_80746510(actor: usize) -> bool {
     let wa = DaWakiAnkoh::at(actor);
     let remaining = wa.unk_3d4() - 1;
     wa.set_unk_3d4(remaining);
@@ -308,7 +308,7 @@ pub unsafe fn fn_80746510(actor: usize) -> bool {
 /// # Confidence
 /// medium - the band arithmetic and both early returns are literal; the
 /// camera field roles and the record flag bit are inferred.
-pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
+pub unsafe fn waki_ankoh_is_height_clear_of_spawned_80746560(actor: usize, position: usize) -> u32 {
     let wa = DaWakiAnkoh::at(actor);
     let x = platform::read_f32(position);
     let count = wa.unk_3e0();
@@ -364,7 +364,7 @@ pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
 /// # Confidence
 /// high - the type word, the 100-iteration cap, the two stores and the chain
 /// are literal.
-pub unsafe fn fn_80746890(actor: usize) {
+pub unsafe fn waki_ankoh_spawn_chain_actors_80746890(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     let mut previous = 0usize;
     for _ in 0..100 {
@@ -410,7 +410,7 @@ pub unsafe fn fn_80746890(actor: usize) {
 /// hand-rolled `{0,-1,target}` shortcut. `0x80746910`, `0x80747120` and
 /// `0x800B2EE0` stay address-only, and `0x80747120`'s return register is a
 /// documented quirk (`// observed:` below).
-pub unsafe fn fn_80746640(actor: usize) {
+pub unsafe fn waki_ankoh_reset_and_spawn_from_pattern_80746640(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     wa.set_unk_3e0(0 as i32);
     for pass in 0..2usize {
@@ -423,7 +423,7 @@ pub unsafe fn fn_80746640(actor: usize) {
     wa.set_unk_56c(0);
     wa.set_unk_570(0);
 
-    crate::platform::in_frame(rel(0x8074_6890u32), || fn_80746890(actor));
+    crate::platform::in_frame(rel(0x8074_6890u32), || waki_ankoh_spawn_chain_actors_80746890(actor));
 
     let mut name = GuestLocal::new([0u8; 50]);
     abi_call3!(rel(0x8074_6910), actor, name.as_mut_ptr() as u32, 50);
@@ -510,7 +510,7 @@ pub unsafe fn fn_80746640(actor: usize) {
 /// Fills a per-slot output array with 1 where a sample point along the camera column is free of
 /// records, and 0 where it is outside the camera range or blocked.
 ///
-pub unsafe fn fn_80746910(actor: usize, out: usize) {
+pub unsafe fn waki_ankoh_fill_column_free_flags_80746910(actor: usize, out: usize) {
     let wa = DaWakiAnkoh::at(actor);
     // observed: the opening `0x802DCD70` and closing `0x802DCDBC` are the
     // `_savegpr_26`/`_restgpr` compiler fragments; `r3`/`r4` survive them, so
@@ -534,7 +534,7 @@ pub unsafe fn fn_80746910(actor: usize, out: usize) {
     for index in 0..count {
         if sample[0] - step >= ceiling || sample[0] <= lower {
             platform::write_u32(out + index as usize * 4, 0);
-        } else if fn_80746560(actor, sample.as_ptr() as usize) != 0 {
+        } else if waki_ankoh_is_height_clear_of_spawned_80746560(actor, sample.as_ptr() as usize) != 0 {
             platform::write_u32(out + index as usize * 4, 1);
         } else {
             platform::write_u32(out + index as usize * 4, 0);
@@ -573,7 +573,7 @@ pub unsafe fn fn_80746910(actor: usize, out: usize) {
 /// (`0x807C_E464` = 0.03125), the scan, the random pick and the
 /// `32.0`/`16.0` result (`0x807C_E3C0`/`0x807C_E3CC`) are literal. The stack
 /// array holds 50 words, exactly the maximum `camera[0x44]/32`.
-pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
+pub unsafe fn waki_ankoh_take_random_set_row_height_80746f90(this: usize, out: usize, grid: usize) -> bool {
     let wa = DaWakiAnkoh::at(this);
     let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
@@ -620,7 +620,7 @@ pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
 }
 
 /// Picks a free slot from the caller's table near the actor and writes its y centre to the output.
-/// It falls back to fn_80746f90 when the table has no free slot.
+/// It falls back to waki_ankoh_take_random_set_row_height_80746f90 when the table has no free slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746c20` at `0x8074_6C20` (424 bytes)
@@ -631,14 +631,14 @@ pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
 /// * `this` - object whose player byte at `+0x3D0` selects the rectangle.
 /// * `out` - receives the chosen slot's y centre.
 /// * `table` - caller-owned word slots, indexed in 1/32 world units.
-/// * `param_4` - forwarded unchanged to [`fn_80746f90`].
+/// * `param_4` - forwarded unchanged to [`waki_ankoh_take_random_set_row_height_80746f90`].
 ///
 /// # Returns
 /// `1` when a slot was claimed, `0` otherwise.
 ///
 /// # Side effects
 /// Calls `0x8008E890`, `0x800B30E0`, `0x800B2EE0`; clears one `table` word;
-/// writes `out`; the fallback inherits [`fn_80746f90`]'s effects.
+/// writes `out`; the fallback inherits [`waki_ankoh_take_random_set_row_height_80746f90`]'s effects.
 ///
 /// # Safety
 /// `out` and `table` must be valid for the indices this body derives, and the
@@ -652,14 +652,14 @@ pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
 /// (`2^52 + 2^31`), the signed int-to-`f64` idiom, so `chosen as f32` is
 /// exact; the remaining constants are `0.5` (`0x807C_E468`), `0.03125`
 /// (`0x807C_E464`), `32.0` (`0x807C_E3C0`) and `16.0` (`0x807C_E3CC`).
-pub unsafe fn fn_80746c20(
+pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
     this: usize,
     out: usize,
     table: usize,
     param_4: usize,
 ) -> u32 {
     let wa = DaWakiAnkoh::at(this);
-    // observed: same three-instruction stage lookup as big_hana_mgr_create_actor_from_sprite/fn_80749510.
+    // observed: same three-instruction stage lookup as big_hana_mgr_create_actor_from_sprite/waki_kokoopa_fire_refresh_rect_80749510.
     let player = platform::read_u32(0x8042_A1C8) as usize;
     let index = platform::read_u8(player + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
@@ -739,7 +739,7 @@ pub unsafe fn fn_80746c20(
 /// high - the probe is the same `call_f32x2_u32x2(D_BC_CHECK_WATER, x, y, mode,
 /// &out)` shape already used at `fn_8074b770`; the `40.0` bound is
 /// `0x807CE480` and the clamp branch is the `fcmpo` + `bc` pair.
-pub unsafe fn fn_80747120(this: usize, position: usize) {
+pub unsafe fn waki_ankoh_spawn_actor_0x145_below_water_80747120(this: usize, position: usize) {
     let act = DActor::at(this);
     // `addi r5,r1,0xC`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut point = crate::platform::GuestLocal::at_frame(0xC, [
@@ -809,7 +809,7 @@ pub unsafe fn fn_80747120(this: usize, position: usize) {
 /// the two global bases are explicit; the meaning of the four returned
 /// components is `// inferred:` from their use as
 /// `[min_x, centre_y, width, height]`.
-pub unsafe fn fn_80746400(this: usize) -> u32 {
+pub unsafe fn waki_ankoh_is_any_player_in_stage_rect_80746400(this: usize) -> u32 {
     let wa = DaWakiAnkoh::at(this);
     let table = platform::read_u32(0x8042_9E98) as usize;
     let scene = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;

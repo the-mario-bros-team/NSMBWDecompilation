@@ -1,8 +1,8 @@
 //! daEnRouletBlock_c: the block_roulette object, a roulette block that shows a face and drops an item.
 //! It has three models (body, glass, empty) and switches between them through empty_active.
-//! States: StateID_HitEnd is set by the reset (fn_80af8200); the frame step (fn_80af7e80) picks one of two drop states.
-//! The face cycles every nine frames (fn_80af8150); a drop is submitted through fn_80af8050.
-//! Start at fn_80af7e80 (frame step) and fn_80af8200 (reset); the model build is fn_80af7ca0.
+//! States: StateID_HitEnd is set by the reset (roulet_block_drop_item_and_enter_hit_end_80af8200); the frame step (roulet_block_handle_bg_hit_and_send_request_80af7e80) picks one of two drop states.
+//! The face cycles every nine frames (roulet_block_advance_face_cadence_80af8150); a drop is submitted through roulet_block_submit_drop_if_gate_open_80af8050.
+//! Start at roulet_block_handle_bg_hit_and_send_request_80af7e80 (frame step) and roulet_block_drop_item_and_enter_hit_end_80af8200 (reset); the model build is roulet_block_create_models_and_anims_80af7ca0.
 
 #![allow(unused_imports)]
 
@@ -187,7 +187,7 @@ pub unsafe fn da_en_roulet_block_do_delete(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call and buffer is literal; the three matrix helpers are
 /// identified by their call shape only.
-pub unsafe fn fn_80af7ba0(this: usize) {
+pub unsafe fn roulet_block_rebuild_transform_80af7ba0(this: usize) {
     let roulet = DaEnRouletBlock::at(this);
     let body = DBaseActor::at(this);
     let mut position = GuestLocal::new([
@@ -261,7 +261,7 @@ pub unsafe fn fn_80af7ba0(this: usize) {
 /// # Confidence
 /// high - the three node names, the resource path, the element sizes and
 /// every call are literal.
-pub unsafe fn fn_80af7ca0(owner: usize) {
+pub unsafe fn roulet_block_create_models_and_anims_80af7ca0(owner: usize) {
     let roulet = DaEnRouletBlock::at(owner);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -403,7 +403,7 @@ pub unsafe fn fn_80af7ca0(owner: usize) {
 /// medium - the two state records, the request words and the calls are
 /// literal; the meaning of `0x800212C0`'s two modes is inferred from the two
 /// flag pairs the body writes.
-pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
+pub unsafe fn roulet_block_handle_bg_hit_and_send_request_80af7e80(actor: usize) -> u32 {
     let roulet = DaEnRouletBlock::at(actor);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);
@@ -448,7 +448,7 @@ pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
             };
             request[2] = body.pos().z().to_bits();
             request[3] = (roulet.unk_694() as u32) << 24;
-            request[4] = platform::in_frame(rel(0x80AF_8000u32), || fn_80af8000(actor));
+            request[4] = platform::in_frame(rel(0x80AF_8000u32), || roulet_block_item_for_current_frame_80af8000(actor));
             request[5] = 2 << 24;
             call2(
                 W73_FN_80022600,
@@ -485,7 +485,7 @@ pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
 /// # Confidence
 /// high - the float-to-int truncation, the table address and the stride are
 /// literal.
-pub unsafe fn fn_80af8000(actor: usize) -> u32 {
+pub unsafe fn roulet_block_item_for_current_frame_80af8000(actor: usize) -> u32 {
     let roulet = DaEnRouletBlock::at(actor);
     let frame = call2_ret_f32(W73_FN_80166EE0, roulet.tex_pat_addr(), 0);
     let index = frame as i32 as usize;
@@ -516,10 +516,10 @@ pub unsafe fn fn_80af8000(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every field and call is literal; the gate's meaning is inferred
 /// from the early return.
-pub unsafe fn fn_80af8050(actor: usize) {
+pub unsafe fn roulet_block_submit_drop_if_gate_open_80af8050(actor: usize) {
     let roulet = DaEnRouletBlock::at(actor);
     let body = DBaseActor::at(actor);
-    let item = platform::in_frame(rel(0x80AF_8000u32), || fn_80af8000(actor));
+    let item = platform::in_frame(rel(0x80AF_8000u32), || roulet_block_item_for_current_frame_80af8000(actor));
     if call2(W73_FN_80022770, actor as u32, item) & 0xFF != 0 {
         return;
     }
@@ -576,7 +576,7 @@ pub unsafe fn fn_80af8050(actor: usize) {
 /// # Confidence
 /// high - the masks, the table stride, the countdown value and the sound id
 /// are literal.
-pub unsafe fn fn_80af8150(actor: usize) {
+pub unsafe fn roulet_block_advance_face_cadence_80af8150(actor: usize) {
     let roulet = DaEnRouletBlock::at(actor);
     let body = DBaseActor::at(actor);
     let countdown = roulet.face_countdown();
@@ -640,7 +640,7 @@ pub unsafe fn fn_80af8150(actor: usize) {
 /// # Confidence
 /// high - every store, the callback addresses, the mask and the state record
 /// are literal.
-pub unsafe fn fn_80af8200(actor: usize) {
+pub unsafe fn roulet_block_drop_item_and_enter_hit_end_80af8200(actor: usize) {
     let roulet = DaEnRouletBlock::at(actor);
     let body = DBaseActor::at(actor);
     body.pos().set_y(roulet.spawn_height());
@@ -675,7 +675,7 @@ pub unsafe fn fn_80af8200(actor: usize) {
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
         );
-        platform::in_frame(rel(0x80AF_8050u32), || fn_80af8050(actor));
+        platform::in_frame(rel(0x80AF_8050u32), || roulet_block_submit_drop_if_gate_open_80af8050(actor));
     }
 
     roulet.set_empty_active(1);

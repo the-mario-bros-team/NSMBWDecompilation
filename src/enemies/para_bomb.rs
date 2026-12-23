@@ -369,11 +369,11 @@ pub unsafe fn da_en_para_bomhei_c_class_init_80adc0f0() -> usize {
 ///
 /// # Confidence
 /// high - the latch, the three angle reads and all six holder calls are literal;
-/// the only unnamed part is the callee [`fn_80a26770`], which is translated in
+/// the only unnamed part is the callee [`bomhei_update_carry_pos_and_model_matrix_80a26770`], which is translated in
 /// this module.
 pub unsafe fn fn_80adc440(this: usize) {
     let para = DaEnParaBomhei::at(this);
-    platform::in_frame(rel(0x80A2_6770u32), || fn_80a26770(this));
+    platform::in_frame(rel(0x80A2_6770u32), || bomhei_update_carry_pos_and_model_matrix_80a26770(this));
     if para.deployed() == 0 {
         return;
     }

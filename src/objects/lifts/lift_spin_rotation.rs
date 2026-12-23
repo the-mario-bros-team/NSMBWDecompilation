@@ -676,7 +676,7 @@ pub unsafe fn bind_lift_spin_panes_806df570(actor: usize) {
 /// # Confidence
 /// high - the four-iteration bound, the two record tests and the call are
 /// literal.
-pub unsafe fn end_lift_spin_switch_806df770(actor: usize) {
+pub unsafe fn signal_lift_spin_player_slots_806df770(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let mut reset = false;
@@ -766,7 +766,7 @@ pub unsafe fn steer_lift_spin_model_806dfc40(actor: usize, delta: i16) {
 /// transmute wrappers (`call_f64x5_u32x5`, `call_u32x9`), and the two
 /// `2^52` constants must stay apart: `0x807CBA60` is `2^52 + 2^31` (signed
 /// literals 56/112) while `0x807CBA68` is plain `2^52` (the unsigned nibbles).
-pub unsafe fn init_lift_spin_flipper_806ded20(this: usize) -> u32 {
+pub unsafe fn init_lift_spin_806ded20(this: usize) -> u32 {
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_654(0);
     abi_call1!(crate::platform::rel(0x806D_F4B0), this);
 
@@ -991,7 +991,7 @@ pub unsafe fn build_lift_spin_beam_panels_806df630(this: usize, y: f32) {
 /// # Confidence
 /// high - the same word-for-word body as [`fn_806511d0`]; only the two `bl`
 /// displacements differ (`0x4BA7F0B9`, `0x4BBD8B29`).
-pub unsafe fn destroy_lift_spin_806e0720(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806e0720(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1008,7 +1008,7 @@ pub unsafe fn destroy_lift_spin_806e0720(state: usize, free: i32) -> usize {
 /// nor dying (`+0xE0` slot), records per-slot presence in a 4-word local array
 /// indexed by the signed byte returned from the `+0x6C` slot, plays the
 /// "step on/off" cues and folds the four `+0x678` state words forward. The four
-/// `+0x698` presence words are the input of [`end_lift_spin_switch_806df770`].
+/// `+0x698` presence words are the input of [`signal_lift_spin_player_slots_806df770`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806df820` at `0x806DF820` (564 bytes)
@@ -1112,7 +1112,7 @@ pub unsafe fn track_lift_spin_players_806df820(actor: usize) -> u32 {
         platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_678 + i * 4, flag);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || end_lift_spin_switch_806df770(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || signal_lift_spin_player_slots_806df770(actor));
     crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_6aa(best as i16 as u16);
     crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_65c(mode);
     mode
@@ -1245,7 +1245,7 @@ pub unsafe fn recount_lift_spin_seats_806dfa60(this: usize) {
 /// high - the five virtual calls (slots `0x10`/`0xC`, receivers `this+0x394`
 /// and `this+0x474`..`this+0x594`), the five halfword stores, the three
 /// `fsubs` pairs and the four tail calls are literal in the raw words.
-pub unsafe fn rebind_lift_spin_panes_806defd0(this: usize) -> u32 {
+pub unsafe fn update_lift_spin_806defd0(this: usize) -> u32 {
     vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
     crate::platform::in_frame(crate::platform::rel(0x806D_FA60u32), || recount_lift_spin_seats_806dfa60(this));
     vmethod0(this + 0x474, 0xC);
@@ -1295,7 +1295,7 @@ pub unsafe fn rebind_lift_spin_panes_806defd0(this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e0840(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806e0840(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1323,6 +1323,6 @@ pub unsafe fn fn_806e0840(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e0870(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806e0870(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

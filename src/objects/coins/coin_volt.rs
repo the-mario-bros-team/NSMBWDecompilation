@@ -27,7 +27,7 @@ use crate::game::layouts::{DaEnCoinVoltCurrent, DaEnCoinVoltTarget};
 /// - `this` - Actor; key byte at `+0xADC`, class vtable at `+0x60`.
 ///
 /// # Side effects
-/// Calls [`find_volt_partner_80a45650`], then [`call_at_80a456b0`] and [`apply_volt_lane_offset_80a456c0`] with the
+/// Calls [`find_volt_partner_80a45650`], then [`call_at_80a456b0`] and [`apply_volt_offset_80a456c0`] with the
 /// match, then the class `+0xD4` set-state method.
 ///
 /// # Safety
@@ -40,7 +40,7 @@ pub unsafe fn execute_state_search_id_80a45780(this: usize) {
     let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || find_volt_partner_80a45650(this));
     if found != 0 {
         call_at_80a456b0(this, found);
-        crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || apply_volt_lane_offset_80a456c0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || apply_volt_offset_80a456c0(this));
         let set_state =
             platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
         call2(set_state, this as u32, EN59_STATE_80353930);
@@ -156,7 +156,7 @@ pub unsafe fn class_init_80a45100() -> usize {
 /// chosen from `0x8042BB18`, the two callback slots `+0x6D4`/`+0x578` are set
 /// to `0x80A3F360`, and the actor is either put in state `0x80B70CA8`
 /// (no class-`0x23C` match) or positioned through [`call_at_80a456b0`]/
-/// [`apply_volt_lane_offset_80a456c0`] and put in state `0x80353930`.
+/// [`apply_volt_offset_80a456c0`] and put in state `0x80353930`.
 ///
 /// # Safety
 /// The grid object and target slot must be valid; `this` writable.
@@ -165,7 +165,7 @@ pub unsafe fn class_init_80a45100() -> usize {
 /// medium - every store, table address and call is literal, but the packed
 /// spawn-word fields and the two state descriptors are named from their use,
 /// not from symbols.
-pub unsafe fn spawn_volt_coin_80a45280(this: usize) -> u32 {
+pub unsafe fn create_volt_coin_80a45280(this: usize) -> u32 {
     DaEnCoinVolt::at(this).set_unk_6e8(DBaseActor::at(this).pos().x());
     DaEnCoinVolt::at(this).set_unk_6ec(DBaseActor::at(this).pos().y());
     DaEnCoinVolt::at(this).set_unk_6f0(DBaseActor::at(this).pos().z());
@@ -278,7 +278,7 @@ pub unsafe fn spawn_volt_coin_80a45280(this: usize) -> u32 {
         call2(set_state, this as u32, crate::platform::rel(EN59_STATE_80B70CA8));
     } else {
         call_at_80a456b0(this, found);
-        crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || apply_volt_lane_offset_80a456c0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || apply_volt_offset_80a456c0(this));
         call2(set_state, this as u32, EN59_STATE_80353930);
     }
     1
@@ -367,7 +367,7 @@ pub unsafe fn call_at_80a456b0(this: usize, source: usize) {
 /// # Confidence
 /// medium - all four branches and both field reads are literal; the axes are
 /// inferred from the four-way pattern.
-pub unsafe fn apply_volt_lane_offset_80a456c0(this: usize) {
+pub unsafe fn apply_volt_offset_80a456c0(this: usize) {
     let target = call1(EN59_FN_80162D00, DaEnCoinVolt::at(this).unk_acc()) as usize;
     if target != 0 {
         let lane = DaEnCoinVolt::at(this).unk_ad0();
@@ -403,7 +403,7 @@ pub unsafe fn apply_volt_lane_offset_80a456c0(this: usize) {
 ///
 /// # Confidence
 /// high - the null test, the base call and the free test are literal.
-pub unsafe fn delete_volt_coin_80a45ab0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_state_id_80a45ab0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(EN59_FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -432,7 +432,7 @@ pub unsafe fn delete_volt_coin_80a45ab0(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
-pub unsafe fn fn_80a45bd0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a45bd0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -454,7 +454,7 @@ pub unsafe fn fn_80a45bd0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a45bd0`]; only the address differs.
-pub unsafe fn fn_80a45c00(first: u32, second: u32) {
+/// low - identical to [`call_interface_slot_18_80a45bd0`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80a45c00(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

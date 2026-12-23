@@ -3,7 +3,7 @@
 //! State: Dush (initializeState_Dush is da_en_big_hanachan_initialize_state_dush, executeState_Dush is da_en_big_hanachan_execute_state_dush); the other functions are helpers and setup.
 //! Start at da_en_big_hanachan_c_class_init (constructor: allocates the actor and its holders) and da_en_big_hanachan_create_80a0f490 (spawn-time setup).
 //! The body is a chain of 0x288-byte segments starting at the head, and the head's path is recorded in a 400-entry trail ring.
-//! Per frame: da_en_big_hanachan_execute_state_dush runs the Dush update; fn_80a10220 and fn_80a10410 fill the ring.
+//! Per frame: da_en_big_hanachan_execute_state_dush runs the Dush update; wiggler_big_sample_trail_ring_80a10220 and wiggler_big_push_trail_record_80a10410 fill the ring.
 
 #![allow(unused_imports)]
 
@@ -191,7 +191,7 @@ const F_5: usize = F32_80B2ADB4;
 ///
 /// # Side effects
 /// Writes `+0xE8..+0xF0`, rebinds every segment's clip (through
-/// [`fn_80a10730`]) and calls the per-segment angle setter `0x800B6A70`.
+/// [`wiggler_big_start_walk_clips_80a10730`]) and calls the per-segment angle setter `0x800B6A70`.
 ///
 /// # Safety
 /// Every `+0x238` link must be live; the segment count must not exceed the
@@ -208,7 +208,7 @@ pub unsafe fn da_en_big_hanachan_initialize_state_dush(this: usize) {
     body.speed().set_y(f32::from_bits(zero));
     body.speed().set_z(f32::from_bits(zero));
 
-    platform::in_frame(rel(0x80A1_0730u32), || fn_80a10730(this));
+    platform::in_frame(rel(0x80A1_0730u32), || wiggler_big_start_walk_clips_80a10730(this));
 
     let angles = [
         ro_f32(F_0_2),
@@ -248,7 +248,7 @@ pub unsafe fn da_en_big_hanachan_initialize_state_dush(this: usize) {
 ///
 /// # Side effects
 /// Writes the position triple's history (`+0x5C4..+0x5CC`), both ground flags,
-/// the ring through [`fn_80a10410`], `+0xE8`/`+0xEC`, and up to `+0x540`
+/// the ring through [`wiggler_big_push_trail_record_80a10410`], `+0xE8`/`+0xEC`, and up to `+0x540`
 /// per-node records through each node's vtable slot `+0x2C`. Also emits one
 /// motion block, one sound and one effect on a landing transition.
 ///
@@ -774,8 +774,8 @@ pub unsafe fn da_en_big_hanachan_c_class_init() -> usize {
 /// # Confidence
 /// medium - the count, element size, allocator pair and both stores are
 /// literal; the record layout itself is only known from its consumers
-/// (`fn_80a10410`, `fn_80a10220`).
-pub unsafe fn fn_80a10170(this: usize) {
+/// (`wiggler_big_push_trail_record_80a10410`, `wiggler_big_sample_trail_ring_80a10220`).
+pub unsafe fn wiggler_big_create_trail_ring_80a10170(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     wiggler.set_trail_count(400 as i32);
     let block = call1(NWA, 0x2BD0);
@@ -813,7 +813,7 @@ pub unsafe fn fn_80a10170(this: usize) {
 /// # Confidence
 /// high - the two guards, the release call and the returned argument are
 /// literal in the export.
-pub unsafe fn fn_80a101e0(block: usize, count: i32) -> u32 {
+pub unsafe fn wiggler_big_delete_trail_record_if_positive_mode_80a101e0(block: usize, count: i32) -> u32 {
     if block != 0 && count > 0 {
         // observed: the export drops the argument; `r3` still holds `block`.
         call1(DL, block as u32);
@@ -843,8 +843,8 @@ pub unsafe fn fn_80a101e0(block: usize, count: i32) -> u32 {
 /// # Confidence
 /// medium - every field copy, the `sqrt`, the two angle queries and the
 /// negation are literal; the record field roles are inferred from the two
-/// functions that consume them (`fn_80a10220`, `da_en_big_hanachan_execute_state_dush`).
-pub unsafe fn fn_80a10410(this: usize) {
+/// functions that consume them (`wiggler_big_sample_trail_ring_80a10220`, `da_en_big_hanachan_execute_state_dush`).
+pub unsafe fn wiggler_big_push_trail_record_80a10410(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     let count = wiggler.trail_count();
@@ -934,7 +934,7 @@ pub unsafe fn fn_80a10410(this: usize) {
 /// # Confidence
 /// medium - the loop, the two descriptors and both binder calls are literal;
 /// what the two descriptors select is not printed in the export.
-pub unsafe fn fn_80a10590(this: usize) {
+pub unsafe fn wiggler_big_bind_collision_80a10590(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     call5(
@@ -977,7 +977,7 @@ pub unsafe fn fn_80a10590(this: usize) {
 /// # Confidence
 /// medium - both pairs and all eight offsets are literal; the pair roles
 /// (segment-local versus world offsets) are inferred from the two consumers.
-pub unsafe fn fn_80a10630(this: usize) {
+pub unsafe fn wiggler_big_recompute_segment_offsets_80a10630(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
@@ -1013,7 +1013,7 @@ pub unsafe fn fn_80a10630(this: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, both offsets and the callee are literal.
-pub unsafe fn fn_80a106c0(this: usize) {
+pub unsafe fn wiggler_big_release_collision_80a106c0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
@@ -1048,7 +1048,7 @@ pub unsafe fn fn_80a106c0(this: usize) {
 /// # Confidence
 /// medium - the frame pair, the loop and both callees are literal; the
 /// `walk_normal` string is named by the export.
-pub unsafe fn fn_80a10730(this: usize) {
+pub unsafe fn wiggler_big_start_walk_clips_80a10730(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
     let mut segment = this as usize + DaEnBigHanachan::OFFSET_HEAD;
@@ -1090,7 +1090,7 @@ pub unsafe fn fn_80a10730(this: usize) {
 /// # Confidence
 /// medium - the loop bound `+0x540 + 1`, the link word and the slot are
 /// literal; the slot's role is inferred.
-pub unsafe fn fn_80a0ffd0(this: usize) {
+pub unsafe fn wiggler_big_update_segments_80a0ffd0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = (wiggler.segment_count() as u32) as i32 + 1;
     let mut holder = this + DaEnBigHanachan::OFFSET_HEAD;
@@ -1120,7 +1120,7 @@ pub unsafe fn fn_80a0ffd0(this: usize) {
 /// # Confidence
 /// medium - the five constant scales, the slot call, the `f1` scale store and
 /// the `+0x238` link are literal; the chain slot roles are inferred.
-pub unsafe fn fn_80a0f8b0(this: usize) {
+pub unsafe fn wiggler_big_call_segment_vslot0c_and_800b6a70_80a0f8b0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     // observed: five stack floats; the loop indexes past them when the chain is
     // longer, exactly as the original does.
@@ -1211,7 +1211,7 @@ pub unsafe fn da_en_big_hanachan_execute(this: usize) -> u32 {
 /// # Confidence
 /// high - the six push registers, the three binder calls and the holder finish
 /// are literal.
-pub unsafe fn fn_80a0f5a0(this: usize) {
+pub unsafe fn wiggler_big_init_heap_and_segments_80a0f5a0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     call6(
         M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT,
@@ -1316,7 +1316,7 @@ pub unsafe fn da_en_big_hanachan_create_80a0f490(this: usize) -> u32 {
 /// medium - the loop, the `xori 1` lane select, the field offsets and both
 /// animation calls are literal in the export; the record layout is `//
 /// inferred:` from the stride and the three writes.
-pub unsafe fn fn_80a10220(this: usize) {
+pub unsafe fn wiggler_big_sample_trail_ring_80a10220(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1417,7 +1417,7 @@ pub unsafe fn fn_80a10220(this: usize) {
 /// medium - every instruction is decoded; the `0x80B6EF08` side table is BSS
 /// state filled elsewhere, the `0x8042C5C8` angle is a runtime word, and the
 /// `0x8008C200`/`0x8016A5E0` sub-object layouts are only shaped by this stream.
-pub unsafe fn fn_80a0f610(this: usize) {
+pub unsafe fn wiggler_big_build_segments_80a0f610(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     // observed: `lbz r0,0x348(r3)` / `rlwinm r0,r0,1,0,30` /
@@ -1463,7 +1463,7 @@ pub unsafe fn fn_80a0f610(this: usize) {
             DHanaBodyBase::at(object).set_unk_234(ro_f32(F_0));
             DHanaBodyBase::at(object).set_next(0);
             // observed: `lfs f1,-14904(r19)` is a **single**; the sibling
-            // fn_80a707e0 loads a double at the same call.
+            // wiggler_build_extra_segments_80a707e0 loads a double at the same call.
             let _ = w155_call_fuuu(
                 D_HANA_BODY_BASE_SET_POS_ANGLE,
                 read_f32(PTR_8042C5C8),

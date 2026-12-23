@@ -90,7 +90,7 @@ pub unsafe fn da_en_super_big_pile_right_c_class_init() -> usize {
 /// Entry of the `0x6A8` actor: heading `0x4000`, two installed records, the
 /// `+0x630` parameter block and a `1.0` animation phase.
 ///
-/// Counterpart of [`fn_80b08810`]: the same two `0x8008C3E0`/`0x8008C330`
+/// Counterpart of [`super_big_pile_left_init_80b08810`]: the same two `0x8008C3E0`/`0x8008C330`
 /// installer pairs, but seeded from `0x80B31C70`/`0x80B31C94` and with the
 /// four floats `16.0`, `-16.0`, `1.0`, `-1.0`.
 ///
@@ -112,7 +112,7 @@ pub unsafe fn da_en_super_big_pile_right_c_class_init() -> usize {
 /// # Confidence
 /// high - the two installer pairs, the four stores and the phase reset are
 /// literal.
-pub unsafe fn fn_80b09690(this: usize) {
+pub unsafe fn super_big_pile_right_init_80b09690(this: usize) {
     let right = DaEnSuperBigPileRight::at(this);
     right.set_unk_104(0x4000);
     call3(
@@ -145,7 +145,7 @@ pub unsafe fn fn_80b09690(this: usize) {
 /// Sound request `0x2E9` at a random image-plane position at the actor height.
 ///
 /// The angle comes from the actor's virtual `+0x2B0` slot and is truncated to a
-/// signed halfword before the call. Same wrapper as [`fn_80b08950`].
+/// signed halfword before the call. Same wrapper as [`super_big_pile_left_play_sound_2e9_80b08950`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b097d0` at `0x80B097D0` (148 bytes)
@@ -164,7 +164,7 @@ pub unsafe fn fn_80b09690(this: usize) {
 /// # Confidence
 /// medium - the position, the sound id and the truncation are literal; the
 /// virtual `+0x2B0` return type is inferred from its `f32` use.
-pub unsafe fn fn_80b097d0(this: usize) {
+pub unsafe fn super_big_pile_right_play_sound_2e9_80b097d0(this: usize) {
     let right = DaEnSuperBigPileRight::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     point[0] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X).to_bits();
@@ -189,7 +189,7 @@ pub unsafe fn fn_80b097d0(this: usize) {
 }
 
 /// Sound request `0x2EA` at the same random position, carrying the actor's
-/// first word as the owner. Same wrapper as [`fn_80b089f0`].
+/// first word as the owner. Same wrapper as [`super_big_pile_left_play_sound_2ea_80b089f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b09870` at `0x80B09870` (164 bytes)
@@ -208,7 +208,7 @@ pub unsafe fn fn_80b097d0(this: usize) {
 /// # Confidence
 /// medium - every argument is literal; the role of the actor's first word is
 /// not established.
-pub unsafe fn fn_80b09870(this: usize) {
+pub unsafe fn super_big_pile_right_play_sound_2ea_80b09870(this: usize) {
     let right = DaEnSuperBigPileRight::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     point[0] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X).to_bits();
@@ -250,8 +250,8 @@ pub unsafe fn fn_80b09870(this: usize) {
 /// The class vtable and the sound manager must be valid.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80b09870`]; only the sound id differs.
-pub unsafe fn fn_80b099c0(this: usize) {
+/// medium - identical to [`super_big_pile_right_play_sound_2ea_80b09870`]; only the sound id differs.
+pub unsafe fn super_big_pile_right_play_sound_2ec_80b099c0(this: usize) {
     let right = DaEnSuperBigPileRight::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     point[0] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X).to_bits();
@@ -300,7 +300,7 @@ pub unsafe fn fn_80b099c0(this: usize) {
 ///
 /// # Confidence
 /// high - the five release calls and the guard are literal.
-pub unsafe fn fn_80b09dd0(this: usize, mode: i32) -> usize {
+pub unsafe fn super_big_pile_right_destruct_80b09dd0(this: usize, mode: i32) -> usize {
     let right = DaEnSuperBigPileRight::at(this);
     if this != 0 {
         call2(D_CC_DT, right.controller_addr(), 0xFFFF_FFFF);

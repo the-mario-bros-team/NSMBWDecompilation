@@ -106,7 +106,7 @@ pub unsafe fn fn_80742800(owner: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80742920(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80742920(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -134,7 +134,7 @@ pub unsafe fn fn_80742920(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80742950(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80742950(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -256,7 +256,7 @@ pub unsafe fn build_variant_mask_80742340(actor: usize) -> u32 {
 /// # Confidence
 /// high - both type literals, the six arguments and the guarded store are
 /// literal.
-pub unsafe fn spawn_player_effect_807423e0(actor: usize, position: usize, flags: u32, variant: i32, slot: usize) {
+pub unsafe fn spawn_team_child_actor_807423e0(actor: usize, position: usize, flags: u32, variant: i32, slot: usize) {
     let kind = if variant == 0 { 0x9F } else { 0xA1 };
     let spawned = abi_call6!(
         0x8006_4680,
@@ -332,7 +332,7 @@ pub unsafe fn fn_807422d0(this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Four [`spawn_player_effect_807423e0`] spawns, each preceded by [`lookup_variant_word_807422f0`] (spawn table
+/// Four [`spawn_team_child_actor_807423e0`] spawns, each preceded by [`lookup_variant_word_807422f0`] (spawn table
 /// word) and, on the first/only iteration count, [`fn_807422d0`] (table row) and
 /// [`build_variant_mask_80742340`] (presence mask).
 ///
@@ -347,7 +347,7 @@ pub unsafe fn fn_807422d0(this: usize) -> u32 {
 /// and the variant is `mask & (1 << slot)`. `observed:` the two argument
 /// registers come from the save-stub caller, and Ghidra's 64-bit return model
 /// swaps them (`iVar1` is `r3`, `(int)uVar12` is `r4`).
-pub unsafe fn spawn_marker_actors_80742470(this: usize, mode: u32) {
+pub unsafe fn spawn_team_child_actors_80742470(this: usize, mode: u32) {
     let index = fn_807422d0(this) as usize;
     let mask = crate::platform::in_frame(crate::platform::rel(0x8074_2340u32), || build_variant_mask_80742340(this));
     let base = crate::platform::rel(0x807C_E100) + index * 0x10;
@@ -383,7 +383,7 @@ pub unsafe fn spawn_marker_actors_80742470(this: usize, mode: u32) {
         let variant = ((mask & (1u32 << slot)) & 0xFF) as i32;
 
         let position_ptr = position.as_mut_ptr() as usize;
-        crate::platform::in_frame(crate::platform::rel(0x8074_23E0u32), || spawn_player_effect_807423e0(
+        crate::platform::in_frame(crate::platform::rel(0x8074_23E0u32), || spawn_team_child_actor_807423e0(
             this,
             position_ptr,
             flags,

@@ -372,14 +372,14 @@ pub unsafe fn run_door_state_machine_80784f00(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_F908)),
                 (actor + 0x1B4) as u32,
             );
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || spawn_actor_at_koopa_node_80785580(actor));
         } else if mode == 6 {
             if abi_call1!(0x800F_D880, actor) == 0 {
                 toride.set_unk_2c4((7) as i32);
             } else {
                 toride.set_unk_2c4((6) as i32);
             }
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || spawn_actor_at_koopa_node_80785580(actor));
         } else if mode == 5 || mode == 7 {
             abi_call2!(0x8016_5780, actor + 0x294, 1);
             call_f32_u32x3(
@@ -395,7 +395,7 @@ pub unsafe fn run_door_state_machine_80784f00(actor: usize) {
                 (actor + 0x1B4) as u32,
             );
             toride.set_unk_2c4((5) as i32);
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || spawn_actor_at_koopa_node_80785580(actor));
         } else if (mode == 0 || mode == 8) && abi_call1!(0x800F_D880, actor) == 0 {
             toride.set_unk_2c0(1);
             abi_call2!(0x8016_5780, actor + 0x294, 1);
@@ -411,7 +411,7 @@ pub unsafe fn run_door_state_machine_80784f00(actor: usize) {
                 toride.unk_1dc() - platform::read_f32(crate::platform::rel(0x807C_F90C)),
                 (actor + 0x1B4) as u32,
             );
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || spawn_actor_at_koopa_node_80785580(actor));
         }
     }
     let state = toride.unk_2c4();
@@ -471,7 +471,7 @@ pub unsafe fn set_unk_2bc_80785120(actor: usize) {
 /// # Confidence
 /// medium - the one-shot flag, the `Koopa` string and the animation id are
 /// literal; the pane-lookup calls are identified by argument shape.
-pub unsafe fn play_door_open_animation_80785580(actor: usize) {
+pub unsafe fn spawn_actor_at_koopa_node_80785580(actor: usize) {
     let toride = DaWmToride::at(actor);
     let fbase = FBase::at(actor);
     if toride.unk_2d4() == 0 {
@@ -512,7 +512,7 @@ pub unsafe fn play_door_open_animation_80785580(actor: usize) {
 ///
 /// # Confidence
 /// high - the factory id, the size class and the forwarding call are literal.
-pub unsafe fn spawn_toride_door_80785600(value: u32) {
+pub unsafe fn start_found_door_actor_80785600(value: u32) {
     let door = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x280, 0);
     platform::in_frame(crate::platform::rel(0x8078_5640u32), || {
         start_spawned_door_80785640(door as usize, value);

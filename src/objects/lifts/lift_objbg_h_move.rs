@@ -218,7 +218,7 @@ pub unsafe fn destroy_objbg_h_move_part_806cd190(part: usize, mode: i32) -> usiz
 ///
 /// # Confidence
 /// high - the null gate, the two calls and the comma expression are explicit.
-pub unsafe fn destroy_remo_lift_up_806cdce0(object: usize, mode: i32) -> usize {
+pub unsafe fn destroy_state_id_806cdce0(object: usize, mode: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if mode > 0 {
@@ -252,7 +252,7 @@ pub unsafe fn destroy_remo_lift_up_806cdce0(object: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806cde00(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806cde00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -280,7 +280,7 @@ pub unsafe fn fn_806cde00(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806cde30(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -309,7 +309,7 @@ pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the probe inputs and the nonzero normalisation are explicit.
-pub unsafe fn test_objbg_h_move_probe_806cd760(actor: usize) -> u32 {
+pub unsafe fn check_lift_screen_cull_806cd760(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x() + DaLiftObjbgHMove::at(actor).unk_9b10(),
         DBaseActor::at(actor).pos().y(),

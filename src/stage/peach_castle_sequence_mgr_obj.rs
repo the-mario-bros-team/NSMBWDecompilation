@@ -227,7 +227,7 @@ pub unsafe fn peach_castle_sequence_mgr_obj_destructor_a(this: usize, count: u32
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_80720920(this: usize) -> u32 {
+pub unsafe fn call_member_70_slot_10_80720920(this: usize) -> u32 {
     vmethod0(this + DaPeachCastleSequenceMgrObj::OFFSET_UNK_70, 0x10);
     1
 }
@@ -421,7 +421,7 @@ pub unsafe fn da_peach_castle_sequence_mgr_obj_c_class_init() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80720d90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80720d90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -474,6 +474,6 @@ pub unsafe fn fn_80720d90(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80720dc0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80720dc0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -288,7 +288,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct_8074b250(state: u
 /// `+0x4 & 0xF == 1` guard are literal. The twin `fn_8074b770` uses the same
 /// rectangle shape. The dead `lfs`/`stfs` spill block at `0x8074A524..0x8074A55C`
 /// (globals `0x80429E00+0x38..0x44`) is compiler residue and is omitted.
-pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
+pub unsafe fn waki_koopa_fire_point_in_trigger_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
     let kfire = DaWakiKoopaFire::at(this);
     // observed: the query is issued before the guard, with `r3 = this`.
     let players = call0_ret(0x8005_FEF0);

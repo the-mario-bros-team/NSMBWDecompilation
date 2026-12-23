@@ -15,11 +15,11 @@ const STATE_TURN: usize = 0x80B7_5C30;
 const STATE_UPMET_TURN: usize = 0x80B7_5C70;
 /// daEnMet_c vtable installed by the constructor da_en_met_c_class_init.
 const MET_VTABLE: usize = 0x80B5_92A8;
-/// Word holding the model node name used when binding g3d/met.brres (fn_80ac4b50 doc).
+/// Word holding the model node name used when binding g3d/met.brres (buzzy_beetle_bind_met_model_and_clip_80ac4b50 doc).
 const MODEL_NAME: usize = 0x80B5_926C;
-/// Archive path g3d/met.brres opened by the model binder fn_80ac4b50.
+/// Archive path g3d/met.brres opened by the model binder buzzy_beetle_bind_met_model_and_clip_80ac4b50.
 const BRRES_PATH: usize = 0x80B5_9270;
-/// Clip name looked up in met.brres and bound to the clip holder (fn_80ac4b50).
+/// Clip name looked up in met.brres and bound to the clip holder (buzzy_beetle_bind_met_model_and_clip_80ac4b50).
 const CLIP_NAME: usize = 0x80B5_928C;
 /// u16 angle.y written for each facing side (index = side).
 const ANGLE_Y_BY_SIDE: usize = 0x80B3_03DC;
@@ -146,7 +146,7 @@ pub unsafe fn da_en_met_initialize_state_walk(this: usize) {
 
 /// Per-frame step of the `met` actor: tracks the contact bit, keeps the
 /// `+0x44C` counter advancing while airborne, and re-enters `0x80B75C30` on
-/// input or when [`fn_80ac5220`] reports ground.
+/// input or when [`buzzy_beetle_water_check_ahead_is_3_80ac5220`] reports ground.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac57e0` at `0x80AC57E0` (380 bytes)
@@ -210,7 +210,7 @@ pub unsafe fn da_en_met_execute_state_walk(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 || platform::in_frame(crate::platform::rel(0x80AC_5220u32), || fn_80ac5220(this)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 || platform::in_frame(crate::platform::rel(0x80AC_5220u32), || buzzy_beetle_water_check_ahead_is_3_80ac5220(this)) != 0 {
         switch_state(this, crate::platform::rel(STATE_TURN));
     }
 }
@@ -268,7 +268,7 @@ pub unsafe fn da_en_met_initialize_state_upmet_walk(this: usize) {
 }
 
 /// Approach step: keeps `+0x874` in step with the player mask and either starts
-/// the knock-away ([`fn_80ac4c40`]) or returns to `0x80B75C70`.
+/// the knock-away ([`buzzy_beetle_enter_state_80353a64_from_other_80ac4c40`]) or returns to `0x80B75C70`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac5a30` at `0x80AC5A30` (348 bytes)
@@ -280,7 +280,7 @@ pub unsafe fn da_en_met_initialize_state_upmet_walk(this: usize) {
 ///
 /// # Side effects
 /// Releases the `+0x7FC` holder, runs the frame helpers, writes `+0x874`,
-/// `+0xEC`, the position block `+0xAC..+0xB4`, and may call [`fn_80ac4c40`] or
+/// `+0xEC`, the position block `+0xAC..+0xB4`, and may call [`buzzy_beetle_enter_state_80353a64_from_other_80ac4c40`] or
 /// switch to `0x80B75C70`.
 ///
 /// # Safety
@@ -305,7 +305,7 @@ pub unsafe fn da_en_met_execute_state_upmet_walk(this: usize) {
     if (mask & 0x3C00_0000) == 0 {
         if met.unk_874() == 0 {
             if other != 0 {
-                platform::in_frame(crate::platform::rel(0x80AC_4C40u32), || fn_80ac4c40(this, other));
+                platform::in_frame(crate::platform::rel(0x80AC_4C40u32), || buzzy_beetle_enter_state_80353a64_from_other_80ac4c40(this, other));
             }
         } else {
             met.set_unk_874(0);
@@ -320,7 +320,7 @@ pub unsafe fn da_en_met_execute_state_upmet_walk(this: usize) {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
         if (mask & (0x15u32 << side)) == 0 {
             if other != 0 && probe[0].abs() < read_f32(crate::platform::rel(FLOAT_80B3043C)) {
-                platform::in_frame(crate::platform::rel(0x80AC_4C40u32), || fn_80ac4c40(this, other));
+                platform::in_frame(crate::platform::rel(0x80AC_4C40u32), || buzzy_beetle_enter_state_80353a64_from_other_80ac4c40(this, other));
             }
         } else {
             switch_state(this, crate::platform::rel(STATE_UPMET_TURN));
@@ -505,7 +505,7 @@ pub unsafe fn da_en_met_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80ac6ba0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn buzzy_beetle_release_state_descriptor_80ac6ba0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -515,7 +515,7 @@ pub unsafe fn fn_80ac6ba0(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80ac6ba0`].
+/// Second, byte-identical copy of [`buzzy_beetle_release_state_descriptor_80ac6ba0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac6c00` at `0x80AC6C00` (92 bytes)
@@ -530,13 +530,13 @@ pub unsafe fn fn_80ac6ba0(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same as [`fn_80ac6ba0`].
+/// Same as [`buzzy_beetle_release_state_descriptor_80ac6ba0`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object when it is non-null.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80ac6ba0`].
+/// high - the instruction sequence is identical to [`buzzy_beetle_release_state_descriptor_80ac6ba0`].
 pub unsafe fn s_f_state_virtual_id_da_en_met_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
@@ -794,7 +794,7 @@ pub unsafe fn s_f_state_id_da_en_met_finalize_state(param_1: u32, param_2: u32) 
 /// # Confidence
 /// high - the archive path, the node name, every holder offset and all six call
 /// shapes are literal.
-pub unsafe fn fn_80ac4b50(this: usize) {
+pub unsafe fn buzzy_beetle_bind_met_model_and_clip_80ac4b50(this: usize) {
     let met = DaEnMet::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -866,7 +866,7 @@ pub unsafe fn fn_80ac4b50(this: usize) {
 /// # Confidence
 /// medium - every store and constant is literal; the roles of `+0x7C4` and the
 /// four `0xFFF3FFFF` masks are inferred from their use in the sibling steps.
-pub unsafe fn fn_80ac4c40(this: usize, other: usize) {
+pub unsafe fn buzzy_beetle_enter_state_80353a64_from_other_80ac4c40(this: usize, other: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let met = DaEnMet::at(this);
@@ -952,8 +952,8 @@ pub unsafe fn fn_80ac4c40(this: usize, other: usize) {
 /// # Confidence
 /// medium - the argument slits and every table read are literal; the inverted
 /// region test is taken from the `-uVar | uVar` idiom and the `+0x7C4` role is
-/// inferred from [`fn_80ac4c40`].
-pub unsafe fn fn_80ac4ee0(this: usize, other: usize) -> u32 {
+/// inferred from [`buzzy_beetle_enter_state_80353a64_from_other_80ac4c40`].
+pub unsafe fn buzzy_beetle_contact_flip_direction_by_other_side_80ac4ee0(this: usize, other: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let met = DaEnMet::at(this);
@@ -1025,8 +1025,8 @@ pub unsafe fn fn_80ac4ee0(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the probe call and the side table are literal; the status value
-/// `3` is the module-wide "ground hit" code used by [`fn_80a6cab0`].
-pub unsafe fn fn_80ac5220(this: usize) -> u32 {
+/// `3` is the module-wide "ground hit" code used by [`gura_rock_check_water_and_latch_80a6cab0`].
+pub unsafe fn buzzy_beetle_water_check_ahead_is_3_80ac5220(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let side = act.facing() as usize;
@@ -1071,7 +1071,7 @@ pub unsafe fn fn_80ac5220(this: usize) -> u32 {
 /// # Confidence
 /// medium - the table seed, the record copy and both calls are literal; the
 /// field roles inside the block are inferred from their position.
-pub unsafe fn fn_80ac53e0(this: usize) -> u32 {
+pub unsafe fn buzzy_beetle_create_ice_from_record_80ac53e0(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let met = DaEnMet::at(this);
     if platform::read_u8(crate::platform::rel(DATA_80B75DA0)) == 0 {

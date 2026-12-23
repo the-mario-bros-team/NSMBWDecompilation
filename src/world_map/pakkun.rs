@@ -241,7 +241,7 @@ pub unsafe fn da_wm_pakkun_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - all three tables, masks and flags are literal.
-pub unsafe fn bind_walk_model_table_80793470(this: usize) {
+pub unsafe fn init_piranha_by_kind_80793470(this: usize) {
     let fbase = FBase::at(this);
     match fbase.params() & 0xF {
         0 => {
@@ -338,7 +338,7 @@ pub unsafe fn reset_walk_anim_counters_80793630(this: usize) {
 /// # Confidence
 /// medium - the load is literal; Ghidra prints the result as `double` because
 /// the type is unknown, but the consumer at `0x807939E0` passes it as `f32`.
-pub unsafe fn fn_807939d0() -> f32 {
+pub unsafe fn get_global_807d000c_807939d0() -> f32 {
     platform::read_f32(crate::platform::rel(0x807D_000C))
 }
 
@@ -398,7 +398,7 @@ pub unsafe fn rebuild_animation_objects_807939e0(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the `0x8023A0B0` clip source at
 /// `+0x864` is inferred from the neighbouring loader bodies.
-pub unsafe fn copy_finished_anim_to_follow_slot_80793a60(this: usize) -> bool {
+pub unsafe fn start_follow_animation_when_finished_80793a60(this: usize) -> bool {
     let pakkun = DaWmPakkun::at(this);
     let finished = abi_call1!(FANM_IS_STOP, this + 0x784);
     if finished != 0 {

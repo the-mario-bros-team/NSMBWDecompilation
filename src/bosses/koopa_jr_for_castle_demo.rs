@@ -24,7 +24,7 @@ use crate::game::bases::*;
 /// Always `1` (the state handler's "continue" result).
 ///
 /// # Side effects
-/// Refreshes interface virtual `+0x10` and calls [`copy_player_matrix_806bca10`] when `+0xC3C`
+/// Refreshes interface virtual `+0x10` and calls [`copy_ship_jr_bone_matrix_806bca10`] when `+0xC3C`
 /// is nonzero.
 ///
 /// # Safety
@@ -32,10 +32,10 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the virtual slot, latch and helper call are explicit.
-pub unsafe fn advance_jump_actor_806bc7e0(actor: usize) -> u32 {
+pub unsafe fn execute_state_and_copy_matrix_806bc7e0(actor: usize) -> u32 {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_394, 0x10);
     if DaKoopaJrForCastleDemo::at(actor).unk_c3c() != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_CA10u32), || copy_player_matrix_806bca10(actor));
+        platform::in_frame(crate::platform::rel(0x806B_CA10u32), || copy_ship_jr_bone_matrix_806bca10(actor));
     }
     1
 }
@@ -64,7 +64,7 @@ pub unsafe fn advance_jump_actor_806bc7e0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the twelve-word copy, helper call and null gate are explicit.
 /// `0x806BFE60` is called with the player because Ghidra dropped that argument.
-pub unsafe fn copy_player_matrix_806bca10(actor: usize) {
+pub unsafe fn copy_ship_jr_bone_matrix_806bca10(actor: usize) {
     let player = abi_call2!(0x8016_2D50, 0x1B, 0);
     if player != 0 {
         // observed: the C calls 0x806BFE60 with no visible argument; the
@@ -1321,7 +1321,7 @@ pub unsafe fn destroy_object_806be7e0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806bead0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806bead0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1374,6 +1374,6 @@ pub unsafe fn fn_806bead0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806beb00(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806beb00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

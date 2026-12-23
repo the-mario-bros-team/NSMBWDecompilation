@@ -96,7 +96,7 @@ pub unsafe fn load_door_model_80677870(actor: usize) {
 /// medium - every store and both calls are literal; the two `0x8008Cxxx`
 /// helpers are `// inferred:` to be the track binder and its start because they
 /// always appear as a pair around `+0x148`.
-pub unsafe fn reset_door_state_80677970(actor: usize) -> u32 {
+pub unsafe fn create_dummy_door_80677970(actor: usize) -> u32 {
     // observed: the four constants decode to 0.0, 24.0, 32.0 and 48.0.
     DBaseActor::at(actor).scale().set_x(1.0);
     DBaseActor::at(actor).scale().set_y(1.0);

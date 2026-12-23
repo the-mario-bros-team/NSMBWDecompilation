@@ -105,7 +105,7 @@ pub unsafe fn da_jr_clown_for_player_destruct(this: usize, free: i32) -> usize {
 /// Copies the position to `+0x750`, sets the three facing words to `1.0`,
 /// publishes the radius through the `+0x314` virtual into `0x807F2764` and
 /// `0x807F2768`, rebuilds the animation state at `+0x148`, registers
-/// [`handle_step_damage_event_806a2ca0`] as the `0x8007FB80` frame callback over `+0xD78`, fills the
+/// [`handle_player_contact_806a2ca0`] as the `0x8007FB80` frame callback over `+0xD78`, fills the
 /// fixed-point motion record `+0xD54..+0xD74` (with `0x8006D090`), clears the
 /// `+0xE8C..+0xEA8` flags, dispatches the `+0x330` virtual and points `+0x200`
 /// at the actor's own position.
@@ -117,7 +117,7 @@ pub unsafe fn da_jr_clown_for_player_destruct(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every store and call is literal; `0x800A3430` is printed with no
 /// arguments, so whether it receives `this` is `// unknown:`.
-pub unsafe fn start_rider_actor_806a3100(this: usize) -> u32 {
+pub unsafe fn init_player_clown_car_806a3100(this: usize) -> u32 {
     // unknown: 0x800A3430 takes no visible arguments in the export; it is a
     // base-class start-up hook and may read `this` from r3.
     platform::call1(0x800A_3430, this as u32);
@@ -283,7 +283,7 @@ pub unsafe fn da_jr_clown_for_player_post_execute(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the table read, both stores and the state descriptor are literal.
-pub unsafe fn copy_rider_radius_heading_806a3570(this: usize, slot: u32) {
+pub unsafe fn set_angle_and_speed_by_direction_806a3570(this: usize, slot: u32) {
     let switch = actor_method(this, 0xD4);
     abi_call2!(switch, this, 0x8035_7E9C);
 
@@ -573,7 +573,7 @@ pub unsafe fn rebuild_mounted_orientation_806a3a50(this: usize) {
 /// # Confidence
 /// high - the two-sided test, the `224.0` band, the `-0.5` speed and all three
 /// virtual calls are literal.
-pub unsafe fn clamp_rider_to_start_806a3be0(this: usize) {
+pub unsafe fn clamp_x_to_center_range_806a3be0(this: usize) {
     let radius = platform::read_f32(crate::platform::rel(0x807C_A3E0)); // 224.0f
     let high = DaJrClownForPlayer::at(this).center_x() + radius;
     let low = DaJrClownForPlayer::at(this).center_x() - radius;
@@ -617,7 +617,7 @@ pub unsafe fn clamp_rider_to_start_806a3be0(this: usize) {
 /// # Confidence
 /// high - the null guard, the mixed float/int argument list and the animation
 /// call are literal.
-pub unsafe fn stop_rider_animation_806a3cd0(this: usize) {
+pub unsafe fn push_rider_down_806a3cd0(this: usize) {
     let rider = DaJrClownForPlayer::at(this).rider() as usize;
     if rider == 0 {
         return;
@@ -648,7 +648,7 @@ pub unsafe fn stop_rider_animation_806a3cd0(this: usize) {
 ///
 /// # Confidence
 /// high - the four guard terms and the `0x5B` threshold are literal.
-pub unsafe fn check_rider_knockable_806a3d60(this: usize) -> u32 {
+pub unsafe fn check_rider_and_timer_ready_806a3d60(this: usize) -> u32 {
     if DaJrClownForPlayer::at(this).rider() == 0
         || actor_method0(this, 0x2D4) != 0
         || DaJrClownForPlayer::at(this).unk_e95() == 0
@@ -926,7 +926,7 @@ pub unsafe fn advance_mounted_state_806a4410(this: usize) {
 /// # Confidence
 /// medium - both state transitions and the two float writes are literal; the
 /// dropped `this` register of the two virtuals is restored from the call site.
-pub unsafe fn release_mounted_grip_806a44a0(this: usize) {
+pub unsafe fn cycle_rider_motion_ids_806a44a0(this: usize) {
     let rider = DaJrClownForPlayer::at(this).rider() as usize;
     let holder = platform::read_u32(rider + 0xDE8) as usize;
     let target = platform::read_u32(holder + 4) as usize;
@@ -1324,7 +1324,7 @@ pub unsafe fn da_jr_clown_for_player_c_class_init() -> usize {
 /// # Confidence
 /// medium - every guard, tag and dispatch is literal; the meanings of the
 /// `0x80056CF0` tag query and of the `+0x2D4` mode test are `// inferred:`.
-pub unsafe fn handle_step_damage_event_806a2ca0(this: usize, other: usize) {
+pub unsafe fn handle_player_contact_806a2ca0(this: usize, other: usize) {
     if DActor::at(other).kind() != 1 {
         return;
     }
@@ -1393,7 +1393,7 @@ pub unsafe fn handle_step_damage_event_806a2ca0(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the sample copy, the sound id and the call are literal.
-pub unsafe fn play_rider_roar_806a5810(this: usize) {
+pub unsafe fn play_sound_5b5_806a5810(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call4!(
@@ -1638,7 +1638,7 @@ pub unsafe fn return_data_80357ddc_806a5df0() -> u32 {
 /// `this` must be null or a live object of the matching class.
 ///
 /// # Confidence
-/// high - byte-identical to `destroy_ice_lump_806944c0`; both well-known call targets and the
+/// high - byte-identical to `destroy_state_id_806944c0`; both well-known call targets and the
 /// null guard are literal.
 pub unsafe fn delete_destructor_806a5d10(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -2007,7 +2007,7 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a6080(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806a6080(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2060,6 +2060,6 @@ pub unsafe fn fn_806a6080(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a60b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806a60b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

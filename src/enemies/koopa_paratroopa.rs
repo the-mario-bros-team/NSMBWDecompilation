@@ -645,7 +645,7 @@ pub unsafe fn da_en_pata_draw_80ae19b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two dispatches are the whole function.
-pub unsafe fn fn_80ae1a00(this: usize) {
+pub unsafe fn forward_to_invoke_slot_80ae1a00(this: usize) {
     let pata = DaEnPata::at(this);
     invoke_slot(pata.wing_anm_addr() as usize, 0x10);
     invoke_slot(pata.wing_model_addr() as usize, 0x10);

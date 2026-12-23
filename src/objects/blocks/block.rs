@@ -38,7 +38,7 @@ use crate::game::layouts::{DaEnBlockBase};
 ///
 /// # Confidence
 /// high - the mask, the shift and the three position words are literal.
-pub unsafe fn send_player_message_80a1cb70(this: usize, slot: i32) -> u32 {
+pub unsafe fn spawn_player_block_actor_80a1cb70(this: usize, slot: i32) -> u32 {
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
@@ -148,7 +148,7 @@ pub unsafe fn spawn_brick_impact_80a1cbd0(this: usize) {
 /// # Confidence
 /// high - the counter, the flag packing, the position words and the two calls
 /// are literal.
-pub unsafe fn drain_hit_counter_80a1cce0(this: usize) {
+pub unsafe fn spawn_pending_block_actor_80a1cce0(this: usize) {
     let count = DaEnBlock::at(this).pending_messages();
     if count != 0 {
         // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
@@ -192,7 +192,7 @@ pub unsafe fn drain_hit_counter_80a1cce0(this: usize) {
 ///
 /// # Confidence
 /// high - the five guard terms, the call and the latch are literal.
-pub unsafe fn enter_grabbed_handler_80a1cd70(this: usize) {
+pub unsafe fn create_block_items_once_80a1cd70(this: usize) {
     if DaEnBlock::at(this).state() as u32 == 2
         && DaEnBlock::at(this).pending_messages() == 0
         && DaEnBlock::at(this).handler_latch() == 0
@@ -226,7 +226,7 @@ pub unsafe fn enter_grabbed_handler_80a1cd70(this: usize) {
 /// # Confidence
 /// medium - the table, the clamp and the call are literal; the meaning of the
 /// `0xB0` message id is not established.
-pub unsafe fn send_variant_message_80a1cdf0(this: usize) {
+pub unsafe fn spawn_variant_actor_80a1cdf0(this: usize) {
     let raw = DaEnBlock::at(this).variant_index().wrapping_sub(2);
     let index = if (raw as i8) < 0 { 1 } else { raw as u32 };
     // observed: `r1 + 0x14`, whose address 0x80064610 keeps in `0x80429D98`.
@@ -297,7 +297,7 @@ pub unsafe fn create_sub_item(this: usize) {
 ///
 /// # Confidence
 /// high - the table read, the shift and the constant `10` are literal.
-pub unsafe fn send_side_message_80a1cf30(this: usize) {
+pub unsafe fn spawn_side_actor_80a1cf30(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -369,7 +369,7 @@ pub unsafe fn check_variant_state_80a1cfb0(this: usize) -> u32 {
 /// medium - the selector, the two state promotions and the masked position are
 /// literal; the meaning of the `0x80B2B690` ids is inferred from their use as
 /// the message argument.
-pub unsafe fn send_stage_message_80a1cfe0(this: usize) {
+pub unsafe fn set_block_tile_80a1cfe0(this: usize) {
     let mut selector = DaEnBlock::at(this).variant();
     if selector == 1 {
         if DaEnBlock::at(this).state() as u32 == 0xF {
@@ -548,7 +548,7 @@ pub unsafe fn dispatch_block_state_80a1d130(this: usize) {
 /// # Confidence
 /// medium - the export prints `FUN_80a1cfe0()` without an argument; `r3` still
 /// holds `this`, which is what the callee reads.
-pub unsafe fn fn_80a1d330(this: usize) {
+pub unsafe fn forward_to_dispatch_block_state_80a1d330(this: usize) {
     // inferred: the export drops the argument of FUN_80a1cfe0; r3 holds `this`.
     call1(crate::platform::rel(EN116_FN_80A1CFE0), this as u32);
     crate::platform::in_frame(crate::platform::rel(0x80A1_D130u32), || dispatch_block_state_80a1d130(this));
@@ -573,7 +573,7 @@ pub unsafe fn fn_80a1d330(this: usize) {
 /// # Confidence
 /// medium - the export prints `FUN_80a1cfe0()` without an argument; `r3` still
 /// holds `this`, which is what the callee reads.
-pub unsafe fn fn_80a1d4f0(this: usize) {
+pub unsafe fn forward_to_f_base_delete_request_80a1d4f0(this: usize) {
     // inferred: the export drops the argument of FUN_80a1cfe0; r3 holds `this`.
     call1(crate::platform::rel(EN116_FN_80A1CFE0), this as u32);
     call1(FN_80162510, this as u32);
@@ -631,7 +631,7 @@ pub unsafe fn initialize_state_egg_move(this: usize) {
 ///
 /// # Side effects
 /// Writes `+0x81A`, `+0x814`, `+0x81E`, may call [`create_sub_item`] or
-/// [`send_side_message_80a1cf30`], and always calls `0x80A1D530`.
+/// [`spawn_side_actor_80a1cf30`], and always calls `0x80A1D530`.
 ///
 /// # Safety
 /// `this` must be live.
@@ -651,7 +651,7 @@ pub unsafe fn execute_state_egg_move(this: usize) {
             if DaEnBlock::at(this).state() as u32 == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x80A1_CEA0u32), || create_sub_item(this));
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x80A1_CF30u32), || send_side_message_80a1cf30(this));
+                crate::platform::in_frame(crate::platform::rel(0x80A1_CF30u32), || spawn_side_actor_80a1cf30(this));
             }
         }
         if DaEnBlock::at(this).swing_angle() as i32 > 0x17FF {
@@ -914,7 +914,7 @@ pub unsafe fn alloc_black_pakkun_actor() -> usize {
 ///
 /// # Confidence
 /// high - the whole body is one indexed load.
-pub unsafe fn fn_80a1c790(index: usize) -> u8 {
+pub unsafe fn get_en116_dat_80a1c790(index: usize) -> u8 {
     platform::read_u8(crate::platform::rel(EN116_DAT_80B2B5E0) + index)
 }
 
@@ -962,7 +962,7 @@ pub unsafe fn bounce_block_on_hit_80a1c7a0(this: usize) -> u32 {
             }
         }
         // observed: 0x80A1CB70 takes the 16-bit sign-extended player slot.
-        if crate::platform::in_frame(crate::platform::rel(0x80A1_CB70u32), || send_player_message_80a1cb70(this, player as i8 as i32)) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x80A1_CB70u32), || spawn_player_block_actor_80a1cb70(this, player as i8 as i32)) == 0 {
             let colour = call1(EN116_FN_80069530, player as i8 as i32 as u32);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
@@ -1044,7 +1044,7 @@ pub unsafe fn fn_80a1d950(this: u32, count: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a1da70(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a1da70(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -1069,6 +1069,6 @@ pub unsafe fn fn_80a1da70(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a1daa0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a1daa0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

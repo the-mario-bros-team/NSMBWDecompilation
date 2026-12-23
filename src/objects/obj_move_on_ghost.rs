@@ -110,7 +110,7 @@ pub unsafe fn destroy_ghost_sub_object_80717c80(this: usize, free: i32) -> usize
 /// high - all four calls, the slot `0x10` at the `+0x394` vtable (loaded as a
 /// raw slot, not through `vmethod*`, because the vtable is not at offset 0)
 /// and the three `lfs`/`stfs` pairs are explicit.
-pub unsafe fn snapshot_ghost_position_80717ef0(this: usize) -> u32 {
+pub unsafe fn update_move_on_ghost_80717ef0(this: usize) -> u32 {
     if abi_call2!(0x8006_4F50, this, 0) == 0 {
         let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call1!(ActUnk80717ae0Interface::at(interface).unk_10() as usize, this + DActorState::OFFSET_STATE_MGR);

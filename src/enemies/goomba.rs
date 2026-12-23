@@ -93,7 +93,7 @@ const WORD_8032989C: usize = 0x8032_989C;
 ///
 /// # Side effects
 /// Adds `0x800` (45 degrees) to `+0x100`, runs `0x8006CDE0` and `0x800955F0`,
-/// and calls [`fn_80ab4510`] when the global mode word at `0x80429CA0` is `1`.
+/// and calls [`goomba_step_touch_down_phase_80ab4510`] when the global mode word at `0x80429CA0` is `1`.
 ///
 /// # Safety
 /// `this` must be live and its physics object at `+0x1EC` initialised.
@@ -106,7 +106,7 @@ pub unsafe fn da_en_kuribo_execute_state_down(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
     if platform::read_u32(DATA_80429CA0) == 1 {
-        platform::in_frame(crate::platform::rel(0x80AB_4510u32), || fn_80ab4510(this));
+        platform::in_frame(crate::platform::rel(0x80AB_4510u32), || goomba_step_touch_down_phase_80ab4510(this));
     }
 }
 
@@ -627,7 +627,7 @@ pub unsafe fn da_en_kuribo_execute_state_auto_walk(this: usize) {
 /// two symbol names to 16 characters, so the differing suffixes are not
 /// visible), `BlockAppea` (block appear), `Down`, `Auto_Walk`, `Dokan_Down`
 /// (pipe down) and `EatOut_Rea`. All seven share one state vtable
-/// (`0x80B55640`) and the callback [`fn_80ab4fc0`].
+/// (`0x80B55640`) and the callback [`goomba_state_dtor_80ab4fc0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab4a50` at `0x80AB4A50` (1,388 bytes)
@@ -744,7 +744,7 @@ pub unsafe fn register_kuribo_states() {
 ///
 /// # Confidence
 /// high - the two-call sequence and the `> 0` guard are explicit.
-pub unsafe fn fn_80ab4fc0(state: usize, mode: i32) -> usize {
+pub unsafe fn goomba_state_dtor_80ab4fc0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -774,7 +774,7 @@ pub unsafe fn fn_80ab4fc0(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// medium - the visible call is exact, the hidden operand is not.
 pub unsafe fn s_f_state_id_da_en_kuribo_execute_state(object: u32, state: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    // observed: same modelled r12 this-adjust convention as call_interface_slot_24_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
@@ -798,7 +798,7 @@ pub unsafe fn s_f_state_id_da_en_kuribo_execute_state(object: u32, state: u32) {
 /// # Confidence
 /// medium - byte-for-byte identical to [`s_f_state_id_da_en_kuribo_execute_state`].
 pub unsafe fn s_f_state_id_da_en_kuribo_finalize_state(object: u32, state: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    // observed: same modelled r12 this-adjust convention as call_interface_slot_24_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
 
@@ -895,7 +895,7 @@ pub unsafe fn da_en_kuribo_c_class_init() -> usize {
 /// `countLeadingZeros(v) >> 5` test into `v == 0`, which is reproduced without
 /// the count-leader intrinsic. The state roles are inferred from the
 /// transitions.
-pub unsafe fn fn_80ab4510(this: usize) {
+pub unsafe fn goomba_step_touch_down_phase_80ab4510(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let kuribo = DaEnKuribo::at(this);

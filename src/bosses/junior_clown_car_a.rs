@@ -253,7 +253,7 @@ pub unsafe fn test_point_padded_box_80697dc0(this: usize, point: usize, offset: 
 /// # Confidence
 /// high - the two descriptors, the counter reload and the `+0x394 + 0x28` /
 /// `+0x14` chain are literal.
-pub unsafe fn toggle_callback_80697f10(this: usize) {
+pub unsafe fn toggle_companion_state_80697f10(this: usize) {
     if platform::in_frame(crate::platform::rel(0x8069_7D00u32), || gate_scan_actors_80697d00(this)) == 0 {
         let counter = DaJrClownA::at(this).unk_d7c() as i32 - 1;
         DaJrClownA::at(this).set_unk_d7c(counter as u32);
@@ -304,7 +304,7 @@ pub unsafe fn toggle_callback_80697f10(this: usize) {
 /// high - `lwz r12,0x60(r3); lwz r12,0x36C(r12)`, `lbzx` into `0x8042C1A0`
 /// followed by `extsb`, `mullw` and the closing `extsh r3,r0` are all read from
 /// the raw words.
-pub unsafe fn scale_virtual_by_character_80698a20(this: usize) -> i32 {
+pub unsafe fn sign_virtual_by_facing_80698a20(this: usize) -> i32 {
     let raw = actor_method0(this, 0x36C) as i32;
     let index = DActor::at(this).facing() as usize;
     let scale = platform::read_u8(0x8042_C1A0 + index) as i8 as i32;
@@ -428,7 +428,7 @@ pub unsafe fn compare_name_suffix_80699190(object: usize, name: usize) -> bool {
 /// index, and the `2.0`-style flag selection from `0.0`, `1.0` and `-1.0` are
 /// literal; the `fcmpu` against `1.0` yields `diff <= 0.0`, reproduced as the
 /// literal `-1.0`/`1.0` selection so the unordered case also matches.
-pub unsafe fn clamp_height_window_80697c30(this: usize) {
+pub unsafe fn update_target_x_and_facing_80697c30(this: usize) {
     let x = DBaseActor::at(this).pos().x();
     let low = DaJrClownA::at(this).unk_77c();
     let high = DaJrClownA::at(this).unk_778();
@@ -515,8 +515,8 @@ pub unsafe fn rescale_velocity_rearm_80698090(this: usize, target: usize) {
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
 /// The body is five unrolled levels followed by a self-recursive tail on the
-/// advanced node, which is the same walk the translated [`find_ancestor_with_child_80659260`] and
-/// [`find_hit_ancestor_806535e0`] bodies perform.
+/// advanced node, which is the same walk the translated [`follow_links_until_slot_c_80659260`] and
+/// [`find_chain_node_806535e0`] bodies perform.
 ///
 /// # Original
 /// - Ghidra: `FUN_806990b0` at `0x8069_90B0` (224 bytes)
@@ -604,7 +604,7 @@ pub unsafe fn find_ancestor_with_child_806990b0(mut object: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80699250(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80699250(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -657,6 +657,6 @@ pub unsafe fn fn_80699250(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80699280(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80699280(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

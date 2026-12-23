@@ -111,7 +111,7 @@ pub unsafe fn alloc_fire_snake_actor() -> usize {
 ///
 /// # Confidence
 /// high - the two vtable slots and the argument order are explicit.
-pub unsafe fn fn_80a5b420(actor: usize, contact: usize) {
+pub unsafe fn fixation_icicle_contact_vslot3f0_else_3f4_80a5b420(actor: usize, contact: usize) {
     let contact_view = FixationIcicleContact::at(contact);
     let other = contact_view.other() as usize;
     let vtable = platform::read_u32(other + VPTR) as usize;
@@ -150,8 +150,8 @@ pub unsafe fn fn_80a5b420(actor: usize, contact: usize) {
 ///
 /// # Confidence
 /// high - the same flow is already translated as the first half of
-/// [`fn_80a00940`]; every call and store is explicit.
-pub unsafe fn fn_80a5b620(actor: usize) {
+/// [`clampy_commit_body_matrix_and_snapshot_nodes_80a00940`]; every call and store is explicit.
+pub unsafe fn fixation_icicle_rebuild_model_matrix_80a5b620(actor: usize) {
     let body = DBaseActor::at(actor);
     let icicle = DaEnFixationIcicle::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -230,7 +230,7 @@ pub unsafe fn fn_80a5b620(actor: usize) {
 /// # Confidence
 /// high - the model name, path, variant indexing and every bind call are
 /// explicit; the class label comes from the adjacent `daEnFireSnake_c` table.
-pub unsafe fn fn_80a5b700(actor: usize) {
+pub unsafe fn fixation_icicle_bind_turara_model_and_anims_80a5b700(actor: usize) {
     let icicle = DaEnFixationIcicle::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -308,7 +308,7 @@ pub unsafe fn fn_80a5b700(actor: usize) {
 
 /// Registration callback used by the `daEnFixationIcicle_c` state table.
 ///
-/// Identical to [`fn_80a7cf70`] and [`s_f_state_virtual_id_da_en_ibaramushi_destruct`]: the state is cleared
+/// Identical to [`release_object_and_free_80a7cf70`] and [`s_f_state_virtual_id_da_en_ibaramushi_destruct`]: the state is cleared
 /// through `0x8015F800`, and a positive mode runs the extra dispose helper.
 ///
 /// # Original
@@ -331,7 +331,7 @@ pub unsafe fn fn_80a5b700(actor: usize) {
 ///
 /// # Confidence
 /// high - the flow is explicit and the state table names this callback.
-pub unsafe fn fn_80a5ba10(state: usize, mode: i32) -> usize {
+pub unsafe fn fixation_icicle_state_dtor_80a5ba10(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {

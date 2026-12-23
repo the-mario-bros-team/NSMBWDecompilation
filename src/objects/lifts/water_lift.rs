@@ -154,7 +154,7 @@ pub unsafe fn class_init_807518c0() -> usize {
 ///
 /// # Confidence
 /// high - the single call and constant result are literal.
-pub unsafe fn fn_80751b20(actor: usize) -> u32 {
+pub unsafe fn forward_to_draw_80751b20(actor: usize) -> u32 {
     abi_call1!(0x800C_07B0, actor + 0x3D4);
     1
 }
@@ -181,8 +181,8 @@ pub unsafe fn fn_80751b20(actor: usize) -> u32 {
 /// destructor.
 ///
 /// # Confidence
-/// high - byte-identical to [`destroy_warp_cannon_object_80750a70`] and [`water_bubble_parent_release_object`].
-pub unsafe fn destroy_water_lift_80751f80(object: usize, free_count: i32) -> usize {
+/// high - byte-identical to [`destroy_state_id_80750a70`] and [`water_bubble_parent_release_object`].
+pub unsafe fn destroy_state_id_80751f80(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free_count > 0 {
@@ -216,7 +216,7 @@ pub unsafe fn destroy_water_lift_80751f80(object: usize, free_count: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807520a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807520a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -244,6 +244,6 @@ pub unsafe fn fn_807520a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807520d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_807520d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

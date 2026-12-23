@@ -110,7 +110,7 @@ pub unsafe fn model_play_manager_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two loads, the `rlwinm`/`add` pair and the return are literal.
-pub unsafe fn fn_80628770(this: usize) -> i32 {
+pub unsafe fn get_field_a90_a88_80628770(this: usize) -> i32 {
     let model_play_manager = DModelPlayManager::at(this);
     (model_play_manager.unk_a90() as i32) + (model_play_manager.unk_a88() as i32) * 5
 }
@@ -210,12 +210,12 @@ pub unsafe fn adjust_board_row_index_80628940(this: usize, index: i32, kind: i32
 /// `[0x8042A040]` must be an initialised sound object and `+0x1D0` readable.
 ///
 /// # Confidence
-/// high - the callee arguments and both stores are literal; [`fn_80628770`] is
+/// high - the callee arguments and both stores are literal; [`get_field_a90_a88_80628770`] is
 /// the same body the export calls as `FUN_80628770()`.
 pub unsafe fn model_play_manager_initialize_state_coin_count_down(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-    let row = fn_80628770(this);
+    let row = get_field_a90_a88_80628770(this);
     abi_call2!(0x800C_E150, handle, row as u32);
     model_play_manager.set_unk_a98(platform::read_u32(this + (row as u32).wrapping_mul(0x20) as usize + 0x1D0));
     model_play_manager.set_unk_aa0(0x1E);
@@ -265,7 +265,7 @@ pub unsafe fn model_play_manager_initialize_state_coin_pay_out_anime_end_wait(th
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `3` into the cell selected by [`fn_80628770`].
+/// Writes `3` into the cell selected by [`get_field_a90_a88_80628770`].
 ///
 /// # Safety
 /// `this` must be a live board owner.
@@ -273,7 +273,7 @@ pub unsafe fn model_play_manager_initialize_state_coin_pay_out_anime_end_wait(th
 /// # Confidence
 /// high - the index call, the `rlwinm` scale and the store are literal.
 pub unsafe fn model_play_manager_finalize_state_coin_pay_out_anime_end_wait(this: usize) {
-    let row = fn_80628770(this);
+    let row = get_field_a90_a88_80628770(this);
     platform::write_u32(this + (row as u32).wrapping_mul(0x20) as usize + 0x1D4, 3);
 }
 
@@ -392,8 +392,8 @@ pub unsafe fn model_play_manager_finalize_state_key_wait(this: usize) {
 /// `this` must be null or a live heap object.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_80624150`]; the class is `// unknown:`.
-pub unsafe fn fn_80627d70(this: usize, free: i32) -> usize {
+/// high - identical in shape to [`free_object_when_flagged_80624150`]; the class is `// unknown:`.
+pub unsafe fn free_object_when_flagged_80627d70(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -422,8 +422,8 @@ pub unsafe fn fn_80627d70(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object with a `0x18`-byte sub-object.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_806241d0`]; the class is `// unknown:`.
-pub unsafe fn fn_80627db0(this: usize, free: i32) -> usize {
+/// high - identical in shape to [`destroy_member_then_free_when_flagged_806241d0`]; the class is `// unknown:`.
+pub unsafe fn destroy_member_then_free_when_flagged_80627db0(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -510,7 +510,7 @@ pub unsafe fn model_play_manager_initialize_state_succession_key_wait(this: usiz
 ///
 /// # Arguments
 /// * `this` - board owner: cell table `+0xB4`, owner object `+0xE0`, row index
-///   from [`fn_80628770`].
+///   from [`get_field_a90_a88_80628770`].
 ///
 /// # Returns
 /// Nothing.
@@ -531,7 +531,7 @@ pub unsafe fn model_play_manager_initialize_state_confirmation_window_on_stage_w
     let owner_view = ModelPlayBase::at(owner);
     owner_view.set_unk_295(1);
 
-    let row = fn_80628770(this) as u32;
+    let row = get_field_a90_a88_80628770(this) as u32;
     let entry = this + row.wrapping_mul(0x20) as usize;
     let cell_view = ModelPlayCell::at(entry);
     if cell_view.unk_1d4() == 2 {
@@ -801,7 +801,7 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         return;
     }
 
-    let cell = board + fn_80628770(board) as u32 as usize * 0x20;
+    let cell = board + get_field_a90_a88_80628770(board) as u32 as usize * 0x20;
     let cell_view = ModelPlayCell::at(cell);
     let kind = cell_view.unk_1d4() as i32;
     if kind == 1 {
@@ -1053,7 +1053,7 @@ pub unsafe fn copy_model_play_slot_transforms_80628450(this: usize) {
 
 /// Deleting destructor twin closing the `0x80627Dxx` block.
 ///
-/// Byte-identical to its neighbour [`fn_80627db0`] and to the whole
+/// Byte-identical to its neighbour [`destroy_member_then_free_when_flagged_80627db0`] and to the whole
 /// `+0x18`-teardown family; only the duplicated `cmpi` guard differs from the
 /// 96-byte copies.
 ///
@@ -1077,8 +1077,8 @@ pub unsafe fn copy_model_play_slot_transforms_80628450(this: usize) {
 /// `this` must be null or a live heap object with a `0x18`-byte sub-object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806269a0`]; the class is `// unknown:`.
-pub unsafe fn fn_80627e10(this: usize, free: i32) -> usize {
+/// high - identical to [`destroy_member_then_free_when_flagged_806269a0`]; the class is `// unknown:`.
+pub unsafe fn destroy_member_then_free_when_flagged_80627e10(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -1165,7 +1165,7 @@ pub unsafe fn check_save_slot_grid_ready_80628810(this: usize) {
 /// # Confidence
 /// high - the `8`/`0x30` immediates, the eight-iteration `cmpi 7` counter and the
 /// `mr r31,r3` handle reuse are literal in `0x806288B0..0x80628934`.
-pub unsafe fn open_model_play_save_blocks_806288b0(this: usize) {
+pub unsafe fn check_model_play_save_flags_806288b0(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     // unknown: 0x800E0380 resolves the local player slot; its result is the
     // handle forwarded to the block query.
@@ -1208,7 +1208,7 @@ pub unsafe fn open_model_play_save_blocks_806288b0(this: usize) {
 ///
 /// # Confidence
 /// high - the three descriptor addresses (`r31 = 0x80825A78` plus `0xA8`/`0x228`/
-/// `0x2E8`), the `+0x74`/`+0x18` vtable slot and the `fn_80628770` row index are
+/// `0x2E8`), the `+0x74`/`+0x18` vtable slot and the `get_field_a90_a88_80628770` row index are
 /// literal; the descriptor identities come from the translated registration
 /// table in `register_model_play_manager_states_8062a2c0`.
 pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait(this: usize) {
@@ -1222,7 +1222,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait
     let descriptor: u32 = if (model_play_manager.unk_a9c() as i32) == 1 {
         crate::platform::rel(0x8082_5B20)
     } else {
-        let row = fn_80628770(this);
+        let row = get_field_a90_a88_80628770(this);
         let cell = this + (row as u32).wrapping_mul(0x20) as usize + 0x1D4;
         if platform::read_i32(cell) == 2 {
             crate::platform::rel(0x8082_5CA0)
@@ -1267,7 +1267,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait
 /// `+0x74`/`+0x18` vtable slot are literal in the raw words.
 pub unsafe fn model_play_manager_execute_state_model_play_start_setup(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
-    let row = fn_80628770(this);
+    let row = get_field_a90_a88_80628770(this);
     let cell = this + (row as u32).wrapping_mul(0x20) as usize;
     let cell_view = ModelPlayCell::at(cell);
 
@@ -1654,7 +1654,7 @@ pub unsafe fn destroy_model_play_manager_state_8062b1b0(state: usize, free: i32)
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8062a260(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8062a260(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1707,6 +1707,6 @@ pub unsafe fn fn_8062a260(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8062a290(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8062a290(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

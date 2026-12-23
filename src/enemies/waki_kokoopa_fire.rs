@@ -1,8 +1,8 @@
 //! daWakiKokoopaFire_c: the owner object (its block is allocated by da_waki_kokoopa_fire_c_class_init) that repeatedly spawns the fixed fire actor (id 0x118) at a point chosen from the players.
 //! Its per-frame state function is executeState_Waki (da_waki_kokoopa_fire_execute_state_waki). While the view gate is on, a wait timer runs only if every active player is inside the cached view rectangle; otherwise the timer is reloaded.
-//! When the timer expires, the players are ranked (fn_80749750), a mode 0-7 is drawn while avoiding modes used three or more times in the recent history (fn_807498c0), the spawn point is chosen for that mode (fn_807499d0), and the actor is spawned.
-//! The wait timer is reloaded from the spawn parameter nibble (fn_807496e0, fn_80749710); the state manager sub-object is driven by da_waki_kokoopa_fire_execute.
-//! Start at da_waki_kokoopa_fire_execute_state_waki, then fn_807499d0 for the target choice and its helpers fn_80749d00, fn_80749de0, fn_80749e90, fn_80749c50.
+//! When the timer expires, the players are ranked (waki_kokoopa_fire_rank_players_80749750), a mode 0-7 is drawn while avoiding modes used three or more times in the recent history (waki_kokoopa_fire_draw_mode_807498c0), the spawn point is chosen for that mode (waki_kokoopa_fire_write_point_by_mode_807499d0), and the actor is spawned.
+//! The wait timer is reloaded from the spawn parameter nibble (waki_kokoopa_fire_reload_wait_from_nibble_807496e0, waki_kokoopa_fire_reload_wait_timer_80749710); the state manager sub-object is driven by da_waki_kokoopa_fire_execute.
+//! Start at da_waki_kokoopa_fire_execute_state_waki, then waki_kokoopa_fire_write_point_by_mode_807499d0 for the target choice and its helpers waki_kokoopa_fire_nearest_axis_player_80749d00, waki_kokoopa_fire_max_axis_player_80749de0, waki_kokoopa_fire_min_axis_player_80749e90, waki_kokoopa_fire_blend_two_players_80749c50.
 
 #![allow(unused_imports)]
 
@@ -43,8 +43,8 @@ use super::common_ag::*;
 /// consumes its `r3` result as the chosen mode.
 pub unsafe fn da_waki_kokoopa_fire_execute_state_waki(actor: usize) {
     let wk = DaWakiKokoopaFire::at(actor);
-    if wk.unk_404() > 0 && platform::in_frame(rel(0x8074_95B0u32), || fn_807495b0(actor)) == 0 {
-        fn_807496e0(actor);
+    if wk.unk_404() > 0 && platform::in_frame(rel(0x8074_95B0u32), || waki_kokoopa_fire_all_players_in_rect_807495b0(actor)) == 0 {
+        waki_kokoopa_fire_reload_wait_from_nibble_807496e0(actor);
         return;
     }
 
@@ -60,7 +60,7 @@ pub unsafe fn da_waki_kokoopa_fire_execute_state_waki(actor: usize) {
         // `r3` as the selection mode, so the address call preserves that.
         let mode = abi_call1!(rel(0x8074_98C0), actor);
         let mut position = GuestLocal::new([0f32; 3]);
-        platform::in_frame(rel(0x8074_99D0u32), || fn_807499d0(position.as_mut_ptr() as usize, actor, mode));
+        platform::in_frame(rel(0x8074_99D0u32), || waki_kokoopa_fire_write_point_by_mode_807499d0(position.as_mut_ptr() as usize, actor, mode));
 
         // unknown: 0x807492B0 assembles the `0x118` spawn position; declared
         // `void`, but this caller uses `r3` as the spawned object.
@@ -72,8 +72,8 @@ pub unsafe fn da_waki_kokoopa_fire_execute_state_waki(actor: usize) {
             WakiFireSpawn::at(spawned).set_pos_z(position[2]);
         }
 
-        fn_807496b0(actor, mode);
-        fn_80749710(actor);
+        waki_kokoopa_fire_push_mode_history_807496b0(actor, mode);
+        waki_kokoopa_fire_reload_wait_timer_80749710(actor);
     }
 }
 
@@ -102,7 +102,7 @@ pub unsafe fn da_waki_kokoopa_fire_execute_state_waki(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the four stores and their arithmetic are literal.
-pub unsafe fn fn_80749510(actor: usize) {
+pub unsafe fn waki_kokoopa_fire_refresh_rect_80749510(actor: usize) {
     let wk = DaWakiKokoopaFire::at(actor);
     let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
@@ -132,7 +132,7 @@ pub unsafe fn fn_80749510(actor: usize) {
 /// `0` when an active player is outside the rectangle, `1` otherwise.
 ///
 /// # Side effects
-/// Calls `0x8005F900` at most four times and [`fn_80749650`] per active player.
+/// Calls `0x8005F900` at most four times and [`waki_kokoopa_fire_point_in_rect_80749650`] per active player.
 ///
 /// # Safety
 /// The player table behind `0x8005F900` and the actor must be valid.
@@ -140,7 +140,7 @@ pub unsafe fn fn_80749510(actor: usize) {
 /// # Confidence
 /// medium - the mask test and the loop are literal; `0x8005F900` is typed
 /// `void` by its own export but its result is used as a pointer here.
-pub unsafe fn fn_807495b0(actor: usize) -> u32 {
+pub unsafe fn waki_kokoopa_fire_all_players_in_rect_807495b0(actor: usize) -> u32 {
     let mut index = 0u32;
     loop {
         // unknown: 0x8005F900 resolves a player index to an actor pointer; the
@@ -148,7 +148,7 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0
             && ((platform::read_u8(0x8042_9CA8) as u32) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0
-            && fn_80749650(actor, DBaseActor::at(player).pos().addr as usize) == 0
+            && waki_kokoopa_fire_point_in_rect_80749650(actor, DBaseActor::at(player).pos().addr as usize) == 0
         {
             return 0;
         }
@@ -183,7 +183,7 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four comparisons and the `countLeadingZeros` shape are literal.
-pub unsafe fn fn_80749650(actor: usize, point: usize) -> u32 {
+pub unsafe fn waki_kokoopa_fire_point_in_rect_80749650(actor: usize, point: usize) -> u32 {
     let wk = DaWakiKokoopaFire::at(actor);
     let x = WakiPlayerPos::at(point).x();
     let y = WakiPlayerPos::at(point).y();
@@ -228,7 +228,7 @@ pub unsafe fn fn_80749650(actor: usize, point: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every copy and the final store are literal.
-pub unsafe fn fn_807496b0(actor: usize, value: u32) {
+pub unsafe fn waki_kokoopa_fire_push_mode_history_807496b0(actor: usize, value: u32) {
     let wk = DaWakiKokoopaFire::at(actor);
     let second = wk.unk_3f8();
     let third = wk.unk_3f4();
@@ -264,7 +264,7 @@ pub unsafe fn fn_807496b0(actor: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the nibble extraction, both constants and the shift are literal.
-pub unsafe fn fn_807496e0(actor: usize) {
+pub unsafe fn waki_kokoopa_fire_reload_wait_from_nibble_807496e0(actor: usize) {
     let wk = DaWakiKokoopaFire::at(actor);
     let fbase = FBase::at(actor);
     let nibble = (fbase.params() >> 12) & 0xF;
@@ -294,7 +294,7 @@ pub unsafe fn fn_807496e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch, the mask and both stores are literal.
-pub unsafe fn fn_80749710(actor: usize) {
+pub unsafe fn waki_kokoopa_fire_reload_wait_timer_80749710(actor: usize) {
     let wk = DaWakiKokoopaFire::at(actor);
     let fbase = FBase::at(actor);
     let nibble = (fbase.params() >> 12) & 0xF;
@@ -334,7 +334,7 @@ pub unsafe fn fn_80749710(actor: usize) {
 /// medium - the counting loop and the 30-attempt bound are literal; the
 /// shuffle table's contents are `// unknown:`, so the index is bounds-checked
 /// instead of reading stack garbage as the C would.
-pub unsafe fn fn_807498c0(actor: usize) -> u32 {
+pub unsafe fn waki_kokoopa_fire_draw_mode_807498c0(actor: usize) -> u32 {
     let mut counts = [0i32; 11];
     for slot in 0..8i32 {
         let mut count = 0i32;
@@ -387,7 +387,7 @@ pub unsafe fn fn_807498c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three copies are literal; the second argument is provably dead.
-pub unsafe fn fn_80749c00(out: usize, _unused: u32, player_index: u32) {
+pub unsafe fn waki_kokoopa_fire_copy_player_pos_80749c00(out: usize, _unused: u32, player_index: u32) {
     let player = abi_call1!(0x8005_F900, player_index) as usize;
     platform::write_u32(out, DBaseActor::at(player).pos().x().to_bits());
     platform::write_u32(out + 4, DBaseActor::at(player).pos().y().to_bits());
@@ -515,7 +515,7 @@ pub unsafe fn da_waki_kokoopa_fire_execute(actor: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes three words and may call `0x80749C00`, `0x80749C50`,
-/// [`fn_80749d00`], [`fn_80749de0`] or [`fn_80749e90`].
+/// [`waki_kokoopa_fire_nearest_axis_player_80749d00`], [`waki_kokoopa_fire_max_axis_player_80749de0`] or [`waki_kokoopa_fire_min_axis_player_80749e90`].
 ///
 /// # Safety
 /// `out..out+12` must be writable; the player list must be readable.
@@ -524,21 +524,21 @@ pub unsafe fn da_waki_kokoopa_fire_execute(actor: usize) -> u32 {
 /// high - the switch, the clipping and the literal offsets are explicit; mode
 /// `7` calls the untranslated `0x80749C50` by address, which is exactly what
 /// the export shows.
-pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
+pub unsafe fn waki_kokoopa_fire_write_point_by_mode_807499d0(out: usize, actor: usize, mode: u32) {
     let waki_kokoopa_fire = DaWakiKokoopaFire::at(actor);
     let count = waki_kokoopa_fire.unk_3d4();
     let mode = if count < 2 { 0 } else { mode };
 
     match mode {
-        0 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3dc())),
-        1 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3e0())),
+        0 => platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3dc())),
+        1 => platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3e0())),
         2 => {
             let mut index = count - 2;
             if index < 0 {
                 index = 0;
             }
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         3 => {
             let mut index = count - 1;
@@ -546,22 +546,22 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
                 index = 0;
             }
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         4 => {
-            let index = platform::in_frame(rel(0x8074_9D00u32), || fn_80749d00(actor));
+            let index = platform::in_frame(rel(0x8074_9D00u32), || waki_kokoopa_fire_nearest_axis_player_80749d00(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         5 => {
-            let index = platform::in_frame(rel(0x8074_9DE0u32), || fn_80749de0(actor));
+            let index = platform::in_frame(rel(0x8074_9DE0u32), || waki_kokoopa_fire_max_axis_player_80749de0(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         6 => {
-            let index = platform::in_frame(rel(0x8074_9E90u32), || fn_80749e90(actor));
+            let index = platform::in_frame(rel(0x8074_9E90u32), || waki_kokoopa_fire_min_axis_player_80749e90(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         7 => {
             // unknown: 0x80749C50 blends the first two entries; it has no
@@ -608,7 +608,7 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
 /// # Confidence
 /// medium - the loop, the axis branch and the `ABS` comparisons are literal;
 /// the two probes' float results are modelled with [`call_f32_0`].
-pub unsafe fn fn_80749d00(actor: usize) -> i32 {
+pub unsafe fn waki_kokoopa_fire_nearest_axis_player_80749d00(actor: usize) -> i32 {
     let wk = DaWakiKokoopaFire::at(actor);
     let camera_x = call_f32_0(0x800B_30C0);
     let camera_y = call_f32_0(0x800B_30E0);
@@ -658,7 +658,7 @@ pub unsafe fn fn_80749d00(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the maximum loop and both constants are literal.
-pub unsafe fn fn_80749de0(actor: usize) -> i32 {
+pub unsafe fn waki_kokoopa_fire_max_axis_player_80749de0(actor: usize) -> i32 {
     let wk = DaWakiKokoopaFire::at(actor);
     let mut best = platform::read_f32(rel(0x807C_E590)) as f64;
     let mut best_index = -1i32;
@@ -706,7 +706,7 @@ pub unsafe fn fn_80749de0(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the minimum loop and both constants are literal.
-pub unsafe fn fn_80749e90(actor: usize) -> i32 {
+pub unsafe fn waki_kokoopa_fire_min_axis_player_80749e90(actor: usize) -> i32 {
     let wk = DaWakiKokoopaFire::at(actor);
     let mut best = platform::read_f32(rel(0x807C_E58C)) as f64;
     let mut best_index = -1i32;
@@ -753,7 +753,7 @@ pub unsafe fn fn_80749e90(actor: usize) -> i32 {
 /// # Confidence
 /// high - both loops are fixed-bound, the sentinel and the mask are literal, and
 /// every stack array is fully written before the sort reads it.
-pub unsafe fn fn_80749750(this: usize) -> u32 {
+pub unsafe fn waki_kokoopa_fire_rank_players_80749750(this: usize) -> u32 {
     let wk = DaWakiKokoopaFire::at(this);
     let sentinel = platform::read_f32(rel(0x807C_E53C)); // -500000.0
     let mut values = [sentinel; 4];
@@ -827,7 +827,7 @@ pub unsafe fn fn_80749750(this: usize) -> u32 {
 /// function, else `*(*(r4 + descriptor[8]) + descriptor[4])`. The `bctr` leaves
 /// `r3`, the adjusted `r4`, the caller's `r5` (both targets `0x80749350` and
 /// `0x80749430` read it) and `r6` (the table base) set.
-pub unsafe fn fn_80749310(param_1: u32, param_2: u32, param_3: u32) {
+pub unsafe fn waki_kokoopa_fire_dispatch_slot_80749310(param_1: u32, param_2: u32, param_3: u32) {
     // observed: `lis r6,0x807d` / `addi r6,r6,-6904`, `lwz r0,0x400(r4)`,
     // `mulli r0,r0,12`, `add r12,r6,r0`, `bl 0x802DCC24`.
     let table = rel(0x807C_E508u32);
@@ -869,7 +869,7 @@ pub unsafe fn fn_80749310(param_1: u32, param_2: u32, param_3: u32) {
 /// # Confidence
 /// high - `rlwinm r4,r0,20,26,27` folds to `(x >> 12) & 0x30`; the `0x118` id and
 /// the zero arguments are literal.
-pub unsafe fn fn_807492b0(this: usize, param: u32) {
+pub unsafe fn waki_kokoopa_fire_spawn_actor_0x118_807492b0(this: usize, param: u32) {
     let fbase = FBase::at(this);
     // observed: Ghidra sizes the block as 20 bytes (`auStack_18[20]`).
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
@@ -909,7 +909,7 @@ pub unsafe fn fn_807492b0(this: usize, param: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes 12 bytes at `out`; calls [`fn_80749c00`] twice.
+/// Writes 12 bytes at `out`; calls [`waki_kokoopa_fire_copy_player_pos_80749c00`] twice.
 ///
 /// # Safety
 /// `out..out+12` must be writable and both indices must resolve to players.
@@ -918,12 +918,12 @@ pub unsafe fn fn_807492b0(this: usize, param: u32) {
 /// high - Ghidra prints only one argument for each `0x80749C00` call, but the
 /// raw words show `r4` still holding `param_2` and `r5` holding `param_3` /
 /// `param_4`; the multiply/add order is the `fmuls` chain at `0x80749CA0`.
-pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_index: u32) {
+pub unsafe fn waki_kokoopa_fire_blend_two_players_80749c50(out: usize, actor: usize, first_index: u32, second_index: u32) {
     let body = DBaseActor::at(actor);
     let mut first = GuestLocal::new([0u32; 3]);
-    platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index));
+    platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index));
     let mut second = GuestLocal::new([0u32; 3]);
-    platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(second.as_mut_ptr() as usize, actor as u32, second_index));
+    platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(second.as_mut_ptr() as usize, actor as u32, second_index));
 
     let low = platform::read_f32(rel(0x807C_E584));
     let high = platform::read_f32(rel(0x807C_E588));

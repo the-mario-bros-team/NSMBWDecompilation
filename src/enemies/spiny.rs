@@ -1,8 +1,8 @@
 //! daEnTogezo_c: the Spiny (Togezo) enemy in src/enemies/spiny.rs; its finalise step seeds the collision set and the body sensors.
 //! Its Hold_Jugem state (held by a Jugem cloud) is registered in register_togezo_states with callback s_f_state_virtual_id_da_en_togezo_destruct.
-//! The same file also holds the Tekkyu actor (daEnTogeTekkyu_c, 0x9E0 bytes, vtable 0x80B694BC): alloc_toge_tekkyu_actor builds it, and fn_80b147d0 sets up its four variants.
-//! fn_80b14c70 and fn_80b14f70 are Tekkyu methods that copy a partner's position or test its state name.
-//! Start at da_en_togezo_finalize_state_hold_jugem for the Spiny setup and fn_80b147d0 for the Tekkyu variants.
+//! The same file also holds the Tekkyu actor (daEnTogeTekkyu_c, 0x9E0 bytes, vtable 0x80B694BC): alloc_toge_tekkyu_actor builds it, and togezo_init_by_variant_80b147d0 sets up its four variants.
+//! togezo_copy_position_and_angle_from_linked_actor_80b14c70 and togezo_is_not_hold_jugem_state_80b14f70 are Tekkyu methods that copy a partner's position or test its state name.
+//! Start at da_en_togezo_finalize_state_hold_jugem for the Spiny setup and togezo_init_by_variant_80b147d0 for the Tekkyu variants.
 
 #![allow(unused_imports)]
 
@@ -274,7 +274,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_togezo_destruct(state: usize, mode: i32
 /// # Confidence
 /// medium - every offset and the guard are literal; the meaning of `+0x9D4`
 /// and `+0x9D8` is inferred.
-pub unsafe fn fn_80b14c70(this: usize) {
+pub unsafe fn togezo_copy_position_and_angle_from_linked_actor_80b14c70(this: usize) {
     let togezo = DaEnTogezo::at(this);
     if togezo.unk_9d8() != 0 {
         let source = call1(F_MANAGER_SEARCH_BASE_BY_ID, togezo.unk_9d4());
@@ -312,7 +312,7 @@ pub unsafe fn fn_80b14c70(this: usize) {
 /// # Confidence
 /// medium - the instruction sequence and the `clz` idiom are literal; the
 /// vtable slot roles are inferred.
-pub unsafe fn fn_80b14f70(this: usize) -> u32 {
+pub unsafe fn togezo_is_not_hold_jugem_state_80b14f70(this: usize) -> u32 {
     // `lwzu r12,0x394(r3)`: the state holder is embedded at `+0x394` and is
     // the call's `this`.
     let owner = this + crate::enemies::common_ag::STATE_MGR;
@@ -404,7 +404,7 @@ pub unsafe fn s_f_state_id_da_en_togezo_finalize_state(param_1: u32, param_2: u3
 /// high - four straight-line arms, both main.dol blocks and all four clip
 /// addresses are literal in the stream. The tail store is a float copy of
 /// `+0xAC` into `+0x238`, not a pointer store.
-pub unsafe fn fn_80b147d0(this: usize) {
+pub unsafe fn togezo_init_by_variant_80b147d0(this: usize) {
     let togezo = DaEnTogezo::at(this);
     let variant = togezo.unk_4() & 3;
 
@@ -501,7 +501,7 @@ pub unsafe fn fn_80b147d0(this: usize) {
 ///
 /// # Confidence
 /// high - seven literal instructions and a caller that is already translated.
-pub unsafe fn fn_80b14d80(out: usize, mode: u32) -> usize {
+pub unsafe fn forward_to_d_actor_construct_80b14d80(out: usize, mode: u32) -> usize {
     // observed: `andi. r0,r4,0x1113` / `ori r4,r0,0x8000`.
     let resource = (mode & 0x1113) | 0x8000;
     call5(D_ACTOR_CONSTRUCT, 0x39, resource, out as u32, 0, 0) as usize

@@ -69,7 +69,7 @@ const STR_FFF: usize = 0x807C_FB50;
 /// # Confidence
 /// high - the `cmpi`/`bne`/`mr` register shuffles and both tail branches are
 /// literal; the class id is the only per-body constant.
-pub unsafe fn release_actor_class_653_8078a740(this: usize, arg: u32) -> u32 {
+pub unsafe fn spawn_actor_profile_653_8078a740(this: usize, arg: u32) -> u32 {
     if this == 0 {
         abi_call4!(0x800F_29F0, 653, arg, 0, 0)
     } else {
@@ -228,7 +228,7 @@ pub unsafe fn bind_model_and_clips_8078a8f0(this: usize) {
 /// Runs the shared pre-handler and then the two command phases of a scripted
 /// screen object.
 ///
-/// The body is the sibling of [`handle_screen_command_807886e0`]: it first forwards
+/// The body is the sibling of [`handle_boss_cut_command_807886e0`]: it first forwards
 /// `(this, command, run_first)` to that routine, then gates on the `+0x64`
 /// virtual, on `command != -1` and on the `+0x65C` once-only latch, runs the
 /// `+0x6C` "start" virtual, performs the `run_first` phase over the interface
@@ -264,10 +264,10 @@ pub unsafe fn bind_model_and_clips_8078a8f0(this: usize) {
 /// high - the gate, all five command arms of both phases and every call target
 /// are literal in the raw words; the helpers are address-only and the doc names
 /// them by band rather than by behaviour.
-pub unsafe fn handle_kameck_screen_command_8078af50(this: usize, command: i32, run_first: i32) {
+pub unsafe fn handle_kameck_cut_command_8078af50(this: usize, command: i32, run_first: i32) {
     let boss_kameck = DaWmBossKameck::at(this);
     let demo = DWmDemoActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8078_86E0u32), || handle_screen_command_807886e0(this, command, run_first));
+    crate::platform::in_frame(crate::platform::rel(0x8078_86E0u32), || handle_boss_cut_command_807886e0(this, command, run_first));
 
     if actor_method0(this, 0x64) == 0 || command == -1 {
         return;
@@ -337,7 +337,7 @@ pub unsafe fn handle_kameck_screen_command_8078af50(this: usize, command: i32, r
 /// Plays one of two broom animation clips and binds the actor to a variant.
 ///
 /// Converts `flag` into a `0`/`1` index, plays the five-second clip through
-/// [`switch_broom_part_80789b80`], resolves the animation name from the two-entry table at
+/// [`switch_boss_animation_80789b80`], resolves the animation name from the two-entry table at
 /// `0x80819658` (`"ride_wait_broom"`, `"fly_broom"`), and only when the slot
 /// handle is non-null binds `this+0x610` to the variant sub-object at
 /// `this + 0x44C + 56 * index`.
@@ -370,7 +370,7 @@ pub unsafe fn play_broom_clip_8078b120(this: usize, flag: u32) {
     let index = ((flag.wrapping_neg() | flag) >> 31) as usize;
 
     // observed: f1 = 5.0 (0x807CFB64), r3 = this, r4 = index.
-    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_broom_part_80789b80(5.0, this, index as i32));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_boss_animation_80789b80(5.0, this, index as i32));
 
     // observed: `lwzx` over the pointer table at 0x80819658.
     let name = platform::read_u32(crate::platform::rel(TBL_80819658) + 4 * index);
@@ -426,7 +426,7 @@ pub unsafe fn play_broom_clip_8078b120(this: usize, flag: u32) {
 /// # Confidence
 /// medium - every operand and both guards are literal; the meaning of the
 /// `a`/`b`/`c` triple and the four emitter contracts are not visible here.
-pub unsafe fn configure_emitter_slot_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
+pub unsafe fn set_kameck_and_broom_animation_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
     let boss_kameck = DaWmBossKameck::at(this);
     let emitter = this + index as usize * 56;
 

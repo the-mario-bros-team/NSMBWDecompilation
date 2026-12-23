@@ -877,7 +877,7 @@ pub unsafe fn fn_80ab5d30(actor: usize) {
 /// `state` must be a valid state object or null.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80ab4fc0`].
+/// high - byte-identical to [`goomba_state_dtor_80ab4fc0`].
 pub unsafe fn s_f_state_virtual_id_da_en_land_barrel_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
@@ -909,7 +909,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_land_barrel_destruct(state: usize, mode
 /// # Confidence
 /// medium - visible call exact, and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn s_f_state_id_da_en_land_barrel_execute_state(object: u32, state: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    // observed: same modelled r12 this-adjust convention as call_interface_slot_24_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
@@ -934,7 +934,7 @@ pub unsafe fn s_f_state_id_da_en_land_barrel_execute_state(object: u32, state: u
 /// # Confidence
 /// medium - byte-for-byte identical to [`s_f_state_id_da_en_land_barrel_execute_state`].
 pub unsafe fn s_f_state_id_da_en_land_barrel_finalize_state(object: u32, state: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    // observed: same modelled r12 this-adjust convention as call_interface_slot_24_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
 

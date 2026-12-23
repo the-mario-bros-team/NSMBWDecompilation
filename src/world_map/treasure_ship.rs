@@ -77,7 +77,7 @@ pub unsafe fn da_wm_treasure_ship_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - the flag test and the vtable slot are literal; the export loses
 /// the virtual call's arguments, so the interface object is passed as `this`.
-pub unsafe fn update_treasure_ship_model_80785e50(actor: usize) -> u32 {
+pub unsafe fn draw_treasure_ship_model_80785e50(actor: usize) -> u32 {
     let treasure_ship = DaWmTreasureShip::at(actor);
     if treasure_ship.unk_1ac() != 0 {
         let vtable = platform::read_u32(treasure_ship.model_addr() as usize) as usize;
@@ -259,7 +259,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
             Rec80786000Course::at(course).set_unk_378(platform::read_u8(0x8042_A24E) as u32);
             treasure_ship.set_unk_1ad(0);
         } else if event == 0x22 {
-            fn_80786170(actor);
+            set_field_1b0_80786170(actor);
         } else if event == 4 && treasure_ship.unk_1ad() != 0 {
             crate::platform::in_frame(crate::platform::rel(0x8078_6290u32), || restart_path_from_target_80786290(actor));
         }
@@ -270,7 +270,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
         if treasure_ship.unk_1ad() == 0 {
             demo.set_unk_139(1);
         } else {
-            restore_saved_platform_position_80786330(actor);
+            restore_saved_treasure_ship_position_80786330(actor);
         }
     } else {
         demo.set_unk_139(1);
@@ -300,7 +300,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
 /// # Confidence
 /// medium - a single literal store; the argument is recovered from the caller
 /// because Ghidra prints the callee as `void f(void)`.
-pub unsafe fn fn_80786170(actor: usize) {
+pub unsafe fn set_field_1b0_80786170(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     treasure_ship.set_unk_1b0((5) as i32);
 }
@@ -374,7 +374,7 @@ pub unsafe fn restart_path_from_target_80786290(actor: usize) {
 ///
 /// # Confidence
 /// high - five literal copies and one flag store.
-pub unsafe fn restore_saved_platform_position_80786330(actor: usize) {
+pub unsafe fn restore_saved_treasure_ship_position_80786330(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let demo = DWmDemoActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -443,7 +443,7 @@ pub unsafe fn read_packed_object_id_80786360(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every offset and call is literal; the first `0x80786360` call
 /// prints with no argument and is re-issued with the actor below.
-pub unsafe fn snap_platform_to_object_80786380(actor: usize) {
+pub unsafe fn snap_ship_to_object_80786380(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -505,7 +505,7 @@ pub unsafe fn snap_platform_to_object_80786380(actor: usize) {
 /// # Confidence
 /// high - the state ids, the four float constants, the branch polarity and all
 /// six scene words are literal.
-pub unsafe fn run_rail_alignment_machine_80786180(this: usize) {
+pub unsafe fn run_ship_settle_camera_machine_80786180(this: usize) {
     let treasure_ship = DaWmTreasureShip::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);

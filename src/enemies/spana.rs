@@ -346,7 +346,7 @@ pub unsafe fn da_spana_set_death_info_ice_break(actor: usize) {
 /// high - the six loads, the three rotation calls and the three model calls are
 /// literal; the `0x801C0BD0` prototype matches the module's
 /// [`call_f32x3_u32`] wrapper.
-pub unsafe fn fn_8073b8b0(actor: usize) {
+pub unsafe fn spana_board_rebuild_model_transform_8073b8b0(actor: usize) {
     let sp = DaSpana::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -405,7 +405,7 @@ pub unsafe fn fn_8073b8b0(actor: usize) {
 /// # Confidence
 /// medium - the copy, the call shape and the constant are literal; the roles of
 /// the context word and the `+0x00` owner word are inferred from the call.
-pub unsafe fn fn_8073be40(actor: usize) {
+pub unsafe fn spana_board_play_sound_222_at_pos_8073be40(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([0u32; 4]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, body.pos().addr as usize);

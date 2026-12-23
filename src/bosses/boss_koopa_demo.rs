@@ -903,7 +903,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
     }
 
     platform::in_frame(crate::platform::rel(0x8065_C100u32), || submit_position_record_8065c100(this));
-    platform::in_frame(crate::platform::rel(0x8065_C260u32), || raise_message_796_8065c260(this));
+    platform::in_frame(crate::platform::rel(0x8065_C260u32), || call_singleton_slot2c_id796_8065c260(this));
 
     let mut index = 0u32;
     while index < 4 {
@@ -1755,7 +1755,7 @@ pub unsafe fn submit_position_record_8065c100(this: usize) {
 /// medium - the gate polarities, all five float calls and the
 /// `fctiwz`/`extsh` ladder are literal; the accessor contracts and message
 /// `796`'s meaning are `// unknown:`.
-pub unsafe fn raise_message_796_8065c260(this: usize) {
+pub unsafe fn call_singleton_slot2c_id796_8065c260(this: usize) {
     let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     let base = DBaseActor::at(this).pos().x() + 1088.0; // observed: 0x807E6EEC
     let half = f32_of_obj(0x800E_7E30, moving);
@@ -2121,7 +2121,7 @@ pub unsafe fn return_data_80352670_80662700() -> u32 {
 /// # Confidence
 /// high - `li r3,7` and the tail `b` are literal; the callee stays
 /// address-only.
-pub unsafe fn fn_8065dca0() -> u32 {
+pub unsafe fn forward_to_800fff50_8065dca0() -> u32 {
     abi_call1!(0x800F_FF50, 7)
 }
 
@@ -2164,7 +2164,7 @@ pub unsafe fn fn_8065dca0() -> u32 {
 /// using `call_f32x3_u32x4` with an unused trailing `r9`. `fcmpo total,5.0`
 /// plus `bc 4,1` makes sound 6 the fall-through (`total > 5.0`) and sound 7 the
 /// taken edge (`0 < total <= 5.0`) behind the `total > 0` check at `0x8065CA80`.
-pub unsafe fn collect_player_run_objects_8065c9a0(
+pub unsafe fn collect_objects_in_radius_8065c9a0(
     x: f32,
     y: f32,
     radius: f32,
@@ -3053,7 +3053,7 @@ pub unsafe fn sample_tile_grid_8065cb20(
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80662990(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80662990(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -3106,6 +3106,6 @@ pub unsafe fn fn_80662990(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806629c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806629c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

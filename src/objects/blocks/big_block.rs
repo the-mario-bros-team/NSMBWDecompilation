@@ -561,7 +561,7 @@ pub unsafe fn decide_brick_hit_80a161b0(this: usize) -> u32 {
 
 /// Normalises a state/name descriptor for the `0x80A16D90` block family.
 ///
-/// Byte-for-byte the same body as [`fn_80a15870`]; this skeleton has *two*
+/// Byte-for-byte the same body as [`release_object_and_free_80a15870`]; this skeleton has *two*
 /// constant producers and therefore needs its own pair of normalisers.
 ///
 /// # Original
@@ -701,7 +701,7 @@ pub unsafe fn return_data_80352a34_80a16e60() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn find_ready_ancestor_80a16f50(node: usize) -> usize {
+pub unsafe fn find_chain_node_80a16f50(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = DaEnBigBlockCurrent::at(current as usize).unk_30() as usize;
@@ -772,13 +772,13 @@ pub unsafe fn compare_object_name_suffix_80a17030(name_object: usize, other: usi
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a170f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a170f0(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80a170f0`].
+/// Second copy of the deleting-destructor forwarder [`call_interface_slot_18_80a170f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a17120` at `0x80A17120` (48 bytes)
@@ -797,7 +797,7 @@ pub unsafe fn fn_80a170f0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a17120(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a17120(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

@@ -537,7 +537,7 @@ pub(crate) unsafe fn scene_manager_query() -> u32 {
 /// # Confidence
 /// high - the body is byte-identical to [`save_task_release`] apart from the
 /// `bl` displacement, and the descriptor slot proves the release role.
-pub unsafe fn fn_800ced30(task: usize, free: i32) -> usize {
+pub unsafe fn free_task_factory_allocation_when_flagged_800ced30(task: usize, free: i32) -> usize {
     if task != 0 && free > 0 {
         platform::call1(0x802B_9280, task as u32);
     }
@@ -644,7 +644,7 @@ pub unsafe fn prepare_scene_banks_800e1ae0(this: usize, mode: i32) -> u32 {
 /// # Confidence
 /// high - the boolean idiom is `(value != 0)` and the body is byte-identical
 /// to the already-translated `0x8006C540` wrapper shape.
-pub unsafe fn fn_800e1b50() -> u32 {
+pub unsafe fn forward_to_d_base_pre_delete_800e1b50() -> u32 {
     // 0x800E1B5C: `bl 0x8006C580`; the callee already returns 0/1.
     call0_ret(0x8006_C580)
 }
@@ -723,7 +723,7 @@ pub unsafe fn detach_scene_stage_banks_800e1b80(this: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - all three instructions were read from the image.
-pub unsafe fn fn_800e1da0(value: u32) -> u32 {
+pub unsafe fn return_argument_800e1da0(value: u32) -> u32 {
     value
 }
 

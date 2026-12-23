@@ -247,7 +247,7 @@ pub unsafe fn da_en_large_barnar_destruct(actor: usize, free_flag: i32) -> usize
 /// `state` must be a valid state object or null.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80ab4fc0`] and [`s_f_state_virtual_id_da_en_land_barrel_destruct`].
+/// high - byte-identical to [`goomba_state_dtor_80ab4fc0`] and [`s_f_state_virtual_id_da_en_land_barrel_destruct`].
 pub unsafe fn s_f_state_virtual_id_da_en_large_barnar_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
@@ -310,7 +310,7 @@ pub unsafe fn da_en_large_barnar_create_80ab75d0(state: usize, mode: i32) -> usi
 ///
 /// # Confidence
 /// high - the returned address is literal.
-pub unsafe fn fn_80ab7630() -> usize {
+pub unsafe fn get_static_80b6e994_80ab7630() -> usize {
     rel(0x80B6_E994)
 }
 
@@ -332,7 +332,7 @@ pub unsafe fn fn_80ab7630() -> usize {
 ///
 /// # Confidence
 /// high - the returned address is literal.
-pub unsafe fn fn_80ab7640() -> usize {
+pub unsafe fn get_static_80b6e954_80ab7640() -> usize {
     rel(0x80B6_E954)
 }
 

@@ -110,7 +110,7 @@ pub unsafe fn da_en_super_big_pile_left_c_class_init() -> usize {
 /// # Confidence
 /// high - the two installer pairs, the four stores and the phase reset are
 /// literal.
-pub unsafe fn fn_80b08810(this: usize) {
+pub unsafe fn super_big_pile_left_init_80b08810(this: usize) {
     let left = DaEnSuperBigPileLeft::at(this);
     left.set_unk_104(0xC000);
     call3(
@@ -162,7 +162,7 @@ pub unsafe fn fn_80b08810(this: usize) {
 /// # Confidence
 /// medium - the three-part position, the sound id and the truncation are
 /// literal; the virtual `+0x2B0` return type is inferred from its `f32` use.
-pub unsafe fn fn_80b08950(this: usize) {
+pub unsafe fn super_big_pile_left_play_sound_2e9_80b08950(this: usize) {
     let left = DaEnSuperBigPileLeft::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     point[0] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X).to_bits();
@@ -206,7 +206,7 @@ pub unsafe fn fn_80b08950(this: usize) {
 /// # Confidence
 /// medium - every argument is literal; the role of the actor's first word is
 /// not established.
-pub unsafe fn fn_80b089f0(this: usize) {
+pub unsafe fn super_big_pile_left_play_sound_2ea_80b089f0(this: usize) {
     let left = DaEnSuperBigPileLeft::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     point[0] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X).to_bits();
@@ -248,8 +248,8 @@ pub unsafe fn fn_80b089f0(this: usize) {
 /// The class vtable and the sound manager must be valid.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80b089f0`]; only the sound id differs.
-pub unsafe fn fn_80b08b40(this: usize) {
+/// medium - identical to [`super_big_pile_left_play_sound_2ea_80b089f0`]; only the sound id differs.
+pub unsafe fn super_big_pile_left_play_sound_2ec_80b08b40(this: usize) {
     let left = DaEnSuperBigPileLeft::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     point[0] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X).to_bits();
@@ -278,7 +278,7 @@ pub unsafe fn fn_80b08b40(this: usize) {
 /// release for a positive mode.
 ///
 /// The first three families of this section all open with a copy of this
-/// helper; it is identical to [`delete_star_sibling_80b085b0`] and [`s_f_state_virtual_id_da_en_snake_block_destruct`].
+/// helper; it is identical to [`destroy_state_id_80b085b0`] and [`s_f_state_virtual_id_da_en_snake_block_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b091f0` at `0x80B091F0` (88 bytes)

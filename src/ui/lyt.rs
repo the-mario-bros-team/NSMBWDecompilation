@@ -7525,7 +7525,7 @@ pub unsafe fn tag_processor_base_process_8018b630(_unused: u32, mode: i32, recor
 /// [`char_writer_get_cursor_y`]'s `+0x30` height gives the Y. [`char_writer_set_cursor`] then stores
 /// `(record[+0x08], metric + height)` in the object.
 ///
-/// This is the [`text_writer_base_get_line_height`] twin of [`fn_8018b9d0`], which uses
+/// This is the [`text_writer_base_get_line_height`] twin of [`set_text_cursor_from_record_line_height_8018b9d0`], which uses
 /// [`text_writer_base_get_line_height_8018e660`] instead. Both are the fix-up halves of the key-frame
 /// handlers [`tag_processor_base_process_tab`] / [`tag_processor_base_process_tab_8018ba40`].
 ///
@@ -7620,7 +7620,7 @@ pub unsafe fn set_text_cursor_from_record_8018b470(_unused: u32, record: usize) 
 ///
 /// # Confidence
 /// medium - see [`set_text_cursor_from_record_8018b470`]; only the metric accessor differs.
-pub unsafe fn fn_8018b9d0(_unused: u32, record: usize) {
+pub unsafe fn set_text_cursor_from_record_line_height_8018b9d0(_unused: u32, record: usize) {
     let context = UtPrintContext::at(record);
     let object = UtPrintContext::at(record).unk_0() as usize;
     let current = context.unk_8();
@@ -16261,7 +16261,7 @@ pub unsafe fn find_pane_by_name_80183ad0(pane: usize, name: u32, recurse: i32) -
 ///
 /// # Confidence
 /// high - the three search stages and their short circuits are literal.
-pub unsafe fn find_window_pane_by_name_80186410(window: usize, name: u32, recurse: i32) -> usize {
+pub unsafe fn find_window_material_by_name_80186410(window: usize, name: u32, recurse: i32) -> usize {
     let window_view = HbmLytWindow::at(window);
     let material = window_view.unk_28() as usize;
     if material != 0 && platform::call2(FN_8017E530, p32(material + 4), name) != 0 {
@@ -16842,7 +16842,7 @@ unsafe fn a271_window_cell(
 ///
 /// # Confidence
 /// high - leaf body of three instructions.
-pub unsafe fn fn_80188580() -> usize {
+pub unsafe fn get_a271_window_rtti_80188580() -> usize {
     A271_WINDOW_RTTI
 }
 
@@ -16865,7 +16865,7 @@ pub unsafe fn fn_80188580() -> usize {
 ///
 /// # Confidence
 /// high - leaf accessor.
-pub unsafe fn fn_80186660(out: usize, base: usize, index: u32) {
+pub unsafe fn store_value_80186660(out: usize, base: usize, index: u32) {
     write_u32(out, LytRow4::at(base + index as usize * 4).unk_e4());
 }
 
@@ -16989,7 +16989,7 @@ pub unsafe fn write_pane_alpha_key_80183a80(pane: usize, key: u32, value: u8) {
 ///
 /// # Confidence
 /// high - the two masks recombine to the original index.
-pub unsafe fn fn_801866b0(base: usize, index: u32) -> u8 {
+pub unsafe fn get_field_e4_801866b0(base: usize, index: u32) -> u8 {
     read_u8(base + index as usize + 0xE4)
 }
 
@@ -17012,7 +17012,7 @@ pub unsafe fn fn_801866b0(base: usize, index: u32) -> u8 {
 ///
 /// # Confidence
 /// high - the two masks recombine to the original index.
-pub unsafe fn fn_801866d0(base: usize, index: u32, value: u8) {
+pub unsafe fn set_field_e4_801866d0(base: usize, index: u32, value: u8) {
     write_u8(base + index as usize + 0xE4, value);
 }
 
@@ -17038,7 +17038,7 @@ pub unsafe fn fn_801866d0(base: usize, index: u32, value: u8) {
 ///
 /// # Confidence
 /// high - all five register moves are explicit.
-pub unsafe fn fn_801841a0(argument: u32, pane: usize) {
+pub unsafe fn call_slot_10_801841a0(argument: u32, pane: usize) {
     platform::call2(vtable_method(pane, 0, 0x10), p32(pane), argument);
 }
 
@@ -17061,7 +17061,7 @@ pub unsafe fn fn_801841a0(argument: u32, pane: usize) {
 ///
 /// # Confidence
 /// high - register shuffle is explicit.
-pub unsafe fn fn_80184250(pane: usize, value: u32) {
+pub unsafe fn call_slot_48_80184250(pane: usize, value: u32) {
     platform::call3(vtable_method(pane, 0, 0x48), p32(pane), 0, value);
 }
 
@@ -17107,7 +17107,7 @@ pub unsafe fn get_unk_28_80184680(pane: usize) -> u32 {
 ///
 /// # Confidence
 /// high - leaf tail dispatch.
-pub unsafe fn fn_80188570(pane: usize) {
+pub unsafe fn call_slot_5c_80188570(pane: usize) {
     platform::call1(vtable_method(pane, 0, 0x5C), p32(pane));
 }
 
@@ -17424,7 +17424,7 @@ pub unsafe fn nw4hbm_lyt_text_box_dt(text_box: usize, delete_flag: i32) -> usize
 ///
 /// # Confidence
 /// high - three instructions and a `bclr`.
-pub unsafe fn fn_80186080() -> usize {
+pub unsafe fn get_w271_static_80186080() -> usize {
     W271_STATIC_80378020
 }
 
@@ -17628,7 +17628,7 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
 ///
 /// # Confidence
 /// high - one indexed load and one store.
-pub unsafe fn fn_801850b0(out: usize, base: usize, index: u32) {
+pub unsafe fn store_value_801850b0(out: usize, base: usize, index: u32) {
     let offset = ((index << 1) & 0xFFFF_FFFC) as usize;
     write_u32(out, read_u32(base + 0xD8 + offset));
 }
@@ -17653,7 +17653,7 @@ pub unsafe fn fn_801850b0(out: usize, base: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the stack word is only a four-byte copy.
-pub unsafe fn fn_801850d0(text_box: usize, index: u32, source: usize) {
+pub unsafe fn write_value_801850d0(text_box: usize, index: u32, source: usize) {
     let offset = ((index << 1) & 0xFFFF_FFFC) as usize;
     write_u32(text_box + 0xD8 + offset, read_u32(source));
 }
@@ -17678,7 +17678,7 @@ pub unsafe fn fn_801850d0(text_box: usize, index: u32, source: usize) {
 ///
 /// # Confidence
 /// high - two `rlwinm` masks, one add and one byte load.
-pub unsafe fn fn_80185110(text_box: usize, index: u32) -> u8 {
+pub unsafe fn get_addr_d8_80185110(text_box: usize, index: u32) -> u8 {
     let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
     read_u8(text_box + 0xD8 + offset)
 }
@@ -17692,7 +17692,7 @@ pub unsafe fn fn_80185110(text_box: usize, index: u32) -> u8 {
 ///
 /// # Arguments
 /// * `text_box` - pane owning the table.
-/// * `index` - packed entry index, decoded like [`fn_80185110`].
+/// * `index` - packed entry index, decoded like [`get_addr_d8_80185110`].
 /// * `value` - byte stored at `+0xD8 + offset`.
 ///
 /// # Returns
@@ -17703,7 +17703,7 @@ pub unsafe fn fn_80185110(text_box: usize, index: u32) -> u8 {
 ///
 /// # Confidence
 /// high - same index decode as the reader, one byte store.
-pub unsafe fn fn_80185130(text_box: usize, index: u32, value: u32) {
+pub unsafe fn write_value_80185130(text_box: usize, index: u32, value: u32) {
     let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
     write_u8(text_box + 0xD8 + offset, value as u8);
 }
@@ -17733,7 +17733,7 @@ pub unsafe fn fn_80185130(text_box: usize, index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the two search stages and their short circuits are literal.
-pub unsafe fn find_text_box_by_name_80183b80(text_box: usize, name: u32, recurse: i32) -> usize {
+pub unsafe fn find_material_by_name_80183b80(text_box: usize, name: u32, recurse: i32) -> usize {
     let pane_view = HbmLytTextBox::at(text_box);
     let material = pane_view.unk_28() as usize;
     if material != 0
@@ -17992,7 +17992,7 @@ pub unsafe fn check_group_lookup_missing_80194e70(manager: u32, first: u32, seco
 ///   `0x80194F20` body starts immediately.
 /// - table evidence: word `0x8032DFA8`, slot 35; slot 14 (`0x8032DF54`) is
 ///   `0x80197230`, `addi r3,r3,-248; b 0x80194EB0`.
-/// - observed: same body as [`fn_802d4530`] in
+/// - observed: same body as [`view_resolve_target_then_lookup_270_802d4530`] in
 ///   `src/resource/archive.rs` except that the group table is reached through
 ///   the manager's `+0x5BC` word instead of a view `+0x4C4`.
 ///
@@ -18203,7 +18203,7 @@ pub unsafe fn check_group_lookup_b270_80195210(manager: u32, first: u32, second:
 ///
 /// # Confidence
 /// high - byte-identical to [`check_group_lookup_b270_80195210`].
-pub unsafe fn fn_80195250(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_window_group_lookup_absent_80195250(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B270_D273, table, first, second, 0);
@@ -19149,7 +19149,7 @@ pub unsafe fn notify_anim_list_nodes_80183480(object: usize) {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x18` then `b 0x8017DFA0`.
-pub unsafe fn fn_80183540(object: usize, key: u32) -> u32 {
+pub unsafe fn forward_to_8017dfa0_find_80183540(object: usize, key: u32) -> u32 {
     platform::call2(FN_8017DFA0_FIND, p32(object + 0x18), key)
 }
 
@@ -19174,7 +19174,7 @@ pub unsafe fn fn_80183540(object: usize, key: u32) -> u32 {
 /// medium - the non-null test and the `+0x0E` store are literal; the stored
 /// byte is `r5 == 0` (`cntlzw`/`rlwinm` at `0x8018357C`/`0x80183580`), not
 /// `r0` from the virtual call.
-pub unsafe fn mark_anim_result_dirty_80183550(object: usize, _a4: u32, flag: u32) {
+pub unsafe fn set_anim_link_disabled_80183550(object: usize, _a4: u32, flag: u32) {
     let result = platform::call1(vtable_method(object, 0, 0x20), p32(object)) as usize;
     let result_fields = UirLytResult::at(result);
     if result != 0 {
@@ -19202,7 +19202,7 @@ pub unsafe fn mark_anim_result_dirty_80183550(object: usize, _a4: u32, flag: u32
 ///
 /// # Confidence
 /// high - one vtable load, one `bcctr` and the argument copy are literal.
-pub unsafe fn fn_801833c0(object: usize, other: usize) -> u32 {
+pub unsafe fn call_slot_14_801833c0(object: usize, other: usize) -> u32 {
     platform::call2(vtable_method(object, 0, 0x14), p32(object), p32(other))
 }
 
@@ -19351,7 +19351,7 @@ pub unsafe fn destroy_res_font_8018a770(font: usize, delete_flag: i32) -> usize 
 ///
 /// # Confidence
 /// high - `lwz r3,0x14(r3)` + `lbz r3,0x15(r3)` + `blr`.
-pub unsafe fn fn_8018aad0(font: usize) -> u8 {
+pub unsafe fn get_field_14_15_8018aad0(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     read_u8(font_base.unk_14() as usize + 0x15)
 }
@@ -19370,7 +19370,7 @@ pub unsafe fn fn_8018aad0(font: usize) -> u8 {
 ///
 /// # Confidence
 /// high - `lwz r3,0x14(r3)` + `lbz r3,0x14(r3)` + `blr`.
-pub unsafe fn fn_8018aae0(font: usize) -> u8 {
+pub unsafe fn get_field_14_14_8018aae0(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     read_u8(font_base.unk_14() as usize + 0x14)
 }
@@ -19389,7 +19389,7 @@ pub unsafe fn fn_8018aae0(font: usize) -> u8 {
 ///
 /// # Confidence
 /// high - `lwz r3,0x14(r3)` + `lbz r3,0x16(r3)` + `blr`.
-pub unsafe fn fn_8018aaf0(font: usize) -> u8 {
+pub unsafe fn get_field_14_16_8018aaf0(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     read_u8(font_base.unk_14() as usize + 0x16)
 }
@@ -19823,7 +19823,7 @@ pub unsafe fn get_font_glyph_texture_8018ade0(font: usize, out: usize, code: u32
 ///
 /// # Confidence
 /// high - `lwz r3,0x14(r3)` + `lbz r3,7(r3)` + `blr`.
-pub unsafe fn fn_8018ae90(font: usize) -> u8 {
+pub unsafe fn get_field_14_7_8018ae90(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     read_u8(font_base.unk_14() as usize + 0x07)
 }

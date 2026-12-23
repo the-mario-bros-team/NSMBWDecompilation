@@ -17,9 +17,9 @@ const PHASE_UNIT: usize = 0x80B2_CEFC;
 const Y_LIFT: usize = 0x80B2_CEF0;
 /// The float 32.0 subtracted from the actor z for the model placement.
 const MODEL_DROP: usize = 0x80B2_CF00;
-/// The scale word copied three times for the actor-level emits in fn_80a56b10.
+/// The scale word copied three times for the actor-level emits in fire_bar_emit_effects_at_center_and_segments_80a56b10.
 const FIRST_SCALE_WORD: usize = 0x80B2_CEE0;
-/// The scale word copied three times for the per-segment emits in fn_80a56b10.
+/// The scale word copied three times for the per-segment emits in fire_bar_emit_effects_at_center_and_segments_80a56b10.
 const SEGMENT_SCALE_WORD: usize = 0x80B2_CEEC;
 /// The float 4.0: distance of the two cell probes to either side of a point.
 const PROBE_HALF_WIDTH: usize = 0x80B2_CEC0;
@@ -135,7 +135,7 @@ pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the mode test are literal.
-pub unsafe fn fn_80a570a0(object: usize, mode: i32) -> usize {
+pub unsafe fn fire_bar_state_id_dtor_80a570a0(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -265,7 +265,7 @@ pub unsafe fn noop_80a56db0() {}
 /// # Confidence
 /// high - the three names, the two `0x138`-byte holder strides, the `0xC` table
 /// stride and the `8.0` bias are all literal.
-pub unsafe fn fn_80a56b10(this: usize) {
+pub unsafe fn fire_bar_emit_effects_at_center_and_segments_80a56b10(this: usize) {
     let body = DBaseActor::at(this);
     let fbar = DaEnFireBar::at(this);
     let this_x = body.pos().x();
@@ -341,7 +341,7 @@ pub unsafe fn fn_80a56b10(this: usize) {
 ///
 /// # Confidence
 /// high - both bit tests, the two magnitudes and the negation are literal.
-pub unsafe fn fn_80a56470(actor: usize) {
+pub unsafe fn fire_bar_set_spin_step_from_flags_80a56470(actor: usize) {
     let fbar = DaEnFireBar::at(actor);
     let fbase = FBase::at(actor);
     let flags = fbase.params();
@@ -376,7 +376,7 @@ pub unsafe fn fn_80a56470(actor: usize) {
 ///
 /// # Confidence
 /// high - the two names, the variant table and every store are literal.
-pub unsafe fn fn_80a564a0(actor: usize) {
+pub unsafe fn fire_bar_bind_center_firebar_model_80a564a0(actor: usize) {
     let fbar = DaEnFireBar::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -437,7 +437,7 @@ pub unsafe fn fn_80a564a0(actor: usize) {
 ///
 /// # Confidence
 /// high - every offset, the two constants and the three calls are literal.
-pub unsafe fn fn_80a56560(actor: usize) {
+pub unsafe fn fire_bar_place_model_at_body_80a56560(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbar = DaEnFireBar::at(actor);
     let z = body.pos().z() - read_f32(crate::platform::rel(MODEL_DROP));
@@ -491,8 +491,8 @@ pub unsafe fn fn_80a56560(actor: usize) {
 /// # Confidence
 /// medium - the loop bounds, strides and probe geometry are literal; the
 /// `0x400`/low-byte encoding of the two cell tests is the recorded contract
-/// already used by `execute_state_wait_80a87030` and `seed_block_record_80a1e100`.
-pub unsafe fn fn_80a56620(this: usize) {
+/// already used by `execute_state_wait_80a87030` and `set_block_model_transform_80a1e100`.
+pub unsafe fn fire_bar_classify_segment_sides_80a56620(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbar = DaEnFireBar::at(this);

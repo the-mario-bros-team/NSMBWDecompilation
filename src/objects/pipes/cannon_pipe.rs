@@ -385,7 +385,7 @@ pub unsafe fn destroy_cannon_pipe_state_8066aec0(state: usize, free: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8066a7c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8066a7c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -413,7 +413,7 @@ pub unsafe fn fn_8066a7c0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8066a7f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8066a7f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
@@ -589,7 +589,7 @@ pub unsafe fn activate_cannon_pipe_elements_806693f0(actor: usize) {
 /// # Confidence
 /// medium - the loop and the dispatch are literal; the virtual slot `+0x0C` is
 /// `// inferred:` as the element destructor.
-pub unsafe fn release_cannon_pipe_elements_80669460(actor: usize) {
+pub unsafe fn call_cannon_pipe_elements_slot_0c_80669460(actor: usize) {
     if DaCannonPipe::at(actor).unk_764() == 0 {
         return;
     }
@@ -763,7 +763,7 @@ pub unsafe fn claim_cannon_pipe_seat_80669dc0(actor: usize, other: usize) {
 /// external facts are `GQR3 = 0x00050005` (documented in
 /// `docs/REL_ELF_MAPPING.md`, type 5 unsigned 16-bit, scale 0) and the meaning of
 /// the two `0x80237xxx` table interpolators.
-pub unsafe fn emit_cannon_pipe_shadows_80669560(this: usize) {
+pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
     let angle = DaCannonPipe::at(this).unk_44e();
     let origin_x = DaCannonPipe::at(this).unk_3a0();
     let origin_z = DaCannonPipe::at(this).unk_3a4();
@@ -997,7 +997,7 @@ pub unsafe fn destroy_cannon_pipe_member_80668fe0(this: usize, count: i32) -> us
 /// `+0x18`.
 ///
 /// # Confidence
-/// high - byte-identical to the already-translated [`fn_80614470`]: the three
+/// high - byte-identical to the already-translated [`destroy_member_then_free_when_flagged_80614470`]: the three
 /// guards (`cmpi cr0,3,r3,0`, `addic. r3,r3,24`, `cmpi cr0,31,r31,0`) and both
 /// call targets were read from the raw words.
 pub unsafe fn destroy_cannon_pipe_sub_80669040(this: usize, free: i32) -> usize {
@@ -1037,7 +1037,7 @@ pub unsafe fn destroy_cannon_pipe_sub_80669040(this: usize, free: i32) -> usize 
 /// high - the guard, the `li r4,0` second argument and the
 /// `cmpi cr0,31,r31,0` / `ble` free test are literal; same body as the
 /// translated [`sand_pillar_destroy_object`], only the teardown address differs.
-pub unsafe fn destroy_cannon_pipe_806691d0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_ctr_806691d0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x800D_AE00, this, 0);
         if free > 0 {

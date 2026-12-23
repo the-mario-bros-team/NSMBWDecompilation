@@ -110,7 +110,7 @@ pub unsafe fn d_sc_w_map_ctor(manager: usize) -> usize {
 /// # Confidence
 /// medium - both calls and all key words are literal; the selector meaning is
 /// `// inferred:` from the two-pass shape.
-pub unsafe fn run_world_select_material_passes_807ba5d0(screen: usize) {
+pub unsafe fn create_world_select_light_managers_807ba5d0(screen: usize) {
     let resource = platform::read_u32(0x8042_AE10);
     abi_call6!(D3D_CREATE_LIGHT_MGR, resource, 0x24, 8, 2, 0, 0);
     abi_call2!(crate::platform::rel(0x807B_A660), screen, 0);
@@ -139,7 +139,7 @@ pub unsafe fn run_world_select_material_passes_807ba5d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the cell, the offset and the value are literal.
-pub unsafe fn fn_807ba810() {
+pub unsafe fn set_field_380_807ba810() {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     Rec807ba810Manager::at(manager).set_unk_380(1);
 }
@@ -165,7 +165,7 @@ pub unsafe fn fn_807ba810() {
 ///
 /// # Confidence
 /// high - the cell, the offset and the value are literal.
-pub unsafe fn fn_807ba830() {
+pub unsafe fn set_field_380_807ba830() {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     Rec807ba830Manager::at(manager).set_unk_380(0);
 }
@@ -191,7 +191,7 @@ pub unsafe fn fn_807ba830() {
 ///
 /// # Confidence
 /// high - the cell and the offset are literal.
-pub unsafe fn fn_807ba850() -> u8 {
+pub unsafe fn get_field_380_0_807ba850() -> u8 {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     Rec807ba850Manager::at(manager).unk_380()
 }
@@ -379,7 +379,7 @@ pub unsafe fn load_world_route_info_807bac40(owner: usize, world: u32) {
 /// # Confidence
 /// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
 /// identical forwarders.
-pub unsafe fn fn_807ba740(_this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_release_table_entry_807ba740(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
@@ -440,7 +440,7 @@ pub unsafe fn d_sc_w_map_set_prev_collection_coin_num() {
 /// # Side effects
 /// Writes `0x8042A24D`, `0x8042A24E`, `0x8042_9F80`, `0x8083_2EB0`,
 /// `0x8042A259` and the scene words `+0x3B3`, `+0x40..+0x6D`, `+0xAFC`; runs
-/// [`d_sc_w_map_set_prev_collection_coin_num`] and [`run_world_select_material_passes_807ba5d0`] and the boot chain `0x800DC990`
+/// [`d_sc_w_map_set_prev_collection_coin_num`] and [`create_world_select_light_managers_807ba5d0`] and the boot chain `0x800DC990`
 /// (four player managers), `0x800E4830`, `0x800E4850`, `0x80102F10`,
 /// `0x80103E40`, `0x8019C9F0`, `0x80060EF0`, `0x801BE2F0`.
 ///
@@ -453,7 +453,7 @@ pub unsafe fn d_sc_w_map_set_prev_collection_coin_num() {
 /// `0x8042_9F7C` (scene/course manager), `0x8042_9045`/`0x8042_9046`
 /// (remembered ids) and `0x8083_2EB0` are `// inferred:` from the surrounding
 /// wave-103 bodies; wave 103 deferred this body for exactly that naming pass.
-pub unsafe fn reset_world_select_scene_807b9f40(this: usize) -> u32 {
+pub unsafe fn create_world_map_scene_807b9f40(this: usize) -> u32 {
     let request = Rec807b9f40This::at(this).unk_4();
     platform::write_u8(0x8042_A24D, (request & 0xF) as u8);
     platform::write_u8(0x8042_A24E, ((request >> 4) & 0xF) as u8);
@@ -501,7 +501,7 @@ pub unsafe fn reset_world_select_scene_807b9f40(this: usize) -> u32 {
 
     info.set_unk_afc(0);
     platform::write_u8(0x8042_A259, call0_ret(0x800F_BDE0) as u8);
-    crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || run_world_select_material_passes_807ba5d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || create_world_select_light_managers_807ba5d0(this));
     abi_call1!(D_SYS_SET_FRAME_RATE, 1);
     let mut scratch = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call1!(D_SYS_SET_CLEAR_COLOR, (scratch.as_mut_ptr() as *mut u32) as u32);
@@ -770,7 +770,7 @@ pub unsafe fn apply_screen_viewport_scissor_807ba750() {
 /// high - the three loop nestings, the `0x2A` character bound, the `9`/`10`
 /// world bounds and the `1`/`0` mode arguments are literal; the outer register
 /// (`r31`) is the world and the inner (`r30`) the character in all three nests.
-pub unsafe fn reapply_world_character_unlocks_807ba920(this: usize) {
+pub unsafe fn rebuild_world_course_flags_807ba920(this: usize) {
     if platform::read_u8(0x8042_A24F) != 0 {
         return;
     }
@@ -778,7 +778,7 @@ pub unsafe fn reapply_world_character_unlocks_807ba920(this: usize) {
     for world in 0..9u32 {
         for character in 0..0x2Au32 {
             if abi_call1!(0x800F_9930, character) != 0
-                && crate::platform::in_frame(crate::platform::rel(0x807B_AB20u32), || check_player_slot_has_item_807bab20(this, world, character)) != 0
+                && crate::platform::in_frame(crate::platform::rel(0x807B_AB20u32), || check_course_has_sprite_1a6_807bab20(this, world, character)) != 0
             {
                 abi_call3!(0x8010_26D0, world, character, 1);
             }
@@ -793,7 +793,7 @@ pub unsafe fn reapply_world_character_unlocks_807ba920(this: usize) {
 
     for world in 0..9u32 {
         for character in 0..0x2Au32 {
-            crate::platform::in_frame(crate::platform::rel(0x807B_AA30u32), || apply_world_character_selection_807baa30(this as u32, world, character, 0));
+            crate::platform::in_frame(crate::platform::rel(0x807B_AA30u32), || load_course_stage_file_807baa30(this as u32, world, character, 0));
         }
     }
 }
@@ -837,7 +837,7 @@ pub unsafe fn reapply_world_character_unlocks_807ba920(this: usize) {
 /// objects, the `0x3B0` stride, the `0x98` count, the `0x28` array, the
 /// 4-byte stride and the `0x1A6` constant are literal. The export's
 /// `psVar5 + 2` is a `short*` step, i.e. the `addi r4,r4,4` in the raw words.
-pub unsafe fn check_player_slot_has_item_807bab20(_this: usize, world: u32, character: u32) -> u32 {
+pub unsafe fn check_course_has_sprite_1a6_807bab20(_this: usize, world: u32, character: u32) -> u32 {
     let mut parsed = crate::platform::GuestLocal::new( [0u8; 2]);
     if abi_call4!(
         0x800F_D120,
@@ -1007,7 +1007,7 @@ pub unsafe fn bind_world_light_resources_807ba440(_unused: u32, index: u32) {
 /// `void FUN_807ba660(void)` and its `func_0x802dcd74()` "return" are Ghidra
 /// misreading the save helper, which is why the dispatch key is recovered from
 /// `r28`.
-pub unsafe fn build_main_select_scene_807ba660(_unused: u32, index: u32) {
+pub unsafe fn load_main_select_scene_lights_807ba660(_unused: u32, index: u32) {
     let archive = platform::read_u32(G_RES_MNG) as usize;
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
     let mut resource = crate::platform::GuestLocal::new( [abi_call3!(
@@ -1081,7 +1081,7 @@ pub unsafe fn build_main_select_scene_807ba660(_unused: u32, index: u32) {
 /// high - the guard, the `2` mode, both parse bytes, the `0x80373D7C` name and
 /// the `mode == 0` split are literal; the register moves fix the argument
 /// order that Ghidra's `param_N` naming left implicit.
-pub unsafe fn apply_world_character_selection_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
+pub unsafe fn load_course_stage_file_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
     if platform::read_u8(0x8042_A24F) != 0 {
         return;
     }

@@ -65,7 +65,7 @@ pub unsafe fn execute_state_wait_80a1fce0(this: usize) {
 /// # Confidence
 /// low - the argument reshuffle is literal, but neither the target's role nor
 /// the meaning of the two words is established.
-pub unsafe fn fn_80a200d0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a200d0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -87,9 +87,9 @@ pub unsafe fn fn_80a200d0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a200d0`]; the two functions differ
+/// low - same literal reshuffle as [`call_interface_slot_18_80a200d0`]; the two functions differ
 /// only in address.
-pub unsafe fn fn_80a20100(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80a20100(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -379,7 +379,7 @@ pub unsafe fn trigger_cloud_impact_80a1fa70(this: usize) {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`fn_80a1f390`].
-pub unsafe fn delete_block_cloud_80a1ffb0(this: u32, count: i32) -> u32 {
+pub unsafe fn destroy_state_id_80a1ffb0(this: u32, count: i32) -> u32 {
     if this != 0 {
         call2(W133_FN_8015F800, this, 0);
         if count > 0 {

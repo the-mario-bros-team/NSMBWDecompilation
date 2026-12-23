@@ -206,7 +206,7 @@ pub unsafe fn da_en_boss_koopa_demo_peach_c_class_init() -> usize {
 /// # Confidence
 /// medium - the slot and return value are literal; the export drops the
 /// receiver, which is supplied as `this + 0x548` from the dispatch shape.
-pub unsafe fn fn_80c2c8a0(this: usize) -> u32 {
+pub unsafe fn forward_to_vcall1_80c2c8a0(this: usize) -> u32 {
     vcall1(this + DaEnBossKoopaDemoPeach::OFFSET_MODEL, 0x14, (this + DaEnBossKoopaDemoPeach::OFFSET_MODEL) as u32);
     1
 }
@@ -329,7 +329,7 @@ pub unsafe fn clear_object_80c2e150(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - the call and the constant result are literal; the callee's
 /// inputs are not modelled.
-pub unsafe fn fn_80c2c8d0() -> i32 {
+pub unsafe fn forward_to_return_1_80c2c8d0() -> i32 {
     platform::call0(0x8016_1E30);
     1
 }
@@ -338,7 +338,7 @@ pub unsafe fn fn_80c2c8d0() -> i32 {
 ///
 /// `// inferred:` first half of the W4 flying-boss destructor pair; it sits
 /// immediately before the `0xD98`-allocation factory [`da_en_boss_koopa_jr_a_c_class_init`] and the W4
-/// constructor [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`]. The sibling [`fn_80c2e460`] differs only in
+/// constructor [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`]. The sibling [`call_interface_slot_24_80c2e460`] differs only in
 /// the hidden `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -361,7 +361,7 @@ pub unsafe fn fn_80c2c8d0() -> i32 {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c2e430(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c2e430(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -370,7 +370,7 @@ pub unsafe fn fn_80c2e430(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of the W4 flying-boss destructor pair; it sits
 /// immediately before the `0xD98`-allocation factory [`da_en_boss_koopa_jr_a_c_class_init`] and the W4
-/// constructor [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`]. The sibling [`fn_80c2e430`] differs only in
+/// constructor [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`]. The sibling [`call_interface_slot_18_80c2e430`] differs only in
 /// the hidden `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original
@@ -386,13 +386,13 @@ pub unsafe fn fn_80c2e430(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c2e460(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c2e460(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

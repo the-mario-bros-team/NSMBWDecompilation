@@ -230,7 +230,7 @@ pub unsafe fn rebuild_inline_animation_tables_806ac260(this: usize) {
 
 /// Applies the class animation frame reported by vtable slot `+0x2B8`.
 ///
-/// Same shape as [`apply_frame_from_slot_2c0_806aa190`], with the `+0x2B8` slot instead of `+0x2C0`.
+/// Same shape as [`step_angle_y_to_slot_2c0_806aa190`], with the `+0x2B8` slot instead of `+0x2C0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ac430` at `0x806AC430` (88 bytes)
@@ -253,7 +253,7 @@ pub unsafe fn rebuild_inline_animation_tables_806ac260(this: usize) {
 /// # Confidence
 /// medium - the slot, the store and the sign extension are literal; the virtual
 /// call prints no arguments, so the receiver is taken as `r3` (the actor).
-pub unsafe fn apply_frame_from_slot_2b8_806ac430(actor: usize, rate: u32) {
+pub unsafe fn step_angle_y_to_slot_2b8_806ac430(actor: usize, rate: u32) {
     let frame = abi_call1!(actor_method(actor, 0x2B8), actor) as i16;
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
@@ -417,7 +417,7 @@ pub unsafe fn destroy_object_via_8027a200_806ab8e0(obj: usize, free: i32) -> usi
 /// `0x806ABCD0` passes the same `0x8082BD04` to slot `+0xD4` of the
 /// `Wm_bs_kameckmagic` vtable at `0x807F3FF8`, which is why the class is
 /// described only loosely.
-pub unsafe fn reset_sub_object_via_interface_806abbc0(this: usize) {
+pub unsafe fn compare_state_id_806abbc0(this: usize) {
     let interface = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
         platform::read_u32(interface + 0x28) as usize,
@@ -453,7 +453,7 @@ pub unsafe fn reset_sub_object_via_interface_806abbc0(this: usize) {
 /// literal; the export prints the first two slots without arguments, but `r3`
 /// is `this` at both `bcctr`s, and the last slot takes only `this + 0x394`
 /// (the stale `r4` is call-clobbered, so no argument is intended).
-pub unsafe fn stop_motion_enter_state_1_806abcd0(this: usize) -> u32 {
+pub unsafe fn change_state_set_action_1_806abcd0(this: usize) -> u32 {
     actor_method0(this, 0x2A4);
     actor_method0(this, 0x2A8);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_BD04));
@@ -589,7 +589,7 @@ pub unsafe fn find_ancestor_with_child_806adf30(mut object: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ae0d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806ae0d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -642,6 +642,6 @@ pub unsafe fn fn_806ae0d0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ae100(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806ae100(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

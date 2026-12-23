@@ -60,7 +60,7 @@ pub unsafe fn class_init_80744b10() -> usize {
 /// # Confidence
 /// medium - the frame compare and the three calls are literal; the frame
 /// identity of `0x8016A5D0` is inferred.
-pub unsafe fn stop_chikuwa_animation_80744c50(actor: usize) -> u32 {
+pub unsafe fn update_chikuwa_model_80744c50(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DActor::at(actor).unk_13c() != current {
         let animation = DaUnitChikuwa::at(actor).unk_150() as usize;
@@ -95,7 +95,7 @@ pub unsafe fn stop_chikuwa_animation_80744c50(actor: usize) -> u32 {
 /// medium - the call is literal; Ghidra prints no argument because the callee
 /// has no prototype, and the receiver is restored from [`load_chikuwa_block_80744dc0`]'s own
 /// export.
-pub unsafe fn fn_80744cc0(actor: usize) -> u32 {
+pub unsafe fn forward_to_load_chikuwa_block_80744cc0(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8074_4DC0u32), || load_chikuwa_block_80744dc0(actor));
     1
 }

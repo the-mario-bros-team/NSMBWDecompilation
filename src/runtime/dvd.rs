@@ -33349,7 +33349,7 @@ pub unsafe fn fn_801cab00(result: u32, block: usize) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cac50() {
+pub unsafe fn forward_to_801b5d80_801cac50() {
     crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(DVD_SDA_4D88) as u32);
 }
 
@@ -33363,7 +33363,7 @@ pub unsafe fn fn_801cac50() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cb1a0() {
+pub unsafe fn forward_to_801d0950_801cb1a0() {
     crate::platform::call0(0x801D_0950);
 }
 
@@ -33377,7 +33377,7 @@ pub unsafe fn fn_801cb1a0() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cb2c0() {
+pub unsafe fn forward_to_801d22d0_801cb2c0() {
     crate::platform::call3(0x801D_22D0, 0, 0, 0x801C_B1B0);
 }
 
@@ -33409,7 +33409,7 @@ pub unsafe fn prepare_dvd_cover_regs_801cd9e0() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cf490() {
+pub unsafe fn forward_to_801b5d80_801cf490() {
     crate::platform::call1(0x801B_5D80, crate::runtime::os::sda(DVD_SDA_4D88) as u32);
 }
 
@@ -33423,7 +33423,7 @@ pub unsafe fn fn_801cf490() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cf4a0(value: u32) {
+pub unsafe fn store_value_801cf4a0(value: u32) {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SDA_4D20), value);
 }
 
@@ -33437,7 +33437,7 @@ pub unsafe fn fn_801cf4a0(value: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cf8e0() {
+pub unsafe fn store_value_801cf8e0() {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SDA_4D1C), 1);
 }
 
@@ -33468,7 +33468,7 @@ pub unsafe fn notify_dvd_result_hook_801cfcf0(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d0970(value: u32) {
+pub unsafe fn store_value_801d0970(value: u32) {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_B_SDA), value);
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_B_SET_SDA), 1);
 }
@@ -33483,7 +33483,7 @@ pub unsafe fn fn_801d0970(value: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d0c00() {
+pub unsafe fn forward_to_801d0f20_801d0c00() {
     crate::platform::call0(0x801D_0F20);
 }
 
@@ -33497,7 +33497,7 @@ pub unsafe fn fn_801d0c00() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d0c10(value: u32) {
+pub unsafe fn store_value_801d0c10(value: u32) {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_A_SDA), value);
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_A_SET_SDA), 1);
 }
@@ -33512,7 +33512,7 @@ pub unsafe fn fn_801d0c10(value: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d0c20() {
+pub unsafe fn store_value_801d0c20() {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_FLAG_C_SDA), 1);
 }
 
@@ -33526,7 +33526,7 @@ pub unsafe fn fn_801d0c20() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d54d0(allocator: usize, size: i32) -> usize {
+pub unsafe fn forward_to_memallocfromexpheapex_801d54d0(allocator: usize, size: i32) -> usize {
     let heap = HeapAllocatorRec801d54d0::at(allocator).unk_4();
     let direction = HeapAllocatorRec801d54d0::at(allocator).unk_8();
     crate::platform::call3(0x801D_4460, heap, size as u32, direction) as usize
@@ -33542,7 +33542,7 @@ pub unsafe fn fn_801d54d0(allocator: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d54e0(allocator: usize, block: usize) {
+pub unsafe fn forward_to_memfreetoexpheap_801d54e0(allocator: usize, block: usize) {
     let heap = HeapAllocatorRec801d54d0::at(allocator).unk_4();
     crate::platform::call2(0x801D_4710, heap, block as u32);
 }
@@ -33557,7 +33557,7 @@ pub unsafe fn fn_801d54e0(allocator: usize, block: usize) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d54f0(allocator: usize, size: i32) -> usize {
+pub unsafe fn forward_to_memallocfromfrmheapex_801d54f0(allocator: usize, size: i32) -> usize {
     let heap = HeapAllocatorRec801d54d0::at(allocator).unk_4();
     let direction = HeapAllocatorRec801d54d0::at(allocator).unk_8();
     crate::platform::call3(0x801D_4C40, heap, size as u32, direction) as usize
@@ -33573,7 +33573,7 @@ pub unsafe fn fn_801d54f0(allocator: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801d5530(allocator: usize, block: usize) {
+pub unsafe fn forward_to_push_heap_free_node_801d5530(allocator: usize, block: usize) {
     let heap = HeapAllocatorRec801d54d0::at(allocator).unk_4();
     crate::platform::call2(0x801D_53B0, heap, block as u32);
 }
@@ -33588,7 +33588,7 @@ pub unsafe fn fn_801d5530(allocator: usize, block: usize) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801daa60(_unused: u32, out: usize) {
+pub unsafe fn store_value_801daa60(_unused: u32, out: usize) {
     crate::platform::write_u32(out, 1);
 }
 
@@ -33602,7 +33602,7 @@ pub unsafe fn fn_801daa60(_unused: u32, out: usize) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801dbea0() {
+pub unsafe fn forward_to_finishfromreload_801dbea0() {
     crate::platform::call0(0x801D_BD70);
 }
 

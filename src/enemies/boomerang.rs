@@ -414,7 +414,7 @@ pub unsafe fn da_boomerang_c_class_init() -> usize {
 /// # Confidence
 /// medium - every call and constant is literal; the six `0x807C8A..` floats
 /// are copied as raw words and their roles are `// unknown:`.
-pub unsafe fn fn_80659730(actor: usize) {
+pub unsafe fn boomerang_rebuild_model_matrix_80659730(actor: usize) {
     let body = DBaseActor::at(actor);
     let boom = DaBoomerang::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -509,7 +509,7 @@ pub unsafe fn fn_80659730(actor: usize) {
 /// # Confidence
 /// medium - the record, the mask and the sign fold `(-u | u) >> 31` are
 /// literal; the volume role and the flag byte are `// inferred:`.
-pub unsafe fn fn_806598c0(actor: usize) -> u32 {
+pub unsafe fn boomerang_is_position_screen_culled_806598c0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let word = platform::read_u32(crate::platform::rel(0x807C_8A68));
@@ -547,7 +547,7 @@ pub unsafe fn fn_806598c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - byte-for-byte the same guard and calls as [`destroy_80655da0`].
-pub unsafe fn fn_8065a6f0(object: usize, free: i32) -> usize {
+pub unsafe fn release_object_and_free_8065a6f0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

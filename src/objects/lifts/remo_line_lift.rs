@@ -720,7 +720,7 @@ pub unsafe fn collect_remo_line_lift_children_807290d0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the constant return are literal.
-pub unsafe fn fn_807293a0(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_ride_ctr_release_807293a0(actor: usize) -> u32 {
     // unknown: 0x800DAED0 resets the serialiser/stream object at +0x494.
     abi_call1!(0x800D_AED0, actor + 0x494);
     1
@@ -749,7 +749,7 @@ pub unsafe fn fn_807293a0(actor: usize) -> u32 {
 /// # Confidence
 /// high - same registered-destructor shape as [`remo_lift_soroban_destruct`]; this one closes
 /// the actor built by [`da_remo_slide_door_c_class_init`].
-pub unsafe fn destroy_obj_door_80729e30(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80729e30(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -918,7 +918,7 @@ pub unsafe fn load_remo_line_lift_soroban_80728cc0(actor: usize, value: f32) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80729f50(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80729f50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -946,6 +946,6 @@ pub unsafe fn fn_80729f50(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80729f80(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80729f80(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

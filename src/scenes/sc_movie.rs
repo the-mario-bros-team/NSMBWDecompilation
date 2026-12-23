@@ -146,7 +146,7 @@ pub unsafe fn destroy_sc_movie_screen_807b4ee0(obj: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the call, the six key words and the continuation are literal; the
 /// meaning of the key words is `// inferred:` from the material helper.
-pub unsafe fn fn_807b5bf0(screen: usize) {
+pub unsafe fn call_indirect_807b5bf0(screen: usize) {
     // inferred: (resource, 0x24, 8, 2, 1, 0) is a named-material key.
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 0);
     abi_call2!(crate::platform::rel(0x807B_5C60), screen, 0);
@@ -175,7 +175,7 @@ pub unsafe fn fn_807b5bf0(screen: usize) {
 /// # Confidence
 /// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
 /// identical forwarders.
-pub unsafe fn fn_807b5c50(_this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_release_table_entry_807b5c50(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
@@ -347,7 +347,7 @@ pub unsafe fn load_demo_movie_env_files_807b5d20(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - every call, argument and the order are literal.
-pub unsafe fn unmount_movie_scene_archives_807b4a10() {
+pub unsafe fn draw_movie_scene_807b4a10() {
     abi_call1!(0x8016_4C10, 0);
     abi_call1!(0x8016_4CD0, 0);
     abi_call1!(0x8016_4D60, 0);

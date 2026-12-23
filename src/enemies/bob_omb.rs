@@ -669,7 +669,7 @@ pub unsafe fn da_en_bomhei_initialize_state_slide(this: usize) {
     let carry_slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i64;
     platform::write_u16((this as i64 + 0x504 + carry_slot * 2) as usize, 10);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
-    platform::in_frame(crate::platform::rel(0x80A2_8170u32), || fn_80a28170(this));
+    platform::in_frame(crate::platform::rel(0x80A2_8170u32), || bomhei_set_bg_sensors_and_player_no_80a28170(this));
 }
 
 /// `Carry` release: zero the two speed words and clear the clip index.
@@ -1618,14 +1618,14 @@ pub unsafe fn da_en_bomhei_execute_state_after_ice(actor: usize) {
 /// # Side effects
 /// Spawns `Wm_en_explosion` and `Wm_en_bombheibreak`, submits sound `0x1CC`,
 /// writes the blast record, raises the actor by `8.0`, and rebuilds the model
-/// through [`fn_80a282c0`].
+/// through [`bomhei_check_bomb_break_footprints_80a282c0`].
 ///
 /// # Safety
 /// The effect manager, the sound manager and the actor must be live.
 ///
 /// # Confidence
 /// medium - all stores and the two effect names are literal; the `+0x184`
-/// callback word points at a label inside [`fn_80a284d0`]'s range and its role
+/// callback word points at a label inside [`bomhei_write_effect_cell_offset_80a284d0`]'s range and its role
 /// is not established by the export.
 pub unsafe fn da_en_bomhei_initialize_state_explode(actor: usize) {
     let body = DBaseActor::at(actor);
@@ -1670,12 +1670,12 @@ pub unsafe fn da_en_bomhei_initialize_state_explode(actor: usize) {
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() | 0xCF);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(0);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_38(crate::game::layouts::DActor::at(actor as usize).cc().unk_38() | 1);
-    // unknown: callback label inside fn_80a284d0's range.
+    // unknown: callback label inside bomhei_write_effect_cell_offset_80a284d0's range.
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_3c(crate::platform::rel(WORD_80A28590));
     bomhei.set_fuse_timer(0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((yaw) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(raised);
-    platform::in_frame(crate::platform::rel(0x80A2_82C0u32), || fn_80a282c0(actor));
+    platform::in_frame(crate::platform::rel(0x80A2_82C0u32), || bomhei_check_bomb_break_footprints_80a282c0(actor));
 }
 
 /// `daEnBomhei_c` spawn initialiser: three random halfword angles over
@@ -1893,7 +1893,7 @@ pub unsafe fn register_bomhei_states() {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a2ae10(state: usize, mode: i32) -> usize {
+pub unsafe fn release_object_and_free_80a2ae10(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1905,7 +1905,7 @@ pub unsafe fn fn_80a2ae10(state: usize, mode: i32) -> usize {
 
 /// Second deleting destructor of the same skeleton, 4 bytes longer.
 ///
-/// The printed body is identical to [`fn_80a2ae10`]; the size difference is
+/// The printed body is identical to [`release_object_and_free_80a2ae10`]; the size difference is
 /// alignment padding. This is the destructor of the three records whose
 /// fourth argument is `0x80B3B568` (including `Carry`).
 ///
@@ -1925,7 +1925,7 @@ pub unsafe fn fn_80a2ae10(state: usize, mode: i32) -> usize {
 /// `state` must be null or a live object of this class.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_80a2ae10`].
+/// high - same literal sequence as [`release_object_and_free_80a2ae10`].
 pub unsafe fn s_f_state_virtual_id_da_en_bomhei_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
@@ -1954,7 +1954,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_bomhei_destruct(state: usize, mode: i32
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a2aed0() -> u32 {
+pub unsafe fn get_dat_80a2aed0() -> u32 {
     DAT_80358104 as u32
 }
 
@@ -1976,7 +1976,7 @@ pub unsafe fn fn_80a2aed0() -> u32 {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a2aee0() -> u32 {
+pub unsafe fn get_state_80a2aee0() -> u32 {
     STATE_80352DB4
 }
 
@@ -2143,7 +2143,7 @@ pub unsafe fn s_f_state_id_da_en_bomhei_finalize_state(first: u32, second: u32) 
 ///
 /// # Confidence
 /// high - every offset, node name and clip name is literal in the export.
-pub unsafe fn fn_80a263c0(this: usize) {
+pub unsafe fn bomhei_bind_model_walk_clip_and_color_anim_80a263c0(this: usize) {
     let bomhei = DaEnBomhei::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -2243,7 +2243,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
 /// high - the slot offset and the constant return are literal. The export
 /// prints an empty argument list for the slot call, so the receiver is not
 /// modelled.
-pub unsafe fn fn_80a26740(this: usize) -> u32 {
+pub unsafe fn bomhei_call_anim_holder_vslot14_80a26740(this: usize) -> u32 {
     let bomhei = DaEnBomhei::at(this);
     let vtable = platform::read_u32(bomhei.anim_holder_addr() as usize) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, bomhei.anim_holder_addr());
@@ -2259,7 +2259,7 @@ pub unsafe fn fn_80a26740(this: usize) -> u32 {
 /// translated by `(0, 8, 0)`, given the yaw, translated by `(0, -8, 0)`,
 /// translated by `(0, 16, 0)`, given the roll, translated by `(0, -16, 0)` and
 /// given the pitch; `0x8016A170`/`0x8016A150`/`0x8016A1A0` then install it and
-/// [`fn_80a26ac0`] refreshes the effect block.
+/// [`bomhei_copy_skl_root_origin_to_effect_80a26ac0`] refreshes the effect block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a26770` at `0x80A26770` (496 bytes)
@@ -2284,7 +2284,7 @@ pub unsafe fn fn_80a26740(this: usize) -> u32 {
 /// medium - every call, offset and angle slot is literal; the export also
 /// copies the finished footprint to a dead 8-float block, and the roles of the
 /// `+0x604` probe source are inferred from the `Carry` gate.
-pub unsafe fn fn_80a26770(this: usize) {
+pub unsafe fn bomhei_update_carry_pos_and_model_matrix_80a26770(this: usize) {
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
     // `r1+0x28`: the original's position slot.
@@ -2412,7 +2412,7 @@ pub unsafe fn fn_80a26770(this: usize) {
     );
     call2(SCN_LEAF_SET_SCALE, bomhei.anim_holder_addr(), body.scale().addr);
     call2(SCN_LEAF_CALC, bomhei.anim_holder_addr(), 0);
-    platform::in_frame(crate::platform::rel(0x80A2_6AC0u32), || fn_80a26ac0(this));
+    platform::in_frame(crate::platform::rel(0x80A2_6AC0u32), || bomhei_copy_skl_root_origin_to_effect_80a26ac0(this));
 }
 
 /// Copies the `skl_root` node matrix into the `+0x62C` effect block.
@@ -2439,7 +2439,7 @@ pub unsafe fn fn_80a26770(this: usize) {
 /// callee at `0x8023B200` is printed with one argument in its own export but
 /// called here with two and its result is consumed, so the call site is
 /// followed.
-pub unsafe fn fn_80a26ac0(this: usize) {
+pub unsafe fn bomhei_copy_skl_root_origin_to_effect_80a26ac0(this: usize) {
     let bomhei = DaEnBomhei::at(this);
     // `stw r3,8(r1)`: the record sits at `r1+8`.
     let mut record = crate::platform::GuestLocal::at_frame(0x8, [0u32; 1]);
@@ -2502,7 +2502,7 @@ pub unsafe fn fn_80a26ac0(this: usize) {
 /// medium - the endpoint construction and the four stores are literal; the
 /// `0x80075FD0` output is read as a single x coordinate, which is the only
 /// interpretation consistent with the midpoint arithmetic.
-pub unsafe fn fn_80a26b30(this: usize) {
+pub unsafe fn bomhei_reset_cc_and_clip_it_at_wall_80a26b30(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
@@ -2593,7 +2593,7 @@ pub unsafe fn fn_80a26b30(this: usize) {
 /// # Confidence
 /// medium - every store, table base and call is literal; the record field roles
 /// are taken from the already-translated twin `da_en_mecha_koopa_hit_callback_shell`.
-pub unsafe fn fn_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
+pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
     let contact = DaEnBomheiContact::at(record);
     let owner_body = DBaseActor::at(owner);
     let owner_en = DEn::at(owner);
@@ -2693,7 +2693,7 @@ pub unsafe fn fn_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
 /// # Confidence
 /// medium - all offsets and the state word are literal; the `+0x6C` string is
 /// named only by its use as the character byte.
-pub unsafe fn fn_80a27ae0(this: usize, _unused: u32, record: usize) -> u32 {
+pub unsafe fn bomhei_cancel_carriers_and_change_state_80a27ae0(this: usize, _unused: u32, record: usize) -> u32 {
     let act = DActor::at(this);
     let bomhei = DaEnBomhei::at(this);
     let contact = DaEnBomheiContact::at(record);
@@ -2759,7 +2759,7 @@ pub unsafe fn fn_80a27ae0(this: usize, _unused: u32, record: usize) -> u32 {
 /// # Confidence
 /// medium - the query and the sound are literal; `0x800A0FB0`'s role is
 /// inferred from its `(this, partner)` shape.
-pub unsafe fn fn_80a27d90(this: usize, _unused: u32, record: usize) -> bool {
+pub unsafe fn bomhei_yoshi_stomp_death_if_not_exploding_80a27d90(this: usize, _unused: u32, record: usize) -> bool {
     let body = DBaseActor::at(this);
     let contact = DaEnBomheiContact::at(record);
     let animator_vtable = platform::read_u32(this + STATE_MGR) as usize;
@@ -2828,7 +2828,7 @@ pub unsafe fn fn_80a27d90(this: usize, _unused: u32, record: usize) -> bool {
 /// # Confidence
 /// medium - the guard, the type window and the timer value are literal; the
 /// `0x80096060` gate and the two record shapes are named from their use.
-pub unsafe fn fn_80a28030(_unused: u32, record: usize, other_record: usize) -> u32 {
+pub unsafe fn bomhei_contact_fireball_sleeps_or_explodes_80a28030(_unused: u32, record: usize, other_record: usize) -> u32 {
     let contact = DaEnBomheiContact::at(record);
     let hit = DaEnBomheiHitRecord::at(other_record);
     // observed: 0x80A28050 `bl 0x80096060` runs with the caller's own
@@ -2908,7 +2908,7 @@ pub unsafe fn fn_80a28030(_unused: u32, record: usize, other_record: usize) -> u
 ///
 /// # Confidence
 /// high - the initialiser and the byte copy are literal.
-pub unsafe fn fn_80a28170(this: usize) {
+pub unsafe fn bomhei_set_bg_sensors_and_player_no_80a28170(this: usize) {
     let act = DActor::at(this);
     call5(
         D_BC_SET,
@@ -2949,7 +2949,7 @@ pub unsafe fn fn_80a28170(this: usize) {
 ///
 /// # Confidence
 /// high - all seven words and the two byte stores are literal.
-pub unsafe fn fn_80a281e0(this: usize, partner: usize) {
+pub unsafe fn bomhei_set_death_info_from_partner_80a281e0(this: usize, partner: usize) {
     let act = DActor::at(this);
     let en = DEn::at(this);
     let side = act.facing();
@@ -2997,7 +2997,7 @@ pub unsafe fn fn_80a281e0(this: usize, partner: usize) {
 /// medium - the two point pairs are literal; the export also copies each pair
 /// to a dead 8-float block, and the `0x800768D0` argument order is taken from
 /// the printed pointer pair.
-pub unsafe fn fn_80a282c0(this: usize) {
+pub unsafe fn bomhei_check_bomb_break_footprints_80a282c0(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let x = body.pos().x();
@@ -3057,7 +3057,7 @@ pub unsafe fn fn_80a282c0(this: usize) {
 /// # Confidence
 /// medium - the grid arithmetic and both tables are literal; the `+0x5F0`
 /// role (an effect cell index) is inferred from the nine-entry bounds test.
-pub unsafe fn fn_80a284d0(out: usize, this: usize) {
+pub unsafe fn bomhei_write_effect_cell_offset_80a284d0(out: usize, this: usize) {
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
     let mode = bomhei.effect_cell();
@@ -3097,7 +3097,7 @@ pub unsafe fn fn_80a284d0(out: usize, this: usize) {
 /// high - the `lis 0x80B3` + `addi -0x4798` base and the three `+0x14`/`+0x20`/
 /// `+0x30` offsets are literal, and the descriptor words were read from the
 /// file-backed image.
-pub unsafe fn fn_80a281c0(this: usize) {
+pub unsafe fn bomhei_set_bg_sensors_80a281c0(this: usize) {
     let act = DActor::at(this);
     let _ = call5(
         D_BC_SET,

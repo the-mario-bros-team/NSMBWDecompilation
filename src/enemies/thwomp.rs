@@ -765,13 +765,13 @@ pub unsafe fn s_f_state_virtual_id_da_en_dosun_destruct_80a54c60(state: usize, m
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a54cc0() -> u32 {
+pub unsafe fn get_state_80a54cc0() -> u32 {
     STATE_80358004
 }
 
 /// Returns the first shared base-class state descriptor `0x80357BF4`.
 ///
-/// The same word comes back from [`fn_80a4c8a0`] and [`fn_80a4c8b0`]'s sibling
+/// The same word comes back from [`get_state_80a4c8a0`] and [`get_state_80a4c8b0`]'s sibling
 /// skeleton, so it names no individual class.
 ///
 /// # Original
@@ -787,7 +787,7 @@ pub unsafe fn fn_80a54cc0() -> u32 {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a54cd0() -> u32 {
+pub unsafe fn get_state_80a54cd0() -> u32 {
     STATE_80357BF4
 }
 

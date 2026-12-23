@@ -166,7 +166,7 @@ pub unsafe fn da_en_water_paipo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - both resource names, the element size and every call are literal.
-pub unsafe fn fn_80b222e0(actor: usize) {
+pub unsafe fn water_paipo_load_model_80b222e0(actor: usize) {
     let water_paipo = DaEnWaterPaipo::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -227,7 +227,7 @@ pub unsafe fn fn_80b222e0(actor: usize) {
 /// medium - the record contents and both calls are literal; the exact record
 /// layout expected by `0x800B8700` is `// inferred:` from the printed field
 /// writes.
-pub unsafe fn fn_80b22540(actor: usize) -> u32 {
+pub unsafe fn water_paipo_create_ice_80b22540(actor: usize) -> u32 {
     let water_paipo = DaEnWaterPaipo::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();

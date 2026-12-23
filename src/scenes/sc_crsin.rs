@@ -125,8 +125,8 @@ pub unsafe fn construct_sc_crsin_scene_807b1700(actor: usize) -> usize {
 /// # Confidence
 /// medium - the guard and the return are literal, but the export prints the
 /// release call without arguments; the object pointer is passed by the sibling
-/// [`fn_807b1880`] and by the other `0x802B9280` call sites in this file.
-pub unsafe fn fn_807b1800(obj: usize, free: i32) -> usize {
+/// [`destroy_member_then_free_when_flagged_807b1880`] and by the other `0x802B9280` call sites in this file.
+pub unsafe fn free_object_when_flagged_807b1800(obj: usize, free: i32) -> usize {
     if obj != 0 && free > 0 {
         abi_call1!(0x802B_9280, obj);
     }
@@ -154,9 +154,9 @@ pub unsafe fn fn_807b1800(obj: usize, free: i32) -> usize {
 /// `obj` must be null or a live heap block owned by this object.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_807b1800`]; the release argument is dropped by
+/// medium - same shape as [`free_object_when_flagged_807b1800`]; the release argument is dropped by
 /// the export and restored from the sibling call sites.
-pub unsafe fn fn_807b1840(obj: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_807b1840(obj: usize, free: i32) -> usize {
     if obj != 0 && free > 0 {
         abi_call1!(0x802B_9280, obj);
     }
@@ -186,7 +186,7 @@ pub unsafe fn fn_807b1840(obj: usize, free: i32) -> usize {
 /// # Confidence
 /// high - both guards, the `+0x18` base and the release are literal. The export
 /// also tests `obj + 0x18 != 0`, which is implied by `obj != 0`.
-pub unsafe fn fn_807b1880(obj: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807b1880(obj: usize, free: i32) -> usize {
     if obj != 0 {
         abi_call2!(0x8015_F9F0, obj + 0x18, 0);
         if free > 0 {
@@ -217,8 +217,8 @@ pub unsafe fn fn_807b1880(obj: usize, free: i32) -> usize {
 /// `obj` must be null or a live object whose `+0x18` sub-object is registered.
 ///
 /// # Confidence
-/// high - identical to [`fn_807b1880`]; only the entry address differs.
-pub unsafe fn fn_807b18e0(obj: usize, free: i32) -> usize {
+/// high - identical to [`destroy_member_then_free_when_flagged_807b1880`]; only the entry address differs.
+pub unsafe fn destroy_member_then_free_when_flagged_807b18e0(obj: usize, free: i32) -> usize {
     if obj != 0 {
         abi_call2!(0x8015_F9F0, obj + 0x18, 0);
         if free > 0 {
@@ -1469,7 +1469,7 @@ pub unsafe fn destroy_sc_crsin_state_807b38f0(state: usize, free: i32) -> usize 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807b30e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807b30e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1522,6 +1522,6 @@ pub unsafe fn fn_807b30e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807b3110(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807b3110(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

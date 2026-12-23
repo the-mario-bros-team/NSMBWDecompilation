@@ -468,7 +468,7 @@ pub unsafe fn alloc_rail_poly_child_actor() -> usize {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80acf450(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn climbing_koopa_ud_release_state_descriptor_80acf450(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -478,7 +478,7 @@ pub unsafe fn fn_80acf450(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80acf450`].
+/// Second, byte-identical copy of [`climbing_koopa_ud_release_state_descriptor_80acf450`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80acf4b0` at `0x80ACF4B0` (92 bytes)
@@ -493,13 +493,13 @@ pub unsafe fn fn_80acf450(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same as [`fn_80acf450`].
+/// Same as [`climbing_koopa_ud_release_state_descriptor_80acf450`].
 ///
 /// # Safety
 /// `descriptor` must point at a live state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80acf450`].
+/// high - the instruction sequence is identical to [`climbing_koopa_ud_release_state_descriptor_80acf450`].
 pub unsafe fn s_f_state_virtual_id_da_en_net_noko_ud_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
@@ -528,7 +528,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_net_noko_ud_destruct(descriptor: usize,
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80acf510() -> u32 {
+pub unsafe fn get_word_80acf510() -> u32 {
     WORD_803541CC
 }
 
@@ -693,7 +693,7 @@ pub unsafe fn s_f_state_id_da_en_net_noko_ud_finalize_state(first: u32, second: 
 /// high - the three calls, both rates and the `== 1` selector are literal; the
 /// repo's `m3d_mdl_set_anm` argument model (`f1` blend plus `+0x548`/`+0x588`)
 /// matches this call site.
-pub unsafe fn fn_80ace690(this: usize, name: u32, mode: u32, blend: f32) {
+pub unsafe fn climbing_koopa_ud_bind_clip_and_rate_80ace690(this: usize, name: u32, mode: u32, blend: f32) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     let sup = DaEnNetNoko::at(this);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnNetNoko::OFFSET_UNK_544) as u32, name);

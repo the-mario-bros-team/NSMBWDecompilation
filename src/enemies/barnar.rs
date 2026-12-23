@@ -110,7 +110,7 @@ pub unsafe fn alloc_baramaki_gesso_actor() -> usize {
 ///
 /// The model is loaded as `g3d/fire_cannon.brres` under the name
 /// `fire_cannon` (`0x80B33F00`/`0x80B33EE8`), stored at `+0x540`, and then
-/// handed to [`fn_80a07600`] and [`fn_80a076e0`] for the body and effect
+/// handed to [`barnar_bind_body_holder_and_clip_80a07600`] and [`barnar_bind_effect_holder_and_clip_80a076e0`] for the body and effect
 /// holders.
 ///
 /// # Original
@@ -130,7 +130,7 @@ pub unsafe fn alloc_baramaki_gesso_actor() -> usize {
 ///
 /// # Confidence
 /// high - both asset strings and the call order are explicit.
-pub unsafe fn fn_80a07580(actor: usize) {
+pub unsafe fn barnar_bind_fire_cannon_model_80a07580(actor: usize) {
     let gesso = DaEnBarnar::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -151,8 +151,8 @@ pub unsafe fn fn_80a07580(actor: usize) {
     );
     gesso.set_model(model);
 
-    platform::in_frame(crate::platform::rel(0x80A0_7600u32), || fn_80a07600(actor));
-    platform::in_frame(crate::platform::rel(0x80A0_76E0u32), || fn_80a076e0(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_7600u32), || barnar_bind_body_holder_and_clip_80a07600(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_76E0u32), || barnar_bind_effect_holder_and_clip_80a076e0(actor));
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, gesso.model_sub_addr());
 }
 
@@ -178,7 +178,7 @@ pub unsafe fn fn_80a07580(actor: usize) {
 ///
 /// # Confidence
 /// high - every holder offset and binder argument is explicit.
-pub unsafe fn fn_80a07600(actor: usize) {
+pub unsafe fn barnar_bind_body_holder_and_clip_80a07600(actor: usize) {
     let gesso = DaEnBarnar::at(actor);
     let body = call2(RES_FILE_GET_RES_MDL, (actor + DaEnBarnar::OFFSET_MODEL) as u32, crate::platform::rel(MODEL_NAME as u32));
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
@@ -249,7 +249,7 @@ pub unsafe fn fn_80a07600(actor: usize) {
 /// # Confidence
 /// high - the table addresses and holder offsets are explicit; the table
 /// values themselves live in the REL data section.
-pub unsafe fn fn_80a076e0(actor: usize) {
+pub unsafe fn barnar_bind_effect_holder_and_clip_80a076e0(actor: usize) {
     let gesso = DaEnBarnar::at(actor);
     let index = gesso.effect_index() as usize;
     let effect_name = platform::read_u32(crate::platform::rel(EFFECT_NAME_TABLE) + index * 4);
@@ -395,7 +395,7 @@ pub unsafe fn da_en_barnar_do_delete(actor: usize) -> u32 {
 /// # Confidence
 /// high - the table address, angle bias and six-argument virtual call are
 /// explicit.
-pub unsafe fn fn_80a079a0(actor: usize) {
+pub unsafe fn barnar_spawn_indexed_burner3_effect_80a079a0(actor: usize) {
     let body = DBaseActor::at(actor);
     let gesso = DaEnBarnar::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 28]);
@@ -445,7 +445,7 @@ pub unsafe fn fn_80a079a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the name address and six-argument call are explicit.
-pub unsafe fn fn_80a07a30(actor: usize) {
+pub unsafe fn barnar_spawn_burner_effect_80a07a30(actor: usize) {
     let body = DBaseActor::at(actor);
     let gesso = DaEnBarnar::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 28]);
@@ -494,7 +494,7 @@ pub unsafe fn fn_80a07a30(actor: usize) {
 ///
 /// # Confidence
 /// high - every position/angle offset and commit call is explicit.
-pub unsafe fn fn_80a07ab0(actor: usize) {
+pub unsafe fn barnar_update_body_holder_matrix_80a07ab0(actor: usize) {
     let body = DBaseActor::at(actor);
     let gesso = DaEnBarnar::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -582,7 +582,7 @@ pub unsafe fn fn_80a07ab0(actor: usize) {
 ///
 /// # Confidence
 /// high - the facing table stride and all commit calls are explicit.
-pub unsafe fn fn_80a07ba0(actor: usize) {
+pub unsafe fn barnar_update_effect_holder_matrix_80a07ba0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let gesso = DaEnBarnar::at(actor);
@@ -819,7 +819,7 @@ pub unsafe fn s_f_state_id_da_en_barnar_finalize_state(first: u32, second: u32) 
 /// # Confidence
 /// high - all three instructions are literal in the REL and the export reduces
 /// to the same constant; what the target object is stays `// unknown:`.
-pub unsafe fn fn_80a073b0() -> u32 {
+pub unsafe fn get_data_80a073b0() -> u32 {
     DATA_80377A04
 }
 
@@ -827,7 +827,7 @@ pub unsafe fn fn_80a073b0() -> u32 {
 
 /// Materialises the `main.dol` word `0x80377A04` (second slot).
 ///
-/// Instruction-for-instruction identical to [`fn_80a073b0`]: `lis r3,0x8037`,
+/// Instruction-for-instruction identical to [`get_data_80a073b0`]: `lis r3,0x8037`,
 /// `addi r3,r3,0x7A04`, `blr`. Two adjacent 12-byte entries returning the same
 /// word means two table slots share one constant.
 ///
@@ -848,7 +848,7 @@ pub unsafe fn fn_80a073b0() -> u32 {
 /// # Confidence
 /// high - the three words are literal and match the export; the identity of the
 /// constant is `// unknown:`.
-pub unsafe fn fn_80a073c0() -> u32 {
+pub unsafe fn get_data_80a073c0() -> u32 {
     DATA_80377A04
 }
 
@@ -882,7 +882,7 @@ pub unsafe fn fn_80a073c0() -> u32 {
 /// # Confidence
 /// low - the three staged registers are literal, but no callee contract exists
 /// in either export, so only the instruction sequence is certain.
-pub unsafe fn fn_80a07c80(this: usize) -> u32 {
+pub unsafe fn forward_to_bmdl_get_node_world_mtx_80a07c80(this: usize) -> u32 {
     let gesso = DaEnBarnar::at(this);
     // observed: `addi r5,r3,0x710` / `li r4,0` / `addi r3,r3,0x5B4` /
     // `b 0x80168180`.

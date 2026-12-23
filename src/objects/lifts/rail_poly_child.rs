@@ -146,7 +146,7 @@ pub unsafe fn fn_80aebb90(actor: usize, free: u32) -> usize {
 ///
 /// # Confidence
 /// high - the nested guards, the sub-object release and the free are literal.
-pub unsafe fn destroy_rail_poly_child_80aebbd0(actor: usize, free: u32) -> usize {
+pub unsafe fn destroy_state_object_80aebbd0(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
@@ -156,7 +156,7 @@ pub unsafe fn destroy_rail_poly_child_80aebbd0(actor: usize, free: u32) -> usize
     actor
 }
 
-/// Second destructor copy; byte-identical to [`destroy_rail_poly_child_80aebbd0`].
+/// Second destructor copy; byte-identical to [`destroy_state_object_80aebbd0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aebc30` at `0x80AEBC30` (100 bytes)
@@ -178,7 +178,7 @@ pub unsafe fn destroy_rail_poly_child_80aebbd0(actor: usize, free: u32) -> usize
 ///
 /// # Confidence
 /// high - the nested guards, the sub-object release and the free are literal.
-pub unsafe fn destroy_rail_poly_child_80aebc30(actor: usize, free: u32) -> usize {
+pub unsafe fn destroy_state_object_80aebc30(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
@@ -554,7 +554,7 @@ pub unsafe fn class_init_80aeba00() -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80aecce0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80aecce0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -581,7 +581,7 @@ pub unsafe fn fn_80aecce0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0xc` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80aecd10(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_c_80aecd10(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }
@@ -609,7 +609,7 @@ pub unsafe fn fn_80aecd10(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the 22 words are rank 1's body at base `0x80AECF00`; both branch
 /// targets (`0x80AECF3C`) and both callees are literal.
-pub unsafe fn destroy_rail_poly_ice_80aecf00(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_state_id_80aecf00(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

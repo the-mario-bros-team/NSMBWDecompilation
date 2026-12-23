@@ -205,7 +205,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
 /// medium - the arithmetic and the guard are literal; `0x802E8868` is read as
 /// the single-precision square root from its use and from `(float)` cast, and
 /// `0x80B2C314` is only known to be the "already zero" constant.
-pub unsafe fn fn_80a3a000(src: usize, out: usize) {
+pub unsafe fn cloud_normalize_vec3_into_80a3a000(src: usize, out: usize) {
     let out_v3 = CliffVec3::at(out);
     let src_v3 = CliffVec3::at(src);
     let x = read_f32(src);
@@ -229,7 +229,7 @@ pub unsafe fn fn_80a3a000(src: usize, out: usize) {
 /// Normalises the direction from `from` to `to` into `out`.
 ///
 /// Builds the difference vector on the stack and passes it to
-/// [`fn_80a3a000`].
+/// [`cloud_normalize_vec3_into_80a3a000`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3a0a0` at `0x80A3A0A0` (92 bytes)
@@ -253,7 +253,7 @@ pub unsafe fn fn_80a3a000(src: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the three subtractions and the tail call are literal.
-pub unsafe fn fn_80a3a0a0(from: usize, to: usize, out: usize) {
+pub unsafe fn cloud_normalize_direction_between_points_80a3a0a0(from: usize, to: usize, out: usize) {
     let from_v3 = CliffVec3::at(from);
     let to_v3 = CliffVec3::at(to);
     let dx = read_f32(to) - read_f32(from);
@@ -262,7 +262,7 @@ pub unsafe fn fn_80a3a0a0(from: usize, to: usize, out: usize) {
     // The export builds the vector in a three-float stack slot; keep it in a
     // local so the callee can read it.
     let diff = crate::platform::GuestLocal::new( [dx, dy, dz]);
-    platform::in_frame(crate::platform::rel(0x80A3_A000u32), || fn_80a3a000(diff.as_ptr() as usize, out));
+    platform::in_frame(crate::platform::rel(0x80A3_A000u32), || cloud_normalize_vec3_into_80a3a000(diff.as_ptr() as usize, out));
 }
 
 /// Releases the actor's owned sub-object when the scene handle changed.
@@ -291,7 +291,7 @@ pub unsafe fn fn_80a3a0a0(from: usize, to: usize, out: usize) {
 /// # Confidence
 /// medium - the compare and the call are literal; the two engine roles are
 /// inferred from the compare against a scene handle.
-pub unsafe fn fn_80a3ca30(this: usize) -> u32 {
+pub unsafe fn cloud_call_element_vslot10_if_owner_differs_80a3ca30(this: usize) -> u32 {
     let chikuwa = DaEnCloud::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if chikuwa.bound_owner() != owner {
@@ -329,7 +329,7 @@ pub unsafe fn fn_80a3ca30(this: usize) -> u32 {
 /// # Confidence
 /// high - the six counts, the element sizes and the four teardown calls are
 /// literal.
-pub unsafe fn fn_80a3ca80(this: usize, flags: i32) -> usize {
+pub unsafe fn cloud_destroy_80a3ca80(this: usize, flags: i32) -> usize {
     let chikuwa = DaEnCloud::at(this);
     if this != 0 {
         call4(
@@ -437,7 +437,7 @@ pub unsafe fn fn_80a3ca80(this: usize, flags: i32) -> usize {
 /// its distance) and of the `+0x3490`/`+0x3C60`/`+0x5B0` floats are inferred
 /// from this body's staging only, and the four `0x8015F140` quartets are cited
 /// by their data addresses because their meaning is unknown.
-pub unsafe fn fn_80a3a4a0(actor: usize) {
+pub unsafe fn cloud_step_150_segments_with_player_thresholds_80a3a4a0(actor: usize) {
     let body = DBaseActor::at(actor);
     let chikuwa = DaEnCloud::at(actor);
     // observed: `li r3,0` / `bl 0x8005F900` - slot 0 is queried once before the
@@ -742,7 +742,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             if platform::read_u32(seg + DaEnCloud::OFFSET_UNK_2CC0) == 10 {
                 // observed: `bl 0x80A3A0A0(sp+88, +0x82DC, sp+76)`.
                 let mut offset = crate::platform::GuestLocal::new( [0u32; 3]);
-                platform::in_frame(crate::platform::rel(0x80A3_A0A0u32), || fn_80a3a0a0(vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_4430, vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_82DC, offset.as_mut_ptr() as usize));
+                platform::in_frame(crate::platform::rel(0x80A3_A0A0u32), || cloud_normalize_direction_between_points_80a3a0a0(vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_4430, vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_82DC, offset.as_mut_ptr() as usize));
                 // observed: `fmuls f1,f31,f1` / `fsubs` against `+0x5BA0`.
                 let dx = read_f32(crate::platform::rel(F32_80B2C38C)) * f32::from_bits(offset[0]);
                 let dy = read_f32(crate::platform::rel(F32_80B2C38C)) * f32::from_bits(offset[1]);

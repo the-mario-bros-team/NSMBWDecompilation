@@ -397,7 +397,7 @@ pub unsafe fn track_remo_xline_rider_806d3540(actor: usize) {
 /// medium - the store, the handle lookup and the four sound arguments are
 /// literal; the tail callee `0x806D38D0` cannot be reconstructed (`// partial:`
 /// truncated export).
-pub unsafe fn play_remo_xline_achievement_806d39e0(actor: usize) {
+pub unsafe fn play_remo_xline_sound_and_shock_806d39e0(actor: usize) {
     DaLiftRemoconXline::at(actor).set_unk_75c(1);
     let slot = DaLiftRemoconXline::at(actor).unk_430() as i8;
     let handle = abi_call1!(0x8006_9530, slot as i32 as u32);
@@ -439,7 +439,7 @@ pub unsafe fn play_remo_xline_achievement_806d39e0(actor: usize) {
 /// high - the counter, the comparison and the three writes are explicit; the
 /// shape is identical to [`tick_achievement`] with animation id `0xD` instead of
 /// `0xC`.
-pub unsafe fn tick_remo_xline_achievement_806d3a60(actor: usize) {
+pub unsafe fn hide_remo_xline_fukidashi_after_ticks_806d3a60(actor: usize) {
     let next = DaLiftRemoconXline::at(actor).achievement_ticks() + 1;
     DaLiftRemoconXline::at(actor).set_achievement_ticks(next);
     if next > 1 {
@@ -474,7 +474,7 @@ pub unsafe fn tick_remo_xline_achievement_806d3a60(actor: usize) {
 /// Fills a 20-byte stack record through `0x800441E0`, counts the attached riders
 /// with `0x806D3680`, adopts the reported slot byte (`-1` clears it, any other
 /// value only replaces an unset byte), plays the achievement cue through
-/// [`play_remo_xline_achievement_806d39e0`] and switches to `0x8082D610` when the count reaches
+/// [`play_remo_xline_sound_and_shock_806d39e0`] and switches to `0x8082D610` when the count reaches
 /// `+0x76A`; finally calls `0x806D3AC0`.
 ///
 /// # Safety
@@ -494,7 +494,7 @@ pub unsafe fn execute_state_wait_806d3b60(actor: usize) {
         crate::game::layouts::DaLiftRemoconXline::at(actor as usize).set_unk_430(slot as u8);
     }
     if (crate::game::layouts::DaLiftRemoconXline::at(actor as usize).unk_76a() as i32) <= count {
-        crate::platform::in_frame(crate::platform::rel(0x806D_39E0u32), || play_remo_xline_achievement_806d39e0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x806D_39E0u32), || play_remo_xline_sound_and_shock_806d39e0(actor));
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D610));
     }
     abi_call1!(crate::platform::rel(0x806D_3AC0), actor);
@@ -748,7 +748,7 @@ pub unsafe fn test_remo_xline_window_806d3890(value: f32) -> u32 {
 ///
 /// # Confidence
 /// high - every branch, store, constant and call argument is literal.
-pub unsafe fn latch_remo_xline_slot_806d3900(actor: usize, slot: i8) -> u32 {
+pub unsafe fn hide_remo_xline_fukidashi_806d3900(actor: usize, slot: i8) -> u32 {
     if DaLiftRemoconXline::at(actor).unk_750() != 0 && slot >= 0 && platform::call2(0x8004_3A30, actor as u32, slot as i32 as u32) != 0 {
         DaLiftRemoconXline::at(actor).set_unk_750(0);
     }
@@ -922,7 +922,7 @@ pub unsafe fn execute_state_move_806d3c20(this: usize) {
 /// high - every bit extraction, constant and store is literal; the four
 /// `0x800DB180` floats are `0.0`, `0.0`, `8.0` and `-loop` read from
 /// `0x807CB574`/`0x807CB578`/`0x807CB5C4`, and both BSS messages are static.
-pub unsafe fn init_remo_xline_spark_806d29c0(this: usize) -> u32 {
+pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x806D_31B0), this);
     abi_call1!(0x8004_3CA0, this);
 
@@ -1062,7 +1062,7 @@ pub unsafe fn init_remo_xline_spark_806d29c0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `lbz`+`extsb`, the four literals and the tail branch are literal.
-pub unsafe fn spawn_remo_xline_effect_806d38d0(this: usize) -> u32 {
+pub unsafe fn start_remo_xline_rider_shock_806d38d0(this: usize) -> u32 {
     let id = crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8 as i32;
     abi_call6!(
         0x800D_8B00,
@@ -1102,7 +1102,7 @@ pub unsafe fn spawn_remo_xline_effect_806d38d0(this: usize) -> u32 {
 /// # Confidence
 /// high - the tail branch `b 0x800B3600` at `0x806D3B34` and the `cmpwi
 /// cr0,0,r0,13` gate are literal.
-pub unsafe fn release_remo_xline_rider_806d3ac0(this: usize) {
+pub unsafe fn show_remo_xline_fukidashi_806d3ac0(this: usize) {
     let slot = crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8;
     let mut release = false;
     if slot == -1 {
@@ -1161,7 +1161,7 @@ pub unsafe fn release_remo_xline_rider_806d3ac0(this: usize) {
 /// scale are literal. The probe's `f1` result is deliberately not modelled: the
 /// only two reads of it (`flags == 2` and `flags == 3`) are both guarded by the
 /// scene bit that reloads `f1` from `scene+0x8FEC4` first, so the value is dead.
-pub unsafe fn stamp_remo_xline_hit_panel_806d3370(this: usize) {
+pub unsafe fn splash_on_remo_xline_water_cross_806d3370(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -1237,7 +1237,7 @@ pub unsafe fn stamp_remo_xline_hit_panel_806d3370(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn destroy_remo_xline_actor_806d4330(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_806d4330(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -1304,7 +1304,7 @@ pub unsafe fn class_init_806d2840() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806d4450(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806d4450(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1332,6 +1332,6 @@ pub unsafe fn fn_806d4450(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806d4480(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806d4480(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

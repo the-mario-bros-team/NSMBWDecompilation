@@ -15,7 +15,7 @@ const CLASS_VT: usize = 0x80B3_7D08;
 const PERIOD_SCALE: usize = 0x80B2_B530;
 /// Double 2^52 bias used to convert the spawn nibble to float (da_en_birikyu_maker_create).
 const INT_BIAS_F64: usize = 0x80B2_B538;
-/// Zero word copied into the spawn timer when the state-0 spawn succeeds (fn_80a1b300).
+/// Zero word copied into the spawn timer when the state-0 spawn succeeds (birikyu_maker_step_spawn_timer_80a1b300).
 const TIMER_ZERO: usize = 0x80B2_B580;
 /// Module data at `0x80B2_B540`.
 const TABLE_80B2B540: usize = 0x80B2_B540;
@@ -83,7 +83,7 @@ pub unsafe fn da_en_birikyu_maker_c_class_init() -> usize {
 /// # Confidence
 /// medium - the guard and the call are literal; the freed pointer is dropped by
 /// the export, exactly as recorded for [`fn_80abb5e0`].
-pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
+pub unsafe fn release_object_and_free_80a1ae40(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
         call1(DL, object as u32);
@@ -91,7 +91,7 @@ pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
     object
 }
 
-/// Second copy of [`fn_80a1ae40`].
+/// Second copy of [`release_object_and_free_80a1ae40`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ae80` at `0x80A1AE80` (64 bytes)
@@ -112,8 +112,8 @@ pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
 /// `object` must be null or an allocation of the matching class.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a1ae40`]; the argument is still dropped.
-pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
+/// medium - identical to [`release_object_and_free_80a1ae40`]; the argument is still dropped.
+pub unsafe fn release_object_and_free_80a1ae80(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
         call1(DL, object as u32);
@@ -121,7 +121,7 @@ pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
     object
 }
 
-/// Third copy of [`fn_80a1ae40`].
+/// Third copy of [`release_object_and_free_80a1ae40`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1aec0` at `0x80A1AEC0` (64 bytes)
@@ -142,8 +142,8 @@ pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
 /// `object` must be null or an allocation of the matching class.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a1ae40`]; the argument is still dropped.
-pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
+/// medium - identical to [`release_object_and_free_80a1ae40`]; the argument is still dropped.
+pub unsafe fn free_object_if_flag_positive_80a1aec0(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
         call1(DL, object as u32);
@@ -151,7 +151,7 @@ pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
     object
 }
 
-/// Fourth copy of [`fn_80a1ae40`].
+/// Fourth copy of [`release_object_and_free_80a1ae40`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1af00` at `0x80A1AF00` (64 bytes)
@@ -172,8 +172,8 @@ pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
 /// `object` must be null or an allocation of the matching class.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a1ae40`]; the argument is still dropped.
-pub unsafe fn fn_80a1af00(object: usize, free_flag: i32) -> usize {
+/// medium - identical to [`release_object_and_free_80a1ae40`]; the argument is still dropped.
+pub unsafe fn release_object_and_free_80a1af00(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
         call1(DL, object as u32);
@@ -185,12 +185,12 @@ pub unsafe fn fn_80a1af00(object: usize, free_flag: i32) -> usize {
 ///
 /// Copies the world position `+0xAC..+0xB4` to the cached spawn point
 /// `+0x624..+0x62C`, writes `16.0 * (spawn_nibble + 1)` to the `+0x620` period,
-/// then runs the placement [`fn_80a1b060`] and the mask builder
-/// [`fn_80a1b0d0`].
+/// then runs the placement [`birikyu_maker_init_line_follow_from_param_table_80a1b060`] and the mask builder
+/// [`birikyu_maker_build_active_slot_masks_80a1b0d0`].
 ///
 /// The export declares the callee `void FUN_80a1b060(void)` although its body
 /// reads `param_1`; the actor is passed here. The same happens at
-/// [`fn_80a1b300`]'s call to [`fn_80a1b3f0`].
+/// [`birikyu_maker_step_spawn_timer_80a1b300`]'s call to [`birikyu_maker_spawn_object_0x8e_80a1b3f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1af40` at `0x80A1AF40` (136 bytes)
@@ -226,8 +226,8 @@ pub unsafe fn da_en_birikyu_maker_create(actor: usize) -> u32 {
     let period = scale * ((biased - read_f64(crate::platform::rel(INT_BIAS_F64))) as f32);
     maker.set_spawn_period(period);
 
-    platform::in_frame(crate::platform::rel(0x80A1_B060u32), || fn_80a1b060(actor));
-    platform::in_frame(crate::platform::rel(0x80A1_B0D0u32), || fn_80a1b0d0(actor));
+    platform::in_frame(crate::platform::rel(0x80A1_B060u32), || birikyu_maker_init_line_follow_from_param_table_80a1b060(actor));
+    platform::in_frame(crate::platform::rel(0x80A1_B0D0u32), || birikyu_maker_build_active_slot_masks_80a1b0d0(actor));
     1
 }
 
@@ -236,7 +236,7 @@ pub unsafe fn da_en_birikyu_maker_create(actor: usize) -> u32 {
 /// The first argument of `0x800C10F0` is entry
 /// `((word >> 22) & 0x1C) + ((word >> 11) & 0x20)` of the sixteen-float table
 /// at `0x80B2B540` (`1.0, 1.5, 2.0, 3.0, 0.25, 0.5, 0.75, 2.5` and their
-/// negatives), the same byte-offset selector used by [`fn_80abc770`].
+/// negatives), the same byte-offset selector used by [`line_birikyu_init_line_follow_from_params_80abc770`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1b060` at `0x80A1B060` (112 bytes)
@@ -256,8 +256,8 @@ pub unsafe fn da_en_birikyu_maker_create(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the table, index and both calls are literal; the meaning of the
-/// selected value is inferred from the identical call in [`fn_80abc770`].
-pub unsafe fn fn_80a1b060(actor: usize) {
+/// selected value is inferred from the identical call in [`line_birikyu_init_line_follow_from_params_80abc770`].
+pub unsafe fn birikyu_maker_init_line_follow_from_param_table_80a1b060(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);
@@ -303,7 +303,7 @@ pub unsafe fn fn_80a1b060(actor: usize) {
 /// # Confidence
 /// high - the count nibble, the complement masks and the two stores are
 /// literal; the unroll is equivalent to the loop below.
-pub unsafe fn fn_80a1b0d0(actor: usize) {
+pub unsafe fn birikyu_maker_build_active_slot_masks_80a1b0d0(actor: usize) {
     let fbase = FBase::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);
     let count = ((fbase.params() >> 12) & 0xF) + 1;
@@ -338,7 +338,7 @@ pub unsafe fn fn_80a1b0d0(actor: usize) {
 /// # Confidence
 /// high - the three calls and both stores are literal, matching
 /// [`read_star_transform_80b07350`].
-pub unsafe fn fn_80a1b280(actor: usize) {
+pub unsafe fn birikyu_maker_move_along_line_80a1b280(actor: usize) {
     let body = DBaseActor::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);
     call1(D_LINE_MNG_MOVE, maker.model_transform_addr());
@@ -382,13 +382,13 @@ pub unsafe fn fn_80a1b280(actor: usize) {
 /// medium - the three arms and every store are literal; `0x801C14C0` is the
 /// established vector-length helper, and the dropped argument of
 /// `0x80A1B3F0` is restored here.
-pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
+pub unsafe fn birikyu_maker_step_spawn_timer_80a1b300(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);
     let mut spawned = 0;
     let state = maker.state();
     if state == 0 {
-        let object = platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor));
+        let object = platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || birikyu_maker_spawn_object_0x8e_80a1b3f0(actor));
         if object != 0 {
             spawned = 1;
             maker.set_spawn_count(0);
@@ -404,7 +404,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
         let timer = (maker.spawn_timer() as f64 + delta) as f32;
         maker.set_spawn_timer(timer);
 
-        if maker.spawn_period() <= timer && platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
+        if maker.spawn_period() <= timer && platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || birikyu_maker_spawn_object_0x8e_80a1b3f0(actor)) != 0 {
             spawned = 1;
             maker.set_spawn_count_reload(maker.spawn_count());
         }
@@ -413,7 +413,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
         maker.set_spawn_count(count);
         if count == 0 {
             maker.set_spawn_count(maker.spawn_count_reload());
-            if platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
+            if platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || birikyu_maker_spawn_object_0x8e_80a1b3f0(actor)) != 0 {
                 spawned = 1;
             }
         }
@@ -448,7 +448,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
 /// medium - the id, mask, position and guard are explicit; the roles of
 /// `0x80ABC610` and of the stored `+0x610` word are inferred from the call
 /// shape.
-pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
+pub unsafe fn birikyu_maker_spawn_object_0x8e_80a1b3f0(actor: usize) -> usize {
     let fbase = FBase::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -500,7 +500,7 @@ pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
 /// # Confidence
 /// high - the halfword offset, the `0xFFFF` compare and the tail target are
 /// literal; Ghidra prints only the `countLeadingZeros` and loses the mask.
-pub unsafe fn fn_80a1b2e0(this: usize) {
+pub unsafe fn birikyu_maker_delete_actor_with_marker_flag_80a1b2e0(this: usize) {
     let maker = DaEnBirikyuMaker::at(this);
     let marker = maker.active_slots_b();
     let mode = if marker == 0xFFFF { 1u32 } else { 0 };

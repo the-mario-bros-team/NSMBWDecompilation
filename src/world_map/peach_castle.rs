@@ -84,7 +84,7 @@ pub unsafe fn da_wm_peach_castle_ctor(this: usize) -> usize {
 ///
 /// # Side effects
 /// Calls [`da_wm_peach_castle_create_model`] (model load), [`da_wm_peach_castle_calc_model`] (transform) and
-/// [`run_peach_actor_frame_807770b0`] (per-frame), copies the position `+0xAC..+0xB4` to
+/// [`init_peach_castle_animation_807770b0`] (per-frame), copies the position `+0xAC..+0xB4` to
 /// `+0x128..+0x130` and writes the constant `0x807CF4D0` to `+0x134`.
 ///
 /// # Safety
@@ -97,7 +97,7 @@ pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || da_wm_peach_castle_create_model(this));
     crate::platform::in_frame(crate::platform::rel(0x8077_72A0u32), || da_wm_peach_castle_calc_model(this));
-    crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || run_peach_actor_frame_807770b0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || init_peach_castle_animation_807770b0(this));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
@@ -119,7 +119,7 @@ pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Rebuilds the `FlagA0` pane ([`rebuild_flag_pane_807774d0`]), updates the model through
+/// Rebuilds the `FlagA0` pane ([`attach_castle_flag_animation_807774d0`]), updates the model through
 /// its vtable slot `+0x18`, clears `+0x2B8` ([`set_unk_2b8_80777130`]) and, unless the
 /// actor state is `8`, queues event `9` through `0x801016B0`.
 ///
@@ -129,9 +129,9 @@ pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
 /// # Confidence
 /// medium - the export drops the `this` argument of `0x807774D0`; the vtable
 /// call and the event arguments are literal.
-pub unsafe fn run_peach_actor_frame_807770b0(this: usize) {
+pub unsafe fn init_peach_castle_animation_807770b0(this: usize) {
     // observed: the export prints `FUN_807774d0()` without its `this`.
-    crate::platform::in_frame(crate::platform::rel(0x8077_74D0u32), || rebuild_flag_pane_807774d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_74D0u32), || attach_castle_flag_animation_807774d0(this));
     // observed: the C calls the vtable slot at +0x18 with (model, animation).
     vmethod1(this + 0x1A8, 0x18, (this + 0x290) as u32);
     set_unk_2b8_80777130(this);
@@ -337,9 +337,9 @@ pub unsafe fn da_wm_peach_castle_calc_model(this: usize) {
 ///
 /// # Side effects
 /// Events `0x11`/`0x13` build the main `LeftDoor` pane
-/// ([`rebuild_left_door_pane_80777550`]); events `0x4E`/`0x14` build the second door
-/// ([`rebuild_second_left_door_pane_807775e0`]) and event `0x4E` also reopens the castle gate
-/// ([`open_castle_gate_80777670`]). Each start sets the clip speed, then plays sound cue
+/// ([`attach_castle_left_door_animation_80777550`]); events `0x4E`/`0x14` build the second door
+/// ([`restart_second_left_door_animation_807775e0`]) and event `0x4E` also reopens the castle gate
+/// ([`set_peach_castle_course_flag_80777670`]). Each start sets the clip speed, then plays sound cue
 /// `0x31` or `0x32`. The tail polls `0x80169020` and raises `+0x139` when the
 /// animation is finished; any other event raises it immediately.
 ///
@@ -361,7 +361,7 @@ pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32
     }
     if start != 0 {
         if event == 0x11 || event == 0x13 {
-            crate::platform::in_frame(crate::platform::rel(0x8077_7550u32), || rebuild_left_door_pane_80777550(this));
+            crate::platform::in_frame(crate::platform::rel(0x8077_7550u32), || attach_castle_left_door_animation_80777550(this));
             call_f32_u32(
                 FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -381,9 +381,9 @@ pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32
             );
         } else if event == 0x4E || event == 0x14 {
             if event == 0x4E {
-                crate::platform::in_frame(crate::platform::rel(0x8077_7670u32), || open_castle_gate_80777670(this as u32));
+                crate::platform::in_frame(crate::platform::rel(0x8077_7670u32), || set_peach_castle_course_flag_80777670(this as u32));
             }
-            crate::platform::in_frame(crate::platform::rel(0x8077_75E0u32), || rebuild_second_left_door_pane_807775e0(this));
+            crate::platform::in_frame(crate::platform::rel(0x8077_75E0u32), || restart_second_left_door_animation_807775e0(this));
             call_f32_u32(
                 FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -439,7 +439,7 @@ pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32
 ///
 /// # Confidence
 /// high - both pane ids, the name pointer and the clip constant are literal.
-pub unsafe fn rebuild_flag_pane_807774d0(this: usize) {
+pub unsafe fn attach_castle_flag_animation_807774d0(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x1E8);
     abi_call5!(
@@ -487,7 +487,7 @@ pub unsafe fn rebuild_flag_pane_807774d0(this: usize) {
 ///
 /// # Confidence
 /// high - both pane ids, the name pointer and the clip constants are literal.
-pub unsafe fn rebuild_left_door_pane_80777550(this: usize) {
+pub unsafe fn attach_castle_left_door_animation_80777550(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x220);
     abi_call5!(
@@ -531,7 +531,7 @@ pub unsafe fn rebuild_left_door_pane_80777550(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`rebuild_left_door_pane_80777550`] but for the door record at `+0x258`; the pane is
+/// Same as [`attach_castle_left_door_animation_80777550`] but for the door record at `+0x258`; the pane is
 /// still bound as slot `1` of the group at `+0x290`.
 ///
 /// # Safety
@@ -540,7 +540,7 @@ pub unsafe fn rebuild_left_door_pane_80777550(this: usize) {
 /// # Confidence
 /// high - the duplicate body differs only in the record offset, which is
 /// literal.
-pub unsafe fn rebuild_second_left_door_pane_807775e0(this: usize) {
+pub unsafe fn restart_second_left_door_animation_807775e0(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x258);
     abi_call5!(
@@ -594,7 +594,7 @@ pub unsafe fn rebuild_second_left_door_pane_807775e0(this: usize) {
 /// # Confidence
 /// medium - the calls and the store are literal; the meaning of the
 /// allocation (gate effect vs. message) is inferred from the caller.
-pub unsafe fn open_castle_gate_80777670(this: u32) {
+pub unsafe fn set_peach_castle_course_flag_80777670(this: u32) {
     if platform::call1(0x800F_D8A0, this) == 0 {
         let object = abi_call2!(
             D_SAVE_MNG_GET_SAVE_GAME,

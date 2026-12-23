@@ -525,7 +525,7 @@ pub unsafe fn play_panel_open_frame_806fbcc0(actor: usize) {
 /// high - the single indirect call is literal. Ghidra warns that it treated an
 /// indirect jump as a call, which is the ordinary tail dispatch through the
 /// loaded slot.
-pub unsafe fn fn_806fbda0(actor: usize) {
+pub unsafe fn call_indirect_806fbda0(actor: usize) {
     let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
     abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_EEC8u32));
 }
@@ -556,7 +556,7 @@ pub unsafe fn fn_806fbda0(actor: usize) {
 /// # Confidence
 /// high - the nine-way mapping, the two animation calls and the tail call are
 /// literal.
-pub unsafe fn play_panel_miss_806fbdc0(actor: usize) {
+pub unsafe fn play_panel_animation_806fbdc0(actor: usize) {
     let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
     let frame = match variant {
         0 => 10,
@@ -1112,7 +1112,7 @@ pub unsafe fn class_init_806fab30() -> usize {
 ///
 /// # Confidence
 /// high - the gate, the flag copy and the halfword clear are literal.
-pub unsafe fn reset_panel_state_806fad30(actor: usize) -> u32 {
+pub unsafe fn pre_execute_wire_mesh_806fad30(actor: usize) -> u32 {
     // unknown: 0x80095240 is a scene/actor readiness query.
     if platform::call1(0x8009_5240, actor as u32) == 0 {
         return 0;
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_806fc840(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806fc960(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806fc960(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1356,6 +1356,6 @@ pub unsafe fn fn_806fc960(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806fc990(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806fc990(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

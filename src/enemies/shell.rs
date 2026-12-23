@@ -1273,7 +1273,7 @@ pub unsafe fn da_en_shell_set_eat_tongue(this: usize, source: usize) {
 /// The probe callback and the cited fields must be valid.
 ///
 /// # Confidence
-/// high - this body is the `main.dol` twin of `game::enemies::fn_80a26b30`
+/// high - this body is the `main.dol` twin of `game::enemies::bomhei_reset_cc_and_clip_it_at_wall_80a26b30`
 /// (same constants, same call order, different source record `+0x7A0` instead
 /// of `+0x610`), so every value is corroborated twice.
 pub unsafe fn da_en_shell_adjust_carry_cc(this: usize) {

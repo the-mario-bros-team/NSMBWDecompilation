@@ -173,7 +173,7 @@ pub unsafe fn fn_80a1f390(this: u32, count: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a1f4b0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a1f4b0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -198,7 +198,7 @@ pub unsafe fn fn_80a1f4b0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a1f4e0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a1f4e0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
@@ -274,7 +274,7 @@ pub unsafe fn advance_block_angle_state_80a1e170(this: usize) -> u32 {
 /// medium - the latch, the record layout and all three calls are literal; the
 /// direction byte at `+0x67E` and the trailing zero bytes are typed by their
 /// positions only.
-pub unsafe fn check_landing_latch_80a1e200(this: usize) -> u32 {
+pub unsafe fn break_flagged_block_80a1e200(this: usize) -> u32 {
     let latched = DaEnBlockAngle::at(this).landing_latch() != 0;
     if latched {
         // observed: {x, y, byte +0x67E, 0, 0} as three words.
@@ -309,7 +309,7 @@ pub unsafe fn check_landing_latch_80a1e200(this: usize) -> u32 {
 ///   `+0x6EC`/`+0x708` the effect-row arguments.
 ///
 /// # Side effects
-/// Returns early when [`check_landing_latch_80a1e200`] fires or both state queries are zero.
+/// Returns early when [`break_flagged_block_80a1e200`] fires or both state queries are zero.
 /// Otherwise it may emit the impact record and retire the actor, always rises
 /// `+0xB4` by `1.0`, dispatches the `+0xD4` class slot for controller modes 1
 /// and 2, copies `+0x694` to `+0x38D`, runs [`advance_block_angle_state_80a1e170`], dispatches the
@@ -323,7 +323,7 @@ pub unsafe fn check_landing_latch_80a1e200(this: usize) -> u32 {
 /// medium - every branch, store and argument is literal; the state-word and
 /// record-field roles are inferred from the values compared and written.
 pub unsafe fn run_block_angle_frame_80a1e2a0(this: usize) {
-    if platform::in_frame(crate::platform::rel(0x80A1_E200u32), || check_landing_latch_80a1e200(this)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A1_E200u32), || break_flagged_block_80a1e200(this)) != 0 {
         return;
     }
 
@@ -564,7 +564,7 @@ pub unsafe fn capture_target_angles_80a1e880(this: usize, target: usize) {
 /// high - the object word sits in `r3` (`addi r3,r3,0x698`) and the three floats
 /// in `f1`/`f2`/`f3`, which Ghidra prints in the wrong order; the angle negation
 /// and the `extsh` truncation to `u16` are literal.
-pub unsafe fn seed_block_record_80a1e100(this: usize) {
+pub unsafe fn set_block_model_transform_80a1e100(this: usize) {
     let x = DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W136_DAT_80B2B6DC));
     let y = -(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W136_DAT_80B2B6E4)));
     let z = DBaseActor::at(this).pos().z();

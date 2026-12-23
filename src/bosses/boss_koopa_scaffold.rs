@@ -134,7 +134,7 @@ pub unsafe fn destroy_scaffold_state_806674a0(state: usize, free: i32) -> usize 
 ///
 /// # Confidence
 /// high - the model names and pane selection are explicit.
-pub unsafe fn load_ashiba_pane_80666bc0(actor: usize) {
+pub unsafe fn load_scaffold_model_80666bc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBossKoopaScaffold::OFFSET_ALLOCATOR,
@@ -315,7 +315,7 @@ pub unsafe fn rebuild_scaffold_transform_80666d00(actor: usize) {
 ///
 /// # Confidence
 /// high - single call and constant return.
-pub unsafe fn fn_80666e40(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80666e40(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaBossKoopaScaffold::OFFSET_BG_COLLISION);
     1
 }
@@ -477,7 +477,7 @@ pub unsafe fn find_ancestor_with_child_806675e0(node: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80667780(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80667780(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -530,6 +530,6 @@ pub unsafe fn fn_80667780(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806677b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806677b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

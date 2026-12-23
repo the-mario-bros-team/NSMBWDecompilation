@@ -188,7 +188,7 @@ pub unsafe fn register_lift_zen_toge_states() {
 ///
 /// # Confidence
 /// high - the instruction sequence matches [`delete_lift_descriptor_80ab98b0`] exactly.
-pub unsafe fn destroy_lift_zen_toge_80abc370(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn delete_state_80abc370(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -218,12 +218,12 @@ pub unsafe fn destroy_lift_zen_toge_80abc370(descriptor: usize, mode: i32) -> u3
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80abc490(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80abc490(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second, byte-identical copy of [`fn_80abc490`].
+/// Second, byte-identical copy of [`call_interface_slot_18_80abc490`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80abc4c0` at `0x80ABC4C0` (48 bytes)
@@ -241,9 +241,9 @@ pub unsafe fn fn_80abc490(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80abc490`]; the hidden `r12` operand is not
+/// low - identical to [`call_interface_slot_18_80abc490`]; the hidden `r12` operand is not
 /// modelled.
-pub unsafe fn fn_80abc4c0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80abc4c0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -665,7 +665,7 @@ pub unsafe fn init_lift_zen_toge_spawn_80abb950(owner: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and the constant result are literal; the role of
 /// `0x80064F50` is taken from its documented use elsewhere in this file.
-pub unsafe fn release_lift_zen_toge_contact_80abbb40(actor: usize) -> u32 {
+pub unsafe fn update_lift_zen_toge_frame_80abbb40(actor: usize) -> u32 {
     if call2(FN_80064F50, actor as u32, 0) == 0 {
         let sub = actor + DActorMultiState::OFFSET_STATE_MGR;
         let vtable = platform::read_u32(sub) as usize;

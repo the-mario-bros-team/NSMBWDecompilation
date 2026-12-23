@@ -1842,7 +1842,7 @@ pub unsafe fn fn_80a91d30(this: usize) {
 /// # Confidence
 /// high - nine literal instructions, and the packed-word layout is confirmed by
 /// the existing caller's argument construction.
-pub unsafe fn fn_80a933e0(out: usize, field_a: u32, field_b: u32) -> usize {
+pub unsafe fn forward_to_d_actor_construct_80a933e0(out: usize, field_a: u32, field_b: u32) -> usize {
     // observed: `rlwinm r4,r4,20,0,11` and `rlwinm r0,r5,16,0,15`.
     let packed = (field_a.wrapping_shl(20) & 0xFFF0_0000) | (field_b.wrapping_shl(16) & 0xFFFF_0000);
     // observed: `li r3,0x54` / `or r5,r6,r6` / `li r6,0` / `li r7,0`.

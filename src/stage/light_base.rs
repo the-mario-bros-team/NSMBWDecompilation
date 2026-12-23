@@ -49,10 +49,10 @@ use crate::game::player::*;
 /// scans are translated in this module, so the dispatch is by direct call.
 pub unsafe fn da_light_base_search_parent(kind: u32, selector: u32) -> usize {
     match kind {
-        0 => fn_800613c0(selector),
-        1 => fn_80061420(selector),
-        2 => fn_80061480(selector),
-        3 => fn_800614e0(selector),
+        0 => find_obj_1e9_by_tag_nibble_800613c0(selector),
+        1 => find_obj_1c0_by_tag_byte_80061420(selector),
+        2 => find_obj_1a3_by_tag_byte_80061480(selector),
+        3 => find_obj_1a4_by_tag_byte_800614e0(selector),
         _ => 0,
     }
 }

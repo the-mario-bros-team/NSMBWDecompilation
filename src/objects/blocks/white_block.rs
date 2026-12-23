@@ -151,7 +151,7 @@ pub unsafe fn pick_white_bounce_rate_80b25eb0(actor: usize, mode: i32, slot: i32
 /// `0x802DCDC0` calls in the export are the compiler's `r27..r31`
 /// save/restore fragments, so the two "result halves" it appears to return are
 /// simply the incoming `r3` (actor) and `r4` (player) arguments.
-pub unsafe fn flatten_mounted_player_80b25f40(actor: usize, player: usize, mode: u32, slot: u32) {
+pub unsafe fn launch_mounted_player_80b25f40(actor: usize, player: usize, mode: u32, slot: u32) {
     let sound = platform::read_u32(DAT_80429D60);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
@@ -226,7 +226,7 @@ pub unsafe fn bounce_white_player_80b25fe0(actor: usize, player: usize, mode: u3
 /// # Confidence
 /// high - the effect id, the masked table index and the virtual slot are
 /// literal.
-pub unsafe fn flatten_white_player_80b26030(actor: usize, player: usize, mode: u32) {
+pub unsafe fn launch_white_player_80b26030(actor: usize, player: usize, mode: u32) {
     let sound = platform::read_u32(DAT_80429D60);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
@@ -275,7 +275,7 @@ pub unsafe fn flatten_white_player_80b26030(actor: usize, player: usize, mode: u
 /// as `void` because its `0x802DCD5C` prologue is only the `r21..r31` save
 /// fragment; the actor is the incoming `r3`, as its sole caller
 /// (`0x80B26A10`) passes it.
-pub unsafe fn bounce_or_flatten_contacts_80b260d0(actor: usize) {
+pub unsafe fn launch_contact_players_80b260d0(actor: usize) {
     // The helpers are Rust bodies whose player calls keep stack addresses:
     // `in_frame` runs their guest calls one original frame lower.
     let mut index = 0usize;
@@ -319,13 +319,13 @@ pub unsafe fn bounce_or_flatten_contacts_80b260d0(actor: usize) {
                         platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || bounce_white_player_80b25fe0(actor, player, mode as u32, index as u32));
                         DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
                     } else if (DaEnWhiteBlock::at(actor).mounted_mask() & bit) == 0 {
-                        platform::in_frame(crate::platform::rel(0x80B2_6030u32), || flatten_white_player_80b26030(actor, player, mode as u32));
+                        platform::in_frame(crate::platform::rel(0x80B2_6030u32), || launch_white_player_80b26030(actor, player, mode as u32));
                         DaEnWhiteBlockSlot::at(slot as usize).set_unk_744(kind);
                         DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(1);
                         DaEnWhiteBlockSlot::at(slot as usize).set_unk_74c(1);
                         DaEnWhiteBlock::at(actor).set_flatten_timer(9);
                     } else {
-                        platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || flatten_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
+                        platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || launch_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
                         DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
                     }
                 }
@@ -335,7 +335,7 @@ pub unsafe fn bounce_or_flatten_contacts_80b260d0(actor: usize) {
     }
 }
 
-/// Second per-player pass: the classification of [`bounce_or_flatten_contacts_80b260d0`] read from the arm
+/// Second per-player pass: the classification of [`launch_contact_players_80b260d0`] read from the arm
 /// masks `+0x72D`/`+0x72E` instead of `+0x72F`/`+0x730`, without the candidate/done
 /// mask and without the effect or timer.
 ///
@@ -354,10 +354,10 @@ pub unsafe fn bounce_or_flatten_contacts_80b260d0(actor: usize) {
 /// The actor and every resolved player must be live.
 ///
 /// # Confidence
-/// high - every mask test and store is literal. As in [`bounce_or_flatten_contacts_80b260d0`], the
+/// high - every mask test and store is literal. As in [`launch_contact_players_80b260d0`], the
 /// actor is the incoming `r3` and the `0x802DCD6C` call is the `r25..r31` save
 /// fragment.
-pub unsafe fn bounce_or_flatten_arms_80b26280(actor: usize) {
+pub unsafe fn launch_armed_players_80b26280(actor: usize) {
     let mut index = 0usize;
 
     while index < 4 {
@@ -389,11 +389,11 @@ pub unsafe fn bounce_or_flatten_arms_80b26280(actor: usize) {
                 crate::platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || bounce_white_player_80b25fe0(actor, player, mode as u32, index as u32));
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
             } else if (DaEnWhiteBlock::at(actor).mounted_mask() & bit) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x80B2_6030u32), || flatten_white_player_80b26030(actor, player, mode as u32));
+                crate::platform::in_frame(crate::platform::rel(0x80B2_6030u32), || launch_white_player_80b26030(actor, player, mode as u32));
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_744(kind);
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(1);
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || flatten_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
+                crate::platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || launch_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
             }
         }
@@ -406,7 +406,7 @@ pub unsafe fn bounce_or_flatten_arms_80b26280(actor: usize) {
 /// For each of four slots whose record is in state `1` and whose `+0x732` bit
 /// is set, the body resolves the player (id `3` uses `0x8005FA60`, every other
 /// id `0x8005F900`) and, unless the `+0x74C` "held" byte keeps it, runs the
-/// `0x279` flatten variant (`flatten_mounted_player_80b25f40`) and moves the record to state `2`.
+/// `0x279` flatten variant (`launch_mounted_player_80b25f40`) and moves the record to state `2`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b263e0` at `0x80B263E0` (216 bytes)
@@ -449,7 +449,7 @@ pub unsafe fn retire_white_slots_80b263e0(actor: usize, allow: u32) {
                 let held = allow != 0 && DaEnWhiteBlockSlot::at(slot as usize).unk_74c() != 0;
                 if !held {
                     let mode = (DaEnWhiteBlockSlot::at(slot as usize).unk_744()).wrapping_sub(1);
-                    platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || flatten_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
+                    platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || launch_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
                     DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
                 }
             }
@@ -634,7 +634,7 @@ pub unsafe fn snap_white_block_up_80b26620(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the conditional tail call is the whole body.
-pub unsafe fn raise_white_block_80b26660(this: usize) {
+pub unsafe fn clamp_white_block_and_continue_80b26660(this: usize) {
     if call1(crate::platform::rel(W129_FN_80B26620), this as u32) != 0 {
         call1(crate::platform::rel(W129_FN_80B265A0), this as u32);
     }
@@ -693,7 +693,7 @@ pub unsafe fn snap_white_block_down_80b266a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the conditional vtable call is the whole body.
-pub unsafe fn lower_white_block_80b266e0(this: usize) {
+pub unsafe fn clamp_white_block_and_switch_80b266e0(this: usize) {
     if call1(crate::platform::rel(W129_FN_80B266A0), this as u32) != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
@@ -882,7 +882,7 @@ pub unsafe fn return_data_80352a34_80b26fa0() -> u32 {
 /// # Confidence
 /// medium - the steps and the recursion are literal; the `+0xC` slot's
 /// argument is `// inferred:` from the live `r3`.
-pub unsafe fn find_owner_chain_stop_80b27090(object: usize) -> usize {
+pub unsafe fn find_parent_chain_stop_80b27090(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -896,7 +896,7 @@ pub unsafe fn find_owner_chain_stop_80b27090(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80B2_7090u32), || find_owner_chain_stop_80b27090(current))
+    crate::platform::in_frame(crate::platform::rel(0x80B2_7090u32), || find_parent_chain_stop_80b27090(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.
@@ -959,12 +959,12 @@ pub unsafe fn compare_name_suffix_80b27170(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80b27230(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80b27230(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80b27230`].
+/// Second argument-swapping forwarder, identical to [`call_interface_slot_18_80b27230`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27260` at `0x80B27260` (48 bytes)
@@ -982,8 +982,8 @@ pub unsafe fn fn_80b27230(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80b27230`]; only the address differs.
-pub unsafe fn fn_80b27260(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80b27230`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80b27260(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -1098,7 +1098,7 @@ pub unsafe fn rebuild_jump_matrix_80b25830(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the constant return are literal.
-pub unsafe fn fn_80b25930(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80b25930(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x534) as u32);
     1
 }

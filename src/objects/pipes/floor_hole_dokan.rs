@@ -199,7 +199,7 @@ pub unsafe fn load_floor_hole_model_80682900(actor: usize) {
 /// # Confidence
 /// high - the panes and both bindings are explicit; the `+1` string offset is
 /// preserved as the resolved address.
-pub unsafe fn load_floor_hole_panes_806829c0(actor: usize) {
+pub unsafe fn load_floor_hole_pair_models_806829c0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x9BC,
@@ -349,7 +349,7 @@ pub unsafe fn class_init_80682120() -> usize {
 /// # Confidence
 /// medium - every guard, both offsets and the event call are literal; the
 /// `0xA4` query through `0x80056CF0` is `// unknown:`.
-pub unsafe fn report_floor_hole_landing_80682d30(slot: i32, board: usize, player: usize) {
+pub unsafe fn request_floor_hole_bg_press_80682d30(slot: i32, board: usize, player: usize) {
     let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
@@ -376,7 +376,7 @@ pub unsafe fn report_floor_hole_landing_80682d30(slot: i32, board: usize, player
 
 /// Reports the opposite landing edge for one board slot.
 ///
-/// The mirror image of [`report_floor_hole_landing_80682d30`]: it fires event `2` when the two floats
+/// The mirror image of [`request_floor_hole_bg_press_80682d30`]: it fires event `2` when the two floats
 /// of the slot record move back together.
 ///
 /// # Original
@@ -396,11 +396,11 @@ pub unsafe fn report_floor_hole_landing_80682d30(slot: i32, board: usize, player
 /// Calls `0x80056370(player, board, 2)` when the slot separation is negative.
 ///
 /// # Safety
-/// Same as [`report_floor_hole_landing_80682d30`].
+/// Same as [`request_floor_hole_bg_press_80682d30`].
 ///
 /// # Confidence
 /// high - the state guard, the slot arithmetic and the single call are literal.
-pub unsafe fn report_floor_hole_opposite_80682e20(slot: i32, board: usize, player: usize) {
+pub unsafe fn request_floor_hole_bg_press_alt_80682e20(slot: i32, board: usize, player: usize) {
     let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
@@ -436,7 +436,7 @@ pub unsafe fn report_floor_hole_opposite_80682e20(slot: i32, board: usize, playe
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn destroy_floor_hole_806835a0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_806835a0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -475,7 +475,7 @@ pub unsafe fn destroy_floor_hole_806835a0(actor: usize, free: i32) -> usize {
 /// written as `as f64` because they are ordinary unsigned conversions, and the
 /// twelve-argument constructor has no `abi_callN!` macro (see
 /// [`call_f64x5_u32x7`]).
-pub unsafe fn unpack_floor_hole_spawn_806822b0(this: usize) -> u32 {
+pub unsafe fn create_floor_hole_dokan_806822b0(this: usize) -> u32 {
     let spawn = FBase::at(this).params();
 
     let one = platform::read_f32(crate::platform::rel(0x807C_973C)); // 1.0
@@ -681,7 +681,7 @@ pub unsafe fn unpack_floor_hole_spawn_806822b0(this: usize) -> u32 {
 /// in `docs/REL_ELF_MAPPING.md` (type 5 = unsigned 16-bit, scale 0), and the
 /// `cos`/`sin` pair is called through the `f64` prototype already used elsewhere
 /// in this tree while the export leaves it unprototyped.
-pub unsafe fn position_floor_hole_panes_80682aa0(this: usize) {
+pub unsafe fn update_floor_hole_pair_models_80682aa0(this: usize) {
     let x = DBaseActor::at(this).pos().x();
     let y = DBaseActor::at(this).pos().y();
     let z = DBaseActor::at(this).pos().z();
@@ -857,7 +857,7 @@ pub unsafe fn rebuild_floor_hole_offsets_80682f40(this: usize) {
 /// `0x807C979C`, the `400.0` at `0x807C9754` and the three stack slots are
 /// literal; only the physical roles of `0x80237C40`/`0x80237BD0` (the same
 /// table-lookup pair used elsewhere as cosine/sine) are named by use.
-pub unsafe fn place_floor_hole_follower_806830d0(this: usize) {
+pub unsafe fn set_followed_player_dokan_in_806830d0(this: usize) {
     let selector = DaFloorHoleDokan::at(this).unk_ad5();
     if selector == -1 {
         return;
@@ -915,7 +915,7 @@ pub unsafe fn place_floor_hole_follower_806830d0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806836c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806836c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -943,6 +943,6 @@ pub unsafe fn fn_806836c0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806836f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806836f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

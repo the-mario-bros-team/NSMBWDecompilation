@@ -521,7 +521,7 @@ pub unsafe fn init_iggy_tower_actor_80c18640(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every threshold, offset and argument order is literal.
-pub unsafe fn emit_impact_effects_80c18e40(actor: usize, landing: i32) {
+pub unsafe fn emit_speed_based_effects_80c18e40(actor: usize, landing: i32) {
     let effects = DEnTorideKokoopa::at(actor).effect_names() as usize;
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_7A1C));
     if DBaseActor::at(actor).speed().x() <= threshold {
@@ -614,7 +614,7 @@ pub unsafe fn emit_impact_effects_80c18e40(actor: usize, landing: i32) {
 /// # Confidence
 /// medium - the `+0x764`/`+0x770` chain is exact; `0x80162D00` is printed
 /// without arguments, so its inputs are unknown.
-pub unsafe fn transfer_contact_result_80c191a0(actor: usize) {
+pub unsafe fn send_player_position_to_linked_actor_80c191a0(actor: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(actor).look_player_no());
     if source != 0 {
         let target = if DEnTorideKokoopa::at(actor).base_id() == 0 {
@@ -653,7 +653,7 @@ pub unsafe fn transfer_contact_result_80c191a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two clip ids and the branch are literal.
-pub unsafe fn select_clip_80c194e0(actor: usize) {
+pub unsafe fn play_sound_496_or_497_80c194e0(actor: usize) {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let value = vcall1(object, 0x14, object as u32);
     let clip = if value == 0 { 0x496u32 } else { 0x497u32 };
@@ -682,7 +682,7 @@ pub unsafe fn select_clip_80c194e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the table base, the index and the store order are literal.
-pub unsafe fn mirror_motion_words_80c19560(actor: usize) {
+pub unsafe fn set_collision_words_by_facing_80c19560(actor: usize) {
     let side = DActor::at(actor).facing() as usize;
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_COLLISION + 0x1c, platform::read_u32(crate::platform::rel(0x80C5_7A60) + side * 4));
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_COLLISION + 0x20, platform::read_u32(crate::platform::rel(0x80C5_7A68)));
@@ -714,7 +714,7 @@ pub unsafe fn mirror_motion_words_80c19560(actor: usize) {
 ///
 /// # Confidence
 /// high - the sign extension and the arithmetic shift are literal.
-pub unsafe fn fn_80c1b260(actor: usize) -> i32 {
+pub unsafe fn forward_to_class_call1_80c1b260(actor: usize) -> i32 {
     let value = class_call1(actor, 0x4A4, actor as u32) as u16 as i16;
     (value >> 1) as i32
 }
@@ -899,8 +899,8 @@ pub unsafe fn da_en_boss_iggy_c_class_init() -> usize {
 /// The controller at `+0x394` must be live.
 ///
 /// # Confidence
-/// high - byte-identical to the translated [`step_and_clear_actor_80c3dab0`].
-pub unsafe fn step_controller_clear_actor_80c18970(this: usize) -> u32 {
+/// high - byte-identical to the translated [`update_state_and_check_offscreen_80c3dab0`].
+pub unsafe fn update_state_and_check_offscreen_80c18970(this: usize) -> u32 {
     vcall1(this + DActorMultiState::OFFSET_STATE_MGR, 0x10, (this + DActorMultiState::OFFSET_STATE_MGR) as u32);
     platform::call2(0x8006_4F50, this as u32, 0);
     1
@@ -946,7 +946,7 @@ pub unsafe fn return_1_80c189d0() -> i32 {
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
 /// before the factory [`da_en_boss_kameck_c_class_init`] for the 0x1238-byte actor and its constructor
-/// [`da_en_boss_kameck_da_en_boss_kameck_c`]. The sibling [`fn_80c1c660`] differs only in the hidden
+/// [`da_en_boss_kameck_da_en_boss_kameck_c`]. The sibling [`call_interface_slot_24_80c1c660`] differs only in the hidden
 /// `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -969,7 +969,7 @@ pub unsafe fn return_1_80c189d0() -> i32 {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c1c630(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c1c630(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -978,7 +978,7 @@ pub unsafe fn fn_80c1c630(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
 /// before the factory [`da_en_boss_kameck_c_class_init`] for the 0x1238-byte actor and its constructor
-/// [`da_en_boss_kameck_da_en_boss_kameck_c`]. The sibling [`fn_80c1c630`] differs only in the hidden
+/// [`da_en_boss_kameck_da_en_boss_kameck_c`]. The sibling [`call_interface_slot_18_80c1c630`] differs only in the hidden
 /// `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original
@@ -1001,7 +1001,7 @@ pub unsafe fn fn_80c1c630(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c1c660(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c1c660(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

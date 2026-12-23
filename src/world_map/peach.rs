@@ -292,7 +292,7 @@ pub unsafe fn forward_80776c00(this: usize) {
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_807769b0(this: usize) -> u32 {
+pub unsafe fn call_member_1a4_slot_14_807769b0(this: usize) -> u32 {
     vmethod0(this + 0x1A4, 0x14);
     1
 }

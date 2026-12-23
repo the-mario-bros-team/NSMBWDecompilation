@@ -3,7 +3,7 @@
 //! Derived from `dEn_c` (constructor 0x80094E80); own fields start at 0x524 with a heap allocator,
 //! the archive resource word at 0x540 and a model holder at 0x544. Object size 0x5B0.
 //! Construction is `alloc_kanibo_actor`; the rock's transform is rebuilt in `fn_80a9ddb0`,
-//! its model is loaded in `fn_80a9de90`, and it breaks in `fn_80a9df40` (called from the state callback `fn_80a9e2f0`).
+//! its model is loaded in `fn_80a9de90`, and it breaks in `fn_80a9df40` (called from the state callback `forward_to_80a9df40_80a9e2f0`).
 //! `fn_80a9e090` is the per-frame base step, `fn_80a9e0d0` sets the mode bytes.
 
 #![allow(unused_imports)]
@@ -316,7 +316,7 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
 /// # Confidence
 /// medium - the export prints the callee without arguments; the actor is passed
 /// in `r3` (`// inferred:`).
-pub unsafe fn fn_80a9e2f0(actor: usize) -> u32 {
+pub unsafe fn forward_to_80a9df40_80a9e2f0(actor: usize) -> u32 {
     platform::in_frame(rel(0x80A9_DF40u32), || fn_80a9df40(actor));
     1
 }

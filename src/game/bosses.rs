@@ -285,13 +285,13 @@
 //! shape scales. The two share the state counter at `+0x360` and the same
 //! animation/animation-controller calls.
 //!
-//! For wave 4, start with [`copy_rider_x_advance_offset_80c00d50`] and read the sled action family in
+//! For wave 4, start with [`follow_spawned_actor_with_y_offset_80c00d50`] and read the sled action family in
 //! address order; the shared model-transform ritual is [`rebuild_model_transform_80c01120`]. The
-//! large phase dispatchers are [`da_en_boss_castle_morton_execute_state_demo_awake_end`] and [`run_castle_spawn_phase_80c23fd0`].
+//! large phase dispatchers are [`da_en_boss_castle_morton_execute_state_demo_awake_end`] and [`choose_koopa_next_state_80c23fd0`].
 //!
 //! For wave 5, start with [`da_en_boss_castle_iggy_c_class_init`] (the Iggy constructor and its
 //! controller elements), then read the two aim solvers [`compute_aim_angle_80c23680`] and
-//! [`step_turret_heading_80c239c0`] together with the heading primitives [`step_heading_toward_target_80c12790`] and
+//! [`step_secondary_aim_heading_80c239c0`] together with the heading primitives [`step_heading_toward_target_80c12790`] and
 //! [`blend_headings_80c23940`]; [`da_en_boss_castle_morton_initialize_state_die_fumi`] is the shortest complete `damage`-clip
 //! entry.
 //!
@@ -299,13 +299,13 @@
 //! and compare it with [`init_morton_actor_80c42d70`] and [`init_wendy_actor_80c4a940`]. Then read
 //! [`dispatch_boss_phase_80c21fe0`] (the castle phase dispatcher that calls both aim solvers),
 //! and [`da_en_boss_koopa_execute_state_fire`]/[`da_en_boss_koopa_execute_state_burst`] for the aiming and multi-step fire
-//! scripts. The heading helpers are [`rebuild_transform_with_velocity_80c120d0`] (transform rebuild),
+//! scripts. The heading helpers are [`rebuild_transform_with_center_offset_80c120d0`] (transform rebuild),
 //! [`compute_clamped_ratio_80c13560`] (bounded ratio) and [`select_heading_bound_80c27400`] (heading window).
 //!
 //! For wave 10, start with [`da_en_boss_castle_lemmy_c_class_init`] and [`da_en_boss_castle_ludwig_c_class_init`] (the two
 //! constructors), then read [`da_en_boss_castle_lemmy_initialize_state_fill_air`]/[`da_en_boss_castle_lemmy_initialize_state_chase_st`] (clip-and-state
 //! entries) and [`da_en_boss_castle_lemmy_execute_state_fill_air`]/[`da_en_boss_castle_lemmy_execute_state_chase_lst`] (the two per-frame handlers).
-//! [`build_phase_objects_80c0e4c0`] builds the six phase objects and is the widest body in the
+//! [`spawn_and_link_six_actors_80c0e4c0`] builds the six phase objects and is the widest body in the
 //! pass.
 //!
 //! For wave 13, start with [`da_en_boss_kameck_da_en_boss_kameck_c`] (the `0x1238`-byte constructor) and
@@ -319,55 +319,55 @@
 //! [`destroy_controller_element_80c21840`]. Then read the two state entries [`seed_flight_state_80c2e5c0`] and
 //! [`seed_flight_state_80c30240`] together with the per-frame handler [`da_en_boss_koopa_jr_b_execute_state_needle_hit_rot_damp`], which
 //! shows the same `+0x360` state counter used by the wave-3 runners. The
-//! Morton damage relay [`relay_damage_to_players_80c47340`] is the closest sibling of the wave-14
+//! Morton damage relay [`flag_grounded_players_80c47340`] is the closest sibling of the wave-14
 //! [`relay_stomp_to_players_80c43860`] relay and differs only in stride, offset and timer.
 //!
 //! For wave 16, start with [`da_en_boss_wendy_initialize_state_jump`] (the `jumpA` phase entry) and then
 //! read [`build_direction_and_integrate_80c56720`], which shows how the input bit at `+0x70` selects the
 //! attack vector before the position integration. The six companion spawners
-//! [`spawn_companion_object_80c2e8d0`], [`seed_spawn_table_80c2e980`], [`spawn_seven_arc_objects_80c2eac0`], [`spawn_mirrored_pair_80c30760`],
-//! [`spawn_seven_arc_objects_80c30820`] and [`spawn_guard_and_partner_80c32680`] are the direct callees of the wave-15
+//! [`spawn_companion_object_80c2e8d0`], [`seed_spawn_table_80c2e980`], [`spawn_seven_actor_row_80c2eac0`], [`spawn_mirrored_pair_80c30760`],
+//! [`spawn_seven_actor_row_80c30820`] and [`spawn_two_owned_actors_80c32680`] are the direct callees of the wave-15
 //! state entries. The shortest complete collision body is [`resolve_segment_hit_80c543b0`];
 //! [`select_closest_route_node_80c05200`] is the route-node selector and [`count_fall_steps_80c050d0`] the
 //! fall-step predictor that feeds it.
 //!
-//! For wave 17, start with [`fn_80c38fc0`] and its three callers
-//! [`play_exit_sound_80c38b50`], [`notify_phase_and_clear_80c38bc0`] and [`da_en_boss_lemmy_set_quake_damage`]: they are the complete
+//! For wave 17, start with [`forward_to_vcall1_80c38fc0`] and its three callers
+//! [`change_linked_state_and_reset_80c38b50`], [`change_linked_actor_state_80c38bc0`] and [`da_en_boss_lemmy_set_quake_damage`]: they are the complete
 //! state enter/exit hook set for the `+0xEB8` counter. Then read the flag
 //! helpers [`set_flag_bit_80c561e0`] and [`advance_countdown_or_dispatch_80c562a0`], which show how `+0x70` gates
 //! the `+0x150` countdown and the vtable at `+4`. The damage selectors
-//! [`notify_controller_state_80c3e4c0`] and [`play_damage_clip_80c476d0`] are the shortest complete collision
+//! [`change_state_by_state_query_80c3e4c0`] and [`play_sound_by_hit_points_80c476d0`] are the shortest complete collision
 //! responses in the pass; [`add_joint_heading_80c41490`] is the wave-16 `face_1` helper with
 //! the joint handed in directly.
 //!
-//! For wave 20, start with [`spawn_chain_effects_80c0a910`] and [`da_en_boss_castle_ludwig_post_execute`]: they are the two
+//! For wave 20, start with [`spawn_chain_actors_80c0a910`] and [`da_en_boss_castle_ludwig_post_execute`]: they are the two
 //! halves of the same `0x1118` effect rig (spawn/relink and per-frame chain
 //! placement). [`probe_tile_grid_80c0ab10`] is the `3 x 8` tile probe that can fire the rig
 //! once, and [`scan_slots_for_class_x_range_80c1d430`]/[`scan_slots_for_class_box_80c1d550`] are the two 64-slot proximity
 //! scans. Read [`da_en_boss_koopa_demo_kameck_c_class_init`] and [`da_en_boss_larry_c_class_init`] as the two constructors of
-//! the pass, then [`spawn_guard_and_effect_ring_80c30560`] for the ring spawn and [`get_scene_phase_id_80c53ec0`] for
+//! the pass, then [`spawn_partner_and_actor_row_80c30560`] for the ring spawn and [`get_scene_phase_id_80c53ec0`] for
 //! the phase selector that the wave-19 transition uses.
 //!
 //! For wave 22, start with the four factories [`da_en_boss_koopa_jr_a_c_class_init`],
 //! [`da_en_boss_koopa_jr_b_c_class_init`], [`da_en_boss_koopa_jr_c_c_class_init`] and [`da_en_boss_morton_c_class_init`]. The Kameck route pair
-//! [`build_kameck_route_entries_80c51460`]/[`create_route_element_80c516e0`] and the tile probe [`probe_route_tile_80c56ec0`] show the
+//! [`build_kameck_route_entries_80c51460`]/[`create_route_element_80c516e0`] and the tile probe [`probe_route_node_80c56ec0`] show the
 //! remaining route/collision path in this REL. The shortest complete
-//! phase entries are [`fn_80c2c8a0`] and [`start_magicattack_state_80c38fd0`]; [`find_pending_chain_node_80c15a20`] and
+//! phase entries are [`forward_to_vcall1_80c2c8a0`] and [`emit_magicattack_effect_80c38fd0`]; [`find_pending_chain_node_80c15a20`] and
 //! [`compare_name_suffix_80c15b00`] were the wave-22 chain resolver/comparator pair.
 //!
-//! For wave 23, start with [`send_handle_block_to_partner_80c47210`] (partner handle forward) and
-//! [`step_controller_clear_actor_80c18970`] (controller step). The repeated chain family is documented
+//! For wave 23, start with [`send_player_position_to_partner_80c47210`] (partner handle forward) and
+//! [`update_state_and_check_offscreen_80c18970`] (controller step). The repeated chain family is documented
 //! once in [`find_pending_chain_node_80c18390`] and [`compare_name_suffix_80c18470`]; the other bodies of that family
 //! differ only in their address.
 //!
 //! For wave 24, start with [`construct_boss_actor_80c21bc0`] (the actor constructor and its five
-//! `0xA4`-byte sub-objects), then read the aim pair [`clamp_vertical_aim_80c43b20`] and
-//! [`da_en_boss_morton_initialize_state_jump`]. [`copy_travel_segment_80c54050`] is the contact/travel sibling of
-//! [`move_actor_along_x_80c52730`]; the two effect sweeps [`advance_seven_effect_slots_80c2ebe0`] and [`advance_seven_effect_slots_80c30940`]
+//! `0xA4`-byte sub-objects), then read the aim pair [`adjust_x_speed_for_terrain_80c43b20`] and
+//! [`da_en_boss_morton_initialize_state_jump`]. [`move_camera_along_z_80c54050`] is the contact/travel sibling of
+//! [`move_actor_along_x_80c52730`]; the two effect sweeps [`notify_seven_spawned_actors_80c2ebe0`] and [`notify_seven_spawned_actors_80c30940`]
 //! differ only in their slot window and constants. The release wrappers are
 //! documented once in [`destroy_object_80c09cc0`] and [`destroy_object_80c53800`].
 //!
-//! For wave 26, start with [`return_data_80358704_80c04790`] and [`fn_80c15880`]: they are the
+//! For wave 26, start with [`return_data_80358704_80c04790`] and [`get_static_80c70984_80c15880`]: they are the
 //! first entries of the two complete state-id factory tables. Read them next
 //! to `register_state` and the two registrars [`register_iggy_states_80c03880`] (Iggy) and
 //! [`register_roy_states_80c146b0`] (Roy); each factory's value lands in the state's `+0x30`
@@ -376,23 +376,23 @@
 //!
 //! For wave 27, start with [`return_data_80377a04_80c11df0`]: it is the first of eight Castle
 //! Roy entries that all return the same opaque word and, together with the
-//! wave-26 twelve at [`fn_80c15880`], complete the registrar's twenty-state
+//! wave-26 twelve at [`get_static_80c70984_80c15880`], complete the registrar's twenty-state
 //! table. Then compare the two Larry blocks [`return_data_80377a04_80c34d30`] and
 //! [`return_data_80358584_80c379a0`] with the three cage entries [`return_data_80377a04_80c29650`], and finish with
-//! the Castle Roy adapter pair [`fn_80c15bc0`], whose hidden `r12` adjustment
+//! the Castle Roy adapter pair [`call_interface_slot_18_80c15bc0`], whose hidden `r12` adjustment
 //! is documented per entry.
 //!
 //! For wave 28, start with [`return_data_80377a04_80c42ce0`]: the first of the fourteen Morton
 //! entries called by [`register_morton_states_80c45810`]. Nine of them share the opaque
 //! `0x80377A04` word; the five at [`return_data_80358804_80c46510`] return distinct ids. Then
-//! read the three adapter pairs [`fn_80c42c20`] (Morton), [`fn_80c467e0`]
-//! (Roy) and [`fn_80c4a810`] (Wendy); each pair brackets the `+0x18` and
+//! read the three adapter pairs [`call_interface_slot_18_80c42c20`] (Morton), [`call_interface_slot_18_80c467e0`]
+//! (Roy) and [`call_interface_slot_18_80c4a810`] (Wendy); each pair brackets the `+0x18` and
 //! `+0x24` hidden-`r12` adjustments.
 //!
 //! For wave 31, start with [`return_data_80358804_80c1c2e0`]: it is the first of thirteen
 //! consecutive constant-return factories (`0x80C1C2E0..0x80C1C3A0`) whose
-//! owner is not named by this module. Then read [`fn_80c18530`] and
-//! [`fn_80c18560`]: they are the first of the last five destructor pairs, and
+//! owner is not named by this module. Then read [`call_interface_slot_18_80c18530`] and
+//! [`call_interface_slot_24_80c18560`]: they are the first of the last five destructor pairs, and
 //! their `+0x18`/`+0x24` immediates were verified in the raw REL text.
 //!
 //! For wave 32, start with [`return_data_80358804_80c3d1f0`]: it opens a whole thirteen-body
@@ -400,7 +400,7 @@
 //! [`destroy_state_object_80c3d190`] and the next handler family. Then read [`return_data_80377a04_80c37d60`]: it
 //! opens a nine-body run (`0x80C37D60..0x80C37DE0`) that returns the same
 //! `0x80377A04` word from every entry and sits immediately before the Larry
-//! actor constructor [`init_larry_actor_80c37df0`].
+//! actor constructor [`init_lemmy_actor_80c37df0`].
 //!
 //! For wave 33, start with [`return_data_80358804_80c211e0`]: it opens the sixteen-body run at
 //! `0x80C211E0..0x80C212D0`, the widest of the six factory runs that this pass
@@ -412,10 +412,10 @@
 //! For wave 34, start with [`return_data_80357ab4_80c32050`]: it opens the last two-body factory
 //! run in the `0x80C30000` bucket. The seventeen-entry run at
 //! [`return_data_80377a04_80c3d620`] is the widest of the pass. Then read the `0x80C10000`
-//! runs, headed by [`return_data_80358704_80c118f0`] (ten bodies), [`fn_80c18230`] (eight),
+//! runs, headed by [`return_data_80358704_80c118f0`] (ten bodies), [`get_static_80c70ccc_80c18230`] (eight),
 //! [`return_data_80377a04_80c185f0`] (five) and [`return_data_80377a04_80c1c6c0`] (eight); the `0x80C00000`
-//! runs, headed by [`fn_80c06820`] (eight), [`fn_80c09d80`] (seven) and
-//! [`fn_80c0dfe0`] (nine); and the five-body `0x80C40000` run at
+//! runs, headed by [`get_static_80c6f7ec_80c06820`] (eight), [`get_static_80c6fcb4_80c09d80`] (seven) and
+//! [`get_static_80c7027c_80c0dfe0`] (nine); and the five-body `0x80C40000` run at
 //! [`return_data_80358584_80c42950`]. [`dispatch_owner_slot_80c38230`] is the one non-factory body of the pass.
 //!
 //! For wave 107, start with [`copy_floats_and_bind_80c389b0`]: it shows the four-float copy into
@@ -423,24 +423,24 @@
 //! [`copy_floats_and_bind_80c38a00`] repeats with the next floats and the
 //! `0x80C584F4`/`0x80C58500`/`0x80C58510` descriptor triple and
 //! [`copy_floats_and_bind_80c3dfe0`]/[`copy_floats_and_bind_80c3e030`] repeat with the `0x80C687xx` triple.
-//! [`spawn_effect_12f_80c32660`] is the smallest complete spawn helper in the module, and
+//! [`spawn_actor_12f_80c32660`] is the smallest complete spawn helper in the module, and
 //! [`da_boss_koopa_jr_demo_check_restart_thunk_80c336f0`] is the one thunk whose target is already translated.
 //!
 //! For wave 114, start with [`sample_route_start_point_80c51430`]: it is the clearest example of the
 //! EABI point this module's recoveries keep running into - a `float` first
 //! argument occupies `f1`, so the two integer arguments land in `r3` and `r4`
 //! and the `r5` reused as the float-literal base is *not* an argument. Read it
-//! next to [`fn_80c512f0`], which shows the same five-instruction
+//! next to [`forward_to_copy_route_transform_record_80c512f0`], which shows the same five-instruction
 //! load-and-tail-call shape with two plain integer arguments.
 //!
-//! For wave 117, read [`fn_80c0b510`]: it is the whole `0x80C00000` remainder,
+//! For wave 117, read [`forward_to_f_manager_search_base_by_id_80c0b510`]: it is the whole `0x80C00000` remainder,
 //! an eight-byte `lwz`/`b` accessor whose tail branch resolves to the
-//! `main.dol` lookup `0x80162D00`. [`transfer_contact_result_80c191a0`] and [`send_handle_block_to_partner_80c43670`] spell
+//! `main.dol` lookup `0x80162D00`. [`send_player_position_to_linked_actor_80c191a0`] and [`send_player_position_to_linked_actor_80c43670`] spell
 //! the same read-then-lookup chain inline, and two of the four call sites pass
 //! the resolved handle beside `this + 0x774`, which is the handle/vector pair
 //! that this accessor feeds.
 //!
-//! For wave 118, read [`spawn_effect_105_80c228a0`]: it is the whole `0x80C20000` remainder,
+//! For wave 118, read [`spawn_actor_105_80c228a0`]: it is the whole `0x80C20000` remainder,
 //! a ten-instruction position-effect spawner whose tail branch resolves to the
 //! `main.dol` effect factory `0x80064610`. Its `+0x76C` phase word selects
 //! variant `0x10` when the phase is zero and `0x11` otherwise. The two aim
@@ -512,7 +512,7 @@
 //! * `// unknown:` the meaning of the `0x8035...`/`0x8037...` values returned by
 //!   the state-id factories. They are stored in an object field, not called.
 //!   The Castle Iggy and Castle Roy tables are now translated at
-//!   [`return_data_80358704_80c04790`] and [`fn_80c15880`]; the constants remain opaque.
+//!   [`return_data_80358704_80c04790`] and [`get_static_80c70984_80c15880`]; the constants remain opaque.
 //! * `// unknown:` most vtable slots and object fields touched by the model
 //!   loaders. The offsets and call arguments are exact; the roles are inferred
 //!   from the `g3d/...brres` strings and from neighbouring functions.
@@ -536,8 +536,8 @@
 //!   paired-single code. The GQR save/restore and `ldexpf` blocks Ghidra prints
 //!   are compiler bookkeeping and are not translated; the gameplay body after
 //!   them is complete.
-//! * `// inferred:` `0x80C228A0` is now [`spawn_effect_105_80c228a0`]. Its `+0x76C` word is the
-//!   castle phase selector used by [`run_castle_spawn_phase_80c23fd0`]; the body only tests it for
+//! * `// inferred:` `0x80C228A0` is now [`spawn_actor_105_80c228a0`]. Its `+0x76C` word is the
+//!   castle phase selector used by [`choose_koopa_next_state_80c23fd0`]; the body only tests it for
 //!   zero, and the second argument is the position pointer sampled by the two
 //!   aim scripts. The effect id `0x105` and the `0x10`/`0x11` variants remain
 //!   opaque object kinds (see the wave-16 note below).
@@ -554,7 +554,7 @@
 //!   (called by [`da_en_boss_castle_lemmy_execute_state_chase_lst`]) remain untranslated; both call sites keep the
 //!   raw address.
 //! * `// unknown:` the list probes `0x80C1D350` and `0x80C1D430` are now
-//!   [`reject_point_near_lower_actor_80c1d350`] and [`scan_slots_for_class_x_range_80c1d430`] and are called with explicit
+//!   [`check_no_nearby_actor_above_point_80c1d350`] and [`scan_slots_for_class_x_range_80c1d430`] and are called with explicit
 //!   arguments. The sibling `0x80C4FDE0` is now [`reset_pre_game_phase_80c4fde0`];
 //!   `0x80160AE0` (called by [`compute_camera_velocity_80c509b0`]) is an imported helper whose role
 //!   is inferred from its arguments.
@@ -563,14 +563,14 @@
 //!   The spawn helper `0x80064610`/`0x80064680` argument order and the
 //!   `+0x738` owner word are observed, not named.
 //! * `// unknown:` `0x80663290` is an imported thunk tested by
-//!   [`spawn_guard_and_partner_80c32680`]; its meaning is not proven. `0x806B7690` is called by
+//!   [`spawn_two_owned_actors_80c32680`]; its meaning is not proven. `0x806B7690` is called by
 //!   [`spawn_helper_object_80c4b230`] with no printed argument; the selected object is passed by
 //!   convention.
 //! * `// unknown:` class slots `+0x314`, `+0x3F0`, `+0x3F4`, `+0x4B4` and
 //!   `+0x620` return single-precision values or objects whose exact roles are
 //!   not proven. Their call sites keep the original slot numbers.
-//! * `// unknown:` the BSS name at `0x80C706C4` (used by [`play_hit_guard_sounds_80c43fd0`]) and
-//!   the DOL names `0x803585C4`/`0x80358204` (used by [`branch_damage_state_80c477b0`]) are
+//! * `// unknown:` the BSS name at `0x80C706C4` (used by [`play_sounds_by_state_80c43fd0`]) and
+//!   the DOL names `0x803585C4`/`0x80358204` (used by [`branch_by_state_query_80c477b0`]) are
 //!   runtime-initialized class descriptors, not strings in the REL image.
 //! * `// unknown:` the route manager passed in `r3` to [`select_closest_route_node_80c05200`] is
 //!   unnamed; only the node table at `+0xE98`, the current index at `+0xEAC`
@@ -585,7 +585,7 @@
 //!   is the previous object, so the translation walks the list with that
 //!   cursor.
 //! * `// unknown:` the BSS words `0x80C6FF7C` and `0x80C702BC` passed to
-//!   class slot `+0xD4` in [`notify_controller_state_80c3e4c0`] are runtime-initialized
+//!   class slot `+0xD4` in [`change_state_by_state_query_80c3e4c0`] are runtime-initialized
 //!   descriptors, not strings in the REL image.
 //! * `// unknown:` `0x80377A04`, returned by the eight Castle Roy factories,
 //!   six of Larry's nine factories and all three Koopa demo-cage factories
@@ -612,7 +612,7 @@
 //!   module names the run, so only the constant returns are proven.
 //! * Deferred after wave 118: none. `0x80C0B510` (8 bytes) and `0x80C228A0`
 //!   (40 bytes), the last two `halt_baddata()` exports, are now
-//!   [`fn_80c0b510`] and [`spawn_effect_105_80c228a0`], recovered from the raw REL text with
+//!   [`forward_to_f_manager_search_base_by_id_80c0b510`] and [`spawn_actor_105_80c228a0`], recovered from the raw REL text with
 //!   the method used by waves 107, 113, 114 and 117.
 //!
 //! No lib.rs, mod.rs, Cargo.toml or platform.rs edits are part of this module.
@@ -1677,7 +1677,7 @@ pub unsafe fn step_boss_frame_8009b4e0(this: usize) -> u32 {
 /// # Confidence
 /// high - the `== 2` guard, the slot, the copy-out buffer and the three stores
 /// are literal.
-pub unsafe fn capture_pose_mode2_8009b6f0(this: usize, mode: u32) {
+pub unsafe fn capture_face_pos_mode2_8009b6f0(this: usize, mode: u32) {
     if mode == 2 {
         platform::call1(actor_method(this, 0x3F8), this as u32);
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
@@ -1768,7 +1768,7 @@ pub unsafe fn run_member_hooks_8009b780(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the fixed mode `2`, both answer tests and the object word
 /// are literal; the countdown is only read here.
-pub unsafe fn relay_state_query_8009bff0(this: usize, request: u32, target: usize) {
+pub unsafe fn handle_stomp_check_8009bff0(this: usize, request: u32, target: usize) {
     if ((DEnBoss::at(this).hit_timer() as u32) as i32) > 0 {
         return;
     }
@@ -1858,7 +1858,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_is_quake_damage() -> u32 {
 ///
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
-pub unsafe fn fn_8009da50(this: usize) {
+pub unsafe fn call_slot_178_8009da50(this: usize) {
     platform::call1(actor_method(this, 0x178), this as u32);
 }
 
@@ -1888,7 +1888,7 @@ pub unsafe fn fn_8009da50(this: usize) {
 ///
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
-pub unsafe fn fn_8009da70(this: usize) {
+pub unsafe fn call_slot_17c_8009da70(this: usize) {
     platform::call1(actor_method(this, 0x17C), this as u32);
 }
 
@@ -1915,7 +1915,7 @@ pub unsafe fn fn_8009da70(this: usize) {
 ///
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
-pub unsafe fn fn_8009da60(this: usize) {
+pub unsafe fn call_slot_180_8009da60(this: usize) {
     platform::call1(actor_method(this, 0x180), this as u32);
 }
 
@@ -2307,7 +2307,7 @@ pub unsafe fn bind_wait_clip_8009cac0(this: usize) {
 /// high - every call, guard and offset is literal, and the raw-address side
 /// probe matches the same two-argument call shape already used throughout this
 /// module.
-pub unsafe fn step_clown_mode1_8009cb40(this: usize) {
+pub unsafe fn step_clown_movement_8009cb40(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
 
     crate::game::player::d_base_actor_calc_speed_y(this);
@@ -2355,7 +2355,7 @@ pub unsafe fn noop_8009cb30() {}
 ///
 /// The same word is also the second table's `0x8031221C`, so this body closes
 /// two slots. It is byte-identical to the dEn_c forwarder `0x80099FC0` and to
-/// [`fn_80099ff0`] below.
+/// [`call_slot_174_80099ff0`] below.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80099F90`.
@@ -2380,7 +2380,7 @@ pub unsafe fn noop_8009cb30() {}
 ///
 /// # Confidence
 /// high - the receiver, the slot offset and the tail transfer are literal.
-pub unsafe fn fn_80099f90(this: usize) {
+pub unsafe fn call_slot_174_80099f90(this: usize) {
     platform::call1(actor_method(this, 0x174), this as u32);
 }
 
@@ -2388,7 +2388,7 @@ pub unsafe fn fn_80099f90(this: usize) {
 ///
 /// A second word for the same `+0x174` forwarder; this target is also the
 /// second table's `0x80312234`. The body is byte-identical to
-/// [`fn_80099f90`].
+/// [`call_slot_174_80099f90`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80099FF0`.
@@ -2412,8 +2412,8 @@ pub unsafe fn fn_80099f90(this: usize) {
 /// `this + 0x60` must hold a live vtable with a callable `+0x174` entry.
 ///
 /// # Confidence
-/// high - the four instructions are the byte-identical twin of [`fn_80099f90`].
-pub unsafe fn fn_80099ff0(this: usize) {
+/// high - the four instructions are the byte-identical twin of [`call_slot_174_80099f90`].
+pub unsafe fn call_slot_174_80099ff0(this: usize) {
     platform::call1(actor_method(this, 0x174), this as u32);
 }
 
@@ -2616,7 +2616,7 @@ pub(crate) const D257_FN_800A4C40: usize = 0x800A_4C40;
 /// # Confidence
 /// high - every load, store and the final slot are literal. The roles of
 /// `+0x380` and of the `+0x7B4..+0x7B6` flags are left as `// unknown:`.
-pub unsafe fn snapshot_pose_reset_spin_8009b400(this: usize) -> u32 {
+pub unsafe fn save_pos_reset_look_fields_8009b400(this: usize) -> u32 {
     let zero = platform::read_f32(D257_F32_ZERO);
     let flags = DBaseActor::at(this).flags_120();
     let x = DBaseActor::at(this).pos().x();
@@ -2700,7 +2700,7 @@ pub unsafe fn snapshot_pose_reset_spin_8009b400(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the owner offset and the tail target are literal.
-pub unsafe fn release_anim_element_8009cff0(this: usize) {
+pub unsafe fn play_mat_clr_anim_8009cff0(this: usize) {
     let record = platform::read_u32(this + DEnBossKoopaJrBase::OFFSET_UNK_6A4) as usize;
     if platform::read_u32(record + 0x04) == 0 {
         return;
@@ -2711,7 +2711,7 @@ pub unsafe fn release_anim_element_8009cff0(this: usize) {
 /// `dEnBoss_c` slot 182 (`0x80312A28`): sets the primary animation element to
 /// zero.
 ///
-/// The `+0x6A4` guard is identical to [`release_anim_element_8009cff0`]. When the record's
+/// The `+0x6A4` guard is identical to [`play_mat_clr_anim_8009cff0`]. When the record's
 /// `+0x04` word is non-zero the body tail-dispatches to `0x801662F0` with
 /// `f1 = 0.0`, the `+0x67C` element owner and index `0`.
 ///
@@ -2857,7 +2857,7 @@ pub unsafe fn return_40_80098f90() -> u32 {
 /// # Confidence
 /// high - every call, guard and offset is literal; the two `r2` floats are the
 /// `0.0`/`24.0` pair already named in `game::stage`.
-pub unsafe fn report_spin_result_mode0_8009c450(this: usize, other: usize) {
+pub unsafe fn delete_linked_and_notify_mode0_8009c450(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
@@ -2892,11 +2892,11 @@ pub unsafe fn report_spin_result_mode0_8009c450(this: usize, other: usize) {
     platform::call3(D257_FN_800A4C40, target, flag, 0);
 }
 
-/// `dEnBoss_c` slot 189 (`0x80312A44`): gated sibling of [`report_spin_result_mode0_8009c450`] with
+/// `dEnBoss_c` slot 189 (`0x80312A44`): gated sibling of [`delete_linked_and_notify_mode0_8009c450`] with
 /// mode `1`.
 ///
 /// The whole body is skipped unless the `+0x5F8` helper's `+0x18` class slot
-/// answers non-zero. Otherwise it is [`report_spin_result_mode0_8009c450`] with mode `1` in the final
+/// answers non-zero. Otherwise it is [`delete_linked_and_notify_mode0_8009c450`] with mode `1` in the final
 /// report.
 ///
 /// # Original (untabled)
@@ -2920,17 +2920,17 @@ pub unsafe fn report_spin_result_mode0_8009c450(this: usize, other: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`report_spin_result_mode0_8009c450`], but only when the helper slot answers non-zero, and with
+/// As [`delete_linked_and_notify_mode0_8009c450`], but only when the helper slot answers non-zero, and with
 /// mode `1`.
 ///
 /// # Safety
 /// `this + 0x5F8` must hold the live helper object created by `alloc_helper_object_8009b7f0`;
-/// the remaining contract is that of [`report_spin_result_mode0_8009c450`].
+/// the remaining contract is that of [`delete_linked_and_notify_mode0_8009c450`].
 ///
 /// # Confidence
-/// high - the guard, the slot offset and every later call match [`report_spin_result_mode0_8009c450`]
+/// high - the guard, the slot offset and every later call match [`delete_linked_and_notify_mode0_8009c450`]
 /// instruction for instruction apart from the mode literal.
-pub unsafe fn report_spin_result_gated_8009c060(this: usize, other: usize) {
+pub unsafe fn defeat_boss_report_player_8009c060(this: usize, other: usize) {
     let helper = DEnBoss::at(this).hit_points() as usize;
     if vcall0(helper, 0x18) == 0 {
         return;
@@ -2968,7 +2968,7 @@ pub unsafe fn report_spin_result_gated_8009c060(this: usize, other: usize) {
     platform::call3(D257_FN_800A4C40, target, flag, 1);
 }
 
-/// `dEnBoss_c` slot 190 (`0x80312A48`): sibling of [`report_spin_result_mode0_8009c450`] that also
+/// `dEnBoss_c` slot 190 (`0x80312A48`): sibling of [`delete_linked_and_notify_mode0_8009c450`] that also
 /// bumps the per-player counter, with mode `1`.
 ///
 /// The kind byte arm uses notice `6` and then calls
@@ -3008,7 +3008,7 @@ pub unsafe fn report_spin_result_gated_8009c060(this: usize, other: usize) {
 /// # Confidence
 /// high - every call, guard and store is literal; the body is `d_en_boss_koopa_jr_base_set_star_dead`'s
 /// shape with mode `1`.
-pub unsafe fn report_spin_result_counter_8009c170(this: usize, other: usize) {
+pub unsafe fn defeat_boss_count_enemy_down_8009c170(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
@@ -3043,10 +3043,10 @@ pub unsafe fn report_spin_result_counter_8009c170(this: usize, other: usize) {
     platform::call3(D257_FN_800A4C40, target, flag, 1);
 }
 
-/// `dEnBoss_c` slot 195 (`0x80312A5C`): sibling of [`report_spin_result_mode0_8009c450`] with mode
+/// `dEnBoss_c` slot 195 (`0x80312A5C`): sibling of [`delete_linked_and_notify_mode0_8009c450`] with mode
 /// `2`.
 ///
-/// Instruction for instruction it is [`report_spin_result_mode0_8009c450`] with the final mode word
+/// Instruction for instruction it is [`delete_linked_and_notify_mode0_8009c450`] with the final mode word
 /// set to `2`; it is the counterpart of the `dEn_c` body
 /// [`crate::game::stage::d_en_boss_koopa_jr_base_set_star_dead`] without the extra stat arm.
 ///
@@ -3061,22 +3061,22 @@ pub unsafe fn report_spin_result_counter_8009c170(this: usize, other: usize) {
 ///   `0x800A4C40` sequence as `0x8009C450`, ending with `li r5,2`).
 ///
 /// # Arguments
-/// - `this`: the `dEnBoss_c` actor; same field use as [`report_spin_result_mode0_8009c450`].
+/// - `this`: the `dEnBoss_c` actor; same field use as [`delete_linked_and_notify_mode0_8009c450`].
 /// - `other`: the actor whose `+0x6C` slot yields the kind byte.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// As [`report_spin_result_mode0_8009c450`], with mode `2`.
+/// As [`delete_linked_and_notify_mode0_8009c450`], with mode `2`.
 ///
 /// # Safety
-/// Same contract as [`report_spin_result_mode0_8009c450`].
+/// Same contract as [`delete_linked_and_notify_mode0_8009c450`].
 ///
 /// # Confidence
 /// high - the body has the same instruction sequence as `0x8009C450` apart from
 /// the relocated branch displacements and the final mode literal.
-pub unsafe fn report_spin_result_mode2_8009c270(this: usize, other: usize) {
+pub unsafe fn delete_linked_and_notify_mode2_8009c270(this: usize, other: usize) {
     platform::call1(D257_FN_COLLISION_UNREGISTER, (this + DActor::OFFSET_CC) as u32);
 
     let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32);
@@ -3225,7 +3225,7 @@ pub unsafe fn noop_80099ed0() {}
 ///
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
-pub unsafe fn fn_8009c630(this: usize) -> u32 {
+pub unsafe fn forward_to_class_call1_8009c630(this: usize) -> u32 {
     class_call1(this, 0x314, this as u32)
 }
 
@@ -3233,7 +3233,7 @@ pub unsafe fn fn_8009c630(this: usize) -> u32 {
 ///
 /// The `+0x318` word is the base vtable's slot 198, the empty stub
 /// [`noop_80099ed0`]; a derived class may override it. This is the immediate
-/// neighbour of [`fn_8009c630`] (`+0x314`) and differs only in the slot word.
+/// neighbour of [`forward_to_class_call1_8009c630`] (`+0x314`) and differs only in the slot word.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8009C640`.
@@ -3258,7 +3258,7 @@ pub unsafe fn fn_8009c630(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the slot offset and the receiver are literal.
-pub unsafe fn fn_8009c640(this: usize) -> u32 {
+pub unsafe fn forward_to_class_call1_8009c640(this: usize) -> u32 {
     class_call1(this, 0x318, this as u32)
 }
 
@@ -3309,7 +3309,7 @@ pub unsafe fn fn_8009c640(this: usize) -> u32 {
 /// high - every load, guard, call and clip id is literal. The role of the
 /// manager's `+0x18` object and of clip `0x4EC` is `// unknown:` beyond its
 /// shape.
-pub unsafe fn sweep_enemy_manager_8009be40(this: usize) {
+pub unsafe fn kill_all_enemies_play_sound_8009be40(this: usize) {
     let manager = platform::read_u32(C258_G_ACTOR_MANAGER) as usize;
     let watcher = GlobalC258GActorManager::at(manager).unk_18() as usize;
     if watcher != 0 {
@@ -4346,7 +4346,7 @@ pub unsafe fn noop_8009d800() {}
 /// high - both clip names, every call and every store are literal. The role of
 /// the `+0x420` answer as the `+0x500` timer is inferred from the slot-233 /
 /// slot-236 state machines that poll it.
-pub unsafe fn start_clown_attack_8009d2b0(this: usize) {
+pub unsafe fn start_clown_damage_anims_8009d2b0(this: usize) {
     let mut primary = crate::platform::GuestLocal::new( [0u32; 1]);
     primary[0] = platform::call2(
         D256_FN_8023A0B0,
@@ -4449,7 +4449,7 @@ pub unsafe fn start_clown_attack_8009d2b0(this: usize) {
 /// # Confidence
 /// high - both tests, the timer poll, the increment and the two callees are
 /// literal.
-pub unsafe fn step_clown_spin_state_8009d3c0(this: usize) {
+pub unsafe fn step_damage_spin_state_8009d3c0(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
     vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
@@ -4484,7 +4484,7 @@ pub unsafe fn step_clown_spin_state_8009d3c0(this: usize) {
 /// - `this`: the `dEnBoss_c` actor, forwarded unchanged.
 ///
 /// # Returns
-/// Whatever [`stop_spin_emitters_8009c7c0`] leaves in `r3`.
+/// Whatever [`call_spin_effects_slot14_8009c7c0`] leaves in `r3`.
 ///
 /// # Side effects
 /// Whatever the tail target does.
@@ -4496,7 +4496,7 @@ pub unsafe fn step_clown_spin_state_8009d3c0(this: usize) {
 /// # Confidence
 /// high - the branch target is literal.
 pub unsafe fn forward_8009d3b0(this: usize) {
-    stop_spin_emitters_8009c7c0(this);
+    call_spin_effects_slot14_8009c7c0(this);
 }
 
 /// `0x8009C7C0` (called by slot 234): stops both spin effect emitters.
@@ -4531,7 +4531,7 @@ pub unsafe fn forward_8009d3b0(this: usize) {
 ///
 /// # Confidence
 /// high - both offsets, both slot words and both receivers are literal.
-pub unsafe fn stop_spin_emitters_8009c7c0(this: usize) {
+pub unsafe fn call_spin_effects_slot14_8009c7c0(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_A, 0x14, (this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_A) as u32);
     vcall1(this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_B, 0x14, (this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_B) as u32);
 }
@@ -4595,7 +4595,7 @@ pub unsafe fn stop_spin_emitters_8009c7c0(this: usize) {
 /// high - every call, offset and arithmetic step is literal. The vector role of
 /// the `+0x41C` sample and the target role of `+0x418` are inferred from slot
 /// 236, which integrates the stored step into `+0xDC..+0xE4`.
-pub unsafe fn start_clown_attack_8009cc20(this: usize) {
+pub unsafe fn start_clown_damage_anims_8009cc20(this: usize) {
     let mut primary = crate::platform::GuestLocal::new( [0u32; 1]);
     primary[0] = platform::call2(
         D256_FN_8023A0B0,
@@ -4867,7 +4867,7 @@ pub(crate) const A260_FN_8016A1A0: usize = 0x8016_A1A0;
 /// `dEnBoss_c` slot 237 (`0x80312B04`): tail-calls the `0x8009C7C0` spin stop.
 ///
 /// The body is the single word `b 0x8009C7C0`, the same callee slot 234
-/// reaches. [`stop_spin_emitters_8009c7c0`] ticks the `+0xA08` and `+0xB1C` effect objects
+/// reaches. [`call_spin_effects_slot14_8009c7c0`] ticks the `+0xA08` and `+0xB1C` effect objects
 /// through their `+0x14` slots, so this slot builds no frame and forwards its
 /// `r3` unchanged.
 ///
@@ -4883,7 +4883,7 @@ pub(crate) const A260_FN_8016A1A0: usize = 0x8016_A1A0;
 /// - `this`: the `dEnBoss_c` actor, forwarded unchanged.
 ///
 /// # Returns
-/// Whatever [`stop_spin_emitters_8009c7c0`] leaves in `r3`.
+/// Whatever [`call_spin_effects_slot14_8009c7c0`] leaves in `r3`.
 ///
 /// # Side effects
 /// Whatever the tail target does.
@@ -4895,7 +4895,7 @@ pub(crate) const A260_FN_8016A1A0: usize = 0x8016_A1A0;
 /// # Confidence
 /// high - the branch target is literal.
 pub unsafe fn forward_8009cec0(this: usize) {
-    stop_spin_emitters_8009c7c0(this);
+    call_spin_effects_slot14_8009c7c0(this);
 }
 
 /// `dEnBoss_c` slot 239 (`0x80312B0C`): two-state clown clip-wait machine.
@@ -5188,7 +5188,7 @@ pub unsafe fn noop_8009d220() {}
 /// # Confidence
 /// high - all three states, every call, the two literals and the descriptor are
 /// literal.
-pub unsafe fn step_clown_selector_8009d600(this: usize) {
+pub unsafe fn step_clown_action_state_8009d600(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
     DActor::at(this).set_facing(platform::in_frame(0x8009_BD10u32, || crate::game::stage::d_en_boss_koopa_jr_base_get_dir_for_atk_target(this)) as u8);
 
@@ -5284,7 +5284,7 @@ pub unsafe fn noop_8009d5f0() {}
 ///
 /// # Confidence
 /// high - the two calls and the sign extension are literal.
-pub unsafe fn step_selector_angle_8009d4e0(this: usize) {
+pub unsafe fn step_dir_angle_8009d4e0(this: usize) {
     vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
 
     let selector = vcall1(this + DEnBossKoopaJrBase::OFFSET_VPTR, 0x40C, this as u32);
@@ -5784,7 +5784,7 @@ pub unsafe fn return_8192_8009ba40() -> u32 {
 ///
 /// # Confidence
 /// high - the dispatch, table base, sign extension and truncation are literal.
-pub unsafe fn scale_angle_by_facing_8009b9e0(this: usize) -> i32 {
+pub unsafe fn scale_value_by_facing_8009b9e0(this: usize) -> i32 {
     let value = vcall1(this + DEnBossKoopaJrBase::OFFSET_VPTR, 0x404, this as u32) as i32;
     let face = DActor::at(this).facing() as usize;
     let scale = platform::read_u8(B260_TABLE_FACE + face) as i8 as i32;
@@ -5888,7 +5888,7 @@ pub unsafe fn noop_8009d770() {}
 /// # Confidence
 /// high - the literal address is the shared `1.0f` already named
 /// [`D256_F32_ONE`].
-pub unsafe fn fn_8009ceb0() -> f32 {
+pub unsafe fn get_global_d256_f32_one_8009ceb0() -> f32 {
     platform::read_f32(D256_F32_ONE)
 }
 
@@ -6013,7 +6013,7 @@ pub unsafe fn return_6_8009cea0() -> u32 {
 ///
 /// # Confidence
 /// high - the two loads, the null gate and the store are literal.
-pub unsafe fn arm_switch_target_8009bec0() {
+pub unsafe fn set_global_object_flag_3d4_8009bec0() {
     let block = platform::read_u32(B260_G_SWITCH_BLOCK) as usize;
     let target = GlobalB260GSwitchBlock::at(block).unk_18() as usize;
     if target == 0 {

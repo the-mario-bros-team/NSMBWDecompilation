@@ -142,7 +142,7 @@ pub unsafe fn start_castle_object_8075ef20(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the slot number and the constant return are literal.
-pub unsafe fn fn_8075f040(actor: usize) -> u32 {
+pub unsafe fn call_member_1ac_slot_14_8075f040(actor: usize) -> u32 {
     vmethod0(actor + 0x1AC, 0x14);
     1
 }
@@ -323,7 +323,7 @@ pub unsafe fn set_unk_29c_8075f570(actor: usize) {
 /// `actor` must be live and the effect manager initialised.
 ///
 /// # Confidence
-/// high - same latch/record/effect pattern as [`play_attack_sound_spawn_sprite_80791c60`] with a different
+/// high - same latch/record/effect pattern as [`spawn_actor_at_koopa_node_80791c60`] with a different
 /// effect id.
 pub unsafe fn spawn_castle_open_effect_8075f980(actor: usize) {
     let castle = DaWmCastle::at(actor);

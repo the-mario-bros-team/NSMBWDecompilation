@@ -94,10 +94,10 @@ pub unsafe fn da_en_cliff_chikuwa_execute_state_zoom_up(this: usize) {
 
 /// Steps the `brakesmoke` warning state: clip choice, timer and side flip.
 ///
-/// With no hit child ([`fn_80a395a0`]) the body seeds `+0x624 = 16`,
+/// With no hit child ([`cliff_chikuwa_has_player_or_yoshi_occupant_80a395a0`]) the body seeds `+0x624 = 16`,
 /// `+0x620 = 0x5A`, clears the facing and the side words and holds the resting
 /// clip. Otherwise it holds the `1.0` clip, counts both timers down, calls
-/// [`fn_80a39560`] above one, and while `+0x620 < 0x10` flips the side every
+/// [`cliff_chikuwa_toggle_61c_and_value_on_frame_bit_2_80a39560`] above one, and while `+0x620 < 0x10` flips the side every
 /// second frame through the `0x80B2C28C` halfword table. At `0x620 == 0` it
 /// seeds the `-0.1875` fall speed and switches to `0x80B70658`.
 ///
@@ -119,9 +119,9 @@ pub unsafe fn da_en_cliff_chikuwa_execute_state_zoom_up(this: usize) {
 ///
 /// # Confidence
 /// high - both tables, both timers and the frame bit are literal; the field
-/// roles follow the already-translated [`fn_80a39560`] of the same class.
+/// roles follow the already-translated [`cliff_chikuwa_toggle_61c_and_value_on_frame_bit_2_80a39560`] of the same class.
 pub unsafe fn da_en_cliff_chikuwa_execute_state_wait(this: usize) {
-    if fn_80a395a0(this) == 0 {
+    if cliff_chikuwa_has_player_or_yoshi_occupant_80a395a0(this) == 0 {
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_624(0x10);
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_620(0x5A);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
@@ -153,7 +153,7 @@ pub unsafe fn da_en_cliff_chikuwa_execute_state_wait(this: usize) {
             crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(0);
         }
     } else {
-        fn_80a39560(this);
+        cliff_chikuwa_toggle_61c_and_value_on_frame_bit_2_80a39560(this);
     }
 
     if (crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_620() as i32) < 0x10 {
@@ -360,7 +360,7 @@ pub unsafe fn da_en_cliff_chikuwa_c_class_init() -> usize {
 /// # Confidence
 /// medium - the gate, the xor and both writes are literal; the roles of the
 /// frame bit and of the `0x80B2C288` table are inferred from their shape.
-pub unsafe fn fn_80a39560(this: usize) {
+pub unsafe fn cliff_chikuwa_toggle_61c_and_value_on_frame_bit_2_80a39560(this: usize) {
     if platform::read_u32(DAT_8042A200) & 2 == 0 {
         return;
     }
@@ -398,7 +398,7 @@ pub unsafe fn fn_80a39560(this: usize) {
 /// # Confidence
 /// medium - the loop, both comparisons and the link offsets are literal; the
 /// meaning of the class bytes is inferred from their constant comparisons.
-pub unsafe fn fn_80a395a0(this: usize) -> u32 {
+pub unsafe fn cliff_chikuwa_has_player_or_yoshi_occupant_80a395a0(this: usize) -> u32 {
     let mut result = 0;
     let mut node = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5c0() as usize;
     while node != 0 {
@@ -423,7 +423,7 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
 /// Normaliser that reuses the `0x80A35B10` skeleton entry in the
 /// `0x80A39xxx` block.
 ///
-/// Byte-identical to [`fn_80a35b10`]; it sits directly after the
+/// Byte-identical to [`chorobon_release_state_descriptor_80a35b10`]; it sits directly after the
 /// `daEnCliffChikuwa_c` registration at `0x80A399E0` and its allocator at
 /// `0x80A39DE0`, so it is that block's descriptor normaliser.
 ///
@@ -529,7 +529,7 @@ pub unsafe fn s_f_state_id_da_en_cliff_chikuwa_finalize_state(param_1: u32, para
 /// # Confidence
 /// medium - every call and argument is literal; the argument roles of
 /// `0x80166830`/`0x80166BD0` are inferred from the identical wave-130 binder.
-pub unsafe fn fn_80a39410(this: usize) {
+pub unsafe fn cliff_chikuwa_bind_lift_model_80a39410(this: usize) {
     let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -600,7 +600,7 @@ pub unsafe fn fn_80a39410(this: usize) {
 
 /// Initialises the eight-band actor and dispatches its first state.
 ///
-/// [`fn_80a39410`] refreshes the class block first. The position is copied into
+/// [`cliff_chikuwa_bind_lift_model_80a39410`] refreshes the class block first. The position is copied into
 /// the saved record `+0xB8..+0xC0` and into `+0x610..+0x618`, the three scale
 /// words `+0xDC..+0xE4` become `0x80B2C268`, and the ten-argument animator
 /// installer `0x800DB180` receives the five constants `0x80B2C26C`,
@@ -638,7 +638,7 @@ pub unsafe fn fn_80a39410(this: usize) {
 /// wave-101 lane documented.
 pub unsafe fn da_en_cliff_chikuwa_create(this: usize) -> u32 {
     let cliff_chikuwa = DaEnCliffChikuwa::at(this);
-    platform::in_frame(crate::platform::rel(0x80A3_9410u32), || fn_80a39410(this));
+    platform::in_frame(crate::platform::rel(0x80A3_9410u32), || cliff_chikuwa_bind_lift_model_80a39410(this));
 
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();

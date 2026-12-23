@@ -496,7 +496,7 @@ pub unsafe fn update_soroban_blend_80a21a30(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call is literal.
-pub unsafe fn delete_soroban_block_80a21f90(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_state_id_80a21f90(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -525,7 +525,7 @@ pub unsafe fn delete_soroban_block_80a21f90(this: usize, free_flag: i32) -> usiz
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
-pub unsafe fn fn_80a220b0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a220b0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -548,6 +548,6 @@ pub unsafe fn fn_80a220b0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
-pub unsafe fn fn_80a220e0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80a220e0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

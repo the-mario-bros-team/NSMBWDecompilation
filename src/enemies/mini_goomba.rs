@@ -167,7 +167,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_walk(actor: usize) {
     if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         switch_state(actor, rel(STATE_TURN));
     }
-    fn_80a0def0(actor);
+    call_indirect_80a0def0(actor);
     call3_f64(
         DO_STUFF_AND_MARK_DEAD,
         ro_f32(F_0_4_2) as f64,
@@ -212,7 +212,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_turn(actor: usize) {
     {
         switch_state(actor, rel(STATE_WALK));
     }
-    fn_80a0def0(actor);
+    call_indirect_80a0def0(actor);
     call3_f64(
         DO_STUFF_AND_MARK_DEAD,
         ro_f32(F_0_4_2) as f64,
@@ -429,7 +429,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
         flags = 2;
     }
     if flags == 0 {
-        fn_80a0def0(this);
+        call_indirect_80a0def0(this);
         return;
     }
 
@@ -460,7 +460,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
         let _ = call2(W142_FN_80076FB0, platform::read_u32(W142_PTR_80429DC0), pad as u32);
     }
     kuribo.set_pad_id(0xFFFF);
-    fn_80a0def0(this);
+    call_indirect_80a0def0(this);
 }
 
 
@@ -658,7 +658,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_beans_kuribo_destruct(this: usize, mode
 ///
 /// # Confidence
 /// high - the returned constant is the whole body.
-pub unsafe fn fn_80a0ef30() -> u32 {
+pub unsafe fn get_en83_word_80a0ef30() -> u32 {
     EN83_WORD_80357BF4
 }
 
@@ -1297,7 +1297,7 @@ pub unsafe fn fn_80a0ddd0(actor: usize) {
 /// # Confidence
 /// medium - the export drops the object argument; the three frame steps pass
 /// the actor in `r3` and the slot is the one the other holders use.
-pub unsafe fn fn_80a0def0(actor: usize) {
+pub unsafe fn call_indirect_80a0def0(actor: usize) {
     let kuribo = DaEnBeansKuribo::at(actor);
     // inferred: Ghidra prints no argument, but `+0x544` is still live in r3.
     let holder = kuribo.body_mdl() as usize;

@@ -126,7 +126,7 @@ pub unsafe fn load_spin_wire_model_8073c310(actor: usize) {
 ///
 /// # Confidence
 /// high - all four addresses and the constant words are literal.
-pub unsafe fn write_board_bounds_8073c3c0(actor: usize) {
+pub unsafe fn set_visible_bounds_8073c3c0(actor: usize) {
     DActor::at(actor).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD38)))); // 0.0f
     DActor::at(actor).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD38)))); // 0.0f
     DActor::at(actor).visible_size().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD3C)))); // 16.0f

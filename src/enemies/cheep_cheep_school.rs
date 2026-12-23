@@ -9,17 +9,17 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaEnPukuPukuParent, PukuTrailPoint};
 
-/// f32 offset per fan sample index, used with |offset| (fn_80aeadb0, fn_80aeaed0).
+/// f32 offset per fan sample index, used with |offset| (cheep_cheep_school_spawn_child_fan_rows_80aeadb0, cheep_cheep_school_spawn_child_offset_fan_rows_80aeaed0).
 const FAN_OFFSET_TABLE: usize = 0x80B3_1158;
-/// f32 0.5 (source comment in fn_80aeadb0).
+/// f32 0.5 (source comment in cheep_cheep_school_spawn_child_fan_rows_80aeadb0).
 const HALF: usize = 0x80B3_119C;
-/// f32 64.0 spacing of the vertical runs (fn_80aeadb0, source comment).
+/// f32 64.0 spacing of the vertical runs (cheep_cheep_school_spawn_child_fan_rows_80aeadb0, source comment).
 const SPACING_64: usize = 0x80B3_11A0;
-/// f32 32.0 step of the diagonal fans (fn_80aeb0d0, fn_80aeaff0, source comment).
+/// f32 32.0 step of the diagonal fans (cheep_cheep_school_spawn_child_rows_diagonal_up_80aeb0d0, cheep_cheep_school_spawn_child_rows_downward_80aeaff0, source comment).
 const FAN_STEP: usize = 0x80B3_11A4;
-/// f64 2^52 + 2^31 bias of the unsigned-to-double idiom (fn_80aeaff0).
+/// f64 2^52 + 2^31 bias of the unsigned-to-double idiom (cheep_cheep_school_spawn_child_rows_downward_80aeaff0).
 const U32_TO_F64_BIAS: usize = 0x80B3_11A8;
-/// f32 0.0 gate compared against the probe output in fn_80aeb3d0.
+/// f32 0.0 gate compared against the probe output in cheep_cheep_school_is_near_player_offset_x_negative_80aeb3d0.
 const ZERO_F32: usize = 0x80B3_11B0;
 /// daEnPuku_c vtable installed by alloc_puku_actor.
 const PUKU_VTABLE: usize = 0x80B6_10E0;
@@ -191,7 +191,7 @@ pub unsafe fn alloc_puku_actor() -> usize {
 ///
 /// # Confidence
 /// high - the flag arithmetic, the six-argument call and both stores are literal.
-pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
+pub unsafe fn cheep_cheep_school_construct_child_actor_80aeab90(actor: usize, point: usize, index: u32) {
     let act = DActor::at(actor);
     let puku = DaEnPukuPukuParent::at(actor);
     let mut flags = (index << 24) | 0x1000_0000;
@@ -221,7 +221,7 @@ pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
 /// Emits a trail sample every `step` units along x and walks the point.
 ///
 /// The loop runs `count + 1` times; each iteration spawns at the current point
-/// through [`fn_80aeab90`] (always with the same sample `index`), then shifts
+/// through [`cheep_cheep_school_construct_child_actor_80aeab90`] (always with the same sample `index`), then shifts
 /// the point by `-step` or `+step` depending on the mirror flag `+0x81C`.
 ///
 /// # Original
@@ -234,7 +234,7 @@ pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
 /// * `actor` - trail owner.
 /// * `point` - address of the three-float start point.
 /// * `count` - number of extra samples (`count + 1` spawns).
-/// * `index` - forwarded to [`fn_80aeab90`] unchanged.
+/// * `index` - forwarded to [`cheep_cheep_school_construct_child_actor_80aeab90`] unchanged.
 ///
 /// # Side effects
 /// Spawns `count + 1` effects and stores their handles.
@@ -246,7 +246,7 @@ pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
 /// medium - the loop and the shift are literal; the export keeps `GQR0`
 /// quantisation noise in the prologue and epilogue, which is decompiler
 /// artefact only and is omitted.
-pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, index: u32) {
+pub unsafe fn cheep_cheep_school_spawn_children_in_line_80aeac20(step: f64, actor: usize, point: usize, count: u32, index: u32) {
     let pt = PukuTrailPoint::at(point);
     let puku = DaEnPukuPukuParent::at(actor);
     let mut sample = crate::platform::GuestLocal::at_frame(8, [
@@ -257,7 +257,7 @@ pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, ind
     let mut n = 0u32;
     while n < count + 1 {
         let sample_ptr = sample.as_mut_ptr() as usize;
-        platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || fn_80aeab90(actor, sample_ptr, index));
+        platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || cheep_cheep_school_construct_child_actor_80aeab90(actor, sample_ptr, index));
         let shifted = (sample[0] as f64 - step) as f32;
         let sum = (sample[0] as f64 + step) as f32;
         sample[0] = if puku.mirror() == 0 {
@@ -270,7 +270,7 @@ pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, ind
 }
 
 /// Emits a trail sample on every other step: the even-indexed variant of
-/// [`fn_80aeac20`].
+/// [`cheep_cheep_school_spawn_children_in_line_80aeac20`].
 ///
 /// The point still moves by `step` on every iteration; only the spawn is
 /// skipped for odd indices.
@@ -285,10 +285,10 @@ pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, ind
 /// * `actor` - trail owner.
 /// * `point` - address of the three-float start point.
 /// * `count` - number of extra samples.
-/// * `index` - forwarded to [`fn_80aeab90`] unchanged.
+/// * `index` - forwarded to [`cheep_cheep_school_construct_child_actor_80aeab90`] unchanged.
 ///
 /// # Side effects
-/// Spawns about half as many effects as [`fn_80aeac20`].
+/// Spawns about half as many effects as [`cheep_cheep_school_spawn_children_in_line_80aeac20`].
 ///
 /// # Safety
 /// `point` must address three readable floats.
@@ -296,7 +296,7 @@ pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, ind
 /// # Confidence
 /// medium - the parity test and the shift are literal; the paired-single
 /// prologue is decompiler artefact and is omitted.
-pub unsafe fn fn_80aeace0(step: f64, actor: usize, point: usize, count: u32, index: u32) {
+pub unsafe fn cheep_cheep_school_spawn_children_along_x_every_other_step_80aeace0(step: f64, actor: usize, point: usize, count: u32, index: u32) {
     let pt = PukuTrailPoint::at(point);
     let puku = DaEnPukuPukuParent::at(actor);
     let mut sample = crate::platform::GuestLocal::at_frame(8, [
@@ -308,7 +308,7 @@ pub unsafe fn fn_80aeace0(step: f64, actor: usize, point: usize, count: u32, ind
     while n < count + 1 {
         if (n & 1) == 0 {
             let sample_ptr = sample.as_mut_ptr() as usize;
-            platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || fn_80aeab90(actor, sample_ptr, index));
+            platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || cheep_cheep_school_construct_child_actor_80aeab90(actor, sample_ptr, index));
         }
         let shifted = (sample[0] as f64 - step) as f32;
         let sum = (sample[0] as f64 + step) as f32;
@@ -326,7 +326,7 @@ pub unsafe fn fn_80aeace0(step: f64, actor: usize, point: usize, count: u32, ind
 /// For each of the `+0x818 + 1` samples the x leg moves by `|table[i]|` away
 /// from the actor on the side selected by `+0x81C`, the y leg by `table[i]`
 /// (halved when `+0x820` is clear) and the z leg is the actor's z. Each sample
-/// is then expanded into a `64.0`-spaced vertical run by [`fn_80aeac20`].
+/// is then expanded into a `64.0`-spaced vertical run by [`cheep_cheep_school_spawn_children_in_line_80aeac20`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeadb0` at `0x80AEADB0` (284 bytes)
@@ -346,7 +346,7 @@ pub unsafe fn fn_80aeace0(step: f64, actor: usize, point: usize, count: u32, ind
 /// medium - the table walk and both scale factors are literal; the export keeps
 /// paired-single noise in the prologue, and the `|table|` on the x leg is the
 /// `ABS()` shown in the export.
-pub unsafe fn fn_80aeadb0(actor: usize) {
+pub unsafe fn cheep_cheep_school_spawn_child_fan_rows_80aeadb0(actor: usize) {
     let body = DBaseActor::at(actor);
     let puku = DaEnPukuPukuParent::at(actor);
     let half = read_f32(crate::platform::rel(HALF)); // 0.5
@@ -382,7 +382,7 @@ pub unsafe fn fn_80aeadb0(actor: usize) {
 ///
 /// The x leg leaves the actor on the side selected by `+0x81C`; the y leg is
 /// always raised. Each sample is expanded into a `32.0`-spaced run by
-/// [`fn_80aeac20`].
+/// [`cheep_cheep_school_spawn_children_in_line_80aeac20`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeb0d0` at `0x80AEB0D0` (300 bytes)
@@ -402,7 +402,7 @@ pub unsafe fn fn_80aeadb0(actor: usize) {
 /// medium - the two legs and the `32.0` step are literal; the export converts
 /// the loop index through the `2^52` bias, which is the compiler's unsigned
 /// int-to-double idiom and is reproduced as `i as f64`.
-pub unsafe fn fn_80aeb0d0(actor: usize) {
+pub unsafe fn cheep_cheep_school_spawn_child_rows_diagonal_up_80aeb0d0(actor: usize) {
     let body = DBaseActor::at(actor);
     let puku = DaEnPukuPukuParent::at(actor);
     let step = read_f32(crate::platform::rel(FAN_STEP)); // 32.0
@@ -431,7 +431,7 @@ pub unsafe fn fn_80aeb0d0(actor: usize) {
 
 /// Diagonal fan emitter, downward variant: `y` is lowered by `32.0 * i`.
 ///
-/// Identical to [`fn_80aeb0d0`] except that the y leg subtracts the offset.
+/// Identical to [`cheep_cheep_school_spawn_child_rows_diagonal_up_80aeb0d0`] except that the y leg subtracts the offset.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeb200` at `0x80AEB200` (300 bytes)
@@ -450,7 +450,7 @@ pub unsafe fn fn_80aeb0d0(actor: usize) {
 /// # Confidence
 /// medium - the two legs and the `32.0` step are literal; the paired-single
 /// prologue is decompiler artefact and is omitted.
-pub unsafe fn fn_80aeb200(actor: usize) {
+pub unsafe fn cheep_cheep_school_spawn_child_rows_diagonal_down_80aeb200(actor: usize) {
     let body = DBaseActor::at(actor);
     let puku = DaEnPukuPukuParent::at(actor);
     let step = read_f32(crate::platform::rel(FAN_STEP)); // 32.0
@@ -501,7 +501,7 @@ pub unsafe fn fn_80aeb200(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop, the two calls and the count comparison are literal.
-pub unsafe fn fn_80aeb330(actor: usize) {
+pub unsafe fn cheep_cheep_school_delete_self_when_all_children_gone_80aeb330(actor: usize) {
     let puku = DaEnPukuPukuParent::at(actor);
     let slots = puku.slot_count() as u32;
     let mut retired = 0u32;
@@ -543,7 +543,7 @@ pub unsafe fn fn_80aeb330(actor: usize) {
 /// low - the probe call and the comparison are literal, but the meaning of the
 /// probe's first output (and therefore of the `0.0` gate) is not established by
 /// the export.
-pub unsafe fn fn_80aeb3d0(actor: usize) -> bool {
+pub unsafe fn cheep_cheep_school_is_near_player_offset_x_negative_80aeb3d0(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     // observed: `addi r3,r1,0x10` (the probe the callee fills) and
     // `addi r4,r1,8` (the point stored at `8..0xC(r1)`).
@@ -592,7 +592,7 @@ pub unsafe fn fn_80aeb3d0(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, the free call and the returned pointer are literal.
-pub unsafe fn fn_80aeb880(actor: usize, free: u32) -> usize {
+pub unsafe fn cheep_cheep_school_destroy_state_id_80aeb880(actor: usize, free: u32) -> usize {
     if actor != 0 {
         // observed: `li r4,0` / `bl 0x8015F800` runs for every non-null actor.
         call2(S_STATE_ID_DT, actor as u32, 0);
@@ -680,7 +680,7 @@ pub unsafe fn s_f_state_id_da_en_puku_puku_parent_finalize_state(param_1: u32, p
 /// float argument are literal. **Corrected against the specification:**
 /// `0x80AEAC20` receives `f1` only (`fmr f1,f31`); the `f2`/`f3` words the
 /// specification lists are the `pos.y`/`pos.z` stores, not arguments.
-pub unsafe fn fn_80aeaff0(this: usize) {
+pub unsafe fn cheep_cheep_school_spawn_child_rows_downward_80aeaff0(this: usize) {
     let body = DBaseActor::at(this);
     let puku = DaEnPukuPukuParent::at(this);
     let step = read_f32(crate::platform::rel(FAN_STEP));
@@ -717,7 +717,7 @@ pub unsafe fn fn_80aeaff0(this: usize) {
 /// stops once it goes negative. Each node takes the fan offset
 /// `0x80B31158[i]` (positive on the `+0x81C` side, `|offset|` away from the
 /// actor), `+0xB0 + offset` (halved when `+0x820` is clear) and the actor's z.
-/// [`fn_80aeace0`] then expands each node with a `32.0` spacing.
+/// [`cheep_cheep_school_spawn_children_along_x_every_other_step_80aeace0`] then expands each node with a `32.0` spacing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeaed0` at `0x80AEAED0` (284 bytes)
@@ -738,7 +738,7 @@ pub unsafe fn fn_80aeaff0(this: usize) {
 /// # Confidence
 /// high - the loop, the table, both flags, the `0.5`/`32.0` scales and the
 /// `+0x818` store are literal.
-pub unsafe fn fn_80aeaed0(actor: usize) {
+pub unsafe fn cheep_cheep_school_spawn_child_offset_fan_rows_80aeaed0(actor: usize) {
     let body = DBaseActor::at(actor);
     let puku = DaEnPukuPukuParent::at(actor);
     let mut id = puku.start_id() as i32;
@@ -764,7 +764,7 @@ pub unsafe fn fn_80aeaed0(actor: usize) {
         };
         point[1] = body.pos().y() + spread;
 
-        platform::in_frame(crate::platform::rel(0x80AE_ACE0u32), || fn_80aeace0(
+        platform::in_frame(crate::platform::rel(0x80AE_ACE0u32), || cheep_cheep_school_spawn_children_along_x_every_other_step_80aeace0(
             read_f32(crate::platform::rel(F32_80B311A4)) as f64,
             actor,
             point.as_ptr() as usize,

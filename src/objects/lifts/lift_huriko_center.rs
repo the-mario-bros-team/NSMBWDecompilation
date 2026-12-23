@@ -129,7 +129,7 @@ pub unsafe fn load_lift_huriko_center_806cbce0(actor: usize) {
 ///
 /// # Confidence
 /// high - the null gate, three releases and the delete branch are explicit.
-pub unsafe fn destroy_lift_huriko_hand_806cbec0(actor: usize, mode: i32) -> usize {
+pub unsafe fn destroy_lift_huriko_center_806cbec0(actor: usize, mode: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8016_9D20, actor + 0x3B4, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, actor + 0x394, 0xFFFF_FFFF);

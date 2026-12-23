@@ -84,7 +84,7 @@ pub unsafe fn d_cs_seq_mng_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - both guards and the two calls are literal; the meaning of the two
 /// global bytes is `// unknown:`.
-pub unsafe fn reset_screen_child_object_807a7a20(actor: usize) {
+pub unsafe fn clear_effect_flags_when_idle_807a7a20(actor: usize) {
     let seq = DCsSeqMng::at(actor);
     if RecResetScreenChildObjectCrateRel0x80834470::at(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize).unk_53e() == 0
         && RecResetScreenChildObjectCrateRel0x80834470::at(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize).unk_53f() == 0
@@ -119,7 +119,7 @@ pub unsafe fn reset_screen_child_object_807a7a20(actor: usize) {
 /// # Confidence
 /// medium - the comparison and the refresh call are literal; both callees are
 /// known only by address, so the counter's meaning is `// unknown:`.
-pub unsafe fn refresh_stale_animation_object_807a7170(actor: usize) -> u32 {
+pub unsafe fn destroy_heap_on_scene_change_807a7170(actor: usize) -> u32 {
     let seq = DCsSeqMng::at(actor);
     // unknown: the export prints no argument for 0x8016A5D0, so the call is
     // emitted without one.
@@ -203,7 +203,7 @@ pub unsafe fn set_unk_154_807a7550(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `+0x165`, stores state `1` at `+0x154`, then calls [`fn_807a7cf0`]
+/// Clears `+0x165`, stores state `1` at `+0x154`, then calls [`forward_to_reset_player_scan_807a7cf0`]
 /// only when `0x8042A1A0`, `0x8042A18C` and `0x8042A284` are all non-zero.
 ///
 /// # Safety
@@ -224,7 +224,7 @@ pub unsafe fn enter_camera_setup_state_807a7860(owner: usize) {
     if platform::read_u32(0x8042_A284) == 0 {
         return;
     }
-    fn_807a7cf0(owner);
+    forward_to_reset_player_scan_807a7cf0(owner);
 }
 
 /// Enters state `2`.
@@ -274,7 +274,7 @@ pub unsafe fn set_unk_154_807a78c0(owner: usize) {
 ///
 /// # Confidence
 /// high - the argument-less call keeps `r3 = owner`, which the callee uses.
-pub unsafe fn fn_807a7cf0(owner: usize) {
+pub unsafe fn forward_to_reset_player_scan_807a7cf0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     // observed: FUN_807a7e60() is printed without arguments; r3 still holds
     // the owner.
@@ -307,7 +307,7 @@ pub unsafe fn fn_807a7cf0(owner: usize) {
 /// # Confidence
 /// medium - the loop shape and the `+0x64` slot are literal; the iterator and
 /// the virtual query are known only by address.
-pub unsafe fn check_all_players_walking_807a7d70() -> u32 {
+pub unsafe fn check_all_players_query_807a7d70() -> u32 {
     let mut index = 0u32;
     let mut slot = crate::platform::GuestLocal::new( [0u32; 1]);
     loop {
@@ -423,7 +423,7 @@ pub unsafe fn reset_player_scan_807a7e60(owner: usize) {
 /// # Confidence
 /// medium - the comparison and stores are literal; the single call to
 /// `0x801015E0` only has its side effect, and its argument list is not printed.
-pub unsafe fn mark_player_scan_dirty_807a7eb0(owner: usize) {
+pub unsafe fn sync_player_stop_flag_807a7eb0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     if seq.unk_158() == seq.unk_15c() {
         seq.set_unk_164(0);
@@ -450,7 +450,7 @@ pub unsafe fn mark_player_scan_dirty_807a7eb0(owner: usize) {
 ///
 /// # Side effects
 /// Event `5` selects state `0` through [`set_unk_154_807a7550`]; any other event except
-/// `0x27` re-runs [`check_all_players_walking_807a7d70`] and increments `+0x158` when it reports
+/// `0x27` re-runs [`check_all_players_query_807a7d70`] and increments `+0x158` when it reports
 /// success.
 ///
 /// # Safety
@@ -464,7 +464,7 @@ pub unsafe fn advance_player_scan_counter_807a7f10(owner: usize) {
     let event = platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, owner as u32) as i32;
     if event == 5 {
         set_unk_154_807a7550(owner);
-    } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || check_all_players_walking_807a7d70()) != 0 {
+    } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || check_all_players_query_807a7d70()) != 0 {
         seq.set_unk_158(seq.unk_158().wrapping_add(1));
     }
 }
@@ -567,7 +567,7 @@ pub unsafe fn d_cs_seq_mng_undef_80915630(owner: usize) -> u32 {
 /// the `0x800FB2D0`/`0x800FC370` gates and the `[0x80429F7C]+0x54/+0x44`
 /// meanings are named by address/role. `who` (r25) and the `0x80429045` flag
 /// (r26) are distinct registers - the export conflates them.
-pub unsafe fn init_message_object_and_pick_cue_807a7220(this: usize) {
+pub unsafe fn init_cut_manager_and_pick_cut_807a7220(this: usize) {
     let seq = DCsSeqMng::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(save);
@@ -706,7 +706,7 @@ pub unsafe fn init_message_object_and_pick_cue_807a7220(this: usize) {
 /// # Confidence
 /// high - the string, the `extsb`/byte-add patch and all five camera stores
 /// are literal.
-pub unsafe fn start_camera_animation_807a7c40(this: usize) {
+pub unsafe fn set_camera_focus_to_named_node_807a7c40(this: usize) {
     let seq = DCsSeqMng::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let camera = platform::read_u32(0x8042_A284) as usize;

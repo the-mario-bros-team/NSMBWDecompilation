@@ -234,7 +234,7 @@ pub unsafe fn da_en_gura_rock_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - asset strings, holder offsets and every call are explicit.
-pub unsafe fn fn_80a6c8c0(actor: usize) {
+pub unsafe fn gura_rock_bind_lift_model_and_axis_80a6c8c0(actor: usize) {
     let gura_rock = DaEnGuraRock::at(actor);
     // observed: reset the model holder at +0x3D4.
     call5(
@@ -308,7 +308,7 @@ pub unsafe fn fn_80a6c8c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the absolute value, shift and add are explicit.
-pub unsafe fn fn_80a6ca80(actor: usize) {
+pub unsafe fn gura_rock_set_tilt_from_roll_80a6ca80(actor: usize) {
     let body = DBaseActor::at(actor);
     let gura_rock = DaEnGuraRock::at(actor);
     let roll = body.angle().z();
@@ -344,7 +344,7 @@ pub unsafe fn fn_80a6ca80(actor: usize) {
 /// # Confidence
 /// medium - the probe and stores are explicit; the vtable slot's meaning is
 /// inferred from its three-argument landing shape.
-pub unsafe fn fn_80a6cab0(actor: usize) {
+pub unsafe fn gura_rock_check_water_and_latch_80a6cab0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let gura_rock = DaEnGuraRock::at(actor);
@@ -429,7 +429,7 @@ pub unsafe fn s_f_state_id_da_en_gura_rock_destruct(state: usize, mode: i32) -> 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
@@ -455,7 +455,7 @@ pub unsafe fn s_f_state_id_da_en_gura_rock_execute_state(param_1: u32, param_2: 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
@@ -494,7 +494,7 @@ pub unsafe fn s_f_state_id_da_en_gura_rock_finalize_state(param_1: u32, param_2:
 /// # Confidence
 /// medium - the traversal and the fixed-point arithmetic are literal; the
 /// rider predicates' roles are inferred from the call order.
-pub unsafe fn fn_80a6c9a0(actor: usize) -> i32 {
+pub unsafe fn gura_rock_sum_rider_x_offsets_80a6c9a0(actor: usize) -> i32 {
     let body = DBaseActor::at(actor);
     let gura_rock = DaEnGuraRock::at(actor);
     let scale = read_f32(crate::platform::rel(F32_80B2D904)) as f64;

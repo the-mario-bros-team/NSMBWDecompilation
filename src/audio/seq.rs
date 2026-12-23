@@ -331,17 +331,17 @@
 //!
 //! `VT_SEQ_PLAYER` (header `0x8034F000`, methods `0x8034F008..0x8034F034`) is
 //! the outer sequence player built by [`nw4r_snd_seq_sound_ctor`]. Ten of its twelve
-//! methods were untabled: the destructor [`delete_seq_player_80272830`], release
-//! [`release_seq_player_registrations_80272750`], base reset [`reset_seq_player_armed_word_802724a0`], priority re-insert
-//! [`call_reinsert_by_priority_802728d0`], and the six leaves [`fn_80272c20`], [`fn_80272c10`],
-//! [`fn_80272a60`], [`call_nw4r_snd_seq_sound_handle_detach_sound_80272a80`], [`fn_80272bf0`], [`fn_80272c00`].
+//! methods were untabled: the destructor [`delete_object_with_seq_player_80272830`], release
+//! [`release_seq_player_registrations_80272750`], base reset [`reset_seq_sound_field_284_802724a0`], priority re-insert
+//! [`call_reinsert_by_priority_802728d0`], and the six leaves [`get_seq_player_list_80272c20`], [`get_field_289_80272c10`],
+//! [`is_field_274_set_80272a60`], [`call_nw4r_snd_seq_sound_handle_detach_sound_80272a80`], [`get_addr_110_80272bf0`], [`get_addr_110_80272c00`].
 //!
 //! `VT_ELEMENT_PLAYER` (header `0x8034F218`, methods `0x8034F220..0x8034F24C`)
 //! is the large element player built by [`nw4r_snd_strm_sound_ctor`]. Ten of its twelve
-//! methods were untabled: the destructor [`delete_large_element_player_8027fa80`], detach
-//! [`teardown_element_note_record_8027f9e0`], ramp reset [`reset_eight_ramp_records_8027f510`], priority re-insert
-//! [`call_reinsert_by_priority_8027fae0`], and the six leaves [`fn_8027fc30`], [`fn_8027fc20`],
-//! [`fn_8027fbd0`], [`call_nw4r_snd_strm_sound_handle_detach_sound_8027fbf0`], [`fn_8027fc00`], [`fn_8027fc10`].
+//! methods were untabled: the destructor [`delete_object_with_strm_player_8027fa80`], detach
+//! [`detach_from_owner_list_8027f9e0`], ramp reset [`reset_eight_ramp_records_8027f510`], priority re-insert
+//! [`call_reinsert_by_priority_8027fae0`], and the six leaves [`get_element_player_list_8027fc30`], [`get_field_213_8027fc20`],
+//! [`is_field_e28_set_8027fbd0`], [`call_nw4r_snd_strm_sound_handle_detach_sound_8027fbf0`], [`get_addr_110_8027fc00`], [`get_addr_110_8027fc10`].
 //!
 //! The nine pointer words at `0x8034F250..0x8034F270` are **not** vtable
 //! slots. They are the nine-case jump table of the already-translated
@@ -848,7 +848,7 @@ const VT_SEQ_CTRL_C: u32 = 0x8034_EFD0;
 const VT_SEQ_PLAYER: u32 = 0x8034_F000;
 
 /// `r13 - 0x4950` = `0x8042AD30`: head of the global sequence-player list.
-/// [`fn_80272c20`] returns this address; [`nw4r_snd_seq_sound_handle_ctor`] and the two list
+/// [`get_seq_player_list_80272c20`] returns this address; [`nw4r_snd_seq_sound_handle_ctor`] and the two list
 /// helpers walk it.
 const SEQ_PLAYER_LIST: usize = crate::boot::entry::SDA1_BASE - 0x4950;
 
@@ -2945,7 +2945,7 @@ pub unsafe fn nw4r_snd_seq_player_parse_next_tick(this: usize, bank: u32) -> u32
 ///
 /// # Confidence
 /// high - the callee, the single store and the frame are literal.
-pub unsafe fn reset_seq_player_armed_word_802724a0(this: usize) {
+pub unsafe fn reset_seq_sound_field_284_802724a0(this: usize) {
     platform::call1(FUN_802660D0, this as u32);
     platform::write_u32(this + 0x284, 0);
 }
@@ -3244,7 +3244,7 @@ pub unsafe fn release_seq_player_registrations_80272750(this: usize) {
 ///
 /// # Confidence
 /// high - the guards, all three calls and the returned address are literal.
-pub unsafe fn delete_seq_player_80272830(this: usize, flag: i32) -> u32 {
+pub unsafe fn delete_object_with_seq_player_80272830(this: usize, flag: i32) -> u32 {
     if this != 0 {
         // `addic. r3,r3,0x490` forms the second-vtable address and tests it;
         // the image only skips this call when that address is zero.
@@ -3503,7 +3503,7 @@ pub unsafe fn nw4r_snd_seq_sound_get_tick(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the branchless non-zero test is the same one used by [`nw4r_snd_seq_sound_get_tick`].
-pub unsafe fn fn_80272a60(this: usize) -> u32 {
+pub unsafe fn is_field_274_set_80272a60(this: usize) -> u32 {
     (platform::read_u32(this + 0x274) != 0) as u32
 }
 
@@ -3555,7 +3555,7 @@ pub unsafe fn call_nw4r_snd_seq_sound_handle_detach_sound_80272a80(this: usize) 
 ///
 /// # Confidence
 /// high - the single addend is literal.
-pub unsafe fn fn_80272bf0(this: usize) -> u32 {
+pub unsafe fn get_addr_110_80272bf0(this: usize) -> u32 {
     this.wrapping_add(0x110) as u32
 }
 
@@ -3565,7 +3565,7 @@ pub unsafe fn fn_80272bf0(this: usize) -> u32 {
 
 /// Returns the address of the embedded control object at `+0x110`.
 ///
-/// This is a second slot with the same eight-byte body as [`fn_80272bf0`];
+/// This is a second slot with the same eight-byte body as [`get_addr_110_80272bf0`];
 /// both pointers are real entries in `VT_SEQ_PLAYER`.
 ///
 /// # Original (untabled)
@@ -3584,7 +3584,7 @@ pub unsafe fn fn_80272bf0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single addend is literal.
-pub unsafe fn fn_80272c00(this: usize) -> u32 {
+pub unsafe fn get_addr_110_80272c00(this: usize) -> u32 {
     this.wrapping_add(0x110) as u32
 }
 
@@ -3611,7 +3611,7 @@ pub unsafe fn fn_80272c00(this: usize) -> u32 {
 /// # Confidence
 /// high - the byte load is literal; [`nw4r_snd_seq_sound_prepare`] and [`nw4r_snd_seq_sound_notify_load_async_end_seq_data`] both
 /// set this byte after starting the track.
-pub unsafe fn fn_80272c10(this: usize) -> u32 {
+pub unsafe fn get_field_289_80272c10(this: usize) -> u32 {
     platform::read_u8(this + 0x289) as u32
 }
 
@@ -3637,7 +3637,7 @@ pub unsafe fn fn_80272c10(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the `r13` displacement is exactly `-0x4950`.
-pub unsafe fn fn_80272c20() -> u32 {
+pub unsafe fn get_seq_player_list_80272c20() -> u32 {
     SEQ_PLAYER_LIST as u32
 }
 
@@ -14219,7 +14219,7 @@ const FUN_80267320: usize = 0x8026_7320;
 const VT_ELEMENT_PLAYER: u32 = 0x8034_F218;
 
 /// `r13 - 0x4928` = `0x8042AD58`: head of the element-player marker list.
-/// [`fn_8027fc30`] returns it and [`nw4r_snd_strm_sound_handle_ctor`] compares its chain links
+/// [`get_element_player_list_8027fc30`] returns it and [`nw4r_snd_strm_sound_handle_ctor`] compares its chain links
 /// against it.
 const ELEMENT_PLAYER_LIST: usize = crate::boot::entry::SDA1_BASE - 0x4928;
 
@@ -16674,7 +16674,7 @@ pub unsafe fn nw4r_snd_strm_sound_set_track_volume(this: usize, mask: u32, level
 ///
 /// # Confidence
 /// high - every call, guard and offset is literal.
-pub unsafe fn teardown_element_note_record_8027f9e0(this: usize) {
+pub unsafe fn detach_from_owner_list_8027f9e0(this: usize) {
     platform::call1(FUN_80267190, this as u32);
     detach_from_owner_list(this, 0xe2c);
 }
@@ -16708,8 +16708,8 @@ pub unsafe fn teardown_element_note_record_8027f9e0(this: usize) {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal; this is the same deleting
-/// destructor shape as [`delete_seq_player_80272830`].
-pub unsafe fn delete_large_element_player_8027fa80(this: usize, flag: i32) -> u32 {
+/// destructor shape as [`delete_object_with_seq_player_80272830`].
+pub unsafe fn delete_object_with_strm_player_8027fa80(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::in_frame(0x8027_C970, || nw4r_snd_strm_player_dtor(this.wrapping_add(0x110), -1));
         if flag > 0 {
@@ -16779,7 +16779,7 @@ pub unsafe fn call_reinsert_by_priority_8027fae0(this: usize) {
 /// # Confidence
 /// high - the branchless non-zero test is literal; [`nw4r_snd_strm_sound_handle_ctor`] installs
 /// this back-pointer.
-pub unsafe fn fn_8027fbd0(this: usize) -> u32 {
+pub unsafe fn is_field_e28_set_8027fbd0(this: usize) -> u32 {
     (platform::read_u32(this + 0xe28) != 0) as u32
 }
 
@@ -16831,7 +16831,7 @@ pub unsafe fn call_nw4r_snd_strm_sound_handle_detach_sound_8027fbf0(this: usize)
 ///
 /// # Confidence
 /// high - the addend is literal.
-pub unsafe fn fn_8027fc00(this: usize) -> u32 {
+pub unsafe fn get_addr_110_8027fc00(this: usize) -> u32 {
     this.wrapping_add(0x110) as u32
 }
 
@@ -16841,7 +16841,7 @@ pub unsafe fn fn_8027fc00(this: usize) -> u32 {
 
 /// Returns the address of the embedded sound-element block at `+0x110`.
 ///
-/// This second slot has the same eight-byte body as [`fn_8027fc00`]; both are
+/// This second slot has the same eight-byte body as [`get_addr_110_8027fc00`]; both are
 /// distinct words in the real `VT_ELEMENT_PLAYER` array.
 ///
 /// # Original (untabled)
@@ -16860,7 +16860,7 @@ pub unsafe fn fn_8027fc00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the addend is literal.
-pub unsafe fn fn_8027fc10(this: usize) -> u32 {
+pub unsafe fn get_addr_110_8027fc10(this: usize) -> u32 {
     this.wrapping_add(0x110) as u32
 }
 
@@ -16887,7 +16887,7 @@ pub unsafe fn fn_8027fc10(this: usize) -> u32 {
 /// # Confidence
 /// high - the byte load is literal; the field is written by the embedded
 /// sound-element block constructor [`nw4r_snd_strm_player_ctor`].
-pub unsafe fn fn_8027fc20(this: usize) -> u32 {
+pub unsafe fn get_field_213_8027fc20(this: usize) -> u32 {
     platform::read_u8(this + 0x213) as u32
 }
 
@@ -16914,7 +16914,7 @@ pub unsafe fn fn_8027fc20(this: usize) -> u32 {
 /// # Confidence
 /// high - the `r13` displacement is exactly `-0x4928`, the marker
 /// [`nw4r_snd_strm_sound_handle_ctor`] compares its chain links against.
-pub unsafe fn fn_8027fc30() -> u32 {
+pub unsafe fn get_element_player_list_8027fc30() -> u32 {
     ELEMENT_PLAYER_LIST as u32
 }
 

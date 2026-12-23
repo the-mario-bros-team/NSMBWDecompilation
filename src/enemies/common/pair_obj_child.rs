@@ -608,7 +608,7 @@ pub unsafe fn fn_80adb3d0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80adb4f0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80adb4f0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -631,8 +631,8 @@ pub unsafe fn fn_80adb4f0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80adb4f0`].
-pub unsafe fn fn_80adb520(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80adb4f0`].
+pub unsafe fn call_interface_slot_24_80adb520(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -656,6 +656,6 @@ pub unsafe fn fn_80adb520(first: u32, second: u32) {
 /// # Confidence
 /// high - the offset and the import addend `0x8007FDA0` are literal, and
 /// `0x8007FDA0` is the ledgered collision-block update in `game::stage`.
-pub unsafe fn fn_80ada6e0(this: usize) {
+pub unsafe fn forward_to_d_bg_ctr_calc_80ada6e0(this: usize) {
     let _ = call1(W140_FN_8007FDA0, (this + 0x548) as u32);
 }

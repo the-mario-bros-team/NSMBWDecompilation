@@ -6,7 +6,7 @@
 use guest_cpu::GuestRuntime;
 use hle_os::NativeBody;
 
-/// `untabled fn_800067e0` (`0x800067e0`).
+/// `untabled release_object_800067e0` (`0x800067e0`).
 unsafe fn n_800067e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14,11 +14,11 @@ unsafe fn n_800067e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_800067e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80005_80014::release_object_800067e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80006a70` (`0x80006a70`).
+/// `untabled forward_to_d_font_mng_get_font_80006a70` (`0x80006a70`).
 unsafe fn n_80006a70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26,7 +26,7 @@ unsafe fn n_80006a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80006a70(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80005_80014::forward_to_d_font_mng_get_font_80006a70(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -68,7 +68,7 @@ unsafe fn n_8000f730(
     })
 }
 
-/// `untabled fn_8000f840` (`0x8000f840`).
+/// `untabled destroy_scn_group_8000f840` (`0x8000f840`).
 unsafe fn n_8000f840(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -76,7 +76,7 @@ unsafe fn n_8000f840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_8000f840(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::destroy_scn_group_8000f840(gprs[3] as usize) as u32
     })
 }
 
@@ -104,7 +104,7 @@ unsafe fn n_80012780(
     })
 }
 
-/// `untabled fn_80012910` (`0x80012910`).
+/// `untabled forward_to_interface_call_80012910` (`0x80012910`).
 unsafe fn n_80012910(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -112,7 +112,7 @@ unsafe fn n_80012910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012910(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80005_80014::forward_to_interface_call_80012910(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -454,7 +454,7 @@ unsafe fn n_8000f030(
     })
 }
 
-/// `untabled apply_res_points_8000f1b0` (`0x8000f1b0`).
+/// `untabled apply_res_mat_value_8000f1b0` (`0x8000f1b0`).
 unsafe fn n_8000f1b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -462,7 +462,7 @@ unsafe fn n_8000f1b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::apply_res_points_8000f1b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80005_80014::apply_res_mat_value_8000f1b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -492,7 +492,7 @@ unsafe fn n_800077a0(
     })
 }
 
-/// `untabled init_three_points_80007bc0` (`0x80007bc0`).
+/// `untabled init_textures_and_nodes_80007bc0` (`0x80007bc0`).
 unsafe fn n_80007bc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -500,11 +500,11 @@ unsafe fn n_80007bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::init_three_points_80007bc0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r80005_80014::init_textures_and_nodes_80007bc0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
-/// `untabled init_three_points_80008a70` (`0x80008a70`).
+/// `untabled init_textures_and_nodes_80008a70` (`0x80008a70`).
 unsafe fn n_80008a70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -512,11 +512,11 @@ unsafe fn n_80008a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::init_three_points_80008a70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r80005_80014::init_textures_and_nodes_80008a70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
-/// `untabled init_three_points_80009220` (`0x80009220`).
+/// `untabled init_textures_and_nodes_80009220` (`0x80009220`).
 unsafe fn n_80009220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -524,7 +524,7 @@ unsafe fn n_80009220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::init_three_points_80009220(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r80005_80014::init_textures_and_nodes_80009220(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
@@ -540,7 +540,7 @@ unsafe fn n_8000d500(
     })
 }
 
-/// `untabled draw_four_quads_8000ab50` (`0x8000ab50`).
+/// `untabled draw_textured_quad_8000ab50` (`0x8000ab50`).
 unsafe fn n_8000ab50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -548,7 +548,7 @@ unsafe fn n_8000ab50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::draw_four_quads_8000ab50(gprs[3] as usize);
+        nsmbw::subsystems::r80005_80014::draw_textured_quad_8000ab50(gprs[3] as usize);
         0
     })
 }
@@ -566,7 +566,7 @@ unsafe fn n_80007860(
     })
 }
 
-/// `untabled draw_triangles_800086c0` (`0x800086c0`).
+/// `untabled draw_quads_800086c0` (`0x800086c0`).
 unsafe fn n_800086c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -574,7 +574,7 @@ unsafe fn n_800086c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::draw_triangles_800086c0(gprs[3] as usize);
+        nsmbw::subsystems::r80005_80014::draw_quads_800086c0(gprs[3] as usize);
         0
     })
 }
@@ -592,7 +592,7 @@ unsafe fn n_8000afa0(
     })
 }
 
-/// `untabled fn_80006930` (`0x80006930`).
+/// `untabled release_object_80006930` (`0x80006930`).
 unsafe fn n_80006930(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -600,7 +600,7 @@ unsafe fn n_80006930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80006930(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80005_80014::release_object_80006930(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -809,7 +809,7 @@ unsafe fn n_80012560(
     })
 }
 
-/// `untabled fn_8000f7b0` (`0x8000f7b0`).
+/// `untabled is_field_0_set_8000f7b0` (`0x8000f7b0`).
 unsafe fn n_8000f7b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -817,7 +817,7 @@ unsafe fn n_8000f7b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_8000f7b0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80005_80014::is_field_0_set_8000f7b0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -833,7 +833,7 @@ unsafe fn n_8000f830(
     })
 }
 
-/// `untabled fn_80010b00` (`0x80010b00`).
+/// `untabled forward_member18_vslot10_80010b00` (`0x80010b00`).
 unsafe fn n_80010b00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -841,11 +841,11 @@ unsafe fn n_80010b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80010b00(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot10_80010b00(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80010fe0` (`0x80010fe0`).
+/// `untabled forward_member18_vslot18_80010fe0` (`0x80010fe0`).
 unsafe fn n_80010fe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -853,11 +853,11 @@ unsafe fn n_80010fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80010fe0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot18_80010fe0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80012850` (`0x80012850`).
+/// `untabled forward_member18_vslot0c_80012850` (`0x80012850`).
 unsafe fn n_80012850(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -865,11 +865,11 @@ unsafe fn n_80012850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012850(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot0c_80012850(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80012890` (`0x80012890`).
+/// `untabled forward_member18_vslot20_80012890` (`0x80012890`).
 unsafe fn n_80012890(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -877,11 +877,11 @@ unsafe fn n_80012890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012890(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot20_80012890(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80006a50` (`0x80006a50`).
+/// `untabled get_resource_or_font_data_80006a50` (`0x80006a50`).
 unsafe fn n_80006a50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -889,11 +889,11 @@ unsafe fn n_80006a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80006a50(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80005_80014::get_resource_or_font_data_80006a50(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_8000d170` (`0x8000d170`).
+/// `untabled is_vtable_word_802f86f0_8000d170` (`0x8000d170`).
 unsafe fn n_8000d170(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -901,11 +901,11 @@ unsafe fn n_8000d170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_8000d170(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80005_80014::is_vtable_word_802f86f0_8000d170(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_8000f300` (`0x8000f300`).
+/// `untabled dispatch_member24_vslot1c_8000f300` (`0x8000f300`).
 unsafe fn n_8000f300(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -913,11 +913,11 @@ unsafe fn n_8000f300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_8000f300(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::dispatch_member24_vslot1c_8000f300(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8000f3e0` (`0x8000f3e0`).
+/// `untabled call_rail_scn_group_proc_on_member24_8000f3e0` (`0x8000f3e0`).
 unsafe fn n_8000f3e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -925,7 +925,7 @@ unsafe fn n_8000f3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_8000f3e0(gprs[3] as usize);
+        nsmbw::subsystems::r80005_80014::call_rail_scn_group_proc_on_member24_8000f3e0(gprs[3] as usize);
         0
     })
 }
@@ -1421,7 +1421,7 @@ unsafe fn n_80012770(
     })
 }
 
-/// `untabled fn_800127e0` (`0x800127e0`).
+/// `untabled clear_word_800127e0` (`0x800127e0`).
 unsafe fn n_800127e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1429,12 +1429,12 @@ unsafe fn n_800127e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_800127e0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80005_80014::clear_word_800127e0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800127f0` (`0x800127f0`).
+/// `untabled forward_member08_vslot28_with_arg04_800127f0` (`0x800127f0`).
 unsafe fn n_800127f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1442,11 +1442,11 @@ unsafe fn n_800127f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_800127f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member08_vslot28_with_arg04_800127f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80012810` (`0x80012810`).
+/// `untabled forward_member08_vslot2c_with_arg04_80012810` (`0x80012810`).
 unsafe fn n_80012810(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1454,11 +1454,11 @@ unsafe fn n_80012810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012810(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member08_vslot2c_with_arg04_80012810(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80012830` (`0x80012830`).
+/// `untabled forward_member08_vslot30_with_arg04_80012830` (`0x80012830`).
 unsafe fn n_80012830(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1466,7 +1466,7 @@ unsafe fn n_80012830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012830(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member08_vslot30_with_arg04_80012830(gprs[3] as usize) as u32
     })
 }
 
@@ -1482,7 +1482,7 @@ unsafe fn n_8000f720(
     })
 }
 
-/// `untabled fn_80012860` (`0x80012860`).
+/// `untabled forward_member18_vslot14_80012860` (`0x80012860`).
 unsafe fn n_80012860(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1490,11 +1490,11 @@ unsafe fn n_80012860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012860(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot14_80012860(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80012870` (`0x80012870`).
+/// `untabled forward_member18_vslot1c_80012870` (`0x80012870`).
 unsafe fn n_80012870(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1502,11 +1502,11 @@ unsafe fn n_80012870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_80012870(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot1c_80012870(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800128b0` (`0x800128b0`).
+/// `untabled forward_member18_vslot24_800128b0` (`0x800128b0`).
 unsafe fn n_800128b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1514,11 +1514,11 @@ unsafe fn n_800128b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_800128b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot24_800128b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800128d0` (`0x800128d0`).
+/// `untabled forward_member18_vslot28_800128d0` (`0x800128d0`).
 unsafe fn n_800128d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1526,11 +1526,11 @@ unsafe fn n_800128d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_800128d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot28_800128d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800128f0` (`0x800128f0`).
+/// `untabled forward_member18_vslot2c_800128f0` (`0x800128f0`).
 unsafe fn n_800128f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1538,7 +1538,7 @@ unsafe fn n_800128f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::fn_800128f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80005_80014::forward_member18_vslot2c_800128f0(gprs[3] as usize) as u32
     })
 }
 
@@ -1566,7 +1566,7 @@ unsafe fn n_800149c0(
     })
 }
 
-/// `untabled fn_80015e40` (`0x80015e40`).
+/// `untabled release_object_80015e40` (`0x80015e40`).
 unsafe fn n_80015e40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1574,7 +1574,7 @@ unsafe fn n_80015e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80015e40(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80015e40(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -1590,7 +1590,7 @@ unsafe fn n_800168b0(
     })
 }
 
-/// `untabled fn_8002c790` (`0x8002c790`).
+/// `untabled release_object_8002c790` (`0x8002c790`).
 unsafe fn n_8002c790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1598,11 +1598,11 @@ unsafe fn n_8002c790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8002c790(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_8002c790(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8002ebb0` (`0x8002ebb0`).
+/// `untabled release_object_8002ebb0` (`0x8002ebb0`).
 unsafe fn n_8002ebb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1610,11 +1610,11 @@ unsafe fn n_8002ebb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8002ebb0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_8002ebb0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80030e30` (`0x80030e30`).
+/// `untabled release_object_80030e30` (`0x80030e30`).
 unsafe fn n_80030e30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1622,11 +1622,11 @@ unsafe fn n_80030e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80030e30(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80030e30(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80032e30` (`0x80032e30`).
+/// `untabled release_object_80032e30` (`0x80032e30`).
 unsafe fn n_80032e30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1634,11 +1634,11 @@ unsafe fn n_80032e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80032e30(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80032e30(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80036330` (`0x80036330`).
+/// `untabled release_object_80036330` (`0x80036330`).
 unsafe fn n_80036330(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1646,11 +1646,11 @@ unsafe fn n_80036330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80036330(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80036330(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8003c630` (`0x8003c630`).
+/// `untabled release_object_8003c630` (`0x8003c630`).
 unsafe fn n_8003c630(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1658,11 +1658,11 @@ unsafe fn n_8003c630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8003c630(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_8003c630(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8003d830` (`0x8003d830`).
+/// `untabled release_object_8003d830` (`0x8003d830`).
 unsafe fn n_8003d830(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1670,7 +1670,7 @@ unsafe fn n_8003d830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8003d830(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_8003d830(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -1758,7 +1758,7 @@ unsafe fn n_80040890(
     })
 }
 
-/// `untabled finish_fade_in_8001bb10` (`0x8001bb10`).
+/// `untabled start_fade_in_8001bb10` (`0x8001bb10`).
 unsafe fn n_8001bb10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1766,12 +1766,12 @@ unsafe fn n_8001bb10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::finish_fade_in_8001bb10(gprs[3] as usize);
+        nsmbw::subsystems::r80014_80040::start_fade_in_8001bb10(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled finish_fade_out_8001bb50` (`0x8001bb50`).
+/// `untabled start_fade_out_8001bb50` (`0x8001bb50`).
 unsafe fn n_8001bb50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1779,7 +1779,7 @@ unsafe fn n_8001bb50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::finish_fade_out_8001bb50(gprs[3] as usize);
+        nsmbw::subsystems::r80014_80040::start_fade_out_8001bb50(gprs[3] as usize);
         0
     })
 }
@@ -1823,7 +1823,7 @@ unsafe fn n_8001c950(
     })
 }
 
-/// `untabled fn_8001d6b0` (`0x8001d6b0`).
+/// `untabled release_object_8001d6b0` (`0x8001d6b0`).
 unsafe fn n_8001d6b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1831,11 +1831,11 @@ unsafe fn n_8001d6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001d6b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_8001d6b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80025fe0` (`0x80025fe0`).
+/// `untabled release_object_80025fe0` (`0x80025fe0`).
 unsafe fn n_80025fe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1843,11 +1843,11 @@ unsafe fn n_80025fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80025fe0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80025fe0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80026dc0` (`0x80026dc0`).
+/// `untabled release_object_80026dc0` (`0x80026dc0`).
 unsafe fn n_80026dc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1855,11 +1855,11 @@ unsafe fn n_80026dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80026dc0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80026dc0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80026040` (`0x80026040`).
+/// `untabled release_object_80026040` (`0x80026040`).
 unsafe fn n_80026040(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1867,11 +1867,11 @@ unsafe fn n_80026040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80026040(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80026040(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_8001d770` (`0x8001d770`).
+/// `untabled get_base_state_number_8001d770` (`0x8001d770`).
 unsafe fn n_8001d770(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1879,11 +1879,11 @@ unsafe fn n_8001d770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8001d770(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8001d770(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_80023980` (`0x80023980`).
+/// `untabled get_inherited_state_number_80023980` (`0x80023980`).
 unsafe fn n_80023980(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -1891,7 +1891,7 @@ unsafe fn n_80023980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_80023980(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_inherited_state_number_80023980(gprs[3] as usize) as u32
     })
 }
 
@@ -2686,7 +2686,7 @@ unsafe fn n_8001cd20(
     })
 }
 
-/// `untabled fn_8001ddb0` (`0x8001ddb0`).
+/// `untabled handle_bullet_collision_8001ddb0` (`0x8001ddb0`).
 unsafe fn n_8001ddb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2694,12 +2694,12 @@ unsafe fn n_8001ddb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ddb0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::handle_bullet_collision_8001ddb0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80020d60` (`0x80020d60`).
+/// `untabled record_block_hit_from_actor_80020d60` (`0x80020d60`).
 unsafe fn n_80020d60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2707,12 +2707,12 @@ unsafe fn n_80020d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80020d60(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::record_block_hit_from_actor_80020d60(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80021010` (`0x80021010`).
+/// `untabled route_block_hit_callback_80021010` (`0x80021010`).
 unsafe fn n_80021010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2720,7 +2720,7 @@ unsafe fn n_80021010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80021010(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80014_80040::route_block_hit_callback_80021010(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -2751,7 +2751,7 @@ unsafe fn n_80021150(
     })
 }
 
-/// `untabled fn_800211b0` (`0x800211b0`).
+/// `untabled stop_falling_actor_on_block_800211b0` (`0x800211b0`).
 unsafe fn n_800211b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2759,12 +2759,12 @@ unsafe fn n_800211b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800211b0(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r80014_80040::stop_falling_actor_on_block_800211b0(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_80021910` (`0x80021910`).
+/// `untabled spawn_block_effect_and_actor_80021910` (`0x80021910`).
 unsafe fn n_80021910(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2772,12 +2772,12 @@ unsafe fn n_80021910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80021910(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::spawn_block_effect_and_actor_80021910(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80022600` (`0x80022600`).
+/// `untabled dispatch_block_content_event_80022600` (`0x80022600`).
 unsafe fn n_80022600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2785,12 +2785,12 @@ unsafe fn n_80022600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80022600(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::dispatch_block_content_event_80022600(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800226d0` (`0x800226d0`).
+/// `untabled dispatch_block_content_event_alt_800226d0` (`0x800226d0`).
 unsafe fn n_800226d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2798,12 +2798,12 @@ unsafe fn n_800226d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800226d0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::dispatch_block_content_event_alt_800226d0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled set_move_params_80027470` (`0x80027470`).
+/// `untabled set_collision_sensors_80027470` (`0x80027470`).
 unsafe fn n_80027470(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2811,12 +2811,12 @@ unsafe fn n_80027470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::set_move_params_80027470(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::set_collision_sensors_80027470(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled init_move_params_80027510` (`0x80027510`).
+/// `untabled init_collision_sensors_80027510` (`0x80027510`).
 unsafe fn n_80027510(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2824,12 +2824,12 @@ unsafe fn n_80027510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::init_move_params_80027510(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::init_collision_sensors_80027510(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_8002b260` (`0x8002b260`).
+/// `untabled try_enter_door_on_player_contact_8002b260` (`0x8002b260`).
 unsafe fn n_8002b260(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2837,7 +2837,7 @@ unsafe fn n_8002b260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8002b260(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80014_80040::try_enter_door_on_player_contact_8002b260(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -2866,7 +2866,7 @@ unsafe fn n_80037ef0(
     })
 }
 
-/// `untabled fn_80027b00` (`0x80027b00`).
+/// `untabled update_bg_contact_bounce_80027b00` (`0x80027b00`).
 unsafe fn n_80027b00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2874,11 +2874,11 @@ unsafe fn n_80027b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80027b00(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
+        nsmbw::subsystems::r80014_80040::update_bg_contact_bounce_80027b00(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
     })
 }
 
-/// `untabled fn_80014b80` (`0x80014b80`).
+/// `untabled release_object_80014b80` (`0x80014b80`).
 unsafe fn n_80014b80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2886,11 +2886,11 @@ unsafe fn n_80014b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80014b80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80014b80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800169f0` (`0x800169f0`).
+/// `untabled call_interface_slot_24_800169f0` (`0x800169f0`).
 unsafe fn n_800169f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2898,7 +2898,7 @@ unsafe fn n_800169f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800169f0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_24_800169f0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -2914,7 +2914,7 @@ unsafe fn n_80016ee0(
     })
 }
 
-/// `untabled fn_80017020` (`0x80017020`).
+/// `untabled release_object_80017020` (`0x80017020`).
 unsafe fn n_80017020(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2922,7 +2922,7 @@ unsafe fn n_80017020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80017020(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80017020(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -2938,7 +2938,7 @@ unsafe fn n_80018180(
     })
 }
 
-/// `untabled fn_800182a0` (`0x800182a0`).
+/// `untabled call_interface_slot_24_800182a0` (`0x800182a0`).
 unsafe fn n_800182a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2946,7 +2946,7 @@ unsafe fn n_800182a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800182a0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_24_800182a0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -2962,7 +2962,7 @@ unsafe fn n_80018c10(
     })
 }
 
-/// `untabled fn_800194d0` (`0x800194d0`).
+/// `untabled call_interface_slot_24_800194d0` (`0x800194d0`).
 unsafe fn n_800194d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2970,7 +2970,7 @@ unsafe fn n_800194d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800194d0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_24_800194d0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -2986,7 +2986,7 @@ unsafe fn n_80019900(
     })
 }
 
-/// `untabled fn_8001a1f0` (`0x8001a1f0`).
+/// `untabled call_interface_slot_24_8001a1f0` (`0x8001a1f0`).
 unsafe fn n_8001a1f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -2994,7 +2994,7 @@ unsafe fn n_8001a1f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a1f0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_24_8001a1f0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -3010,7 +3010,7 @@ unsafe fn n_8001b400(
     })
 }
 
-/// `untabled fn_8001f320` (`0x8001f320`).
+/// `untabled release_object_8001f320` (`0x8001f320`).
 unsafe fn n_8001f320(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3018,11 +3018,11 @@ unsafe fn n_8001f320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001f320(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_8001f320(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8001f630` (`0x8001f630`).
+/// `untabled call_interface_slot_c_8001f630` (`0x8001f630`).
 unsafe fn n_8001f630(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3030,11 +3030,11 @@ unsafe fn n_8001f630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001f630(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_c_8001f630(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_800267f0` (`0x800267f0`).
+/// `untabled release_object_800267f0` (`0x800267f0`).
 unsafe fn n_800267f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3042,11 +3042,11 @@ unsafe fn n_800267f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800267f0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_800267f0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80026f50` (`0x80026f50`).
+/// `untabled release_object_80026f50` (`0x80026f50`).
 unsafe fn n_80026f50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3054,11 +3054,11 @@ unsafe fn n_80026f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80026f50(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80014_80040::release_object_80026f50(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_80027010` (`0x80027010`).
+/// `untabled get_base_state_number_80027010` (`0x80027010`).
 unsafe fn n_80027010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3066,11 +3066,11 @@ unsafe fn n_80027010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_80027010(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_80027010(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80027260` (`0x80027260`).
+/// `untabled call_interface_slot_c_80027260` (`0x80027260`).
 unsafe fn n_80027260(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3078,11 +3078,11 @@ unsafe fn n_80027260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80027260(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_c_80027260(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8002bdb0` (`0x8002bdb0`).
+/// `untabled call_interface_slot_c_8002bdb0` (`0x8002bdb0`).
 unsafe fn n_8002bdb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3090,11 +3090,11 @@ unsafe fn n_8002bdb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8002bdb0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_c_8002bdb0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_8002c890` (`0x8002c890`).
+/// `untabled get_base_state_number_8002c890` (`0x8002c890`).
 unsafe fn n_8002c890(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3102,11 +3102,11 @@ unsafe fn n_8002c890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8002c890(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8002c890(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_80030f00` (`0x80030f00`).
+/// `untabled get_base_state_number_80030f00` (`0x80030f00`).
 unsafe fn n_80030f00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3114,11 +3114,11 @@ unsafe fn n_80030f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_80030f00(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_80030f00(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_80036650` (`0x80036650`).
+/// `untabled get_inherited_state_number_80036650` (`0x80036650`).
 unsafe fn n_80036650(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3126,11 +3126,11 @@ unsafe fn n_80036650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_80036650(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_inherited_state_number_80036650(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80037e10` (`0x80037e10`).
+/// `untabled call_interface_slot_c_80037e10` (`0x80037e10`).
 unsafe fn n_80037e10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3138,11 +3138,11 @@ unsafe fn n_80037e10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80037e10(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_c_80037e10(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8003db40` (`0x8003db40`).
+/// `untabled call_interface_slot_c_8003db40` (`0x8003db40`).
 unsafe fn n_8003db40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3150,7 +3150,7 @@ unsafe fn n_8003db40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8003db40(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::call_interface_slot_c_8003db40(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -3347,7 +3347,7 @@ unsafe fn n_8001b310(
     })
 }
 
-/// `untabled find_matching_ancestor_8001f3e0` (`0x8001f3e0`).
+/// `untabled get_base_state_number_8001f3e0` (`0x8001f3e0`).
 unsafe fn n_8001f3e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3355,11 +3355,11 @@ unsafe fn n_8001f3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8001f3e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8001f3e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_800268d0` (`0x800268d0`).
+/// `untabled get_base_state_number_800268d0` (`0x800268d0`).
 unsafe fn n_800268d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3367,11 +3367,11 @@ unsafe fn n_800268d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_800268d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_800268d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_8002a860` (`0x8002a860`).
+/// `untabled get_base_state_number_8002a860` (`0x8002a860`).
 unsafe fn n_8002a860(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3379,7 +3379,7 @@ unsafe fn n_8002a860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8002a860(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8002a860(gprs[3] as usize) as u32
     })
 }
 
@@ -3456,7 +3456,7 @@ unsafe fn n_8002e5c0(
     })
 }
 
-/// `untabled find_matching_ancestor_8002ec70` (`0x8002ec70`).
+/// `untabled get_base_state_number_8002ec70` (`0x8002ec70`).
 unsafe fn n_8002ec70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3464,11 +3464,11 @@ unsafe fn n_8002ec70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8002ec70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8002ec70(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_80032f00` (`0x80032f00`).
+/// `untabled get_base_state_number_80032f00` (`0x80032f00`).
 unsafe fn n_80032f00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3476,11 +3476,11 @@ unsafe fn n_80032f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_80032f00(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_80032f00(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_800353f0` (`0x800353f0`).
+/// `untabled get_base_state_number_800353f0` (`0x800353f0`).
 unsafe fn n_800353f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3488,11 +3488,11 @@ unsafe fn n_800353f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_800353f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_800353f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_8003c710` (`0x8003c710`).
+/// `untabled get_base_state_number_8003c710` (`0x8003c710`).
 unsafe fn n_8003c710(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3500,7 +3500,7 @@ unsafe fn n_8003c710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8003c710(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8003c710(gprs[3] as usize) as u32
     })
 }
 
@@ -3516,7 +3516,7 @@ unsafe fn n_8003c960(
     })
 }
 
-/// `untabled find_matching_ancestor_8003d8f0` (`0x8003d8f0`).
+/// `untabled get_base_state_number_8003d8f0` (`0x8003d8f0`).
 unsafe fn n_8003d8f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3524,7 +3524,7 @@ unsafe fn n_8003d8f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::find_matching_ancestor_8003d8f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::get_base_state_number_8003d8f0(gprs[3] as usize) as u32
     })
 }
 
@@ -3606,7 +3606,7 @@ unsafe fn n_80014bf0(
     })
 }
 
-/// `untabled fn_80015860` (`0x80015860`).
+/// `untabled start_small_score_display_80015860` (`0x80015860`).
 unsafe fn n_80015860(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3614,12 +3614,12 @@ unsafe fn n_80015860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80015860(gprs[3] as u32);
+        nsmbw::subsystems::r80014_80040::start_small_score_display_80015860(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80020ff0` (`0x80020ff0`).
+/// `untabled forward_member7c_vslot28_80020ff0` (`0x80020ff0`).
 unsafe fn n_80020ff0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3627,7 +3627,7 @@ unsafe fn n_80020ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80020ff0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80014_80040::forward_member7c_vslot28_80020ff0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -3644,7 +3644,7 @@ unsafe fn n_80027d70(
     })
 }
 
-/// `untabled fn_800162a0` (`0x800162a0`).
+/// `untabled forward_member18_vslot18_800162a0` (`0x800162a0`).
 unsafe fn n_800162a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3652,11 +3652,11 @@ unsafe fn n_800162a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800162a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot18_800162a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80016980` (`0x80016980`).
+/// `untabled forward_member18_vslot0c_80016980` (`0x80016980`).
 unsafe fn n_80016980(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3664,11 +3664,11 @@ unsafe fn n_80016980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80016980(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot0c_80016980(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80017420` (`0x80017420`).
+/// `untabled forward_member18_vslot18_80017420` (`0x80017420`).
 unsafe fn n_80017420(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3676,7 +3676,7 @@ unsafe fn n_80017420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80017420(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot18_80017420(gprs[3] as usize) as u32
     })
 }
 
@@ -3692,7 +3692,7 @@ unsafe fn n_80017ce0(
     })
 }
 
-/// `untabled fn_80018160` (`0x80018160`).
+/// `untabled forward_member18_vslot0c_80018160` (`0x80018160`).
 unsafe fn n_80018160(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3700,11 +3700,11 @@ unsafe fn n_80018160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018160(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot0c_80018160(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018250` (`0x80018250`).
+/// `untabled forward_member18_vslot1c_80018250` (`0x80018250`).
 unsafe fn n_80018250(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3712,11 +3712,11 @@ unsafe fn n_80018250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018250(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot1c_80018250(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800190e0` (`0x800190e0`).
+/// `untabled forward_member18_vslot10_800190e0` (`0x800190e0`).
 unsafe fn n_800190e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3724,11 +3724,11 @@ unsafe fn n_800190e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800190e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot10_800190e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800191b0` (`0x800191b0`).
+/// `untabled forward_member18_vslot18_800191b0` (`0x800191b0`).
 unsafe fn n_800191b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3736,11 +3736,11 @@ unsafe fn n_800191b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800191b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot18_800191b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019460` (`0x80019460`).
+/// `untabled forward_member18_vslot0c_80019460` (`0x80019460`).
 unsafe fn n_80019460(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3748,11 +3748,11 @@ unsafe fn n_80019460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019460(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot0c_80019460(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019dd0` (`0x80019dd0`).
+/// `untabled forward_member18_vslot10_80019dd0` (`0x80019dd0`).
 unsafe fn n_80019dd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3760,11 +3760,11 @@ unsafe fn n_80019dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019dd0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot10_80019dd0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019ea0` (`0x80019ea0`).
+/// `untabled forward_member18_vslot18_80019ea0` (`0x80019ea0`).
 unsafe fn n_80019ea0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3772,11 +3772,11 @@ unsafe fn n_80019ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019ea0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot18_80019ea0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a180` (`0x8001a180`).
+/// `untabled forward_member18_vslot0c_8001a180` (`0x8001a180`).
 unsafe fn n_8001a180(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3784,11 +3784,11 @@ unsafe fn n_8001a180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a180(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot0c_8001a180(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001aaf0` (`0x8001aaf0`).
+/// `untabled forward_member18_vslot10_8001aaf0` (`0x8001aaf0`).
 unsafe fn n_8001aaf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3796,11 +3796,11 @@ unsafe fn n_8001aaf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001aaf0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot10_8001aaf0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001abc0` (`0x8001abc0`).
+/// `untabled forward_member18_vslot18_8001abc0` (`0x8001abc0`).
 unsafe fn n_8001abc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3808,11 +3808,11 @@ unsafe fn n_8001abc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001abc0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot18_8001abc0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001ae70` (`0x8001ae70`).
+/// `untabled forward_member18_vslot0c_8001ae70` (`0x8001ae70`).
 unsafe fn n_8001ae70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3820,11 +3820,11 @@ unsafe fn n_8001ae70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot0c_8001ae70(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80024100` (`0x80024100`).
+/// `untabled forward_member7c_vslot10_80024100` (`0x80024100`).
 unsafe fn n_80024100(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3832,7 +3832,7 @@ unsafe fn n_80024100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80024100(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member7c_vslot10_80024100(gprs[3] as usize) as u32
     })
 }
 
@@ -3887,7 +3887,7 @@ unsafe fn n_80016770(
     })
 }
 
-/// `untabled fn_80016910` (`0x80016910`).
+/// `untabled clear_word_80016910` (`0x80016910`).
 unsafe fn n_80016910(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3895,12 +3895,12 @@ unsafe fn n_80016910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80016910(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80014_80040::clear_word_80016910(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_80016920` (`0x80016920`).
+/// `untabled forward_member08_vslot28_with_arg04_80016920` (`0x80016920`).
 unsafe fn n_80016920(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3908,11 +3908,11 @@ unsafe fn n_80016920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80016920(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot28_with_arg04_80016920(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80016940` (`0x80016940`).
+/// `untabled forward_member08_vslot2c_with_arg04_80016940` (`0x80016940`).
 unsafe fn n_80016940(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3920,11 +3920,11 @@ unsafe fn n_80016940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80016940(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot2c_with_arg04_80016940(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80016960` (`0x80016960`).
+/// `untabled forward_member08_vslot30_with_arg04_80016960` (`0x80016960`).
 unsafe fn n_80016960(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3932,7 +3932,7 @@ unsafe fn n_80016960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80016960(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot30_with_arg04_80016960(gprs[3] as usize) as u32
     })
 }
 
@@ -3988,7 +3988,7 @@ unsafe fn n_800180f0(
     })
 }
 
-/// `untabled fn_800181e0` (`0x800181e0`).
+/// `untabled clear_word_800181e0` (`0x800181e0`).
 unsafe fn n_800181e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -3996,12 +3996,12 @@ unsafe fn n_800181e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800181e0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80014_80040::clear_word_800181e0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800181f0` (`0x800181f0`).
+/// `untabled forward_member08_vslot28_with_arg04_800181f0` (`0x800181f0`).
 unsafe fn n_800181f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4009,11 +4009,11 @@ unsafe fn n_800181f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800181f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot28_with_arg04_800181f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018210` (`0x80018210`).
+/// `untabled forward_member08_vslot2c_with_arg04_80018210` (`0x80018210`).
 unsafe fn n_80018210(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4021,11 +4021,11 @@ unsafe fn n_80018210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018210(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot2c_with_arg04_80018210(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018230` (`0x80018230`).
+/// `untabled forward_member08_vslot30_with_arg04_80018230` (`0x80018230`).
 unsafe fn n_80018230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4033,7 +4033,7 @@ unsafe fn n_80018230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018230(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot30_with_arg04_80018230(gprs[3] as usize) as u32
     })
 }
 
@@ -4149,7 +4149,7 @@ unsafe fn n_80019350(
     })
 }
 
-/// `untabled fn_800193f0` (`0x800193f0`).
+/// `untabled clear_word_800193f0` (`0x800193f0`).
 unsafe fn n_800193f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4157,12 +4157,12 @@ unsafe fn n_800193f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800193f0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80014_80040::clear_word_800193f0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_80019400` (`0x80019400`).
+/// `untabled forward_member08_vslot28_with_arg04_80019400` (`0x80019400`).
 unsafe fn n_80019400(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4170,11 +4170,11 @@ unsafe fn n_80019400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019400(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot28_with_arg04_80019400(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019420` (`0x80019420`).
+/// `untabled forward_member08_vslot2c_with_arg04_80019420` (`0x80019420`).
 unsafe fn n_80019420(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4182,11 +4182,11 @@ unsafe fn n_80019420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019420(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot2c_with_arg04_80019420(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019440` (`0x80019440`).
+/// `untabled forward_member08_vslot30_with_arg04_80019440` (`0x80019440`).
 unsafe fn n_80019440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4194,7 +4194,7 @@ unsafe fn n_80019440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019440(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot30_with_arg04_80019440(gprs[3] as usize) as u32
     })
 }
 
@@ -4298,7 +4298,7 @@ unsafe fn n_8001a070(
     })
 }
 
-/// `untabled fn_8001a110` (`0x8001a110`).
+/// `untabled clear_word_8001a110` (`0x8001a110`).
 unsafe fn n_8001a110(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4306,12 +4306,12 @@ unsafe fn n_8001a110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a110(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80014_80040::clear_word_8001a110(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_8001a120` (`0x8001a120`).
+/// `untabled forward_member08_vslot28_with_arg04_8001a120` (`0x8001a120`).
 unsafe fn n_8001a120(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4319,11 +4319,11 @@ unsafe fn n_8001a120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a120(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot28_with_arg04_8001a120(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a140` (`0x8001a140`).
+/// `untabled forward_member08_vslot2c_with_arg04_8001a140` (`0x8001a140`).
 unsafe fn n_8001a140(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4331,11 +4331,11 @@ unsafe fn n_8001a140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a140(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot2c_with_arg04_8001a140(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a160` (`0x8001a160`).
+/// `untabled forward_member08_vslot30_with_arg04_8001a160` (`0x8001a160`).
 unsafe fn n_8001a160(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4343,7 +4343,7 @@ unsafe fn n_8001a160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a160(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot30_with_arg04_8001a160(gprs[3] as usize) as u32
     })
 }
 
@@ -4459,7 +4459,7 @@ unsafe fn n_8001ad60(
     })
 }
 
-/// `untabled fn_8001ae00` (`0x8001ae00`).
+/// `untabled clear_word_8001ae00` (`0x8001ae00`).
 unsafe fn n_8001ae00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4467,12 +4467,12 @@ unsafe fn n_8001ae00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae00(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80014_80040::clear_word_8001ae00(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_8001ae10` (`0x8001ae10`).
+/// `untabled forward_member08_vslot28_with_arg04_8001ae10` (`0x8001ae10`).
 unsafe fn n_8001ae10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4480,11 +4480,11 @@ unsafe fn n_8001ae10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae10(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot28_with_arg04_8001ae10(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001ae30` (`0x8001ae30`).
+/// `untabled forward_member08_vslot2c_with_arg04_8001ae30` (`0x8001ae30`).
 unsafe fn n_8001ae30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4492,11 +4492,11 @@ unsafe fn n_8001ae30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae30(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot2c_with_arg04_8001ae30(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001ae50` (`0x8001ae50`).
+/// `untabled forward_member08_vslot30_with_arg04_8001ae50` (`0x8001ae50`).
 unsafe fn n_8001ae50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4504,11 +4504,11 @@ unsafe fn n_8001ae50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae50(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member08_vslot30_with_arg04_8001ae50(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001b600` (`0x8001b600`).
+/// `untabled entry_multi_layout_if_flag_set_8001b600` (`0x8001b600`).
 unsafe fn n_8001b600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4516,11 +4516,11 @@ unsafe fn n_8001b600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001b600(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::entry_multi_layout_if_flag_set_8001b600(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800204f0` (`0x800204f0`).
+/// `untabled get_table_802ee0e8_f32_800204f0` (`0x800204f0`).
 unsafe fn n_800204f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4528,12 +4528,12 @@ unsafe fn n_800204f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::fn_800204f0(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::get_table_802ee0e8_f32_800204f0(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_80020530` (`0x80020530`).
+/// `untabled get_table_802ee148_f32_80020530` (`0x80020530`).
 unsafe fn n_80020530(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4541,12 +4541,12 @@ unsafe fn n_80020530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::fn_80020530(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::get_table_802ee148_f32_80020530(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_80020570` (`0x80020570`).
+/// `untabled get_table_802ee180_f32_80020570` (`0x80020570`).
 unsafe fn n_80020570(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4554,12 +4554,12 @@ unsafe fn n_80020570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::fn_80020570(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::get_table_802ee180_f32_80020570(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_80020600` (`0x80020600`).
+/// `untabled get_256_minus_table_802ee148_80020600` (`0x80020600`).
 unsafe fn n_80020600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4567,7 +4567,7 @@ unsafe fn n_80020600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::fn_80020600(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::get_256_minus_table_802ee148_80020600(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
@@ -4721,7 +4721,7 @@ unsafe fn n_8003f7b0(
     })
 }
 
-/// `untabled fn_800162b0` (`0x800162b0`).
+/// `untabled forward_member18_vslot10_800162b0` (`0x800162b0`).
 unsafe fn n_800162b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4729,11 +4729,11 @@ unsafe fn n_800162b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800162b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot10_800162b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80016990` (`0x80016990`).
+/// `untabled forward_member18_vslot14_80016990` (`0x80016990`).
 unsafe fn n_80016990(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4741,11 +4741,11 @@ unsafe fn n_80016990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80016990(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot14_80016990(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800169a0` (`0x800169a0`).
+/// `untabled forward_member18_vslot1c_800169a0` (`0x800169a0`).
 unsafe fn n_800169a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4753,11 +4753,11 @@ unsafe fn n_800169a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800169a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot1c_800169a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800169b0` (`0x800169b0`).
+/// `untabled forward_member18_vslot20_800169b0` (`0x800169b0`).
 unsafe fn n_800169b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4765,11 +4765,11 @@ unsafe fn n_800169b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800169b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot20_800169b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800169c0` (`0x800169c0`).
+/// `untabled forward_member18_vslot24_800169c0` (`0x800169c0`).
 unsafe fn n_800169c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4777,11 +4777,11 @@ unsafe fn n_800169c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800169c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot24_800169c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800169d0` (`0x800169d0`).
+/// `untabled forward_member18_vslot28_800169d0` (`0x800169d0`).
 unsafe fn n_800169d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4789,11 +4789,11 @@ unsafe fn n_800169d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800169d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot28_800169d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800169e0` (`0x800169e0`).
+/// `untabled forward_member18_vslot2c_800169e0` (`0x800169e0`).
 unsafe fn n_800169e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4801,11 +4801,11 @@ unsafe fn n_800169e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800169e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot2c_800169e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80017430` (`0x80017430`).
+/// `untabled forward_member18_vslot10_80017430` (`0x80017430`).
 unsafe fn n_80017430(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4813,11 +4813,11 @@ unsafe fn n_80017430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80017430(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot10_80017430(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018170` (`0x80018170`).
+/// `untabled forward_member18_vslot14_80018170` (`0x80018170`).
 unsafe fn n_80018170(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4825,11 +4825,11 @@ unsafe fn n_80018170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018170(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot14_80018170(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018260` (`0x80018260`).
+/// `untabled forward_member18_vslot20_80018260` (`0x80018260`).
 unsafe fn n_80018260(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4837,11 +4837,11 @@ unsafe fn n_80018260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018260(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot20_80018260(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018270` (`0x80018270`).
+/// `untabled forward_member18_vslot24_80018270` (`0x80018270`).
 unsafe fn n_80018270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4849,11 +4849,11 @@ unsafe fn n_80018270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018270(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot24_80018270(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018280` (`0x80018280`).
+/// `untabled forward_member18_vslot28_80018280` (`0x80018280`).
 unsafe fn n_80018280(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4861,11 +4861,11 @@ unsafe fn n_80018280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018280(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot28_80018280(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80018290` (`0x80018290`).
+/// `untabled forward_member18_vslot2c_80018290` (`0x80018290`).
 unsafe fn n_80018290(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4873,11 +4873,11 @@ unsafe fn n_80018290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80018290(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot2c_80018290(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019470` (`0x80019470`).
+/// `untabled forward_member18_vslot14_80019470` (`0x80019470`).
 unsafe fn n_80019470(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4885,11 +4885,11 @@ unsafe fn n_80019470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019470(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot14_80019470(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019480` (`0x80019480`).
+/// `untabled forward_member18_vslot1c_80019480` (`0x80019480`).
 unsafe fn n_80019480(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4897,11 +4897,11 @@ unsafe fn n_80019480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019480(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot1c_80019480(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80019490` (`0x80019490`).
+/// `untabled forward_member18_vslot20_80019490` (`0x80019490`).
 unsafe fn n_80019490(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4909,11 +4909,11 @@ unsafe fn n_80019490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80019490(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot20_80019490(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800194a0` (`0x800194a0`).
+/// `untabled forward_member18_vslot24_800194a0` (`0x800194a0`).
 unsafe fn n_800194a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4921,11 +4921,11 @@ unsafe fn n_800194a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800194a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot24_800194a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800194b0` (`0x800194b0`).
+/// `untabled forward_member18_vslot28_800194b0` (`0x800194b0`).
 unsafe fn n_800194b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4933,11 +4933,11 @@ unsafe fn n_800194b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800194b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot28_800194b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800194c0` (`0x800194c0`).
+/// `untabled forward_member18_vslot2c_800194c0` (`0x800194c0`).
 unsafe fn n_800194c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4945,11 +4945,11 @@ unsafe fn n_800194c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_800194c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot2c_800194c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a190` (`0x8001a190`).
+/// `untabled forward_member18_vslot14_8001a190` (`0x8001a190`).
 unsafe fn n_8001a190(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4957,11 +4957,11 @@ unsafe fn n_8001a190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a190(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot14_8001a190(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a1a0` (`0x8001a1a0`).
+/// `untabled forward_member18_vslot1c_8001a1a0` (`0x8001a1a0`).
 unsafe fn n_8001a1a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4969,11 +4969,11 @@ unsafe fn n_8001a1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a1a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot1c_8001a1a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a1b0` (`0x8001a1b0`).
+/// `untabled forward_member18_vslot20_8001a1b0` (`0x8001a1b0`).
 unsafe fn n_8001a1b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4981,11 +4981,11 @@ unsafe fn n_8001a1b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a1b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot20_8001a1b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a1c0` (`0x8001a1c0`).
+/// `untabled forward_member18_vslot24_8001a1c0` (`0x8001a1c0`).
 unsafe fn n_8001a1c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -4993,11 +4993,11 @@ unsafe fn n_8001a1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a1c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot24_8001a1c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a1d0` (`0x8001a1d0`).
+/// `untabled forward_member18_vslot28_8001a1d0` (`0x8001a1d0`).
 unsafe fn n_8001a1d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5005,11 +5005,11 @@ unsafe fn n_8001a1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a1d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot28_8001a1d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001a1e0` (`0x8001a1e0`).
+/// `untabled forward_member18_vslot2c_8001a1e0` (`0x8001a1e0`).
 unsafe fn n_8001a1e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5017,11 +5017,11 @@ unsafe fn n_8001a1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001a1e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot2c_8001a1e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001ae80` (`0x8001ae80`).
+/// `untabled forward_member18_vslot14_8001ae80` (`0x8001ae80`).
 unsafe fn n_8001ae80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5029,11 +5029,11 @@ unsafe fn n_8001ae80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae80(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot14_8001ae80(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001ae90` (`0x8001ae90`).
+/// `untabled forward_member18_vslot1c_8001ae90` (`0x8001ae90`).
 unsafe fn n_8001ae90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5041,11 +5041,11 @@ unsafe fn n_8001ae90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001ae90(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot1c_8001ae90(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001aea0` (`0x8001aea0`).
+/// `untabled forward_member18_vslot20_8001aea0` (`0x8001aea0`).
 unsafe fn n_8001aea0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5053,11 +5053,11 @@ unsafe fn n_8001aea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001aea0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot20_8001aea0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001aeb0` (`0x8001aeb0`).
+/// `untabled forward_member18_vslot24_8001aeb0` (`0x8001aeb0`).
 unsafe fn n_8001aeb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5065,11 +5065,11 @@ unsafe fn n_8001aeb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001aeb0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot24_8001aeb0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001aec0` (`0x8001aec0`).
+/// `untabled forward_member18_vslot28_8001aec0` (`0x8001aec0`).
 unsafe fn n_8001aec0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5077,11 +5077,11 @@ unsafe fn n_8001aec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001aec0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot28_8001aec0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001aed0` (`0x8001aed0`).
+/// `untabled forward_member18_vslot2c_8001aed0` (`0x8001aed0`).
 unsafe fn n_8001aed0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5089,11 +5089,11 @@ unsafe fn n_8001aed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001aed0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot2c_8001aed0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001cc90` (`0x8001cc90`).
+/// `untabled forward_member18_vslot18_8001cc90` (`0x8001cc90`).
 unsafe fn n_8001cc90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5101,11 +5101,11 @@ unsafe fn n_8001cc90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001cc90(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot18_8001cc90(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001cca0` (`0x8001cca0`).
+/// `untabled forward_member18_vslot1c_8001cca0` (`0x8001cca0`).
 unsafe fn n_8001cca0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5113,11 +5113,11 @@ unsafe fn n_8001cca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001cca0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot1c_8001cca0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8001cce0` (`0x8001cce0`).
+/// `untabled forward_member18_vslot10_8001cce0` (`0x8001cce0`).
 unsafe fn n_8001cce0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5125,7 +5125,7 @@ unsafe fn n_8001cce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001cce0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_member18_vslot10_8001cce0(gprs[3] as usize) as u32
     })
 }
 
@@ -5153,7 +5153,7 @@ unsafe fn n_8001fe50(
     })
 }
 
-/// `untabled fn_8001fe60` (`0x8001fe60`).
+/// `untabled forward_to_vslot220_with_source_8001fe60` (`0x8001fe60`).
 unsafe fn n_8001fe60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5161,11 +5161,11 @@ unsafe fn n_8001fe60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8001fe60(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80014_80040::forward_to_vslot220_with_source_8001fe60(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_800203a0` (`0x800203a0`).
+/// `untabled get_global_8042b268_800203a0` (`0x800203a0`).
 unsafe fn n_800203a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5173,12 +5173,12 @@ unsafe fn n_800203a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::fn_800203a0() as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80014_80040::get_global_8042b268_800203a0() as f64);
         0
     })
 }
 
-/// `untabled fn_80029580` (`0x80029580`).
+/// `untabled forward_subobject04_vslot28_80029580` (`0x80029580`).
 unsafe fn n_80029580(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5186,11 +5186,11 @@ unsafe fn n_80029580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80029580(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80014_80040::forward_subobject04_vslot28_80029580(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80029590` (`0x80029590`).
+/// `untabled forward_subobject18_vslot28_80029590` (`0x80029590`).
 unsafe fn n_80029590(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5198,7 +5198,7 @@ unsafe fn n_80029590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80029590(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80014_80040::forward_subobject18_vslot28_80029590(gprs[3] as u32) as u32
     })
 }
 
@@ -5240,7 +5240,7 @@ unsafe fn n_80034120(
     })
 }
 
-/// `untabled fn_80034700` (`0x80034700`).
+/// `untabled forward_member7c_vslot1c_80034700` (`0x80034700`).
 unsafe fn n_80034700(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5248,11 +5248,11 @@ unsafe fn n_80034700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_80034700(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80014_80040::forward_member7c_vslot1c_80034700(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_8003a220` (`0x8003a220`).
+/// `untabled forward_member7c_vslot0c_8003a220` (`0x8003a220`).
 unsafe fn n_8003a220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5260,11 +5260,11 @@ unsafe fn n_8003a220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8003a220(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80014_80040::forward_member7c_vslot0c_8003a220(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_8003c000` (`0x8003c000`).
+/// `untabled clear_word_8003c000` (`0x8003c000`).
 unsafe fn n_8003c000(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5272,7 +5272,7 @@ unsafe fn n_8003c000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80014_80040::fn_8003c000(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80014_80040::clear_word_8003c000(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -5288,7 +5288,7 @@ unsafe fn n_80041400(
     })
 }
 
-/// `untabled fn_80041860` (`0x80041860`).
+/// `untabled release_object_80041860` (`0x80041860`).
 unsafe fn n_80041860(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5296,11 +5296,11 @@ unsafe fn n_80041860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80041860(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80041860(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled find_matching_ancestor_80041920` (`0x80041920`).
+/// `untabled get_base_state_number_80041920` (`0x80041920`).
 unsafe fn n_80041920(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5308,11 +5308,11 @@ unsafe fn n_80041920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::find_matching_ancestor_80041920(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::get_base_state_number_80041920(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80041b70` (`0x80041b70`).
+/// `untabled call_interface_slot_c_80041b70` (`0x80041b70`).
 unsafe fn n_80041b70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5320,11 +5320,11 @@ unsafe fn n_80041b70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80041b70(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::call_interface_slot_c_80041b70(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_80042ec0` (`0x80042ec0`).
+/// `untabled release_object_80042ec0` (`0x80042ec0`).
 unsafe fn n_80042ec0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5332,11 +5332,11 @@ unsafe fn n_80042ec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80042ec0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80042ec0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80043740` (`0x80043740`).
+/// `untabled call_interface_slot_c_80043740` (`0x80043740`).
 unsafe fn n_80043740(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5344,11 +5344,11 @@ unsafe fn n_80043740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80043740(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::call_interface_slot_c_80043740(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_80044400` (`0x80044400`).
+/// `untabled release_object_80044400` (`0x80044400`).
 unsafe fn n_80044400(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5356,7 +5356,7 @@ unsafe fn n_80044400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80044400(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80044400(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -5384,7 +5384,7 @@ unsafe fn n_80044850(
     })
 }
 
-/// `untabled fn_80045cd0` (`0x80045cd0`).
+/// `untabled forward_to_d_bg_ctr_release_80045cd0` (`0x80045cd0`).
 unsafe fn n_80045cd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5392,11 +5392,11 @@ unsafe fn n_80045cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80045cd0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_d_bg_ctr_release_80045cd0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80046000` (`0x80046000`).
+/// `untabled release_object_80046000` (`0x80046000`).
 unsafe fn n_80046000(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5404,11 +5404,11 @@ unsafe fn n_80046000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80046000(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80046000(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800465f0` (`0x800465f0`).
+/// `untabled release_object_800465f0` (`0x800465f0`).
 unsafe fn n_800465f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5416,7 +5416,7 @@ unsafe fn n_800465f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800465f0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_800465f0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -5432,7 +5432,7 @@ unsafe fn n_80059120(
     })
 }
 
-/// `untabled fn_8005b090` (`0x8005b090`).
+/// `untabled release_object_8005b090` (`0x8005b090`).
 unsafe fn n_8005b090(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5440,11 +5440,11 @@ unsafe fn n_8005b090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_8005b090(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_8005b090(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80061b00` (`0x80061b00`).
+/// `untabled release_object_80061b00` (`0x80061b00`).
 unsafe fn n_80061b00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5452,11 +5452,11 @@ unsafe fn n_80061b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80061b00(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80061b00(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80062920` (`0x80062920`).
+/// `untabled run_track_records_80062920` (`0x80062920`).
 unsafe fn n_80062920(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5464,12 +5464,12 @@ unsafe fn n_80062920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80062920(gprs[3] as u32);
+        nsmbw::subsystems::r80040_80080::run_track_records_80062920(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80062c20` (`0x80062c20`).
+/// `untabled forward_member30_vslot0c_80062c20` (`0x80062c20`).
 unsafe fn n_80062c20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5477,11 +5477,11 @@ unsafe fn n_80062c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80062c20(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_member30_vslot0c_80062c20(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_80062e70` (`0x80062e70`).
+/// `untabled call_member_pointer_at_0c_80062e70` (`0x80062e70`).
 unsafe fn n_80062e70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5489,12 +5489,12 @@ unsafe fn n_80062e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80062e70(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80040_80080::call_member_pointer_at_0c_80062e70(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled release_part_array_80063630` (`0x80063630`).
+/// `untabled call_part_model_slot10_80063630` (`0x80063630`).
 unsafe fn n_80063630(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5502,7 +5502,7 @@ unsafe fn n_80063630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::release_part_array_80063630(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::call_part_model_slot10_80063630(gprs[3] as u32) as u32
     })
 }
 
@@ -5518,7 +5518,7 @@ unsafe fn n_80063770(
     })
 }
 
-/// `untabled fn_80063b60` (`0x80063b60`).
+/// `untabled pre_draw_if_member3d0_set_80063b60` (`0x80063b60`).
 unsafe fn n_80063b60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5526,11 +5526,11 @@ unsafe fn n_80063b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80063b60(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::pre_draw_if_member3d0_set_80063b60(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80063ef0` (`0x80063ef0`).
+/// `untabled call_member_pointer_at_0c_80063ef0` (`0x80063ef0`).
 unsafe fn n_80063ef0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5538,12 +5538,12 @@ unsafe fn n_80063ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80063ef0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80040_80080::call_member_pointer_at_0c_80063ef0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80067060` (`0x80067060`).
+/// `untabled release_object_80067060` (`0x80067060`).
 unsafe fn n_80067060(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5551,11 +5551,11 @@ unsafe fn n_80067060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067060(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80067060(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80067320` (`0x80067320`).
+/// `untabled release_members_80067320` (`0x80067320`).
 unsafe fn n_80067320(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5563,11 +5563,11 @@ unsafe fn n_80067320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067320(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_members_80067320(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80067ae0` (`0x80067ae0`).
+/// `untabled release_object_80067ae0` (`0x80067ae0`).
 unsafe fn n_80067ae0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5575,7 +5575,7 @@ unsafe fn n_80067ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067ae0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80067ae0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -5591,7 +5591,7 @@ unsafe fn n_80069ae0(
     })
 }
 
-/// `untabled fn_80069d70` (`0x80069d70`).
+/// `untabled release_object_80069d70` (`0x80069d70`).
 unsafe fn n_80069d70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -5599,7 +5599,7 @@ unsafe fn n_80069d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80069d70(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::release_object_80069d70(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -6199,7 +6199,7 @@ unsafe fn n_80043f10(
     })
 }
 
-/// `untabled init_bg_ctr_pair_80045f40` (`0x80045f40`).
+/// `untabled init_bg_ctr_80045f40` (`0x80045f40`).
 unsafe fn n_80045f40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6207,12 +6207,12 @@ unsafe fn n_80045f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::init_bg_ctr_pair_80045f40(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80040_80080::init_bg_ctr_80045f40(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_80052ef0` (`0x80052ef0`).
+/// `untabled change_player_demo_state_with_mode_80052ef0` (`0x80052ef0`).
 unsafe fn n_80052ef0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6220,7 +6220,7 @@ unsafe fn n_80052ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80052ef0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r80040_80080::change_player_demo_state_with_mode_80052ef0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -6290,7 +6290,7 @@ unsafe fn n_80060850(
     })
 }
 
-/// `untabled fn_80040640` (`0x80040640`).
+/// `untabled walk_child_chain_80040640` (`0x80040640`).
 unsafe fn n_80040640(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6298,7 +6298,7 @@ unsafe fn n_80040640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80040640(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::walk_child_chain_80040640(gprs[3] as usize) as u32
     })
 }
 
@@ -6314,7 +6314,7 @@ unsafe fn n_800447c0(
     })
 }
 
-/// `untabled fn_80044f10` (`0x80044f10`).
+/// `untabled walk_child_chain_80044f10` (`0x80044f10`).
 unsafe fn n_80044f10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6322,11 +6322,11 @@ unsafe fn n_80044f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80044f10(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::walk_child_chain_80044f10(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80045160` (`0x80045160`).
+/// `untabled call_interface_slot_c_80045160` (`0x80045160`).
 unsafe fn n_80045160(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6334,11 +6334,11 @@ unsafe fn n_80045160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80045160(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::call_interface_slot_c_80045160(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_80045650` (`0x80045650`).
+/// `untabled destroy_object_80045650` (`0x80045650`).
 unsafe fn n_80045650(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6346,7 +6346,7 @@ unsafe fn n_80045650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80045650(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::destroy_object_80045650(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -6362,7 +6362,7 @@ unsafe fn n_80045b50(
     })
 }
 
-/// `untabled fn_80059230` (`0x80059230`).
+/// `untabled call_interface_slot_24_80059230` (`0x80059230`).
 unsafe fn n_80059230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6370,7 +6370,7 @@ unsafe fn n_80059230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80059230(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::call_interface_slot_24_80059230(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -6398,7 +6398,7 @@ unsafe fn n_80061e10(
     })
 }
 
-/// `untabled fn_80062060` (`0x80062060`).
+/// `untabled call_interface_slot_c_80062060` (`0x80062060`).
 unsafe fn n_80062060(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6406,7 +6406,7 @@ unsafe fn n_80062060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80062060(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::call_interface_slot_c_80062060(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -6423,7 +6423,7 @@ unsafe fn n_80062850(
     })
 }
 
-/// `untabled fn_800639e0` (`0x800639e0`).
+/// `untabled init_spin_child_from_param_800639e0` (`0x800639e0`).
 unsafe fn n_800639e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6431,7 +6431,7 @@ unsafe fn n_800639e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800639e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::init_spin_child_from_param_800639e0(gprs[3] as usize) as u32
     })
 }
 
@@ -6447,7 +6447,7 @@ unsafe fn n_80063e60(
     })
 }
 
-/// `untabled fn_800673b0` (`0x800673b0`).
+/// `untabled destroy_object_800673b0` (`0x800673b0`).
 unsafe fn n_800673b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6455,11 +6455,11 @@ unsafe fn n_800673b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800673b0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::destroy_object_800673b0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80067440` (`0x80067440`).
+/// `untabled destroy_object_80067440` (`0x80067440`).
 unsafe fn n_80067440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6467,11 +6467,11 @@ unsafe fn n_80067440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067440(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::destroy_object_80067440(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800674b0` (`0x800674b0`).
+/// `untabled destroy_object_800674b0` (`0x800674b0`).
 unsafe fn n_800674b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6479,7 +6479,7 @@ unsafe fn n_800674b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800674b0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::destroy_object_800674b0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -6664,7 +6664,7 @@ unsafe fn n_80060718(
     })
 }
 
-/// `untabled fn_800656c0` (`0x800656c0`).
+/// `untabled burst_object_and_award_score_800656c0` (`0x800656c0`).
 unsafe fn n_800656c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6672,7 +6672,7 @@ unsafe fn n_800656c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800656c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80040_80080::burst_object_and_award_score_800656c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -6703,7 +6703,7 @@ unsafe fn n_8007e520(
     })
 }
 
-/// `untabled fn_80067ba0` (`0x80067ba0`).
+/// `untabled call_child_method_0c_80067ba0` (`0x80067ba0`).
 unsafe fn n_80067ba0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6711,12 +6711,12 @@ unsafe fn n_80067ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067ba0(gprs[3] as u32);
+        nsmbw::subsystems::r80040_80080::call_child_method_0c_80067ba0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80077e30` (`0x80077e30`).
+/// `untabled destroy_object_80077e30` (`0x80077e30`).
 unsafe fn n_80077e30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6724,11 +6724,11 @@ unsafe fn n_80077e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80077e30(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80040_80080::destroy_object_80077e30(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800825e0` (`0x800825e0`).
+/// `untabled draw_bg_tex_buffer_on_option6_800825e0` (`0x800825e0`).
 unsafe fn n_800825e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6736,12 +6736,12 @@ unsafe fn n_800825e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800825e0(gprs[3] as u32);
+        nsmbw::subsystems::r80040_80080::draw_bg_tex_buffer_on_option6_800825e0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80082660` (`0x80082660`).
+/// `untabled draw_bg_tex_buffer_on_option7_80082660` (`0x80082660`).
 unsafe fn n_80082660(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6749,12 +6749,12 @@ unsafe fn n_80082660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80082660(gprs[3] as u32);
+        nsmbw::subsystems::r80040_80080::draw_bg_tex_buffer_on_option7_80082660(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled walk_child_until_result_800434f0` (`0x800434f0`).
+/// `untabled get_base_state_number_800434f0` (`0x800434f0`).
 unsafe fn n_800434f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6762,7 +6762,7 @@ unsafe fn n_800434f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::walk_child_until_result_800434f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::get_base_state_number_800434f0(gprs[3] as usize) as u32
     })
 }
 
@@ -6868,7 +6868,7 @@ unsafe fn n_8007d930(
     })
 }
 
-/// `untabled fn_80045f20` (`0x80045f20`).
+/// `untabled forward_to_d_bg_ctr_entry_80045f20` (`0x80045f20`).
 unsafe fn n_80045f20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6876,11 +6876,11 @@ unsafe fn n_80045f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80045f20(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_d_bg_ctr_entry_80045f20(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80040bc0` (`0x80040bc0`).
+/// `untabled forward_member18_vslot28_80040bc0` (`0x80040bc0`).
 unsafe fn n_80040bc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6888,11 +6888,11 @@ unsafe fn n_80040bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80040bc0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot28_80040bc0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800471e0` (`0x800471e0`).
+/// `untabled forward_member18_vslot14_800471e0` (`0x800471e0`).
 unsafe fn n_800471e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6900,11 +6900,11 @@ unsafe fn n_800471e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800471e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot14_800471e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80047430` (`0x80047430`).
+/// `untabled forward_member18_vslot18_80047430` (`0x80047430`).
 unsafe fn n_80047430(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6912,11 +6912,11 @@ unsafe fn n_80047430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80047430(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot18_80047430(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80047470` (`0x80047470`).
+/// `untabled forward_member18_vslot10_80047470` (`0x80047470`).
 unsafe fn n_80047470(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6924,11 +6924,11 @@ unsafe fn n_80047470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80047470(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot10_80047470(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8004a2b0` (`0x8004a2b0`).
+/// `untabled forward_member18_vslot28_8004a2b0` (`0x8004a2b0`).
 unsafe fn n_8004a2b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6936,11 +6936,11 @@ unsafe fn n_8004a2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_8004a2b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot28_8004a2b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800591f0` (`0x800591f0`).
+/// `untabled forward_member18_vslot0c_800591f0` (`0x800591f0`).
 unsafe fn n_800591f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6948,11 +6948,11 @@ unsafe fn n_800591f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800591f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot0c_800591f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800675f0` (`0x800675f0`).
+/// `untabled forward_member18_vslot0c_800675f0` (`0x800675f0`).
 unsafe fn n_800675f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6960,11 +6960,11 @@ unsafe fn n_800675f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800675f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot0c_800675f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800676f0` (`0x800676f0`).
+/// `untabled forward_member18_vslot20_with_arg_800676f0` (`0x800676f0`).
 unsafe fn n_800676f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -6972,7 +6972,7 @@ unsafe fn n_800676f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800676f0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_member18_vslot20_with_arg_800676f0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -7000,7 +7000,7 @@ unsafe fn n_80040ae0(
     })
 }
 
-/// `untabled fn_80057ed0` (`0x80057ed0`).
+/// `untabled forward_to_publish_cue_first_free_row_80057ed0` (`0x80057ed0`).
 unsafe fn n_80057ed0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7008,11 +7008,11 @@ unsafe fn n_80057ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80057ed0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_publish_cue_first_free_row_80057ed0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80057f50` (`0x80057f50`).
+/// `untabled forward_to_publish_cue_first_free_row_kind1_80057f50` (`0x80057f50`).
 unsafe fn n_80057f50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7020,11 +7020,11 @@ unsafe fn n_80057f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80057f50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_publish_cue_first_free_row_kind1_80057f50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_80057fc0` (`0x80057fc0`).
+/// `untabled forward_to_publish_cue_reuse_row_80057fc0` (`0x80057fc0`).
 unsafe fn n_80057fc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7032,11 +7032,11 @@ unsafe fn n_80057fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80057fc0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_publish_cue_reuse_row_80057fc0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80058040` (`0x80058040`).
+/// `untabled forward_to_sndobjctply_holdsound_unsigned_long_short_unsigne_80058040` (`0x80058040`).
 unsafe fn n_80058040(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7044,11 +7044,11 @@ unsafe fn n_80058040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80058040(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_sndobjctply_holdsound_unsigned_long_short_unsigne_80058040(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_80059190` (`0x80059190`).
+/// `untabled forward_member08_vslot28_with_arg04_80059190` (`0x80059190`).
 unsafe fn n_80059190(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7056,11 +7056,11 @@ unsafe fn n_80059190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80059190(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member08_vslot28_with_arg04_80059190(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800591b0` (`0x800591b0`).
+/// `untabled forward_member08_vslot2c_with_arg04_800591b0` (`0x800591b0`).
 unsafe fn n_800591b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7068,11 +7068,11 @@ unsafe fn n_800591b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800591b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member08_vslot2c_with_arg04_800591b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800591d0` (`0x800591d0`).
+/// `untabled forward_member08_vslot30_with_arg04_800591d0` (`0x800591d0`).
 unsafe fn n_800591d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7080,11 +7080,11 @@ unsafe fn n_800591d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800591d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member08_vslot30_with_arg04_800591d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80061af0` (`0x80061af0`).
+/// `untabled forward_to_800619c0_80061af0` (`0x80061af0`).
 unsafe fn n_80061af0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7092,11 +7092,11 @@ unsafe fn n_80061af0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80061af0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_800619c0_80061af0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80062800` (`0x80062800`).
+/// `untabled forward_to_d_actor_actor_scr_out_check_80062800` (`0x80062800`).
 unsafe fn n_80062800(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7104,7 +7104,7 @@ unsafe fn n_80062800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80062800(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_to_d_actor_actor_scr_out_check_80062800(gprs[3] as usize) as u32
     })
 }
 
@@ -7170,7 +7170,7 @@ unsafe fn n_80063c20(
     })
 }
 
-/// `untabled fn_800675c0` (`0x800675c0`).
+/// `untabled forward_subobject394_vslot18_800675c0` (`0x800675c0`).
 unsafe fn n_800675c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7178,11 +7178,11 @@ unsafe fn n_800675c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800675c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject394_vslot18_800675c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80067690` (`0x80067690`).
+/// `untabled forward_member08_vslot28_with_arg04_80067690` (`0x80067690`).
 unsafe fn n_80067690(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7190,11 +7190,11 @@ unsafe fn n_80067690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067690(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member08_vslot28_with_arg04_80067690(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800676b0` (`0x800676b0`).
+/// `untabled forward_member08_vslot2c_with_arg04_800676b0` (`0x800676b0`).
 unsafe fn n_800676b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7202,11 +7202,11 @@ unsafe fn n_800676b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800676b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member08_vslot2c_with_arg04_800676b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800676d0` (`0x800676d0`).
+/// `untabled forward_member08_vslot30_with_arg04_800676d0` (`0x800676d0`).
 unsafe fn n_800676d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7214,7 +7214,7 @@ unsafe fn n_800676d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800676d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80040_80080::forward_member08_vslot30_with_arg04_800676d0(gprs[3] as usize) as u32
     })
 }
 
@@ -7254,7 +7254,7 @@ unsafe fn n_80040dd0(
     })
 }
 
-/// `untabled fn_80058900` (`0x80058900`).
+/// `untabled forward_subobject18_vslot2c_80058900` (`0x80058900`).
 unsafe fn n_80058900(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7262,11 +7262,11 @@ unsafe fn n_80058900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80058900(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot2c_80058900(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80059180` (`0x80059180`).
+/// `untabled clear_word_80059180` (`0x80059180`).
 unsafe fn n_80059180(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7274,12 +7274,12 @@ unsafe fn n_80059180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80059180(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80040_80080::clear_word_80059180(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80059200` (`0x80059200`).
+/// `untabled forward_subobject18_vslot1c_80059200` (`0x80059200`).
 unsafe fn n_80059200(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7287,11 +7287,11 @@ unsafe fn n_80059200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80059200(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot1c_80059200(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80059210` (`0x80059210`).
+/// `untabled forward_subobject18_vslot20_80059210` (`0x80059210`).
 unsafe fn n_80059210(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7299,11 +7299,11 @@ unsafe fn n_80059210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80059210(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot20_80059210(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80059220` (`0x80059220`).
+/// `untabled forward_subobject18_vslot24_80059220` (`0x80059220`).
 unsafe fn n_80059220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7311,7 +7311,7 @@ unsafe fn n_80059220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80059220(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot24_80059220(gprs[3] as u32) as u32
     })
 }
 
@@ -7327,7 +7327,7 @@ unsafe fn n_800621b0(
     })
 }
 
-/// `untabled fn_800675d0` (`0x800675d0`).
+/// `untabled forward_member7c_vslot18_800675d0` (`0x800675d0`).
 unsafe fn n_800675d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7335,11 +7335,11 @@ unsafe fn n_800675d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_800675d0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_member7c_vslot18_800675d0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80067600` (`0x80067600`).
+/// `untabled forward_subobject18_vslot14_80067600` (`0x80067600`).
 unsafe fn n_80067600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7347,11 +7347,11 @@ unsafe fn n_80067600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067600(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot14_80067600(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80067610` (`0x80067610`).
+/// `untabled forward_subobject18_vslot2c_80067610` (`0x80067610`).
 unsafe fn n_80067610(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7359,11 +7359,11 @@ unsafe fn n_80067610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067610(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot2c_80067610(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80067680` (`0x80067680`).
+/// `untabled clear_word_80067680` (`0x80067680`).
 unsafe fn n_80067680(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7371,12 +7371,12 @@ unsafe fn n_80067680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067680(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80040_80080::clear_word_80067680(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80067700` (`0x80067700`).
+/// `untabled forward_subobject18_vslot24_80067700` (`0x80067700`).
 unsafe fn n_80067700(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7384,11 +7384,11 @@ unsafe fn n_80067700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::fn_80067700(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80040_80080::forward_subobject18_vslot24_80067700(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800866c0` (`0x800866c0`).
+/// `untabled randomise_tile_in_range_160_165_800866c0` (`0x800866c0`).
 unsafe fn n_800866c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7396,11 +7396,11 @@ unsafe fn n_800866c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800866c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::randomise_tile_in_range_160_165_800866c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_8008bf50` (`0x8008bf50`).
+/// `untabled destroy_object_8008bf50` (`0x8008bf50`).
 unsafe fn n_8008bf50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7408,11 +7408,11 @@ unsafe fn n_8008bf50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008bf50(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008bf50(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8008bfc0` (`0x8008bfc0`).
+/// `untabled destroy_object_8008bfc0` (`0x8008bfc0`).
 unsafe fn n_8008bfc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7420,11 +7420,11 @@ unsafe fn n_8008bfc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008bfc0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008bfc0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8008c030` (`0x8008c030`).
+/// `untabled destroy_object_8008c030` (`0x8008c030`).
 unsafe fn n_8008c030(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7432,11 +7432,11 @@ unsafe fn n_8008c030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008c030(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008c030(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8008c0b0` (`0x8008c0b0`).
+/// `untabled destroy_object_8008c0b0` (`0x8008c0b0`).
 unsafe fn n_8008c0b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7444,11 +7444,11 @@ unsafe fn n_8008c0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008c0b0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008c0b0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8008c130` (`0x8008c130`).
+/// `untabled destroy_object_8008c130` (`0x8008c130`).
 unsafe fn n_8008c130(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7456,11 +7456,11 @@ unsafe fn n_8008c130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008c130(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008c130(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8008fdb0` (`0x8008fdb0`).
+/// `untabled destroy_object_8008fdb0` (`0x8008fdb0`).
 unsafe fn n_8008fdb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7468,11 +7468,11 @@ unsafe fn n_8008fdb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008fdb0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008fdb0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800903c0` (`0x800903c0`).
+/// `untabled call_vslot14_on_counted_subobjects_800903c0` (`0x800903c0`).
 unsafe fn n_800903c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7480,7 +7480,7 @@ unsafe fn n_800903c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800903c0(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::call_vslot14_on_counted_subobjects_800903c0(gprs[3] as u32);
         0
     })
 }
@@ -7498,7 +7498,7 @@ unsafe fn n_80091170(
     })
 }
 
-/// `untabled fn_800911d0` (`0x800911d0`).
+/// `untabled call_vslot14_on_four_subobjects_800911d0` (`0x800911d0`).
 unsafe fn n_800911d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7506,12 +7506,12 @@ unsafe fn n_800911d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800911d0(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::call_vslot14_on_four_subobjects_800911d0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80091230` (`0x80091230`).
+/// `untabled call_vslot10_on_four_if_heap_changed_80091230` (`0x80091230`).
 unsafe fn n_80091230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7519,7 +7519,7 @@ unsafe fn n_80091230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80091230(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::call_vslot10_on_four_if_heap_changed_80091230(gprs[3] as u32);
         0
     })
 }
@@ -7537,7 +7537,7 @@ unsafe fn n_80091f60(
     })
 }
 
-/// `untabled fn_80092cb0` (`0x80092cb0`).
+/// `untabled draw_effects_with_saved_gx_state_80092cb0` (`0x80092cb0`).
 unsafe fn n_80092cb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7545,12 +7545,12 @@ unsafe fn n_80092cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092cb0();
+        nsmbw::subsystems::r80080_800c0::draw_effects_with_saved_gx_state_80092cb0();
         0
     })
 }
 
-/// `untabled fn_80092e30` (`0x80092e30`).
+/// `untabled destroy_object_80092e30` (`0x80092e30`).
 unsafe fn n_80092e30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7558,11 +7558,11 @@ unsafe fn n_80092e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092e30(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_80092e30(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800948f0` (`0x800948f0`).
+/// `untabled destroy_object_800948f0` (`0x800948f0`).
 unsafe fn n_800948f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7570,11 +7570,11 @@ unsafe fn n_800948f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800948f0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800948f0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80081e90` (`0x80081e90`).
+/// `untabled destroy_object_80081e90` (`0x80081e90`).
 unsafe fn n_80081e90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7582,11 +7582,11 @@ unsafe fn n_80081e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80081e90(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_80081e90(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80098140` (`0x80098140`).
+/// `untabled run_member7c_and_reset_if_vslot38_80098140` (`0x80098140`).
 unsafe fn n_80098140(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7594,11 +7594,11 @@ unsafe fn n_80098140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098140(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::run_member7c_and_reset_if_vslot38_80098140(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_8009a2e0` (`0x8009a2e0`).
+/// `untabled free_object_8009a2e0` (`0x8009a2e0`).
 unsafe fn n_8009a2e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7606,11 +7606,11 @@ unsafe fn n_8009a2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009a2e0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_8009a2e0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009a900` (`0x8009a900`).
+/// `untabled destroy_object_8009a900` (`0x8009a900`).
 unsafe fn n_8009a900(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7618,11 +7618,11 @@ unsafe fn n_8009a900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009a900(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8009a900(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009ac10` (`0x8009ac10`).
+/// `untabled call_interface_slot_c_8009ac10` (`0x8009ac10`).
 unsafe fn n_8009ac10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7630,11 +7630,11 @@ unsafe fn n_8009ac10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009ac10(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::call_interface_slot_c_8009ac10(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8009af00` (`0x8009af00`).
+/// `untabled free_object_8009af00` (`0x8009af00`).
 unsafe fn n_8009af00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7642,11 +7642,11 @@ unsafe fn n_8009af00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009af00(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_8009af00(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009dd20` (`0x8009dd20`).
+/// `untabled free_object_8009dd20` (`0x8009dd20`).
 unsafe fn n_8009dd20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7654,11 +7654,11 @@ unsafe fn n_8009dd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009dd20(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_8009dd20(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009e670` (`0x8009e670`).
+/// `untabled destroy_object_8009e670` (`0x8009e670`).
 unsafe fn n_8009e670(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7666,11 +7666,11 @@ unsafe fn n_8009e670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009e670(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8009e670(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009e9a0` (`0x8009e9a0`).
+/// `untabled call_interface_slot_c_8009e9a0` (`0x8009e9a0`).
 unsafe fn n_8009e9a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7678,11 +7678,11 @@ unsafe fn n_8009e9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009e9a0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::call_interface_slot_c_8009e9a0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8009f010` (`0x8009f010`).
+/// `untabled destroy_object_8009f010` (`0x8009f010`).
 unsafe fn n_8009f010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7690,11 +7690,11 @@ unsafe fn n_8009f010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009f010(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8009f010(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800a24d0` (`0x800a24d0`).
+/// `untabled destroy_object_800a24d0` (`0x800a24d0`).
 unsafe fn n_800a24d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7702,11 +7702,11 @@ unsafe fn n_800a24d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a24d0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800a24d0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800a27e0` (`0x800a27e0`).
+/// `untabled call_interface_slot_c_800a27e0` (`0x800a27e0`).
 unsafe fn n_800a27e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7714,11 +7714,11 @@ unsafe fn n_800a27e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a27e0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::call_interface_slot_c_800a27e0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_800a2f00` (`0x800a2f00`).
+/// `untabled free_object_800a2f00` (`0x800a2f00`).
 unsafe fn n_800a2f00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7726,11 +7726,11 @@ unsafe fn n_800a2f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a2f00(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800a2f00(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800a6810` (`0x800a6810`).
+/// `untabled override_joint8_rotation_x_800a6810` (`0x800a6810`).
 unsafe fn n_800a6810(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7738,12 +7738,12 @@ unsafe fn n_800a6810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a6810(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80080_800c0::override_joint8_rotation_x_800a6810(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_800a70b0` (`0x800a70b0`).
+/// `untabled destroy_object_800a70b0` (`0x800a70b0`).
 unsafe fn n_800a70b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7751,11 +7751,11 @@ unsafe fn n_800a70b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a70b0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800a70b0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800b03e0` (`0x800b03e0`).
+/// `untabled destroy_object_800b03e0` (`0x800b03e0`).
 unsafe fn n_800b03e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7763,11 +7763,11 @@ unsafe fn n_800b03e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b03e0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800b03e0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800b1590` (`0x800b1590`).
+/// `untabled free_object_800b1590` (`0x800b1590`).
 unsafe fn n_800b1590(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7775,7 +7775,7 @@ unsafe fn n_800b1590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b1590(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800b1590(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -7803,7 +7803,7 @@ unsafe fn n_800b2c90(
     })
 }
 
-/// `untabled fn_800b59b0` (`0x800b59b0`).
+/// `untabled destroy_object_800b59b0` (`0x800b59b0`).
 unsafe fn n_800b59b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7811,7 +7811,7 @@ unsafe fn n_800b59b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b59b0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800b59b0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -7841,7 +7841,7 @@ unsafe fn n_800b7970(
     })
 }
 
-/// `untabled fn_800b7d10` (`0x800b7d10`).
+/// `untabled destroy_object_800b7d10` (`0x800b7d10`).
 unsafe fn n_800b7d10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7849,7 +7849,7 @@ unsafe fn n_800b7d10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b7d10(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800b7d10(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -7865,7 +7865,7 @@ unsafe fn n_800ba550(
     })
 }
 
-/// `untabled fn_800c0e80` (`0x800c0e80`).
+/// `untabled destroy_object_800c0e80` (`0x800c0e80`).
 unsafe fn n_800c0e80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7873,11 +7873,11 @@ unsafe fn n_800c0e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800c0e80(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800c0e80(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800c0fa0` (`0x800c0fa0`).
+/// `untabled destroy_object_800c0fa0` (`0x800c0fa0`).
 unsafe fn n_800c0fa0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7885,11 +7885,11 @@ unsafe fn n_800c0fa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800c0fa0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800c0fa0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800c7220` (`0x800c7220`).
+/// `untabled dispatch_vslot34_or_member7c_vslot14_800c7220` (`0x800c7220`).
 unsafe fn n_800c7220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7897,11 +7897,11 @@ unsafe fn n_800c7220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800c7220(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::dispatch_vslot34_or_member7c_vslot14_800c7220(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800c72b0` (`0x800c72b0`).
+/// `untabled run_member7c_and_rewind_if_vslot38_800c72b0` (`0x800c72b0`).
 unsafe fn n_800c72b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7909,11 +7909,11 @@ unsafe fn n_800c72b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800c72b0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::run_member7c_and_rewind_if_vslot38_800c72b0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800c8a10` (`0x800c8a10`).
+/// `untabled build_layout_and_alloc_strings_800c8a10` (`0x800c8a10`).
 unsafe fn n_800c8a10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7921,11 +7921,11 @@ unsafe fn n_800c8a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800c8a10(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::build_layout_and_alloc_strings_800c8a10(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800cc050` (`0x800cc050`).
+/// `untabled draw_dark_mask_screen_800cc050` (`0x800cc050`).
 unsafe fn n_800cc050(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7933,12 +7933,12 @@ unsafe fn n_800cc050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800cc050(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::draw_dark_mask_screen_800cc050(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800cc790` (`0x800cc790`).
+/// `untabled destroy_object_800cc790` (`0x800cc790`).
 unsafe fn n_800cc790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7946,11 +7946,11 @@ unsafe fn n_800cc790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800cc790(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800cc790(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800cc810` (`0x800cc810`).
+/// `untabled free_object_800cc810` (`0x800cc810`).
 unsafe fn n_800cc810(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7958,11 +7958,11 @@ unsafe fn n_800cc810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800cc810(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800cc810(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800cc870` (`0x800cc870`).
+/// `untabled destroy_object_800cc870` (`0x800cc870`).
 unsafe fn n_800cc870(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -7970,7 +7970,7 @@ unsafe fn n_800cc870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800cc870(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800cc870(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -8010,7 +8010,7 @@ unsafe fn n_800cca80(
     })
 }
 
-/// `untabled fn_800ccbf0` (`0x800ccbf0`).
+/// `untabled draw_mask_if_dark_800ccbf0` (`0x800ccbf0`).
 unsafe fn n_800ccbf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -8018,7 +8018,7 @@ unsafe fn n_800ccbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800ccbf0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::draw_mask_if_dark_800ccbf0(gprs[3] as u32) as u32
     })
 }
 
@@ -8046,7 +8046,7 @@ unsafe fn n_800ccd60(
     })
 }
 
-/// `untabled release_mask_800cd060` (`0x800cd060`).
+/// `untabled draw_mask_800cd060` (`0x800cd060`).
 unsafe fn n_800cd060(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -8054,11 +8054,11 @@ unsafe fn n_800cd060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::release_mask_800cd060(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::draw_mask_800cd060(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800cd090` (`0x800cd090`).
+/// `untabled free_object_800cd090` (`0x800cd090`).
 unsafe fn n_800cd090(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -8066,7 +8066,7 @@ unsafe fn n_800cd090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800cd090(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800cd090(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -8082,7 +8082,7 @@ unsafe fn n_800cf9d0(
     })
 }
 
-/// `untabled fn_800d2fb0` (`0x800d2fb0`).
+/// `untabled free_object_800d2fb0` (`0x800d2fb0`).
 unsafe fn n_800d2fb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -8090,11 +8090,11 @@ unsafe fn n_800d2fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800d2fb0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800d2fb0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800d4e90` (`0x800d4e90`).
+/// `untabled forward_res_node_to_member04_vslotb4_800d4e90` (`0x800d4e90`).
 unsafe fn n_800d4e90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -8102,11 +8102,11 @@ unsafe fn n_800d4e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800d4e90(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::forward_res_node_to_member04_vslotb4_800d4e90(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
-/// `untabled fn_800d7bf0` (`0x800d7bf0`).
+/// `untabled call_member_pointer_at_24_800d7bf0` (`0x800d7bf0`).
 unsafe fn n_800d7bf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -8114,7 +8114,7 @@ unsafe fn n_800d7bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800d7bf0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::call_member_pointer_at_24_800d7bf0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -9053,7 +9053,7 @@ unsafe fn n_800b4ca0(
     })
 }
 
-/// `untabled fn_800b66f0` (`0x800b66f0`).
+/// `untabled bind_collision_c4_at_offset_800b66f0` (`0x800b66f0`).
 unsafe fn n_800b66f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9061,12 +9061,12 @@ unsafe fn n_800b66f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b66f0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80080_800c0::bind_collision_c4_at_offset_800b66f0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800b6790` (`0x800b6790`).
+/// `untabled bind_collision_168_at_offset_800b6790` (`0x800b6790`).
 unsafe fn n_800b6790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9074,12 +9074,12 @@ unsafe fn n_800b6790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b6790(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80080_800c0::bind_collision_168_at_offset_800b6790(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80087cb0` (`0x80087cb0`).
+/// `untabled get_grid_tex_buffer_size_80087cb0` (`0x80087cb0`).
 unsafe fn n_80087cb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9087,11 +9087,11 @@ unsafe fn n_80087cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80087cb0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::get_grid_tex_buffer_size_80087cb0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_8008fd20` (`0x8008fd20`).
+/// `untabled check_effect_group_filter_8008fd20` (`0x8008fd20`).
 unsafe fn n_8008fd20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9099,11 +9099,11 @@ unsafe fn n_8008fd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008fd20(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::check_effect_group_filter_8008fd20(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80091790` (`0x80091790`).
+/// `untabled destroy_model_with_three_arrays_80091790` (`0x80091790`).
 unsafe fn n_80091790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9111,11 +9111,11 @@ unsafe fn n_80091790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80091790(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_model_with_three_arrays_80091790(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80092ea0` (`0x80092ea0`).
+/// `untabled destroy_scn_leaf_and_free_80092ea0` (`0x80092ea0`).
 unsafe fn n_80092ea0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9123,11 +9123,11 @@ unsafe fn n_80092ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092ea0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_scn_leaf_and_free_80092ea0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80092f10` (`0x80092f10`).
+/// `untabled map_effect_group_for_path_80092f10` (`0x80092f10`).
 unsafe fn n_80092f10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9135,7 +9135,7 @@ unsafe fn n_80092f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092f10(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::map_effect_group_for_path_80092f10(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -9151,7 +9151,7 @@ unsafe fn n_800981c0(
     })
 }
 
-/// `untabled fn_80098530` (`0x80098530`).
+/// `untabled destroy_object_80098530` (`0x80098530`).
 unsafe fn n_80098530(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9159,11 +9159,11 @@ unsafe fn n_80098530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098530(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_80098530(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009f310` (`0x8009f310`).
+/// `untabled walk_child_chain_8009f310` (`0x8009f310`).
 unsafe fn n_8009f310(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9171,7 +9171,7 @@ unsafe fn n_8009f310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009f310(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009f310(gprs[3] as u32) as u32
     })
 }
 
@@ -9187,7 +9187,7 @@ unsafe fn n_8009f560(
     })
 }
 
-/// `untabled fn_800a2590` (`0x800a2590`).
+/// `untabled walk_child_chain_800a2590` (`0x800a2590`).
 unsafe fn n_800a2590(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9195,11 +9195,11 @@ unsafe fn n_800a2590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a2590(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_800a2590(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800a7170` (`0x800a7170`).
+/// `untabled walk_child_chain_800a7170` (`0x800a7170`).
 unsafe fn n_800a7170(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9207,7 +9207,7 @@ unsafe fn n_800a7170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a7170(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_800a7170(gprs[3] as u32) as u32
     })
 }
 
@@ -9223,7 +9223,7 @@ unsafe fn n_800a73c0(
     })
 }
 
-/// `untabled fn_800b04d0` (`0x800b04d0`).
+/// `untabled walk_child_chain_800b04d0` (`0x800b04d0`).
 unsafe fn n_800b04d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9231,7 +9231,7 @@ unsafe fn n_800b04d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b04d0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_800b04d0(gprs[3] as u32) as u32
     })
 }
 
@@ -9272,7 +9272,7 @@ unsafe fn n_800b2860(
     })
 }
 
-/// `untabled fn_80082370` (`0x80082370`).
+/// `untabled destroy_object_80082370` (`0x80082370`).
 unsafe fn n_80082370(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9280,11 +9280,11 @@ unsafe fn n_80082370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80082370(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_80082370(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800834d0` (`0x800834d0`).
+/// `untabled destroy_object_800834d0` (`0x800834d0`).
 unsafe fn n_800834d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9292,11 +9292,11 @@ unsafe fn n_800834d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800834d0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_800834d0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_80089b00` (`0x80089b00`).
+/// `untabled destroy_object_80089b00` (`0x80089b00`).
 unsafe fn n_80089b00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9304,11 +9304,11 @@ unsafe fn n_80089b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80089b00(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_80089b00(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800b2d20` (`0x800b2d20`).
+/// `untabled update_fountain_rider_and_effect_800b2d20` (`0x800b2d20`).
 unsafe fn n_800b2d20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9316,7 +9316,7 @@ unsafe fn n_800b2d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2d20(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::update_fountain_rider_and_effect_800b2d20(gprs[3] as u32);
         0
     })
 }
@@ -9347,7 +9347,7 @@ unsafe fn n_800bc070(
     })
 }
 
-/// `untabled fn_800bc950` (`0x800bc950`).
+/// `untabled create_mushroom_stalk_lift_model_800bc950` (`0x800bc950`).
 unsafe fn n_800bc950(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9355,7 +9355,7 @@ unsafe fn n_800bc950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800bc950(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::subsystems::r80080_800c0::create_mushroom_stalk_lift_model_800bc950(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -9386,7 +9386,7 @@ unsafe fn n_800be550(
     })
 }
 
-/// `untabled fn_800be5f0` (`0x800be5f0`).
+/// `untabled call_vslot10_on_flagged_grid_cells_800be5f0` (`0x800be5f0`).
 unsafe fn n_800be5f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9394,12 +9394,12 @@ unsafe fn n_800be5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800be5f0(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::call_vslot10_on_flagged_grid_cells_800be5f0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800bfc60` (`0x800bfc60`).
+/// `untabled build_lift_draw_heap_800bfc60` (`0x800bfc60`).
 unsafe fn n_800bfc60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9407,12 +9407,12 @@ unsafe fn n_800bfc60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800bfc60(gprs[3] as u32, gprs[4] as u8, gprs[5] as u8, gprs[6] as u8, gprs[7] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r80080_800c0::build_lift_draw_heap_800bfc60(gprs[3] as u32, gprs[4] as u8, gprs[5] as u8, gprs[6] as u8, gprs[7] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled spawn_effect_at_source_800882e0` (`0x800882e0`).
+/// `untabled spawn_actor_at_source_800882e0` (`0x800882e0`).
 unsafe fn n_800882e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9420,7 +9420,7 @@ unsafe fn n_800882e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::spawn_effect_at_source_800882e0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::spawn_actor_at_source_800882e0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -9448,7 +9448,7 @@ unsafe fn n_8008e890(
     })
 }
 
-/// `untabled fn_8008ef30` (`0x8008ef30`).
+/// `untabled init_player_set_record_8008ef30` (`0x8008ef30`).
 unsafe fn n_8008ef30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9456,11 +9456,11 @@ unsafe fn n_8008ef30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008ef30(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::init_player_set_record_8008ef30(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_80092fd0` (`0x80092fd0`).
+/// `untabled request_dvd_load_from_table_a_80092fd0` (`0x80092fd0`).
 unsafe fn n_80092fd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9468,11 +9468,11 @@ unsafe fn n_80092fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092fd0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::request_dvd_load_from_table_a_80092fd0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_800930a0` (`0x800930a0`).
+/// `untabled request_dvd_load_from_table_b_800930a0` (`0x800930a0`).
 unsafe fn n_800930a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9480,11 +9480,11 @@ unsafe fn n_800930a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800930a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::request_dvd_load_from_table_b_800930a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_80093440` (`0x80093440`).
+/// `untabled change_effect_texture_by_index_80093440` (`0x80093440`).
 unsafe fn n_80093440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9492,7 +9492,7 @@ unsafe fn n_80093440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80093440(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::change_effect_texture_by_index_80093440(gprs[3] as u32) as u32
     })
 }
 
@@ -9508,7 +9508,7 @@ unsafe fn n_80097800(
     })
 }
 
-/// `untabled fn_8009c8d0` (`0x8009c8d0`).
+/// `untabled spawn_effect_at_node25_8009c8d0` (`0x8009c8d0`).
 unsafe fn n_8009c8d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9516,12 +9516,12 @@ unsafe fn n_8009c8d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009c8d0(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r80080_800c0::spawn_effect_at_node25_8009c8d0(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800a0b30` (`0x800a0b30`).
+/// `untabled kill_enemy_with_smoke_or_spin_800a0b30` (`0x800a0b30`).
 unsafe fn n_800a0b30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9529,12 +9529,12 @@ unsafe fn n_800a0b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a0b30(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80080_800c0::kill_enemy_with_smoke_or_spin_800a0b30(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_80088dd0` (`0x80088dd0`).
+/// `untabled init_boat_log_80088dd0` (`0x80088dd0`).
 unsafe fn n_80088dd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9542,12 +9542,12 @@ unsafe fn n_80088dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80088dd0(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::init_boat_log_80088dd0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_8008c1a0` (`0x8008c1a0`).
+/// `untabled destroy_object_8008c1a0` (`0x8008c1a0`).
 unsafe fn n_8008c1a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9555,11 +9555,11 @@ unsafe fn n_8008c1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008c1a0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_8008c1a0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8009a9c0` (`0x8009a9c0`).
+/// `untabled walk_child_chain_8009a9c0` (`0x8009a9c0`).
 unsafe fn n_8009a9c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9567,12 +9567,12 @@ unsafe fn n_8009a9c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009a9c0(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009a9c0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_8009e750` (`0x8009e750`).
+/// `untabled walk_child_chain_8009e750` (`0x8009e750`).
 unsafe fn n_8009e750(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9580,7 +9580,7 @@ unsafe fn n_8009e750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009e750(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009e750(gprs[3] as u32);
         0
     })
 }
@@ -9598,7 +9598,7 @@ unsafe fn n_8009edb0(
     })
 }
 
-/// `untabled fn_800a2bf0` (`0x800a2bf0`).
+/// `untabled push_player_away_from_actor_800a2bf0` (`0x800a2bf0`).
 unsafe fn n_800a2bf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9606,12 +9606,12 @@ unsafe fn n_800a2bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a2bf0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80080_800c0::push_player_away_from_actor_800a2bf0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800b0840` (`0x800b0840`).
+/// `untabled check_contact_and_arm_hit_timer_800b0840` (`0x800b0840`).
 unsafe fn n_800b0840(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9619,11 +9619,11 @@ unsafe fn n_800b0840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b0840(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::check_contact_and_arm_hit_timer_800b0840(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
-/// `untabled fn_800b7c10` (`0x800b7c10`).
+/// `untabled free_object_800b7c10` (`0x800b7c10`).
 unsafe fn n_800b7c10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9631,11 +9631,11 @@ unsafe fn n_800b7c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b7c10(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800b7c10(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800bc2a0` (`0x800bc2a0`).
+/// `untabled free_object_800bc2a0` (`0x800bc2a0`).
 unsafe fn n_800bc2a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9643,7 +9643,7 @@ unsafe fn n_800bc2a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800bc2a0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::free_object_800bc2a0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -9659,7 +9659,7 @@ unsafe fn n_800bab20(
     })
 }
 
-/// `untabled fn_8009da80` (`0x8009da80`).
+/// `untabled adjust_model_node_by_part_name_8009da80` (`0x8009da80`).
 unsafe fn n_8009da80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9667,7 +9667,7 @@ unsafe fn n_8009da80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009da80(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r80080_800c0::adjust_model_node_by_part_name_8009da80(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -9762,7 +9762,7 @@ unsafe fn n_8009d00c(
     })
 }
 
-/// `untabled fn_800a2d20` (`0x800a2d20`).
+/// `untabled construct_enemy_subclass_800a2d20` (`0x800a2d20`).
 unsafe fn n_800a2d20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9770,7 +9770,7 @@ unsafe fn n_800a2d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a2d20(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::construct_enemy_subclass_800a2d20(gprs[3] as u32) as u32
     })
 }
 
@@ -9812,7 +9812,7 @@ unsafe fn n_800b3700(
     })
 }
 
-/// `untabled fn_80081300` (`0x80081300`).
+/// `untabled destroy_object_80081300` (`0x80081300`).
 unsafe fn n_80081300(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9820,11 +9820,11 @@ unsafe fn n_80081300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80081300(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80080_800c0::destroy_object_80081300(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8008b110` (`0x8008b110`).
+/// `untabled draw_captured_texture_screen_8008b110` (`0x8008b110`).
 unsafe fn n_8008b110(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9832,12 +9832,12 @@ unsafe fn n_8008b110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008b110(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::draw_captured_texture_screen_8008b110(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_8008b2f0` (`0x8008b2f0`).
+/// `untabled draw_captured_texture_four_quads_8008b2f0` (`0x8008b2f0`).
 unsafe fn n_8008b2f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9845,7 +9845,7 @@ unsafe fn n_8008b2f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008b2f0(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::draw_captured_texture_four_quads_8008b2f0(gprs[3] as u32);
         0
     })
 }
@@ -9862,7 +9862,7 @@ unsafe fn n_8008cc50(
     })
 }
 
-/// `untabled fn_8009ee30` (`0x8009ee30`).
+/// `untabled update_released_carried_enemy_8009ee30` (`0x8009ee30`).
 unsafe fn n_8009ee30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9870,12 +9870,12 @@ unsafe fn n_8009ee30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009ee30(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::update_released_carried_enemy_8009ee30(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800b32e0` (`0x800b32e0`).
+/// `untabled map_position_to_screen_coords_800b32e0` (`0x800b32e0`).
 unsafe fn n_800b32e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9883,12 +9883,12 @@ unsafe fn n_800b32e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b32e0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80080_800c0::map_position_to_screen_coords_800b32e0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800b43d0` (`0x800b43d0`).
+/// `untabled apply_light_maps_to_model_800b43d0` (`0x800b43d0`).
 unsafe fn n_800b43d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9896,12 +9896,12 @@ unsafe fn n_800b43d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b43d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80080_800c0::apply_light_maps_to_model_800b43d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800aaf80` (`0x800aaf80`).
+/// `untabled spawn_effect_at_wall_check_hit_800aaf80` (`0x800aaf80`).
 unsafe fn n_800aaf80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9909,12 +9909,12 @@ unsafe fn n_800aaf80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800aaf80(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::spawn_effect_at_wall_check_hit_800aaf80(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled find_free_slot_800a79a0` (`0x800a79a0`).
+/// `untabled claim_free_slot_800a79a0` (`0x800a79a0`).
 unsafe fn n_800a79a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9922,11 +9922,11 @@ unsafe fn n_800a79a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::find_free_slot_800a79a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
+        nsmbw::subsystems::r80080_800c0::claim_free_slot_800a79a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
     })
 }
 
-/// `untabled fn_800b9e40` (`0x800b9e40`).
+/// `untabled place_chain_pieces_800b9e40` (`0x800b9e40`).
 unsafe fn n_800b9e40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9934,12 +9934,12 @@ unsafe fn n_800b9e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b9e40(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::place_chain_pieces_800b9e40(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800861d0` (`0x800861d0`).
+/// `untabled randomise_tile_by_code_table_800861d0` (`0x800861d0`).
 unsafe fn n_800861d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9947,12 +9947,12 @@ unsafe fn n_800861d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800861d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80080_800c0::randomise_tile_by_code_table_800861d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_80086760` (`0x80086760`).
+/// `untabled randomise_tile_by_code_ranges_a_80086760` (`0x80086760`).
 unsafe fn n_80086760(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9960,12 +9960,12 @@ unsafe fn n_80086760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80086760(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80080_800c0::randomise_tile_by_code_ranges_a_80086760(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_800868e0` (`0x800868e0`).
+/// `untabled randomise_tile_by_code_ranges_b_800868e0` (`0x800868e0`).
 unsafe fn n_800868e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9973,12 +9973,12 @@ unsafe fn n_800868e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800868e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80080_800c0::randomise_tile_by_code_ranges_b_800868e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_80095950` (`0x80095950`).
+/// `untabled dispatch_enemy_collision_by_kind_80095950` (`0x80095950`).
 unsafe fn n_80095950(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9986,12 +9986,12 @@ unsafe fn n_80095950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80095950(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80080_800c0::dispatch_enemy_collision_by_kind_80095950(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800a4e90` (`0x800a4e90`).
+/// `untabled update_jr_clown_control_800a4e90` (`0x800a4e90`).
 unsafe fn n_800a4e90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -9999,12 +9999,12 @@ unsafe fn n_800a4e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a4e90(gprs[3] as u32);
+        nsmbw::subsystems::r80080_800c0::update_jr_clown_control_800a4e90(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800a5460` (`0x800a5460`).
+/// `untabled spawn_effect_along_node_axis_800a5460` (`0x800a5460`).
 unsafe fn n_800a5460(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10012,7 +10012,7 @@ unsafe fn n_800a5460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800a5460(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r80080_800c0::spawn_effect_along_node_axis_800a5460(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -10056,7 +10056,7 @@ unsafe fn n_80085e64(
     })
 }
 
-/// `untabled fn_80092da0` (`0x80092da0`).
+/// `untabled forward_to_scene_effect_submit_80092da0` (`0x80092da0`).
 unsafe fn n_80092da0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10064,11 +10064,11 @@ unsafe fn n_80092da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092da0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_to_scene_effect_submit_80092da0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80092db0` (`0x80092db0`).
+/// `untabled forward_to_scene_effect_submit_80092db0` (`0x80092db0`).
 unsafe fn n_80092db0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10076,7 +10076,7 @@ unsafe fn n_80092db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80092db0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_to_scene_effect_submit_80092db0(gprs[3] as usize) as u32
     })
 }
 
@@ -10118,7 +10118,7 @@ unsafe fn n_800b48f0(
     })
 }
 
-/// `untabled fn_800b6520` (`0x800b6520`).
+/// `untabled forward_subobject08_vslot14_800b6520` (`0x800b6520`).
 unsafe fn n_800b6520(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10126,7 +10126,7 @@ unsafe fn n_800b6520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b6520(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::forward_subobject08_vslot14_800b6520(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -10143,7 +10143,7 @@ unsafe fn n_800bff90(
     })
 }
 
-/// `untabled fn_800866b0` (`0x800866b0`).
+/// `untabled forward_to_randomise_normal_terrain_800866b0` (`0x800866b0`).
 unsafe fn n_800866b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10151,7 +10151,7 @@ unsafe fn n_800866b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800866b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_to_randomise_normal_terrain_800866b0(gprs[3] as usize) as u32
     })
 }
 
@@ -10179,7 +10179,7 @@ unsafe fn n_800981a0(
     })
 }
 
-/// `untabled fn_80098290` (`0x80098290`).
+/// `untabled forward_member7c_vslot20_80098290` (`0x80098290`).
 unsafe fn n_80098290(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10187,11 +10187,11 @@ unsafe fn n_80098290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098290(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member7c_vslot20_80098290(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800982b0` (`0x800982b0`).
+/// `untabled forward_member7c_vslot24_800982b0` (`0x800982b0`).
 unsafe fn n_800982b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10199,11 +10199,11 @@ unsafe fn n_800982b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800982b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member7c_vslot24_800982b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800982d0` (`0x800982d0`).
+/// `untabled forward_member18_vslot0c_800982d0` (`0x800982d0`).
 unsafe fn n_800982d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10211,7 +10211,7 @@ unsafe fn n_800982d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800982d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot0c_800982d0(gprs[3] as usize) as u32
     })
 }
 
@@ -10299,7 +10299,7 @@ unsafe fn n_8009a1b0(
     })
 }
 
-/// `untabled fn_800b1980` (`0x800b1980`).
+/// `untabled forward_member18_vslot10_800b1980` (`0x800b1980`).
 unsafe fn n_800b1980(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10307,11 +10307,11 @@ unsafe fn n_800b1980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b1980(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot10_800b1980(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b2020` (`0x800b2020`).
+/// `untabled forward_member18_vslot18_800b2020` (`0x800b2020`).
 unsafe fn n_800b2020(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10319,11 +10319,11 @@ unsafe fn n_800b2020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2020(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot18_800b2020(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b27f0` (`0x800b27f0`).
+/// `untabled forward_member18_vslot0c_800b27f0` (`0x800b27f0`).
 unsafe fn n_800b27f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10331,11 +10331,11 @@ unsafe fn n_800b27f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b27f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot0c_800b27f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80083480` (`0x80083480`).
+/// `untabled forward_to_reset_on_change_80083480` (`0x80083480`).
 unsafe fn n_80083480(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10343,11 +10343,11 @@ unsafe fn n_80083480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80083480(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_to_reset_on_change_80083480(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8008a370` (`0x8008a370`).
+/// `untabled capture_with_current_mode_8008a370` (`0x8008a370`).
 unsafe fn n_8008a370(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10355,11 +10355,11 @@ unsafe fn n_8008a370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008a370(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::capture_with_current_mode_8008a370(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8008a690` (`0x8008a690`).
+/// `untabled call_optional_callback_08_8008a690` (`0x8008a690`).
 unsafe fn n_8008a690(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10367,11 +10367,11 @@ unsafe fn n_8008a690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008a690(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::call_optional_callback_08_8008a690(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8008a6b0` (`0x8008a6b0`).
+/// `untabled call_optional_callback_0c_8008a6b0` (`0x8008a6b0`).
 unsafe fn n_8008a6b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10379,11 +10379,11 @@ unsafe fn n_8008a6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008a6b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::call_optional_callback_0c_8008a6b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8008a770` (`0x8008a770`).
+/// `untabled forward_subobject08_vslot10_8008a770` (`0x8008a770`).
 unsafe fn n_8008a770(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10391,11 +10391,11 @@ unsafe fn n_8008a770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008a770(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_subobject08_vslot10_8008a770(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8008b0f0` (`0x8008b0f0`).
+/// `untabled dispatch_own_vslot20_8008b0f0` (`0x8008b0f0`).
 unsafe fn n_8008b0f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10403,11 +10403,11 @@ unsafe fn n_8008b0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008b0f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::dispatch_own_vslot20_8008b0f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8008b510` (`0x8008b510`).
+/// `untabled dispatch_own_vslot20_8008b510` (`0x8008b510`).
 unsafe fn n_8008b510(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10415,7 +10415,7 @@ unsafe fn n_8008b510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008b510(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::dispatch_own_vslot20_8008b510(gprs[3] as usize) as u32
     })
 }
 
@@ -10443,7 +10443,7 @@ unsafe fn n_8008f750(
     })
 }
 
-/// `untabled fn_80098220` (`0x80098220`).
+/// `untabled clear_word_80098220` (`0x80098220`).
 unsafe fn n_80098220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10451,12 +10451,12 @@ unsafe fn n_80098220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098220(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80080_800c0::clear_word_80098220(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_80098230` (`0x80098230`).
+/// `untabled forward_member08_vslot28_with_arg04_80098230` (`0x80098230`).
 unsafe fn n_80098230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10464,11 +10464,11 @@ unsafe fn n_80098230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098230(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member08_vslot28_with_arg04_80098230(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098250` (`0x80098250`).
+/// `untabled forward_member08_vslot2c_with_arg04_80098250` (`0x80098250`).
 unsafe fn n_80098250(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10476,11 +10476,11 @@ unsafe fn n_80098250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098250(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member08_vslot2c_with_arg04_80098250(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098270` (`0x80098270`).
+/// `untabled forward_member08_vslot30_with_arg04_80098270` (`0x80098270`).
 unsafe fn n_80098270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10488,11 +10488,11 @@ unsafe fn n_80098270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098270(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member08_vslot30_with_arg04_80098270(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8009a130` (`0x8009a130`).
+/// `untabled forward_to_publish_cue_reuse_kind1_8009a130` (`0x8009a130`).
 unsafe fn n_8009a130(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10500,11 +10500,11 @@ unsafe fn n_8009a130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009a130(gprs[3] as u32, gprs[4] as u32, gprs[5] as i16, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::forward_to_publish_cue_reuse_kind1_8009a130(gprs[3] as u32, gprs[4] as u32, gprs[5] as i16, gprs[6] as u32) as u32
     })
 }
 
-/// `untabled fn_8009a140` (`0x8009a140`).
+/// `untabled forward_to_publish_cue_first_free_8009a140` (`0x8009a140`).
 unsafe fn n_8009a140(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10512,11 +10512,11 @@ unsafe fn n_8009a140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009a140(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::forward_to_publish_cue_first_free_8009a140(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_8009ebf0` (`0x8009ebf0`).
+/// `untabled clear_mode524_and_change_state_8009ebf0` (`0x8009ebf0`).
 unsafe fn n_8009ebf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10524,7 +10524,7 @@ unsafe fn n_8009ebf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8009ebf0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::clear_mode524_and_change_state_8009ebf0(gprs[3] as usize) as u32
     })
 }
 
@@ -10553,7 +10553,7 @@ unsafe fn n_800a69f0(
     })
 }
 
-/// `untabled fn_800b0800` (`0x800b0800`).
+/// `untabled check_owner_falling_without_flag_800b0800` (`0x800b0800`).
 unsafe fn n_800b0800(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10561,7 +10561,7 @@ unsafe fn n_800b0800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b0800(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::check_owner_falling_without_flag_800b0800(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as usize) as u32
     })
 }
 
@@ -10602,7 +10602,7 @@ unsafe fn n_800b2440(
     })
 }
 
-/// `untabled fn_800b2780` (`0x800b2780`).
+/// `untabled clear_word_800b2780` (`0x800b2780`).
 unsafe fn n_800b2780(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10610,12 +10610,12 @@ unsafe fn n_800b2780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2780(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80080_800c0::clear_word_800b2780(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800b2790` (`0x800b2790`).
+/// `untabled forward_member08_vslot28_with_arg04_800b2790` (`0x800b2790`).
 unsafe fn n_800b2790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10623,11 +10623,11 @@ unsafe fn n_800b2790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2790(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member08_vslot28_with_arg04_800b2790(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b27b0` (`0x800b27b0`).
+/// `untabled forward_member08_vslot2c_with_arg04_800b27b0` (`0x800b27b0`).
 unsafe fn n_800b27b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10635,11 +10635,11 @@ unsafe fn n_800b27b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b27b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member08_vslot2c_with_arg04_800b27b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b27d0` (`0x800b27d0`).
+/// `untabled forward_member08_vslot30_with_arg04_800b27d0` (`0x800b27d0`).
 unsafe fn n_800b27d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10647,7 +10647,7 @@ unsafe fn n_800b27d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b27d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member08_vslot30_with_arg04_800b27d0(gprs[3] as usize) as u32
     })
 }
 
@@ -10687,7 +10687,7 @@ unsafe fn n_800ba3a0(
     })
 }
 
-/// `untabled fn_8008b520` (`0x8008b520`).
+/// `untabled draw_captured_texture_projected_quads_8008b520` (`0x8008b520`).
 unsafe fn n_8008b520(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10695,12 +10695,12 @@ unsafe fn n_8008b520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008b520(gprs[3] as usize);
+        nsmbw::subsystems::r80080_800c0::draw_captured_texture_projected_quads_8008b520(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8008b100` (`0x8008b100`).
+/// `untabled dispatch_own_vslot20_8008b100` (`0x8008b100`).
 unsafe fn n_8008b100(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10708,11 +10708,11 @@ unsafe fn n_8008b100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_8008b100(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80080_800c0::dispatch_own_vslot20_8008b100(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800982e0` (`0x800982e0`).
+/// `untabled forward_member18_vslot10_800982e0` (`0x800982e0`).
 unsafe fn n_800982e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10720,11 +10720,11 @@ unsafe fn n_800982e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800982e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot10_800982e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800982f0` (`0x800982f0`).
+/// `untabled forward_member18_vslot14_800982f0` (`0x800982f0`).
 unsafe fn n_800982f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10732,11 +10732,11 @@ unsafe fn n_800982f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800982f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot14_800982f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098300` (`0x80098300`).
+/// `untabled forward_member18_vslot18_80098300` (`0x80098300`).
 unsafe fn n_80098300(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10744,11 +10744,11 @@ unsafe fn n_80098300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098300(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot18_80098300(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098310` (`0x80098310`).
+/// `untabled forward_member18_vslot1c_80098310` (`0x80098310`).
 unsafe fn n_80098310(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10756,11 +10756,11 @@ unsafe fn n_80098310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098310(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot1c_80098310(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098320` (`0x80098320`).
+/// `untabled forward_member18_vslot20_80098320` (`0x80098320`).
 unsafe fn n_80098320(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10768,11 +10768,11 @@ unsafe fn n_80098320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098320(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot20_80098320(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098330` (`0x80098330`).
+/// `untabled forward_member18_vslot24_80098330` (`0x80098330`).
 unsafe fn n_80098330(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10780,11 +10780,11 @@ unsafe fn n_80098330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098330(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot24_80098330(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80098340` (`0x80098340`).
+/// `untabled forward_member18_vslot2c_80098340` (`0x80098340`).
 unsafe fn n_80098340(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10792,7 +10792,7 @@ unsafe fn n_80098340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_80098340(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot2c_80098340(gprs[3] as usize) as u32
     })
 }
 
@@ -10820,7 +10820,7 @@ unsafe fn n_8009a1c0(
     })
 }
 
-/// `untabled fn_800b2800` (`0x800b2800`).
+/// `untabled forward_member18_vslot14_800b2800` (`0x800b2800`).
 unsafe fn n_800b2800(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10828,11 +10828,11 @@ unsafe fn n_800b2800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2800(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot14_800b2800(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b2810` (`0x800b2810`).
+/// `untabled forward_member18_vslot1c_800b2810` (`0x800b2810`).
 unsafe fn n_800b2810(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10840,11 +10840,11 @@ unsafe fn n_800b2810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2810(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot1c_800b2810(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b2820` (`0x800b2820`).
+/// `untabled forward_member18_vslot20_800b2820` (`0x800b2820`).
 unsafe fn n_800b2820(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10852,11 +10852,11 @@ unsafe fn n_800b2820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2820(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot20_800b2820(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b2830` (`0x800b2830`).
+/// `untabled forward_member18_vslot24_800b2830` (`0x800b2830`).
 unsafe fn n_800b2830(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10864,11 +10864,11 @@ unsafe fn n_800b2830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2830(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot24_800b2830(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b2840` (`0x800b2840`).
+/// `untabled forward_member18_vslot28_800b2840` (`0x800b2840`).
 unsafe fn n_800b2840(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10876,11 +10876,11 @@ unsafe fn n_800b2840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2840(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot28_800b2840(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800b2850` (`0x800b2850`).
+/// `untabled forward_member18_vslot2c_800b2850` (`0x800b2850`).
 unsafe fn n_800b2850(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10888,7 +10888,7 @@ unsafe fn n_800b2850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::fn_800b2850(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80080_800c0::forward_member18_vslot2c_800b2850(gprs[3] as usize) as u32
     })
 }
 
@@ -10904,7 +10904,7 @@ unsafe fn n_800d8020(
     })
 }
 
-/// `untabled fn_800d8540` (`0x800d8540`).
+/// `untabled destroy_object_800d8540` (`0x800d8540`).
 unsafe fn n_800d8540(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10912,11 +10912,11 @@ unsafe fn n_800d8540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d8540(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800d8540(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800dbc00` (`0x800dbc00`).
+/// `untabled destroy_object_800dbc00` (`0x800dbc00`).
 unsafe fn n_800dbc00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10924,11 +10924,11 @@ unsafe fn n_800dbc00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dbc00(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800dbc00(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800dc090` (`0x800dc090`).
+/// `untabled destroy_object_800dc090` (`0x800dc090`).
 unsafe fn n_800dc090(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10936,11 +10936,11 @@ unsafe fn n_800dc090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc090(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800dc090(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800dc190` (`0x800dc190`).
+/// `untabled destroy_object_800dc190` (`0x800dc190`).
 unsafe fn n_800dc190(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10948,7 +10948,7 @@ unsafe fn n_800dc190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc190(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800dc190(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -10964,7 +10964,7 @@ unsafe fn n_800dd000(
     })
 }
 
-/// `untabled fn_800dda70` (`0x800dda70`).
+/// `untabled free_object_800dda70` (`0x800dda70`).
 unsafe fn n_800dda70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10972,11 +10972,11 @@ unsafe fn n_800dda70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dda70(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::free_object_800dda70(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800ddbc0` (`0x800ddbc0`).
+/// `untabled destroy_object_800ddbc0` (`0x800ddbc0`).
 unsafe fn n_800ddbc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10984,11 +10984,11 @@ unsafe fn n_800ddbc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ddbc0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800ddbc0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800e4db0` (`0x800e4db0`).
+/// `untabled forward_to_d_dyl_init_async_800e4db0` (`0x800e4db0`).
 unsafe fn n_800e4db0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -10996,11 +10996,11 @@ unsafe fn n_800e4db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e4db0() as u32
+        nsmbw::subsystems::r800c0_80100::forward_to_d_dyl_init_async_800e4db0() as u32
     })
 }
 
-/// `untabled fn_800e4de0` (`0x800e4de0`).
+/// `untabled is_dyl_async_init_done_800e4de0` (`0x800e4de0`).
 unsafe fn n_800e4de0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11008,11 +11008,11 @@ unsafe fn n_800e4de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e4de0() as u32
+        nsmbw::subsystems::r800c0_80100::is_dyl_async_init_done_800e4de0() as u32
     })
 }
 
-/// `untabled fn_800e4e10` (`0x800e4e10`).
+/// `untabled forward_to_d_base_init_loader_800e4e10` (`0x800e4e10`).
 unsafe fn n_800e4e10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11020,11 +11020,11 @@ unsafe fn n_800e4e10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e4e10() as u32
+        nsmbw::subsystems::r800c0_80100::forward_to_d_base_init_loader_800e4e10() as u32
     })
 }
 
-/// `untabled fn_800e6310` (`0x800e6310`).
+/// `untabled dispatch_message_tag_process_800e6310` (`0x800e6310`).
 unsafe fn n_800e6310(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11032,11 +11032,11 @@ unsafe fn n_800e6310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e6310(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_message_tag_process_800e6310(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_800e68b0` (`0x800e68b0`).
+/// `untabled dispatch_message_tag_calc_rect_800e68b0` (`0x800e68b0`).
 unsafe fn n_800e68b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11044,11 +11044,11 @@ unsafe fn n_800e68b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e68b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_message_tag_calc_rect_800e68b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
-/// `untabled fn_800c1010` (`0x800c1010`).
+/// `untabled destroy_object_800c1010` (`0x800c1010`).
 unsafe fn n_800c1010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11056,7 +11056,7 @@ unsafe fn n_800c1010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c1010(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800c1010(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -11084,7 +11084,7 @@ unsafe fn n_800c88c0(
     })
 }
 
-/// `untabled fn_800cc350` (`0x800cc350`).
+/// `untabled draw_dark_setting_mask_screen_800cc350` (`0x800cc350`).
 unsafe fn n_800cc350(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11092,11 +11092,11 @@ unsafe fn n_800cc350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cc350(gprs[3] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::draw_dark_setting_mask_screen_800cc350(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800cc580` (`0x800cc580`).
+/// `untabled destroy_object_800cc580` (`0x800cc580`).
 unsafe fn n_800cc580(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11104,11 +11104,11 @@ unsafe fn n_800cc580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cc580(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800cc580(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800dc350` (`0x800dc350`).
+/// `untabled destroy_object_800dc350` (`0x800dc350`).
 unsafe fn n_800dc350(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11116,11 +11116,11 @@ unsafe fn n_800dc350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc350(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800dc350(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800ee250` (`0x800ee250`).
+/// `untabled destroy_object_800ee250` (`0x800ee250`).
 unsafe fn n_800ee250(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11128,11 +11128,11 @@ unsafe fn n_800ee250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ee250(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800ee250(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800ee2b0` (`0x800ee2b0`).
+/// `untabled destroy_object_800ee2b0` (`0x800ee2b0`).
 unsafe fn n_800ee2b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11140,11 +11140,11 @@ unsafe fn n_800ee2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ee2b0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800ee2b0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800e9fd0` (`0x800e9fd0`).
+/// `untabled call_member_pointer_at_24_800e9fd0` (`0x800e9fd0`).
 unsafe fn n_800e9fd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11152,11 +11152,11 @@ unsafe fn n_800e9fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e9fd0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::call_member_pointer_at_24_800e9fd0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_800f2620` (`0x800f2620`).
+/// `untabled destroy_object_800f2620` (`0x800f2620`).
 unsafe fn n_800f2620(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11164,11 +11164,11 @@ unsafe fn n_800f2620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f2620(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800f2620(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800f6e30` (`0x800f6e30`).
+/// `untabled destroy_object_800f6e30` (`0x800f6e30`).
 unsafe fn n_800f6e30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11176,11 +11176,11 @@ unsafe fn n_800f6e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f6e30(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800f6e30(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800fe2a0` (`0x800fe2a0`).
+/// `untabled free_object_800fe2a0` (`0x800fe2a0`).
 unsafe fn n_800fe2a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11188,7 +11188,7 @@ unsafe fn n_800fe2a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800fe2a0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::free_object_800fe2a0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -11881,7 +11881,7 @@ unsafe fn n_800dcc90(
     })
 }
 
-/// `untabled fn_800c7520` (`0x800c7520`).
+/// `untabled call_member_pointer_at_24_800c7520` (`0x800c7520`).
 unsafe fn n_800c7520(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11889,11 +11889,11 @@ unsafe fn n_800c7520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7520(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::call_member_pointer_at_24_800c7520(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_800cc5f0` (`0x800cc5f0`).
+/// `untabled destroy_object_800cc5f0` (`0x800cc5f0`).
 unsafe fn n_800cc5f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11901,11 +11901,11 @@ unsafe fn n_800cc5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cc5f0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800cc5f0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800cc6a0` (`0x800cc6a0`).
+/// `untabled destroy_object_800cc6a0` (`0x800cc6a0`).
 unsafe fn n_800cc6a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11913,11 +11913,11 @@ unsafe fn n_800cc6a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cc6a0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800cc6a0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800cc720` (`0x800cc720`).
+/// `untabled destroy_object_800cc720` (`0x800cc720`).
 unsafe fn n_800cc720(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11925,7 +11925,7 @@ unsafe fn n_800cc720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cc720(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800cc720(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -11965,7 +11965,7 @@ unsafe fn n_800ccc40(
     })
 }
 
-/// `untabled fn_800dbc60` (`0x800dbc60`).
+/// `untabled destroy_object_800dbc60` (`0x800dbc60`).
 unsafe fn n_800dbc60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11973,11 +11973,11 @@ unsafe fn n_800dbc60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dbc60(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800dbc60(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800dc2e0` (`0x800dc2e0`).
+/// `untabled destroy_object_800dc2e0` (`0x800dc2e0`).
 unsafe fn n_800dc2e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -11985,7 +11985,7 @@ unsafe fn n_800dc2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc2e0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800dc2e0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -12001,7 +12001,7 @@ unsafe fn n_800dcf90(
     })
 }
 
-/// `untabled fn_800dd190` (`0x800dd190`).
+/// `untabled call_member_pointer_at_24_800dd190` (`0x800dd190`).
 unsafe fn n_800dd190(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12009,7 +12009,7 @@ unsafe fn n_800dd190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd190(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::call_member_pointer_at_24_800dd190(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -12049,7 +12049,7 @@ unsafe fn n_800de380(
     })
 }
 
-/// `untabled fn_800de480` (`0x800de480`).
+/// `untabled call_interface_slot_24_800de480` (`0x800de480`).
 unsafe fn n_800de480(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12057,7 +12057,7 @@ unsafe fn n_800de480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de480(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::call_interface_slot_24_800de480(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -12086,7 +12086,7 @@ unsafe fn n_800e3550(
     })
 }
 
-/// `untabled fn_800e3600` (`0x800e3600`).
+/// `untabled free_object_800e3600` (`0x800e3600`).
 unsafe fn n_800e3600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12094,7 +12094,7 @@ unsafe fn n_800e3600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e3600(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::free_object_800e3600(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -12110,7 +12110,7 @@ unsafe fn n_800ea5a0(
     })
 }
 
-/// `untabled fn_800f3500` (`0x800f3500`).
+/// `untabled destroy_object_800f3500` (`0x800f3500`).
 unsafe fn n_800f3500(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12118,7 +12118,7 @@ unsafe fn n_800f3500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f3500(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800f3500(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -12135,7 +12135,7 @@ unsafe fn n_800db4a0(
     })
 }
 
-/// `untabled fn_800dece0` (`0x800dece0`).
+/// `untabled set_tag_text_or_append_value_800dece0` (`0x800dece0`).
 unsafe fn n_800dece0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12143,12 +12143,12 @@ unsafe fn n_800dece0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dece0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r800c0_80100::set_tag_text_or_append_value_800dece0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_800e2410` (`0x800e2410`).
+/// `untabled create_small_score_and_tally_800e2410` (`0x800e2410`).
 unsafe fn n_800e2410(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12156,7 +12156,7 @@ unsafe fn n_800e2410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e2410(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::create_small_score_and_tally_800e2410(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -12173,7 +12173,7 @@ unsafe fn n_800e3710(
     })
 }
 
-/// `untabled fn_800e78e0` (`0x800e78e0`).
+/// `untabled get_node_pos_by_name_800e78e0` (`0x800e78e0`).
 unsafe fn n_800e78e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12181,12 +12181,12 @@ unsafe fn n_800e78e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e78e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::get_node_pos_by_name_800e78e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
 
-/// `untabled fn_800e7970` (`0x800e7970`).
+/// `untabled set_model_chr_anim_and_rate_800e7970` (`0x800e7970`).
 unsafe fn n_800e7970(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12194,12 +12194,12 @@ unsafe fn n_800e7970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e7970(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::subsystems::r800c0_80100::set_model_chr_anim_and_rate_800e7970(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800e8d30` (`0x800e8d30`).
+/// `untabled update_node_list_if_heap_changed_800e8d30` (`0x800e8d30`).
 unsafe fn n_800e8d30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12207,7 +12207,7 @@ unsafe fn n_800e8d30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e8d30(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_node_list_if_heap_changed_800e8d30(gprs[3] as u32);
         0
     })
 }
@@ -12316,7 +12316,7 @@ unsafe fn n_800eb5bc(
     })
 }
 
-/// `untabled fn_800c5080` (`0x800c5080`).
+/// `untabled step_line_circle_lower_right_upper_left_800c5080` (`0x800c5080`).
 unsafe fn n_800c5080(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12324,12 +12324,12 @@ unsafe fn n_800c5080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c5080(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::step_line_circle_lower_right_upper_left_800c5080(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800c52e0` (`0x800c52e0`).
+/// `untabled step_line_circle_shifted_lower_right_upper_left_800c52e0` (`0x800c52e0`).
 unsafe fn n_800c52e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12337,12 +12337,12 @@ unsafe fn n_800c52e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c52e0(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::step_line_circle_shifted_lower_right_upper_left_800c52e0(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800c5410` (`0x800c5410`).
+/// `untabled step_line_circle_lower_left_upper_right_800c5410` (`0x800c5410`).
 unsafe fn n_800c5410(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12350,12 +12350,12 @@ unsafe fn n_800c5410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c5410(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::step_line_circle_lower_left_upper_right_800c5410(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800c8cc0` (`0x800c8cc0`).
+/// `untabled request_layout_archive_by_name_800c8cc0` (`0x800c8cc0`).
 unsafe fn n_800c8cc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12363,11 +12363,11 @@ unsafe fn n_800c8cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c8cc0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::request_layout_archive_by_name_800c8cc0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled push_matrix_to_fifo_800cae70` (`0x800cae70`).
+/// `untabled draw_quad_800cae70` (`0x800cae70`).
 unsafe fn n_800cae70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12375,12 +12375,12 @@ unsafe fn n_800cae70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::push_matrix_to_fifo_800cae70(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r800c0_80100::draw_quad_800cae70(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800cb810` (`0x800cb810`).
+/// `untabled draw_child_alpha_only_800cb810` (`0x800cb810`).
 unsafe fn n_800cb810(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12388,7 +12388,7 @@ unsafe fn n_800cb810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cb810(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::draw_child_alpha_only_800cb810(gprs[3] as u32);
         0
     })
 }
@@ -12419,7 +12419,7 @@ unsafe fn n_800d0030(
     })
 }
 
-/// `untabled fn_800d0100` (`0x800d0100`).
+/// `untabled apply_selected_destination_as_next_scene_800d0100` (`0x800d0100`).
 unsafe fn n_800d0100(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12427,7 +12427,7 @@ unsafe fn n_800d0100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d0100(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::apply_selected_destination_as_next_scene_800d0100(gprs[3] as u32);
         0
     })
 }
@@ -12445,7 +12445,7 @@ unsafe fn n_800d03a0(
     })
 }
 
-/// `untabled fn_800d0a70` (`0x800d0a70`).
+/// `untabled dispatch_indexed_member_pointer_unless_warning_800d0a70` (`0x800d0a70`).
 unsafe fn n_800d0a70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12453,12 +12453,12 @@ unsafe fn n_800d0a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d0a70(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::dispatch_indexed_member_pointer_unless_warning_800d0a70(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800d8960` (`0x800d8960`).
+/// `untabled start_quake_and_rumble_preset_800d8960` (`0x800d8960`).
 unsafe fn n_800d8960(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12466,12 +12466,12 @@ unsafe fn n_800d8960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d8960(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::start_quake_and_rumble_preset_800d8960(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
 
-/// `untabled fn_800c0010` (`0x800c0010`).
+/// `untabled create_animated_lift_model_800c0010` (`0x800c0010`).
 unsafe fn n_800c0010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12479,12 +12479,12 @@ unsafe fn n_800c0010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c0010(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
+        nsmbw::subsystems::r800c0_80100::create_animated_lift_model_800c0010(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800c06c0` (`0x800c06c0`).
+/// `untabled create_model_heap_and_update_scale_800c06c0` (`0x800c06c0`).
 unsafe fn n_800c06c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12492,7 +12492,7 @@ unsafe fn n_800c06c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c06c0(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::create_model_heap_and_update_scale_800c06c0(gprs[3] as u32);
         0
     })
 }
@@ -12510,7 +12510,7 @@ unsafe fn n_800f8130(
     })
 }
 
-/// `untabled fn_800f8680` (`0x800f8680`).
+/// `untabled finish_demo_jump_with_effect_and_sound_800f8680` (`0x800f8680`).
 unsafe fn n_800f8680(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12518,7 +12518,7 @@ unsafe fn n_800f8680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f8680(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::finish_demo_jump_with_effect_and_sound_800f8680(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -12534,7 +12534,7 @@ unsafe fn n_800f9080(
     })
 }
 
-/// `untabled fn_800f9d30` (`0x800f9d30`).
+/// `untabled offset_point_by_scaled_screen_size_800f9d30` (`0x800f9d30`).
 unsafe fn n_800f9d30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12542,12 +12542,12 @@ unsafe fn n_800f9d30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f9d30(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::offset_point_by_scaled_screen_size_800f9d30(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled split_weights_800f9fc0` (`0x800f9fc0`).
+/// `untabled compute_screen_bounds_800f9fc0` (`0x800f9fc0`).
 unsafe fn n_800f9fc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12555,7 +12555,7 @@ unsafe fn n_800f9fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::split_weights_800f9fc0(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::compute_screen_bounds_800f9fc0(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -12584,7 +12584,7 @@ unsafe fn n_800fd630(
     })
 }
 
-/// `untabled fn_800fdd60` (`0x800fdd60`).
+/// `untabled advance_timed_anim_state_machine_800fdd60` (`0x800fdd60`).
 unsafe fn n_800fdd60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12592,7 +12592,7 @@ unsafe fn n_800fdd60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800fdd60(gprs[3] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::advance_timed_anim_state_machine_800fdd60(gprs[3] as u32) as u32
     })
 }
 
@@ -12646,7 +12646,7 @@ unsafe fn n_800fe1c0(
     })
 }
 
-/// `untabled fn_800ede10` (`0x800ede10`).
+/// `untabled call_vslot14_on_members_if_in_view_800ede10` (`0x800ede10`).
 unsafe fn n_800ede10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12654,12 +12654,12 @@ unsafe fn n_800ede10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ede10(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::call_vslot14_on_members_if_in_view_800ede10(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800ef370` (`0x800ef370`).
+/// `untabled start_wm_model_anim_sounds_and_effect_800ef370` (`0x800ef370`).
 unsafe fn n_800ef370(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12667,7 +12667,7 @@ unsafe fn n_800ef370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ef370(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::start_wm_model_anim_sounds_and_effect_800ef370(gprs[3] as u32);
         0
     })
 }
@@ -12698,7 +12698,7 @@ unsafe fn n_800f0380(
     })
 }
 
-/// `untabled update_sliders_by_name_800f0440` (`0x800f0440`).
+/// `untabled set_anim_frames_by_name_800f0440` (`0x800f0440`).
 unsafe fn n_800f0440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12706,7 +12706,7 @@ unsafe fn n_800f0440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::update_sliders_by_name_800f0440(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r800c0_80100::set_anim_frames_by_name_800f0440(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -12749,7 +12749,7 @@ unsafe fn n_800f2d40(
     })
 }
 
-/// `untabled find_record_index_800f31e0` (`0x800f31e0`).
+/// `untabled find_course_no_800f31e0` (`0x800f31e0`).
 unsafe fn n_800f31e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12757,11 +12757,11 @@ unsafe fn n_800f31e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::find_record_index_800f31e0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::find_course_no_800f31e0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_800f3270` (`0x800f3270`).
+/// `untabled find_point_by_name_and_get_link_800f3270` (`0x800f3270`).
 unsafe fn n_800f3270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12769,7 +12769,7 @@ unsafe fn n_800f3270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f3270(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::find_point_by_name_and_get_link_800f3270(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -12810,7 +12810,7 @@ unsafe fn n_800f6410(
     })
 }
 
-/// `untabled fn_800f6710` (`0x800f6710`).
+/// `untabled create_smdl_with_callback_800f6710` (`0x800f6710`).
 unsafe fn n_800f6710(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12818,12 +12818,12 @@ unsafe fn n_800f6710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f6710(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::create_smdl_with_callback_800f6710(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
 
-/// `untabled fn_800f69f0` (`0x800f69f0`).
+/// `untabled init_demo_jump_facing_direction_800f69f0` (`0x800f69f0`).
 unsafe fn n_800f69f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12831,12 +12831,12 @@ unsafe fn n_800f69f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f69f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, gprs[7] as u32);
+        nsmbw::subsystems::r800c0_80100::init_demo_jump_facing_direction_800f69f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, gprs[7] as u32);
         0
     })
 }
 
-/// `untabled fn_800c0f10` (`0x800c0f10`).
+/// `untabled destroy_object_800c0f10` (`0x800c0f10`).
 unsafe fn n_800c0f10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12844,11 +12844,11 @@ unsafe fn n_800c0f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c0f10(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r800c0_80100::destroy_object_800c0f10(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_800d0fe0` (`0x800d0fe0`).
+/// `untabled update_player_mode_choice_input_800d0fe0` (`0x800d0fe0`).
 unsafe fn n_800d0fe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12856,12 +12856,12 @@ unsafe fn n_800d0fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d0fe0(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_player_mode_choice_input_800d0fe0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800d1100` (`0x800d1100`).
+/// `untabled start_next_scene_by_context_state_800d1100` (`0x800d1100`).
 unsafe fn n_800d1100(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12869,7 +12869,7 @@ unsafe fn n_800d1100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d1100(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::start_next_scene_by_context_state_800d1100(gprs[3] as u32);
         0
     })
 }
@@ -12925,7 +12925,7 @@ unsafe fn n_800e3930(
     })
 }
 
-/// `untabled fn_800ee4d0` (`0x800ee4d0`).
+/// `untabled init_wm_map_model_800ee4d0` (`0x800ee4d0`).
 unsafe fn n_800ee4d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12933,11 +12933,11 @@ unsafe fn n_800ee4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ee4d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::init_wm_map_model_800ee4d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_800ef430` (`0x800ef430`).
+/// `untabled play_anim_frame_sounds_until_stop_800ef430` (`0x800ef430`).
 unsafe fn n_800ef430(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12945,11 +12945,11 @@ unsafe fn n_800ef430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ef430(gprs[3] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::play_anim_frame_sounds_until_stop_800ef430(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800d7880` (`0x800d7880`).
+/// `untabled select_go_and_come_move_handler_800d7880` (`0x800d7880`).
 unsafe fn n_800d7880(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12957,12 +12957,12 @@ unsafe fn n_800d7880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d7880(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::select_go_and_come_move_handler_800d7880(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800fcbb0` (`0x800fcbb0`).
+/// `untabled step_toad_help_course_select_800fcbb0` (`0x800fcbb0`).
 unsafe fn n_800fcbb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12970,11 +12970,11 @@ unsafe fn n_800fcbb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800fcbb0() as u32
+        nsmbw::subsystems::r800c0_80100::step_toad_help_course_select_800fcbb0() as u32
     })
 }
 
-/// `untabled fn_800f2530` (`0x800f2530`).
+/// `untabled draw_model_shadow_volume_800f2530` (`0x800f2530`).
 unsafe fn n_800f2530(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12982,12 +12982,12 @@ unsafe fn n_800f2530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f2530(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::draw_model_shadow_volume_800f2530(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800f7b40` (`0x800f7b40`).
+/// `untabled step_map_enemy_wait_countdown_800f7b40` (`0x800f7b40`).
 unsafe fn n_800f7b40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -12995,12 +12995,12 @@ unsafe fn n_800f7b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f7b40(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::step_map_enemy_wait_countdown_800f7b40(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800ff230` (`0x800ff230`).
+/// `untabled adjust_yoshi_anm_node_translate_800ff230` (`0x800ff230`).
 unsafe fn n_800ff230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13008,12 +13008,12 @@ unsafe fn n_800ff230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ff230(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::adjust_yoshi_anm_node_translate_800ff230(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
 
-/// `untabled fn_800d1f80` (`0x800d1f80`).
+/// `untabled advance_clamped_offset_forward_800d1f80` (`0x800d1f80`).
 unsafe fn n_800d1f80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13021,11 +13021,11 @@ unsafe fn n_800d1f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d1f80(gprs[3] as u32, fprs[1][0] as f32) as u32
+        nsmbw::subsystems::r800c0_80100::advance_clamped_offset_forward_800d1f80(gprs[3] as u32, fprs[1][0] as f32) as u32
     })
 }
 
-/// `untabled fn_800d2060` (`0x800d2060`).
+/// `untabled retreat_clamped_offset_and_scan_segments_800d2060` (`0x800d2060`).
 unsafe fn n_800d2060(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13033,11 +13033,11 @@ unsafe fn n_800d2060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d2060(gprs[3] as u32, fprs[1][0] as f32) as u32
+        nsmbw::subsystems::r800c0_80100::retreat_clamped_offset_and_scan_segments_800d2060(gprs[3] as u32, fprs[1][0] as f32) as u32
     })
 }
 
-/// `untabled fn_800d4ef0` (`0x800d4ef0`).
+/// `untabled rotate_named_node_matrix_800d4ef0` (`0x800d4ef0`).
 unsafe fn n_800d4ef0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13045,12 +13045,12 @@ unsafe fn n_800d4ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d4ef0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::rotate_named_node_matrix_800d4ef0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
 
-/// `untabled fn_800d5070` (`0x800d5070`).
+/// `untabled rotate_and_scale_node_world_mtx_800d5070` (`0x800d5070`).
 unsafe fn n_800d5070(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13058,12 +13058,12 @@ unsafe fn n_800d5070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d5070(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r800c0_80100::rotate_and_scale_node_world_mtx_800d5070(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_800d75a0` (`0x800d75a0`).
+/// `untabled advance_linear_segment_800d75a0` (`0x800d75a0`).
 unsafe fn n_800d75a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13071,11 +13071,11 @@ unsafe fn n_800d75a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d75a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::advance_linear_segment_800d75a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_800d7650` (`0x800d7650`).
+/// `untabled advance_quadratic_segment_800d7650` (`0x800d7650`).
 unsafe fn n_800d7650(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13083,11 +13083,11 @@ unsafe fn n_800d7650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d7650(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::advance_quadratic_segment_800d7650(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_800d9420` (`0x800d9420`).
+/// `untabled update_rail_follower_velocity_800d9420` (`0x800d9420`).
 unsafe fn n_800d9420(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13095,12 +13095,12 @@ unsafe fn n_800d9420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d9420(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_rail_follower_velocity_800d9420(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800db2f0` (`0x800db2f0`).
+/// `untabled update_rotated_segment_endpoints_800db2f0` (`0x800db2f0`).
 unsafe fn n_800db2f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13108,7 +13108,7 @@ unsafe fn n_800db2f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800db2f0(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_rotated_segment_endpoints_800db2f0(gprs[3] as u32);
         0
     })
 }
@@ -13204,7 +13204,7 @@ unsafe fn n_800d5bc0(
     })
 }
 
-/// `untabled fn_800e4010` (`0x800e4010`).
+/// `untabled tick_switch_flag_timers_800e4010` (`0x800e4010`).
 unsafe fn n_800e4010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13212,12 +13212,12 @@ unsafe fn n_800e4010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e4010(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::tick_switch_flag_timers_800e4010(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800e41c0` (`0x800e41c0`).
+/// `untabled set_timed_switch_flag_800e41c0` (`0x800e41c0`).
 unsafe fn n_800e41c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13225,12 +13225,12 @@ unsafe fn n_800e41c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e41c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
+        nsmbw::subsystems::r800c0_80100::set_timed_switch_flag_800e41c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
         0
     })
 }
 
-/// `untabled fn_800d9130` (`0x800d9130`).
+/// `untabled init_rail_follower_800d9130` (`0x800d9130`).
 unsafe fn n_800d9130(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13238,11 +13238,11 @@ unsafe fn n_800d9130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d9130(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::init_rail_follower_800d9130(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
-/// `untabled fn_800d1260` (`0x800d1260`).
+/// `untabled check_pause_menu_request_800d1260` (`0x800d1260`).
 unsafe fn n_800d1260(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13250,12 +13250,12 @@ unsafe fn n_800d1260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d1260(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::check_pause_menu_request_800d1260(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800eee90` (`0x800eee90`).
+/// `untabled create_map_model_anims_800eee90` (`0x800eee90`).
 unsafe fn n_800eee90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13263,12 +13263,12 @@ unsafe fn n_800eee90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800eee90(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r800c0_80100::create_map_model_anims_800eee90(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800efc70` (`0x800efc70`).
+/// `untabled play_map_model_anims_800efc70` (`0x800efc70`).
 unsafe fn n_800efc70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13276,12 +13276,12 @@ unsafe fn n_800efc70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800efc70(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::play_map_model_anims_800efc70(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800f01b0` (`0x800f01b0`).
+/// `untabled play_route_anims_and_check_done_800f01b0` (`0x800f01b0`).
 unsafe fn n_800f01b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13289,7 +13289,7 @@ unsafe fn n_800f01b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f01b0(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32) as u32
+        nsmbw::subsystems::r800c0_80100::play_route_anims_and_check_done_800f01b0(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32) as u32
     })
 }
 
@@ -13306,7 +13306,7 @@ unsafe fn n_800f54d0(
     })
 }
 
-/// `untabled fn_800f6130` (`0x800f6130`).
+/// `untabled init_demo_jump_arc_from_speed_800f6130` (`0x800f6130`).
 unsafe fn n_800f6130(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13314,12 +13314,12 @@ unsafe fn n_800f6130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f6130(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::subsystems::r800c0_80100::init_demo_jump_arc_from_speed_800f6130(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800f6220` (`0x800f6220`).
+/// `untabled init_demo_jump_arc_to_target_800f6220` (`0x800f6220`).
 unsafe fn n_800f6220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13327,7 +13327,7 @@ unsafe fn n_800f6220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f6220(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::subsystems::r800c0_80100::init_demo_jump_arc_to_target_800f6220(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -13344,7 +13344,7 @@ unsafe fn n_800f65c0(
     })
 }
 
-/// `untabled fn_800f7ca0` (`0x800f7ca0`).
+/// `untabled setup_map_enemy_move_to_next_point_800f7ca0` (`0x800f7ca0`).
 unsafe fn n_800f7ca0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13352,12 +13352,12 @@ unsafe fn n_800f7ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f7ca0(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::setup_map_enemy_move_to_next_point_800f7ca0(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_800f8820` (`0x800f8820`).
+/// `untabled update_demo_actor_model_and_shadow_800f8820` (`0x800f8820`).
 unsafe fn n_800f8820(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13365,7 +13365,7 @@ unsafe fn n_800f8820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f8820(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
+        nsmbw::subsystems::r800c0_80100::update_demo_actor_model_and_shadow_800f8820(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
         0
     })
 }
@@ -13447,7 +13447,7 @@ unsafe fn n_800fa620(
     })
 }
 
-/// `untabled fn_800c1580` (`0x800c1580`).
+/// `untabled change_line_state_by_left_unit_800c1580` (`0x800c1580`).
 unsafe fn n_800c1580(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13455,7 +13455,7 @@ unsafe fn n_800c1580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c1580(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::change_line_state_by_left_unit_800c1580(gprs[3] as u32);
         0
     })
 }
@@ -13486,7 +13486,7 @@ unsafe fn n_800db9d0(
     })
 }
 
-/// `untabled fn_800db800` (`0x800db800`).
+/// `untabled update_arc_segment_endpoints_800db800` (`0x800db800`).
 unsafe fn n_800db800(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13494,7 +13494,7 @@ unsafe fn n_800db800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800db800(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_arc_segment_endpoints_800db800(gprs[3] as u32);
         0
     })
 }
@@ -13512,7 +13512,7 @@ unsafe fn n_800e98f0(
     })
 }
 
-/// `untabled fn_800c12f0` (`0x800c12f0`).
+/// `untabled find_line_y_at_x_800c12f0` (`0x800c12f0`).
 unsafe fn n_800c12f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13520,12 +13520,12 @@ unsafe fn n_800c12f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r800c0_80100::fn_800c12f0(gprs[3] as u32, fprs[1][0] as f32, fprs[2][0] as f32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r800c0_80100::find_line_y_at_x_800c12f0(gprs[3] as u32, fprs[1][0] as f32, fprs[2][0] as f32) as f64);
         0
     })
 }
 
-/// `untabled fn_800cb230` (`0x800cb230`).
+/// `untabled update_spline_ring_points_800cb230` (`0x800cb230`).
 unsafe fn n_800cb230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13533,12 +13533,12 @@ unsafe fn n_800cb230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cb230(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_spline_ring_points_800cb230(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800fa350` (`0x800fa350`).
+/// `untabled calc_map_point_route_open_status_800fa350` (`0x800fa350`).
 unsafe fn n_800fa350(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13546,11 +13546,11 @@ unsafe fn n_800fa350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800fa350(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::calc_map_point_route_open_status_800fa350(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_800ff320` (`0x800ff320`).
+/// `untabled adjust_yoshi_joint_matrix_800ff320` (`0x800ff320`).
 unsafe fn n_800ff320(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13558,7 +13558,7 @@ unsafe fn n_800ff320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ff320(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r800c0_80100::adjust_yoshi_joint_matrix_800ff320(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -13575,7 +13575,7 @@ unsafe fn n_800cceb0(
     })
 }
 
-/// `untabled fn_800d16f0` (`0x800d16f0`).
+/// `untabled link_sensor_to_rotated_line_800d16f0` (`0x800d16f0`).
 unsafe fn n_800d16f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13583,11 +13583,11 @@ unsafe fn n_800d16f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d16f0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::link_sensor_to_rotated_line_800d16f0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_800e4b60` (`0x800e4b60`).
+/// `untabled initialize_egg_system_800e4b60` (`0x800e4b60`).
 unsafe fn n_800e4b60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13595,12 +13595,12 @@ unsafe fn n_800e4b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e4b60(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::initialize_egg_system_800e4b60(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800e9540` (`0x800e9540`).
+/// `untabled update_chain_chomp_chain_800e9540` (`0x800e9540`).
 unsafe fn n_800e9540(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13608,12 +13608,12 @@ unsafe fn n_800e9540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e9540(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::update_chain_chomp_chain_800e9540(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800e9a80` (`0x800e9a80`).
+/// `untabled normalize_chain_segments_800e9a80` (`0x800e9a80`).
 unsafe fn n_800e9a80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13621,12 +13621,12 @@ unsafe fn n_800e9a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e9a80(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::normalize_chain_segments_800e9a80(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800eab20` (`0x800eab20`).
+/// `untabled update_water_draw_models_800eab20` (`0x800eab20`).
 unsafe fn n_800eab20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13634,12 +13634,12 @@ unsafe fn n_800eab20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800eab20(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r800c0_80100::update_water_draw_models_800eab20(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_800c3170` (`0x800c3170`).
+/// `untabled check_surrounding_line_units_800c3170` (`0x800c3170`).
 unsafe fn n_800c3170(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13647,12 +13647,12 @@ unsafe fn n_800c3170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c3170(gprs[3] as u32);
+        nsmbw::subsystems::r800c0_80100::check_surrounding_line_units_800c3170(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_800ebbe0` (`0x800ebbe0`).
+/// `untabled create_wave_surface_draw_800ebbe0` (`0x800ebbe0`).
 unsafe fn n_800ebbe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13660,7 +13660,7 @@ unsafe fn n_800ebbe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800ebbe0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::create_wave_surface_draw_800ebbe0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -13729,7 +13729,7 @@ unsafe fn n_800c1530(
     })
 }
 
-/// `untabled fn_800cb7e0` (`0x800cb7e0`).
+/// `untabled forward_to_800cb810_800cb7e0` (`0x800cb7e0`).
 unsafe fn n_800cb7e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13737,11 +13737,11 @@ unsafe fn n_800cb7e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cb7e0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r800c0_80100::forward_to_800cb810_800cb7e0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_800d0010` (`0x800d0010`).
+/// `untabled forward_manager_mode_800d0010` (`0x800d0010`).
 unsafe fn n_800d0010(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13749,7 +13749,7 @@ unsafe fn n_800d0010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800d0010(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r800c0_80100::forward_manager_mode_800d0010(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -13805,7 +13805,7 @@ unsafe fn n_800cfb9c(
     })
 }
 
-/// `untabled fn_800c1210` (`0x800c1210`).
+/// `untabled dispatch_member_vslot18_800c1210` (`0x800c1210`).
 unsafe fn n_800c1210(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13813,7 +13813,7 @@ unsafe fn n_800c1210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c1210(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot18_800c1210(gprs[3] as usize) as u32
     })
 }
 
@@ -13829,7 +13829,7 @@ unsafe fn n_800c7290(
     })
 }
 
-/// `untabled fn_800c7310` (`0x800c7310`).
+/// `untabled dispatch_member_vslot2c_800c7310` (`0x800c7310`).
 unsafe fn n_800c7310(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13837,11 +13837,11 @@ unsafe fn n_800c7310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7310(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot2c_800c7310(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7400` (`0x800c7400`).
+/// `untabled dispatch_member_vslot1c_800c7400` (`0x800c7400`).
 unsafe fn n_800c7400(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13849,11 +13849,11 @@ unsafe fn n_800c7400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7400(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot1c_800c7400(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7420` (`0x800c7420`).
+/// `untabled store_member_dispatch_vslot18_800c7420` (`0x800c7420`).
 unsafe fn n_800c7420(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13861,11 +13861,11 @@ unsafe fn n_800c7420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7420(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::store_member_dispatch_vslot18_800c7420(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7440` (`0x800c7440`).
+/// `untabled dispatch_member_vslot20_800c7440` (`0x800c7440`).
 unsafe fn n_800c7440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13873,11 +13873,11 @@ unsafe fn n_800c7440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7440(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot20_800c7440(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7460` (`0x800c7460`).
+/// `untabled dispatch_member_vslot24_800c7460` (`0x800c7460`).
 unsafe fn n_800c7460(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13885,11 +13885,11 @@ unsafe fn n_800c7460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7460(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot24_800c7460(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7480` (`0x800c7480`).
+/// `untabled dispatch_member4_vslot28_800c7480` (`0x800c7480`).
 unsafe fn n_800c7480(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13897,7 +13897,7 @@ unsafe fn n_800c7480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7480(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member4_vslot28_800c7480(gprs[3] as usize) as u32
     })
 }
 
@@ -13927,7 +13927,7 @@ unsafe fn n_800cfb90(
     })
 }
 
-/// `untabled fn_800dc560` (`0x800dc560`).
+/// `untabled dispatch_member18_vslot28_800dc560` (`0x800dc560`).
 unsafe fn n_800dc560(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13935,11 +13935,11 @@ unsafe fn n_800dc560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc560(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot28_800dc560(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dc810` (`0x800dc810`).
+/// `untabled dispatch_member18_vslot18_800dc810` (`0x800dc810`).
 unsafe fn n_800dc810(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13947,11 +13947,11 @@ unsafe fn n_800dc810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc810(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot18_800dc810(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcb40` (`0x800dcb40`).
+/// `untabled dispatch_member18_vslot18_800dcb40` (`0x800dcb40`).
 unsafe fn n_800dcb40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13959,11 +13959,11 @@ unsafe fn n_800dcb40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcb40(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot18_800dcb40(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd130` (`0x800dd130`).
+/// `untabled dispatch_member18_vslot1c_800dd130` (`0x800dd130`).
 unsafe fn n_800dd130(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13971,11 +13971,11 @@ unsafe fn n_800dd130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd130(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot1c_800dd130(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de350` (`0x800de350`).
+/// `untabled dispatch_member18_vslot0c_800de350` (`0x800de350`).
 unsafe fn n_800de350(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13983,11 +13983,11 @@ unsafe fn n_800de350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de350(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot0c_800de350(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de450` (`0x800de450`).
+/// `untabled dispatch_member18_vslot1c_800de450` (`0x800de450`).
 unsafe fn n_800de450(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -13995,11 +13995,11 @@ unsafe fn n_800de450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de450(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot1c_800de450(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800e4b50` (`0x800e4b50`).
+/// `untabled forward_inner_to_801ea940_800e4b50` (`0x800e4b50`).
 unsafe fn n_800e4b50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14007,7 +14007,7 @@ unsafe fn n_800e4b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800e4b50(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::forward_inner_to_801ea940_800e4b50(gprs[3] as usize) as u32
     })
 }
 
@@ -14119,7 +14119,7 @@ unsafe fn n_800c71f0(
     })
 }
 
-/// `untabled fn_800c73a0` (`0x800c73a0`).
+/// `untabled call_object_vslot28_with_arg_800c73a0` (`0x800c73a0`).
 unsafe fn n_800c73a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14127,11 +14127,11 @@ unsafe fn n_800c73a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c73a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot28_with_arg_800c73a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c73c0` (`0x800c73c0`).
+/// `untabled call_object_vslot2c_with_arg_800c73c0` (`0x800c73c0`).
 unsafe fn n_800c73c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14139,11 +14139,11 @@ unsafe fn n_800c73c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c73c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot2c_with_arg_800c73c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c73e0` (`0x800c73e0`).
+/// `untabled call_object_vslot30_with_arg_800c73e0` (`0x800c73e0`).
 unsafe fn n_800c73e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14151,11 +14151,11 @@ unsafe fn n_800c73e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c73e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot30_with_arg_800c73e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800cb050` (`0x800cb050`).
+/// `untabled dispatch_quad_draw_by_flag_800cb050` (`0x800cb050`).
 unsafe fn n_800cb050(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14163,7 +14163,7 @@ unsafe fn n_800cb050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800cb050(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_quad_draw_by_flag_800cb050(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
     })
 }
 
@@ -14405,7 +14405,7 @@ unsafe fn n_800dcdb0(
     })
 }
 
-/// `untabled fn_800dcff0` (`0x800dcff0`).
+/// `untabled clear_word_800dcff0` (`0x800dcff0`).
 unsafe fn n_800dcff0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14413,12 +14413,12 @@ unsafe fn n_800dcff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcff0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r800c0_80100::clear_word_800dcff0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800dd060` (`0x800dd060`).
+/// `untabled clear_word_800dd060` (`0x800dd060`).
 unsafe fn n_800dd060(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14426,12 +14426,12 @@ unsafe fn n_800dd060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd060(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r800c0_80100::clear_word_800dd060(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800dd070` (`0x800dd070`).
+/// `untabled call_object_vslot28_with_arg_800dd070` (`0x800dd070`).
 unsafe fn n_800dd070(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14439,11 +14439,11 @@ unsafe fn n_800dd070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd070(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot28_with_arg_800dd070(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd090` (`0x800dd090`).
+/// `untabled call_object_vslot2c_with_arg_800dd090` (`0x800dd090`).
 unsafe fn n_800dd090(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14451,11 +14451,11 @@ unsafe fn n_800dd090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd090(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot2c_with_arg_800dd090(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd0b0` (`0x800dd0b0`).
+/// `untabled call_object_vslot30_with_arg_800dd0b0` (`0x800dd0b0`).
 unsafe fn n_800dd0b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14463,11 +14463,11 @@ unsafe fn n_800dd0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd0b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot30_with_arg_800dd0b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd0d0` (`0x800dd0d0`).
+/// `untabled call_object_vslot28_with_arg_800dd0d0` (`0x800dd0d0`).
 unsafe fn n_800dd0d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14475,11 +14475,11 @@ unsafe fn n_800dd0d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd0d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot28_with_arg_800dd0d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd0f0` (`0x800dd0f0`).
+/// `untabled call_object_vslot2c_with_arg_800dd0f0` (`0x800dd0f0`).
 unsafe fn n_800dd0f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14487,11 +14487,11 @@ unsafe fn n_800dd0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd0f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot2c_with_arg_800dd0f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd110` (`0x800dd110`).
+/// `untabled call_object_vslot30_with_arg_800dd110` (`0x800dd110`).
 unsafe fn n_800dd110(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14499,7 +14499,7 @@ unsafe fn n_800dd110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd110(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot30_with_arg_800dd110(gprs[3] as usize) as u32
     })
 }
 
@@ -14555,7 +14555,7 @@ unsafe fn n_800de210(
     })
 }
 
-/// `untabled fn_800de3f0` (`0x800de3f0`).
+/// `untabled call_object_vslot28_with_arg_800de3f0` (`0x800de3f0`).
 unsafe fn n_800de3f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14563,11 +14563,11 @@ unsafe fn n_800de3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de3f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot28_with_arg_800de3f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de410` (`0x800de410`).
+/// `untabled call_object_vslot2c_with_arg_800de410` (`0x800de410`).
 unsafe fn n_800de410(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14575,11 +14575,11 @@ unsafe fn n_800de410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de410(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot2c_with_arg_800de410(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de430` (`0x800de430`).
+/// `untabled call_object_vslot30_with_arg_800de430` (`0x800de430`).
 unsafe fn n_800de430(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14587,7 +14587,7 @@ unsafe fn n_800de430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de430(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::call_object_vslot30_with_arg_800de430(gprs[3] as usize) as u32
     })
 }
 
@@ -14759,7 +14759,7 @@ unsafe fn n_800f6e20(
     })
 }
 
-/// `untabled fn_800c1290` (`0x800c1290`).
+/// `untabled dispatch_member_vslot10_800c1290` (`0x800c1290`).
 unsafe fn n_800c1290(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14767,11 +14767,11 @@ unsafe fn n_800c1290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c1290(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot10_800c1290(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c14f0` (`0x800c14f0`).
+/// `untabled dispatch_member_vslot28_800c14f0` (`0x800c14f0`).
 unsafe fn n_800c14f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14779,11 +14779,11 @@ unsafe fn n_800c14f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c14f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot28_800c14f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7200` (`0x800c7200`).
+/// `untabled dispatch_member_vslot0c_800c7200` (`0x800c7200`).
 unsafe fn n_800c7200(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14791,11 +14791,11 @@ unsafe fn n_800c7200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7200(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member_vslot0c_800c7200(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7390` (`0x800c7390`).
+/// `untabled clear_word_800c7390` (`0x800c7390`).
 unsafe fn n_800c7390(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14803,12 +14803,12 @@ unsafe fn n_800c7390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7390(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r800c0_80100::clear_word_800c7390(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800c7490` (`0x800c7490`).
+/// `untabled dispatch_member18_vslot0c_800c7490` (`0x800c7490`).
 unsafe fn n_800c7490(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14816,11 +14816,11 @@ unsafe fn n_800c7490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7490(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot0c_800c7490(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c74a0` (`0x800c74a0`).
+/// `untabled dispatch_member18_vslot10_800c74a0` (`0x800c74a0`).
 unsafe fn n_800c74a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14828,11 +14828,11 @@ unsafe fn n_800c74a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c74a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot10_800c74a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c74b0` (`0x800c74b0`).
+/// `untabled dispatch_member18_vslot14_800c74b0` (`0x800c74b0`).
 unsafe fn n_800c74b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14840,7 +14840,7 @@ unsafe fn n_800c74b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c74b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot14_800c74b0(gprs[3] as usize) as u32
     })
 }
 
@@ -14870,7 +14870,7 @@ unsafe fn n_800d0bf0(
     })
 }
 
-/// `untabled fn_800d3270` (`0x800d3270`).
+/// `untabled get_global_8042ca34_800d3270` (`0x800d3270`).
 unsafe fn n_800d3270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14878,7 +14878,7 @@ unsafe fn n_800d3270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r800c0_80100::fn_800d3270() as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r800c0_80100::get_global_8042ca34_800d3270() as f64);
         0
     })
 }
@@ -14896,7 +14896,7 @@ unsafe fn n_800dcb50(
     })
 }
 
-/// `untabled fn_800c74c0` (`0x800c74c0`).
+/// `untabled dispatch_member18_vslot18_800c74c0` (`0x800c74c0`).
 unsafe fn n_800c74c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14904,11 +14904,11 @@ unsafe fn n_800c74c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c74c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot18_800c74c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c74d0` (`0x800c74d0`).
+/// `untabled dispatch_member18_vslot1c_800c74d0` (`0x800c74d0`).
 unsafe fn n_800c74d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14916,11 +14916,11 @@ unsafe fn n_800c74d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c74d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot1c_800c74d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c74e0` (`0x800c74e0`).
+/// `untabled dispatch_member18_vslot20_800c74e0` (`0x800c74e0`).
 unsafe fn n_800c74e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14928,11 +14928,11 @@ unsafe fn n_800c74e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c74e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot20_800c74e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c74f0` (`0x800c74f0`).
+/// `untabled dispatch_member18_vslot24_800c74f0` (`0x800c74f0`).
 unsafe fn n_800c74f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14940,11 +14940,11 @@ unsafe fn n_800c74f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c74f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot24_800c74f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7500` (`0x800c7500`).
+/// `untabled dispatch_member18_vslot28_800c7500` (`0x800c7500`).
 unsafe fn n_800c7500(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14952,11 +14952,11 @@ unsafe fn n_800c7500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7500(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot28_800c7500(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800c7510` (`0x800c7510`).
+/// `untabled dispatch_member18_vslot2c_800c7510` (`0x800c7510`).
 unsafe fn n_800c7510(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14964,11 +14964,11 @@ unsafe fn n_800c7510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800c7510(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot2c_800c7510(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dc980` (`0x800dc980`).
+/// `untabled dispatch_member18_vslot10_800dc980` (`0x800dc980`).
 unsafe fn n_800dc980(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14976,11 +14976,11 @@ unsafe fn n_800dc980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dc980(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot10_800dc980(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf10` (`0x800dcf10`).
+/// `untabled dispatch_member18_vslot10_800dcf10` (`0x800dcf10`).
 unsafe fn n_800dcf10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -14988,11 +14988,11 @@ unsafe fn n_800dcf10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf10(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot10_800dcf10(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf20` (`0x800dcf20`).
+/// `untabled dispatch_member18_vslot0c_800dcf20` (`0x800dcf20`).
 unsafe fn n_800dcf20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15000,11 +15000,11 @@ unsafe fn n_800dcf20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf20(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot0c_800dcf20(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf30` (`0x800dcf30`).
+/// `untabled dispatch_member18_vslot14_800dcf30` (`0x800dcf30`).
 unsafe fn n_800dcf30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15012,11 +15012,11 @@ unsafe fn n_800dcf30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf30(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot14_800dcf30(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf40` (`0x800dcf40`).
+/// `untabled dispatch_member18_vslot2c_800dcf40` (`0x800dcf40`).
 unsafe fn n_800dcf40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15024,11 +15024,11 @@ unsafe fn n_800dcf40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf40(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot2c_800dcf40(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf50` (`0x800dcf50`).
+/// `untabled dispatch_member18_vslot0c_800dcf50` (`0x800dcf50`).
 unsafe fn n_800dcf50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15036,11 +15036,11 @@ unsafe fn n_800dcf50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf50(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot0c_800dcf50(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf60` (`0x800dcf60`).
+/// `untabled dispatch_member18_vslot14_800dcf60` (`0x800dcf60`).
 unsafe fn n_800dcf60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15048,11 +15048,11 @@ unsafe fn n_800dcf60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf60(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot14_800dcf60(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf70` (`0x800dcf70`).
+/// `untabled dispatch_member18_vslot28_800dcf70` (`0x800dcf70`).
 unsafe fn n_800dcf70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15060,11 +15060,11 @@ unsafe fn n_800dcf70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot28_800dcf70(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dcf80` (`0x800dcf80`).
+/// `untabled dispatch_member18_vslot2c_800dcf80` (`0x800dcf80`).
 unsafe fn n_800dcf80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15072,11 +15072,11 @@ unsafe fn n_800dcf80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dcf80(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot2c_800dcf80(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd140` (`0x800dd140`).
+/// `untabled dispatch_member18_vslot20_800dd140` (`0x800dd140`).
 unsafe fn n_800dd140(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15084,11 +15084,11 @@ unsafe fn n_800dd140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd140(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot20_800dd140(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd150` (`0x800dd150`).
+/// `untabled dispatch_member18_vslot24_800dd150` (`0x800dd150`).
 unsafe fn n_800dd150(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15096,11 +15096,11 @@ unsafe fn n_800dd150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd150(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot24_800dd150(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd160` (`0x800dd160`).
+/// `untabled dispatch_member18_vslot1c_800dd160` (`0x800dd160`).
 unsafe fn n_800dd160(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15108,11 +15108,11 @@ unsafe fn n_800dd160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd160(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot1c_800dd160(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd170` (`0x800dd170`).
+/// `untabled dispatch_member18_vslot20_800dd170` (`0x800dd170`).
 unsafe fn n_800dd170(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15120,11 +15120,11 @@ unsafe fn n_800dd170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd170(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot20_800dd170(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dd180` (`0x800dd180`).
+/// `untabled dispatch_member18_vslot24_800dd180` (`0x800dd180`).
 unsafe fn n_800dd180(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15132,11 +15132,11 @@ unsafe fn n_800dd180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dd180(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot24_800dd180(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dde70` (`0x800dde70`).
+/// `untabled dispatch_member18_vslot28_800dde70` (`0x800dde70`).
 unsafe fn n_800dde70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15144,11 +15144,11 @@ unsafe fn n_800dde70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dde70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot28_800dde70(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dde80` (`0x800dde80`).
+/// `untabled dispatch_member18_vslot18_800dde80` (`0x800dde80`).
 unsafe fn n_800dde80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15156,11 +15156,11 @@ unsafe fn n_800dde80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dde80(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot18_800dde80(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800dde90` (`0x800dde90`).
+/// `untabled dispatch_member18_vslot10_800dde90` (`0x800dde90`).
 unsafe fn n_800dde90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15168,11 +15168,11 @@ unsafe fn n_800dde90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800dde90(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot10_800dde90(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de360` (`0x800de360`).
+/// `untabled dispatch_member18_vslot14_800de360` (`0x800de360`).
 unsafe fn n_800de360(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15180,11 +15180,11 @@ unsafe fn n_800de360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de360(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot14_800de360(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de370` (`0x800de370`).
+/// `untabled dispatch_member18_vslot2c_800de370` (`0x800de370`).
 unsafe fn n_800de370(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15192,11 +15192,11 @@ unsafe fn n_800de370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de370(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot2c_800de370(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de3e0` (`0x800de3e0`).
+/// `untabled clear_word_800de3e0` (`0x800de3e0`).
 unsafe fn n_800de3e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15204,12 +15204,12 @@ unsafe fn n_800de3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de3e0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r800c0_80100::clear_word_800de3e0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_800de460` (`0x800de460`).
+/// `untabled dispatch_member18_vslot20_800de460` (`0x800de460`).
 unsafe fn n_800de460(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15217,11 +15217,11 @@ unsafe fn n_800de460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de460(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot20_800de460(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_800de470` (`0x800de470`).
+/// `untabled dispatch_member18_vslot24_800de470` (`0x800de470`).
 unsafe fn n_800de470(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15229,7 +15229,7 @@ unsafe fn n_800de470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800de470(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_member18_vslot24_800de470(gprs[3] as usize) as u32
     })
 }
 
@@ -15258,7 +15258,7 @@ unsafe fn n_800f6df0(
     })
 }
 
-/// `untabled fn_800f7ad0` (`0x800f7ad0`).
+/// `untabled dispatch_table_vslot88_800f7ad0` (`0x800f7ad0`).
 unsafe fn n_800f7ad0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15266,7 +15266,7 @@ unsafe fn n_800f7ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::fn_800f7ad0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r800c0_80100::dispatch_table_vslot88_800f7ad0(gprs[3] as usize) as u32
     })
 }
 
@@ -15438,7 +15438,7 @@ unsafe fn n_80115cd0(
     })
 }
 
-/// `untabled fn_80115dc0` (`0x80115dc0`).
+/// `untabled execute_far_background_80115dc0` (`0x80115dc0`).
 unsafe fn n_80115dc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15446,7 +15446,7 @@ unsafe fn n_80115dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80115dc0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80100_80140::execute_far_background_80115dc0(gprs[3] as u32) as u32
     })
 }
 
@@ -15462,7 +15462,7 @@ unsafe fn n_8011b150(
     })
 }
 
-/// `untabled find_ancestor_until_accepted_8011b220` (`0x8011b220`).
+/// `untabled get_ancestor_number_8011b220` (`0x8011b220`).
 unsafe fn n_8011b220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15470,7 +15470,7 @@ unsafe fn n_8011b220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::find_ancestor_until_accepted_8011b220(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80100_80140::get_ancestor_number_8011b220(gprs[3] as u32) as u32
     })
 }
 
@@ -15510,7 +15510,7 @@ unsafe fn n_80124b70(
     })
 }
 
-/// `untabled fn_80124c70` (`0x80124c70`).
+/// `untabled calc_effects_and_set_game_stop_80124c70` (`0x80124c70`).
 unsafe fn n_80124c70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15518,7 +15518,7 @@ unsafe fn n_80124c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80124c70() as u32
+        nsmbw::subsystems::r80100_80140::calc_effects_and_set_game_stop_80124c70() as u32
     })
 }
 
@@ -15558,7 +15558,7 @@ unsafe fn n_80104050(
     })
 }
 
-/// `untabled fn_80108a10` (`0x80108a10`).
+/// `untabled handle_power_reset_request_80108a10` (`0x80108a10`).
 unsafe fn n_80108a10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15566,12 +15566,12 @@ unsafe fn n_80108a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80108a10(gprs[3] as u32);
+        nsmbw::subsystems::r80100_80140::handle_power_reset_request_80108a10(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80108b30` (`0x80108b30`).
+/// `untabled execute_reset_fade_process_80108b30` (`0x80108b30`).
 unsafe fn n_80108b30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15579,7 +15579,7 @@ unsafe fn n_80108b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80108b30(gprs[3] as u32);
+        nsmbw::subsystems::r80100_80140::execute_reset_fade_process_80108b30(gprs[3] as u32);
         0
     })
 }
@@ -15596,7 +15596,7 @@ unsafe fn n_8010b160(
     })
 }
 
-/// `untabled attach_child_if_accepted_8010b6c0` (`0x8010b6c0`).
+/// `untabled attach_child_8010b6c0` (`0x8010b6c0`).
 unsafe fn n_8010b6c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15604,7 +15604,7 @@ unsafe fn n_8010b6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::attach_child_if_accepted_8010b6c0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80100_80140::attach_child_8010b6c0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -15680,7 +15680,7 @@ unsafe fn n_8010fdc0(
     })
 }
 
-/// `untabled find_ancestor_until_accepted_8010fe90` (`0x8010fe90`).
+/// `untabled get_inherited_state_number_8010fe90` (`0x8010fe90`).
 unsafe fn n_8010fe90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -15688,7 +15688,7 @@ unsafe fn n_8010fe90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::find_ancestor_until_accepted_8010fe90(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80100_80140::get_inherited_state_number_8010fe90(gprs[3] as u32) as u32
     })
 }
 
@@ -16470,7 +16470,7 @@ unsafe fn n_8010d670(
     })
 }
 
-/// `untabled fn_8010e7a0` (`0x8010e7a0`).
+/// `untabled call_interface_slot_24_8010e7a0` (`0x8010e7a0`).
 unsafe fn n_8010e7a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16478,7 +16478,7 @@ unsafe fn n_8010e7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e7a0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80100_80140::call_interface_slot_24_8010e7a0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -16555,7 +16555,7 @@ unsafe fn n_80124ae0(
     })
 }
 
-/// `untabled fn_8011ed10` (`0x8011ed10`).
+/// `untabled enter_ice_carried_state_8011ed10` (`0x8011ed10`).
 unsafe fn n_8011ed10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16563,7 +16563,7 @@ unsafe fn n_8011ed10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8011ed10(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80100_80140::enter_ice_carried_state_8011ed10(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -16642,7 +16642,7 @@ unsafe fn n_80100aa0(
     })
 }
 
-/// `untabled fn_80100b40` (`0x80100b40`).
+/// `untabled select_action_code_by_course_type_80100b40` (`0x80100b40`).
 unsafe fn n_80100b40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16650,7 +16650,7 @@ unsafe fn n_80100b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80100b40(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80100_80140::select_action_code_by_course_type_80100b40(gprs[3] as u32) as u32
     })
 }
 
@@ -16729,7 +16729,7 @@ unsafe fn n_80103ca0(
     })
 }
 
-/// `untabled fn_80105370` (`0x80105370`).
+/// `untabled stop_world_map_sound_80105370` (`0x80105370`).
 unsafe fn n_80105370(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16737,7 +16737,7 @@ unsafe fn n_80105370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80105370(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::stop_world_map_sound_80105370(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -16754,7 +16754,7 @@ unsafe fn n_80106200(
     })
 }
 
-/// `untabled fn_80108870` (`0x80108870`).
+/// `untabled update_reset_manage_requests_80108870` (`0x80108870`).
 unsafe fn n_80108870(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16762,7 +16762,7 @@ unsafe fn n_80108870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80108870(gprs[3] as u32);
+        nsmbw::subsystems::r80100_80140::update_reset_manage_requests_80108870(gprs[3] as u32);
         0
     })
 }
@@ -16829,7 +16829,7 @@ unsafe fn n_8011d7e0(
     })
 }
 
-/// `untabled fn_80123a10` (`0x80123a10`).
+/// `untabled handle_ice_ball_hit_80123a10` (`0x80123a10`).
 unsafe fn n_80123a10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16837,12 +16837,12 @@ unsafe fn n_80123a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80123a10(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::handle_ice_ball_hit_80123a10(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80100da0` (`0x80100da0`).
+/// `untabled project_world_map_screen_pos_80100da0` (`0x80100da0`).
 unsafe fn n_80100da0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -16850,7 +16850,7 @@ unsafe fn n_80100da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80100da0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80100_80140::project_world_map_screen_pos_80100da0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -17049,7 +17049,7 @@ unsafe fn n_80118a20(
     })
 }
 
-/// `untabled fn_8011e720` (`0x8011e720`).
+/// `untabled handle_ice_block_collision_8011e720` (`0x8011e720`).
 unsafe fn n_8011e720(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17057,12 +17057,12 @@ unsafe fn n_8011e720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8011e720(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::handle_ice_block_collision_8011e720(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80105f30` (`0x80105f30`).
+/// `untabled forward_to_publish_cue_first_free_row_kind1_80105f30` (`0x80105f30`).
 unsafe fn n_80105f30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17070,7 +17070,7 @@ unsafe fn n_80105f30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80105f30(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80100_80140::forward_to_publish_cue_first_free_row_kind1_80105f30(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -17098,7 +17098,7 @@ unsafe fn n_801009f0(
     })
 }
 
-/// `untabled fn_80105918` (`0x80105918`).
+/// `untabled forward_to_80105c10_80105918` (`0x80105918`).
 unsafe fn n_80105918(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17106,7 +17106,7 @@ unsafe fn n_80105918(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80105918(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::forward_to_80105c10_80105918(gprs[3] as usize) as u32
     })
 }
 
@@ -17134,7 +17134,7 @@ unsafe fn n_80100bf8(
     })
 }
 
-/// `untabled fn_8010b220` (`0x8010b220`).
+/// `untabled dispatch_member18_vslot10_8010b220` (`0x8010b220`).
 unsafe fn n_8010b220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17142,11 +17142,11 @@ unsafe fn n_8010b220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b220(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot10_8010b220(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010b290` (`0x8010b290`).
+/// `untabled dispatch_member18_vslot18_8010b290` (`0x8010b290`).
 unsafe fn n_8010b290(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17154,11 +17154,11 @@ unsafe fn n_8010b290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b290(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot18_8010b290(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010b790` (`0x8010b790`).
+/// `untabled dispatch_member18_vslot0c_8010b790` (`0x8010b790`).
 unsafe fn n_8010b790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17166,11 +17166,11 @@ unsafe fn n_8010b790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b790(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot0c_8010b790(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010d660` (`0x8010d660`).
+/// `untabled dispatch_member18_vslot10_8010d660` (`0x8010d660`).
 unsafe fn n_8010d660(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17178,11 +17178,11 @@ unsafe fn n_8010d660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010d660(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot10_8010d660(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010d8a0` (`0x8010d8a0`).
+/// `untabled dispatch_member18_vslot28_8010d8a0` (`0x8010d8a0`).
 unsafe fn n_8010d8a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17190,11 +17190,11 @@ unsafe fn n_8010d8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010d8a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot28_8010d8a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010e740` (`0x8010e740`).
+/// `untabled dispatch_member18_vslot0c_8010e740` (`0x8010e740`).
 unsafe fn n_8010e740(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17202,7 +17202,7 @@ unsafe fn n_8010e740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e740(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot0c_8010e740(gprs[3] as usize) as u32
     })
 }
 
@@ -17506,7 +17506,7 @@ unsafe fn n_80100c94(
     })
 }
 
-/// `untabled fn_801035b0` (`0x801035b0`).
+/// `untabled get_addr_38_801035b0` (`0x801035b0`).
 unsafe fn n_801035b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17514,11 +17514,11 @@ unsafe fn n_801035b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_38_801035b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035b8` (`0x801035b8`).
+/// `untabled get_addr_50_801035b8` (`0x801035b8`).
 unsafe fn n_801035b8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17526,11 +17526,11 @@ unsafe fn n_801035b8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035b8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_50_801035b8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035c0` (`0x801035c0`).
+/// `untabled get_addr_60_801035c0` (`0x801035c0`).
 unsafe fn n_801035c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17538,11 +17538,11 @@ unsafe fn n_801035c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_60_801035c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035c8` (`0x801035c8`).
+/// `untabled get_addr_74_801035c8` (`0x801035c8`).
 unsafe fn n_801035c8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17550,11 +17550,11 @@ unsafe fn n_801035c8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035c8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_74_801035c8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035d0` (`0x801035d0`).
+/// `untabled get_addr_50_801035d0` (`0x801035d0`).
 unsafe fn n_801035d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17562,11 +17562,11 @@ unsafe fn n_801035d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_50_801035d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035d8` (`0x801035d8`).
+/// `untabled get_addr_50_801035d8` (`0x801035d8`).
 unsafe fn n_801035d8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17574,11 +17574,11 @@ unsafe fn n_801035d8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035d8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_50_801035d8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035e0` (`0x801035e0`).
+/// `untabled get_addr_50_801035e0` (`0x801035e0`).
 unsafe fn n_801035e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17586,11 +17586,11 @@ unsafe fn n_801035e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_50_801035e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035e8` (`0x801035e8`).
+/// `untabled get_addr_88_801035e8` (`0x801035e8`).
 unsafe fn n_801035e8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17598,11 +17598,11 @@ unsafe fn n_801035e8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035e8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_88_801035e8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035f0` (`0x801035f0`).
+/// `untabled get_addr_98_801035f0` (`0x801035f0`).
 unsafe fn n_801035f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17610,11 +17610,11 @@ unsafe fn n_801035f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_98_801035f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801035f8` (`0x801035f8`).
+/// `untabled get_addr_a8_801035f8` (`0x801035f8`).
 unsafe fn n_801035f8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17622,11 +17622,11 @@ unsafe fn n_801035f8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035f8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_a8_801035f8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103600` (`0x80103600`).
+/// `untabled get_addr_b4_80103600` (`0x80103600`).
 unsafe fn n_80103600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17634,11 +17634,11 @@ unsafe fn n_80103600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103600(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_b4_80103600(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103608` (`0x80103608`).
+/// `untabled get_addr_24_80103608` (`0x80103608`).
 unsafe fn n_80103608(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17646,11 +17646,11 @@ unsafe fn n_80103608(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103608(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_24_80103608(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103610` (`0x80103610`).
+/// `untabled get_addr_c8_80103610` (`0x80103610`).
 unsafe fn n_80103610(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17658,11 +17658,11 @@ unsafe fn n_80103610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103610(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_c8_80103610(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103618` (`0x80103618`).
+/// `untabled get_addr_d8_80103618` (`0x80103618`).
 unsafe fn n_80103618(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17670,11 +17670,11 @@ unsafe fn n_80103618(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103618(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_d8_80103618(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103620` (`0x80103620`).
+/// `untabled get_addr_f0_80103620` (`0x80103620`).
 unsafe fn n_80103620(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17682,11 +17682,11 @@ unsafe fn n_80103620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103620(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_f0_80103620(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103628` (`0x80103628`).
+/// `untabled get_addr_100_80103628` (`0x80103628`).
 unsafe fn n_80103628(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17694,11 +17694,11 @@ unsafe fn n_80103628(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103628(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_100_80103628(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103630` (`0x80103630`).
+/// `untabled get_addr_110_80103630` (`0x80103630`).
 unsafe fn n_80103630(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17706,11 +17706,11 @@ unsafe fn n_80103630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103630(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_110_80103630(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103638` (`0x80103638`).
+/// `untabled get_addr_128_80103638` (`0x80103638`).
 unsafe fn n_80103638(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17718,11 +17718,11 @@ unsafe fn n_80103638(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103638(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_128_80103638(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103640` (`0x80103640`).
+/// `untabled get_addr_138_80103640` (`0x80103640`).
 unsafe fn n_80103640(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17730,11 +17730,11 @@ unsafe fn n_80103640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103640(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_138_80103640(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103648` (`0x80103648`).
+/// `untabled get_addr_14c_80103648` (`0x80103648`).
 unsafe fn n_80103648(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17742,11 +17742,11 @@ unsafe fn n_80103648(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103648(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_14c_80103648(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103650` (`0x80103650`).
+/// `untabled get_addr_160_80103650` (`0x80103650`).
 unsafe fn n_80103650(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17754,11 +17754,11 @@ unsafe fn n_80103650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103650(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_160_80103650(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103658` (`0x80103658`).
+/// `untabled get_addr_170_80103658` (`0x80103658`).
 unsafe fn n_80103658(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17766,11 +17766,11 @@ unsafe fn n_80103658(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103658(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_170_80103658(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103660` (`0x80103660`).
+/// `untabled get_addr_24_80103660` (`0x80103660`).
 unsafe fn n_80103660(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17778,11 +17778,11 @@ unsafe fn n_80103660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103660(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_24_80103660(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103668` (`0x80103668`).
+/// `untabled get_addr_24_80103668` (`0x80103668`).
 unsafe fn n_80103668(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17790,11 +17790,11 @@ unsafe fn n_80103668(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103668(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_24_80103668(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103670` (`0x80103670`).
+/// `untabled get_addr_18c_80103670` (`0x80103670`).
 unsafe fn n_80103670(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17802,11 +17802,11 @@ unsafe fn n_80103670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103670(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_18c_80103670(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103678` (`0x80103678`).
+/// `untabled get_addr_1a0_80103678` (`0x80103678`).
 unsafe fn n_80103678(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17814,11 +17814,11 @@ unsafe fn n_80103678(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103678(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_1a0_80103678(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103680` (`0x80103680`).
+/// `untabled get_addr_1b0_80103680` (`0x80103680`).
 unsafe fn n_80103680(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17826,11 +17826,11 @@ unsafe fn n_80103680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103680(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_1b0_80103680(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103688` (`0x80103688`).
+/// `untabled get_addr_1c0_80103688` (`0x80103688`).
 unsafe fn n_80103688(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17838,11 +17838,11 @@ unsafe fn n_80103688(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103688(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_1c0_80103688(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103690` (`0x80103690`).
+/// `untabled get_addr_1d0_80103690` (`0x80103690`).
 unsafe fn n_80103690(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17850,11 +17850,11 @@ unsafe fn n_80103690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103690(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_1d0_80103690(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103698` (`0x80103698`).
+/// `untabled get_addr_1e0_80103698` (`0x80103698`).
 unsafe fn n_80103698(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17862,11 +17862,11 @@ unsafe fn n_80103698(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103698(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_1e0_80103698(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036a0` (`0x801036a0`).
+/// `untabled get_addr_1f4_801036a0` (`0x801036a0`).
 unsafe fn n_801036a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17874,11 +17874,11 @@ unsafe fn n_801036a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_1f4_801036a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036a8` (`0x801036a8`).
+/// `untabled get_addr_208_801036a8` (`0x801036a8`).
 unsafe fn n_801036a8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17886,11 +17886,11 @@ unsafe fn n_801036a8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036a8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_208_801036a8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036b0` (`0x801036b0`).
+/// `untabled get_addr_21c_801036b0` (`0x801036b0`).
 unsafe fn n_801036b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17898,11 +17898,11 @@ unsafe fn n_801036b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_21c_801036b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036b8` (`0x801036b8`).
+/// `untabled get_addr_230_801036b8` (`0x801036b8`).
 unsafe fn n_801036b8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17910,11 +17910,11 @@ unsafe fn n_801036b8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036b8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_230_801036b8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036c0` (`0x801036c0`).
+/// `untabled get_addr_244_801036c0` (`0x801036c0`).
 unsafe fn n_801036c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17922,11 +17922,11 @@ unsafe fn n_801036c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_244_801036c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036c8` (`0x801036c8`).
+/// `untabled get_addr_258_801036c8` (`0x801036c8`).
 unsafe fn n_801036c8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17934,11 +17934,11 @@ unsafe fn n_801036c8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036c8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_258_801036c8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036d0` (`0x801036d0`).
+/// `untabled get_addr_268_801036d0` (`0x801036d0`).
 unsafe fn n_801036d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17946,11 +17946,11 @@ unsafe fn n_801036d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_268_801036d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036d8` (`0x801036d8`).
+/// `untabled get_addr_27c_801036d8` (`0x801036d8`).
 unsafe fn n_801036d8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17958,11 +17958,11 @@ unsafe fn n_801036d8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036d8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_27c_801036d8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036e0` (`0x801036e0`).
+/// `untabled get_addr_290_801036e0` (`0x801036e0`).
 unsafe fn n_801036e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17970,11 +17970,11 @@ unsafe fn n_801036e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_290_801036e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036e8` (`0x801036e8`).
+/// `untabled get_addr_2a4_801036e8` (`0x801036e8`).
 unsafe fn n_801036e8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17982,11 +17982,11 @@ unsafe fn n_801036e8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036e8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_2a4_801036e8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036f0` (`0x801036f0`).
+/// `untabled get_addr_2b8_801036f0` (`0x801036f0`).
 unsafe fn n_801036f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -17994,11 +17994,11 @@ unsafe fn n_801036f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_2b8_801036f0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_801036f8` (`0x801036f8`).
+/// `untabled get_addr_2cc_801036f8` (`0x801036f8`).
 unsafe fn n_801036f8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -18006,11 +18006,11 @@ unsafe fn n_801036f8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801036f8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_2cc_801036f8(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80104fb0` (`0x80104fb0`).
+/// `untabled forward_to_sndobjctply_holdsound_unsigned_long_short_unsigne_80104fb0` (`0x80104fb0`).
 unsafe fn n_80104fb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -18018,11 +18018,11 @@ unsafe fn n_80104fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80104fb0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80100_80140::forward_to_sndobjctply_holdsound_unsigned_long_short_unsigne_80104fb0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_80104fc0` (`0x80104fc0`).
+/// `untabled forward_to_publish_cue_reuse_row_80104fc0` (`0x80104fc0`).
 unsafe fn n_80104fc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -18030,11 +18030,11 @@ unsafe fn n_80104fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80104fc0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80100_80140::forward_to_publish_cue_reuse_row_80104fc0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_801051b0` (`0x801051b0`).
+/// `untabled forward_to_publish_cue_first_free_row_801051b0` (`0x801051b0`).
 unsafe fn n_801051b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -18042,7 +18042,7 @@ unsafe fn n_801051b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801051b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80100_80140::forward_to_publish_cue_first_free_row_801051b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -19681,7 +19681,7 @@ unsafe fn n_80108730(
     })
 }
 
-/// `untabled fn_80108a00` (`0x80108a00`).
+/// `untabled forward_to_manage_debug_print_mode_80108a00` (`0x80108a00`).
 unsafe fn n_80108a00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19689,7 +19689,7 @@ unsafe fn n_80108a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80108a00(gprs[3] as u32);
+        nsmbw::subsystems::r80100_80140::forward_to_manage_debug_print_mode_80108a00(gprs[3] as u32);
         0
     })
 }
@@ -19797,7 +19797,7 @@ unsafe fn n_8010b560(
     })
 }
 
-/// `untabled fn_8010b730` (`0x8010b730`).
+/// `untabled dispatch_obj8_vslot28_with_arg_8010b730` (`0x8010b730`).
 unsafe fn n_8010b730(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19805,12 +19805,12 @@ unsafe fn n_8010b730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b730(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_obj8_vslot28_with_arg_8010b730(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010b750` (`0x8010b750`).
+/// `untabled dispatch_obj8_vslot2c_with_arg_8010b750` (`0x8010b750`).
 unsafe fn n_8010b750(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19818,12 +19818,12 @@ unsafe fn n_8010b750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b750(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_obj8_vslot2c_with_arg_8010b750(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010b770` (`0x8010b770`).
+/// `untabled dispatch_obj8_vslot30_with_arg_8010b770` (`0x8010b770`).
 unsafe fn n_8010b770(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19831,12 +19831,12 @@ unsafe fn n_8010b770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b770(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_obj8_vslot30_with_arg_8010b770(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010e6d0` (`0x8010e6d0`).
+/// `untabled clear_word_8010e6d0` (`0x8010e6d0`).
 unsafe fn n_8010e6d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19844,12 +19844,12 @@ unsafe fn n_8010e6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e6d0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80100_80140::clear_word_8010e6d0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_8010e6e0` (`0x8010e6e0`).
+/// `untabled dispatch_obj8_vslot28_with_arg_8010e6e0` (`0x8010e6e0`).
 unsafe fn n_8010e6e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19857,12 +19857,12 @@ unsafe fn n_8010e6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e6e0(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_obj8_vslot28_with_arg_8010e6e0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010e700` (`0x8010e700`).
+/// `untabled dispatch_obj8_vslot2c_with_arg_8010e700` (`0x8010e700`).
 unsafe fn n_8010e700(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19870,12 +19870,12 @@ unsafe fn n_8010e700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e700(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_obj8_vslot2c_with_arg_8010e700(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010e720` (`0x8010e720`).
+/// `untabled dispatch_obj8_vslot30_with_arg_8010e720` (`0x8010e720`).
 unsafe fn n_8010e720(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -19883,7 +19883,7 @@ unsafe fn n_8010e720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e720(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_obj8_vslot30_with_arg_8010e720(gprs[3] as usize);
         0
     })
 }
@@ -20187,7 +20187,7 @@ unsafe fn n_80121da0(
     })
 }
 
-/// `untabled fn_80121fb0` (`0x80121fb0`).
+/// `untabled send_value_vslot_a0_80121fb0` (`0x80121fb0`).
 unsafe fn n_80121fb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20195,12 +20195,12 @@ unsafe fn n_80121fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80121fb0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_a0_80121fb0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80121fe0` (`0x80121fe0`).
+/// `untabled send_value_vslot_b0_80121fe0` (`0x80121fe0`).
 unsafe fn n_80121fe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20208,12 +20208,12 @@ unsafe fn n_80121fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80121fe0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_b0_80121fe0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80122000` (`0x80122000`).
+/// `untabled send_value_vslot_a0_80122000` (`0x80122000`).
 unsafe fn n_80122000(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20221,12 +20221,12 @@ unsafe fn n_80122000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80122000(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_a0_80122000(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80122030` (`0x80122030`).
+/// `untabled send_value_vslot_b0_80122030` (`0x80122030`).
 unsafe fn n_80122030(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20234,12 +20234,12 @@ unsafe fn n_80122030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80122030(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_b0_80122030(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80122050` (`0x80122050`).
+/// `untabled send_value_vslot_a0_80122050` (`0x80122050`).
 unsafe fn n_80122050(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20247,12 +20247,12 @@ unsafe fn n_80122050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80122050(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_a0_80122050(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80122080` (`0x80122080`).
+/// `untabled send_value_vslot_b0_80122080` (`0x80122080`).
 unsafe fn n_80122080(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20260,12 +20260,12 @@ unsafe fn n_80122080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80122080(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_b0_80122080(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_801220a0` (`0x801220a0`).
+/// `untabled send_value_vslot_a0_801220a0` (`0x801220a0`).
 unsafe fn n_801220a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20273,12 +20273,12 @@ unsafe fn n_801220a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801220a0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_a0_801220a0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_801220d0` (`0x801220d0`).
+/// `untabled send_value_vslot_b0_801220d0` (`0x801220d0`).
 unsafe fn n_801220d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20286,12 +20286,12 @@ unsafe fn n_801220d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801220d0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_b0_801220d0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_801220f0` (`0x801220f0`).
+/// `untabled send_value_vslot_a0_801220f0` (`0x801220f0`).
 unsafe fn n_801220f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20299,12 +20299,12 @@ unsafe fn n_801220f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801220f0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_a0_801220f0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80122120` (`0x80122120`).
+/// `untabled send_value_vslot_b0_80122120` (`0x80122120`).
 unsafe fn n_80122120(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20312,11 +20312,11 @@ unsafe fn n_80122120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80122120(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80100_80140::send_value_vslot_b0_80122120(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801221a0` (`0x801221a0`).
+/// `untabled send_value_vslot_a0_801221a0` (`0x801221a0`).
 unsafe fn n_801221a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20324,12 +20324,12 @@ unsafe fn n_801221a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801221a0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_a0_801221a0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_801221d0` (`0x801221d0`).
+/// `untabled send_value_vslot_b0_801221d0` (`0x801221d0`).
 unsafe fn n_801221d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20337,7 +20337,7 @@ unsafe fn n_801221d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801221d0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80100_80140::send_value_vslot_b0_801221d0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -20427,7 +20427,7 @@ unsafe fn n_80100bf0(
     })
 }
 
-/// `untabled fn_801035a8` (`0x801035a8`).
+/// `untabled get_addr_24_801035a8` (`0x801035a8`).
 unsafe fn n_801035a8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20435,11 +20435,11 @@ unsafe fn n_801035a8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_801035a8(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_24_801035a8(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103700` (`0x80103700`).
+/// `untabled get_addr_2d8_80103700` (`0x80103700`).
 unsafe fn n_80103700(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20447,11 +20447,11 @@ unsafe fn n_80103700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103700(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_2d8_80103700(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103708` (`0x80103708`).
+/// `untabled get_addr_2e8_80103708` (`0x80103708`).
 unsafe fn n_80103708(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20459,11 +20459,11 @@ unsafe fn n_80103708(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103708(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_2e8_80103708(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103710` (`0x80103710`).
+/// `untabled get_addr_2f8_80103710` (`0x80103710`).
 unsafe fn n_80103710(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20471,11 +20471,11 @@ unsafe fn n_80103710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103710(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_2f8_80103710(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
-/// `untabled fn_80103718` (`0x80103718`).
+/// `untabled get_addr_a8_80103718` (`0x80103718`).
 unsafe fn n_80103718(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20483,7 +20483,7 @@ unsafe fn n_80103718(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80103718(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::subsystems::r80100_80140::get_addr_a8_80103718(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -20596,7 +20596,7 @@ unsafe fn n_8010b230(
     })
 }
 
-/// `untabled fn_8010b720` (`0x8010b720`).
+/// `untabled clear_word_8010b720` (`0x8010b720`).
 unsafe fn n_8010b720(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20604,12 +20604,12 @@ unsafe fn n_8010b720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b720(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80100_80140::clear_word_8010b720(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_8010b7a0` (`0x8010b7a0`).
+/// `untabled dispatch_member18_vslot14_8010b7a0` (`0x8010b7a0`).
 unsafe fn n_8010b7a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20617,12 +20617,12 @@ unsafe fn n_8010b7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b7a0(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot14_8010b7a0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010b7b0` (`0x8010b7b0`).
+/// `untabled dispatch_member18_vslot1c_8010b7b0` (`0x8010b7b0`).
 unsafe fn n_8010b7b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20630,12 +20630,12 @@ unsafe fn n_8010b7b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b7b0(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot1c_8010b7b0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010b7c0` (`0x8010b7c0`).
+/// `untabled dispatch_member18_vslot20_8010b7c0` (`0x8010b7c0`).
 unsafe fn n_8010b7c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20643,12 +20643,12 @@ unsafe fn n_8010b7c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b7c0(gprs[3] as usize);
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot20_8010b7c0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8010b7d0` (`0x8010b7d0`).
+/// `untabled dispatch_member18_vslot24_8010b7d0` (`0x8010b7d0`).
 unsafe fn n_8010b7d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20656,11 +20656,11 @@ unsafe fn n_8010b7d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b7d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot24_8010b7d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010b7e0` (`0x8010b7e0`).
+/// `untabled dispatch_member18_vslot28_8010b7e0` (`0x8010b7e0`).
 unsafe fn n_8010b7e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20668,11 +20668,11 @@ unsafe fn n_8010b7e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b7e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot28_8010b7e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010b7f0` (`0x8010b7f0`).
+/// `untabled dispatch_member18_vslot2c_8010b7f0` (`0x8010b7f0`).
 unsafe fn n_8010b7f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20680,11 +20680,11 @@ unsafe fn n_8010b7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010b7f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot2c_8010b7f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010d8b0` (`0x8010d8b0`).
+/// `untabled dispatch_member18_vslot18_8010d8b0` (`0x8010d8b0`).
 unsafe fn n_8010d8b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20692,11 +20692,11 @@ unsafe fn n_8010d8b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010d8b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot18_8010d8b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010e750` (`0x8010e750`).
+/// `untabled dispatch_member18_vslot14_8010e750` (`0x8010e750`).
 unsafe fn n_8010e750(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20704,11 +20704,11 @@ unsafe fn n_8010e750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e750(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot14_8010e750(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010e760` (`0x8010e760`).
+/// `untabled dispatch_member18_vslot1c_8010e760` (`0x8010e760`).
 unsafe fn n_8010e760(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20716,11 +20716,11 @@ unsafe fn n_8010e760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e760(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot1c_8010e760(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010e770` (`0x8010e770`).
+/// `untabled dispatch_member18_vslot20_8010e770` (`0x8010e770`).
 unsafe fn n_8010e770(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20728,11 +20728,11 @@ unsafe fn n_8010e770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e770(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot20_8010e770(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010e780` (`0x8010e780`).
+/// `untabled dispatch_member18_vslot24_8010e780` (`0x8010e780`).
 unsafe fn n_8010e780(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20740,11 +20740,11 @@ unsafe fn n_8010e780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e780(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot24_8010e780(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8010e790` (`0x8010e790`).
+/// `untabled dispatch_member18_vslot2c_8010e790` (`0x8010e790`).
 unsafe fn n_8010e790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20752,11 +20752,11 @@ unsafe fn n_8010e790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_8010e790(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_member18_vslot2c_8010e790(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80122140` (`0x80122140`).
+/// `untabled dispatch_self_vslot0c_80122140` (`0x80122140`).
 unsafe fn n_80122140(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20764,7 +20764,7 @@ unsafe fn n_80122140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80100_80140::fn_80122140(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80100_80140::dispatch_self_vslot0c_80122140(gprs[3] as usize) as u32
     })
 }
 
@@ -20792,7 +20792,7 @@ unsafe fn n_8014adb0(
     })
 }
 
-/// `untabled fn_80169ef0` (`0x80169ef0`).
+/// `untabled forward_to_m3d_bmdl_remove_80169ef0` (`0x80169ef0`).
 unsafe fn n_80169ef0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20800,12 +20800,12 @@ unsafe fn n_80169ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80169ef0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::forward_to_m3d_bmdl_remove_80169ef0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_80169f40` (`0x80169f40`).
+/// `untabled forward_to_m3d_mdl_mdl_callback_calc_blend_80169f40` (`0x80169f40`).
 unsafe fn n_80169f40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20813,7 +20813,7 @@ unsafe fn n_80169f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80169f40(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::forward_to_m3d_mdl_mdl_callback_calc_blend_80169f40(gprs[3] as usize);
         0
     })
 }
@@ -20854,7 +20854,7 @@ unsafe fn n_8016af50(
     })
 }
 
-/// `untabled fn_8016b960` (`0x8016b960`).
+/// `untabled invoke_callback_test_bit_8016b960` (`0x8016b960`).
 unsafe fn n_8016b960(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20862,7 +20862,7 @@ unsafe fn n_8016b960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016b960(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::invoke_callback_test_bit_8016b960(gprs[3] as usize) as u32
     })
 }
 
@@ -20987,7 +20987,7 @@ unsafe fn n_8014b2c0(
     })
 }
 
-/// `untabled fn_8014f3e0` (`0x8014f3e0`).
+/// `untabled start_yoshi_eat_when_turned_8014f3e0` (`0x8014f3e0`).
 unsafe fn n_8014f3e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -20995,12 +20995,12 @@ unsafe fn n_8014f3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8014f3e0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::start_yoshi_eat_when_turned_8014f3e0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8014fbc0` (`0x8014fbc0`).
+/// `untabled update_yoshi_eat_big_action_8014fbc0` (`0x8014fbc0`).
 unsafe fn n_8014fbc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -21008,12 +21008,12 @@ unsafe fn n_8014fbc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8014fbc0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::update_yoshi_eat_big_action_8014fbc0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8014fcc0` (`0x8014fcc0`).
+/// `untabled update_yoshi_eat_attack_window_8014fcc0` (`0x8014fcc0`).
 unsafe fn n_8014fcc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -21021,7 +21021,7 @@ unsafe fn n_8014fcc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8014fcc0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::update_yoshi_eat_attack_window_8014fcc0(gprs[3] as usize);
         0
     })
 }
@@ -21039,7 +21039,7 @@ unsafe fn n_801522b0(
     })
 }
 
-/// `untabled find_ancestor_until_accepted_80154470` (`0x80154470`).
+/// `untabled get_ancestor_number_80154470` (`0x80154470`).
 unsafe fn n_80154470(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -21047,7 +21047,7 @@ unsafe fn n_80154470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::find_ancestor_until_accepted_80154470(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::get_ancestor_number_80154470(gprs[3] as usize) as u32
     })
 }
 
@@ -21196,7 +21196,7 @@ unsafe fn n_8017e3c0(
     })
 }
 
-/// `untabled fn_8017e420` (`0x8017e420`).
+/// `untabled draw_layout_pane_outline_8017e420` (`0x8017e420`).
 unsafe fn n_8017e420(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -21204,7 +21204,7 @@ unsafe fn n_8017e420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017e420(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::draw_layout_pane_outline_8017e420(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -21779,7 +21779,7 @@ unsafe fn n_80171ab0(
     })
 }
 
-/// `untabled fn_8017e0c0` (`0x8017e0c0`).
+/// `untabled find_archive_resource_8017e0c0` (`0x8017e0c0`).
 unsafe fn n_8017e0c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -21787,7 +21787,7 @@ unsafe fn n_8017e0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017e0c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80140_80180::find_archive_resource_8017e0c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -21999,7 +21999,7 @@ unsafe fn n_8016d820(
     })
 }
 
-/// `untabled fn_8016d9a0` (`0x8016d9a0`).
+/// `untabled emit_one_shot_effect_at_pos_8016d9a0` (`0x8016d9a0`).
 unsafe fn n_8016d9a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22007,7 +22007,7 @@ unsafe fn n_8016d9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016d9a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80140_80180::emit_one_shot_effect_at_pos_8016d9a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -22036,7 +22036,7 @@ unsafe fn n_80173d90(
     })
 }
 
-/// `untabled fn_8017d110` (`0x8017d110`).
+/// `untabled dispatch_home_button_pane_event_8017d110` (`0x8017d110`).
 unsafe fn n_8017d110(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22044,7 +22044,7 @@ unsafe fn n_8017d110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017d110(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r80140_80180::dispatch_home_button_pane_event_8017d110(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -22192,7 +22192,7 @@ unsafe fn n_8016c124(
     })
 }
 
-/// `untabled fn_8016de00` (`0x8016de00`).
+/// `untabled set_frustum_from_fovy_8016de00` (`0x8016de00`).
 unsafe fn n_8016de00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22200,12 +22200,12 @@ unsafe fn n_8016de00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016de00(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32);
+        nsmbw::subsystems::r80140_80180::set_frustum_from_fovy_8016de00(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32);
         0
     })
 }
 
-/// `untabled compute_angle_pair_8016f050` (`0x8016f050`).
+/// `untabled compute_rotation_angles_8016f050` (`0x8016f050`).
 unsafe fn n_8016f050(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22213,7 +22213,7 @@ unsafe fn n_8016f050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::compute_angle_pair_8016f050(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::compute_rotation_angles_8016f050(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -22270,7 +22270,7 @@ unsafe fn n_8016f980(
     })
 }
 
-/// `untabled draw_rect_cell_8016fc70` (`0x8016fc70`).
+/// `untabled flush_text_page_ortho_8016fc70` (`0x8016fc70`).
 unsafe fn n_8016fc70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22278,7 +22278,7 @@ unsafe fn n_8016fc70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::draw_rect_cell_8016fc70(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::subsystems::r80140_80180::flush_text_page_ortho_8016fc70(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -22296,7 +22296,7 @@ unsafe fn n_80170410(
     })
 }
 
-/// `untabled clamp_vector_length_80170a00` (`0x80170a00`).
+/// `untabled set_vector_length_80170a00` (`0x80170a00`).
 unsafe fn n_80170a00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22304,11 +22304,11 @@ unsafe fn n_80170a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::clamp_vector_length_80170a00(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80140_80180::set_vector_length_80170a00(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled rotate_vector_xz_80170a90` (`0x80170a90`).
+/// `untabled rotate_vector_yz_80170a90` (`0x80170a90`).
 unsafe fn n_80170a90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22316,7 +22316,7 @@ unsafe fn n_80170a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::rotate_vector_xz_80170a90(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::rotate_vector_yz_80170a90(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -22347,7 +22347,7 @@ unsafe fn n_80170938(
     })
 }
 
-/// `untabled find_ancestor_until_accepted_8014a410` (`0x8014a410`).
+/// `untabled get_ancestor_number_8014a410` (`0x8014a410`).
 unsafe fn n_8014a410(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22355,7 +22355,7 @@ unsafe fn n_8014a410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::find_ancestor_until_accepted_8014a410(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::get_ancestor_number_8014a410(gprs[3] as u32);
         0
     })
 }
@@ -22412,7 +22412,7 @@ unsafe fn n_801648b0(
     })
 }
 
-/// `untabled fn_80164d60` (`0x80164d60`).
+/// `untabled calc_scene_view_for_draw_80164d60` (`0x80164d60`).
 unsafe fn n_80164d60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22420,12 +22420,12 @@ unsafe fn n_80164d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80164d60(gprs[3] as i32);
+        nsmbw::subsystems::r80140_80180::calc_scene_view_for_draw_80164d60(gprs[3] as i32);
         0
     })
 }
 
-/// `untabled fn_80165780` (`0x80165780`).
+/// `untabled forward_if_supported_80165780` (`0x80165780`).
 unsafe fn n_80165780(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22433,11 +22433,11 @@ unsafe fn n_80165780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80165780(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80140_80180::forward_if_supported_80165780(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801661d0` (`0x801661d0`).
+/// `untabled run_indexed_helper_loop_801661d0` (`0x801661d0`).
 unsafe fn n_801661d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22445,12 +22445,12 @@ unsafe fn n_801661d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_801661d0(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::run_indexed_helper_loop_801661d0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80166dd0` (`0x80166dd0`).
+/// `untabled run_indexed_helper_loop_80166dd0` (`0x80166dd0`).
 unsafe fn n_80166dd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22458,7 +22458,7 @@ unsafe fn n_80166dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80166dd0(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::run_indexed_helper_loop_80166dd0(gprs[3] as u32);
         0
     })
 }
@@ -22488,7 +22488,7 @@ unsafe fn n_8014b130(
     })
 }
 
-/// `untabled fn_8014f9b0` (`0x8014f9b0`).
+/// `untabled update_yoshi_swallow_action_8014f9b0` (`0x8014f9b0`).
 unsafe fn n_8014f9b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22496,12 +22496,12 @@ unsafe fn n_8014f9b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8014f9b0(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::update_yoshi_swallow_action_8014f9b0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80152130` (`0x80152130`).
+/// `untabled handle_yoshi_player_collision_80152130` (`0x80152130`).
 unsafe fn n_80152130(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22509,7 +22509,7 @@ unsafe fn n_80152130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80152130(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::handle_yoshi_player_collision_80152130(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -22526,7 +22526,7 @@ unsafe fn n_8015a610(
     })
 }
 
-/// `untabled fn_80167a00` (`0x80167a00`).
+/// `untabled run_indexed_helper_loop_80167a00` (`0x80167a00`).
 unsafe fn n_80167a00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22534,12 +22534,12 @@ unsafe fn n_80167a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80167a00(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::run_indexed_helper_loop_80167a00(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled blend_and_set_wrapped_80168de0` (`0x80168de0`).
+/// `untabled advance_frame_wrapped_80168de0` (`0x80168de0`).
 unsafe fn n_80168de0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22547,12 +22547,12 @@ unsafe fn n_80168de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::blend_and_set_wrapped_80168de0(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::advance_frame_wrapped_80168de0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_8016c070` (`0x8016c070`).
+/// `untabled execute_dvd_ram_load_command_8016c070` (`0x8016c070`).
 unsafe fn n_8016c070(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22560,11 +22560,11 @@ unsafe fn n_8016c070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016c070(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80140_80180::execute_dvd_ram_load_command_8016c070(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_801848f0` (`0x801848f0`).
+/// `untabled append_material_texture_801848f0` (`0x801848f0`).
 unsafe fn n_801848f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22572,7 +22572,7 @@ unsafe fn n_801848f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_801848f0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::append_material_texture_801848f0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -22590,7 +22590,7 @@ unsafe fn n_8016aa70(
     })
 }
 
-/// `untabled fn_80170e60` (`0x80170e60`).
+/// `untabled set_fader_texture_matrix_80170e60` (`0x80170e60`).
 unsafe fn n_80170e60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22598,12 +22598,12 @@ unsafe fn n_80170e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80170e60(gprs[3] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r80140_80180::set_fader_texture_matrix_80170e60(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }
 
-/// `untabled fn_80159630` (`0x80159630`).
+/// `untabled spawn_effects_at_marker_panes_80159630` (`0x80159630`).
 unsafe fn n_80159630(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22611,7 +22611,7 @@ unsafe fn n_80159630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159630(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::spawn_effects_at_marker_panes_80159630(gprs[3] as u32);
         0
     })
 }
@@ -22655,7 +22655,7 @@ unsafe fn n_80160ae0(
     })
 }
 
-/// `untabled setup_bounds_camera_80163b00` (`0x80163b00`).
+/// `untabled draw_with_ortho_camera_80163b00` (`0x80163b00`).
 unsafe fn n_80163b00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22663,12 +22663,12 @@ unsafe fn n_80163b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::setup_bounds_camera_80163b00(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::draw_with_ortho_camera_80163b00(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_80170f40` (`0x80170f40`).
+/// `untabled draw_fader_quad_80170f40` (`0x80170f40`).
 unsafe fn n_80170f40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22676,7 +22676,7 @@ unsafe fn n_80170f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80170f40(gprs[3] as u32);
+        nsmbw::subsystems::r80140_80180::draw_fader_quad_80170f40(gprs[3] as u32);
         0
     })
 }
@@ -22730,7 +22730,7 @@ unsafe fn n_80168b30(
     })
 }
 
-/// `untabled fn_8016a6e0` (`0x8016a6e0`).
+/// `untabled forward_to_relay_fields_8016a6e0` (`0x8016a6e0`).
 unsafe fn n_8016a6e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22738,11 +22738,11 @@ unsafe fn n_8016a6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016a6e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::forward_to_relay_fields_8016a6e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8016a6f0` (`0x8016a6f0`).
+/// `untabled forward_to_relay_field_8016a6f0` (`0x8016a6f0`).
 unsafe fn n_8016a6f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22750,11 +22750,11 @@ unsafe fn n_8016a6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016a6f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::forward_to_relay_field_8016a6f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80158090` (`0x80158090`).
+/// `untabled dispatch_member18_vslot10_80158090` (`0x80158090`).
 unsafe fn n_80158090(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22762,11 +22762,11 @@ unsafe fn n_80158090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80158090(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot10_80158090(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80158e90` (`0x80158e90`).
+/// `untabled dispatch_member18_vslot18_80158e90` (`0x80158e90`).
 unsafe fn n_80158e90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22774,11 +22774,11 @@ unsafe fn n_80158e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80158e90(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot18_80158e90(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80159d40` (`0x80159d40`).
+/// `untabled dispatch_member18_vslot28_80159d40` (`0x80159d40`).
 unsafe fn n_80159d40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22786,11 +22786,11 @@ unsafe fn n_80159d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159d40(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot28_80159d40(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80159e20` (`0x80159e20`).
+/// `untabled dispatch_member18_vslot0c_80159e20` (`0x80159e20`).
 unsafe fn n_80159e20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22798,11 +22798,11 @@ unsafe fn n_80159e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e20(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot0c_80159e20(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015ad60` (`0x8015ad60`).
+/// `untabled dispatch_member18_vslot18_8015ad60` (`0x8015ad60`).
 unsafe fn n_8015ad60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22810,11 +22810,11 @@ unsafe fn n_8015ad60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015ad60(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot18_8015ad60(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b220` (`0x8015b220`).
+/// `untabled dispatch_member18_vslot0c_8015b220` (`0x8015b220`).
 unsafe fn n_8015b220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22822,11 +22822,11 @@ unsafe fn n_8015b220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b220(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot0c_8015b220(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015c610` (`0x8015c610`).
+/// `untabled dispatch_member18_vslot10_8015c610` (`0x8015c610`).
 unsafe fn n_8015c610(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22834,11 +22834,11 @@ unsafe fn n_8015c610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015c610(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot10_8015c610(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015c6f0` (`0x8015c6f0`).
+/// `untabled dispatch_member18_vslot18_8015c6f0` (`0x8015c6f0`).
 unsafe fn n_8015c6f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22846,11 +22846,11 @@ unsafe fn n_8015c6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015c6f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot18_8015c6f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015ca40` (`0x8015ca40`).
+/// `untabled dispatch_member18_vslot28_8015ca40` (`0x8015ca40`).
 unsafe fn n_8015ca40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22858,11 +22858,11 @@ unsafe fn n_8015ca40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015ca40(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot28_8015ca40(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dc10` (`0x8015dc10`).
+/// `untabled dispatch_member18_vslot0c_8015dc10` (`0x8015dc10`).
 unsafe fn n_8015dc10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22870,11 +22870,11 @@ unsafe fn n_8015dc10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dc10(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot0c_8015dc10(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dd10` (`0x8015dd10`).
+/// `untabled dispatch_member18_vslot1c_8015dd10` (`0x8015dd10`).
 unsafe fn n_8015dd10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -22882,7 +22882,7 @@ unsafe fn n_8015dd10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dd10(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot1c_8015dd10(gprs[3] as usize) as u32
     })
 }
 
@@ -23002,7 +23002,7 @@ unsafe fn n_80159070(
     })
 }
 
-/// `untabled fn_80159db0` (`0x80159db0`).
+/// `untabled clear_word_80159db0` (`0x80159db0`).
 unsafe fn n_80159db0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23010,12 +23010,12 @@ unsafe fn n_80159db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159db0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80140_80180::clear_word_80159db0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_80159dc0` (`0x80159dc0`).
+/// `untabled dispatch_obj8_vslot28_with_arg_80159dc0` (`0x80159dc0`).
 unsafe fn n_80159dc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23023,12 +23023,12 @@ unsafe fn n_80159dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159dc0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::dispatch_obj8_vslot28_with_arg_80159dc0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_80159de0` (`0x80159de0`).
+/// `untabled dispatch_obj8_vslot2c_with_arg_80159de0` (`0x80159de0`).
 unsafe fn n_80159de0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23036,12 +23036,12 @@ unsafe fn n_80159de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159de0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::dispatch_obj8_vslot2c_with_arg_80159de0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_80159e00` (`0x80159e00`).
+/// `untabled dispatch_obj8_vslot30_with_arg_80159e00` (`0x80159e00`).
 unsafe fn n_80159e00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23049,7 +23049,7 @@ unsafe fn n_80159e00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e00(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::dispatch_obj8_vslot30_with_arg_80159e00(gprs[3] as usize);
         0
     })
 }
@@ -23157,7 +23157,7 @@ unsafe fn n_8015b140(
     })
 }
 
-/// `untabled fn_8015b1c0` (`0x8015b1c0`).
+/// `untabled dispatch_obj8_vslot28_with_arg_8015b1c0` (`0x8015b1c0`).
 unsafe fn n_8015b1c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23165,12 +23165,12 @@ unsafe fn n_8015b1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b1c0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::dispatch_obj8_vslot28_with_arg_8015b1c0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8015b1e0` (`0x8015b1e0`).
+/// `untabled dispatch_obj8_vslot2c_with_arg_8015b1e0` (`0x8015b1e0`).
 unsafe fn n_8015b1e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23178,12 +23178,12 @@ unsafe fn n_8015b1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b1e0(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::dispatch_obj8_vslot2c_with_arg_8015b1e0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8015b200` (`0x8015b200`).
+/// `untabled dispatch_obj8_vslot30_with_arg_8015b200` (`0x8015b200`).
 unsafe fn n_8015b200(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23191,7 +23191,7 @@ unsafe fn n_8015b200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b200(gprs[3] as usize);
+        nsmbw::subsystems::r80140_80180::dispatch_obj8_vslot30_with_arg_8015b200(gprs[3] as usize);
         0
     })
 }
@@ -23360,7 +23360,7 @@ unsafe fn n_8015dad0(
     })
 }
 
-/// `untabled fn_8015dca0` (`0x8015dca0`).
+/// `untabled clear_word_8015dca0` (`0x8015dca0`).
 unsafe fn n_8015dca0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23368,12 +23368,12 @@ unsafe fn n_8015dca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dca0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80140_80180::clear_word_8015dca0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_8015dcb0` (`0x8015dcb0`).
+/// `untabled call_obj8_vslot28_with_arg_8015dcb0` (`0x8015dcb0`).
 unsafe fn n_8015dcb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23381,11 +23381,11 @@ unsafe fn n_8015dcb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dcb0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_obj8_vslot28_with_arg_8015dcb0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dcd0` (`0x8015dcd0`).
+/// `untabled call_obj8_vslot2c_with_arg_8015dcd0` (`0x8015dcd0`).
 unsafe fn n_8015dcd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23393,11 +23393,11 @@ unsafe fn n_8015dcd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dcd0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_obj8_vslot2c_with_arg_8015dcd0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dcf0` (`0x8015dcf0`).
+/// `untabled call_obj8_vslot30_with_arg_8015dcf0` (`0x8015dcf0`).
 unsafe fn n_8015dcf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23405,7 +23405,7 @@ unsafe fn n_8015dcf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dcf0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_obj8_vslot30_with_arg_8015dcf0(gprs[3] as usize) as u32
     })
 }
 
@@ -23541,7 +23541,7 @@ unsafe fn n_80167c30(
     })
 }
 
-/// `untabled fn_80169f30` (`0x80169f30`).
+/// `untabled set_anim_with_default_rate_80169f30` (`0x80169f30`).
 unsafe fn n_80169f30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23549,7 +23549,7 @@ unsafe fn n_80169f30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80169f30(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80140_80180::set_anim_with_default_rate_80169f30(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -23663,7 +23663,7 @@ unsafe fn n_8016ac40(
     })
 }
 
-/// `untabled fn_8016b210` (`0x8016b210`).
+/// `untabled forward_to_8016b190_8016b210` (`0x8016b210`).
 unsafe fn n_8016b210(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23671,11 +23671,11 @@ unsafe fn n_8016b210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8016b210() as u32
+        nsmbw::subsystems::r80140_80180::forward_to_8016b190_8016b210() as u32
     })
 }
 
-/// `untabled clear_owned_object_8016c110` (`0x8016c110`).
+/// `untabled free_owned_object_8016c110` (`0x8016c110`).
 unsafe fn n_8016c110(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23683,7 +23683,7 @@ unsafe fn n_8016c110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::clear_owned_object_8016c110(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::free_owned_object_8016c110(gprs[3] as usize) as u32
     })
 }
 
@@ -23736,7 +23736,7 @@ unsafe fn n_80172670(
     })
 }
 
-/// `untabled fn_8017e2f0` (`0x8017e2f0`).
+/// `untabled forward_find_resource_to_members_8017e2f0` (`0x8017e2f0`).
 unsafe fn n_8017e2f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23744,7 +23744,7 @@ unsafe fn n_8017e2f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017e2f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80140_80180::forward_find_resource_to_members_8017e2f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -23760,7 +23760,7 @@ unsafe fn n_8017e4d0(
     })
 }
 
-/// `untabled fn_8017ff10` (`0x8017ff10`).
+/// `untabled call_object_vslot44_8017ff10` (`0x8017ff10`).
 unsafe fn n_8017ff10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23768,11 +23768,11 @@ unsafe fn n_8017ff10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017ff10(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80140_80180::call_object_vslot44_8017ff10(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8017ff40` (`0x8017ff40`).
+/// `untabled call_object_vslot48_8017ff40` (`0x8017ff40`).
 unsafe fn n_8017ff40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23780,11 +23780,11 @@ unsafe fn n_8017ff40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017ff40(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80140_80180::call_object_vslot48_8017ff40(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8017ff70` (`0x8017ff70`).
+/// `untabled call_virtual_slot_18_8017ff70` (`0x8017ff70`).
 unsafe fn n_8017ff70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23792,11 +23792,11 @@ unsafe fn n_8017ff70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017ff70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_virtual_slot_18_8017ff70(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8017ff90` (`0x8017ff90`).
+/// `untabled call_object_vslot58_8017ff90` (`0x8017ff90`).
 unsafe fn n_8017ff90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23804,11 +23804,11 @@ unsafe fn n_8017ff90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017ff90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80140_80180::call_object_vslot58_8017ff90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_8017ffc0` (`0x8017ffc0`).
+/// `untabled call_object_vslot10_8017ffc0` (`0x8017ffc0`).
 unsafe fn n_8017ffc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23816,11 +23816,11 @@ unsafe fn n_8017ffc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017ffc0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_object_vslot10_8017ffc0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8017ffe0` (`0x8017ffe0`).
+/// `untabled call_object_vslot14_8017ffe0` (`0x8017ffe0`).
 unsafe fn n_8017ffe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23828,7 +23828,7 @@ unsafe fn n_8017ffe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8017ffe0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_object_vslot14_8017ffe0(gprs[3] as usize) as u32
     })
 }
 
@@ -23845,7 +23845,7 @@ unsafe fn n_80158ea0(
     })
 }
 
-/// `untabled fn_80159e30` (`0x80159e30`).
+/// `untabled dispatch_member18_vslot14_80159e30` (`0x80159e30`).
 unsafe fn n_80159e30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23853,11 +23853,11 @@ unsafe fn n_80159e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e30(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot14_80159e30(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80159e40` (`0x80159e40`).
+/// `untabled dispatch_member18_vslot1c_80159e40` (`0x80159e40`).
 unsafe fn n_80159e40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23865,11 +23865,11 @@ unsafe fn n_80159e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e40(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot1c_80159e40(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80159e50` (`0x80159e50`).
+/// `untabled dispatch_member18_vslot20_80159e50` (`0x80159e50`).
 unsafe fn n_80159e50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23877,11 +23877,11 @@ unsafe fn n_80159e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e50(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot20_80159e50(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80159e60` (`0x80159e60`).
+/// `untabled dispatch_member18_vslot24_80159e60` (`0x80159e60`).
 unsafe fn n_80159e60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23889,11 +23889,11 @@ unsafe fn n_80159e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e60(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot24_80159e60(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80159e70` (`0x80159e70`).
+/// `untabled dispatch_member18_vslot2c_80159e70` (`0x80159e70`).
 unsafe fn n_80159e70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23901,11 +23901,11 @@ unsafe fn n_80159e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80159e70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot2c_80159e70(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015a880` (`0x8015a880`).
+/// `untabled dispatch_member18_vslot10_8015a880` (`0x8015a880`).
 unsafe fn n_8015a880(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23913,11 +23913,11 @@ unsafe fn n_8015a880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015a880(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot10_8015a880(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b1b0` (`0x8015b1b0`).
+/// `untabled clear_word_8015b1b0` (`0x8015b1b0`).
 unsafe fn n_8015b1b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23925,12 +23925,12 @@ unsafe fn n_8015b1b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b1b0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r80140_80180::clear_word_8015b1b0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
 
-/// `untabled fn_8015b230` (`0x8015b230`).
+/// `untabled dispatch_member18_vslot14_8015b230` (`0x8015b230`).
 unsafe fn n_8015b230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23938,11 +23938,11 @@ unsafe fn n_8015b230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b230(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot14_8015b230(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b240` (`0x8015b240`).
+/// `untabled dispatch_member18_vslot1c_8015b240` (`0x8015b240`).
 unsafe fn n_8015b240(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23950,11 +23950,11 @@ unsafe fn n_8015b240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b240(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot1c_8015b240(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b250` (`0x8015b250`).
+/// `untabled dispatch_member18_vslot20_8015b250` (`0x8015b250`).
 unsafe fn n_8015b250(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23962,11 +23962,11 @@ unsafe fn n_8015b250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b250(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot20_8015b250(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b260` (`0x8015b260`).
+/// `untabled dispatch_member18_vslot24_8015b260` (`0x8015b260`).
 unsafe fn n_8015b260(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23974,11 +23974,11 @@ unsafe fn n_8015b260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b260(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot24_8015b260(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b270` (`0x8015b270`).
+/// `untabled dispatch_member18_vslot28_8015b270` (`0x8015b270`).
 unsafe fn n_8015b270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23986,11 +23986,11 @@ unsafe fn n_8015b270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b270(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot28_8015b270(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015b280` (`0x8015b280`).
+/// `untabled dispatch_member18_vslot2c_8015b280` (`0x8015b280`).
 unsafe fn n_8015b280(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -23998,11 +23998,11 @@ unsafe fn n_8015b280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015b280(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot2c_8015b280(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dc20` (`0x8015dc20`).
+/// `untabled dispatch_member18_vslot14_8015dc20` (`0x8015dc20`).
 unsafe fn n_8015dc20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24010,11 +24010,11 @@ unsafe fn n_8015dc20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dc20(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot14_8015dc20(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dc30` (`0x8015dc30`).
+/// `untabled dispatch_member18_vslot2c_8015dc30` (`0x8015dc30`).
 unsafe fn n_8015dc30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24022,11 +24022,11 @@ unsafe fn n_8015dc30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dc30(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot2c_8015dc30(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dd20` (`0x8015dd20`).
+/// `untabled dispatch_member18_vslot20_8015dd20` (`0x8015dd20`).
 unsafe fn n_8015dd20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24034,11 +24034,11 @@ unsafe fn n_8015dd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dd20(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot20_8015dd20(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8015dd30` (`0x8015dd30`).
+/// `untabled dispatch_member18_vslot24_8015dd30` (`0x8015dd30`).
 unsafe fn n_8015dd30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24046,7 +24046,7 @@ unsafe fn n_8015dd30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_8015dd30(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80140_80180::dispatch_member18_vslot24_8015dd30(gprs[3] as usize) as u32
     })
 }
 
@@ -24074,7 +24074,7 @@ unsafe fn n_80160000(
     })
 }
 
-/// `untabled fn_80160ac0` (`0x80160ac0`).
+/// `untabled get_sda_base_80160ac0` (`0x80160ac0`).
 unsafe fn n_80160ac0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24082,7 +24082,7 @@ unsafe fn n_80160ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::fn_80160ac0() as u32
+        nsmbw::subsystems::r80140_80180::get_sda_base_80160ac0() as u32
     })
 }
 
@@ -24112,7 +24112,7 @@ unsafe fn n_801b6be0(
     })
 }
 
-/// `untabled fn_801bdee0` (`0x801bdee0`).
+/// `untabled get_vi_current_field_801bdee0` (`0x801bdee0`).
 unsafe fn n_801bdee0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24120,11 +24120,11 @@ unsafe fn n_801bdee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801bdee0() as u32
+        nsmbw::subsystems::r80180_801c0::get_vi_current_field_801bdee0() as u32
     })
 }
 
-/// `untabled fn_801be350` (`0x801be350`).
+/// `untabled set_vi_dimming_timeout_801be350` (`0x801be350`).
 unsafe fn n_801be350(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24132,11 +24132,11 @@ unsafe fn n_801be350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801be350(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::set_vi_dimming_timeout_801be350(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80183fd0` (`0x80183fd0`).
+/// `untabled call_method60_if_flagged_80183fd0` (`0x80183fd0`).
 unsafe fn n_80183fd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24144,7 +24144,7 @@ unsafe fn n_80183fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80183fd0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80180_801c0::call_method60_if_flagged_80183fd0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -24161,7 +24161,7 @@ unsafe fn n_801847d0(
     })
 }
 
-/// `untabled fn_80194b90` (`0x80194b90`).
+/// `untabled initialize_sound_system_80194b90` (`0x80194b90`).
 unsafe fn n_80194b90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24169,12 +24169,12 @@ unsafe fn n_80194b90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80194b90(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80180_801c0::initialize_sound_system_80194b90(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_80194c50` (`0x80194c50`).
+/// `untabled calc_sound_system_80194c50` (`0x80194c50`).
 unsafe fn n_80194c50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24182,7 +24182,7 @@ unsafe fn n_80194c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80194c50(gprs[3] as u32);
+        nsmbw::subsystems::r80180_801c0::calc_sound_system_80194c50(gprs[3] as u32);
         0
     })
 }
@@ -24265,7 +24265,7 @@ unsafe fn n_8018d080(
     })
 }
 
-/// `untabled fn_8018d1e0` (`0x8018d1e0`).
+/// `untabled forward_to_lane_p48_record_update_8018d1e0` (`0x8018d1e0`).
 unsafe fn n_8018d1e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24273,7 +24273,7 @@ unsafe fn n_8018d1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::fn_8018d1e0(gprs[3] as u32, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::forward_to_lane_p48_record_update_8018d1e0(gprs[3] as u32, gprs[4] as u32) as f64);
         0
     })
 }
@@ -24355,7 +24355,7 @@ unsafe fn n_80199e90(
     })
 }
 
-/// `untabled select_buffer_kind_8019ba20` (`0x8019ba20`).
+/// `untabled select_bgm_fade_8019ba20` (`0x8019ba20`).
 unsafe fn n_8019ba20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24363,12 +24363,12 @@ unsafe fn n_8019ba20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::select_buffer_kind_8019ba20(gprs[3] as u32, gprs[4] as i32);
+        nsmbw::subsystems::r80180_801c0::select_bgm_fade_8019ba20(gprs[3] as u32, gprs[4] as i32);
         0
     })
 }
 
-/// `untabled map_code_to_status_8019c250` (`0x8019c250`).
+/// `untabled play_cue_for_code_8019c250` (`0x8019c250`).
 unsafe fn n_8019c250(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24376,7 +24376,7 @@ unsafe fn n_8019c250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::map_code_to_status_8019c250(gprs[3] as u32, gprs[4] as i32);
+        nsmbw::subsystems::r80180_801c0::play_cue_for_code_8019c250(gprs[3] as u32, gprs[4] as i32);
         0
     })
 }
@@ -24563,7 +24563,7 @@ unsafe fn n_801fa838(
     })
 }
 
-/// `untabled fn_80184af0` (`0x80184af0`).
+/// `untabled draw_layout_picture_80184af0` (`0x80184af0`).
 unsafe fn n_80184af0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24571,12 +24571,12 @@ unsafe fn n_80184af0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80184af0(gprs[3] as u32);
+        nsmbw::subsystems::r80180_801c0::draw_layout_picture_80184af0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_801fb84c` (`0x801fb84c`).
+/// `untabled send_bta_message_0207_801fb84c` (`0x801fb84c`).
 unsafe fn n_801fb84c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24584,7 +24584,7 @@ unsafe fn n_801fb84c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801fb84c(gprs[3] as u32);
+        nsmbw::subsystems::r80180_801c0::send_bta_message_0207_801fb84c(gprs[3] as u32);
         0
     })
 }
@@ -24719,7 +24719,7 @@ unsafe fn n_8018f870(
     })
 }
 
-/// `untabled fn_80198870` (`0x80198870`).
+/// `untabled start_common_enemy_object_sound_80198870` (`0x80198870`).
 unsafe fn n_80198870(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24727,11 +24727,11 @@ unsafe fn n_80198870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80198870(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::start_common_enemy_object_sound_80198870(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
-/// `untabled fn_801995a0` (`0x801995a0`).
+/// `untabled start_common_map_object_sound_801995a0` (`0x801995a0`).
 unsafe fn n_801995a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24739,11 +24739,11 @@ unsafe fn n_801995a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801995a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::start_common_map_object_sound_801995a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
-/// `untabled pick_sound_slot_80198fc0` (`0x80198fc0`).
+/// `untabled start_sound_in_slot_80198fc0` (`0x80198fc0`).
 unsafe fn n_80198fc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24751,11 +24751,11 @@ unsafe fn n_80198fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::pick_sound_slot_80198fc0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::start_sound_in_slot_80198fc0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_8018bde0` (`0x8018bde0`).
+/// `untabled calc_formatted_string_width_8018bde0` (`0x8018bde0`).
 unsafe fn n_8018bde0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24763,12 +24763,12 @@ unsafe fn n_8018bde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::fn_8018bde0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::calc_formatted_string_width_8018bde0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_8018bfe0` (`0x8018bfe0`).
+/// `untabled calc_formatted_string_height_8018bfe0` (`0x8018bfe0`).
 unsafe fn n_8018bfe0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24776,12 +24776,12 @@ unsafe fn n_8018bfe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::fn_8018bfe0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::calc_formatted_string_height_8018bfe0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_8018c1e0` (`0x8018c1e0`).
+/// `untabled calc_formatted_string_rect_8018c1e0` (`0x8018c1e0`).
 unsafe fn n_8018c1e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24789,12 +24789,12 @@ unsafe fn n_8018c1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_8018c1e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r80180_801c0::calc_formatted_string_rect_8018c1e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
 
-/// `untabled fn_8018e7a0` (`0x8018e7a0`).
+/// `untabled calc_formatted_wstring_width_8018e7a0` (`0x8018e7a0`).
 unsafe fn n_8018e7a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24802,12 +24802,12 @@ unsafe fn n_8018e7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::fn_8018e7a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_width_8018e7a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_8018e9a0` (`0x8018e9a0`).
+/// `untabled calc_formatted_wstring_height_8018e9a0` (`0x8018e9a0`).
 unsafe fn n_8018e9a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24815,12 +24815,12 @@ unsafe fn n_8018e9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::fn_8018e9a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_height_8018e9a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_8018eba0` (`0x8018eba0`).
+/// `untabled calc_formatted_wstring_rect_8018eba0` (`0x8018eba0`).
 unsafe fn n_8018eba0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24828,7 +24828,7 @@ unsafe fn n_8018eba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_8018eba0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_rect_8018eba0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -24870,7 +24870,7 @@ unsafe fn n_80180090(
     })
 }
 
-/// `untabled pick_sound_slot_80198290` (`0x80198290`).
+/// `untabled start_sound_in_slot_80198290` (`0x80198290`).
 unsafe fn n_80198290(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24878,11 +24878,11 @@ unsafe fn n_80198290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::pick_sound_slot_80198290(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::start_sound_in_slot_80198290(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_801ab760` (`0x801ab760`).
+/// `untabled run_due_alarm_801ab760` (`0x801ab760`).
 unsafe fn n_801ab760(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24890,7 +24890,7 @@ unsafe fn n_801ab760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801ab760(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80180_801c0::run_due_alarm_801ab760(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -24933,7 +24933,7 @@ unsafe fn n_8018fd10(
     })
 }
 
-/// `untabled fn_80196e90` (`0x80196e90`).
+/// `untabled set_field_964_80196e90` (`0x80196e90`).
 unsafe fn n_80196e90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24941,12 +24941,12 @@ unsafe fn n_80196e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80196e90(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80180_801c0::set_field_964_80196e90(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
 
-/// `untabled fn_8019ba00` (`0x8019ba00`).
+/// `untabled is_value_at_most_29_8019ba00` (`0x8019ba00`).
 unsafe fn n_8019ba00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24954,7 +24954,7 @@ unsafe fn n_8019ba00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_8019ba00(gprs[4] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::is_value_at_most_29_8019ba00(gprs[4] as u32) as u32
     })
 }
 
@@ -24970,7 +24970,7 @@ unsafe fn n_801bc590(
     })
 }
 
-/// `untabled fn_801bc588` (`0x801bc588`).
+/// `untabled get_global_8042a814_801bc588` (`0x801bc588`).
 unsafe fn n_801bc588(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -24978,7 +24978,7 @@ unsafe fn n_801bc588(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801bc588() as u32
+        nsmbw::subsystems::r80180_801c0::get_global_8042a814_801bc588() as u32
     })
 }
 
@@ -25094,7 +25094,7 @@ unsafe fn n_80184c50(
     })
 }
 
-/// `untabled fn_801a9ad0` (`0x801a9ad0`).
+/// `untabled forward_to_801abbf0_801a9ad0` (`0x801a9ad0`).
 unsafe fn n_801a9ad0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25102,11 +25102,11 @@ unsafe fn n_801a9ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801a9ad0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::forward_to_801abbf0_801a9ad0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_801a9ae0` (`0x801a9ae0`).
+/// `untabled forward_to_osfreetoheap_801a9ae0` (`0x801a9ae0`).
 unsafe fn n_801a9ae0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25114,7 +25114,7 @@ unsafe fn n_801a9ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_801a9ae0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::forward_to_osfreetoheap_801a9ae0(gprs[3] as u32) as u32
     })
 }
 
@@ -25274,7 +25274,7 @@ unsafe fn n_801bc578(
     })
 }
 
-/// `untabled fn_80180000` (`0x80180000`).
+/// `untabled call_object_vslot1c_80180000` (`0x80180000`).
 unsafe fn n_80180000(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25282,7 +25282,7 @@ unsafe fn n_80180000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::fn_80180000(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80180_801c0::call_object_vslot1c_80180000(gprs[3] as usize) as u32
     })
 }
 
@@ -25348,7 +25348,7 @@ unsafe fn n_801d5500(
     })
 }
 
-/// `untabled fn_801d0cf0` (`0x801d0cf0`).
+/// `untabled check_disc_bca_801d0cf0` (`0x801d0cf0`).
 unsafe fn n_801d0cf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25356,12 +25356,12 @@ unsafe fn n_801d0cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801d0cf0();
+        nsmbw::subsystems::r801c0_80200::check_disc_bca_801d0cf0();
         0
     })
 }
 
-/// `untabled fn_801d0f20` (`0x801d0f20`).
+/// `untabled patch_fatal_messages_and_show_801d0f20` (`0x801d0f20`).
 unsafe fn n_801d0f20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25369,7 +25369,7 @@ unsafe fn n_801d0f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801d0f20();
+        nsmbw::subsystems::r801c0_80200::patch_fatal_messages_and_show_801d0f20();
         0
     })
 }
@@ -25386,7 +25386,7 @@ unsafe fn n_801d50b0(
     })
 }
 
-/// `untabled fn_801d9d20` (`0x801d9d20`).
+/// `untabled close_nand_safe_file_801d9d20` (`0x801d9d20`).
 unsafe fn n_801d9d20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25394,7 +25394,7 @@ unsafe fn n_801d9d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801d9d20(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::close_nand_safe_file_801d9d20(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -25411,7 +25411,7 @@ unsafe fn n_801ec770(
     })
 }
 
-/// `untabled fn_801f3980` (`0x801f3980`).
+/// `untabled start_wud_periodic_alarm_801f3980` (`0x801f3980`).
 unsafe fn n_801f3980(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25419,7 +25419,7 @@ unsafe fn n_801f3980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801f3980() as u32
+        nsmbw::subsystems::r801c0_80200::start_wud_periodic_alarm_801f3980() as u32
     })
 }
 
@@ -25501,7 +25501,7 @@ unsafe fn n_801f6a38(
     })
 }
 
-/// `untabled fn_801feec0` (`0x801feec0`).
+/// `untabled handle_bta_hh_device_event_801feec0` (`0x801feec0`).
 unsafe fn n_801feec0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25509,7 +25509,7 @@ unsafe fn n_801feec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801feec0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r801c0_80200::handle_bta_hh_device_event_801feec0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -25670,7 +25670,7 @@ unsafe fn n_801c46bc(
     })
 }
 
-/// `untabled fn_801fadb0` (`0x801fadb0`).
+/// `untabled forward_to_btm_setlocaldevicename_801fadb0` (`0x801fadb0`).
 unsafe fn n_801fadb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25678,11 +25678,11 @@ unsafe fn n_801fadb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801fadb0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r801c0_80200::forward_to_btm_setlocaldevicename_801fadb0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_801fb834` (`0x801fb834`).
+/// `untabled call_indirect_801fb834` (`0x801fb834`).
 unsafe fn n_801fb834(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25690,11 +25690,11 @@ unsafe fn n_801fb834(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801fb834() as u32
+        nsmbw::subsystems::r801c0_80200::call_indirect_801fb834() as u32
     })
 }
 
-/// `untabled fn_801fbb28` (`0x801fbb28`).
+/// `untabled call_indirect_801fbb28` (`0x801fbb28`).
 unsafe fn n_801fbb28(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25702,11 +25702,11 @@ unsafe fn n_801fbb28(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801fbb28() as u32
+        nsmbw::subsystems::r801c0_80200::call_indirect_801fbb28() as u32
     })
 }
 
-/// `untabled fn_801fc038` (`0x801fc038`).
+/// `untabled forward_to_btm_cancelremotedevicename_801fc038` (`0x801fc038`).
 unsafe fn n_801fc038(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25714,7 +25714,7 @@ unsafe fn n_801fc038(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801fc038(gprs[3] as usize) as u32
+        nsmbw::subsystems::r801c0_80200::forward_to_btm_cancelremotedevicename_801fc038(gprs[3] as usize) as u32
     })
 }
 
@@ -25743,7 +25743,7 @@ unsafe fn n_801fc444(
     })
 }
 
-/// `untabled fn_801fde4c` (`0x801fde4c`).
+/// `untabled forward_to_bta_dm_pm_set_mode_801fde4c` (`0x801fde4c`).
 unsafe fn n_801fde4c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25751,7 +25751,7 @@ unsafe fn n_801fde4c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801fde4c(gprs[3] as usize) as u32
+        nsmbw::subsystems::r801c0_80200::forward_to_bta_dm_pm_set_mode_801fde4c(gprs[3] as usize) as u32
     })
 }
 
@@ -25767,7 +25767,7 @@ unsafe fn n_801feea4(
     })
 }
 
-/// `untabled fn_801ffe44` (`0x801ffe44`).
+/// `untabled get_addr_120_801ffe44` (`0x801ffe44`).
 unsafe fn n_801ffe44(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25775,11 +25775,11 @@ unsafe fn n_801ffe44(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe44(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_120_801ffe44(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe4c` (`0x801ffe4c`).
+/// `untabled get_addr_138_801ffe4c` (`0x801ffe4c`).
 unsafe fn n_801ffe4c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25787,11 +25787,11 @@ unsafe fn n_801ffe4c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe4c(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_138_801ffe4c(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe54` (`0x801ffe54`).
+/// `untabled get_addr_14c_801ffe54` (`0x801ffe54`).
 unsafe fn n_801ffe54(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25799,11 +25799,11 @@ unsafe fn n_801ffe54(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe54(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_14c_801ffe54(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe5c` (`0x801ffe5c`).
+/// `untabled get_addr_164_801ffe5c` (`0x801ffe5c`).
 unsafe fn n_801ffe5c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25811,11 +25811,11 @@ unsafe fn n_801ffe5c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe5c(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_164_801ffe5c(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe64` (`0x801ffe64`).
+/// `untabled get_addr_178_801ffe64` (`0x801ffe64`).
 unsafe fn n_801ffe64(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25823,11 +25823,11 @@ unsafe fn n_801ffe64(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe64(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_178_801ffe64(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe6c` (`0x801ffe6c`).
+/// `untabled get_addr_190_801ffe6c` (`0x801ffe6c`).
 unsafe fn n_801ffe6c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25835,11 +25835,11 @@ unsafe fn n_801ffe6c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe6c(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_190_801ffe6c(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe74` (`0x801ffe74`).
+/// `untabled get_addr_1a8_801ffe74` (`0x801ffe74`).
 unsafe fn n_801ffe74(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25847,11 +25847,11 @@ unsafe fn n_801ffe74(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe74(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_1a8_801ffe74(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe7c` (`0x801ffe7c`).
+/// `untabled get_addr_1bc_801ffe7c` (`0x801ffe7c`).
 unsafe fn n_801ffe7c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25859,11 +25859,11 @@ unsafe fn n_801ffe7c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe7c(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_1bc_801ffe7c(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe84` (`0x801ffe84`).
+/// `untabled get_addr_1d4_801ffe84` (`0x801ffe84`).
 unsafe fn n_801ffe84(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25871,11 +25871,11 @@ unsafe fn n_801ffe84(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe84(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_1d4_801ffe84(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe8c` (`0x801ffe8c`).
+/// `untabled get_addr_1f0_801ffe8c` (`0x801ffe8c`).
 unsafe fn n_801ffe8c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25883,11 +25883,11 @@ unsafe fn n_801ffe8c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe8c(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_1f0_801ffe8c(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe94` (`0x801ffe94`).
+/// `untabled get_addr_204_801ffe94` (`0x801ffe94`).
 unsafe fn n_801ffe94(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25895,11 +25895,11 @@ unsafe fn n_801ffe94(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe94(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_204_801ffe94(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffe9c` (`0x801ffe9c`).
+/// `untabled get_addr_21c_801ffe9c` (`0x801ffe9c`).
 unsafe fn n_801ffe9c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25907,11 +25907,11 @@ unsafe fn n_801ffe9c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe9c(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_21c_801ffe9c(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffea4` (`0x801ffea4`).
+/// `untabled get_addr_238_801ffea4` (`0x801ffea4`).
 unsafe fn n_801ffea4(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25919,11 +25919,11 @@ unsafe fn n_801ffea4(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffea4(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_238_801ffea4(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffeac` (`0x801ffeac`).
+/// `untabled get_addr_250_801ffeac` (`0x801ffeac`).
 unsafe fn n_801ffeac(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25931,11 +25931,11 @@ unsafe fn n_801ffeac(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffeac(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_250_801ffeac(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801ffeb4` (`0x801ffeb4`).
+/// `untabled get_addr_268_801ffeb4` (`0x801ffeb4`).
 unsafe fn n_801ffeb4(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25943,11 +25943,11 @@ unsafe fn n_801ffeb4(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffeb4(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_268_801ffeb4(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_801c3fc8` (`0x801c3fc8`).
+/// `untabled clear_word_801c3fc8` (`0x801c3fc8`).
 unsafe fn n_801c3fc8(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25955,7 +25955,7 @@ unsafe fn n_801c3fc8(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801c3fc8(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::subsystems::r801c0_80200::clear_word_801c3fc8(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -25973,7 +25973,7 @@ unsafe fn n_801ca624(
     })
 }
 
-/// `untabled fn_801ffe3c` (`0x801ffe3c`).
+/// `untabled get_addr_108_801ffe3c` (`0x801ffe3c`).
 unsafe fn n_801ffe3c(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25981,11 +25981,11 @@ unsafe fn n_801ffe3c(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r801c0_80200::fn_801ffe3c(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r801c0_80200::get_addr_108_801ffe3c(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_8022a3c0` (`0x8022a3c0`).
+/// `untabled read_dvd_slice_async_8022a3c0` (`0x8022a3c0`).
 unsafe fn n_8022a3c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -25993,11 +25993,11 @@ unsafe fn n_8022a3c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8022a3c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80200_80260::read_dvd_slice_async_8022a3c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_8022af70` (`0x8022af70`).
+/// `untabled read_nand_stream_async_8022af70` (`0x8022af70`).
 unsafe fn n_8022af70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26005,11 +26005,11 @@ unsafe fn n_8022af70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8022af70(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80200_80260::read_nand_stream_async_8022af70(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_8022b020` (`0x8022b020`).
+/// `untabled write_nand_stream_8022b020` (`0x8022b020`).
 unsafe fn n_8022b020(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26017,11 +26017,11 @@ unsafe fn n_8022b020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8022b020(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80200_80260::write_nand_stream_8022b020(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_8022b0a0` (`0x8022b0a0`).
+/// `untabled write_nand_stream_async_8022b0a0` (`0x8022b0a0`).
 unsafe fn n_8022b0a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26029,11 +26029,11 @@ unsafe fn n_8022b0a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8022b0a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80200_80260::write_nand_stream_async_8022b0a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_80242e20` (`0x80242e20`).
+/// `untabled advance_anim_frame_80242e20` (`0x80242e20`).
 unsafe fn n_80242e20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26041,7 +26041,7 @@ unsafe fn n_80242e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80242e20(gprs[3] as u32);
+        nsmbw::subsystems::r80200_80260::advance_anim_frame_80242e20(gprs[3] as u32);
         0
     })
 }
@@ -26058,7 +26058,7 @@ unsafe fn n_80243250(
     })
 }
 
-/// `untabled fn_802432a0` (`0x802432a0`).
+/// `untabled call_vslot14_plus4_802432a0` (`0x802432a0`).
 unsafe fn n_802432a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26066,7 +26066,7 @@ unsafe fn n_802432a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802432a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_802432a0(gprs[3] as usize) as u32
     })
 }
 
@@ -26082,7 +26082,7 @@ unsafe fn n_80243370(
     })
 }
 
-/// `untabled fn_80244a30` (`0x80244a30`).
+/// `untabled call_vslot14_plus4_80244a30` (`0x80244a30`).
 unsafe fn n_80244a30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26090,11 +26090,11 @@ unsafe fn n_80244a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80244a30(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_80244a30(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80244a70` (`0x80244a70`).
+/// `untabled call_vslot14_plus4_80244a70` (`0x80244a70`).
 unsafe fn n_80244a70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26102,7 +26102,7 @@ unsafe fn n_80244a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80244a70(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_80244a70(gprs[3] as usize) as u32
     })
 }
 
@@ -26118,7 +26118,7 @@ unsafe fn n_80244b40(
     })
 }
 
-/// `untabled fn_80246030` (`0x80246030`).
+/// `untabled call_vslot14_plus4_80246030` (`0x80246030`).
 unsafe fn n_80246030(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26126,11 +26126,11 @@ unsafe fn n_80246030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80246030(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_80246030(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80246070` (`0x80246070`).
+/// `untabled call_vslot14_plus4_80246070` (`0x80246070`).
 unsafe fn n_80246070(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26138,7 +26138,7 @@ unsafe fn n_80246070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80246070(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_80246070(gprs[3] as usize) as u32
     })
 }
 
@@ -26154,7 +26154,7 @@ unsafe fn n_80246140(
     })
 }
 
-/// `untabled fn_80247680` (`0x80247680`).
+/// `untabled call_vslot14_plus4_80247680` (`0x80247680`).
 unsafe fn n_80247680(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26162,11 +26162,11 @@ unsafe fn n_80247680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80247680(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_80247680(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802496a0` (`0x802496a0`).
+/// `untabled call_vslot14_plus4_802496a0` (`0x802496a0`).
 unsafe fn n_802496a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26174,7 +26174,7 @@ unsafe fn n_802496a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802496a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_802496a0(gprs[3] as usize) as u32
     })
 }
 
@@ -26240,7 +26240,7 @@ unsafe fn n_8025a1e0(
     })
 }
 
-/// `untabled fn_8025c3e0` (`0x8025c3e0`).
+/// `untabled call_vslot14_plus4_8025c3e0` (`0x8025c3e0`).
 unsafe fn n_8025c3e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26248,11 +26248,11 @@ unsafe fn n_8025c3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8025c3e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_8025c3e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8025f230` (`0x8025f230`).
+/// `untabled call_vslot14_plus4_8025f230` (`0x8025f230`).
 unsafe fn n_8025f230(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26260,7 +26260,7 @@ unsafe fn n_8025f230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8025f230(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_8025f230(gprs[3] as usize) as u32
     })
 }
 
@@ -26276,7 +26276,7 @@ unsafe fn n_8025f270(
     })
 }
 
-/// `untabled fn_80267800` (`0x80267800`).
+/// `untabled set_global_80309028_80267800` (`0x80267800`).
 unsafe fn n_80267800(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26284,12 +26284,12 @@ unsafe fn n_80267800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80267800(fprs[1][0] as f32, gprs[3] as usize);
+        nsmbw::subsystems::r80200_80260::set_global_80309028_80267800(fprs[1][0] as f32, gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_80267890` (`0x80267890`).
+/// `untabled set_global_802f9488_80267890` (`0x80267890`).
 unsafe fn n_80267890(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26297,7 +26297,7 @@ unsafe fn n_80267890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80267890(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, fprs[1][0] as f32);
+        nsmbw::subsystems::r80200_80260::set_global_802f9488_80267890(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -26406,7 +26406,7 @@ unsafe fn n_8022e9d0(
     })
 }
 
-/// `untabled measure_rotated_text_width_8022f1f0` (`0x8022f1f0`).
+/// `untabled measure_text_line_width_8022f1f0` (`0x8022f1f0`).
 unsafe fn n_8022f1f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26414,7 +26414,7 @@ unsafe fn n_8022f1f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80200_80260::measure_rotated_text_width_8022f1f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80200_80260::measure_text_line_width_8022f1f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as f64);
         0
     })
 }
@@ -26458,7 +26458,7 @@ unsafe fn n_80231370(
     })
 }
 
-/// `untabled create_script_heap_record_80235f50` (`0x80235f50`).
+/// `untabled create_console_heap_record_80235f50` (`0x80235f50`).
 unsafe fn n_80235f50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26466,7 +26466,7 @@ unsafe fn n_80235f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::create_script_heap_record_80235f50(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::subsystems::r80200_80260::create_console_heap_record_80235f50(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -26484,7 +26484,7 @@ unsafe fn n_802367e0(
     })
 }
 
-/// `untabled create_script_heap_record_80236ce0` (`0x80236ce0`).
+/// `untabled create_console_heap_record_80236ce0` (`0x80236ce0`).
 unsafe fn n_80236ce0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26492,7 +26492,7 @@ unsafe fn n_80236ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::create_script_heap_record_80236ce0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::subsystems::r80200_80260::create_console_heap_record_80236ce0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -26705,7 +26705,7 @@ unsafe fn n_80238540(
     })
 }
 
-/// `untabled fn_802419a0` (`0x802419a0`).
+/// `untabled get_anm_result_scaled_mtx_802419a0` (`0x802419a0`).
 unsafe fn n_802419a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26713,7 +26713,7 @@ unsafe fn n_802419a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802419a0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80200_80260::get_anm_result_scaled_mtx_802419a0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26962,7 +26962,7 @@ unsafe fn n_80242eb0(
     })
 }
 
-/// `untabled fn_802476c0` (`0x802476c0`).
+/// `untabled call_vslot14_plus4_802476c0` (`0x802476c0`).
 unsafe fn n_802476c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26970,7 +26970,7 @@ unsafe fn n_802476c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802476c0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_802476c0(gprs[3] as u32) as u32
     })
 }
 
@@ -26986,7 +26986,7 @@ unsafe fn n_80247790(
     })
 }
 
-/// `untabled fn_802496e0` (`0x802496e0`).
+/// `untabled call_vslot14_plus4_802496e0` (`0x802496e0`).
 unsafe fn n_802496e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -26994,11 +26994,11 @@ unsafe fn n_802496e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802496e0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_802496e0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_80249ba0` (`0x80249ba0`).
+/// `untabled call_vslot14_plus4_80249ba0` (`0x80249ba0`).
 unsafe fn n_80249ba0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27006,11 +27006,11 @@ unsafe fn n_80249ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80249ba0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_80249ba0(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_802589a0` (`0x802589a0`).
+/// `untabled call_vslot14_plus4_802589a0` (`0x802589a0`).
 unsafe fn n_802589a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27018,7 +27018,7 @@ unsafe fn n_802589a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802589a0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80200_80260::call_vslot14_plus4_802589a0(gprs[3] as u32) as u32
     })
 }
 
@@ -27151,7 +27151,7 @@ unsafe fn n_8021441c(
     })
 }
 
-/// `untabled format_and_render_text_8022e3d0` (`0x8022e3d0`).
+/// `untabled measure_formatted_text_rect_8022e3d0` (`0x8022e3d0`).
 unsafe fn n_8022e3d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27159,7 +27159,7 @@ unsafe fn n_8022e3d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::format_and_render_text_8022e3d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::subsystems::r80200_80260::measure_formatted_text_rect_8022e3d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -27333,7 +27333,7 @@ unsafe fn n_8022798c(
     })
 }
 
-/// `untabled fn_802364d0` (`0x802364d0`).
+/// `untabled register_formatted_debug_print_802364d0` (`0x802364d0`).
 unsafe fn n_802364d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27341,12 +27341,12 @@ unsafe fn n_802364d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802364d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::subsystems::r80200_80260::register_formatted_debug_print_802364d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
 
-/// `untabled fn_80236eb0` (`0x80236eb0`).
+/// `untabled register_formatted_debug_wprint_80236eb0` (`0x80236eb0`).
 unsafe fn n_80236eb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27354,12 +27354,12 @@ unsafe fn n_80236eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80236eb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::subsystems::r80200_80260::register_formatted_debug_wprint_80236eb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
 
-/// `untabled fn_80237260` (`0x80237260`).
+/// `untabled register_formatted_debug_wprint_80237260` (`0x80237260`).
 unsafe fn n_80237260(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27367,7 +27367,7 @@ unsafe fn n_80237260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80237260(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::subsystems::r80200_80260::register_formatted_debug_wprint_80237260(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -27385,7 +27385,7 @@ unsafe fn n_80236a10(
     })
 }
 
-/// `untabled reserve_buffer_range_8022a280` (`0x8022a280`).
+/// `untabled read_file_async_8022a280` (`0x8022a280`).
 unsafe fn n_8022a280(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27393,7 +27393,7 @@ unsafe fn n_8022a280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::reserve_buffer_range_8022a280(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80200_80260::read_file_async_8022a280(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -27410,7 +27410,7 @@ unsafe fn n_8024d750(
     })
 }
 
-/// `untabled advance_record_vector_802294e0` (`0x802294e0`).
+/// `untabled process_text_control_char_802294e0` (`0x802294e0`).
 unsafe fn n_802294e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27418,7 +27418,7 @@ unsafe fn n_802294e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::advance_record_vector_802294e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80200_80260::process_text_control_char_802294e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -27578,7 +27578,7 @@ unsafe fn n_8021a5dc(
     })
 }
 
-/// `untabled fn_8022f1d0` (`0x8022f1d0`).
+/// `untabled forward_with_newline_8022f1d0` (`0x8022f1d0`).
 unsafe fn n_8022f1d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27586,12 +27586,12 @@ unsafe fn n_8022f1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80200_80260::fn_8022f1d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80200_80260::forward_with_newline_8022f1d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as f64);
         0
     })
 }
 
-/// `untabled fn_80231b80` (`0x80231b80`).
+/// `untabled forward_to_vswprintf_80231b80` (`0x80231b80`).
 unsafe fn n_80231b80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27599,11 +27599,11 @@ unsafe fn n_80231b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80231b80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80200_80260::forward_to_vswprintf_80231b80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
-/// `untabled fn_80235f40` (`0x80235f40`).
+/// `untabled get_field_0_80235f40` (`0x80235f40`).
 unsafe fn n_80235f40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27611,7 +27611,7 @@ unsafe fn n_80235f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80235f40() as u32
+        nsmbw::subsystems::r80200_80260::get_field_0_80235f40() as u32
     })
 }
 
@@ -27628,7 +27628,7 @@ unsafe fn n_80236080(
     })
 }
 
-/// `untabled fn_802367d0` (`0x802367d0`).
+/// `untabled forward_debug_print_register_802367d0` (`0x802367d0`).
 unsafe fn n_802367d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27636,12 +27636,12 @@ unsafe fn n_802367d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802367d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as usize, gprs[8] as u32);
+        nsmbw::subsystems::r80200_80260::forward_debug_print_register_802367d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as usize, gprs[8] as u32);
         0
     })
 }
 
-/// `untabled fn_80236cc0` (`0x80236cc0`).
+/// `untabled forward_to_memfreetoexpheap_80236cc0` (`0x80236cc0`).
 unsafe fn n_80236cc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27649,7 +27649,7 @@ unsafe fn n_80236cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80236cc0(gprs[3] as u32);
+        nsmbw::subsystems::r80200_80260::forward_to_memfreetoexpheap_80236cc0(gprs[3] as u32);
         0
     })
 }
@@ -27667,7 +27667,7 @@ unsafe fn n_80236e10(
     })
 }
 
-/// `untabled fn_80237560` (`0x80237560`).
+/// `untabled forward_debug_wprint_register_80237560` (`0x80237560`).
 unsafe fn n_80237560(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27675,7 +27675,7 @@ unsafe fn n_80237560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80237560(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as usize, gprs[8] as u32);
+        nsmbw::subsystems::r80200_80260::forward_debug_wprint_register_80237560(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as usize, gprs[8] as u32);
         0
     })
 }
@@ -27824,7 +27824,7 @@ unsafe fn n_8022b200(
     })
 }
 
-/// `untabled fn_8022b210` (`0x8022b210`).
+/// `untabled get_addr_ffffb5c0_8022b210` (`0x8022b210`).
 unsafe fn n_8022b210(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -27832,7 +27832,7 @@ unsafe fn n_8022b210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8022b210(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80200_80260::get_addr_ffffb5c0_8022b210(gprs[3] as u32) as u32
     })
 }
 
@@ -28128,7 +28128,7 @@ unsafe fn n_80242fc0(
     })
 }
 
-/// `untabled fn_80243150` (`0x80243150`).
+/// `untabled is_one_of_four_type_records_80243150` (`0x80243150`).
 unsafe fn n_80243150(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28136,11 +28136,11 @@ unsafe fn n_80243150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80243150(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_one_of_four_type_records_80243150(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_802431c0` (`0x802431c0`).
+/// `untabled is_field_0_set_802431c0` (`0x802431c0`).
 unsafe fn n_802431c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28148,7 +28148,7 @@ unsafe fn n_802431c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_802431c0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_field_0_set_802431c0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -28224,7 +28224,7 @@ unsafe fn n_802460a0(
     })
 }
 
-/// `untabled fn_80247400` (`0x80247400`).
+/// `untabled is_field_0_set_80247400` (`0x80247400`).
 unsafe fn n_80247400(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28232,7 +28232,7 @@ unsafe fn n_80247400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80247400(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_field_0_set_80247400(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -28322,7 +28322,7 @@ unsafe fn n_80257f80(
     })
 }
 
-/// `untabled fn_80258840` (`0x80258840`).
+/// `untabled is_field_0_set_80258840` (`0x80258840`).
 unsafe fn n_80258840(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28330,11 +28330,11 @@ unsafe fn n_80258840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80258840(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_field_0_set_80258840(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_80258880` (`0x80258880`).
+/// `untabled is_field_0_set_80258880` (`0x80258880`).
 unsafe fn n_80258880(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28342,7 +28342,7 @@ unsafe fn n_80258880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80258880(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_field_0_set_80258880(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -28395,7 +28395,7 @@ unsafe fn n_8025b3e0(
     })
 }
 
-/// `untabled fn_8025c370` (`0x8025c370`).
+/// `untabled is_one_of_four_type_records_8025c370` (`0x8025c370`).
 unsafe fn n_8025c370(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28403,7 +28403,7 @@ unsafe fn n_8025c370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8025c370(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_one_of_four_type_records_8025c370(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -28419,7 +28419,7 @@ unsafe fn n_8025c410(
     })
 }
 
-/// `untabled fn_8025f1c0` (`0x8025f1c0`).
+/// `untabled is_one_of_four_type_records_8025f1c0` (`0x8025f1c0`).
 unsafe fn n_8025f1c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28427,7 +28427,7 @@ unsafe fn n_8025f1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8025f1c0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80200_80260::is_one_of_four_type_records_8025f1c0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -28467,7 +28467,7 @@ unsafe fn n_8020cbec(
     })
 }
 
-/// `untabled fn_80213284` (`0x80213284`).
+/// `untabled forward_to_dispatch_ccb_event_80213284` (`0x80213284`).
 unsafe fn n_80213284(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28475,12 +28475,12 @@ unsafe fn n_80213284(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_80213284(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80200_80260::forward_to_dispatch_ccb_event_80213284(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
 
-/// `untabled fn_8021ab30` (`0x8021ab30`).
+/// `untabled forward_to_dispatch_chan_event_8021ab30` (`0x8021ab30`).
 unsafe fn n_8021ab30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28488,7 +28488,7 @@ unsafe fn n_8021ab30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8021ab30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::subsystems::r80200_80260::forward_to_dispatch_chan_event_8021ab30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -28517,7 +28517,7 @@ unsafe fn n_8022a530(
     })
 }
 
-/// `untabled fn_8022a570` (`0x8022a570`).
+/// `untabled get_sda_base_8022a570` (`0x8022a570`).
 unsafe fn n_8022a570(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28525,11 +28525,11 @@ unsafe fn n_8022a570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80200_80260::fn_8022a570() as u32
+        nsmbw::subsystems::r80200_80260::get_sda_base_8022a570() as u32
     })
 }
 
-/// `untabled fn_80249be0` (`0x80249be0`).
+/// `untabled return_argument_80249be0` (`0x80249be0`).
 unsafe fn n_80249be0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28537,7 +28537,7 @@ unsafe fn n_80249be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80200_80260::fn_80249be0(fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80200_80260::return_argument_80249be0(fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32) as f64);
         0
     })
 }
@@ -28554,7 +28554,7 @@ unsafe fn n_802589d0(
     })
 }
 
-/// `untabled fn_802b8480` (`0x802b8480`).
+/// `untabled init_embedded_object_802b8480` (`0x802b8480`).
 unsafe fn n_802b8480(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28562,11 +28562,11 @@ unsafe fn n_802b8480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b8480(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::init_embedded_object_802b8480(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_802b84e0` (`0x802b84e0`).
+/// `untabled init_embedded_object_802b84e0` (`0x802b84e0`).
 unsafe fn n_802b84e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28574,11 +28574,11 @@ unsafe fn n_802b84e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b84e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::init_embedded_object_802b84e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_802b8540` (`0x802b8540`).
+/// `untabled init_embedded_object_802b8540` (`0x802b8540`).
 unsafe fn n_802b8540(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28586,11 +28586,11 @@ unsafe fn n_802b8540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b8540(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::init_embedded_object_802b8540(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_802b97c0` (`0x802b97c0`).
+/// `untabled release_object_802b97c0` (`0x802b97c0`).
 unsafe fn n_802b97c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28598,11 +28598,11 @@ unsafe fn n_802b97c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b97c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::release_object_802b97c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled notify_owner_and_child_802b9910` (`0x802b9910`).
+/// `untabled destroy_and_free_in_parent_802b9910` (`0x802b9910`).
 unsafe fn n_802b9910(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28610,12 +28610,12 @@ unsafe fn n_802b9910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::notify_owner_and_child_802b9910(gprs[3] as usize);
+        nsmbw::subsystems::r80260_802ed::destroy_and_free_in_parent_802b9910(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_802b9a10` (`0x802b9a10`).
+/// `untabled forward_window_to_sink_802b9a10` (`0x802b9a10`).
 unsafe fn n_802b9a10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28623,11 +28623,11 @@ unsafe fn n_802b9a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b9a10(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_window_to_sink_802b9a10(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802b9eb0` (`0x802b9eb0`).
+/// `untabled release_object_802b9eb0` (`0x802b9eb0`).
 unsafe fn n_802b9eb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28635,11 +28635,11 @@ unsafe fn n_802b9eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b9eb0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::release_object_802b9eb0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled notify_owner_and_child_802ba0f0` (`0x802ba0f0`).
+/// `untabled destroy_and_free_in_parent_802ba0f0` (`0x802ba0f0`).
 unsafe fn n_802ba0f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28647,12 +28647,12 @@ unsafe fn n_802ba0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::notify_owner_and_child_802ba0f0(gprs[3] as usize);
+        nsmbw::subsystems::r80260_802ed::destroy_and_free_in_parent_802ba0f0(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_802ba1d0` (`0x802ba1d0`).
+/// `untabled forward_window_to_sink_802ba1d0` (`0x802ba1d0`).
 unsafe fn n_802ba1d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28660,7 +28660,7 @@ unsafe fn n_802ba1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802ba1d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_window_to_sink_802ba1d0(gprs[3] as usize) as u32
     })
 }
 
@@ -28688,7 +28688,7 @@ unsafe fn n_802bc5d0(
     })
 }
 
-/// `untabled fn_802bd840` (`0x802bd840`).
+/// `untabled release_child_object_802bd840` (`0x802bd840`).
 unsafe fn n_802bd840(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28696,11 +28696,11 @@ unsafe fn n_802bd840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802bd840(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::release_child_object_802bd840(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled reset_and_publish_matrix_802bec70` (`0x802bec70`).
+/// `untabled load_pos_nrm_matrices_802bec70` (`0x802bec70`).
 unsafe fn n_802bec70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28708,7 +28708,7 @@ unsafe fn n_802bec70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::reset_and_publish_matrix_802bec70(gprs[3] as usize);
+        nsmbw::subsystems::r80260_802ed::load_pos_nrm_matrices_802bec70(gprs[3] as usize);
         0
     })
 }
@@ -28800,7 +28800,7 @@ unsafe fn n_8026f650(
     })
 }
 
-/// `untabled fn_8026f980` (`0x8026f980`).
+/// `untabled construct_child_object_8026f980` (`0x8026f980`).
 unsafe fn n_8026f980(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28808,7 +28808,7 @@ unsafe fn n_8026f980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026f980(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::construct_child_object_8026f980(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -28922,7 +28922,7 @@ unsafe fn n_802848a0(
     })
 }
 
-/// `untabled measure_property_pair_8026a750` (`0x8026a750`).
+/// `untabled init_effect_in_buffer_8026a750` (`0x8026a750`).
 unsafe fn n_8026a750(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28930,11 +28930,11 @@ unsafe fn n_8026a750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::measure_property_pair_8026a750(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::init_effect_in_buffer_8026a750(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled apply_property_record_8026aa30` (`0x8026aa30`).
+/// `untabled process_effect_channels_8026aa30` (`0x8026aa30`).
 unsafe fn n_8026aa30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28942,12 +28942,12 @@ unsafe fn n_8026aa30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::apply_property_record_8026aa30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
+        nsmbw::subsystems::r80260_802ed::process_effect_channels_8026aa30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
         0
     })
 }
 
-/// `untabled fn_8026aa90` (`0x8026aa90`).
+/// `untabled destroy_object_8026aa90` (`0x8026aa90`).
 unsafe fn n_8026aa90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28955,11 +28955,11 @@ unsafe fn n_8026aa90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026aa90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::destroy_object_8026aa90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled apply_state_property_record_8026afd0` (`0x8026afd0`).
+/// `untabled process_effect_channels_8026afd0` (`0x8026afd0`).
 unsafe fn n_8026afd0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28967,12 +28967,12 @@ unsafe fn n_8026afd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::apply_state_property_record_8026afd0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
+        nsmbw::subsystems::r80260_802ed::process_effect_channels_8026afd0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
         0
     })
 }
 
-/// `untabled apply_property_record_8026b560` (`0x8026b560`).
+/// `untabled process_effect_channels_8026b560` (`0x8026b560`).
 unsafe fn n_8026b560(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28980,12 +28980,12 @@ unsafe fn n_8026b560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::apply_property_record_8026b560(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
+        nsmbw::subsystems::r80260_802ed::process_effect_channels_8026b560(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
         0
     })
 }
 
-/// `untabled fn_8026b5c0` (`0x8026b5c0`).
+/// `untabled destroy_object_8026b5c0` (`0x8026b5c0`).
 unsafe fn n_8026b5c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -28993,11 +28993,11 @@ unsafe fn n_8026b5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026b5c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::destroy_object_8026b5c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled measure_property_pair_8026b240` (`0x8026b240`).
+/// `untabled init_effect_in_buffer_8026b240` (`0x8026b240`).
 unsafe fn n_8026b240(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29005,7 +29005,7 @@ unsafe fn n_8026b240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::measure_property_pair_8026b240(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::init_effect_in_buffer_8026b240(gprs[3] as usize) as u32
     })
 }
 
@@ -29060,7 +29060,7 @@ unsafe fn n_80284b20(
     })
 }
 
-/// `untabled fn_802856f0` (`0x802856f0`).
+/// `untabled run_list_node_handlers_802856f0` (`0x802856f0`).
 unsafe fn n_802856f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29068,7 +29068,7 @@ unsafe fn n_802856f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802856f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::subsystems::r80260_802ed::run_list_node_handlers_802856f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -29170,7 +29170,7 @@ unsafe fn n_802b1cd0(
     })
 }
 
-/// `untabled fn_802b7cb0` (`0x802b7cb0`).
+/// `untabled forward_converted_value_802b7cb0` (`0x802b7cb0`).
 unsafe fn n_802b7cb0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29178,11 +29178,11 @@ unsafe fn n_802b7cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b7cb0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_converted_value_802b7cb0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_802b7d70` (`0x802b7d70`).
+/// `untabled run_locked_job_802b7d70` (`0x802b7d70`).
 unsafe fn n_802b7d70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29190,7 +29190,7 @@ unsafe fn n_802b7d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b7d70(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::run_locked_job_802b7d70(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -29493,7 +29493,7 @@ unsafe fn n_80277aa8(
     })
 }
 
-/// `untabled release_handles_and_rearm_80285a40` (`0x80285a40`).
+/// `untabled release_handles_and_recycle_80285a40` (`0x80285a40`).
 unsafe fn n_80285a40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29501,11 +29501,11 @@ unsafe fn n_80285a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::release_handles_and_rearm_80285a40(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::release_handles_and_recycle_80285a40(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled release_handle_and_rearm_80287360` (`0x80287360`).
+/// `untabled release_handle_and_recycle_80287360` (`0x80287360`).
 unsafe fn n_80287360(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29513,11 +29513,11 @@ unsafe fn n_80287360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::release_handle_and_rearm_80287360(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::release_handle_and_recycle_80287360(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled release_handle_and_rearm_80292890` (`0x80292890`).
+/// `untabled release_handle_and_relist_80292890` (`0x80292890`).
 unsafe fn n_80292890(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -29525,7 +29525,7 @@ unsafe fn n_80292890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::release_handle_and_rearm_80292890(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::release_handle_and_relist_80292890(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30017,7 +30017,7 @@ unsafe fn n_802ada70(
     })
 }
 
-/// `untabled update_window_slot_802adda0` (`0x802adda0`).
+/// `untabled draw_pane_quad_802adda0` (`0x802adda0`).
 unsafe fn n_802adda0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30025,12 +30025,12 @@ unsafe fn n_802adda0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::update_window_slot_802adda0(gprs[3] as u32);
+        nsmbw::subsystems::r80260_802ed::draw_pane_quad_802adda0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_802bad00` (`0x802bad00`).
+/// `untabled run_update_and_wait_802bad00` (`0x802bad00`).
 unsafe fn n_802bad00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30038,12 +30038,12 @@ unsafe fn n_802bad00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802bad00(gprs[3] as u32);
+        nsmbw::subsystems::r80260_802ed::run_update_and_wait_802bad00(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled toggle_periodic_flag_802badf0` (`0x802badf0`).
+/// `untabled flip_framebuffer_after_period_802badf0` (`0x802badf0`).
 unsafe fn n_802badf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30051,12 +30051,12 @@ unsafe fn n_802badf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::toggle_periodic_flag_802badf0(gprs[3] as u32);
+        nsmbw::subsystems::r80260_802ed::flip_framebuffer_after_period_802badf0(gprs[3] as u32);
         0
     })
 }
 
-/// `untabled fn_802be830` (`0x802be830`).
+/// `untabled forward_to_vcall0_802be830` (`0x802be830`).
 unsafe fn n_802be830(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30064,7 +30064,7 @@ unsafe fn n_802be830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802be830(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::subsystems::r80260_802ed::forward_to_vcall0_802be830(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -30134,7 +30134,7 @@ unsafe fn n_802bf890(
     })
 }
 
-/// `untabled fn_8026ac20` (`0x8026ac20`).
+/// `untabled init_chorus_effect_8026ac20` (`0x8026ac20`).
 unsafe fn n_8026ac20(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30142,11 +30142,11 @@ unsafe fn n_8026ac20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026ac20(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::init_chorus_effect_8026ac20(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8026b750` (`0x8026b750`).
+/// `untabled init_delay_effect_8026b750` (`0x8026b750`).
 unsafe fn n_8026b750(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30154,7 +30154,7 @@ unsafe fn n_8026b750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026b750(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::init_delay_effect_8026b750(gprs[3] as usize) as u32
     })
 }
 
@@ -30183,7 +30183,7 @@ unsafe fn n_8026c210(
     })
 }
 
-/// `untabled fn_8026c270` (`0x8026c270`).
+/// `untabled destroy_object_8026c270` (`0x8026c270`).
 unsafe fn n_8026c270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30191,11 +30191,11 @@ unsafe fn n_8026c270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026c270(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::destroy_object_8026c270(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8026c440` (`0x8026c440`).
+/// `untabled init_reverb_hi_effect_8026c440` (`0x8026c440`).
 unsafe fn n_8026c440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30203,11 +30203,11 @@ unsafe fn n_8026c440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026c440(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::init_reverb_hi_effect_8026c440(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled apply_state_record_8026c950` (`0x8026c950`).
+/// `untabled process_effect_channels_8026c950` (`0x8026c950`).
 unsafe fn n_8026c950(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30215,7 +30215,7 @@ unsafe fn n_8026c950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::apply_state_record_8026c950(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
+        nsmbw::subsystems::r80260_802ed::process_effect_channels_8026c950(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
         0
     })
 }
@@ -30245,7 +30245,7 @@ unsafe fn n_8026cfd0(
     })
 }
 
-/// `untabled fn_8026d030` (`0x8026d030`).
+/// `untabled destroy_object_8026d030` (`0x8026d030`).
 unsafe fn n_8026d030(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30253,11 +30253,11 @@ unsafe fn n_8026d030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026d030(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::subsystems::r80260_802ed::destroy_object_8026d030(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
-/// `untabled fn_8026d200` (`0x8026d200`).
+/// `untabled init_reverb_std_effect_8026d200` (`0x8026d200`).
 unsafe fn n_8026d200(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30265,11 +30265,11 @@ unsafe fn n_8026d200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026d200(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::init_reverb_std_effect_8026d200(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled apply_state_record_8026d6d0` (`0x8026d6d0`).
+/// `untabled process_effect_channels_8026d6d0` (`0x8026d6d0`).
 unsafe fn n_8026d6d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30277,12 +30277,12 @@ unsafe fn n_8026d6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::apply_state_record_8026d6d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
+        nsmbw::subsystems::r80260_802ed::process_effect_channels_8026d6d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as i32);
         0
     })
 }
 
-/// `untabled fn_80272a90` (`0x80272a90`).
+/// `untabled run_child_and_report_80272a90` (`0x80272a90`).
 unsafe fn n_80272a90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30290,11 +30290,11 @@ unsafe fn n_80272a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80272a90(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::run_child_and_report_80272a90(gprs[3] as u32) as u32
     })
 }
 
-/// `untabled fn_802bf9d0` (`0x802bf9d0`).
+/// `untabled forward_to_gxsetprojection_802bf9d0` (`0x802bf9d0`).
 unsafe fn n_802bf9d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30302,7 +30302,7 @@ unsafe fn n_802bf9d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802bf9d0(gprs[3] as usize);
+        nsmbw::subsystems::r80260_802ed::forward_to_gxsetprojection_802bf9d0(gprs[3] as usize);
         0
     })
 }
@@ -30411,7 +30411,7 @@ unsafe fn n_802d41e4(
     })
 }
 
-/// `untabled fn_8026fa40` (`0x8026fa40`).
+/// `untabled construct_child_object_8026fa40` (`0x8026fa40`).
 unsafe fn n_8026fa40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30419,7 +30419,7 @@ unsafe fn n_8026fa40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026fa40(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::construct_child_object_8026fa40(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
@@ -30499,7 +30499,7 @@ unsafe fn n_80279f00(
     })
 }
 
-/// `untabled fn_8027a030` (`0x8027a030`).
+/// `untabled run_builder_chain_8027a030` (`0x8027a030`).
 unsafe fn n_8027a030(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30507,7 +30507,7 @@ unsafe fn n_8027a030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027a030(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::run_builder_chain_8027a030(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32) as u32
     })
 }
 
@@ -30601,7 +30601,7 @@ unsafe fn n_80297640(
     })
 }
 
-/// `untabled publish_status_frame_802cd4b0` (`0x802cd4b0`).
+/// `untabled draw_light_textures_802cd4b0` (`0x802cd4b0`).
 unsafe fn n_802cd4b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30609,7 +30609,7 @@ unsafe fn n_802cd4b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::publish_status_frame_802cd4b0(gprs[3] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32);
+        nsmbw::subsystems::r80260_802ed::draw_light_textures_802cd4b0(gprs[3] as u32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32);
         0
     })
 }
@@ -30794,7 +30794,7 @@ unsafe fn n_8026e000(
     })
 }
 
-/// `untabled fn_8029ee40` (`0x8029ee40`).
+/// `untabled select_routine_by_state_8029ee40` (`0x8029ee40`).
 unsafe fn n_8029ee40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30802,11 +30802,11 @@ unsafe fn n_8029ee40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8029ee40(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::select_routine_by_state_8029ee40(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_802a1790` (`0x802a1790`).
+/// `untabled select_routine_by_state_802a1790` (`0x802a1790`).
 unsafe fn n_802a1790(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30814,11 +30814,11 @@ unsafe fn n_802a1790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802a1790(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::select_routine_by_state_802a1790(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_802a5ac0` (`0x802a5ac0`).
+/// `untabled select_routine_by_state_802a5ac0` (`0x802a5ac0`).
 unsafe fn n_802a5ac0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30826,11 +30826,11 @@ unsafe fn n_802a5ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802a5ac0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::select_routine_by_state_802a5ac0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
-/// `untabled fn_802aaae0` (`0x802aaae0`).
+/// `untabled select_routine_by_state_802aaae0` (`0x802aaae0`).
 unsafe fn n_802aaae0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30838,7 +30838,7 @@ unsafe fn n_802aaae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802aaae0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::select_routine_by_state_802aaae0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30902,7 +30902,7 @@ unsafe fn n_802be1c0(
     })
 }
 
-/// `untabled fn_802be1e0` (`0x802be1e0`).
+/// `untabled forward_to_801ea9a0_802be1e0` (`0x802be1e0`).
 unsafe fn n_802be1e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30910,11 +30910,11 @@ unsafe fn n_802be1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802be1e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_801ea9a0_802be1e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802be1f0` (`0x802be1f0`).
+/// `untabled forward_to_801ea980_802be1f0` (`0x802be1f0`).
 unsafe fn n_802be1f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30922,11 +30922,11 @@ unsafe fn n_802be1f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802be1f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_801ea980_802be1f0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802be200` (`0x802be200`).
+/// `untabled forward_to_801ea960_802be200` (`0x802be200`).
 unsafe fn n_802be200(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30934,7 +30934,7 @@ unsafe fn n_802be200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802be200(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_801ea960_802be200(gprs[3] as usize) as u32
     })
 }
 
@@ -31074,7 +31074,7 @@ unsafe fn n_8026e1b0(
     })
 }
 
-/// `untabled fn_8026e210` (`0x8026e210`).
+/// `untabled forward_virtual_slot_8026e210` (`0x8026e210`).
 unsafe fn n_8026e210(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31082,7 +31082,7 @@ unsafe fn n_8026e210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026e210(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_virtual_slot_8026e210(gprs[3] as usize) as u32
     })
 }
 
@@ -31135,7 +31135,7 @@ unsafe fn n_8026e260(
     })
 }
 
-/// `untabled fn_8026e270` (`0x8026e270`).
+/// `untabled do_nothing_8026e270` (`0x8026e270`).
 unsafe fn n_8026e270(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31143,12 +31143,12 @@ unsafe fn n_8026e270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026e270(gprs[3] as usize);
+        nsmbw::subsystems::r80260_802ed::do_nothing_8026e270(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_8026e280` (`0x8026e280`).
+/// `untabled forward_to_nw4r_snd_detail_seqplayer_invalidatedata_const_vo_8026e280` (`0x8026e280`).
 unsafe fn n_8026e280(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31156,7 +31156,7 @@ unsafe fn n_8026e280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026e280(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_nw4r_snd_detail_seqplayer_invalidatedata_const_vo_8026e280(gprs[3] as usize) as u32
     })
 }
 
@@ -31172,7 +31172,7 @@ unsafe fn n_8026e290(
     })
 }
 
-/// `untabled fn_8026e2a0` (`0x8026e2a0`).
+/// `untabled forward_to_step_sequence_tracks_8026e2a0` (`0x8026e2a0`).
 unsafe fn n_8026e2a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31180,7 +31180,7 @@ unsafe fn n_8026e2a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8026e2a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_step_sequence_tracks_8026e2a0(gprs[3] as usize) as u32
     })
 }
 
@@ -31257,7 +31257,7 @@ unsafe fn n_80270030(
     })
 }
 
-/// `untabled fn_80272380` (`0x80272380`).
+/// `untabled forward_to_nw4r_snd_detail_seqplayer_dt_void_80272380` (`0x80272380`).
 unsafe fn n_80272380(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31265,11 +31265,11 @@ unsafe fn n_80272380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80272380(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_nw4r_snd_detail_seqplayer_dt_void_80272380(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80272390` (`0x80272390`).
+/// `untabled forward_to_nw4r_snd_detail_seqplayer_dt_void_80272390` (`0x80272390`).
 unsafe fn n_80272390(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31277,7 +31277,7 @@ unsafe fn n_80272390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80272390(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_nw4r_snd_detail_seqplayer_dt_void_80272390(gprs[3] as usize) as u32
     })
 }
 
@@ -31307,7 +31307,7 @@ unsafe fn n_80274ea0(
     })
 }
 
-/// `untabled fn_802751f0` (`0x802751f0`).
+/// `untabled forward_cached_slot_0c_802751f0` (`0x802751f0`).
 unsafe fn n_802751f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31315,11 +31315,11 @@ unsafe fn n_802751f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802751f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::forward_cached_slot_0c_802751f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
-/// `untabled fn_80275240` (`0x80275240`).
+/// `untabled forward_cached_slot_10_80275240` (`0x80275240`).
 unsafe fn n_80275240(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31327,11 +31327,11 @@ unsafe fn n_80275240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80275240(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::forward_cached_slot_10_80275240(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_80275280` (`0x80275280`).
+/// `untabled forward_cached_slot_14_80275280` (`0x80275280`).
 unsafe fn n_80275280(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31339,11 +31339,11 @@ unsafe fn n_80275280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80275280(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::forward_cached_slot_14_80275280(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
-/// `untabled fn_802753c0` (`0x802753c0`).
+/// `untabled forward_to_80275330_802753c0` (`0x802753c0`).
 unsafe fn n_802753c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31351,11 +31351,11 @@ unsafe fn n_802753c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802753c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_80275330_802753c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802753d0` (`0x802753d0`).
+/// `untabled forward_to_init_lookup_record_802753d0` (`0x802753d0`).
 unsafe fn n_802753d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31363,11 +31363,11 @@ unsafe fn n_802753d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802753d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_init_lookup_record_802753d0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802753e0` (`0x802753e0`).
+/// `untabled forward_to_release_member_and_free_802753e0` (`0x802753e0`).
 unsafe fn n_802753e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31375,11 +31375,11 @@ unsafe fn n_802753e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802753e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_release_member_and_free_802753e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8027a150` (`0x8027a150`).
+/// `untabled forward_to_nw4r_snd_soundarchiveplayer_dt_void_8027a150` (`0x8027a150`).
 unsafe fn n_8027a150(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31387,11 +31387,11 @@ unsafe fn n_8027a150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027a150(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_nw4r_snd_soundarchiveplayer_dt_void_8027a150(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8027f3b0` (`0x8027f3b0`).
+/// `untabled forward_to_update_entry_states_8027f3b0` (`0x8027f3b0`).
 unsafe fn n_8027f3b0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31399,11 +31399,11 @@ unsafe fn n_8027f3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027f3b0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_update_entry_states_8027f3b0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8027f3c0` (`0x8027f3c0`).
+/// `untabled forward_to_redispatch_until_quotient_8027f3c0` (`0x8027f3c0`).
 unsafe fn n_8027f3c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31411,7 +31411,7 @@ unsafe fn n_8027f3c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027f3c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_redispatch_until_quotient_8027f3c0(gprs[3] as usize) as u32
     })
 }
 
@@ -31451,7 +31451,7 @@ unsafe fn n_8027f400(
     })
 }
 
-/// `untabled fn_8027f410` (`0x8027f410`).
+/// `untabled forward_to_dispatch_vtable_slot10_8027f410` (`0x8027f410`).
 unsafe fn n_8027f410(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31459,11 +31459,11 @@ unsafe fn n_8027f410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027f410(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_dispatch_vtable_slot10_8027f410(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8027f420` (`0x8027f420`).
+/// `untabled forward_to_8027f3c0_8027f420` (`0x8027f420`).
 unsafe fn n_8027f420(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31471,11 +31471,11 @@ unsafe fn n_8027f420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027f420(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_8027f3c0_8027f420(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8027f430` (`0x8027f430`).
+/// `untabled forward_to_8027f3b0_8027f430` (`0x8027f430`).
 unsafe fn n_8027f430(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31483,11 +31483,11 @@ unsafe fn n_8027f430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027f430(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_8027f3b0_8027f430(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_8027f440` (`0x8027f440`).
+/// `untabled forward_to_nw4r_snd_detail_strmplayer_dt_void_8027f440` (`0x8027f440`).
 unsafe fn n_8027f440(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31495,11 +31495,11 @@ unsafe fn n_8027f440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8027f440(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_nw4r_snd_detail_strmplayer_dt_void_8027f440(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80284150` (`0x80284150`).
+/// `untabled is_field_228_set_80284150` (`0x80284150`).
 unsafe fn n_80284150(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31507,11 +31507,11 @@ unsafe fn n_80284150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80284150(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::is_field_228_set_80284150(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80284170` (`0x80284170`).
+/// `untabled forward_to_802841d0_80284170` (`0x80284170`).
 unsafe fn n_80284170(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31519,11 +31519,11 @@ unsafe fn n_80284170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80284170(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_802841d0_80284170(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80284180` (`0x80284180`).
+/// `untabled get_addr_110_80284180` (`0x80284180`).
 unsafe fn n_80284180(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31531,11 +31531,11 @@ unsafe fn n_80284180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80284180(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::get_addr_110_80284180(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80284190` (`0x80284190`).
+/// `untabled get_addr_110_80284190` (`0x80284190`).
 unsafe fn n_80284190(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31543,7 +31543,7 @@ unsafe fn n_80284190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80284190(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::get_addr_110_80284190(gprs[3] as usize) as u32
     })
 }
 
@@ -31596,7 +31596,7 @@ unsafe fn n_80285590(
     })
 }
 
-/// `untabled fn_802855a0` (`0x802855a0`).
+/// `untabled get_mirror_flag_802855a0` (`0x802855a0`).
 unsafe fn n_802855a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31604,11 +31604,11 @@ unsafe fn n_802855a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802855a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::get_mirror_flag_802855a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802855c0` (`0x802855c0`).
+/// `untabled is_field_cd_set_802855c0` (`0x802855c0`).
 unsafe fn n_802855c0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31616,11 +31616,11 @@ unsafe fn n_802855c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802855c0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::is_field_cd_set_802855c0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802855e0` (`0x802855e0`).
+/// `untabled is_field_cc_set_802855e0` (`0x802855e0`).
 unsafe fn n_802855e0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31628,11 +31628,11 @@ unsafe fn n_802855e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802855e0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::is_field_cc_set_802855e0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80285600` (`0x80285600`).
+/// `untabled forward_to_noop_80285600` (`0x80285600`).
 unsafe fn n_80285600(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31640,12 +31640,12 @@ unsafe fn n_80285600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285600(gprs[3] as usize);
+        nsmbw::subsystems::r80260_802ed::forward_to_noop_80285600(gprs[3] as usize);
         0
     })
 }
 
-/// `untabled fn_80285610` (`0x80285610`).
+/// `untabled forward_to_unlink_and_release_children_80285610` (`0x80285610`).
 unsafe fn n_80285610(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31653,11 +31653,11 @@ unsafe fn n_80285610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285610(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_unlink_and_release_children_80285610(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80285620` (`0x80285620`).
+/// `untabled forward_to_free_if_flagged_80285620` (`0x80285620`).
 unsafe fn n_80285620(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31665,11 +31665,11 @@ unsafe fn n_80285620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285620(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_free_if_flagged_80285620(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80285630` (`0x80285630`).
+/// `untabled forward_to_dispatch_vtable_slot10_80285630` (`0x80285630`).
 unsafe fn n_80285630(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31677,11 +31677,11 @@ unsafe fn n_80285630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285630(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_dispatch_vtable_slot10_80285630(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80285640` (`0x80285640`).
+/// `untabled forward_to_80285570_80285640` (`0x80285640`).
 unsafe fn n_80285640(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31689,11 +31689,11 @@ unsafe fn n_80285640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285640(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_80285570_80285640(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80285650` (`0x80285650`).
+/// `untabled forward_to_free_if_flagged_80285650` (`0x80285650`).
 unsafe fn n_80285650(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31701,11 +31701,11 @@ unsafe fn n_80285650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285650(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_free_if_flagged_80285650(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_80285800` (`0x80285800`).
+/// `untabled forward_to_nw4r_ut_list_remove_nw4r_ut_list_void_80285800` (`0x80285800`).
 unsafe fn n_80285800(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31713,7 +31713,7 @@ unsafe fn n_80285800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_80285800(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_nw4r_ut_list_remove_nw4r_ut_list_void_80285800(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -31729,7 +31729,7 @@ unsafe fn n_80297210(
     })
 }
 
-/// `untabled fn_802add10` (`0x802add10`).
+/// `untabled store_value_802add10` (`0x802add10`).
 unsafe fn n_802add10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31737,7 +31737,7 @@ unsafe fn n_802add10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802add10(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::subsystems::r80260_802ed::store_value_802add10(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -31755,7 +31755,7 @@ unsafe fn n_802add30(
     })
 }
 
-/// `untabled fn_802add60` (`0x802add60`).
+/// `untabled get_field_d8_802add60` (`0x802add60`).
 unsafe fn n_802add60(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31763,11 +31763,11 @@ unsafe fn n_802add60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802add60(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::get_field_d8_802add60(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_802add80` (`0x802add80`).
+/// `untabled set_field_d8_802add80` (`0x802add80`).
 unsafe fn n_802add80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31775,7 +31775,7 @@ unsafe fn n_802add80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802add80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80260_802ed::set_field_d8_802add80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -31816,7 +31816,7 @@ unsafe fn n_802b6400(
     })
 }
 
-/// `untabled fn_802b6720` (`0x802b6720`).
+/// `untabled forward_to_lookup_member_data_802b6720` (`0x802b6720`).
 unsafe fn n_802b6720(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31824,7 +31824,7 @@ unsafe fn n_802b6720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b6720(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_lookup_member_data_802b6720(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -31840,7 +31840,7 @@ unsafe fn n_802b7d00(
     })
 }
 
-/// `untabled return_data_ffffffff_802b7e40` (`0x802b7e40`).
+/// `untabled return_neg1_802b7e40` (`0x802b7e40`).
 unsafe fn n_802b7e40(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31848,11 +31848,11 @@ unsafe fn n_802b7e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::return_data_ffffffff_802b7e40() as u32
+        nsmbw::subsystems::r80260_802ed::return_neg1_802b7e40() as u32
     })
 }
 
-/// `untabled fn_802b89d0` (`0x802b89d0`).
+/// `untabled forward_to_802b85a0_802b89d0` (`0x802b89d0`).
 unsafe fn n_802b89d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31860,7 +31860,7 @@ unsafe fn n_802b89d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b89d0(gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_802b85a0_802b89d0(gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -31876,7 +31876,7 @@ unsafe fn n_802b89e0(
     })
 }
 
-/// `untabled fn_802b89f0` (`0x802b89f0`).
+/// `untabled forward_to_cx_get_uncompressed_size_802b89f0` (`0x802b89f0`).
 unsafe fn n_802b89f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31884,7 +31884,7 @@ unsafe fn n_802b89f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b89f0(gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_cx_get_uncompressed_size_802b89f0(gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -31900,7 +31900,7 @@ unsafe fn n_802b8a00(
     })
 }
 
-/// `untabled fn_802b8a10` (`0x802b8a10`).
+/// `untabled forward_to_cx_get_uncompressed_size_802b8a10` (`0x802b8a10`).
 unsafe fn n_802b8a10(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31908,7 +31908,7 @@ unsafe fn n_802b8a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b8a10(gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_cx_get_uncompressed_size_802b8a10(gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -31924,7 +31924,7 @@ unsafe fn n_802b8a20(
     })
 }
 
-/// `untabled fn_802b8a30` (`0x802b8a30`).
+/// `untabled forward_to_cx_get_uncompressed_size_802b8a30` (`0x802b8a30`).
 unsafe fn n_802b8a30(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31932,7 +31932,7 @@ unsafe fn n_802b8a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b8a30(gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_cx_get_uncompressed_size_802b8a30(gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -31948,7 +31948,7 @@ unsafe fn n_802b8a40(
     })
 }
 
-/// `untabled fn_802b8a50` (`0x802b8a50`).
+/// `untabled forward_to_cx_get_uncompressed_size_802b8a50` (`0x802b8a50`).
 unsafe fn n_802b8a50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -31956,7 +31956,7 @@ unsafe fn n_802b8a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b8a50(gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_cx_get_uncompressed_size_802b8a50(gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -31996,7 +31996,7 @@ unsafe fn n_802b8b30(
     })
 }
 
-/// `untabled fn_802b99a0` (`0x802b99a0`).
+/// `untabled forward_to_memallocfromfrmheapex_802b99a0` (`0x802b99a0`).
 unsafe fn n_802b99a0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32004,11 +32004,11 @@ unsafe fn n_802b99a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b99a0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_memallocfromfrmheapex_802b99a0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802b99d0` (`0x802b99d0`).
+/// `untabled forward_to_reserve_buffer_range_802b99d0` (`0x802b99d0`).
 unsafe fn n_802b99d0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32016,7 +32016,7 @@ unsafe fn n_802b99d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b99d0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_reserve_buffer_range_802b99d0(gprs[3] as usize) as u32
     })
 }
 
@@ -32032,7 +32032,7 @@ unsafe fn n_802b99e0(
     })
 }
 
-/// `untabled fn_802b9a00` (`0x802b9a00`).
+/// `untabled forward_to_memgetallocatablesizeforfrmheapex_802b9a00` (`0x802b9a00`).
 unsafe fn n_802b9a00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32040,11 +32040,11 @@ unsafe fn n_802b9a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b9a00(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_memgetallocatablesizeforfrmheapex_802b9a00(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802b9a90` (`0x802b9a90`).
+/// `untabled forward_to_801d5580_802b9a90` (`0x802b9a90`).
 unsafe fn n_802b9a90(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32052,7 +32052,7 @@ unsafe fn n_802b9a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802b9a90(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_801d5580_802b9a90(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32153,7 +32153,7 @@ unsafe fn n_802ba2c0(
     })
 }
 
-/// `untabled fn_802bacf0` (`0x802bacf0`).
+/// `untabled forward_to_egg_video_get_tick_per_v_retrace_802bacf0` (`0x802bacf0`).
 unsafe fn n_802bacf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32161,11 +32161,11 @@ unsafe fn n_802bacf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802bacf0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::forward_to_egg_video_get_tick_per_v_retrace_802bacf0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled advance_state_counter_802bb150` (`0x802bb150`).
+/// `untabled start_fade_in_802bb150` (`0x802bb150`).
 unsafe fn n_802bb150(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32173,11 +32173,11 @@ unsafe fn n_802bb150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::advance_state_counter_802bb150(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::start_fade_in_802bb150(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled advance_state_counter_802bb180` (`0x802bb180`).
+/// `untabled start_fade_out_802bb180` (`0x802bb180`).
 unsafe fn n_802bb180(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32185,7 +32185,7 @@ unsafe fn n_802bb180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::advance_state_counter_802bb180(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::start_fade_out_802bb180(gprs[3] as usize) as u32
     })
 }
 
@@ -32251,7 +32251,7 @@ unsafe fn n_802be820(
     })
 }
 
-/// `untabled fn_802be9f0` (`0x802be9f0`).
+/// `untabled get_addr_34_802be9f0` (`0x802be9f0`).
 unsafe fn n_802be9f0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32259,7 +32259,7 @@ unsafe fn n_802be9f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802be9f0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::get_addr_34_802be9f0(gprs[3] as usize) as u32
     })
 }
 
@@ -32276,7 +32276,7 @@ unsafe fn n_802becd0(
     })
 }
 
-/// `untabled fn_802becf0` (`0x802becf0`).
+/// `untabled get_addr_4_802becf0` (`0x802becf0`).
 unsafe fn n_802becf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32284,11 +32284,11 @@ unsafe fn n_802becf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802becf0(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::get_addr_4_802becf0(gprs[3] as usize) as u32
     })
 }
 
-/// `untabled fn_802bed00` (`0x802bed00`).
+/// `untabled get_addr_4_802bed00` (`0x802bed00`).
 unsafe fn n_802bed00(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32296,7 +32296,7 @@ unsafe fn n_802bed00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_802bed00(gprs[3] as usize) as u32
+        nsmbw::subsystems::r80260_802ed::get_addr_4_802bed00(gprs[3] as usize) as u32
     })
 }
 
@@ -32472,7 +32472,7 @@ unsafe fn n_8027f3e0(
     })
 }
 
-/// `untabled fn_8029ce80` (`0x8029ce80`).
+/// `untabled select_routine_8029ce80` (`0x8029ce80`).
 unsafe fn n_8029ce80(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32480,11 +32480,11 @@ unsafe fn n_8029ce80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8029ce80(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::select_routine_8029ce80(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
-/// `untabled fn_8029cea0` (`0x8029cea0`).
+/// `untabled select_routine_8029cea0` (`0x8029cea0`).
 unsafe fn n_8029cea0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -32492,7 +32492,7 @@ unsafe fn n_8029cea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::fn_8029cea0(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::select_routine_8029cea0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 

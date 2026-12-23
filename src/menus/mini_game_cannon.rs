@@ -630,7 +630,7 @@ pub unsafe fn mini_game_cannon_get_pos_pane_idx(this: usize, index: i32) -> u32 
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_8061e710(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_8061e710(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -723,7 +723,7 @@ pub unsafe fn mini_game_cannon_create_layout(this: usize) -> u32 {
     1
 }
 
-/// Byte-identical twin of [`fn_8061d870`] at a second registration site.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_8061d870`] at a second registration site.
 ///
 /// # Original
 /// - Ghidra: `FUN_8061e750` at `0x8061E750` (96 bytes)
@@ -731,21 +731,21 @@ pub unsafe fn mini_game_cannon_create_layout(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8061e750_FUN_8061e750.c`
 ///
 /// # Arguments
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Returns
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Safety
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Confidence
-/// high - the raw words are the `fn_8061d870` body with the compiler's
+/// high - the raw words are the `destroy_member_then_free_when_flagged_8061d870` body with the compiler's
 /// redundant second null test folded away; the behaviour is identical.
-pub unsafe fn fn_8061e750(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8061e750(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -757,7 +757,7 @@ pub unsafe fn fn_8061e750(this: usize, free: i32) -> usize {
     this
 }
 
-/// Byte-identical twin of [`fn_8061d870`] at a third registration site.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_8061d870`] at a third registration site.
 ///
 /// # Original
 /// - Ghidra: `FUN_8061e7b0` at `0x8061E7B0` (100 bytes)
@@ -765,20 +765,20 @@ pub unsafe fn fn_8061e750(this: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8061e7b0_FUN_8061e7b0.c`
 ///
 /// # Arguments
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Returns
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Safety
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Confidence
 /// high - the export body matches `0x8061D870` statement for statement.
-pub unsafe fn fn_8061e7b0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8061e7b0(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -1131,7 +1131,7 @@ pub unsafe fn destroy_mini_game_cannon_state_806202b0(state: usize, free: i32) -
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061fab0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8061fab0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1184,6 +1184,6 @@ pub unsafe fn fn_8061fab0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061fae0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8061fae0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

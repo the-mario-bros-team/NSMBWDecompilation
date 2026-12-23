@@ -90,7 +90,7 @@ pub unsafe fn letter_window_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the free call are literal.
-pub unsafe fn fn_8061c660(element: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_8061c660(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         abi_call1!(0x802B_9280, element);
     }
@@ -120,7 +120,7 @@ pub unsafe fn fn_8061c660(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the two guards and both calls are literal.
-pub unsafe fn fn_8061c6a0(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8061c6a0(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x8015_F9F0, element + 0x18, 0);
         if free > 0 {
@@ -156,8 +156,8 @@ pub unsafe fn fn_8061c6a0(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is instruction-for-instruction the same as
-/// [`fn_8061c6a0`].
-pub unsafe fn fn_8061c700(element: usize, free: i32) -> usize {
+/// [`destroy_member_then_free_when_flagged_8061c6a0`].
+pub unsafe fn destroy_member_then_free_when_flagged_8061c700(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x8015_F9F0, element + 0x18, 0);
         if free > 0 {
@@ -675,7 +675,7 @@ pub unsafe fn destroy_letter_window_state_8061d5c0(state: usize, free: i32) -> u
 /// # Confidence
 /// medium - the store and both returns are literal; the virtual slot's contract
 /// (a zero means "accept") is fixed only by this body.
-pub unsafe fn link_node_into_list_8061cf40(this: usize, node: usize) -> u32 {
+pub unsafe fn store_pointer_if_test_zero_8061cf40(this: usize, node: usize) -> u32 {
     let this_fields = UirLetterWindowThis::at(this);
     let vtable = ptr_at(node);
     if abi_call1!(ptr_at(vtable + 0x0C), node) == 0 {
@@ -735,7 +735,7 @@ pub unsafe fn link_node_into_list_8061cf40(this: usize, node: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061d0b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8061d0b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -788,6 +788,6 @@ pub unsafe fn fn_8061d0b0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061d0e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8061d0e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -11744,7 +11744,7 @@ pub unsafe fn return_0_80172e80(_this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the load, null guard and tail dispatch are literal.
-pub unsafe fn fn_80171a90(this: usize) -> u32 {
+pub unsafe fn query_child_slot8_or_zero_80171a90(this: usize) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     let object = pane_manager.unk_4() as usize;
     if object == 0 {
@@ -12162,7 +12162,7 @@ pub unsafe fn get_unk_20_80171ac0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the add and load are literal.
-pub unsafe fn fn_80171a70(this: usize, index: u32) -> u8 {
+pub unsafe fn get_field_4_80171a70(this: usize, index: u32) -> u8 {
     let address = this.wrapping_add(index as usize);
     let address_fields = UirMenuAddress::at(address);
     address_fields.unk_4()
@@ -12187,7 +12187,7 @@ pub unsafe fn fn_80171a70(this: usize, index: u32) -> u8 {
 ///
 /// # Confidence
 /// high - the add and store are literal.
-pub unsafe fn fn_80171ad0(this: usize, index: u32, value: u8) {
+pub unsafe fn set_field_4_80171ad0(this: usize, index: u32, value: u8) {
     let address = this.wrapping_add(index as usize);
     let address_fields = UirMenuAddress::at(address);
     address_fields.set_unk_4(value);

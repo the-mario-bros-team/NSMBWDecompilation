@@ -88,7 +88,7 @@ pub unsafe fn da_wm_course_ctor(door: usize) -> usize {
 ///
 /// # Side effects
 /// Dispatches the class callback `+0x60` with the current player object and its
-/// character byte, advances the state word (`advance_door_open_counter_80760ff0`), publishes the
+/// character byte, advances the state word (`advance_course_open_counter_80760ff0`), publishes the
 /// position when the object is not the local player's, rebuilds the transform
 /// (`da_wm_course_calc_model`), runs the cue fade (`0x80761880`, GQR-rejected so called by
 /// address), ticks the active animation slot and the part.
@@ -99,7 +99,7 @@ pub unsafe fn da_wm_course_ctor(door: usize) -> usize {
 /// # Confidence
 /// medium - the calls are literal, but two of them (`0x801015E0`,
 /// `0x801006C0`) have hidden receivers and `0x80761880` stays an address call.
-pub unsafe fn run_course_door_frame_80760a80(door: usize) -> u32 {
+pub unsafe fn run_course_node_frame_80760a80(door: usize) -> u32 {
     let course = DaWmCourse::at(door);
     let body = DBaseActor::at(door);
     let fbase = FBase::at(door);
@@ -114,7 +114,7 @@ pub unsafe fn run_course_door_frame_80760a80(door: usize) -> u32 {
         seq_mng.unk_164() as u32
     );
 
-    advance_door_open_counter_80760ff0(door);
+    advance_course_open_counter_80760ff0(door);
     if platform::read_u32(0x8042_CF84) != fbase.params() {
         // unknown: 0x801006C0 pushes the object's position into the scene
         // collision manager at 0x8042A18C.
@@ -156,7 +156,7 @@ pub unsafe fn run_course_door_frame_80760a80(door: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single virtual call, literal slot.
-pub unsafe fn fn_80760b50(door: usize) -> u32 {
+pub unsafe fn call_member_1a8_slot_14_80760b50(door: usize) -> u32 {
     vmethod0(door + 0x1A8, 0x14);
     1
 }
@@ -378,7 +378,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
     }
 
     if call0_ret(0x800F_C370) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8076_1680u32), || clear_door_animation_for_low_variant_80761680(door));
+        crate::platform::in_frame(crate::platform::rel(0x8076_1680u32), || reset_course_animation_for_low_variant_80761680(door));
     }
     // observed: 0x807616E0 is a paired-single body; it is called by address.
     abi_call2!(crate::platform::rel(0x8076_16E0), door, 0);
@@ -455,7 +455,7 @@ pub unsafe fn da_wm_course_calc_model(door: usize) {
 ///
 /// # Confidence
 /// high - the four branches and three stores are literal.
-pub unsafe fn advance_door_open_counter_80760ff0(door: usize) {
+pub unsafe fn advance_course_open_counter_80760ff0(door: usize) {
     let course = DaWmCourse::at(door);
     match course.unk_240() as i32 {
         0 => {
@@ -489,7 +489,7 @@ pub unsafe fn advance_door_open_counter_80760ff0(door: usize) {
 ///
 /// # Side effects
 /// The start pulse arms the delay word `+0x248` (`10`, `0x1F` or `0`), the open
-/// event advances the state machine through [`run_door_open_sequence_80761310`] or the class
+/// event advances the state machine through [`run_course_open_sequence_80761310`] or the class
 /// callback `+0x68`, both cue events count the delay down and, at `1`, call
 /// [`dispatch_door_animation_start_807616e0`]; event `0x93` also spawns the `0x21` effect, plays cue
 /// `0x1F` and sets the "opened" byte `+0x250`. Any other event sets `+0x139`.
@@ -500,7 +500,7 @@ pub unsafe fn advance_door_open_counter_80760ff0(door: usize) {
 ///
 /// # Confidence
 /// high - every comparison, delay value, effect id and store is literal.
-pub unsafe fn handle_door_events_80761040(door: usize, event: i32, flag: i32) {
+pub unsafe fn handle_course_node_cut_80761040(door: usize, event: i32, flag: i32) {
     let course = DaWmCourse::at(door);
     let demo = DWmDemoActor::at(door);
     let body = DBaseActor::at(door);
@@ -511,7 +511,7 @@ pub unsafe fn handle_door_events_80761040(door: usize, event: i32, flag: i32) {
     if flag != 0 {
         if event == 0x5E {
             course.set_unk_248(0);
-            if check_door_special_case_80761930(door)
+            if check_course_special_case_80761930(door)
                 && (platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0
                     || abi_call1!(0x800F_D840, door) != 0)
             {
@@ -519,7 +519,7 @@ pub unsafe fn handle_door_events_80761040(door: usize, event: i32, flag: i32) {
             }
         } else if event == 0x93 {
             course.set_unk_248(0);
-            if check_door_special_case_80761930(door) {
+            if check_course_special_case_80761930(door) {
                 course.set_unk_248(0x1F);
             }
             if platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0 {
@@ -532,7 +532,7 @@ pub unsafe fn handle_door_events_80761040(door: usize, event: i32, flag: i32) {
     }
 
     if event == 3 {
-        if crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || run_door_open_sequence_80761310(door)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || run_course_open_sequence_80761310(door)) != 0 {
             let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x68);
             abi_call1!(dispatch, door as u32);
         }
@@ -651,7 +651,7 @@ pub unsafe fn switch_door_animation_slot_80761260(rate: f32, start: f32, door: u
 /// medium - the state stores and effect calls are literal; the timer constant is
 /// the decompiler's folded `2^52` integer-to-float sequence, so it is
 /// reproduced with an explicit note instead of a symbolic value.
-pub unsafe fn run_door_open_sequence_80761310(door: usize) -> u32 {
+pub unsafe fn run_course_open_sequence_80761310(door: usize) -> u32 {
     let course = DaWmCourse::at(door);
     let body = DBaseActor::at(door);
     let fbase = FBase::at(door);
@@ -778,7 +778,7 @@ pub unsafe fn find_actor_needing_clear_anim_80761480() -> usize {
 /// # Confidence
 /// medium - the guard and the call are literal; `0x800FC470` takes no visible
 /// argument and its predicate is inferred.
-pub unsafe fn clear_door_animation_for_low_variant_80761680(door: usize) {
+pub unsafe fn reset_course_animation_for_low_variant_80761680(door: usize) {
     let fbase = FBase::at(door);
     // r3 = the low byte of +4 (0x80761698).
     if (fbase.params() & 0xFF) < 10
@@ -814,7 +814,7 @@ pub unsafe fn clear_door_animation_for_low_variant_80761680(door: usize) {
 ///
 /// # Confidence
 /// high - both comparisons and both return values are literal.
-pub unsafe fn check_door_special_case_80761930(door: usize) -> bool {
+pub unsafe fn check_course_special_case_80761930(door: usize) -> bool {
     let fbase = FBase::at(door);
     if (fbase.params() & 0xFF) != 3 {
         return false;
@@ -912,7 +912,7 @@ pub unsafe fn dispatch_door_animation_start_807616e0(this: usize, mirrored: u32)
 /// # Confidence
 /// high - the four guards, the two filter values and both scale arms are
 /// literal. Only the setters' contracts are unknown.
-pub unsafe fn set_ring_burst_scale_80761510(this: usize) {
+pub unsafe fn set_course_color_anim_rate_80761510(this: usize) {
     let mut found = false;
     let mut index = 0u32;
     while index < 192 {
@@ -1142,6 +1142,6 @@ pub unsafe fn run_door_post_load_80760700(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `li r4,0`, `addi r3,r3,0x20C` and the tail `b` are literal.
-pub unsafe fn fn_80761670(this: usize) -> f32 {
+pub unsafe fn forward_to_anm_mat_clr_get_frame_80761670(this: usize) -> f32 {
     call_u32x2_f32(ANM_MAT_CLR_GET_FRAME, (this + 0x20C) as u32, 0)
 }

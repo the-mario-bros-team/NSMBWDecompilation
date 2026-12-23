@@ -353,7 +353,7 @@ pub unsafe fn clear_object_80c2c010(this: usize, free_it: i32) -> usize {
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
 /// before the actor constructor [`da_en_boss_koopa_demo_peach_c_class_init`] (allocation size `0x768`). The sibling
-/// [`fn_80c2c320`] differs only in the hidden `r12` adjustment (`+0x24` there,
+/// [`call_interface_slot_24_80c2c320`] differs only in the hidden `r12` adjustment (`+0x24` there,
 /// `+0x18` here).
 ///
 /// # Original
@@ -376,7 +376,7 @@ pub unsafe fn clear_object_80c2c010(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c2c2f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c2c2f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -385,7 +385,7 @@ pub unsafe fn fn_80c2c2f0(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
 /// before the actor constructor [`da_en_boss_koopa_demo_peach_c_class_init`] (allocation size `0x768`). The sibling
-/// [`fn_80c2c2f0`] differs only in the hidden `r12` adjustment (`+0x18` there,
+/// [`call_interface_slot_18_80c2c2f0`] differs only in the hidden `r12` adjustment (`+0x18` there,
 /// `+0x24` here).
 ///
 /// # Original
@@ -408,7 +408,7 @@ pub unsafe fn fn_80c2c2f0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c2c320(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c2c320(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

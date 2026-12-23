@@ -409,7 +409,7 @@ pub unsafe fn select_state_2_or_3_8069e6c0(actor: usize) -> u32 {
 /// medium - every offset and constant is literal; `0x80064740`'s result is
 /// treated as an actor because its three quoted fields are world X/Y, and the
 /// character table is inferred from `0x8042C1A0`.
-pub unsafe fn place_beside_player_8069e880(actor: usize) {
+pub unsafe fn set_target_near_nearby_actor_8069e880(actor: usize) {
     // observed: the C reserves eight bytes for the search output.
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
     let other = abi_call2!(0x8006_4740, actor, probe.as_mut_ptr() as u32) as usize;
@@ -1237,7 +1237,7 @@ pub unsafe fn rebuild_normalise_basis_8069e5f0(this: usize) {
 /// high - every displacement, slot and call target was re-read from the raw
 /// words `0x8069FF00..0x806A006C`. The export's `CONCAT44(0x4330,..) - double`
 /// shape is the compiler's signed-byte→float ladder (see the same correction in
-/// `da_jr_clown_c_execute_state_bombard_ready` / `check_lane_height_gap_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
+/// `da_jr_clown_c_execute_state_bombard_ready` / `check_lane_x_gap_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
 /// `0x807CA208` subtrahend is the `2^52 + 2^31` magic. The gate uses the two
 /// virtual results only through `== 0`, so the boolean is kept.
 pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
@@ -1255,7 +1255,7 @@ pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
     }
 
     // observed: (char)0x8042C1A0[*(u8*)(this+0x348)] through the 2^52 ladder is
-    // a signed byte conversion (same idiom as da_jr_clown_c_execute_state_bombard_ready and check_lane_height_gap_806843b0).
+    // a signed byte conversion (same idiom as da_jr_clown_c_execute_state_bombard_ready and check_lane_x_gap_806843b0).
     let step = platform::read_u8(0x8042_C1A0 + DActor::at(this as usize).facing() as usize) as i8;
     let height = platform::read_f32(crate::platform::rel(0x807C_A23C)) * step as f32; // 30.0
     call_f32x2_u32(
@@ -1763,7 +1763,7 @@ pub unsafe fn compare_name_suffix_806a14a0(this: usize, mut name: u32) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a1560(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806a1560(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1816,6 +1816,6 @@ pub unsafe fn fn_806a1560(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a1590(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806a1590(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

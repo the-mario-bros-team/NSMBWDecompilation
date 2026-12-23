@@ -74,13 +74,13 @@ pub unsafe fn da_lemmy_ball_initialize_state_attack_st(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same sequence as [`destroy_actor_806c40d0`].
+/// Same sequence as [`update_actor_and_reset_speed_y_806c40d0`].
 ///
 /// # Safety
 /// `actor` must be live and its vtable valid.
 ///
 /// # Confidence
-/// high - byte-identical body to [`destroy_actor_806c40d0`]; only the class differs.
+/// high - byte-identical body to [`update_actor_and_reset_speed_y_806c40d0`]; only the class differs.
 pub unsafe fn da_lemmy_ball_execute_state_attack_st(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
@@ -153,13 +153,13 @@ pub unsafe fn da_lemmy_ball_initialize_state_attack_search(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same sequence as [`destroy_actor_806c40d0`].
+/// Same sequence as [`update_actor_and_reset_speed_y_806c40d0`].
 ///
 /// # Safety
 /// `actor` must be live and its vtable valid.
 ///
 /// # Confidence
-/// high - byte-identical body to [`destroy_actor_806c40d0`].
+/// high - byte-identical body to [`update_actor_and_reset_speed_y_806c40d0`].
 pub unsafe fn da_lemmy_ball_execute_state_attack_search(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
@@ -231,13 +231,13 @@ pub unsafe fn da_lemmy_ball_initialize_state_attack(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same sequence as [`destroy_actor_806c40d0`].
+/// Same sequence as [`update_actor_and_reset_speed_y_806c40d0`].
 ///
 /// # Safety
 /// `actor` must be live and its vtable valid.
 ///
 /// # Confidence
-/// high - byte-identical body to [`destroy_actor_806c40d0`].
+/// high - byte-identical body to [`update_actor_and_reset_speed_y_806c40d0`].
 pub unsafe fn da_lemmy_ball_execute_state_attack(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
@@ -309,14 +309,14 @@ pub unsafe fn da_lemmy_ball_initialize_state_attack_end(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same sequence as [`destroy_actor_806c40d0`]. This class has no matching clip starter in
+/// Same sequence as [`update_actor_and_reset_speed_y_806c40d0`]. This class has no matching clip starter in
 /// the recorded range, so it may not use the `+0x540` model set.
 ///
 /// # Safety
 /// `actor` must be live and its vtable valid.
 ///
 /// # Confidence
-/// high - byte-identical body to [`destroy_actor_806c40d0`].
+/// high - byte-identical body to [`update_actor_and_reset_speed_y_806c40d0`].
 pub unsafe fn da_lemmy_ball_execute_state_attack_end(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
@@ -500,7 +500,7 @@ pub unsafe fn destroy_state_object_806c5a30(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is one constant address.
-pub unsafe fn fn_806c5a90() -> u32 {
+pub unsafe fn get_static_8082c43c_806c5a90() -> u32 {
     crate::platform::rel(0x8082_C43C)
 }
 
@@ -595,7 +595,7 @@ pub unsafe fn compare_object_name_806c5c60(object: usize, name: u32) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c5d20(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806c5d20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -648,7 +648,7 @@ pub unsafe fn fn_806c5d20(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c5d50(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806c5d50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -682,7 +682,7 @@ pub unsafe fn fn_806c5d50(interface: usize, object: u32) -> u32 {
 /// high - every store and branch is explicit; the `wait_ball` name comes from
 /// the pointer symbol. `// unknown:` `0x806B5180` is not translated because its
 /// export is a rejected paired-single reconstruction.
-pub unsafe fn enter_wait_ball_state_806c3990(actor: usize) -> u32 {
+pub unsafe fn init_ball_and_change_state_806c3990(actor: usize) -> u32 {
     actor_method0(actor, 0x364);
     abi_call1!(crate::platform::rel(0x806B_5180), actor);
     abi_call2!(0x8016_A000, actor + DaLemmyBall::OFFSET_MODEL, actor + DaLemmyBall::OFFSET_UNK_834);
@@ -813,7 +813,7 @@ pub unsafe fn tick_ball_and_spawn_ice_806c3da0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the instruction stream loads `f1`..`f3` and `r3`..`r9`, matching the
 /// ten arguments the C prints.
-pub unsafe fn register_frame_callbacks_806c3f00(actor: usize) {
+pub unsafe fn set_bg_collision_callbacks_806c3f00(actor: usize) {
     let rate = actor_method0_f32(actor, 0x288);
     let constant = platform::read_f32(crate::platform::rel(0x807C_B028));
     call_f32x3_u32x7(
@@ -861,7 +861,7 @@ pub unsafe fn register_frame_callbacks_806c3f00(actor: usize) {
 ///
 /// # Confidence
 /// high - every call and the conditional store are literal.
-pub unsafe fn destroy_actor_806c40d0(actor: usize) {
+pub unsafe fn update_actor_and_reset_speed_y_806c40d0(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -897,7 +897,7 @@ pub unsafe fn destroy_actor_806c40d0(actor: usize) {
 /// # Confidence
 /// medium - the gate, the subtraction and the `clz` sign test are literal; the
 /// role of the flag is inferred from the callee's own gate.
-pub unsafe fn notify_crossing_actors_806c3710(this: usize, other: usize) {
+pub unsafe fn handle_contact_with_kind1_806c3710(this: usize, other: usize) {
     if DActor::at(other).kind() == 1 {
         abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1u32);
         let delta = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
@@ -1068,7 +1068,7 @@ pub unsafe fn return_data_80377a04_806c3980() -> u32 {
 /// the words (`0xEC2100B2` is `fmuls f1,f1,f2`, `0xEC00082A` is
 /// `fadds f0,f0,f1`) rather than trusted from the export. The intermediate
 /// vector's meaning is `// inferred:` from the normalize call and the clamps.
-pub unsafe fn apply_slope_reaction_806c3790(this: usize, other: usize) {
+pub unsafe fn bounce_player_away_806c3790(this: usize, other: usize) {
     if DActor::at(other).kind() != 1 {
         return;
     }

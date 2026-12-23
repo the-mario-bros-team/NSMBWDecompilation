@@ -150,7 +150,7 @@ const DATA_80429D5C: usize = 0x8042_9D5C;
 pub unsafe fn da_en_crasher_initialize_state_walk(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     if crasher.clip_slot() != 0 {
-        platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
+        platform::in_frame(crate::platform::rel(0x80A4_8520u32), || crasher_bind_clip_by_slot_80a48520(actor, 0));
     }
 
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(SPEED_SIDES) + w109_side(actor) * 4));
@@ -187,13 +187,13 @@ pub unsafe fn da_en_crasher_initialize_state_walk(actor: usize) {
 ///
 /// # Confidence
 /// medium - every branch and constant is literal; the `+0x394` query's role is
-/// inferred from [`fn_80a487e0`], which uses the same shape.
+/// inferred from [`crasher_is_attack_state_on_frame_0_or_12_80a487e0`], which uses the same shape.
 pub unsafe fn da_en_crasher_execute_state_walk(actor: usize) {
     let act = DActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
+    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || crasher_step_angle_y_toward_80a48a20(
         actor,
         read_i16(MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
         0x400,
@@ -297,7 +297,7 @@ pub unsafe fn da_en_crasher_execute_state_turn(actor: usize) {
     } else {
         // observed 0x80A48E94: `lbz r0,0x6A2(r31)` - the side byte saved before
         // the flip at `0x80A48E00`, not the live `+0x348`.
-        platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
+        platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || crasher_step_angle_y_toward_80a48a20(
             actor,
             read_i16(MAIN_SIDE_ANGLES + crasher.saved_side() as usize * 2) as i32,
             0x800,
@@ -330,7 +330,7 @@ pub unsafe fn da_en_crasher_initialize_state_wait(actor: usize) {
     crasher.set_unk_696(0);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
-    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 1));
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || crasher_bind_clip_by_slot_80a48520(actor, 1));
     crasher.set_phase(0);
     crasher.set_phase_timer(0);
 }
@@ -485,7 +485,7 @@ pub unsafe fn da_en_crasher_initialize_state_attack_jump(actor: usize) {
     crasher.set_unk_696(1);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(TWO)));
-    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 2));
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || crasher_bind_clip_by_slot_80a48520(actor, 2));
     crasher.set_sound_countdown(0);
     crasher.set_unk_638(4);
     crasher.set_record_id(5);
@@ -547,14 +547,14 @@ pub unsafe fn da_en_crasher_execute_state_attack_jump(actor: usize) {
     }
     call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
-    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
+    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || crasher_step_angle_y_toward_80a48a20(
         actor,
         read_i16(crate::platform::rel(ANGLE_SIDES) + w109_side(actor) * 2) as i32,
         0x400,
     ));
-    platform::in_frame(crate::platform::rel(0x80A4_8970u32), || fn_80a48970(actor, 1));
+    platform::in_frame(crate::platform::rel(0x80A4_8970u32), || crasher_turn_while_side_changed_flag_80a48970(actor, 1));
     invoke_slot(crasher.anim_holder_addr() as usize, 0x1C);
-    platform::in_frame(crate::platform::rel(0x80A4_8730u32), || fn_80a48730(actor));
+    platform::in_frame(crate::platform::rel(0x80A4_8730u32), || crasher_play_sound_on_frame_0_or_12_80a48730(actor));
 }
 
 /// `AttackWalk` entry: bind the `run` clip and seed the attack timers.
@@ -584,7 +584,7 @@ pub unsafe fn da_en_crasher_initialize_state_attack_walk(actor: usize) {
     crasher.set_clamp_clock(0);
     crasher.set_unk_69a(0x60);
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(read_f32(crate::platform::rel(ATTACK_RATE)));
-    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 2));
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || crasher_bind_clip_by_slot_80a48520(actor, 2));
     crasher.set_sound_countdown(0);
     call2_f64(
         BANM_SET_RATE,
@@ -635,7 +635,7 @@ pub unsafe fn da_en_crasher_execute_state_attack_walk(actor: usize) {
 
     let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     if side != act.facing() && crasher.side_debounce() == 0 {
-        if platform::in_frame(crate::platform::rel(0x80A4_88B0u32), || fn_80a488b0(actor)) == 0 {
+        if platform::in_frame(crate::platform::rel(0x80A4_88B0u32), || crasher_screen_cull_check_80a488b0(actor)) == 0 {
             crasher.set_side_debounce(0x20);
         } else {
             crasher.set_side_debounce(1);
@@ -668,7 +668,7 @@ pub unsafe fn da_en_crasher_execute_state_attack_walk(actor: usize) {
 
     if crasher.clamp_clock() == 0 {
         // observed: `lfs f1,0x164(r31)` loads the `0.125f` step as a single;
-        // wave 155 passes it at f32 width because `fn_80a48940` consumes it
+        // wave 155 passes it at f32 width because `crasher_raise_clip_rate_clamped_80a48940` consumes it
         // with `fadds`.
         let delta = read_f32(crate::platform::rel(DAMAGE_STEP));
         let _ = w155_call_fu(crate::platform::rel(W109_FN_80A48940), delta, actor as u32);
@@ -716,17 +716,17 @@ pub unsafe fn da_en_crasher_execute_state_attack_walk(actor: usize) {
     }
 
     if !switched {
-        platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
+        platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || crasher_step_angle_y_toward_80a48a20(
             actor,
             read_i16(crate::platform::rel(ANGLE_SIDES) + w109_side(actor) * 2) as i32,
             0x400,
         ));
-        platform::in_frame(crate::platform::rel(0x80A4_8970u32), || fn_80a48970(actor, 1));
+        platform::in_frame(crate::platform::rel(0x80A4_8970u32), || crasher_turn_while_side_changed_flag_80a48970(actor, 1));
     }
 
     invoke_slot(crasher.anim_holder_addr() as usize, 0x1C);
     if !switched {
-        platform::in_frame(crate::platform::rel(0x80A4_8730u32), || fn_80a48730(actor));
+        platform::in_frame(crate::platform::rel(0x80A4_8730u32), || crasher_play_sound_on_frame_0_or_12_80a48730(actor));
     }
 }
 
@@ -750,7 +750,7 @@ pub unsafe fn da_en_crasher_execute_state_attack_walk(actor: usize) {
 /// high - the binder call and the timer store are literal.
 pub unsafe fn da_en_crasher_initialize_state_change_walk_wait(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || crasher_bind_clip_by_slot_80a48520(actor, 0));
     crasher.set_wait_timer(4);
 }
 
@@ -782,7 +782,7 @@ pub unsafe fn da_en_crasher_execute_state_change_walk_wait(actor: usize) {
         crasher.set_wait_timer(left);
     }
 
-    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
+    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || crasher_step_angle_y_toward_80a48a20(
         actor,
         read_i16(MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
         0x400,
@@ -817,7 +817,7 @@ pub unsafe fn da_en_crasher_execute_state_change_walk_wait(actor: usize) {
 /// high - the binder, the angle reset and the two speeds are literal.
 pub unsafe fn da_en_crasher_initialize_state_damege(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 3));
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || crasher_bind_clip_by_slot_80a48520(actor, 3));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     crasher.set_damage_tail(8);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
@@ -1009,7 +1009,7 @@ pub unsafe fn register_crasher_states() {
 /// # Confidence
 /// high - every call and store is explicit; the two blend constants are
 /// `double` globals read with [`read_f64`].
-pub unsafe fn fn_80a48390(actor: usize) {
+pub unsafe fn crasher_bind_model_and_anims_80a48390(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     // 0x30 bytes of locals are addressed relative to this frame base; offsets
     // 0x14..0x28 are the exact Ghidra stack slots.
@@ -1225,7 +1225,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_crasher_destruct(state: usize, mode: i3
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4a430() -> u32 {
+pub unsafe fn get_state_80a4a430() -> u32 {
     STATE_80357BF4
 }
 
@@ -1244,7 +1244,7 @@ pub unsafe fn fn_80a4a430() -> u32 {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4a440() -> u32 {
+pub unsafe fn get_state_80a4a440() -> u32 {
     STATE_80357BB4
 }
 
@@ -1387,7 +1387,7 @@ pub unsafe fn s_f_state_id_da_en_crasher_finalize_state(first: u32, second: u32)
 ///
 /// For an event whose record id at `+0x08` is `0x1A2` the function moves the
 /// event owner (`*(other + 0x04)`) along x by half of the event value at
-/// `other + 0x5C`. If [`fn_80a487e0`] reports the strike frame, it calls
+/// `other + 0x5C`. If [`crasher_is_attack_state_on_frame_0_or_12_80a487e0`] reports the strike frame, it calls
 /// `0x806550B0(owner, value >= 0.0)`; a non-zero answer raises sound `0x2D1`
 /// at the actor and the actor is re-armed (`+0x66C = 4`, `+0x690 = 8`,
 /// `+0x674 = +0xE8 = 0.0`, `+0x69A = 0x30`). The base event handler
@@ -1415,7 +1415,7 @@ pub unsafe fn s_f_state_id_da_en_crasher_finalize_state(first: u32, second: u32)
 /// # Confidence
 /// medium - every branch, offset and constant is literal; the two callees'
 /// roles are inferred from their argument shapes.
-pub unsafe fn fn_80a47b90(actor: usize, other: usize, event: u32) {
+pub unsafe fn crasher_handle_event_1a2_then_forward_80a47b90(actor: usize, other: usize, event: u32) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     let event_arg = DaEnCrasherEventArg::at(other);
@@ -1428,7 +1428,7 @@ pub unsafe fn fn_80a47b90(actor: usize, other: usize, event: u32) {
         let holder_body = DBaseActor::at(holder as usize);
         holder_body.pos().set_x(holder_body.pos().x() + read_f32(crate::platform::rel(HALF)) * value);
 
-        if platform::in_frame(crate::platform::rel(0x80A4_87E0u32), || fn_80a487e0(actor)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80A4_87E0u32), || crasher_is_attack_state_on_frame_0_or_12_80a487e0(actor)) != 0 {
             let accepted = call2(
                 crate::platform::rel(W109_FN_806550B0),
                 owner as u32,
@@ -1470,18 +1470,18 @@ pub unsafe fn fn_80a47b90(actor: usize, other: usize, event: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - forwarded to [`fn_80a48520`].
+/// * `actor` - forwarded to [`crasher_bind_clip_by_slot_80a48520`].
 ///
 /// # Side effects
 /// Rebinds the animation holder.
 ///
 /// # Safety
-/// Same requirements as [`fn_80a48520`].
+/// Same requirements as [`crasher_bind_clip_by_slot_80a48520`].
 ///
 /// # Confidence
 /// high - the single call is the whole body.
-pub unsafe fn fn_80a47cb0(actor: usize) {
-    fn_80a48520(actor, 4);
+pub unsafe fn forward_to_80a48520_80a47cb0(actor: usize) {
+    crasher_bind_clip_by_slot_80a48520(actor, 4);
 }
 
 /// Copies the attack record from the child actor.
@@ -1509,7 +1509,7 @@ pub unsafe fn fn_80a47cb0(actor: usize) {
 /// # Confidence
 /// medium - the template copy and both side stores are literal; the `+0x6C`
 /// slot's receiver is inferred from the surrounding child calls.
-pub unsafe fn fn_80a47cc0(actor: usize) {
+pub unsafe fn crasher_init_attack_record_with_child_slot_80a47cc0(actor: usize) {
     let act = DActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     let en = DEn::at(actor);
@@ -1534,7 +1534,7 @@ pub unsafe fn fn_80a47cc0(actor: usize) {
 /// The `+0x68E` counter is incremented. Below `3` the child's animation index
 /// selects a sound and the actor switches to `Damege` with a `0x11` bounce.
 /// From the third hit on, the child is released through `0x800A1C80`, the
-/// record is copied by [`fn_80a47cc0`], the trail is cleared and the `dead`
+/// record is copied by [`crasher_init_attack_record_with_child_slot_80a47cc0`], the trail is cleared and the `dead`
 /// clip is bound. The child then runs its `+0x3FC` placement slot and gets
 /// `+/-1.0` on `+0x10C`/`+0xE8` from the x comparison; `+0x6A0` and `+0x654`
 /// are cleared.
@@ -1557,7 +1557,7 @@ pub unsafe fn fn_80a47cc0(actor: usize) {
 /// # Confidence
 /// high - the counter, both branches, the record copy and the `+/-1.0` choice
 /// are literal.
-pub unsafe fn fn_80a47d90(actor: usize) {
+pub unsafe fn crasher_count_hit_damage_or_die_and_throw_child_80a47d90(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
@@ -1565,7 +1565,7 @@ pub unsafe fn fn_80a47d90(actor: usize) {
     crasher.set_hit_count(count);
 
     if count < 3 {
-        platform::in_frame(crate::platform::rel(0x80A4_8620u32), || fn_80a48620(actor, crasher.child() as usize));
+        platform::in_frame(crate::platform::rel(0x80A4_8620u32), || crasher_play_indexed_sound_from_child_80a48620(actor, crasher.child() as usize));
         w109_set_state(actor, crate::platform::rel(STATE_DAMAGE));
         crasher.set_unk_692(0x11);
     } else {
@@ -1574,9 +1574,9 @@ pub unsafe fn fn_80a47d90(actor: usize) {
             actor as u32,
             crasher.child(),
         );
-        platform::in_frame(crate::platform::rel(0x80A4_7CC0u32), || fn_80a47cc0(actor));
+        platform::in_frame(crate::platform::rel(0x80A4_7CC0u32), || crasher_init_attack_record_with_child_slot_80a47cc0(actor));
         call1(D_CC_RELEASE, act.cc().addr);
-        fn_80a47cb0(actor);
+        forward_to_80a48520_80a47cb0(actor);
     }
 
     let child = crasher.child() as usize;
@@ -1653,7 +1653,7 @@ pub unsafe fn da_en_crasher_hit_callback_fire(this: u32, r4: u32, r5: u32) -> u3
 /// # Confidence
 /// high - the slot table, the walk/run blend rule and every call are literal;
 /// the export's `GQR` blocks are discarded conversion artefacts.
-pub unsafe fn fn_80a48520(actor: usize, slot: u32) {
+pub unsafe fn crasher_bind_clip_by_slot_80a48520(actor: usize, slot: u32) {
     let crasher = DaEnCrasher::at(actor);
     let previous = crasher.clip_slot();
     let mut blend = read_f32(crate::platform::rel(ONE));
@@ -1719,7 +1719,7 @@ pub unsafe fn fn_80a48520(actor: usize, slot: u32) {
 ///
 /// # Confidence
 /// high - the table, the clamp and the play call are literal.
-pub unsafe fn fn_80a48620(actor: usize, child: usize) {
+pub unsafe fn crasher_play_indexed_sound_from_child_80a48620(actor: usize, child: usize) {
     let child_obj = DaEnCrasherChild::at(child);
     if platform::read_u8(crate::platform::rel(SOUND_READY)) == 0 {
         platform::write_u32(crate::platform::rel(SOUND_IDS), 0x174);
@@ -1787,7 +1787,7 @@ pub unsafe fn fn_80a48620(actor: usize, child: usize) {
 ///
 /// # Confidence
 /// high - the frames, the countdown and the sound id are literal.
-pub unsafe fn fn_80a48730(actor: usize) {
+pub unsafe fn crasher_play_sound_on_frame_0_or_12_80a48730(actor: usize) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     let timer = crasher.sound_countdown();
@@ -1838,7 +1838,7 @@ pub unsafe fn fn_80a48730(actor: usize) {
 ///
 /// # Confidence
 /// high - both state tests and the two strike frames are literal.
-pub unsafe fn fn_80a487e0(actor: usize) -> u32 {
+pub unsafe fn crasher_is_attack_state_on_frame_0_or_12_80a487e0(actor: usize) -> u32 {
     let crasher = DaEnCrasher::at(actor);
     if w109_matches(actor, crate::platform::rel(STATE_ATTACK_JUMP)) == 0
         && w109_matches(actor, crate::platform::rel(STATE_ATTACK_WALK)) == 0
@@ -1879,7 +1879,7 @@ pub unsafe fn fn_80a487e0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the block layout and the call are literal; the query's semantics
 /// and the two byte flags are inferred from its arguments.
-pub unsafe fn fn_80a488b0(actor: usize) -> u32 {
+pub unsafe fn crasher_screen_cull_check_80a488b0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut shape = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -1932,7 +1932,7 @@ pub unsafe fn fn_80a488b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both pairs, the guard and the flag write are literal.
-pub unsafe fn fn_80a48970(actor: usize, side: i32) -> u32 {
+pub unsafe fn crasher_turn_while_side_changed_flag_80a48970(actor: usize, side: i32) -> u32 {
     let crasher = DaEnCrasher::at(actor);
     if crasher.side_changed() != 0 {
         let hit = if side == 0 {
@@ -1984,7 +1984,7 @@ pub unsafe fn fn_80a48970(actor: usize, side: i32) -> u32 {
 /// # Confidence
 /// medium - the body is literal; the two extra arguments are restored from the
 /// three call sites, which all pass an angle and a step.
-pub unsafe fn fn_80a48a20(actor: usize, target: i32, step: u32) {
+pub unsafe fn crasher_step_angle_y_toward_80a48a20(actor: usize, target: i32, step: u32) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     if crasher.unk_65c() != 0 {
@@ -2024,7 +2024,7 @@ pub unsafe fn fn_80a48a20(actor: usize, target: i32, step: u32) {
 ///
 /// # Confidence
 /// high - the odd/even split, both clamps and the step counter are literal.
-pub unsafe fn fn_80a48a80(actor: usize) {
+pub unsafe fn crasher_step_scale_y_down_then_up_80a48a80(actor: usize) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     let step = crasher.blend_step();
@@ -2086,7 +2086,7 @@ pub unsafe fn fn_80a48a80(actor: usize) {
 /// # Confidence
 /// high - the add, the `>=` clamp body and the `f32` setter call are literal;
 /// only the callee's name is inferred from its callers.
-pub unsafe fn fn_80a48940(this: usize, delta: f32) {
+pub unsafe fn crasher_raise_clip_rate_clamped_80a48940(this: usize, delta: f32) {
     let crasher = DaEnCrasher::at(this);
     // observed: `lfs f2,0x674` / `fadds f1,f2,f1` / `stfs f1,0x674`.
     let value = crasher.attack_phase() + delta;

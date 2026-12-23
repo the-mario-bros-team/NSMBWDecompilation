@@ -1026,7 +1026,7 @@ pub unsafe fn rot_cannon_emit_arm_burst(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8072f1f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8072f1f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1079,6 +1079,6 @@ pub unsafe fn fn_8072f1f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8072f220(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8072f220(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

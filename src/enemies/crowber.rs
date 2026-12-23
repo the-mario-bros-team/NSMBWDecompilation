@@ -850,7 +850,7 @@ pub unsafe fn alloc_crasher_actor() -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a4c7e0(state: usize, mode: i32) -> usize {
+pub unsafe fn crowber_state_dtor_80a4c7e0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -862,7 +862,7 @@ pub unsafe fn fn_80a4c7e0(state: usize, mode: i32) -> usize {
 
 /// Second deleting destructor of the same skeleton, 4 bytes longer.
 ///
-/// The printed body is identical to [`fn_80a4c7e0`]; the size difference is
+/// The printed body is identical to [`crowber_state_dtor_80a4c7e0`]; the size difference is
 /// alignment padding.
 ///
 /// # Original
@@ -894,7 +894,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_crow_destruct(state: usize, mode: i32) 
 
 /// Returns the first shared base-class state descriptor.
 ///
-/// This is the same descriptor that [`fn_80a4a430`] returns, which is why the
+/// This is the same descriptor that [`get_state_80a4a430`] returns, which is why the
 /// two skeletons cannot be told apart by their state records alone.
 ///
 /// # Original
@@ -910,7 +910,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_crow_destruct(state: usize, mode: i32) 
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4c8a0() -> u32 {
+pub unsafe fn get_state_80a4c8a0() -> u32 {
     STATE_80357BF4
 }
 
@@ -929,7 +929,7 @@ pub unsafe fn fn_80a4c8a0() -> u32 {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4c8b0() -> u32 {
+pub unsafe fn get_state_80a4c8b0() -> u32 {
     STATE_80357BB4
 }
 
@@ -1069,7 +1069,7 @@ pub unsafe fn s_f_state_id_da_en_crow_finalize_state(first: u32, second: u32) {
 
 /// Binds `g3d/crow.brres` to the crow actor's three holders.
 ///
-/// Same four-step binder as [`fn_80a48390`]: reset the `+0x524` model holder,
+/// Same four-step binder as [`crasher_bind_model_and_anims_80a48390`]: reset the `+0x524` model holder,
 /// allocate the `crow` resource, look up the model by its short name, bind it
 /// into `+0x544`, then bind the body clip and the second animation into
 /// `+0x584`. The clip names come from `0x80B42E20`/`0x80B42E28`, and the model
@@ -1095,7 +1095,7 @@ pub unsafe fn s_f_state_id_da_en_crow_finalize_state(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the path, both clip names and every call are explicit.
-pub unsafe fn fn_80a4a8d0(actor: usize) {
+pub unsafe fn crowber_bind_brres_model_and_body_clip_80a4a8d0(actor: usize) {
     let crow = DaEnCrow::at(actor);
     let mut frame = crate::platform::GuestLocal::new( [0u32; 16]);
     let base = frame.as_mut_ptr() as usize + 0x40;
@@ -1180,7 +1180,7 @@ pub unsafe fn fn_80a4a8d0(actor: usize) {
 /// # Confidence
 /// medium - both calls and the 52-byte scratch are literal; the record's
 /// internal layout is not printed.
-pub unsafe fn fn_80a4ac00(actor: usize) {
+pub unsafe fn crowber_sample_model_node_origin_80a4ac00(actor: usize) {
     let crow = DaEnCrow::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 13]);
     call3(
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_80a4ac00(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name, both constants and the four angle words are literal.
-pub unsafe fn fn_80a4b010(actor: usize) {
+pub unsafe fn crowber_enter_attack2_clip_set_angles_80a4b010(actor: usize) {
     call4_f64(
         crate::platform::rel(W126_FN_80A4B0B0),
         read_f32(crate::platform::rel(DATA_80B2C9FC)) as f64,
@@ -1288,7 +1288,7 @@ pub unsafe fn fn_80a4b010(actor: usize) {
 /// medium - the gate order, both distance terms and the strict `<` are literal
 /// in the raw stream; the mask byte `0x80429CA8` and the `+0xE0` predicate are
 /// `main.dol` state whose meaning is not established by this module.
-pub unsafe fn fn_80a4b140(this: usize) -> usize {
+pub unsafe fn crowber_find_nearest_live_player_80a4b140(this: usize) -> usize {
     let mut best = 0usize;
     let mut best_d2 = read_f32(crate::platform::rel(F32_80B2CA34));
     let mut i = 0u32;
@@ -1352,7 +1352,7 @@ pub unsafe fn fn_80a4b140(this: usize) -> usize {
 /// # Confidence
 /// high - the three calls, the `1.0` frame and the shared-holder layout are
 /// literal; the untranslated sibling row is `0x80A4B140`.
-pub unsafe fn fn_80a4b0b0(this: usize, name: u32, mode: u32, blend: f32) {
+pub unsafe fn crowber_bind_clip_to_holder584_80a4b0b0(this: usize, name: u32, mode: u32, blend: f32) {
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnCrow::OFFSET_UNK_540) as u32, name);
     let mut clip_ref = crate::platform::GuestLocal::new( [clip]);
     call4(

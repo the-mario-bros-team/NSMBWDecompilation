@@ -4607,7 +4607,7 @@ pub unsafe fn write_pivot_scale_block_80254e70(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn scale_columns_in_place_80254fa0(dst: usize, src: usize) {
+pub unsafe fn scale_rows_in_place_80254fa0(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_A_228);
     let m4 = read_f32(dst + 0x10);
     let s1 = read_f32(src + 0x4);
@@ -5257,7 +5257,7 @@ pub unsafe fn write_pivot_scale_block_80255b70(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn scale_columns_in_place_80255c90(dst: usize, src: usize) {
+pub unsafe fn scale_rows_in_place_80255c90(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let m4 = read_f32(dst + 0x10);
     let s1 = read_f32(src + 0x4);

@@ -79,7 +79,7 @@ pub unsafe fn class_init_806ca9a0() -> usize {
 /// # Confidence
 /// medium - every call and store is explicit, but the meaning of the
 /// `0x8025C4xx`/`0x8023Cxxx` rendering chain is `// unknown:`.
-pub unsafe fn rebuild_lift_huriko_attachment_806caad0(actor: usize) {
+pub unsafe fn rotate_lift_huriko_node_806caad0(actor: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = FBase::at(actor).params() as usize;
     let accepted =
@@ -503,7 +503,7 @@ pub unsafe fn attach_lift_huriko_object_806cb270(this: usize, param: u32) -> usi
 ///
 /// # Confidence
 /// high - one call, the `mr r3,r31` return and the frame restore are literal.
-pub unsafe fn fn_806caa40(this: usize) -> usize {
+pub unsafe fn forward_to_m3d_mdl_construct_806caa40(this: usize) -> usize {
     abi_call1!(0x8016_9CD0, this);
     this
 }
@@ -536,7 +536,7 @@ pub unsafe fn fn_806caa40(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `li r4,-1` at `0x806CAA94` and both call targets are literal.
-pub unsafe fn destroy_lift_huriko_806caa70(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_huriko_part_806caa70(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_9D20, this, 0xFFFF_FFFF);
         if free > 0 {
@@ -613,7 +613,7 @@ pub unsafe fn follow_lift_huriko_handle_806cb210(this: usize) -> usize {
 /// # Confidence
 /// high - `cmpwi`/`beq`, `bl 0x8015F800` with `li r4,0`, the `cmpwi cr0,31`
 /// plus `ble` guard, and `bl 0x802B9280` are all literal in the raw words.
-pub unsafe fn destroy_lift_huriko_806cbaf0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_806cbaf0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -822,7 +822,7 @@ pub unsafe fn rotate_lift_huriko_position_806cad10(this: usize, position: usize,
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806cbc10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806cbc10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -850,6 +850,6 @@ pub unsafe fn fn_806cbc10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806cbc40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806cbc40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

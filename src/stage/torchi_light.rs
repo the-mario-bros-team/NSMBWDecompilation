@@ -193,7 +193,7 @@ pub unsafe fn da_torchi_light_destruct(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
 /// the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80743ef0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80743ef0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -220,7 +220,7 @@ pub unsafe fn fn_80743ef0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `lwzu r12,0x5D0(r3)`, `li r5,2`, the slot load and `bctr` are
 /// literal; the export's jump-table warning is the indirect tail branch.
-pub unsafe fn fn_80743920(this: usize, value: u32) -> u32 {
+pub unsafe fn call_member_5d0_slot_8_80743920(this: usize, value: u32) -> u32 {
     vmethod2(this + DaTorchiLight::OFFSET_UNK_5D0, 8, value, 2)
 }
 
@@ -427,7 +427,7 @@ pub unsafe fn torchi_light_rebuild_model_transform(this: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs [`torchi_light_build_model`] and [`fn_80743920`], writes nine float fields and plays
+/// Runs [`torchi_light_build_model`] and [`call_member_5d0_slot_8_80743920`], writes nine float fields and plays
 /// the clip `0x80831548` through model slot `+0x18`.
 ///
 /// # Safety
@@ -444,7 +444,7 @@ pub unsafe fn torchi_light_rebuild_model_transform(this: usize) {
 pub unsafe fn da_torchi_light_construct_finish(this: usize) -> u32 {
     let actor = DActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8074_3790u32), || torchi_light_build_model(this));
-    fn_80743920(this, (this + DaTorchiLight::OFFSET_UNK_48C) as u32);
+    call_member_5d0_slot_8_80743920(this, (this + DaTorchiLight::OFFSET_UNK_48C) as u32);
 
     // observed 0x80743700..0x80743720: `[r31+0xC]` = 0x807CE2FC = 96.0 is added
     // to 0x8042BB0C for +0x338/+0x33C; +0x318/+0x31C get 0x807CE304 (128.0) and
@@ -635,6 +635,6 @@ pub unsafe fn da_torchi_light_c_class_init() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80743f20(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80743f20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

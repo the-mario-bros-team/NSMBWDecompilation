@@ -674,7 +674,7 @@ pub unsafe fn s_f_state_id_da_en_kanibo_finalize_state(param_1: u32, param_2: u3
 /// sibling slot-33 overrides (`0x80A9E044`, `0x80A48034`, `0x80AE6ED4`) are the
 /// same pass-through shape, so the `(this, other)` ABI is fixed by the whole
 /// override family.
-pub unsafe fn fn_80a9be80(this: usize, other: usize) -> u32 {
+pub unsafe fn forward_to_arm_player_slot_80a9be80(this: usize, other: usize) -> u32 {
     call2(FN_80097D30, this as u32, other as u32);
     1
 }

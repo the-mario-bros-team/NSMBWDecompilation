@@ -130,7 +130,7 @@ pub unsafe fn execute_cannon_frame_8075ea40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the slot number and the constant return are literal.
-pub unsafe fn fn_8075ead0(actor: usize) -> u32 {
+pub unsafe fn call_member_1a4_slot_14_8075ead0(actor: usize) -> u32 {
     vmethod0(actor + 0x1A4, 0x14);
     1
 }

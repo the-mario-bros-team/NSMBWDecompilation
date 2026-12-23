@@ -249,7 +249,7 @@ pub unsafe fn update_trampoline_matrix_80ab9f10(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the return value are literal.
-pub unsafe fn fn_80ab9fb0(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80ab9fb0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + DEn::OFFSET_UNK_458) as u32);
     1
 }

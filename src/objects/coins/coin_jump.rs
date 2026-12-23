@@ -243,7 +243,7 @@ pub unsafe fn step_jump_coin_timer_80a44a40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and its offset are literal.
-pub unsafe fn fn_80a44ad0(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80a44ad0(this: usize) -> u32 {
     call1(EN59_FN_8007F950, (this + 0x534) as u32);
     1
 }
@@ -271,7 +271,7 @@ pub unsafe fn fn_80a44ad0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null test, the base call and the `> 0` free test are literal.
-pub unsafe fn delete_jump_coin_80a44f80(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_state_id_80a44f80(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(EN59_FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -300,7 +300,7 @@ pub unsafe fn delete_jump_coin_80a44f80(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
-pub unsafe fn fn_80a450a0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a450a0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -322,7 +322,7 @@ pub unsafe fn fn_80a450a0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a450a0`]; only the address differs.
-pub unsafe fn fn_80a450d0(first: u32, second: u32) {
+/// low - identical to [`call_interface_slot_18_80a450a0`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80a450d0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

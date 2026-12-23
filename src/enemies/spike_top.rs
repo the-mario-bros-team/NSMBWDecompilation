@@ -1,7 +1,7 @@
 //! daEnTogeMet_c: the spike top enemy (unit spike_top, file src/enemies/spike_top.rs). It is a dEn_c actor with a body model, an animation, a shell model and a trail of 64 point pairs.
-//! Its states are Walk (da_en_toge_met_execute_state_walk), Turn (da_en_toge_met_execute_state_turn), WindTurn (da_en_toge_met_execute_state_wind_turn) and DieBreak (da_en_toge_met_execute_state_die_break); the entry functions are da_en_toge_met_initialize_state_walk, da_en_toge_met_initialize_state_die_break and fn_80b11a70 (hit reaction).
-//! The trail is kept in the words from +0x5EC to +0x7E4 and is pushed and popped by fn_80b11300, fn_80b11360 and fn_80b11480.
-//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init_80b0fd70 and fn_80b0ff50 for construction and models.
+//! Its states are Walk (da_en_toge_met_execute_state_walk), Turn (da_en_toge_met_execute_state_turn), WindTurn (da_en_toge_met_execute_state_wind_turn) and DieBreak (da_en_toge_met_execute_state_die_break); the entry functions are da_en_toge_met_initialize_state_walk, da_en_toge_met_initialize_state_die_break and met_toge_handle_hit_by_other_80b11a70 (hit reaction).
+//! The trail is kept in the words from +0x5EC to +0x7E4 and is pushed and popped by met_toge_push_trail_point_by_lane_80b11300, met_toge_shift_trail_into_lane0_80b11360 and met_toge_shift_trail_into_lane1_80b11480.
+//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init_80b0fd70 and met_toge_create_models_80b0ff50 for construction and models.
 
 #![allow(unused_imports)]
 
@@ -175,7 +175,7 @@ pub unsafe fn da_en_toge_met_initialize_state_walk(this: usize) {
             call2_f64(BANM_SET_RATE, 1.0, tog.anm_addr());
         }
     }
-    fn_80b10ce0(this);
+    met_toge_set_speed_from_side_table_80b10ce0(this);
 }
 
 /// Runs the walk state each frame: it restores the saved position, refreshes the trail and the
@@ -212,19 +212,19 @@ pub unsafe fn da_en_toge_met_execute_state_walk(this: usize) {
     let previous_x = body.pos().x();
     body.pos().set_x(tog.saved_x());
     body.pos().set_y(tog.saved_y());
-    platform::in_frame(rel(0x80B1_0F80u32), || fn_80b10f80(this));
-    platform::in_frame(rel(0x80B1_1020u32), || fn_80b11020(this));
+    platform::in_frame(rel(0x80B1_0F80u32), || met_toge_set_heading_from_lane_vector_80b10f80(this));
+    platform::in_frame(rel(0x80B1_1020u32), || met_toge_set_collision_offsets_80b11020(this));
     let speed = tog.trail_speed();
     if !(w96_abs(speed) > 0.525) {
         let mut hit = GuestLocal::new([0u32; 1]);
-        if platform::in_frame(rel(0x80B1_0440u32), || fn_80b10440(this, hit.as_mut_ptr() as usize)) != 0 {
-            platform::in_frame(rel(0x80B1_1A70u32), || fn_80b11a70(this, hit[0] as usize));
-        } else if platform::in_frame(rel(0x80B1_0BE0u32), || fn_80b10be0(this)) {
-            platform::in_frame(rel(0x80B1_0940u32), || fn_80b10940(this));
+        if platform::in_frame(rel(0x80B1_0440u32), || met_toge_find_overlapping_profile_3b_or_47_actor_80b10440(this, hit.as_mut_ptr() as usize)) != 0 {
+            platform::in_frame(rel(0x80B1_1A70u32), || met_toge_handle_hit_by_other_80b11a70(this, hit[0] as usize));
+        } else if platform::in_frame(rel(0x80B1_0BE0u32), || met_toge_is_front_point_free_80b10be0(this)) {
+            platform::in_frame(rel(0x80B1_0940u32), || met_toge_start_death_step_80b10940(this));
         } else {
             let mut point = GuestLocal::new([0u32; 2]);
-            platform::in_frame(rel(0x80B1_10F0u32), || fn_80b110f0(point.as_mut_ptr() as usize, this));
-            platform::in_frame(rel(0x80B1_1300u32), || fn_80b11300(this, point.as_ptr() as usize));
+            platform::in_frame(rel(0x80B1_10F0u32), || met_toge_step_trail_point_with_floor_turn_80b110f0(point.as_mut_ptr() as usize, this));
+            platform::in_frame(rel(0x80B1_1300u32), || met_toge_push_trail_point_by_lane_80b11300(this, point.as_ptr() as usize));
             let lane = tog.lane() as usize;
             // observed: `lwzx` from the word table at `0x80B32070` (also
             // `{0, 63}`) by `lane * 4`, unchecked, then `<< 3` and `add`.
@@ -704,7 +704,7 @@ pub unsafe fn s_f_state_id_da_en_toge_met_finalize_state(param_1: u32, param_2: 
 /// # Confidence
 /// medium - the loads and the tail call are literal; the argument is the actor
 /// only because `r3` is never reloaded before `bctr`.
-pub unsafe fn fn_80b10110(this: usize) {
+pub unsafe fn met_toge_call_model_vslot14_80b10110(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let holder = tog.model() as usize;
     let holder_obj = SpikeTopHolder::at(holder as usize);
@@ -734,8 +734,8 @@ pub unsafe fn fn_80b10110(this: usize) {
 ///
 /// # Confidence
 /// medium - the two loads and the tail call are literal; the argument rests on
-/// the same `r3` observation as [`fn_80b10110`].
-pub unsafe fn fn_80b10120(this: usize) {
+/// the same `r3` observation as [`met_toge_call_model_vslot14_80b10110`].
+pub unsafe fn met_toge_call_shell_vslot14_80b10120(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let holder = tog.shell() as usize;
     let holder_obj = SpikeTopHolder::at(holder as usize);
@@ -773,7 +773,7 @@ pub unsafe fn fn_80b10120(this: usize) {
 /// # Confidence
 /// medium - the control flow and both constants are literal; the two name
 /// tests are `== 0` comparisons on a `strcmp`-shaped slot, which is inferred.
-pub unsafe fn fn_80b102a0(this: usize, other: usize, hit: usize) {
+pub unsafe fn met_toge_turn_on_opposing_collision_80b102a0(this: usize, other: usize, hit: usize) {
     let tog = DaEnTogeMet::at(this);
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
@@ -826,7 +826,7 @@ pub unsafe fn fn_80b102a0(this: usize, other: usize, hit: usize) {
 /// medium - the two-pass scan, both filters and the box are literal; the four
 /// `+0x148` accessors are not identified, so the probe corners are named only
 /// by the order they are read in.
-pub unsafe fn fn_80b10440(this: usize, out: usize) -> u32 {
+pub unsafe fn met_toge_find_overlapping_profile_3b_or_47_actor_80b10440(this: usize, out: usize) -> u32 {
     let act = DActor::at(this);
     let first = call1_ret_f32(D_CC_GET_UNDER_POS, act.cc().addr);
     let second = call1_ret_f32(D_CC_GET_LEFT_POS, act.cc().addr);
@@ -895,7 +895,7 @@ pub unsafe fn fn_80b10440(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// medium - every store and both constants are literal; the effect's argument
 /// roles and the `0x8042C1A0` table content (`main.dol`) are inferred.
-pub unsafe fn fn_80b10940(this: usize) {
+pub unsafe fn met_toge_start_death_step_80b10940(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -976,7 +976,7 @@ pub unsafe fn fn_80b10940(this: usize) {
 ///
 /// # Confidence
 /// high - the offsets, the index and the mask are literal.
-pub unsafe fn fn_80b10b20(this: usize) -> bool {
+pub unsafe fn met_toge_is_side_point_blocked_80b10b20(this: usize) -> bool {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1026,7 +1026,7 @@ pub unsafe fn fn_80b10b20(this: usize) -> bool {
 /// # Confidence
 /// medium - the offsets and mask are literal; the two trigonometric callees are
 /// identified only by the unit-vector use.
-pub unsafe fn fn_80b10be0(this: usize) -> bool {
+pub unsafe fn met_toge_is_front_point_free_80b10be0(this: usize) -> bool {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
@@ -1075,7 +1075,7 @@ pub unsafe fn fn_80b10be0(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - both loads, the negation and the index are literal.
-pub unsafe fn fn_80b10ce0(this: usize) {
+pub unsafe fn met_toge_set_speed_from_side_table_80b10ce0(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1114,7 +1114,7 @@ pub unsafe fn fn_80b10ce0(this: usize) {
 /// # Confidence
 /// high - both tables, the index arithmetic and all 128 stores are literal; the
 /// four-fold unrolling only changes how the loop is written.
-pub unsafe fn fn_80b10d50(this: usize) {
+pub unsafe fn met_toge_fill_trail_points_80b10d50(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let body = DBaseActor::at(this);
     if platform::read_u8(rel(FLAG_80B78CA8)) == 0 {
@@ -1193,7 +1193,7 @@ pub unsafe fn fn_80b10d50(this: usize) {
 /// # Confidence
 /// medium - the record selection, the negation and the store are literal; the
 /// `0x801611C0` role is inferred from the atan-shaped argument order.
-pub unsafe fn fn_80b10f80(this: usize) {
+pub unsafe fn met_toge_set_heading_from_lane_vector_80b10f80(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1237,7 +1237,7 @@ pub unsafe fn fn_80b10f80(this: usize) {
 /// # Confidence
 /// medium - both stores and the constants are literal; the sine/cosine roles
 /// are inferred from the perpendicular use.
-pub unsafe fn fn_80b11020(this: usize) {
+pub unsafe fn met_toge_set_collision_offsets_80b11020(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
@@ -1285,7 +1285,7 @@ pub unsafe fn fn_80b11020(this: usize) {
 ///
 /// # Confidence
 /// medium - the probe sequence and every table index are literal.
-pub unsafe fn fn_80b110f0(out: usize, this: usize) {
+pub unsafe fn met_toge_step_trail_point_with_floor_turn_80b110f0(out: usize, this: usize) {
     let speed = DBaseActor::at(this).speed();
     if platform::read_u8(rel(FLAG_80B78D18)) == 0 {
         write_f32(rel(TBL_80B78D20), 0.0);
@@ -1357,20 +1357,20 @@ pub unsafe fn fn_80b110f0(out: usize, this: usize) {
 ///
 /// # Side effects
 /// Shifts the 64-record trail and writes one record, through
-/// [`fn_80b11360`] or [`fn_80b11480`].
+/// [`met_toge_shift_trail_into_lane0_80b11360`] or [`met_toge_shift_trail_into_lane1_80b11480`].
 ///
 /// # Safety
 /// `source` must address two readable floats.
 ///
 /// # Confidence
 /// high - the dispatch byte and both callees are literal.
-pub unsafe fn fn_80b11300(this: usize, source: usize) {
+pub unsafe fn met_toge_push_trail_point_by_lane_80b11300(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     let pair = GuestLocal::new([platform::read_u32(source), platform::read_u32(source + 4)]);
     if tog.lane() == 0 {
-        fn_80b11360(this, pair.as_ptr() as usize);
+        met_toge_shift_trail_into_lane0_80b11360(this, pair.as_ptr() as usize);
     } else {
-        fn_80b11480(this, pair.as_ptr() as usize);
+        met_toge_shift_trail_into_lane1_80b11480(this, pair.as_ptr() as usize);
     }
 }
 
@@ -1396,7 +1396,7 @@ pub unsafe fn fn_80b11300(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the descending 126-word copy and the final pair are literal.
-pub unsafe fn fn_80b11360(this: usize, source: usize) {
+pub unsafe fn met_toge_shift_trail_into_lane0_80b11360(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     for index in (0..126usize).rev() {
         let word = platform::read_u32(this + DaEnTogeMet::OFFSET_TRAIL + index * 4);
@@ -1428,7 +1428,7 @@ pub unsafe fn fn_80b11360(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the ascending 126-word copy and the final pair are literal.
-pub unsafe fn fn_80b11480(this: usize, source: usize) {
+pub unsafe fn met_toge_shift_trail_into_lane1_80b11480(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     for index in 0..126usize {
         let word = platform::read_u32(this + DaEnTogeMet::OFFSET_UNK_5F4 + index * 4);
@@ -1461,7 +1461,7 @@ pub unsafe fn fn_80b11480(this: usize, source: usize) {
 /// # Confidence
 /// high - the eight products, the reduction chain and all six stores are
 /// literal; only the sine/cosine naming is inferred.
-pub unsafe fn fn_80b11780(this: usize) {
+pub unsafe fn met_toge_compute_rotated_bounds_80b11780(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1573,7 +1573,7 @@ pub unsafe fn fn_80b11780(this: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the fallback and the load are literal.
-pub unsafe fn fn_80b11a30() -> f32 {
+pub unsafe fn met_toge_read_float_of_first_kind79_actor_80b11a30() -> f32 {
     let actor = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x79, 0) as usize;
     if actor != 0 {
         read_f32(actor + crate::enemies::common_ag::STATE_MGR)
@@ -1609,7 +1609,7 @@ pub unsafe fn fn_80b11a30() -> f32 {
 /// # Confidence
 /// medium - every store and constant is literal; the sound call's four
 /// arguments are read literally but their roles are inferred.
-pub unsafe fn fn_80b11a70(this: usize, other: usize) {
+pub unsafe fn met_toge_handle_hit_by_other_80b11a70(this: usize, other: usize) {
     let tog = DaEnTogeMet::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -1624,7 +1624,7 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
         1,
         0,
     );
-    platform::in_frame(rel(0x80B1_1780u32), || fn_80b11780(this));
+    platform::in_frame(rel(0x80B1_1780u32), || met_toge_compute_rotated_bounds_80b11780(this));
     let position = GuestLocal::new([
         tog.box_centre_x(),
         tog.box_bottom_y() + 0.5 * tog.box_height(),
@@ -1727,7 +1727,7 @@ pub unsafe fn da_en_toge_met_c_class_init_80b0fd70() -> usize {
 /// # Confidence
 /// high - both node names, the archive name, the loader and the clip pair are
 /// literal.
-pub unsafe fn fn_80b0ff50(this: usize) {
+pub unsafe fn met_toge_create_models_80b0ff50(this: usize) {
     let tog = DaEnTogeMet::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1815,7 +1815,7 @@ pub unsafe fn fn_80b0ff50(this: usize) {
 /// # Confidence
 /// high - all six rotation operands, the three vectors, the `1.15` triple and
 /// the `0x3C` temporary stride are literal; the rotation order is preserved.
-pub unsafe fn fn_80b115a0(this: usize) -> u32 {
+pub unsafe fn met_toge_create_ice_from_transform_80b115a0(this: usize) -> u32 {
     let toge_met = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

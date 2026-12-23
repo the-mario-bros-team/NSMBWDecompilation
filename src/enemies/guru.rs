@@ -169,7 +169,7 @@ pub unsafe fn da_en_guru_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - asset strings, holder offsets and every call are explicit.
-pub unsafe fn fn_80a6e680(actor: usize) {
+pub unsafe fn guru_bind_model_and_rotate_clip_80a6e680(actor: usize) {
     let guru = DaEnGuru::at(actor);
     // observed: reset the model holder at +0x524.
     call5(
@@ -243,7 +243,7 @@ pub unsafe fn fn_80a6e680(actor: usize) {
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_gura_rock_destruct`], which wave 13 tied to three state
 /// registrations.
-pub unsafe fn fn_80a6ed10(state: usize, mode: i32) -> usize {
+pub unsafe fn guru_state_dtor_80a6ed10(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -268,7 +268,7 @@ pub unsafe fn fn_80a6ed10(state: usize, mode: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
@@ -294,7 +294,7 @@ pub unsafe fn s_f_state_id_da_en_guru_execute_state(param_1: u32, param_2: u32) 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
@@ -331,7 +331,7 @@ pub unsafe fn s_f_state_id_da_en_guru_finalize_state(param_1: u32, param_2: u32)
 /// # Confidence
 /// high - the `72`/`32` radii and the `-3` bias are literal; the `f31` park is
 /// cosmetic and is folded into one `cos`/`sin` pair here.
-pub unsafe fn fn_80a6ea20(this: usize) {
+pub unsafe fn guru_set_cc_offset_and_points_from_angle_80a6ea20(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let guru = DaEnGuru::at(this);

@@ -363,7 +363,7 @@ pub unsafe fn da_en_boss_lemmy_execute_state_demo_wait(this: u32) {
 /// medium - every store, table address and call is exact; the field roles are
 /// inferred from the surrounding Larry registrars and clip names, and the
 /// `0x8042BB08/0C` and `0x80C6632C..38` words are opaque constants.
-pub unsafe fn init_larry_actor_80c37df0(actor: usize) -> u32 {
+pub unsafe fn init_lemmy_actor_80c37df0(actor: usize) -> u32 {
 
     let marker = platform::read_u32(crate::platform::rel(0x80C5_859C));
     let x = DBaseActor::at(actor).pos().x();
@@ -630,7 +630,7 @@ pub unsafe fn da_en_boss_lemmy_set_fire_damage(actor: usize, other: usize) {
 /// # Confidence
 /// high - the two halfword constants were read from the analysis image
 /// (`0x80C662D0 = 0x4000`, `0x80C662D2 = 0x1000`) and the branches are literal.
-pub unsafe fn turn_toward_partner_80c38900(actor: usize) {
+pub unsafe fn step_angle_toward_player_side_80c38900(actor: usize) {
     let partner = platform::call1(
         0x8005_F900,
         DEnTorideKokoopa::at(actor).look_player_no(),
@@ -736,7 +736,7 @@ pub unsafe fn da_en_boss_lemmy_is_quake_damage(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the branch structure and all three constants are literal.
-pub unsafe fn compute_damage_multiplier_80c39410(actor: usize) -> f64 {
+pub unsafe fn get_anim_rate_by_hit_points_80c39410(actor: usize) -> f64 {
     let tier_object = DEnBoss::at(actor).hit_points() as usize;
     if vcall0(tier_object, 0x0C) != 0 {
         return platform::read_f32(crate::platform::rel(0x80C5_85EC)) as f64;
@@ -767,7 +767,7 @@ pub unsafe fn compute_damage_multiplier_80c39410(actor: usize) -> f64 {
 ///
 /// # Confidence
 /// high - the three-branch clamp is exact.
-pub unsafe fn step_anim_progress_80c39380(target: f64, actor: usize) {
+pub unsafe fn step_anim_rate_toward_target_80c39380(target: f64, actor: usize) {
     let current = call_f32_1(0x8016_80C0, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) as f64;
     let step = platform::read_f32(crate::platform::rel(0x80C5_85E8)) as f64; // 0.05
     let result;
@@ -807,7 +807,7 @@ pub unsafe fn step_anim_progress_80c39380(target: f64, actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x800A9190`, sends `0x8082CDC8` to the object returned by class slot
-/// `+0x658`, zeroes the 16-bit counter, and calls [`fn_80c38fc0`].
+/// `+0x658`, zeroes the 16-bit counter, and calls [`forward_to_vcall1_80c38fc0`].
 ///
 /// # Safety
 /// The class vtable and the sub-object must be valid.
@@ -815,7 +815,7 @@ pub unsafe fn step_anim_progress_80c39380(target: f64, actor: usize) {
 /// # Confidence
 /// high - the call order, the two stores and the descriptor argument are
 /// literal.
-pub unsafe fn play_exit_sound_80c38b50(actor: usize, r4: u32) {
+pub unsafe fn change_linked_state_and_reset_80c38b50(actor: usize, r4: u32) {
     // r3 and the caller's r4 reach 0x800A9190 unchanged.
     platform::call2(0x800A_9190, actor as u32, r4);
     let phase = vcall1(actor + DaEnBossLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
@@ -823,13 +823,13 @@ pub unsafe fn play_exit_sound_80c38b50(actor: usize, r4: u32) {
         vcall2(phase + 0x60, 0xD4, phase as u32, crate::platform::rel(0x8082_CDC8));
     }
     DaEnBossLemmy::at(actor).set_unk_eb8(0);
-    fn_80c38fc0(actor);
+    forward_to_vcall1_80c38fc0(actor);
 }
 
 /// Ticks the `+0xEC4` sub-object first, then clears the `+0xEB8` counter and
 /// notifies the phase object.
 ///
-/// This is the mirror order of [`play_exit_sound_80c38b50`]; the pair is used when a state
+/// This is the mirror order of [`change_linked_state_and_reset_80c38b50`]; the pair is used when a state
 /// is left through a different base hook.
 ///
 /// # Original
@@ -842,19 +842,19 @@ pub unsafe fn play_exit_sound_80c38b50(actor: usize, r4: u32) {
 ///   and the sub-object at `+0xEC4`.
 ///
 /// # Side effects
-/// Calls `0x800A9280`, [`fn_80c38fc0`], zeroes the counter and sends
+/// Calls `0x800A9280`, [`forward_to_vcall1_80c38fc0`], zeroes the counter and sends
 /// `0x8082CDC8` to the class slot `+0x658` object.
 ///
 /// # Safety
 /// The class vtable and the sub-object must be valid.
 ///
 /// # Confidence
-/// high - the order is the only difference from [`play_exit_sound_80c38b50`] and every call
+/// high - the order is the only difference from [`change_linked_state_and_reset_80c38b50`] and every call
 /// is literal.
-pub unsafe fn notify_phase_and_clear_80c38bc0(actor: usize, r4: u32) {
+pub unsafe fn change_linked_actor_state_80c38bc0(actor: usize, r4: u32) {
     // r3 and the caller's r4 reach 0x800A9280 unchanged.
     platform::call2(0x800A_9280, actor as u32, r4);
-    fn_80c38fc0(actor);
+    forward_to_vcall1_80c38fc0(actor);
     DaEnBossLemmy::at(actor).set_unk_eb8(0);
     let phase = vcall1(actor + DaEnBossLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     if phase != 0 {
@@ -875,7 +875,7 @@ pub unsafe fn notify_phase_and_clear_80c38bc0(actor: usize, r4: u32) {
 ///   `+0xEC4`.
 ///
 /// # Side effects
-/// Calls `0x800A99D0`, [`fn_80c38fc0`], then sends `0x8082CDC8` to the class
+/// Calls `0x800A99D0`, [`forward_to_vcall1_80c38fc0`], then sends `0x8082CDC8` to the class
 /// slot `+0x658` object when it exists.
 ///
 /// # Safety
@@ -885,7 +885,7 @@ pub unsafe fn notify_phase_and_clear_80c38bc0(actor: usize, r4: u32) {
 /// high - the three calls and the optional notification are literal.
 pub unsafe fn da_en_boss_lemmy_set_quake_damage(actor: usize) {
     platform::call1(0x800A_99D0, actor as u32);
-    fn_80c38fc0(actor);
+    forward_to_vcall1_80c38fc0(actor);
     let phase = vcall1(actor + DaEnBossLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     if phase != 0 {
         vcall2(phase + 0x60, 0xD4, phase as u32, crate::platform::rel(0x8082_CDC8));
@@ -915,8 +915,8 @@ pub unsafe fn da_en_boss_lemmy_set_quake_damage(actor: usize) {
 ///
 /// # Confidence
 /// medium - the slot and receiver shape are literal; the receiver follows the
-/// embedded-object convention used by [`branch_damage_state_80c477b0`] and [`play_hit_guard_sounds_80c43fd0`].
-pub unsafe fn fn_80c38fc0(actor: usize) {
+/// embedded-object convention used by [`branch_by_state_query_80c477b0`] and [`play_sounds_by_state_80c43fd0`].
+pub unsafe fn forward_to_vcall1_80c38fc0(actor: usize) {
     vcall1(actor + DaEnBossLemmy::OFFSET_EFFECT, 0x10, (actor + DaEnBossLemmy::OFFSET_EFFECT) as u32);
 }
 
@@ -942,7 +942,7 @@ pub unsafe fn fn_80c38fc0(actor: usize) {
 /// # Confidence
 /// medium - the slot, string and five arguments are literal; Ghidra could not
 /// recover the jump table and reports the indirect call as a call.
-pub unsafe fn start_magicattack_state_80c38fd0(this: usize) {
+pub unsafe fn emit_magicattack_effect_80c38fd0(this: usize) {
     let controller = this + DaEnBossLemmy::OFFSET_EFFECT;
     let function = object_method(controller, 0xA0);
     platform::call6(
@@ -1022,7 +1022,7 @@ pub unsafe fn find_pending_chain_node_80c3d3a0(node: usize) -> usize {
 ///
 /// # Confidence
 /// high - the string address, slot and all six arguments are literal.
-pub unsafe fn enter_magicattack_state_80c39000(this: usize) {
+pub unsafe fn emit_magicattack_effect_80c39000(this: usize) {
     vcall6(
         this + DaEnBossLemmy::OFFSET_EFFECT,
         0xA0,
@@ -1097,7 +1097,7 @@ pub unsafe fn destroy_state_object_80c3d190(this: usize, free_it: i32) -> usize 
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
 /// bytes before the `0x1118`-byte actor constructor [`da_en_boss_ludwig_c_class_init`]; the
-/// second half [`fn_80c3d570`] is `0x30` bytes further on.
+/// second half [`call_interface_slot_24_80c3d570`] is `0x30` bytes further on.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1112,13 +1112,13 @@ pub unsafe fn destroy_state_object_80c3d190(this: usize, free_it: i32) -> usize 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c3d540(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c3d540(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1127,7 +1127,7 @@ pub unsafe fn fn_80c3d540(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
 /// bytes before the `0x1118`-byte actor constructor [`da_en_boss_ludwig_c_class_init`]; the first
-/// half [`fn_80c3d540`] is `0x30` bytes earlier.
+/// half [`call_interface_slot_18_80c3d540`] is `0x30` bytes earlier.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1142,13 +1142,13 @@ pub unsafe fn fn_80c3d540(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c3d570(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c3d570(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1510,7 +1510,7 @@ pub unsafe fn return_data_803582c4_80c3d2b0() -> u32 {
 //
 // Nine 12-byte bodies at 0x80C37D60..0x80C37DE0, one contiguous run between
 // the 164-byte helper da_en_boss_lemmy_c_class_init and the 620-byte Larry actor constructor
-// init_larry_actor_80c37df0. Every body is the same three instructions (`lis r3,0` /
+// init_lemmy_actor_80c37df0. Every body is the same three instructions (`lis r3,0` /
 // `addi r3,r3,0` / `blr`), and the raw text of all nine was checked in
 // work/rels/d_en_bossNP.rel.
 //
@@ -1729,7 +1729,7 @@ pub unsafe fn return_data_80377a04_80c37dd0() -> u32 {
 ///
 /// `// inferred:` ninth and last entry of the `0x80C37D60` run (see
 /// [`return_data_80377a04_80c37d60`]). The next function is the Larry actor constructor
-/// [`init_larry_actor_80c37df0`], `0x10` bytes later, which fixes the run boundary.
+/// [`init_lemmy_actor_80c37df0`], `0x10` bytes later, which fixes the run boundary.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).

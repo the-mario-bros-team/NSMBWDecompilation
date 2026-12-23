@@ -1722,9 +1722,9 @@ pub unsafe fn character_change_select_base_execute_state_exit_anime_end_wait(scr
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`fn_80600a90`] except the `bl` displacement
+/// high - identical to [`free_block_when_count_positive_80600a90`] except the `bl` displacement
 /// (`0x4BCB73AD`).
-pub unsafe fn fn_80601eb0(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80601eb0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -1733,8 +1733,8 @@ pub unsafe fn fn_80601eb0(this: usize, free: i32) -> usize {
 
 /// Third copy of [`destroy_arrow_member_block_80600b10`], with the redundant outer null test.
 ///
-/// Same 100-byte body as [`fn_80600b70`] for the registration site next to
-/// [`fn_80601eb0`]; only the `bl` displacements differ.
+/// Same 100-byte body as [`destroy_member_then_free_when_flagged_80600b70`] for the registration site next to
+/// [`free_object_when_flagged_80601eb0`]; only the `bl` displacements differ.
 ///
 /// # Original
 /// - Ghidra: `FUN_80601f50` at `0x80601F50` (100 bytes)
@@ -1755,9 +1755,9 @@ pub unsafe fn fn_80601eb0(this: usize, free: i32) -> usize {
 /// `this` must be null or a live object with a constructed member at `+0x18`.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the same as [`fn_80600b70`] (displaced
+/// high - instruction-for-instruction the same as [`destroy_member_then_free_when_flagged_80600b70`] (displaced
 /// `bl 0x8015F9F0` and `bl 0x802B9280` words only).
-pub unsafe fn fn_80601f50(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80601f50(this: usize, free: i32) -> usize {
     if this != 0 {
         // unknown: 0x8015F9F0 destroys the embedded object at `+0x18`.
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -2090,7 +2090,7 @@ pub unsafe fn destroy_select_base_state_806052e0(state: usize, free: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80604360(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80604360(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2143,7 +2143,7 @@ pub unsafe fn fn_80604360(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80604390(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80604390(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 }

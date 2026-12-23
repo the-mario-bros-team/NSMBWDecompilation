@@ -228,7 +228,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B324B4))));
     }
 
-    if platform::in_frame(crate::platform::rel(0x80B1_A760u32), || fn_80b1a760(this)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B1_A760u32), || walk_pakkun_check_range_wall_and_missing_foot_restore_pos_80b1a760(this)) == 0 {
         let state = crate::game::layouts::DActor::at(this as usize).action_state();
         if state == 1 {
             let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32) - 1;
@@ -945,7 +945,7 @@ pub unsafe fn da_en_walk_pakkun_c_class_init() -> usize {
 
 /// Spawn initialiser of the `pakkun_walk` actor.
 ///
-/// It binds the model first (through [`fn_80b1a580`], whose export omits the
+/// It binds the model first (through [`walk_pakkun_load_model_and_walk_clip_80b1a580`], whose export omits the
 /// receiver), then derives the variant from the low nibble of the spawn word
 /// at `+0x04`, seeds the `+0x5BC` walk speed and the three `+0xDC` scale
 /// words, snaps the side from bit 8 (inverted) and copies the start position,
@@ -974,11 +974,11 @@ pub unsafe fn da_en_walk_pakkun_c_class_init() -> usize {
 /// medium - every store and call is literal; the bit roles in the spawn word
 /// are inferred from their use, and the export prints the first call without
 /// its receiver.
-pub unsafe fn fn_80b1a420(this: usize) -> u32 {
+pub unsafe fn walk_pakkun_init_from_spawn_word_80b1a420(this: usize) -> u32 {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     // inferred: the export prints `FUN_80b1a580()` with no argument, but r3
     // still holds `this`; the rest of the module is translated that way.
-    platform::in_frame(crate::platform::rel(0x80B1_A580u32), || fn_80b1a580(this));
+    platform::in_frame(crate::platform::rel(0x80B1_A580u32), || walk_pakkun_load_model_and_walk_clip_80b1a580(this));
 
     let zero = platform::read_u32(crate::platform::rel(DATA_80B32498));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(zero));
@@ -1058,7 +1058,7 @@ pub unsafe fn fn_80b1a420(this: usize) -> u32 {
 /// # Confidence
 /// high - the three strings, the holder offsets and every call argument are
 /// explicit in the export.
-pub unsafe fn fn_80b1a580(this: usize) {
+pub unsafe fn walk_pakkun_load_model_and_walk_clip_80b1a580(this: usize) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_80b1a580(this: usize) {
 /// # Confidence
 /// high - both side comparisons, the mask shift and the restore store are
 /// literal.
-pub unsafe fn fn_80b1a760(this: usize) -> u32 {
+pub unsafe fn walk_pakkun_check_range_wall_and_missing_foot_restore_pos_80b1a760(this: usize) -> u32 {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
@@ -1178,7 +1178,7 @@ pub unsafe fn fn_80b1a760(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the multiply and the four stores are literal.
-pub unsafe fn fn_80b1a830(this: usize) {
+pub unsafe fn walk_pakkun_set_cc_fields_from_height_80b1a830(this: usize) {
     let speed = read_f32(crate::platform::rel(DATA_80B324B0)) * crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5c0();
     let zero = platform::read_u32(crate::platform::rel(DATA_80B324B4));
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_1c(f32::from_bits(zero));
@@ -1193,7 +1193,7 @@ pub unsafe fn fn_80b1a830(this: usize) {
 /// built at `+0x7C`, then three rotations (yaw, then roll, then pitch) are
 /// multiplied in with the constants `0x80B3249C`/`0x80B324C0`. The result is
 /// committed to the `+0x544` holder together with the `+0xDC` scale, and
-/// [`fn_80b1a9a0`] re-measures the model height.
+/// [`walk_pakkun_store_model_node_height_80b1a9a0`] re-measures the model height.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1a860` at `0x80B1A860` (316 bytes)
@@ -1212,7 +1212,7 @@ pub unsafe fn fn_80b1a830(this: usize) {
 /// # Confidence
 /// medium - every read, matrix call and store is literal; which of the three
 /// angles is yaw, roll or pitch is inferred from the slot each helper uses.
-pub unsafe fn fn_80b1a860(this: usize) {
+pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
@@ -1291,7 +1291,7 @@ pub unsafe fn fn_80b1a860(this: usize) {
     call2(SCN_LEAF_SET_LOCAL_MTX, walk_pakkun.unk_544_addr(), walk_pakkun.unk_7c_addr());
     call2(SCN_LEAF_SET_SCALE, walk_pakkun.unk_544_addr(), walk_pakkun.unk_dc_addr());
     call2(SCN_LEAF_CALC, walk_pakkun.unk_544_addr(), 0);
-    platform::in_frame(crate::platform::rel(0x80B1_A9A0u32), || fn_80b1a9a0(this));
+    platform::in_frame(crate::platform::rel(0x80B1_A9A0u32), || walk_pakkun_store_model_node_height_80b1a9a0(this));
 }
 
 /// Reads the `check` node of the model and stores its height above the actor
@@ -1318,7 +1318,7 @@ pub unsafe fn fn_80b1a860(this: usize) {
 /// # Confidence
 /// medium - the lookup, frame read and matrix extraction are literal; the
 /// node role is inferred from the `check` string and the stored value.
-pub unsafe fn fn_80b1a9a0(this: usize) {
+pub unsafe fn walk_pakkun_store_model_node_height_80b1a9a0(this: usize) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     let mut name = crate::platform::GuestLocal::new( [call1(BMDL_GET_RES_MDL, walk_pakkun.unk_544_addr())]);
     let node = call2(
@@ -1380,7 +1380,7 @@ pub unsafe fn fn_80b1a9a0(this: usize) {
 /// medium - the slot offsets, rate selection and sound id are literal; the
 /// meaning of the virtual `+0x6C` return value is inferred from its use as an
 /// index.
-pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
+pub unsafe fn walk_pakkun_contact_call_hitter_vslot_3fc_with_cooldown_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     let hitter = platform::read_u32(contact + 4) as usize;
     let hitter_obj = StalkingPiranhaPlantHitter::at(hitter as usize);
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single guard and the forwarded arguments are literal.
-pub unsafe fn fn_80b1acd0(a: u32, b: u32, c: u32) {
+pub unsafe fn walk_pakkun_hit_check_unless_enfumi_80b1acd0(a: u32, b: u32, c: u32) {
     if crate::platform::call4(D_EN_ENFUMI_CHECK, a, b, c, 1) == 0 {
         call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, a, b, c);
     }
@@ -1480,7 +1480,7 @@ pub unsafe fn fn_80b1acd0(a: u32, b: u32, c: u32) {
 /// # Confidence
 /// medium - every slot, name word and comparison is literal; the predicate's
 /// role in the state machine is inferred from its three callers.
-pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
+pub unsafe fn walk_pakkun_check_state_names_and_clip_frame_80b1ae40(this: usize) -> u32 {
     let holder = this + STATE_MGR;
 
     let provider = call1(
@@ -1558,7 +1558,7 @@ pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
 /// # Confidence
 /// high - the eight words, the table base and the import addend `0x8015F4F0`
 /// are literal; `da_en_walk_pakkun_execute_state_turn` already models this entry as its `g1` gate.
-pub unsafe fn fn_80b1b0e0(this: usize) -> u32 {
+pub unsafe fn walk_pakkun_chase_angle_to_side_target_80b1b0e0(this: usize) -> u32 {
     let walk_pakkun = DaEnWalkPakkun::at(this);
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let target = read_i16(crate::platform::rel(TABLE_80B32488_2488) + side * 2) as i32;
@@ -1575,7 +1575,7 @@ pub unsafe fn fn_80b1b0e0(this: usize) -> u32 {
 /// Stores the animation-phase predicate, arms the snap bit and snaps the
 /// actor onto the ground before the ride completion runs.
 ///
-/// `+0x5E4` receives the raw `1`/`0` of [`fn_80b1ae40`] and `+0x4FC` gets the
+/// `+0x5E4` receives the raw `1`/`0` of [`walk_pakkun_check_state_names_and_clip_frame_80b1ae40`] and `+0x4FC` gets the
 /// `0x10000` bit unconditionally. When bit 16 of `+4` is set, the body probes
 /// the ground at `(x, y + 4, kind)`; a hit below `out` whose `out` is within
 /// `8.0` of the actor's own `y` clears the `0x10000` bit and writes
@@ -1603,9 +1603,9 @@ pub unsafe fn fn_80b1b0e0(this: usize) -> u32 {
 /// # Confidence
 /// high - the probe, the two compares, the bit clear and the three argument
 /// registers are literal.
-pub unsafe fn fn_80b1ad30(this: usize, a1: u32, a2: u32) {
+pub unsafe fn walk_pakkun_ice_hit_callback_with_ground_snap_80b1ad30(this: usize, a1: u32, a2: u32) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
-    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e4(platform::in_frame(crate::platform::rel(0x80B1_AE40u32), || fn_80b1ae40(this)));
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e4(platform::in_frame(crate::platform::rel(0x80B1_AE40u32), || walk_pakkun_check_state_names_and_clip_frame_80b1ae40(this)));
     walk_pakkun.set_unk_4fc(walk_pakkun.unk_4fc() | 0x0001_0000);
 
     if (walk_pakkun.unk_4() >> 16) & 1 != 0 {

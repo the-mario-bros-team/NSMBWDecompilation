@@ -44,7 +44,7 @@ const CLASS_VT: usize = 0x8081_0DC8;
 /// block), so only its consumed `r3` result is modelled here.
 pub unsafe fn da_waki_fire_execute_state_waki(actor: usize) {
     let fire = DaWakiFire::at(actor);
-    if (fire.player_slot() as i32) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || fn_807479e0(actor)) == 0 {
+    if (fire.player_slot() as i32) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || waki_fire_all_players_in_rect_807479e0(actor)) == 0 {
         set_wait_timer_80747ae0(actor);
         return;
     }
@@ -55,7 +55,7 @@ pub unsafe fn da_waki_fire_execute_state_waki(actor: usize) {
         // unknown: 0x80747B30 builds the effect position and spawns type
         // 0x11A; see the coverage doc for why it has no body.
         if abi_call1!(crate::platform::rel(0x8074_7B30), actor) != 0 {
-            fn_80747af0(actor);
+            waki_fire_reload_wait_timer_80747af0(actor);
         }
     }
 }
@@ -103,7 +103,7 @@ pub unsafe fn da_waki_fire_c_class_init() -> usize {
 /// body writes `x` and `y` at `+0x3D8`/`+0x3DC`, the right edge `x + width` at
 /// `+0x3E0` and the bottom edge `y - height` at `+0x3E4`. The player index is
 /// the low byte of the word at `+0x3D4`, the same layout used by the
-/// `0x8074A1B0` object in [`fn_80749510`].
+/// `0x8074A1B0` object in [`waki_kokoopa_fire_refresh_rect_80749510`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80747940` at `0x80747940` (152 bytes)
@@ -124,7 +124,7 @@ pub unsafe fn da_waki_fire_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the call, the four stores and their arithmetic are literal.
-pub unsafe fn fn_80747940(actor: usize) {
+pub unsafe fn waki_fire_refresh_rect_80747940(actor: usize) {
     let fire = DaWakiFire::at(actor);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
     abi_call3!(
@@ -143,7 +143,7 @@ pub unsafe fn fn_80747940(actor: usize) {
 ///
 /// Walks player indices `0..3`. Absent players and players whose bit is clear
 /// in `0x80429CA8` are skipped; the body returns `0` as soon as a present,
-/// masked player fails the rectangle test [`fn_80747a80`], and `1` when the
+/// masked player fails the rectangle test [`waki_fire_point_in_rect_80747a80`], and `1` when the
 /// four indices are exhausted.
 ///
 /// # Original
@@ -165,14 +165,14 @@ pub unsafe fn fn_80747940(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop, the mask table and the two exit values are literal.
-pub unsafe fn fn_807479e0(actor: usize) -> u32 {
+pub unsafe fn waki_fire_all_players_in_rect_807479e0(actor: usize) -> u32 {
     let mut index = 0u32;
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
         // The original reads this mask with `lbz` (`0x80429CA8`), not a word.
         if player != 0
             && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << (index & 0x1F))) != 0
-            && fn_80747a80(actor, player + 0xAC) == 0
+            && waki_fire_point_in_rect_80747a80(actor, player + 0xAC) == 0
         {
             return 0;
         }
@@ -211,7 +211,7 @@ pub unsafe fn fn_807479e0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four comparisons and the `countLeadingZeros` shape are literal.
-pub unsafe fn fn_80747a80(actor: usize, point: usize) -> u32 {
+pub unsafe fn waki_fire_point_in_rect_80747a80(actor: usize, point: usize) -> u32 {
     let fire = DaWakiFire::at(actor);
     let pt = WakiFirePoint::at(point);
     let x = platform::read_f32(point);
@@ -286,7 +286,7 @@ pub unsafe fn set_wait_timer_80747ae0(actor: usize) {
 ///
 /// # Confidence
 /// high - every constant and the shift are literal.
-pub unsafe fn fn_80747af0(actor: usize) {
+pub unsafe fn waki_fire_reload_wait_timer_80747af0(actor: usize) {
     let fire = DaWakiFire::at(actor);
     let byte = (fire.unk_4() >> 8) & 0xFF;
     if byte != 0 {
@@ -360,7 +360,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_fire_destruct(state: usize, free: i32
 /// medium - the arithmetic, the table read and both calls are literal; the
 /// spawn-variant argument and the deliberate `pos[0]` height override are
 /// inferred from the instruction order.
-pub unsafe fn fn_80747b30(this: usize) {
+pub unsafe fn waki_fire_spawn_actor_0x11a_80747b30(this: usize) {
     let body = DBaseActor::at(this);
     let fire = DaWakiFire::at(this);
     let mut position = crate::platform::GuestLocal::at_frame(8, [

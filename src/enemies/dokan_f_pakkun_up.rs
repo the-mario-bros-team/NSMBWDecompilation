@@ -80,7 +80,7 @@ pub unsafe fn da_en_dokan_f_pakkun_up_c_class_init() -> usize {
 /// # Confidence
 /// medium - the four-way branch and both threshold reads are literal; the two
 /// record words' roles are inferred as an x offset and a second offset.
-pub unsafe fn fn_80a4f250(actor: usize) -> u32 {
+pub unsafe fn dokan_f_pakkun_up_classify_nearest_player_offset_80a4f250(actor: usize) -> u32 {
     let mut record = crate::platform::GuestLocal::new( [0f32; 2]);
     let contact = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, record.as_mut_ptr() as u32);
 
@@ -176,14 +176,14 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_up_destruct(state: usize
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// `0x80358084`, the same word as [`fn_80a4d5f0`].
+/// `0x80358084`, the same word as [`get_state_80a4d5f0`].
 ///
 /// # Safety
 /// Safe; the address is a link-time constant.
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4f940() -> u32 {
+pub unsafe fn get_state_80a4f940() -> u32 {
     STATE_80358084
 }
 

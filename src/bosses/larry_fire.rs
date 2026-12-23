@@ -225,7 +225,7 @@ pub unsafe fn destroy_state_object_806c2cd0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c2fb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806c2fb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -278,7 +278,7 @@ pub unsafe fn fn_806c2fb0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c2fe0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806c2fe0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -312,7 +312,7 @@ pub unsafe fn fn_806c2fe0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - every virtual slot, constant and store is explicit. The class name is
 /// `// inferred:` from the adjacent Larry effect strings.
-pub unsafe fn start_boss_actor_806c1820(actor: usize) -> u32 {
+pub unsafe fn init_larry_fire_806c1820(actor: usize) -> u32 {
     let index = actor_method0(actor, 0x118);
     DaLarryFire::at(actor).set_unk_484(index);
     actor_method0(actor, 0x130);
@@ -483,7 +483,7 @@ pub unsafe fn spawn_burst_effects_806c2140(actor: usize) {
 ///
 /// # Confidence
 /// high - the field, the slot and the constant result are literal.
-pub unsafe fn fn_806c1b80(actor: usize) -> u32 {
+pub unsafe fn call_member_model_slot_14_806c1b80(actor: usize) -> u32 {
     vmethod0(actor + DaLarryFire::OFFSET_MODEL, 0x14);
     1
 }
@@ -620,7 +620,7 @@ pub unsafe fn return_data_80377a04_806c1810() -> u32 {
 /// high - the guard, both virtual slots and the `0x8082CB04` descriptor are
 /// literal; `0x806C1B54`/`0x806C1B58`/`0x806C1B5C`/`0x806C1B60`/`0x806C1B64`
 /// are `neg`/`or`/`srwi 31`/`cntlzw`/`srwi 5`, i.e. `(value == 0) as u32`.
-pub unsafe fn check_not_in_event_state_806c1b00(this: usize) -> u32 {
+pub unsafe fn check_not_in_state_806c1b00(this: usize) -> u32 {
     // observed: the export prints `func_0x80064540()` with no argument, but r3
     // still holds `this` at the call (`mr r31,r3` precedes it at 0x806C1B10),
     // and the main.dol body reads the actor fields `+0x38C`/`+0x36C`/`+0x120`.

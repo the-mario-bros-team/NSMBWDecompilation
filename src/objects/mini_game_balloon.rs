@@ -297,7 +297,7 @@ pub unsafe fn load_mg_balloon_806f64b0(this: usize) {
 }
 
 /// Constructs the `0x858`-byte lift actor whose `+0x580` node
-/// [`rebuild_lift_transform_806f6700`] rebuilds.
+/// [`update_mini_game_balloon_transform_806f6700`] rebuilds.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f6240` at `0x806F6240` (212 bytes)
@@ -376,7 +376,7 @@ pub unsafe fn class_init_806f6240() -> usize {
 /// # Confidence
 /// high - every offset, the `0x80064AF0(position, angles, 1)` call and the
 /// setter order match the already-translated `fn_806b1970` idiom; no branch.
-pub unsafe fn rebuild_lift_transform_806f6700(this: usize) {
+pub unsafe fn update_mini_game_balloon_transform_806f6700(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -438,7 +438,7 @@ pub unsafe fn rebuild_lift_transform_806f6700(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f73a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806f73a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -466,6 +466,6 @@ pub unsafe fn fn_806f73a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f73d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806f73d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

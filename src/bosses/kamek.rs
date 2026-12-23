@@ -349,7 +349,7 @@ pub unsafe fn random_count_above_low_80c1d6f0() -> i32 {
 ///
 /// # Confidence
 /// high - the two clip ids and the branch order are literal.
-pub unsafe fn select_clip_by_query_80c1d780(actor: usize) {
+pub unsafe fn play_sound_4db_or_4dc_80c1d780(actor: usize) {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let clip = if vcall1(object, 0x10, object as u32) != 0 {
         0x4DBu32
@@ -542,7 +542,7 @@ pub unsafe fn da_en_boss_kameck_execute_state_appear(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop, the radius and the two comparisons are literal.
-pub unsafe fn reject_point_near_lower_actor_80c1d350(_unused: u32, point: usize, kind: u32) -> u32 {
+pub unsafe fn check_no_nearby_actor_above_point_80c1d350(_unused: u32, point: usize, kind: u32) -> u32 {
     let radius = platform::read_f32(crate::platform::rel(0x80C6_01B0)) as f64; // 96.0
     let mut cursor = platform::call2(0x8016_2D50, kind, 0) as usize;
 
@@ -864,7 +864,7 @@ pub unsafe fn clear_object_80c21180(this: usize, free_it: i32) -> usize {
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
 /// bytes before the `0x15C8`-byte actor constructor [`da_en_boss_koopa_c_class_init`]; the second
-/// half [`fn_80c21590`] is `0x30` bytes further on.
+/// half [`call_interface_slot_24_80c21590`] is `0x30` bytes further on.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -886,7 +886,7 @@ pub unsafe fn clear_object_80c21180(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c21560(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c21560(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -895,7 +895,7 @@ pub unsafe fn fn_80c21560(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
 /// bytes before the `0x15C8`-byte actor constructor [`da_en_boss_koopa_c_class_init`]; the first
-/// half [`fn_80c21560`] is `0x30` bytes earlier.
+/// half [`call_interface_slot_18_80c21560`] is `0x30` bytes earlier.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -917,7 +917,7 @@ pub unsafe fn fn_80c21560(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c21590(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c21590(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

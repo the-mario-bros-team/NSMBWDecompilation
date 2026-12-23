@@ -52,7 +52,7 @@ const DATA_80B3148C: usize = 0x80B3_148C;
 /// # Side effects
 /// Copies the marked world position into `+0xAC`/`+0xB0`, binds
 /// `Wm_en_teresatail` through the `+0x664` slot `+0xA0`, runs
-/// [`fn_80af7240`] and steps the `+0x544` holder.
+/// [`rotarion_ghost_turn_toward_nearest_player_80af7240`] and steps the `+0x544` holder.
 ///
 /// # Safety
 /// The manager returned by `0x80162590` and the `+0x664` holder must be
@@ -86,7 +86,7 @@ pub unsafe fn da_en_rotarion_ghost_execute_state_rotetion_move(this: usize) {
         0,
         0,
     );
-    platform::in_frame(crate::platform::rel(0x80AF_7240u32), || fn_80af7240(this));
+    platform::in_frame(crate::platform::rel(0x80AF_7240u32), || rotarion_ghost_turn_toward_nearest_player_80af7240(this));
     release_via_slot(rotarion_ghost.unk_544_addr() as usize, 0x1C);
 }
 
@@ -231,7 +231,7 @@ pub unsafe fn s_f_state_id_da_en_rotarion_ghost_finalize_state(param_1: u32, par
 ///
 /// # Confidence
 /// high - both receiver registers and both slot offsets are printed.
-pub unsafe fn fn_80af6840(this: usize) -> u32 {
+pub unsafe fn rotarion_ghost_release_members_544_584_80af6840(this: usize) -> u32 {
     let rotarion_ghost = DaEnRotarionGhost::at(this);
     release_via_slot(rotarion_ghost.unk_544_addr() as usize, 0x14);
     release_via_slot(rotarion_ghost.unk_584_addr() as usize, 0x14);
@@ -263,7 +263,7 @@ pub unsafe fn fn_80af6840(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every field value, the `0x3C` lifetime and the callback are literal.
-pub unsafe fn fn_80af6b50(this: usize) -> u32 {
+pub unsafe fn rotarion_ghost_create_ice_80af6b50(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let rotarion_ghost = DaEnRotarionGhost::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
@@ -318,7 +318,7 @@ pub unsafe fn fn_80af6b50(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call and offset is literal; the roles of the holder
 /// setters `0x8016A220`/`0x8016A1A0` are inferred from their call order.
-pub unsafe fn fn_80af6cd0(this: usize) {
+pub unsafe fn rotarion_ghost_rebuild_holder_matrices_80af6cd0(this: usize) {
     let body = DBaseActor::at(this);
     let rotarion_ghost = DaEnRotarionGhost::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -462,7 +462,7 @@ pub unsafe fn fn_80af6cd0(this: usize) {
 /// # Confidence
 /// medium - every call, name and field is literal; the three binder signatures
 /// are inferred from their call shapes.
-pub unsafe fn fn_80af6ed0(actor: usize) {
+pub unsafe fn rotarion_ghost_bind_models_and_anims_80af6ed0(actor: usize) {
     let rotarion_ghost = DaEnRotarionGhost::at(actor);
     let variant = (rotarion_ghost.unk_7e4() % 9) as usize;
 
@@ -637,7 +637,7 @@ pub unsafe fn fn_80af6ed0(actor: usize) {
 /// # Confidence
 /// high - the test, the clearing store and both returns are literal; only the
 /// probe's name is unknown.
-pub unsafe fn fn_80af7110(this: usize) -> u32 {
+pub unsafe fn rotarion_ghost_check_and_clear_side_latch_80af7110(this: usize) -> u32 {
     let rotarion_ghost = DaEnRotarionGhost::at(this);
     if rotarion_ghost.unk_7f0() != 0 {
         let hit = call3(
@@ -685,7 +685,7 @@ pub unsafe fn fn_80af7110(this: usize) -> u32 {
 /// # Confidence
 /// medium - the branch, the clamp and the two constants are literal; the role
 /// of `0x801611C0` as `atan2` is inferred from its two-float signature.
-pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
+pub unsafe fn rotarion_ghost_aim_side_angle_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let angle = if act.facing() == 0 {
@@ -724,7 +724,7 @@ pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
 /// Turns the actor towards the object under the `0x80064740` probe.
 ///
 /// When the probe returns an object, the offset between the probe position
-/// and the actor's spawn offset is aimed through [`fn_80af7180`]. A sign
+/// and the actor's spawn offset is aimed through [`rotarion_ghost_aim_side_angle_80af7180`]. A sign
 /// change of the probe's first output flips the side byte `+0x348` and arms
 /// `+0x7F0`.
 ///
@@ -737,7 +737,7 @@ pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
 /// - `this`: actor base; offsets `+0xD0..+0xD8`, side `+0x348`.
 ///
 /// # Side effects
-/// Writes `+0x348`, `+0x7F0` and the heading through [`fn_80af7180`].
+/// Writes `+0x348`, `+0x7F0` and the heading through [`rotarion_ghost_aim_side_angle_80af7180`].
 ///
 /// # Safety
 /// `this` must be live; the probe must be valid.
@@ -745,7 +745,7 @@ pub unsafe fn fn_80af7180(this: usize, direction: usize, flags: u32) -> i32 {
 /// # Confidence
 /// medium - the probe call, the side flip and the aim call are literal; the
 /// probe's two outputs are only known by their use as a height and a sign.
-pub unsafe fn fn_80af7240(this: usize) {
+pub unsafe fn rotarion_ghost_turn_toward_nearest_player_80af7240(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let rotarion_ghost = DaEnRotarionGhost::at(this);
@@ -769,6 +769,6 @@ pub unsafe fn fn_80af7240(this: usize) {
         rotarion_ghost.set_unk_7f0(1);
     }
     let mut direction = crate::platform::GuestLocal::new( [dx, dy]);
-    platform::in_frame(crate::platform::rel(0x80AF_7180u32), || fn_80af7180(this, direction.as_mut_ptr() as usize, 0x200));
-    platform::in_frame(crate::platform::rel(0x80AF_7110u32), || fn_80af7110(this));
+    platform::in_frame(crate::platform::rel(0x80AF_7180u32), || rotarion_ghost_aim_side_angle_80af7180(this, direction.as_mut_ptr() as usize, 0x200));
+    platform::in_frame(crate::platform::rel(0x80AF_7110u32), || rotarion_ghost_check_and_clear_side_latch_80af7110(this));
 }

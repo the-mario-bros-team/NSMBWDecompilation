@@ -229,7 +229,7 @@ pub unsafe fn execute_state_wait_for_leader(this: usize) {
         if camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
             return;
         }
-        let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_timer_rate_806505b0());
+        let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_frames_per_beat_806505b0());
         let quotient = (DaBgmInterlockingDummyBlock::at(this).ltor_clip_length() - 1.0) / span;
         DaBgmInterlockingDummyBlock::at(this).set_clip_speed(quotient);
         call_f32_u32(0x8016_80E0, quotient, (this + 0x584) as u32);
@@ -242,7 +242,7 @@ pub unsafe fn execute_state_wait_for_leader(this: usize) {
     if mode != 3 || camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
         return;
     }
-    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_timer_rate_806505b0());
+    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_frames_per_beat_806505b0());
     let quotient = (DaBgmInterlockingDummyBlock::at(this).rtol_clip_length() - 1.0) / span;
     DaBgmInterlockingDummyBlock::at(this).set_clip_speed(quotient);
     call_f32_u32(0x8016_80E0, quotient, (this + 0x5BC) as u32);
@@ -313,7 +313,7 @@ pub unsafe fn execute_state_move_right_leader(this: usize) {
         (this + 0x5BC) as u32,
     );
 
-    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_timer_rate_806505b0());
+    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_frames_per_beat_806505b0());
     let speed = (DaBgmInterlockingDummyBlock::at(this).rtol_clip_length() - one) / span;
     DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
     // observed: `f1` still holds the quotient here; the export prints no
@@ -398,7 +398,7 @@ pub unsafe fn execute_state_move_left_leader(this: usize) {
         (this + 0x584) as u32,
     );
 
-    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_timer_rate_806505b0());
+    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || compute_frames_per_beat_806505b0());
     let speed = (DaBgmInterlockingDummyBlock::at(this).ltor_clip_length() - one) / span;
     DaBgmInterlockingDummyBlock::at(this).set_clip_speed(speed);
     call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);
@@ -685,7 +685,7 @@ pub unsafe fn fn_80650020(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80650140(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80650140(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -713,7 +713,7 @@ pub unsafe fn fn_80650140(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80650170(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80650170(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -883,7 +883,7 @@ pub unsafe fn load_bgm_dummy_model_8064e870(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and the shared constant are literal.
-pub unsafe fn reset_screen_colour_8064e7d0(this: usize) {
+pub unsafe fn reset_scale_and_angle_8064e7d0(this: usize) {
     let colour = platform::read_u32(crate::platform::rel(0x807C_8704));
     DBaseActor::at(this).scale().set_x(f32::from_bits(colour));
     DBaseActor::at(this).scale().set_y(f32::from_bits(colour));
@@ -993,12 +993,12 @@ pub unsafe fn rebuild_prop_matrix_8064eb50(this: usize) {
 /// global must be non-zero there.
 ///
 /// # Confidence
-/// high - exact signature `pub unsafe fn mirror_camera_clip_8064ec70(this: usize)`: it takes
+/// high - exact signature `pub unsafe fn publish_anim_frame_and_rate_8064ec70(this: usize)`: it takes
 /// only `r3`, has no return value, and the translated `execute_state_wait_for_leader` already
 /// calls it three times per branch through `abi_call1!(0x8064_EC70, this)`.
 /// The mode `2`/`3` split, the `+0x3F4`/`+0x3F5` direction bytes, and the four
 /// camera slots `0x3E4`/`0x3EC`/`0x3E8`/`0x3F0` are literal.
-pub unsafe fn mirror_camera_clip_8064ec70(this: usize) {
+pub unsafe fn publish_anim_frame_and_rate_8064ec70(this: usize) {
     let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     if mode == 2 {
         let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;

@@ -17,10 +17,10 @@ use crate::game::layouts::{AgOwnerChainNode, BigTogetekkyuOther, DActor, DBaseAc
 ///   latch once `+0xEC` is no longer the baseline word;
 /// * writes the wall byte at `+0x348` from `+0xAC - +0xB8` and the baseline;
 /// * while the controller reports no pad input, clamps `+0x11C`; otherwise
-///   plays the landing smoke, reflects `+0xE8` through [`fn_80a151f0`], clears
-///   `+0xEC` and updates [`fn_80a15490`];
+///   plays the landing smoke, reflects `+0xE8` through [`big_togetekkyu_spawn_wm_en_iron_effect_80a151f0`], clears
+///   `+0xEC` and updates [`big_togetekkyu_set_accel_and_speed_target_by_slope_80a15490`];
 /// * dispatches the two `0x15 << dir` action bits to [`noop_80a151e0`] and
-///   [`fn_80a15310`] after [`fn_80a153e0`] has run the wobble;
+///   [`big_togetekkyu_reverse_facing_and_turn_sound_80a15310`] after [`big_togetekkyu_roll_angle_by_distance_moved_80a153e0`] has run the wobble;
 /// * sends the `0x2D5` footstep request when `+0xE8` is not the baseline.
 ///
 /// # Original
@@ -76,7 +76,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(DAT_80B2B0EC)));
     } else {
         if togetekkyu.unk_560() == 0 {
-            let volume = fn_80a14de0(this);
+            let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
             let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
@@ -92,14 +92,14 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
                 (volume as i16) as i32 as u32,
                 0,
             );
-            platform::in_frame(crate::platform::rel(0x80A1_5260u32), || fn_80a15260(this));
+            platform::in_frame(crate::platform::rel(0x80A1_5260u32), || big_togetekkyu_spawn_landing_smoke_80a15260(this));
             togetekkyu.set_latch(1);
         }
         if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
-            platform::in_frame(crate::platform::rel(0x80A1_51F0u32), || fn_80a151f0(this));
+            platform::in_frame(crate::platform::rel(0x80A1_51F0u32), || big_togetekkyu_spawn_wm_en_iron_effect_80a151f0(this));
         }
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2B0EC)));
-        platform::in_frame(crate::platform::rel(0x80A1_5490u32), || fn_80a15490(this));
+        platform::in_frame(crate::platform::rel(0x80A1_5490u32), || big_togetekkyu_set_accel_and_speed_target_by_slope_80a15490(this));
     }
 
     if call2(
@@ -119,13 +119,13 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
             togetekkyu.set_latch(1);
         }
         noop_80a151e0();
-        platform::in_frame(crate::platform::rel(0x80A1_5310u32), || fn_80a15310(this));
+        platform::in_frame(crate::platform::rel(0x80A1_5310u32), || big_togetekkyu_reverse_facing_and_turn_sound_80a15310(this));
     }
 
-    platform::in_frame(crate::platform::rel(0x80A1_53E0u32), || fn_80a153e0(this));
+    platform::in_frame(crate::platform::rel(0x80A1_53E0u32), || big_togetekkyu_roll_angle_by_distance_moved_80a153e0(this));
 
     if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
-        let volume = fn_80a14de0(this);
+        let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
         let mut position = crate::platform::GuestLocal::new( [0u8; 8]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
@@ -201,8 +201,8 @@ pub unsafe fn da_en_big_togetekkyu_c_class_init() -> usize {
 
 /// Spawn initialiser of the `Wm_en_iron` actor.
 ///
-/// Rejects the spawn through `0x80162510` unless [`fn_80a14a60`] accepts it,
-/// then builds the model ([`fn_80a14940`]) and seeds every motion word:
+/// Rejects the spawn through `0x80162510` unless [`big_togetekkyu_check_spawn_gate_80a14a60`] accepts it,
+/// then builds the model ([`big_togetekkyu_bind_iron_ball_model_80a14940`]) and seeds every motion word:
 /// zero spread at `+0xDC..+0xE4`, angle window `0 .. 0x2000`, the three
 /// `0x318/0x31C` and `0x320/0x324` scale pairs, the `0x338/0x33C` and
 /// `0x340/0x344` height pairs, and the `0xD0..0xD8` speed triple. It then
@@ -237,14 +237,14 @@ pub unsafe fn da_en_big_togetekkyu_create(this: usize) -> u32 {
     let togetekkyu = DaEnBigTogetekkyu::at(this);
     // observed: the export prints `FUN_80a149f0()` with no argument because
     // r3 still holds `this`; the Rust call passes it explicitly.
-    platform::in_frame(crate::platform::rel(0x80A1_49F0u32), || fn_80a149f0(this));
+    platform::in_frame(crate::platform::rel(0x80A1_49F0u32), || big_togetekkyu_set_facing_from_spawn_flags_80a149f0(this));
 
-    if platform::in_frame(crate::platform::rel(0x80A1_4A60u32), || fn_80a14a60(this)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A1_4A60u32), || big_togetekkyu_check_spawn_gate_80a14a60(this)) == 0 {
         call1(F_BASE_DELETE_REQUEST, this as u32);
         return 0;
     }
 
-    platform::in_frame(crate::platform::rel(0x80A1_4940u32), || fn_80a14940(this));
+    platform::in_frame(crate::platform::rel(0x80A1_4940u32), || big_togetekkyu_bind_iron_ball_model_80a14940(this));
 
     // observed: these are single data words loaded once and fanned out. The
     // `0xE4` and `0xEC` words are also compared as floats elsewhere.
@@ -326,7 +326,7 @@ pub unsafe fn da_en_big_togetekkyu_create(this: usize) -> u32 {
 /// # Confidence
 /// high - the archive name, both node names, the holder offset and the six
 /// constructor arguments are literal.
-pub unsafe fn fn_80a14940(this: usize) {
+pub unsafe fn big_togetekkyu_bind_iron_ball_model_80a14940(this: usize) {
     let togetekkyu = DaEnBigTogetekkyu::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -380,7 +380,7 @@ pub unsafe fn fn_80a14940(this: usize) {
 ///
 /// # Confidence
 /// high - the mask, both constants and the helper branch are literal.
-pub unsafe fn fn_80a149f0(this: usize) {
+pub unsafe fn big_togetekkyu_set_facing_from_spawn_flags_80a149f0(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -421,7 +421,7 @@ pub unsafe fn fn_80a149f0(this: usize) {
 /// # Confidence
 /// medium - the gate words, mask and comparison are literal; what the flag
 /// words at `0x8042A078` mean is not established.
-pub unsafe fn fn_80a14a60(this: usize) -> u32 {
+pub unsafe fn big_togetekkyu_check_spawn_gate_80a14a60(this: usize) -> u32 {
     let act = DActor::at(this);
     let fbase = FBase::at(this);
     let allowed = platform::read_u8(DAT_80429D19) == 0
@@ -502,7 +502,7 @@ pub unsafe fn da_en_big_togetekkyu_hit_callback_shell(this: usize, _param_2: u32
             body.speed().set_x(-body.speed().x());
             act.set_facing(act.facing() ^ 1);
             if togetekkyu.pair_guard() == 0 {
-                let volume = fn_80a14de0(this);
+                let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
                 let mut position = crate::platform::GuestLocal::new( [0u8; 8]);
                 call2(
                     D_AUDIO_CVT_SND_OBJCT_POS,
@@ -579,7 +579,7 @@ pub unsafe fn da_en_big_togetekkyu_draw(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both absolute values, the maximum and the scale are literal.
-pub unsafe fn fn_80a14de0(this: usize) -> i32 {
+pub unsafe fn big_togetekkyu_scaled_max_abs_speed_80a14de0(this: usize) -> i32 {
     let body = DBaseActor::at(this);
     let mut magnitude = body.speed().y().abs();
     let vertical = body.speed().x().abs();
@@ -632,7 +632,7 @@ pub unsafe fn noop_80a151e0() {}
 /// # Confidence
 /// high - the three position words, the slot offset and the effect name are
 /// literal.
-pub unsafe fn fn_80a151f0(this: usize) {
+pub unsafe fn big_togetekkyu_spawn_wm_en_iron_effect_80a151f0(this: usize) {
     let body = DBaseActor::at(this);
     let togetekkyu = DaEnBigTogetekkyu::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -676,7 +676,7 @@ pub unsafe fn fn_80a151f0(this: usize) {
 /// # Confidence
 /// medium - both names, the `0xC` selector and the payload words are literal;
 /// the meaning of `0x80070720`'s value is inferred.
-pub unsafe fn fn_80a15260(this: usize) {
+pub unsafe fn big_togetekkyu_spawn_landing_smoke_80a15260(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -704,7 +704,7 @@ pub unsafe fn fn_80a15260(this: usize) {
 ///
 /// Flips the facing byte at `+0x348`, scales `+0xE8` by the table entry at
 /// `0x80B2B130 + (spawn >> 10 & 4)` and mirrors `+0xF4`, then requests sound
-/// `0x2D6` through [`fn_80a14de0`]'s volume.
+/// `0x2D6` through [`big_togetekkyu_scaled_max_abs_speed_80a14de0`]'s volume.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a15310` at `0x80A15310` (208 bytes)
@@ -722,7 +722,7 @@ pub unsafe fn fn_80a15260(this: usize) {
 ///
 /// # Confidence
 /// high - the index mask, the sign split and the scale are literal.
-pub unsafe fn fn_80a15310(this: usize) {
+pub unsafe fn big_togetekkyu_reverse_facing_and_turn_sound_80a15310(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -740,7 +740,7 @@ pub unsafe fn fn_80a15310(this: usize) {
         body.speed_target().set_x(-body.speed_target().x().abs());
     }
 
-    let volume = fn_80a14de0(this);
+    let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
     let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -780,7 +780,7 @@ pub unsafe fn fn_80a15310(this: usize) {
 /// # Confidence
 /// medium - the arithmetic and both data words are literal; the identity of
 /// `0x802BE470` is inferred from the absolute-value use.
-pub unsafe fn fn_80a153e0(this: usize) {
+pub unsafe fn big_togetekkyu_roll_angle_by_distance_moved_80a153e0(this: usize) {
     let body = DBaseActor::at(this);
     // observed: 0x801C1650 returns the squared distance in f1, and
     // 0x802BE470 (a square root) takes it straight from f1.
@@ -823,7 +823,7 @@ pub unsafe fn fn_80a153e0(this: usize) {
 /// # Confidence
 /// medium - both table bases and the index expressions are literal; the roles
 /// of the phase and the mode are inferred from their use.
-pub unsafe fn fn_80a15490(this: usize) {
+pub unsafe fn big_togetekkyu_set_accel_and_speed_target_by_slope_80a15490(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -871,7 +871,7 @@ pub unsafe fn fn_80a15490(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a15870(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn release_object_and_free_80a15870(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -881,7 +881,7 @@ pub unsafe fn fn_80a15870(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80a15870`].
+/// Second, byte-identical copy of [`release_object_and_free_80a15870`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a158d0` at `0x80A158D0` (92 bytes)
@@ -896,13 +896,13 @@ pub unsafe fn fn_80a15870(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80a15870`].
+/// Same two calls as [`release_object_and_free_80a15870`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a15870`].
+/// high - the instruction sequence is identical to [`release_object_and_free_80a15870`].
 pub unsafe fn s_f_state_virtual_id_da_en_big_togetekkyu_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);

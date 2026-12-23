@@ -58,7 +58,7 @@ use crate::game::layouts::{AgOwnerChainNode, ChainChompOwner, DActor, DBaseActor
 const ZERO: usize = 0x80B3_2558;
 /// The float 12.0, the z offset of the render matrix and the landing offset.
 const TWELVE: usize = 0x80B3_2650;
-/// The float 4.0 added to the wait time and contact scale in da_en_wan_wan_execute_state_attack and fn_80b1da40.
+/// The float 4.0 added to the wait time and contact scale in da_en_wan_wan_execute_state_attack and chain_chomp_place_on_anchor_line_80b1da40.
 const RADIUS_BASE: usize = 0x80B3_2690;
 /// The float 8.0, the ceiling of the ramped forward speed in da_en_wan_wan_execute_state_attack.
 const SPEED_CAP: usize = 0x80B3_2684;
@@ -66,9 +66,9 @@ const SPEED_CAP: usize = 0x80B3_2684;
 const BOUNCE_SPEED: usize = 0x80B3_268C;
 /// Two-entry u16 swing angle table indexed by pose_word (da_en_wan_wan_execute_state_walk).
 const SWING_ANGLES: usize = 0x80B3_2588;
-/// Per-side u16 target angle for facing (da_en_wan_wan_initialize_state_die_fall, fn_80b1d2e0).
+/// Per-side u16 target angle for facing (da_en_wan_wan_initialize_state_die_fall, chain_chomp_step_angle_toward_side_target_80b1d2e0).
 const SIDE_ANGLES: usize = 0x80B3_2584;
-/// Per-side u16 angle step added to +0x102 (fn_80b1d2e0).
+/// Per-side u16 angle step added to +0x102 (chain_chomp_step_angle_toward_side_target_80b1d2e0).
 const SIDE_ANGLE_STEPS: usize = 0x80B3_2580;
 /// Table of u32 flags per ring index; zero selects the mode-table path (da_en_wan_wan_initialize_state_attack_ready).
 const RING_TABLE: usize = 0x80B3_2598;
@@ -80,9 +80,9 @@ const ATTACK_SPEEDS: usize = 0x80B3_26B8;
 const ATTACK_TARGET_Y: usize = 0x80B3_26C0;
 /// Two float bit patterns, the per-side turnaround x speed (da_en_wan_wan_initialize_state_die_crush).
 const TURN_SPEEDS: usize = 0x80B3_2710;
-/// Float threshold on the relative height above which approach picks mode 1 (fn_80b1dcf0).
+/// Float threshold on the relative height above which approach picks mode 1 (chain_chomp_classify_player_position_around_anchor_80b1dcf0).
 const APPROACH_HIGH: usize = 0x80B3_2698;
-/// Float threshold on the relative height at or below which approach counts toward mode 2 (fn_80b1dcf0).
+/// Float threshold on the relative height at or below which approach counts toward mode 2 (chain_chomp_classify_player_position_around_anchor_80b1dcf0).
 const APPROACH_LOW: usize = 0x80B3_269C;
 /// Multiplier of the contact scale for facing 0 (da_en_wan_wan_execute_state_walk).
 const WALL_RATIO_SIDE0: usize = 0x80B3_26A8;
@@ -174,13 +174,13 @@ const STR_LANDSMOKE: usize = 0x80B6_B5C0;
 /// role is inferred.
 pub unsafe fn da_en_wan_wan_initialize_state_die_fall(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
-    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
         crate::platform::rel(CLIP_DEFAULT),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
     call1(D_EN_INITIALIZE_STATE_DIE_FALL, actor as u32);
 
     let vtable = platform::read_u32(wanwan.state_controller_addr() as usize) as usize;
@@ -239,8 +239,8 @@ pub unsafe fn da_en_wan_wan_initialize_state_walk(actor: usize) {
         crate::platform::rel(NAME_80B79378) as u32,
     );
     if same == 0 {
-        platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(zero as f64, actor, crate::platform::rel(CLIP_DEFAULT), 0));
-        platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
+        platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(zero as f64, actor, crate::platform::rel(CLIP_DEFAULT), 0));
+        platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
         wanwan.set_contact_cooldown(0x14);
     } else {
         let value = call1(D_GAME_COM_RND_INT, 0x3C) as i32;
@@ -297,7 +297,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_ready(actor: usize) {
 
     let ring = wanwan.ring_index() as usize;
     if platform::read_u32(crate::platform::rel(RING_TABLE) + ring * 4) == 0 {
-        wanwan.set_mode_word((platform::in_frame(crate::platform::rel(0x80B1_DCF0u32), || fn_80b1dcf0(actor))) as u32);
+        wanwan.set_mode_word((platform::in_frame(crate::platform::rel(0x80B1_DCF0u32), || chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor))) as u32);
     } else {
         let index = call1(D_GAME_COM_RND_INT, 0x10) as usize;
         wanwan.set_mode_word(platform::read_u32(crate::platform::rel(MODE_TABLE) + index * 4));
@@ -385,7 +385,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_ready(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(ZERO)) && platform::in_frame(crate::platform::rel(0x80B1_D440u32), || fn_80b1d440(actor)) {
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(ZERO)) && platform::in_frame(crate::platform::rel(0x80B1_D440u32), || chain_chomp_snap_to_anchor_y_with_land_smoke_80b1d440(actor)) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(BOUNCE_SPEED))));
         wanwan.set_pose_word(wanwan.pose_word() ^ 1);
     }
@@ -422,13 +422,13 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_ready(actor: usize) {
 pub unsafe fn da_en_wan_wan_initialize_state_attack(actor: usize) {
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
-    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
         crate::platform::rel(CLIP_ATTACK),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
 
     let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(
@@ -485,13 +485,13 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     steps[4] = steps[1];
     steps[5] = steps[0];
 
-    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
         crate::platform::rel(CLIP_DEFAULT),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
 
     let side = act.facing() as usize;
     let signed = platform::read_u8(DATA_8042C1A0 + (side ^ 1)) as i8 as i32;
@@ -576,7 +576,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_end(actor: usize) {
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
     call3(S_LIB_CHASE_ANGLE, body.angle().addr, 0x800, 0x180);
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(ZERO)) && platform::in_frame(crate::platform::rel(0x80B1_D440u32), || fn_80b1d440(actor)) {
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(ZERO)) && platform::in_frame(crate::platform::rel(0x80B1_D440u32), || chain_chomp_snap_to_anchor_y_with_land_smoke_80b1d440(actor)) {
         let count = wanwan.hop_counter() - 1;
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B326A0))));
@@ -628,13 +628,13 @@ pub unsafe fn da_en_wan_wan_initialize_state_release(actor: usize) {
         return;
     }
 
-    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
         crate::platform::rel(CLIP_ATTACK),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
 
     let side = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16) < 0 {
         1u8
@@ -1277,7 +1277,7 @@ pub unsafe fn s_f_state_id_da_en_wan_wan_finalize_state(first: u32, second: u32)
 /// # Confidence
 /// medium - the export prints `0x802B9280()` without arguments; the receiver is
 /// inferred from the calling convention.
-pub unsafe fn fn_80b1c970(state: usize, mode: i32) -> usize {
+pub unsafe fn chain_chomp_delete_object_if_positive_mode_80b1c970(state: usize, mode: i32) -> usize {
     if state != 0 && mode > 0 {
         // observed: the export shows a bare `func_0x802b9280()`; `r3` still
         // holds `state` at that point.
@@ -1286,7 +1286,7 @@ pub unsafe fn fn_80b1c970(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Second copy of [`fn_80b1c970`].
+/// Second copy of [`chain_chomp_delete_object_if_positive_mode_80b1c970`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1c9b0` at `0x80B1C9B0` (64 bytes)
@@ -1301,14 +1301,14 @@ pub unsafe fn fn_80b1c970(state: usize, mode: i32) -> usize {
 /// `state`, unchanged.
 ///
 /// # Side effects
-/// Identical to [`fn_80b1c970`].
+/// Identical to [`chain_chomp_delete_object_if_positive_mode_80b1c970`].
 ///
 /// # Safety
 /// `state` must be null or a live object.
 ///
 /// # Confidence
 /// medium - identical instruction sequence, same inferred receiver.
-pub unsafe fn fn_80b1c9b0(state: usize, mode: i32) -> usize {
+pub unsafe fn chain_chomp_delete_object_if_positive_mode_80b1c9b0(state: usize, mode: i32) -> usize {
     if state != 0 && mode > 0 {
         call1(DL, state as u32);
     }
@@ -1338,7 +1338,7 @@ pub unsafe fn fn_80b1c9b0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_80b1c9f0(this: usize, flags: i32) -> usize {
+pub unsafe fn chain_chomp_destroy_sub_and_release_80b1c9f0(this: usize, flags: i32) -> usize {
     if this != 0 {
         // observed: the export tests `this + 0x18`, which is never null.
         if this + 0x18 != 0 {
@@ -1351,7 +1351,7 @@ pub unsafe fn fn_80b1c9f0(this: usize, flags: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80b1c9f0`].
+/// Second copy of [`chain_chomp_destroy_sub_and_release_80b1c9f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1ca50` at `0x80B1CA50` (100 bytes)
@@ -1366,14 +1366,14 @@ pub unsafe fn fn_80b1c9f0(this: usize, flags: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Identical to [`fn_80b1c9f0`].
+/// Identical to [`chain_chomp_destroy_sub_and_release_80b1c9f0`].
 ///
 /// # Safety
 /// `this` must be null or a live object with a constructed `+0x18` member.
 ///
 /// # Confidence
 /// high - the instruction sequence matches the sibling exactly.
-pub unsafe fn fn_80b1ca50(this: usize, flags: i32) -> usize {
+pub unsafe fn chain_chomp_destroy_sub_and_release_80b1ca50(this: usize, flags: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             call2(S_STATE_METHOD_DT, (this + 0x18) as u32, 0);
@@ -1408,7 +1408,7 @@ pub unsafe fn fn_80b1ca50(this: usize, flags: i32) -> usize {
 /// medium - the loader path and the node name are literal; the stack windows
 /// the two binders receive overlap in the export, so only their first word is
 /// modelled.
-pub unsafe fn fn_80b1cc50(actor: usize) {
+pub unsafe fn chain_chomp_bind_wanwan_model_and_clips_80b1cc50(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1499,7 +1499,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
 /// `1`, the export's unconditional success value.
 ///
 /// # Side effects
-/// Writes `+0x164`/`+0x168`, may call [`fn_80b1d290`] and may retire the actor
+/// Writes `+0x164`/`+0x168`, may call [`chain_chomp_clear_latch_when_angle_step_done_80b1d290`] and may retire the actor
 /// through `0x80064F50`.
 ///
 /// # Safety
@@ -1508,7 +1508,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
 /// # Confidence
 /// medium - the calls and the two name tests are literal; the meaning of the
 /// `+0x390` gate and of the three names is not identified.
-pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
+pub unsafe fn chain_chomp_anchor_cc_to_home_and_check_screen_out_80b1cda0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
@@ -1523,7 +1523,7 @@ pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
         DESC_80358004 as u32,
     );
     if same == 0 {
-        platform::in_frame(crate::platform::rel(0x80B1_D290u32), || fn_80b1d290(actor));
+        platform::in_frame(crate::platform::rel(0x80B1_D290u32), || chain_chomp_clear_latch_when_angle_step_done_80b1d290(actor));
     }
 
     act.cc().set_unk_20(wanwan.home_y() - body.pos().y());
@@ -1596,7 +1596,7 @@ pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
 pub unsafe fn da_en_wan_wan_draw(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
-    platform::in_frame(0x800E_8C50u32, || crate::engine::dsys::fn_800e8c50((wanwan.contact_addr() as usize) as usize));
+    platform::in_frame(0x800E_8C50u32, || crate::engine::dsys::draw_chain_pieces_800e8c50((wanwan.contact_addr() as usize) as usize));
     if act.unk_36c() != 2 {
         let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
         call1(
@@ -1627,7 +1627,7 @@ pub unsafe fn da_en_wan_wan_draw(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the three calls and the vector are literal; the stack object is an
 /// engine matrix whose layout is not visible here.
-pub unsafe fn fn_80b1d210(actor: usize) {
+pub unsafe fn chain_chomp_store_model_node0_origin_and_offset_point_80b1d210(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
     call1(BMDL_GET_RES_MDL, wanwan.anim_object_addr());
@@ -1667,7 +1667,7 @@ pub unsafe fn fn_80b1d210(actor: usize) {
 /// - `actor` - head actor; `+0x5EC` is the latch.
 ///
 /// # Side effects
-/// Writes `+0x5EC` to zero when [`fn_80b1d2e0`] succeeds.
+/// Writes `+0x5EC` to zero when [`chain_chomp_step_angle_toward_side_target_80b1d2e0`] succeeds.
 ///
 /// # Safety
 /// `actor` must be live.
@@ -1675,9 +1675,9 @@ pub unsafe fn fn_80b1d210(actor: usize) {
 /// # Confidence
 /// medium - the export prints the callee without arguments; its body reads the
 /// actor in `r3`, so the receiver is passed explicitly.
-pub unsafe fn fn_80b1d290(actor: usize) {
+pub unsafe fn chain_chomp_clear_latch_when_angle_step_done_80b1d290(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
-    if wanwan.latch() != 0 && platform::in_frame(crate::platform::rel(0x80B1_D2E0u32), || fn_80b1d2e0(actor)) {
+    if wanwan.latch() != 0 && platform::in_frame(crate::platform::rel(0x80B1_D2E0u32), || chain_chomp_step_angle_toward_side_target_80b1d2e0(actor)) {
         wanwan.set_latch(0);
     }
 }
@@ -1706,7 +1706,7 @@ pub unsafe fn fn_80b1d290(actor: usize) {
 /// # Confidence
 /// medium - the two `0x802DE514` calls are angle conversions; their exact
 /// normalisation is inside the callee.
-pub unsafe fn fn_80b1d2e0(actor: usize) -> bool {
+pub unsafe fn chain_chomp_step_angle_toward_side_target_80b1d2e0(actor: usize) -> bool {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
@@ -1752,7 +1752,7 @@ pub unsafe fn fn_80b1d2e0(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, the two spawns and the returned flag are literal.
-pub unsafe fn fn_80b1d440(actor: usize) -> bool {
+pub unsafe fn chain_chomp_snap_to_anchor_y_with_land_smoke_80b1d440(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     let offset = read_f32(crate::platform::rel(TWELVE));
@@ -1816,7 +1816,7 @@ pub unsafe fn fn_80b1d440(actor: usize) -> bool {
 /// # Confidence
 /// medium - the arithmetic is literal; the return value is recovered from the
 /// two callers, since Ghidra typed the function `void`.
-pub unsafe fn fn_80b1d680(actor: usize) -> f32 {
+pub unsafe fn chain_chomp_compute_anchor_target_distance_80b1d680(actor: usize) -> f32 {
     let wanwan = DaEnWanWan::at(actor);
     let dy = wanwan.target_y() - wanwan.anchor_y();
     let dx = wanwan.target_x() - wanwan.anchor_x();
@@ -1843,7 +1843,7 @@ pub unsafe fn fn_80b1d680(actor: usize) -> f32 {
 /// # Confidence
 /// medium - the name test is literal; the two branches' roles are inferred
 /// from the spawn helper at `0x80B1D9B0` used by wave 79.
-pub unsafe fn fn_80b1d9b0(actor: usize) {
+pub unsafe fn chain_chomp_arm_territory_or_call_vslot_d4_80b1d9b0(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
     let owner_obj = ChainChompOwner::at(owner as usize);
@@ -1886,7 +1886,7 @@ pub unsafe fn fn_80b1d9b0(actor: usize) {
 /// # Confidence
 /// medium - the export drops the name argument of `0x8023A0B0`; it is passed
 /// explicitly here because `r4` still holds `clip` at that point.
-pub unsafe fn fn_80b1dc00(rate: f64, actor: usize, clip: usize, param_4: u32) {
+pub unsafe fn chain_chomp_blend_clip_into_holder_a_80b1dc00(rate: f64, actor: usize, clip: usize, param_4: u32) {
     let wanwan = DaEnWanWan::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     record[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnWanWan::OFFSET_MODEL) as u32, clip as u32);
@@ -1924,8 +1924,8 @@ pub unsafe fn fn_80b1dc00(rate: f64, actor: usize, clip: usize, param_4: u32) {
 /// `actor` must be fully bound.
 ///
 /// # Confidence
-/// medium - same dropped-name recovery as [`fn_80b1dc00`].
-pub unsafe fn fn_80b1dc70(actor: usize, clip: usize, param_3: u32) {
+/// medium - same dropped-name recovery as [`chain_chomp_blend_clip_into_holder_a_80b1dc00`].
+pub unsafe fn chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor: usize, clip: usize, param_3: u32) {
     let wanwan = DaEnWanWan::at(actor);
     let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
     word[0] = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + DaEnWanWan::OFFSET_MODEL) as u32, clip as u32);
@@ -1971,7 +1971,7 @@ pub unsafe fn fn_80b1dc70(actor: usize, clip: usize, param_3: u32) {
 /// # Confidence
 /// medium - the arithmetic is literal; the probe's output object is used only
 /// through its `+0xAC`/`+0xB0` position.
-pub unsafe fn fn_80b1dcf0(actor: usize) -> i32 {
+pub unsafe fn chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor: usize) -> i32 {
     let wanwan = DaEnWanWan::at(actor);
     let mut probe = crate::platform::GuestLocal::new( [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, probe.as_mut_ptr() as u32) as usize;
@@ -2023,7 +2023,7 @@ pub unsafe fn fn_80b1dcf0(actor: usize) -> i32 {
 /// # Confidence
 /// high - the rotation order, both translates and all twelve calls are literal;
 /// the only `psq` pair is the `f31` spill with `qr0`.
-pub unsafe fn fn_80b1d090(this: usize) {
+pub unsafe fn chain_chomp_build_render_matrix_with_offsets_80b1d090(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -2121,7 +2121,7 @@ pub unsafe fn fn_80b1d090(this: usize) {
 /// medium - the table values, the `1/256` scale, the `14.0` length base and the
 /// `(i > 2)` row selector are literal; `0x800E9020` has no export, so only its
 /// `r3 = this + 0x668` argument and its `f1` result are established.
-pub unsafe fn fn_80b1d520(this: usize) {
+pub unsafe fn chain_chomp_compute_speed_factors_toward_anchor_offset_80b1d520(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let index = wanwan.mode_word();
@@ -2170,7 +2170,7 @@ pub unsafe fn fn_80b1d520(this: usize) {
 ///
 /// # Confidence
 /// high - the two radii, the four field reads and the sqrt call are literal.
-pub unsafe fn fn_80b1da40(this: usize) {
+pub unsafe fn chain_chomp_place_on_anchor_line_80b1da40(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let lift = call1_ret_f32(D_WAN_KUSARI_GET_LENGTH, wanwan.contact_addr());

@@ -526,7 +526,7 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
 /// medium - every branch, timer and table address is exact; the action
 /// strings are opaque, the two helpers [`select_closest_side_player_80c23b60`]/[`check_boss_past_side_offset_80c243f0`] are
 /// translated in wave 5, and the GQR preamble is decompiler noise.
-pub unsafe fn run_castle_spawn_phase_80c23fd0(actor: usize) {
+pub unsafe fn choose_koopa_next_state_80c23fd0(actor: usize) {
     if DaEnBossKoopa::at(actor).phase() == 0 {
         let mut direction = DActor::at(actor as usize).facing() as i8 as i32 as u32;
 
@@ -866,7 +866,7 @@ pub unsafe fn blend_headings_80c23940(t: f64, current: usize, target: usize) -> 
 /// # Confidence
 /// medium - branches and stores are exact; the first `0x8006CED0` call is
 /// printed with one argument, and the `0x80C61D88` axis role is inferred.
-pub unsafe fn step_turret_heading_80c239c0(actor: usize) {
+pub unsafe fn step_secondary_aim_heading_80c239c0(actor: usize) {
     let mut step = crate::platform::GuestLocal::<i16>::new( 0i16);
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 6]);
     platform::call4(
@@ -1063,7 +1063,7 @@ pub unsafe fn check_boss_past_side_offset_80c243f0(actor: usize) -> u32 {
 /// (slot `+0xA0`) with the position triple selected by `+0x76C` from
 /// `0x80C61D38..0x80C61D40`, plays clip `0x4F9` or `0x500`, and on the second
 /// threshold emits the slot-`+0xB0` variant. The finished clip returns to the
-/// castle phase manager [`run_castle_spawn_phase_80c23fd0`].
+/// castle phase manager [`choose_koopa_next_state_80c23fd0`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -1075,7 +1075,7 @@ pub unsafe fn check_boss_past_side_offset_80c243f0(actor: usize) -> u32 {
 ///
 /// # Side effects
 /// Per-frame model/animation updates, effect spawns, clip changes, sound
-/// calls `0x800D8960`/`0x800D8A80`, and a call to [`run_castle_spawn_phase_80c23fd0`].
+/// calls `0x800D8960`/`0x800D8A80`, and a call to [`choose_koopa_next_state_80c23fd0`].
 ///
 /// # Safety
 /// The actor, its model `+0x604`, animation `+0x644`, effect object `+0xE80`
@@ -1176,7 +1176,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_roar(actor: usize) {
 
     if platform::call1(0x8016_9020, (actor + DaEnBossKoopa::OFFSET_ANIM) as u32) != 0 {
         platform::call1(0x800D_8A80, platform::read_u32(0x8042_A008));
-        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || run_castle_spawn_phase_80c23fd0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || choose_koopa_next_state_80c23fd0(actor));
     }
 }
 
@@ -1309,7 +1309,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
 /// and `+0x67C`, runs [`run_spawn_trail_manager_80c22ca0`], selects a target with [`select_player_max_x_offset_80c23cd0`], and
 /// clamps the approach distance at `+0x71C` against
 /// `0x80C61C1C`/`0x80C61C2C`. Every phase then runs class slot `+0x390`, both
-/// aim solvers [`compute_aim_angle_80c23680`]/[`step_turret_heading_80c239c0`], increments the frame counter
+/// aim solvers [`compute_aim_angle_80c23680`]/[`step_secondary_aim_heading_80c239c0`], increments the frame counter
 /// `+0x710`, and increments the `0x80C617F8` per-slot counters at `+0xF98`.
 ///
 /// # Original
@@ -1394,7 +1394,7 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
 
     vcall1(actor + DaEnBossKoopa::OFFSET_VPTR, 0x390, actor as u32);
     platform::in_frame(crate::platform::rel(0x80C2_3680u32), || compute_aim_angle_80c23680(actor));
-    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || step_turret_heading_80c239c0(actor));
+    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || step_secondary_aim_heading_80c239c0(actor));
 
     DaEnBossKoopa::at(actor).set_frame_timer(((DaEnBossKoopa::at(actor).frame_timer() as u32) + 1) as i32);
 
@@ -1417,8 +1417,8 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
 /// the position through `0x800E7880`, computes the aim angle with
 /// `0x801611C0` when a target exists, clamps the angle through the two heading
 /// windows `0x80C6134E..0x80C6135C` with [`select_heading_bound_80c27400`], and sends the result
-/// through [`spawn_effect_105_80c228a0`]/`0x806BAEB0`. It caches the target position at
-/// `+0x748..+0x750`; a finished clip returns to [`run_castle_spawn_phase_80c23fd0`].
+/// through [`spawn_actor_105_80c228a0`]/`0x806BAEB0`. It caches the target position at
+/// `+0x748..+0x750`; a finished clip returns to [`choose_koopa_next_state_80c23fd0`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -1439,7 +1439,7 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the angle math and stores are exact; the missing `0x8006CED0`
-/// argument is inferred and [`spawn_effect_105_80c228a0`] was recovered from the raw REL.
+/// argument is inferred and [`spawn_actor_105_80c228a0`] was recovered from the raw REL.
 pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
 
@@ -1512,7 +1512,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 
         // observed: FUN_80c228a0(param_1, &local_1c) - the position sampled
         // above is the second argument; its handle feeds the heading call.
-        let handle = spawn_effect_105_80c228a0(actor, position.as_mut_ptr() as usize);
+        let handle = spawn_actor_105_80c228a0(actor, position.as_mut_ptr() as usize);
         platform::call2(crate::platform::rel(0x806B_AEB0), handle, *heading as i16 as i32 as u32);
 
         if target != 0 {
@@ -1531,7 +1531,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 
     if platform::call1(0x8016_9020, (actor + DaEnBossKoopa::OFFSET_ANIM) as u32) != 0 {
         DaEnBossKoopa::at(actor).set_has_cached_target(0);
-        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || run_castle_spawn_phase_80c23fd0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || choose_koopa_next_state_80c23fd0(actor));
     }
 }
 
@@ -1540,8 +1540,8 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 /// For each entry of the table at `0x80C6143C`/`0x80C61450` it samples the
 /// actor position, combines the facing table at `0x8042C1A0` with the
 /// per-entry angle step, and sends the result through
-/// [`spawn_effect_105_80c228a0`]/`0x806BAEB0`. The index advances once per matching frame
-/// `0x80C61438`; a finished clip returns to [`run_castle_spawn_phase_80c23fd0`].
+/// [`spawn_actor_105_80c228a0`]/`0x806BAEB0`. The index advances once per matching frame
+/// `0x80C61438`; a finished clip returns to [`choose_koopa_next_state_80c23fd0`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -1558,7 +1558,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 /// The actor and the aim helpers must be valid.
 ///
 /// # Confidence
-/// medium - branches and stores are exact; [`spawn_effect_105_80c228a0`] was recovered from
+/// medium - branches and stores are exact; [`spawn_actor_105_80c228a0`] was recovered from
 /// the raw REL and its arguments are taken from the call site.
 pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
@@ -1586,7 +1586,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
 
         // observed: FUN_80c228a0(param_1, &local_1c) - same shape as
         // da_en_boss_koopa_execute_state_fire, with the table-driven heading computed below.
-        let handle = spawn_effect_105_80c228a0(actor, position.as_mut_ptr() as usize);
+        let handle = spawn_actor_105_80c228a0(actor, position.as_mut_ptr() as usize);
         let heading = mirror.wrapping_add((side * step) as u16);
         platform::call2(crate::platform::rel(0x806B_AEB0), handle, heading as i16 as i32 as u32);
 
@@ -1594,7 +1594,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
     }
 
     if platform::call1(0x8016_9020, (actor + DaEnBossKoopa::OFFSET_ANIM) as u32) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || run_castle_spawn_phase_80c23fd0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || choose_koopa_next_state_80c23fd0(actor));
     }
 }
 
@@ -2593,7 +2593,7 @@ pub unsafe fn return_data_80377a04_80c219c0() -> u32 {
 /// effect factory `0x80064610`. That export forwards its first four arguments
 /// to `0x8006CA80`, which stores `param_3`/`param_4` through `0x8006CA70` and
 /// spawns `param_1`; the same five-argument shape is already used by
-/// [`spawn_effect_12f_80c32660`], [`spawn_mirrored_pair_80c30760`] and [`spawn_seven_arc_objects_80c30820`]. The `main.dol`
+/// [`spawn_actor_12f_80c32660`], [`spawn_mirrored_pair_80c30760`] and [`spawn_seven_actor_row_80c30820`]. The `main.dol`
 /// export is typed `void`, but the chain ends in `0x80162B00`, which returns
 /// its `0x80162A70` result in `r3`; both call sites consume that word as a
 /// handle, so this body returns it.
@@ -2626,7 +2626,7 @@ pub unsafe fn return_data_80377a04_80c219c0() -> u32 {
 /// REL prove the `(actor, position) -> handle` signature. Only the meaning of
 /// the `+0x76C` phase word and the `0x10`/`0x11` variants is inferred from
 /// neighbouring code.
-pub unsafe fn spawn_effect_105_80c228a0(this: usize, position: usize) -> u32 {
+pub unsafe fn spawn_actor_105_80c228a0(this: usize, position: usize) -> u32 {
     // observed: lwz r0,0x76C(r3) ; cntlzw / rlwinm / neg / addi r4,r4,0x11
     let phase = DaEnBossKoopa::at(this).phase() as u32;
     let variant = if phase == 0 { 0x10 } else { 0x11 };
@@ -2999,7 +2999,7 @@ pub unsafe fn clear_object_80c29270(this: usize, free_it: i32) -> usize {
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
 /// before the actor constructor [`da_en_boss_koopa_demo_cage_c_class_init`] (allocation size `0x6B0`). The sibling
-/// [`fn_80c29590`] differs only in the hidden `r12` adjustment (`+0x24` there,
+/// [`call_interface_slot_24_80c29590`] differs only in the hidden `r12` adjustment (`+0x24` there,
 /// `+0x18` here).
 ///
 /// # Original
@@ -3022,7 +3022,7 @@ pub unsafe fn clear_object_80c29270(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c29560(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -3031,7 +3031,7 @@ pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
 /// before the actor constructor [`da_en_boss_koopa_demo_cage_c_class_init`] (allocation size `0x6B0`). The sibling
-/// [`fn_80c29560`] differs only in the hidden `r12` adjustment (`+0x18` there,
+/// [`call_interface_slot_18_80c29560`] differs only in the hidden `r12` adjustment (`+0x18` there,
 /// `+0x24` here).
 ///
 /// # Original
@@ -3054,7 +3054,7 @@ pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c29590(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c29590(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -78,7 +78,7 @@ pub unsafe fn execute_state_fall_806ea410(actor: usize) {
 /// owner mask and count from this reconstruction.
 pub unsafe fn execute_state_wait_806ea4e0(actor: usize) {
     let mask = crate::platform::in_frame(crate::platform::rel(0x806E_A030u32), || collect_collision_masks_806ea030(actor));
-    let count = fn_806ea0f0(mask);
+    let count = count_mask_bits_806ea0f0(mask);
     let limit = platform::read_u32(0x8042_9CA0);
     if limit != 0 && limit <= count {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E5C8));
@@ -337,7 +337,7 @@ pub unsafe fn collect_collision_masks_806ea030(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four terms are literal.
-pub unsafe fn fn_806ea0f0(mask: u32) -> u32 {
+pub unsafe fn count_mask_bits_806ea0f0(mask: u32) -> u32 {
     (mask & 1) + (mask >> 1 & 1) + (mask >> 2 & 1) + (mask >> 3 & 1)
 }
 
@@ -367,7 +367,7 @@ pub unsafe fn fn_806ea0f0(mask: u32) -> u32 {
 /// high - every store and both call sites are explicit; the `0x43300000`
 /// `CONCAT44` block is the integer-to-double idiom and is folded to
 /// `((flags >> 8) & 0xF) + 1`, with the `0x807CBE68` word as its `2^52` bias.
-pub unsafe fn start_kinoko_bolt_806ea110(actor: usize) -> u32 {
+pub unsafe fn create_line_kinoko_block_806ea110(actor: usize) -> u32 {
     let flags = FBase::at(actor).params();
     let scale = platform::read_f32(crate::platform::rel(0x807C_BE44));
 
@@ -452,7 +452,7 @@ pub unsafe fn start_kinoko_bolt_806ea110(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every helper and the two matrix arguments are explicit.
-pub unsafe fn rebuild_bolt_matrix_806ea330(actor: usize) -> u32 {
+pub unsafe fn update_line_kinoko_block_matrix_806ea330(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
     call_f32x3_u32(
@@ -493,7 +493,7 @@ pub unsafe fn rebuild_bolt_matrix_806ea330(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the base destructor and the conditional free are literal.
-pub unsafe fn delete_kinoko_helper_806ea9a0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_state_object_806ea9a0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free_flag > 0 {
@@ -572,7 +572,7 @@ pub unsafe fn class_init_806e9e10() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806eaac0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806eaac0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -600,6 +600,6 @@ pub unsafe fn fn_806eaac0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806eaaf0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806eaaf0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

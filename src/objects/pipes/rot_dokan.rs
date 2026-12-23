@@ -15,7 +15,7 @@ use crate::game::layouts::{DActorState, DaRotDokan, FBase};
 use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched};
 
 
-/// Same hit-test step as [`step_rot_dokan_hit_80730440`], then switches to the second state.
+/// Same hit-test step as [`follow_rot_dokan_parent_80730440`], then switches to the second state.
 ///
 /// # Original
 /// - Ghidra: `FUN_807304d0` at `0x807304D0` (120 bytes)
@@ -30,7 +30,7 @@ use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched
 /// Nothing.
 ///
 /// # Side effects
-/// On a hit, runs the same five calls as [`step_rot_dokan_hit_80730440`] and then asks the state
+/// On a hit, runs the same five calls as [`follow_rot_dokan_parent_80730440`] and then asks the state
 /// object to enter descriptor `0x80830AD8` (the second one registered by
 /// [`register_rot_dokan_states_807306f0`]).
 ///
@@ -376,7 +376,7 @@ pub unsafe fn load_rot_dokan_models_8072f430(actor: usize) {
 /// # Confidence
 /// high - the table contents, masks and stores are literal; the table's purpose
 /// is `// inferred:` from the position delta.
-pub unsafe fn advance_rot_dokan_actor_8072f9d0(this: usize) {
+pub unsafe fn offset_rot_dokan_position_8072f9d0(this: usize) {
     if platform::read_u8(crate::platform::rel(0x8083_0B48)) == 0 {
         platform::write_u32(crate::platform::rel(0x8083_0B50), platform::read_u32(crate::platform::rel(0x807C_D64C)));
         platform::write_u32(crate::platform::rel(0x8083_0B54), platform::read_u32(crate::platform::rel(0x807C_D660)));
@@ -534,7 +534,7 @@ pub unsafe fn step_rot_dokan_facing_8072fd20(this: usize) {
 /// medium - the call order, the implied boolean and the "never switches state"
 /// property are literal; the four callees are untranslated, so their roles stay
 /// `// unknown:`.
-pub unsafe fn step_rot_dokan_hit_80730440(actor: usize) -> bool {
+pub unsafe fn follow_rot_dokan_parent_80730440(actor: usize) -> bool {
     // unknown: 0x8072FB30(actor, 0) returns a hit record or 0.
     let hit = abi_call2!(crate::platform::rel(0x8072_FB30), actor, 0);
     if hit != 0 {
@@ -570,7 +570,7 @@ pub unsafe fn step_rot_dokan_hit_80730440(actor: usize) -> bool {
 ///
 /// # Side effects
 /// Opens the range block with size class `0x20`, allocates the arm array
-/// through [`allocate_rot_dokan_arms_8072f3d0`], loads the model through [`load_rot_dokan_models_8072f430`] and closes
+/// through [`allocate_rot_dokan_model_array_8072f3d0`], loads the model through [`load_rot_dokan_models_8072f430`] and closes
 /// the range block.
 ///
 /// # Safety
@@ -578,7 +578,7 @@ pub unsafe fn step_rot_dokan_hit_80730440(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the six call arguments and the two helper calls are literal.
-pub unsafe fn init_rot_dokan_arms_8072f370(this: usize) {
+pub unsafe fn init_rot_dokan_models_8072f370(this: usize) {
     abi_call6!(
         0x8016_A960,
         this + 0x3D0,
@@ -588,7 +588,7 @@ pub unsafe fn init_rot_dokan_arms_8072f370(this: usize) {
         0x20,
         0
     );
-    crate::platform::in_frame(crate::platform::rel(0x8072_F3D0u32), || allocate_rot_dokan_arms_8072f3d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_F3D0u32), || allocate_rot_dokan_model_array_8072f3d0(this));
     crate::platform::in_frame(crate::platform::rel(0x8072_F430u32), || load_rot_dokan_models_8072f430(this));
     abi_call1!(0x8016_A9B0, this + 0x3D0);
 }
@@ -617,7 +617,7 @@ pub unsafe fn init_rot_dokan_arms_8072f370(this: usize) {
 /// # Confidence
 /// medium - the allocation size, stride and both callback addresses are
 /// literal; the array-owner protocol is `// inferred:` from the argument order.
-pub unsafe fn allocate_rot_dokan_arms_8072f3d0(this: usize) {
+pub unsafe fn allocate_rot_dokan_model_array_8072f3d0(this: usize) {
     let count = DaRotDokan::at(this).unk_400();
     let storage = abi_call1!(0x802B_9250, (count * 0xC + 0x10) as u32);
     let array = abi_call5!(
@@ -653,7 +653,7 @@ pub unsafe fn allocate_rot_dokan_arms_8072f3d0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the receiver are literal.
-pub unsafe fn release_rot_dokan_range_8072f520(this: usize) -> u32 {
+pub unsafe fn update_rot_dokan_8072f520(this: usize) -> u32 {
     vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call1!(0x8007_FDA0, this + 0x404);
     1
@@ -820,7 +820,7 @@ pub unsafe fn turn_rot_dokan_facing_8072fd90(this: usize) {
 /// # Confidence
 /// high - both `.bss` matrices and both id tables are literal `lis`/`addi`
 /// pairs; the only masked index is the player byte, reproduced as written.
-pub unsafe fn draw_rot_dokan_crosshair_8072fe10(this: usize) {
+pub unsafe fn set_rot_dokan_tiles_8072fe10(this: usize) {
     // unknown: two lazily initialised static tables in this REL's .bss.
     const CORNER_TABLE: usize = 0x8083_0B78;
     const STEP_TABLE: usize = 0x8083_0BC0;
@@ -1042,7 +1042,7 @@ pub unsafe fn place_rot_dokan_part_80730360(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80730a90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80730a90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1070,6 +1070,6 @@ pub unsafe fn fn_80730a90(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80730ac0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80730ac0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

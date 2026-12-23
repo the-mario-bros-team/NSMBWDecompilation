@@ -110,7 +110,7 @@ pub unsafe fn da_wm_antlion_ctor(this: usize) -> usize {
 /// object in `r3`, and `0x80169020` returns the `u32` tested at `0x8075B374`.
 /// The branch polarities come from the raw `fcmpo`/`fcmpu` + `bc 4,1`/`bc 12,2`
 /// pairs, not from the export.
-pub unsafe fn drive_slider_from_button_event_8075b2b0(this: usize, message: i32, pressed: u32) {
+pub unsafe fn drive_antlion_animation_for_cut_8075b2b0(this: usize, message: i32, pressed: u32) {
     let demo = DWmDemoActor::at(this);
     let slider = this + 0x744;
 
@@ -282,7 +282,7 @@ pub unsafe fn da_wm_antlion_create_model(this: usize) {
 /// high - the three `lfs`/`stfs` pairs, the `100.0` literal and the
 /// `+0x60`/`+0xC8` dispatch are literal; the vtable lives at `+0x60`, so
 /// [`actor_method0`] is the right helper.
-pub unsafe fn rebuild_ride_pose_8075aef0(this: usize) -> u32 {
+pub unsafe fn create_antlion_actor_8075aef0(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8075_B040u32), || da_wm_antlion_create_model(this));

@@ -102,7 +102,7 @@ pub unsafe fn destroy_state_object_806ef350(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_806ef3b0() -> usize {
+pub unsafe fn get_static_8082cb44_806ef3b0() -> usize {
     crate::platform::rel(0x8082_CB44)
 }
 
@@ -221,7 +221,7 @@ pub unsafe fn compare_object_name_806ef580(this: usize, name: usize) -> bool {
 /// medium - the loop, the three stores and the state test are literal; the
 /// identity of `0x8082CB04` is `// inferred:` from the sibling usage in this
 /// module.
-pub unsafe fn copy_position_to_riders_806eee20(owner: usize, source: usize) {
+pub unsafe fn copy_position_to_children_806eee20(owner: usize, source: usize) {
     let position = [
         platform::read_u32(source),
         platform::read_u32(source + 4),
@@ -370,7 +370,7 @@ pub unsafe fn build_cart_chain_806eeca0(this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ef640(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806ef640(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -423,6 +423,6 @@ pub unsafe fn fn_806ef640(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ef670(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806ef670(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

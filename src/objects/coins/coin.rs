@@ -366,7 +366,7 @@ pub unsafe fn initialize_state_egg_block(actor: usize) {
 ///
 /// # Confidence
 /// medium - every guard and call is literal; the `+0x9002C`/`+0x8FEC4` reads
-/// follow the stage-object convention of [`fn_80a98ea0`].
+/// follow the stage-object convention of [`cheep_cheep_jumping_switch_state_if_below_level_80a98ea0`].
 pub unsafe fn execute_state_move_80a3fb80(this: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) != 0 {
         return;
@@ -450,7 +450,7 @@ pub unsafe fn initialize_state_wait_down_80a3fc20(this: usize) {
 /// # Confidence
 /// high - the guard, the random call, the sign test and the tail are literal.
 pub unsafe fn execute_state_wait_down_80a3fcc0(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || check_coin_rearm_80a3fac0(this)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || check_coin_guard_80a3fac0(this)) != 0 {
         return;
     }
     call1(W117_FN_8006CDE0, this as u32);
@@ -557,7 +557,7 @@ pub unsafe fn initialize_state_jump_80a3fd70(this: usize) {
 /// # Confidence
 /// high - the guard and the four calls are literal.
 pub unsafe fn execute_state_jump_80a3fec0(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || check_coin_rearm_80a3fac0(this)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || check_coin_guard_80a3fac0(this)) != 0 {
         return;
     }
     call1(W117_FN_8006CDE0, this as u32);
@@ -1608,7 +1608,7 @@ pub unsafe fn state_init_or_teardown_copy(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a41e80() -> u32 {
+pub unsafe fn get_w126_state_80a41e80() -> u32 {
     W126_STATE_80357D34
 }
 
@@ -1630,7 +1630,7 @@ pub unsafe fn fn_80a41e80() -> u32 {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a41e90() -> u32 {
+pub unsafe fn get_dat_80a41e90() -> u32 {
     DAT_80358104 as u32
 }
 
@@ -1654,12 +1654,12 @@ pub unsafe fn fn_80a41e90() -> u32 {
 /// # Confidence
 /// low - the reshuffle is literal; the hidden `r12` this-adjust is not
 /// modelled and neither word's role is established.
-pub unsafe fn fn_80a42120(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a42120(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second `0x802DCBFC` forwarder: [`fn_80a42120`] with `0x24` in place of
+/// Second `0x802DCBFC` forwarder: [`call_interface_slot_18_80a42120`] with `0x24` in place of
 /// `0x18`.
 ///
 /// # Original
@@ -1678,8 +1678,8 @@ pub unsafe fn fn_80a42120(first: u32, second: u32) {
 /// Both values must be valid for the deleting destructor.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a42120`]; only the address differs.
-pub unsafe fn fn_80a42150(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80a42120`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80a42150(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -1766,7 +1766,7 @@ pub unsafe fn raise_active_flags(this: usize) {
 ///
 /// # Confidence
 /// medium - the decrement and the branch are literal; `0x80A3FAC0` is an
-/// sibling ([`check_coin_rearm_80a3fac0`]) whose role is inferred from this call site.
+/// sibling ([`check_coin_guard_80a3fac0`]) whose role is inferred from this call site.
 pub unsafe fn tick_rearm_timer(this: usize) -> u32 {
     if DaEnCoin::at(this).rearm_timer() != 0 {
         let next = DaEnCoin::at(this).rearm_timer().wrapping_sub(1);
@@ -1904,7 +1904,7 @@ pub unsafe fn on_projectile_contact(this: usize, other: usize) {
 ///
 /// # Confidence
 /// medium - every guard is literal; the stage-object read follows
-/// [`fn_80a98ea0`]'s treatment of the `_DAT_80429DD0` global and the
+/// [`cheep_cheep_jumping_switch_state_if_below_level_80a98ea0`]'s treatment of the `_DAT_80429DD0` global and the
 /// `0x800777B0` role is inferred from its call shape.
 pub unsafe fn can_run(this: usize) -> u32 {
     if DaEnCoin::at(this).retired() != 0 {
@@ -2232,7 +2232,7 @@ pub unsafe fn place_below_parent_copy(this: usize) {
 /// # Confidence
 /// high - the counter guard, the float compare and the two negated branches
 /// are literal.
-pub unsafe fn check_coin_rearm_80a3fac0(this: usize) -> u32 {
+pub unsafe fn check_coin_guard_80a3fac0(this: usize) -> u32 {
     let stop = (DaEnCoin::at(this).bounce_phase()) as u32 == 0
         && DBaseActor::at(this).speed().y() > read_f32(crate::platform::rel(W117_DAT_80B2C53C));
     if stop || platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) == 0 {
@@ -2322,19 +2322,19 @@ pub unsafe fn retire_coin_on_mode_80a3f630(this: usize) {
 /// - `this`: the actor; `+0xA90` is the gate word.
 ///
 /// # Side effects
-/// Calls [`release_embedded_holders_800279f0`]`(this)` when the word is non-zero.
+/// Calls [`update_embedded_anims_800279f0`]`(this)` when the word is non-zero.
 ///
 /// # Safety
 /// The actor must be live when the gate word is non-zero.
 ///
 /// # Confidence
 /// high - the `lwz`/`cmpwi`/`beqlr` guard and the tail branch to
-/// [`release_embedded_holders_800279f0`] are exact.
+/// [`update_embedded_anims_800279f0`] are exact.
 pub unsafe fn release_if_active(this: usize) {
     if DaEnCoin::at(this).active_latch() == 0 {
         return;
     }
-    release_embedded_holders_800279f0(this);
+    update_embedded_anims_800279f0(this);
 }
 
 /// Initialises a coin from its packed spawn parameters (form, variant, layer)
@@ -2363,7 +2363,7 @@ pub unsafe fn release_if_active(this: usize) {
 ///
 /// # Arguments
 /// * `this` - the freshly allocated Fire Snake actor (`r3`), exactly the
-///   receiver of [`fn_80a3a4a0`] and [`fn_80a2e7e0`].
+///   receiver of [`cloud_step_150_segments_with_player_thresholds_80a3a4a0`] and [`fn_80a2e7e0`].
 ///
 /// # Returns
 /// `1` once the state record is installed, or `2` when the spawn cell is

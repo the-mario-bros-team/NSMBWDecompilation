@@ -267,7 +267,7 @@ pub unsafe fn da_en_teresa_initialize_state_move(this: usize) {
 /// - `this`: the tail actor; `+0x588` is its matrix node.
 ///
 /// # Side effects
-/// Runs [`fn_80b0d9a0`] and the node's `0x1C` slot.
+/// Runs [`teresa_tail_follow_step_80b0d9a0`] and the node's `0x1C` slot.
 ///
 /// # Safety
 /// The `+0x588` node and its vtable must be live.
@@ -276,7 +276,7 @@ pub unsafe fn da_en_teresa_initialize_state_move(this: usize) {
 /// high - the two calls are the whole body.
 pub unsafe fn da_en_teresa_execute_state_move(this: usize) {
     let teresa = DaEnTeresa::at(this);
-    platform::in_frame(crate::platform::rel(0x80B0_D9A0u32), || fn_80b0d9a0(this));
+    platform::in_frame(crate::platform::rel(0x80B0_D9A0u32), || teresa_tail_follow_step_80b0d9a0(this));
     let _ = w141_vcall0(teresa.matrix_node_addr(), 0x1C);
 }
 
@@ -284,11 +284,11 @@ pub unsafe fn da_en_teresa_execute_state_move(this: usize) {
 
 /// Runs the `daEnTeresa_c` turn-order step.
 ///
-/// When [`fn_80b0d4d0`] reports "not this actor's turn", `+0x9E7` is set and
-/// the actor retires through `0x80B78988`. Otherwise [`fn_80b0c890`] clears
-/// `+0x9E0`, and when that counter was already zero and [`fn_80b0d150`] finds
+/// When [`teresa_check_front_players_facing_80b0d4d0`] reports "not this actor's turn", `+0x9E7` is set and
+/// the actor retires through `0x80B78988`. Otherwise [`teresa_clear_overlap_counter_when_80097b30_succeeds_80b0c890`] clears
+/// `+0x9E0`, and when that counter was already zero and [`teresa_both_patterns_stopped_80b0d150`] finds
 /// both sub-objects live, `+0x9E2` becomes `2`, `+0x9C8` is cleared and the
-/// actor wakes through `0x80B78948`. [`fn_80b0cfd0`] runs last either way.
+/// actor wakes through `0x80B78948`. [`teresa_call_vslots_on_six_sub_objects_80b0cfd0`] runs last either way.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0de10` at `0x80B0DE10` (180 bytes)
@@ -309,19 +309,19 @@ pub unsafe fn da_en_teresa_execute_state_move(this: usize) {
 /// high - all four callees are translated and every field and store is literal.
 pub unsafe fn da_en_teresa_execute_state_recover(this: usize) {
     let teresa = DaEnTeresa::at(this);
-    if platform::in_frame(crate::platform::rel(0x80B0_D4D0u32), || fn_80b0d4d0(this)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B0_D4D0u32), || teresa_check_front_players_facing_80b0d4d0(this)) == 0 {
         teresa.set_retired_latch(1);
         w130_state_call(this, crate::platform::rel(STATE_STOP as u32));
         return;
     }
 
-    platform::in_frame(crate::platform::rel(0x80B0_C890u32), || fn_80b0c890(this));
-    if teresa.overlap_counter() == 0 && platform::in_frame(crate::platform::rel(0x80B0_D150u32), || fn_80b0d150(this)) != 0 {
+    platform::in_frame(crate::platform::rel(0x80B0_C890u32), || teresa_clear_overlap_counter_when_80097b30_succeeds_80b0c890(this));
+    if teresa.overlap_counter() == 0 && platform::in_frame(crate::platform::rel(0x80B0_D150u32), || teresa_both_patterns_stopped_80b0d150(this)) != 0 {
         teresa.set_substate(2);
         teresa.set_second_node_live(0);
         w130_state_call(this, crate::platform::rel(STATE_MOVE as u32));
     }
-    platform::in_frame(crate::platform::rel(0x80B0_CFD0u32), || fn_80b0cfd0(this));
+    platform::in_frame(crate::platform::rel(0x80B0_CFD0u32), || teresa_call_vslots_on_six_sub_objects_80b0cfd0(this));
 }
 
 
@@ -442,7 +442,7 @@ pub unsafe fn s_f_state_id_da_en_teresa_finalize_state(param_1: u32, param_2: u3
 /// # Confidence
 /// high - the guard, the two float addresses and the clearing store are
 /// literal.
-pub unsafe fn fn_80b0c890(this: usize) -> u32 {
+pub unsafe fn teresa_clear_overlap_counter_when_80097b30_succeeds_80b0c890(this: usize) -> u32 {
     let teresa = DaEnTeresa::at(this);
     if teresa.overlap_counter() == 0
         || call3(
@@ -478,7 +478,7 @@ pub unsafe fn fn_80b0c890(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the six offsets and the six slots are literal and straight-line.
-pub unsafe fn fn_80b0cfd0(this: usize) {
+pub unsafe fn teresa_call_vslots_on_six_sub_objects_80b0cfd0(this: usize) {
     let _ = w135_sub_object_slot(this, 0x588, 0x1C);
     let _ = w135_sub_object_slot(this, 0x6B4, 0x14);
     let _ = w135_sub_object_slot(this, 0x73C, 0x14);
@@ -508,7 +508,7 @@ pub unsafe fn fn_80b0cfd0(this: usize) {
 /// # Confidence
 /// high - the two compares (`!= 1`, then `== 0`), the `lwzu` receiver update and
 /// the three float fields are literal; the name string is in this REL.
-pub unsafe fn fn_80b0d1b0(this: usize) {
+pub unsafe fn teresa_emit_spindamage_effect_80b0d1b0(this: usize) {
     let teresa = DaEnTeresa::at(this);
     let gate = teresa.effect_gate();
     if gate != 1 && gate == 0 {
@@ -557,7 +557,7 @@ pub unsafe fn fn_80b0d1b0(this: usize) {
 /// # Confidence
 /// high - both slots are resolved (`+0x3F0`, `+0x3F4`), the zero test and the
 /// `(object, a, 0)` action arguments are literal.
-pub unsafe fn fn_80b0c4c0(a: u32, b: u32, carrier: usize) -> u32 {
+pub unsafe fn teresa_carrier_call_vslot_3f4_if_3f0_zero_80b0c4c0(a: u32, b: u32, carrier: usize) -> u32 {
     let carry = TeresaCarrier::at(carrier);
     let object = carry.carried_object() as usize;
     let vtable = platform::read_u32(object + VPTR) as usize;
@@ -597,7 +597,7 @@ pub unsafe fn fn_80b0c4c0(a: u32, b: u32, carrier: usize) -> u32 {
 /// # Confidence
 /// high - the four stores and both calls are literal, including the interleaved
 /// store/call order.
-pub unsafe fn fn_80b0d070(this: usize) {
+pub unsafe fn teresa_set_play_modes_to_1_80b0d070(this: usize) {
     let teresa = DaEnTeresa::at(this);
     teresa.set_unk_674(1);
     let _ = call3(ANM_TEX_PAT_SET_PLAY_MODE, teresa.srt_a_addr(), 1, 0);
@@ -625,8 +625,8 @@ pub unsafe fn fn_80b0d070(this: usize) {
 /// `this` and both pad records must be live.
 ///
 /// # Confidence
-/// high - [`fn_80b0d070`] with the literal `1` replaced by `3`.
-pub unsafe fn fn_80b0d0e0(this: usize) {
+/// high - [`teresa_set_play_modes_to_1_80b0d070`] with the literal `1` replaced by `3`.
+pub unsafe fn teresa_set_play_modes_to_3_80b0d0e0(this: usize) {
     let teresa = DaEnTeresa::at(this);
     teresa.set_unk_674(3);
     let _ = call3(ANM_TEX_PAT_SET_PLAY_MODE, teresa.srt_a_addr(), 3, 0);
@@ -659,7 +659,7 @@ pub unsafe fn fn_80b0d0e0(this: usize) {
 /// high - the two `addi`/`bl`/`cmpwi`/`beq` groups and the `li r3,1`/`li r3,0`
 /// arms are literal; the callers at `0x80B0DCC4`, `0x80B0DD18` and `0x80B0DE70`
 /// confirm the `this`-only signature.
-pub unsafe fn fn_80b0d150(this: usize) -> u32 {
+pub unsafe fn teresa_both_patterns_stopped_80b0d150(this: usize) -> u32 {
     let teresa = DaEnTeresa::at(this);
     if call1(FANM_IS_STOP, teresa.pattern_a_addr()) == 0 {
         return 0;
@@ -691,7 +691,7 @@ pub unsafe fn fn_80b0d150(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the export is clean and agrees with the ten words line for line.
-pub unsafe fn fn_80b0c0d0(this: usize) -> u32 {
+pub unsafe fn teresa_tail_release_collision_area_80b0c0d0(this: usize) -> u32 {
     let teresa = DaEnTeresa::at(this);
     let _ = call1(D_CC_RELEASE, teresa.unk_8d4_addr());
     1
@@ -738,7 +738,7 @@ pub unsafe fn fn_80b0c0d0(this: usize) -> u32 {
 /// high - all 212 reachable words are accounted for and agree with the export.
 /// Two specification details were corrected from the stream: the drop applies
 /// to the *third* component (z) and the lift uses `sin`, not `cos`.
-pub unsafe fn fn_80b0c540(this: usize) {
+pub unsafe fn teresa_rebuild_matrices_and_triad_80b0c540(this: usize) {
     let body = DBaseActor::at(this);
     let teresa = DaEnTeresa::at(this);
     let node = this + STATE_MGR;
@@ -874,7 +874,7 @@ pub unsafe fn fn_80b0c540(this: usize) {
 /// high - the four-slot loop, the mask test, the side split, the strict-side
 /// filter and the `1e9` seed are literal; the two constants used for the
 /// compare (`0x80B31E34`, `0x80B31E88`) were read out of the image.
-pub unsafe fn fn_80b0d380(this: usize) -> usize {
+pub unsafe fn teresa_find_nearest_player_in_front_80b0d380(this: usize) -> usize {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let teresa = DaEnTeresa::at(this);
@@ -927,7 +927,7 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
 
 /// Measures the x delta to the current target and stages the neighbour anchor.
 ///
-/// The target comes from [`fn_80b0d380`]. When one exists, the output x is the
+/// The target comes from [`teresa_find_nearest_player_in_front_80b0d380`]. When one exists, the output x is the
 /// target's x and the output y is the target's `y + +0xD4` plus a per-`+0x9E6`
 /// offset table entry, or that sum minus `8.0` when `+0x9D0 != 0`. The return
 /// value is the x delta `out.x - this.x`, or `0.0` when no target was found.
@@ -944,7 +944,7 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
 ///   y. `out[2]` is not written by the original.
 ///
 /// # Returns
-/// `out.x - this.x`, or `0.0` when [`fn_80b0d380`] found no target.
+/// `out.x - this.x`, or `0.0` when [`teresa_find_nearest_player_in_front_80b0d380`] found no target.
 ///
 /// # Side effects
 /// Writes `out[0]` and `out[1]`.
@@ -956,11 +956,11 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
 /// medium - every store and the `{0, 8, 16, -8}` table are literal; the *role*
 /// of the two words (`+0xD4` as a y bias, `+0x9E6` as a table index) is
 /// inferred from the table values.
-pub unsafe fn fn_80b0d2a0(this: usize, out: usize) -> f32 {
+pub unsafe fn teresa_stage_target_anchor_return_dx_80b0d2a0(this: usize, out: usize) -> f32 {
     let aim = TeresaTargetPoint::at(out);
     let body = DBaseActor::at(this);
     let teresa = DaEnTeresa::at(this);
-    let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || fn_80b0d380(this));
+    let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || teresa_find_nearest_player_in_front_80b0d380(this));
     let target_body = DBaseActor::at(target as usize);
     let mut delta = read_f32(crate::platform::rel(F32_80B31E34));
     if target != 0 {
@@ -980,13 +980,13 @@ pub unsafe fn fn_80b0d2a0(this: usize, out: usize) -> f32 {
 
 /// Advances the `Wm_en_teresatail` follow step.
 ///
-/// With a target from [`fn_80b0d380`], the body declares "arrived" when the
+/// With a target from [`teresa_find_nearest_player_in_front_80b0d380`], the body declares "arrived" when the
 /// target's x equals the actor's x exactly; otherwise it asks the approach test
 /// `0x80B0D6E0`, and when that says "keep moving" it re-arms the tail model
 /// through vtable `+0xA0`, refreshes the base actor and, while `+0x9E2 == 1`,
 /// plays cue `0x1E3`. An "arrived" answer clears both velocity words, sets
 /// `+0x500 = 4` and `+0x9E2 = 0x10` and raises the `0x80B78988` message; the
-/// shared tail [`fn_80b0c890`] runs in either case.
+/// shared tail [`teresa_clear_overlap_counter_when_80097b30_succeeds_80b0c890`] runs in either case.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0d9a0` at `0x80B0D9A0` (332 bytes)
@@ -1010,12 +1010,12 @@ pub unsafe fn fn_80b0d2a0(this: usize, out: usize) -> f32 {
 /// medium - the exact-equality "arrived" test, the cue, the three state writes
 /// and the six-argument vtable call are literal; `0x80B0D6E0` has no export, so
 /// only its call position is established.
-pub unsafe fn fn_80b0d9a0(this: usize) {
+pub unsafe fn teresa_tail_follow_step_80b0d9a0(this: usize) {
     let body = DBaseActor::at(this);
     let en = DEn::at(this);
     let teresa = DaEnTeresa::at(this);
     let mut arrived = false;
-    let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || fn_80b0d380(this));
+    let target = platform::in_frame(crate::platform::rel(0x80B0_D380u32), || teresa_find_nearest_player_in_front_80b0d380(this));
     let target_body = DBaseActor::at(target as usize);
     if target == 0 {
         return;
@@ -1061,7 +1061,7 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
             crate::platform::rel(KEY_80B78988),
         );
     }
-    let _ = platform::in_frame(crate::platform::rel(0x80B0_C890u32), || fn_80b0c890(this));
+    let _ = platform::in_frame(crate::platform::rel(0x80B0_C890u32), || teresa_clear_overlap_counter_when_80097b30_succeeds_80b0c890(this));
 }
 
 // --- 127b.5 `0x80B0C900` `daEnTeresa_c` model binder -------------------------
@@ -1095,7 +1095,7 @@ pub unsafe fn fn_80b0d9a0(this: usize) {
 /// # Confidence
 /// high - the binder is straight-line and all eight name strings are in the
 /// image; the A-set pattern is `wait`, not `teresaA`.
-pub unsafe fn fn_80b0c900(this: usize) {
+pub unsafe fn teresa_bind_brres_and_anim_sets_80b0c900(this: usize) {
     let teresa = DaEnTeresa::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1420,13 +1420,13 @@ pub unsafe fn fn_80b0c900(this: usize) {
 /// # Confidence
 /// high - the tables, clamps, `0xE38` bound and call order are literal; the
 /// `f31` save in the prologue is a spill, not an incoming float.
-pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
+pub unsafe fn teresa_steer_speed_and_angle_toward_target_80b0d6e0(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let en = DEn::at(this);
     let teresa = DaEnTeresa::at(this);
     let mut target = crate::platform::GuestLocal::new( [0u32; 2]);
-    let distance = platform::in_frame(crate::platform::rel(0x80B0_D2A0u32), || fn_80b0d2a0(this, target.as_mut_ptr() as usize));
+    let distance = platform::in_frame(crate::platform::rel(0x80B0_D2A0u32), || teresa_stage_target_anchor_return_dx_80b0d2a0(this, target.as_mut_ptr() as usize));
 
     if call1(crate::platform::rel(0x80B0_D4D0), this as u32) == 0 {
         return 1;
@@ -1553,7 +1553,7 @@ pub unsafe fn fn_80b0d6e0(this: usize) -> u32 {
 /// `dx < 0` for side `0` (`bc 4,0` at `0x80B0D574`) and `dx > 0` otherwise
 /// (`bc 4,1` at `0x80B0D564`), which is what the export's `<`/`>` show; the
 /// specification page's port note has those two swapped.
-pub unsafe fn fn_80b0d4d0(this: usize) -> u32 {
+pub unsafe fn teresa_check_front_players_facing_80b0d4d0(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let teresa = DaEnTeresa::at(this);
@@ -1644,7 +1644,7 @@ pub unsafe fn fn_80b0d4d0(this: usize) -> u32 {
 /// medium - every call, constant and store is literal; which of the two names
 /// is the base body and which is the alternative is `// inferred:` from the
 /// caller's `call2(..., 1)` / `call2(..., 0)` sites.
-pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
+pub unsafe fn teresa_bind_body_clip_by_variant_80b0cd80(this: usize, variant: u32) {
     let teresa = DaEnTeresa::at(this);
     let name = platform::read_u32(crate::platform::rel(0x80B6_7FD0) + variant as usize * 4);
     let flag = platform::read_u32(crate::platform::rel(0x80B3_1E60) + variant as usize * 4);
@@ -1726,7 +1726,7 @@ pub unsafe fn fn_80b0cd80(this: usize, variant: u32) {
 /// # Confidence
 /// medium - every call, constant and store is literal; the roles of `+0x6A0`
 /// (per-variant rate) and the holder numbers are `// inferred:`.
-pub unsafe fn fn_80b0ceb0(this: usize, variant: u32) {
+pub unsafe fn teresa_bind_tail_clip_by_variant_80b0ceb0(this: usize, variant: u32) {
     let teresa = DaEnTeresa::at(this);
     let name = platform::read_u32(crate::platform::rel(0x80B6_8000) + variant as usize * 4);
     let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);

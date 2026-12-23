@@ -273,7 +273,7 @@ pub unsafe fn start_bubble_actor_8075cef0(actor: usize) -> u32 {
 /// and for variants `1`/`2` republishes the flags word with the low byte from
 /// `0x80832610`, copies the player position from `0x8042A1A0`, raises `+0xB0`
 /// by `0x807CEC48` and, for variant `1`, shifts `+0xAC` by `0x807CEC50` in the
-/// player's facing direction. Finishes with [`enter_bubble_pop_state_8075da30`].
+/// player's facing direction. Finishes with [`start_bubble_release_jump_8075da30`].
 ///
 /// # Safety
 /// `actor` must be live and `0x8042A1A0` must hold the current player actor.
@@ -309,7 +309,7 @@ pub unsafe fn place_bubble_on_player_8075cff0(actor: usize) {
                 body.pos().set_x(x + side);
             }
         }
-        crate::platform::in_frame(crate::platform::rel(0x8075_DA30u32), || enter_bubble_pop_state_8075da30(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8075_DA30u32), || start_bubble_release_jump_8075da30(actor));
     }
 }
 
@@ -541,7 +541,7 @@ pub unsafe fn set_unk_398_8075da00(actor: usize) {
 /// medium - the variant guard, the table stride and the two state stores are
 /// literal; the eight-argument spawn prototype and the meaning of the first
 /// three floats are inferred from the call shape.
-pub unsafe fn enter_bubble_pop_state_8075da30(actor: usize) {
+pub unsafe fn start_bubble_release_jump_8075da30(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -598,7 +598,7 @@ pub unsafe fn enter_bubble_pop_state_8075da30(actor: usize) {
 /// # Confidence
 /// medium - the record layout, the swap branch and both stores are literal; the
 /// spawn prototype is inferred from the call shape.
-pub unsafe fn enter_bubble_attached_state_8075dc40(actor: usize) {
+pub unsafe fn start_bubble_jump_leg_8075dc40(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -670,7 +670,7 @@ pub unsafe fn enter_bubble_attached_state_8075dc40(actor: usize) {
 /// # Side effects
 /// When `0x800F6AB0` reports the spawn finished, toggles `+0x3AD` (the C stores
 /// `countLeadingZeros(byte) >> 5`, i.e. `byte == 0`) and re-enters the attached
-/// state through [`enter_bubble_attached_state_8075dc40`]. Then, depending on whether the actor is
+/// state through [`start_bubble_jump_leg_8075dc40`]. Then, depending on whether the actor is
 /// already scaled up, emits the `0x11`/`0x5E` or the `0x11`/`0x5F` effect pair
 /// through `0x80103390` / `0x80105240`, grows `+0x3B0` by `0x808147BA` clamped
 /// to `0x8000`, decrements `+0x39C` (re-bubbling through [`push_bubble_ring_position_8075e430`] when
@@ -691,7 +691,7 @@ pub unsafe fn update_bubble_frame_8075dd60(actor: usize) {
         // observed: the C stores `countLeadingZeros(byte) >> 5`, which is 1 for
         // a zero byte and 0 otherwise.
         bubble.set_unk_3ad(if attached == 0 { 1 } else { 0 });
-        crate::platform::in_frame(crate::platform::rel(0x8075_DC40u32), || enter_bubble_attached_state_8075dc40(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8075_DC40u32), || start_bubble_jump_leg_8075dc40(actor));
     }
     let rise = platform::read_f32(crate::platform::rel(0x8081_4798));
     if platform::read_f32(crate::platform::rel(0x807C_EC4C)) <= body.speed().y() {
@@ -814,7 +814,7 @@ pub unsafe fn enter_bubble_popped_state_8075def0(actor: usize) {
 ///
 /// # Confidence
 /// high - the six table offsets and the three sums are literal. The C never
-/// shows the argument at the call site inside [`enter_bubble_attached_state_8075dc40`]; the callee reads
+/// shows the argument at the call site inside [`start_bubble_jump_leg_8075dc40`]; the callee reads
 /// `r3`, which still holds the caller's `this`.
 pub unsafe fn rebuild_bubble_position_8075df70(actor: usize) {
     let bubble = DaWmBubble::at(actor);

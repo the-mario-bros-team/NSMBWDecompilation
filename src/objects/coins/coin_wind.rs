@@ -289,7 +289,7 @@ pub unsafe fn class_init_80a46870() -> usize {
 ///
 /// # Confidence
 /// high - the single call and its offset are literal.
-pub unsafe fn fn_80a46b30(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80a46b30(this: usize) -> u32 {
     call1(EN59_FN_8007F950, (this + 0x534) as u32);
     1
 }
@@ -346,12 +346,12 @@ pub unsafe fn delete_wind_state_80a472d0(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - the `(second, second, first)` reshuffle is literal; the target's role
 /// and the two words' meaning are not established.
-pub unsafe fn fn_80a473f0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a473f0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, byte-identical to [`fn_80a473f0`].
+/// Second argument-swapping forwarder, byte-identical to [`call_interface_slot_18_80a473f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a47420` at `0x80A47420` (48 bytes)
@@ -369,8 +369,8 @@ pub unsafe fn fn_80a473f0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a473f0`]; only the address differs.
-pub unsafe fn fn_80a47420(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80a473f0`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80a47420(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

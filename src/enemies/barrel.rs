@@ -92,7 +92,7 @@ const PATH_80B342FC: usize = 0x80B3_42FC;
 /// high - both branches and the switch are literal.
 pub unsafe fn da_en_barrel_execute_state_wait(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
     } else {
         call4_f64x2(
@@ -132,11 +132,11 @@ pub unsafe fn da_en_barrel_execute_state_wait(actor: usize) {
 /// are inferred from the neighbouring steps.
 pub unsafe fn da_en_barrel_execute_state_wait2(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
         barrel.set_walk_timer(0x14);
         switch_state(actor, crate::platform::rel(STATE_WAIT));
     } else if barrel.rider_type() == 3 {
-        if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
+        if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
             switch_state(actor, crate::platform::rel(STATE_WAIT));
         }
     } else {
@@ -169,7 +169,7 @@ pub unsafe fn da_en_barrel_execute_state_wait2(actor: usize) {
 /// medium - the arithmetic is literal; the timer and type roles are inferred.
 pub unsafe fn da_en_barrel_execute_state_down(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
         if barrel.rider_type() == 3 {
             barrel.set_walk_timer(0x14);
         } else {
@@ -214,7 +214,7 @@ pub unsafe fn da_en_barrel_execute_state_down(actor: usize) {
 /// medium - the three branch tails are literal, the state roles are inferred.
 pub unsafe fn da_en_barrel_execute_state_up(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + barrel.vertical_step());
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
             crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
@@ -269,7 +269,7 @@ pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
     let act = DActor::at(actor);
     let barrel = DaEnBarrel::at(actor);
     let body = DBaseActor::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
         barrel.set_unk_55e(0x14);
         switch_state(actor, crate::platform::rel(STATE_RISE));
         return;
@@ -333,7 +333,7 @@ pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
 /// medium - the flow is literal, the state roles are inferred.
 pub unsafe fn da_en_barrel_execute_state_rise(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
+    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) != 0;
     if !has_rider || barrel.rider_type() == 3 {
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(BOUNCE_SPEED_LIMIT)) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.decel_step());
@@ -381,7 +381,7 @@ pub unsafe fn da_en_barrel_execute_state_rise(actor: usize) {
 /// use as a distance.
 pub unsafe fn da_en_barrel_execute_state_stop(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
+    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) != 0;
     if !has_rider || barrel.rider_type() == 3 {
         let reduced = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.decel_step();
         let slow = barrel.decel_step() <= read_f32(crate::platform::rel(LANDING_LIMIT));
@@ -477,7 +477,7 @@ pub unsafe fn da_en_barrel_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - guard, both calls and the returned pointer are literal.
-pub unsafe fn fn_80a084d0(this: usize, mode: i32) -> usize {
+pub unsafe fn destruct_ride_ctr_and_free_80a084d0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(D_RIDE_CTR_DT, this as u32, 0);
         if mode > 0 {
@@ -526,7 +526,7 @@ pub unsafe fn fn_80a084d0(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - every call, argument and offset is literal, and the two strings come
 /// from named export symbols.
-pub unsafe fn fn_80a086d0(actor: usize) {
+pub unsafe fn lift_taru_bind_model_and_holder_80a086d0(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -590,7 +590,7 @@ pub unsafe fn fn_80a086d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are literal.
-pub unsafe fn fn_80a0a240(this: usize, mode: i32) -> usize {
+pub unsafe fn release_object_and_free_80a0a240(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -704,7 +704,7 @@ pub unsafe fn da_en_barrel_do_delete(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two field roles are inferred from the three steps that read
 /// them, and no name in the export identifies the list.
-pub unsafe fn fn_80a08dc0(actor: usize) -> u32 {
+pub unsafe fn lift_taru_adopt_first_rider_player_80a08dc0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let barrel = DaEnBarrel::at(actor);
     let mut node = barrel.rider_list() as usize;
@@ -743,7 +743,7 @@ pub unsafe fn fn_80a08dc0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the shift, the range test and the store are literal.
-pub unsafe fn fn_80a08e40(actor: usize) {
+pub unsafe fn lift_taru_build_rider_slot_mask_80a08e40(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
     barrel.set_rider_slot_mask(0);
     let mut node = barrel.rider_list() as usize;

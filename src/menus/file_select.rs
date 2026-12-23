@@ -2818,7 +2818,7 @@ pub unsafe fn apply_file_select_anim_slot_2b8_80615e40(this: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the free and the return are literal.
-pub unsafe fn fn_80615560(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80615560(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -2847,7 +2847,7 @@ pub unsafe fn fn_80615560(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the `addic.` guard, the call and the free are literal.
-pub unsafe fn fn_806155a0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_806155a0(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -2859,7 +2859,7 @@ pub unsafe fn fn_806155a0(this: usize, count: i32) -> usize {
     this
 }
 
-/// Byte-identical twin of [`fn_80614470`] from the file-select family.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_80614470`] from the file-select family.
 ///
 /// # Original
 /// - Ghidra: `FUN_80615600` at `0x80615600` (100 bytes)
@@ -2874,15 +2874,15 @@ pub unsafe fn fn_806155a0(this: usize, count: i32) -> usize {
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Safety
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Confidence
-/// high - same redundant second null test as [`fn_806144d0`]
+/// high - same redundant second null test as [`destroy_member_then_free_when_flagged_806144d0`]
 /// (`41820014 bc 12,2,0x80615638`); both call targets are literal.
-pub unsafe fn fn_80615600(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80615600(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -3473,7 +3473,7 @@ pub unsafe fn destroy_file_select_state_8061ada0(state: usize, free: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80618ca0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80618ca0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -3526,6 +3526,6 @@ pub unsafe fn fn_80618ca0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80618cd0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80618cd0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

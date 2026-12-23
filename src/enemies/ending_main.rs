@@ -215,7 +215,7 @@ pub unsafe fn da_ending_main_c_class_init() -> usize {
 /// the C is a Ghidra type-recovery artifact for the float word at
 /// `position + 4`, and the spawn-word category is inferred from the nibble
 /// test.
-pub unsafe fn fn_807a5830(actor: usize, position: usize) {
+pub unsafe fn ending_main_spawn_record_object_807a5830(actor: usize, position: usize) {
     let spawn_record = crate::game::layouts::DaEndingMain::at(actor as usize).unk_3e8() as usize;
     let spawn_word = platform::read_u32(spawn_record);
 
@@ -280,7 +280,7 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
 ///
 /// # Confidence
 /// high - the state ladder, bit masks and helper addresses are explicit.
-pub unsafe fn fn_807a5a00(actor: usize) {
+pub unsafe fn ending_main_advance_state_410_on_result_bits_807a5a00(actor: usize) {
     let ding_main = DaEndingMain::at(actor);
     let state = ding_main.unk_410();
 
@@ -335,7 +335,7 @@ pub unsafe fn fn_807a5a00(actor: usize) {
 ///
 /// # Confidence
 /// high - the standard registered-destructor shape is literal.
-pub unsafe fn fn_807a61e0(state: usize, free: i32) -> usize {
+pub unsafe fn ending_main_state_dtor_807a61e0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -368,7 +368,7 @@ pub unsafe fn fn_807a61e0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - both guards, the `0x10` mask, the `8/3/2/1` literals and the tail
 /// branch are raw-byte verified.
-pub unsafe fn fn_807a57f0(this: usize) -> u32 {
+pub unsafe fn ending_main_maybe_set_next_scene_807a57f0(this: usize) -> u32 {
     // observed: the early `blr`s leave `r3` as it was (`this`, then the
     // record's `+4` word).
     if crate::game::layouts::DaEndingMain::at(this as usize).unk_408() == 0 {
@@ -425,7 +425,7 @@ pub unsafe fn fn_807a57f0(this: usize) -> u32 {
 /// The export prints the word conversion as a double subtract although the raw
 /// opcode at `0x807A5988`/`0x807A598C` is `fsubs`/`fmuls`; the value is the
 /// unsigned header word scaled by `16.0`.
-pub unsafe fn fn_807a58e0(this: usize) {
+pub unsafe fn ending_main_spawn_next_cursor_group_807a58e0(this: usize) {
     let mut cursor = crate::game::layouts::DaEndingMain::at(this as usize).unk_3e8() as usize;
     let header = platform::read_u32(cursor);
 
@@ -452,7 +452,7 @@ pub unsafe fn fn_807a58e0(this: usize) {
     let mut index = 0i32;
     while index < count {
         let position_ptr = position.as_mut_ptr() as usize;
-        platform::in_frame(crate::platform::rel(0x807A_5830u32), || fn_807a5830(this, position_ptr));
+        platform::in_frame(crate::platform::rel(0x807A_5830u32), || ending_main_spawn_record_object_807a5830(this, position_ptr));
         position[0] += platform::read_f32(crate::platform::rel(0x807D_0540));
         let cursor = crate::game::layouts::DaEndingMain::at(this as usize).unk_3e8();
         crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3e8(cursor + 4);

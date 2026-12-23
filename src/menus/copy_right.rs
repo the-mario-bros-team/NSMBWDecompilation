@@ -111,7 +111,7 @@ pub unsafe fn da_copy_right_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the single virtual dispatch and the constant return are literal.
-pub unsafe fn fn_806521f0(actor: usize) -> u32 {
+pub unsafe fn call_member_3f0_slot_14_806521f0(actor: usize) -> u32 {
     vmethod0(actor + 0x3F0, 0x14);
     1
 }
@@ -270,7 +270,7 @@ pub unsafe fn load_copyright_brres_80652340(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the signed test are literal.
-pub unsafe fn fn_806525e0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_registered_object_when_flagged_806525e0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -307,7 +307,7 @@ pub unsafe fn fn_806525e0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the `fcmpo`/`cror` fold, the `8.0` (`0x807C8778`) constant, the two
 /// fields and the tail call are literal.
-pub unsafe fn check_copy_right_limit_80652310(this: usize) {
+pub unsafe fn delete_copy_right_above_limit_80652310(this: usize) {
     let copy_right = DaCopyRight::at(this);
     let world = platform::read_u32(0x8042_9E00) as usize;
     let world_fields = UirCopyRightWorld::at(world);
@@ -367,7 +367,7 @@ pub unsafe fn check_copy_right_limit_80652310(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80652700(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80652700(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -420,6 +420,6 @@ pub unsafe fn fn_80652700(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80652730(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80652730(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

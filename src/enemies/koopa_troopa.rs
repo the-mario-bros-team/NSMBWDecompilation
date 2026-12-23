@@ -1529,7 +1529,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_noko_destruct(this: usize, flags: i32) 
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80ad2720() -> u32 {
+pub unsafe fn get_en65_state_80ad2720() -> u32 {
     EN65_STATE_80353B24
 }
 
@@ -1548,7 +1548,7 @@ pub unsafe fn fn_80ad2720() -> u32 {
 ///
 /// # Confidence
 /// high - single constant return.
-pub unsafe fn fn_80ad2730() -> u32 {
+pub unsafe fn get_en65_state_80ad2730() -> u32 {
     EN65_STATE_80353AA4
 }
 

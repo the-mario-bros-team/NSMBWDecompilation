@@ -14,19 +14,19 @@ use crate::game::layouts::{DActor, DBaseActor, DaWakiKiller, SpawnerGlobal};
 const CUE_OFFSET: usize = 0x807C_E4D0;
 /// The float added to the camera-relative height for the cue (da_waki_killer_execute_state_move).
 const CUE_BASE: usize = 0x807C_E4F8;
-/// Four-entry float table of quad x offsets, indexed by the mode byte at +0x3EC (fn_80748b20).
+/// Four-entry float table of quad x offsets, indexed by the mode byte at +0x3EC (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const MODE_X_OFFSET_TABLE: usize = 0x807C_E4C0;
-/// The float 8.0 added to the anchor height (z) and subtracted from the x base in placement mode 2 and up (fn_80748b20).
+/// The float 8.0 added to the anchor height (z) and subtracted from the x base in placement mode 2 and up (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const EIGHT: usize = 0x807C_E4D8;
-/// The float 1500.0 used as the y of every score-popup quad (fn_80748b20).
+/// The float 1500.0 used as the y of every score-popup quad (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const QUAD_Y: usize = 0x807C_E4D4;
-/// The float 32.0 that the mode-0 x offset starts from (fn_80748b20).
+/// The float 32.0 that the mode-0 x offset starts from (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const OFFSET_32: usize = 0x807C_E4DC;
-/// The float 16.0 that the sub-index multiplies into the copy span (fn_80748b20).
+/// The float 16.0 that the sub-index multiplies into the copy span (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const SPAN_UNIT: usize = 0x807C_E4E0;
-/// The float 0.5 that scales the span in the odd modes (fn_80748b20).
+/// The float 0.5 that scales the span in the odd modes (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const HALF: usize = 0x807C_E4E4;
-/// The float 14.0 added to the span to form the step between copies (fn_80748b20).
+/// The float 14.0 added to the span to form the step between copies (bullet_bill_spawner_construct_actor_127_series_80748b20).
 const STEP_BASE: usize = 0x807C_E4E8;
 
 /// Runs the proximity cue of the character-matched spawner.
@@ -66,7 +66,7 @@ pub unsafe fn da_waki_killer_execute_state_move(actor: usize) {
     let mut inside = false;
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_8A50u32), || fn_80748a50(actor, player)) != 0 {
+        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_8A50u32), || bullet_bill_spawner_player_in_view_rect_80748a50(actor, player)) != 0 {
             inside = true;
             break;
         }
@@ -290,7 +290,7 @@ pub unsafe fn s_f_state_id_da_waki_killer_finalize_state(interface: usize, objec
 ///
 /// # Confidence
 /// high - the four-slot scan and the single conditional call are literal.
-pub unsafe fn fn_807489c0(actor: usize) {
+pub unsafe fn bullet_bill_spawner_delete_if_no_player_matches_byte_349_807489c0(actor: usize) {
     let act = DActor::at(actor);
     let character = act.unk_349() as i8;
     let mut present = false;
@@ -333,7 +333,7 @@ pub unsafe fn fn_807489c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the view index, the four comparisons and both results are literal.
-pub unsafe fn fn_80748a50(actor: usize, player: usize) -> u32 {
+pub unsafe fn bullet_bill_spawner_player_in_view_rect_80748a50(actor: usize, player: usize) -> u32 {
     let player_body = DBaseActor::at(player);
     let spawner = DaWakiKiller::at(actor);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
@@ -382,7 +382,7 @@ pub unsafe fn fn_80748a50(actor: usize, player: usize) -> u32 {
 /// # Confidence
 /// medium - offsets are exact but the three-float layout of the global prop and
 /// of the `0x80064740` actor is not visible in this REL.
-pub unsafe fn fn_80748b20(this: usize) {
+pub unsafe fn bullet_bill_spawner_construct_actor_127_series_80748b20(this: usize) {
     let spawner = DaWakiKiller::at(this);
     // unknown: the global prop at 0x80429E00 exposes +0x38/+0x3C/+0x40, and the
     // actor returned by 0x80064740 exposes +0xB0/+0xD4; which lane is the anchor

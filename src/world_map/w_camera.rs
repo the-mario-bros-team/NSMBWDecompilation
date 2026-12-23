@@ -46,7 +46,7 @@ const TBL_8082152C: usize = 0x8082_152C;
 /// # Side effects
 /// Calls `0x800F5FD0`, `0x802D0CC0` twice, `0x802BF3D0`, `0x802BFF30`,
 /// `0x802DC9A0` and writes `0x8042A284`, the global player pointer that
-/// [`check_projectile_overlaps_player_80768680`] and [`check_projectile_can_arm_80768590`] later read as
+/// [`check_any_cannon_in_view_80768680`] and [`check_cannon_can_fire_80768590`] later read as
 /// `0x8042A284 + 0x4F8`.
 ///
 /// # Safety
@@ -217,7 +217,7 @@ pub unsafe fn d_w_camera_dtor(this: usize, flag: i32) -> usize {
 /// medium - all 145 words decode and both `main.dol` tables plus all six floats
 /// are read; medium because `0x807BEAF0`, `0x807C1220`/`0x807C1380` and
 /// `0x80258BD0` stay address-only.
-pub unsafe fn create_ribbon_screen_807be750(screen: usize) -> u32 {
+pub unsafe fn create_world_map_camera_807be750(screen: usize) -> u32 {
     let camera = DWCamera::at(screen);
     let fbase = FBase::at(screen);
     let params = fbase.params();
@@ -227,7 +227,7 @@ pub unsafe fn create_ribbon_screen_807be750(screen: usize) -> u32 {
     // observed: `0x807BEAF0` is the ten-way state dispatch; it takes `screen`
     // in `r3` even though Ghidra types the call as `void f(void)`.
     abi_call1!(crate::platform::rel(0x807B_EAF0), screen);
-    crate::platform::in_frame(crate::platform::rel(0x807B_EF60u32), || rebuild_ribbon_screen_807bef60(screen));
+    crate::platform::in_frame(crate::platform::rel(0x807B_EF60u32), || rebuild_world_map_camera_807bef60(screen));
     abi_call3!(
         0x8010_2660,
         platform::read_u32(0x8042_A234),
@@ -341,7 +341,7 @@ pub unsafe fn create_ribbon_screen_807be750(screen: usize) -> u32 {
 /// four `lfs` operands are `0x80821548 = 16.0`, `[0x8043A0F4]` (main.dol
 /// global), `0x807D0AC8 = 1.0` and `0x807D0ADC = 20000.0`. The frame is
 /// `0x50` bytes: pair at `r1+0x8`, 60-byte scratch at `r1+0x10`.
-pub unsafe fn format_camera_records_807bea40(this: usize) -> u32 {
+pub unsafe fn setup_camera_view_matrices_807bea40(this: usize) -> u32 {
     let camera = DWCamera::at(this);
     // observed: `r1+0x8` / `r1+0xC` are the two record words and `r1+0x10` is the
     // 60-byte render buffer that `0x802540B0` fills; all three are contiguous.
@@ -376,8 +376,8 @@ pub unsafe fn format_camera_records_807bea40(this: usize) -> u32 {
 /// swapped relative to their source order - the jump table at `0x8082187C`
 /// maps `3` to `0x807BFB20` and `4` to `0x807BF930`; state `9` runs the state-0
 /// body and then feeds weight `1.0` to the trail). Every path falls through to
-/// [`ramp_aim_speed_and_derive_offsets_807c1220`], then the `+0x6C0` latch is armed once and the
-/// [`check_aim_speed_is_zero_807c1380`] speed test chooses the `1.0` or `0.3` trail weight.
+/// [`update_camera_shake_807c1220`], then the `+0x6C0` latch is armed once and the
+/// [`check_camera_shake_is_zero_807c1380`] speed test chooses the `1.0` or `0.3` trail weight.
 ///
 /// # Original
 /// - Ghidra: `FUN_807beaf0` at `0x807B_EAF0` (280 bytes)
@@ -395,8 +395,8 @@ pub unsafe fn format_camera_records_807bea40(this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs one state body, [`ramp_aim_speed_and_derive_offsets_807c1220`], and up to three
-/// [`update_two_point_trail_807bec10`] trail updates; writes the `+0x6C0` latch.
+/// Runs one state body, [`update_camera_shake_807c1220`], and up to three
+/// [`smooth_camera_points_with_sound_807bec10`] trail updates; writes the `+0x6C0` latch.
 ///
 /// # Safety
 /// `this` must be a live object of the `0x807BF...` family and the selected
@@ -405,10 +405,10 @@ pub unsafe fn format_camera_records_807bea40(this: usize) -> u32 {
 /// # Confidence
 /// high - the switch bound, the jump-table targets, the latch write and the
 /// three trail weights are literal; `0x80821870`/`0x80821874` read `1.0`.
-pub unsafe fn dispatch_ride_state_body_807beaf0(this: usize) {
+pub unsafe fn dispatch_camera_mode_807beaf0(this: usize) {
     let camera = DWCamera::at(this);
     match camera.unk_604() {
-        0 => crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || resample_ride_pose_807bf6b0(this)),
+        0 => crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || update_camera_target_from_player_807bf6b0(this)),
         1 => {
             abi_call1!(crate::platform::rel(0x807B_F760), this);
         }
@@ -418,35 +418,35 @@ pub unsafe fn dispatch_ride_state_body_807beaf0(this: usize) {
         // observed: jump table 0x80821888 -> 0x807BEB54 -> 0x807BFB20.
         3 => crate::platform::in_frame(crate::platform::rel(0x807B_FB20u32), || integrate_position_triples_807bfb20(this)),
         // observed: jump table 0x8082188C -> 0x807BEB4C -> 0x807BF930.
-        4 => crate::platform::in_frame(crate::platform::rel(0x807B_F930u32), || advance_ride_interpolation_807bf930(this)),
+        4 => crate::platform::in_frame(crate::platform::rel(0x807B_F930u32), || ease_camera_to_target_807bf930(this)),
         5 => crate::platform::in_frame(crate::platform::rel(0x807B_FBE0u32), || run_lazy_init_then_frame_807bfbe0(this)),
         6 => {
-            crate::platform::in_frame(crate::platform::rel(0x807B_FC20u32), || ease_camera_ride_807bfc20(this));
+            crate::platform::in_frame(crate::platform::rel(0x807B_FC20u32), || ease_camera_to_actor_807bfc20(this));
         }
-        7 => crate::platform::in_frame(crate::platform::rel(0x807B_FD00u32), || arm_camera_ride_807bfd00(this)),
-        8 => crate::platform::in_frame(crate::platform::rel(0x807B_FE20u32), || advance_camera_ride_animation_807bfe20(this)),
+        7 => crate::platform::in_frame(crate::platform::rel(0x807B_FD00u32), || ease_camera_to_anchor_then_reset_807bfd00(this)),
+        8 => crate::platform::in_frame(crate::platform::rel(0x807B_FE20u32), || ease_camera_back_to_player_807bfe20(this)),
         9 => {
-            crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || resample_ride_pose_807bf6b0(this));
+            crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || update_camera_target_from_player_807bf6b0(this));
             // observed: 0x80821870 holds 1.0.
-            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || update_two_point_trail_807bec10(this, crate::platform::rel(0x8082_1870u32) as *const f32));
+            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || smooth_camera_points_with_sound_807bec10(this, crate::platform::rel(0x8082_1870u32) as *const f32));
         }
         _ => {}
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x807C_1220u32), || ramp_aim_speed_and_derive_offsets_807c1220(this));
+    crate::platform::in_frame(crate::platform::rel(0x807C_1220u32), || update_camera_shake_807c1220(this));
 
     if camera.unk_6c0() == 0 {
         // observed: 0x80821874 holds 1.0.
-        crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || update_two_point_trail_807bec10(this, crate::platform::rel(0x8082_1874u32) as *const f32));
+        crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || smooth_camera_points_with_sound_807bec10(this, crate::platform::rel(0x8082_1874u32) as *const f32));
         camera.set_unk_6c0(1);
     }
     if camera.unk_6c0() != 0 {
-        if check_aim_speed_is_zero_807c1380(this) == 0 {
+        if check_camera_shake_is_zero_807c1380(this) == 0 {
             // observed: 0x80821878 holds 1.0.
-            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || update_two_point_trail_807bec10(this, crate::platform::rel(0x8082_1878u32) as *const f32));
+            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || smooth_camera_points_with_sound_807bec10(this, crate::platform::rel(0x8082_1878u32) as *const f32));
         } else {
             // observed: 0x80821558 holds 0.3.
-            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || update_two_point_trail_807bec10(this, crate::platform::rel(0x8082_1558u32) as *const f32));
+            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || smooth_camera_points_with_sound_807bec10(this, crate::platform::rel(0x8082_1558u32) as *const f32));
         }
     }
 }
@@ -485,7 +485,7 @@ pub unsafe fn dispatch_ride_state_body_807beaf0(this: usize) {
 /// literal; `0x802BE470` is inferred to be the square-root wrapper (its export
 /// is `(double)(float)thunk_FUN_802e8620()`, and the only value in `f1` is
 /// `0x801C1650`'s squared distance), which makes the `0.1` test a distance test.
-pub unsafe fn update_two_point_trail_807bec10(this: usize, weight: *const f32) {
+pub unsafe fn smooth_camera_points_with_sound_807bec10(this: usize, weight: *const f32) {
     let camera = DWCamera::at(this);
     let t = platform::read_f32(weight as usize);
     let u = platform::read_f32(crate::platform::rel(0x807D_0AC8)) - t; // 1.0 - t
@@ -611,7 +611,7 @@ pub unsafe fn update_two_point_trail_807bec10(this: usize, weight: *const f32) {
 /// listed four layout owners and left their pane roles open; this body
 /// transcribes the calls without assigning a role to `0x802D1210`'s argument
 /// tail, which is why the row is `medium` rather than `high`.
-pub unsafe fn rebuild_ribbon_screen_807bef60(this: usize) {
+pub unsafe fn rebuild_world_map_camera_807bef60(this: usize) {
     let camera = DWCamera::at(this);
     // observed: +0x4C8..+0x4E8 -> +0x1E8..+0x208, rotated by three floats.
     for index in 0..9usize {
@@ -863,8 +863,8 @@ pub unsafe fn rebuild_aim_position_triples_807bf5a0(this: usize) {
 /// # Confidence
 /// high - the two-state gate, both sample calls (`&local, context` in `r3`/`r4`)
 /// and the six word stores are literal; the shared tail is unconditional on the
-/// `beq` at `0x807BF6E0`, exactly as `advance_camera_ride_animation_807bfe20` models it.
-pub unsafe fn resample_ride_pose_807bf6b0(this: usize) {
+/// `beq` at `0x807BF6E0`, exactly as `ease_camera_back_to_player_807bfe20` models it.
+pub unsafe fn update_camera_target_from_player_807bf6b0(this: usize) {
     let camera = DWCamera::at(this);
     let context = platform::read_u32(0x8042_A1A0);
     let state = camera.unk_608();
@@ -928,7 +928,7 @@ pub unsafe fn resample_ride_pose_807bf6b0(this: usize) {
 /// # Confidence
 /// high - the state gate, the three tuning constants, the offset add and the
 /// direct-copy arm are literal; the `0x80160AE0` destination/source order
-/// matches the already-translated [`arm_camera_ride_807bfd00`].
+/// matches the already-translated [`ease_camera_to_anchor_then_reset_807bfd00`].
 pub unsafe fn follow_tracked_actor_807bf760(this: usize) {
     let camera = DWCamera::at(this);
     let state = camera.unk_608();
@@ -1012,7 +1012,7 @@ pub unsafe fn follow_tracked_actor_807bf760(this: usize) {
 /// # Confidence
 /// high - the state gate, both constant sources, the `FLT_EPSILON` fold and the
 /// two clears are literal; the source pointer is the still-live `r4`.
-pub unsafe fn measure_pending_ride_target_807bf860(this: usize) {
+pub unsafe fn chase_pending_camera_target_807bf860(this: usize) {
     let camera = DWCamera::at(this);
     let state = camera.unk_608();
     if state == 0 {
@@ -1095,8 +1095,8 @@ pub unsafe fn measure_pending_ride_target_807bf860(this: usize) {
 /// swaps the two `0x8015F140` argument tuples (`0x807BF9A4` and `0x807BFA78`)
 /// and drops the `f2` operand of `0x80070BA0`-style calls, so the words were
 /// used. The `0x807BE3D0` second argument (`0.2` at `0x807D0B20`) is loaded
-/// but never read, as in the translated sibling [`advance_camera_ride_animation_807bfe20`].
-pub unsafe fn advance_ride_interpolation_807bf930(this: usize) {
+/// but never read, as in the translated sibling [`ease_camera_back_to_player_807bfe20`].
+pub unsafe fn ease_camera_to_target_807bf930(this: usize) {
     let camera = DWCamera::at(this);
     let state = camera.unk_608();
     if state == 0 {
@@ -1295,7 +1295,7 @@ pub unsafe fn run_lazy_init_then_frame_807bfbe0(this: usize) {
 /// high - the state gate, the epsilon branch, both tuning pairs, the `0.05`
 /// rate and the release test are literal; the dropped fifth argument is
 /// recovered from the live `r4`.
-pub unsafe fn ease_camera_ride_807bfc20(this: usize) {
+pub unsafe fn ease_camera_to_actor_807bfc20(this: usize) {
     let camera = DWCamera::at(this);
     let state = camera.unk_608();
     if state == 0 {
@@ -1371,7 +1371,7 @@ pub unsafe fn ease_camera_ride_807bfc20(this: usize) {
 /// # Confidence
 /// high - the two-state gate, both argument tuples, the `FLT_EPSILON` compare
 /// and the six clears are literal.
-pub unsafe fn arm_camera_ride_807bfd00(this: usize) {
+pub unsafe fn ease_camera_to_anchor_then_reset_807bfd00(this: usize) {
     let camera = DWCamera::at(this);
     let state = camera.unk_608();
     if state == 0 {
@@ -1456,7 +1456,7 @@ pub unsafe fn arm_camera_ride_807bfd00(this: usize) {
 /// (`abs(this[+0x60C] - 1.0) <= 1.1920929e-7`) are literal. `0x807BE3D0` takes a
 /// single `f64`; the caller's dead `0.2` (`f2` at `0x807BFEAC`) is not read by
 /// the callee and is dropped here.
-pub unsafe fn advance_camera_ride_animation_807bfe20(this: usize) {
+pub unsafe fn ease_camera_back_to_player_807bfe20(this: usize) {
     let camera = DWCamera::at(this);
     let context = platform::read_u32(0x8042_A1A0);
     let state = camera.unk_608();
@@ -1745,7 +1745,7 @@ pub unsafe fn grow_aim_window_from_point_807c0330(this: usize, point: usize) {
 ///
 /// The state word is `+0x6A0`. State `0` seeds the three floats at
 /// `+0x6B0..+0x6B8` from `0x80377DC8..0x80377DD0` and arms the object through
-/// [`reseed_aim_probe_state_807c0d30`]. State `1` waits for `0x807C0EB0(this)`, state `2` waits
+/// [`start_map_view_mode_807c0d30`]. State `1` waits for `0x807C0EB0(this)`, state `2` waits
 /// until the five bytes `+0x511..+0x515` of the singleton at `0x80834470` are
 /// all clear (publishing `0xF` to its `+0x4FC` byte every frame), state `3`
 /// clears `+0x604` and waits for `0x807C0600(this)`, then runs `0x807C0FD0(this)`.
@@ -1769,7 +1769,7 @@ pub unsafe fn grow_aim_window_from_point_807c0330(this: usize, point: usize) {
 ///
 /// # Side effects
 /// Writes the state and aim words, the manager byte `+0x4FC`, and calls
-/// [`reseed_aim_probe_state_807c0d30`], `0x807C0EB0`, [`apply_stick_to_aim_pair_807c0600`], `0x807C0FD0`,
+/// [`start_map_view_mode_807c0d30`], `0x807C0EB0`, [`apply_stick_to_aim_pair_807c0600`], `0x807C0FD0`,
 /// `0x807C10A0`, `0x801C14C0`, `0x807C07A0`, [`open_guide_state_zero_latch_807c3a10`] and
 /// [`open_guide_second_half_807c3a90`].
 ///
@@ -1783,7 +1783,7 @@ pub unsafe fn grow_aim_window_from_point_807c0330(this: usize, point: usize) {
 /// offset, constant and call target was read from the raw words. `0x807C0AC4`
 /// is `2.0`, `0x807D0A6C` is `0.0`, and the flag byte `0x808215E4` is read at
 /// runtime.
-pub unsafe fn run_aim_state_machine_frame_807c0400(this: usize) -> u32 {
+pub unsafe fn run_map_view_state_machine_807c0400(this: usize) -> u32 {
     let camera = DWCamera::at(this);
     let state = camera.unk_6a0();
     match state {
@@ -1792,7 +1792,7 @@ pub unsafe fn run_aim_state_machine_frame_807c0400(this: usize) -> u32 {
             camera.set_unk_6b0(platform::read_f32(0x8037_7DC8));
             camera.set_unk_6b4(platform::read_f32(0x8037_7DCC));
             camera.set_unk_6b8(platform::read_f32(0x8037_7DD0));
-            crate::platform::in_frame(crate::platform::rel(0x807C_0D30u32), || reseed_aim_probe_state_807c0d30(this));
+            crate::platform::in_frame(crate::platform::rel(0x807C_0D30u32), || start_map_view_mode_807c0d30(this));
             camera.set_unk_6a0(1);
             0
         }
@@ -2261,7 +2261,7 @@ pub unsafe fn check_course_special_state_807c0b20(unused: u32, id: u32) -> u32 {
 /// `m1 = (+0x4C0 - +0x4B4) / (+0x4C4 - +0x4B8)` along the travel axis and
 /// `m2 = (+0x668 - +0x65C) / (+0x66C - +0x660)` along the aim axis, with
 /// intercept `c1 = +0x4C0 - m1 * +0x4C4`. The aim frame is sampled twice
-/// through [`interpolate_aim_from_frame_807c1190`] (frame `0`), the previous x is copied to `+0x710`,
+/// through [`interpolate_view_height_from_depth_807c1190`] (frame `0`), the previous x is copied to `+0x710`,
 /// and the crossing `z` is stored in `+0x718` with `c1 + m1 * z` in `+0x714`.
 /// The return value is `z - +0x4B8`, or `0.0` when `+0x66C == +0x660`.
 ///
@@ -2283,7 +2283,7 @@ pub unsafe fn check_course_special_state_807c0b20(unused: u32, id: u32) -> u32 {
 /// `z - +0x4B8` in `f1`, or `0.0` when `+0x66C == +0x660`.
 ///
 /// # Side effects
-/// Two [`interpolate_aim_from_frame_807c1190`] samples and three stores.
+/// Two [`interpolate_view_height_from_depth_807c1190`] samples and three stores.
 ///
 /// # Safety
 /// `this` must expose the floats and `+0x66C != +0x660` must imply
@@ -2307,8 +2307,8 @@ pub unsafe fn solve_aim_line_crossing_807c0c10(this: usize) -> f32 {
     let m2 = (camera.unk_668() - camera.unk_65c()) / (top - bottom);
     let c1 = camera.unk_4c0() - m1 * camera.unk_4c4();
 
-    interpolate_aim_from_frame_807c1190(this, 0);
-    let lift = interpolate_aim_from_frame_807c1190(this, 0);
+    interpolate_view_height_from_depth_807c1190(this, 0);
+    let lift = interpolate_view_height_from_depth_807c1190(this, 0);
 
     camera.set_unk_710(camera.unk_4b0());
     let z =
@@ -2348,7 +2348,7 @@ pub unsafe fn solve_aim_line_crossing_807c0c10(this: usize) -> f32 {
 /// `0x807D_0B38` signs are literal; `0x807C0C10` returns in `f1` and is called
 /// through `call_f32_1`. The `fcmpo` at `0x807C0E44` is a plain `fcmpu`, so the
 /// factor is `+1.0` when the first `0x802BE470` result exceeds the second.
-pub unsafe fn reseed_aim_probe_state_807c0d30(this: usize) {
+pub unsafe fn start_map_view_mode_807c0d30(this: usize) {
     let camera = DWCamera::at(this);
     let zero = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call4!(
@@ -2406,7 +2406,7 @@ pub unsafe fn reseed_aim_probe_state_807c0d30(this: usize) {
 /// Runs `0x8015F140(+0x6F8, 0.4, 100.0, 0.5, &+0x6FC)`. When `+0x6FC` equals
 /// `+0x6F8` it first pokes the world object through `0x807C3B10` (only when
 /// `0x808215E4` is clear), then either completes the ride (byte `+0x700` set):
-/// snap `+0x6AC` to `+0x6B8`, `+0x6A8 = interpolate_aim_from_frame_807c1190(this, trunc(+0x6B8))`,
+/// snap `+0x6AC` to `+0x6B8`, `+0x6A8 = interpolate_view_height_from_depth_807c1190(this, trunc(+0x6B8))`,
 /// `+0x6FC = 0.0`, `+0x604 = 9` and `[0x80834470]+0x4FC = 0x0F`, returning `1`;
 /// or (byte clear) copy `+0x4B0` into `+0x710` through `0x801C1650`, add the
 /// `0x802BE470` length to `+0x6F8`, set `+0x700` and re-arm the world object.
@@ -2441,7 +2441,7 @@ pub unsafe fn reseed_aim_probe_state_807c0d30(this: usize) {
 /// # Confidence
 /// high - the tuple, the equality gate, the `fctiwz` truncation, the `9`/`0x0F`
 /// stores and the two `+0x700` branches are literal; `0x802BE470` is
-/// address-only (see [`update_two_point_trail_807bec10`]), the added value is its `f1` result.
+/// address-only (see [`smooth_camera_points_with_sound_807bec10`]), the added value is its `f1` result.
 pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
     let camera = DWCamera::at(this);
     call_f32x4_u32(
@@ -2462,7 +2462,7 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
             camera.set_unk_6ac(camera.unk_6b8());
             // observed: `fctiwz` rounds toward zero into the integer frame.
             let frame = camera.unk_6b8() as i32;
-            camera.set_unk_6a8(interpolate_aim_from_frame_807c1190(this, frame as u32));
+            camera.set_unk_6a8(interpolate_view_height_from_depth_807c1190(this, frame as u32));
             camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
             camera.set_unk_604((9) as i32);
             // observed: `li r0,15` stored into the display byte.
@@ -2508,7 +2508,7 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
 /// Pushes a zero vector to sound slot `0x6C` through `0x80105240`, writes
 /// `+0x6F8`, `+0x6FC`, `+0x700` and `+0x604`, stops the `+0x740` handle via
 /// `0x801055D0` and raises `+0x507`/`+0x50F` of the singleton with
-/// [`fn_807c3b30`].
+/// [`set_field_43f_807c3b30`].
 ///
 /// # Safety
 /// `this` must be the live manager and `0x80834470` must point at it.
@@ -2541,7 +2541,7 @@ pub unsafe fn reset_course_select_view_state_807c0fd0(this: usize) {
     camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C)));
     camera.set_unk_700(0);
     camera.set_unk_604((0) as i32);
-    fn_807c3b30(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize);
+    set_field_43f_807c3b30(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize);
 }
 
 /// Steps the aim parameter and reports when it has stopped changing.
@@ -2607,7 +2607,7 @@ pub unsafe fn step_aim_parameter_until_settled_807c10a0(this: usize) -> u32 {
 /// * `this` - player; frame position `+0x6AC`.
 ///
 /// # Returns
-/// The [`interpolate_aim_from_frame_807c1190`] interpolation for `trunc(this + 0x6AC)` in `f1`, or `0.0`
+/// The [`interpolate_view_height_from_depth_807c1190`] interpolation for `trunc(this + 0x6AC)` in `f1`, or `0.0`
 /// (`0x807D0A6C`) when the display mode is not `1`, `2` or `4`.
 ///
 /// # Side effects
@@ -2616,7 +2616,7 @@ pub unsafe fn step_aim_parameter_until_settled_807c10a0(this: usize) -> u32 {
 ///
 /// # Safety
 /// `[0x8042A1A0]` and its `+0x29C` display object must be live; `this` must
-/// expose the `0x65C..0x66C` floats used by [`interpolate_aim_from_frame_807c1190`].
+/// expose the `0x65C..0x66C` floats used by [`interpolate_view_height_from_depth_807c1190`].
 ///
 /// # Confidence
 /// high - the mode chain, the `blt`/`bng`/`bne` combination
@@ -2631,7 +2631,7 @@ pub unsafe fn recompute_aim_offset_from_mode_807c1130(this: usize) -> f32 {
     if (1..=2).contains(&kind) || kind == 4 {
         // observed: `fctiwz` - round toward zero into the 32-bit GPR.
         let frame = camera.unk_6ac() as i32;
-        return interpolate_aim_from_frame_807c1190(this, frame as u32);
+        return interpolate_view_height_from_depth_807c1190(this, frame as u32);
     }
     0.0 // observed: 0x807D0A6C
 }
@@ -2663,7 +2663,7 @@ pub unsafe fn recompute_aim_offset_from_mode_807c1130(this: usize) -> f32 {
 /// `fsubs`/`fdivs`/`fmuls`/`fadds` sequence in instruction order are literal.
 /// The export types the result `double`; the arithmetic is single precision and
 /// `f1` is the return register.
-pub unsafe fn interpolate_aim_from_frame_807c1190(this: usize, frame: u32) -> f32 {
+pub unsafe fn interpolate_view_height_from_depth_807c1190(this: usize, frame: u32) -> f32 {
     let camera = DWCamera::at(this);
     let start = camera.unk_660();
     let span = camera.unk_66c() - start;
@@ -2698,7 +2698,7 @@ pub unsafe fn interpolate_aim_from_frame_807c1190(this: usize, frame: u32) -> f3
 /// # Confidence
 /// high - the constant is exactly `1.0f32`; the dead `li r0,0` is
 /// overwritten by the `lfs` and is omitted.
-pub unsafe fn set_aim_speed_fields_to_one_807c1200(this: usize) {
+pub unsafe fn init_camera_shake_fields_807c1200(this: usize) {
     let camera = DWCamera::at(this);
     let bits = platform::read_u32(crate::platform::rel(0x807D_0AC8));
     camera.set_unk_720((bits) as i32);
@@ -2741,7 +2741,7 @@ pub unsafe fn set_aim_speed_fields_to_one_807c1200(this: usize) {
 /// high - the mode gates, the `10` halfword, the `1.0`/`8.0` clamps, the
 /// counter subtraction and the three multiplies are literal; the counter is
 /// compared with a signed `cmp` and the mode-1 arm is the fall-through case.
-pub unsafe fn ramp_aim_speed_and_derive_offsets_807c1220(this: usize) {
+pub unsafe fn update_camera_shake_807c1220(this: usize) {
     let camera = DWCamera::at(this);
     let mode = camera.unk_72c();
     if mode == 2 {
@@ -2794,14 +2794,14 @@ pub unsafe fn ramp_aim_speed_and_derive_offsets_807c1220(this: usize) {
 ///
 /// # Side effects
 /// Writes mode `1` to `+0x72C` and `+0x724 / 60.0` to `+0x728`, so the
-/// [`ramp_aim_speed_and_derive_offsets_807c1220`] mode-1 arm subtracts one sixtieth of the current speed per
+/// [`update_camera_shake_807c1220`] mode-1 arm subtracts one sixtieth of the current speed per
 /// frame and returns to `0.0` after about 60 frames.
 ///
 /// # Confidence
 /// high - the `li r0,1` store to `+0x72C`, the `lfs 0x724` / `lfd`+`fsubs` 60.0
 /// conversion of the `lha` at `0x808215D8` (= `60`), the `fdivs` and the
 /// `stfs 0x728` are literal, as is the `0x807C1220` mode-1 consumer.
-pub unsafe fn fn_807c1330(this: usize) {
+pub unsafe fn set_field_72c_807c1330(this: usize) {
     let camera = DWCamera::at(this);
     camera.set_unk_72c((1) as i32);
     // observed: `lha 0x98(0x80821540)` = s16 60 at 0x808215D8.
@@ -2830,7 +2830,7 @@ pub unsafe fn fn_807c1330(this: usize) {
 /// # Confidence
 /// high - `fcmpu`, `mfcr` and the `rlwinm` bit extract implement equality
 /// against the zero constant at `0x807D0A6C`; the export agrees.
-pub unsafe fn check_aim_speed_is_zero_807c1380(this: usize) -> u32 {
+pub unsafe fn check_camera_shake_is_zero_807c1380(this: usize) -> u32 {
     let camera = DWCamera::at(this);
     if camera.unk_724() == 0.0 {
         1

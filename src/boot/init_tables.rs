@@ -2736,7 +2736,7 @@ pub unsafe fn copy_impulse_pair_800660a0() {
 ///
 /// # Confidence
 /// high - three data instructions, all literal.
-pub unsafe fn fn_80066360() {
+pub unsafe fn clear_word_80066360() {
     platform::write_u32(SDA1_BASE - 0x5948, 0);
     platform::write_u32(SDA1_BASE - 0x5944, 0);
 }
@@ -2812,7 +2812,7 @@ pub unsafe fn init_param_block_8006c020() {
 ///
 /// # Confidence
 /// high - three data instructions, all literal.
-pub unsafe fn fn_8006cf20() {
+pub unsafe fn clear_word_8006cf20() {
     platform::write_u32(SDA1_BASE - 0x58E0, 0);
     platform::write_u32(SDA1_BASE - 0x58DC, 0);
 }
@@ -2883,7 +2883,7 @@ pub unsafe fn fn_8006cf20() {
 // lane B/C sections.
 // ---------------------------------------------------------------------------
 
-/// `r13 - 0x58B8` - word initialised by [`fn_8007e170`].
+/// `r13 - 0x58B8` - word initialised by [`set_global_d230_sda_58b8_8007e170`].
 ///
 /// # Original
 /// `lis r0,0x1` / `stw r0,-0x58B8(r13)`; the low half is zero, so the stored
@@ -2903,13 +2903,13 @@ const D230_SDA_58B8: usize = SDA1_BASE - 0x58B8;
 /// high - the whole body is the standard lazy-init guard.
 const D230_SDA_5818: usize = SDA1_BASE - 0x5818;
 
-/// `r13 - 0x5808` - two-word BSS pair cleared by [`fn_8008deb0`].
+/// `r13 - 0x5808` - two-word BSS pair cleared by [`clear_global_d230_sda_5808_8008deb0`].
 ///
 /// # Confidence
 /// high - two zero stores.
 const D230_SDA_5808: usize = SDA1_BASE - 0x5808;
 
-/// `r13 - 0x5790` - two-word BSS pair cleared by [`fn_80092be0`].
+/// `r13 - 0x5790` - two-word BSS pair cleared by [`clear_global_d230_sda_5790_80092be0`].
 ///
 /// # Confidence
 /// high - two zero stores.
@@ -3253,7 +3253,7 @@ pub unsafe fn noop_80076bb0() {}
 ///
 /// # Confidence
 /// high - literal store with no control flow.
-pub unsafe fn fn_8007e170() {
+pub unsafe fn set_global_d230_sda_58b8_8007e170() {
     platform::write_u32(D230_SDA_58B8, 0x0001_0000);
 }
 
@@ -3404,7 +3404,7 @@ pub unsafe fn init_guarded_words_8008dc40() {
 ///
 /// # Confidence
 /// high - two zero stores, no control flow.
-pub unsafe fn fn_8008deb0() {
+pub unsafe fn clear_global_d230_sda_5808_8008deb0() {
     platform::write_u32(D230_SDA_5808, 0);
     platform::write_u32(D230_SDA_5808 + 4, 0);
 }
@@ -3499,7 +3499,7 @@ pub unsafe fn register_profile_8008f8c0() {
 ///
 /// # Confidence
 /// high - two zero stores, no control flow.
-pub unsafe fn fn_80092be0() {
+pub unsafe fn clear_global_d230_sda_5790_80092be0() {
     platform::write_u32(D230_SDA_5790, 0);
     platform::write_u32(D230_SDA_5790 + 4, 0);
 }
@@ -4280,7 +4280,7 @@ const FN_800CDAB0_C231: usize = 0x800C_DAB0;
 /// `0x80359C90`: registration node of [`construct_and_register_object_800cde70`].
 const NODE_80359C90_C231: usize = 0x8035_9C90;
 /// `r13 - 0x56B0` (`0x80429FD0`): two-word object cleared by
-/// [`fn_800d05f0`].
+/// [`clear_global_sda_56b0_c231_800d05f0`].
 const SDA_56B0_C231: usize = SDA1_BASE - 0x56B0;
 /// `0x80370D10`: four-element array constructed by [`register_object_array_800d08b0`].
 const ARRAY_80370D10_C231: usize = 0x8037_0D10;
@@ -4306,9 +4306,9 @@ const TABLE_803504E0_C231: usize = 0x8035_04E0;
 /// [`convert_u16_to_floats_800e2a50`].
 const SDA_5628_C231: usize = SDA1_BASE - 0x5628;
 /// `r13 - 0x6F38` (`0x80428748`): pair whose `+4` word is written by
-/// [`fn_800e37e0`].
+/// [`set_field_4_800e37e0`].
 const SDA_6F38_C231: usize = SDA1_BASE - 0x6F38;
-/// `r13 - 0x6A78` (`0x80428C08`): source word of [`fn_800e37e0`].
+/// `r13 - 0x6A78` (`0x80428C08`): source word of [`set_field_4_800e37e0`].
 const SDA_6A78_C231: usize = SDA1_BASE - 0x6A78;
 /// `0x80371AA0`: four-word record initialised by [`init_record_800e5330`].
 const RECORD_80371AA0_C231: usize = 0x8037_1AA0;
@@ -4510,7 +4510,7 @@ pub unsafe fn construct_and_register_object_800cde70() {
 ///
 /// # Confidence
 /// high - two zero stores, no control flow.
-pub unsafe fn fn_800d05f0() {
+pub unsafe fn clear_global_sda_56b0_c231_800d05f0() {
     platform::write_u32(SDA_56B0_C231, 0);
     platform::write_u32(SDA_56B0_C231 + 4, 0);
 }
@@ -4660,7 +4660,7 @@ pub unsafe fn convert_u16_to_floats_800e2a50() {
 ///
 /// # Confidence
 /// high - one load and one store, no control flow.
-pub unsafe fn fn_800e37e0() {
+pub unsafe fn set_field_4_800e37e0() {
     platform::write_u32(SDA_6F38_C231 + 4, platform::read_u32(SDA_6A78_C231));
 }
 
@@ -4730,7 +4730,7 @@ pub unsafe fn init_record_800e5330() {
 // ---------------------------------------------------------------------------
 
 /// `r13 - 0x55A8` (`0x8042A0D8`): two-word SDA1 pair cleared by
-/// [`fn_800e77a0`].
+/// [`clear_global_sda_55a8_e232_800e77a0`].
 const SDA_55A8_E232: usize = SDA1_BASE - 0x55A8;
 /// `0x8031C7F8`: descriptor record patched by [`copy_half_word_800fffc0`].
 const RECORD_8031C7F8_E232: usize = 0x8031_C7F8;
@@ -4888,7 +4888,7 @@ const SDA_5510_E232: usize = SDA1_BASE - 0x5510;
 ///
 /// # Confidence
 /// high - both stores and the base register are literal.
-pub unsafe fn fn_800e77a0() {
+pub unsafe fn clear_global_sda_55a8_e232_800e77a0() {
     platform::write_u32(SDA_55A8_E232, 0);
     platform::write_u32(SDA_55A8_E232 + 4, 0);
 }
@@ -5528,7 +5528,7 @@ const NODE_80374910_E233: usize = 0x8037_4910;
 /// `r13 - 0x5400` (`0x8042A280`): SDA word written by [`init_param_block_80106d60`].
 const SDA_5400_E233: usize = SDA1_BASE - 0x5400;
 
-/// `r13 - 0x53D8` (`0x8042A2A8`): SDA word set to `255` by [`fn_80108f00`].
+/// `r13 - 0x53D8` (`0x8042A2A8`): SDA word set to `255` by [`set_global_sda_53d8_e233_80108f00`].
 const SDA_53D8_E233: usize = SDA1_BASE - 0x53D8;
 
 /// `0x803749A0`: scene singleton whose first word is cleared by
@@ -6039,7 +6039,7 @@ pub unsafe fn init_param_block_80106d60() {
 ///
 /// # Confidence
 /// high - the immediate and the store are literal.
-pub unsafe fn fn_80108f00() {
+pub unsafe fn set_global_sda_53d8_e233_80108f00() {
     platform::write_u32(SDA_53D8_E233, 255);
 }
 
@@ -7804,9 +7804,9 @@ pub unsafe fn init_header_and_register_8015f940() {
     );
 }
 
-/// `r13 - 0x52F0` (`0x8042A390`): first word stored by [`fn_80161440`].
+/// `r13 - 0x52F0` (`0x8042A390`): first word stored by [`set_global_sda_52f0_b235_80161440`].
 const SDA_52F0_B235: usize = SDA1_BASE - 0x52F0;
-/// `r13 - 0x52EC` (`0x8042A394`): second word stored by [`fn_80161440`].
+/// `r13 - 0x52EC` (`0x8042A394`): second word stored by [`set_global_sda_52f0_b235_80161440`].
 const SDA_52EC_B235: usize = SDA1_BASE - 0x52EC;
 
 /// Publishes the pair `(100, 101)` into two adjacent SDA words.
@@ -7833,7 +7833,7 @@ const SDA_52EC_B235: usize = SDA1_BASE - 0x52EC;
 ///
 /// # Confidence
 /// high - the whole body is five literal instructions.
-pub unsafe fn fn_80161440() {
+pub unsafe fn set_global_sda_52f0_b235_80161440() {
     platform::write_u32(SDA_52F0_B235, 100);
     platform::write_u32(SDA_52EC_B235, 101);
 }
@@ -8189,7 +8189,7 @@ pub unsafe fn scatter_float_pair_80170bf0() {
 }
 
 /// `0x80377FD8`: word made to point at [`SELF_80378010_B235`] by
-/// [`fn_8017e4e0`].
+/// [`set_global_slot_80377fd8_b235_8017e4e0`].
 const SLOT_80377FD8_B235: usize = 0x8037_7FD8;
 /// `0x80378010`: shared target word.
 const SELF_80378010_B235: usize = 0x8037_8010;
@@ -8222,7 +8222,7 @@ const SLOT_80378020_B235: usize = 0x8037_8020;
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_8017e4e0() {
+pub unsafe fn set_global_slot_80377fd8_b235_8017e4e0() {
     platform::write_u32(SLOT_80377FD8_B235, SELF_80378010_B235 as u32);
 }
 
@@ -8249,7 +8249,7 @@ pub unsafe fn fn_8017e4e0() {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80184690() {
+pub unsafe fn clear_global_self_80378010_b235_80184690() {
     platform::write_u32(SELF_80378010_B235, 0);
 }
 
@@ -8277,7 +8277,7 @@ pub unsafe fn fn_80184690() {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80184be0() {
+pub unsafe fn set_global_slot_80378018_b235_80184be0() {
     platform::write_u32(SLOT_80378018_B235, SELF_80378010_B235 as u32);
 }
 
@@ -8305,7 +8305,7 @@ pub unsafe fn fn_80184be0() {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80186090() {
+pub unsafe fn set_global_slot_80378020_b235_80186090() {
     platform::write_u32(SLOT_80378020_B235, SELF_80378010_B235 as u32);
 }
 
@@ -8347,9 +8347,9 @@ pub unsafe fn fn_80186090() {
 // `0x8042AD00`/`0x8042AD30` pair.
 // ---------------------------------------------------------------------------
 
-/// `0x80378010`: static object installed by [`fn_80188590`].
+/// `0x80378010`: static object installed by [`set_global_ptr_80378028_c235_80188590`].
 const OBJ_80378010_C235: u32 = 0x8037_8010;
-/// `0x80378028`: the pointer written by [`fn_80188590`].
+/// `0x80378028`: the pointer written by [`set_global_ptr_80378028_c235_80188590`].
 const PTR_80378028_C235: usize = 0x8037_8028;
 
 /// Installs the static object pointer at `0x80378028`.
@@ -8377,7 +8377,7 @@ const PTR_80378028_C235: usize = 0x8037_8028;
 ///
 /// # Confidence
 /// high - the whole body is four literal instructions.
-pub unsafe fn fn_80188590() {
+pub unsafe fn set_global_ptr_80378028_c235_80188590() {
     platform::write_u32(PTR_80378028_C235, OBJ_80378010_C235);
 }
 
@@ -8480,7 +8480,7 @@ const SDA_4A70_C235: usize = SDA1_BASE - 0x4A70;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_80229d30() {
+pub unsafe fn clear_global_sda_4a70_c235_80229d30() {
     platform::write_u32(SDA_4A70_C235, 0);
 }
 
@@ -8510,7 +8510,7 @@ const SDA_4A68_C235: usize = SDA1_BASE - 0x4A68;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_80229ec0() {
+pub unsafe fn set_global_sda_4a68_c235_80229ec0() {
     platform::write_u32(SDA_4A68_C235, SDA_4A70_C235 as u32);
 }
 
@@ -8540,7 +8540,7 @@ const SDA_4A60_C235: usize = SDA1_BASE - 0x4A60;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_8022a580() {
+pub unsafe fn set_global_sda_4a60_c235_8022a580() {
     platform::write_u32(SDA_4A60_C235, SDA_4A68_C235 as u32);
 }
 
@@ -8570,7 +8570,7 @@ const SDA_4A58_C235: usize = SDA1_BASE - 0x4A58;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_8022a9b0() {
+pub unsafe fn set_global_sda_4a58_c235_8022a9b0() {
     platform::write_u32(SDA_4A58_C235, SDA_4A60_C235 as u32);
 }
 
@@ -8600,7 +8600,7 @@ const SDA_4A40_C235: usize = SDA1_BASE - 0x4A40;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_8022b220() {
+pub unsafe fn set_global_sda_4a40_c235_8022b220() {
     platform::write_u32(SDA_4A40_C235, SDA_4A68_C235 as u32);
 }
 
@@ -8989,7 +8989,7 @@ const SDA_4980_C235: usize = SDA1_BASE - 0x4980;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802677f0() {
+pub unsafe fn clear_global_sda_4980_c235_802677f0() {
     platform::write_u32(SDA_4980_C235, 0);
 }
 
@@ -9019,11 +9019,11 @@ const SDA_4950_C235: usize = SDA1_BASE - 0x4950;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_80272c30() {
+pub unsafe fn set_global_sda_4950_c235_80272c30() {
     platform::write_u32(SDA_4950_C235, SDA_4980_C235 as u32);
 }
 
-/// `0x803FCC88`: object initialised by the tail call of [`fn_802753b0`].
+/// `0x803FCC88`: object initialised by the tail call of [`forward_to_80274cb0_c235_802753b0`].
 const OBJ_803FCC88_C235: u32 = 0x803F_CC88;
 /// `0x80274CB0`: inline constructor reached by the tail call.
 const FN_80274CB0_C235: usize = 0x8027_4CB0;
@@ -9055,7 +9055,7 @@ const FN_80274CB0_C235: usize = 0x8027_4CB0;
 ///
 /// # Confidence
 /// high - the body is a constant load and a tail call.
-pub unsafe fn fn_802753b0() {
+pub unsafe fn forward_to_80274cb0_c235_802753b0() {
     platform::call1(FN_80274CB0_C235, OBJ_803FCC88_C235);
 }
 
@@ -9181,7 +9181,7 @@ const SDA_4928_B236: usize = SDA1_BASE - 0x4928;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_8027fc40() {
+pub unsafe fn set_global_sda_4928_b236_8027fc40() {
     platform::write_u32(SDA_4928_B236, SDA_4980_B236 as u32);
 }
 
@@ -9211,7 +9211,7 @@ const SDA_4910_B236: usize = SDA1_BASE - 0x4910;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802841c0() {
+pub unsafe fn set_global_sda_4910_b236_802841c0() {
     platform::write_u32(SDA_4910_B236, SDA_4980_B236 as u32);
 }
 
@@ -9405,7 +9405,7 @@ const SDA_48C0_B236: usize = SDA1_BASE - 0x48C0;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802ac540() {
+pub unsafe fn clear_global_sda_48c0_b236_802ac540() {
     platform::write_u32(SDA_48C0_B236, 0);
 }
 
@@ -9435,7 +9435,7 @@ const SDA_48B0_B236: usize = SDA1_BASE - 0x48B0;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802ade90() {
+pub unsafe fn set_global_sda_48b0_b236_802ade90() {
     platform::write_u32(SDA_48B0_B236, SDA_48C0_B236 as u32);
 }
 
@@ -9465,7 +9465,7 @@ const SDA_48A8_B236: usize = SDA1_BASE - 0x48A8;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802af6e0() {
+pub unsafe fn set_global_sda_48a8_b236_802af6e0() {
     platform::write_u32(SDA_48A8_B236, SDA_48C0_B236 as u32);
 }
 
@@ -9495,7 +9495,7 @@ const SDA_48A0_B236: usize = SDA1_BASE - 0x48A0;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802b1c80() {
+pub unsafe fn set_global_sda_48a0_b236_802b1c80() {
     platform::write_u32(SDA_48A0_B236, SDA_48C0_B236 as u32);
 }
 
@@ -9525,7 +9525,7 @@ const SDA_4898_B236: usize = SDA1_BASE - 0x4898;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802b1d50() {
+pub unsafe fn set_global_sda_4898_b236_802b1d50() {
     platform::write_u32(SDA_4898_B236, SDA_48C0_B236 as u32);
 }
 
@@ -9779,7 +9779,7 @@ pub unsafe fn store_float_rows_802be740() {
     }
 }
 
-/// `r13 - 0x47E0` (`0x8042AEA0`): word set to `-1` by [`fn_802bf050`].
+/// `r13 - 0x47E0` (`0x8042AEA0`): word set to `-1` by [`set_global_sda_47e0_c236_802bf050`].
 const SDA_47E0_C236: usize = SDA1_BASE - 0x47E0;
 
 /// Stores `-1` in one SDA word.
@@ -9805,7 +9805,7 @@ const SDA_47E0_C236: usize = SDA1_BASE - 0x47E0;
 ///
 /// # Confidence
 /// high - the whole body is two instructions and a return.
-pub unsafe fn fn_802bf050() {
+pub unsafe fn set_global_sda_47e0_c236_802bf050() {
     platform::write_u32(SDA_47E0_C236, 0xFFFF_FFFF);
 }
 
@@ -9953,7 +9953,7 @@ pub unsafe fn store_float_fields_802d1ce0() {
     platform::write_f32(SDA_4760_C236 + 4, zero);
 }
 
-/// `0x802D0CC0`: constructor tail-called by [`fn_802d1d90`] (204 bytes).
+/// `0x802D0CC0`: constructor tail-called by [`forward_to_802d0cc0_c236_802d1d90`] (204 bytes).
 const FN_802D0CC0_C236: usize = 0x802D_0CC0;
 /// `0x80424798`: object passed to [`FN_802D0CC0_C236`].
 const OBJ_80424798_C236: usize = 0x8042_4798;
@@ -9986,7 +9986,7 @@ const OBJ_80424798_C236: usize = 0x8042_4798;
 ///
 /// # Confidence
 /// high - one address setup and one tail branch.
-pub unsafe fn fn_802d1d90() {
+pub unsafe fn forward_to_802d0cc0_c236_802d1d90() {
     platform::call1(FN_802D0CC0_C236, OBJ_80424798_C236 as u32);
 }
 
@@ -10096,7 +10096,7 @@ pub unsafe fn fill_float_records_802d5fb0() {
     }
 }
 
-/// `0x802D6C80`: constructor tail-called by [`fn_802d7000`].
+/// `0x802D6C80`: constructor tail-called by [`forward_to_802d6c80_c236_802d7000`].
 const FN_802D6C80_C236: usize = 0x802D_6C80;
 /// `0x80424CD8`: object passed to [`FN_802D6C80_C236`].
 const OBJ_80424CD8_C236: usize = 0x8042_4CD8;
@@ -10128,11 +10128,11 @@ const OBJ_80424CD8_C236: usize = 0x8042_4CD8;
 ///
 /// # Confidence
 /// high - one address setup and one tail branch.
-pub unsafe fn fn_802d7000() {
+pub unsafe fn forward_to_802d6c80_c236_802d7000() {
     platform::call1(FN_802D6C80_C236, OBJ_80424CD8_C236 as u32);
 }
 
-/// `0x80296750`: two-word clearing helper tail-called by [`fn_802d88c0`].
+/// `0x80296750`: two-word clearing helper tail-called by [`forward_to_80296750_c236_802d88c0`].
 const FN_80296750_C236: usize = 0x8029_6750;
 /// `r13 - 0x46B8` (`0x8042AFC8`): 8-byte SDA object cleared by the tail call.
 const OBJ_8042AFC8_C236: usize = SDA1_BASE - 0x46B8;
@@ -10163,6 +10163,6 @@ const OBJ_8042AFC8_C236: usize = SDA1_BASE - 0x46B8;
 ///
 /// # Confidence
 /// high - one address setup and one tail branch.
-pub unsafe fn fn_802d88c0() {
+pub unsafe fn forward_to_80296750_c236_802d88c0() {
     platform::call1(FN_80296750_C236, OBJ_8042AFC8_C236 as u32);
 }

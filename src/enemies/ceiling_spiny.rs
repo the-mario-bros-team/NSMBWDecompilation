@@ -139,7 +139,7 @@ pub unsafe fn da_en_sakasa_togezo_initialize_state_sakasa_walk(this: usize) {
 ///
 /// # Side effects
 /// Runs the base updates and the holder step, reads the `0x80064740` probe,
-/// may call [`fn_80af8cd0`], and dispatches `0x80B77CF0`.
+/// may call [`ceiling_spiny_enter_state_80353a64_from_target_80af8cd0`], and dispatches `0x80B77CF0`.
 ///
 /// # Safety
 /// The holder at `+0x7FC`, the `+0x1EC` controller and the probe layer must
@@ -206,7 +206,7 @@ pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_walk(this: usize) {
             switch_state(this, crate::platform::rel(STATE_SAKASA_TURN));
         }
     } else {
-        platform::in_frame(crate::platform::rel(0x80AF_8CD0u32), || fn_80af8cd0(this, probe));
+        platform::in_frame(crate::platform::rel(0x80AF_8CD0u32), || ceiling_spiny_enter_state_80353a64_from_target_80af8cd0(this, probe));
     }
 }
 
@@ -379,7 +379,7 @@ pub unsafe fn da_en_sakasa_togezo_c_class_init() -> usize {
 /// # Confidence
 /// medium - every value and call is literal; the roles of `+0x38D` and
 /// `+0x284` are inferred from their use as a colour/type transfer.
-pub unsafe fn fn_80af8cd0(this: usize, target: usize) {
+pub unsafe fn ceiling_spiny_enter_state_80353a64_from_target_80af8cd0(this: usize, target: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let saka = DaEnSakasaTogezo::at(this);
@@ -457,7 +457,7 @@ pub unsafe fn fn_80af8cd0(this: usize, target: usize) {
 /// # Confidence
 /// high - the phase test, every record value and the `0x3C` lifetime are
 /// literal.
-pub unsafe fn fn_80af9170(this: usize) -> u32 {
+pub unsafe fn ceiling_spiny_create_ice_record_or_actor_80af9170(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let saka = DaEnSakasaTogezo::at(this);
     // observed: `cmpwi r0,3` (signed); r3 is still `this` at the `bl`, and
@@ -517,7 +517,7 @@ pub unsafe fn fn_80af9170(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the calls and the return are literal.
-pub unsafe fn fn_80af9b40(this: u32, count: u32) -> u32 {
+pub unsafe fn ceiling_spiny_release_state_descriptor_80af9b40(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
@@ -550,7 +550,7 @@ pub unsafe fn fn_80af9b40(this: u32, count: u32) -> u32 {
 /// `this` must be a live state object when non-zero.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80af9b40`]; the 4-byte size difference is
+/// high - byte-identical to [`ceiling_spiny_release_state_descriptor_80af9b40`]; the 4-byte size difference is
 /// alignment padding only.
 pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_destruct(this: u32, count: u32) -> u32 {
     if this != 0 {
@@ -570,7 +570,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_destruct(this: u32, count
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// `0x80353A64`, the state word [`fn_80af8cd0`] dispatches.
+/// `0x80353A64`, the state word [`ceiling_spiny_enter_state_80353a64_from_target_80af8cd0`] dispatches.
 ///
 /// # Side effects
 /// None.
@@ -580,7 +580,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_destruct(this: u32, count
 ///
 /// # Confidence
 /// high - the return value is literal.
-pub unsafe fn fn_80af9c00() -> u32 {
+pub unsafe fn get_word_80af9c00() -> u32 {
     WORD_80353A64 as u32
 }
 

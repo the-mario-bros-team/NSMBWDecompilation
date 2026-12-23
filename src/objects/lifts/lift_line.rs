@@ -179,7 +179,7 @@ pub unsafe fn execute_state_move_806cca70(this: usize) {
 
 /// Destroys a game::bases object and optionally frees it.
 ///
-/// Byte-for-byte the same body as [`destroy_lift_huriko_806cbaf0`]: `0x8015F800(actor, 0)` under
+/// Byte-for-byte the same body as [`destroy_state_id_806cbaf0`]: `0x8015F800(actor, 0)` under
 /// the non-null guard, then `0x802B9280(actor)` while `free > 0`, returning the
 /// pointer.
 ///
@@ -205,7 +205,7 @@ pub unsafe fn execute_state_move_806cca70(this: usize) {
 /// # Confidence
 /// high - the raw words are identical to `0x806CBAF0` apart from the branch
 /// displacements.
-pub unsafe fn destroy_lift_line_806cced0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_806cced0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -239,7 +239,7 @@ pub unsafe fn destroy_lift_line_806cced0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ccff0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806ccff0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -267,7 +267,7 @@ pub unsafe fn fn_806ccff0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806cd020(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806cd020(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -447,7 +447,7 @@ pub unsafe fn emit_lift_line_effect_806cc620(this: usize, position: *const f32) 
 /// `min <= h < max` (`0x806CC7B4`..`0x806CC7E8`); `0x807CB32C = 6500.0`,
 /// `0x807CB330 = 56.0`, `0x807CB334 = 112.0`, and the second stamp restores
 /// `x - 56.0 + 112.0`.
-pub unsafe fn stamp_lift_line_hit_panel_806cc6f0(this: usize) {
+pub unsafe fn splash_on_lift_line_water_cross_806cc6f0(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -525,7 +525,7 @@ pub unsafe fn stamp_lift_line_hit_panel_806cc6f0(this: usize) {
 /// into `0x807CB2F8` (the `rlwinm` pair at `0x806CC55C`/`0x806CC568` was
 /// re-derived), and the arc keys are `span * 0.5 - 8.0` and `8.0 - span * 0.5`
 /// with the second component `0.0`.
-pub unsafe fn drive_lift_line_arc_animation_806cc530(this: usize) {
+pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
     let selector = FBase::at(this).params();
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 

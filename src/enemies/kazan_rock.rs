@@ -2,7 +2,7 @@
 //! Two states, Fall and BigFall, registered by fn_806b23f0; each has its own execute step (da_kazan_rock_execute_state_fall, da_kazan_rock_execute_state_big_fall) that rotates the rock, searches once for a landing point and sends it to the landing virtual.
 //! da_kazan_rock_execute is the per-frame execute shared by both: interface and clip refresh, transform, landing dust, grounded latch, landing sound, drop check.
 //! Constructor da_kazan_rock_c_class_init; model and clip setup fn_806b1730; destructor da_kazan_rock_destruct.
-//! Collision callback fn_806b1da0 and target flag fn_806b1eb0; ground tests fn_806b1ab0 and fn_806b1ae0.
+//! Collision callback fn_806b1da0 and target flag fn_806b1eb0; ground tests is_field_3c_0_set_806b1ab0 and fn_806b1ae0.
 //! Start at da_kazan_rock_execute (per-frame step) and fn_806b1b10 (activation).
 
 #![allow(unused_imports)]
@@ -397,7 +397,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
     }
 
     if rock.unk_468() == 0 {
-        let landed = fn_806b1ab0(actor);
+        let landed = is_field_3c_0_set_806b1ab0(actor);
         rock.set_unk_468(landed as u32);
         if landed {
             // observed: the C sizes this scratch block as 8 bytes; the callee
@@ -555,7 +555,7 @@ pub unsafe fn fn_806b1a60(actor: usize) {
 ///
 /// # Confidence
 /// high - the single comparison and both offsets are explicit.
-pub unsafe fn fn_806b1ab0(actor: usize) -> bool {
+pub unsafe fn is_field_3c_0_set_806b1ab0(actor: usize) -> bool {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     body.pos().y()

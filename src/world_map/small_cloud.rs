@@ -337,7 +337,7 @@ pub unsafe fn da_wm_small_cloud_calc_model(this: usize) {
 /// the low-byte mask `rlwinm 0,24,31` and the inverted `beq` target are literal.
 /// `0x8077A000` is called with only `this` because `r4`-`r6` still hold the
 /// leftovers of the preceding `bl`; Ghidra likewise prints one argument.
-pub unsafe fn rearm_effect_slot_80779ef0(this: usize) {
+pub unsafe fn reset_small_cloud_animation_80779ef0(this: usize) {
     let small_cloud = DaWmSmallCloud::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);

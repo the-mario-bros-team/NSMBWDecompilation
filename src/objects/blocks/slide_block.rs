@@ -230,7 +230,7 @@ pub unsafe fn initialize_state_throw_80739300(actor: usize) {
 /// # Side effects
 /// Runs `0x8006CD90`, the `0x8006CDE0`/`0x8006CD40` pair, then queues sound
 /// `0x26F` while `+0x460` is still `0` and sound `0x26D` with the actor's
-/// owner word every frame the gate is set. Ends by dispatching [`fn_80738780`] when
+/// owner word every frame the gate is set. Ends by dispatching [`call_member_394_slot_18_80738780`] when
 /// `0x8006FA40` reports the motion finished.
 ///
 /// # Safety
@@ -263,7 +263,7 @@ pub unsafe fn execute_state_throw_807394b0(actor: usize) {
     }
 
     if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
-        fn_80738780(actor);
+        call_member_394_slot_18_80738780(actor);
     }
 }
 
@@ -592,13 +592,13 @@ pub unsafe fn execute_state_carry_807390d0(this: usize) {
         let hit = abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
         if hit != 0 {
-            fn_80738780(this);
+            call_member_394_slot_18_80738780(this);
             return;
         }
         let mut flag = crate::platform::GuestLocal::<u32>::new( 0u32);
         let found = scan_slide_occupants_80738d40(this, (flag.as_mut_ptr() as *mut u32) as usize);
         if found != 0 && *flag != 0 {
-            fn_80738780(this);
+            call_member_394_slot_18_80738780(this);
             return;
         }
     }
@@ -690,7 +690,7 @@ pub unsafe fn delete_slide_state_8073a170(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8073a290(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8073a290(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -718,7 +718,7 @@ pub unsafe fn fn_8073a290(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8073a2c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8073a2c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -844,7 +844,7 @@ pub unsafe fn load_ice_model_80737f30(actor: usize) {
 ///
 /// # Confidence
 /// high - the two virtual slots and the three calls are literal.
-pub unsafe fn teardown_slide_block_80738050(actor: usize) -> u32 {
+pub unsafe fn update_slide_block_80738050(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     vmethod0(actor + 0x434, 0x14);
     abi_call1!(0x8007_FDA0, actor + 0x4AC);
@@ -875,7 +875,7 @@ pub unsafe fn teardown_slide_block_80738050(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the slot is literal but Ghidra prints the call with no operands;
 /// the receiver is `// inferred:` from the PPC `r3` convention.
-pub unsafe fn fn_807380c0(actor: usize) -> u32 {
+pub unsafe fn call_member_3f0_slot_14_807380c0(actor: usize) -> u32 {
     vmethod0(actor + 0x3F0, 0x14);
     1
 }
@@ -1049,7 +1049,7 @@ pub unsafe fn rebuild_flat_slide_collision_80738690(actor: usize) {
 /// high - the slot and the name address are literal; Ghidra notes that the
 /// tail of the function was an unrecovered jump table, which the single call
 /// explains.
-pub unsafe fn fn_80738780(actor: usize) {
+pub unsafe fn call_member_394_slot_18_80738780(actor: usize) {
     vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1028));
 }
 
@@ -1162,7 +1162,7 @@ pub unsafe fn return_0_80738890() -> u32 {
 /// medium - the slots, the name and the event id are literal; the state
 /// object's `+0x14` query is `// inferred:` to be an "is playing" test because
 /// its zero/non-zero result gates the event.
-pub unsafe fn report_slide_animator_touch_807388a0(actor: usize, player: usize) -> u32 {
+pub unsafe fn notify_slide_touch_807388a0(actor: usize, player: usize) -> u32 {
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     let playing = vmethod1(state, 0x14, crate::platform::rel(0x8083_0FE8));
     let player_state = DActor::at(player).kind();
@@ -1193,14 +1193,14 @@ pub unsafe fn report_slide_animator_touch_807388a0(actor: usize, player: usize) 
 /// # Side effects
 /// When neither clip `0x80831028` nor `0x808310E8` is playing and either the
 /// `0xE` flag bits are set or [`report_slide_touch_807387a0`] reports a touch, restarts the
-/// clip through [`fn_80738780`].
+/// clip through [`call_member_394_slot_18_80738780`].
 ///
 /// # Safety
 /// Both objects must be live and every vtable valid.
 ///
 /// # Confidence
 /// high - the two queries, the `0xE` mask and the three-way guard are literal.
-pub unsafe fn trigger_slide_restart_80738950(actor: usize, player: usize) {
+pub unsafe fn change_slide_state_on_touch_80738950(actor: usize, player: usize) {
     let mut blocked = true;
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8083_1028)) == 0 {
@@ -1212,11 +1212,11 @@ pub unsafe fn trigger_slide_restart_80738950(actor: usize, player: usize) {
     if !blocked
         && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_87A0u32), || report_slide_touch_807387a0(actor, player)) != 0)
     {
-        fn_80738780(actor);
+        call_member_394_slot_18_80738780(actor);
     }
 }
 
-/// Touch handler for the "idle" callback slot; identical to [`trigger_slide_restart_80738950`]
+/// Touch handler for the "idle" callback slot; identical to [`change_slide_state_on_touch_80738950`]
 /// except that its ad-hoc test is the always-zero [`return_0_80738890`].
 ///
 /// # Original
@@ -1233,16 +1233,16 @@ pub unsafe fn trigger_slide_restart_80738950(actor: usize, player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Restarts the clip through [`fn_80738780`] when both clips are idle and the
+/// Restarts the clip through [`call_member_394_slot_18_80738780`] when both clips are idle and the
 /// `0xE` flag bits are set (the second disjunct is always false).
 ///
 /// # Safety
 /// `actor` must be live and its animator initialised.
 ///
 /// # Confidence
-/// high - the body is the same shape as [`trigger_slide_restart_80738950`] with a constant-false
+/// high - the body is the same shape as [`change_slide_state_on_touch_80738950`] with a constant-false
 /// second disjunct, which matches the `return 0` of [`return_0_80738890`].
-pub unsafe fn trigger_slide_restart_idle_80738a40(actor: usize, _player: usize) {
+pub unsafe fn change_slide_state_on_flags_80738a40(actor: usize, _player: usize) {
     let mut blocked = true;
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8083_1028)) == 0 {
@@ -1254,12 +1254,12 @@ pub unsafe fn trigger_slide_restart_idle_80738a40(actor: usize, _player: usize) 
     if !blocked
         && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || return_0_80738890() != 0)
     {
-        fn_80738780(actor);
+        call_member_394_slot_18_80738780(actor);
     }
 }
 
 /// Touch handler for the "animator" callback slot; identical to
-/// [`trigger_slide_restart_80738950`] except that its ad-hoc test is [`report_slide_animator_touch_807388a0`].
+/// [`change_slide_state_on_touch_80738950`] except that its ad-hoc test is [`notify_slide_touch_807388a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80738b30` at `0x80738b30` (252 bytes)
@@ -1268,24 +1268,24 @@ pub unsafe fn trigger_slide_restart_idle_80738a40(actor: usize, _player: usize) 
 ///
 /// # Arguments
 /// * `actor` - live actor; animator `+0x394`, flag word `+0x584`.
-/// * `player` - player object handed to [`report_slide_animator_touch_807388a0`].
-/// * `_arg` - third callback argument; the callee [`report_slide_animator_touch_807388a0`] takes two
+/// * `player` - player object handed to [`notify_slide_touch_807388a0`].
+/// * `_arg` - third callback argument; the callee [`notify_slide_touch_807388a0`] takes two
 ///   parameters, so this one is unused.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Restarts the clip through [`fn_80738780`] when both clips are idle and
-/// either the `0xE` flag bits are set or [`report_slide_animator_touch_807388a0`] reports a touch.
+/// Restarts the clip through [`call_member_394_slot_18_80738780`] when both clips are idle and
+/// either the `0xE` flag bits are set or [`notify_slide_touch_807388a0`] reports a touch.
 ///
 /// # Safety
 /// Both objects must be live and every vtable valid.
 ///
 /// # Confidence
-/// high - the body is [`trigger_slide_restart_80738950`] with the three-argument dispatch swapped
-/// for the two-argument [`report_slide_animator_touch_807388a0`].
-pub unsafe fn trigger_slide_restart_animator_80738b30(actor: usize, player: usize, _arg: u32) {
+/// high - the body is [`change_slide_state_on_touch_80738950`] with the three-argument dispatch swapped
+/// for the two-argument [`notify_slide_touch_807388a0`].
+pub unsafe fn change_slide_state_on_animator_touch_80738b30(actor: usize, player: usize, _arg: u32) {
     let mut blocked = true;
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8083_1028)) == 0 {
@@ -1295,9 +1295,9 @@ pub unsafe fn trigger_slide_restart_animator_80738b30(actor: usize, player: usiz
         }
     }
     if !blocked
-        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_88A0u32), || report_slide_animator_touch_807388a0(actor, player)) != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_88A0u32), || notify_slide_touch_807388a0(actor, player)) != 0)
     {
-        fn_80738780(actor);
+        call_member_394_slot_18_80738780(actor);
     }
 }
 

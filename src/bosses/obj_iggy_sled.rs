@@ -198,7 +198,7 @@ pub unsafe fn rebuild_sled_transform_8070a3b0(owner: usize) {
 ///
 /// # Confidence
 /// high - the single call and the constant return are literal.
-pub unsafe fn fn_8070a480(owner: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_8070a480(owner: usize) -> u32 {
     abi_call1!(0x8007_F950, owner + DaObjIggySled::OFFSET_BG_COLLISION);
     1
 }
@@ -274,7 +274,7 @@ pub unsafe fn reset_brake_bounds_8070a4b0(owner: usize) {
 /// Picks `sled_to_L` or `sled_to_R` from the two-entry table at
 /// `0x807CC8C8` using [`check_sled_phase_8070a6e0`], binds that model to the holder at
 /// `+0x540`/`+0x544`, applies the clip `+0x584`, sets the two scale values and
-/// then plays the brake sound through [`play_brake_sound_8070a610`].
+/// then plays the brake sound through [`create_liftbrake_effect_8070a610`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8070a570` at `0x8070A570` (160 bytes)
@@ -289,7 +289,7 @@ pub unsafe fn reset_brake_bounds_8070a4b0(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Replaces the bound model and clip, then calls [`play_brake_sound_8070a610`].
+/// Replaces the bound model and clip, then calls [`create_liftbrake_effect_8070a610`].
 ///
 /// # Safety
 /// `owner` must be live and the two name pointers at `0x807CC8C8` valid.
@@ -298,7 +298,7 @@ pub unsafe fn reset_brake_bounds_8070a4b0(owner: usize) {
 /// medium - the export prints `FUN_8070a6e0()` without its argument, and the two
 /// pointers are read from `.sdata` because their string values are not in the
 /// C; everything else is literal.
-pub unsafe fn bind_sled_model_8070a570(owner: usize) {
+pub unsafe fn bind_sled_animation_8070a570(owner: usize) {
     let names = [crate::platform::rel(0x807C_C8C8usize), crate::platform::rel(0x807C_C8CCusize)];
     let direction = check_sled_phase_8070a6e0(owner) as usize;
     // observed: the C's two-element local array holds the two name pointers and
@@ -324,7 +324,7 @@ pub unsafe fn bind_sled_model_8070a570(owner: usize) {
         platform::read_f32(crate::platform::rel(0x807C_C898)),
         (owner + DaObjIggySled::OFFSET_CHR_ANIM) as u32,
     );
-    platform::in_frame(crate::platform::rel(0x8070_A610u32), || play_brake_sound_8070a610(owner));
+    platform::in_frame(crate::platform::rel(0x8070_A610u32), || create_liftbrake_effect_8070a610(owner));
 }
 
 /// Plays the `Wm_ig_liftbrake` brake sound at the sled's current frame.
@@ -354,7 +354,7 @@ pub unsafe fn bind_sled_model_8070a570(owner: usize) {
 /// # Confidence
 /// high - the buffer layout, the sound string, the id word and the six-argument
 /// virtual call are explicit.
-pub unsafe fn play_brake_sound_8070a610(owner: usize) {
+pub unsafe fn create_liftbrake_effect_8070a610(owner: usize) {
     // observed: the C declares 8 bytes of frame data followed by the id word.
     let mut parameters = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call3!(0x8016_8230, owner + DaObjIggySled::OFFSET_MODEL, 1, parameters.as_mut_ptr() as u32);
@@ -394,7 +394,7 @@ pub unsafe fn play_brake_sound_8070a610(owner: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the 20-byte scratch block are literal.
-pub unsafe fn stop_brake_sound_8070a680(owner: usize) {
+pub unsafe fn follow_liftbrake_effect_8070a680(owner: usize) {
     let mut parameters = crate::platform::GuestLocal::new( [0u8; 20]);
     abi_call3!(0x8016_8230, owner + DaObjIggySled::OFFSET_MODEL, 1, parameters.as_mut_ptr() as u32);
 
@@ -510,7 +510,7 @@ pub unsafe fn da_obj_iggy_sled_initialize_state_move(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May write `+0x6DC..+0x700`, and calls [`bind_sled_model_8070a570`] when the brake is first
+/// May write `+0x6DC..+0x700`, and calls [`bind_sled_animation_8070a570`] when the brake is first
 /// engaged.
 ///
 /// # Safety
@@ -626,7 +626,7 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
         DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
     DaObjIggySled::at(owner as usize).set_unk_6f8(just_engaged as u8);
     if just_engaged {
-        platform::in_frame(crate::platform::rel(0x8070_A570u32), || bind_sled_model_8070a570(owner));
+        platform::in_frame(crate::platform::rel(0x8070_A570u32), || bind_sled_animation_8070a570(owner));
     }
 
     let signed_limit = platform::read_f32(crate::platform::rel(0x807C_C88C));
@@ -887,7 +887,7 @@ pub unsafe fn da_obj_iggy_sled_c_class_init() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8070b040(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8070b040(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -940,6 +940,6 @@ pub unsafe fn fn_8070b040(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8070b070(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8070b070(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

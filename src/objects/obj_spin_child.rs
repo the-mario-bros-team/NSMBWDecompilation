@@ -91,7 +91,7 @@ pub unsafe fn class_init_8071bbb0() -> usize {
 /// high - every `lfs`/`stfs` offset and each of the four table variants are
 /// read from the raw words: `0x807CCF98` = `16, -136, 992, 752`,
 /// `+0x10` = `256`, `+0x14` = `136`, `+0x18` = `-256`, `+0x1C` = `-16`.
-pub unsafe fn select_visible_record_8071bc50(this: usize, variant: i32) {
+pub unsafe fn set_visible_bounds_8071bc50(this: usize, variant: i32) {
     let table = crate::platform::rel(0x807C_CF98);
     let (w320, w324, w318, w31c) = match variant {
         0 => (
@@ -143,7 +143,7 @@ pub unsafe fn select_visible_record_8071bc50(this: usize, variant: i32) {
 ///
 /// # Side effects
 /// Writes `+0x3DD`, rebuilds the `+0x4C4` area through `0x800B_FC60`, applies a
-/// `0x8004_5F40` vector and calls [`select_visible_record_8071bc50`].
+/// `0x8004_5F40` vector and calls [`set_visible_bounds_8071bc50`].
 ///
 /// # Safety
 /// `this` must be live and `0x800B_FC60` must take
@@ -184,5 +184,5 @@ pub unsafe fn resize_spin_child_area_8071bd20(this: usize) {
         zeros.as_mut_ptr() as u32,
         vector.as_mut_ptr() as u32
     );
-    select_visible_record_8071bc50(this, variant as i32);
+    set_visible_bounds_8071bc50(this, variant as i32);
 }

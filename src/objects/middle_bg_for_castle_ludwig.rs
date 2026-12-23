@@ -26,7 +26,7 @@ use crate::game::layouts::{DaMiddleBGForCastleLudwigCurrent};
 /// Nothing; the constructor's result is discarded, matching the C.
 ///
 /// # Side effects
-/// Calls the allocator `0x801628C0` and, on success, [`construct_castle_ludwig_screen_806f52b0`].
+/// Calls the allocator `0x801628C0` and, on success, [`construct_castle_ludwig_background_806f52b0`].
 ///
 /// # Safety
 /// Must run on the target allocator.
@@ -36,7 +36,7 @@ use crate::game::layouts::{DaMiddleBGForCastleLudwigCurrent};
 pub unsafe fn class_init_806f5220() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x768) as usize;
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || construct_castle_ludwig_screen_806f52b0(object));
+        crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || construct_castle_ludwig_background_806f52b0(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -97,9 +97,9 @@ pub unsafe fn fn_806f5f00(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the raw body is instruction-for-instruction identical to
-/// `find_carrier_link_806e9c10` apart from the recursive target (`0x806F6040`), so the same
+/// `find_chain_node_806e9c10` apart from the recursive target (`0x806F6040`), so the same
 /// five-unrolled-probe reading applies.
-pub unsafe fn find_hit_ancestor_806f6040(this: usize) -> usize {
+pub unsafe fn find_chain_node_806f6040(this: usize) -> usize {
     let mut current = this;
     let mut step = 0;
     while step < 5 {
@@ -110,7 +110,7 @@ pub unsafe fn find_hit_ancestor_806f6040(this: usize) -> usize {
         current = next;
         step += 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x806F_6040u32), || find_hit_ancestor_806f6040(current))
+    crate::platform::in_frame(crate::platform::rel(0x806F_6040u32), || find_chain_node_806f6040(current))
 }
 
 /// Compares the object's own name against `name` after the first `':'`.
@@ -177,7 +177,7 @@ pub unsafe fn compare_object_name_suffix_806f6120(object: usize, name: usize) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f61e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806f61e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -205,7 +205,7 @@ pub unsafe fn fn_806f61e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f6210(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806f6210(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -236,7 +236,7 @@ pub unsafe fn fn_806f6210(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the vtable, the sub-object offsets and the state-machine parameters
 /// are literal.
-pub unsafe fn construct_castle_ludwig_screen_806f52b0(this: usize) -> usize {
+pub unsafe fn construct_castle_ludwig_background_806f52b0(this: usize) -> usize {
     platform::call1(0x8009_4E80, this as u32);
     platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_183C));
     abi_call1!(0x8006_9020, this + 0x524);
@@ -358,7 +358,7 @@ pub unsafe fn return_data_80377a04_806f52a0() -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f5330_FUN_806f5330.c`
 ///
 /// # Arguments
-/// - `this`: object built by [`construct_castle_ludwig_screen_806f52b0`], or `0`.
+/// - `this`: object built by [`construct_castle_ludwig_background_806f52b0`], or `0`.
 /// - `free`: when greater than zero, the storage is released too.
 ///
 /// # Returns
@@ -374,7 +374,7 @@ pub unsafe fn return_data_80377a04_806f52a0() -> u32 {
 ///
 /// # Confidence
 /// high - every teardown call and the conditional delete are literal.
-pub unsafe fn destroy_castle_ludwig_screen_806f5330(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_castle_ludwig_background_806f5330(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x584, 0x8007_F810, 0xE4, 2);
         abi_call2!(0x8016_9D20, this + 0x544, 0xFFFF_FFFF);

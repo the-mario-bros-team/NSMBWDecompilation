@@ -1395,7 +1395,7 @@ pub unsafe fn fn_80abd950(actor: usize) {
 /// # Confidence
 /// medium - the compare and both virtual calls are literal; `0x8016A5D0` is
 /// inferred to be the current scene handle from the door sibling
-/// [`fn_80af5280`], which uses the identical idiom.
+/// [`reverse_release_holders_on_owner_change_80af5280`], which uses the identical idiom.
 pub unsafe fn da_en_manhole_choropu_do_delete(actor: usize) -> u32 {
     let mole = DaEnManholeChoropu::at(actor);
     let scene = call0_ret_u32(M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE);

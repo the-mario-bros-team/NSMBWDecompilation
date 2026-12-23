@@ -9,9 +9,9 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaEnJimenFPakkun};
 
-/// Two i16 aim-angle limits (+10012, -10012) indexed by side (fn_80a90110).
+/// Two i16 aim-angle limits (+10012, -10012) indexed by side (fire_piranha_ground_step_angle_to_limit_80a90110).
 const ANGLE_LIMIT_TABLE: usize = 0x80B2_E950;
-/// Two i16 per-frame aim steps (+640, -640) indexed by side (fn_80a90110).
+/// Two i16 per-frame aim steps (+640, -640) indexed by side (fire_piranha_ground_step_angle_to_limit_80a90110).
 const ANGLE_STEP_TABLE: usize = 0x80B2_E954;
 /// daEnJimenFPakkun_c::Wait (states.txt).
 const STATE_WAIT: usize = 0x80B7_3DF8;
@@ -66,7 +66,7 @@ pub unsafe fn da_en_jimen_f_pakkun_execute_state_wait(actor: usize) {
 
     let facing = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
-    platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fn_80a90110(actor));
+    platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fire_piranha_ground_step_angle_to_limit_80a90110(actor));
 
     let timer = fpakkun.countdown().wrapping_sub(1);
     fpakkun.set_countdown(timer);
@@ -78,7 +78,7 @@ pub unsafe fn da_en_jimen_f_pakkun_execute_state_wait(actor: usize) {
 /// Per-frame step of the second attack (`Atta...`) state.
 ///
 /// Same base updates as [`da_en_jimen_f_pakkun_execute_state_wait`], but the countdown is only decremented
-/// while positive. The target query ([`fn_80a90030`]) then decides the attack
+/// while positive. The target query ([`fire_piranha_ground_check_target_in_reach_80a90030`]) then decides the attack
 /// side: no target becomes `0`, the direction word inverts the stored side,
 /// the chosen clip is `fire_attack_down` or `fire_attack_up`, and a non-zero
 /// `+0x584` query finally switches to the second `Atta...` descriptor.
@@ -126,8 +126,8 @@ pub unsafe fn da_en_jimen_f_pakkun_execute_state_attack_ready(actor: usize) {
     // observed: the export passes an unused stack block as the query's second
     // argument; the definition itself takes the actor only.
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
-    let mut target = platform::in_frame(crate::platform::rel(0x80A9_0030u32), || fn_80a90030(actor, scratch.as_mut_ptr() as usize));
-    platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fn_80a90110(actor));
+    let mut target = platform::in_frame(crate::platform::rel(0x80A9_0030u32), || fire_piranha_ground_check_target_in_reach_80a90030(actor, scratch.as_mut_ptr() as usize));
+    platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fire_piranha_ground_step_angle_to_limit_80a90110(actor));
 
     if call1(FANM_IS_STOP, fpakkun.anm_chr_addr()) != 0 {
         if target == 0xFFFF_FFFF {
@@ -292,7 +292,7 @@ pub unsafe fn da_en_jimen_f_pakkun_c_class_init() -> usize {
 /// # Confidence
 /// high - every comparison and constant is explicit; only the dropped query
 /// argument is inferred.
-pub unsafe fn fn_80a90030(actor: usize, scratch: usize) -> u32 {
+pub unsafe fn fire_piranha_ground_check_target_in_reach_80a90030(actor: usize, scratch: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let fpakkun = DaEnJimenFPakkun::at(actor);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch as u32) as usize;
@@ -343,7 +343,7 @@ pub unsafe fn fn_80a90030(actor: usize, scratch: usize) -> u32 {
 /// # Confidence
 /// high - the table reads, index inversion, clamp and `abs` helper are
 /// explicit.
-pub unsafe fn fn_80a90110(actor: usize) -> bool {
+pub unsafe fn fire_piranha_ground_step_angle_to_limit_80a90110(actor: usize) -> bool {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fpakkun = DaEnJimenFPakkun::at(actor);
@@ -387,7 +387,7 @@ pub unsafe fn fn_80a90110(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the clip name, blend, timer and state descriptor are explicit.
-pub unsafe fn fn_80a901b0(actor: usize) {
+pub unsafe fn fire_piranha_ground_enter_wait_state_80a901b0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fpakkun = DaEnJimenFPakkun::at(actor);

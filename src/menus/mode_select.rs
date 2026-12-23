@@ -108,7 +108,7 @@ pub unsafe fn mode_select_construct(actor: usize) -> usize {
 /// medium - the guard and the return are literal; Ghidra drops the argument of
 /// `0x802B9280`, whose delete role is `// inferred:` from the sibling
 /// destructors.
-pub unsafe fn fn_80622eb0(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80622eb0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         // inferred: 0x802B9280 is the allocator's operator delete; the dropped
         // argument is `this` (same call shape as destroy_mini_game_cannon_state_806202b0).
@@ -117,7 +117,7 @@ pub unsafe fn fn_80622eb0(this: usize, free: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80622eb0`] for a sibling state slot.
+/// Second copy of [`free_object_when_flagged_80622eb0`] for a sibling state slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80622ef0` at `0x80622ef0` (64 bytes)
@@ -138,9 +138,9 @@ pub unsafe fn fn_80622eb0(this: usize, free: i32) -> usize {
 /// `this` must be null or a heap block from the matching allocator.
 ///
 /// # Confidence
-/// medium - byte-identical body to [`fn_80622eb0`]; only the state slot that
+/// medium - byte-identical body to [`free_object_when_flagged_80622eb0`]; only the state slot that
 /// owns it differs.
-pub unsafe fn fn_80622ef0(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80622ef0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -170,7 +170,7 @@ pub unsafe fn fn_80622ef0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the member teardown and the delete are literal; both callees are
 /// identified only by their call shape.
-pub unsafe fn fn_80622f30(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80622f30(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C null-checks `this + 0x18`, which can only fail when
         // the whole object is the null page; the call always runs.
@@ -183,7 +183,7 @@ pub unsafe fn fn_80622f30(this: usize, free: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80622f30`] for a sibling state slot.
+/// Second copy of [`destroy_member_then_free_when_flagged_80622f30`] for a sibling state slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80622f90` at `0x80622f90` (100 bytes)
@@ -204,9 +204,9 @@ pub unsafe fn fn_80622f30(this: usize, free: i32) -> usize {
 /// `this` must be null or a live object with a constructed member at `+0x18`.
 ///
 /// # Confidence
-/// medium - same body as [`fn_80622f30`] with the four extra bytes of the
+/// medium - same body as [`destroy_member_then_free_when_flagged_80622f30`] with the four extra bytes of the
 /// second instantiation.
-pub unsafe fn fn_80622f90(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80622f90(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if free > 0 {
@@ -771,7 +771,7 @@ pub unsafe fn destroy_mode_select_state_80623f80(state: usize, free: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80623a50(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80623a50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -824,6 +824,6 @@ pub unsafe fn fn_80623a50(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80623a80(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80623a80(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -172,7 +172,7 @@ pub unsafe fn spawn_item_burst_80a85a20(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the four-slot loop and the two ids are explicit.
-pub unsafe fn collect_item_80a85ad0(actor: usize) {
+pub unsafe fn destroy_item_on_probe_80a85ad0(actor: usize) {
     // observed: the original builds this triple before the guard and never
     // reads it; it is kept so the stack traffic matches the export.
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -250,7 +250,7 @@ pub unsafe fn collect_item_80a85ad0(actor: usize) {
 ///
 /// # Confidence
 /// high - the handle resolution and both stores are explicit.
-pub unsafe fn follow_lift_height_80a85c70(actor: usize) {
+pub unsafe fn shift_item_by_parent_y_80a85c70(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
         let lift = DaEnItemParent::at(parent).unk_83c();
@@ -277,7 +277,7 @@ pub unsafe fn follow_lift_height_80a85c70(actor: usize) {
 ///
 /// # Confidence
 /// high - the handle resolution and the addition are explicit.
-pub unsafe fn follow_lift_side_80a85cd0(actor: usize) {
+pub unsafe fn shift_item_by_parent_x_80a85cd0(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
         DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DaEnItemParent::at(parent).unk_838());
@@ -341,7 +341,7 @@ pub unsafe fn calc_z_pos(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the guard, the three record addresses and the store are explicit.
-pub unsafe fn set_item_release_state_80a85d60(actor: usize) {
+pub unsafe fn set_item_gravity_state_80a85d60(actor: usize) {
     DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B4))));
     if call1(crate::platform::rel(0x80A8_9430), actor as u32) == 0 {
         let state = if DaEnItem::at(actor).item_type() == 2 {
@@ -359,7 +359,7 @@ pub unsafe fn set_item_release_state_80a85d60(actor: usize) {
 ///
 /// This is the "item appears and drops" reset: speeds are cleared, the depth
 /// (`pos.z`) comes from [`calc_z_pos`] (`calcZPos`), and the state change is the
-/// one made by [`set_item_release_state_80a85d60`].
+/// one made by [`set_item_gravity_state_80a85d60`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a85e10` at `0x80A85E10` (216 bytes)
@@ -560,7 +560,7 @@ pub unsafe fn spawn_item_landing_smoke_80a86070(actor: usize) {
 ///
 /// # Confidence
 /// high - both probes, the two masks and the effect call are explicit.
-pub unsafe fn spawn_item_quicksand_80a86160(actor: usize) {
+pub unsafe fn spawn_item_quicksand_splash_80a86160(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     let base = point.as_mut_ptr() as usize;
     call2(FN_8006CED0, base as u32, actor as u32);
@@ -648,7 +648,7 @@ pub unsafe fn spawn_item_star_trail_80a861e0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the two vtable receivers are inferred from the register setup.
-pub unsafe fn spawn_item_propeller_80a86280(actor: usize) {
+pub unsafe fn spawn_item_propeller_effect_80a86280(actor: usize) {
     if DaEnItem::at(actor).item_type() != 0xB || DaEnItem::at(actor).flash_visible() != 0 {
         return;
     }
@@ -1174,9 +1174,9 @@ pub unsafe fn initialize_state_up_move(actor: usize) {
 /// high - the thresholds, the two modes and the four calls are explicit.
 pub unsafe fn execute_state_up_move(actor: usize) {
     if (DaEnItem::at(actor).follow_mode() as u32) == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || follow_lift_height_80a85c70(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || shift_item_by_parent_y_80a85c70(actor));
     } else if (DaEnItem::at(actor).follow_mode() as u32) == 2 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || follow_lift_side_80a85cd0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || shift_item_by_parent_x_80a85cd0(actor));
     }
 
     let holder = DaEnItem::at(actor).unk_544() as usize;
@@ -1199,7 +1199,7 @@ pub unsafe fn execute_state_up_move(actor: usize) {
 
 /// Per-frame variant that keeps the item in the `wait` clip while airborne.
 ///
-/// Same follow modes as [`execute_state_up_move`], but [`fn_80a85590`] is called directly
+/// Same follow modes as [`execute_state_up_move`], but [`call_indirect_80a85590`] is called directly
 /// and the landing call is guarded by item state
 /// `+0xD94 != 3`.
 ///
@@ -1222,9 +1222,9 @@ pub unsafe fn execute_state_up_move(actor: usize) {
 /// high - the two modes, the state guard and the call order are explicit.
 pub unsafe fn execute_state_down_move(actor: usize) {
     if (DaEnItem::at(actor).follow_mode() as u32) == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || follow_lift_height_80a85c70(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || shift_item_by_parent_y_80a85c70(actor));
     } else if (DaEnItem::at(actor).follow_mode() as u32) == 2 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || follow_lift_side_80a85cd0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || shift_item_by_parent_x_80a85cd0(actor));
     }
 
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
@@ -1582,7 +1582,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
         DaEnItem::at(actor).set_unk_d94((1) as i32);
     }
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || destroy_item_on_probe_80a85ad0(actor));
     }
     call1(crate::platform::rel(0x80A8_5520), actor as u32);
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
@@ -1719,7 +1719,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
 
     DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || destroy_item_on_probe_80a85ad0(actor));
     }
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
 }
@@ -1935,7 +1935,7 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
             if DaEnItem::at(actor).unk_dd6() == 0
                 && call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0
             {
-                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(actor));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || destroy_item_on_probe_80a85ad0(actor));
             }
         } else {
             crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || spawn_item_burst_80a85a20(actor));
@@ -2477,7 +2477,7 @@ pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
         }
         if flags == 1 {
             fn_80a865e0(actor);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_release_state_80a85d60(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_gravity_state_80a85d60(actor));
         }
         crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
         call1(crate::platform::rel(0x80A8_5590), actor as u32);
@@ -2951,7 +2951,7 @@ pub unsafe fn initialize_state_down_move(actor: usize) {
 /// high - the two signed-byte loads and the `(a-b)|(b-a)` sign test are the
 /// whole body. The extent in `functions.tsv` (100 bytes) includes the next
 /// prologue; the reachable span ends at the second `blr` (64 bytes).
-pub unsafe fn check_item_fade_80a85610(actor: usize) -> u32 {
+pub unsafe fn check_item_player_bytes_80a85610(actor: usize) -> u32 {
     if DaEnItem::at(actor).unk_bec() != 0 {
         let other = DaEnItem::at(actor).unk_dff() as i8 as i32;
         if other != -1 {
@@ -3013,7 +3013,7 @@ pub unsafe fn count_down_item_hold_80a85c30(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp and the subtraction are the whole body.
-pub unsafe fn roll_item_index_80a86510() -> i32 {
+pub unsafe fn get_player_count_minus_one_80a86510() -> i32 {
     let value = call0_ret_u32(W124_FN_8005FEF0) as i32;
     let value = if value == 0 { 1 } else { value };
     value - 1
@@ -3365,7 +3365,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
             }
         } else {
             let flags = call1(EN_BG_CHECK, this as u32);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6160u32), || spawn_item_quicksand_80a86160(this));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6160u32), || spawn_item_quicksand_splash_80a86160(this));
             if flags & 1 != 0 {
                 armed = true;
                 DaEnItem::at(this).set_unk_df3(1);
@@ -3392,7 +3392,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
             }
             crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(this));
             if DaEnItem::at(this).unk_df3() == 0 && DaEnItem::at(this).follow_mode() == 2 {
-                crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || follow_lift_side_80a85cd0(this));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || shift_item_by_parent_x_80a85cd0(this));
             }
         }
 
@@ -3423,10 +3423,10 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
         }
     }
 
-    fn_80a85590(this);
+    call_indirect_80a85590(this);
     crate::platform::in_frame(crate::platform::rel(0x80A8_5520u32), || boost_item_speed_80a85520(this));
     if crate::platform::in_frame(crate::platform::rel(0x80A8_5650u32), || collect_item(this)) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || destroy_item_on_probe_80a85ad0(this));
     }
     DaEnItem::at(this).set_unk_df4(armed as u8);
 }
@@ -3440,7 +3440,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
 /// loads of the same halfword) is scaled by `1/256` and used as the radian
 /// argument of the cosine/sine pair; the solved point is
 /// `(this + phase*cos, this.y + phase*sin + 16.0, this.z + 20.0)` written to
-/// `+0xC24 + i*0xC`, which is exactly the array [`render_item_spiral_links_80a84a00`] renders. When
+/// `+0xC24 + i*0xC`, which is exactly the array [`update_item_ten_models_80a84a00`] renders. When
 /// the scroll has stopped the `+0xDDA` countdown is decremented and the actor is
 /// disposed at zero.
 ///
@@ -3581,7 +3581,7 @@ pub unsafe fn classify_item_player_state_80a891c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every switch arm and the shared guard are explicit.
-pub unsafe fn map_item_move_type_80a89240(actor: usize, flag: i32) {
+pub unsafe fn map_item_kind_to_type_80a89240(actor: usize, flag: i32) {
     DaEnItem::at(actor).set_item_type(0);
     match DaEnItem::at(actor).unk_d8c() as u32 {
         0 => {
@@ -3627,7 +3627,7 @@ pub unsafe fn map_item_move_type_80a89240(actor: usize, flag: i32) {
 
 /// Maps the move id at `+0xD8C` to the effective type without any player test.
 ///
-/// This is the unconditional sibling of [`map_item_move_type_80a89240`].
+/// This is the unconditional sibling of [`map_item_kind_to_type_80a89240`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a89390` at `0x80A89390` (152 bytes)
@@ -3645,7 +3645,7 @@ pub unsafe fn map_item_move_type_80a89240(actor: usize, flag: i32) {
 ///
 /// # Confidence
 /// high - the six comparisons are explicit.
-pub unsafe fn map_item_move_type_80a89390(actor: usize) {
+pub unsafe fn map_item_kind_to_type_80a89390(actor: usize) {
     let kind = DaEnItem::at(actor).unk_d8c();
     DaEnItem::at(actor).set_item_type(0);
     if kind == 9 {
@@ -3698,7 +3698,7 @@ pub unsafe fn map_item_move_type_80a89390(actor: usize) {
 ///
 /// # Confidence
 /// high - the three comparisons are explicit.
-pub unsafe fn check_item_idle_type_80a89430(actor: usize) -> u32 {
+pub unsafe fn check_item_type_set_80a89430(actor: usize) -> u32 {
     let state = (DaEnItem::at(actor).item_type()) as i16;
     if state != 0 && state != 6 && state != 0xD {
         0
@@ -3729,7 +3729,7 @@ pub unsafe fn check_item_idle_type_80a89430(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask comparison and the single store are explicit.
-pub unsafe fn clear_item_collision_80a89460(actor: usize) {
+pub unsafe fn clear_item_flag_80a89460(actor: usize) {
     let state = DaEnItem::at(actor).item_type();
     if state != 3 && state.wrapping_sub(0xF) > 1 {
         return;
@@ -3761,7 +3761,7 @@ pub unsafe fn clear_item_collision_80a89460(actor: usize) {
 /// `state` must be a live state object or null.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80ab4fc0`] and
+/// high - byte-for-byte the same shape as [`goomba_state_dtor_80ab4fc0`] and
 /// [`state_init_or_teardown`]; both calls and the guard are explicit.
 pub unsafe fn delete_tsuta_state_80a8a5c0(state: usize, mode: i32) -> usize {
     if state != 0 {
@@ -3829,7 +3829,7 @@ pub unsafe fn delete_tsuta_state_80a8a620(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a8a680() -> usize {
+pub unsafe fn get_dat_80a8a680() -> usize {
     DAT_80358104
 }
 
@@ -3861,7 +3861,7 @@ pub unsafe fn fn_80a8a680() -> usize {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn find_item_owner_80a8a770(actor: usize) -> usize {
+pub unsafe fn find_parent_chain_stop_80a8a770(actor: usize) -> usize {
     let mut current = actor;
     for _ in 0..5 {
         let owner = DaEnItemCurrent::at(current as usize).unk_30() as usize;
@@ -3871,7 +3871,7 @@ pub unsafe fn find_item_owner_80a8a770(actor: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || find_item_owner_80a8a770(current))
+    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || find_parent_chain_stop_80a8a770(current))
 }
 
 /// Compares the part of an actor name after the last `:` with a supplied name.
@@ -4041,7 +4041,7 @@ pub unsafe fn class_init_80a83de0() -> usize {
 ///
 /// # Confidence
 /// high - both table bases and the state test are literal.
-pub unsafe fn select_item_turn_rate_80a84ed0(actor: usize) -> f32 {
+pub unsafe fn select_item_speed_x_80a84ed0(actor: usize) -> f32 {
     let side = DActor::at(actor).facing() as usize;
     if DaEnItem::at(actor).item_type() == 0xE {
         read_f32(crate::platform::rel(W128_DAT_80B2E4C0) + side * 4)
@@ -4102,7 +4102,7 @@ pub unsafe fn boost_item_speed_80a85520(actor: usize) {
 /// # Confidence
 /// high - the two `lwz`, the `mtctr` and the `bctr` are the whole body; the
 /// receiver stays the actor because the tail call does not reload `r3`.
-pub unsafe fn fn_80a85590(actor: usize) {
+pub unsafe fn call_indirect_80a85590(actor: usize) {
     let holder = DaEnItem::at(actor).unk_544() as usize;
     // observed: `lwzu r12,0x544(r3)`: r3 = actor + 0x544 at the `bctr`.
     let _ = call1(ActUnk80a83de0Holder::at(holder).unk_1c() as usize, (actor + DaEnItem::OFFSET_UNK_544) as u32);
@@ -4110,7 +4110,7 @@ pub unsafe fn fn_80a85590(actor: usize) {
 
 /// Clears the `+0xDFB` latch and switches to the item's landing/idle state.
 ///
-/// When `check_item_idle_type_80a89430` reports a high item type the latch is cleared and the
+/// When `check_item_type_set_80a89430` reports a high item type the latch is cleared and the
 /// actor switches to `0x80B737B8`; otherwise the state is chosen from
 /// `+0xDCA` (`2` -> `0x80B737F8`, `0xB` -> `0x80B73838`, else `0x80B73778`).
 ///
@@ -4134,8 +4134,8 @@ pub unsafe fn fn_80a85590(actor: usize) {
 /// high - the four state addresses, the latch store and the three-way
 /// `+0xDCA` compare are literal; the state tokens are BSS descriptors at
 /// `0x80B73778..0x80B7384C`.
-pub unsafe fn switch_item_idle_state_80a84db0(this: usize) {
-    if check_item_idle_type_80a89430(this) != 0 {
+pub unsafe fn switch_item_state_80a84db0(this: usize) {
+    if check_item_type_set_80a89430(this) != 0 {
         DaEnItem::at(this).set_unk_dfb(0);
         switch_state(this, crate::platform::rel(W139_STATE_80B737B8));
         return;
@@ -4174,7 +4174,7 @@ pub unsafe fn switch_item_idle_state_80a84db0(this: usize) {
 /// # Confidence
 /// high - both paths, the six stores and the `0x00010000` literal are decoded
 /// from the ELF and agree with the export.
-pub unsafe fn arm_item_bands_80a85200(this: usize, mirror: u32) {
+pub unsafe fn set_item_collision_sensors_80a85200(this: usize, mirror: u32) {
     // observed: `cmpwi r4,0` + `beq` - the low pattern is the `mirror == 0` path.
     let value = if mirror == 0 { 0x800 } else { 0x8000_0800 };
     DaEnItem::at(this).set_unk_bd4(value);
@@ -4261,7 +4261,7 @@ pub unsafe fn add_item_collision_flags_80a85470(this: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a8a910(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a8a910(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -4287,7 +4287,7 @@ pub unsafe fn fn_80a8a910(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a8a940(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a8a940(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -4325,7 +4325,7 @@ pub unsafe fn fn_80a8a940(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - every table, clip name, state value and call is literal in the
 /// export; the `psq_st f31` prologue is a register spill, not an argument.
-pub unsafe fn bind_item_kinoko_model_80a84f10(this: usize, index: u32) {
+pub unsafe fn bind_item_model_80a84f10(this: usize, index: u32) {
     call5(
         0x8006_90C0,
         (this + 0x524) as u32,
@@ -4495,7 +4495,7 @@ pub unsafe fn bind_item_kinoko_model_80a84f10(this: usize, index: u32) {
 /// the two guard bytes are literal; the two `stfs`/`sth` groups the export
 /// places before the loop are overwritten by the per-link values before either
 /// is read, and are omitted.
-pub unsafe fn render_item_spiral_links_80a84a00(this: usize) -> u32 {
+pub unsafe fn update_item_ten_models_80a84a00(this: usize) -> u32 {
     if DaEnItem::at(this).flash_visible() != 0 {
         return 1;
     }
@@ -4582,7 +4582,7 @@ pub unsafe fn render_item_spiral_links_80a84a00(this: usize) -> u32 {
 /// # Side effects
 /// Writes the state byte and the timer/latch words listed above; calls
 /// `0x80072BC0`, `0x800976B0`, `0x8006EF40`, [`spawn_item_landing_smoke_80a86070`],
-/// [`fn_80a865e0`] and [`set_item_release_state_80a85d60`].
+/// [`fn_80a865e0`] and [`set_item_gravity_state_80a85d60`].
 ///
 /// # Safety
 /// The actor, its `+0x1EC` sub-object, the pointer at `0x80429E00` and the
@@ -4655,6 +4655,6 @@ pub unsafe fn update_item_fall_state_80a85260(this: usize, param_2: u32) {
         // observed: `lfs f0,0x94(r29)` with r29 = 0x80B2E420.
         DBaseActor::at(this).speed().set_y(read_f32(crate::platform::rel(W155_F32_80B2E4B4)));
         fn_80a865e0(this);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_release_state_80a85d60(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_gravity_state_80a85d60(this));
     }
 }

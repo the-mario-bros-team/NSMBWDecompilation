@@ -409,7 +409,7 @@ pub unsafe fn return_data_80357bf4_80a2f740() -> u32 {
 /// `param_1 + 0x18` must hold a valid descriptor.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80a25f00`] apart from the `+0x18` adjust;
+/// medium - byte-identical to [`call_interface_slot_24_80a25f00`] apart from the `+0x18` adjust;
 /// `interface_call` models the hidden `r12` operand.
 pub unsafe fn s_f_state_id_da_en_bubble_execute_state(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x18` at 0x80A2F9E4.

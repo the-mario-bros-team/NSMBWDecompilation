@@ -90,7 +90,7 @@ pub unsafe fn model_play_arrow_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - both guards, the single call and the return copy are the whole body.
 /// The class is `// unknown:`; no table in the export names this slot.
-pub unsafe fn fn_80624150(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80624150(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -121,7 +121,7 @@ pub unsafe fn fn_80624150(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the `addic.` sub-object guard, both calls and the return copy are
 /// literal; the class is `// unknown:`.
-pub unsafe fn fn_806241d0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_806241d0(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: `addic. r3,r3,24` is the `this+0x18 != 0` test; it can only
         // fail if `this == -0x18`, which the first guard already excludes.
@@ -195,14 +195,14 @@ pub unsafe fn model_play_arrow_execute_state_on_stage_anime_end_wait(this: usize
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80624190(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_80624190(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
 }
 
-/// Byte-identical twin of [`fn_8061d870`] at a fifth registration site.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_8061d870`] at a fifth registration site.
 ///
 /// # Original
 /// - Ghidra: `FUN_80624230` at `0x80624230` (100 bytes)
@@ -210,20 +210,20 @@ pub unsafe fn fn_80624190(this: usize, count: u32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80624230_FUN_80624230.c`
 ///
 /// # Arguments
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Returns
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Safety
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Confidence
 /// high - the export body matches `0x8061D870` statement for statement.
-pub unsafe fn fn_80624230(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80624230(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -895,7 +895,7 @@ pub unsafe fn destroy_model_play_arrow_state_80625390(state: usize, free: i32) -
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80624e80(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80624e80(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -948,6 +948,6 @@ pub unsafe fn fn_80624e80(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80624eb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80624eb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

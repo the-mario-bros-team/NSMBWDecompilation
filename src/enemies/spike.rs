@@ -1,8 +1,8 @@
-//! daEnGabon_c: the Gabon rock enemy. The object is 0x668 bytes and derives from dEn_c (0x524 bytes); the model is loaded per variant in fn_80a5d590.
-//! The middle angle is stepped and clamped by a per-side table each frame (fn_80a5d950). When the turn limit is reached, fn_80a5d770 adds a sine delta from fn_80a5dbc0, built from the wave divisor and turn amplitude.
+//! daEnGabon_c: the Gabon rock enemy. The object is 0x668 bytes and derives from dEn_c (0x524 bytes); the model is loaded per variant in gabon_load_model_and_bind_clips_80a5d590.
+//! The middle angle is stepped and clamped by a per-side table each frame (gabon_step_turn_angle_clamp_80a5d950). When the turn limit is reached, gabon_rebuild_body_transform_80a5d770 adds a sine delta from gabon_sine_angle_delta_80a5dbc0, built from the wave divisor and turn amplitude.
 //! States, registered by register_gabon_states: Appear (init da_en_gabon_initialize_state_appear, exec da_en_gabon_execute_state_appear), Move (init da_en_gabon_initialize_state_move, exec da_en_gabon_execute_state_move), MoveEd (exec da_en_gabon_execute_state_move_ed), Attack (init da_en_gabon_initialize_state_attack, exec da_en_gabon_execute_state_attack), DieFumi and DieFall (callbacks s_f_state_virtual_id_da_en_gabon_destruct and descriptor words return_data_80357bf4_80a5f510 and return_data_80357bb4_80a5f520; no exec functions in this file).
-//! The dead clip is entered in da_en_gabon_initialize_state_die_fumi. Attack throws an item that fn_80a5dca0 spawns and fn_80a5dd20 later re-states.
-//! Start at da_en_gabon_execute_state_move (Move exec) and da_en_gabon_execute_state_attack (Attack exec) for the logic, and at alloc_gabon_rock_actor and fn_80a5d590 for construction and model load.
+//! The dead clip is entered in da_en_gabon_initialize_state_die_fumi. Attack throws an item that gabon_spawn_actor_0x176_and_set_owner_80a5dca0 spawns and gabon_set_spawned_actor_state_by_variant_80a5dd20 later re-states.
+//! Start at da_en_gabon_execute_state_move (Move exec) and da_en_gabon_execute_state_attack (Attack exec) for the logic, and at alloc_gabon_rock_actor and gabon_load_model_and_bind_clips_80a5d590 for construction and model load.
 
 #![allow(unused_imports)]
 
@@ -90,7 +90,7 @@ pub unsafe fn da_en_gabon_initialize_state_appear(actor: usize) {
         rel(STR_WAIT_80B47890) as u32,
         0,
     );
-    platform::in_frame(rel(0x80A5_E230u32), || fn_80a5e230(actor, rel(STR_WAIT_80B47890), 0));
+    platform::in_frame(rel(0x80A5_E230u32), || gabon_bind_tex_pat_clip_80a5e230(actor, rel(STR_WAIT_80B47890), 0));
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
     body.speed().set_y(zero);
@@ -142,7 +142,7 @@ pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
         act.set_facing(0);
     }
 
-    fn_80a5d950(actor);
+    gabon_step_turn_angle_clamp_80a5d950(actor);
 
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
         body.speed().set_y(ro_f32(F_0));
@@ -160,14 +160,14 @@ pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
                 gabon.clip_anm_addr(),
             ) != 0
             {
-                platform::in_frame(rel(0x80A5_E2C0u32), || fn_80a5e2c0(
+                platform::in_frame(rel(0x80A5_E2C0u32), || gabon_spawn_landing_smoke_80a5e2c0(
                     ro_f32(F_0_7) as f64,
                     actor,
                     gabon.smoke_pos_b().addr as usize,
                 ));
             }
         } else {
-            platform::in_frame(rel(0x80A5_E2C0u32), || fn_80a5e2c0(
+            platform::in_frame(rel(0x80A5_E2C0u32), || gabon_spawn_landing_smoke_80a5e2c0(
                 ro_f32(F_0_7) as f64,
                 actor,
                 gabon.smoke_pos_c().addr as usize,
@@ -258,7 +258,7 @@ pub unsafe fn da_en_gabon_execute_state_move(actor: usize) {
         act.set_facing(0);
     }
 
-    if platform::in_frame(rel(0x80A5_D950u32), || fn_80a5d950(actor)) != 0
+    if platform::in_frame(rel(0x80A5_D950u32), || gabon_step_turn_angle_clamp_80a5d950(actor)) != 0
         && (call2_f64(
             FANM_CHECK_FRAME,
             ro_f32(F_0) as f64,
@@ -289,7 +289,7 @@ pub unsafe fn da_en_gabon_execute_state_move(actor: usize) {
             ) != 0
             {
                 platform::in_frame(rel(0x80A5_E2C0u32), || {
-                    fn_80a5e2c0(
+                    gabon_spawn_landing_smoke_80a5e2c0(
                         ro_f32(F_0_7) as f64,
                         actor,
                         gabon.smoke_pos_b().addr as usize,
@@ -298,7 +298,7 @@ pub unsafe fn da_en_gabon_execute_state_move(actor: usize) {
             }
         } else {
             platform::in_frame(rel(0x80A5_E2C0u32), || {
-                fn_80a5e2c0(
+                gabon_spawn_landing_smoke_80a5e2c0(
                     ro_f32(F_0_7) as f64,
                     actor,
                     gabon.smoke_pos_c().addr as usize,
@@ -400,7 +400,7 @@ pub unsafe fn da_en_gabon_execute_state_move_ed(actor: usize) {
         act.set_facing(0);
     }
 
-    if fn_80a5d950(actor) != 0 {
+    if gabon_step_turn_angle_clamp_80a5d950(actor) != 0 {
         if act.facing() == 0 {
             if call2_f64(
                 FANM_CHECK_FRAME,
@@ -435,14 +435,14 @@ pub unsafe fn da_en_gabon_execute_state_move_ed(actor: usize) {
                 gabon.clip_anm_addr(),
             ) != 0
             {
-                platform::in_frame(rel(0x80A5_E2C0u32), || fn_80a5e2c0(
+                platform::in_frame(rel(0x80A5_E2C0u32), || gabon_spawn_landing_smoke_80a5e2c0(
                     ro_f32(F_0_7) as f64,
                     actor,
                     gabon.smoke_pos_b().addr as usize,
                 ));
             }
         } else {
-            platform::in_frame(rel(0x80A5_E2C0u32), || fn_80a5e2c0(
+            platform::in_frame(rel(0x80A5_E2C0u32), || gabon_spawn_landing_smoke_80a5e2c0(
                 ro_f32(F_0_7) as f64,
                 actor,
                 gabon.smoke_pos_c().addr as usize,
@@ -492,8 +492,8 @@ pub unsafe fn da_en_gabon_initialize_state_attack(actor: usize) {
         rel(STR_THROW_80B478C0) as u32,
         1,
     );
-    platform::in_frame(rel(0x80A5_E230u32), || fn_80a5e230(actor, rel(STR_THROW_80B478C0), 1));
-    platform::in_frame(rel(0x80A5_DCA0u32), || fn_80a5dca0(actor));
+    platform::in_frame(rel(0x80A5_E230u32), || gabon_bind_tex_pat_clip_80a5e230(actor, rel(STR_THROW_80B478C0), 1));
+    platform::in_frame(rel(0x80A5_DCA0u32), || gabon_spawn_actor_0x176_and_set_owner_80a5dca0(actor));
 }
 
 /// Starts the dead clip and then retires the object, after which the actor must not be used.
@@ -552,7 +552,7 @@ pub unsafe fn da_en_gabon_initialize_state_die_fumi(actor: usize) {
 ///
 /// # Confidence
 /// high - every frame constant, both scales, both sound ids and all five gates
-/// are literal; `fn_80a5e2c0` reads only the first two words of its point, as
+/// are literal; `gabon_spawn_landing_smoke_80a5e2c0` reads only the first two words of its point, as
 /// the original does.
 pub unsafe fn da_en_gabon_execute_state_attack(this: usize) {
     let gabon = DaEnGabon::at(this);
@@ -565,7 +565,7 @@ pub unsafe fn da_en_gabon_execute_state_attack(this: usize) {
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    fn_80a5d9d0(this);
+    gabon_chase_turn_angle_to_side_target_80a5d9d0(this);
 
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
         body.speed().set_y(ro_f32(F_0_2));
@@ -575,17 +575,17 @@ pub unsafe fn da_en_gabon_execute_state_attack(this: usize) {
             platform::write_u32(base, gabon.smoke_pos_a().x().to_bits());
             platform::write_u32(base + 4, body.pos().y().to_bits());
             platform::write_u32(base + 8, gabon.smoke_pos_a().z().to_bits());
-            platform::in_frame(rel(0x80A5_E2C0u32), || fn_80a5e2c0(ro_f32(F_1_2) as f64, this, base));
+            platform::in_frame(rel(0x80A5_E2C0u32), || gabon_spawn_landing_smoke_80a5e2c0(ro_f32(F_1_2) as f64, this, base));
         } else if call2_f64(FANM_CHECK_FRAME, ro_f32(F_104) as f64, gabon.clip_anm_addr()) != 0
         {
-            platform::in_frame(rel(0x80A5_E2C0u32), || fn_80a5e2c0(ro_f32(F_0_7_2) as f64, this, gabon.smoke_pos_b().addr as usize));
+            platform::in_frame(rel(0x80A5_E2C0u32), || gabon_spawn_landing_smoke_80a5e2c0(ro_f32(F_0_7_2) as f64, this, gabon.smoke_pos_b().addr as usize));
         }
     }
 
     if call1(FANM_IS_STOP, gabon.clip_anm_addr()) != 0 {
         call2(vmethod(this, 0x60, 0xD4), this as u32, rel(STATE_MOVE));
     } else if call2_f64(FANM_CHECK_FRAME, ro_f32(F_102) as f64, gabon.clip_anm_addr()) != 0 {
-        platform::in_frame(rel(0x80A5_DD20u32), || fn_80a5dd20(this));
+        platform::in_frame(rel(0x80A5_DD20u32), || gabon_set_spawned_actor_state_by_variant_80a5dd20(this));
     } else if call2_f64(FANM_CHECK_FRAME, ro_f32(F_99) as f64, gabon.clip_anm_addr()) != 0 {
         let mut position = GuestLocal::new([0u32; 2]);
         call2(
@@ -655,8 +655,8 @@ pub unsafe fn da_en_gabon_initialize_state_move(this: usize) {
         speed = ro_f32(F_6);
     }
 
-    platform::in_frame(rel(0x80A5_E1A0u32), || fn_80a5e1a0(this, rel(STR_WAIT_80B47890), 0, speed));
-    platform::in_frame(rel(0x80A5_E230u32), || fn_80a5e230(this, rel(STR_WAIT_80B47890), 1));
+    platform::in_frame(rel(0x80A5_E1A0u32), || gabon_bind_anm_chr_clip_80a5e1a0(this, rel(STR_WAIT_80B47890), 0, speed));
+    platform::in_frame(rel(0x80A5_E230u32), || gabon_bind_tex_pat_clip_80a5e230(this, rel(STR_WAIT_80B47890), 1));
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
         ro_f32(F_0) as f64,
@@ -813,7 +813,7 @@ pub unsafe fn alloc_gabon_rock_actor() -> usize {
 ///
 /// # Confidence
 /// high - the model name, path, variant indexing and bind calls are explicit.
-pub unsafe fn fn_80a5d590(actor: usize) {
+pub unsafe fn gabon_load_model_and_bind_clips_80a5d590(actor: usize) {
     let gabon = DaEnGabon::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -900,7 +900,7 @@ pub unsafe fn fn_80a5d590(actor: usize) {
 /// # Confidence
 /// high - the rotation, both matrix offsets and the holder commits are
 /// explicit; [`FN_80A5DBC0`] is only called by address.
-pub unsafe fn fn_80a5d770(actor: usize) {
+pub unsafe fn gabon_rebuild_body_transform_80a5d770(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
         body.pos().x().to_bits(),
@@ -914,7 +914,7 @@ pub unsafe fn fn_80a5d770(actor: usize) {
     ]);
 
     // inferred: Ghidra prints no operand, but the actor is still live in r3.
-    if platform::in_frame(rel(0x80A5_DAF0u32), || fn_80a5daf0(actor)) != 0 {
+    if platform::in_frame(rel(0x80A5_DAF0u32), || gabon_check_turn_limit_in_move_80a5daf0(actor)) != 0 {
         let delta = call1(rel(FN_80A5DBC0), actor as u32) as u16 as i16;
         angles[1] = (angles[1] as i16).wrapping_add(delta) as u16;
     }
@@ -1007,7 +1007,7 @@ pub unsafe fn fn_80a5d770(actor: usize) {
 ///
 /// # Confidence
 /// high - the three indices, scratch buffer and destinations are explicit.
-pub unsafe fn fn_80a5d8d0(actor: usize) {
+pub unsafe fn gabon_copy_smoke_points_from_nodes_80a5d8d0(actor: usize) {
     let gabon = DaEnGabon::at(actor);
     let mut matrix = GuestLocal::new([0u32; 12]);
     call3(
@@ -1070,7 +1070,7 @@ pub unsafe fn fn_80a5d8d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the index arithmetic, both comparisons and the store are explicit.
-pub unsafe fn fn_80a5d950(actor: usize) -> u32 {
+pub unsafe fn gabon_step_turn_angle_clamp_80a5d950(actor: usize) -> u32 {
     let gabon = DaEnGabon::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1119,7 +1119,7 @@ pub unsafe fn fn_80a5d950(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the flow and comparison are explicit; the queried state is known
 /// from the descriptor, but the node type is outside this lane.
-pub unsafe fn fn_80a5daf0(actor: usize) -> u32 {
+pub unsafe fn gabon_check_turn_limit_in_move_80a5daf0(actor: usize) -> u32 {
     let gabon = DaEnGabon::at(actor);
     let multi = DActorMultiState::at(actor);
     let act = DActor::at(actor);
@@ -1171,7 +1171,7 @@ pub unsafe fn fn_80a5daf0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every operand is explicit; the meaning of effect id `0x176` is
 /// not established in this lane.
-pub unsafe fn fn_80a5dca0(actor: usize) {
+pub unsafe fn gabon_spawn_actor_0x176_and_set_owner_80a5dca0(actor: usize) {
     let gabon = DaEnGabon::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -1215,7 +1215,7 @@ pub unsafe fn fn_80a5dca0(actor: usize) {
 /// # Confidence
 /// medium - the lookup, variant branch and virtual slot are explicit; the two
 /// target state constants are outside this lane.
-pub unsafe fn fn_80a5dd20(actor: usize) {
+pub unsafe fn gabon_set_spawned_actor_state_by_variant_80a5dd20(actor: usize) {
     let gabon = DaEnGabon::at(actor);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, gabon.spawned_id()) as usize;
     if target != 0 {
@@ -1257,7 +1257,7 @@ pub unsafe fn fn_80a5dd20(actor: usize) {
 /// # Confidence
 /// medium - the body is explicit; only the dropped `r4` needs the call-site
 /// inference.
-pub unsafe fn fn_80a5e230(actor: usize, name: usize, flag: u32) {
+pub unsafe fn gabon_bind_tex_pat_clip_80a5e230(actor: usize, name: usize, flag: u32) {
     let gabon = DaEnGabon::at(actor);
     let animation = call2(RES_FILE_GET_RES_ANM_TEX_PAT, gabon.res_file_addr(), name as u32);
     gabon.set_pat_res(animation);
@@ -1306,7 +1306,7 @@ pub unsafe fn fn_80a5e230(actor: usize, name: usize, flag: u32) {
 ///
 /// # Confidence
 /// high - both names, the fixed z and the scale triple are explicit.
-pub unsafe fn fn_80a5e2c0(scale: f64, actor: usize, point: usize) {
+pub unsafe fn gabon_spawn_landing_smoke_80a5e2c0(scale: f64, actor: usize, point: usize) {
     let gabon = DaEnGabon::at(actor);
     let mut position = GuestLocal::new([
         platform::read_u32(point),
@@ -1347,10 +1347,10 @@ pub unsafe fn fn_80a5e2c0(scale: f64, actor: usize, point: usize) {
 ///
 /// # Confidence
 /// high - both calls are explicit; the export drops the receiver operand of
-/// [`fn_80a5d770`], which is still in `r3`.
+/// [`gabon_rebuild_body_transform_80a5d770`], which is still in `r3`.
 pub unsafe fn da_en_gabon_final_update(actor: usize) {
-    platform::in_frame(rel(0x80A5_D770u32), || fn_80a5d770(actor));
-    platform::in_frame(rel(0x80A5_D8D0u32), || fn_80a5d8d0(actor));
+    platform::in_frame(rel(0x80A5_D770u32), || gabon_rebuild_body_transform_80a5d770(actor));
+    platform::in_frame(rel(0x80A5_D8D0u32), || gabon_copy_smoke_points_from_nodes_80a5d8d0(actor));
 }
 
 /// Returns a constant word used as the tenth word of the DieFumi state descriptor.
@@ -1569,7 +1569,7 @@ pub unsafe fn s_f_state_id_da_en_gabon_is_same_name(object: usize, state_name: u
 /// the tail target is the import addend `0x8015F4F0`; the meaning of `+0x634`
 /// (row index versus a count) is inferred from the `rlwinm r6,r4,2,0,29`
 /// scaling and the two populated rows.
-pub unsafe fn fn_80a5d9d0(this: usize) -> u32 {
+pub unsafe fn gabon_chase_turn_angle_to_side_target_80a5d9d0(this: usize) -> u32 {
     let gabon = DaEnGabon::at(this);
     let act = DActor::at(this);
     let index = gabon.variant();
@@ -1670,7 +1670,7 @@ pub unsafe fn s_f_state_id_da_en_gabon_finalize_state(param_1: u32, param_2: u32
 /// high - the export drops the clip-name argument of `0x8023A0B0`, but the raw
 /// stream keeps it in `r4` and uses `+0x540` (bank) / `+0x544` (shared holder);
 /// `docs/SPEC_WAVE152_ENEMIES.md` prints `+0x548` for the shared holder.
-pub unsafe fn fn_80a5e1a0(this: usize, name: usize, loop_flag: u32, rate: f32) {
+pub unsafe fn gabon_bind_anm_chr_clip_80a5e1a0(this: usize, name: usize, loop_flag: u32, rate: f32) {
     let gabon = DaEnGabon::at(this);
     let mut animation = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, gabon.res_file_addr(), name as u32)]);
     call4(
@@ -1719,7 +1719,7 @@ pub unsafe fn fn_80a5e1a0(this: usize, name: usize, loop_flag: u32, rate: f32) {
 /// are literal; the `+0x20` slot's meaning is not established. The raw stream
 /// sign-extends with `extsh` at `0x80A5DBF8`, not `extsb` as the specification
 /// states.
-pub unsafe fn fn_80a5dbc0(this: usize) -> i32 {
+pub unsafe fn gabon_sine_angle_delta_80a5dbc0(this: usize) -> i32 {
     let gabon = DaEnGabon::at(this);
     let speed = gabon.wave_divisor() as i32;
     // observed: `divw r0,r4,r0` with `r4 = 0x10000`, then `extsh r30,r0`.

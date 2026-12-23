@@ -197,7 +197,7 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
 /// # Confidence
 /// high - the 22 words are rank 1's body at base `0x80AEE6D0`; both branch
 /// targets (`0x80AEE70C`) and both callees are literal.
-pub unsafe fn destroy_rail_poly_parent_80aee6d0(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_state_id_80aee6d0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {
@@ -279,7 +279,7 @@ pub unsafe fn class_init_80aedb90() -> usize {
 
 /// Second `+0x18` forwarder of the `0x80AE0000` bucket.
 ///
-/// Byte-identical to [`fn_80aeda60`]; the two belong to different classes that
+/// Byte-identical to [`call_interface_slot_18_80aeda60`]; the two belong to different classes that
 /// happen to share the same sub-object offset.
 ///
 /// # Original
@@ -300,7 +300,7 @@ pub unsafe fn class_init_80aedb90() -> usize {
 /// # Confidence
 /// medium - the visible call and the `+0x18` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
-pub unsafe fn fn_80aee7f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80aee7f0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -326,6 +326,6 @@ pub unsafe fn fn_80aee7f0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the visible call and the `+0x24` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
-pub unsafe fn fn_80aee820(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80aee820(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

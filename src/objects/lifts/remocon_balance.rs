@@ -1976,7 +1976,7 @@ pub unsafe fn in_scene_band(center: f32, half: f32) -> u32 {
 /// # Confidence
 /// high - Ghidra's `halt_baddata` is the `b 0x800B3600` tail branch at
 /// `0x806D07F4`, which resumes the same `+0x381`/`+0x368` gate shape already
-/// translated in [`end_lift_spin_switch_806df770`]; the stride `0x23C`, the offsets and the id are
+/// translated in [`signal_lift_spin_player_slots_806df770`]; the stride `0x23C`, the offsets and the id are
 /// literal.
 pub unsafe fn release_rider_slot(this: usize) {
     let slot = DaLiftRemoconMain::at(this).rider_slot();

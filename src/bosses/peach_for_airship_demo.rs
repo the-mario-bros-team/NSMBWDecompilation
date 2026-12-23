@@ -137,7 +137,7 @@ pub unsafe fn da_peach_for_airship_demo_destruct(this: usize, free: i32) -> usiz
 /// # Confidence
 /// high - the float loads and every call argument are literal; the `(double)`
 /// casts are Ghidra's rendering of single-precision arguments.
-pub unsafe fn write_ship_transform_807215e0(this: usize) {
+pub unsafe fn update_model_matrix_807215e0(this: usize) {
     let position = [
         DBaseActor::at(this as usize).pos().x(),
         DBaseActor::at(this as usize).pos().y(),
@@ -327,7 +327,7 @@ pub unsafe fn copy_face_bone_transform_807219f0(this: usize) {
 ///
 /// # Confidence
 /// high - the type constant, flags and sound id are literal.
-pub unsafe fn play_lock_on_cue_80721a90(this: usize) {
+pub unsafe fn play_sound_444_on_target_in_window_80721a90(this: usize) {
     let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
     if target != 0 && platform::read_u16(target + 8) == 0x138 {
         let newly_aimed =
@@ -501,7 +501,7 @@ pub unsafe fn da_peach_for_airship_demo_initialize_state_demo_find(this: usize) 
 /// Ticks the model and clip, refreshes the actor, snaps the vertical scale while
 /// `0x80072BC0(+0x1EC)` is nonzero, plays cues `0x442`/`0x443` from the two
 /// `0x801690E0` windows, and when `0x80169020(+0x584)` reports the end starts
-/// `s_ship_find_wait_8080a24c`, sets `+0x640`, then runs [`play_lock_on_cue_80721a90`] and the
+/// `s_ship_find_wait_8080a24c`, sets `+0x640`, then runs [`play_sound_444_on_target_in_window_80721a90`] and the
 /// aim clamp at `0x80721800`.
 ///
 /// # Safety
@@ -602,7 +602,7 @@ pub unsafe fn da_peach_for_airship_demo_execute_state_demo_find(this: usize) {
         );
     }
 
-    platform::in_frame(crate::platform::rel(0x8072_1A90u32), || play_lock_on_cue_80721a90(this));
+    platform::in_frame(crate::platform::rel(0x8072_1A90u32), || play_sound_444_on_target_in_window_80721a90(this));
     // observed: the export calls 0x80721800 here; that body is out of scope.
     abi_call1!(crate::platform::rel(0x8072_1800), this);
 }
@@ -737,7 +737,7 @@ pub unsafe fn da_peach_for_airship_demo_execute_state_carry_away(this: usize) {
 /// # Confidence
 /// high - the store, the two-table load and the `bctr` are literal. The export's
 /// jump-table warning is the indirect tail branch, not a real table.
-pub unsafe fn fn_80721270(this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_actor_method1_80721270(this: usize, value: u32) -> u32 {
     DaPeachForAirshipDemo::at(this).set_carry_target(value);
     actor_method1(this, 0xD4, crate::platform::rel(0x8083_0290))
 }
@@ -790,7 +790,7 @@ pub unsafe fn set_aim_target_80721290(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the byte store, both literals and the tail branch are literal.
-pub unsafe fn fn_807211d0(this: usize) -> u32 {
+pub unsafe fn forward_to_m3d_anm_tex_pat_set_play_mode_807211d0(this: usize) -> u32 {
     DaPeachForAirshipDemo::at(this).set_unk_5b8(1);
     abi_call3!(0x8016_6F40, this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 1, 0)
 }
@@ -837,7 +837,7 @@ pub unsafe fn fn_807211d0(this: usize) -> u32 {
 /// at `target + 0x60` and `r3` carries the sample buffer while `r4` carries the
 /// target, so `vmethod*` would pass the arguments in the wrong order; the exact
 /// meaning of slot `+0x70` is not recovered.
-pub unsafe fn aim_attack_angles_80721800(this: usize) {
+pub unsafe fn aim_angles_at_target_80721800(this: usize) {
     let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
     if target == 0 {
         return;
@@ -995,7 +995,7 @@ pub unsafe fn add_yaw_offset_to_joint_80722180(this: usize, _unused: u32, xf: us
 
 /// Destroys a `game::bases` object and optionally frees it.
 ///
-/// Same 88-byte shape as [`fn_8075a5a0`] and [`rot_barnar_destroy_bases_object`]: with a non-null
+/// Same 88-byte shape as [`destroy_state_object_8075a5a0`] and [`rot_barnar_destroy_bases_object`]: with a non-null
 /// `this` it runs the generic sub-object destructor `0x8015F800` with a zero mode
 /// word, then releases the storage through `0x802B9280` when the caller's `free`
 /// flag is positive.
@@ -1202,7 +1202,7 @@ pub unsafe fn find_chain_node_80722700(mut object: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807228a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807228a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1255,7 +1255,7 @@ pub unsafe fn fn_807228a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807228d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_807228d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

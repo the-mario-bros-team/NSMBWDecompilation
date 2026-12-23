@@ -11,15 +11,15 @@ use crate::game::layouts::{AgContactRecord, AnkouFog, DActor, DBaseActor, DaEnCh
 
 /// Float 0.0.
 const ZERO: usize = 0x80B2_BF50;
-/// Clip name 'swim' bound to the model resource (fn_80a33ab0 callers).
+/// Clip name 'swim' bound to the model resource (chochin_ankoh_set_chr_clip_with_blend_80a33ab0 callers).
 const CLIP_SWIM: usize = 0x80B3_D538;
 /// Clip name 'wait' bound by da_en_chochin_ankoh_initialize_state_wait.
 const CLIP_WAIT: usize = 0x80B3_D540;
-/// Node name 'ankou' looked up in the model bundle (fn_80a33230, fn_80a34240).
+/// Node name 'ankou' looked up in the model bundle (chochin_ankoh_bind_model_clip_and_fog_80a33230, chochin_ankoh_build_fog_animator_80a34240).
 const NODE_ANKOU: usize = 0x80B3_D530;
-/// Resource path 'g3d/ankou.brres' (fn_80a33230, fn_80a34240).
+/// Resource path 'g3d/ankou.brres' (chochin_ankoh_bind_model_clip_and_fog_80a33230, chochin_ankoh_build_fog_animator_80a34240).
 const BUNDLE_ANKOU: usize = 0x80B3_D520;
-/// Node name 'ankou_fog' used by the fog animator (fn_80a34240).
+/// Node name 'ankou_fog' used by the fog animator (chochin_ankoh_build_fog_animator_80a34240).
 const NODE_ANKOU_FOG: usize = 0x80B3_D548;
 /// Class vtable installed at +0x60 by da_en_chochin_ankoh_c_class_init.
 const CLASS_VT: usize = 0x80B3_D558;
@@ -27,13 +27,13 @@ const CLASS_VT: usize = 0x80B3_D558;
 const ANIM_HOLDER_VT: usize = 0x80B3_30E0;
 /// First of three BSS words copied into the jitter triple at construction (da_en_chochin_ankoh_c_class_init).
 const JITTER_SEED: usize = 0x80B7_01C0;
-/// Float 96.0: the height lift of the probe (da_en_chochin_ankoh_final_update) and the base leash reach (fn_80a339f0).
+/// Float 96.0: the height lift of the probe (da_en_chochin_ankoh_final_update) and the base leash reach (chochin_ankoh_delete_when_far_from_screen_center_80a339f0).
 const BASE_96: usize = 0x80B2_BFD0;
 /// daEnChochinAnkoh_c::LrSwim (states.txt).
 const STATE_LR_SWIM: usize = 0x80B7_0218;
 /// daEnChochinAnkoh_c::LrTurnSwim (states.txt).
 const STATE_LR_TURN_SWIM: usize = 0x80B7_0258;
-/// Two i16 values {0x0400, 0xFC00} (+1024, -1024) passed as range bounds (fn_80a33920).
+/// Two i16 values {0x0400, 0xFC00} (+1024, -1024) passed as range bounds (chochin_ankoh_step_turn_within_angle_band_80a33920).
 const RANGE_PAIR: usize = 0x80B2_BF90;
 /// Float 185.0, the cap of the counter at +0x6C8 (da_en_chochin_ankoh_final_update).
 const TIMER_CAP: usize = 0x80B2_BF60;
@@ -101,7 +101,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 /// # Confidence
 /// high - the two table bases, the selector and the three stores are literal.
 pub unsafe fn da_en_chochin_ankoh_initialize_state_swim(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_SWIM)));
+    platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || chochin_ankoh_set_chr_clip_with_blend_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_SWIM)));
 
     let zero = read_f32(crate::platform::rel(F32_80B2BF50));
     let table = if crate::game::layouts::DaEnChochinAnkoh::at(this as usize).table_select() == 0 {
@@ -152,14 +152,14 @@ pub unsafe fn da_en_chochin_ankoh_execute_state_swim(this: usize) {
         W99_FN_80170A00,
         direction.as_mut_ptr() as usize as u32,
     );
-    platform::in_frame(crate::platform::rel(0x80A3_3970u32), || fn_80a33970(this, direction.as_ptr() as usize, 0x100));
+    platform::in_frame(crate::platform::rel(0x80A3_3970u32), || chochin_ankoh_chase_angle_x_toward_direction_80a33970(this, direction.as_ptr() as usize, 0x100));
 }
 
 /// Steps the holders, rechecks the target and refreshes the offset pair.
 ///
 /// The `+0x394` holder is asked for its embedded object (slot `+0x2C`), and
 /// that object's slot `+0x18` is called with the `0x80B70218` state
-/// descriptor. A non-zero answer re-runs [`fn_80a33ab0`] with the `swim` clip.
+/// descriptor. A non-zero answer re-runs [`chochin_ankoh_set_chr_clip_with_blend_80a33ab0`] with the `swim` clip.
 /// The `+0xE8..+0xF0` pair, the `+0xF4` copy, `+0x11C = 0.03125` and the two
 /// angle speeds follow from the `0x678` selector and the `(word >> 8) & 0xF`
 /// nibble (plus one) of the spawn word.
@@ -192,7 +192,7 @@ pub unsafe fn da_en_chochin_ankoh_initialize_state_lr_swim(this: usize) {
         crate::platform::rel(STATE_LR_SWIM) as u32,
     );
     if matched != 0 {
-        platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_SWIM)));
+        platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || chochin_ankoh_set_chr_clip_with_blend_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_SWIM)));
     }
 
     let zero = read_f32(crate::platform::rel(F32_80B2BF50));
@@ -281,7 +281,7 @@ pub unsafe fn da_en_chochin_ankoh_execute_state_lr_turn_swim(this: usize) {
     invoke_slot(ankou.controller_b_addr() as usize, 0x14);
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    if platform::in_frame(crate::platform::rel(0x80A3_3920u32), || fn_80a33920(this)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A3_3920u32), || chochin_ankoh_step_turn_within_angle_band_80a33920(this)) != 0 {
         switch_state(this, crate::platform::rel(STATE_LR_SWIM));
     }
 }
@@ -305,7 +305,7 @@ pub unsafe fn da_en_chochin_ankoh_execute_state_lr_turn_swim(this: usize) {
 /// # Confidence
 /// high - the clip address, the rate and the three stores are literal.
 pub unsafe fn da_en_chochin_ankoh_initialize_state_wait(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_WAIT)));
+    platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || chochin_ankoh_set_chr_clip_with_blend_80a33ab0(read_f32(crate::platform::rel(F32_80B2BF50)) as f64, this, crate::platform::rel(CLIP_WAIT)));
     let zero = read_f32(crate::platform::rel(F32_80B2BF50));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
@@ -423,7 +423,7 @@ pub unsafe fn da_en_chochin_ankoh_c_class_init() -> usize {
 /// `0x800DF180`, the `ankou` node is looked up (`0x80239E30`) and bound to the
 /// `+0x544` holder (`0x80169D90`). The `swim` clip then goes through the
 /// `+0x584` animation holder (`0x801650D0`/`0x801651F0`), the blend is set to
-/// `1.0` and [`fn_80a34240`] builds the `+0x5BC` fog animator.
+/// `1.0` and [`chochin_ankoh_build_fog_animator_80a34240`] builds the `+0x5BC` fog animator.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a33230` at `0x80A33230` (288 bytes)
@@ -444,7 +444,7 @@ pub unsafe fn da_en_chochin_ankoh_c_class_init() -> usize {
 /// # Confidence
 /// medium - the call order and every offset are literal; the two model/clip
 /// roles follow the `ankou`/`swim` strings and the shared binder shape.
-pub unsafe fn fn_80a33230(this: usize) {
+pub unsafe fn chochin_ankoh_bind_model_clip_and_fog_80a33230(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -501,7 +501,7 @@ pub unsafe fn fn_80a33230(this: usize) {
         ankou.anm_chr_addr(),
     );
 
-    platform::in_frame(crate::platform::rel(0x80A3_4240u32), || fn_80a34240(ankou.fog_addr() as usize, ankou.heap_allocator_addr() as usize));
+    platform::in_frame(crate::platform::rel(0x80A3_4240u32), || chochin_ankoh_build_fog_animator_80a34240(ankou.fog_addr() as usize, ankou.heap_allocator_addr() as usize));
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, ankou.heap_allocator_addr());
 }
 
@@ -510,7 +510,7 @@ pub unsafe fn fn_80a33230(this: usize) {
 /// The `0x80B3D510` pair becomes `{0.5, -0.5}` and `0x80B3D518` becomes
 /// `{0.25, -0.25}`. Slot `+0x10` of the `+0x394` holder then runs. Bit 28 of
 /// the spawn word `+4` selects the plain base step `0x80064F50(this, 0)` or
-/// the leash test [`fn_80a339f0`]; the body always reports `1`.
+/// the leash test [`chochin_ankoh_delete_when_far_from_screen_center_80a339f0`]; the body always reports `1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a33350` at `0x80A33350` (152 bytes)
@@ -545,7 +545,7 @@ pub unsafe fn da_en_chochin_ankoh_execute(this: usize) -> u32 {
     if (fbase.params() >> 0x1C) & 1 == 0 {
         call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 0);
     } else {
-        platform::in_frame(crate::platform::rel(0x80A3_39F0u32), || fn_80a339f0(this));
+        platform::in_frame(crate::platform::rel(0x80A3_39F0u32), || chochin_ankoh_delete_when_far_from_screen_center_80a339f0(this));
     }
     1
 }
@@ -572,7 +572,7 @@ pub unsafe fn da_en_chochin_ankoh_execute(this: usize) -> u32 {
 /// # Confidence
 /// high - both joint indices, both destinations and the scratch size are
 /// literal.
-pub unsafe fn fn_80a33470(this: usize) {
+pub unsafe fn chochin_ankoh_copy_joint3_and_joint6_positions_80a33470(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
     call3(
@@ -617,7 +617,7 @@ pub unsafe fn fn_80a33470(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the single store are literal.
-pub unsafe fn fn_80a337e0(this: usize) {
+pub unsafe fn chochin_ankoh_rearm_timer_80a337e0(this: usize) {
     if (crate::game::layouts::DaEnChochinAnkoh::at(this as usize).rearm_timer() as i32) > 0 {
         return;
     }
@@ -651,7 +651,7 @@ pub unsafe fn fn_80a337e0(this: usize) {
 /// # Confidence
 /// medium - the constants and the normalisation are literal; the callee's
 /// exact meaning is not established, so it stays an address.
-pub unsafe fn fn_80a33920(this: usize) -> u32 {
+pub unsafe fn chochin_ankoh_step_turn_within_angle_band_80a33920(this: usize) -> u32 {
     let mut bounds = crate::platform::GuestLocal::new( [10_000u16, 0xD8F0u16]);
     let hit = call3(
         FN_80097B30,
@@ -694,7 +694,7 @@ pub unsafe fn fn_80a33920(this: usize) -> u32 {
 /// # Confidence
 /// medium - both angle offsets and the two two-double argument lists are
 /// literal; the helper at `0x801611C0` is identified only by its shape.
-pub unsafe fn fn_80a33970(this: usize, direction: usize, blend: u32) {
+pub unsafe fn chochin_ankoh_chase_angle_x_toward_direction_80a33970(this: usize, direction: usize, blend: u32) {
     let body = DBaseActor::at(this);
     let x = read_f32(direction);
     let z = read_f32(direction + 4);
@@ -738,7 +738,7 @@ pub unsafe fn fn_80a33970(this: usize, direction: usize, blend: u32) {
 /// compiler's integer-to-double conversion and the export prints only half of
 /// the `f64` constant, so the sign values are reconstructed from the bit
 /// pattern rather than read from prose.
-pub unsafe fn fn_80a339f0(this: usize) {
+pub unsafe fn chochin_ankoh_delete_when_far_from_screen_center_80a339f0(this: usize) {
     let step = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X);
     let distance = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - step;
     // observed: `fmuls` then `fadds`, each rounded to single.
@@ -780,7 +780,7 @@ pub unsafe fn fn_80a339f0(this: usize) {
 /// # Confidence
 /// medium - the offsets and the three calls are literal; the third parameter
 /// is recovered from the call sites, not from the prototype.
-pub unsafe fn fn_80a33ab0(rate: f64, this: usize, clip_name: usize) {
+pub unsafe fn chochin_ankoh_set_chr_clip_with_blend_80a33ab0(rate: f64, this: usize, clip_name: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     let mut animation = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnChochinAnkoh::OFFSET_MODEL_RESOURCE) as u32, clip_name as u32));
     call4(
@@ -826,7 +826,7 @@ pub unsafe fn fn_80a33ab0(rate: f64, this: usize, clip_name: usize) {
 /// were consumed by the prologue-save fragment, but the single call site
 /// passes `(this + 0x5BC, this + 0x524)` and the body uses exactly those two
 /// receivers.
-pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
+pub unsafe fn chochin_ankoh_build_fog_animator_80a34240(sub: usize, model_block: usize) {
     let sub_record = AgContactRecord::at(sub);
     let fog_obj = AnkouFog::at(sub);
     // observed: 0x802DCD74 is the compiler prologue-save fragment; its two
@@ -940,7 +940,7 @@ pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
 /// # Confidence
 /// high - the scratch matrix, the three helper calls and the offset source
 /// are literal.
-pub unsafe fn fn_80a343b0(this: usize, position: usize) {
+pub unsafe fn chochin_ankoh_fog_set_position_matrix_80a343b0(this: usize, position: usize) {
     let mut direction = crate::platform::GuestLocal::new( [
         read_f32(position),
         read_f32(position + 4),
@@ -987,8 +987,8 @@ pub unsafe fn fn_80a343b0(this: usize, position: usize) {
 /// `object` must be null or a fully constructed `0x6E0`-byte actor.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80a32d90`].
-pub unsafe fn fn_80a348c0(object: usize, mode: i32) -> usize {
+/// high - the body is byte-identical to [`chikuwa_release_state_object_80a32d90`].
+pub unsafe fn chochin_ankoh_release_state_object_80a348c0(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -1068,7 +1068,7 @@ pub unsafe fn s_f_state_id_da_en_chochin_ankoh_finalize_state(first: u32, second
 /// # Confidence
 /// medium - the instruction order is literal; the field roles are inferred from
 /// the sibling matrix builders.
-pub unsafe fn fn_80a33630(this: usize) {
+pub unsafe fn chochin_ankoh_build_body_matrix_with_offsets_80a33630(this: usize) {
     let ankou = DaEnChochinAnkoh::at(this);
     let body = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -1167,7 +1167,7 @@ pub unsafe fn fn_80a33630(this: usize) {
 /// high - `mr r6,r3` keeps the actor, and both literals and both `lfs` offsets
 /// are decoded from the ELF. The entry is also reached through the 4-byte
 /// `b 0x80A337C0` thunk at `0x80A337B0`, translated as [`forward_80a337b0`].
-pub unsafe fn fn_80a337c0(this: usize) {
+pub unsafe fn chochin_ankoh_call_80078470_at_effect_position_80a337c0(this: usize) {
     let x = crate::game::layouts::DaEnChochinAnkoh::at(this as usize).effect_x();
     let y = crate::game::layouts::DaEnChochinAnkoh::at(this as usize).effect_y();
     let manager = platform::read_u32(PTR_80429DD0);
@@ -1178,10 +1178,10 @@ pub unsafe fn fn_80a337c0(this: usize) {
 
 /// Per-frame step of the `ankou` actor built by `da_en_chochin_ankoh_c_class_init`.
 ///
-/// The model matrix is refreshed by [`fn_80a33630`]. While `+0x390` is clear and
+/// The model matrix is refreshed by [`chochin_ankoh_build_body_matrix_with_offsets_80a33630`]. While `+0x390` is clear and
 /// the SDA flag byte allows it, the spawn thunk `0x80A337B0` (a tail call to
 /// `0x80078470` with the two `+0x6CC`/`+0x6D0` radii) arms the spawn and
-/// [`fn_80a337e0`] resets the timer. The `+0x6C8` counter then advances toward
+/// [`chochin_ankoh_rearm_timer_80a337e0`] resets the timer. The `+0x6C8` counter then advances toward
 /// `185.0` and is clamped, the derived lane record `+0x6A4..+0x6B0` is rebuilt
 /// from the authoritative `+0x6BC..+0x6C4` triple, the `+0x6A0` sub-object is
 /// stepped through its `+0x0C` slot, the jitter triple is re-derived from the
@@ -1213,12 +1213,12 @@ pub unsafe fn fn_80a337c0(this: usize) {
 pub unsafe fn da_en_chochin_ankoh_final_update(this: usize) {
     let act = DActor::at(this);
     let ankou = DaEnChochinAnkoh::at(this);
-    platform::in_frame(crate::platform::rel(0x80A3_3630u32), || fn_80a33630(this));
+    platform::in_frame(crate::platform::rel(0x80A3_3630u32), || chochin_ankoh_build_body_matrix_with_offsets_80a33630(this));
     if !act.unk_390() && call1(D_AUDIO_IS_BGM_ACCENT_SIGN, 1) != 0 {
         // 0x80A337B0 is a 4-byte `b` thunk to 0x80A337C0, which tail-calls
         // 0x80078470(*(0x80429DD0), 2, +0x6CC, +0x6D0, 4).
         call1(crate::platform::rel(0x80A3_37B0), this as u32);
-        fn_80a337e0(this);
+        chochin_ankoh_rearm_timer_80a337e0(this);
     }
 
     let cap = read_f32(crate::platform::rel(TIMER_CAP));
@@ -1249,14 +1249,14 @@ pub unsafe fn da_en_chochin_ankoh_final_update(this: usize) {
         crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_6c0().to_bits(),
         (crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_6c4() + read_f32(crate::platform::rel(BASE_96))).to_bits(),
     ]);
-    platform::in_frame(crate::platform::rel(0x80A3_43B0u32), || fn_80a343b0(ankou.fog_addr() as usize, probe.as_mut_ptr() as usize));
+    platform::in_frame(crate::platform::rel(0x80A3_43B0u32), || chochin_ankoh_fog_set_position_matrix_80a343b0(ankou.fog_addr() as usize, probe.as_mut_ptr() as usize));
 }
 
 // --- 137f.3 `0x80A337B0` four-byte alias of `0x80A337C0` --------------------
 
 /// Four-byte alias: `b 0x80A337C0`, the layer-`2`/count-`4` effect emitter.
 ///
-/// The target is translated as [`fn_80a337c0`], so the alias is exactly a tail
+/// The target is translated as [`chochin_ankoh_call_80078470_at_effect_position_80a337c0`], so the alias is exactly a tail
 /// call with the incoming `r3`.
 ///
 /// # Original
@@ -1268,13 +1268,13 @@ pub unsafe fn da_en_chochin_ankoh_final_update(this: usize) {
 /// - `this`: the actor, forwarded unchanged.
 ///
 /// # Side effects
-/// Identical to [`fn_80a337c0`]: one `0x80078470` effect request.
+/// Identical to [`chochin_ankoh_call_80078470_at_effect_position_80a337c0`]: one `0x80078470` effect request.
 ///
 /// # Safety
-/// Same requirement as [`fn_80a337c0`].
+/// Same requirement as [`chochin_ankoh_call_80078470_at_effect_position_80a337c0`].
 ///
 /// # Confidence
 /// high - the whole body is the single `b 0x80A337C0` word `0x48000010`.
 pub unsafe fn forward_80a337b0(this: usize) {
-    fn_80a337c0(this);
+    chochin_ankoh_call_80078470_at_effect_position_80a337c0(this);
 }

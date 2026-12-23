@@ -439,7 +439,7 @@ pub unsafe fn class_init_80af0cf0() -> usize {
 ///
 /// # Confidence
 /// high - every call and the count test are literal.
-pub unsafe fn dispose_red_coin_80af0ef0(actor: usize) -> u32 {
+pub unsafe fn update_red_coin_frame_80af0ef0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x584) as u32);
     invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     call2(FN_80064F50, actor as u32, 0);
@@ -686,7 +686,7 @@ pub unsafe fn bind_red_coin_model_80af1500(actor: usize) {
 
 /// Deleting destructor of the second node family at `0x80AF1F70`.
 ///
-/// Byte-for-byte identical to [`delete_red_coin_80af0b70`].
+/// Byte-for-byte identical to [`destroy_state_id_80af0b70`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af1f70` at `0x80AF1F70` (88 bytes)
@@ -708,7 +708,7 @@ pub unsafe fn bind_red_coin_model_80af1500(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal.
-pub unsafe fn delete_red_coin_80af1f70(this: usize, mode: u32) -> usize {
+pub unsafe fn destroy_state_id_80af1f70(this: usize, mode: u32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if (mode as i32) > 0 {
@@ -720,7 +720,7 @@ pub unsafe fn delete_red_coin_80af1f70(this: usize, mode: u32) -> usize {
 
 /// 48-byte forwarder of the second node family.
 ///
-/// Byte-for-byte identical to [`fn_80af0c90`].
+/// Byte-for-byte identical to [`call_interface_slot_18_80af0c90`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2090` at `0x80AF2090` (48 bytes)
@@ -742,13 +742,13 @@ pub unsafe fn delete_red_coin_80af1f70(this: usize, mode: u32) -> usize {
 ///
 /// # Confidence
 /// high - the call and the argument order are literal.
-pub unsafe fn fn_80af2090(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80af2090(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second 48-byte forwarder of the second node family.
 ///
-/// Byte-for-byte identical to [`fn_80af2090`].
+/// Byte-for-byte identical to [`call_interface_slot_18_80af2090`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af20c0` at `0x80AF20C0` (48 bytes)
@@ -770,6 +770,6 @@ pub unsafe fn fn_80af2090(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the call and the argument order are literal.
-pub unsafe fn fn_80af20c0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80af20c0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

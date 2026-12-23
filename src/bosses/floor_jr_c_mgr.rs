@@ -202,7 +202,7 @@ pub unsafe fn release_board_sub_object_806858f0(object: usize, free: i32) -> usi
 /// # Confidence
 /// high - the two bodies are byte-for-byte the same shape; only the address
 /// differs, so this is the second instantiation of one destructor template.
-pub unsafe fn release_board_sub_object_80685950(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_and_free_80685950(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F9F0, object + 0x18, 0);
         if free > 0 {
@@ -563,7 +563,7 @@ pub unsafe fn release_element_80685ba0(element: usize, free: i32) -> usize {
 /// pair and the `48.0` multiplier are all explicit in the raw words. Ghidra
 /// labels the return `double` only because of the `lfd` pair; the value is
 /// produced by `fsubs f1,f0,f1`, so it is returned as `f32`.
-pub unsafe fn compute_variant_offset_806861e0(this: usize, out: usize) -> f32 {
+pub unsafe fn offset_x_by_facing_sign_806861e0(this: usize, out: usize) -> f32 {
     let index = DActor::at(this as usize).facing() as usize;
     let offset = platform::read_u8(0x8042_C1A0 + index) as i8 as f32;
     platform::read_f32(out) - offset * 48.0
@@ -593,7 +593,7 @@ pub unsafe fn compute_variant_offset_806861e0(this: usize, out: usize) -> f32 {
 /// # Confidence
 /// high - every constant (`0x807C989C`/`0x807C98C0`/`0x807C98C4`/
 /// `0x807C98D8`/`0x807C98DC`), store and loop bound is explicit.
-pub unsafe fn reset_shape_floats_806860e0(this: usize) {
+pub unsafe fn set_floats_and_append_records_806860e0(this: usize) {
     // observed: one shared `0.0` value is reused for four of the stores.
     let zero = platform::read_f32(crate::platform::rel(0x807C_98C0));
     DaFloorJrCMgr::at(this as usize).set_unk_488(zero);
@@ -672,7 +672,7 @@ pub unsafe fn fill_provided_record_80686350(this: usize, value: f32, owner: u32,
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80686240_FUN_80686240.c`
 ///
 /// # Arguments
-/// * `this` - actor passed to [`compute_variant_offset_806861e0`] (variant byte at `+0x348`).
+/// * `this` - actor passed to [`offset_x_by_facing_sign_806861e0`] (variant byte at `+0x348`).
 /// * `other` - candidate actor; position x `+0xAC`, slot `+0x668`.
 /// * `state` - record above; its `+0x10` word must already be non-null.
 ///
@@ -680,7 +680,7 @@ pub unsafe fn fill_provided_record_80686350(this: usize, value: f32, owner: u32,
 /// `1` when `state + 0x10` is rewritten to `other`, else `0`.
 ///
 /// # Side effects
-/// Calls [`compute_variant_offset_806861e0`]; may write `state + 0x10`.
+/// Calls [`offset_x_by_facing_sign_806861e0`]; may write `state + 0x10`.
 ///
 /// # Safety
 /// `state` must be readable through `+0x10`, its index must address the signed
@@ -693,7 +693,7 @@ pub unsafe fn fill_provided_record_80686350(this: usize, value: f32, owner: u32,
 /// aliases the saved `r3` and the `r4` actor; the raw `lfs f31,0xac(r4)` and
 /// `lwz r0,0x668(r30)` force `other = r4`, and `stw r30,0x10(r31)` stores
 /// `other`, not `this`.
-pub unsafe fn test_offsets_toward_state_80686240(this: usize, other: usize, state: usize) -> u32 {
+pub unsafe fn replace_record_actor_if_adjacent_80686240(this: usize, other: usize, state: usize) -> u32 {
     if platform::read_u32(state + 0x10) == 0 {
         return 0;
     }
@@ -703,7 +703,7 @@ pub unsafe fn test_offsets_toward_state_80686240(this: usize, other: usize, stat
 
     let dx = DBaseActor::at(other).pos().x() - platform::read_f32(state + 0x4);
     if 0.0 <= variant as f32 * dx {
-        let previous = compute_variant_offset_806861e0(this, state);
+        let previous = offset_x_by_facing_sign_806861e0(this, state);
         if 0.0 <= variant as f32 * (previous - DBaseActor::at(other).pos().x()) {
             let accepted = platform::read_u32(state + 0x10) as usize;
             let delta = platform::read_u32(other + 0x668)
@@ -878,7 +878,7 @@ pub unsafe fn release_state_object_806876d0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806877f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806877f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -931,6 +931,6 @@ pub unsafe fn fn_806877f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80687820(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80687820(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

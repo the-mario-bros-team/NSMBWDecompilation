@@ -19,7 +19,7 @@ use super::engine::*;
 /// Data table at `0x807C_F1A0`, indexed by `da_wm_koopa_jr_create_model`.
 const TBL_807CF1A0: usize = 0x807C_F1A0;
 
-/// Data table at `0x807C_F238`, indexed by `fn_8076da10`.
+/// Data table at `0x807C_F238`, indexed by `set_field_340_8076da10`.
 const TBL_807CF238: usize = 0x807C_F238;
 
 /// Data table at `0x8081_6A50`, indexed by `da_wm_koopa_jr_create_model`.
@@ -533,7 +533,7 @@ pub unsafe fn reset_scale_state_8076d8b0(this: usize) {
 /// # Confidence
 /// high - the base `0x807CF238` and the `lwzx` are literal; the first four
 /// entries read `0, 5, 7, 0xB`.
-pub unsafe fn fn_8076da10(this: usize, index: u32) {
+pub unsafe fn set_field_340_8076da10(this: usize, index: u32) {
     let koopa_jr = DaWmKoopaJr::at(this);
     let value = platform::read_u32(crate::platform::rel(TBL_807CF238) + index as usize * 4);
     koopa_jr.set_unk_340((value) as i32);
@@ -561,7 +561,7 @@ pub unsafe fn fn_8076da10(this: usize, index: u32) {
 /// # Confidence
 /// high - `li r0,-1; stw r0,0x35C(r3)` then `b 0x8076D8B0`, which is the body
 /// just above.
-pub unsafe fn fn_8076d8a0(this: usize) {
+pub unsafe fn forward_to_reset_scale_state_8076d8a0(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     koopa_jr.set_unk_35c(-1);
     // observed: tail branch (b 0x8076D8B0), same receiver in r3.
@@ -589,7 +589,7 @@ pub unsafe fn fn_8076d8a0(this: usize) {
 ///
 /// # Confidence
 /// high - the call, the literal `1` and the `stw` are literal.
-pub unsafe fn fn_8076d8e0(this: usize, index: u32) {
+pub unsafe fn call_indirect_8076d8e0(this: usize, index: u32) {
     let koopa_jr = DaWmKoopaJr::at(this);
     // observed: `r4` (the index) passes straight through to 0x8076DA10.
     abi_call2!(crate::platform::rel(0x8076_DA10), this, index);
@@ -731,8 +731,8 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable fetch, slot `0x14` and the reversed call order (virtual
-/// first, `0x800F6920` second) are explicit; it is the mirror of [`finish_ship_actor_8076ec00`].
-pub unsafe fn close_animation_and_finish_8076d620(this: usize) -> u32 {
+/// first, `0x800F6920` second) are explicit; it is the mirror of [`draw_koopa_ship_8076ec00`].
+pub unsafe fn draw_koopa_jr_8076d620(this: usize) -> u32 {
     vmethod0(this + 0x1A8, 0x14);
     abi_call2!(0x800F_6920, this, 1);
     1

@@ -390,7 +390,7 @@ pub unsafe fn update_follow_state_806afd00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the constant return are literal.
-pub unsafe fn fn_806afe10(this: usize) -> u32 {
+pub unsafe fn forward_to_d_ride_ctr_release_806afe10(this: usize) -> u32 {
     abi_call1!(0x800D_AED0, this + 0x434);
     1
 }
@@ -464,7 +464,7 @@ pub unsafe fn fn_806b00f0(object: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b0210(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806b0210(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -492,6 +492,6 @@ pub unsafe fn fn_806b0210(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b0240(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806b0240(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

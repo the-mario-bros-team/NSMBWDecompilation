@@ -97,7 +97,7 @@ pub unsafe fn class_init_80711e90() -> usize {
 /// # Confidence
 /// high - the stride, the bound and the callee are literal; the callee's role is
 /// `// unknown:`.
-pub unsafe fn reset_child_slots_80712030(actor: usize) {
+pub unsafe fn call_800dae80_on_kinoko_records_80712030(actor: usize) {
     let mut slot = actor + 0x504;
     while slot < actor + 0x624 {
         abi_call1!(0x800D_AE80, slot);
@@ -126,7 +126,7 @@ pub unsafe fn reset_child_slots_80712030(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop body, stride and bound are literal.
-pub unsafe fn release_child_slots_80712080(actor: usize) {
+pub unsafe fn call_vfunc_0c_on_kinoko_records_80712080(actor: usize) {
     let mut slot = actor + 0x504;
     while slot < actor + 0x624 {
         vmethod0(slot, 0x0C);
@@ -149,7 +149,7 @@ pub unsafe fn release_child_slots_80712080(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x800DAED0` once per slot, in the same `+0x504..+0x624` window as
-/// [`reset_child_slots_80712030`]; the two callees differ.
+/// [`call_800dae80_on_kinoko_records_80712030`]; the two callees differ.
 ///
 /// # Safety
 /// Every slot must be an initialised object.
@@ -268,7 +268,7 @@ pub unsafe fn collect_player_slot_mask_80712130(owner: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the calls, offsets and the constant return are literal.
-pub unsafe fn rebuild_block_transform_80712610(actor: usize) -> u32 {
+pub unsafe fn update_obj_kinoko_transform_80712610(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),

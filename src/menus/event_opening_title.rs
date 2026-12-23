@@ -366,7 +366,7 @@ pub unsafe fn event_opening_title_execute_state_wipe_out_end_wait(this: usize) {
 
 /// Frees the object when both the pointer and the size word are valid.
 ///
-/// The twin of [`fn_80612c50`] on the same release helper.
+/// The twin of [`free_block_when_count_positive_80612c50`] on the same release helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_80614430` at `0x80614430` (64 bytes)
@@ -389,7 +389,7 @@ pub unsafe fn event_opening_title_execute_state_wipe_out_end_wait(this: usize) {
 /// # Confidence
 /// medium - the guard and the returned pointer are literal; `0x802B9280` is
 /// address-only.
-pub unsafe fn fn_80614430(this: usize, count: i32) -> u32 {
+pub unsafe fn free_block_when_count_positive_80614430(this: usize, count: i32) -> u32 {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }
@@ -418,10 +418,10 @@ pub unsafe fn fn_80614430(this: usize, count: i32) -> u32 {
 /// `+0x18`.
 ///
 /// # Confidence
-/// high - the shape is identical to the already-translated [`fn_806357e0`];
+/// high - the shape is identical to the already-translated [`destroy_member_then_free_when_flagged_806357e0`];
 /// both guards (`cmpi cr0,3,r3,0`, `addic. r3,r3,24`, `cmpi cr0,31,r31,0`) and
 /// both call targets were read from the raw words.
-pub unsafe fn fn_80614470(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80614470(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -433,7 +433,7 @@ pub unsafe fn fn_80614470(this: usize, free: i32) -> usize {
     this
 }
 
-/// Byte-identical twin of [`fn_80614470`].
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806144d0` at `0x806144D0` (100 bytes)
@@ -448,17 +448,17 @@ pub unsafe fn fn_80614470(this: usize, free: i32) -> usize {
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Safety
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Confidence
 /// high - the four extra bytes are a second, redundant null test
 /// (`41820014 bc 12,2,0x80614508` on `r3`, already known non-zero at that
-/// point); the observable behaviour is `fn_80614470`'s. Both call targets are
+/// point); the observable behaviour is `destroy_member_then_free_when_flagged_80614470`'s. Both call targets are
 /// literal.
-pub unsafe fn fn_806144d0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_806144d0(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -671,7 +671,7 @@ pub unsafe fn destroy_title_state_80615340(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80614ee0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80614ee0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -699,6 +699,6 @@ pub unsafe fn fn_80614ee0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80614f10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80614f10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

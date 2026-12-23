@@ -887,7 +887,7 @@ pub unsafe fn wire_remocon_clamp_scaled_byte(this: usize) -> u32 {
 /// # Side effects
 /// Clears `+0x60C` when the signed slot byte is `-1`. Otherwise, when `+0x60C`
 /// is non-zero, looks up `0x8042_A320 + slot * 0x23C` (a pointer load, the same
-/// table used by [`end_lift_spin_switch_806df770`]) and treats the slot as dead when its `+0x381`
+/// table used by [`signal_lift_spin_player_slots_806df770`]) and treats the slot as dead when its `+0x381`
 /// byte is zero or its `+0x368` word is `14`. For a dead slot it tail-calls
 /// `0x800B_3600(slot, 14)`.
 ///
@@ -1012,7 +1012,7 @@ pub unsafe fn wire_remocon_build_availability_mask(this: usize, out: usize) -> u
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80757a20(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80757a20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1065,6 +1065,6 @@ pub unsafe fn fn_80757a20(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80757a50(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80757a50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

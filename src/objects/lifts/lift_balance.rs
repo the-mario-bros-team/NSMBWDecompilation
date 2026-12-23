@@ -374,7 +374,7 @@ pub unsafe fn step_lift_balance_angle_806c7a20(actor: usize, target: i16) {
 /// # Confidence
 /// high - the four-slot loop and every call are explicit. The first argument is
 /// unused by the body (`// observed:`).
-pub unsafe fn attach_players_to_lift_806c7a70(_actor: usize, lift: usize) {
+pub unsafe fn cancel_carry_and_delete_object_806c7a70(_actor: usize, lift: usize) {
     DaLiftBalanceLift::at(lift).set_unk_390(1);
     for slot in 0..4 {
         let player = abi_call1!(0x8005_F900, slot) as usize;
@@ -440,7 +440,7 @@ pub unsafe fn class_init_806c7360() -> usize {
 /// live under a non-negative `+0x49F`, set flag bit `1` for `+0x10D4 & 0x60`,
 /// and adopt the probe (`out_adopted = 1`) when `0x80056CF0(object, 0x1C)`
 /// accepts an idle object. Objects of kind `3` whose `+0x1EC` check passes get
-/// `+0x459 = (node[+0x24] - 60.0 < 0.0)` and a [`attach_players_to_lift_806c7a70`] attach call.
+/// `+0x459 = (node[+0x24] - 60.0 < 0.0)` and a [`cancel_carry_and_delete_object_806c7a70`] attach call.
 ///
 /// # Original
 /// - Ghidra: `FUN_806c7890` at `0x806C7890` (392 bytes)
@@ -471,7 +471,7 @@ pub unsafe fn class_init_806c7360() -> usize {
 /// (`r4` float sum, `r5` adopted word, `r6` flag word), the `0x49F` test is the
 /// `rlwinm` sign-bit extract Ghidra prints as `-1 < (char)`, and the constants
 /// `0x807CB100 = -60.0` / `0x807CB104 = 0.0` were read from the REL.
-pub unsafe fn scan_lift_balance_probes_806c7890(
+pub unsafe fn sum_lift_balance_riders_806c7890(
     this: usize,
     total: *mut f32,
     adopted: *mut u32,
@@ -514,7 +514,7 @@ pub unsafe fn scan_lift_balance_probes_806c7890(
         {
             let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
             DaLiftBalanceObject::at(object).set_unk_459((distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8);
-            crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || attach_players_to_lift_806c7a70(this, object));
+            crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || cancel_carry_and_delete_object_806c7a70(this, object));
         }
 
         node = DaLiftBalanceNode::at(node).unk_c() as usize;
@@ -552,7 +552,7 @@ pub unsafe fn scan_lift_balance_probes_806c7890(
 ///
 /// # Confidence
 /// high - byte-for-byte the same instruction sequence as [`destroy_object_806bf4b0`].
-pub unsafe fn destroy_lift_balance_806c8200(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_806c8200(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -586,7 +586,7 @@ pub unsafe fn destroy_lift_balance_806c8200(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c8320(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806c8320(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -614,6 +614,6 @@ pub unsafe fn fn_806c8320(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c8350(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806c8350(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

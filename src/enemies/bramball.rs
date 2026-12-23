@@ -82,17 +82,17 @@ const PART_TABLE_END: usize = 0x80B2_DFC0;
 const NODE_GROUPS: usize = 0x80B2_E068;
 /// Float lift per sub-state, indexed by ladder_row_b.
 const LIFT_TABLE: usize = 0x80B2_E0C0;
-/// Byte table read by fn_80a7ab90 at stride two per side.
+/// Byte table read by ibaramushi_step_height_or_flip_facing_80a7ab90 at stride two per side.
 const SIDE_STATE_TABLE: usize = 0x80B2_E0CC;
 /// Byte table giving the band written to ladder_row_a.
 const PLACE_BAND_TABLE: usize = 0x80B2_E0D4;
-/// The float 64.0 multiplied by the scale in fn_80a7a860.
+/// The float 64.0 multiplied by the scale in ibaramushi_placement_x_from_sides_80a7a860.
 const PLACEMENT_STEP: usize = 0x80B2_E0B4;
-/// The float 5.0, the scale used by the node transform in fn_80a7a170.
+/// The float 5.0, the scale used by the node transform in ibaramushi_rebuild_placement_rows_and_node21_80a7a170.
 const NODE_SCALE: usize = 0x80B2_E088;
 /// The floats +1.0 and -1.0 per side.
 const SIDE_SIGNS: usize = 0x80B2_E090;
-/// The float 32.0 used by fn_80a7a2c0.
+/// The float 32.0 used by ibaramushi_set_speed_from_clip_rate_80a7a2c0.
 const SPEED_SCALE: usize = 0x80B2_E098;
 /// The float 4.0, the x offset of the ground probes.
 const PROBE_OFFSET: usize = 0x80B2_E050;
@@ -193,17 +193,17 @@ pub unsafe fn da_en_ibaramushi_initialize_state_wait(actor: usize) {
         vmethod(actor, VPTR, 0x9C),
         actor as u32,
     );
-    platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(actor));
     call1(crate::platform::rel(FN_80A7A170), actor as u32);
 }
 
 /// Per-frame walk handler of the `0xEB0`-byte actor.
 ///
-/// The body first runs the animation update at [`fn_80a79df0`]. When the
+/// The body first runs the animation update at [`ibaramushi_advance_damage_clips_80a79df0`]. When the
 /// footstep byte `+0xE9A` is set and the `+0xEA0` cooldown is clear, it arms a
 /// `0x10`-frame cooldown, selects the `0x0800`/`0xF800` turn step from
 /// `+0xEA1`, runs the side update, and plays footstep `0x1E1` through
-/// [`fn_80a7ae80`]. It then advances the walk clip at `+0x584` or, when the
+/// [`ibaramushi_play_footstep_sound_80a7ae80`]. It then advances the walk clip at `+0x584` or, when the
 /// `+0xE9E` countdown is active, decrements that countdown and rebuilds the
 /// matrix.
 ///
@@ -226,7 +226,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_wait(actor: usize) {
 /// high - all branches, the two timer bytes and the state switch are explicit.
 pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || fn_80a79df0(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || ibaramushi_advance_damage_clips_80a79df0(actor));
 
     if crate::game::layouts::DaEnIbaramushi::at(actor as usize).footstep() != 0 && crate::game::layouts::DaEnIbaramushi::at(actor as usize).footstep_cooldown() == 0 {
         crate::game::layouts::DaEnIbaramushi::at(actor as usize).set_footstep_cooldown(0x10);
@@ -236,8 +236,8 @@ pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
             0x0800u16
         };
         crate::game::layouts::DaEnIbaramushi::at(actor as usize).set_walk_step(step);
-        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || fn_80a79cc0(actor, 0, 1));
-        platform::in_frame(crate::platform::rel(0x80A7_AE80u32), || fn_80a7ae80(actor));
+        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || ibaramushi_set_damage_clip_by_index_80a79cc0(actor, 0, 1));
+        platform::in_frame(crate::platform::rel(0x80A7_AE80u32), || ibaramushi_play_footstep_sound_80a7ae80(actor));
     }
 
     if crate::game::layouts::DaEnIbaramushi::at(actor as usize).turn_countdown() == 0 {
@@ -252,7 +252,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
                 platform::read_u32(holder_vtable + 0x1C) as usize,
                 ibara.node_holder_addr(),
             );
-            platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(actor));
+            platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(actor));
             call1(crate::platform::rel(FN_80A7A170), actor as u32);
         } else if call1(crate::platform::rel(FN_80A7ACA0), actor as u32) == 0 {
             call2_f64(
@@ -260,7 +260,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
                 platform::read_f32(crate::platform::rel(DAT_80B2DE20)) as f64,
                 ibara.walk_clip_addr(),
             );
-            platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(actor));
+            platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(actor));
             call1(crate::platform::rel(FN_80A7A170), actor as u32);
         } else {
             call2(
@@ -271,7 +271,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
         }
     } else {
         crate::game::layouts::DaEnIbaramushi::at(actor as usize).set_turn_countdown(crate::game::layouts::DaEnIbaramushi::at(actor as usize).turn_countdown().wrapping_sub(1));
-        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(actor));
+        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(actor));
         call1(crate::platform::rel(FN_80A7A170), actor as u32);
     }
 }
@@ -363,10 +363,10 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
 /// Advances the sway phase and publishes the antiphase `1.0 +/- 0.125*sin`
 /// scale pair.
 ///
-/// The state step runs first ([`fn_80a79df0`]), then `+0xE98` advances by `0x800`
+/// The state step runs first ([`ibaramushi_advance_damage_clips_80a79df0`]), then `+0xE98` advances by `0x800`
 /// (1/8 turn) and the heading `+0x100` by `0x300`. Four shared updates follow
 /// (`0x8006CDE0`, [`d_en_pos_move`] through the stage helper, `0x80097170` with
-/// unit weight at `this+0xAC`, and the sine envelope [`fn_80a79630`] on
+/// unit weight at `this+0xAC`, and the sine envelope [`ibaramushi_advance_sine_envelope_80a79630`] on
 /// `this+0xE64`). The freshly written phase then drives
 /// `+0x6AC = 1.0 + t` and `+0x6B0 = 1.0 - t`.
 ///
@@ -392,7 +392,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
 pub unsafe fn da_en_ibaramushi_execute_state_die_fumi_fall(this: usize) {
     let body = DBaseActor::at(this);
     let ibara = DaEnIbaramushi::at(this);
-    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || fn_80a79df0(this));
+    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || ibaramushi_advance_damage_clips_80a79df0(this));
 
     let phase = (crate::game::layouts::DaEnIbaramushi::at(this as usize).sway_phase() as i16).wrapping_add(0x800);
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_sway_phase(phase as u16);
@@ -401,7 +401,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_die_fumi_fall(this: usize) {
     let _ = call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     let _ = call1(D_EN_POS_MOVE, this as u32);
     let _ = call3_f64(DO_STUFF_AND_MARK_DEAD, 1.0, this as u32, body.pos().addr);
-    platform::in_frame(crate::platform::rel(0x80A7_9630u32), || fn_80a79630(ibara.envelope_addr() as usize));
+    platform::in_frame(crate::platform::rel(0x80A7_9630u32), || ibaramushi_advance_sine_envelope_80a79630(ibara.envelope_addr() as usize));
 
     let sway = read_f32(crate::platform::rel(F32_80B2E160))
         * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(F32_80B2DE24)));
@@ -431,7 +431,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_die_fumi_fall(this: usize) {
 ///   `+0x348` flip) before rebinding the animation;
 /// * while `+0xE9E == 0`, runs the clip/landing machine `+0xEA6` times, which
 ///   either plays the next name of the current list, or, once the timing cursor
-///   reaches the end marker, asks [`fn_80a7ab90`] whether the ladder can advance
+///   reaches the end marker, asks [`ibaramushi_step_height_or_flip_facing_80a7ab90`] whether the ladder can advance
 ///   and rebinds the start clip of the newly selected record;
 /// * otherwise counts `+0xE9E` down and only refreshes the matrix.
 ///
@@ -468,7 +468,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_die_fumi_fall(this: usize) {
 pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
     let body = DBaseActor::at(this);
     let ibara = DaEnIbaramushi::at(this);
-    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || fn_80a79df0(this));
+    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || ibaramushi_advance_damage_clips_80a79df0(this));
 
     // observed: `lbz r24,0xEA6` - the loop count of the clip machine.
     let frames = crate::game::layouts::DaEnIbaramushi::at(this as usize).clip_steps();
@@ -520,7 +520,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             // `+0x614` starts on the *end* name of the record (record + 4).
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((crate::platform::rel(CLIP_RECORDS) + index * 8 + 4) as u32);
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_timing_cursor(crate::platform::rel(F32_80B2DE44) as u32);
-            platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || fn_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE44)) as f64, this));
+            platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE44)) as f64, this));
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(1);
             // observed: the `(side, pair)` collision-box bit and its `0xA4` box.
             let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair as usize);
@@ -531,8 +531,8 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_steps(2);
         }
 
-        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || fn_80a79cc0(this, 0, 1));
-        platform::in_frame(crate::platform::rel(0x80A7_AE80u32), || fn_80a7ae80(this));
+        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || ibaramushi_set_damage_clip_by_index_80a79cc0(this, 0, 1));
+        platform::in_frame(crate::platform::rel(0x80A7_AE80u32), || ibaramushi_play_footstep_sound_80a7ae80(this));
     }
 
     if crate::game::layouts::DaEnIbaramushi::at(this as usize).turn_countdown() == 0 {
@@ -545,7 +545,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             // observed: the landing block is gated by `+0xE9B`, the `+0xE7C`
             // countdown and the clip pointer being exactly at the end marker.
             if crate::game::layouts::DaEnIbaramushi::at(this as usize).frame_restart_pending() == 0
-                && !platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || fn_80a7a3c0(this))
+                && !platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || ibaramushi_step_landing_countdown_80a7a3c0(this))
                 && crate::game::layouts::DaEnIbaramushi::at(this as usize).timing_cursor() as usize == crate::platform::rel(CLIP_END_80B2DE48)
             {
                 // observed: `lfs f1,+0xE80` / `bl 0x80168080` / `stfs +0xE80`.
@@ -616,13 +616,13 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                     AgHolder::at(holder as usize).unk_1c() as usize,
                     ibara.node_holder_addr(),
                 );
-                platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(this));
-                platform::in_frame(crate::platform::rel(0x80A7_A170u32), || fn_80a7a170(this));
+                platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
+                platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
             } else {
                 let cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).timing_cursor() as usize;
                 if cursor >= crate::platform::rel(CLIP_END_80B2DE48) {
                     // observed: `bl 0x80A7AB90` and the `+0xD4` refusal path.
-                    if platform::in_frame(crate::platform::rel(0x80A7_AB90u32), || fn_80a7ab90(this)) == 0 {
+                    if platform::in_frame(crate::platform::rel(0x80A7_AB90u32), || ibaramushi_step_height_or_flip_facing_80a7ab90(this)) == 0 {
                         w157_set_state(this, crate::platform::rel(DESC_80B73028));
                     } else {
                         // observed: the start name of the current record, the
@@ -667,13 +667,13 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_steps(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea5());
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_timing_cursor(crate::platform::rel(F32_80B2DE44) as u32);
-                        platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || fn_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
-                        platform::in_frame(crate::platform::rel(0x80A7_A360u32), || fn_80a7a360(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
+                        platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
+                        platform::in_frame(crate::platform::rel(0x80A7_A360u32), || ibaramushi_arm_landing_countdown_80a7a360(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
                         let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
                         call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
-                        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(this));
-                        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || fn_80a7a170(this));
+                        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
+                        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
                     }
                 } else {
                     // observed: play the next name of the current list.
@@ -710,14 +710,14 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                     // observed: `lfs f28,0(r19)` / `addi r0,r19,4` / `stw +0x618`.
                     let frame = read_f32(cursor);
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_timing_cursor((cursor + 4) as u32);
-                    platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || fn_80a7a2c0(frame as f64, this));
-                    platform::in_frame(crate::platform::rel(0x80A7_A360u32), || fn_80a7a360(frame as f64, this));
+                    platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(frame as f64, this));
+                    platform::in_frame(crate::platform::rel(0x80A7_A360u32), || ibaramushi_arm_landing_countdown_80a7a360(frame as f64, this));
                     if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9c() != 0 {
-                        let _ = platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || fn_80a7a3c0(this));
+                        let _ = platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || ibaramushi_step_landing_countdown_80a7a3c0(this));
                     }
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
-                    platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(this));
-                    platform::in_frame(crate::platform::rel(0x80A7_A170u32), || fn_80a7a170(this));
+                    platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
+                    platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
                 }
             }
 
@@ -731,8 +731,8 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
         // observed: `addi r0,r3,-1` / `stb` then only the matrix pair.
         let next = crate::game::layouts::DaEnIbaramushi::at(this as usize).turn_countdown().wrapping_sub(1);
         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_turn_countdown(next);
-        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(this));
-        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || fn_80a7a170(this));
+        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
+        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
     }
 }
 
@@ -745,7 +745,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
 /// final byte at `+0xEA7` is set to `0xFF` (no damage-state index selected).
 ///
 /// The stack frame is modelled explicitly for the same reason as
-/// [`fn_80a48390`]: the original passes overlapping local-word pairs.
+/// [`crasher_bind_model_and_anims_80a48390`]: the original passes overlapping local-word pairs.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a79b60` at `0x80A79B60` (340 bytes)
@@ -764,7 +764,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
 /// # Confidence
 /// high - every call and store is explicit; the class name comes from the
 /// resource strings in the export.
-pub unsafe fn fn_80a79b60(actor: usize) {
+pub unsafe fn ibaramushi_bind_model_and_damage_clips_80a79b60(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     let mut frame = crate::platform::GuestLocal::new( [0u32; 16]);
     let frame_base = frame.as_mut_ptr() as usize + 0x40;
@@ -872,7 +872,7 @@ pub unsafe fn fn_80a79b60(actor: usize) {
 /// # Confidence
 /// high - the table read, index store, bind calls and virtual calls are all
 /// explicit; the meaning of `param_3` is unresolved.
-pub unsafe fn fn_80a79cc0(actor: usize, index: i32, param_3: u32) {
+pub unsafe fn ibaramushi_set_damage_clip_by_index_80a79cc0(actor: usize, index: i32, param_3: u32) {
     let ibara = DaEnIbaramushi::at(actor);
     let name = platform::read_u32(crate::platform::rel(PTR_S_DAMAGE_80B2DFA0) + index as usize * 4);
     ibara.set_damage_index(index as u8);
@@ -1017,7 +1017,7 @@ pub unsafe fn da_en_ibaramushi_c_class_init() -> usize {
 ///
 /// The record's `+4` word becomes the `f32` zero at `0x80B2DE20` and its
 /// `+10` byte becomes 0. The caller then fills `+0` and `+8` with a table
-/// entry through [`fn_80a79720`].
+/// entry through [`ibaramushi_motion_record_bind_table_entry_80a79720`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a79610` at `0x80A79610` (24 bytes)
@@ -1035,7 +1035,7 @@ pub unsafe fn da_en_ibaramushi_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - two explicit stores.
-pub unsafe fn fn_80a79610(record: usize) {
+pub unsafe fn ibaramushi_motion_record_reset_80a79610(record: usize) {
     let motion = DaEnIbaramushiMotion::at(record);
     motion.set_value(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2DE20))));
     motion.set_mode(0);
@@ -1068,7 +1068,7 @@ pub unsafe fn fn_80a79610(record: usize) {
 /// # Confidence
 /// medium - the stores are literal, but the table record layout is inferred
 /// from the two addresses.
-pub unsafe fn fn_80a79720(record: usize, index: i32) {
+pub unsafe fn ibaramushi_motion_record_bind_table_entry_80a79720(record: usize, index: i32) {
     let motion = DaEnIbaramushiMotion::at(record);
     motion.set_mode(1);
     platform::write_u32(
@@ -1103,7 +1103,7 @@ pub unsafe fn fn_80a79720(record: usize, index: i32) {
 /// # Confidence
 /// medium - flow is explicit; the first receiver is inferred from the object
 /// address.
-pub unsafe fn fn_80a79d90(actor: usize) {
+pub unsafe fn ibaramushi_call_vslot14_on_damage_clips_if_low_index_80a79d90(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     if ibara.damage_index() < 3 {
         let lower_vtable = platform::read_u32(ibara.damage_clip_a_addr() as usize) as usize;
@@ -1121,7 +1121,7 @@ pub unsafe fn fn_80a79d90(actor: usize) {
 
 /// Advances the actor's two animation slots and handles their completion.
 ///
-/// [`fn_80a79d90`] runs first. The `+0xEA6` mode then selects one of three
+/// [`ibaramushi_call_vslot14_on_damage_clips_if_low_index_80a79d90`] runs first. The `+0xEA6` mode then selects one of three
 /// paths:
 ///
 /// * mode below 2 with `+0xEA7 == 2`: stop both clips and write `0xFF` to
@@ -1140,7 +1140,7 @@ pub unsafe fn fn_80a79d90(actor: usize) {
 ///   phase at `+0xEA7`.
 ///
 /// # Side effects
-/// May stop two clips and switch to state 2 through [`fn_80a79cc0`].
+/// May stop two clips and switch to state 2 through [`ibaramushi_set_damage_clip_by_index_80a79cc0`].
 ///
 /// # Safety
 /// Both animation objects must be valid.
@@ -1148,9 +1148,9 @@ pub unsafe fn fn_80a79d90(actor: usize) {
 /// # Confidence
 /// high - the three modes, both animation queries and the state call are
 /// explicit.
-pub unsafe fn fn_80a79df0(actor: usize) {
+pub unsafe fn ibaramushi_advance_damage_clips_80a79df0(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A7_9D90u32), || fn_80a79d90(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_9D90u32), || ibaramushi_call_vslot14_on_damage_clips_if_low_index_80a79d90(actor));
 
     if ibara.clip_steps() < 2 {
         if ibara.damage_index() == 2 {
@@ -1162,10 +1162,10 @@ pub unsafe fn fn_80a79df0(actor: usize) {
         if call2(ANM_TEX_PAT_IS_STOP, ibara.damage_clip_a_addr(), 0) != 0
             && call2(ANM_TEX_SRT_IS_STOP, ibara.damage_clip_b_addr(), 0) != 0
         {
-            platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || fn_80a79cc0(actor, 2, 0));
+            platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || ibaramushi_set_damage_clip_by_index_80a79cc0(actor, 2, 0));
         }
     } else {
-        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || fn_80a79cc0(actor, 2, 0));
+        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || ibaramushi_set_damage_clip_by_index_80a79cc0(actor, 2, 0));
     }
 }
 
@@ -1202,7 +1202,7 @@ pub unsafe fn fn_80a79df0(actor: usize) {
 /// # Confidence
 /// medium - every bound and store is explicit; the actor getter is opaque and
 /// the record roles are inferred from their offsets.
-pub unsafe fn fn_80a79ec0(actor: usize) {
+pub unsafe fn ibaramushi_init_cc_and_box_records_80a79ec0(actor: usize) {
     let act = DActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     call3(
@@ -1263,7 +1263,7 @@ pub unsafe fn fn_80a79ec0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask and the three stores are explicit.
-pub unsafe fn fn_80a79fc0(actor: usize) {
+pub unsafe fn ibaramushi_set_facing_from_spawn_flags_80a79fc0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -1312,8 +1312,8 @@ pub unsafe fn fn_80a79fc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the same stack-matrix sequence is already proven by
-/// [`fn_80a00940`]; every constant and call is explicit.
-pub unsafe fn fn_80a7a030(actor: usize) {
+/// [`clampy_commit_body_matrix_and_snapshot_nodes_80a00940`]; every constant and call is explicit.
+pub unsafe fn ibaramushi_rebuild_model_matrix_80a7a030(actor: usize) {
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -1415,7 +1415,7 @@ pub unsafe fn fn_80a7a030(actor: usize) {
 ///
 /// # Confidence
 /// high - two explicit subtractions.
-pub unsafe fn fn_80a7a430(actor: usize) {
+pub unsafe fn ibaramushi_store_target_offsets_to_cc_80a7a430(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
@@ -1446,7 +1446,7 @@ pub unsafe fn fn_80a7a430(actor: usize) {
 ///
 /// # Confidence
 /// high - the pointer walk and both stores are explicit.
-pub unsafe fn fn_80a7a5a0(actor: usize) {
+pub unsafe fn ibaramushi_write_smoke_point_offsets_to_boxes_80a7a5a0(actor: usize) {
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     let y_offset = read_f32(crate::platform::rel(DAT_80B2E0B0));
@@ -1463,8 +1463,8 @@ pub unsafe fn fn_80a7a5a0(actor: usize) {
 
 /// Recomputes the actor's delta and both segment layouts.
 ///
-/// Calls [`fn_80a7a430`], the segment writer [`fn_80a7a460`],
-/// and [`fn_80a7a5a0`]. `// observed:` the export calls `0x80A7A430` without
+/// Calls [`ibaramushi_store_target_offsets_to_cc_80a7a430`], the segment writer [`ibaramushi_place_boxes_along_placement_rows_80a7a460`],
+/// and [`ibaramushi_write_smoke_point_offsets_to_boxes_80a7a5a0`]. `// observed:` the export calls `0x80A7A430` without
 /// an argument and `0x80A7A460` with `param_1`; Ghidra dropped the first
 /// argument, but both bodies use the actor in `r3`.
 ///
@@ -1484,10 +1484,10 @@ pub unsafe fn fn_80a7a5a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls are explicit; only the dropped argument is noted.
-pub unsafe fn fn_80a7a600(actor: usize) {
-    fn_80a7a430(actor);
+pub unsafe fn ibaramushi_recompute_delta_and_segments_80a7a600(actor: usize) {
+    ibaramushi_store_target_offsets_to_cc_80a7a430(actor);
     call1(crate::platform::rel(FN_80A7A460), actor as u32);
-    fn_80a7a5a0(actor);
+    ibaramushi_write_smoke_point_offsets_to_boxes_80a7a5a0(actor);
 }
 
 /// Releases the two tail records of the `0xEB0` actor.
@@ -1511,7 +1511,7 @@ pub unsafe fn fn_80a7a600(actor: usize) {
 ///
 /// # Confidence
 /// high - the bound and the call are explicit.
-pub unsafe fn fn_80a7a640(actor: usize) {
+pub unsafe fn ibaramushi_release_tail_box_records_80a7a640(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     let mut record = ibara.box_list_addr() as usize;
     while record < ibara.envelope_addr() as usize {
@@ -1549,7 +1549,7 @@ pub unsafe fn fn_80a7a640(actor: usize) {
 /// # Confidence
 /// medium - the float return and the pair layout are inferred from the export
 /// types; the control flow itself is explicit.
-pub unsafe fn fn_80a7ab30(param_1: f64, param_2: u32) {
+pub unsafe fn ibaramushi_probe_ground_rows_up_then_down_80a7ab30(param_1: f64, param_2: u32) {
     let offset = call1_ret_f32(crate::platform::rel(FN_80A7A860), param_2);
     let pair = crate::platform::GuestLocal::new( [offset.to_bits(), (param_1 as f32).to_bits()]);
     let placed = call2(crate::platform::rel(FN_80A7A8C0), param_2, pair.as_ptr() as u32);
@@ -1579,7 +1579,7 @@ pub unsafe fn fn_80a7ab30(param_1: f64, param_2: u32) {
 ///
 /// # Confidence
 /// high - the flag expression and the five arguments are literal.
-pub unsafe fn fn_80a7ae80(actor: usize) {
+pub unsafe fn ibaramushi_play_footstep_sound_80a7ae80(actor: usize) {
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     let sound = platform::read_u32(DAT_80429D5C);
@@ -1652,7 +1652,7 @@ pub unsafe fn da_en_ibaramushi_do_delete(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every loop bound and release call is explicit; the object pointer is
 /// the incoming `r3`, which the save helper preserves in `r27`.
-pub unsafe fn fn_80a7a700(actor: usize) {
+pub unsafe fn ibaramushi_enter_cc_records_by_mask_80a7a700(actor: usize) {
     let act = DActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     call1(D_CC_ENTRY, act.cc().addr);
@@ -1699,7 +1699,7 @@ pub unsafe fn fn_80a7a700(actor: usize) {
 ///
 /// # Confidence
 /// high - both loop bounds and the record stride are explicit.
-pub unsafe fn fn_80a7a7a0(actor: usize) {
+pub unsafe fn ibaramushi_clear_group_records_80a7a7a0(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     let mut group = ibara.record_groups_addr() as usize;
     while group < ibara.box_list_addr() as usize {
@@ -1732,7 +1732,7 @@ pub unsafe fn fn_80a7a7a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the range and stride are explicit.
-pub unsafe fn fn_80a7a810(actor: usize) {
+pub unsafe fn ibaramushi_clear_tail_box_records_80a7a810(actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     let mut record = ibara.box_list_addr() as usize;
     while record < ibara.envelope_addr() as usize {
@@ -1765,7 +1765,7 @@ pub unsafe fn fn_80a7a810(actor: usize) {
 /// # Confidence
 /// high - every load, subtraction and store is explicit; the constants are
 /// read from the REL image.
-pub unsafe fn fn_80a7b370(actor: usize) {
+pub unsafe fn ibaramushi_move_to_target_and_reset_visible_80a7b370(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
@@ -1806,8 +1806,8 @@ pub unsafe fn fn_80a7b370(actor: usize) {
 /// `state` must be a live `fState` record when non-zero.
 ///
 /// # Confidence
-/// high - the flow is explicit and identical to [`fn_80a5ba10`].
-pub unsafe fn fn_80a7cf70(state: usize, mode: i32) -> usize {
+/// high - the flow is explicit and identical to [`fixation_icicle_state_dtor_80a5ba10`].
+pub unsafe fn release_object_and_free_80a7cf70(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1819,7 +1819,7 @@ pub unsafe fn fn_80a7cf70(state: usize, mode: i32) -> usize {
 
 /// Registration callback for the second adjacent state record.
 ///
-/// Byte-for-byte the same flow as [`fn_80a7cf70`].
+/// Byte-for-byte the same flow as [`release_object_and_free_80a7cf70`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7cfd0` at `0x80A7CFD0` (92 bytes)
@@ -1840,7 +1840,7 @@ pub unsafe fn fn_80a7cf70(state: usize, mode: i32) -> usize {
 /// `state` must be a live `fState` record when non-zero.
 ///
 /// # Confidence
-/// high - the flow is explicit and identical to [`fn_80a7cf70`].
+/// high - the flow is explicit and identical to [`release_object_and_free_80a7cf70`].
 pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
@@ -1973,7 +1973,7 @@ pub unsafe fn s_f_state_id_da_en_ibaramushi_is_same_name(object: usize, state_na
 /// medium - the two nested loops and every offset are literal; the export
 /// recovers the actor through the `0x802DCD68` prologue, so the actor is taken
 /// as an argument, and the `0x801C1160` scale role is `// inferred:`.
-pub unsafe fn fn_80a7a170(actor: usize) {
+pub unsafe fn ibaramushi_rebuild_placement_rows_and_node21_80a7a170(actor: usize) {
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     call1(BMDL_GET_RES_MDL, ibara.node_holder_addr());
@@ -2060,7 +2060,7 @@ pub unsafe fn fn_80a7a170(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and the guard are literal; the scale's meaning as
 /// "distance per clip second" is `// inferred:` from its use.
-pub unsafe fn fn_80a7a2c0(blend: f64, actor: usize) {
+pub unsafe fn ibaramushi_set_speed_from_clip_rate_80a7a2c0(blend: f64, actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
@@ -2081,7 +2081,7 @@ pub unsafe fn fn_80a7a2c0(blend: f64, actor: usize) {
 /// Arms the `+0xE7C` countdown from the clip rate.
 ///
 /// The body stores `blend / rate` at `+0xE7C`, or `0.0` when the rate is zero.
-/// The field is then counted down by [`fn_80a7a3c0`].
+/// The field is then counted down by [`ibaramushi_step_landing_countdown_80a7a3c0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7a360` at `0x80A7A360` (96 bytes)
@@ -2100,7 +2100,7 @@ pub unsafe fn fn_80a7a2c0(blend: f64, actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the division and the single store are explicit.
-pub unsafe fn fn_80a7a360(blend: f64, actor: usize) {
+pub unsafe fn ibaramushi_arm_landing_countdown_80a7a360(blend: f64, actor: usize) {
     let ibara = DaEnIbaramushi::at(actor);
     let rate = call1_ret_f32(BANM_GET_RATE, ibara.walk_clip_addr()) as f64;
     let value = if rate != 0.0 { (blend / rate) as f32 } else { 0.0 };
@@ -2128,7 +2128,7 @@ pub unsafe fn fn_80a7a360(blend: f64, actor: usize) {
 ///
 /// # Confidence
 /// high - the compare, the subtraction and the returned flag are literal.
-pub unsafe fn fn_80a7a3c0(actor: usize) -> bool {
+pub unsafe fn ibaramushi_step_landing_countdown_80a7a3c0(actor: usize) -> bool {
     let ibara = DaEnIbaramushi::at(actor);
     let remaining = ibara.landing_countdown();
     let active = read_f32(crate::platform::rel(DAT_80B2DE20)) < remaining;
@@ -2164,8 +2164,8 @@ pub unsafe fn fn_80a7a3c0(actor: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the two branches and the step are literal; the field roles are
-/// `// inferred:` from their use by [`fn_80a7ab30`] as a placement pair.
-pub unsafe fn fn_80a7a860(actor: usize) -> f32 {
+/// `// inferred:` from their use by [`ibaramushi_probe_ground_rows_up_then_down_80a7ab30`] as a placement pair.
+pub unsafe fn ibaramushi_placement_x_from_sides_80a7a860(actor: usize) -> f32 {
     let first = crate::game::layouts::DaEnIbaramushi::at(actor as usize).placement_a();
     let step = read_f32(crate::platform::rel(PLACEMENT_STEP)) * crate::game::layouts::DBaseActor::at(actor as usize).scale().x();
     let second = crate::game::layouts::DaEnIbaramushi::at(actor as usize).placement_b();
@@ -2211,7 +2211,7 @@ pub unsafe fn fn_80a7a860(actor: usize) -> f32 {
 /// medium - the loop bound and the comparison are literal; the `0.0` initial
 /// "maximum" doubles as the absolute-value zero, which is `// observed:` in
 /// the export.
-pub unsafe fn fn_80a7aef0(actor: usize) -> u32 {
+pub unsafe fn ibaramushi_any_node_far_from_x_80a7aef0(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 22]);
@@ -2381,7 +2381,7 @@ pub unsafe fn s_f_state_id_da_en_ibaramushi_finalize_state(state: u32, object: u
 /// # Confidence
 /// high - the copy direction is proven by the reversed `(src, dst)` pair at the
 /// start and end of every branch.
-pub unsafe fn fn_80a7c7d0(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
+pub unsafe fn ibaramushi_build_part_matrix_80a7c7d0(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
     let fbase = FBase::at(this);
     let mut mtx = crate::platform::GuestLocal::new( [0u32; 12]);
     let mut tmp = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -2520,7 +2520,7 @@ pub unsafe fn fn_80a7c7d0(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
 /// high - every store and the one call are literal. The bias idiom at
 /// `0x80A7979C` is `fsubs` in single precision, so `(f32)(2^52 + 4)` and
 /// `(f32)2^52` are equal and `+0xE9F` becomes `4`.
-pub unsafe fn fn_80a79750(this: usize, other: usize) {
+pub unsafe fn ibaramushi_box_contact_cooldown_and_coin_80a79750(this: usize, other: usize) {
     let box_view = DaEnIbaramushiBox::at(this);
     let other_box = DaEnIbaramushiBox::at(other);
     let a = box_view.owner_actor() as usize;
@@ -2587,7 +2587,7 @@ pub unsafe fn fn_80a79750(this: usize, other: usize) {
 /// # Confidence
 /// high - both branches and the `0x4000` threshold are literal; the two `qr3`
 /// loads are the pinned u16 widen of `+0x08`.
-pub unsafe fn fn_80a79630(this: usize) {
+pub unsafe fn ibaramushi_advance_sine_envelope_80a79630(this: usize) {
     let fbase = FBase::at(this);
     let state = crate::game::layouts::FBase::at(this as usize).lifecycle_state();
     if state == 1 {
@@ -2634,7 +2634,7 @@ pub unsafe fn fn_80a79630(this: usize) {
 /// # Confidence
 /// high - both angles, the `2.0` gain and the `0.25`/`-0.25` quarter terms are
 /// literal; the quarter terms are `(1.5 - 1.0) * 0.5` and `(0.5 - 1.0) * 0.5`.
-pub unsafe fn fn_80a7ada0(this: usize) {
+pub unsafe fn ibaramushi_publish_squash_triple_80a7ada0(this: usize) {
     let heading = crate::game::layouts::DaEnIbaramushi::at(this as usize).heading();
     let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(F32_80B2DE24));
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_heading_sin(read_f32(crate::platform::rel(F32_80B2DDFC)) * w141_sin16(angle));
@@ -2658,7 +2658,7 @@ pub unsafe fn fn_80a7ada0(this: usize) {
 /// victim's `+0xE0` vtable slot returns 0 or when the linked-actor query
 /// `0x8013AAA0` answers non-zero. With a positive `amount` the target's y
 /// `+0x0B0` drops by `2.0 * amount`, `+0x0B4` is re-stored unchanged and
-/// `+0x0EC` is cleared; the four-frame contact effect [`fn_80a79750`] then runs
+/// `+0x0EC` is cleared; the four-frame contact effect [`ibaramushi_box_contact_cooldown_and_coin_80a79750`] then runs
 /// on both collision records. The boolean reports that the push happened.
 ///
 /// # Original
@@ -2688,7 +2688,7 @@ pub unsafe fn fn_80a7ada0(this: usize) {
 /// # Confidence
 /// high - the guard, the `2.0` gain, both arms and the tail call are literal;
 /// the export's `extraout_f1` is the documented `f1` parked with `fmr f31,f1`.
-pub unsafe fn fn_80a79810(a: usize, b: usize, amount: f32) -> bool {
+pub unsafe fn ibaramushi_push_victim_down_80a79810(a: usize, b: usize, amount: f32) -> bool {
     let b_box = DaEnIbaramushiBox::at(b);
     let mut victim = b_box.owner_actor() as usize;
     let mut handled = false;
@@ -2719,7 +2719,7 @@ pub unsafe fn fn_80a79810(a: usize, b: usize, amount: f32) -> bool {
         }
 
         if handled {
-            platform::in_frame(crate::platform::rel(0x80A7_9750u32), || fn_80a79750(a, b));
+            platform::in_frame(crate::platform::rel(0x80A7_9750u32), || ibaramushi_box_contact_cooldown_and_coin_80a79750(a, b));
         }
     }
 
@@ -2762,9 +2762,9 @@ pub unsafe fn fn_80a79810(a: usize, b: usize, amount: f32) -> bool {
 /// medium - every table read, the `+1 & 1` toggle and the `-1/0/1` acceptance
 /// window are literal; the accepted verdict is the word `0x80A7AB30` leaves in
 /// `r3` (recovered by [`w149_place`]), and the two placement helpers
-/// `0x80A7A8C0`/`0x80A7AA00` are translated as [`fn_80a7a8c0`] and
-/// [`fn_80a7aa00`].
-pub unsafe fn fn_80a7ab90(this: usize) -> u32 {
+/// `0x80A7A8C0`/`0x80A7AA00` are translated as [`ibaramushi_probe_ground_rows_up_80a7a8c0`] and
+/// [`ibaramushi_probe_ground_rows_down_80a7aa00`].
+pub unsafe fn ibaramushi_step_height_or_flip_facing_80a7ab90(this: usize) -> u32 {
     let state = crate::game::layouts::DaEnIbaramushi::at(this as usize).ladder_row_b() as usize;
     let lift = read_f32(crate::platform::rel(LIFT_TABLE) + state * 4);
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_ladder_pair((crate::game::layouts::DaEnIbaramushi::at(this as usize).ladder_pair() + 1) & 1);
@@ -2889,7 +2889,7 @@ pub unsafe fn da_en_ibaramushi_normal_vs_yoshi_hit_check(this: usize, slot: usiz
 /// # Confidence
 /// high - the loop, the accepted flag set and the `4`/`8`/`16` constants are
 /// literal; the clamp makes the inner loop run exactly once per row.
-pub unsafe fn fn_80a7a8c0(actor: usize, pair: usize) -> i32 {
+pub unsafe fn ibaramushi_probe_ground_rows_up_80a7a8c0(actor: usize, pair: usize) -> i32 {
     let mut y = read_f32(crate::platform::rel(F32_80B2E0B8)) + read_f32(pair + 4);
     let mut rows = 0i32;
 
@@ -2934,7 +2934,7 @@ pub unsafe fn fn_80a7a8c0(actor: usize, pair: usize) -> i32 {
 
 /// Probes up to two ground rows below `pair` and returns the first hit row.
 ///
-/// The fallback for [`fn_80a7a8c0`]: it probes the same `pair[0] + 4.0` column
+/// The fallback for [`ibaramushi_probe_ground_rows_up_80a7a8c0`]: it probes the same `pair[0] + 4.0` column
 /// starting at `pair[1] - 8.0` and stepping `16.0` down. A result counts when
 /// `(flags & 0x2000) == 0` and `(flags & 0x801D) != 0`.
 ///
@@ -2958,7 +2958,7 @@ pub unsafe fn fn_80a7a8c0(actor: usize, pair: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the loop, both masks and the `4`/`8`/`16` constants are literal.
-pub unsafe fn fn_80a7aa00(actor: usize, pair: usize) -> i32 {
+pub unsafe fn ibaramushi_probe_ground_rows_down_80a7aa00(actor: usize, pair: usize) -> i32 {
     let x = read_f32(pair) - read_f32(crate::platform::rel(F32_80B2E050));
     let mut y = read_f32(pair + 4) - read_f32(crate::platform::rel(F32_80B2E0B8));
     let mut row = 0i32;
@@ -3022,7 +3022,7 @@ pub unsafe fn fn_80a7aa00(actor: usize, pair: usize) -> i32 {
 /// high - the nested `do/while` shape, the `{4, 2, 2}` table, the `0xA4` stride
 /// and both band bounds are literal; the export's `2^52` fold is only the
 /// unsigned-to-double idiom.
-pub unsafe fn fn_80a7a460(actor: usize) {
+pub unsafe fn ibaramushi_place_boxes_along_placement_rows_80a7a460(actor: usize) {
     let body = DBaseActor::at(actor);
     let ibara = DaEnIbaramushi::at(actor);
     let mut band = ibara.placement_rows_addr() as usize;
@@ -3106,7 +3106,7 @@ pub unsafe fn fn_80a7a460(actor: usize) {
 /// `void` function and the band value is the caller-visible `r3` left by its
 /// `0x80A7A8C0`/`0x80A7AA00` tail calls, which the specification reads as a
 /// return value.
-pub unsafe fn fn_80a7aca0(this: usize) -> u32 {
+pub unsafe fn ibaramushi_move_to_probed_ground_row_or_turn_80a7aca0(this: usize) -> u32 {
     let row = crate::game::layouts::DaEnIbaramushi::at(this as usize).clip_variant() as usize;
     let col = crate::game::layouts::DActor::at(this as usize).facing() as usize;
 

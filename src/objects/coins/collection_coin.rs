@@ -187,7 +187,7 @@ pub unsafe fn load_collection_layout_80606ec0(screen: usize) -> bool {
 /// # Confidence
 /// medium - the leading-zero test is literal; the meaning of the two callees is
 /// `// unknown:`, so the business rule behind the query stays unproven.
-pub unsafe fn check_collection_empty_80606fb0(this: u32) -> u32 {
+pub unsafe fn pre_execute_unless_game_stopped_80606fb0(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -220,7 +220,7 @@ pub unsafe fn check_collection_empty_80606fb0(this: u32) -> u32 {
 /// medium - the gates and calls are literal; the `this` argument of the
 /// `+0x420` virtual call is dropped by the decompiler and `// inferred:` as the
 /// sub-object itself, matching the `+0x208` pattern used by the menu screens.
-pub unsafe fn rebuild_collection_panes_80606ff0(screen: usize) -> u32 {
+pub unsafe fn execute_collection_coin_screen_80606ff0(screen: usize) -> u32 {
     if DCollectionCoin::at(screen).unk_b4c() != 0 && DCollectionCoin::at(screen).unk_b4d() != 0 {
         vmethod0(screen + DCollectionCoin::OFFSET_UNK_420, 0x10);
         abi_call1!(0x800C_9560, screen + 0xE0);
@@ -252,7 +252,7 @@ pub unsafe fn rebuild_collection_panes_80606ff0(screen: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two zero tests and the final call are literal.
-pub unsafe fn check_collection_ready_806070c0(screen: usize) -> u32 {
+pub unsafe fn delete_collection_layouts_806070c0(screen: usize) -> u32 {
     if abi_call1!(0x8000_6BF0, screen + 0x278) == 0 {
         return 0;
     }
@@ -346,7 +346,7 @@ pub unsafe fn copy_coin_bar_panes_80607120(screen: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the byte offsets and the counter are literal.
-pub unsafe fn mark_unlocked_coin_columns_806072e0(screen: usize) {
+pub unsafe fn mark_flagged_worlds_806072e0(screen: usize) {
     let save = abi_call2!(
         0x800E_0380,
         platform::read_u32(0x8042_A040),
@@ -433,7 +433,7 @@ pub unsafe fn select_prev_coin_column_80607380(screen: usize) {
 ///
 /// # Confidence
 /// high - the scan and the four stores are literal.
-pub unsafe fn select_next_coin_column_80607430(screen: usize) {
+pub unsafe fn select_next_flagged_world_80607430(screen: usize) {
     let mut index = DCollectionCoin::at(screen).unk_b44();
     loop {
         index += 1;
@@ -479,7 +479,7 @@ pub unsafe fn select_next_coin_column_80607430(screen: usize) {
 ///
 /// # Confidence
 /// medium - the stores are literal; the manager field roles are `// inferred:`
-/// from [`start_world_pane_open_80607590`], and `0x800C9A60`'s meaning is `// unknown:`.
+/// from [`set_world_pane_message_80607590`], and `0x800C9A60`'s meaning is `// unknown:`.
 pub unsafe fn start_coin_bar_open_806074e0(screen: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let animation = call0_ret(0x800C_DC60);
@@ -529,7 +529,7 @@ pub unsafe fn start_coin_bar_open_806074e0(screen: usize) {
 ///
 /// # Confidence
 /// medium - identical to [`start_coin_bar_open_806074e0`] apart from the indexed handle.
-pub unsafe fn start_world_pane_open_80607590(screen: usize, slot: usize) {
+pub unsafe fn set_world_pane_message_80607590(screen: usize, slot: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let animation = call0_ret(0x800C_DC60);
     Unk80429F7C::at(manager).set_unk_3b4((DCollectionCoin::at(screen).unk_b44() + 1) as u32);
@@ -739,7 +739,7 @@ pub unsafe fn execute_state_initial(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`mark_unlocked_coin_columns_806072e0`] and [`start_coin_bar_open_806074e0`], shows pane `+0x45C`, sets the
+/// Runs [`mark_flagged_worlds_806072e0`] and [`start_coin_bar_open_806074e0`], shows pane `+0x45C`, sets the
 /// inner layout's `+0x271`, refreshes the twelve `T_world_00` panes through
 /// [`position_coin_column_80607620`], starts layout animation `0` and queues `0x808230B0`.
 ///
@@ -749,7 +749,7 @@ pub unsafe fn execute_state_initial(screen: usize) {
 /// # Confidence
 /// high - the loop, the two helper calls and every store are literal.
 pub unsafe fn execute_state_on_stage_setup_80607a50(screen: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8060_72E0u32), || mark_unlocked_coin_columns_806072e0(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8060_72E0u32), || mark_flagged_worlds_806072e0(screen));
     crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || start_coin_bar_open_806074e0(screen));
 
     let pane = ptr_at(screen + DCollectionCoin::OFFSET_UNK_45C);
@@ -870,7 +870,7 @@ pub unsafe fn execute_state_open_anime_end_wait(screen: usize) {
 /// # Side effects
 /// Reads the current frame record's `+0x1C` flags from
 /// `0x80429F50[0x8042A464] + 4`; bit `3` selects [`select_prev_coin_column_80607380`] (previous
-/// column), bit `2` selects [`select_next_coin_column_80607430`] (next column), and otherwise a
+/// column), bit `2` selects [`select_next_flagged_world_80607430`] (next column), and otherwise a
 /// live player from `0x800B53A0(0)` queues `0x808231B0`.
 ///
 /// # Safety
@@ -888,7 +888,7 @@ pub unsafe fn execute_state_key_wait(screen: usize) {
     if flags & 8 != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8060_7380u32), || select_prev_coin_column_80607380(screen));
     } else if flags & 4 != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8060_7430u32), || select_next_coin_column_80607430(screen));
+        crate::platform::in_frame(crate::platform::rel(0x8060_7430u32), || select_next_flagged_world_80607430(screen));
     } else if abi_call1!(0x800B_53A0, 0) != 0 {
         vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_31B0));
     }
@@ -955,7 +955,7 @@ pub unsafe fn initialize_state_world_change_wait(screen: usize) {
 ///
 /// # Side effects
 /// When `+0xB3C` is `1` or `2`, re-opens pane `0`/`1` through
-/// [`start_world_pane_open_80607590`] and clears the word; then, when animation `-1` and the row
+/// [`set_world_pane_message_80607590`] and clears the word; then, when animation `-1` and the row
 /// flag are clear, queues `0x80823170`.
 ///
 /// # Safety
@@ -967,10 +967,10 @@ pub unsafe fn execute_state_world_change_wait(screen: usize) {
     if DCollectionCoin::at(screen).unk_b3c() as u32 != 0 {
         let transition = DCollectionCoin::at(screen).unk_b3c();
         if transition == 1 {
-            crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || start_world_pane_open_80607590(screen, 1));
+            crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || set_world_pane_message_80607590(screen, 1));
         }
         if transition == 2 {
-            crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || start_world_pane_open_80607590(screen, 0));
+            crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || set_world_pane_message_80607590(screen, 0));
         }
         DCollectionCoin::at(screen).set_unk_b3c(0);
     }
@@ -1130,7 +1130,7 @@ pub unsafe fn execute_state_exit_anime_end_wait(screen: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the deallocator call and the return are literal.
-pub unsafe fn free_collection_coin_80606a10(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_if_flagged_80606a10(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -1159,7 +1159,7 @@ pub unsafe fn free_collection_coin_80606a10(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to `0x80606A10`.
-pub unsafe fn free_collection_coin_80606a50(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_if_flagged_80606a50(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -1189,7 +1189,7 @@ pub unsafe fn free_collection_coin_80606a50(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the `addic.` test is `this+0x18 != 0`, which follows from non-null
 /// `this`; the two calls and the return are literal.
-pub unsafe fn delete_collection_coin_80606a90(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_state_mgr_80606a90(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if count > 0 {
@@ -1223,7 +1223,7 @@ pub unsafe fn delete_collection_coin_80606a90(this: usize, count: i32) -> usize 
 /// # Confidence
 /// high - the extra leading `beq` pair is the compiler's redundant re-test of
 /// `this`; the `addic.` guard on `+0x18`, the call and the free are literal.
-pub unsafe fn delete_collection_coin_80606af0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_state_mgr_80606af0(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -1390,7 +1390,7 @@ pub unsafe fn delete_collection_state_806089e0(state: usize, free: i32) -> usize
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80608350(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80608350(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1418,6 +1418,6 @@ pub unsafe fn fn_80608350(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80608380(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80608380(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

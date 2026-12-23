@@ -13,25 +13,25 @@ use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnGuraYu
 const STATE_GURA_YUKA_WAIT: usize = 0x80B7_28D0;
 /// Vertical pos_change threshold (-0.125) at or below which the lift plays sound 0x2C6 (da_en_gura_yuka_execute_state_wait).
 const SOUND_FALL_SPEED: usize = 0x80B2_D9C8;
-/// Float added to the lift offset for each accepted neighbour (-0.1, fn_80a6d780).
+/// Float added to the lift offset for each accepted neighbour (-0.1, gura_yuka_accumulate_rider_offsets_80a6d780).
 const LIFT_STEP: usize = 0x80B2_D974;
-/// The float 0.0: the lift offset seed (fn_80a6d950) and the spring zero (fn_80a6dae0).
+/// The float 0.0: the lift offset seed (gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950) and the spring zero (gura_yuka_damp_spring_speed_and_offset_80a6dae0).
 const ZERO: usize = 0x80B2_D978;
 /// Lower clamp (-2.0) for the spring speed, the spring term and the height offset.
 const CLAMP_LOW: usize = 0x80B2_D97C;
 /// Upper clamp (+2.0) for the spring speed, the spring term and the height offset.
 const CLAMP_HIGH: usize = 0x80B2_D980;
-/// Fraction (0.05) removed from the spring speed each frame (fn_80a6dae0).
+/// Fraction (0.05) removed from the spring speed each frame (gura_yuka_damp_spring_speed_and_offset_80a6dae0).
 const SPEED_DAMP: usize = 0x80B2_D984;
-/// Lower speed threshold (-0.0625) below which the spring offset is not stepped (fn_80a6dae0).
+/// Lower speed threshold (-0.0625) below which the spring offset is not stepped (gura_yuka_damp_spring_speed_and_offset_80a6dae0).
 const SPEED_LOW: usize = 0x80B2_D988;
-/// The 0.0625 threshold and step: the offset steps by it toward zero (fn_80a6dae0).
+/// The 0.0625 threshold and step: the offset steps by it toward zero (gura_yuka_damp_spring_speed_and_offset_80a6dae0).
 const SPEED_STEP: usize = 0x80B2_D98C;
-/// Lower clamp (-64.0) for the spring offset (fn_80a6db60).
+/// Lower clamp (-64.0) for the spring offset (gura_yuka_integrate_spring_and_set_y_80a6db60).
 const OFFSET_LOW: usize = 0x80B2_D990;
-/// Upper clamp (+64.0) for the spring offset (fn_80a6db60).
+/// Upper clamp (+64.0) for the spring offset (gura_yuka_integrate_spring_and_set_y_80a6db60).
 const OFFSET_HIGH: usize = 0x80B2_D994;
-/// Gain (-0.0024) turning the spring offset into the spring term (fn_80a6db60).
+/// Gain (-0.0024) turning the spring offset into the spring term (gura_yuka_integrate_spring_and_set_y_80a6db60).
 const SPRING_GAIN: usize = 0x80B2_D998;
 /// The 4.0 subtracted from the world Y for the second holder matrix (da_en_gura_yuka_draw).
 const MATRIX_Y_OFFSET: usize = 0x80B2_D9C4;
@@ -43,10 +43,10 @@ const MATRIX_Y_OFFSET: usize = 0x80B2_D9C4;
 /// 1. play sound `0x2C6` when `+0xC8 <= -0.125`, using the position vector
 ///    built by `0x8006A4B0`;
 /// 2. add `+0x494` to the wobble `+0x496` and clamp it to `[-0x7F, 0x7F]`;
-/// 3. call [`fn_80a6da70`], fold `+0x496` into the tilt `+0x490`, clamp the
-///    tilt to `+/-+0x492`, and run [`fn_80a6d6e0`];
-/// 4. copy the tilt into the roll `+0x104` and run [`fn_80a6db60`];
-/// 5. resample neighbours with [`fn_80a6d950`]; when the returned bitmask
+/// 3. call [`gura_yuka_decay_wobble_and_tilt_80a6da70`], fold `+0x496` into the tilt `+0x490`, clamp the
+///    tilt to `+/-+0x492`, and run [`gura_yuka_set_roll_feedback_from_tilt_80a6d6e0`];
+/// 4. copy the tilt into the roll `+0x104` and run [`gura_yuka_integrate_spring_and_set_y_80a6db60`];
+/// 5. resample neighbours with [`gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950`]; when the returned bitmask
 ///    differs from `+0x498`, copy `+0x47A` into the latch `+0x46C` and store
 ///    the new mask at `+0x498`.
 ///
@@ -99,7 +99,7 @@ pub unsafe fn da_en_gura_yuka_execute_state_wait(actor: usize) {
         lift.set_wobble((wobble) as i16);
     }
 
-    fn_80a6da70(actor);
+    gura_yuka_decay_wobble_and_tilt_80a6da70(actor);
 
     let limit = lift.tilt_limit() as i32;
     let mut tilt = lift.tilt().wrapping_add(lift.wobble());
@@ -110,11 +110,11 @@ pub unsafe fn da_en_gura_yuka_execute_state_wait(actor: usize) {
         lift.set_tilt(((-limit)) as i16);
     }
 
-    fn_80a6d6e0(actor);
+    gura_yuka_set_roll_feedback_from_tilt_80a6d6e0(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z(((lift.tilt() as u16)) as i16);
-    platform::in_frame(crate::platform::rel(0x80A6_DB60u32), || fn_80a6db60(actor));
+    platform::in_frame(crate::platform::rel(0x80A6_DB60u32), || gura_yuka_integrate_spring_and_set_y_80a6db60(actor));
 
-    let flags = platform::in_frame(crate::platform::rel(0x80A6_D950u32), || fn_80a6d950(actor));
+    let flags = platform::in_frame(crate::platform::rel(0x80A6_D950u32), || gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950(actor));
     if flags != lift.neighbour_mask() as u32 {
         platform::write_u16(actor + DEn::OFFSET_BOYO_SCALE + 8, platform::read_u16(actor + DEn::OFFSET_BOYO_UNK_14 + 2));
     }
@@ -215,7 +215,7 @@ pub unsafe fn da_en_gura_yuka_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - asset strings, holder offsets and every call are explicit.
-pub unsafe fn fn_80a6d600(actor: usize) {
+pub unsafe fn gura_yuka_bind_lift_models_80a6d600(actor: usize) {
     // observed: reset the model holder at +0x3D4.
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -291,7 +291,7 @@ pub unsafe fn fn_80a6d600(actor: usize) {
 ///
 /// # Confidence
 /// high - negation, shift and both clamps are explicit.
-pub unsafe fn fn_80a6d6e0(actor: usize) {
+pub unsafe fn gura_yuka_set_roll_feedback_from_tilt_80a6d6e0(actor: usize) {
     let lift = DaEnGuraYuka::at(actor);
     let mut roll = (-(lift.tilt() as i32)) >> 8;
     if roll < -0x40 {
@@ -329,7 +329,7 @@ pub unsafe fn fn_80a6d6e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the capacity guard and the scan are explicit.
-pub unsafe fn fn_80a6d710(item: u32, list: usize, count: u32) -> u32 {
+pub unsafe fn gura_yuka_item_already_listed_80a6d710(item: u32, list: usize, count: u32) -> u32 {
     if count > 0x7F {
         return 1;
     }
@@ -391,7 +391,7 @@ pub unsafe fn fn_80a6d710(item: u32, list: usize, count: u32) -> u32 {
 /// # Confidence
 /// medium - the code is complete, but the actor/tree fields are unnamed and
 /// the two entry arguments come from Ghidra's split prologue save.
-pub unsafe fn fn_80a6d780(
+pub unsafe fn gura_yuka_accumulate_rider_offsets_80a6d780(
     actor: usize,
     node: usize,
     yaw_offset: usize,
@@ -413,7 +413,7 @@ pub unsafe fn fn_80a6d780(
         let node_type = node_fbase.profile_name();
 
         if node_type == 0x19B || node_type == 0x1A1 {
-            if fn_80a6d710(platform::read_u32(node), ids, count) == 0 {
+            if gura_yuka_item_already_listed_80a6d710(platform::read_u32(node), ids, count) == 0 {
                 rider_list = if node_type == 0x19B {
                     node_obj.unk_460_addr() as usize
                 } else {
@@ -446,7 +446,7 @@ pub unsafe fn fn_80a6d780(
                         );
 
                         let linked = call1(F_MANAGER_SEARCH_BASE_BY_ID, node_obj.unk_2a78()) as usize;
-                        count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
+                        count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || gura_yuka_accumulate_rider_offsets_80a6d780(
                             actor,
                             linked,
                             yaw_offset,
@@ -462,7 +462,7 @@ pub unsafe fn fn_80a6d780(
             let mut link = GuraYukaRiderList::at(rider_list as usize).head() as usize;
             while link != 0 {
                 let child = GuraYukaLink::at(link as usize).item() as usize;
-                count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
+                count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || gura_yuka_accumulate_rider_offsets_80a6d780(
                     actor,
                     child,
                     yaw_offset,
@@ -481,7 +481,7 @@ pub unsafe fn fn_80a6d780(
 /// Samples the neighbour list and folds the result into the lift attitude.
 ///
 /// Observed: for every entry in the `+0x41C` list, skip it when `+0x38C == 1`
-/// and `0x8013AAA0` reports it as ignored; otherwise call [`fn_80a6d780`].
+/// and `0x8013AAA0` reports it as ignored; otherwise call [`gura_yuka_accumulate_rider_offsets_80a6d780`].
 /// The returned yaw offset is added to `+0x494` (clamped to `+/-0x40`), the
 /// returned height offset is added to `+0x48C` (clamped to `+/-2.0`), and the
 /// bitmask is returned so the caller can notice a new set of neighbours.
@@ -507,7 +507,7 @@ pub unsafe fn fn_80a6d780(
 /// # Confidence
 /// medium - the flow is complete; the bitmask return and the list roles are
 /// inferred from the only caller at `0x80A6E080`.
-pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
+pub unsafe fn gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950(actor: usize) -> u32 {
     let en = DEn::at(actor);
     let lift = DaEnGuraYuka::at(actor);
     // observed: 0x802DCD74 is the prologue save; the actor is live in r3.
@@ -524,7 +524,7 @@ pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
         let ignored = other_neighbour.kind() == 1
             && call1(D_AC_PY_GET_RIDE_PLAYER, other as u32) != 0;
         if !ignored {
-            count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
+            count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || gura_yuka_accumulate_rider_offsets_80a6d780(
                 actor,
                 other,
                 (yaw_offset.as_mut_ptr() as *mut i32) as usize,
@@ -582,7 +582,7 @@ pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the decay, the range test and both step directions are explicit.
-pub unsafe fn fn_80a6da70(actor: usize) {
+pub unsafe fn gura_yuka_decay_wobble_and_tilt_80a6da70(actor: usize) {
     let lift = DaEnGuraYuka::at(actor);
     let mut wobble = lift.wobble() as i32;
     wobble -= wobble >> 5;
@@ -635,7 +635,7 @@ pub unsafe fn fn_80a6da70(actor: usize) {
 ///
 /// # Confidence
 /// high - the damping factor, threshold and both step directions are explicit.
-pub unsafe fn fn_80a6dae0(actor: usize) {
+pub unsafe fn gura_yuka_damp_spring_speed_and_offset_80a6dae0(actor: usize) {
     let lift = DaEnGuraYuka::at(actor);
     let mut speed = lift.spring_speed();
     speed -= read_f32(crate::platform::rel(SPEED_DAMP)) * speed;
@@ -675,7 +675,7 @@ pub unsafe fn fn_80a6dae0(actor: usize) {
 ///
 /// Observed order:
 /// 1. `+0x488 += +0x48C`, clamped to `[-2, 2]`;
-/// 2. [`fn_80a6dae0`] damps the speed;
+/// 2. [`gura_yuka_damp_spring_speed_and_offset_80a6dae0`] damps the speed;
 /// 3. `+0x484 += +0x488`, clamped to `[-64, 64]`;
 /// 4. `+0x48C = -0.0024 * +0x484`, clamped to `[-2, 2]`;
 /// 5. `+0xB0 = +0x480 + +0x484`.
@@ -696,7 +696,7 @@ pub unsafe fn fn_80a6dae0(actor: usize) {
 ///
 /// # Confidence
 /// high - every add, clamp and store is explicit.
-pub unsafe fn fn_80a6db60(actor: usize) {
+pub unsafe fn gura_yuka_integrate_spring_and_set_y_80a6db60(actor: usize) {
     let body = DBaseActor::at(actor);
     let lift = DaEnGuraYuka::at(actor);
     let low = read_f32(crate::platform::rel(CLAMP_LOW));
@@ -710,7 +710,7 @@ pub unsafe fn fn_80a6db60(actor: usize) {
         lift.set_spring_speed(high);
     }
 
-    fn_80a6dae0(actor);
+    gura_yuka_damp_spring_speed_and_offset_80a6dae0(actor);
 
     let low_offset = read_f32(crate::platform::rel(OFFSET_LOW));
     let high_offset = read_f32(crate::platform::rel(OFFSET_HIGH));
@@ -923,7 +923,7 @@ pub unsafe fn s_f_state_id_da_en_gura_yuka_destruct(state: usize, mode: i32) -> 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
@@ -949,7 +949,7 @@ pub unsafe fn s_f_state_id_da_en_gura_yuka_execute_state(param_1: u32, param_2: 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`

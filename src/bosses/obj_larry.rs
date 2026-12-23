@@ -343,7 +343,7 @@ pub unsafe fn find_chain_node_80714290(node: usize) -> usize {
 
 /// Forwards an object destructor through the interface at `param_1 + 0x18`.
 ///
-/// Same literal sequence as [`fn_806512f0`]: `mr r5,r3`, `mr r3,r4`,
+/// Same literal sequence as [`call_interface_slot_18_806512f0`]: `mr r5,r3`, `mr r3,r4`,
 /// `addi r12,r5,0x18`, `bl 0x802DCBFC`.
 ///
 /// # Original
@@ -368,7 +368,7 @@ pub unsafe fn find_chain_node_80714290(node: usize) -> usize {
 /// # Confidence
 /// high - the four setup instructions before the dispatch are literal, and the
 /// displacement `0x18` matches the raw `addi r12,r5,24`.
-pub unsafe fn fn_80714430(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80714430(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -396,7 +396,7 @@ pub unsafe fn fn_80714430(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole body;
 /// the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80714460(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80714460(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

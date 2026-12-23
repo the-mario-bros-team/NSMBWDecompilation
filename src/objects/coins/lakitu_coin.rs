@@ -196,7 +196,7 @@ pub unsafe fn class_init_80a43f40() -> usize {
 /// # Confidence
 /// low - the `(second, second, first)` reshuffle is literal; neither the
 /// target's role nor the meaning of the two words is established.
-pub unsafe fn fn_80a447d0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a447d0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -218,9 +218,9 @@ pub unsafe fn fn_80a447d0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a447d0`]; the two functions differ
+/// low - same literal reshuffle as [`call_interface_slot_18_80a447d0`]; the two functions differ
 /// only in address.
-pub unsafe fn fn_80a44800(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80a44800(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -288,9 +288,9 @@ pub unsafe fn copy_jugem_source_pose_80a441e0(this: usize) {
 /// `this` must be null or a live CoinJugem actor.
 ///
 /// # Confidence
-/// high - word-for-word the same 22 instructions as [`delete_floor_coin_80a43dc0`]; only the
+/// high - word-for-word the same 22 instructions as [`destroy_state_id_80a43dc0`]; only the
 /// two branch displacements and the two `bl` displacements differ.
-pub unsafe fn delete_jugem_coin_80a446b0(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_state_id_80a446b0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {
@@ -325,6 +325,6 @@ pub unsafe fn delete_jugem_coin_80a446b0(this: usize, free_count: i32) -> usize 
 /// # Confidence
 /// high - the move, the kind and the three zero arguments are literal; the op
 /// id's role is named from the caller, not from the factory.
-pub unsafe fn fn_80a443a0(point: usize) -> u32 {
+pub unsafe fn forward_to_d_actor_construct_80a443a0(point: usize) -> u32 {
     call5(W140_FN_80064610, 0x192, 0, point as u32, 0, 0)
 }

@@ -49,7 +49,7 @@ pub unsafe fn class_init_80743f50() -> usize {
 }
 
 /// Reads the entry of a seven-halfword stack table selected by the word at `+0x3E0`.
-pub unsafe fn fn_80744010(actor: usize) -> i32 {
+pub unsafe fn get_field_3e0_0_80744010(actor: usize) -> i32 {
     // observed: the seven halfwords are stored at `r1+8` and `lhax` reads
     // `r1 + 8 + index * 2` with no bounds check.
     let table = crate::platform::GuestLocal::at_frame(8, [0x11u16, 0x2D, 0x2D, 0x2D, 0x2D, 0x28, 0x2D]);
@@ -198,7 +198,7 @@ pub unsafe fn return_data_803526b0_80744820() -> u32 {
 /// # Confidence
 /// medium - the chain walk is literal; Ghidra lost the argument list of the
 /// virtual call, so the receiver (`probe`) is inferred from the vtable load.
-pub unsafe fn find_unowned_parent_80744910(mut object: usize) -> usize {
+pub unsafe fn find_parent_chain_stop_80744910(mut object: usize) -> usize {
     for _ in 0..5 {
         let probe = DaTorideKokoopaDemoObject::at(object).unk_30() as usize;
         let vtable = platform::read_u32(probe) as usize;
@@ -209,7 +209,7 @@ pub unsafe fn find_unowned_parent_80744910(mut object: usize) -> usize {
         object = probe;
     }
     // observed 0x807449C4: the recursed pointer is the final `object` itself.
-    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || find_unowned_parent_80744910(object))
+    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || find_parent_chain_stop_80744910(object))
 }
 
 /// Compares the part of `name` after the first `:` with the actor's own name.
@@ -273,7 +273,7 @@ pub unsafe fn compare_object_name_suffix_807449f0(object: usize, name: usize) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
 /// the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80744ab0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80744ab0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -293,7 +293,7 @@ pub unsafe fn fn_80744ab0(interface: usize, object: u32) -> u32 {
 /// The dispatched method's `r3`.
 ///
 /// # Side effects
-/// Tail-calls the interface method once; names above [`fn_80744ae0`] show the
+/// Tail-calls the interface method once; names above [`call_interface_slot_24_80744ae0`] show the
 /// same thunk shape dispatching in-place construction/destruction requests.
 ///
 /// # Safety
@@ -303,6 +303,6 @@ pub unsafe fn fn_80744ab0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` / `bl 0x802DCBFC` is the
 /// whole body; the `ori r0,r0,0` after the call is a scheduling nop.
-pub unsafe fn fn_80744ae0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80744ae0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

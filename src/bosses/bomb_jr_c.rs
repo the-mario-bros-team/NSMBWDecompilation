@@ -321,7 +321,7 @@ pub unsafe fn dispatch_actor_slot_d4_80657390(actor: usize) {
 /// # Confidence
 /// medium - the two query strings and the byte test are literal; the returned
 /// interface object and the meaning of `+0x5F8` are `// unknown:`.
-pub unsafe fn check_descriptor_known_806573b0(actor: usize) -> u32 {
+pub unsafe fn check_in_either_state_806573b0(actor: usize) -> u32 {
     let mut found = true;
     let interface = vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     if vmethod1(interface, 0x14, crate::platform::rel(0x8082_8AA0)) == 0 {
@@ -373,7 +373,7 @@ pub unsafe fn check_descriptor_known_806573b0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the single load, the constant `0x807C89B0` = `24.0f` and the
 /// multiply are literal.
-pub unsafe fn fn_80657fe0(actor: usize) -> f32 {
+pub unsafe fn get_global_807c89b0_80657fe0(actor: usize) -> f32 {
     platform::read_f32(crate::platform::rel(0x807C_89B0)) * DBaseActor::at(actor as usize).scale().x()
 }
 
@@ -403,7 +403,7 @@ pub unsafe fn fn_80657fe0(actor: usize) -> f32 {
 pub unsafe fn emit_landsmoke_puff_80657bb0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = DBaseActor::at(actor as usize).pos().x().to_bits();
-    position[1] = (DBaseActor::at(actor as usize).pos().y() - fn_80657fe0(actor)).to_bits();
+    position[1] = (DBaseActor::at(actor as usize).pos().y() - get_global_807c89b0_80657fe0(actor)).to_bits();
     position[2] = DBaseActor::at(actor as usize).pos().z().to_bits();
     // observed: `0x807E6100` is "Wm_en_landsmoke".
     abi_call5!(
@@ -442,7 +442,7 @@ pub unsafe fn emit_landsmoke_puff_80657bb0(actor: usize) {
 /// medium - every store and the string are literal; the export prints the
 /// `+0x298` slot with no arguments, so `this = actor` is inferred from the
 /// surrounding calls.
-pub unsafe fn rearm_fuse_part_and_sound_80657b30(actor: usize) {
+pub unsafe fn restart_bomb_fuse_effect_80657b30(actor: usize) {
     abi_call1!(
         actor_method(actor, 0x298),
         actor as u32
@@ -500,10 +500,10 @@ pub unsafe fn rearm_fuse_part_and_sound_80657b30(actor: usize) {
 /// direction byte are literal. The export prints the first `0x80657FE0` call
 /// without arguments; `r3` still holds `actor` there.
 pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
-    let radius = fn_80657fe0(actor);
+    let radius = get_global_807c89b0_80657fe0(actor);
     // observed: 0.0f is `0x807C8988`.
     if DaBombJrC::at(actor).unk_680() + radius <= DBaseActor::at(actor as usize).pos().x() {
-        let radius = fn_80657fe0(actor);
+        let radius = get_global_807c89b0_80657fe0(actor);
         if DaBombJrC::at(actor).unk_67c() - radius < DBaseActor::at(actor as usize).pos().x() {
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -514,7 +514,7 @@ pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
                 position.as_ptr() as u32,
                 0
             );
-            let radius = fn_80657fe0(actor);
+            let radius = get_global_807c89b0_80657fe0(actor);
             let velocity = DBaseActor::at(actor as usize).speed().x();
             let flip = velocity <= 0.0;
             DBaseActor::at(actor as usize).pos().set_x(DaBombJrC::at(actor).unk_67c() - radius);
@@ -532,7 +532,7 @@ pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
             position.as_ptr() as u32,
             0
         );
-        let radius = fn_80657fe0(actor);
+        let radius = get_global_807c89b0_80657fe0(actor);
         let velocity = DBaseActor::at(actor as usize).speed().x();
         let flip = velocity <= 0.0;
         DBaseActor::at(actor as usize).pos().set_x(DaBombJrC::at(actor).unk_680() + radius);
@@ -592,7 +592,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_fall(actor: usize) {
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(actor));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || restart_bomb_fuse_effect_80657b30(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
         abi_call2!(
@@ -696,7 +696,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
         position.as_ptr() as u32,
         0
     );
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(actor));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || restart_bomb_fuse_effect_80657b30(actor));
 
     let contact = abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC);
     if contact != 0 && DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_89C0)) {
@@ -948,7 +948,7 @@ pub unsafe fn da_bomb_jr_c_initialize_state_appear(this: usize) {
 ///
 /// # Arguments
 /// * `this` - fuse actor; direction byte `+0x348`, x velocity `+0xE8`, fuse step
-///   `+0x5F6`, scale `+0xDC` (read by [`fn_80657fe0`]).
+///   `+0x5F6`, scale `+0xDC` (read by [`get_global_807c89b0_80657fe0`]).
 ///
 /// # Returns
 /// Nothing.
@@ -967,7 +967,7 @@ pub unsafe fn da_bomb_jr_c_initialize_state_appear(this: usize) {
 /// `0x807C89A0` (`2^52 + 2^31`) is the compiler's signed-byte-to-double
 /// conversion, so `+0xE8` is `table[+0x348] as f32 * 0.7`.
 pub unsafe fn da_bomb_jr_c_initialize_state_roll_over(this: usize) {
-    let radius = fn_80657fe0(this);
+    let radius = get_global_807c89b0_80657fe0(this);
 
     // observed: 0x807C8978 = 2.0, 0x807C89B8 = 32768.0, 0x807C8930 = 0.7,
     // 0x807C89B4 = pi, 0x807C8938 = 1.5.
@@ -1030,9 +1030,9 @@ pub unsafe fn da_bomb_jr_c_post_execute(this: usize, mode: i32) {
 /// Updates the model and trips when the player is inside the contact bubble.
 ///
 /// Runs the `+0x544` model tick (`+0x1C` slot), the shared `0x8006CDE0` and
-/// `0x800955F0` steps, and [`rearm_fuse_part_and_sound_80657b30`], then measures the 3D distance to
+/// `0x800955F0` steps, and [`restart_bomb_fuse_effect_80657b30`], then measures the 3D distance to
 /// the player returned by `0x80162590`. When that distance exceeds `1.5` times
-/// the actor's own radius ([`fn_80657fe0`]) plus the player's `+0x314` query,
+/// the actor's own radius ([`get_global_807c89b0_80657fe0`]) plus the player's `+0x314` query,
 /// the `+0xD4` slot fires with the `0x808289E0` argument.
 ///
 /// # Original
@@ -1064,7 +1064,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
     abi_call1!(update, this + DaBombJrC::OFFSET_MODEL);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(this));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || restart_bomb_fuse_effect_80657b30(this));
 
     let player = abi_call1!(0x8016_2590, this) as usize;
     let delta = crate::platform::GuestLocal::new( [
@@ -1074,7 +1074,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
     ]);
     let distance = call_f32_1(0x801C_14C0, delta.as_ptr() as u32);
 
-    let radius = fn_80657fe0(this);
+    let radius = get_global_807c89b0_80657fe0(this);
     let reach = actor_method0_f32(player, 0x314) + radius;
     if platform::read_f32(crate::platform::rel(0x807C_8980)) * reach < distance {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_89E0));
@@ -1084,7 +1084,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
 /// Runs the `+0x544` tick and the trailing angle/impact tests.
 ///
 /// Besides the model tick (`+0x1C` slot), the shared `0x8006CDE0` and
-/// `0x800955F0` steps and [`rearm_fuse_part_and_sound_80657b30`]/[`bounce_bomb_off_walls_80657ea0`], it rolls the facing
+/// `0x800955F0` steps and [`restart_bomb_fuse_effect_80657b30`]/[`bounce_bomb_off_walls_80657ea0`], it rolls the facing
 /// halfword `+0x104` by `+0x5F4 * sign(+0xE8)` after `0x8015F4F0` has rewritten
 /// `+0x5F4`, and fires the `+0xD4` slot when `+0xEC` is negative or `+0x500`
 /// is zero.
@@ -1134,7 +1134,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_rise(this: usize) {
 
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(this));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || restart_bomb_fuse_effect_80657b30(this));
     platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || bounce_bomb_off_walls_80657ea0(this));
 
     if (DBaseActor::at(this as usize).speed().y() as f64) < 0.0 {
@@ -1265,7 +1265,7 @@ pub unsafe fn return_data_80357bf4_80659170() -> u32 {
 /// medium - the five unrolled levels, the recursion and the slot are literal;
 /// the receiver of the slot call is dropped by Ghidra, so the child is passed
 /// as `this` (`// inferred:`).
-pub unsafe fn find_ancestor_with_child_80659260(mut object: usize) -> usize {
+pub unsafe fn follow_links_until_slot_c_80659260(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -1275,7 +1275,7 @@ pub unsafe fn find_ancestor_with_child_80659260(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8065_9260u32), || find_ancestor_with_child_80659260(object))
+    platform::in_frame(crate::platform::rel(0x8065_9260u32), || follow_links_until_slot_c_80659260(object))
 }
 
 /// Compares the object's name after the first `:` with the given suffix.
@@ -1554,7 +1554,7 @@ pub unsafe fn forward_contact_to_other_actor_80656eb0(record: usize, entry: usiz
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80659400(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80659400(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1607,6 +1607,6 @@ pub unsafe fn fn_80659400(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80659430(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80659430(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -101,7 +101,7 @@ pub unsafe fn da_wm_koopa_castle_ctor(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the position copy, the constant and the three calls are literal.
-pub unsafe fn start_door_actor_80791330(this: usize) -> u32 {
+pub unsafe fn init_koopa_castle_80791330(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     // observed: the loader's `this` argument is dropped; it is re-supplied.
@@ -322,14 +322,14 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
                 (this + 0x1B8) as u32,
             );
             koopa_castle.set_unk_260((9) as i32);
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || play_attack_sound_spawn_sprite_80791c60(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
         } else if mode == 6 {
             if platform::call1(0x800F_D880, this as u32) == 0 {
                 koopa_castle.set_unk_260((0xB) as i32);
             } else {
                 koopa_castle.set_unk_260((10) as i32);
             }
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || play_attack_sound_spawn_sprite_80791c60(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
         } else if mode == 5 || mode == 7 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
@@ -338,7 +338,7 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
                 (this + 0x1B8) as u32,
             );
             koopa_castle.set_unk_260((9) as i32);
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || play_attack_sound_spawn_sprite_80791c60(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
         } else if (mode == 0 || mode == 8) && platform::call1(0x800F_D880, this as u32) == 0 {
             koopa_castle.set_unk_268(1);
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
@@ -347,7 +347,7 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
                 koopa_castle.unk_1e0() - platform::read_f32(crate::platform::rel(0x807C_FE80)),
                 (this + 0x1B8) as u32,
             );
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || play_attack_sound_spawn_sprite_80791c60(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
         }
     }
     if koopa_castle.unk_260() >= 0 {
@@ -417,7 +417,7 @@ pub unsafe fn set_unk_264_807918b0(this: usize) {
 /// medium - the latch, id and argument list are literal; the roles of
 /// `0x800FC4F0` (bone position) and `0x800F2A00` (effect spawn) are inferred
 /// from their argument shapes.
-pub unsafe fn play_attack_sound_spawn_sprite_80791c60(this: usize) {
+pub unsafe fn spawn_actor_at_koopa_node_80791c60(this: usize) {
     let koopa_castle = DaWmKoopaCastle::at(this);
     let fbase = FBase::at(this);
     if koopa_castle.unk_269() == 0 {

@@ -290,7 +290,7 @@ pub unsafe fn write_point_result_score_panels_80637050(screen: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the `bl` and the return copy are the whole body.
-pub unsafe fn fn_806369d0(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_806369d0(this: usize, free: i32) -> usize {
     // observed: 0x807DF540 holds this address in the registered vtable block.
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
@@ -319,10 +319,10 @@ pub unsafe fn fn_806369d0(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object.
 ///
 /// # Confidence
-/// high - 15 of the 16 words equal [`fn_806369d0`]; only the `bl` displacement
+/// high - 15 of the 16 words equal [`free_object_when_flagged_806369d0`]; only the `bl` displacement
 /// differs.
-pub unsafe fn fn_80636a10(this: usize, free: i32) -> usize {
-    // observed: 0x807DF528 holds this address, one slot above fn_806369d0.
+pub unsafe fn free_object_when_flagged_80636a10(this: usize, free: i32) -> usize {
+    // observed: 0x807DF528 holds this address, one slot above free_object_when_flagged_806369d0.
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -352,7 +352,7 @@ pub unsafe fn fn_80636a10(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both guards, both calls and the return copy are literal.
-pub unsafe fn fn_80636a50(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80636a50(this: usize, free: i32) -> usize {
     // observed: 0x807DF4F8 holds this address in the same vtable block.
     if this != 0 {
         if this + 0x18 != 0 {
@@ -386,10 +386,10 @@ pub unsafe fn fn_80636a50(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object of at least `0x1C` bytes.
 ///
 /// # Confidence
-/// high - the body is [`fn_80636a50`] plus one redundant `bc 12,2` that the
+/// high - the body is [`destroy_member_then_free_when_flagged_80636a50`] plus one redundant `bc 12,2` that the
 /// stream repeats right after the null test (it can never be taken when the
 /// first test has already fallen through).
-pub unsafe fn fn_80636ab0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80636ab0(this: usize, free: i32) -> usize {
     // observed: 0x807DF4C8 holds this address; the extra word is the duplicate
     // `beq` at entry + 0x24.
     if this != 0 {
@@ -2549,7 +2549,7 @@ pub unsafe fn destroy_point_result_date_state_8063a000(state: usize, free: i32) 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80639390(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80639390(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2602,6 +2602,6 @@ pub unsafe fn fn_80639390(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806393c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_806393c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -126,7 +126,7 @@ pub unsafe fn da_wm_test2_ctor() -> usize {
 /// high - the table index chain, the `rlwinm ... 0,24,31` byte mask, the
 /// `0x800D6DF0` argument order and the three `lfs` loads feeding
 /// `f1/f2/f3` are literal; the pose-call shape matches the translated
-/// `0x807C5E60` caller and `snap_model_to_bone_offset_8077e5e0`.
+/// `0x807C5E60` caller and `reapply_sub_player_animation_8077e5e0`.
 pub unsafe fn bind_model_and_set_pose_807c5ea0(this: usize) {
     let test2 = DaWmTest2::at(this);
     let slot0_character = platform::read_u32(0x8035_4E60) as usize;

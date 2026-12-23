@@ -87,7 +87,7 @@ pub unsafe fn d_world_select_guide_ctor(actor: usize) -> usize {
 /// high - the early-out, the four clears, the `index - 1 == 8` test and the three
 /// conditional sets are literal. The stored bit is bit 0 of each child's `+0xBB`
 /// (`rlwinm ...,0,24,30` clears it, `ori ...,1` sets it).
-pub unsafe fn advance_guide_frame_slots_807be160(this: usize) {
+pub unsafe fn update_guide_pane_visibility_807be160(this: usize) {
     let guide = DWorldSelectGuide::at(this);
     if guide.unk_22a() == 0 {
         return;
@@ -186,7 +186,7 @@ pub unsafe fn copy_guide_value_and_refresh_807be130(this: usize) -> u32 {
 /// words, and the branch directions are the `fcmpu`/`fcmpu+cror` results Ghidra
 /// prints. The recursive calls are the single-precision `fsubs`/`fadds`
 /// rounded values, kept as `as f32 as f64`.
-pub unsafe fn evaluate_smooth_rational_bump_807be230(param_1: f64, param_2: f64) -> f64 {
+pub unsafe fn evaluate_rational_ease_807be230(param_1: f64, param_2: f64) -> f64 {
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C)) as f64; // 0.0f
     let one = read_f64(crate::platform::rel(0x807D_0A70)); // 1.0
     let neg_one = read_f64(crate::platform::rel(0x807D_0A78)); // -1.0
@@ -256,7 +256,7 @@ pub unsafe fn evaluate_smooth_rational_bump_807be230(param_1: f64, param_2: f64)
 /// # Side effects
 /// Only when both `+0x228` and `+0x229` are non-zero: refreshes the pane index
 /// through [`copy_guide_value_and_refresh_807be130`], re-arms the four child panes through
-/// [`advance_guide_frame_slots_807be160`], resets the layout through `0x800C9560(this + 0x70)` and then
+/// [`update_guide_pane_visibility_807be160`], resets the layout through `0x800C9560(this + 0x70)` and then
 /// calls the layout vtable's `+0x10` slot with receiver `this + 0x70`.
 ///
 /// # Safety
@@ -265,12 +265,12 @@ pub unsafe fn evaluate_smooth_rational_bump_807be230(param_1: f64, param_2: f64)
 /// # Confidence
 /// high - both gate bytes, the three call targets, the `addi r3,r31,0x70` /
 /// `lwz r12,0x78` / `lwz r12,0x10` chain and the `li r3,1` epilogue are literal;
-/// the `+0x70`/`+0x78` receiver/vtable split matches [`tear_down_game_over_layout_8061b450`].
+/// the `+0x70`/`+0x78` receiver/vtable split matches [`execute_game_over_screen_8061b450`].
 pub unsafe fn finish_pane_switch_when_ready_807be070(this: usize) -> u32 {
     let guide = DWorldSelectGuide::at(this);
     if guide.unk_228() != 0 && guide.unk_229() != 0 {
         copy_guide_value_and_refresh_807be130(this);
-        advance_guide_frame_slots_807be160(this);
+        update_guide_pane_visibility_807be160(this);
         // unknown: 0x800C9560 resets/recalculates the NW4R layout at +0x70.
         abi_call1!(LYT_BASE_ANIME_PLAY, guide.layout().addr());
         // observed: the vtable pointer is read at +0x78 but the receiver is +0x70.
@@ -281,7 +281,7 @@ pub unsafe fn finish_pane_switch_when_ready_807be070(this: usize) -> u32 {
 }
 
 /// Symmetric easing curve that mirrors `t` about `0.5` and blends through
-/// [`evaluate_smooth_rational_bump_807be230`].
+/// [`evaluate_rational_ease_807be230`].
 ///
 /// # Original
 /// - Ghidra: `FUN_807be3d0` at `0x807BE3D0` (184 bytes)
@@ -290,7 +290,7 @@ pub unsafe fn finish_pane_switch_when_ready_807be070(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `t` - progress value in `0..=1` (`f1`, single precision).
-/// * `q` - curvature forwarded untouched in `f2` to [`evaluate_smooth_rational_bump_807be230`]. It is a
+/// * `q` - curvature forwarded untouched in `f2` to [`evaluate_rational_ease_807be230`]. It is a
 ///   genuine second parameter, which is why the Ghidra export only shows one:
 ///   neither branch writes `f2` before the `bl`, so it is the caller's value.
 ///
@@ -319,11 +319,11 @@ pub unsafe fn evaluate_symmetric_ease_curve_807be3d0(t: f32, q: f32) -> f32 {
 
     let (scaled, blend) = if half <= t {
         let scaled = two * (one - t);
-        let eased = crate::platform::in_frame(crate::platform::rel(0x807B_E230u32), || evaluate_smooth_rational_bump_807be230(scaled as f64, q as f64)) as f32;
+        let eased = crate::platform::in_frame(crate::platform::rel(0x807B_E230u32), || evaluate_rational_ease_807be230(scaled as f64, q as f64)) as f32;
         (scaled, half + half * (one - eased))
     } else {
         let scaled = two * t;
-        let eased = crate::platform::in_frame(crate::platform::rel(0x807B_E230u32), || evaluate_smooth_rational_bump_807be230(scaled as f64, q as f64)) as f32;
+        let eased = crate::platform::in_frame(crate::platform::rel(0x807B_E230u32), || evaluate_rational_ease_807be230(scaled as f64, q as f64)) as f32;
         (scaled, half * eased)
     };
     blend * (one - scaled) + t * scaled

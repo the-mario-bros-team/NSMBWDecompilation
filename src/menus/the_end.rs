@@ -299,7 +299,7 @@ pub unsafe fn the_end_execute_state_exit_anime_end_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the release call are explicit.
-pub unsafe fn fn_80644fa0(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80644fa0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -328,7 +328,7 @@ pub unsafe fn fn_80644fa0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are explicit.
-pub unsafe fn fn_80645020(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80645020(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if free > 0 {
@@ -360,9 +360,9 @@ pub unsafe fn fn_80645020(this: usize, free: i32) -> usize {
 /// `this` must be null or point to a live record with a valid `+0x18` word.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80645e10`]; the class is
+/// high - byte-for-byte the same body as [`destroy_member_then_free_when_flagged_80645e10`]; the class is
 /// `// unknown:`, only the ownership word at `+0x18` is proven.
-pub unsafe fn fn_80645080(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80645080(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0u32);
@@ -400,7 +400,7 @@ pub unsafe fn fn_80645080(this: usize, free: i32) -> usize {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80644fe0(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_80644fe0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -551,7 +551,7 @@ pub unsafe fn destroy_the_end_state_80645b60(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806457c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806457c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -604,6 +604,6 @@ pub unsafe fn fn_806457c0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806457f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_806457f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

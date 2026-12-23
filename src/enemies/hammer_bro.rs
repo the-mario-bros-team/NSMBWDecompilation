@@ -514,7 +514,7 @@ pub unsafe fn fn_80a6f7f0(actor: usize) {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_80a6ed10`].
+/// high - byte-for-byte identical to [`guru_state_dtor_80a6ed10`].
 pub unsafe fn s_f_state_id_da_en_hammer_bros_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
@@ -547,7 +547,7 @@ pub unsafe fn s_f_state_id_da_en_hammer_bros_destruct(state: usize, mode: i32) -
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_80a6ed10`].
+/// high - byte-for-byte identical to [`guru_state_dtor_80a6ed10`].
 pub unsafe fn s_f_state_virtual_id_da_en_hammer_bros_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
@@ -577,7 +577,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_hammer_bros_destruct(state: usize, mode
 /// # Confidence
 /// high - single constant return; the meaning of the constant is
 /// `// unknown:` (probably a descriptor/vtable word).
-pub unsafe fn fn_80a70200() -> u32 {
+pub unsafe fn get_dat_80a70200() -> u32 {
     DAT_80352CF4
 }
 
@@ -600,7 +600,7 @@ pub unsafe fn fn_80a70200() -> u32 {
 /// # Confidence
 /// high - single constant return; the meaning of the constant is
 /// `// unknown:`.
-pub unsafe fn fn_80a70210() -> u32 {
+pub unsafe fn get_dat_80a70210() -> u32 {
     DAT_80352C34
 }
 
@@ -702,7 +702,7 @@ pub unsafe fn s_f_state_id_da_en_hammer_bros_is_same_name(this: usize, name: usi
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
@@ -728,7 +728,7 @@ pub unsafe fn s_f_state_id_da_en_hammer_bros_execute_state(param_1: u32, param_2
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6c810`].
+/// Same modelled `r12` convention as [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`

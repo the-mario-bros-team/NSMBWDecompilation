@@ -127,7 +127,7 @@ pub unsafe fn class_init_806e44b0() -> usize {
 ///
 /// # Arguments
 /// * `this` - live `lift_zen_kaiten_kanaami` actor (base fields shared with
-///   [`bind_elevator_variant_806687a0`]'s family).
+///   [`init_cage_block_variant_806687a0`]'s family).
 ///
 /// # Returns
 /// `1`, the C's constant.

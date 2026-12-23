@@ -1,7 +1,7 @@
 //! `daEnBirikyu_c`, the Amp: an electric ball that bobs in place and stops
 //! for a moment after it hits the player.
 //!
-//! Start at [`fn_80a19a70`] (builds the model) and [`da_en_birikyu_execute`] (the
+//! Start at [`birikyu_bind_model_and_animations_80a19a70`] (builds the model) and [`da_en_birikyu_execute`] (the
 //! per-frame execute). The states play a clip on entry
 //! ([`da_en_birikyu_initialize_state_wait`] waits, [`da_en_birikyu_initialize_state_attack`] stops) and step it each frame.
 //! The class layout is `layouts/enemies-ag/daEnBirikyu_c.json`.
@@ -98,7 +98,7 @@ pub unsafe fn da_en_birikyu_initialize_state_wait(this: usize) {
 /// - `this`: the actor.
 ///
 /// # Side effects
-/// One virtual call on `+0x544`, the [`fn_80a19ee0`] bob step, and the `+0xA0`
+/// One virtual call on `+0x544`, the [`birikyu_step_bob_offset_80a19ee0`] bob step, and the `+0xA0`
 /// slot of `+0x5F4` with the effect name and the `+0x5E8` matrix.
 ///
 /// # Safety
@@ -110,7 +110,7 @@ pub unsafe fn da_en_birikyu_execute_state_wait(this: usize) {
     let amp = DaEnBirikyu::at(this);
     // vtable +0x1C of the model advances its bound animation.
     call1(vmethod(amp.model_addr() as usize, 0, 0x1C), amp.model_addr());
-    fn_80a19ee0(this);
+    birikyu_step_bob_offset_80a19ee0(this);
     call6(
         vmethod(amp.effect_addr() as usize, 0, 0xA0),
         amp.effect_addr(),
@@ -187,13 +187,13 @@ pub unsafe fn da_en_birikyu_initialize_state_attack(this: usize) {
 /// `this` must be live and both node interfaces must be valid.
 ///
 /// # Confidence
-/// medium - the export prints the [`fn_80a19ee0`] call without its receiver;
+/// medium - the export prints the [`birikyu_step_bob_offset_80a19ee0`] call without its receiver;
 /// the register still holds `this`, so it is passed explicitly.
 pub unsafe fn da_en_birikyu_execute_state_attack(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let multi = DActorMultiState::at(this);
     // inferred: the export drops the argument of FUN_80a19ee0; r3 holds `this`.
-    fn_80a19ee0(this);
+    birikyu_step_bob_offset_80a19ee0(this);
     // vtable +0x1C of the model advances its bound animation.
     call1(vmethod(amp.model_addr() as usize, 0, 0x1C), amp.model_addr());
     if call1(FANM_IS_STOP, amp.anm_chr_addr()) != 0 {
@@ -284,7 +284,7 @@ pub unsafe fn da_en_birikyu_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn release_descriptor_block_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -294,7 +294,7 @@ pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80a1a9f0`].
+/// Second, byte-identical copy of [`release_descriptor_block_80a1a9f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1aa50` at `0x80A1AA50` (92 bytes)
@@ -309,13 +309,13 @@ pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80a1a9f0`].
+/// Same two calls as [`release_descriptor_block_80a1a9f0`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a1a9f0`].
+/// high - the instruction sequence is identical to [`release_descriptor_block_80a1a9f0`].
 pub unsafe fn s_f_state_virtual_id_da_en_birikyu_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
@@ -504,7 +504,7 @@ pub unsafe fn s_f_state_id_da_en_birikyu_finalize_state(state: u32, object: u32)
 /// # Confidence
 /// high - the loader, both node names, the clip names and every holder call are
 /// literal in the export.
-pub unsafe fn fn_80a19a70(this: usize) {
+pub unsafe fn birikyu_bind_model_and_animations_80a19a70(this: usize) {
     let amp = DaEnBirikyu::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -618,7 +618,7 @@ pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
     // observed: the vtable pointer is loaded once and reused below.
     let vtable = platform::read_u32(state_mgr) as usize;
     call1(platform::read_u32(vtable + 0x10) as usize, state_mgr as u32);
-    platform::in_frame(crate::platform::rel(0x80A1_9DF0u32), || fn_80a19df0(this));
+    platform::in_frame(crate::platform::rel(0x80A1_9DF0u32), || birikyu_rebuild_model_matrix_80a19df0(this));
     let mut released = false;
     if !act.unk_390() {
         let state = call1(platform::read_u32(vtable + 0x28) as usize, state_mgr as u32);
@@ -666,7 +666,7 @@ pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the matrix at `+0x7C`, submits it to `+0x544` together with the
-/// reference vector at `+0xDC`, then runs [`fn_80a19f30`].
+/// reference vector at `+0xDC`, then runs [`birikyu_store_node0_world_origin_80a19f30`].
 ///
 /// # Safety
 /// `this` must be live and its `+0x544` holder constructed.
@@ -674,8 +674,8 @@ pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
 /// # Confidence
 /// high - the four position words, the three angle words and the five holder
 /// calls are literal; `0x80064AF0` is the same rotation helper used by
-/// [`fn_80a00940`].
-pub unsafe fn fn_80a19df0(this: usize) {
+/// [`clampy_commit_body_matrix_and_snapshot_nodes_80a00940`].
+pub unsafe fn birikyu_rebuild_model_matrix_80a19df0(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let body = DBaseActor::at(this);
     let y = body.pos().y() + amp.bob_offset();
@@ -709,7 +709,7 @@ pub unsafe fn fn_80a19df0(this: usize) {
     );
 
     // observed: 0x8016EDD0 receives the middle angle, 0x8016ECB0 the first and
-    // 0x8016EEF0 the third, exactly as in fn_80a00940.
+    // 0x8016EEF0 the third, exactly as in clampy_commit_body_matrix_and_snapshot_nodes_80a00940.
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
         M_MTX_YROT_M,
@@ -732,7 +732,7 @@ pub unsafe fn fn_80a19df0(this: usize) {
     call2(SCN_LEAF_SET_LOCAL_MTX, amp.model_addr(), body.matrix_addr());
     call2(SCN_LEAF_SET_SCALE, amp.model_addr(), body.scale().addr);
     call2(SCN_LEAF_CALC, amp.model_addr(), 0);
-    platform::in_frame(crate::platform::rel(0x80A1_9F30u32), || fn_80a19f30(this));
+    platform::in_frame(crate::platform::rel(0x80A1_9F30u32), || birikyu_store_node0_world_origin_80a19f30(this));
 }
 
 /// Steps the `+0x724` bob offset up or down from the `+0x720` frame counter.
@@ -756,7 +756,7 @@ pub unsafe fn fn_80a19df0(this: usize) {
 ///
 /// # Confidence
 /// high - the counter, the `0x20` mask and both branches are literal.
-pub unsafe fn fn_80a19ee0(this: usize) {
+pub unsafe fn birikyu_step_bob_offset_80a19ee0(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let count = amp.bob_frame().wrapping_add(1);
     amp.set_bob_frame(count);
@@ -787,7 +787,7 @@ pub unsafe fn fn_80a19ee0(this: usize) {
 ///
 /// # Confidence
 /// high - the slot index, the holder and the destination are literal.
-pub unsafe fn fn_80a19f30(this: usize) {
+pub unsafe fn birikyu_store_node0_world_origin_80a19f30(this: usize) {
     let amp = DaEnBirikyu::at(this);
     call1(BMDL_GET_RES_MDL, amp.model_addr());
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);

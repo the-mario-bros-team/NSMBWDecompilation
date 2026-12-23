@@ -100,8 +100,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_right_destruct(state: usiz
 
 /// Returns the shared state descriptor `0x80358084`.
 ///
-/// The same pointer comes back from [`fn_80a50490`], [`fn_80a50f90`] and
-/// [`fn_80a52690`], so it names no individual class.
+/// The same pointer comes back from [`get_state_80a50490`], [`get_state_80a50f90`] and
+/// [`get_state_80a52690`], so it names no individual class.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a51a90` at `0x80A51A90` (12 bytes)
@@ -116,7 +116,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_right_destruct(state: usiz
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a51a90() -> u32 {
+pub unsafe fn get_state_80a51a90() -> u32 {
     STATE_80358084
 }
 

@@ -52,7 +52,7 @@ pub unsafe fn da_en_dokan_f_pakkun_down_c_class_init() -> usize {
 
 /// Deleting destructor of the first state skeleton of this run.
 ///
-/// The same guard/teardown shape as [`fn_80a4c7e0`]: the descriptor is cleared
+/// The same guard/teardown shape as [`crowber_state_dtor_80a4c7e0`]: the descriptor is cleared
 /// through `0x8015F800(object, 0)` and, when the mode is positive, its storage
 /// is released through `0x802B9280`.
 ///
@@ -85,8 +85,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_down_destruct(state: usi
 
 /// Returns the shared base-class state descriptor `0x80358084`.
 ///
-/// The same word comes back from [`fn_80a4e110`], `0x80A4EC90`,
-/// [`fn_80a4f940`] and `0x80A50490`, so it identifies no single class.
+/// The same word comes back from [`get_state_80a4e110`], `0x80A4EC90`,
+/// [`get_state_80a4f940`] and `0x80A50490`, so it identifies no single class.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4d5f0` at `0x80A4D5F0` (12 bytes)
@@ -101,7 +101,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_down_destruct(state: usi
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4d5f0() -> u32 {
+pub unsafe fn get_state_80a4d5f0() -> u32 {
     STATE_80358084
 }
 

@@ -13,19 +13,19 @@ use crate::game::layouts::{CheepPanelStageView, DActor, DBaseActor, DaWakiPukuPu
 
 /// Class vtable installed at +0x60 by da_waki_puku_puku_c_class_init.
 const CLASS_VT: usize = 0x8081_18B0;
-/// Float 0.0, the frame-local X origin of the portrait (fn_8074c540).
+/// Float 0.0, the frame-local X origin of the portrait (cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540).
 const ZERO: usize = 0x807C_E624;
-/// Float 1500.0, the fixed depth of the portrait quad (fn_8074c540, fn_8074c3d0).
+/// Float 1500.0, the fixed depth of the portrait quad (cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540, cheep_cheep_spawner_construct_actor_into_slot_8074c3d0).
 const PORTRAIT_DEPTH: usize = 0x807C_E628;
-/// Float -0.5: a player timer at or below this suppresses the variant draw (fn_8074c3d0, fn_8074c540).
+/// Float -0.5: a player timer at or below this suppresses the variant draw (cheep_cheep_spawner_construct_actor_into_slot_8074c3d0, cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540).
 const DRAW_SUPPRESS_LIMIT: usize = 0x807C_E62C;
-/// Float 8.0 added to the camera base position (fn_8074c3d0).
+/// Float 8.0 added to the camera base position (cheep_cheep_spawner_construct_actor_into_slot_8074c3d0).
 const PORTRAIT_OFFSET: usize = 0x807C_E630;
-/// Float 16.0, the spacing between the eight random portrait rows (fn_8074c3d0).
+/// Float 16.0, the spacing between the eight random portrait rows (cheep_cheep_spawner_construct_actor_into_slot_8074c3d0).
 const ROW_SPACING: usize = 0x807C_E634;
-/// Float 32.0, subtracted below the camera floor for the portrait row (fn_8074c3d0).
+/// Float 32.0, subtracted below the camera floor for the portrait row (cheep_cheep_spawner_construct_actor_into_slot_8074c3d0).
 const ROW_BOTTOM_OFFSET: usize = 0x807C_E638;
-/// Float 0.0625 scaling the camera +0x44 value into the slot count (fn_8074c540).
+/// Float 0.0625 scaling the camera +0x44 value into the slot count (cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540).
 const SLOT_COUNT_SCALE: usize = 0x807C_E648;
 /// Four u16 re-arm delays; one is picked at random into state_delay (da_waki_puku_puku_execute_state_search_waki).
 const STATE_DELAY_TABLE: usize = 0x807C_E658;
@@ -46,7 +46,7 @@ const STATE_DELAY_TABLE: usize = 0x807C_E658;
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8074cba0_FUN_8074cba0.c`
 ///
 /// # Arguments
-/// * `this` - the four-slot join panel (draw/commit body [`fn_8074c540`]).
+/// * `this` - the four-slot join panel (draw/commit body [`cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540`]).
 ///
 /// # Returns
 /// Nothing.
@@ -178,10 +178,10 @@ pub unsafe fn da_waki_puku_puku_execute_state_search_waki(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Up to four `0x8005F900` lookups and four `fn_8074c280` rectangle tests. When
+/// Up to four `0x8005F900` lookups and four `cheep_cheep_spawner_player_in_view_rect_8074c280` rectangle tests. When
 /// the first overlapping slot changes, it is latched at `+0x41C` and the scan
 /// stops. On any overlap the `+0x42A` countdown decrements (reloaded from `0x1F`
-/// at zero) and, while `fn_8074c350` reports slot `< 2`, `fn_8074c3d0` is called
+/// at zero) and, while `cheep_cheep_spawner_count_live_child_slots_8074c350` reports slot `< 2`, `cheep_cheep_spawner_construct_actor_into_slot_8074c3d0` is called
 /// with the overlapping player.
 ///
 /// # Safety
@@ -200,7 +200,7 @@ pub unsafe fn da_waki_puku_puku_execute_state_normal_waki(this: usize) {
     let mut index = 0u32;
     while index < 4 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_C280u32), || fn_8074c280(this, player)) != 0 {
+        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_C280u32), || cheep_cheep_spawner_player_in_view_rect_8074c280(this, player)) != 0 {
             found = true;
             last = player;
             if crate::game::layouts::DaWakiPukuPuku::at(this as usize).selected_slot() != index {
@@ -221,9 +221,9 @@ pub unsafe fn da_waki_puku_puku_execute_state_normal_waki(this: usize) {
     }
     if crate::game::layouts::DaWakiPukuPuku::at(this as usize).countdown() == 0 {
         crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_countdown(0x1F);
-        let slot = platform::in_frame(crate::platform::rel(0x8074_C350u32), || fn_8074c350(this));
+        let slot = platform::in_frame(crate::platform::rel(0x8074_C350u32), || cheep_cheep_spawner_count_live_child_slots_8074c350(this));
         if slot < 2 {
-            platform::in_frame(crate::platform::rel(0x8074_C3D0u32), || fn_8074c3d0(this, last, slot as u32));
+            platform::in_frame(crate::platform::rel(0x8074_C3D0u32), || cheep_cheep_spawner_construct_actor_into_slot_8074c3d0(this, last, slot as u32));
         }
     }
 }
@@ -288,7 +288,7 @@ pub unsafe fn da_waki_puku_puku_c_class_init() -> usize {
 /// # Confidence
 /// high - the four-slot scan, the byte compare and the release call are
 /// literal.
-pub unsafe fn fn_8074c1f0(actor: usize) {
+pub unsafe fn cheep_cheep_spawner_delete_if_no_player_matches_byte_349_8074c1f0(actor: usize) {
     let act = DActor::at(actor);
     let character = act.unk_349();
     let mut duplicate = false;
@@ -332,8 +332,8 @@ pub unsafe fn fn_8074c1f0(actor: usize) {
 ///
 /// # Confidence
 /// medium - all four comparisons are literal; the rectangle field roles are
-/// inferred from the twin bodies [`fn_80749510`] and [`fn_8074b770`].
-pub unsafe fn fn_8074c280(actor: usize, player: usize) -> u32 {
+/// inferred from the twin bodies [`waki_kokoopa_fire_refresh_rect_80749510`] and [`fn_8074b770`].
+pub unsafe fn cheep_cheep_spawner_player_in_view_rect_8074c280(actor: usize, player: usize) -> u32 {
     let panel_obj = DaWakiPukuPuku::at(actor);
     let player_body = DBaseActor::at(player);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
@@ -380,7 +380,7 @@ pub unsafe fn fn_8074c280(actor: usize, player: usize) -> u32 {
 /// medium - the loop and the clear are literal; the export prints
 /// `0x80162D00()` without arguments, so the slot word is passed as the only
 /// plausible receiver (it is loaded immediately before the call).
-pub unsafe fn fn_8074c350(actor: usize) -> i32 {
+pub unsafe fn cheep_cheep_spawner_count_live_child_slots_8074c350(actor: usize) -> i32 {
     let mut count = 0i32;
     let mut slot = actor;
     loop {
@@ -444,7 +444,7 @@ pub unsafe fn fn_8074c350(actor: usize) -> i32 {
 /// wave-143 prose claims were wrong on the raw words: the draw flag is bit 31 of
 /// the draw argument (not bit 0), and the draw path returns `0` after the LCG
 /// read rather than before it.
-pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
+pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this: usize, player: usize) -> u32 {
     let player_act = DActor::at(player);
     let player_body = DBaseActor::at(player);
     // observed: frame-local position starts at (0.0, 0.0, 1500.0).
@@ -611,7 +611,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
 /// # Confidence
 /// high - same instruction sequence as [`s_f_state_virtual_id_da_waki_parabom_destruct`] with only the branch
 /// displacements differing.
-pub unsafe fn fn_8074d040(state: usize, free: i32) -> usize {
+pub unsafe fn cheep_cheep_spawner_release_state_8074d040(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -627,7 +627,7 @@ pub unsafe fn fn_8074d040(state: usize, free: i32) -> usize {
 /// random one of eight `16.0`-spaced rows below the camera floor (advancing the
 /// `+0x418` no-repeat latch) or `8.0 + player[+0xB0]` when `+0x430` is set.
 /// The depth is the fixed `1500.0` used by the neighbouring
-/// [`fn_8074c540`].
+/// [`cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8074c3d0` at `0x8074C3D0` (360 bytes)
@@ -657,8 +657,8 @@ pub unsafe fn fn_8074d040(state: usize, free: i32) -> usize {
 /// `0x807CE624..0x807CE638`), the `(index + 2) & 7` retry, the `16.0 * index`
 /// multiply (A-form `fmuls` reads `FRC`, checked on the raw word) and the
 /// `cror`/`bc` folding of `player[+0x10C] <= -0.5` are literal; the draw-flag
-/// packing was cross-checked against [`fn_8074c540`].
-pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
+/// packing was cross-checked against [`cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540`].
+pub unsafe fn cheep_cheep_spawner_construct_actor_into_slot_8074c3d0(panel: usize, player: usize, slot: u32) {
     let panel_panel_obj = DaWakiPukuPuku::at(panel);
     let player_body = DBaseActor::at(player);
     let camera = platform::read_u32(0x8042_9E00) as usize;
@@ -714,7 +714,7 @@ pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
 /// Accumulates one player's x travel into a per-slot odometer.
 ///
 /// Asks the player's virtual slot `+0x6C` for a class byte, and when
-/// [`fn_8074c280`] reports an overlap adds `abs(last_x - player_x)` to the
+/// [`cheep_cheep_spawner_player_in_view_rect_8074c280`] reports an overlap adds `abs(last_x - player_x)` to the
 /// accumulator at `+0x408`; the last x is refreshed from `+0xAC` either way.
 ///
 /// # Original
@@ -738,13 +738,13 @@ pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
 /// # Confidence
 /// high - the `lbz`/`extsb` pair at `0x8074C9C4` makes the index a signed byte,
 /// and the `fsubs`/`fabs`/`fadds` sequence is literal.
-pub unsafe fn fn_8074c990(this: usize, player: usize) {
+pub unsafe fn cheep_cheep_spawner_accumulate_player_travel_8074c990(this: usize, player: usize) {
     let player_body = DBaseActor::at(player);
     // observed: the byte returned through slot +0x6C is sign-extended by extsb.
     let slot = platform::read_u8(actor_method0(player, 0x6C) as usize) as i8;
     let base = (this as isize + slot as isize * 4) as usize;
 
-    if platform::in_frame(crate::platform::rel(0x8074_C280u32), || fn_8074c280(this, player)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x8074_C280u32), || cheep_cheep_spawner_player_in_view_rect_8074c280(this, player)) != 0 {
         let travel = (platform::read_f32(base + DaWakiPukuPuku::OFFSET_ANCHOR_0) - player_body.pos().x()).abs();
         platform::write_f32(base + DaWakiPukuPuku::OFFSET_TRAVEL_0, platform::read_f32(base + DaWakiPukuPuku::OFFSET_TRAVEL_0) + travel);
     }

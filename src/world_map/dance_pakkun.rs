@@ -287,7 +287,7 @@ pub unsafe fn da_wm_dance_pakkun_create_model(plant: usize) {
 /// # Confidence
 /// medium - the export warns about an unrecovered jump table, but the emitted
 /// body is a single virtual call whose slot and receiver are explicit.
-pub unsafe fn fn_80762000(plant: usize) {
+pub unsafe fn call_member_1ac_slot_1c_80762000(plant: usize) {
     vmethod0(plant + 0x1AC, 0x1C);
 }
 
@@ -317,7 +317,7 @@ pub unsafe fn fn_80762000(plant: usize) {
 /// # Confidence
 /// high - the three additions, the heading store and the colour triple are
 /// literal.
-pub unsafe fn apply_variant_transform_807621b0(plant: usize) {
+pub unsafe fn apply_dance_pakkun_spawn_transform_807621b0(plant: usize) {
     let body = DBaseActor::at(plant);
     body.pos().set_x(body.pos().x() + platform::read_f32(crate::platform::rel(0x8081_5210)));
     body.pos().set_y(body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_5214)));

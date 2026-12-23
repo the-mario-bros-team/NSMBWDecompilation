@@ -69,7 +69,7 @@ pub unsafe fn execute_state_move_normal_806e5680(actor: usize) {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
+/// high - identical to [`destroy_state_object_806e0720`] except the branch words
 /// (`0x4BA79E99`, `0x4BBD3909`).
 pub unsafe fn destroy_lift_zen_kaihei_state_806e5940(state: usize, free: i32) -> usize {
     if state != 0 {
@@ -105,7 +105,7 @@ pub unsafe fn destroy_lift_zen_kaihei_state_806e5940(state: usize, free: i32) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e5a60(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806e5a60(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -133,7 +133,7 @@ pub unsafe fn fn_806e5a60(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e5a90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806e5a90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -343,7 +343,7 @@ pub unsafe fn apply_lift_zen_kaihei_axis_806e52d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask, both event pointers and the reset are literal.
-pub unsafe fn select_lift_zen_kaihei_event_806e5300(actor: usize, flags: u32) {
+pub unsafe fn enter_lift_zen_kaihei_state_806e5300(actor: usize, flags: u32) {
     if (flags >> 0xC) & 0xF == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E1D0));
     } else {
@@ -414,7 +414,7 @@ pub unsafe fn fn_806e4f10(this: usize) {
 /// # Confidence
 /// high - all 220 words decode; `unaff_GQR0`/`ldexpf` in the export are the four
 /// `psq_st f28..f31,qr0,0` prologue spills and contain no arithmetic.
-pub unsafe fn drive_lift_zen_kaihei_crossfade_806e4f30(this: usize) {
+pub unsafe fn update_lift_zen_kaihei_clip_806e4f30(this: usize) {
     let clip = this + 0x3FC;
     // observed: 0x80166380/0x80166360 return the clip start/end time in f1; the
     // export's `double` is the missing-prototype rendering.
@@ -511,7 +511,7 @@ pub unsafe fn drive_lift_zen_kaihei_crossfade_806e4f30(this: usize) {
 /// # Side effects
 /// Writes the particle setup, the transform, the animation owner and its two
 /// callbacks, then runs `save_lift_zen_kaihei_axis_806e52a0`, `0x806E4DA0`, `0x8007FA40`,
-/// `0x8007F900`, `select_lift_zen_kaihei_event_806e5300` and `apply_lift_zen_kaihei_axis_806e52d0`.
+/// `0x8007F900`, `enter_lift_zen_kaihei_state_806e5300` and `apply_lift_zen_kaihei_axis_806e52d0`.
 ///
 /// # Safety
 /// `this` must hold `0x4B0` writable bytes and a valid `+0x394` interface.
@@ -524,7 +524,7 @@ pub unsafe fn drive_lift_zen_kaihei_crossfade_806e4f30(this: usize) {
 /// idiom is `index as f32`: the `fsubs` pair subtracts exactly and rounds the
 /// small result to single. This function carries the allocated object in the
 /// incoming `r3`; Ghidra dropped it and bound `r3` to its `_savegpr` return.
-pub unsafe fn construct_lift_zen_kaihei_806e5370(this: usize) -> u32 {
+pub unsafe fn create_lift_zen_kaihei_806e5370(this: usize) -> u32 {
     let flags = FBase::at(this).params();
     let index = (flags >> 12) & 0xF;
     let latch = (flags >> 24) & 1;
@@ -576,7 +576,7 @@ pub unsafe fn construct_lift_zen_kaihei_806e5370(this: usize) -> u32 {
     DaLiftZenKaihei::at(this).set_unk_570(1);
 
     abi_call1!(0x8007_F900, this + DaLiftZenKaihei::OFFSET_UNK_4A0);
-    crate::platform::in_frame(crate::platform::rel(0x806E_5300u32), || select_lift_zen_kaihei_event_806e5300(this, flags));
+    crate::platform::in_frame(crate::platform::rel(0x806E_5300u32), || enter_lift_zen_kaihei_state_806e5300(this, flags));
     apply_lift_zen_kaihei_axis_806e52d0(this);
     1
 }

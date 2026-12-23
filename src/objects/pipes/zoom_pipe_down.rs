@@ -32,8 +32,8 @@ use crate::game::layouts::{DActor};
 /// # Confidence
 /// high - the four constants at `0x807D0570..0x807D057C` are `0.0f`,
 /// `-136.0f`, `32.0f` and `272.0f` in the REL bytes; only the horizontal
-/// component differs from [`switch_zoom_pipe_motion_807a6430`].
-pub unsafe fn switch_zoom_pipe_down_motion_807a6640(actor: usize) -> u32 {
+/// component differs from [`init_zoom_pipe_bounds_807a6430`].
+pub unsafe fn init_zoom_pipe_down_bounds_807a6640(actor: usize) -> u32 {
     abi_call2!(0x8006_3F80, actor, 3);
     // observed: 0x807D0570 = 0.0f, 0x807D0574 = -136.0f, 0x807D0578 = 32.0f,
     // 0x807D057C = 272.0f.

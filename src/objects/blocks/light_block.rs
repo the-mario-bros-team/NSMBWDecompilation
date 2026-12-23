@@ -92,7 +92,7 @@ pub unsafe fn execute_state_wait_806e8c40(this: usize) {
         ]);
         abi_call3!(0x8006_51C0, this, 4, vector.as_mut_ptr());
     }
-    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || step_carrier_yaw_806e8840(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || step_light_block_yaw_806e8840(this));
     // unknown: 0x806E8990 is a body Ghidra could not decode (bad instruction
     // data); the call is kept by address.
     abi_call1!(crate::platform::rel(0x806E_8990), this);
@@ -273,7 +273,7 @@ pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed_x);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE1C))));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_BDBC)));
-    crate::platform::in_frame(crate::platform::rel(0x806E_8A30u32), || lift_carrier_on_contacts_806e8a30(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_8A30u32), || snap_light_block_to_player_806e8a30(this));
     DaLightBlock::at(this).set_hold_timer(0x12);
     DaLightBlock::at(this).set_bounce_count(0);
     DaLightBlock::at(this).set_yaw_latch(1);
@@ -321,7 +321,7 @@ pub unsafe fn execute_state_throw_806e90e0(this: usize) {
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || step_carrier_yaw_806e8840(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || step_light_block_yaw_806e8840(this));
 
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
         if DaLightBlock::at(this).bounce_count() == 0 {
@@ -421,7 +421,7 @@ pub unsafe fn initialize_state_down_806e9250(this: usize) {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
+/// high - identical to [`destroy_state_object_806e0720`] except the branch words
 /// (`0x4BA75D79`, `0x4BBCF7E9`).
 pub unsafe fn delete_light_state_806e9a60(state: usize, free: i32) -> usize {
     if state != 0 {
@@ -556,7 +556,7 @@ pub unsafe fn delete_block_state_806e9ac0(object: usize, free: i32) -> usize {
 /// high - the body is a literal five-times-unrolled probe (`lwz r3,0x30(r31)`
 /// then vtable slot `0xC`) followed by `bl 0x806e9c10` on the fifth successor;
 /// `0x802DCDxx` register helpers are not involved and no branch was guessed.
-pub unsafe fn find_carrier_link_806e9c10(this: usize) -> usize {
+pub unsafe fn find_chain_node_806e9c10(this: usize) -> usize {
     let mut current = this;
     let mut step = 0;
     while step < 5 {
@@ -567,7 +567,7 @@ pub unsafe fn find_carrier_link_806e9c10(this: usize) -> usize {
         current = next;
         step += 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x806E_9C10u32), || find_carrier_link_806e9c10(current))
+    crate::platform::in_frame(crate::platform::rel(0x806E_9C10u32), || find_chain_node_806e9c10(current))
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -594,7 +594,7 @@ pub unsafe fn find_carrier_link_806e9c10(this: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e9db0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806e9db0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -622,7 +622,7 @@ pub unsafe fn fn_806e9db0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e9de0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806e9de0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -773,7 +773,7 @@ pub unsafe fn adopt_rider_806e87d0(this: usize, player: usize) {
 ///
 /// # Confidence
 /// high - the latch test, the wrapped call and the clear are literal.
-pub unsafe fn step_carrier_yaw_806e8840(this: usize) {
+pub unsafe fn step_light_block_yaw_806e8840(this: usize) {
     if DaLightBlock::at(this).yaw_latch() != 0 {
         let mut yaw = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().y() as u16]);
         let wrapped = abi_call3!(0x8015_F4F0, yaw.as_mut_ptr(), 0, 0x800);
@@ -861,7 +861,7 @@ pub unsafe fn create_contact_range_806e89a0(this: usize, owner: u32) {
 /// medium - every probe, constant and store is literal; the meaning of the
 /// `0x80000000` flag toggles and of `0x80072CB0`'s sphere argument is
 /// `// inferred:` from the sibling bodies.
-pub unsafe fn lift_carrier_on_contacts_806e8a30(this: usize) {
+pub unsafe fn snap_light_block_to_player_806e8a30(this: usize) {
     let saved_x = DBaseActor::at(this).pos().x().to_bits();
     let mut saved_y = DBaseActor::at(this).pos().y();
     // observed: the C snapshots +0xB4 into a local it never reads again.
@@ -942,7 +942,7 @@ pub unsafe fn lift_carrier_on_contacts_806e8a30(this: usize) {
 ///
 /// # Confidence
 /// high - the body is one receiver-adjusted call and `li r3,1`.
-pub unsafe fn fn_806e7f20(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_806e7f20(this: usize) -> u32 {
     abi_call1!(0x8007_F950, this + 0x5AC);
     1
 }
@@ -1045,7 +1045,7 @@ pub unsafe fn fn_806e8990(actor: usize) -> u32 {
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_806e7ef0(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_14_806e7ef0(this: usize) -> u32 {
     vmethod0(this + 0x544, 0x14);
     1
 }
@@ -1214,7 +1214,7 @@ pub unsafe fn position_from_rider_806e7f50(this: usize) {
 /// reads, the `0x45D` half-scale and the `0x3F4` vtable slot are literal. The
 /// `< 0x7BFF`-style windows of the sibling function do not occur here; the raw
 /// `cmpli` bounds are `0x19C` and `0x90`-free.
-pub unsafe fn set_rider_launch_speed_806e8340(this: usize, other: usize) {
+pub unsafe fn set_light_block_contact_speed_806e8340(this: usize, other: usize) {
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let blocked = if this == 0 {

@@ -545,7 +545,7 @@ pub unsafe fn delete_object_80777950(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - two visible null/positive guards and two calls, identical to
-/// [`fn_806357e0`].
+/// [`destroy_member_then_free_when_flagged_806357e0`].
 pub unsafe fn destroy_state_object_80777990(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
@@ -1326,7 +1326,7 @@ pub unsafe fn start_sand_pillar_effects_807789a0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80778bc0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80778bc0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1379,6 +1379,6 @@ pub unsafe fn fn_80778bc0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80778bf0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80778bf0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

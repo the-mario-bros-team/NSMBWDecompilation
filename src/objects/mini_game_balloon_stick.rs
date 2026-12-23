@@ -105,7 +105,7 @@ pub unsafe fn load_balloon_stick_model_806f7690(actor: usize) {
 /// medium - the compare and both virtuals are literal; the frame identity of
 /// `0x8016A5D0` is `// inferred:` from the identical frame compare at
 /// `0x80744C50` in this file.
-pub unsafe fn rearm_movers_806f7940(actor: usize) -> u32 {
+pub unsafe fn call_vfunc_10_on_balloon_stick_parts_806f7940(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DaMiniGameBalloonStick::at(actor).unk_5a4() != current {
         vmethod0(actor + DaMiniGameBalloonStick::OFFSET_UNK_5F0, 0x10);
@@ -643,13 +643,13 @@ pub unsafe fn class_init_806f7400() -> usize {
 /// entire body, so the descriptor base (`first`) and the receiver (`second`)
 /// are both literal; the hidden `r12` this-adjust pointer is now modelled by
 /// [`interface_call`].
-pub unsafe fn fn_806f8a10(first: usize, second: usize) {
+pub unsafe fn call_interface_slot_18_806f8a10(first: usize, second: usize) {
     crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x18);
 }
 
 /// Second copy of the `first + 0x24` interface-dispatch forwarder.
 ///
-/// Byte-for-byte identical to [`fn_806f8a10`] except for the descriptor
+/// Byte-for-byte identical to [`call_interface_slot_18_806f8a10`] except for the descriptor
 /// displacement: the raw word is `addi r12,r5,36`, i.e. `+0x24`.
 ///
 /// # Original
@@ -673,8 +673,8 @@ pub unsafe fn fn_806f8a10(first: usize, second: usize) {
 ///
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,36` / `bl 0x802DCBFC` are the
-/// entire body; only the displacement differs from [`fn_806f8a10`].
-pub unsafe fn fn_806f8a40(first: usize, second: usize) {
+/// entire body; only the displacement differs from [`call_interface_slot_18_806f8a10`].
+pub unsafe fn call_interface_slot_24_806f8a40(first: usize, second: usize) {
     crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x24);
 }
 
@@ -938,7 +938,7 @@ pub unsafe fn mirror_target_transform_806f8160(this: usize) {
 /// # Confidence
 /// high - the five unrolled probes, the `slot +0x0C` dispatch and the recursive
 /// tail (`lwz r3,0x30(r31)` before `bl 0x806F_8870`) are literal.
-pub unsafe fn find_hit_ancestor_806f8870(this: usize) -> usize {
+pub unsafe fn find_chain_node_806f8870(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {
         let child = DaMiniGameBalloonStickCurrent::at(current as usize).unk_30() as usize;
@@ -947,5 +947,5 @@ pub unsafe fn find_hit_ancestor_806f8870(this: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || find_hit_ancestor_806f8870(current))
+    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || find_chain_node_806f8870(current))
 }

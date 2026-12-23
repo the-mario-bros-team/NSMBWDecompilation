@@ -9,11 +9,11 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaEnReverse};
 
-/// Sample_tobira.bti, the door texture loaded onto the model holder (fn_80af4f90).
+/// Sample_tobira.bti, the door texture loaded onto the model holder (reverse_load_sample_tobira_texture_80af4f90).
 const TEXTURE_NAME: usize = 0x80B6_340C;
-/// Float subtracted from the door's +0xB0 position before it is copied to the target (fn_80af5040).
+/// Float subtracted from the door's +0xB0 position before it is copied to the target (reverse_toggle_target_layer_on_button_in_reach_80af5040).
 const Y_OFFSET: usize = 0x80B3_1404;
-/// Float the square root of the squared distance is compared against (fn_80af5040).
+/// Float the square root of the squared distance is compared against (reverse_toggle_target_layer_on_button_in_reach_80af5040).
 const DISTANCE_LIMIT: usize = 0x80B3_1408;
 
 
@@ -43,7 +43,7 @@ const DISTANCE_LIMIT: usize = 0x80B3_1408;
 /// # Confidence
 /// medium - the texture name and holder calls are explicit; the two `main.dol`
 /// allocator roles are inferred from the surrounding holder sequence.
-pub unsafe fn fn_80af4f90(this: usize) -> bool {
+pub unsafe fn reverse_load_sample_tobira_texture_80af4f90(this: usize) -> bool {
     let door = DaEnReverse::at(this);
     door.set_unk_570(0);
     let texture = call4(
@@ -108,7 +108,7 @@ pub unsafe fn fn_80af4f90(this: usize) -> bool {
 /// # Confidence
 /// medium - the vtable dispatch and the flag toggle are explicit; the meaning
 /// of `0x802BE470` and of the pointer table entry is inferred from their use.
-pub unsafe fn fn_80af5040(this: usize, target: usize, controller_index: i32) {
+pub unsafe fn reverse_toggle_target_layer_on_button_in_reach_80af5040(this: usize, target: usize, controller_index: i32) {
     let door = DaEnReverse::at(this);
     let target_body = DBaseActor::at(target);
     let target_view = DActor::at(target);
@@ -165,7 +165,7 @@ pub unsafe fn fn_80af5040(this: usize, target: usize, controller_index: i32) {
 /// # Confidence
 /// medium - the compare and both calls are literal; the two engine roles are
 /// inferred from the compare against a scene handle.
-pub unsafe fn fn_80af5280(this: usize) -> u32 {
+pub unsafe fn reverse_release_holders_on_owner_change_80af5280(this: usize) -> u32 {
     let door = DaEnReverse::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if door.owner() != owner {

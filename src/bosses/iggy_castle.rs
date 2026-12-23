@@ -45,7 +45,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - every load, store and call is present; only the accumulator's
 /// internal meaning is inferred.
-pub unsafe fn copy_rider_x_advance_offset_80c00d50(actor: usize) {
+pub unsafe fn follow_spawned_actor_with_y_offset_80c00d50(actor: usize) {
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(rider + 0x6E4)));
 
@@ -82,7 +82,7 @@ pub unsafe fn copy_rider_x_advance_offset_80c00d50(actor: usize) {
 ///
 /// # Confidence
 /// high - exact call sequence and constants.
-pub unsafe fn play_sled_hurt_reaction_80c00ea0(actor: usize) {
+pub unsafe fn restart_offset_anim_and_play_sound_566_80c00ea0(actor: usize) {
     call_f64_2(
         0x800E_81C0,
         platform::read_f32(crate::platform::rel(0x80C5_722C)) as f64,
@@ -319,7 +319,7 @@ pub unsafe fn play_witchcraft_effect_80c012e0(actor: usize) {
 /// Repeats the sled wait action and re-checks the rider's hurt flag.
 ///
 /// Sends action `0xD4` with the string at `0x80C6C958`, resyncs the transform
-/// through [`copy_rider_x_advance_offset_80c00d50`], and re-enters [`play_sled_hurt_reaction_80c00ea0`] when the rider's flag
+/// through [`follow_spawned_actor_with_y_offset_80c00d50`], and re-enters [`restart_offset_anim_and_play_sound_566_80c00ea0`] when the rider's flag
 /// at `+0x6F8` is set.
 ///
 /// # Original
@@ -331,7 +331,7 @@ pub unsafe fn play_witchcraft_effect_80c012e0(actor: usize) {
 /// * `actor` - sled actor.
 ///
 /// # Side effects
-/// Calls action slot `+0xD4`, [`copy_rider_x_advance_offset_80c00d50`] and possibly [`play_sled_hurt_reaction_80c00ea0`].
+/// Calls action slot `+0xD4`, [`follow_spawned_actor_with_y_offset_80c00d50`] and possibly [`restart_offset_anim_and_play_sound_566_80c00ea0`].
 ///
 /// # Safety
 /// `actor` must be a live sled actor.
@@ -340,11 +340,11 @@ pub unsafe fn play_witchcraft_effect_80c012e0(actor: usize) {
 /// high - exact sequence; the action string's text is not in the export.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_driving_st(actor: usize) {
     vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C958));
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 }
 
@@ -429,11 +429,11 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_driving(actor: usize) {
 /// the probe's return meaning is inferred from the two action strings.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_driving(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
         vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C9D8));
     }
 
@@ -559,11 +559,11 @@ pub unsafe fn da_en_boss_castle_iggy_finalize_state_funny_action(actor: usize) {
 /// high - exact call order and branch.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_funny_action(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 
     if DaEnBossCastleIggy::at(actor).follow_facing() != 0 {
@@ -659,11 +659,11 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_topple(actor: usize) {
 /// return is used only as the export uses it.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_topple(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 
     vcall1(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0x480, actor as u32);
@@ -764,11 +764,11 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_upside_down(actor: usize) 
 /// high - state numbers, clip names, ids and branch conditions are exact.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_upside_down(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || restart_offset_anim_and_play_sound_566_80c00ea0(actor));
     }
 
     match DActor::at(actor as usize).action_state() as i32 {
@@ -900,7 +900,7 @@ pub unsafe fn da_en_boss_castle_iggy_finalize_state_demo_wait(actor: usize) {
 /// meaning is inferred.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_demo_awake_end(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || follow_spawned_actor_with_y_offset_80c00d50(actor));
 
     match DActor::at(actor as usize).action_state() as i32 {
         1 => {
@@ -1513,7 +1513,7 @@ pub unsafe fn destroy_controller_element_80c005b0(this: usize, free_it: i32) -> 
 /// # Confidence
 /// high - id, offsets and store order are exact; the effect role is inferred
 /// from the sibling spawners and the `+0xE80/+0xE84` rider/sled slots.
-pub unsafe fn spawn_effect_10d_80c00900(actor: usize) {
+pub unsafe fn spawn_actor_10d_80c00900(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut pos = crate::platform::GuestLocal::at_frame(8, [
         DaEnBossCastleIggy::at(actor).unk_e94(),
@@ -1541,14 +1541,14 @@ pub unsafe fn spawn_effect_10d_80c00900(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x80064610(0x10C, 0, &pos, 0, 0)` and stores the handle at `+0xE80`.
-/// Unlike [`spawn_effect_10d_80c00900`] it does not copy the position into the effect.
+/// Unlike [`spawn_actor_10d_80c00900`] it does not copy the position into the effect.
 ///
 /// # Safety
 /// `actor` must be a valid actor.
 ///
 /// # Confidence
 /// high - id and destination offsets are exact.
-pub unsafe fn spawn_effect_10c_80c00980(actor: usize) {
+pub unsafe fn spawn_actor_10c_80c00980(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut pos = crate::platform::GuestLocal::at_frame(8, [
         DaEnBossCastleIggy::at(actor).unk_e94(),
@@ -1650,14 +1650,14 @@ pub unsafe fn clear_vtable_and_teardown_80c00630(this: usize, free_it: i32) -> u
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c04ad0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c04ad0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1679,7 +1679,7 @@ pub unsafe fn fn_80c04ad0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c04b00(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c04b00(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

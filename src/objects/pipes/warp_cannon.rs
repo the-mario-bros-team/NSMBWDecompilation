@@ -632,8 +632,8 @@ pub unsafe fn destroy_warp_cannon_80750220(actor: usize, free_count: i32) -> usi
 ///
 /// # Confidence
 /// high - the guard and both calls are literal; the body is byte-identical to
-/// [`water_bubble_parent_release_object`] and [`destroy_water_lift_80751f80`].
-pub unsafe fn destroy_warp_cannon_object_80750a70(object: usize, free_count: i32) -> usize {
+/// [`water_bubble_parent_release_object`] and [`destroy_state_id_80751f80`].
+pub unsafe fn destroy_state_id_80750a70(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free_count > 0 {
@@ -667,7 +667,7 @@ pub unsafe fn destroy_warp_cannon_object_80750a70(object: usize, free_count: i32
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80750b90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80750b90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -695,7 +695,7 @@ pub unsafe fn fn_80750b90(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80750bc0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80750bc0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -1086,7 +1086,7 @@ pub unsafe fn lookup_warp_cannon_value_8074f3c0() -> f32 {
 /// `0x808123B4`, `0x808123C8`) were read out of the image, the two lazy-init
 /// guards use the literal `0x2000`/`0xE000`/`2.0` values, and the loop mask and
 /// `index*5` argument are literal.
-pub unsafe fn spawn_warp_cannon_shots_8074f600(this: usize) {
+pub unsafe fn emit_warp_cannon_shot_effects_8074f600(this: usize) {
     if platform::read_u8(crate::platform::rel(0x8083_1D28)) == 0 {
         platform::write_u16(crate::platform::rel(0x8083_1D2C), 0);
         platform::write_u16(crate::platform::rel(0x8083_1D2E), 0x2000);

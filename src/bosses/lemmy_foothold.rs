@@ -24,7 +24,7 @@ use crate::game::bases::*;
 /// Nothing; the constructed object is not returned to the caller.
 ///
 /// # Side effects
-/// Calls `0x801628C0(0x6A8)` and, on success, [`construct_axle_actor_806c62d0`] with the new
+/// Calls `0x801628C0(0x6A8)` and, on success, [`construct_lemmy_foothold_806c62d0`] with the new
 /// pointer.
 ///
 /// # Safety
@@ -38,7 +38,7 @@ pub unsafe fn da_lemmy_foothold_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x806C62D0.
-        crate::platform::in_frame(crate::platform::rel(0x806C_62D0u32), || construct_axle_actor_806c62d0(object));
+        crate::platform::in_frame(crate::platform::rel(0x806C_62D0u32), || construct_lemmy_foothold_806c62d0(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -68,7 +68,7 @@ pub unsafe fn da_lemmy_foothold_c_class_init() -> usize {
 /// # Confidence
 /// high - every field and constructor is explicit. Note the `+0x5B0` store
 /// comes before the `+0x588` rewrite, unlike [`da_lemmy_foothold_main_c_class_init`].
-pub unsafe fn construct_axle_actor_806c62d0(actor: usize) -> u32 {
+pub unsafe fn construct_lemmy_foothold_806c62d0(actor: usize) -> u32 {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaLemmyFoothold::OFFSET_VPTR, crate::platform::rel(0x807F_8A10));
     abi_call1!(0x8006_9020, actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524);
@@ -147,7 +147,7 @@ pub unsafe fn destroy_object_806c6f00(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the five `lwz r3,0x30(r31)` / `bcctr` pairs, the `beq` fall-through
 /// at `0x806C70EC` and the recursive tail call at `0x806C70F8` are literal.
-pub unsafe fn find_busy_owner_806c7040(this: usize) -> usize {
+pub unsafe fn find_chain_node_806c7040(this: usize) -> usize {
     let mut owner = this;
     for _ in 0..5 {
         let next = platform::read_u32(owner + 0x30) as usize;
@@ -156,7 +156,7 @@ pub unsafe fn find_busy_owner_806c7040(this: usize) -> usize {
         }
         owner = next;
     }
-    platform::in_frame(crate::platform::rel(0x806C_7040u32), || find_busy_owner_806c7040(owner))
+    platform::in_frame(crate::platform::rel(0x806C_7040u32), || find_chain_node_806c7040(owner))
 }
 
 /// Compares the actor's trimmed name with a `"Class:Name"` argument.
@@ -219,7 +219,7 @@ pub unsafe fn compare_object_name_806c7120(this: usize, mut name: u32) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c71e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806c71e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -247,7 +247,7 @@ pub unsafe fn fn_806c71e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c7210(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806c7210(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -440,7 +440,7 @@ pub unsafe fn run_axle_frame_806c6680(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the field and the call are literal.
-pub unsafe fn fn_806c6770(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_806c6770(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaLemmyFoothold::OFFSET_BG_COLLISION);
     1
 }

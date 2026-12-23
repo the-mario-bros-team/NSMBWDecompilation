@@ -128,7 +128,7 @@ pub unsafe fn class_init_80704e60() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn delete_boat_light_807053c0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_807053c0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -162,7 +162,7 @@ pub unsafe fn delete_boat_light_807053c0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807054e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807054e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -190,6 +190,6 @@ pub unsafe fn fn_807054e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80705510(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80705510(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

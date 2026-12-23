@@ -164,7 +164,7 @@ pub unsafe fn da_obj_morton_da_obj_morton_c(actor: usize) -> usize {
 ///
 /// # Side effects
 /// When the player's byte at `+0x38C` is `1`, tests `0x80056CF0(player, 0x1D)`,
-/// arms the pillar through [`arm_pillar_shatter_80715f20`] and reports the event with
+/// arms the pillar through [`arm_pillar_dent_80715f20`] and reports the event with
 /// `0x80056370(player, pillar, 3)`. Otherwise, for actor kind `0xFE` with a
 /// non-zero byte at `+0xED8`, it tests virtual `+0x14` on the object at
 /// `+0x5F8` and arms the pillar with mode `0` or `1`.
@@ -178,7 +178,7 @@ pub unsafe fn da_obj_morton_da_obj_morton_c(actor: usize) -> usize {
 pub unsafe fn react_to_player_contact_80715a60(actor: usize, player: usize) {
     if DActor::at(player).kind() == 1 {
         if abi_call2!(0x8005_6CF0, player, 0x1D) != 0 {
-            platform::in_frame(crate::platform::rel(0x8071_5F20u32), || arm_pillar_shatter_80715f20(actor, 1));
+            platform::in_frame(crate::platform::rel(0x8071_5F20u32), || arm_pillar_dent_80715f20(actor, 1));
         }
         abi_call3!(0x8005_6370, player, actor, 3);
     } else if platform::read_u16(player + 0x08) == 0xFE
@@ -186,7 +186,7 @@ pub unsafe fn react_to_player_contact_80715a60(actor: usize, player: usize) {
     {
         let holder = platform::read_u32(player + 0x5F8) as usize;
         let armed = vmethod0(holder, 0x14);
-        platform::in_frame(crate::platform::rel(0x8071_5F20u32), || arm_pillar_shatter_80715f20(actor, if armed == 0 { 0 } else { 1 }));
+        platform::in_frame(crate::platform::rel(0x8071_5F20u32), || arm_pillar_dent_80715f20(actor, if armed == 0 { 0 } else { 1 }));
     }
 }
 
@@ -348,7 +348,7 @@ pub unsafe fn spawn_pillar_hit_effect_80715ed0(actor: usize) {
 /// with the constants `0x807CCCCC`/`0x807CCCD0` (or `0x807CCCDC`/
 /// `0x807CCCE0`) and the height `+0x670 + 0x807CCCD8` (or `+0x807CCCE8`),
 /// dispatches class virtual `+0xD4` with `0x8082FDA0`, then arms both effect
-/// slots through [`arm_pillar_sub_effect_807160b0`].
+/// slots through [`start_pillar_state_807160b0`].
 ///
 /// # Safety
 /// `actor` must be live, its interface valid and both `+0x668`/`+0x66C` slots
@@ -357,7 +357,7 @@ pub unsafe fn spawn_pillar_hit_effect_80715ed0(actor: usize) {
 /// # Confidence
 /// medium - all calls, stores and constants are literal; the pane names and the
 /// `+0x674` record fields are `// unknown:`.
-pub unsafe fn arm_pillar_shatter_80715f20(actor: usize, mode: i32) {
+pub unsafe fn arm_pillar_dent_80715f20(actor: usize, mode: i32) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
@@ -390,7 +390,7 @@ pub unsafe fn arm_pillar_shatter_80715f20(actor: usize, mode: i32) {
     for index in 0..2 {
         let slot = platform::read_u32(actor + DaObjMorton::OFFSET_UNK_668 + index * 4) as usize;
         if slot != 0 {
-            platform::in_frame(crate::platform::rel(0x8071_60B0u32), || arm_pillar_sub_effect_807160b0(slot, mode));
+            platform::in_frame(crate::platform::rel(0x8071_60B0u32), || start_pillar_state_807160b0(slot, mode));
         }
     }
 }
@@ -421,7 +421,7 @@ pub unsafe fn arm_pillar_shatter_80715f20(actor: usize, mode: i32) {
 /// # Confidence
 /// medium - all calls and constants are literal; the pane name and the record
 /// fields are `// unknown:`.
-pub unsafe fn arm_pillar_sub_effect_807160b0(effect: usize, mode: i32) {
+pub unsafe fn start_pillar_state_807160b0(effect: usize, mode: i32) {
     let view = vmethod0(effect + 0x394, 0x28) as usize;
     if vmethod1(view, 0x14, crate::platform::rel(0x8082_FAE0)) == 0 {
         return;
@@ -736,7 +736,7 @@ pub unsafe fn da_obj_morton_execute_state_attack_center_en(actor: usize) {
 ///
 /// # Arguments
 /// * `actor` - live Morton pillar; `+0x680` is the height armed by
-///   [`arm_pillar_shatter_80715f20`].
+///   [`arm_pillar_dent_80715f20`].
 ///
 /// # Returns
 /// Nothing.
@@ -824,7 +824,7 @@ pub unsafe fn da_obj_morton_initialize_state_attack_side_wait(this: usize) {
 ///
 /// # Arguments
 /// * `actor` - live Morton pillar; `+0x670` is its base height (the field
-///   [`arm_pillar_shatter_80715f20`] reads when it arms `+0x680`), `+0xB0` the current height.
+///   [`arm_pillar_dent_80715f20`] reads when it arms `+0x680`), `+0xB0` the current height.
 ///
 /// # Returns
 /// Nothing.
@@ -1042,7 +1042,7 @@ pub unsafe fn destroy_registered_object_80717960(object: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80717a80(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80717a80(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1095,6 +1095,6 @@ pub unsafe fn fn_80717a80(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80717ab0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80717ab0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

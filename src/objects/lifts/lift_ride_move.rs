@@ -37,7 +37,7 @@ use crate::game::layouts::{DaLiftRideMoveNode};
 /// # Confidence
 /// high - the chain walk, the two states, the attach call and the flag bit are
 /// literal; the attach callee's role is inferred from its three arguments.
-pub unsafe fn attach_ride_move_riders_806d8860(actor: usize) -> u32 {
+pub unsafe fn flag_ride_move_riders_806d8860(actor: usize) -> u32 {
     let mut attached = 0u32;
     let mut node = crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_518() as usize;
 
@@ -162,7 +162,7 @@ pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
 ///
 /// # Side effects
 /// Moves the position, sets the latch, attaches marked riders through
-/// [`attach_ride_move_riders_806d8860`], sets bit `4` of a rider's `+0x34A`, may unlink and dispatch
+/// [`flag_ride_move_riders_806d8860`], sets bit `4` of a rider's `+0x34A`, may unlink and dispatch
 /// `+0x508`, and calls vtable slot `+0xE0` when `(flags >> 12) & 0xF` is `2`.
 ///
 /// # Safety
@@ -171,7 +171,7 @@ pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch, bound, mask, latch and call is literal, including the
-/// full rider pass in [`attach_ride_move_riders_806d8860`].
+/// full rider pass in [`flag_ride_move_riders_806d8860`].
 pub unsafe fn execute_state_move_806d8b90(this: usize) {
     // unknown: 0x8006CD40 adds the velocity triple at `+0xE8` to the position.
     abi_call1!(0x8006_CD40, this);
@@ -231,7 +231,7 @@ pub unsafe fn execute_state_move_806d8b90(this: usize) {
         }
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806D_8860u32), || attach_ride_move_riders_806d8860(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_8860u32), || flag_ride_move_riders_806d8860(this));
 
     if crate::game::layouts::DaLiftRideMove::at(this as usize).unk_588() != 0 {
         // observed: 0x8042A078 holds two mask words tested against
@@ -461,7 +461,7 @@ pub unsafe fn destroy_ride_move_806d8db0(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn destroy_ride_move_actor_806d90e0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806d90e0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -495,7 +495,7 @@ pub unsafe fn destroy_ride_move_actor_806d90e0(actor: usize, free: i32) -> usize
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806d9200(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806d9200(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -523,6 +523,6 @@ pub unsafe fn fn_806d9200(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806d9230(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806d9230(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -239,7 +239,7 @@ pub unsafe fn integrate_water_tilt_80a46180(this: usize) {
 ///
 /// # Confidence
 /// high - the null test, the base call and the free test are literal.
-pub unsafe fn delete_water_coin_80a466f0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_state_id_80a466f0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(EN59_FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -268,7 +268,7 @@ pub unsafe fn delete_water_coin_80a466f0(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
-pub unsafe fn fn_80a46810(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a46810(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -290,8 +290,8 @@ pub unsafe fn fn_80a46810(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a46810`]; only the address differs.
-pub unsafe fn fn_80a46840(first: u32, second: u32) {
+/// low - identical to [`call_interface_slot_18_80a46810`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80a46840(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -321,7 +321,7 @@ pub unsafe fn fn_80a46840(first: u32, second: u32) {
 /// # Confidence
 /// high - every store, both sentinel arms and all nine call sites are literal;
 /// `0x8007FB10` receives `f1 = 1.0`, `f2 = y - 8`, `f3 = x + 8`, `f4 = 8`.
-pub unsafe fn spawn_water_coin_80a45db0(this: usize) -> i32 {
+pub unsafe fn init_water_coin_80a45db0(this: usize) -> i32 {
     let scene = platform::read_u8(W130_PTR_EXT_80429D28);
     if scene == 0 {
         DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W130_DAT_80B2C7AC)));
@@ -450,7 +450,7 @@ pub unsafe fn spawn_water_coin_80a45db0(this: usize) -> i32 {
 /// # Confidence
 /// high - the ping-pong arithmetic, the `0x400` steps, the `0x8000` wrap and the
 /// `4.0` amplitude are literal.
-pub unsafe fn step_pingpong_platform_80a46200(this: usize) {
+pub unsafe fn step_water_coin_bob_80a46200(this: usize) {
     let meas = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_C4);
     let manager = platform::read_u32(DAT_80429D40);
 

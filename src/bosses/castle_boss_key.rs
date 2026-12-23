@@ -133,7 +133,7 @@ pub unsafe fn da_castle_boss_key_da_castle_boss_key_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two slots and the constant return are literal.
-pub unsafe fn leave_state_8066c2c0(actor: usize) -> u32 {
+pub unsafe fn execute_state_8066c2c0(actor: usize) -> u32 {
     vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     // observed: the second call goes through the class vtable stored at +0x60.
     let function = actor_method(actor, 0x288);
@@ -165,7 +165,7 @@ pub unsafe fn leave_state_8066c2c0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the slot and the constant return are literal; the callback role is
 /// `// inferred:` from its position in the release sequence.
-pub unsafe fn fn_8066c670(actor: usize) -> u32 {
+pub unsafe fn call_member_model_slot_14_8066c670(actor: usize) -> u32 {
     vmethod0(actor + DaCastleBossKey::OFFSET_MODEL, 0x14);
     1
 }
@@ -232,7 +232,7 @@ pub unsafe fn copy_key_position_8066c6a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three stores and the constant load are literal.
-pub unsafe fn build_effect_position_8066c720(dst: usize, actor: usize) {
+pub unsafe fn copy_position_with_y_offset_8066c720(dst: usize, actor: usize) {
     platform::write_u32(dst, DBaseActor::at(actor).pos().x().to_bits());
     platform::write_f32(
         dst + 4,
@@ -339,7 +339,7 @@ pub unsafe fn da_castle_boss_key_initialize_state_demo_fall(actor: usize) {
 /// the third sound argument (`*actor`, the word at `+0x00`) is `// unknown:`.
 pub unsafe fn da_castle_boss_key_execute_state_demo_fall(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    build_effect_position_8066c720(point.as_mut_ptr() as usize, actor);
+    copy_position_with_y_offset_8066c720(point.as_mut_ptr() as usize, actor);
 
     for (emitter, name) in [
         (actor + DaCastleBossKey::OFFSET_UNK_5F4, crate::platform::rel(0x807E_9290u32)),
@@ -457,7 +457,7 @@ pub unsafe fn da_castle_boss_key_initialize_state_demo_catch(actor: usize) {
     DActor::at(actor as usize).set_action_state(1);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    build_effect_position_8066c720(point.as_mut_ptr() as usize, actor);
+    copy_position_with_y_offset_8066c720(point.as_mut_ptr() as usize, actor);
     abi_call5!(
         0x8016_C890,
         crate::platform::rel(0x807E_92B0u32), // observed: "Wm_ob_keyget01"
@@ -551,7 +551,7 @@ pub unsafe fn da_castle_boss_key_execute_state_demo_catch(actor: usize) {
 pub unsafe fn da_castle_boss_key_execute_state_demo_flaunt(actor: usize) {
     if DaCastleBossKey::at(actor as usize).sound_played() != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-        build_effect_position_8066c720(point.as_mut_ptr() as usize, actor);
+        copy_position_with_y_offset_8066c720(point.as_mut_ptr() as usize, actor);
 
         let emitter = actor + DaCastleBossKey::OFFSET_UNK_5F4;
         let function = ptr_at(ptr_at(emitter) + 0xA0);
@@ -608,7 +608,7 @@ pub unsafe fn da_castle_boss_key_execute_state_demo_flaunt(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Builds a 12-byte sample through [`build_effect_position_8066c720`], submits `Wm_ob_keywait`
+/// Builds a 12-byte sample through [`copy_position_with_y_offset_8066c720`], submits `Wm_ob_keywait`
 /// through emitter slot `+0xA0`, advances the spin and bob angles, rewrites the
 /// height, copies the position with `0x8006A4B0` and queues sound `0x2FE`
 /// through `0x80199390`.
@@ -622,7 +622,7 @@ pub unsafe fn da_castle_boss_key_execute_state_demo_flaunt(actor: usize) {
 /// [`da_castle_boss_key_execute_state_demo_fall`].
 pub unsafe fn da_castle_boss_key_execute_state_demo_waft(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
-    build_effect_position_8066c720(sample.as_mut_ptr() as usize, this);
+    copy_position_with_y_offset_8066c720(sample.as_mut_ptr() as usize, this);
 
     let emitter = this + DaCastleBossKey::OFFSET_UNK_71C;
     let function = ptr_at(ptr_at(emitter) + 0xA0);
@@ -678,7 +678,7 @@ pub unsafe fn da_castle_boss_key_execute_state_demo_waft(this: usize) {
 /// # Confidence
 /// high - the store, the recomputed `-0x67F8` descriptor and the `bctr` tail
 /// are literal.
-pub unsafe fn fn_8066c090(this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_actor_method1_8066c090(this: usize, value: u32) -> u32 {
     DaCastleBossKey::at(this as usize).set_unk_5ac(value);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_9808))
 }
@@ -753,7 +753,7 @@ pub unsafe fn hand_key_to_target_8066bea0(sender: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal.
-pub unsafe fn release_key_gate_8066d410(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_and_free_object_8066d410(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -844,7 +844,7 @@ pub unsafe fn da_castle_boss_key_c_class_init() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8066d530(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8066d530(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -897,6 +897,6 @@ pub unsafe fn fn_8066d530(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8066d560(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8066d560(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -62,7 +62,7 @@ pub unsafe fn advance_alternating_timer_806ff390(this: usize) {
 
 /// Releases a wire-mesh object through its own pair of helpers.
 ///
-/// Same shape as [`destroy_floor_dokan_80681480`] but with a different callee pair: it calls
+/// Same shape as [`delete_state_80681480`] but with a different callee pair: it calls
 /// `0x800642B0(this, 0)` when `this` is non-null and `0x80162920(this, 0)` when
 /// `count` is positive, then returns `this`.
 ///

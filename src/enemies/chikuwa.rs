@@ -59,7 +59,7 @@ const HALF_80B2BF38: usize = 0x80B2_BF38;
 /// - `this`: actor base; countdown `+0x6AC`, phase `+0x6B2`, speed `+0x114`.
 ///
 /// # Side effects
-/// Runs [`fn_80a324e0`], the two base updates, the countdown, the palette flip
+/// Runs [`chikuwa_countdown_then_change_bg_unit_and_delete_80a324e0`], the two base updates, the countdown, the palette flip
 /// and either the low-health speed or the `0x80B70150` dispatch.
 ///
 /// # Safety
@@ -70,7 +70,7 @@ const HALF_80B2BF38: usize = 0x80B2_BF38;
 /// lists of the export are the original `r3` receiver.
 pub unsafe fn da_en_chikuwa_execute_state_wait(this: usize) {
     let chikuwa = DaEnChikuwa::at(this);
-    platform::in_frame(crate::platform::rel(0x80A3_24E0u32), || fn_80a324e0(this));
+    platform::in_frame(crate::platform::rel(0x80A3_24E0u32), || chikuwa_countdown_then_change_bg_unit_and_delete_80a324e0(this));
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
     if chikuwa.countdown() != 0 {
@@ -82,7 +82,7 @@ pub unsafe fn da_en_chikuwa_execute_state_wait(this: usize) {
             chikuwa.set_palette_index(0);
         }
     } else {
-        fn_80a32750(this);
+        chikuwa_toggle_palette_index_on_frame_bit_2_80a32750(this);
     }
 
     if chikuwa.phase() < 0x50 {
@@ -192,7 +192,7 @@ pub unsafe fn da_en_chikuwa_execute_state_zoom_up(this: usize) {
             0,
             7,
         );
-        platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 1));
+        platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || chikuwa_set_cached_object_draw_flag_80a326f0(this, 1));
         call1(F_BASE_DELETE_REQUEST, this as u32);
     }
     let value = chikuwa.timer().to_bits();
@@ -222,7 +222,7 @@ pub unsafe fn da_en_chikuwa_execute_state_zoom_up(this: usize) {
 /// # Confidence
 /// high - the null test, the two calls and the constant return are literal;
 /// only the class name is inferred from the adjacent constructor.
-pub unsafe fn fn_80a32d90(object: usize, mode: i32) -> usize {
+pub unsafe fn chikuwa_release_state_object_80a32d90(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -309,11 +309,11 @@ pub unsafe fn s_f_state_id_da_en_chikuwa_finalize_state(first: u32, second: u32)
 /// medium - every store and call is literal; the seven-word collision record
 /// is reconstructed field by field from the stack slots, and the first word of
 /// the `0x80B2BF2C` block (`-2.0`) is reused as a float.
-pub unsafe fn fn_80a31f80(this: usize) -> u32 {
+pub unsafe fn chikuwa_init_spawn_and_collision_80a31f80(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let chikuwa = DaEnChikuwa::at(this);
-    platform::in_frame(crate::platform::rel(0x80A3_2320u32), || fn_80a32320(this));
+    platform::in_frame(crate::platform::rel(0x80A3_2320u32), || chikuwa_bind_block_prop_model_80a32320(this));
 
     let one = read_f32(crate::platform::rel(FLOAT_80B2BF20));
     let half_extent = read_f32(crate::platform::rel(FLOAT_80B2BF1C));
@@ -386,8 +386,8 @@ pub unsafe fn fn_80a31f80(this: usize) -> u32 {
         chikuwa.spawn_x() - eight,
         half_extent + chikuwa.spawn_y(),
     ]);
-    if platform::in_frame(crate::platform::rel(0x80A3_2660u32), || fn_80a32660(this, point.as_mut_ptr() as usize)) != 0 {
-        platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 0));
+    if platform::in_frame(crate::platform::rel(0x80A3_2660u32), || chikuwa_find_actor_18e_at_position_80a32660(this, point.as_mut_ptr() as usize)) != 0 {
+        platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || chikuwa_set_cached_object_draw_flag_80a326f0(this, 0));
     }
 
     let dispatch = vmethod(this, VPTR, 0xD4);
@@ -417,7 +417,7 @@ pub unsafe fn fn_80a31f80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both strings, the record sizes and every call argument are literal.
-pub unsafe fn fn_80a32320(this: usize) {
+pub unsafe fn chikuwa_bind_block_prop_model_80a32320(this: usize) {
     let chikuwa = DaEnChikuwa::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -511,7 +511,7 @@ pub unsafe fn fn_80a32320(this: usize) {
 /// medium - the branch, the slot, the indexed store and the constant are
 /// literal; the returned byte is both index and value, which is why the slot is
 /// read once.
-pub unsafe fn fn_80a32470(this: usize, actor: usize) {
+pub unsafe fn chikuwa_record_player_slot_on_contact_80a32470(this: usize, actor: usize) {
     let callback_actor = DActor::at(actor);
     let chikuwa = DaEnChikuwa::at(this);
     let slot = callback_actor.kind();
@@ -548,7 +548,7 @@ pub unsafe fn fn_80a32470(this: usize, actor: usize) {
 /// # Confidence
 /// medium - the nested guards, the stores and the three calls are literal; the
 /// effect helper `0x80077860` is only known by its argument shape.
-pub unsafe fn fn_80a324e0(this: usize) {
+pub unsafe fn chikuwa_countdown_then_change_bg_unit_and_delete_80a324e0(this: usize) {
     let body = DBaseActor::at(this);
     let chikuwa = DaEnChikuwa::at(this);
     let c0 = chikuwa.colour_0() as i8;
@@ -566,7 +566,7 @@ pub unsafe fn fn_80a324e0(this: usize) {
         && body.gravity() == read_f32(crate::platform::rel(FLOAT_80B2BF28))
     {
         if chikuwa.guard() == 0 {
-            platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 1));
+            platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || chikuwa_set_cached_object_draw_flag_80a326f0(this, 1));
             let stage = platform::read_u32(DAT_80429DD0);
             let x = body.pos().x() - read_f32(crate::platform::rel(FLOAT_80B2BF18));
             let y = -(read_f32(crate::platform::rel(FLOAT_80B2BF1C)) + body.pos().y());
@@ -610,7 +610,7 @@ pub unsafe fn fn_80a324e0(this: usize) {
 /// medium - the iterator `0x80162D50`, the class id `0x18E` and the two
 /// comparisons are literal. The export renders the two loads as
 /// `(float)puVar1[0x2B]`/`[0x2C]`, i.e. the f32 words at `+0xAC`/`+0xB0`.
-pub unsafe fn fn_80a32660(this: usize, target: usize) -> u32 {
+pub unsafe fn chikuwa_find_actor_18e_at_position_80a32660(this: usize, target: usize) -> u32 {
     let chikuwa = DaEnChikuwa::at(this);
     let point = ChikuwaPoint::at(target);
     let mut node: usize = 0;
@@ -649,7 +649,7 @@ pub unsafe fn fn_80a32660(this: usize, target: usize) -> u32 {
 /// # Confidence
 /// high - the handle lookup, the null guard and the two stored values are
 /// literal.
-pub unsafe fn fn_80a326f0(this: usize, enable: i32) {
+pub unsafe fn chikuwa_set_cached_object_draw_flag_80a326f0(this: usize, enable: i32) {
     let chikuwa = DaEnChikuwa::at(this);
     let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, chikuwa.found_handle()) as usize;
     if object != 0 {
@@ -678,7 +678,7 @@ pub unsafe fn fn_80a326f0(this: usize, enable: i32) {
 /// medium - the bit test, the XOR and the table read are literal; the global
 /// `0x8042A200` is treated as a controller word, as in [`fn_80ab1b10`]'s
 /// siblings, but its exact owner is not printed.
-pub unsafe fn fn_80a32750(this: usize) {
+pub unsafe fn chikuwa_toggle_palette_index_on_frame_bit_2_80a32750(this: usize) {
     let chikuwa = DaEnChikuwa::at(this);
     if platform::read_u32(DAT_8042A200) & 2 == 0 {
         return;

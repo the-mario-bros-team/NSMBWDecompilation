@@ -79,7 +79,7 @@ pub unsafe fn alloc_sanbo_el_actor() -> usize {
 /// # Confidence
 /// high - the reset, the load, both strings, the `& 1` selector, the record size
 /// `0x20` and the four calls are literal.
-pub unsafe fn fn_80aff0d0(this: usize) {
+pub unsafe fn sanbo_bind_model_and_node_80aff0d0(this: usize) {
     let sanbo = DaEnSanboParts::at(this);
     let _ = call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -225,9 +225,9 @@ pub unsafe fn s_f_state_id_da_en_sanbo_parts_finalize_state(param_1: u32, param_
 /// The holder and its vtable must be live.
 ///
 /// # Confidence
-/// high - the argument order matches [`fn_80a00940`] verbatim, including which
+/// high - the argument order matches [`clampy_commit_body_matrix_and_snapshot_nodes_80a00940`] verbatim, including which
 /// angle each of the three setters receives.
-pub unsafe fn fn_80aff1c0(this: usize) -> u32 {
+pub unsafe fn sanbo_rebuild_transform_and_commit_80aff1c0(this: usize) -> u32 {
     let sanbo = DaEnSanboParts::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         sanbo.unk_ac(),

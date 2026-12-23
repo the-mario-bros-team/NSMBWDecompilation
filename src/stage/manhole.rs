@@ -154,7 +154,7 @@ pub unsafe fn da_manhole_c_class_init() -> usize {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
+/// high - identical to [`destroy_state_object_806e0720`] except the branch words
 /// (`0x4BA6FA69`, `0x4BBC94D9`).
 pub unsafe fn manhole_destroy_state(state: usize, free: i32) -> usize {
     if state != 0 {
@@ -215,7 +215,7 @@ pub unsafe fn manhole_destroy_state(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806efe90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806efe90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -268,6 +268,6 @@ pub unsafe fn fn_806efe90(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806efec0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806efec0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

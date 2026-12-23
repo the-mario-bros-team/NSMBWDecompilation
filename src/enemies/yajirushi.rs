@@ -76,7 +76,7 @@ pub unsafe fn da_en_yajirushi_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - both strings and all six calls are literal.
-pub unsafe fn fn_80b29ee0(this: usize) {
+pub unsafe fn yajirushi_bind_arrow_model_80b29ee0(this: usize) {
     let arrow = DaEnYajirushi::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -132,9 +132,9 @@ pub unsafe fn fn_80b29ee0(this: usize) {
 /// The actor, its angle triple and the holder must be valid.
 ///
 /// # Confidence
-/// high - the body is the same flow already translated as [`fn_80a5b620`];
+/// high - the body is the same flow already translated as [`fixation_icicle_rebuild_model_matrix_80a5b620`];
 /// every call and store is explicit.
-pub unsafe fn fn_80b2a070(this: usize) {
+pub unsafe fn yajirushi_rebuild_arrow_matrix_80b2a070(this: usize) {
     let arrow = DaEnYajirushi::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         arrow.unk_ac(),

@@ -366,7 +366,7 @@ pub unsafe fn patch_staff_roll_colours_80a22710(this: usize, mode: u32, patch: u
 ///
 /// # Side effects
 /// Calls `0x802B9280` for a non-null block with a positive flag. Unlike
-/// [`delete_soroban_block_80a21f90`] there is no destructor call.
+/// [`destroy_state_id_80a21f90`] there is no destructor call.
 ///
 /// # Safety
 /// `this` must be a live instance or null.
@@ -481,7 +481,7 @@ pub unsafe fn delete_staff_roll_state_80a23180(state: usize, free_flag: i32) -> 
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
 /// outside the printed body.
-pub unsafe fn fn_80a232a0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a232a0(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -504,8 +504,8 @@ pub unsafe fn fn_80a232a0(param_1: u32, param_2: u32) {
 /// Same modelled `r12` convention as [`s_f_state_id_da_en_keronpa_execute_state`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a232a0`]; the call itself is literal.
-pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
+/// medium - identical to [`call_interface_slot_18_80a232a0`]; the call itself is literal.
+pub unsafe fn call_interface_slot_24_80a232d0(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

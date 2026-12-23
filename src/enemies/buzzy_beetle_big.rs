@@ -116,7 +116,7 @@ pub unsafe fn da_en_big_met_execute_state_turn(this: usize) {
 
 
 /// Allocates and constructs one currently unnamed `0x798`-byte actor (model
-/// `g3d/met.brres`, see [`fn_80a13e60`]).
+/// `g3d/met.brres`, see [`buzzy_beetle_big_bind_model_and_clip_80a13e60`]).
 ///
 /// Installs class vtable `0x80B35C80`, initialises the model holder at
 /// `+0x524`, the animation/matrix holder at `+0x544` (plus its sub-object at
@@ -281,7 +281,7 @@ pub unsafe fn da_en_big_met_draw(this: usize) -> u32 {
 /// medium - every call, offset and string address is literal; the role of the
 /// `+0x584` two-model holder is inferred from the `0x801650D0`/`0x801651F0`
 /// pair, which is the same binder shape used by the other actors in this file.
-pub unsafe fn fn_80a13e60(this: usize) {
+pub unsafe fn buzzy_beetle_big_bind_model_and_clip_80a13e60(this: usize) {
     let big_met = DaEnBigMet::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -374,7 +374,7 @@ pub unsafe fn fn_80a13e60(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a14580(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn buzzy_beetle_big_release_state_descriptor_80a14580(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {

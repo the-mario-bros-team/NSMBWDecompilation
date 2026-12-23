@@ -33,16 +33,16 @@ use super::engine::*;
 /// Data table at `0x807C_7A00`, indexed by `d_multi_course_select_set_player_pos`.
 const TBL_807C7A00: usize = 0x807C_7A00;
 
-/// Data table at `0x807C_7A18`, indexed by `fn_8062ba30`.
+/// Data table at `0x807C_7A18`, indexed by `get_tbl_8062ba30`.
 const TBL_807C7A18: usize = 0x807C_7A18;
 
 /// Data table at `0x807C_7AE0`, indexed by `d_multi_course_select_finalize_state_disp_wait`.
 const TBL_807C7AE0: usize = 0x807C_7AE0;
 
-/// Data table at `0x807C_7AF0`, indexed by `fn_8062ed60`.
+/// Data table at `0x807C_7AF0`, indexed by `get_tbl_8062ed60`.
 const TBL_807C7AF0: usize = 0x807C_7AF0;
 
-/// Data table at `0x807C_7AFC`, indexed by `fn_8062ed70`.
+/// Data table at `0x807C_7AFC`, indexed by `get_tbl_8062ed70`.
 const TBL_807C7AFC: usize = 0x807C_7AFC;
 
 /// Data table at `0x807C_7B58`, indexed by `d_multi_course_select_get_content_course_no`.
@@ -208,7 +208,7 @@ pub unsafe fn d_multi_course_select_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, the two stores and the counter are literal.
-pub unsafe fn copy_save_slot_availability_8062c5f0(screen: usize) {
+pub unsafe fn copy_course_slot_availability_8062c5f0(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let save = platform::read_u32(0x8042_9F7C) as usize;
     select.set_unk_504(0);
@@ -1413,7 +1413,7 @@ pub unsafe fn d_multi_course_select_execute_state_exit_anime_end_wait(screen: us
 ///
 /// # Confidence
 /// high - the body is a single table read.
-pub unsafe fn fn_8062ed60(_screen: usize, index: i32) -> u8 {
+pub unsafe fn get_tbl_8062ed60(_screen: usize, index: i32) -> u8 {
     platform::read_u8(crate::platform::rel(TBL_807C7AF0) + index as usize)
 }
 
@@ -1440,7 +1440,7 @@ pub unsafe fn fn_8062ed60(_screen: usize, index: i32) -> u8 {
 ///
 /// # Confidence
 /// high - the body is a single indexed table read.
-pub unsafe fn fn_8062ed70(_screen: usize, row: i32, column: i32) -> u8 {
+pub unsafe fn get_tbl_8062ed70(_screen: usize, row: i32, column: i32) -> u8 {
     platform::read_u8(crate::platform::rel(TBL_807C7AFC) + (column + row * 10) as usize)
 }
 
@@ -1466,7 +1466,7 @@ pub unsafe fn fn_8062ed70(_screen: usize, row: i32, column: i32) -> u8 {
 ///
 /// # Confidence
 /// high - one `lwzx` and a return.
-pub unsafe fn fn_8062ba30(index: i32) -> u32 {
+pub unsafe fn get_tbl_8062ba30(index: i32) -> u32 {
     platform::read_u32(crate::platform::rel(TBL_807C7A18) + index as usize * 4)
 }
 
@@ -1491,7 +1491,7 @@ pub unsafe fn fn_8062ba30(index: i32) -> u32 {
 /// `this` must be null or a live heap object.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_80624150`]; the class is `// unknown:`.
+/// high - identical in shape to [`free_object_when_flagged_80624150`]; the class is `// unknown:`.
 pub unsafe fn destroy_screen_object_8062b420(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
@@ -1521,7 +1521,7 @@ pub unsafe fn destroy_screen_object_8062b420(this: usize, free: i32) -> usize {
 /// `this` must be null or point to a live record with a valid `+0x18` word.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_806241d0`]; the class is `// unknown:`.
+/// high - identical in shape to [`destroy_member_then_free_when_flagged_806241d0`]; the class is `// unknown:`.
 pub unsafe fn release_sub_object_8062b460(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
@@ -2014,7 +2014,7 @@ pub unsafe fn init_colour_tables_and_push_entry_8062c360(this: usize, player: u3
 /// # Confidence
 /// high - the context stores, the `0x32`/`0x1B`/`0x1C`/`0x1D` ids, the
 /// selector inversion and the `0x1`/`0x2`/`0` row arguments are literal.
-pub unsafe fn select_player_sound_and_colour_8062c4b0(this: usize, player: u32) {
+pub unsafe fn set_player_message_and_colour_8062c4b0(this: usize, player: u32) {
     let select = DMultiCourseSelect::at(this);
     let context = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(context);
@@ -2199,7 +2199,7 @@ pub unsafe fn d_multi_course_select_finalize_state_arrow_on_stage_exit_anime_end
 /// counting the present players. With fewer than four it copies the row
 /// `0x807C7AA8 + (present - 1) * 16` entry positions into each present pane;
 /// with all four it rebuilds each pane from `+0x4E0` and the
-/// [`fn_8062ba30`] slot table.
+/// [`get_tbl_8062ba30`] slot table.
 ///
 /// # Safety
 /// `this` must be live and the 35 pane pointers initialised.
@@ -2244,7 +2244,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
         }
     } else {
         for player in 0..4 {
-            let pane_index = fn_8062ba30(player as i32) as usize;
+            let pane_index = get_tbl_8062ba30(player as i32) as usize;
             let source = ptr_at(this + pane_index * 4 + 0x380);
             let target = ptr_at(this + pane_index * 4 + 0x380);
             RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(WmFloatCell::at(this + DMultiCourseSelect::OFFSET_UNK_4E0 + player * 4).value());
@@ -2279,7 +2279,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
 /// `this` must be null or a live heap object with a `0x18`-byte sub-object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806269a0`]; the class is `// unknown:`.
+/// high - identical to [`destroy_member_then_free_when_flagged_806269a0`]; the class is `// unknown:`.
 pub unsafe fn delete_sub_object_record_8062b4c0(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
@@ -2459,7 +2459,7 @@ pub unsafe fn copy_row_pane_transforms_8062c270(this: usize) {
 /// # Side effects
 /// For every row in `start..end` it writes the mode word into the row's `+0x2A0`,
 /// resolves the pair `(page, column)` through [`d_multi_course_select_get_content_course_no`] and, unless the
-/// page is `10`, maps the column through [`fn_8062ed70`]; both bytes are then
+/// page is `10`, maps the column through [`get_tbl_8062ed70`]; both bytes are then
 /// stored as words at `+0x2AC`/`+0x2B0`.
 ///
 /// # Safety
@@ -2489,7 +2489,7 @@ pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i3
         if *page != 10 {
             let mut candidate = 0i32;
             while candidate < 10 {
-                let value = fn_8062ed70(this, *page as i32, candidate);
+                let value = get_tbl_8062ed70(this, *page as i32, candidate);
                 if value as u32 == *column as u32 {
                     *column = candidate as u8;
                     break;
@@ -2618,8 +2618,8 @@ pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usi
         platform::write_u8(page, RecDMultiCourseSelectGetContentCourseNoRecord::at(record).unk_440() as u8);
         platform::write_u8(column, RecDMultiCourseSelectGetContentCourseNoRecord::at(record).unk_444() as u8);
     } else {
-        platform::write_u8(page, fn_8062ed60(this, mode - 1));
-        platform::write_u8(column, fn_8062ed70(this, mode - 1, index as i32));
+        platform::write_u8(page, get_tbl_8062ed60(this, mode - 1));
+        platform::write_u8(column, get_tbl_8062ed70(this, mode - 1, index as i32));
     }
 }
 
@@ -2737,7 +2737,7 @@ pub unsafe fn step_selection_through_coin_slots_8062bcf0(this: usize, direction:
 ///
 /// # Side effects
 /// Sets `+0x291 = 1` on each of the twenty panes, optionally calls
-/// `0x8062C0B0`, runs [`copy_save_slot_availability_8062c5f0`], clears the three flag bytes and
+/// `0x8062C0B0`, runs [`copy_course_slot_availability_8062c5f0`], clears the three flag bytes and
 /// dispatches `0x80825FC8` through the `+0x32C` vtable slot `+0x18`.
 ///
 /// # Safety
@@ -2760,7 +2760,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
         platform::call1(crate::platform::rel(0x8062_C0B0), this as u32);
     }
-    copy_save_slot_availability_8062c5f0(this);
+    copy_course_slot_availability_8062c5f0(this);
     select.set_unk_50f(0);
     select.set_unk_510(0);
     select.set_unk_511(0);
@@ -3029,7 +3029,7 @@ pub unsafe fn destroy_screen_state_object_8062fdd0(state: usize, free: i32) -> u
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8062eff0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8062eff0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -3082,6 +3082,6 @@ pub unsafe fn fn_8062eff0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8062f020(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8062f020(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

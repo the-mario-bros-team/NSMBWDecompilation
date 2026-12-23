@@ -100,7 +100,7 @@ pub unsafe fn demo_message_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - the guard and the delete call are literal; `0x802B9280` is the same
 /// delete helper used by every other release body in this file.
-pub unsafe fn fn_80610ff0(element: usize, free: i32) -> usize {
+pub unsafe fn free_demo_message_element_when_flagged_80610ff0(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         // observed: Ghidra prints the delete call with no argument; r3 still
         // holds `element` at the call.
@@ -111,7 +111,7 @@ pub unsafe fn fn_80610ff0(element: usize, free: i32) -> usize {
 
 /// Second copy of the demo-message element release helper.
 ///
-/// Byte-identical to [`fn_80610ff0`]; only the address differs, so the two are
+/// Byte-identical to [`free_demo_message_element_when_flagged_80610ff0`]; only the address differs, so the two are
 /// the compiler's element/array delete pair for the screen's inline arrays.
 ///
 /// # Original
@@ -133,8 +133,8 @@ pub unsafe fn fn_80610ff0(element: usize, free: i32) -> usize {
 /// `element` must be null or a heap block from this allocator.
 ///
 /// # Confidence
-/// high - identical body to [`fn_80610ff0`].
-pub unsafe fn fn_80611030(element: usize, free: i32) -> usize {
+/// high - identical body to [`free_demo_message_element_when_flagged_80610ff0`].
+pub unsafe fn free_demo_message_element_when_flagged_80611030(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         abi_call1!(0x802B_9280, element);
     }
@@ -165,7 +165,7 @@ pub unsafe fn fn_80611030(element: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the two calls and offsets are literal; the role of the `+0x18`
 /// holder is `// unknown:`.
-pub unsafe fn fn_80611070(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_demo_message_element_when_flagged_80611070(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: Ghidra folds the `element + 0x18 != 0` test into this one.
         abi_call2!(0x8015_F9F0, element + 0x18, 0);
@@ -176,7 +176,7 @@ pub unsafe fn fn_80611070(element: usize, free: i32) -> usize {
     element
 }
 
-/// Second copy of [`fn_80611070`]'s teardown helper.
+/// Second copy of [`destroy_demo_message_element_when_flagged_80611070`]'s teardown helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_806110d0` at `0x806110D0` (100 bytes)
@@ -197,8 +197,8 @@ pub unsafe fn fn_80611070(element: usize, free: i32) -> usize {
 /// `element` must be null or a live element with the holder at `+0x18`.
 ///
 /// # Confidence
-/// medium - identical body to [`fn_80611070`]; the holder role is `// unknown:`.
-pub unsafe fn fn_806110d0(element: usize, free: i32) -> usize {
+/// medium - identical body to [`destroy_demo_message_element_when_flagged_80611070`]; the holder role is `// unknown:`.
+pub unsafe fn destroy_demo_message_element_when_flagged_806110d0(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x8015_F9F0, element + 0x18, 0);
         if free > 0 {
@@ -583,7 +583,7 @@ pub unsafe fn destroy_demo_message_state_80611ce0(state: usize, free: i32) -> us
 /// # Confidence
 /// medium - the predicate call, the store and the two return values are
 /// literal; the record role is `// inferred:` from the surrounding builder.
-pub unsafe fn append_child_to_list_80611790(this: usize, child: usize) -> u32 {
+pub unsafe fn store_pointer_if_test_zero_80611790(this: usize, child: usize) -> u32 {
     let this_fields = UirDemoMessageThis::at(this);
     if vmethod0(child, 0x0C) == 0 {
         this_fields.set_unk_c(child as u32);
@@ -642,7 +642,7 @@ pub unsafe fn append_child_to_list_80611790(this: usize, child: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80611900(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80611900(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -695,6 +695,6 @@ pub unsafe fn fn_80611900(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80611930(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80611930(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

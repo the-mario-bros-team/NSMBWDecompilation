@@ -67,7 +67,7 @@ pub unsafe fn register_throw_ball_state_80673830() {
     // callback and receives `(0, 0xFFFFFFFF)` on teardown.
     push_registry_node_80600160(0, crate::platform::rel(0x8067_39D0), crate::platform::rel(0x8082_9D08));
 
-    let handler = fn_80673ab0();
+    let handler = get_static_8082c47c_80673ab0();
     register_state_desc(
         crate::platform::rel(0x8082_9E14),
         crate::platform::rel(0x807E_A960), // daCastleLemmyThrowBall_c::StateID_Move
@@ -132,7 +132,7 @@ pub unsafe fn destroy_state_object_80673a50(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single address return.
-pub unsafe fn fn_80673ab0() -> u32 {
+pub unsafe fn get_static_8082c47c_80673ab0() -> u32 {
     crate::platform::rel(0x8082_C47C)
 }
 
@@ -491,7 +491,7 @@ pub unsafe fn find_ancestor_with_child_80673ba0(node: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80673d40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80673d40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -544,6 +544,6 @@ pub unsafe fn fn_80673d40(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80673d70(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80673d70(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

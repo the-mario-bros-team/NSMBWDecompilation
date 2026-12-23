@@ -145,7 +145,7 @@ pub unsafe fn class_init_806f2e50() -> usize {
 /// high - the tri-state table selection, the six-slot field offsets and every
 /// callee argument are literal; the four staging pairs are `{binding, object}`
 /// in that register order for all four chains.
-pub unsafe fn rebuild_field_panes_806f3350(this: usize) {
+pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_C110)); // 1.0
     let zero = platform::read_f32(crate::platform::rel(0x807C_C114)); // 0.0
 
@@ -490,7 +490,7 @@ pub unsafe fn rebuild_slot_transforms_806f42f0(this: usize) -> u32 {
 /// high - the same `0x803295D8` -> `0x8016A5E0` -> derived-vtable sequence is
 /// already translated inline in `da_water_xinfinit_move_c_class_init` and `da_obj_iggy_wanwan_c_class_init`; only the
 /// final vtable differs.
-pub unsafe fn construct_md_actor_this_806f3010(this: usize) -> usize {
+pub unsafe fn construct_md_actor_object_806f3010(this: usize) -> usize {
     ActUnk806f3010::at(this).set_unk_0(0x8032_95D8);
     DaMdActorThis::at(this).set_unk_4(0);
     DaMdActorThis::at(this).set_unk_8(0);
@@ -503,7 +503,7 @@ pub unsafe fn construct_md_actor_this_806f3010(this: usize) -> usize {
 
 /// Constructs a `0x2C`-byte object with the `0x80329518` vtable.
 ///
-/// Identical to [`construct_md_actor_this_806f3010`] except for the derived vtable word.
+/// Identical to [`construct_md_actor_object_806f3010`] except for the derived vtable word.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f3080` at `0x806F3080` (100 bytes)
@@ -523,9 +523,9 @@ pub unsafe fn construct_md_actor_this_806f3010(this: usize) -> usize {
 /// `this` must be writable and 4-byte aligned.
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`construct_md_actor_this_806f3010`] apart from
+/// high - byte-for-byte identical to [`construct_md_actor_object_806f3010`] apart from
 /// `0x80329518` in place of `0x80329578`.
-pub unsafe fn construct_md_actor_this_806f3080(this: usize) -> usize {
+pub unsafe fn construct_md_actor_object_806f3080(this: usize) -> usize {
     ActUnk806f3010::at(this).set_unk_0(0x8032_95D8);
     DaMdActorThis::at(this).set_unk_4(0);
     DaMdActorThis::at(this).set_unk_8(0);

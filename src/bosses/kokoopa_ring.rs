@@ -1226,7 +1226,7 @@ pub unsafe fn reorient_display_objects_806b7340(this: usize) {
 /// medium - all four arms, the retry loop and the vtable slot are literal. The
 /// `0x80377DC8` record argument is a `main.dol` zero-fill cell whose value is
 /// not shipped, so it is passed by address.
-pub unsafe fn refresh_ring_burst_slots_806b7890(this: usize) {
+pub unsafe fn follow_four_effects_806b7890(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_AB48));
     let step = platform::read_f32(crate::platform::rel(0x807C_AB50)); // 16.0
     let mut slot = 0u32;
@@ -1471,7 +1471,7 @@ pub unsafe fn delete_destructor_806b8cf0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b8e10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806b8e10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1524,6 +1524,6 @@ pub unsafe fn fn_806b8e10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b8e40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806b8e40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

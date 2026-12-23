@@ -275,7 +275,7 @@ pub unsafe fn alloc_lift_rot_half_actor() -> usize {
 /// # Confidence
 /// medium - the bit masks read as byte offsets; the table base is explicit but
 /// its element type is inferred from the `float` cast.
-pub unsafe fn fn_80abc770(actor: usize) {
+pub unsafe fn line_birikyu_init_line_follow_from_params_80abc770(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let line = DaEnLineBirikyu::at(actor);
@@ -314,7 +314,7 @@ pub unsafe fn fn_80abc770(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and both stores are explicit.
-pub unsafe fn fn_80abc940(actor: usize) {
+pub unsafe fn line_birikyu_move_along_line_80abc940(actor: usize) {
     let body = DBaseActor::at(actor);
     let line = DaEnLineBirikyu::at(actor);
     call1(D_LINE_MNG_MOVE, line.model_transform_addr());
@@ -352,7 +352,7 @@ pub unsafe fn fn_80abc940(actor: usize) {
 /// # Confidence
 /// medium - the calls and the cached offset are literal; the `+100` bias and
 /// the `-100` null test are identified by their call shape.
-pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
+pub unsafe fn line_birikyu_set_player_link_80abc610(actor: usize, requested: u32) {
     let line = DaEnLineBirikyu::at(actor);
     let player = call1(F_MANAGER_SEARCH_BASE_BY_ID, requested) as usize;
     let current = line.player_link() as usize;
@@ -392,7 +392,7 @@ pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
 ///
 /// Returns early after the base step `0x80162510` when no player link is
 /// cached yet. Otherwise it advances the `+0x394` controller, refreshes the
-/// model transform with [`fn_80abc940`] when the actor is not dormant and the
+/// model transform with [`line_birikyu_move_along_line_80abc940`] when the actor is not dormant and the
 /// global pause bit is clear, runs the `0x80A19DF0` sibling step, and either
 /// releases the `+0x5BC` holder or restarts it at rate `0.0` depending on
 /// whether the current record reports the `0x80358004` name. Finally it
@@ -438,7 +438,7 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
     );
 
     if !act.unk_390() && (platform::read_u8(DAT_80429CFA) & 8) == 0 {
-        platform::in_frame(crate::platform::rel(0x80AB_C940u32), || fn_80abc940(actor));
+        platform::in_frame(crate::platform::rel(0x80AB_C940u32), || line_birikyu_move_along_line_80abc940(actor));
     }
     call1(crate::platform::rel(W101_FN_80A19DF0), actor as u32);
 
@@ -535,7 +535,7 @@ pub unsafe fn get_player_link_80abc9a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80abce80(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn release_descriptor_block_80abce80(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {

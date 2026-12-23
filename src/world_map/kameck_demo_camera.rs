@@ -1,6 +1,6 @@
 //! `dWmKameckDemoCamera_c`: the camera of the Kameck cutscene, 10 functions.
 //!
-//! Start at [`destroy_effect_slot_pairs_80c50b10`] (its first function). The fields are typed by the
+//! Start at [`destroy_kameck_route_entries_80c50b10`] (its first function). The fields are typed by the
 //! [`DWmKameckDemoCamera`] view of guest memory
 //! (`layouts/worldmap/dWmKameckDemoCamera_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -52,7 +52,7 @@ const TBL_80C71128: usize = 0x80C7_1128;
 ///
 /// # Confidence
 /// high - the two-entry loop, both release calls and the return are literal.
-pub unsafe fn destroy_effect_slot_pairs_80c50b10(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_kameck_route_entries_80c50b10(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, crate::platform::rel(0x80C6_C474));
         for index in 0..2 {
@@ -105,7 +105,7 @@ pub unsafe fn destroy_effect_slot_pairs_80c50b10(this: usize, free_it: i32) -> u
 /// # Confidence
 /// medium - the control flow and stores are literal; the two vector helpers'
 /// exact semantics are not proven, so their addresses are kept raw.
-pub unsafe fn update_launcher_aim_travel_80c51310(owner: usize, index: i32) -> u32 {
+pub unsafe fn update_demo_camera_route_80c51310(owner: usize, index: i32) -> u32 {
     let camera = DWmKameckDemoCamera::at(owner);
     let slot = WmWordCell::at((owner as isize + index as isize * 4 + 0x14) as usize).value();
     let progress = platform::call1(D_WM_ROUTE_MANAGER_CALCULATE, slot);
@@ -504,7 +504,7 @@ pub unsafe fn forward_80c51450(this: usize) {
 /// `-1`, so the callee receives `(slot_word, -1)`.
 ///
 /// `// inferred:` the `+0x0C`/`+0x14` word pairs are two-slot arrays of heap
-/// objects: the destructor [`destroy_effect_slot_pairs_80c50b10`] releases both slots, the second
+/// objects: the destructor [`destroy_kameck_route_entries_80c50b10`] releases both slots, the second
 /// through vtable slot `+8`. The unlisted state-enter routine at `0x80C50BE0`
 /// is the only caller: it invokes this body with index `0` and then writes
 /// `+0x24 = 13`, `+0x2C = -1` and `+0x30 = 0.0f` on the same object.
@@ -535,7 +535,7 @@ pub unsafe fn forward_80c51450(this: usize) {
 /// text, but `0x80103DB0` is one of the two `main.dol` addresses inside the gap
 /// between `FUN_80103d90` and `FUN_80103e20` that have no recovered body, so
 /// the meaning of both arguments is inferred from its call site only.
-pub unsafe fn fn_80c512f0(this: usize, index: u32) -> u32 {
+pub unsafe fn forward_to_copy_route_transform_record_80c512f0(this: usize, index: u32) -> u32 {
     // observed: rlwinm r0,r4,2,0,29 ; add r3,r3,r0
     let slot = this + index as usize * 4;
     // observed: lwz r3,0x14(r3)

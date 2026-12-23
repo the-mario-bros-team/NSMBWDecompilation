@@ -779,8 +779,8 @@ pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
 
 /// Forwards an interface-dispatch request through `first + 0x18`.
 ///
-/// Same four-instruction setup as [`fn_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
-/// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`fn_806f9890`] forwards the
+/// Same four-instruction setup as [`call_interface_slot_18_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
+/// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`call_interface_slot_c_806f9890`] forwards the
 /// neighbouring descriptor at `first + 0xC`, and the registration helper
 /// [`register_gun_battery_states_806f98c0`] follows directly below.
 ///
@@ -806,14 +806,14 @@ pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,24` / `bl 0x802DCBFC` are the
 /// entire body, and the branch displacement resolves to the shipped dispatcher.
-pub unsafe fn fn_806f9860(first: usize, second: usize) {
+pub unsafe fn call_interface_slot_18_806f9860(first: usize, second: usize) {
     crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x18);
 }
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0xC`.
 ///
-/// Sits next to [`fn_806f9860`], which is the same 48-byte shape but dispatches
+/// Sits next to [`call_interface_slot_18_806f9860`], which is the same 48-byte shape but dispatches
 /// the descriptor at `interface + 0x18`.
 ///
 /// # Original
@@ -850,6 +850,6 @@ pub unsafe fn fn_806f9860(first: usize, second: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole body, so
 /// the descriptor is `interface + 0xC` and the receiver is the `r4` argument;
 /// the callee is the shipped dispatcher.
-pub unsafe fn fn_806f9890(interface: usize, object: u32) {
+pub unsafe fn call_interface_slot_c_806f9890(interface: usize, object: u32) {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC);
 }

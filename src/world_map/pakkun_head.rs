@@ -15,16 +15,16 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmPakkunHead, FBase};
 use super::engine::*;
 
-/// Data table at `0x807D_0038`, indexed by `arm_placement_timer_if_cleared_807948a0`.
+/// Data table at `0x807D_0038`, indexed by `arm_growth_timer_if_first_clear_807948a0`.
 const TBL_807D0038: usize = 0x807D_0038;
 
 /// Data table at `0x807D_004C`, indexed by `da_wm_pakkun_head_create_model`.
 const TBL_807D004C: usize = 0x807D_004C;
 
-/// Data table at `0x8081_B4D4`, indexed by `arm_placement_timer_if_cleared_807948a0`.
+/// Data table at `0x8081_B4D4`, indexed by `arm_growth_timer_if_first_clear_807948a0`.
 const TBL_8081B4D4: usize = 0x8081_B4D4;
 
-/// Data table at `0x8081_B504`, indexed by `arm_placement_timer_if_cleared_807948a0`.
+/// Data table at `0x8081_B504`, indexed by `arm_growth_timer_if_first_clear_807948a0`.
 const TBL_8081B504: usize = 0x8081_B504;
 
 /// Data table at `0x8081_B564`, indexed by `da_wm_pakkun_head_create_model`.
@@ -338,7 +338,7 @@ pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the four receivers and their slots are literal.
-pub unsafe fn reset_vine_animations_80794400(this: usize) {
+pub unsafe fn update_vine_models_80794400(this: usize) {
     vmethod0(this + 0x1AC, 0x1C);
     vmethod0(this + 0x22C, 0x14);
     vmethod0(this + 0x29C, 0x14);
@@ -527,7 +527,7 @@ pub unsafe fn apply_placement_offset_80794630(this: usize) {
 /// # Confidence
 /// medium - the index, stride and both query branches are literal; the role of
 /// the flag byte and of the two course queries is inferred from their use.
-pub unsafe fn arm_placement_timer_if_cleared_807948a0(actor: usize) {
+pub unsafe fn arm_growth_timer_if_first_clear_807948a0(actor: usize) {
     let pakkun_head = DaWmPakkunHead::at(actor);
     let fbase = FBase::at(actor);
     let variant = (fbase.params() & 0xFF) as usize;
@@ -617,7 +617,7 @@ pub unsafe fn free_buffer_bulk_80793e50(this: usize, count: i32) -> usize {
 
 /// Returns the World-7 course node's scaled ramp mean.
 ///
-/// Same algorithm as [`fn_80763290`] on the World-7 table at `0x8081B4EC`
+/// Same algorithm as [`forward_to_course_ramp_mean_80763290`] on the World-7 table at `0x8081B4EC`
 /// (stride `0x1C`, three records): `1.7` scale with the ramps `90..210/30`,
 /// `190..310/30` and `290..410/30`. The caller `0x807946D0` uses the result
 /// with `0x80794BF0` to drive the node's `+0x264` animation element.
@@ -644,7 +644,7 @@ pub unsafe fn free_buffer_bulk_80793e50(this: usize, count: i32) -> usize {
 /// high - the record table (`1.7f`, `90/210/30`, `190/310/30`, `290/410/30`),
 /// the `0x1C` stride and the `0x18`/`0x1A`/`0x1C` halfword offsets were read
 /// from `work/rels/elf/d_basesNP.elf`.
-pub unsafe fn fn_80794c00(this: usize) -> f32 {
+pub unsafe fn forward_to_course_ramp_mean_80794c00(this: usize) -> f32 {
     let fbase = FBase::at(this);
     course_ramp_mean(fbase.params(), crate::platform::rel(0x8081_B4EC), 0x1C, 0x18)
 }
@@ -736,7 +736,7 @@ pub unsafe fn advance_growth_scale_80794980(this: usize) {
                     let t = (fade - left) as f32 / fade as f32;
                     let scale = platform::read_f32(row + 0x10);
                     call_f32_u32(BANM_SET_RATE, (1.0 - t) * scale, (this + 0x22C) as u32);
-                    let target = get_growth_height_80794bf0(this);
+                    let target = get_synced_animation_rate_80794bf0(this);
                     call_f32_u32(
                         BANM_SET_RATE,
                         (1.0 - t) * scale + t * target,
@@ -748,7 +748,7 @@ pub unsafe fn advance_growth_scale_80794980(this: usize) {
         4 => {
             // 0x807D0058 is 0.0f.
             call_f32_u32(BANM_SET_RATE, 0.0, (this + 0x22C) as u32);
-            let value = get_growth_height_80794bf0(this);
+            let value = get_synced_animation_rate_80794bf0(this);
             call_f32_u32(BANM_SET_RATE, value, (this + 0x29C) as u32);
             actor_method0(this, 0x68);
         }
@@ -790,7 +790,7 @@ pub unsafe fn advance_growth_scale_80794980(this: usize) {
 ///
 /// # Confidence
 /// high - the two loads and the tail call are the whole body.
-pub unsafe fn get_growth_height_80794bf0(this: usize) -> f32 {
+pub unsafe fn get_synced_animation_rate_80794bf0(this: usize) -> f32 {
     let pakkun_head = DaWmPakkunHead::at(this);
     call_u32_f32_ret_f32(
         D_WM_BGM_SYNC_GET_ANM_RATE,
@@ -804,7 +804,7 @@ pub unsafe fn get_growth_height_80794bf0(this: usize) -> f32 {
 /// The low byte of `+0x04` selects a record index. The class name from
 /// `0x8081B4D4[index]` is resolved through `0x800F9530` and the per-class flag
 /// byte `0x807D0038[index]` picks one of the two course-query pairs. On a hit
-/// the ramp mean [`fn_80794c00`] and the growth height [`get_growth_height_80794bf0`] replace
+/// the ramp mean [`forward_to_course_ramp_mean_80794c00`] and the growth height [`get_synced_animation_rate_80794bf0`] replace
 /// the default `0.0` (the word at `0x807D0058`).
 ///
 /// # Original
@@ -835,7 +835,7 @@ pub unsafe fn get_growth_height_80794bf0(this: usize) -> f32 {
 /// tables, the two query pairs and the five pane writes were checked against
 /// the raw words; Ghidra's `ldexpf`/`unaff_GQR0` noise is absent from the
 /// machine code (the two `psq_st` pairs are plain `f32` spills).
-pub unsafe fn rebuild_vine_panes_807946d0(this: usize) {
+pub unsafe fn rebuild_vine_animations_807946d0(this: usize) {
     let pakkun_head = DaWmPakkunHead::at(this);
     let fbase = FBase::at(this);
     let variant = (fbase.params() & 0xFF) as usize;
@@ -853,15 +853,15 @@ pub unsafe fn rebuild_vine_panes_807946d0(this: usize) {
         if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
             && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0
         {
-            ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
-            growth = get_growth_height_80794bf0(this);
+            ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || forward_to_course_ramp_mean_80794c00(this));
+            growth = get_synced_animation_rate_80794bf0(this);
         }
     } else if kind == 0
         && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
         && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, info.unk_44()) == 0
     {
-        ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
-        growth = get_growth_height_80794bf0(this);
+        ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || forward_to_course_ramp_mean_80794c00(this));
+        growth = get_synced_animation_rate_80794bf0(this);
     }
 
     call_f32_u32(FANM_SET_FRAME, ramp, (this + 0x264) as u32);

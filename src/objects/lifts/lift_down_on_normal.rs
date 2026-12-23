@@ -376,7 +376,7 @@ pub unsafe fn collect_lift_actor_ids_806c97d0(this: usize, entries: usize, count
 /// medium - the call order, the two destination offsets and the `f1`-`f3`
 /// pass-through are literal; what `0x800C0010` does with them is
 /// `// unknown:`.
-pub unsafe fn build_lift_down_on_matrix_806c9600(this: usize, x: f32, y: f32, z: f32) {
+pub unsafe fn create_model_in_frm_heap_806c9600(this: usize, x: f32, y: f32, z: f32) {
     let lift = DaLiftDownOnNormal::at(this);
     abi_call5!(
         0x8006_90C0,

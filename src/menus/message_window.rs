@@ -177,7 +177,7 @@ pub unsafe fn message_window_execute_state_exit_anime_end_wait(screen: usize) {
 ///
 /// # Confidence
 /// high - the same two-guard body as `0x80606A10`.
-pub unsafe fn fn_8061d790(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_when_flagged_8061d790(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -206,7 +206,7 @@ pub unsafe fn fn_8061d790(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to `0x8061D790`.
-pub unsafe fn fn_8061d7d0(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_when_flagged_8061d7d0(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -235,7 +235,7 @@ pub unsafe fn fn_8061d7d0(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same body as `0x80606A90`.
-pub unsafe fn fn_8061d810(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8061d810(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if count > 0 {
@@ -377,8 +377,8 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
 ///
 /// # Confidence
 /// high - the nested guard, both receiver addresses and the free test are
-/// literal; the body is the same shape as [`fn_80632180`].
-pub unsafe fn fn_8061d870(this: usize, free: i32) -> usize {
+/// literal; the body is the same shape as [`destroy_member_then_free_when_flagged_80632180`].
+pub unsafe fn destroy_member_then_free_when_flagged_8061d870(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -556,7 +556,7 @@ pub unsafe fn destroy_message_window_state_8061e4f0(state: usize, free: i32) -> 
 /// # Confidence
 /// medium - the call slot, store and return values are literal; the container
 /// layout is `// inferred:` from the two word offsets.
-pub unsafe fn append_child_to_list_8061dfe0(head: usize, child: usize) -> usize {
+pub unsafe fn store_pointer_if_test_zero_8061dfe0(head: usize, child: usize) -> usize {
     let head_fields = UirMessageWindowHead::at(head);
     if vmethod0(child, 0xC) == 0 {
         head_fields.set_unk_c(child as u32);
@@ -615,7 +615,7 @@ pub unsafe fn append_child_to_list_8061dfe0(head: usize, child: usize) -> usize 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061e150(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8061e150(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -668,6 +668,6 @@ pub unsafe fn fn_8061e150(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061e180(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8061e180(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

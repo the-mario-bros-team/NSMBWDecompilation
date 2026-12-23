@@ -279,7 +279,7 @@ pub unsafe fn refresh_coin_date_panes_80609440(this: usize) {
 ///
 /// # Confidence
 /// high - the same two-guard body as `0x80606A10`.
-pub unsafe fn free_coin_date_80608fd0(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_if_flagged_80608fd0(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -308,7 +308,7 @@ pub unsafe fn free_coin_date_80608fd0(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to `0x80608FD0`.
-pub unsafe fn free_coin_date_80609010(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_if_flagged_80609010(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -337,7 +337,7 @@ pub unsafe fn free_coin_date_80609010(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same body as `0x80606A90`.
-pub unsafe fn delete_coin_date_80609050(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_state_mgr_80609050(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if count > 0 {
@@ -369,7 +369,7 @@ pub unsafe fn delete_coin_date_80609050(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical body to `0x80606AF0`.
-pub unsafe fn delete_coin_date_806090b0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_state_mgr_806090b0(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -733,7 +733,7 @@ pub unsafe fn link_coin_date_item_806099a0(owner: usize, item: usize) -> usize {
 /// A non-null `this` must be a live descriptor accepted by both callees.
 ///
 /// # Confidence
-/// high - same shape as the already translated [`fn_8060a040`] plus the extra
+/// high - same shape as the already translated [`free_object_when_flagged_8060a040`] plus the extra
 /// `0x8015F800` destructor call; every branch is literal.
 pub unsafe fn delete_coin_date_state_80609e70(this: usize, amount: i32) -> usize {
     if this != 0 {
@@ -771,7 +771,7 @@ pub unsafe fn delete_coin_date_state_80609e70(this: usize, amount: i32) -> usize
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80609b10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80609b10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -799,6 +799,6 @@ pub unsafe fn fn_80609b10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80609b40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80609b40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

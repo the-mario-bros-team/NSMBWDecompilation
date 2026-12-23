@@ -188,7 +188,7 @@ pub unsafe fn da2_d_player_execute_state_target_place_move(this: usize) {
 ///
 /// # Side effects
 /// Writes eight words of the `.bss` cue table once, then runs `0x807583D0`,
-/// [`fn_80759790`] and [`da2_d_player_fun_808_c6_ee0`].
+/// [`emit_effect_at_offset_scaled_by_state_80759790`] and [`da2_d_player_fun_808_c6_ee0`].
 ///
 /// # Safety
 /// `this` must be a live actor and the model/pane groups live.
@@ -230,7 +230,7 @@ pub unsafe fn da2_d_player_initialize_state_spin_jump(this: usize) {
         platform::write_u8(crate::platform::rel(0x8083_2590), 1);
     }
     abi_call3!(crate::platform::rel(0x8075_83D0), this, crate::platform::rel(0x8083_2570u32), 0x90);
-    fn_80759790(this);
+    emit_effect_at_offset_scaled_by_state_80759790(this);
     da2_d_player_fun_808_c6_ee0(this, 1);
 }
 
@@ -571,7 +571,7 @@ pub unsafe fn da2_d_player_execute_state_mu_ki_change_anime(this: usize) {
 /// # Side effects
 /// Resets the model through `0x800D5D10`, runs the model's `+0x5C` slot, fills
 /// the eight-word cue table at `0x80832598` once, then calls `0x807583D0` and
-/// [`fn_80759790`].
+/// [`emit_effect_at_offset_scaled_by_state_80759790`].
 ///
 /// # Safety
 /// `this` must be a live actor with a valid model.
@@ -612,7 +612,7 @@ pub unsafe fn da2_d_player_initialize_state_jump_up(this: usize) {
         platform::write_u8(crate::platform::rel(0x8083_25B8), 1);
     }
     abi_call3!(crate::platform::rel(0x8075_83D0), this, crate::platform::rel(0x8083_2598u32), 0x8F);
-    fn_80759790(this);
+    emit_effect_at_offset_scaled_by_state_80759790(this);
 }
 
 /// Clamps the height to the recorded floor and posts `0x80832500`.
@@ -755,7 +755,7 @@ pub unsafe fn da2_d_player_execute_state_end_setup(this: usize) {
 /// # Confidence
 /// high - the store and the `bctr` tail call are literal; the export's missing
 /// argument list is a decompiler artefact of the tail call, not a missing `r4`.
-pub unsafe fn fn_80759770(this: usize, state: u32) {
+pub unsafe fn set_state_and_forward_to_model_80759770(this: usize, state: u32) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_238(state);
     let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod1(model, 0x30, state);
@@ -788,7 +788,7 @@ pub unsafe fn fn_80759770(this: usize, state: u32) {
 /// # Confidence
 /// high - the three-way state map, the scale table and the six call arguments
 /// are literal.
-pub unsafe fn fn_80759790(this: usize) {
+pub unsafe fn emit_effect_at_offset_scaled_by_state_80759790(this: usize) {
     let state = crate::game::layouts::Da2DPlayer::at(this as usize).unk_238() as i32;
     let index = if state == 3 {
         0
@@ -942,7 +942,7 @@ pub unsafe fn da2_d_player_fun_808_c6_ee0(this: usize, first: u32) {
 ///
 /// # Confidence
 /// high - the same two-guard body as `0x80606A10`.
-pub unsafe fn fn_80757d30(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_free_if_count_positive_80757d30(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -971,7 +971,7 @@ pub unsafe fn fn_80757d30(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to `0x80757D30`.
-pub unsafe fn fn_80757d70(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_free_if_count_positive_alt_80757d70(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -1000,7 +1000,7 @@ pub unsafe fn fn_80757d70(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same body as `0x80606A90`.
-pub unsafe fn fn_80757db0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_member_18_then_free_80757db0(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if count > 0 {
@@ -1195,7 +1195,7 @@ pub unsafe fn da2_d_player_execute_state_standby_wait(this: usize) {
 /// literal; the cue-binding role of `0x8019A490` is inferred from its three
 /// known callers, which fill the two eight-word tables. The exported `in_f31`
 /// and `CONCAT13` blocks are the `psq_st`/`ldexpf` GQR0 save noise, not inputs.
-pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
+pub unsafe fn bind_screen_cue_record_807583d0(this: usize, table: usize, id: u32) {
     let screen = ptr_at(ptr_at(0x8042_A480));
     let width = PlUnk8042a480::at(screen as usize).unk_4() as f32;
     let height = PlUnk8042a480::at(screen as usize).unk_6() as f32;
@@ -1387,10 +1387,10 @@ pub unsafe fn da2_d_player_execute_state_mu_ki_change(this: usize) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same deleting-destructor template as
-/// [`fn_806357e0`] and [`fn_80635840`]; the duplicate `bc 12,2` at
+/// [`destroy_member_then_free_when_flagged_806357e0`] and [`destroy_member_then_free_when_flagged_80635840`]; the duplicate `bc 12,2` at
 /// `0x80757E34` is a dead repeat of the `r3` null test and collapses to the
 /// single guard.
-pub unsafe fn fn_80757e10(this: usize, free: i32) -> usize {
+pub unsafe fn release_member_18_and_free_80757e10(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -1533,7 +1533,7 @@ pub unsafe fn da2_d_player_c_class_init() -> usize {
 /// # Confidence
 /// high - `lwz`/`cmpi`/`bclr 12,2`, the zero store and the `lwzu`/`bctr` are
 /// literal.
-pub unsafe fn fn_80759a20(this: usize) -> u32 {
+pub unsafe fn clear_latch_dispatch_slot18_80759a20(this: usize) -> u32 {
     if Da2DPlayer::at(this).unk_380() == 0 {
         return this as u32;
     }
@@ -1565,7 +1565,7 @@ pub unsafe fn fn_80759a20(this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80759c00(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80759c00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1593,7 +1593,7 @@ pub unsafe fn fn_80759c00(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80759c30(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80759c30(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
@@ -1602,7 +1602,7 @@ pub unsafe fn fn_80759c30(interface: usize, object: u32) -> u32 {
 /// Before the descriptors the function initialises a shared data block at
 /// `0x80813BC0` from REL constants `0x807CEA10..0x807CEA4C`, guarded by the
 /// byte at `0x808325B9`. Each descriptor uses vtable `0x80814260`, nine
-/// parameter words from a 0x24-byte block, callback [`fn_8075a5a0`], and a node
+/// parameter words from a 0x24-byte block, callback [`destroy_state_object_8075a5a0`], and a node
 /// at `descriptor-0x10`.
 ///
 /// # Original
@@ -1629,7 +1629,7 @@ pub unsafe fn fn_80759c30(interface: usize, object: u32) -> u32 {
 /// the paired-single `psq_st` save/restore of `f30`/`f31`; those are compiler
 /// save/restore only (`// observed:` 0x8075A578/0x8075A580 are inside the save
 /// area) and have no Rust-visible effect.
-pub unsafe fn fn_80759c60() {
+pub unsafe fn register_eleven_state_descs_80759c60() {
     if platform::read_u8(crate::platform::rel(0x8083_25B9)) == 0 {
         // observed: fifteen words, with 0x80813BDC deliberately skipped.
         platform::write_u32(crate::platform::rel(0x8081_3BC0), platform::read_u32(crate::platform::rel(0x807C_EA10)));
@@ -1768,7 +1768,7 @@ pub unsafe fn fn_80759c60() {
 ///
 /// # Confidence
 /// high - standard registered destructor shape.
-pub unsafe fn fn_8075a5a0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_8075a5a0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

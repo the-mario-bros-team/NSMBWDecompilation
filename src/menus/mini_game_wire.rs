@@ -109,7 +109,7 @@ pub unsafe fn mini_game_wire_construct(actor: usize) -> usize {
 /// # Confidence
 /// medium - the guard and the return are literal; Ghidra drops the argument of
 /// `0x802B9280`, whose identity is inferred from the sibling destructors.
-pub unsafe fn fn_806204d0(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_806204d0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         // inferred: 0x802B9280 is the allocator's operator delete; the dropped
         // argument is `this` (same call shape as destroy_mini_game_cannon_state_806202b0).
@@ -141,7 +141,7 @@ pub unsafe fn fn_806204d0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the store order and both calls are literal; the member destructor
 /// and delete helpers are identified only by their call shape.
-pub unsafe fn fn_80620510(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80620510(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C keeps a null check on `this + 0x18`, which can only
         // fail when the whole object is the null page; the call always runs.
@@ -1290,7 +1290,7 @@ pub unsafe fn update_mini_game_player_panes_80620a00(this: usize) {
     }
 }
 
-/// Byte-identical twin of [`fn_8061d870`] at a fourth registration site.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_8061d870`] at a fourth registration site.
 ///
 /// # Original
 /// - Ghidra: `FUN_80620570` at `0x80620570` (100 bytes)
@@ -1298,20 +1298,20 @@ pub unsafe fn update_mini_game_player_panes_80620a00(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80620570_FUN_80620570.c`
 ///
 /// # Arguments
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Returns
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Safety
-/// Same as [`fn_8061d870`].
+/// Same as [`destroy_member_then_free_when_flagged_8061d870`].
 ///
 /// # Confidence
 /// high - the export body matches `0x8061D870` statement for statement.
-pub unsafe fn fn_80620570(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80620570(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -1575,7 +1575,7 @@ pub unsafe fn destroy_mini_game_wire_state_80622ce0(state: usize, free: i32) -> 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80621fb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80621fb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1628,6 +1628,6 @@ pub unsafe fn fn_80621fb0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80621fe0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80621fe0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

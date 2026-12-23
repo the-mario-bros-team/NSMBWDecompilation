@@ -264,7 +264,7 @@ pub unsafe fn start_crumble_effects_80683b00(actor: usize) {
 ///
 /// # Confidence
 /// high - both slots and all four arguments are literal.
-pub unsafe fn stop_crumble_effects_80683b80(actor: usize) {
+pub unsafe fn update_crumble_effects_80683b80(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
     let stop0 = object_method(effect0, 0xB0);
     abi_call4!(stop0, effect0, actor + DBaseActor::OFFSET_POS, 0, 0);
@@ -297,7 +297,7 @@ pub unsafe fn stop_crumble_effects_80683b80(actor: usize) {
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_80683d40(this: usize) -> u32 {
+pub unsafe fn call_member_model_slot_14_80683d40(this: usize) -> u32 {
     vmethod0(this + DaFloorJrA::OFFSET_MODEL, 0x14);
     1
 }
@@ -323,7 +323,7 @@ pub unsafe fn fn_80683d40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call and the literal return value.
-pub unsafe fn fn_80683d70(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80683d70(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaFloorJrA::OFFSET_BG_COLLISION);
     1
 }
@@ -350,7 +350,7 @@ pub unsafe fn fn_80683d70(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn release_board_variant_80684150(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_and_free_object_80684150(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -409,7 +409,7 @@ pub unsafe fn release_board_variant_80684150(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80684270(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80684270(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -462,7 +462,7 @@ pub unsafe fn fn_80684270(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806842a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806842a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

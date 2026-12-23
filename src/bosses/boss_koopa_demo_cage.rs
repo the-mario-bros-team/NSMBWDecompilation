@@ -421,7 +421,7 @@ pub unsafe fn return_data_80377a04_80c29670() -> u32 {
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
 /// bytes before the `0x780`-byte actor constructor [`da_en_boss_koopa_demo_kameck_c_class_init`]; the second
-/// half [`fn_80c2a360`] is `0x30` bytes further on.
+/// half [`call_interface_slot_24_80c2a360`] is `0x30` bytes further on.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -443,7 +443,7 @@ pub unsafe fn return_data_80377a04_80c29670() -> u32 {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c2a330(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c2a330(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -452,7 +452,7 @@ pub unsafe fn fn_80c2a330(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
 /// bytes before the `0x780`-byte actor constructor [`da_en_boss_koopa_demo_kameck_c_class_init`]; the first
-/// half [`fn_80c2a330`] is `0x30` bytes earlier.
+/// half [`call_interface_slot_18_80c2a330`] is `0x30` bytes earlier.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -474,7 +474,7 @@ pub unsafe fn fn_80c2a330(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c2a360(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c2a360(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

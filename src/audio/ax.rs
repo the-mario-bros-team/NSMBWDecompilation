@@ -362,8 +362,8 @@
 //! |---|---|---|---|
 //! | `0x8019B880` | [`snd_scene_mgr_prepare_game_bgm`] | latch one cue id and update the derived cue words | medium |
 //! | `0x8019BBA0` | [`snd_scene_mgr_load_base_snd_group`] | stop/prime the sound object when the archive is idle | medium |
-//! | `0x8019BC50` | [`apply_cue_to_scene_mgr_8019bc50`] | apply a cue and refresh the running state | high |
-//! | `0x8019BD20` | [`clear_cue_bit_8019bd20`] | clear a cue and refresh the running state | high |
+//! | `0x8019BC50` | [`set_scene_state_bit_8019bc50`] | apply a cue and refresh the running state | high |
+//! | `0x8019BD20` | [`clear_scene_state_bit_8019bd20`] | clear a cue and refresh the running state | high |
 //! | `0x8019BDA0` | [`hash_7_d720679_7_f2_e0_b18`] | set/clear one bit of the `+0x1C` cue mask | high |
 //! | `0x8019BE70` | [`snd_scene_mgr_start_game_state_bit_bgm`] | push the derived cue words to the sequence handle | high |
 //! | `0x8019C150` | [`hash_c9_cb829_b_c5_a8_ee58`] | pause/resume/stop dispatcher | high |
@@ -8247,7 +8247,7 @@ pub unsafe fn snd_scene_mgr_load_base_snd_group(sound: u32) {
 ///
 /// # Confidence
 /// high - the guard, cue ids and call order are explicit.
-pub unsafe fn apply_cue_to_scene_mgr_8019bc50(sound: u32, cue: u32) {
+pub unsafe fn set_scene_state_bit_8019bc50(sound: u32, cue: u32) {
     let p = sound as usize;
     if SndSceneMgr::at(p).unk_14() != 0x11 || cue >= 0x8002 {
         return;
@@ -8273,7 +8273,7 @@ pub unsafe fn apply_cue_to_scene_mgr_8019bc50(sound: u32, cue: u32) {
     }
 }
 
-/// Clears a cue from the manager under the same guard as [`apply_cue_to_scene_mgr_8019bc50`].
+/// Clears a cue from the manager under the same guard as [`set_scene_state_bit_8019bc50`].
 ///
 /// The state/sequence guard is identical; on success the cue bit is cleared
 /// through [`hash_7_d720679_7_f2_e0_b18`] and the derived cue words are pushed by
@@ -8298,7 +8298,7 @@ pub unsafe fn apply_cue_to_scene_mgr_8019bc50(sound: u32, cue: u32) {
 ///
 /// # Confidence
 /// high - guard and call order are explicit.
-pub unsafe fn clear_cue_bit_8019bd20(sound: u32, cue: u32) {
+pub unsafe fn clear_scene_state_bit_8019bd20(sound: u32, cue: u32) {
     let p = sound as usize;
     if SndSceneMgr::at(p).unk_14() != 0x11 || cue >= 0x8002 {
         return;
@@ -8433,7 +8433,7 @@ pub unsafe fn snd_scene_mgr_start_game_state_bit_bgm(sound: u32) {
 /// Only runs in state `0x11`. The action word selects one of three paths:
 ///
 /// * `1` - set sound-system parameter `0x32` (`0x80195F10`) and clear cue `1`
-///   through [`clear_cue_bit_8019bd20`].
+///   through [`clear_scene_state_bit_8019bd20`].
 /// * `2` - play cue `0x783` (`0x801954A0`).
 /// * `3` - play cue `0x78A` (`0x801954A0`).
 ///
@@ -8468,7 +8468,7 @@ pub unsafe fn hash_c9_cb829_b_c5_a8_ee58(sound: u32, action: i32) {
     match action {
         1 => {
             platform::call2(FN_80195F10, system, 1);
-            platform::in_frame(0x8019_BD20, || clear_cue_bit_8019bd20(sound, 1));
+            platform::in_frame(0x8019_BD20, || clear_scene_state_bit_8019bd20(sound, 1));
         }
         2 => {
             platform::call2(FN_801954A0, system, 0x783);
@@ -23863,7 +23863,7 @@ pub unsafe fn track(param_1: u32, param_2: u32) {
 /// run the two [`snd_calc_solve_liner_function`] curves (with the `r2 - 0x525C`/`-0x5258` and
 /// `-0x5250` endpoints), clamp each output, and push the two clamped values
 /// through [`snd_audio_mgr_set_stream_pitch`] and [`snd_bgm_mgr_set_base_bgm_volume`] with mode `10`. Frame `0x78`
-/// calls [`clear_cue_bit_8019bd20`] with `1`; frame `0x87` restarts cue `0x74B` through
+/// calls [`clear_scene_state_bit_8019bd20`] with `1`; frame `0x87` restarts cue `0x74B` through
 /// `0x801954A0`.
 ///
 /// # Original
@@ -23926,7 +23926,7 @@ pub unsafe fn snd_scene_mgr_move_miss_fin(param_1: u32) {
             platform::in_frame(0x8019_E9A0, || snd_bgm_mgr_set_base_bgm_volume(out_second as f32, read_u32(SDA_SOUND_SEQ_HANDLE), 10));
         }
     } else if frame == 0x78 {
-        platform::in_frame(0x8019_BD20, || clear_cue_bit_8019bd20(param_1, 1));
+        platform::in_frame(0x8019_BD20, || clear_scene_state_bit_8019bd20(param_1, 1));
     } else if frame == 0x87 {
         platform::in_frame(0x8019_54A0, || snd_audio_mgr_start_fanfare(read_u32(SDA_SOUND_SYSTEM), 0x74B));
     }
@@ -27765,7 +27765,7 @@ pub unsafe fn forward_8006a090(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the scan, both calls and all three zero/success returns are literal.
-pub unsafe fn fn_8006a9b0(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_to_c287_alloc_and_publish_8006a9b0(this: u32, id: u32, value: u32) -> u32 {
     let link = c287_first_free_link(this as usize);
     c287_alloc_and_publish(this, link, id, value, FN_8027B160)
 }
@@ -27773,7 +27773,7 @@ pub unsafe fn fn_8006a9b0(this: u32, id: u32, value: u32) -> u32 {
 /// Publishes a cue row into a free link and arms its timer
 /// (base array `0x8030F0F8`, slot 7).
 ///
-/// The first half is [`fn_8006a9b0`]. After the publish, an owner whose
+/// The first half is [`forward_to_c287_alloc_and_publish_8006a9b0`]. After the publish, an owner whose
 /// `0x80275770` status is `1` gets the temporary sequence record with
 /// `control` applied through `0x80272A10`.
 ///
@@ -27802,14 +27802,14 @@ pub unsafe fn fn_8006a9b0(this: u32, id: u32, value: u32) -> u32 {
 /// May fill one link, publish one row and apply one sequence control pair.
 ///
 /// # Safety
-/// Same as [`fn_8006a9b0`], plus the sound-manager SDA word and the four
+/// Same as [`forward_to_c287_alloc_and_publish_8006a9b0`], plus the sound-manager SDA word and the four
 /// sequence helpers must be live.
 ///
 /// # Confidence
 /// high - the call order, the `== 1` status test and the stack record are
 /// literal; `0x80272C40`/`0x80272A10`/`0x80272D40` already document the same
 /// record-and-release role in [`snd_objct_ply_hold_sound`].
-pub unsafe fn publish_link_and_arm_timer_8006aa90(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+pub unsafe fn publish_link_and_apply_seq_value_8006aa90(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_first_free_link(this as usize);
     let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B160);
     if link != 0 {
@@ -27822,7 +27822,7 @@ pub unsafe fn publish_link_and_arm_timer_8006aa90(this: u32, id: u32, control: u
 ///
 /// The link is found by comparing `id` with each non-null holder's record
 /// `+0x9C`, then refilled through `0x8027B1C0` and published through
-/// [`nm_snd_object_base_send_remote`]. Unlike [`fn_8006a9b0`] this never claims a free link: a
+/// [`nm_snd_object_base_send_remote`]. Unlike [`forward_to_c287_alloc_and_publish_8006a9b0`] this never claims a free link: a
 /// record that has no matching holder returns `0`.
 ///
 /// # Original (untabled)
@@ -27851,7 +27851,7 @@ pub unsafe fn publish_link_and_arm_timer_8006aa90(this: u32, id: u32, control: u
 ///
 /// # Confidence
 /// high - the id comparison, lookup and publish calls are literal.
-pub unsafe fn fn_8006abb0(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_to_c287_alloc_and_publish_8006abb0(this: u32, id: u32, value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
     c287_alloc_and_publish(this, link, id, value, FN_8027B1C0)
 }
@@ -27859,8 +27859,8 @@ pub unsafe fn fn_8006abb0(this: u32, id: u32, value: u32) -> u32 {
 /// Reuses the id-matched link and arms its timer
 /// (base array `0x8030F0F8`, slot 9).
 ///
-/// The first half is [`fn_8006abb0`]; the tail is the timer block of
-/// [`publish_link_and_arm_timer_8006aa90`] with `control` applied through `0x80272A10`.
+/// The first half is [`forward_to_c287_alloc_and_publish_8006abb0`]; the tail is the timer block of
+/// [`publish_link_and_apply_seq_value_8006aa90`] with `control` applied through `0x80272A10`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006ACF0`.
@@ -27884,13 +27884,13 @@ pub unsafe fn fn_8006abb0(this: u32, id: u32, value: u32) -> u32 {
 /// May refill one link, publish one row and apply one sequence control pair.
 ///
 /// # Safety
-/// Same as [`fn_8006abb0`], plus the sound-manager SDA word and the sequence
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], plus the sound-manager SDA word and the sequence
 /// helpers must be live.
 ///
 /// # Confidence
-/// high - identical call sequence to [`publish_link_and_arm_timer_8006aa90`] with the id-matched
-/// lookup of [`fn_8006abb0`].
-pub unsafe fn publish_reused_link_and_arm_timer_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+/// high - identical call sequence to [`publish_link_and_apply_seq_value_8006aa90`] with the id-matched
+/// lookup of [`forward_to_c287_alloc_and_publish_8006abb0`].
+pub unsafe fn publish_reused_link_and_apply_seq_value_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
     let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B1C0);
     if link != 0 {
@@ -27906,27 +27906,27 @@ pub unsafe fn publish_reused_link_and_arm_timer_8006acf0(this: u32, id: u32, con
 /// - Extent: `0x8006AE70..0x8006AF4C` (220 bytes, 55 words), ending at the
 ///   `blr` at `0x8006AF48`; one zero word follows.
 /// - Table: slot 6, word `0x8030F1A8`.
-/// - Relation: word-for-word identical to [`fn_8006a9b0`] (normalised branch
+/// - Relation: word-for-word identical to [`forward_to_c287_alloc_and_publish_8006a9b0`] (normalised branch
 ///   displacements compare equal over all 54 words, `c_cmp.mjs` 0 / 56 with
 ///   padding). Only the method word that names it differs.
 ///
 /// # Arguments
-/// - `this`, `id`, `value`: same as [`fn_8006a9b0`].
+/// - `this`, `id`, `value`: same as [`forward_to_c287_alloc_and_publish_8006a9b0`].
 ///
 /// # Returns
-/// Same as [`fn_8006a9b0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006a9b0`].
 ///
 /// # Side effects
-/// Same as [`fn_8006a9b0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006a9b0`].
 ///
 /// # Safety
-/// Same as [`fn_8006a9b0`], for a class-B record.
+/// Same as [`forward_to_c287_alloc_and_publish_8006a9b0`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
 pub unsafe fn forward_8006ae70(this: u32, id: u32, value: u32) -> u32 {
-    // canonical: fn_8006a9b0 owns this address's byte-identical body.
-    fn_8006a9b0(this, id, value)
+    // canonical: forward_to_c287_alloc_and_publish_8006a9b0 owns this address's byte-identical body.
+    forward_to_c287_alloc_and_publish_8006a9b0(this, id, value)
 }
 
 /// Publishes a cue row into a free link and arms its timer
@@ -27937,25 +27937,25 @@ pub unsafe fn forward_8006ae70(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8006AF50..0x8006B068` (280 bytes, 70 words), ending at the
 ///   `blr` at `0x8006B064`; two zero words follow.
 /// - Table: slot 7, word `0x8030F1AC`.
-/// - Relation: word-for-word identical to [`publish_link_and_arm_timer_8006aa90`].
+/// - Relation: word-for-word identical to [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`publish_link_and_arm_timer_8006aa90`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Returns
-/// Same as [`publish_link_and_arm_timer_8006aa90`].
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Side effects
-/// Same as [`publish_link_and_arm_timer_8006aa90`].
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Safety
-/// Same as [`publish_link_and_arm_timer_8006aa90`], for a class-B record.
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
 pub unsafe fn forward_8006af50(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: publish_link_and_arm_timer_8006aa90 owns this address's byte-identical body.
-    publish_link_and_arm_timer_8006aa90(this, id, control, override_value)
+    // canonical: publish_link_and_apply_seq_value_8006aa90 owns this address's byte-identical body.
+    publish_link_and_apply_seq_value_8006aa90(this, id, control, override_value)
 }
 
 /// Reuses the link whose record carries `id` (base array `0x8030F190`, slot 8).
@@ -27965,25 +27965,25 @@ pub unsafe fn forward_8006af50(this: u32, id: u32, control: u32, override_value:
 /// - Extent: `0x8006B070..0x8006B1AC` (316 bytes, 79 words), ending at the
 ///   `blr` at `0x8006B1A8`; one zero word follows.
 /// - Table: slot 8, word `0x8030F1B0`.
-/// - Relation: word-for-word identical to [`fn_8006abb0`].
+/// - Relation: word-for-word identical to [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Arguments
-/// - `this`, `id`, `value`: same as [`fn_8006abb0`].
+/// - `this`, `id`, `value`: same as [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Returns
-/// Same as [`fn_8006abb0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Side effects
-/// Same as [`fn_8006abb0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Safety
-/// Same as [`fn_8006abb0`], for a class-B record.
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
 pub unsafe fn forward_8006b070(this: u32, id: u32, value: u32) -> u32 {
-    // canonical: fn_8006abb0 owns this address's byte-identical body.
-    fn_8006abb0(this, id, value)
+    // canonical: forward_to_c287_alloc_and_publish_8006abb0 owns this address's byte-identical body.
+    forward_to_c287_alloc_and_publish_8006abb0(this, id, value)
 }
 
 /// Reuses the id-matched link and arms its timer
@@ -27994,32 +27994,32 @@ pub unsafe fn forward_8006b070(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8006B1B0..0x8006B328` (376 bytes, 94 words), ending at the
 ///   `blr` at `0x8006B324`; two zero words follow.
 /// - Table: slot 9, word `0x8030F1B4`.
-/// - Relation: word-for-word identical to [`publish_reused_link_and_arm_timer_8006acf0`].
+/// - Relation: word-for-word identical to [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`publish_reused_link_and_arm_timer_8006acf0`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Returns
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Side effects
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Safety
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`], for a class-B record.
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
 pub unsafe fn forward_8006b1b0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: publish_reused_link_and_arm_timer_8006acf0 owns this address's byte-identical body.
-    publish_reused_link_and_arm_timer_8006acf0(this, id, control, override_value)
+    // canonical: publish_reused_link_and_apply_seq_value_8006acf0 owns this address's byte-identical body.
+    publish_reused_link_and_apply_seq_value_8006acf0(this, id, control, override_value)
 }
 
 /// Gated publish into a free link (final array `0x8030F060`, slot 6).
 ///
 /// Rejects the request when [`non_pos_snd_objct_amb_disable_start`] is non-zero (sound mode inside
 /// `8..=17`) or when [`snd_scene_mgr_disable_start`] reports a non-zero status for the cue,
-/// then runs the class-A base publisher [`fn_8006a9b0`].
+/// then runs the class-A base publisher [`forward_to_c287_alloc_and_publish_8006a9b0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x801998E0`.
@@ -28028,7 +28028,7 @@ pub unsafe fn forward_8006b1b0(this: u32, id: u32, control: u32, override_value:
 /// - Table: slot 6, word `0x8030F078`.
 /// - Observed: `bl 0x80199E60`; return `0` when non-zero; `r3 = r13 - 0x51D8`
 ///   (`SDA_SOUND_OBJECT`); `bl 0x8019DC90(object, r4)`; return `0` when
-///   non-zero; otherwise the exact [`fn_8006a9b0`] tail (free-link scan,
+///   non-zero; otherwise the exact [`forward_to_c287_alloc_and_publish_8006a9b0`] tail (free-link scan,
 ///   `0x8027B160`, `nm_snd_object_base_send_remote`, return the link).
 ///
 /// # Arguments
@@ -28055,21 +28055,21 @@ pub unsafe fn gated_publish_link_801998e0(this: u32, id: u32, value: u32) -> u32
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    fn_8006a9b0(this, id, value)
+    forward_to_c287_alloc_and_publish_8006a9b0(this, id, value)
 }
 
 /// Gated publish into a free link plus timer (final array `0x8030F060`,
 /// slot 7).
 ///
 /// Same two gates as [`gated_publish_link_801998e0`], then the base publisher with timer
-/// [`publish_link_and_arm_timer_8006aa90`].
+/// [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x801999F0`.
 /// - Extent: `0x801999F0..0x80199B38` (328 bytes, 82 words), ending at the
 ///   `blr` at `0x80199B34`; two zero words follow.
 /// - Table: slot 7, word `0x8030F07C`.
-/// - Observed: gate pair to `0x80199A44`, then the [`publish_link_and_arm_timer_8006aa90`] tail with
+/// - Observed: gate pair to `0x80199A44`, then the [`publish_link_and_apply_seq_value_8006aa90`] tail with
 ///   `r27 = this`, `r28 = id`, `r29 = control`, `r30 = override` (the same
 ///   register roles the base body uses).
 ///
@@ -28086,7 +28086,7 @@ pub unsafe fn gated_publish_link_801998e0(this: u32, id: u32, value: u32) -> u32
 /// Two status probes; on success one link fill, one publish and one timer arm.
 ///
 /// # Safety
-/// Same as [`publish_link_and_arm_timer_8006aa90`], plus the two gate globals must be live.
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`], plus the two gate globals must be live.
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
@@ -28097,20 +28097,20 @@ pub unsafe fn gated_publish_link_and_arm_timer_801999f0(this: u32, id: u32, cont
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    publish_link_and_arm_timer_8006aa90(this, id, control, override_value)
+    publish_link_and_apply_seq_value_8006aa90(this, id, control, override_value)
 }
 
 /// Gated reuse of an id-matched link (final array `0x8030F060`, slot 8).
 ///
 /// Same two gates as [`gated_publish_link_801998e0`], then the class-A id-matched publisher
-/// [`fn_8006abb0`].
+/// [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80199B40`.
 /// - Extent: `0x80199B40..0x80199CAC` (364 bytes, 91 words), ending at the
 ///   `blr` at `0x80199CA8`; one zero word follows.
 /// - Table: slot 8, word `0x8030F080`.
-/// - Observed: gate pair to `0x80199B98`, then the [`fn_8006abb0`] tail (the
+/// - Observed: gate pair to `0x80199B98`, then the [`forward_to_c287_alloc_and_publish_8006abb0`] tail (the
 ///   `record->+0x9C` comparison, `0x8027B1C0`, `nm_snd_object_base_send_remote`).
 ///
 /// # Arguments
@@ -28125,7 +28125,7 @@ pub unsafe fn gated_publish_link_and_arm_timer_801999f0(this: u32, id: u32, cont
 /// Two status probes; on success one link refill and one publish.
 ///
 /// # Safety
-/// Same as [`fn_8006abb0`], plus the two gate globals must be live.
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], plus the two gate globals must be live.
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
@@ -28136,14 +28136,14 @@ pub unsafe fn gated_reuse_link_80199b40(this: u32, id: u32, value: u32) -> u32 {
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    fn_8006abb0(this, id, value)
+    forward_to_c287_alloc_and_publish_8006abb0(this, id, value)
 }
 
 /// Gated reuse of an id-matched link plus timer (final array `0x8030F060`,
 /// slot 9).
 ///
 /// Same two gates, then the class-A id-matched publisher with timer
-/// [`publish_reused_link_and_arm_timer_8006acf0`].
+/// [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80199CB0`.
@@ -28151,7 +28151,7 @@ pub unsafe fn gated_reuse_link_80199b40(this: u32, id: u32, value: u32) -> u32 {
 ///   `blr` at `0x80199E54`; two zero words follow at `0x80199E58`, then the
 ///   gate body [`non_pos_snd_objct_amb_disable_start`] starts at `0x80199E60`.
 /// - Table: slot 9, word `0x8030F084`.
-/// - Observed: gate pair to `0x80199D04`, then the [`publish_reused_link_and_arm_timer_8006acf0`] tail with
+/// - Observed: gate pair to `0x80199D04`, then the [`publish_reused_link_and_apply_seq_value_8006acf0`] tail with
 ///   `r28 = this`, `r29 = id`, `r30 = control`, `r31 = override`.
 ///
 /// # Arguments
@@ -28168,7 +28168,7 @@ pub unsafe fn gated_reuse_link_80199b40(this: u32, id: u32, value: u32) -> u32 {
 /// arm.
 ///
 /// # Safety
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`], plus the two gate globals must be live.
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`], plus the two gate globals must be live.
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
@@ -28179,7 +28179,7 @@ pub unsafe fn gated_reuse_link_and_arm_timer_80199cb0(this: u32, id: u32, contro
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    publish_reused_link_and_arm_timer_8006acf0(this, id, control, override_value)
+    publish_reused_link_and_apply_seq_value_8006acf0(this, id, control, override_value)
 }
 
 /// Publishes a cue row into a free link (final array `0x8030F090`, slot 6).
@@ -28189,29 +28189,29 @@ pub unsafe fn gated_reuse_link_and_arm_timer_80199cb0(this: u32, id: u32, contro
 /// - Extent: `0x8019AC40..0x8019AD1C` (220 bytes, 55 words), ending at the
 ///   `blr` at `0x8019AD18`; one zero word follows.
 /// - Table: slot 6, word `0x8030F0A8`.
-/// - Relation: semantically identical to [`fn_8006a9b0`]; the two bodies are
+/// - Relation: semantically identical to [`forward_to_c287_alloc_and_publish_8006a9b0`]; the two bodies are
 ///   identical apart from the `slot == 0` return arm, where this twin loads
 ///   `r3 = 0` instead of `r31 = 0` (`c_cmp.mjs`: 9 / 56 different words, all in
 ///   that arm and the epilogue register order).
 ///
 /// # Arguments
-/// - `this`, `id`, `value`: same as [`fn_8006a9b0`].
+/// - `this`, `id`, `value`: same as [`forward_to_c287_alloc_and_publish_8006a9b0`].
 ///
 /// # Returns
 /// The allocated link address, or `0` when no link is free or the row lookup
 /// failed.
 ///
 /// # Side effects
-/// Same as [`fn_8006a9b0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006a9b0`].
 ///
 /// # Safety
-/// Same as [`fn_8006a9b0`], for a class-B record.
+/// Same as [`forward_to_c287_alloc_and_publish_8006a9b0`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
 pub unsafe fn forward_8019ac40(this: u32, id: u32, value: u32) -> u32 {
-    // canonical: fn_8006a9b0 owns this address's shared body (dead-arm register allocation differs).
-    fn_8006a9b0(this, id, value)
+    // canonical: forward_to_c287_alloc_and_publish_8006a9b0 owns this address's shared body (dead-arm register allocation differs).
+    forward_to_c287_alloc_and_publish_8006a9b0(this, id, value)
 }
 
 /// Publishes a cue row into a free link and arms its timer
@@ -28222,26 +28222,26 @@ pub unsafe fn forward_8019ac40(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8019AD20..0x8019AE38` (280 bytes, 70 words), ending at the
 ///   `blr` at `0x8019AE34`; two zero words follow.
 /// - Table: slot 7, word `0x8030F0AC`.
-/// - Relation: semantically identical to [`publish_link_and_arm_timer_8006aa90`] (same calls, links,
+/// - Relation: semantically identical to [`publish_link_and_apply_seq_value_8006aa90`] (same calls, links,
 ///   `+0x9C` and timer block; only the dead return arm's register differs).
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`publish_link_and_arm_timer_8006aa90`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Returns
-/// Same as [`publish_link_and_arm_timer_8006aa90`].
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Side effects
-/// Same as [`publish_link_and_arm_timer_8006aa90`].
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`].
 ///
 /// # Safety
-/// Same as [`publish_link_and_arm_timer_8006aa90`], for a class-B record.
+/// Same as [`publish_link_and_apply_seq_value_8006aa90`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
 pub unsafe fn forward_8019ad20(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: publish_link_and_arm_timer_8006aa90 owns this address's shared body (dead-arm register allocation differs).
-    publish_link_and_arm_timer_8006aa90(this, id, control, override_value)
+    // canonical: publish_link_and_apply_seq_value_8006aa90 owns this address's shared body (dead-arm register allocation differs).
+    publish_link_and_apply_seq_value_8006aa90(this, id, control, override_value)
 }
 
 /// Reuses the link whose record carries `id` (final array `0x8030F090`,
@@ -28252,27 +28252,27 @@ pub unsafe fn forward_8019ad20(this: u32, id: u32, control: u32, override_value:
 /// - Extent: `0x8019AE40..0x8019AF7C` (316 bytes, 79 words), ending at the
 ///   `blr` at `0x8019AF78`; one zero word follows.
 /// - Table: slot 8, word `0x8030F0B0`.
-/// - Relation: semantically identical to [`fn_8006abb0`] (same id-matched
+/// - Relation: semantically identical to [`forward_to_c287_alloc_and_publish_8006abb0`] (same id-matched
 ///   scan, `0x8027B1C0` and publish; only the dead return arm's register
 ///   differs).
 ///
 /// # Arguments
-/// - `this`, `id`, `value`: same as [`fn_8006abb0`].
+/// - `this`, `id`, `value`: same as [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Returns
-/// Same as [`fn_8006abb0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Side effects
-/// Same as [`fn_8006abb0`].
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
 ///
 /// # Safety
-/// Same as [`fn_8006abb0`], for a class-B record.
+/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
-pub unsafe fn forward_8019ae40(this: u32, id: u32, value: u32) -> u32 {
-    // canonical: fn_8006abb0 owns this address's shared body (dead-arm register allocation differs).
-    fn_8006abb0(this, id, value)
+pub unsafe fn forward_publish_link_by_id_8019ae40(this: u32, id: u32, value: u32) -> u32 {
+    // canonical: forward_to_c287_alloc_and_publish_8006abb0 owns this address's shared body (dead-arm register allocation differs).
+    forward_to_c287_alloc_and_publish_8006abb0(this, id, value)
 }
 
 /// Reuses the id-matched link and arms its timer
@@ -28283,27 +28283,27 @@ pub unsafe fn forward_8019ae40(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8019AF80..0x8019B0F8` (376 bytes, 94 words), ending at the
 ///   `blr` at `0x8019B0F4`; two zero words follow.
 /// - Table: slot 9, word `0x8030F0B4`.
-/// - Relation: semantically identical to [`publish_reused_link_and_arm_timer_8006acf0`] (same id-matched
+/// - Relation: semantically identical to [`publish_reused_link_and_apply_seq_value_8006acf0`] (same id-matched
 ///   scan, `0x8027B1C0`, publish and timer block; only the dead return arm's
 ///   register differs).
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`publish_reused_link_and_arm_timer_8006acf0`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Returns
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Side effects
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`].
 ///
 /// # Safety
-/// Same as [`publish_reused_link_and_arm_timer_8006acf0`], for a class-B record.
+/// Same as [`publish_reused_link_and_apply_seq_value_8006acf0`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
 pub unsafe fn forward_8019af80(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: publish_reused_link_and_arm_timer_8006acf0 owns this address's shared body (dead-arm register allocation differs).
-    publish_reused_link_and_arm_timer_8006acf0(this, id, control, override_value)
+    // canonical: publish_reused_link_and_apply_seq_value_8006acf0 owns this address's shared body (dead-arm register allocation differs).
+    publish_reused_link_and_apply_seq_value_8006acf0(this, id, control, override_value)
 }
 
 /// `0x802BA330` - shared mount-stream base destructor, called with `(object, 0)`.
@@ -28356,7 +28356,7 @@ const FN_802BA330_BASE_DTOR: usize = 0x802B_A330;
 /// # Confidence
 /// high - the null guard, the vtable store, the registration compare, the base
 /// destructor and the free guard are literal.
-pub unsafe fn delete_base_sound_object_8019b100(this: u32, release: i32) -> u32 {
+pub unsafe fn delete_speaker_mgr_8019b100(this: u32, release: i32) -> u32 {
     if this != 0 {
         let p = this as usize;
         write_u32(p, VTABLE_SOUND_BASE);
@@ -28380,12 +28380,12 @@ pub unsafe fn delete_base_sound_object_8019b100(this: u32, release: i32) -> u32 
 /// - Reach: no `b`/`bl` word. The one data word is `0x8032E284`, slot `+0x08`
 ///   of the class vtable `0x8032E27C` (a deleting-destructor slot, not a
 ///   three-word pointer run).
-/// - Observed: the same 30-word skeleton as [`delete_base_sound_object_8019b100`] with
+/// - Observed: the same 30-word skeleton as [`delete_speaker_mgr_8019b100`] with
 ///   `lis r4,0x8033` + `addi r4,r4,-7556` (-> `0x8032E27C`),
 ///   `lwz r0,-0x51D4(r13)` (the [`SDA_SOUND_OBJECT_ALIAS`] companion),
 ///   `bl 0x8019B490` for the unlink and the same `0x802BA330`/`0x802B9280`
 ///   pair.
-/// - Polarity: identical to [`delete_base_sound_object_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
+/// - Polarity: identical to [`delete_speaker_mgr_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
 ///   `bf cr0.gt` in that order.
 /// - Decoder note: `-7556` is `0xE27C`, so the resolved vtable is `0x8032E27C`,
 ///   not `0x8033E27C`.
@@ -28398,15 +28398,15 @@ pub unsafe fn delete_base_sound_object_8019b100(this: u32, release: i32) -> u32 
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`delete_base_sound_object_8019b100`], over the object-class alias pair.
+/// Same as [`delete_speaker_mgr_8019b100`], over the object-class alias pair.
 ///
 /// # Safety
-/// Same as [`delete_base_sound_object_8019b100`].
+/// Same as [`delete_speaker_mgr_8019b100`].
 ///
 /// # Confidence
-/// high - byte-for-byte the sibling of [`delete_base_sound_object_8019b100`] apart from the three
+/// high - byte-for-byte the sibling of [`delete_speaker_mgr_8019b100`] apart from the three
 /// encoded addresses and the unlink callee.
-pub unsafe fn delete_sound_object_8019b3c0(this: u32, release: i32) -> u32 {
+pub unsafe fn delete_scene_mgr_8019b3c0(this: u32, release: i32) -> u32 {
     if this != 0 {
         let p = this as usize;
         write_u32(p, VTABLE_SOUND_OBJECT);
@@ -28430,12 +28430,12 @@ pub unsafe fn delete_sound_object_8019b3c0(this: u32, release: i32) -> u32 {
 /// - Reach: no `b`/`bl` word. The one data word is `0x8032E290`, slot `+0x08`
 ///   of the class vtable `0x8032E288` (a deleting-destructor slot, not a
 ///   three-word pointer run).
-/// - Observed: the same 30-word skeleton as [`delete_base_sound_object_8019b100`] with
+/// - Observed: the same 30-word skeleton as [`delete_speaker_mgr_8019b100`] with
 ///   `lis r4,0x8033` + `addi r4,r4,-7544` (-> `0x8032E288`),
 ///   `lwz r0,-0x51CC(r13)` (the [`SDA_SOUND_SEQ_HANDLE_ALIAS`] companion),
 ///   `bl 0x8019DE20` for the unlink and the same `0x802BA330`/`0x802B9280`
 ///   pair.
-/// - Polarity: identical to [`delete_base_sound_object_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
+/// - Polarity: identical to [`delete_speaker_mgr_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
 ///   `bf cr0.gt` in that order.
 /// - Decoder note: `-7544` is `0xE288`, so the resolved vtable is `0x8032E288`.
 ///
@@ -28447,14 +28447,14 @@ pub unsafe fn delete_sound_object_8019b3c0(this: u32, release: i32) -> u32 {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`delete_base_sound_object_8019b100`], over the sequence-handle alias pair.
+/// Same as [`delete_speaker_mgr_8019b100`], over the sequence-handle alias pair.
 ///
 /// # Safety
 /// A non-null `this` must be a live 0x6C-byte sequence handle.
 ///
 /// # Confidence
 /// high - the third member of the same deleting-destructor family.
-pub unsafe fn delete_sequence_handle_8019dd50(this: u32, release: i32) -> u32 {
+pub unsafe fn delete_bgm_mgr_8019dd50(this: u32, release: i32) -> u32 {
     if this != 0 {
         let p = this as usize;
         write_u32(p, VTABLE_SEQUENCE);

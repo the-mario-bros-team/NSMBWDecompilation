@@ -144,7 +144,7 @@ pub unsafe fn load_peach_model_80722b00(actor: usize) {
 /// # Confidence
 /// medium - the copy and the flag are literal, but `0x80162D50` and
 /// `0x806BFDF0` are unprototyped and their roles are `// unknown:`.
-pub unsafe fn copy_player_transform_80722de0(actor: usize) {
+pub unsafe fn copy_matrix_from_actor_1b_80722de0(actor: usize) {
     let player = abi_call2!(0x8016_2D50, 0x1B, 0) as usize;
     if player == 0 {
         DaPeachForCastleDemo::at(actor).set_unk_5c8(0);
@@ -187,7 +187,7 @@ pub unsafe fn copy_player_transform_80722de0(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the table and the truncation are literal.
-pub unsafe fn scale_speed_by_facing_80722ea0(actor: usize) -> i32 {
+pub unsafe fn scale_value_by_facing_80722ea0(actor: usize) -> i32 {
     let method = actor_method(actor, 0x2BC);
     let function = crate::platform::guest_fn!(method, fn(u32) -> i16);
     let speed = function(actor as u32) as i32;
@@ -521,7 +521,7 @@ pub unsafe fn find_chain_node_80723a30(mut object: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80723bd0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80723bd0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -574,6 +574,6 @@ pub unsafe fn fn_80723bd0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80723c00(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80723c00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

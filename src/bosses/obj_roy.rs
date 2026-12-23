@@ -261,7 +261,7 @@ pub unsafe fn destroy_registered_object_80719b80(object: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80719ca0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80719ca0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -314,7 +314,7 @@ pub unsafe fn fn_80719ca0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80719cd0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80719cd0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -431,7 +431,7 @@ pub unsafe fn load_roy_model_80718e80(actor: usize) {
 ///
 /// # Confidence
 /// high - one call, `li r3,1` and the frame restore are literal.
-pub unsafe fn fn_807193e0(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_807193e0(this: usize) -> u32 {
     abi_call1!(0x8007_F950, this + DaObjRoy::OFFSET_BG_COLLISION);
     1
 }

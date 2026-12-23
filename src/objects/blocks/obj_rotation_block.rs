@@ -16,7 +16,7 @@ use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInne
 
 /// Retargets the actor and re-enters the follow state.
 ///
-/// [`find_wanted_player_80ad8790`] is called to find a player; when it returns non-zero the
+/// [`find_matching_actor_80ad8790`] is called to find a player; when it returns non-zero the
 /// target link is written by [`compute_target_offset_80ad8820`] and the class state switches
 /// through virtual slot `+0xD4` to the name word `0x80B767C8`.
 ///
@@ -41,7 +41,7 @@ use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInne
 pub unsafe fn execute_state_search_id_80ad8a60(this: usize) {
     // inferred: Ghidra prints no argument for the search, but the actor is
     // still live in r3.
-    let target = crate::platform::in_frame(crate::platform::rel(0x80AD_8790u32), || find_wanted_player_80ad8790(this));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80AD_8790u32), || find_matching_actor_80ad8790(this));
     if target != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80AD_8820u32), || compute_target_offset_80ad8820(this, target));
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -76,7 +76,7 @@ pub unsafe fn execute_state_search_id_80ad8a60(this: usize) {
 ///
 /// # Confidence
 /// high - identical statement sequence to [`s_f_state_virtual_id_da_en_op_destruct`].
-pub unsafe fn delete_rotation_block_80ad8e90(this: usize, flags: i32) -> usize {
+pub unsafe fn destroy_state_id_80ad8e90(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(EN80_FN_8015F800, this as u32, 0);
         if flags > 0 {
@@ -106,7 +106,7 @@ pub unsafe fn delete_rotation_block_80ad8e90(this: usize, flags: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the hidden `r12` this-adjust is not
 /// modelled.
-pub unsafe fn fn_80ad8fb0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80ad8fb0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -129,8 +129,8 @@ pub unsafe fn fn_80ad8fb0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80ad8fb0`].
-pub unsafe fn fn_80ad8fe0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80ad8fb0`].
+pub unsafe fn call_interface_slot_24_80ad8fe0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -289,7 +289,7 @@ pub unsafe fn place_rotation_model_80ad8720(this: usize) {
 /// medium - the export declares the argument but the only call site prints no
 /// argument; the actor is still live in `r3` there, as with the identical coin
 /// helper `0x80A42810`.
-pub unsafe fn find_wanted_player_80ad8790(this: usize) -> usize {
+pub unsafe fn find_matching_actor_80ad8790(this: usize) -> usize {
     let mut current = 0u32;
     loop {
         current = call2(EN80_FN_80162D50, 0x1A3, current);

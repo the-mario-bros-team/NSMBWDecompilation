@@ -1122,7 +1122,7 @@ pub unsafe fn destroy_state_object_80711d10(state: usize, free: i32) -> usize {
 /// `0x8070FE40`, `0x8006CED0` and the two name strings are unclaimed, and the two
 /// names are runtime-built BSS (`0x80358004`, `0x8082F788`) that read as zero in
 /// the shipped image.
-pub unsafe fn sweep_emitter_slots_8070fab0(this: usize) -> u32 {
+pub unsafe fn update_tracked_object_slots_8070fab0(this: usize) -> u32 {
     // observed: interface reset, one-argument virtual call on this+0x394.
     let interface = this + DActorMultiState::OFFSET_STATE_MGR;
     abi_call1!(ptr_at(platform::read_u32(interface) as usize + 0x10), interface);
@@ -1429,7 +1429,7 @@ pub unsafe fn place_block_8070f370(this: usize) -> u32 {
 /// `0x80806628 = 127`, `0x80806629 = 255`, and `0x807CCA98 = 2^52` is the
 /// unsigned `u8 -> f32` magic. `0x8082F770` is this image's BSS, so its `f32`
 /// is read at runtime.
-pub unsafe fn rebuild_emitter_transform_8070fe40(this: usize) {
+pub unsafe fn update_model_transform_and_color_8070fe40(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, this);
     // observed: `lha`/`sth` copies the three halfwords verbatim.
@@ -1521,7 +1521,7 @@ pub unsafe fn rebuild_emitter_transform_8070fe40(this: usize) {
 /// ratio helper `0x806601B0`, which returns `(counter - from) / (to - from)`
 /// clamped to `0..1`.
 ///
-/// While the class idle counter at `+0x694` (aged by [`sweep_emitter_slots_8070fab0`]) is zero
+/// While the class idle counter at `+0x694` (aged by [`update_tracked_object_slots_8070fab0`]) is zero
 /// the phase at `0x8082F774` accumulates `intensity * 0x808063B0` and is then
 /// re-snapped to the grid anchored at `0x80805DF0` with step
 /// `16.0 * 0x808063A8` (`0x8070F9C0`). Finally the intensity is scaled by
@@ -1722,7 +1722,7 @@ pub unsafe fn snap_phase_to_grid_8070f9c0(f1: f32, anchor: usize, step: usize) -
 /// `0x8080_63A8 = 48`), but `0x8082_F760`/`0x8082_F764`/`0x8082_F774` live
 /// outside `d_basesNP` (main.dol), so their values are read at run time rather
 /// than folded.
-pub unsafe fn replace_on_launch_grid_807103d0(this: usize) {
+pub unsafe fn wrap_position_on_grid_807103d0(this: usize) {
     let index = DaObjKameck::at(this as usize).unk_694();
     if index >= platform::read_i32(crate::platform::rel(0x8080_5EA0)) {
         return;
@@ -1800,7 +1800,7 @@ pub unsafe fn replace_on_launch_grid_807103d0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80711e30(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80711e30(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1853,6 +1853,6 @@ pub unsafe fn fn_80711e30(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80711e60(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80711e60(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

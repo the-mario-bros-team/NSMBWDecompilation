@@ -1,8 +1,8 @@
 //! daEnBasa_c: the Basa swooping enemy (unit swoop, 33 functions). It is a dEn_c actor of 0x8A8 bytes with a wait model, a fly model and an eye model, each with its own clip and texture-pattern controllers.
 //! Its states are Wait (0x80B6EC58), Drop (0x80B6EC98), Fly (0x80B6ECD8), Escape (0x80B6ED18) and GroupWait (0x80B6ED58), entered through the state vtable slot 0xD4.
-//! Construction is da_en_basa_c_class_init_80a0a3c0; model loading is fn_80a0a6c0 with fn_80a0a730, fn_80a0a8a0 and fn_80a0aa10.
+//! Construction is da_en_basa_c_class_init_80a0a3c0; model loading is basa_load_wait_fly_eye_models_80a0a6c0 with basa_load_wait_model_and_clips_80a0a730, basa_load_fly_model_and_clips_80a0a8a0 and basa_load_eye_model_and_clips_80a0aa10.
 //! Start at da_en_basa_execute_state_wait (wait handler) and da_en_basa_execute_state_group_wait (appear handler) for the wait and appear machines, then da_en_basa_initialize_state_fly, da_en_basa_execute_state_drop and da_en_basa_execute_state_fly for fly entry, dive and escape.
-//! Target latching and side selection are in fn_80a0b7f0, fn_80a0b770 and fn_80a0b8a0.
+//! Target latching and side selection are in basa_copy_latched_slot_from_non_waiting_target_80a0b7f0, basa_latched_player_side_80a0b770 and basa_search_peer_by_key_recursive_80a0b8a0.
 
 #![allow(unused_imports)]
 
@@ -304,7 +304,7 @@ pub unsafe fn da_en_basa_execute_state_wait(this: usize) {
         0x859,
     );
     if gate == 0 {
-        platform::in_frame(rel(0x80A0_B690u32), || fn_80a0b690(this));
+        platform::in_frame(rel(0x80A0_B690u32), || basa_set_death_fall_params_80a0b690(this));
         return;
     }
 
@@ -523,7 +523,7 @@ pub unsafe fn da_en_basa_initialize_state_drop(this: usize) {
 ///
 /// # Confidence
 /// medium - every branch and the table read are literal; the dropped argument
-/// of `0x8005F900` is inferred from [`fn_80a0b770`].
+/// of `0x8005F900` is inferred from [`basa_latched_player_side_80a0b770`].
 pub unsafe fn da_en_basa_execute_state_drop(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
@@ -569,7 +569,7 @@ pub unsafe fn da_en_basa_execute_state_drop(this: usize) {
 }
 
 /// Entry of the fly state: starts the fly animation on both models, chooses the facing from the
-/// side returned by fn_80a0b770, sets the approach speed, heading, gravity and acceleration, and
+/// side returned by basa_latched_player_side_80a0b770, sets the approach speed, heading, gravity and acceleration, and
 /// plays the fly-entry sound.
 ///
 /// # Original
@@ -637,7 +637,7 @@ pub unsafe fn da_en_basa_initialize_state_fly(this: usize) {
         );
     }
 
-    let side = platform::in_frame(rel(0x80A0_B770u32), || fn_80a0b770(this)) as u8;
+    let side = platform::in_frame(rel(0x80A0_B770u32), || basa_latched_player_side_80a0b770(this)) as u8;
     act.set_facing(side);
     body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_1_2) + side as usize * 4)));
     body.set_fall_speed_limit(ro_f32(F_0));
@@ -944,7 +944,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_basa_destruct(this: usize, mode: i32) -
 ///
 /// # Confidence
 /// high - the returned constant is the whole body.
-pub unsafe fn fn_80a0d050() -> u32 {
+pub unsafe fn get_word_80a0d050() -> u32 {
     WORD_80357BF4
 }
 
@@ -966,7 +966,7 @@ pub unsafe fn fn_80a0d050() -> u32 {
 ///
 /// # Confidence
 /// high - the returned constant is the whole body.
-pub unsafe fn fn_80a0d060() -> u32 {
+pub unsafe fn get_word_80a0d060() -> u32 {
     WORD_80357BB4
 }
 
@@ -1199,7 +1199,7 @@ pub unsafe fn da_en_basa_c_class_init_80a0a3c0() -> usize {
 /// medium - the three binder calls are literal; the reset arguments
 /// (`0xFFFFFFFF`, the `0x80377C48` word, `0x20`) are engine data whose roles
 /// are not established.
-pub unsafe fn fn_80a0a6c0(this: usize) {
+pub unsafe fn basa_load_wait_fly_eye_models_80a0a6c0(this: usize) {
     let basa = DaEnBasa::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1209,9 +1209,9 @@ pub unsafe fn fn_80a0a6c0(this: usize) {
         0,
         0x20,
     );
-    platform::in_frame(rel(0x80A0_A730u32), || fn_80a0a730(this));
-    platform::in_frame(rel(0x80A0_A8A0u32), || fn_80a0a8a0(this));
-    platform::in_frame(rel(0x80A0_AA10u32), || fn_80a0aa10(this));
+    platform::in_frame(rel(0x80A0_A730u32), || basa_load_wait_model_and_clips_80a0a730(this));
+    platform::in_frame(rel(0x80A0_A8A0u32), || basa_load_fly_model_and_clips_80a0a8a0(this));
+    platform::in_frame(rel(0x80A0_AA10u32), || basa_load_eye_model_and_clips_80a0aa10(this));
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, basa.heap_addr());
 }
 
@@ -1237,7 +1237,7 @@ pub unsafe fn fn_80a0a6c0(this: usize) {
 /// medium - every call and store is literal; the clip and animation names are
 /// read from the module's string table, while the internal roles of
 /// `0x80166830`/`0x80166BD0` are inferred from their argument shapes.
-pub unsafe fn fn_80a0a730(this: usize) {
+pub unsafe fn basa_load_wait_model_and_clips_80a0a730(this: usize) {
     let basa = DaEnBasa::at(this);
     let model = call3(
         D_RES_GET_RES,
@@ -1350,10 +1350,10 @@ pub unsafe fn fn_80a0a730(this: usize) {
 /// The resource manager and the animation holders must be valid.
 ///
 /// # Confidence
-/// medium - the body is the fly twin of [`fn_80a0a730`]; the `0x8023A200`
+/// medium - the body is the fly twin of [`basa_load_wait_model_and_clips_80a0a730`]; the `0x8023A200`
 /// lookup literally reads `+0x540` (the wait model) rather than the `+0x544`
 /// model it just stored, and that quirk is reproduced as observed.
-pub unsafe fn fn_80a0a8a0(this: usize) {
+pub unsafe fn basa_load_fly_model_and_clips_80a0a8a0(this: usize) {
     let basa = DaEnBasa::at(this);
     let model = call3(
         D_RES_GET_RES,
@@ -1467,7 +1467,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the `-1`/`0x8C` range arguments of
 /// `0x8016A2A0` are engine values whose meaning is not established.
-pub unsafe fn fn_80a0aa10(this: usize) {
+pub unsafe fn basa_load_eye_model_and_clips_80a0aa10(this: usize) {
     let basa = DaEnBasa::at(this);
     let model = call3(
         D_RES_GET_RES,
@@ -1541,7 +1541,7 @@ pub unsafe fn fn_80a0aa10(this: usize) {
 /// medium - the matrix sequence and the two branches are literal; the
 /// `+0x394` sub-object slot `+0x28` and the state test are identified by shape
 /// only.
-pub unsafe fn fn_80a0adc0(this: usize) {
+pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
     let basa = DaEnBasa::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -1612,8 +1612,8 @@ pub unsafe fn fn_80a0adc0(this: usize) {
     call2(SCN_LEAF_SET_SCALE, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32, body.scale().addr);
     call2(SCN_LEAF_CALC, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32, 0);
 
-    platform::in_frame(rel(0x80A0_B210u32), || fn_80a0b210(this));
-    platform::in_frame(rel(0x80A0_B260u32), || fn_80a0b260(this));
+    platform::in_frame(rel(0x80A0_B210u32), || basa_copy_wait_node0_pos_80a0b210(this));
+    platform::in_frame(rel(0x80A0_B260u32), || basa_copy_wait_node2_pos_80a0b260(this));
 
     if basa.has_eye() != 0 && !act.unk_390() {
         let sub = multi.state_mgr_addr() as usize;
@@ -1676,8 +1676,8 @@ pub unsafe fn fn_80a0adc0(this: usize) {
 ///
 /// # Confidence
 /// medium - the sequence is literal; the reason the eye branch has no state
-/// test here (unlike [`fn_80a0adc0`]) is not established.
-pub unsafe fn fn_80a0b080(this: usize) {
+/// test here (unlike [`basa_place_wait_model_and_nodes_80a0adc0`]) is not established.
+pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1746,7 +1746,7 @@ pub unsafe fn fn_80a0b080(this: usize) {
     call2(SCN_LEAF_SET_SCALE, basa.fly_model_addr(), body.scale().addr);
     call2(SCN_LEAF_CALC, basa.fly_model_addr(), 0);
 
-    platform::in_frame(rel(0x80A0_B2B0u32), || fn_80a0b2b0(this));
+    platform::in_frame(rel(0x80A0_B2B0u32), || basa_copy_fly_node0_pos_80a0b2b0(this));
 
     if basa.has_eye() != 0 && !act.unk_390() {
         let mut matrix = GuestLocal::new([0f32; 12]);
@@ -1785,7 +1785,7 @@ pub unsafe fn fn_80a0b080(this: usize) {
 /// # Confidence
 /// medium - the two calls are literal; the role of `+0x770` is inferred from
 /// its use as a matrix source in the same family.
-pub unsafe fn fn_80a0b210(this: usize) {
+pub unsafe fn basa_copy_wait_node0_pos_80a0b210(this: usize) {
     let basa = DaEnBasa::at(this);
     let mut scratch = GuestLocal::new([0u8; 52]);
     call3(
@@ -1820,7 +1820,7 @@ pub unsafe fn fn_80a0b210(this: usize) {
 /// # Confidence
 /// medium - the two calls are literal; the meaning of the slot-2 matrix is not
 /// established.
-pub unsafe fn fn_80a0b260(this: usize) {
+pub unsafe fn basa_copy_wait_node2_pos_80a0b260(this: usize) {
     let basa = DaEnBasa::at(this);
     let mut scratch = GuestLocal::new([0u8; 52]);
     call3(
@@ -1854,7 +1854,7 @@ pub unsafe fn fn_80a0b260(this: usize) {
 ///
 /// # Confidence
 /// medium - the two calls are literal; the role of `+0x770` is inferred.
-pub unsafe fn fn_80a0b2b0(this: usize) {
+pub unsafe fn basa_copy_fly_node0_pos_80a0b2b0(this: usize) {
     let basa = DaEnBasa::at(this);
     let mut scratch = GuestLocal::new([0u8; 52]);
     call3(
@@ -1895,7 +1895,7 @@ pub unsafe fn fn_80a0b2b0(this: usize) {
 /// medium - the guard and the release are literal; the argument of
 /// `0x802B9280` is dropped by the decompiler here (the sibling copies pass
 /// `this`).
-pub unsafe fn fn_80a0b5a0(this: usize, mode: i32) -> usize {
+pub unsafe fn basa_release_object_if_positive_80a0b5a0(this: usize, mode: i32) -> usize {
     if this != 0 && mode > 0 {
         call1(DL, this as u32);
     }
@@ -1922,7 +1922,7 @@ pub unsafe fn fn_80a0b5a0(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// medium - the bind sequence is literal; the heading table's two entries
 /// (`0x1560`, `-0x1560`) are raw angle units, not degrees.
-pub unsafe fn fn_80a0b5e0(this: usize) {
+pub unsafe fn basa_set_fly_clip_frame2_80a0b5e0(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1977,7 +1977,7 @@ pub unsafe fn fn_80a0b5e0(this: usize) {
 /// medium - every store and the table index are literal; the record layout is
 /// the one already documented for [`install_default_attack_block`], but its field meanings are
 /// still unresolved.
-pub unsafe fn fn_80a0b690(this: usize) {
+pub unsafe fn basa_set_death_fall_params_80a0b690(this: usize) {
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
     let index = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
@@ -2018,7 +2018,7 @@ pub unsafe fn fn_80a0b690(this: usize) {
 /// medium - the comparison and the `clz` are literal; the naming of the side
 /// as left/right follows [`da_en_basa_initialize_state_fly`], which stores `1.0`/`-1.0` from the
 /// same index.
-pub unsafe fn fn_80a0b770(this: usize) -> u32 {
+pub unsafe fn basa_latched_player_side_80a0b770(this: usize) -> u32 {
     let basa = DaEnBasa::at(this);
     let body = DBaseActor::at(this);
     let slot = basa.latched_slot() as i8;
@@ -2061,8 +2061,8 @@ pub unsafe fn fn_80a0b770(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guards and the copy are literal; the argument of the dropped
 /// `+0x28` virtual call is inferred from the identical call in
-/// [`fn_80a0adc0`].
-pub unsafe fn fn_80a0b7f0(this: usize) -> u32 {
+/// [`basa_place_wait_model_and_nodes_80a0adc0`].
+pub unsafe fn basa_copy_latched_slot_from_non_waiting_target_80a0b7f0(this: usize) -> u32 {
     let basa = DaEnBasa::at(this);
     let handle = basa.target_id();
     if handle != 0 {
@@ -2105,7 +2105,7 @@ pub unsafe fn fn_80a0b7f0(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, both loads and the recursive `bl` (with `r4 = found`) are
 /// literal in the export.
-pub unsafe fn fn_80a0b8a0(this: usize, cursor: usize) -> usize {
+pub unsafe fn basa_search_peer_by_key_recursive_80a0b8a0(this: usize, cursor: usize) -> usize {
     let basa = DaEnBasa::at(this);
     let found = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x83, cursor as u32) as usize;
     if found == 0 {
@@ -2116,5 +2116,5 @@ pub unsafe fn fn_80a0b8a0(this: usize, cursor: usize) -> usize {
     {
         return found;
     }
-    platform::in_frame(rel(0x80A0_B8A0u32), || fn_80a0b8a0(this, found))
+    platform::in_frame(rel(0x80A0_B8A0u32), || basa_search_peer_by_key_recursive_80a0b8a0(this, found))
 }

@@ -484,7 +484,7 @@ pub unsafe fn zero_list_c_anim_rates_80773120(owner: usize) {
 ///
 /// # Confidence
 /// high - the table address, the single call and the `>> 5` fold are literal.
-pub unsafe fn fn_807731a0(owner: usize) -> u32 {
+pub unsafe fn forward_to_d_wm_map_model_is_stop_chr_anm_807731a0(owner: usize) -> u32 {
     let map = DaWmMap::at(owner);
     let models = cur_model(map);
     abi_call1!(D_WM_MAP_MODEL_IS_STOP_CHR_ANM, models).leading_zeros() >> 5
@@ -511,7 +511,7 @@ pub unsafe fn fn_807731a0(owner: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a literal copy and clear.
-pub unsafe fn fn_807731e0(owner: usize) {
+pub unsafe fn set_field_6c448_807731e0(owner: usize) {
     let map = DaWmMap::at(owner);
     map.set_unk_6c448(map.unk_6c444());
     map.set_unk_6c444(0);
@@ -707,7 +707,7 @@ pub unsafe fn write_route_start_position_80773bb0(out: usize, this: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; `0x80773AD0` is an untranslated
 /// same-module neighbour named by address only.
-pub unsafe fn fn_80773a40(this: usize) -> u32 {
+pub unsafe fn call_indirect_80773a40(this: usize) -> u32 {
     let map = DaWmMap::at(this);
     let zone = map.list_a_cursor() * 10;
     abi_call2!(crate::platform::rel(0x8077_3AD0), this, map.list_a_names_addr() as usize + zone as usize)
@@ -715,7 +715,7 @@ pub unsafe fn fn_80773a40(this: usize) -> u32 {
 
 /// Returns the point index at the end of the cursor's route, or -1 when it has no mask animation.
 ///
-/// Calls [`fn_80773a40`]; when its low bit is set, the zone record is unpacked
+/// Calls [`call_indirect_80773a40`]; when its low bit is set, the zone record is unpacked
 /// into a stack object through `0x800F92C0` and passed to `0x801002C0`.
 ///
 /// # Original
@@ -742,7 +742,7 @@ pub unsafe fn fn_80773a40(this: usize) -> u32 {
 pub unsafe fn get_route_end_point_index_80773a60(this: usize) -> u32 {
     let map = DaWmMap::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    let step = fn_80773a40(this);
+    let step = call_indirect_80773a40(this);
     if step & 1 == 0 {
         return 0xFFFF_FFFF;
     }
@@ -1079,7 +1079,7 @@ pub unsafe fn da_wm_map_create_enemy_actors(this: usize) {
 /// # Confidence
 /// high - the body is a single `b 0x80773210`; the callee reads one pointer
 /// argument at `param_1`.
-pub unsafe fn fn_80773200(this: usize) -> u32 {
+pub unsafe fn call_indirect_80773200(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8077_3210), this)
 }
 
@@ -2028,7 +2028,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
     match state {
         // Walks the zone list until the zone record reports a pending spawn.
         0 => {
-            while fn_80773a40(this) == 0 {
+            while call_indirect_80773a40(this) == 0 {
                 if map.list_a_cursor() == map.list_a_count() - 1 {
                     return 1;
                 }
@@ -2070,7 +2070,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
             if crate::platform::in_frame(crate::platform::rel(0x8077_4090u32), || check_route_start_point_type_80774090(this, record)) != 0 {
                 return 1;
             }
-            let flags = fn_80773a40(this);
+            let flags = call_indirect_80773a40(this);
             let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
             let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
             if flags & 1 != 0 {
@@ -2094,7 +2094,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
         // Second position-pair publication; the `+0x74` gate flips to state 5.
         4 => {
             if demo.unk_74() == 0 {
-                let flags = fn_80773a40(this);
+                let flags = call_indirect_80773a40(this);
                 let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
                 let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
                 if flags & 1 != 0 {
@@ -2126,7 +2126,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
         // Starts the sound, then branches on the four low query bits.
         5 => {
             if demo.unk_74() == 0 {
-                let flags = fn_80773a40(this);
+                let flags = call_indirect_80773a40(this);
                 crate::platform::in_frame(crate::platform::rel(0x8077_5190u32), || start_route_animations_for_name_80775190(this));
                 if flags & 1 != 0 {
                     let id = crate::platform::in_frame(crate::platform::rel(0x8077_3A60u32), || get_route_end_point_index_80773a60(this)) as i32;
@@ -2195,7 +2195,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
         8 => {
             let slot_base = cur_model(map);
             let record = cursor_name(map);
-            if crate::platform::in_frame(0x800F_0800, || crate::engine::dsys::play_chara_anim_800f0800(slot_base, record)) != 0 {
+            if crate::platform::in_frame(0x800F_0800, || crate::engine::dsys::play_anim_se_check_stop_800f0800(slot_base, record)) != 0 {
                 if map.list_a_cursor() == map.list_a_count() - 1 {
                     map.set_unk_6c448(state);
                     map.set_unk_6c444(0xB);
@@ -2253,7 +2253,7 @@ pub unsafe fn run_route_opening_step_80773210(this: usize) -> u32 {
         // Tail wait: `0x8031_C9B4` is the frame threshold (signed 16-bit).
         0xC => {
             let threshold = platform::read_u16(0x8031_C9B4) as i16 as i32;
-            if threshold < map.unk_6c44c() && crate::platform::in_frame(crate::platform::rel(0x8077_54D0u32), || check_all_course_points_pass_807754d0()) != 0 {
+            if threshold < map.unk_6c44c() && crate::platform::in_frame(crate::platform::rel(0x8077_54D0u32), || run_all_course_open_sequences_807754d0()) != 0 {
                 map.set_unk_6c44c((0) as i32);
                 map.set_unk_6c448(state);
                 map.set_unk_6c444(0xD);
@@ -3006,7 +3006,7 @@ pub unsafe fn update_node_visibility_by_clip_80775bb0(this: usize) {
 /// medium - every offset, bound, sub-table selector and call target is literal;
 /// the roles of `0x802E1AB4` (key compare), `0x800F9530` (id read) and the two
 /// `0x800FAD*` predicates are `// inferred:` from their sibling uses in
-/// [`toggle_route_node_flag_8079a930`] and `0x80774BD0`. The `0x800F9530` argument is the return
+/// [`update_route_node_flag_8079a930`] and `0x80774BD0`. The `0x800F9530` argument is the return
 /// register of the preceding `0x800F56B0`, which Ghidra drops.
 pub unsafe fn check_route_belongs_to_cleared_exit_80774df0(this: usize, needle: u32) -> u32 {
     let map = DaWmMap::at(this);
@@ -3134,7 +3134,7 @@ pub unsafe fn get_first_valid_link_80775080(this: usize, node: u32) -> i32 {
 ///
 /// # Returns
 /// `1` when every registry slot of type `0x27E` is empty or yields a nonzero
-/// [`run_door_open_sequence_80761310`] result, `0` when any occupied slot yields zero.
+/// [`run_course_open_sequence_80761310`] result, `0` when any occupied slot yields zero.
 ///
 /// # Side effects
 /// Up to 192 `0x800F9BE0` registry probes and up to 192 calls to the door/cue
@@ -3148,14 +3148,14 @@ pub unsafe fn get_first_valid_link_80775080(this: usize, node: u32) -> i32 {
 /// (`(-x | x)` reduced to a nonzero test) and the forwarded actor argument to
 /// `0x80761310` are all literal. Ghidra drops that argument, but the shipped
 /// `bl` still holds the probe result in `r3`.
-pub unsafe fn check_all_course_points_pass_807754d0() -> u32 {
+pub unsafe fn run_all_course_open_sequences_807754d0() -> u32 {
     let mut result = 1u32;
     let mut index = 0u32;
     while index < 0xC0 {
         // observed: 0x800F9BE0(type, index) walks the shared actor registry.
         let object = abi_call2!(0x800F_9BE0, 0x27E, index) as usize;
         if object != 0 {
-            let alive = crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || run_door_open_sequence_80761310(object));
+            let alive = crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || run_course_open_sequence_80761310(object));
             // observed: shipped `neg`/`or`/`rlwinm` pair is a nonzero test.
             result = ((result & alive) != 0) as u32;
         }
@@ -3273,7 +3273,7 @@ pub unsafe fn write_route_start_point_position_80775860(out: usize, source: u32)
 /// `this` must be live and `+0x338C` a valid array index.
 ///
 /// # Confidence
-/// high - matches the already-translated [`lookup_tree_key_80772280`], which uses the same
+/// high - matches the already-translated [`lookup_record_key_80772280`], which uses the same
 /// `+0x3F08`/`+0x5C7F4` arithmetic; both failure paths return `-1`.
 pub unsafe fn get_point_link_field_4c_80774fa0(this: usize, node: u32, key: u32) -> u32 {
     let map = DaWmMap::at(this);

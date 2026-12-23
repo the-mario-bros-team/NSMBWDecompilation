@@ -749,7 +749,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_kopone_destruct(this: usize, free_flag:
 /// # Confidence
 /// medium - the visible call is exact, the hidden operand is not.
 pub unsafe fn s_f_state_id_da_en_kopone_execute_state(object: u32, state: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    // observed: same modelled r12 this-adjust convention as call_interface_slot_24_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
@@ -773,7 +773,7 @@ pub unsafe fn s_f_state_id_da_en_kopone_execute_state(object: u32, state: u32) {
 /// # Confidence
 /// medium - byte-for-byte identical to [`s_f_state_id_da_en_kopone_execute_state`].
 pub unsafe fn s_f_state_id_da_en_kopone_finalize_state(object: u32, state: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    // observed: same modelled r12 this-adjust convention as call_interface_slot_24_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
 
@@ -1676,7 +1676,7 @@ pub unsafe fn fn_80ab1830(this: usize) {
 /// # Confidence
 /// high - the offset and the import addend `0x8008C380` are literal, and
 /// `0x8008C380` is the ledgered unregister in `game::stage`.
-pub unsafe fn fn_80ab1a00(this: usize) {
+pub unsafe fn forward_to_8008c380_80ab1a00(this: usize) {
     let kopone = DaEnKopone::at(this);
     let _ = call1(D_CC_RELEASE, kopone.cc_2().addr);
 }

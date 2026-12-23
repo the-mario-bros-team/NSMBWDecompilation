@@ -151,7 +151,7 @@ pub unsafe fn handle_switch_event_80782970(this: usize, id: i32, flag: i32) {
         let manager = platform::read_u32(0x8042_A18C) as usize;
         let manager_obj = SceneA18C::at(manager);
         let slot = manager + manager_obj.unk_338c() as usize * 0xBF8 + 0x1A0;
-        abi_call3!(D_WM_MAP_MODEL_PLAY_SWITCH_ANIM, slot, fn_807ba850() as u32, 0);
+        abi_call3!(D_WM_MAP_MODEL_PLAY_SWITCH_ANIM, slot, get_field_380_0_807ba850() as u32, 0);
     }
     if id == 0x5E {
         let manager = platform::read_u32(0x8042_A18C) as usize;

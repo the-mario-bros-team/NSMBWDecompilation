@@ -103,7 +103,7 @@ pub unsafe fn da_en_big_pile_left_c_class_init() -> usize {
 /// # Confidence
 /// high - both record pointers, the type byte, the four copied words and the
 /// blend call are literal, and the copied values were read from the REL image.
-pub unsafe fn fn_80a17230(this: usize) {
+pub unsafe fn big_pile_left_init_cc_and_params_80a17230(this: usize) {
     let act = DActor::at(this);
     let left = DaEnBigPileLeft::at(this);
     let sup = DaEnBigPile::at(this);

@@ -130,7 +130,7 @@ pub unsafe fn copy_coin_render_records_80608df0(this: usize) {
 /// # Confidence
 /// high - all 34 words decode, both arms are literal, and the export matches
 /// including the receiver at `this+0xA0` and the `& 0xFE | 1` bit dance.
-pub unsafe fn set_coin_render_flag_80608d10(this: usize) -> u32 {
+pub unsafe fn draw_coin_base_layout_80608d10(this: usize) -> u32 {
     if DCollectionCoinBase::at(this).unk_270() != 0 && DCollectionCoinBase::at(this).unk_271() != 0 {
         // observed: the record pointer is read before the virtual call on this
         // path (`lwz r4,568(r3)` at 0x80608D3C).

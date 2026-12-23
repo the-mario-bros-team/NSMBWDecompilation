@@ -539,7 +539,7 @@ pub unsafe fn init_larry_actor_80c34d90(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three-way `||`/`&&` structure and all six progress values are
 /// literal.
-pub unsafe fn select_controller_clip_80c35990(actor: usize) {
+pub unsafe fn play_sound_on_anim_frames_80c35990(actor: usize) {
     let first = call_f64_1(
         0x8016_90E0,
         platform::read_f32(crate::platform::rel(0x80C5_8378)) as f64,
@@ -689,8 +689,8 @@ pub unsafe fn da_en_boss_larry_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the slot, the clear call and the return value are literal; the body
-/// is the same shape as the already-translated [`step_and_clear_actor_80c4aca0`].
-pub unsafe fn step_and_clear_actor_80c350e0(actor: usize) -> u32 {
+/// is the same shape as the already-translated [`update_state_and_check_offscreen_80c4aca0`].
+pub unsafe fn update_state_and_check_offscreen_80c350e0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
     platform::call2(0x8006_4F50, actor as u32, 0);
     1
@@ -722,7 +722,7 @@ pub unsafe fn step_and_clear_actor_80c350e0(actor: usize) -> u32 {
 /// medium - the guards and offsets are literal; the buffer size comes from the
 /// export's 16-byte stack slot and the partner lookup is printed without
 /// arguments.
-pub unsafe fn send_handle_block_to_partner_80c35640(actor: usize) {
+pub unsafe fn send_player_position_to_linked_actor_80c35640(actor: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(actor).look_player_no()) as usize;
     if source != 0 {
         let partner = if DEnTorideKokoopa::at(actor).base_id() == 0 {
@@ -1088,7 +1088,7 @@ pub unsafe fn return_data_803576f4_80c379c0() -> u32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the Larry teardown pair; the sibling
-/// [`fn_80c37c80`] differs only in the hidden `r12` adjustment (`+0x18` here,
+/// [`call_interface_slot_24_80c37c80`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there).
 ///
 /// # Original
@@ -1104,13 +1104,13 @@ pub unsafe fn return_data_803576f4_80c379c0() -> u32 {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c37c50(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c37c50(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1118,7 +1118,7 @@ pub unsafe fn fn_80c37c50(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the Larry teardown pair; byte-identical to
-/// [`fn_80c37c50`] except for the hidden `r12` adjustment, which is `+0x24`.
+/// [`call_interface_slot_18_80c37c50`] except for the hidden `r12` adjustment, which is `+0x24`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1133,13 +1133,13 @@ pub unsafe fn fn_80c37c50(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c37c80(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c37c80(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

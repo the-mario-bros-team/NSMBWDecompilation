@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// high - vtable, offsets and both array descriptors are literal;
 /// `0x802DC9A0` is `// inferred:` to be the Metrowerks `__construct_array`
 /// helper from its `(ptr, ctor, dtor, size, count)` shape, the same reading
-/// already used by [`construct_castle_ludwig_screen_806f52b0`].
+/// already used by [`construct_castle_ludwig_background_806f52b0`].
 pub unsafe fn da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x8080_FF80));
@@ -145,7 +145,7 @@ pub unsafe fn return_data_80377a04_807429b0() -> u32 {
 /// # Confidence
 /// high - both strings, the accessor global and every call argument are
 /// literal.
-pub unsafe fn load_bg_pane_80742b90(actor: usize) {
+pub unsafe fn load_bg_model_80742b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR,
@@ -203,7 +203,7 @@ pub unsafe fn load_bg_pane_80742b90(actor: usize) {
 /// # Confidence
 /// high - the two vtable slots, both loop bounds and strides, and the constant
 /// return are literal.
-pub unsafe fn release_bg_arrays_80742ec0(actor: usize) -> u32 {
+pub unsafe fn update_state_and_bg_collisions_80742ec0(actor: usize) -> u32 {
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let release = platform::read_u32(interface + 0x10) as usize;
     abi_call1!(release, actor + DActorMultiState::OFFSET_STATE_MGR);
@@ -423,7 +423,7 @@ pub unsafe fn find_chain_node_807433a0(this: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80743540(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80743540(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -476,6 +476,6 @@ pub unsafe fn fn_80743540(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80743570(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80743570(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

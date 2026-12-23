@@ -154,7 +154,7 @@ pub unsafe fn da_boss_koopa_jr_demo_is_player_entry(_actor: usize, slot: u32) ->
 /// # Confidence
 /// medium - the three-way guard is literal; the meaning of the character code
 /// `0x25` and of the flag word `0x80429F80` is `// inferred:`.
-pub unsafe fn check_selection_allowed_80663210() -> bool {
+pub unsafe fn check_query_and_flag_gate_80663210() -> bool {
     let manager = platform::read_u32(0x8042_A1C8) as usize;
     let character = platform::read_u8(manager + 0x120C);
     if call0_ret(0x800F_BFB0) != 0
@@ -337,7 +337,7 @@ pub unsafe fn da_boss_koopa_jr_demo_calc_player_walk_pos(this: usize) {
 /// `fcmpo`/`fneg` absolute-value fold and the post-call re-read of the stack
 /// ratio are literal, and the loop bound is the same `0x80429CA0` count as
 /// [`da_boss_koopa_jr_demo_calc_player_walk_pos`].
-pub unsafe fn score_player_x_offsets_80663050(this: usize) -> u32 {
+pub unsafe fn call_player_x_targets_80663050(this: usize) -> u32 {
     let count = platform::read_i32(0x8042_9CA0);
     let mut result = 1u32;
 
@@ -534,7 +534,7 @@ pub unsafe fn destroy_demo_state_80665060(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the four battle-state registrations all name this callback.
-pub unsafe fn destroy_battle_state_806650c0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806650c0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -563,14 +563,14 @@ pub unsafe fn destroy_battle_state_806650c0(state: usize, free: i32) -> usize {
 //
 // The third is the `0x528`-byte sibling built by [`da_boss_koopa_scaffold_c_class_init`] (vtable
 // `0x807E8108`, transform `+0x3F0`, timer `+0x430`), with its offset writer
-// [`rebuild_scaffold_transform_80666d00`] and timer start [`fn_80666e40`].
+// [`rebuild_scaffold_transform_80666d00`] and timer start [`forward_to_d_bg_ctr_release_80666e40`].
 //
 // The fourth is the actor at `0x80667D00..0x80668300`: a ground probe
 // (`+0x1EC`/`+0x274`/`+0x2DC`), a point emitter, an interface reset, a frame
 // driver and a destructor.
 //
 // The fifth is the `lift_zen_kaiten` elevator built by [`class_init_80668480`]: the
-// variant initialiser [`bind_elevator_variant_806687a0`] indexes the three parallel 12-byte
+// variant initialiser [`init_cage_block_variant_806687a0`] indexes the three parallel 12-byte
 // tables at `0x807C8D40`/`0x807C8D44`/`0x807C8D48` and reuses the BRRES
 // loader [`load_lift_zen_kaiten_80668670`]; the six-element `0xE4`-stride array at `+0x418` is
 // built and torn down here.
@@ -639,7 +639,7 @@ pub unsafe fn da_boss_koopa_jr_demo_c_class_init() -> usize {
 /// # Confidence
 /// medium - the call and the store are literal; what `+0x15C` gates is
 /// `// unknown:`.
-pub unsafe fn start_placement_sequence_806632d0() -> u32 {
+pub unsafe fn start_player_demo_control_806632d0() -> u32 {
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let manager = platform::read_u32(0x8042_9F10) as usize;
     platform::write_u32(manager + 0x15C, 1);
@@ -985,7 +985,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
 /// medium - every branch, store, call and constant is literal. The wave-143
 /// prose compared the state against `this + 0x360`; the raw words compare
 /// `[0x80162D00(+0x3D8)] + 0x360` instead, which is what this body does.
-pub unsafe fn run_player_contact_machine_806639a0(this: usize) {
+pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
     let player_state = platform::read_u32(0x8042_9C94) as usize;
     let countdown = DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32;
     if countdown > 0 {
@@ -1232,7 +1232,7 @@ pub unsafe fn return_data_80352670_80665150() -> u32 {
 /// # Confidence
 /// high - both lerp pairs, the `0x807C8BF0 = 1.0` / `0x807C8C08 = 32.0`
 /// constants, the three matrix calls and the `+0x3E0 == 2` gate are literal.
-pub unsafe fn drive_placement_cursor_lerp_80663df0(value: f32, this: usize) {
+pub unsafe fn lerp_disp_values_80663df0(value: f32, this: usize) {
     // observed: 0x8015F470 takes (f1, f2, r3) and 0x807C8BF0 is 1.0.
     call_f32x2_u32(
         0x8015_F470,
@@ -1377,7 +1377,7 @@ pub unsafe fn find_ancestor_with_child_80665240(node: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806653e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806653e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1430,6 +1430,6 @@ pub unsafe fn fn_806653e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80665410(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80665410(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

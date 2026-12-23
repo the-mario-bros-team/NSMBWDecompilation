@@ -375,7 +375,7 @@ pub unsafe fn dispatch_lift_zen_shiro_yogan_state_806e7010(this: usize, flags: u
 /// callbacks stay address-only. The bit slices are
 /// `(>>12)&0xF`, `(>>24)&3`, `(>>16)&0xF`, `(>>20)&0xF`, `(>>8)&3`, not the
 /// `>>8`/`>>22`/`>>6` map the spec prose gave.
-pub unsafe fn complete_lift_zen_shiro_yogan_spawn_806e7080(this: usize) -> u32 {
+pub unsafe fn create_lift_zen_shiro_yogan_806e7080(this: usize) -> u32 {
     let flags = FBase::at(this).params();
     let step_bits = (flags >> 12) & 0xF;
     let quadrant = (flags >> 24) & 0x3;
@@ -506,7 +506,7 @@ pub unsafe fn rebuild_lift_zen_shiro_yogan_matrix_806e7350(actor: usize) -> u32 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e7810(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806e7810(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -534,6 +534,6 @@ pub unsafe fn fn_806e7810(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e7840(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806e7840(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

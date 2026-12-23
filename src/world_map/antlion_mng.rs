@@ -97,7 +97,7 @@ pub unsafe fn set_unk_1a8_8075b8b0(this: usize) {
 ///
 /// # Confidence
 /// high - two literal stores.
-pub unsafe fn fn_8075b8d0(this: usize) {
+pub unsafe fn set_field_1a4_8075b8d0(this: usize) {
     let antlion_mng = DaWmAntlionMng::at(this);
     antlion_mng.set_unk_1a4(1);
     antlion_mng.set_unk_1a8(1);
@@ -170,10 +170,10 @@ pub unsafe fn run_effect_state_machine_8075c070(this: usize) -> u32 {
             antlion_mng.set_unk_1a4(3);
         }
     } else if state == 3 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || play_cues_per_occupied_slot_8075be90(this, 0, 1));
+        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || set_antlion_models_per_occupied_slot_8075be90(this, 0, 1));
         antlion_mng.set_unk_1a4(4);
     } else if state == 4 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || play_cues_per_occupied_slot_8075be90(this, 0, 1));
+        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || set_antlion_models_per_occupied_slot_8075be90(this, 0, 1));
         antlion_mng.set_unk_1a4(5);
         antlion_mng.set_unk_1ac(0x14);
     } else if state == 5 {
@@ -247,7 +247,7 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
         let mut found = crate::platform::GuestLocal::new( [0u32; 2]);
         // unknown: 0x8075BB60 fills up to two ids of one class and returns 1
         // when it found the requested count.
-        if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || collect_random_actor_ids_8075bb60(
+        if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || collect_random_point_ids_8075bb60(
             this,
             found.as_mut_ptr() as usize,
             2u32,
@@ -348,7 +348,7 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
 /// `-1` initialisers, the `>0`/`!=current` acceptance test and the two-slot
 /// `0x800FC140` sweep are all literal in the words; only the meaning of the
 /// callees is inferred.
-pub unsafe fn collect_random_actor_ids_8075bb60(this: usize, out: usize, count: u32, class: u32, flag: u32) -> u32 {
+pub unsafe fn collect_random_point_ids_8075bb60(this: usize, out: usize, count: u32, class: u32, flag: u32) -> u32 {
     let _ = this;
 
     let scene = platform::read_u32(0x8042_A18C) as usize;
@@ -532,7 +532,7 @@ pub unsafe fn mark_free_revival_slot_8075c1c0() {
 /// # Confidence
 /// high - the sibling [`emit_enemy_pair_entries_8075bd20`] uses the same `0x3388`/`0x338C` fields
 /// and the same two call shapes; the `-1` count and the `>= 0` test are literal.
-pub unsafe fn release_enemy_name_entries_8075bf70() {
+pub unsafe fn clear_map_enemy_info_8075bf70() {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let names = platform::read_u32(0x8042_9F7C);
@@ -599,8 +599,8 @@ pub unsafe fn release_enemy_name_entries_8075bf70() {
 /// character conversion and the `record[1] >= 0` gate are literal. The
 /// export's `extraout_r4` placeholder is `r24` (`first`); `func_0x802dcd64` is
 /// the `_savegpr_24` helper. `this` is unused, which is why the exact signature
-/// is `play_cues_per_occupied_slot_8075be90(_this: usize, first: u32, second: u32)`.
-pub unsafe fn play_cues_per_occupied_slot_8075be90(_this: usize, first: u32, second: u32) {
+/// is `set_antlion_models_per_occupied_slot_8075be90(_this: usize, first: u32, second: u32)`.
+pub unsafe fn set_antlion_models_per_occupied_slot_8075be90(_this: usize, first: u32, second: u32) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let course = platform::read_u32(0x8042_9F7C) as usize;

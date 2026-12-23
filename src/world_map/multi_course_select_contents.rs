@@ -25,7 +25,7 @@ const TBL_807C7BA8: usize = 0x807C_7BA8;
 /// Data table at `0x807C_7BF0`, indexed by `refresh_course_preview_panes_806306c0`.
 const TBL_807C7BF0: usize = 0x807C_7BF0;
 
-/// Data table at `0x807D_D420`, indexed by `fn_80630800`.
+/// Data table at `0x807D_D420`, indexed by `get_tbl_80630800`.
 const TBL_807DD420: usize = 0x807D_D420;
 
 /// Data table at `0x807D_D5D8`, indexed by `refresh_texture_banner_80630820`.
@@ -437,7 +437,7 @@ pub unsafe fn refresh_course_preview_panes_806306c0(this: usize) {
 /// # Confidence
 /// medium - the address arithmetic is literal; the exact table extent is
 /// `// unknown:`.
-pub unsafe fn fn_80630800(_this: usize, row: i32, column: i32) -> u32 {
+pub unsafe fn get_tbl_80630800(_this: usize, row: i32, column: i32) -> u32 {
     platform::read_u32(crate::platform::rel(TBL_807DD420) + (row * 10 + column) as usize * 4)
 }
 
@@ -467,7 +467,7 @@ pub unsafe fn fn_80630800(_this: usize, row: i32, column: i32) -> u32 {
 /// # Confidence
 /// high - both kind branches and the final clear are literal; the meaning of
 /// the two callees is `// inferred:` from their arguments.
-pub unsafe fn clear_cursor_sound_latch_80630de0(this: usize) {
+pub unsafe fn apply_pending_cursor_change_80630de0(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let kind = contents.unk_2a4();
     if kind != 0 {
@@ -1184,7 +1184,7 @@ pub unsafe fn release_buffer_if_nonzero_8062fff0(this: usize, count: u32) -> usi
 /// 0x50 row stride, the 11-entry fallback and both value offsets come straight
 /// from the raw words; the table role is `// inferred:` from [`lookup_point_result_rank_bucket_8063bc90`],
 /// which documents the same `0x80429F7C`/`0x80429F80 & 0x20` pair.
-pub unsafe fn resolve_score_table_bucket_80630bf0(this: usize) -> u32 {
+pub unsafe fn lookup_course_table_value_80630bf0(this: usize) -> u32 {
     let contents = DMultiCourseSelectContents::at(this);
     let mut row = contents.unk_298();
     // observed: a single conditional `-10`, not a division.
@@ -1392,7 +1392,7 @@ pub unsafe fn destroy_contents_state_object_80631ec0(state: usize, free: i32) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806318f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806318f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1445,6 +1445,6 @@ pub unsafe fn fn_806318f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80631920(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80631920(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

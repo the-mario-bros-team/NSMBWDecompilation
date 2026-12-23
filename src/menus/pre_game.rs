@@ -346,7 +346,7 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
 /// # Confidence
 /// medium - the switch, its fallthrough and all cue numbers are literal; the
 /// meaning of the event byte is inferred from the cue table.
-pub unsafe fn select_pre_game_attack_cue_80c4f4b0(manager: usize) {
+pub unsafe fn write_pre_game_messages_80c4f4b0(manager: usize) {
     let pre_game = DPreGame::at(manager);
     let sound = call0_ret(0x800C_DC60);
     let state = platform::read_u32(0x8042_9F7C) as usize;
@@ -477,7 +477,7 @@ pub unsafe fn select_pre_game_attack_cue_80c4f4b0(manager: usize) {
 /// # Confidence
 /// medium - the gate chain and the four-slot scan are literal; the slot
 /// objects' class role is inferred.
-pub unsafe fn check_pre_game_action_ready_80c4fc70(actor: usize) -> u32 {
+pub unsafe fn try_trigger_pre_game_action_80c4fc70(actor: usize) -> u32 {
     let pre_game = DPreGame::at(actor);
     if platform::read_u32(0x8031_5B98) == 1 || (pre_game.unk_2e4() as i32) == 0 {
         return 0;
@@ -586,7 +586,7 @@ pub unsafe fn reset_pre_game_phase_80c4fde0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the scene test and all five stores are literal.
-pub unsafe fn init_pre_game_phase_timer_80c50460(actor: usize) {
+pub unsafe fn init_pre_game_phase_80c50460(actor: usize) {
     let pre_game = DPreGame::at(actor);
     if platform::call2(0x800C_9610, actor as u32, 0) == 0 {
         pre_game.set_unk_2f4(0xFFFF_FFFF);

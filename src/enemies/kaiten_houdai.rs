@@ -1,7 +1,7 @@
 //! daEnKaitenHoudai_c: the killer_rot_houdai rotating platform enemy (unit kaiten_houdai). Its file holds 12 functions; the own fields start at 0x524 on a dEn_c base.
 //! Two body variants (_a and _b) are chosen per slot by side_mask; body_models holds the models and anims holds the shot clips.
 //! Per slot a state byte (keyframe_lock, step_dir and force_hit are shared flags) runs an arm, advance and idle cycle in fn_80a9b3c0; the keyframe step is fn_80a9b870.
-//! Shot handles live in shot_slots and keyframe records in keyframes; fn_80a9b1b0 writes a keyframe and fn_80a9b280 forwards a slot release.
+//! Shot handles live in shot_slots and keyframe records in keyframes; fn_80a9b1b0 writes a keyframe and call_interface_slot_b04_80a9b280 forwards a slot release.
 //! Start at da_en_kaiten_houdai_c_class_init_80a9a800 (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and da_en_kaiten_houdai_execute (dispose).
 
 #![allow(unused_imports)]
@@ -520,7 +520,7 @@ pub unsafe fn fn_80a9b1b0(actor: usize, vector: usize, slot: usize) -> u32 {
 /// # Confidence
 /// high - `mulli r0,r4,0xC` / `add r5,r3,r0` / `addi r12,r5,0xB04` are
 /// literal, and `interface_call` models the descriptor.
-pub unsafe fn fn_80a9b280(actor: u32, slot: u32) {
+pub unsafe fn call_interface_slot_b04_80a9b280(actor: u32, slot: u32) {
     // observed: `mulli r0,r4,12` / `add r5,r3,r0` / `addi r12,r5,0xB04`;
     // `r3` stays the actor and `r4` stays the slot, so the method receives
     // `(r3, r4, r5) = (actor, slot, interface)`.

@@ -17,7 +17,7 @@ const CLASS_VTABLE: usize = 0x80B3_CE88;
 const BLEND_HOLDER_VTABLE: usize = 0x80B3_30E0;
 /// Clip name 'obj_door_shiroboss', looked up on the model and attached to the animation holder.
 const CLIP_NAME: usize = 0x80B3_CE74;
-/// Type token compared against the object resolved from the state manager (fn_80a31e00).
+/// Type token compared against the object resolved from the state manager (castle_door_inner_type_matches_token_80a31e00).
 const TYPE_TOKEN: usize = 0x8035_3090;
 /// Module data at `0x80B2_BEE4`.
 const FLOAT_80B2BEE4: usize = 0x80B2_BEE4;
@@ -85,7 +85,7 @@ pub unsafe fn da_en_castle_door_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the string, the lookup, the attach and both blend rates are literal.
-pub unsafe fn fn_80a31ae0(this: usize) {
+pub unsafe fn castle_door_bind_clip_and_set_rate_80a31ae0(this: usize) {
     let door = DaEnCastleDoor::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
     record[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnCastleDoor::OFFSET_MODEL) as u32, crate::platform::rel(CLIP_NAME) as u32);
@@ -127,7 +127,7 @@ pub unsafe fn fn_80a31ae0(this: usize) {
 ///
 /// # Confidence
 /// high - the rate word and the store are literal.
-pub unsafe fn fn_80a31c40(this: usize) {
+pub unsafe fn castle_door_set_rate_and_phase_3_80a31c40(this: usize) {
     let door = DaEnCastleDoor::at(this);
     call2_f64(
         BANM_SET_RATE,
@@ -155,7 +155,7 @@ pub unsafe fn fn_80a31c40(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the rate word are literal.
-pub unsafe fn fn_80a31c80(this: usize) {
+pub unsafe fn castle_door_zero_clip_rate_and_frame_80a31c80(this: usize) {
     let door = DaEnCastleDoor::at(this);
     call2_f64(
         BANM_SET_RATE,
@@ -188,7 +188,7 @@ pub unsafe fn fn_80a31c80(this: usize) {
 ///
 /// # Confidence
 /// high - the id, the position copy and the call are literal.
-pub unsafe fn fn_80a31d60(this: usize) {
+pub unsafe fn castle_door_play_sound_0x291_at_position_80a31d60(this: usize) {
     let body = DBaseActor::at(this);
     let sound = platform::read_u32(DAT_80429D60);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -214,8 +214,8 @@ pub unsafe fn fn_80a31d60(this: usize) {
 /// The sound manager at `0x80429D60` must be live.
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80a31d60`] is the sound id.
-pub unsafe fn fn_80a31db0(this: usize) {
+/// high - the only difference from [`castle_door_play_sound_0x291_at_position_80a31d60`] is the sound id.
+pub unsafe fn castle_door_play_sound_0x28f_at_position_80a31db0(this: usize) {
     let body = DBaseActor::at(this);
     let sound = platform::read_u32(DAT_80429D60);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -247,7 +247,7 @@ pub unsafe fn fn_80a31db0(this: usize) {
 /// medium - the two slots, the type token and the `!= 0` reduction are literal;
 /// the export prints the first call without arguments, so the `+0x394` object
 /// is passed as its receiver.
-pub unsafe fn fn_80a31e00(this: usize) -> u32 {
+pub unsafe fn castle_door_inner_type_matches_token_80a31e00(this: usize) -> u32 {
     let object = this + STATE_MGR;
     let vtable = platform::read_u32(object) as usize;
     let resolve = platform::read_u32(vtable + 0x28) as usize;

@@ -26517,7 +26517,7 @@ pub unsafe fn contact_record_fill_pair_callback_158(this: usize, _target: usize,
 ///
 /// # Confidence
 /// high - the slot number and tail-call shape are literal.
-pub unsafe fn fn_8009fcc0(this: usize) -> u32 {
+pub unsafe fn call_virtual_slot_104_8009fcc0(this: usize) -> u32 {
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x104) as usize, this as u32)
 }
@@ -27120,7 +27120,7 @@ pub(crate) const W254B_F_ZERO: usize = SDA2_BASE - 0x6D44;
 /// 161 (`lwz r3,0xffffae28(r13)` at `0x800A5688`).
 ///
 /// The neighbouring `r13 - 0x51D0` word is the sequence handle used inside
-/// [`crate::audio::ax::apply_cue_to_scene_mgr_8019bc50`], so this is the manager that call receives.
+/// [`crate::audio::ax::set_scene_state_bit_8019bc50`], so this is the manager that call receives.
 pub(crate) const W254B_G_SOUND_MANAGER: usize = SDA_BASE - 0x51D8;
 
 /// `0x80357934`: the record handed to the `+0xD4` slot for actor modes 1 and 2
@@ -27170,7 +27170,7 @@ pub(crate) const W254B_RECORD_80357E5C: usize = 0x8035_7E5C;
 /// # Confidence
 /// high - the manager, cue, slot and mode argument are literal.
 pub unsafe fn actor_play_cue1_select_state0(this: usize) {
-    crate::platform::in_frame(0x8019_BC50, || crate::audio::ax::apply_cue_to_scene_mgr_8019bc50(read_u32(W254B_G_SOUND_MANAGER), 1));
+    crate::platform::in_frame(0x8019_BC50, || crate::audio::ax::set_scene_state_bit_8019bc50(read_u32(W254B_G_SOUND_MANAGER), 1));
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(read_u32(vtable + 0x378) as usize, this as u32, 0);
 }
@@ -28002,7 +28002,7 @@ pub unsafe fn play_cue_800_if_ready_800a5b50(this: usize) {
     let record = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
     let record_vtable = SVtableObjectS::at(record as usize).vtable() as usize;
     if platform::call1(read_u32(record_vtable + 0x14) as usize, record as u32) != 0 {
-        crate::platform::in_frame(0x8019_BC50, || crate::audio::ax::apply_cue_to_scene_mgr_8019bc50(read_u32(W254B_G_SOUND_MANAGER), 0x800));
+        crate::platform::in_frame(0x8019_BC50, || crate::audio::ax::set_scene_state_bit_8019bc50(read_u32(W254B_G_SOUND_MANAGER), 0x800));
     }
 }
 
@@ -30109,7 +30109,7 @@ pub unsafe fn den_part_mode3_select(this: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - the table base, offset and conversion are literal; the only inference
 /// is that the table word stays `0.0f`.
-pub unsafe fn fn_800a35d0() -> i32 {
+pub unsafe fn get_global_w258a_tbl_f_zero_800a35d0() -> i32 {
     read_f32(W258A_TBL_F_ZERO) as i32
 }
 
@@ -32594,7 +32594,7 @@ pub unsafe fn kinopio_switch_goal_cap_state(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the copy, argument order and callee are literal.
-pub unsafe fn fn_800bd6a0(this: usize, target: usize, source: usize) {
+pub unsafe fn forward_to_d_player_mdl_callback_timing_a_800bd6a0(this: usize, target: usize, source: usize) {
     let entry = crate::platform::GuestLocal::new( read_u32(source));
     crate::platform::in_frame(0x800D_4D80, || crate::engine::display::d_player_mdl_callback_timing_a(this, target, (entry.as_ptr() as *const u32) as usize));
 }
@@ -33395,7 +33395,7 @@ pub(crate) const B269_F32_0_05: usize = 0x8042_C764;
 /// - Ghidra: none - no row/export for `0x800BD620`.
 /// - Extent: `0x800BD620..0x800BD694` (116 bytes); the unconditional final
 ///   `bclr 20,0` at `0x800BD690` is followed by three padding words before
-///   `0x800BD6A0` ([`fn_800bd6a0`]).
+///   `0x800BD6A0` ([`forward_to_d_player_mdl_callback_timing_a_800bd6a0`]).
 /// - Table: slot 44 of the `0x80315EF0` vtable (word `0x80315FA0`, offset
 ///   `+0x0B0`). This target is not in the `0x803175E8` run, whose slot 44 is
 ///   `0x800CAA70`.

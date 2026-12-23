@@ -166,7 +166,7 @@ pub unsafe fn da_en_chorobon_initialize_state_move(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a35b10(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn chorobon_release_state_descriptor_80a35b10(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -176,7 +176,7 @@ pub unsafe fn fn_80a35b10(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80a35b10`].
+/// Second, byte-identical copy of [`chorobon_release_state_descriptor_80a35b10`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a35b70` at `0x80A35B70` (92 bytes)
@@ -191,13 +191,13 @@ pub unsafe fn fn_80a35b10(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same as [`fn_80a35b10`].
+/// Same as [`chorobon_release_state_descriptor_80a35b10`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object when it is non-null.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a35b10`].
+/// high - the instruction sequence is identical to [`chorobon_release_state_descriptor_80a35b10`].
 pub unsafe fn s_f_state_virtual_id_da_en_chorobon_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
@@ -446,7 +446,7 @@ pub unsafe fn da_en_chorobon_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the three strings, the two lookups and every offset are literal.
-pub unsafe fn fn_80a34c40(this: usize) {
+pub unsafe fn chorobon_bind_model_and_run_clip_80a34c40(this: usize) {
     let chorobon = DaEnChorobon::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -549,7 +549,7 @@ pub unsafe fn da_en_chorobon_do_delete(this: usize) -> u32 {
 /// # Confidence
 /// medium - the table stride and every store are literal; the first argument
 /// of `0x800C10F0` is read as the table entry printed at the call site.
-pub unsafe fn fn_80a350e0(this: usize) {
+pub unsafe fn chorobon_init_line_motion_80a350e0(this: usize) {
     let chorobon = DaEnChorobon::at(this);
     let fbase = FBase::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -648,7 +648,7 @@ pub unsafe fn da_en_chorobon_hit_callback_yoshi_hip_attk(raw_0: u32, raw_1: u32,
 /// `+0x6B0` (word `stw r0,0x6b0(r31)` at `0x80A351C8`), not `+0x6B4`: the
 /// specification's `+0x6B4` for that slot is a typo, and `+0x6B4` is the ramp
 /// direction written later at `0x80A352B0`.
-pub unsafe fn fn_80a35170(this: usize) {
+pub unsafe fn chorobon_step_line_motion_and_angle_ramp_80a35170(this: usize) {
     let body = DBaseActor::at(this);
     let chorobon = DaEnChorobon::at(this);
     let fbase = FBase::at(this);

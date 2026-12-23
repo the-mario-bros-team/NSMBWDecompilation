@@ -34,7 +34,7 @@ use crate::game::layouts::{FBase};
 /// # Confidence
 /// medium - the call is literal; the receiver is restored from
 /// [`load_rail_model_80745550`]'s own export.
-pub unsafe fn fn_80745270(actor: usize) -> u32 {
+pub unsafe fn forward_to_load_rail_model_80745270(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8074_5550u32), || load_rail_model_80745550(actor));
     1
 }
@@ -295,7 +295,7 @@ pub unsafe fn load_rail_model_80745550(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two closes, the base call and the guarded free are literal.
-pub unsafe fn destroy_chikuwa_actor_80745610(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_unit_rail_actor_80745610(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8016_A340, actor + DActor::OFFSET_UNK_144, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, actor + DActor::OFFSET_UNK_128, 0xFFFF_FFFF);

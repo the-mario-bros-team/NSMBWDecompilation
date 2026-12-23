@@ -296,7 +296,7 @@ pub unsafe fn da_en_testman_c_class_init() -> usize {
 /// # Confidence
 /// high - both names, the loader, the node lookup and the clip pair are
 /// literal.
-pub unsafe fn fn_80b0e5e0(this: usize) {
+pub unsafe fn testman_load_model_and_clip_80b0e5e0(this: usize) {
     let testman = DaEnTestman::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -366,7 +366,7 @@ pub unsafe fn fn_80b0e5e0(this: usize) {
 ///
 /// # Confidence
 /// high - every call, offset and constant is literal.
-pub unsafe fn fn_80b0e780(this: usize) {
+pub unsafe fn testman_rebuild_model_matrix_80b0e780(this: usize) {
     let testman = DaEnTestman::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         testman.unk_ac(),

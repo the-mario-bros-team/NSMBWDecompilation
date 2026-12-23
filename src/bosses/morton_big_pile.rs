@@ -202,7 +202,7 @@ pub unsafe fn compare_object_name_80a19730(name_object: usize, other: u32) -> bo
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a197f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a197f0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -227,7 +227,7 @@ pub unsafe fn fn_80a197f0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a19820(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a19820(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
@@ -627,7 +627,7 @@ pub unsafe fn rebuild_model_matrix_80a18560(this: usize) {
 /// # Confidence
 /// medium - the arithmetic, the factor and the clamp are literal; the factor
 /// is only known to be a pitch-per-height scale from its use.
-pub unsafe fn advance_pitch_from_height_80a18650(this: usize) {
+pub unsafe fn turn_y_angle_by_y_movement_80a18650(this: usize) {
     let scaled = (DBaseActor::at(this).pos().y() - DBaseActor::at(this).prev_pos().y()) * read_f32(crate::platform::rel(EN85_FLOAT_80B2B4A0));
     // observed: the export sign-extends the word only for the clamp test
     // (`extsh`); the `add` into `+0x102` uses the full `fctiwz` result.
@@ -660,7 +660,7 @@ pub unsafe fn advance_pitch_from_height_80a18650(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the four-word block's unit is
 /// inferred from its neighbours in the actor.
-pub unsafe fn init_parking_arms_80a186a0(this: usize) {
+pub unsafe fn register_two_colliders_80a186a0(this: usize) {
     call3(FN_8008C3E0, (this + DActor::OFFSET_CC) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B44C) as u32);
     call3(FN_8008C3E0, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B470) as u32);
 
@@ -696,7 +696,7 @@ pub unsafe fn init_parking_arms_80a186a0(this: usize) {
 /// # Confidence
 /// medium - the probes, the vector packing and the effect id are literal; why
 /// the effect uses probed coordinates is inferred.
-pub unsafe fn spawn_effect_2de_80a18790(this: usize) {
+pub unsafe fn play_sound_2de_80a18790(this: usize) {
     let position = crate::platform::GuestLocal::new( [
         call0_ret_f32(FN_800B30C0),
         call0_ret_f32(FN_800B30E0),

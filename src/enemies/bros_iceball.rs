@@ -26,8 +26,8 @@ use crate::game::layouts::{DActor, DBaseActor, DaBrosIceball};
 ///
 /// # Side effects
 /// Runs the two frame helpers `0x8006CE70`/`0x8006CD40`; when the timer is
-/// below `0x807C8D14`, the actor is below `+0x3D4` and [`fn_80667d00`] reports
-/// contact, it emits the point through [`fn_80667de0`], plays sound cue `0x271`
+/// below `0x807C8D14`, the actor is below `+0x3D4` and [`bros_iceball_check_bg_or_water_contact_80667d00`] reports
+/// contact, it emits the point through [`bros_iceball_emit_point_effect_80667de0`], plays sound cue `0x271`
 /// and releases the actor through `0x80162510`.
 ///
 /// # Safety
@@ -47,7 +47,7 @@ pub unsafe fn da_bros_iceball_execute_state_move(actor: usize) {
     if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8D14))
         && crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < bros_iceball.unk_3d4()
     {
-        let kind = platform::in_frame(crate::platform::rel(0x8066_7D00u32), || fn_80667d00(actor));
+        let kind = platform::in_frame(crate::platform::rel(0x8066_7D00u32), || bros_iceball_check_bg_or_water_contact_80667d00(actor));
         if kind != 0 {
             // observed: the C calls the 0x80667DD0 thunk with the contact
             // result as a second argument.
@@ -90,7 +90,7 @@ pub unsafe fn da_bros_iceball_execute_state_move(actor: usize) {
 ///
 /// # Confidence
 /// high - the null/free guards and both calls are explicit.
-pub unsafe fn fn_80668300(object: usize, free: i32) -> usize {
+pub unsafe fn release_object_and_free_80668300(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -233,7 +233,7 @@ pub unsafe fn s_f_state_id_da_bros_iceball_finalize_state(interface: usize, obje
 /// medium - the flags, the three returns and the calls are literal; the
 /// meanings of the `0x3C1FE03F` mask and of the `+0x38F` byte are `// inferred:`
 /// from this use.
-pub unsafe fn fn_80667d00(actor: usize) -> u32 {
+pub unsafe fn bros_iceball_check_bg_or_water_contact_80667d00(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let probe = abi_call1!(0x8006_DB30, act.bc().addr as usize);
@@ -287,7 +287,7 @@ pub unsafe fn fn_80667d00(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the vector construction and the call are literal; the role of
 /// `0x800943B0` is `// unknown:`.
-pub unsafe fn fn_80667de0(actor: usize) {
+pub unsafe fn bros_iceball_emit_point_effect_80667de0(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut point = crate::platform::GuestLocal::new( [
         body.pos().x(),
@@ -320,7 +320,7 @@ pub unsafe fn fn_80667de0(actor: usize) {
 /// # Confidence
 /// medium - the two dispatches are literal; the slot roles are `// inferred:`
 /// from the surrounding material code.
-pub unsafe fn fn_80667e20(actor: usize) {
+pub unsafe fn call_slot_18_80667e20(actor: usize) {
     actor_method0(actor, 0x98);
     vmethod1(actor + crate::enemies::common_ag::STATE_MGR, 0x18, crate::platform::rel(0x8082_9208));
 }
@@ -346,12 +346,12 @@ pub unsafe fn fn_80667e20(actor: usize) {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0xAC` and the tail `b` are literal.
-pub unsafe fn fn_80667cf0(this: usize) -> u32 {
+pub unsafe fn forward_to_effect_manager_set_ice_ball_effect_80667cf0(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     abi_call1!(0x8009_4560, body.pos().addr as usize)
 }
 
-/// Tail-branches to [`fn_80667de0`].
+/// Tail-branches to [`bros_iceball_emit_point_effect_80667de0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80667dd0` at `0x80667DD0` (4 bytes)
@@ -373,5 +373,5 @@ pub unsafe fn fn_80667cf0(this: usize) -> u32 {
 /// # Confidence
 /// high - the body is the single tail branch `b 0x80667DE0`.
 pub unsafe fn forward_80667dd0(actor: usize) {
-    fn_80667de0(actor)
+    bros_iceball_emit_point_effect_80667de0(actor)
 }

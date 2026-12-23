@@ -1,7 +1,7 @@
 //! `dWmPyCamBase_c`: the shared base of the player-following map cameras, 18
 //! functions.
 //!
-//! Start at [`init_effect_object_80c55db0`] (its first function). The fields are typed by the
+//! Start at [`init_player_camera_base_80c55db0`] (its first function). The fields are typed by the
 //! [`DWmPyCamBase`] view of guest memory
 //! (`layouts/worldmap/dWmPyCamBase_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -55,7 +55,7 @@ use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCamBase, DaWmPlayer, R
 /// # Confidence
 /// medium - all stores are literal; the interval helper `0x80C508F0` is
 /// untranslated, so its five-argument prototype is taken from the export.
-pub unsafe fn init_effect_object_80c55db0(this: usize, owner: u32) -> usize {
+pub unsafe fn init_player_camera_base_80c55db0(this: usize, owner: u32) -> usize {
     let cam = DWmPyCamBase::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x80C5_932C));
     cam.set_unk_4(crate::platform::rel(0x80C6_C820));
@@ -69,7 +69,7 @@ pub unsafe fn init_effect_object_80c55db0(this: usize, owner: u32) -> usize {
     cam.set_unk_70(0);
     cam.set_unk_74(0);
     cam.set_unk_78(0);
-    clear_flash_block_80c508a0(this + 0x7C);
+    clear_camera_move_state_80c508a0(this + 0x7C);
 
     cam.set_unk_b8(zero);
     cam.set_unk_bc(zero);
@@ -77,13 +77,13 @@ pub unsafe fn init_effect_object_80c55db0(this: usize, owner: u32) -> usize {
     cam.set_unk_c4(zero);
     cam.set_unk_c8(zero);
     cam.set_unk_cc(zero);
-    clear_flash_block_80c508a0(this + 0xD0);
+    clear_camera_move_state_80c508a0(this + 0xD0);
 
     cam.set_unk_118(zero);
     cam.set_unk_11c(zero);
     cam.set_unk_120(zero);
     cam.set_unk_124(zero);
-    clear_flash_block_80c508a0(this + 0x154);
+    clear_camera_move_state_80c508a0(this + 0x154);
 
     // 0x80C59330 holds the IEEE-754 bits of 9999.0; the export stores the
     // word unchanged.
@@ -149,7 +149,7 @@ pub unsafe fn init_effect_object_80c55db0(this: usize, owner: u32) -> usize {
 ///
 /// # Confidence
 /// high - the descriptor order and the two array bounds are literal.
-pub unsafe fn destroy_effect_arrays_80c55f30(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_player_camera_arrays_80c55f30(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call4(
             0x802D_CA98,
@@ -457,7 +457,7 @@ pub unsafe fn blend_previous_position_80c56950(actor: usize) {
 ///
 /// # Confidence
 /// high - the six comparisons and their results are literal.
-pub unsafe fn map_input_bit_to_flag_80c56b20(_unused: u32, mask: u32) -> u32 {
+pub unsafe fn map_node_flag_to_camera_bit_80c56b20(_unused: u32, mask: u32) -> u32 {
     if mask == 0x2000_0000 {
         return 0x40;
     }
@@ -505,7 +505,7 @@ pub unsafe fn map_input_bit_to_flag_80c56b20(_unused: u32, mask: u32) -> u32 {
 /// # Confidence
 /// medium - the branch tree and formula are literal; the vector helpers are
 /// kept by address because their exact names are unknown.
-pub unsafe fn compute_height_ratio_80c56390(actor: usize) -> f64 {
+pub unsafe fn compute_interpolated_height_80c56390(actor: usize) -> f64 {
     let cam = DWmPyCamBase::at(actor);
     let manager = platform::read_u32(0x8042_A1A0) as usize;
     let wm_player = DaWmPlayer::at(manager);
@@ -673,24 +673,24 @@ pub unsafe fn fill_and_consume_block_80c55a90(value: u32, object: usize) {
 /// `work/ghidra/rel-d_en_bossNP/export/80c56b90_FUN_80c56b90.c`.
 ///
 /// # Arguments
-/// * `_unused` - first word forwarded to [`map_input_bit_to_flag_80c56b20`]; never read there.
-/// * `mask` - the controller bit passed to [`map_input_bit_to_flag_80c56b20`].
+/// * `_unused` - first word forwarded to [`map_node_flag_to_camera_bit_80c56b20`]; never read there.
+/// * `mask` - the controller bit passed to [`map_node_flag_to_camera_bit_80c56b20`].
 ///
 /// # Returns
 /// `0..7` for the first set bit, or `8` when no bit is set.
 ///
 /// # Side effects
-/// None beyond the [`map_input_bit_to_flag_80c56b20`] call.
+/// None beyond the [`map_node_flag_to_camera_bit_80c56b20`] call.
 ///
 /// # Safety
 /// None; pure arithmetic.
 ///
 /// # Confidence
 /// medium - the eight unrolled bit tests are literal; the second argument is
-/// inferred because the export prints `map_input_bit_to_flag_80c56b20()` without arguments while
+/// inferred because the export prints `map_node_flag_to_camera_bit_80c56b20()` without arguments while
 /// its caller at `0x80C56EC0` passes `(iVar7, param_4)`.
 pub unsafe fn map_mask_to_bit_index_80c56b90(_unused: u32, mask: u32) -> u32 {
-    let flags = map_input_bit_to_flag_80c56b20(_unused, mask);
+    let flags = map_node_flag_to_camera_bit_80c56b20(_unused, mask);
     let mut bit = 0u32;
     while bit < 8 {
         if flags & (1u32 << bit) != 0 {
@@ -725,7 +725,7 @@ pub unsafe fn map_mask_to_bit_index_80c56b90(_unused: u32, mask: u32) -> u32 {
 /// # Confidence
 /// medium - the offsets and the sentinel are literal; the three copied words
 /// are runtime data with no recovered meaning (`// unknown:`).
-pub unsafe fn init_timestamp_slots_80c56e00(base: usize) {
+pub unsafe fn init_tracked_node_slots_80c56e00(base: usize) {
     let mut index = 0usize;
     while index < 8 {
         WmIntCell::at(base + Rec80c56e00Base::OFFSET_UNK_194 + index * 4).set_value(-1);
@@ -846,7 +846,7 @@ pub unsafe fn copy_cached_vectors_80c56910(this: usize) {
 /// Probes the route tile selected by an input mask and publishes the result.
 ///
 /// The route table and actor are the incoming `r3` and `r4`. The mask is mapped
-/// by [`map_input_bit_to_flag_80c56b20`] and its set-bit
+/// by [`map_node_flag_to_camera_bit_80c56b20`] and its set-bit
 /// index by [`map_mask_to_bit_index_80c56b90`]. The selected row is resolved through `0x801002C0`
 /// and tested with `0x800F57A0`; on success the flag byte at
 /// `actor + bit + 0x1B4` is set and the index stored at `actor + bit * 4 +
@@ -880,7 +880,7 @@ pub unsafe fn copy_cached_vectors_80c56910(this: usize) {
 /// medium - every offset and call is literal; the table/actor bindings are the
 /// incoming `r3`/`r4`, and the `0x800F57A0` path recomputes its world base from
 /// a reused local.
-pub unsafe fn probe_route_tile_80c56ec0(
+pub unsafe fn probe_route_node_80c56ec0(
     actor: usize,
     table: usize,
     index: i32,
@@ -889,7 +889,7 @@ pub unsafe fn probe_route_tile_80c56ec0(
     let world = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(world);
 
-    map_input_bit_to_flag_80c56b20(actor as u32, mask);
+    map_node_flag_to_camera_bit_80c56b20(actor as u32, mask);
     let bit = platform::in_frame(crate::platform::rel(0x80C5_6B90u32), || map_mask_to_bit_index_80c56b90(actor as u32, mask)) as usize;
     let slot = actor + bit * 4;
 

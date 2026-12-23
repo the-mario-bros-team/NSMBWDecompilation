@@ -89,7 +89,7 @@ pub unsafe fn sc_game_over_construct(actor: usize) -> usize {
 /// # Confidence
 /// medium - the export prints the release without arguments; the pointer is
 /// restored from the sibling destructors in this file.
-pub unsafe fn fn_807b3d70(obj: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_807b3d70(obj: usize, free: i32) -> usize {
     if obj != 0 && free > 0 {
         abi_call1!(0x802B_9280, obj);
     }
@@ -118,7 +118,7 @@ pub unsafe fn fn_807b3d70(obj: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both guards, the `+0x18` base and the release are literal.
-pub unsafe fn fn_807b3db0(obj: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807b3db0(obj: usize, free: i32) -> usize {
     if obj != 0 {
         abi_call2!(0x8015_F9F0, obj + 0x18, 0);
         if free > 0 {
@@ -149,8 +149,8 @@ pub unsafe fn fn_807b3db0(obj: usize, free: i32) -> usize {
 /// `obj` must be null or a live object whose `+0x18` sub-object is registered.
 ///
 /// # Confidence
-/// high - identical to [`fn_807b3db0`]; only the entry address differs.
-pub unsafe fn fn_807b3e10(obj: usize, free: i32) -> usize {
+/// high - identical to [`destroy_member_then_free_when_flagged_807b3db0`]; only the entry address differs.
+pub unsafe fn destroy_member_then_free_when_flagged_807b3e10(obj: usize, free: i32) -> usize {
     if obj != 0 {
         abi_call2!(0x8015_F9F0, obj + 0x18, 0);
         if free > 0 {
@@ -182,7 +182,7 @@ pub unsafe fn fn_807b3e10(obj: usize, free: i32) -> usize {
 /// # Confidence
 /// low - the fold is literal, but the export drops the argument that
 /// [`advance_course_in_actor_807b1af0`] passes to the same callee, so only the sequence is certain.
-pub unsafe fn fn_807b3f50(this: u32) -> u32 {
+pub unsafe fn forward_to_800e1be0_807b3f50(this: u32) -> u32 {
     let value = crate::platform::call1(0x800E_1BE0, this);
     (value.wrapping_neg() | value) >> 31
 }
@@ -375,7 +375,7 @@ pub unsafe fn destroy_sc_game_over_state_807b48f0(state: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807b43e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807b43e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -428,7 +428,7 @@ pub unsafe fn fn_807b43e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807b4410(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807b4410(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
@@ -454,7 +454,7 @@ pub unsafe fn fn_807b4410(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three calls and their literal layer ids are in the export.
-pub unsafe fn stop_game_over_background_layers_807b3a10() {
+pub unsafe fn draw_game_over_effect_layers_807b3a10() {
     call0_ret(0x8000_67A0);
     abi_call2!(0x8009_3F10, 0, 3);
     abi_call2!(0x8009_3F10, 0, 2);
@@ -481,7 +481,7 @@ pub unsafe fn stop_game_over_background_layers_807b3a10() {
 ///
 /// # Confidence
 /// high - a single call and a literal return.
-pub unsafe fn fn_807b3ae0() -> u32 {
+pub unsafe fn forward_to_daudio_loadscenesnd_void_807b3ae0() -> u32 {
     call0_ret(0x8006_A6F0);
     1
 }

@@ -94,7 +94,7 @@ pub unsafe fn load_lift_zen_kaiten_80668670(actor: usize, pane: u32) {
 /// # Confidence
 /// medium - every call and offset is literal; the model virtual slot `+0x14`
 /// is `// inferred:` from the sibling loaders.
-pub unsafe fn build_elevator_matrix_80668720(actor: usize) -> u32 {
+pub unsafe fn update_model_matrix_80668720(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),
@@ -138,7 +138,7 @@ pub unsafe fn build_elevator_matrix_80668720(actor: usize) -> u32 {
 /// medium - the table indexing, stores and both calls are literal; the meaning
 /// of each 12-byte table row is `// inferred:` from the `lift_zen_kaitenA` name
 /// consumed by [`load_lift_zen_kaiten_80668670`].
-pub unsafe fn bind_elevator_variant_806687a0(actor: usize) -> u32 {
+pub unsafe fn init_cage_block_variant_806687a0(actor: usize) -> u32 {
     let shared_b = platform::read_u32(crate::platform::rel(0x807C_8D80));
     let shared_a = platform::read_u32(crate::platform::rel(0x807C_8D7C));
 
@@ -194,7 +194,7 @@ pub unsafe fn bind_elevator_variant_806687a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guards, the four releases and the free are explicit.
-pub unsafe fn destroy_elevator_80668840(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_cage_block_80668840(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0x418, 0x8007_F810, 0xE4, 6);
         abi_call2!(0x8016_A340, actor + 0x40C, 0xFFFF_FFFF);

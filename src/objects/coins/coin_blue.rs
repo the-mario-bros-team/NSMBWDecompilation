@@ -499,7 +499,7 @@ pub unsafe fn delete_coin_state_80a25db0(state: usize, free_flag: i32) -> usize 
 /// # Confidence
 /// medium - the call is literal; the `r12` receiver shuffle is outside the
 /// printed body.
-pub unsafe fn fn_80a25ed0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a25ed0(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -538,7 +538,7 @@ pub unsafe fn fn_80a25ed0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the visible call and the `+0x24` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
-pub unsafe fn fn_80a25f00(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a25f00(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` / `bl 0x802DCBFC`.
     // observed: interface_call models the hidden r12 descriptor pointer.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

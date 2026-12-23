@@ -305,7 +305,7 @@ pub unsafe fn init_prop_block_807263d0(actor: usize) -> u32 {
     );
 
     DaPropBlock::at(actor).set_unk_880(0);
-    crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(actor, 0));
+    crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_collision_80727190(actor, 0));
     DaPropBlock::at(actor).set_unk_85c(0xFFFF_FFFF);
     DaPropBlock::at(actor).set_scale_x(1.0);
 
@@ -521,7 +521,7 @@ pub unsafe fn rebuild_prop_matrix_80726750(this: usize) {
 /// # Confidence
 /// medium - all constants and branches are literal; `0x800B2EE0` is an
 /// unnamed two-way random/side selector.
-pub unsafe fn select_prop_throw_80726c90(this: usize, source: usize) {
+pub unsafe fn set_prop_block_contact_speed_80726c90(this: usize, source: usize) {
     let kind = DActor::at(source).kind() as i8;
     if kind == 1 || kind == 2 {
         if this == 0 || abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) == 0 {
@@ -655,7 +655,7 @@ pub unsafe fn step_prop_yaw_80727030(this: usize) {
 /// # Confidence
 /// medium - the guard, the descriptor, the triple and the flag are literal;
 /// `0x8007FB10` has no recovered prototype.
-pub unsafe fn build_prop_block_80727190(this: usize, holder: u32) {
+pub unsafe fn build_prop_block_collision_80727190(this: usize, holder: u32) {
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_880() == 0 {
         let mut position = crate::platform::GuestLocal::new( [1.0f32; 3]);
         abi_call6!(
@@ -834,7 +834,7 @@ pub unsafe fn follow_carrier_position_807272c0(this: usize) {
 /// address-only call.
 pub unsafe fn execute_state_wait_807274d0(this: usize) {
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_87c() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_collision_80727190(this, 0));
     }
 
     abi_call1!(0x8006_CDE0, this);
@@ -966,7 +966,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
     if kind == 0 {
         crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(this, carrier as u32));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_collision_80727190(this, carrier as u32));
     }
 
     let flags = crate::game::layouts::DActor::at(this as usize).unk_12c();
@@ -1128,7 +1128,7 @@ pub unsafe fn execute_state_throw_80727a30(this: usize) {
         crate::game::layouts::DaPropBlock::at(this as usize).set_unk_864((next) as u32);
     }
     if (crate::game::layouts::DaPropBlock::at(this as usize).unk_864() as i32) == 0 && crate::game::layouts::DaPropBlock::at(this as usize).unk_87c() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_collision_80727190(this, 0));
         crate::game::layouts::DaPropBlock::at(this as usize).set_unk_804(0x1800);
     }
 
@@ -1438,7 +1438,7 @@ pub unsafe fn class_init_807262c0() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80728200(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80728200(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1466,6 +1466,6 @@ pub unsafe fn fn_80728200(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80728230(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80728230(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

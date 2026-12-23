@@ -172,7 +172,7 @@ pub unsafe fn execute_state_move_under(actor: usize) {
 ///
 /// # Side effects
 /// Raises `+0x52D` when the handle no longer resolves, otherwise calls
-/// [`move_kinoko_left_806780c0`].
+/// [`set_y_step_scale_forward_806780c0`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -184,7 +184,7 @@ pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        move_kinoko_left_806780c0(actor, partner);
+        set_y_step_scale_forward_806780c0(actor, partner);
     }
 }
 
@@ -204,7 +204,7 @@ pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Either raises `+0x52D`, installs `0x8082A158`, or calls [`move_kinoko_left_806780c0`].
+/// Either raises `+0x52D`, installs `0x8082A158`, or calls [`set_y_step_scale_forward_806780c0`].
 ///
 /// # Safety
 /// `actor` must be live and the partner interface valid.
@@ -219,7 +219,7 @@ pub unsafe fn execute_state_parent_move_upper(actor: usize) {
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A158));
     } else {
-        move_kinoko_left_806780c0(actor, partner);
+        set_y_step_scale_forward_806780c0(actor, partner);
     }
 }
 
@@ -306,7 +306,7 @@ pub unsafe fn execute_state_parent_wait_upper(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Raises `+0x52D` when the handle is gone, otherwise calls [`move_kinoko_right_806781a0`].
+/// Raises `+0x52D` when the handle is gone, otherwise calls [`set_y_step_scale_back_806781a0`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -318,12 +318,12 @@ pub unsafe fn initialize_state_parent_move_under(actor: usize) {
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        move_kinoko_right_806781a0(actor, partner);
+        set_y_step_scale_back_806781a0(actor, partner);
     }
 }
 
 /// Right-hand counterpart of [`execute_state_parent_move_upper`]: installs `0x8082A1D8` when the
-/// partner is in the `0x8082A258` state, otherwise calls [`move_kinoko_right_806781a0`].
+/// partner is in the `0x8082A258` state, otherwise calls [`set_y_step_scale_back_806781a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80678f90` at `0x80678F90` (180 bytes)
@@ -338,7 +338,7 @@ pub unsafe fn initialize_state_parent_move_under(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Either raises `+0x52D`, installs `0x8082A1D8`, or calls [`move_kinoko_right_806781a0`].
+/// Either raises `+0x52D`, installs `0x8082A1D8`, or calls [`set_y_step_scale_back_806781a0`].
 ///
 /// # Safety
 /// `actor` must be live and the partner interface valid.
@@ -354,7 +354,7 @@ pub unsafe fn execute_state_parent_move_under(actor: usize) {
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A1D8));
     } else {
-        move_kinoko_right_806781a0(actor, partner);
+        set_y_step_scale_back_806781a0(actor, partner);
     }
 }
 
@@ -591,7 +591,7 @@ pub unsafe fn delete_kinoko_state_806798f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80679a10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80679a10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -619,7 +619,7 @@ pub unsafe fn fn_80679a10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80679a40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80679a40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -651,7 +651,7 @@ pub unsafe fn fn_80679a40(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the BRRES string, the count store and the do/while loop are
 /// explicit.
-pub unsafe fn bind_kinoko_slide_panes_80677dd0(actor: usize, count: u32) {
+pub unsafe fn load_kinoko_slide_models_80677dd0(actor: usize, count: u32) {
     DaElasticKinoko::at(actor).set_unk_530(count as u8);
 
     abi_call5!(
@@ -843,7 +843,7 @@ pub unsafe fn resolve_kinoko_partner_80678060(actor: usize) -> usize {
 /// medium - the arithmetic and the clamp are literal; the four partner fields
 /// are given roles only as `// inferred:` world offset, vertical offset and
 /// frame count.
-pub unsafe fn move_kinoko_left_806780c0(actor: usize, partner: usize) {
+pub unsafe fn set_y_step_scale_forward_806780c0(actor: usize, partner: usize) {
     let mut y = DaElasticKinoko::at(actor).unk_4c4();
     if DaElasticKinoko::at(actor).unk_52e() != 0 {
         y -= DaElasticKinokoPartner::at(partner).unk_3d0();
@@ -872,7 +872,7 @@ pub unsafe fn move_kinoko_left_806780c0(actor: usize, partner: usize) {
     DBaseActor::at(actor).scale().set_x(current);
 }
 
-/// Mirror of [`move_kinoko_left_806780c0`]: approaches the right-hand side of the partner.
+/// Mirror of [`set_y_step_scale_forward_806780c0`]: approaches the right-hand side of the partner.
 ///
 /// `+0xB0` becomes `+0x4C4` (plus `+0x3D0` when `+0x52E` is clear) minus
 /// `+0x3D4`, and `+0xDC` moves from `+0x4AC` towards `+0x4B0`.
@@ -883,7 +883,7 @@ pub unsafe fn move_kinoko_left_806780c0(actor: usize, partner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806781a0_FUN_806781a0.c`
 ///
 /// # Arguments
-/// * `actor` - owner; same fields as [`move_kinoko_left_806780c0`].
+/// * `actor` - owner; same fields as [`set_y_step_scale_forward_806780c0`].
 /// * `partner` - `+0x3D0`, `+0x3D4` and `+0x3DA`.
 ///
 /// # Returns
@@ -896,8 +896,8 @@ pub unsafe fn move_kinoko_left_806780c0(actor: usize, partner: usize) {
 /// Both actors must be live.
 ///
 /// # Confidence
-/// medium - same reasoning as [`move_kinoko_left_806780c0`]; only the two signs are swapped.
-pub unsafe fn move_kinoko_right_806781a0(actor: usize, partner: usize) {
+/// medium - same reasoning as [`set_y_step_scale_forward_806780c0`]; only the two signs are swapped.
+pub unsafe fn set_y_step_scale_back_806781a0(actor: usize, partner: usize) {
     let mut y = DaElasticKinoko::at(actor).unk_4c4();
     if DaElasticKinoko::at(actor).unk_52e() == 0 {
         y += DaElasticKinokoPartner::at(partner).unk_3d0();
@@ -948,7 +948,7 @@ pub unsafe fn move_kinoko_right_806781a0(actor: usize, partner: usize) {
 /// # Confidence
 /// medium - the gate, the bit test and the query are literal; `+0x38C == 3`
 /// is `// inferred:` to be the grounded player state.
-pub unsafe fn check_kinoko_grounded_80678280(actor: usize) -> u32 {
+pub unsafe fn check_owner_entity_in_state_80678280(actor: usize) -> u32 {
     let other = DaElasticKinokoActor::at(actor).unk_4() as usize;
     if DActor::at(other).kind() == 3
         && DaElasticKinokoOther::at(other).unk_4fc() & 1 != 0
@@ -1092,7 +1092,7 @@ pub unsafe fn rebuild_kinoko_interval_80678400(this: usize) {
 /// Rescales every entry of the `+0x4DC` list by the shared time ratio.
 ///
 /// Computes `32.0 * +0xDC + 8.0`, then for each node linked through `+0xC`
-/// marks the entry with flag bit `8` when [`check_kinoko_grounded_80678280`] reports a grounded
+/// marks the entry with flag bit `8` when [`check_owner_entity_in_state_80678280`] reports a grounded
 /// player, otherwise clears or sets that bit from the `+0x38C` state and the
 /// `+0x274` mask. Every unmarked entry keeps its `+0x24` value scaled by the
 /// ratio of the new value over the previous `+0x4C8`; the new value is then
@@ -1124,7 +1124,7 @@ pub unsafe fn rescale_kinoko_nodes_80678300(this: usize) {
 
     let mut node = DaElasticKinoko::at(this).unk_4dc() as usize;
     while node != 0 {
-        if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || check_kinoko_grounded_80678280(node)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || check_owner_entity_in_state_80678280(node)) != 0 {
             // observed: a grounded player always stops the entry from scaling.
             DaElasticKinokoNode::at(node).set_unk_30(DaElasticKinokoNode::at(node).unk_30() | 8);
         } else {

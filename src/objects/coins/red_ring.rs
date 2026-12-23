@@ -467,7 +467,7 @@ pub unsafe fn start_ring_rumble_80af0370(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal.
-pub unsafe fn delete_red_coin_80af0b70(this: usize, mode: u32) -> usize {
+pub unsafe fn destroy_state_id_80af0b70(this: usize, mode: u32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if (mode as i32) > 0 {
@@ -500,13 +500,13 @@ pub unsafe fn delete_red_coin_80af0b70(this: usize, mode: u32) -> usize {
 /// # Confidence
 /// high - the call and the argument order are literal; the role of the two
 /// words is not established by the export.
-pub unsafe fn fn_80af0c90(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80af0c90(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second 48-byte argument-swapping forwarder of the same skeleton.
 ///
-/// Byte-for-byte identical to [`fn_80af0c90`]; the class registers both as two
+/// Byte-for-byte identical to [`call_interface_slot_18_80af0c90`]; the class registers both as two
 /// different virtual slots.
 ///
 /// # Original
@@ -529,7 +529,7 @@ pub unsafe fn fn_80af0c90(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the call and the argument order are literal.
-pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80af0cc0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 

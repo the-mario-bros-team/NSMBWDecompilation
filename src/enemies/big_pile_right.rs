@@ -19,7 +19,7 @@ const PARAM_80B2B2E0: usize = 0x80B2_B2E0;
 
 /// Initialises the actor as block-family variant 2 (type byte `+0x6A6 = 2`).
 ///
-/// Same shape as [`fn_80a17230`] but with the mirrored records `0x80B2B298` and
+/// Same shape as [`big_pile_left_init_cc_and_params_80a17230`] but with the mirrored records `0x80B2B298` and
 /// `0x80B2B2BC` (the `-x` pair) and the float block `0x80B2B2E0`
 /// (`16.0, -16.0, 1.0, -1.0`); the animation blend uses the first of those.
 ///
@@ -40,9 +40,9 @@ const PARAM_80B2B2E0: usize = 0x80B2_B2E0;
 /// be initialised.
 ///
 /// # Confidence
-/// high - the export differs from [`fn_80a17230`] only in the four constant
+/// high - the export differs from [`big_pile_left_init_cc_and_params_80a17230`] only in the four constant
 /// addresses, all of which are literal.
-pub unsafe fn fn_80a176d0(this: usize) {
+pub unsafe fn big_pile_right_init_cc_and_params_80a176d0(this: usize) {
     let act = DActor::at(this);
     let right = DaEnBigPileRight::at(this);
     let sup = DaEnBigPile::at(this);
@@ -99,7 +99,7 @@ pub unsafe fn fn_80a176d0(this: usize) {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`da_en_big_pile_left_destruct`].
-pub unsafe fn fn_80a17950(this: usize, mode: i32) -> usize {
+pub unsafe fn big_pile_right_destruct_and_free_80a17950(this: usize, mode: i32) -> usize {
     let right = DaEnBigPileRight::at(this);
     let sup = DaEnBigPile::at(this);
     if this != 0 {

@@ -118,12 +118,12 @@ pub unsafe fn delete_lift_descriptor_80ab98b0(descriptor: usize, mode: i32) -> u
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80ab99d0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80ab99d0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second, byte-identical copy of [`fn_80ab99d0`].
+/// Second, byte-identical copy of [`call_interface_slot_18_80ab99d0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab9a00` at `0x80AB9A00` (48 bytes)
@@ -141,9 +141,9 @@ pub unsafe fn fn_80ab99d0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80ab99d0`]; the hidden `r12` operand is not
+/// low - identical to [`call_interface_slot_18_80ab99d0`]; the hidden `r12` operand is not
 /// modelled.
-pub unsafe fn fn_80ab9a00(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80ab9a00(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -341,7 +341,7 @@ pub unsafe fn find_active_owner_80ab8f40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the id, the flag word and the copy are literal.
-pub unsafe fn spawn_hammer_bro_effect_80ab8fe0(actor: usize) {
+pub unsafe fn spawn_hammer_bro_child_actor_80ab8fe0(actor: usize) {
     let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     call2(FN_8016F130, (actor + 0x5EC) as u32, buffer.as_mut_ptr() as u32);
     call5(

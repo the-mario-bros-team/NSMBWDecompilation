@@ -269,7 +269,7 @@ pub unsafe fn clear_lift_scales_step_presence_806db9d0(this: usize) {
 ///
 /// # Confidence
 /// high - all six stores and both increments are literal.
-pub unsafe fn step_lift_scales_step_player_806db9f0(actor: usize) {
+pub unsafe fn advance_lift_scales_step_phases_806db9f0(actor: usize) {
     let frame = DaLiftScalesStep::at(actor).unk_4c8().wrapping_add(0x100);
     DaLiftScalesStep::at(actor).set_unk_4c8(frame);
     let second = DaLiftScalesStep::at(actor).unk_4dc().wrapping_add(0x80);
@@ -492,7 +492,7 @@ pub unsafe fn fn_806db2c0(object: usize, free: i32) -> usize {
 /// pushes and the final interface write are literal. The export's
 /// `unaff_GQR0`/`ldexpf` block is the `qr0` prologue save of `f31`, not body
 /// code.
-pub unsafe fn construct_lift_scales_step_806db340(actor: usize) -> u32 {
+pub unsafe fn create_lift_scales_step_806db340(actor: usize) -> u32 {
     let index = FBase::at(actor).params() & 0xF;
     let f = index as f32;
 
@@ -769,7 +769,7 @@ pub unsafe fn destroy_lift_scales_step_state_806dc210(state: usize, free: i32) -
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806dbe70(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806dbe70(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -797,6 +797,6 @@ pub unsafe fn fn_806dbe70(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806dbea0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_806dbea0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

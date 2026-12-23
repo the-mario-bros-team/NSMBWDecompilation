@@ -13,7 +13,7 @@ use crate::game::layouts::{CloudLightVec3, DaEnCloudLight};
 const ZERO: usize = 0x80B2_C460;
 
 
-/// Normalises a direction vector; duplicate of [`fn_80a3a000`] with a different
+/// Normalises a direction vector; duplicate of [`cloud_normalize_vec3_into_80a3a000`] with a different
 /// zero constant.
 ///
 /// The body is word-for-word the same; only `0x80B2C460` replaces `0x80B2C314`
@@ -41,7 +41,7 @@ const ZERO: usize = 0x80B2_C460;
 /// # Confidence
 /// medium - the arithmetic and the guard are literal; the square-root identity
 /// and the role of `0x80B2C460` are inferred.
-pub unsafe fn fn_80a3cdd0(src: usize, out: usize) {
+pub unsafe fn cloud_light_normalize_vec3_into_80a3cdd0(src: usize, out: usize) {
     let out_v3 = CloudLightVec3::at(out);
     let src_v3 = CloudLightVec3::at(src);
     let x = read_f32(src);
@@ -63,7 +63,7 @@ pub unsafe fn fn_80a3cdd0(src: usize, out: usize) {
 }
 
 /// Normalises the direction from `from` to `to`; duplicate of
-/// [`fn_80a3a0a0`] calling [`fn_80a3cdd0`].
+/// [`cloud_normalize_direction_between_points_80a3a0a0`] calling [`cloud_light_normalize_vec3_into_80a3cdd0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3ce70` at `0x80A3CE70` (92 bytes)
@@ -87,17 +87,17 @@ pub unsafe fn fn_80a3cdd0(src: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the three subtractions and the tail call are literal.
-pub unsafe fn fn_80a3ce70(from: usize, to: usize, out: usize) {
+pub unsafe fn cloud_light_normalize_direction_between_points_80a3ce70(from: usize, to: usize, out: usize) {
     let from_v3 = CloudLightVec3::at(from);
     let to_v3 = CloudLightVec3::at(to);
     let dx = read_f32(to) - read_f32(from);
     let dy = to_v3.y() - from_v3.y();
     let dz = to_v3.z() - from_v3.z();
     let diff = crate::platform::GuestLocal::new( [dx, dy, dz]);
-    platform::in_frame(crate::platform::rel(0x80A3_CDD0u32), || fn_80a3cdd0(diff.as_ptr() as usize, out));
+    platform::in_frame(crate::platform::rel(0x80A3_CDD0u32), || cloud_light_normalize_vec3_into_80a3cdd0(diff.as_ptr() as usize, out));
 }
 
-/// Byte-identical copy of [`fn_80a3ca30`].
+/// Byte-identical copy of [`cloud_call_element_vslot10_if_owner_differs_80a3ca30`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3db90` at `0x80A3DB90` (80 bytes)
@@ -117,8 +117,8 @@ pub unsafe fn fn_80a3ce70(from: usize, to: usize, out: usize) {
 /// `+0x544` must hold an object whose vtable slot `+0x10` is callable.
 ///
 /// # Confidence
-/// medium - the instruction sequence is identical to [`fn_80a3ca30`].
-pub unsafe fn fn_80a3db90(this: usize) -> u32 {
+/// medium - the instruction sequence is identical to [`cloud_call_element_vslot10_if_owner_differs_80a3ca30`].
+pub unsafe fn cloud_light_call_holder_vslot10_if_owner_differs_80a3db90(this: usize) -> u32 {
     let light = DaEnCloudLight::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if light.owner() != owner {
@@ -156,7 +156,7 @@ pub unsafe fn fn_80a3db90(this: usize) -> u32 {
 /// # Confidence
 /// high - the six counts, the element sizes and the four teardown calls are
 /// literal.
-pub unsafe fn fn_80a3dbe0(this: usize, flags: i32) -> usize {
+pub unsafe fn cloud_light_release_arrays_and_dt_80a3dbe0(this: usize, flags: i32) -> usize {
     let light = DaEnCloudLight::at(this);
     if this != 0 {
         call4(

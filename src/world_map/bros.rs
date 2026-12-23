@@ -15,10 +15,10 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DaWmBros, FBase, SceneA18C};
 use super::engine::*;
 
-/// Data table at `0x8031_BEFC`, indexed by `find_animation_entry_for_class_8078c840`.
+/// Data table at `0x8031_BEFC`, indexed by `find_node_name_index_for_class_8078c840`.
 const TBL_8031BEFC: usize = 0x8031_BEFC;
 
-/// Data table at `0x8081_A1E8`, indexed by `find_animation_entry_for_class_8078c840`.
+/// Data table at `0x8081_A1E8`, indexed by `find_node_name_index_for_class_8078c840`.
 const TBL_8081A1E8: usize = 0x8081_A1E8;
 
 /// `"bros"`
@@ -145,7 +145,7 @@ pub unsafe fn register_class_object_8078d1b0() {
 /// # Confidence
 /// medium - the guard, table and call arguments are literal; the two callees
 /// are unnamed NW4R animation helpers.
-pub unsafe fn start_animation_if_low_class_8078c6d0(this: usize) {
+pub unsafe fn init_bros_enemy_8078c6d0(this: usize) {
     let fbase = FBase::at(this);
     if (fbase.params() & 0xF) < 2 {
         // unknown: 0x800F7560 binds the animation table 0x8081A1E8.
@@ -213,7 +213,7 @@ pub unsafe fn d_mini_game_cannon_do_walk(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the loop bound, table address, mask and comparison are literal.
-pub unsafe fn find_animation_entry_for_class_8078c840(this: usize) -> i32 {
+pub unsafe fn find_node_name_index_for_class_8078c840(this: usize) -> i32 {
     let fbase = FBase::at(this);
     let class_word = fbase.params();
     let names = platform::read_u32(TBL_8031BEFC + (((class_word >> 2) & 0x3C) as usize));
@@ -303,7 +303,7 @@ pub unsafe fn replay_offset_effect_8078c990(this: usize) {
 /// # Confidence
 /// high - the recomputed `-0x5E74` global, the `mr r4,r3` result forward and
 /// both direct calls are literal.
-pub unsafe fn fn_8078d0a0(this: usize) {
+pub unsafe fn forward_to_da_wm_map_get_index_8078d0a0(this: usize) {
     let result = abi_call1!(crate::platform::rel(0x8078_CFA0), this);
     abi_call2!(DA_WM_MAP_GET_INDEX, platform::read_u32(0x8042_A18C), result);
 }

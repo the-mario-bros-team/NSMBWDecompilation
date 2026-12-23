@@ -17,9 +17,9 @@ const CLASS_VTABLE: usize = 0x80B4_51E8;
 const BLEND_HOLDER_VTABLE: usize = 0x80B3_30E0;
 /// Clip name 's_obj_doorA', looked up on the model bank and attached to the animation holder.
 const CLIP_NAME: usize = 0x80B4_51DC;
-/// The float 0.0 used as the blend and rate reset (fn_80a52ae0, fn_80a52c00).
+/// The float 0.0 used as the blend and rate reset (door_obj_bind_door_a_clip_80a52ae0, door_obj_zero_rate_and_frame_80a52c00).
 const ZERO: usize = 0x80B2_CCA4;
-/// The float 1.0 used as the door clip rate (fn_80a52bc0).
+/// The float 1.0 used as the door clip rate (door_obj_set_rate_one_phase3_80a52bc0).
 const ONE: usize = 0x80B2_CCA8;
 
 
@@ -89,7 +89,7 @@ pub unsafe fn da_en_door_obj_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the clip name, the weight and all four calls are literal.
-pub unsafe fn fn_80a52ae0(actor: usize) {
+pub unsafe fn door_obj_bind_door_a_clip_80a52ae0(actor: usize) {
     let door = DaEnDoorObj::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnDoorObj::OFFSET_MODEL) as u32, crate::platform::rel(CLIP_NAME) as u32);
@@ -134,7 +134,7 @@ pub unsafe fn fn_80a52ae0(actor: usize) {
 ///
 /// # Confidence
 /// high - the literal rate word and the phase store are explicit.
-pub unsafe fn fn_80a52bc0(actor: usize) {
+pub unsafe fn door_obj_set_rate_one_phase3_80a52bc0(actor: usize) {
     let door = DaEnDoorObj::at(actor);
     call2_f64(
         BANM_SET_RATE,
@@ -164,7 +164,7 @@ pub unsafe fn fn_80a52bc0(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the shared zero word are explicit.
-pub unsafe fn fn_80a52c00(actor: usize) {
+pub unsafe fn door_obj_zero_rate_and_frame_80a52c00(actor: usize) {
     let door = DaEnDoorObj::at(actor);
     call2_f64(
         BANM_SET_RATE,
@@ -201,7 +201,7 @@ pub unsafe fn fn_80a52c00(actor: usize) {
 /// # Confidence
 /// medium - the id and the vector copy are literal; the sound helper is
 /// identified only by its call shape and the shared manager pointer.
-pub unsafe fn fn_80a52cc0(actor: usize) {
+pub unsafe fn door_obj_play_sound_28d_80a52cc0(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
@@ -241,7 +241,7 @@ pub unsafe fn fn_80a52cc0(actor: usize) {
 /// # Confidence
 /// medium - the condition is literal, but the two object layers are only
 /// identified from their method offsets.
-pub unsafe fn fn_80a52d10(actor: usize) -> u32 {
+pub unsafe fn door_obj_query_state_mgr_80353090_80a52d10(actor: usize) -> u32 {
     // `lwzu r12,0x394(r3)`: the state holder is embedded at `+0x394`.
     let owner = actor + STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;

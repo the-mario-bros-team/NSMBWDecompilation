@@ -124,7 +124,7 @@ pub unsafe fn class_init_80681600() -> usize {
 
 /// Releases an object through two helpers and returns it (duplicate twin).
 ///
-/// Byte-identical to [`destroy_floor_dokan_80681480`] apart from the relocated branch words: it
+/// Byte-identical to [`delete_state_80681480`] apart from the relocated branch words: it
 /// calls `0x8015F800(this, 0)` when `this` is non-null and `0x802B9280(this, 0)`
 /// when `count` is positive, then returns `this`.
 ///
@@ -147,7 +147,7 @@ pub unsafe fn class_init_80681600() -> usize {
 /// `this` must be null or a live object owned by this allocator.
 ///
 /// # Confidence
-/// high - the words match [`destroy_floor_dokan_80681480`] instruction for instruction; only the
+/// high - the words match [`delete_state_80681480`] instruction for instruction; only the
 /// two branch displacements differ.
 pub unsafe fn fn_80681fa0(this: usize, count: i32) -> usize {
     if this != 0 {
@@ -283,7 +283,7 @@ pub unsafe fn recompute_pivot_offsets_80681c50(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806820c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806820c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -311,6 +311,6 @@ pub unsafe fn fn_806820c0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806820f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806820f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

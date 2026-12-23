@@ -403,7 +403,7 @@ pub unsafe fn step_heading_toward_target_80c12790(current: usize, target: usize,
 ///
 /// # Confidence
 /// high - the stack arrays, call order and negated matrix match the export.
-pub unsafe fn rebuild_transform_with_velocity_80c120d0(actor: usize) {
+pub unsafe fn rebuild_transform_with_center_offset_80c120d0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -607,7 +607,7 @@ pub unsafe fn destroy_controller_arrays_80c11d60(this: usize, free_it: i32) -> u
 ///
 /// Slot `+0x10` of the object at `+0x394` ticks first. When `+0xE94` is
 /// positive it is decremented, and reaching zero calls the release
-/// [`release_damage_relays_80c473f0`]. The return value is always `1`.
+/// [`release_flagged_players_80c473f0`]. The return value is always `1`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -622,7 +622,7 @@ pub unsafe fn destroy_controller_arrays_80c11d60(this: usize, free_it: i32) -> u
 ///
 /// # Side effects
 /// Virtual call through controller slot `+0x10`, writes `+0xE94`, and calls
-/// [`release_damage_relays_80c473f0`] when the timer reaches zero.
+/// [`release_flagged_players_80c473f0`] when the timer reaches zero.
 ///
 /// # Safety
 /// The controller and the actor must be live.
@@ -635,7 +635,7 @@ pub unsafe fn step_countdown_80c12070(actor: usize) -> u32 {
         let next = DaEnBossCastleRoy::at(actor).countdown() - 1;
         DaEnBossCastleRoy::at(actor).set_countdown(next);
         if next == 0 {
-            platform::in_frame(crate::platform::rel(0x80C4_73F0u32), || release_damage_relays_80c473f0(actor));
+            platform::in_frame(crate::platform::rel(0x80C4_73F0u32), || release_flagged_players_80c473f0(actor));
         }
     }
     1
@@ -806,7 +806,7 @@ pub unsafe fn compare_name_suffix_80c15b00(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the export body is one address constant, inside the documented BSS
 /// window `0x80C6C900..0x80C7117C`.
-pub unsafe fn fn_80c15880() -> u32 {
+pub unsafe fn get_static_80c70984_80c15880() -> u32 {
     crate::platform::rel(0x80C7_0984)
 }
 
@@ -910,7 +910,7 @@ pub unsafe fn return_data_803585c4_80c158b0() -> u32 {
 /// # Confidence
 /// high - the export body is one address constant, inside the documented BSS
 /// window `0x80C6C900..0x80C7117C`.
-pub unsafe fn fn_80c158c0() -> u32 {
+pub unsafe fn get_static_80c70c44_80c158c0() -> u32 {
     crate::platform::rel(0x80C7_0C44)
 }
 
@@ -989,7 +989,7 @@ pub unsafe fn return_data_80358244_80c158e0() -> u32 {
 /// # Confidence
 /// high - the export body is one address constant, inside the documented BSS
 /// window `0x80C6C900..0x80C7117C`.
-pub unsafe fn fn_80c158f0() -> u32 {
+pub unsafe fn get_static_80c709c4_80c158f0() -> u32 {
     crate::platform::rel(0x80C7_09C4)
 }
 
@@ -1355,7 +1355,7 @@ pub unsafe fn return_data_80377a04_80c11e60() -> u32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the Castle Roy teardown pair; the sibling
-/// [`fn_80c15bf0`] differs only in the hidden `r12` adjustment (`+0x18` here,
+/// [`call_interface_slot_24_80c15bf0`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there).
 ///
 /// # Original
@@ -1378,7 +1378,7 @@ pub unsafe fn return_data_80377a04_80c11e60() -> u32 {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c15bc0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c15bc0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1386,7 +1386,7 @@ pub unsafe fn fn_80c15bc0(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the Castle Roy teardown pair; byte-identical
-/// to [`fn_80c15bc0`] except for the hidden `r12` adjustment, which is `+0x24`.
+/// to [`call_interface_slot_18_80c15bc0`] except for the hidden `r12` adjustment, which is `+0x24`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1408,7 +1408,7 @@ pub unsafe fn fn_80c15bc0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c15bf0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c15bf0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

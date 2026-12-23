@@ -181,7 +181,7 @@ pub unsafe fn destroy_state_object_806a1f40(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single address return.
-pub unsafe fn fn_806a1fa0() -> u32 {
+pub unsafe fn get_static_8082b52c_806a1fa0() -> u32 {
     crate::platform::rel(0x8082_B52C)
 }
 
@@ -309,7 +309,7 @@ pub unsafe fn compare_name_suffix_806a2170(this: usize, mut name: u32) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a2230(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806a2230(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -362,6 +362,6 @@ pub unsafe fn fn_806a2230(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a2260(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806a2260(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

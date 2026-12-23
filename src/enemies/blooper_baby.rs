@@ -12,7 +12,7 @@ use crate::game::layouts::{AgOwnerChainNode, BlooperBabyHolder, DBaseActor, DaEn
 
 /// Binds the `swim` clip at frame `1.0` and raises the `+0x5BD` flag.
 ///
-/// Same shape as [`fn_80a65d40`] with the `swim` clip and frame `1.0`; the
+/// Same shape as [`gesso_child_bind_dead_clip_80a65d40`] with the `swim` clip and frame `1.0`; the
 /// body also sets the byte at `+0x5BD` to `1` after the two rate calls.
 ///
 /// # Original
@@ -165,7 +165,7 @@ pub unsafe fn da_en_gesso_child_execute_state_attack(actor: usize) {
 ///
 /// # Confidence
 /// high - size, table, holder offsets and all three seeded bytes are
-/// explicit; the `gessoMini` label comes from [`fn_80a65850`].
+/// explicit; the `gessoMini` label comes from [`gesso_child_bind_model_and_swim_clip_80a65850`].
 pub unsafe fn da_en_gesso_child_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x5C8) as usize;
     let gesso_child = DaEnGessoChild::at(actor as usize);
@@ -190,7 +190,7 @@ pub unsafe fn da_en_gesso_child_c_class_init() -> usize {
 /// under the name `gessoMini`, stores the model at `+0x540`, binds the
 /// `gessoMini` body clip to `+0x544`, looks up the `swim` clip, binds the body
 /// and `swim` clips into `+0x584`, and finishes the holder setup. This is the
-/// same sequence as [`fn_80a61830`].
+/// same sequence as [`gesso_bind_model_and_anim_holders_80a61830`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a65850` at `0x80A65850` (228 bytes)
@@ -209,7 +209,7 @@ pub unsafe fn da_en_gesso_child_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - both asset names, the clip names and every bind call are explicit.
-pub unsafe fn fn_80a65850(actor: usize) {
+pub unsafe fn gesso_child_bind_model_and_swim_clip_80a65850(actor: usize) {
     let gesso_child = DaEnGessoChild::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -283,7 +283,7 @@ pub unsafe fn fn_80a65850(actor: usize) {
 ///
 /// # Confidence
 /// high - the copies, the index and the `10.0` scale are explicit.
-pub unsafe fn fn_80a65ce0(actor: usize, position: usize) {
+pub unsafe fn gesso_child_copy_spawn_pos_with_index_z_80a65ce0(actor: usize, position: usize) {
     let body = DBaseActor::at(actor);
     let gesso_child = DaEnGessoChild::at(actor);
     body.pos().set_x(f32::from_bits(platform::read_u32(position)));
@@ -314,7 +314,7 @@ pub unsafe fn fn_80a65ce0(actor: usize, position: usize) {
 ///
 /// # Confidence
 /// high - the clip name, frame, blend and both calls are explicit.
-pub unsafe fn fn_80a65d40(actor: usize) {
+pub unsafe fn gesso_child_bind_dead_clip_80a65d40(actor: usize) {
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnGessoChild::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_DEAD_80B48C7C) as u32,
@@ -386,7 +386,7 @@ pub unsafe fn da_en_gesso_child_destruct(actor: usize, mode: i32) -> usize {
 
 /// `gessoMini` registration callback (third variant).
 ///
-/// Same flow as [`fn_80a65350`]; the class table installs this copy on
+/// Same flow as [`release_object_and_free_80a65350`]; the class table installs this copy on
 /// another record of the `gessoMini` family.
 ///
 /// # Original
@@ -408,8 +408,8 @@ pub unsafe fn da_en_gesso_child_destruct(actor: usize, mode: i32) -> usize {
 /// `state` must be null or a live state record.
 ///
 /// # Confidence
-/// high - the body is identical to [`fn_80a65350`].
-pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
+/// high - the body is identical to [`release_object_and_free_80a65350`].
+pub unsafe fn release_object_and_free_80a665c0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -421,7 +421,7 @@ pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
 
 /// `gessoMini` registration callback (fourth variant).
 ///
-/// Same flow as [`fn_80a65350`]; the fourth copy of the class callback.
+/// Same flow as [`release_object_and_free_80a65350`]; the fourth copy of the class callback.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66620` at `0x80A66620` (92 bytes)
@@ -442,7 +442,7 @@ pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
 /// `state` must be null or a live state record.
 ///
 /// # Confidence
-/// high - the body is identical to [`fn_80a65350`].
+/// high - the body is identical to [`release_object_and_free_80a65350`].
 pub unsafe fn s_f_state_virtual_id_da_en_gesso_child_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);

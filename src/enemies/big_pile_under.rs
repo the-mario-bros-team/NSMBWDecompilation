@@ -41,7 +41,7 @@ const PARAM_80B2B378: usize = 0x80B2_B378;
 /// # Confidence
 /// high - both record pointers, the type byte and the four copied words are
 /// literal; the absence of the blend call matches the export.
-pub unsafe fn fn_80a17ad0(this: usize) {
+pub unsafe fn big_pile_under_init_cc_and_params_80a17ad0(this: usize) {
     let act = DActor::at(this);
     let under = DaEnBigPileUnder::at(this);
     call3(
@@ -91,7 +91,7 @@ pub unsafe fn fn_80a17ad0(this: usize) {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`da_en_big_pile_left_destruct`].
-pub unsafe fn fn_80a17ca0(this: usize, mode: i32) -> usize {
+pub unsafe fn big_pile_under_destruct_and_free_80a17ca0(this: usize, mode: i32) -> usize {
     let sup = DaEnBigPile::at(this);
     let under = DaEnBigPileUnder::at(this);
     if this != 0 {

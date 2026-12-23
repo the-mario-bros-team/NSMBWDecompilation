@@ -113,7 +113,7 @@ pub unsafe fn load_magma_sparks_8071aff0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_8071b700(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_14_8071b700(this: usize) -> u32 {
     vmethod0(this + 0x544, 0x14);
     1
 }

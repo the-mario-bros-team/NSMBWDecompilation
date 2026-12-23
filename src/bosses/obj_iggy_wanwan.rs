@@ -140,7 +140,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_demo_wait(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`bind_secondary_model_8070c7a0`], zeroes `+0xE8`/`+0xEC`/`+0xF0`/`+0x11C`, sets
+/// Calls [`bind_secondary_anims_8070c7a0`], zeroes `+0xE8`/`+0xEC`/`+0xF0`/`+0x11C`, sets
 /// `+0x114 = -0x807CC968` and clears `+0x628`.
 ///
 /// # Safety
@@ -150,7 +150,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_demo_wait(owner: usize) {
 /// medium - `FUN_8070c7a0()` prints no argument; the sibling binds all read the
 /// actor's own archive, so the actor is forwarded here.
 pub unsafe fn da_obj_iggy_wanwan_initialize_state_wait(owner: usize) {
-    platform::in_frame(crate::platform::rel(0x8070_C7A0u32), || bind_secondary_model_8070c7a0(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C7A0u32), || bind_secondary_anims_8070c7a0(owner));
     let zero = platform::read_f32(crate::platform::rel(0x807C_C900));
     DBaseActor::at(owner as usize).speed().set_x(zero);
     DBaseActor::at(owner as usize).speed().set_y(zero);
@@ -174,7 +174,7 @@ pub unsafe fn da_obj_iggy_wanwan_initialize_state_wait(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Ticks both holders, runs [`emit_bite_effect_8070c410`] and [`emit_impact_effect_8070c4f0`], then the same
+/// Ticks both holders, runs [`emit_bite_effect_8070c410`] and [`play_sound_564_on_anim_frames_8070c4f0`], then the same
 /// heading update and flip as [`da_obj_iggy_wanwan_execute_state_demo_wait`].
 ///
 /// # Safety
@@ -186,7 +186,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_wait(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     platform::in_frame(crate::platform::rel(0x8070_C410u32), || emit_bite_effect_8070c410(owner));
-    platform::in_frame(crate::platform::rel(0x8070_C4F0u32), || emit_impact_effect_8070c4f0(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C4F0u32), || play_sound_564_on_anim_frames_8070c4f0(owner));
     abi_call1!(0x8006_CDE0, owner);
     abi_call1!(0x8009_55F0, owner);
     abi_call3!(
@@ -219,7 +219,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_wait(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`bind_clip_scale_8070c880`] and [`select_ground_heights_8070cd30`], writes the countdown and tilt,
+/// Runs [`bind_chr_and_pat_anim_set_rate_8070c880`] and [`select_ground_heights_8070cd30`], writes the countdown and tilt,
 /// clears the velocity pair, and decrements `+0x791` once.
 ///
 /// # Safety
@@ -229,7 +229,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_wait(owner: usize) {
 /// medium - `FUN_8070c880()` prints no argument and is forwarded the actor; all
 /// offsets and constants are literal.
 pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack_ready(owner: usize) {
-    platform::in_frame(crate::platform::rel(0x8070_C880u32), || bind_clip_scale_8070c880(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C880u32), || bind_chr_and_pat_anim_set_rate_8070c880(owner));
     if DaObjIggyWanwan::at(owner as usize).unk_6ed() == 0 {
         DaObjIggyWanwan::at(owner as usize).set_unk_794(platform::read_f32(crate::platform::rel(0x807C_C938)) as i32 as u16);
         DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C968)));
@@ -268,7 +268,7 @@ pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack_ready(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`bind_clip_table_1_8070c970`], clears the timers and `+0x790`, sets `+0x794 = 8`, and
+/// Runs [`bind_chr_and_pat_anim_mode_1_8070c970`], clears the timers and `+0x790`, sets `+0x794 = 8`, and
 /// reports sound `0x562` or `0x563` from the position.
 ///
 /// # Safety
@@ -277,7 +277,7 @@ pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack_ready(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070c970()` prints no argument and is forwarded the actor.
 pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack(owner: usize) {
-    platform::in_frame(crate::platform::rel(0x8070_C970u32), || bind_clip_table_1_8070c970(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C970u32), || bind_chr_and_pat_anim_mode_1_8070c970(owner));
     let zero = platform::read_u32(crate::platform::rel(0x807C_C900));
     DaObjIggyWanwan::at(owner as usize).set_toggle(0);
     DBaseActor::at(owner as usize).set_gravity(f32::from_bits(zero));
@@ -316,7 +316,7 @@ pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`bind_clip_scale_8070cb50`] and [`select_ground_heights_8070cd30`], clears the countdown and sets the
+/// Runs [`bind_chr_and_pat_anim_set_rate_8070cb50`] and [`select_ground_heights_8070cd30`], clears the countdown and sets the
 /// state word to `1`.
 ///
 /// # Safety
@@ -325,7 +325,7 @@ pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070cb50()` prints no argument and is forwarded the actor.
 pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack_end(owner: usize) {
-    platform::in_frame(crate::platform::rel(0x8070_CB50u32), || bind_clip_scale_8070cb50(owner));
+    platform::in_frame(crate::platform::rel(0x8070_CB50u32), || bind_chr_and_pat_anim_set_rate_8070cb50(owner));
     DaObjIggyWanwan::at(owner as usize).set_step_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     select_ground_heights_8070cd30(owner);
     DaObjIggyWanwan::at(owner as usize).set_unk_794(0);
@@ -360,13 +360,13 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_attack_end(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     platform::in_frame(crate::platform::rel(0x8070_C410u32), || emit_bite_effect_8070c410(owner));
-    platform::in_frame(crate::platform::rel(0x8070_C4F0u32), || emit_impact_effect_8070c4f0(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C4F0u32), || play_sound_564_on_anim_frames_8070c4f0(owner));
     step_blend_byte_8070c6d0(owner);
 
     let state = DActor::at(owner as usize).action_state() as i32;
     if state == 1 {
         if DaObjIggyWanwan::at(owner as usize).unk_794() == 0 {
-            platform::in_frame(crate::platform::rel(0x8070_CC40u32), || bind_clip_scale_8070cc40(owner));
+            platform::in_frame(crate::platform::rel(0x8070_CC40u32), || bind_chr_and_pat_anim_set_rate_8070cc40(owner));
             DaObjIggyWanwan::at(owner as usize).set_unk_794(0);
             DActor::at(owner as usize).set_action_state(2);
         }
@@ -412,7 +412,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_attack_end(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`bind_clip_scale_8070ca60`], clears the velocity pair and `+0x628`, scales the tilt
+/// Runs [`bind_chr_and_pat_anim_set_rate_8070ca60`], clears the velocity pair and `+0x628`, scales the tilt
 /// by `0x807CC97C` and sets `+0x791 = 3`.
 ///
 /// # Safety
@@ -421,7 +421,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_attack_end(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070ca60()` prints no argument and is forwarded the actor.
 pub unsafe fn da_obj_iggy_wanwan_initialize_state_change_direction(owner: usize) {
-    platform::in_frame(crate::platform::rel(0x8070_CA60u32), || bind_clip_scale_8070ca60(owner));
+    platform::in_frame(crate::platform::rel(0x8070_CA60u32), || bind_chr_and_pat_anim_set_rate_8070ca60(owner));
     DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     DaObjIggyWanwan::at(owner as usize).set_unk_794(platform::read_f32(crate::platform::rel(0x807C_C944)) as i32 as u16);
     DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
@@ -1442,7 +1442,7 @@ pub unsafe fn destroy_member_object_8070b3a0(object: usize, free: i32) -> usize 
 /// # Confidence
 /// medium - the loops and the two `CONCAT` patches are literal; the channel
 /// meaning of the patched byte is `// inferred:` from the alpha-copy shape.
-pub unsafe fn refresh_rail_colours_8070bad0(owner: usize) -> u32 {
+pub unsafe fn update_model_colors_8070bad0(owner: usize) -> u32 {
     abi_call1!(0x800B_91D0, owner + DaObjIggyWanwan::OFFSET_ALLOCATOR_674);
     if DActor::at(owner as usize).unk_36c() != 2 {
         vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x14);
@@ -1621,7 +1621,7 @@ pub unsafe fn compute_reference_axis_8070bde0(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `+0x620` when [`raise_sled_to_limit_8070beb0`] reports the limit was reached.
+/// Clears `+0x620` when [`step_angle_y_to_limit_8070beb0`] reports the limit was reached.
 ///
 /// # Safety
 /// `owner` must be live.
@@ -1630,7 +1630,7 @@ pub unsafe fn compute_reference_axis_8070bde0(owner: usize) {
 /// medium - the guard and the clear are literal; the export prints
 /// `FUN_8070beb0()` without its argument, which is supplied here.
 pub unsafe fn fn_8070be60(owner: usize) {
-    if DaObjIggyWanwan::at(owner).unk_620() != 0 && platform::in_frame(crate::platform::rel(0x8070_BEB0u32), || raise_sled_to_limit_8070beb0(owner)) {
+    if DaObjIggyWanwan::at(owner).unk_620() != 0 && platform::in_frame(crate::platform::rel(0x8070_BEB0u32), || step_angle_y_to_limit_8070beb0(owner)) {
         DaObjIggyWanwan::at(owner).set_unk_620(0);
     }
 }
@@ -1664,7 +1664,7 @@ pub unsafe fn fn_8070be60(owner: usize) {
 /// medium - every constant and both tables are literal; `0x802DE514` is
 /// `// inferred:` to be the halfword angle wrapper from the compare-then-snap
 /// shape, and the physical unit of the per-variant values is `// unknown:`.
-pub unsafe fn raise_sled_to_limit_8070beb0(owner: usize) -> bool {
+pub unsafe fn step_angle_y_to_limit_8070beb0(owner: usize) -> bool {
     let index = DActor::at(owner).facing() as usize;
     let step = platform::read_u16(crate::platform::rel(0x807C_C904) + index * 2) as i16;
     let limit = platform::read_u16(crate::platform::rel(0x807C_C908) + index * 2) as i16;
@@ -1889,7 +1889,7 @@ pub unsafe fn emit_bite_effect_8070c410(actor: usize) {
 /// # Confidence
 /// medium - the three probes and the effect call are literal; the three clip
 /// ids are `.sdata` floats whose units are `// inferred:` from the compare call.
-pub unsafe fn emit_impact_effect_8070c4f0(owner: usize) {
+pub unsafe fn play_sound_564_on_anim_frames_8070c4f0(owner: usize) {
     let hit = call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_CA1C)), (owner + DaObjIggyWanwan::OFFSET_CHR_ANIM) as u32)
         != 0
         || call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_CA20)), (owner + DaObjIggyWanwan::OFFSET_CHR_ANIM) as u32) != 0
@@ -1932,7 +1932,7 @@ pub unsafe fn emit_impact_effect_8070c4f0(owner: usize) {
 /// # Confidence
 /// medium - the six arguments and the `+0x2B` word offset are literal; the
 /// meaning of the actor's first word is `// unknown:`.
-pub unsafe fn report_sled_event_8070c590(actor: usize, value: i16) {
+pub unsafe fn play_sound_565_8070c590(actor: usize, value: i16) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call6!(
@@ -2028,7 +2028,7 @@ pub unsafe fn start_witchcraft_effect_8070c600(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`report_sled_event_8070c590`] and writes `+0x792`.
+/// May call [`play_sound_565_8070c590`] and writes `+0x792`.
 ///
 /// # Safety
 /// `owner` must be live.
@@ -2037,7 +2037,7 @@ pub unsafe fn start_witchcraft_effect_8070c600(owner: usize) {
 /// high - the two guards, the signed target and the byte step are literal.
 pub unsafe fn step_blend_byte_8070c6d0(owner: usize) {
     if DaObjIggyWanwan::at(owner).remaining() != 0 {
-        report_sled_event_8070c590(owner, 1);
+        play_sound_565_8070c590(owner, 1);
         return;
     }
 
@@ -2122,7 +2122,7 @@ pub unsafe fn derive_lateral_offset_8070c720(owner: usize) {
 /// # Confidence
 /// high - the sequence and every constant are literal; only the `0x808056B0`
 /// model name is unreadable in the C.
-pub unsafe fn bind_secondary_model_8070c7a0(owner: usize) {
+pub unsafe fn bind_secondary_anims_8070c7a0(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -2186,7 +2186,7 @@ pub unsafe fn bind_secondary_model_8070c7a0(owner: usize) {
 /// # Confidence
 /// high - the sequence and the `0x808056B0` name are literal; only the two
 /// `.sdata` scale constants are unnamed.
-pub unsafe fn bind_clip_scale_8070c880(owner: usize) {
+pub unsafe fn bind_chr_and_pat_anim_set_rate_8070c880(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -2239,21 +2239,21 @@ pub unsafe fn bind_clip_scale_8070c880(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c970_FUN_8070c970.c`
 ///
 /// # Arguments
-/// * `owner` - live sled actor; same layout as [`bind_clip_scale_8070c880`].
+/// * `owner` - live sled actor; same layout as [`bind_chr_and_pat_anim_set_rate_8070c880`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// As [`bind_clip_scale_8070c880`], but with table index `1` and scale `0x807CC900`.
+/// As [`bind_chr_and_pat_anim_set_rate_8070c880`], but with table index `1` and scale `0x807CC900`.
 ///
 /// # Safety
 /// `owner` must be live and the model archive open.
 ///
 /// # Confidence
 /// high - only the table index and one constant differ from
-/// [`bind_clip_scale_8070c880`], and both are literal.
-pub unsafe fn bind_clip_table_1_8070c970(owner: usize) {
+/// [`bind_chr_and_pat_anim_set_rate_8070c880`], and both are literal.
+pub unsafe fn bind_chr_and_pat_anim_mode_1_8070c970(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -2306,20 +2306,20 @@ pub unsafe fn bind_clip_table_1_8070c970(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8070ca60_FUN_8070ca60.c`
 ///
 /// # Arguments
-/// * `owner` - live sled actor; same layout as [`bind_clip_scale_8070c880`].
+/// * `owner` - live sled actor; same layout as [`bind_chr_and_pat_anim_set_rate_8070c880`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// As [`bind_clip_scale_8070c880`], with the primary scale `0x807CC9A8`.
+/// As [`bind_chr_and_pat_anim_set_rate_8070c880`], with the primary scale `0x807CC9A8`.
 ///
 /// # Safety
 /// `owner` must be live and the model archive open.
 ///
 /// # Confidence
 /// high - the single differing constant is literal.
-pub unsafe fn bind_clip_scale_8070ca60(owner: usize) {
+pub unsafe fn bind_chr_and_pat_anim_set_rate_8070ca60(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -2372,20 +2372,20 @@ pub unsafe fn bind_clip_scale_8070ca60(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8070cb50_FUN_8070cb50.c`
 ///
 /// # Arguments
-/// * `owner` - live sled actor; same layout as [`bind_clip_scale_8070c880`].
+/// * `owner` - live sled actor; same layout as [`bind_chr_and_pat_anim_set_rate_8070c880`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// As [`bind_clip_scale_8070c880`], with the primary scale `0x807CC900`.
+/// As [`bind_chr_and_pat_anim_set_rate_8070c880`], with the primary scale `0x807CC900`.
 ///
 /// # Safety
 /// `owner` must be live and the model archive open.
 ///
 /// # Confidence
 /// high - the single differing constant is literal.
-pub unsafe fn bind_clip_scale_8070cb50(owner: usize) {
+pub unsafe fn bind_chr_and_pat_anim_set_rate_8070cb50(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -2438,20 +2438,20 @@ pub unsafe fn bind_clip_scale_8070cb50(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8070cc40_FUN_8070cc40.c`
 ///
 /// # Arguments
-/// * `owner` - live sled actor; same layout as [`bind_clip_scale_8070c880`].
+/// * `owner` - live sled actor; same layout as [`bind_chr_and_pat_anim_set_rate_8070c880`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// As [`bind_clip_scale_8070c880`], with the primary scale `0x807CC95C`.
+/// As [`bind_chr_and_pat_anim_set_rate_8070c880`], with the primary scale `0x807CC95C`.
 ///
 /// # Safety
 /// `owner` must be live and the model archive open.
 ///
 /// # Confidence
 /// high - the single differing constant is literal.
-pub unsafe fn bind_clip_scale_8070cc40(owner: usize) {
+pub unsafe fn bind_chr_and_pat_anim_set_rate_8070cc40(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -2571,7 +2571,7 @@ pub unsafe fn select_ground_heights_8070cd30(owner: usize) {
 /// `12.15` patch are literal. `observed:` the twelve stack stores of the same
 /// 36 floats (`r1+0x08..r1+0x94`) are dead - no path reads them - and are the
 /// by-value struct copy the compiler emitted, so they are omitted here.
-pub unsafe fn build_obstacle_vertices_8070b550(this: usize) {
+pub unsafe fn build_vertex_block_8070b550(this: usize) {
     let x = DaObjIggyWanwan::at(this as usize).unk_668();
     let y = DaObjIggyWanwan::at(this as usize).unk_66c();
 
@@ -2659,7 +2659,7 @@ pub unsafe fn build_obstacle_vertices_8070b550(this: usize) {
 
 /// Deleting destructor: `0x8015F800(this, 0)`, then the allocator release.
 ///
-/// Byte-identical to [`destroy_nut_80706bd0`] and [`delete_clear_state_807082d0`]; the class it belongs
+/// Byte-identical to [`destroy_state_object_80706bd0`] and [`delete_clear_state_807082d0`]; the class it belongs
 /// to is still `// unknown:`.
 ///
 /// # Original
@@ -2681,7 +2681,7 @@ pub unsafe fn build_obstacle_vertices_8070b550(this: usize) {
 /// `this` must be `0` or a live object owned by the `0x802B9280` allocator.
 ///
 /// # Confidence
-/// high - byte-identical body to [`destroy_nut_80706bd0`]; only the `bl` displacements
+/// high - byte-identical body to [`destroy_state_object_80706bd0`]; only the `bl` displacements
 /// differ.
 pub unsafe fn destroy_object_8070f0f0(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -2742,7 +2742,7 @@ pub unsafe fn destroy_object_8070f0f0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8070f210(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8070f210(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2795,6 +2795,6 @@ pub unsafe fn fn_8070f210(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8070f240(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8070f240(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -233,7 +233,7 @@ pub unsafe fn class_init_806969b0() -> usize {
 ///
 /// # Confidence
 /// high - same two-call wrapper as [`sand_pillar_release_object`].
-pub unsafe fn delete_key_object_80697550(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_80697550(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -266,7 +266,7 @@ pub unsafe fn delete_key_object_80697550(object: usize, free: i32) -> usize {
 /// Both probe blocks must be initialised and `+0x443`/`+0x274` writable.
 ///
 /// # Confidence
-/// high - same four-argument probe as the already translated `fn_80667d00`,
+/// high - same four-argument probe as the already translated `bros_iceball_check_bg_or_water_contact_80667d00`,
 /// with the extra `+0x443` flag store; the independent `probe != 0` arm and the
 /// `0x8000` mask are literal.
 pub unsafe fn flag_key_grounded_80696e00(this: usize) {
@@ -307,7 +307,7 @@ pub unsafe fn flag_key_grounded_80696e00(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80697670(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80697670(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -335,6 +335,6 @@ pub unsafe fn fn_80697670(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806976a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806976a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -1425,7 +1425,7 @@ pub unsafe fn fn_80afd880(actor: usize) {
 ///
 /// # Confidence
 /// high - the single literal return is the whole body.
-pub unsafe fn fn_80afece0() -> u32 {
+pub unsafe fn get_w119_const_80afece0() -> u32 {
     W119_CONST_80358004
 }
 

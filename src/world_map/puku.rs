@@ -300,7 +300,7 @@ pub unsafe fn da_wm_puku_create_model(actor: usize) {
 ///
 /// # Side effects
 /// Runs `0x800F8230`; for `0x5B` with a payload calls the effect spawn
-/// [`spawn_effect_at_actor_807a0bd0`], then on a successful [`probe_landing_state_807a0d30`] probe calls vtable
+/// [`start_puku_jump_with_tail_effect_807a0bd0`], then on a successful [`probe_landing_state_807a0d30`] probe calls vtable
 /// slot `+0x68`; every other code sets `+0x139`.
 ///
 /// # Safety
@@ -312,7 +312,7 @@ pub unsafe fn handle_event_code_807a06b0(actor: usize, code: i32, flag: i32) {
     let demo = DWmDemoActor::at(actor);
     if platform::call3(0x800F_8230, actor as u32, code as u32, flag as u32) == 0 && code != -1 {
         if flag != 0 && code == 0x5B {
-            crate::platform::in_frame(crate::platform::rel(0x807A_0BD0u32), || spawn_effect_at_actor_807a0bd0(actor, 0));
+            crate::platform::in_frame(crate::platform::rel(0x807A_0BD0u32), || start_puku_jump_with_tail_effect_807a0bd0(actor, 0));
         }
         if code == 0x5B {
             if crate::platform::in_frame(crate::platform::rel(0x807A_0D30u32), || probe_landing_state_807a0d30(actor)) != 0 {
@@ -346,7 +346,7 @@ pub unsafe fn handle_event_code_807a06b0(actor: usize, code: i32, flag: i32) {
 ///
 /// # Confidence
 /// high - one call and two stores are literal.
-pub unsafe fn reset_effect_words_807a07a0(actor: usize) {
+pub unsafe fn reset_enemy_state_counters_807a07a0(actor: usize) {
     let puku = DaWmPuku::at(actor);
     platform::call1(0x800F_84C0, actor as u32);
     puku.set_unk_6c8(1);
@@ -383,7 +383,7 @@ pub unsafe fn reset_effect_words_807a07a0(actor: usize) {
 /// medium - every offset and constant is literal; the `0x800F69F0` prototype
 /// is reconstructed from its eight arguments and the effect row meaning is
 /// inferred from the surrounding actor.
-pub unsafe fn spawn_effect_at_actor_807a0bd0(actor: usize, variant: i32) {
+pub unsafe fn start_puku_jump_with_tail_effect_807a0bd0(actor: usize, variant: i32) {
     let puku = DaWmPuku::at(actor);
     let body = DBaseActor::at(actor);
     let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -498,7 +498,7 @@ pub unsafe fn probe_landing_state_807a0d30(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every constant and store is literal; the `0x800F69F0` and vtable
 /// slot meanings are inferred from shape.
-pub unsafe fn place_ground_actor_807a0d80(actor: usize) {
+pub unsafe fn start_puku_jump_in_place_807a0d80(actor: usize) {
     let puku = DaWmPuku::at(actor);
     let body = DBaseActor::at(actor);
     let scale = platform::read_f32(crate::platform::rel(0x8081_BE44));
@@ -702,7 +702,7 @@ pub unsafe fn recompute_rail_position_807a0090(this: usize) {
 /// constants were re-read from the raw words; dropping the compiler's dead
 /// second delta triple and reading `0x801611C0` as `(dx, dz)` follow the
 /// translated siblings [`sand_pillar_retire_target`] and [`place_spawned_actor_from_record_80762ce0`] rather than a proof.
-pub unsafe fn aim_at_scene_node_807a02c0(this: usize) {
+pub unsafe fn start_jump_to_next_point_807a02c0(this: usize) {
     let puku = DaWmPuku::at(this);
     let body = DBaseActor::at(this);
     // observed: 0x800F8050 writes the scene-node world position into the

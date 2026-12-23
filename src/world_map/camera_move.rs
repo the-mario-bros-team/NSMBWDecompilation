@@ -107,7 +107,7 @@ pub unsafe fn compute_camera_velocity_80c509b0(object: usize) {
 ///
 /// # Confidence
 /// high - the guard and every index are literal.
-pub unsafe fn init_flash_block_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
+pub unsafe fn init_camera_move_params_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
     let camera_move = DWmCameraMove::at(block);
     if camera_move.unk_29() == 0 {
         let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
@@ -144,7 +144,7 @@ pub unsafe fn init_flash_block_80c508f0(a: f64, b: f64, c: f64, d: f64, block: u
 ///
 /// # Confidence
 /// high - every store offset is literal.
-pub unsafe fn clear_flash_block_80c508a0(block: usize) {
+pub unsafe fn clear_camera_move_state_80c508a0(block: usize) {
     let camera_move = DWmCameraMove::at(block);
     let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
     platform::write_u32(block, zero);

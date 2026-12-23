@@ -96,7 +96,7 @@ pub unsafe fn construct_jr_floor_fire_806a8590() -> usize {
 /// # Confidence
 /// high - both resource names, the scale constant, the sound id and every call
 /// argument are literal (the first name is the export's `s__Wm_en_burst_m + 1`).
-pub unsafe fn end_fireplace_actor_806a8dd0(actor: usize) {
+pub unsafe fn delete_floor_fire_with_effects_806a8dd0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_A4DC));
     let mut offset = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).scale().x() * scale,
@@ -276,7 +276,7 @@ pub unsafe fn fn_806a9430(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a9550(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806a9550(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -304,7 +304,7 @@ pub unsafe fn fn_806a9550(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806a9580(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -313,7 +313,7 @@ pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
 /// When the other actor's `+0x38C` byte is `1`, its vtable slot `+0x3F4` runs
 /// with `(other, owner, 0)` and the owner switches to the state descriptor
 /// `0x8082BBC8` through class slot `+0xD4`. Otherwise a `+0x2D` event byte of
-/// `2` sets bit `1` of `+0xA1` and runs [`end_fireplace_actor_806a8dd0`].
+/// `2` sets bit `1` of `+0xA1` and runs [`delete_floor_fire_with_effects_806a8dd0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a8b90` at `0x806A8B90` (148 bytes)
@@ -337,7 +337,7 @@ pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - every offset and call slot is literal; that `+0x38C == 1` means
 /// "hit by a player" is inferred from the identical test in [`handle_collision_owner_806a6450`].
-pub unsafe fn react_fireplace_collision_806a8b90(record: usize, event: usize) {
+pub unsafe fn react_floor_fire_collision_806a8b90(record: usize, event: usize) {
     let other = DaJrFloorFireEvent::at(event).unk_4() as usize;
     let owner = DaJrFloorFireRecord::at(record).unk_4() as usize;
 
@@ -357,6 +357,6 @@ pub unsafe fn react_fireplace_collision_806a8b90(record: usize, event: usize) {
         );
     } else if DaJrFloorFireEvent::at(event).unk_2d() == 2 {
         DaJrFloorFireRecord::at(record).set_unk_a1(DaJrFloorFireRecord::at(record).unk_a1() | 2);
-        crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || end_fireplace_actor_806a8dd0(owner));
+        crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || delete_floor_fire_with_effects_806a8dd0(owner));
     }
 }

@@ -139,13 +139,13 @@ pub unsafe fn destroy_rail_poly_ice_sub_80aed210(this: usize, free_count: i32) -
 /// # Confidence
 /// medium - the visible call and the `+0x18` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
-pub unsafe fn fn_80aeda60(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80aeda60(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 136c.10 `0x80AEDA90` deleting-destructor forwarder, `+0x0C` ------------
 
-/// Same forwarder as [`fn_80aeda60`] with the `+0x0C` sub-object adjust.
+/// Same forwarder as [`call_interface_slot_18_80aeda60`] with the `+0x0C` sub-object adjust.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeda90` at `0x80AEDA90` (48 bytes)
@@ -165,7 +165,7 @@ pub unsafe fn fn_80aeda60(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the visible call and the `+0x0C` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
-pub unsafe fn fn_80aeda90(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_c_80aeda90(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }
 
@@ -197,7 +197,7 @@ pub unsafe fn fn_80aeda90(param_1: u32, param_2: u32) {
 /// high - every guard and all seven calls are literal; the two consecutive
 /// `beq` after the single `cmpi` are the two inlined `if (this)` copies and are
 /// reproduced as the same test.
-pub unsafe fn destroy_rail_poly_member_80aedac0(this: usize, flag: i32) -> usize {
+pub unsafe fn destroy_rail_poly_ice_actor_80aedac0(this: usize, flag: i32) -> usize {
     if this == 0 {
         return this;
     }

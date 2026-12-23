@@ -490,7 +490,7 @@ pub unsafe fn open_guide_second_half_raise_flag_807c3ac0(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_807c3af0(this: usize) {
+pub unsafe fn set_field_437_807c3af0(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.guide().set_unk_437(1);
 }
@@ -516,7 +516,7 @@ pub unsafe fn fn_807c3af0(this: usize) {
 ///
 /// # Confidence
 /// high - a single `lbz` and `blr`.
-pub unsafe fn fn_807c3b00(this: usize) -> u32 {
+pub unsafe fn get_field_438_807c3b00(this: usize) -> u32 {
     let manager = DCourseSelectManager::at(this);
     manager.guide().unk_438() as u32
 }
@@ -572,7 +572,7 @@ pub unsafe fn open_guide_state_pairs_807c3b10(this: usize) {
 ///
 /// # Confidence
 /// high - two stores.
-pub unsafe fn fn_807c3b30(this: usize) {
+pub unsafe fn set_field_43f_807c3b30(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.guide().set_unk_43f(1);
     manager.guide().set_unk_447(1);
@@ -599,7 +599,7 @@ pub unsafe fn fn_807c3b30(this: usize) {
 ///
 /// # Confidence
 /// high - two stores.
-pub unsafe fn fn_807c3b40(this: usize) {
+pub unsafe fn set_field_53d_807c3b40(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.set_unk_53d(1);
     manager.set_unk_540(0);
@@ -955,7 +955,7 @@ pub unsafe fn destroy_member_and_release_807c1b80(object: usize, free: i32) -> u
 /// # Confidence
 /// high - the byte store, both block calls, the global load and the
 /// `lwz`/`lwz 0x18`/`bcctr` sequence are literal.
-pub unsafe fn close_state_halves_and_redispatch_pane_807c1fe0(this: usize) {
+pub unsafe fn close_windows_and_enter_key_wait_807c1fe0(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.set_unk_53e(0);
     open_guide_state_zero_latch_807c3a10(this);
@@ -1023,7 +1023,7 @@ pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80195380(*(0x8042A488), 0x79, 1)`, then [`fn_807c3af0`],
+/// Calls `0x80195380(*(0x8042A488), 0x79, 1)`, then [`set_field_437_807c3af0`],
 /// [`reset_guide_state_first_half_807c3a70`], and finally writes byte `1` at
 /// `*(*(this + 0xB4) + 0x8DD)`.
 ///
@@ -1036,7 +1036,7 @@ pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
 pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
-    fn_807c3af0(this);
+    set_field_437_807c3af0(this);
     reset_guide_state_first_half_807c3a70(this);
     let object = manager.unk_b4() as usize;
     let object_obj = CourseSelectManagerUnkb4::at(object);
@@ -1059,7 +1059,7 @@ pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(th
 ///
 /// # Side effects
 /// Only when `*(*(this + 0x530) + 0x295) == 0`: if the controller mode at
-/// `+0x284` is `1`, calls [`close_state_halves_and_redispatch_pane_807c1fe0`] and clears `+0x542`; otherwise runs
+/// `+0x284` is `1`, calls [`close_windows_and_enter_key_wait_807c1fe0`] and clears `+0x542`; otherwise runs
 /// pane virtual slot `+0x18` with `0x80834780`.
 ///
 /// # Safety
@@ -1074,7 +1074,7 @@ pub unsafe fn d_course_select_manager_execute_state_save_window_close(this: usiz
     let manager_530 = CourseSelectManagerUnk530::at(object);
     if manager_530.unk_295() == 0 {
         if manager_530.unk_284() == 1 {
-            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || close_state_halves_and_redispatch_pane_807c1fe0(this));
+            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || close_windows_and_enter_key_wait_807c1fe0(this));
             manager.set_unk_542(0);
         } else {
             let vtable = manager.unk_70() as usize;
@@ -1136,7 +1136,7 @@ pub unsafe fn d_course_select_manager_initialize_state_interrupt_save_window_ope
 /// # Side effects
 /// Sets byte `1` at `*(*(this + 0xC0) + 0x2B3)` and at
 /// `*(*(*(this + 0xC0) + 0x26C) + 0x229)`, stores the low byte of
-/// `0x807714F0()` at `*(*(this + 0xC0) + 0x27C)`, runs [`fn_807c3af0`] and
+/// `0x807714F0()` at `*(*(this + 0xC0) + 0x27C)`, runs [`set_field_437_807c3af0`] and
 /// [`reset_guide_state_first_half_807c3a70`], then `0x80195380(*(0x8042A488), 0x79, 1)`.
 ///
 /// # Safety
@@ -1154,11 +1154,11 @@ pub unsafe fn d_course_select_manager_initialize_state_world_select(this: usize)
     let child = object_obj.unk_26c() as usize;
     let child_obj = CourseSelectManagerUnkc0Unk26c::at(child);
     child_obj.set_unk_229(1);
-    let result = fn_807714f0();
+    let result = get_global_8042a24d_807714f0();
     let controller = manager.unk_c0() as usize;
     let controller_obj = CourseSelectManagerUnkc0::at(controller);
     controller_obj.set_unk_27c((result & 0xFF) as u32);
-    fn_807c3af0(this);
+    set_field_437_807c3af0(this);
     reset_guide_state_first_half_807c3a70(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
 }
@@ -1405,7 +1405,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on
 ///
 /// When the world object's `+0x680` byte is clear and its `+0x67E` byte is also
 /// clear, the body releases controller slots `0..4` through `0x800B4710`, writes
-/// `4` to `+0x558`, runs [`close_state_halves_and_redispatch_pane_807c1fe0`] and writes `-10` to `+0x4D4`. When
+/// `4` to `+0x558`, runs [`close_windows_and_enter_key_wait_807c1fe0`] and writes `-10` to `+0x4D4`. When
 /// `+0x680` is set instead, it tests bit `0x10` of the `+0x1C` word of the
 /// current pad record (index `0x8042A464` into the pointer table at
 /// `0x80429F50`) and, if set, dispatches pane virtual slot `+0x18` with
@@ -1425,7 +1425,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on
 ///
 /// # Side effects
 /// Four `0x800B4710` calls, the `+0x558`/`+0x4D4` stores with the
-/// [`close_state_halves_and_redispatch_pane_807c1fe0`] reset, or one pane virtual call.
+/// [`close_windows_and_enter_key_wait_807c1fe0`] reset, or one pane virtual call.
 ///
 /// # Safety
 /// `this` and its `+0xB0` member must be live, the pad table must be usable and
@@ -1448,7 +1448,7 @@ pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: 
                 abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, slot);
             }
             manager.set_unk_558(4);
-            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || close_state_halves_and_redispatch_pane_807c1fe0(this));
+            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || close_windows_and_enter_key_wait_807c1fe0(this));
             manager.guide().set_unk_40c(-10);
         }
     } else {
@@ -2135,7 +2135,7 @@ pub unsafe fn destroy_state_object_807c57f0(object: usize, teardown: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807c3d10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807c3d10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2188,6 +2188,6 @@ pub unsafe fn fn_807c3d10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807c3d40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807c3d40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -1609,7 +1609,7 @@ pub unsafe fn resolve_pow_placement_80724460(out: *mut f32, this: usize) {
 /// medium - every operand and all five calls are literal; the ten-argument
 /// contract of `0x8007FA40` is not described by this REL, so it stays
 /// `// unknown:`.
-pub unsafe fn setup_pow_emitter_807241c0(this: usize) {
+pub unsafe fn init_pow_block_collision_807241c0(this: usize) {
     let half = 0.5f32; // observed: 0x807CD1B8
     let fx = crate::game::layouts::DaPowBlock::at(this as usize).unk_474() * half;
     let fy = crate::game::layouts::DaPowBlock::at(this as usize).unk_478() * half;
@@ -1773,7 +1773,7 @@ pub unsafe fn rebuild_pow_collision_narrow_80724320(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80726260(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80726260(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1801,6 +1801,6 @@ pub unsafe fn fn_80726260(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80726290(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80726290(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

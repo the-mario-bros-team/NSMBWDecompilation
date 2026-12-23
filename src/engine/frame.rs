@@ -1300,7 +1300,7 @@ const W273_FN_802B9280: usize = 0x802B_9280;
 /// Deletes the two-array vertex buffer when the release count is positive.
 ///
 /// The body is the scalar-release shape used throughout the engine
-/// ([`crate::ui::hud::fn_80038040`]): only `this != 0 && release > 0` frees the
+/// ([`crate::ui::hud::free_object_when_flagged_80038040`]): only `this != 0 && release > 0` frees the
 /// storage through `0x802B9280(this)`; the receiver is returned either way. The
 /// vtable slot identifies it as the deleting destructor of the class whose
 /// constructor is [`d_spline_construct`] (`0x8031B018` is slot 0 of `0x8031B010`).
@@ -1337,7 +1337,7 @@ const W273_FN_802B9280: usize = 0x802B_9280;
 /// # Confidence
 /// high - the two guards, the free call and the returned receiver are literal;
 /// the class link is the vtable slot, not a symbol.
-pub unsafe fn fn_800e2c30(this: usize, release: i32) -> usize {
+pub unsafe fn release_object_800e2c30(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         let _ = platform::call1(W273_FN_802B9280, this as u32);
     }

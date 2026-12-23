@@ -841,7 +841,7 @@ pub unsafe fn wait_boot_window_and_save_ready_8015c100(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the constant `1` are literal.
-pub unsafe fn fn_8015bcb0() -> u32 {
+pub unsafe fn request_helper_record_and_bump_refcount_8015bcb0() -> u32 {
     platform::call0(W228_FN_8010D190);
     platform::call0(W228_FN_8015BCE0);
     1
@@ -873,7 +873,7 @@ pub unsafe fn fn_8015bcb0() -> u32 {
 ///
 /// # Confidence
 /// high - one `lbz` and the exact boolean fold are literal.
-pub unsafe fn fn_8015c070() -> u32 {
+pub unsafe fn is_field_0_set_8015c070() -> u32 {
     // observed: `lbz r3,0xffffac5d(r13)`; `neg`/`or`/`rlwinm r3,r0,1,31,31`.
     (platform::read_u8(W228_G_PROGRESS_BYTE_53A3) != 0) as u32
 }
@@ -906,7 +906,7 @@ pub unsafe fn fn_8015c070() -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the fold are literal.
-pub unsafe fn fn_8015be20() -> u32 {
+pub unsafe fn forward_to_positive_test_8015be20() -> u32 {
     // observed: `bl 0x80109340` then `bl 0x80109480` with that result in `r3`.
     let manager = call0_r(W228_FN_80109340);
     positive_test(platform::call1(W228_FN_80109480, manager)) as u32
@@ -936,7 +936,7 @@ pub unsafe fn fn_8015be20() -> u32 {
 /// # Confidence
 /// high - the id `741` (`li r3,0x2E5`), the owner register and the store are
 /// explicit.
-pub unsafe fn create_boot_save_resource_8015c090(boot: usize) -> u32 {
+pub unsafe fn create_boot_object_2e5_8015c090(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // observed: `li r3,741` / `mr r4,r31` / `li r5,0` / `li r6,0` /
     // `bl 0x80162b00` / `stw r3,0xfc(r31)`.
@@ -948,7 +948,7 @@ pub unsafe fn create_boot_save_resource_8015c090(boot: usize) -> u32 {
 /// Reports whether the object at `boot + 0xFC` has raised its `+0x208` flag.
 ///
 /// In plain English: this is the readiness test of the save/controller object
-/// created by [`create_boot_save_resource_8015c090`]; the step completes once its `+0x208` byte is set.
+/// created by [`create_boot_object_2e5_8015c090`]; the step completes once its `+0x208` byte is set.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8015C0E0`.
@@ -1083,7 +1083,7 @@ pub unsafe fn release_boot_descriptor_play_sound_8015bd80() -> u32 {
 ///
 /// # Confidence
 /// high - the pointer chain, the fold and the branch polarity are literal.
-pub unsafe fn fn_8015bee0() -> u32 {
+pub unsafe fn forward_to_d_res_sync_all_res_8015bee0() -> u32 {
     // observed: `lwz r3,0xffffa9b8(r13)` = 0x8042A038; `addi r3,r3,4`;
     // `bl 0x800df4e0`; `cntlzw r0,r3`; `rlwinm r3,r0,27,5,31`.
     let manager = read_global_word(G_ARCHIVE_MANAGER) as usize;
@@ -1152,7 +1152,7 @@ pub unsafe fn advance_env_actor_list_8015b970() -> u32 {
 /// # Confidence
 /// high - `addi r3,r31,29528` resolves to `0x80377358`; the rest is identical
 /// to slot 15.
-pub unsafe fn advance_enemy_actor_list_8015b9c0() -> u32 {
+pub unsafe fn link_enemy_module_8015b9c0() -> u32 {
     if platform::call1(W228_FN_80160020, W228_LIST_ENEMY as u32) == 0 {
         return 0;
     }
@@ -1220,7 +1220,7 @@ pub unsafe fn advance_enemy_boss_list_8015ba10() -> u32 {
 /// # Confidence
 /// high - the six ids are literal (`li r3,7`; `li r3,5`; `li r3,6`;
 /// `li r3,9`; `li r3,711`; `li r3,8`) and every arm compares against `1`.
-pub unsafe fn wait_controller_ready_ids_8015ba60() -> u32 {
+pub unsafe fn check_dyl_ids_ready_8015ba60() -> u32 {
     for id in [7u32, 5, 6, 9, 0x2C7, 8] {
         if platform::call1(FN_8008F620, id) != 1 {
             return 0;
@@ -1253,7 +1253,7 @@ pub unsafe fn wait_controller_ready_ids_8015ba60() -> u32 {
 ///
 /// # Confidence
 /// high - `li r3,0`, the call and the fold are literal.
-pub unsafe fn fn_8015baf0() -> u32 {
+pub unsafe fn forward_to_positive_test_8015baf0() -> u32 {
     // observed: `li r3,0`; `bl 0x8008f620`; `addi r0,r3,-1`; `cntlzw`;
     // `rlwinm r3,r0,27,5,31`.
     positive_test(platform::call1(FN_8008F620, 0)) as u32
@@ -1310,7 +1310,7 @@ pub unsafe fn return_1_8015bb20() -> u32 {
 ///
 /// # Confidence
 /// high - `li r3,4` and the same fold as slot 19 are literal.
-pub unsafe fn fn_8015bb30() -> u32 {
+pub unsafe fn forward_to_positive_test_8015bb30() -> u32 {
     positive_test(platform::call1(FN_8008F620, 4)) as u32
 }
 

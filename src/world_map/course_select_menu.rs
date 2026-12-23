@@ -17,7 +17,7 @@ use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu, RecDCourseSelectMenuExecuteStatePauseDispPad};
 use super::engine::*;
 
-/// Data table at `0x807C_69C0`, indexed by `play_menu_pane_animation_8060d6f0`.
+/// Data table at `0x807C_69C0`, indexed by `setup_menu_select_cursor_8060d6f0`.
 const TBL_807C69C0: usize = 0x807C_69C0;
 
 /// `"corseSelectMenu/corseSelectMenu.arc"`
@@ -317,7 +317,7 @@ pub unsafe fn d_course_select_menu_create_layout(actor: usize) -> bool {
 /// medium - the two-call shape and the `countLeadingZeros >> 5` fold are
 /// literal; the exact meaning of `0x800B3B50` is `// inferred:` from its use in
 /// `display.rs` (a controller/button query).
-pub unsafe fn check_menu_input_available_8060d5e0(this: u32) -> u32 {
+pub unsafe fn check_menu_pre_execute_allowed_8060d5e0(this: u32) -> u32 {
     if crate::platform::call1(D_BASE_PRE_EXECUTE, this) == 0 {
         return 0;
     }
@@ -355,7 +355,7 @@ pub unsafe fn check_menu_input_available_8060d5e0(this: u32) -> u32 {
 /// # Confidence
 /// medium - the guard and all three calls are literal; the two virtual slots
 /// are identified only by offset.
-pub unsafe fn close_menu_on_exit_flag_8060d620(actor: usize) -> u32 {
+pub unsafe fn update_menu_when_flag_set_8060d620(actor: usize) -> u32 {
     let menu = DCourseSelectMenu::at(actor);
     if menu.unk_271() != 0 {
         // observed: the interface slot +0x10 takes only its receiver.
@@ -604,7 +604,7 @@ pub unsafe fn d_course_select_menu_execute_state_pause_disp(actor: usize) {
 /// # Confidence
 /// high - every shift, table load and the `b` are literal; the leading store is
 /// preserved because it is present in the shipped words.
-pub unsafe fn play_menu_pane_animation_8060d6f0(this: usize) -> u32 {
+pub unsafe fn setup_menu_select_cursor_8060d6f0(this: usize) -> u32 {
     let menu = DCourseSelectMenu::at(this);
     if menu.unk_274() == 0 {
         menu.set_unk_274(0);
@@ -897,7 +897,7 @@ pub unsafe fn destroy_menu_state_object_8060e390(state: usize, free: i32) -> usi
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8060de00(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8060de00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -950,6 +950,6 @@ pub unsafe fn fn_8060de00(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8060de30(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8060de30(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

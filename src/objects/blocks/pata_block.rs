@@ -127,7 +127,7 @@ pub unsafe fn execute_state_fly_8_loop(this: usize) {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`fn_80adbf70`].
-pub unsafe fn delete_pata_bucket_80ade970(object: usize, mode: i32) -> usize {
+pub unsafe fn destroy_state_id_80ade970(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(FN_8015F800, object as u32, 0);
         if mode > 0 {
@@ -156,7 +156,7 @@ pub unsafe fn delete_pata_bucket_80ade970(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80adea90(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80adea90(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -179,8 +179,8 @@ pub unsafe fn fn_80adea90(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80adea90`].
-pub unsafe fn fn_80adeac0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80adea90`].
+pub unsafe fn call_interface_slot_24_80adeac0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -821,7 +821,7 @@ pub unsafe fn update_pata_spring_80addac0(this: usize) {
 /// The body refuses to run while any of the three state tokens
 /// `0x80352A34`/`0x80352A74`/`0x80B76DA8` is registered, latches `+0x390`,
 /// emits the `0xB` cell effect when `+0x878` selects it, calls the paired
-/// impact body [`emit_pata_impact_80ade060`], re-links the `+0x784`
+/// impact body [`create_pata_block_item_80ade060`], re-links the `+0x784`
 /// record to the current cell object, writes the `+0x760` position record with
 /// its `50`-frame timer, and switches to `0x80352A34` or `0x80352A74` from the
 /// `variant` argument.
@@ -847,7 +847,7 @@ pub unsafe fn update_pata_spring_80addac0(this: usize) {
 /// # Confidence
 /// high - the three guards, both `8.0` biases and the two state tokens are
 /// literal; the `(u16)(s32)` casts are the two `fctiwz` truncations.
-pub unsafe fn enter_pata_hurt_80adde10(this: usize, variant: u32) {
+pub unsafe fn enter_pata_hit_state_80adde10(this: usize, variant: u32) {
     if w148_state_has(this, 0x8035_2A34) {
         return;
     }
@@ -937,7 +937,7 @@ pub unsafe fn enter_pata_hurt_80adde10(this: usize, variant: u32) {
 /// medium - the record layout, the id table and the `8`/`16` offsets are
 /// literal; `0x80022810`/`0x80022B10` are outside this REL and only their
 /// argument shape is established, with `r6`/`r7` staged explicitly.
-pub unsafe fn emit_pata_impact_80ade060(actor: usize, mode: i8) {
+pub unsafe fn create_pata_block_item_80ade060(actor: usize, mode: i8) {
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(W152_F32_80B30B44));
     let z = DBaseActor::at(actor).pos().z() + read_f32(crate::platform::rel(W152_F32_80B30B3C));

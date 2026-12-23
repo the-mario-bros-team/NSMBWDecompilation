@@ -81,7 +81,7 @@ pub unsafe fn load_mouse_hole_model_806ff4c0(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x8007F950(this+0x3C0)` (the same reset helper used at `+0x5AC` by
-/// [`fn_806e7f20`] and [`initialize_state_down_806e9250`]).
+/// [`forward_to_d_bg_ctr_release_806e7f20`] and [`initialize_state_down_806e9250`]).
 ///
 /// # Safety
 /// `this` must be a live object with a constructed `+0x3C0` sub-object.
@@ -89,7 +89,7 @@ pub unsafe fn load_mouse_hole_model_806ff4c0(actor: usize) {
 /// # Confidence
 /// high - the receiver arithmetic, the single call and the literal `li r3,1`
 /// are the whole body.
-pub unsafe fn fn_806ff700(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_806ff700(this: usize) -> u32 {
     // unknown: 0x8007F950 resets one sub-object; the same helper is called on
     // other offsets elsewhere in this module.
     abi_call1!(0x8007_F950, this + 0x3C0);

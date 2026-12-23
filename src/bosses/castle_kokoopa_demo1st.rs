@@ -651,7 +651,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_c_class_init() -> usize {
 /// # Confidence
 /// high - every table offset, constant, store and spawn call is literal; the
 /// lost `this` is reconstructed from the `0x802DCD74` save thunk.
-pub unsafe fn start_key_gate_actor_8066d800(actor: usize) {
+pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     let variant = platform::read_u32(actor + 4) & 0xF;
     DaCastleKokoopaDemo1st::at(actor as usize).set_variant((variant) as i32);
@@ -801,7 +801,7 @@ pub unsafe fn start_key_gate_actor_8066d800(actor: usize) {
 ///
 /// # Confidence
 /// high - the three conditions and the two returns are literal.
-pub unsafe fn check_player_present_8066daf0(actor: usize) -> u32 {
+pub unsafe fn check_query_and_flag_gate_8066daf0(actor: usize) -> u32 {
     let variant = (DaCastleKokoopaDemo1st::at(actor).variant() as u32);
     if call0_ret(0x800F_BFB0) != 0 {
         if abi_call2!(0x800F_AE40, variant, 0x17) == 0
@@ -837,7 +837,7 @@ pub unsafe fn check_player_present_8066daf0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the ids, the subtraction and the virtual call are literal; the
 /// manager's role is `// inferred:` from the `0x2C` slot.
-pub unsafe fn push_second_count_sprite_8066dcf0(actor: usize) {
+pub unsafe fn send_variant_id_value_8066dcf0(actor: usize) {
     const IDS: [u32; 7] = [0x314, 0x315, 0x316, 0x317, 0x318, 0x319, 0x31A];
 
     let clock = call0_f32(0x800B_30C0) as f64;
@@ -979,7 +979,7 @@ pub unsafe fn find_ancestor_with_child_8066f500(node: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8066f6a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8066f6a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1032,6 +1032,6 @@ pub unsafe fn fn_8066f6a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8066f6d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8066f6d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

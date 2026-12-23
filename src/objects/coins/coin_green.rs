@@ -160,13 +160,13 @@ pub unsafe fn execute_state_move_80a6c3e0(actor: usize) {
 // | `+0x3F0` | loaded model handle |
 // | `+0x3F4/+0x400` | two animation holders |
 // | `+0x40C` | auxiliary sub-object released by the destructor |
-// | `+0x41C` | head of the neighbour list sampled by `fn_80a6d950` |
+// | `+0x41C` | head of the neighbour list sampled by `gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950` |
 // | `+0x46C/+0x46E` | detected-lift latch / yaw reference |
 // | `+0x480` | rest height (world Y) |
 // | `+0x484/+0x488/+0x48C` | spring offset / speed / acceleration |
 // | `+0x490/+0x492/+0x494/+0x496` | tilt angle / limit / roll feedback / wobble |
 // | `+0x485/+0x486` | contact latch / accumulated turn bias |
-// | `+0x498` | bitmask snapshot returned by `fn_80a6d950` |
+// | `+0x498` | bitmask snapshot returned by `gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950` |
 //
 // The "lift" reading is inferred from the archive names and from the height
 // sampling calls `0x80075270` / `0x801C0BD0`; the gameplay meaning of each
@@ -199,7 +199,7 @@ pub unsafe fn execute_state_move_80a6c3e0(actor: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6c810(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a6c810(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -715,7 +715,7 @@ pub unsafe fn delete_balloon_state_80a6c6c0(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6c7e0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a6c7e0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }

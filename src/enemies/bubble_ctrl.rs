@@ -61,7 +61,7 @@ const STR_EF_BUBBLE: u32 = 0x80B3_C7D0;
 /// high - the size, both vtable words and every descriptor (stride, count,
 /// constructor, destructor) are literal; the class identity beyond the two
 /// vtable words is not recorded in this repo.
-pub unsafe fn fn_80a2fa30() -> usize {
+pub unsafe fn bubble_ctrl_allocate_and_construct_80a2fa30() -> usize {
     let base = call1(F_BASE_NW, 0x6950) as usize;
     let base_bubble = DaEnBubbleCtrl::at(base as usize);
     if base == 0 {
@@ -112,7 +112,7 @@ pub unsafe fn fn_80a2fa30() -> usize {
 /// # Confidence
 /// high - every string, offset, argument and the `off != 0` self-relative arm
 /// are literal in the export.
-pub unsafe fn fn_80a2fd40(this: usize) -> u32 {
+pub unsafe fn bubble_ctrl_bind_model_and_seed_emitter_80a2fd40(this: usize) -> u32 {
     let bubble = DaEnBubbleCtrl::at(this);
     call1(DA_PY_MNG_GET_PLAYER, 0);
 
@@ -205,8 +205,8 @@ pub unsafe fn fn_80a2fd40(this: usize) -> u32 {
 /// # Confidence
 /// medium - the slot load and the constant return are literal. Ghidra prints
 /// the indirect call without arguments, so the holder address is supplied as
-/// the receiver here, as its sibling [`fn_80a3ca30`] does for slot `+0x10`.
-pub unsafe fn fn_80a30cb0(this: usize) -> u32 {
+/// the receiver here, as its sibling [`cloud_call_element_vslot10_if_owner_differs_80a3ca30`] does for slot `+0x10`.
+pub unsafe fn bubble_ctrl_call_holder_vslot14_80a30cb0(this: usize) -> u32 {
     let bubble = DaEnBubbleCtrl::at(this);
     let vtable = platform::read_u32(bubble.holder_addr() as usize) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
@@ -235,9 +235,9 @@ pub unsafe fn fn_80a30cb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the compare, the slot and the argument are literal; the global
-/// `0x8016A5D0` is used identically by [`fn_80a3ca30`], which names it a scene
+/// `0x8016A5D0` is used identically by [`cloud_call_element_vslot10_if_owner_differs_80a3ca30`], which names it a scene
 /// handle.
-pub unsafe fn fn_80a30ce0(this: usize) -> u32 {
+pub unsafe fn bubble_ctrl_call_holder_vslot10_if_handle_differs_80a30ce0(this: usize) -> u32 {
     let bubble = DaEnBubbleCtrl::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if bubble.scene_handle() != owner {

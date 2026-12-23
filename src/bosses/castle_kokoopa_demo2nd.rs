@@ -147,7 +147,7 @@ pub unsafe fn da_castle_kokoopa_demo2nd_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the two passes, the four-slot bound and both stores are literal.
-pub unsafe fn arm_timer_if_players_alive_80670030(this: usize) {
+pub unsafe fn arm_timer_after_player_checks_80670030(this: usize) {
     let mut all_alive = true;
     for slot in 0..4u32 {
         if abi_call2!(crate::platform::rel(0x8066_FC10), this, slot) != 0 {
@@ -307,7 +307,7 @@ pub unsafe fn compare_name_suffix_80670520(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the two calls and the constant return are literal.
-pub unsafe fn reenable_scene_controllers_8066f9d0() -> u32 {
+pub unsafe fn end_player_control_demo_8066f9d0() -> u32 {
     platform::call0(0x8001_CD10);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 1);
     1
@@ -381,7 +381,7 @@ pub unsafe fn count_down_placement_timer_8066fd60(actor: usize) {
 /// medium - every phase, branch and store is literal, including the `r25`/`r26`
 /// compaction asymmetry; the contract of `0x80052080` is not visible in this
 /// REL.
-pub unsafe fn resample_player_order_8066fa10(this: usize) {
+pub unsafe fn sort_players_by_x_set_targets_8066fa10(this: usize) {
     let count = platform::read_u32(0x8042_9CA0); // player count
     let mut slot = 0usize;
     let mut compact = this; // r25: only advances on a live slot
@@ -499,7 +499,7 @@ pub unsafe fn resample_player_order_8066fa10(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806705e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806705e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -552,6 +552,6 @@ pub unsafe fn fn_806705e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80670610(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80670610(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

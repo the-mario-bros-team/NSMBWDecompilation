@@ -275,7 +275,7 @@ pub unsafe fn rebuild_model_transform_8065b820(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the receiver and the constant return are literal.
-pub unsafe fn fn_8065b8c0(actor: usize) -> u32 {
+pub unsafe fn call_member_model_slot_14_8065b8c0(actor: usize) -> u32 {
     vmethod0(actor + DaBossKoopaBGEffect::OFFSET_MODEL, 0x14);
     1
 }
@@ -335,7 +335,7 @@ pub unsafe fn release_heap_object_8065bb40(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - identical to [`find_ancestor_with_child_8065b320`] and folded into a loop for the same
 /// reason; the probe slot and offset are literal.
-pub unsafe fn find_ancestor_with_child_8065bc80(object: usize) -> usize {
+pub unsafe fn follow_links_until_slot_c_8065bc80(object: usize) -> usize {
     let mut current = object;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -431,7 +431,7 @@ pub unsafe fn compare_name_suffix_8065bd60(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8065be20(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8065be20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -484,6 +484,6 @@ pub unsafe fn fn_8065be20(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8065be50(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8065be50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

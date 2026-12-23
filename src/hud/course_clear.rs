@@ -173,7 +173,7 @@ pub unsafe fn course_clear_initialize_state_exit_anime_end_check(this: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the free and the return are literal.
-pub unsafe fn fn_8060c1b0(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_when_flagged_8060c1b0(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -202,7 +202,7 @@ pub unsafe fn fn_8060c1b0(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the `addic.` guard, the call and the free are literal.
-pub unsafe fn fn_8060c1f0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8060c1f0(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -236,7 +236,7 @@ pub unsafe fn fn_8060c1f0(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical body to `0x80606AF0`.
-pub unsafe fn fn_8060c250(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8060c250(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -686,7 +686,7 @@ pub unsafe fn destroy_course_clear_state_8060cfe0(state: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8060cb80(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8060cb80(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -739,6 +739,6 @@ pub unsafe fn fn_8060cb80(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8060cbb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8060cbb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

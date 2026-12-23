@@ -2,7 +2,7 @@
 //! It owns a model (body_mdl, brres unizo or unizoBig chosen by variant) with a chr animation and a texture-pattern holder.
 //! States: Wait (0x80B78EB8), Udmove (0x80B78EF8) and Lrmove (0x80B78F38), entered from da_en_unizoo_create_80b16060; DieFall and IceBreakFall are the death states.
 //! Per-frame flow: da_en_unizoo_execute is the move handler (defer, scale, node matrix, state-gated helpers); da_en_unizoo_execute_state_ice_break_fall is the band/yaw handler.
-//! Start at da_en_unizoo_c_class_init (constructor) and da_en_unizoo_create_80b16060 (spawn-record setup and state entry); fn_80b16ce0 binds the model and animations.
+//! Start at da_en_unizoo_c_class_init (constructor) and da_en_unizoo_create_80b16060 (spawn-record setup and state entry); urchin_load_variant_model_and_anims_80b16ce0 binds the model and animations.
 
 #![allow(unused_imports)]
 
@@ -143,7 +143,7 @@ const CHR_ANM_RESULT_SET_SCALE: usize = 0x8024_1A00;
 const CHR_ANM_RESULT_SET_TRANSLATE: usize = 0x8024_1BE0;
 
 
-/// Floors the actor's pos.y against the band through fn_80b173b0, sets cc_base to 14.0 and
+/// Floors the actor's pos.y against the band through urchin_step_position_in_band_and_flip_facing_80b173b0, sets cc_base to 14.0 and
 /// refreshes the two holders.
 ///
 /// # Original
@@ -156,10 +156,10 @@ const CHR_ANM_RESULT_SET_TRANSLATE: usize = 0x8024_1BE0;
 ///
 /// # Side effects
 /// Replaces `+0xB0` with `0x80B173B0(+0xB0)`, writes the `0x80B69E34` constant
-/// into `+0x610` and runs [`fn_80b16ee0`].
+/// into `+0x610` and runs [`urchin_refresh_tex_pat_and_model_80b16ee0`].
 ///
 /// # Safety
-/// The two holders that [`fn_80b16ee0`] touches must be live.
+/// The two holders that [`urchin_refresh_tex_pat_and_model_80b16ee0`] touches must be live.
 ///
 /// # Confidence
 /// high - the single float round-trip and the two stores are literal.
@@ -176,7 +176,7 @@ pub unsafe fn da_en_unizoo_execute_state_udmove(this: usize) {
     call1(rel(W131_FN_80B16EE0), this as u32);
 }
 
-/// Floors the actor's pos.x against the band through fn_80b173b0, sets cc_base to 14.0 and
+/// Floors the actor's pos.x against the band through urchin_step_position_in_band_and_flip_facing_80b173b0, sets cc_base to 14.0 and
 /// refreshes the two holders.
 ///
 /// # Original
@@ -189,10 +189,10 @@ pub unsafe fn da_en_unizoo_execute_state_udmove(this: usize) {
 ///
 /// # Side effects
 /// Replaces `+0xAC` with `0x80B173B0(+0xAC)`, writes the `0x80B69E34` constant
-/// into `+0x610` and runs [`fn_80b16ee0`].
+/// into `+0x610` and runs [`urchin_refresh_tex_pat_and_model_80b16ee0`].
 ///
 /// # Safety
-/// The two holders that [`fn_80b16ee0`] touches must be live.
+/// The two holders that [`urchin_refresh_tex_pat_and_model_80b16ee0`] touches must be live.
 ///
 /// # Confidence
 /// high - byte-for-byte the same shape as [`da_en_unizoo_execute_state_udmove`] with `+0xAC`.
@@ -356,11 +356,11 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
         unz.set_band_defer(((unz.band_defer() as i32) - 1) as u32);
     }
     if (unz.band_defer() as i32) != 0 {
-        fn_80b174f0(this);
+        urchin_ramp_scale_80b174f0(this);
         return;
     }
 
-    if fn_80b174f0(this) == 0 {
+    if urchin_ramp_scale_80b174f0(this) == 0 {
         let floor = ro_f32(F_1);
         if body.scale().x() != floor {
             let raw = body.scale().x() - ro_f32(F_0_125);
@@ -454,7 +454,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
                 body.angle().set_y((pitch.wrapping_add(drift)) as i16);
             }
         } else {
-            platform::in_frame(rel(0x80B1_7670u32), || fn_80b17670(this));
+            platform::in_frame(rel(0x80B1_7670u32), || urchin_idle_sway_80b17670(this));
         }
     }
 }
@@ -734,7 +734,7 @@ pub unsafe fn s_f_state_id_da_en_unizoo_finalize_state(param_1: u32, param_2: u3
 /// # Confidence
 /// high - every branch and both clamps are literal; only the role of
 /// `direction` is inferred from its two call sites.
-pub unsafe fn fn_80b175b0(
+pub unsafe fn urchin_ramp_value_between_zero_and_limit_80b175b0(
     this: usize,
     direction: i32,
     threshold: i32,
@@ -789,7 +789,7 @@ pub unsafe fn fn_80b175b0(
 ///
 /// # Confidence
 /// high - the two branches and the zero-step flips are literal.
-pub unsafe fn fn_80b17620(this: usize, delta: i32, toggle: usize, angle: usize) {
+pub unsafe fn urchin_advance_angle_by_toggle_delta_80b17620(this: usize, delta: i32, toggle: usize, angle: usize) {
     let _ = this;
     let mut direction = platform::read_u8(toggle);
     if direction == 0 {
@@ -834,7 +834,7 @@ pub unsafe fn fn_80b17620(this: usize, delta: i32, toggle: usize, angle: usize) 
 /// # Confidence
 /// medium - the arithmetic is literal; the semantic names of the two axes and
 /// of the four limit words are inferred from the layout.
-pub unsafe fn fn_80b17670(actor: usize) {
+pub unsafe fn urchin_idle_sway_80b17670(actor: usize) {
     let unz = DaEnUnizoo::at(actor);
     let body = DBaseActor::at(actor);
     if ((unz.idle_timer() as u32) as i32) != 0 {
@@ -847,7 +847,7 @@ pub unsafe fn fn_80b17670(actor: usize) {
 
     let mut value = GuestLocal::new([0u16; 8]);
     value[0] = body.angle().x() as u16;
-    fn_80b175b0(
+    urchin_ramp_value_between_zero_and_limit_80b175b0(
         actor,
         unz.dir_x() as i32,
         ((unz.saved_yaw_x() as u16) as i16 + 0x800) as i32,
@@ -856,7 +856,7 @@ pub unsafe fn fn_80b17670(actor: usize) {
         value[0] as i16 as i32,
         actor + DaEnUnizoo::OFFSET_SWAY_X,
     );
-    fn_80b17620(
+    urchin_advance_angle_by_toggle_delta_80b17620(
         actor,
         (unz.sway_x() as u16) as i16 as i32,
         actor + DaEnUnizoo::OFFSET_DIR_X,
@@ -865,7 +865,7 @@ pub unsafe fn fn_80b17670(actor: usize) {
     body.angle().set_x(value[0] as i16);
 
     value[0] = body.angle().y() as u16;
-    fn_80b175b0(
+    urchin_ramp_value_between_zero_and_limit_80b175b0(
         actor,
         unz.dir_y() as i32,
         ((unz.saved_yaw_y() as u16) as i16 + 0x200) as i32,
@@ -874,7 +874,7 @@ pub unsafe fn fn_80b17670(actor: usize) {
         value[0] as i16 as i32,
         actor + DaEnUnizoo::OFFSET_SWAY_Y,
     );
-    fn_80b17620(
+    urchin_advance_angle_by_toggle_delta_80b17620(
         actor,
         (unz.sway_y() as u16) as i16 as i32,
         actor + DaEnUnizoo::OFFSET_DIR_Y,
@@ -929,7 +929,7 @@ pub unsafe fn da_en_unizoo_draw_80b16580(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both `lwzu`/`lwz` receiver adjustments and the gate are literal.
-pub unsafe fn fn_80b16ee0(this: usize) {
+pub unsafe fn urchin_refresh_tex_pat_and_model_80b16ee0(this: usize) {
     let unz = DaEnUnizoo::at(this);
     if unz.variant() == 0 {
         w131_vt(unz.tex_anm_addr() as usize, 0x14);
@@ -958,7 +958,7 @@ pub unsafe fn fn_80b16ee0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and all four stores are literal.
-pub unsafe fn fn_80b17340(this: usize) {
+pub unsafe fn urchin_arm_reaction_once_80b17340(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let controller = call1(
         W131_FN_800665A0,
@@ -1051,7 +1051,7 @@ pub unsafe fn da_en_unizoo_c_class_init() -> usize {
 /// # Confidence
 /// high - the two clamps, the parity test, the `6` comparison and all four
 /// constants (`0.25`, `1.5`, `2.0`, `+0x638`) are literal.
-pub unsafe fn fn_80b174f0(this: usize) -> u32 {
+pub unsafe fn urchin_ramp_scale_80b174f0(this: usize) -> u32 {
     let unz = DaEnUnizoo::at(this);
     let body = DBaseActor::at(this);
     let base = rel(TABLE_80B32230);
@@ -1117,7 +1117,7 @@ pub unsafe fn fn_80b174f0(this: usize) -> u32 {
 /// high - the band arithmetic, the `0.0625`/`0.125`/`0.5` constants and both
 /// clamps are literal; the double-precision staging in the export only widens
 /// the intermediate values.
-pub unsafe fn fn_80b173b0(this: usize, value: f32) -> f32 {
+pub unsafe fn urchin_step_position_in_band_and_flip_facing_80b173b0(this: usize, value: f32) -> f32 {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1185,7 +1185,7 @@ pub unsafe fn fn_80b173b0(this: usize, value: f32) -> f32 {
 ///   mode, `+0x5F8`/`+0x5FC` the effect position.
 ///
 /// # Side effects
-/// Writes the four timer/flip words and `+0x614`; runs [`fn_80b17340`] and up to
+/// Writes the four timer/flip words and `+0x614`; runs [`urchin_arm_reaction_once_80b17340`] and up to
 /// two `0x80078470` stage effects.
 ///
 /// # Safety
@@ -1195,9 +1195,9 @@ pub unsafe fn fn_80b173b0(this: usize, value: f32) -> f32 {
 /// medium - both timer machines, the `0x40` reload and the `0.05`/`1.5`/`1.0`
 /// ramp are literal; `0x80078470` is an unnamed stage helper, so its effect
 /// role is inferred from the same call shape in the neighbouring bodies.
-pub unsafe fn fn_80b171b0(this: usize) {
+pub unsafe fn urchin_run_effect_timers_and_mouth_scale_cycle_80b171b0(this: usize) {
     let unz = DaEnUnizoo::at(this);
-    platform::in_frame(rel(0x80B1_7340u32), || fn_80b17340(this));
+    platform::in_frame(rel(0x80B1_7340u32), || urchin_arm_reaction_once_80b17340(this));
 
     if unz.fx_timer() != 0 {
         unz.set_fx_timer(unz.fx_timer().wrapping_sub(1));
@@ -1348,7 +1348,7 @@ pub unsafe fn da_en_unizoo_execute(this: usize) -> u32 {
         || w146_state_is(this, rel(STATE_UDMOVE)) != 0
         || w146_state_is(this, rel(STATE_LRMOVE)) != 0
     {
-        platform::in_frame(rel(0x80B1_71B0u32), || fn_80b171b0(this));
+        platform::in_frame(rel(0x80B1_71B0u32), || urchin_run_effect_timers_and_mouth_scale_cycle_80b171b0(this));
     }
 
     call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 0);
@@ -1481,7 +1481,7 @@ pub unsafe fn da_en_unizoo_create_80b16060(this: usize) -> u32 {
 /// # Confidence
 /// high - both `qr3` sites are `(f32)(u16)` and the six ratio constants are
 /// literal words in this REL.
-pub unsafe fn fn_80b16f40(this: usize) {
+pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let body = DBaseActor::at(this);
     let mut vec = GuestLocal::new([0u32; 3]);
@@ -1601,7 +1601,7 @@ pub unsafe fn fn_80b16f40(this: usize) {
 /// # Confidence
 /// high - the five pointer tables, the two bind kinds and both rates were read
 /// from the cited addresses; the only `bctrl` is the model's own `+0x18` slot.
-pub unsafe fn fn_80b16ce0(this: usize) {
+pub unsafe fn urchin_load_variant_model_and_anims_80b16ce0(this: usize) {
     let unz = DaEnUnizoo::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1739,9 +1739,9 @@ pub unsafe fn fn_80b16ce0(this: usize) {
 ///
 /// # Confidence
 /// medium - the call order, the matrix words 3/7/11 and the `+0x628` select are
-/// literal and match [`fn_80a00940`]'s identical sequence; the argument roles of
+/// literal and match [`clampy_commit_body_matrix_and_snapshot_nodes_80a00940`]'s identical sequence; the argument roles of
 /// `0x80064AF0` are `// inferred:` from that sibling.
-pub unsafe fn fn_80b16ba0(this: usize) {
+pub unsafe fn urchin_commit_pose_transform_80b16ba0(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -1850,7 +1850,7 @@ pub unsafe fn fn_80b16ba0(this: usize) {
 /// # Confidence
 /// high - six direct calls, both literal node names and the `0.25f` bias are
 /// present in the raw stream, including the swapped `+0x5F4`/`+0x5F0` order.
-pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32) {
+pub unsafe fn urchin_node_callback_eye_mouth_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32) {
     let unizoo = DaEnUnizoo::at(this);
     let node = call1(RES_MDL_GET_RES_NODE_8023B300, node_index) as usize;
     let name_offset = platform::read_u32(node + 8);

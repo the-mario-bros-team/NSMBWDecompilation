@@ -208,7 +208,7 @@ pub unsafe fn da_obj_ludwig_da_obj_ludwig_c(actor: usize) -> usize {
 /// # Confidence
 /// high - the two loads and the multiply are literal; the role of the product
 /// is `// unknown:`.
-pub unsafe fn fn_80714640() -> f32 {
+pub unsafe fn get_global_807ccc40_80714640() -> f32 {
     platform::read_f32(crate::platform::rel(0x807C_CC40)) * platform::read_f32(crate::platform::rel(0x807C_CC14))
 }
 
@@ -886,7 +886,7 @@ pub unsafe fn destroy_state_object_80715690(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807157b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807157b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -939,6 +939,6 @@ pub unsafe fn fn_807157b0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807157e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_807157e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

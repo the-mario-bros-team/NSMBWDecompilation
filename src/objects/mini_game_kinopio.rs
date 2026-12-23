@@ -326,7 +326,7 @@ pub unsafe fn fn_806fa9b0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806faad0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806faad0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -354,7 +354,7 @@ pub unsafe fn fn_806faad0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806fab00(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806fab00(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -389,7 +389,7 @@ pub unsafe fn fn_806fab00(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - every call and store is explicit; the class name is `// inferred:`
 /// from the adjacent `daMiniGameGunBatteryMgrObj_c` state table.
-pub unsafe fn init_gun_battery_manager_806f9d50(actor: usize) -> u32 {
+pub unsafe fn create_mini_game_kinopio_806f9d50(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806F_9E20u32), || load_kinopio_model_parts_806f9e20(actor));
 
     let speed = platform::read_u32(crate::platform::rel(0x807C_C358));

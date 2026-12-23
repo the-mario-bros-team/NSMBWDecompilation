@@ -257,7 +257,7 @@ pub unsafe fn map_x_to_slot_index_806a8a40(owner: usize, position: usize) -> i32
 /// medium - every operand is literal; the multiply at `0x806A8B1C` is read as a
 /// multiply by the integer count, which is the only reading under which the
 /// `0x43300000` ladder has a consumer (see the note at the site).
-pub unsafe fn build_aim_point_806a8aa0(out: usize, owner: usize, position: usize) {
+pub unsafe fn compute_slot_spawn_position_806a8aa0(out: usize, owner: usize, position: usize) {
     let forward = DaJrFloorFireMgr::at(owner).unk_424();
     // observed: f2 = 0.5 * f3, f0 = f1 - 224.0, f31 = f2 + f0.
     let base = forward * 0.5 + (DaJrFloorFireMgr::at(owner).unk_414() - 224.0);
@@ -371,7 +371,7 @@ pub unsafe fn compare_object_name_suffix_806a95b0(object: usize, name: usize) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a9670(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806a9670(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -399,6 +399,6 @@ pub unsafe fn fn_806a9670(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806a96a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806a96a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

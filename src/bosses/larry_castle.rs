@@ -661,7 +661,7 @@ pub unsafe fn compare_name_suffix_80c06a60(object: usize, name: usize) -> bool {
 /// medium - the export prints both lookup calls without arguments; the
 /// disassembly at `0x80C051C8`/`0x80C051CC` shows the handle returned by the
 /// first call feeding the second, and the copy offsets are literal.
-pub unsafe fn copy_manager_position_80c051b0(out: usize, manager: usize) {
+pub unsafe fn copy_player_position_80c051b0(out: usize, manager: usize) {
     let handle = platform::call1(0x800A_A2A0, manager as u32);
     let object = platform::call1(0x8005_F900, handle) as usize;
     // observed: the export loads Z, then Y, then X before the three stores.
@@ -674,7 +674,7 @@ pub unsafe fn copy_manager_position_80c051b0(out: usize, manager: usize) {
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -696,14 +696,14 @@ pub unsafe fn copy_manager_position_80c051b0(out: usize, manager: usize) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c06b20(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c06b20(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -725,7 +725,7 @@ pub unsafe fn fn_80c06b20(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c06b50(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c06b50(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -767,14 +767,14 @@ pub unsafe fn fn_80c06b50(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c06820() -> usize {
+pub unsafe fn get_static_80c6f7ec_80c06820() -> usize {
     crate::platform::rel(0x80C6_F7EC)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6f9ac`.
 ///
 /// `// inferred:` entry 2 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06830` at `0x80C06830` (12 bytes)
@@ -795,14 +795,14 @@ pub unsafe fn fn_80c06820() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c06830() -> usize {
+pub unsafe fn get_static_80c6f9ac_80c06830() -> usize {
     crate::platform::rel(0x80C6_F9AC)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6f96c`.
 ///
 /// `// inferred:` entry 3 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06840` at `0x80C06840` (12 bytes)
@@ -823,14 +823,14 @@ pub unsafe fn fn_80c06830() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c06840() -> usize {
+pub unsafe fn get_static_80c6f96c_80c06840() -> usize {
     crate::platform::rel(0x80C6_F96C)
 }
 
 /// Returns the opaque state word `0x80358204`.
 ///
 /// `// inferred:` entry 4 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06850` at `0x80C06850` (12 bytes)
@@ -858,7 +858,7 @@ pub unsafe fn return_data_80358204_80c06850() -> u32 {
 /// Returns the opaque state word `0x80358184`.
 ///
 /// `// inferred:` entry 5 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06860` at `0x80C06860` (12 bytes)
@@ -886,7 +886,7 @@ pub unsafe fn return_data_80358184_80c06860() -> u32 {
 /// Returns the opaque state word `0x80358744`.
 ///
 /// `// inferred:` entry 6 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06870` at `0x80C06870` (12 bytes)
@@ -914,7 +914,7 @@ pub unsafe fn return_data_80358744_80c06870() -> u32 {
 /// Returns the opaque state word `0x80358704`.
 ///
 /// `// inferred:` entry 7 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06880` at `0x80C06880` (12 bytes)
@@ -942,7 +942,7 @@ pub unsafe fn return_data_80358704_80c06880() -> u32 {
 /// Returns the opaque state word `0x803586C4`.
 ///
 /// `// inferred:` entry 8 of 8 in the 12-byte constant-return run at
-/// `0x80C06820..0x80C06890` (head: [`fn_80c06820`]).
+/// `0x80C06820..0x80C06890` (head: [`get_static_80c6f7ec_80c06820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c06890` at `0x80C06890` (12 bytes)

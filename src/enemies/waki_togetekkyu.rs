@@ -31,9 +31,9 @@ use crate::game::layouts::{DBase, DBaseActor, DaWakiTogetekkyu};
 
 /// Class vtable installed at +0x60 by da_waki_togetekkyu_c_class_init.
 const CLASS_VT: usize = 0x8081_1E44;
-/// Float added to the actor x position before the type 0x59 and 0x156 spawns (fn_8074e4b0, fn_8074e520).
+/// Float added to the actor x position before the type 0x59 and 0x156 spawns (waki_togetekkyu_spawn_0x59_8074e4b0, waki_togetekkyu_spawn_0x156_8074e520).
 const SPAWN_X_OFFSET: usize = 0x807C_E69C;
-/// Four u32 spawn flag words indexed by (flags >> 10) and 0xC for the 0x156 spawn (fn_8074e520).
+/// Four u32 spawn flag words indexed by (flags >> 10) and 0xC for the 0x156 spawn (waki_togetekkyu_spawn_0x156_8074e520).
 const SPAWN_FLAGS_TABLE: usize = 0x807C_E6A0;
 
 /// Allocates the unnamed 0x3A0-byte actor spawner.
@@ -96,7 +96,7 @@ pub unsafe fn da_waki_togetekkyu_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the whole body is two stores and one zero test.
-pub unsafe fn fn_8074e2f0(actor: usize) {
+pub unsafe fn waki_togetekkyu_seed_retry_timer_8074e2f0(actor: usize) {
     let spawner = DaWakiTogetekkyu::at(actor);
     let timer = (spawner.unk_4() & 0xFF) * 0x1E;
     spawner.set_respawn_timer((timer) as i32);
@@ -119,11 +119,11 @@ pub unsafe fn fn_8074e2f0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Counts live actors through [`fn_8074e320`] and evaluates the bit test
+/// Counts live actors through [`waki_togetekkyu_count_watched_8074e320`] and evaluates the bit test
 /// `(v >> 1) - (v & stored) < 0` where `v` is the XOR of the new and stored
 /// masks `+0x398`. On a true result it decrements the timer; when the timer
-/// drops below one it calls [`fn_8074e460`] and reseeds through
-/// [`fn_8074e2f0`].
+/// drops below one it calls [`waki_togetekkyu_spawn_for_mode_8074e460`] and reseeds through
+/// [`waki_togetekkyu_seed_retry_timer_8074e2f0`].
 ///
 /// # Safety
 /// `actor` must be live and the actor manager initialised.
@@ -131,9 +131,9 @@ pub unsafe fn fn_8074e2f0(actor: usize) {
 /// # Confidence
 /// high - the bit expression is kept exactly as in the C; the call sites lose
 /// their argument in Ghidra, so `actor` is threaded through explicitly.
-pub unsafe fn fn_8074e280(actor: usize) {
+pub unsafe fn waki_togetekkyu_tick_respawn_8074e280(actor: usize) {
     let spawner = DaWakiTogetekkyu::at(actor);
-    let new_mask = crate::platform::in_frame(crate::platform::rel(0x8074_E320u32), || fn_8074e320(actor));
+    let new_mask = crate::platform::in_frame(crate::platform::rel(0x8074_E320u32), || waki_togetekkyu_count_watched_8074e320(actor));
     let current = spawner.stored_mask();
     let difference = current ^ new_mask;
     // observed: `(int)(((int)v >> 1) - (v & stored)) < 0` is reproduced
@@ -143,8 +143,8 @@ pub unsafe fn fn_8074e280(actor: usize) {
         let timer = spawner.respawn_timer() - 1;
         spawner.set_respawn_timer((timer) as i32);
         if timer < 1 {
-            crate::platform::in_frame(crate::platform::rel(0x8074_E460u32), || fn_8074e460(actor));
-            fn_8074e2f0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8074_E460u32), || waki_togetekkyu_spawn_for_mode_8074e460(actor));
+            waki_togetekkyu_seed_retry_timer_8074e2f0(actor);
         }
     }
 }
@@ -172,7 +172,7 @@ pub unsafe fn fn_8074e280(actor: usize) {
 /// # Confidence
 /// high - the two modes, the zero initialiser and the returned stack word are
 /// explicit; the callees remain address-only helpers.
-pub unsafe fn fn_8074e320(actor: usize) -> u32 {
+pub unsafe fn waki_togetekkyu_count_watched_8074e320(actor: usize) -> u32 {
     let spawner = DaWakiTogetekkyu::at(actor);
     let mut count = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mode = spawner.mode();
@@ -219,13 +219,13 @@ pub unsafe fn fn_8074e320(actor: usize) -> u32 {
 /// # Confidence
 /// high - dispatch and the two addresses are explicit; the callees' `r3` is
 /// forwarded as the result.
-pub unsafe fn fn_8074e460(actor: usize) -> u32 {
+pub unsafe fn waki_togetekkyu_spawn_for_mode_8074e460(actor: usize) -> u32 {
     let spawner = DaWakiTogetekkyu::at(actor);
     let mode = spawner.mode();
     if mode == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8074_E4B0u32), || fn_8074e4b0(actor))
+        crate::platform::in_frame(crate::platform::rel(0x8074_E4B0u32), || waki_togetekkyu_spawn_0x59_8074e4b0(actor))
     } else if mode == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x8074_E520u32), || fn_8074e520(actor))
+        crate::platform::in_frame(crate::platform::rel(0x8074_E520u32), || waki_togetekkyu_spawn_0x156_8074e520(actor))
     } else {
         0
     }
@@ -256,7 +256,7 @@ pub unsafe fn fn_8074e460(actor: usize) -> u32 {
 /// # Confidence
 /// high - every argument, shift and constant is visible; the type `0x59` is
 /// kept as an address-only actor id.
-pub unsafe fn fn_8074e4b0(actor: usize) -> u32 {
+pub unsafe fn waki_togetekkyu_spawn_0x59_8074e4b0(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let spawner = DaWakiTogetekkyu::at(actor);
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
@@ -300,7 +300,7 @@ pub unsafe fn fn_8074e4b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the table lookup, type and position are explicit.
-pub unsafe fn fn_8074e520(actor: usize) -> u32 {
+pub unsafe fn waki_togetekkyu_spawn_0x156_8074e520(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let spawner = DaWakiTogetekkyu::at(actor);
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
@@ -348,12 +348,12 @@ pub unsafe fn fn_8074e520(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the child type, the increment and the recursion are literal.
-pub unsafe fn fn_8074e380(_actor: usize, count_out: usize, head: u32) {
+pub unsafe fn waki_togetekkyu_count_0x59_chain_8074e380(_actor: usize, count_out: usize, head: u32) {
     let child = abi_call2!(0x8016_2D50, 0x59, head) as usize;
     if child != 0 {
         let count = platform::read_i32(count_out) + 1;
         platform::write_i32(count_out, count);
-        crate::platform::in_frame(crate::platform::rel(0x8074_E380u32), || fn_8074e380(_actor, count_out, child as u32));
+        crate::platform::in_frame(crate::platform::rel(0x8074_E380u32), || waki_togetekkyu_count_0x59_chain_8074e380(_actor, count_out, child as u32));
     }
 }
 
@@ -387,10 +387,10 @@ pub unsafe fn fn_8074e380(_actor: usize, count_out: usize, head: u32) {
 /// medium - the recursion, the `0x156` query id and the counter update are
 /// literal; `0x80162D50` has no export, so its `(kind, node) -> next` contract
 /// is `// inferred:` from this loop.
-pub unsafe fn fn_8074e3f0(owner: u32, count: usize, node: u32) {
+pub unsafe fn waki_togetekkyu_count_0x156_chain_8074e3f0(owner: u32, count: usize, node: u32) {
     let next = abi_call2!(0x8016_2D50, 0x156u32, node);
     if next != 0 {
         platform::write_i32(count, platform::read_i32(count) + 1);
-        crate::platform::in_frame(crate::platform::rel(0x8074_E3F0u32), || fn_8074e3f0(owner, count, next));
+        crate::platform::in_frame(crate::platform::rel(0x8074_E3F0u32), || waki_togetekkyu_count_0x156_chain_8074e3f0(owner, count, next));
     }
 }

@@ -2890,7 +2890,7 @@ pub unsafe fn mount_queue_drain(this: usize) {
 ///
 /// # Confidence
 /// high - one argument-forwarding call and a literal `li r3,0`.
-pub unsafe fn fn_8016b190(this: usize) -> u32 {
+pub unsafe fn forward_to_mount_queue_drain_8016b190(this: usize) -> u32 {
     mount_queue_drain(this);
     0
 }
@@ -3387,7 +3387,7 @@ pub unsafe fn mount_entry_lookup(path: usize) -> i32 {
 /// high - the probe call, the `entry + 1` fold and the return are literal; the
 /// `+ 1` fold is the same predicate already used by `sc_crsin_execute_state_create_replay_heap_proc` and
 /// `open_named_object_archive_807b6d60` in `game::bases`.
-pub unsafe fn check_mount_entry_absent_8016b410(path: usize) -> u32 {
+pub unsafe fn check_mount_entry_exists_8016b410(path: usize) -> u32 {
     let entry = mount_entry_lookup(path);
     let plus_one = entry.wrapping_add(1);
     ((plus_one.wrapping_neg() | plus_one) as u32) >> 31
@@ -18246,7 +18246,7 @@ const G_EXTENT_RECORD_80424798: usize = 0x8042_4798;
 /// medium - every call, argument and offset is literal; that `object` is a
 /// render target and `0x80424798` its extent record is `// inferred:` from
 /// [`crate::resource::archive::egg_global_draw_state_begin_draw_view`] and
-/// [`crate::resource::archive::fn_802c5760`], which read the same two words.
+/// [`crate::resource::archive::render_object_mode_update_802c5760`], which read the same two words.
 pub unsafe fn draw_view_with_camera_80169220(state: u32, object: usize) {
     let node = m3d_get_camera(state);
     let mut holder = crate::platform::GuestLocal::new( node);
@@ -20792,7 +20792,7 @@ unsafe fn w110_half_to_f32(value: u16) -> f32 {
 /// # Confidence
 /// high - the guard, the call and the return are literal, and the vtable slot
 /// proves the destructor role.
-pub unsafe fn fn_80168cd0(this: usize, release: i32) -> usize {
+pub unsafe fn deleting_dtor_release_if_positive_80168cd0(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -20833,7 +20833,7 @@ pub unsafe fn fn_80168cd0(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the body shape is literal; no table slot or caller names it, so the
 /// owning class is not identified.
-pub unsafe fn fn_8016f790(this: usize, release: i32) -> usize {
+pub unsafe fn deleting_dtor_release_if_positive_8016f790(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -20874,7 +20874,7 @@ pub unsafe fn fn_8016f790(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the body shape is literal; no table slot or caller names it, so the
 /// owning class is not identified.
-pub unsafe fn fn_8016ff20(this: usize, release: i32) -> usize {
+pub unsafe fn deleting_dtor_release_if_positive_8016ff20(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -20930,7 +20930,7 @@ pub unsafe fn fn_8016ff20(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null test and the call-through-`r12` loop are explicit.
-pub unsafe fn fn_80160a20(table: usize) {
+pub unsafe fn run_init_table_80160a20(table: usize) {
     let mut cursor = table;
     loop {
         let init = platform::read_u32(cursor) as usize;
@@ -20942,7 +20942,7 @@ pub unsafe fn fn_80160a20(table: usize) {
     }
 }
 
-/// Byte-for-byte twin of [`fn_80160a20`], eight entries later.
+/// Byte-for-byte twin of [`run_init_table_80160a20`], eight entries later.
 ///
 /// The two 68-byte bodies differ only in their addresses; both are the same
 /// null-terminated initializer-table walker. No `b`, `bl` or data word
@@ -20958,7 +20958,7 @@ pub unsafe fn fn_80160a20(table: usize) {
 ///   `addi r3,r13,-0x6244` / `blr` leaf) starts.
 /// - Reach: no `b` or `bl` in the executable segments targets it, and no data
 ///   word names it.
-/// - Observed: identical to [`fn_80160a20`] with every branch target eight
+/// - Observed: identical to [`run_init_table_80160a20`] with every branch target eight
 ///   bytes higher: `48000010 b 0x80160A94`; `mtctr r12`; `4E800421 bcctrl`
 ///   (call); `addi r31,r31,4`; `lwz r12,0(r31)`; `cmpi cr0,0,r12,0`;
 ///   `4082FFEC bc 4,2,-0x14` (bne); epilogue; `4E800020 bclr 20,0` (blr).
@@ -20973,12 +20973,12 @@ pub unsafe fn fn_80160a20(table: usize) {
 /// Calls every non-null entry in the table in order.
 ///
 /// # Safety
-/// Same contract as [`fn_80160a20`].
+/// Same contract as [`run_init_table_80160a20`].
 ///
 /// # Confidence
 /// high for the body (a literal copy of the twin); low for why two copies
 /// exist.
-pub unsafe fn fn_80160a70(table: usize) {
+pub unsafe fn run_init_table_80160a70(table: usize) {
     let mut cursor = table;
     loop {
         let init = platform::read_u32(cursor) as usize;
@@ -21003,7 +21003,7 @@ pub unsafe fn fn_80160a70(table: usize) {
 /// - Extent: `0x8016F740..0x8016F788` (72 bytes, 17 instructions), ending at
 ///   the `blr` at `0x8016F784`; one zero word precedes it at `0x8016F73C`
 ///   (the body before that ends in `b 0x802DCA98`) and the next body is the
-///   deleting destructor [`fn_8016f790`] at `0x8016F790`.
+///   deleting destructor [`deleting_dtor_release_if_positive_8016f790`] at `0x8016F790`.
 /// - Reach: no `b` or `bl` in the executable segments targets it, and no data
 ///   word names it.
 /// - Observed: `stwu r1,-0x10(r1)`; `mflr r0`; `38800014 li r4,0x14`;
@@ -21040,7 +21040,7 @@ pub unsafe fn init_list_record_8016f740(this: usize) -> usize {
 /// Constructs a second raw list-bearing registry record.
 ///
 /// Byte-for-byte twin of [`init_list_record_8016f740`], directly before its own deleting
-/// destructor [`fn_8016ff20`]. The same clears (`+0x00`, `+0x04`, `+0x14`) and
+/// destructor [`deleting_dtor_release_if_positive_8016ff20`]. The same clears (`+0x00`, `+0x04`, `+0x14`) and
 /// the same [`FN_UT_LIST_INIT`] call with link offset `0x14` are present. The
 /// instruction words match [`init_list_record_8016f740`] except for the `bl` displacement,
 /// which differs only because the body sits at a different address.
@@ -21049,7 +21049,7 @@ pub unsafe fn init_list_record_8016f740(this: usize) -> usize {
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8016FED0`.
 /// - Extent: `0x8016FED0..0x8016FF18` (72 bytes, 17 instructions), ending at
 ///   the `blr` at `0x8016FF14`; one zero word precedes it at `0x8016FECC` and
-///   the next body is the deleting destructor [`fn_8016ff20`] at
+///   the next body is the deleting destructor [`deleting_dtor_release_if_positive_8016ff20`] at
 ///   `0x8016FF20`.
 /// - Reach: no `b` or `bl` in the executable segments targets it, and no data
 ///   word names it.
@@ -21822,7 +21822,7 @@ unsafe fn fn_801605b0_fail(this: usize) -> u32 {
 // `blr`, does not overlap an extent and is not a pointer-run interior.
 
 /// `0x8016A0F0` - jumptable dispatcher used by [`m3d_scn_leaf_calc`] and
-/// [`reset_res_holder_8016a220`]. Its export hides the forwarded arguments, so the calls use
+/// [`run_res_holder_proc_8016a220`]. Its export hides the forwarded arguments, so the calls use
 /// the address and the argument count observed in the body.
 const W292_FN_8016A0F0: usize = 0x8016_A0F0;
 
@@ -21872,7 +21872,7 @@ const W292_FN_8016A0F0: usize = 0x8016_A0F0;
 /// # Confidence
 /// high - the two dispatcher triples, the virtual argument list and the flag
 /// polarity are literal and mirror [`m3d_scn_leaf_calc`].
-pub unsafe fn reset_res_holder_8016a220(this: usize, flag: i32) {
+pub unsafe fn run_res_holder_proc_8016a220(this: usize, flag: i32) {
     let res_holder = ResHolder::at(this);
     platform::call3(W292_FN_8016A0F0, this as u32, 4, 0);
     let object = res_holder.unk_4() as usize;

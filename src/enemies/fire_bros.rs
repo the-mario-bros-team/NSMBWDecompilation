@@ -28,7 +28,7 @@ use crate::game::layouts::{DActor, DaEnFireBros};
 ///
 /// # Confidence
 /// high - the sample call, the class `0x6B` and the facing mask are literal.
-pub unsafe fn fn_80a55cb0(actor: usize) {
+pub unsafe fn fire_bros_spawn_actor_0x6b_80a55cb0(actor: usize) {
     let act = DActor::at(actor);
     let fb = DaEnFireBros::at(actor);
     // `addi r4,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`,
@@ -67,7 +67,7 @@ pub unsafe fn fn_80a55cb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the `+10` and the store are literal.
-pub unsafe fn fn_80a55de0(actor: usize) {
+pub unsafe fn fire_bros_seed_countdown_80a55de0(actor: usize) {
     let fb = DaEnFireBros::at(actor);
     let timer = call1(D_GAME_COM_RND_INT, 0x6E) as i32;
     fb.set_countdown((timer + 10) as u32);

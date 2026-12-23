@@ -103,7 +103,7 @@ const STR_80B49400: u32 = 0x80B4_9400;
 /// | offset | element size | count | constructor | destructor |
 /// |---|---:|---:|---|---|
 /// | `+0x54C` | `0x40` | `3` | `0x80169CD0` | `0x80169D20` |
-/// | `+0x60C` | `0x38` | `2` | [`fn_80a66c40`] | [`fn_80a00360`] |
+/// | `+0x60C` | `0x38` | `2` | [`glpole_construct_anim_holder_80a66c40`] | [`clampy_destroy_frame_anim_80a00360`] |
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66a70` at `0x80A66A70` (400 bytes)
@@ -194,7 +194,7 @@ pub unsafe fn da_en_glpole_da_en_glpole_c(actor: usize) -> usize {
 ///
 /// The body runs the extra dispose call `0x802B9280` only when the actor is
 /// non-null and `mode` is positive, then returns the actor unchanged. It is
-/// the two-argument companion of [`fn_80a65350`]; unlike that callback it
+/// the two-argument companion of [`release_object_and_free_80a65350`]; unlike that callback it
 /// does not clear the state first.
 ///
 /// # Original
@@ -217,7 +217,7 @@ pub unsafe fn da_en_glpole_da_en_glpole_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the single call are explicit.
-pub unsafe fn fn_80a66c00(actor: usize, mode: i32) -> usize {
+pub unsafe fn glpole_free_object_if_mode_positive_80a66c00(actor: usize, mode: i32) -> usize {
     if actor != 0 && mode > 0 {
         call1(DL, actor as u32);
     }
@@ -249,7 +249,7 @@ pub unsafe fn fn_80a66c00(actor: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - both stores and the constructor call are explicit.
-pub unsafe fn fn_80a66c40(holder: usize) -> usize {
+pub unsafe fn glpole_construct_anim_holder_80a66c40(holder: usize) -> usize {
     call1(FANM_CT, holder as u32);
     platform::write_u32(holder, crate::platform::rel(DAT_80B330E0) as u32);
     holder
@@ -313,7 +313,7 @@ pub unsafe fn da_en_glpole_is_top_of_flag_pole(_owner: u32, mask: u32, index: i3
 /// high - the record fill, the shift and both compares are literal.
 /// `0x80A67AEC addi r3,r1,8` + `bl 0x8006CED0` with r4 still the entry
 /// argument: the actor is r3 and the visited object is r4.
-pub unsafe fn fn_80a67ae0(_actor: u32, object: u32) -> u32 {
+pub unsafe fn glpole_is_object_outside_x_band_80a67ae0(_actor: u32, object: u32) -> u32 {
     let mut world = crate::platform::GuestLocal::new( [0f32; 6]);
     // observed: `addi r3,r1,8` with `r4` (the object) passed straight through.
     call2(D_BASE_ACTOR_GET_CENTER_POS, world.as_mut_ptr() as u32, object);
@@ -328,7 +328,7 @@ pub unsafe fn fn_80a67ae0(_actor: u32, object: u32) -> u32 {
 /// `0x80162DB0(2, previous)` walks the object list. Objects with the `0x40`
 /// flag are only re-coloured (their `+0x38E` byte loses one bit according to
 /// the `+0x38C` kind). The others are tested as placement candidates by
-/// [`fn_80a67ae0`], and when they pass, the code spawns the matching item
+/// [`glpole_is_object_outside_x_band_80a67ae0`], and when they pass, the code spawns the matching item
 /// (id `0x10` on the last budget, the per-bucket tables `7..1` otherwise),
 /// appends the position to the effect buffer and releases the object.
 ///
@@ -356,7 +356,7 @@ pub unsafe fn fn_80a67ae0(_actor: u32, object: u32) -> u32 {
 /// # Confidence
 /// medium - every branch and table read is literal; the object kind passed to
 /// `0x80162DB0` and the effect-helper roles are inferred from the offsets.
-pub unsafe fn fn_80a67b40(actor: usize) {
+pub unsafe fn glpole_clear_group2_actors_and_award_score_80a67b40(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     let mut budget = 4u32;
     let mut appended = 0u32;
@@ -372,7 +372,7 @@ pub unsafe fn fn_80a67b40(actor: usize) {
         if (flags & 0x40) == 0 {
             let candidate = (flags & 0x10) != 0 || (flags & 0x20) != 0;
             if candidate && DActor::at(object as usize).unk_36c() != 2 {
-                let rejected = platform::in_frame(crate::platform::rel(0x80A6_7AE0u32), || fn_80a67ae0(actor as u32, object as u32));
+                let rejected = platform::in_frame(crate::platform::rel(0x80A6_7AE0u32), || glpole_is_object_outside_x_band_80a67ae0(actor as u32, object as u32));
                 if rejected == 0 && !DActor::at(object as usize).unk_390() {
                     let mut point = crate::platform::GuestLocal::new( [0f32; 6]);
                     call2(D_BASE_ACTOR_GET_CENTER_POS, point.as_mut_ptr() as u32, object as u32);
@@ -573,7 +573,7 @@ pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
 /// The bucket is either supplied (`param_4`) or derived from the height
 /// difference `+0xA88 - target+0xB0` in 15.0 steps, clamped to `7`. The state
 /// halfword comes from `0x80B2D630[bucket]` (or `9` when the owner mask has
-/// this player but no slot yet, and `10` when [`fn_80a68460`] reports that the
+/// this player but no slot yet, and `10` when [`glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460`] reports that the
 /// target is already attached, which suppresses the insert). A successful
 /// insert stores key/tag/owner/claim in the next slot, sorts the table with
 /// [`da_en_glpole_fun_80_a0_a9_f0`], and spawns the per-bucket item (`0x80B2D640`) with its
@@ -609,7 +609,7 @@ pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
 /// medium - the arithmetic, stores and table indices are literal; the four
 /// live incoming registers `r3..r6` are the printed parameters from the call
 /// sites.
-pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32) -> u32 {
+pub unsafe fn glpole_record_player_grab_and_award_score_80a67f40(actor: usize, target: usize, player: u32, bucket: u32) -> u32 {
     let target_body = DBaseActor::at(target);
     let goal = DaEnGlpole::at(actor);
     // observed: the export recovers `actor`, `target`, `player` and `bucket`
@@ -638,7 +638,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
     }
 
     let mut state = platform::read_u16(crate::platform::rel(TBL_80B2D630) + (bucket & 0xFFFF) as usize * 2) as i16;
-    if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || fn_80a68460(actor, target)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(actor, target)) != 0 {
         state = 10;
     }
     if state != 10 {
@@ -687,7 +687,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
 /// The search position is `(+0xAC + 256.0 - 16.0, +0x84 + 16.0 + 106.0, 0.0)`,
 /// the object vtable's `+0x130` slot is called with it and the actor's `+0xAA4`
 /// low byte, and its answer (a player sub-slot, or `0xFFFFFFFF` for "none") is
-/// fed back through [`fn_80a67f40`] twice: once for the found sub-slot and once
+/// fed back through [`glpole_record_player_grab_and_award_score_80a67f40`] twice: once for the found sub-slot and once
 /// after marking the player's bit.
 ///
 /// # Original
@@ -704,7 +704,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
 /// Nothing.
 ///
 /// # Side effects
-/// Calls the target vtable, may spawn two items through [`fn_80a67f40`] and
+/// Calls the target vtable, may spawn two items through [`glpole_record_player_grab_and_award_score_80a67f40`] and
 /// updates the `+0xAAC`/`+0xAAD` masks.
 ///
 /// # Safety
@@ -713,7 +713,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
 /// # Confidence
 /// medium - the position, the slot call and both inserts are literal; the
 /// vtable slot's sub-slot role is inferred from the mask arithmetic.
-pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
+pub unsafe fn glpole_capture_player_slot_80a68170(actor: usize, target: usize, player: u32) {
     let goal = DaEnGlpole::at(actor);
     let mut point = crate::platform::GuestLocal::new( [
         read_f32(crate::platform::rel(F32_80B2D5B8)) + goal.unk_a84(),
@@ -728,7 +728,7 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
         point.as_mut_ptr() as u32,
         goal.frame_count_b() & 0xFF,
     );
-    let bucket = platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || fn_80a67f40(actor, target, player, 0xFFFF));
+    let bucket = platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, target, player, 0xFFFF));
     if found != 0xFFFF_FFFF {
         // `slw` in 32 bits with a five-bit count (`& 31`), then the byte: counts
         // of 8 and up leave no bit in the byte; 32..39 wrap to 0..7.
@@ -737,7 +737,7 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
             goal.set_recorded_mask(bits);
         }
         let sub_target = call1(DA_PY_MNG_GET_CTRL_PLAYER, found) as usize;
-        platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || fn_80a67f40(actor, sub_target, found & 0xFF, bucket));
+        platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, sub_target, found & 0xFF, bucket));
         let bits = goal.attached_mask() | ((1u32 << (found & 31)) as u8);
         goal.set_attached_mask(bits);
     }
@@ -768,7 +768,7 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
 /// # Confidence
 /// medium - the scan is literal; the export's dead `ldexpf`/GQR prologue and
 /// epilogue artefacts are elided and hide no value.
-pub unsafe fn fn_80a682a0(actor: usize) -> u32 {
+pub unsafe fn glpole_has_unclaimed_player_in_band_80a682a0(actor: usize) -> u32 {
     let goal = DaEnGlpole::at(actor);
     let left = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(F32_80B4939C));
     let right = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(F32_80B4939C));
@@ -841,7 +841,7 @@ pub unsafe fn da_en_glpole_is_all_player_on_pole(actor: usize) -> u32 {
 /// Marks the goal set for release when any attached player is still loaded.
 ///
 /// For every bit set in `+0xAAC`, the player is resolved through `0x8005FB90`
-/// and tested with [`fn_80a68460`]; a positive answer stores `1` at `+0xA94`.
+/// and tested with [`glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460`]; a positive answer stores `1` at `+0xA94`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a683d0` at `0x80A683D0` (136 bytes)
@@ -862,14 +862,14 @@ pub unsafe fn da_en_glpole_is_all_player_on_pole(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bound, mask and store are literal.
-pub unsafe fn fn_80a683d0(actor: usize) {
+pub unsafe fn glpole_set_flag_if_attached_player_passes_check_80a683d0(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     let mut bit = 1u8;
     let mut index = 0u32;
     loop {
         if goal.attached_mask() & bit != 0 {
             let player = call1(DA_PY_MNG_GET_CTRL_PLAYER, index) as usize;
-            if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || fn_80a68460(actor, player)) != 0 {
+            if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(actor, player)) != 0 {
                 goal.set_release_flag(1);
             }
         }
@@ -908,7 +908,7 @@ pub unsafe fn fn_80a683d0(actor: usize) {
 /// # Confidence
 /// medium - both slot calls and the kind test are literal; the second call's
 /// receiver is dropped in the export and is inferred to be the rider.
-pub unsafe fn fn_80a68460(_actor: usize, target: usize) -> u32 {
+pub unsafe fn glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(_actor: usize, target: usize) -> u32 {
     let target_act = DActor::at(target);
     let vtable = platform::read_u32(target + VPTR) as usize;
     let mut attached = call1(platform::read_u32(vtable + 0xE0) as usize, target as u32);
@@ -925,9 +925,9 @@ pub unsafe fn fn_80a68460(_actor: usize, target: usize) -> u32 {
 /// Main per-frame step of the goal-set actor.
 ///
 /// A frame-counter gate and a random stamp choose between the timed capture
-/// path (180-frame entry timer, per-player attach through [`fn_80a68170`], the
-/// countdown and the [`fn_80a682a0`] band scan) and the quick path (30/90-frame
-/// retries, item gate `0x80056CF0(id 0xB7)`, then [`fn_80a683d0`]). Both
+/// path (180-frame entry timer, per-player attach through [`glpole_capture_player_slot_80a68170`], the
+/// countdown and the [`glpole_has_unclaimed_player_in_band_80a682a0`] band scan) and the quick path (30/90-frame
+/// retries, item gate `0x80056CF0(id 0xB7)`, then [`glpole_set_flag_if_attached_player_passes_check_80a683d0`]). Both
 /// endings raise the `0x80B725D0` state record through the vtable `+0xD4` slot.
 ///
 /// # Original
@@ -954,7 +954,7 @@ pub unsafe fn fn_80a68460(_actor: usize, target: usize) -> u32 {
 /// # Confidence
 /// medium - every branch, timer and store is literal; the stamp test is the
 /// export's `((x ^ 1) >> 1) - ((x ^ 1) & x) < 0` idiom for `x > 1`.
-pub unsafe fn fn_80a684f0(actor: usize) {
+pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     let frames = platform::read_u32(platform::read_u32(DATA_8042A070) as usize + 4);
     if goal.eligible_mask() == 0 || ((frames.wrapping_add(0xFFF) >> 12) as u16) == 0 {
@@ -975,8 +975,8 @@ pub unsafe fn fn_80a684f0(actor: usize) {
                 let player = call1(DA_PY_MNG_GET_CTRL_PLAYER, index) as usize;
                 if call1(DA_PL_BASE_IS_DEMO, player as u32) == 0 {
                     goal.set_attach_flag(1);
-                    platform::in_frame(crate::platform::rel(0x80A6_8170u32), || fn_80a68170(actor, player, index & 0xFF));
-                    if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || fn_80a68460(actor, player)) == 0 {
+                    platform::in_frame(crate::platform::rel(0x80A6_8170u32), || glpole_capture_player_slot_80a68170(actor, player, index & 0xFF));
+                    if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(actor, player)) == 0 {
                         crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(0);
                         goal.set_attached_mask(goal.attached_mask() | bit);
                         goal.set_timer(0x5A);
@@ -1017,8 +1017,8 @@ pub unsafe fn fn_80a684f0(actor: usize) {
                 platform::read_u32(DATA_80429C94) as usize + 0x10,
                 platform::read_u32(platform::read_u32(DATA_80429C94) as usize + 0x10) | 4,
             );
-            platform::in_frame(crate::platform::rel(0x80A6_7B40u32), || fn_80a67b40(actor));
-            platform::in_frame(crate::platform::rel(0x80A6_83D0u32), || fn_80a683d0(actor));
+            platform::in_frame(crate::platform::rel(0x80A6_7B40u32), || glpole_clear_group2_actors_and_award_score_80a67b40(actor));
+            platform::in_frame(crate::platform::rel(0x80A6_83D0u32), || glpole_set_flag_if_attached_player_passes_check_80a683d0(actor));
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
@@ -1041,7 +1041,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
             let player = call1(DA_PY_MNG_GET_CTRL_PLAYER, index) as usize;
             if call1(DA_PL_BASE_IS_DEMO, player as u32) == 0 {
                 goal.set_attach_flag(1);
-                platform::in_frame(crate::platform::rel(0x80A6_8170u32), || fn_80a68170(actor, player, index & 0xFF));
+                platform::in_frame(crate::platform::rel(0x80A6_8170u32), || glpole_capture_player_slot_80a68170(actor, player, index & 0xFF));
                 if call1(vmethod(player, VPTR, 0xE0), player as u32) == 0 {
                     crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(0);
                     goal.set_attached_mask(goal.attached_mask() | bit);
@@ -1063,13 +1063,13 @@ pub unsafe fn fn_80a684f0(actor: usize) {
         goal.set_timer(timer.wrapping_sub(1));
     }
     if goal.timer() == 0 {
-        let scan = platform::in_frame(crate::platform::rel(0x80A6_82A0u32), || fn_80a682a0(actor));
+        let scan = platform::in_frame(crate::platform::rel(0x80A6_82A0u32), || glpole_has_unclaimed_player_in_band_80a682a0(actor));
         if scan == 0 || goal.all_attached() != 0 {
             platform::write_u32(
                 platform::read_u32(DATA_80429C94) as usize + 0x10,
                 platform::read_u32(platform::read_u32(DATA_80429C94) as usize + 0x10) | 4,
             );
-            platform::in_frame(crate::platform::rel(0x80A6_7B40u32), || fn_80a67b40(actor));
+            platform::in_frame(crate::platform::rel(0x80A6_7B40u32), || glpole_clear_group2_actors_and_award_score_80a67b40(actor));
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
@@ -1106,7 +1106,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
 /// # Confidence
 /// medium - the two slots and the three compares are literal; the holder roles
 /// are inferred from the offsets.
-pub unsafe fn fn_80a68850(actor: usize) {
+pub unsafe fn glpole_refresh_holders_rewind_clip_80a68850(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     let vtable = platform::read_u32(goal.wait_srt_addr() as usize) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, goal.wait_srt_addr());
@@ -1136,7 +1136,7 @@ pub unsafe fn fn_80a68850(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80a684f0`] and [`fn_80a68850`].
+/// Calls [`glpole_capture_players_then_change_state_80a684f0`] and [`glpole_refresh_holders_rewind_clip_80a68850`].
 ///
 /// # Safety
 /// `actor` must stay live across both calls.
@@ -1144,8 +1144,8 @@ pub unsafe fn fn_80a68850(actor: usize) {
 /// # Confidence
 /// high - the two calls are the whole body.
 pub unsafe fn da_en_glpole_execute_state_check(actor: usize) {
-    platform::in_frame(crate::platform::rel(0x80A6_84F0u32), || fn_80a684f0(actor));
-    platform::in_frame(crate::platform::rel(0x80A6_8850u32), || fn_80a68850(actor));
+    platform::in_frame(crate::platform::rel(0x80A6_84F0u32), || glpole_capture_players_then_change_state_80a684f0(actor));
+    platform::in_frame(crate::platform::rel(0x80A6_8850u32), || glpole_refresh_holders_rewind_clip_80a68850(actor));
 }
 
 /// Shutdown hook: copies the base height, sets two mode bytes and releases.
@@ -1214,11 +1214,11 @@ pub unsafe fn da_en_glpole_initialize_state_flagdown(actor: usize) {
 ///
 /// # Confidence
 /// medium - the arithmetic, table index and stores are literal; the leading
-/// [`fn_80a68850`] call is printed without a receiver and is inferred.
+/// [`glpole_refresh_holders_rewind_clip_80a68850`] call is printed without a receiver and is inferred.
 pub unsafe fn da_en_glpole_execute_state_flagdown(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     // inferred: the export prints this call without arguments; r3 is `actor`.
-    platform::in_frame(crate::platform::rel(0x80A6_8850u32), || fn_80a68850(actor));
+    platform::in_frame(crate::platform::rel(0x80A6_8850u32), || glpole_refresh_holders_rewind_clip_80a68850(actor));
     if platform::read_u32(platform::read_u32(DATA_80429C94) as usize + 0x10) & 1 != 0 {
         call3(
             SND_AUDIO_MGR_HOLD_SYSTEM_SE,
@@ -1282,7 +1282,7 @@ pub unsafe fn da_en_glpole_execute_state_flagdown(actor: usize) {
 /// high - the binder is straight-line and every name string is in the image.
 /// The export's `double` first argument to `0x800690C0` is an artefact of the
 /// live `f1` bias word; the stream only stages `r3..r7`.
-pub unsafe fn fn_80a673d0(this: usize) {
+pub unsafe fn glpole_bind_goal_set_model_80a673d0(this: usize) {
     let goal = DaEnGlpole::at(this);
     let count = (goal.frame_count_a() << 1)
         .wrapping_add(goal.frame_count_b())

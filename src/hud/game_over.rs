@@ -144,7 +144,7 @@ pub unsafe fn game_over_execute_state_fade_in_end_wait(this: usize) {
 /// # Confidence
 /// medium - both gate bytes, both receivers and every slot are literal;
 /// `0x800C9560` and `0x8061B530` stay address-only.
-pub unsafe fn tear_down_game_over_layout_8061b450(this: usize) -> u32 {
+pub unsafe fn execute_game_over_screen_8061b450(this: usize) -> u32 {
     let game_over = DGameOver::at(this);
     if game_over.unk_374() != 0 && game_over.unk_376() != 0 {
         let wrapper = game_over.state_mgr_addr() as usize;
@@ -354,7 +354,7 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_8061aff0(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_8061aff0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -484,7 +484,7 @@ pub unsafe fn game_over_execute_state_exit_anime_end_wait(this: usize) {
     }
 }
 
-/// Byte-identical twin of [`fn_80614470`] from the file-select family.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_80614470`] from the file-select family.
 ///
 /// # Original
 /// - Ghidra: `FUN_8061b030` at `0x8061B030` (96 bytes)
@@ -499,16 +499,16 @@ pub unsafe fn game_over_execute_state_exit_anime_end_wait(this: usize) {
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Safety
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Confidence
 /// high - the raw words are the same instruction sequence as
 /// `0x80614470` (`41820024` guard skip, single `addic. r3,r3,24`); both call
 /// targets are literal.
-pub unsafe fn fn_8061b030(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8061b030(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -520,7 +520,7 @@ pub unsafe fn fn_8061b030(this: usize, free: i32) -> usize {
     this
 }
 
-/// Byte-identical twin of [`fn_80614470`] from the file-select family.
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_80614470`] from the file-select family.
 ///
 /// # Original
 /// - Ghidra: `FUN_8061b090` at `0x8061B090` (100 bytes)
@@ -535,15 +535,15 @@ pub unsafe fn fn_8061b030(this: usize, free: i32) -> usize {
 /// `this` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Safety
-/// Same as [`fn_80614470`].
+/// Same as [`destroy_member_then_free_when_flagged_80614470`].
 ///
 /// # Confidence
-/// high - carries the same redundant second null test as [`fn_806144d0`]
+/// high - carries the same redundant second null test as [`destroy_member_then_free_when_flagged_806144d0`]
 /// (`41820014 bc 12,2,0x8061b0c8`); both call targets are literal.
-pub unsafe fn fn_8061b090(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8061b090(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -804,7 +804,7 @@ pub unsafe fn destroy_game_over_state_8061c0a0(state: usize, free: i32) -> usize
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061bc80(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8061bc80(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -857,6 +857,6 @@ pub unsafe fn fn_8061bc80(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8061bcb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8061bcb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

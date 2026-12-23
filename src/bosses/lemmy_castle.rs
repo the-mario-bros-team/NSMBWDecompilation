@@ -581,7 +581,7 @@ pub unsafe fn destroy_boss_object_80c06c90(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - ids, offsets and store order are exact.
-pub unsafe fn spawn_side_effects_80c06eb0(actor: usize) {
+pub unsafe fn spawn_three_side_actors_80c06eb0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x80C5_8590));
     let x = DaEnBossCastleLemmy::at(actor).anchor_x();
     let y = DaEnBossCastleLemmy::at(actor).anchor_y();
@@ -853,7 +853,7 @@ pub unsafe fn destroy_state_object_80c09d20(this: usize, free_it: i32) -> usize 
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -875,14 +875,14 @@ pub unsafe fn destroy_state_object_80c09d20(this: usize, free_it: i32) -> usize 
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c0a070(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c0a070(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -904,7 +904,7 @@ pub unsafe fn fn_80c0a070(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c0a0a0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c0a0a0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -935,14 +935,14 @@ pub unsafe fn fn_80c0a0a0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09d80() -> usize {
+pub unsafe fn get_static_80c6fcb4_80c09d80() -> usize {
     crate::platform::rel(0x80C6_FCB4)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6fd34`.
 ///
 /// `// inferred:` entry 2 of 7 in the 12-byte constant-return run at
-/// `0x80C09D80..0x80C09DE0` (head: [`fn_80c09d80`]).
+/// `0x80C09D80..0x80C09DE0` (head: [`get_static_80c6fcb4_80c09d80`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c09d90` at `0x80C09D90` (12 bytes)
@@ -963,14 +963,14 @@ pub unsafe fn fn_80c09d80() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09d90() -> usize {
+pub unsafe fn get_static_80c6fd34_80c09d90() -> usize {
     crate::platform::rel(0x80C6_FD34)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6fcf4`.
 ///
 /// `// inferred:` entry 3 of 7 in the 12-byte constant-return run at
-/// `0x80C09D80..0x80C09DE0` (head: [`fn_80c09d80`]).
+/// `0x80C09D80..0x80C09DE0` (head: [`get_static_80c6fcb4_80c09d80`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c09da0` at `0x80C09DA0` (12 bytes)
@@ -991,14 +991,14 @@ pub unsafe fn fn_80c09d90() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09da0() -> usize {
+pub unsafe fn get_static_80c6fcf4_80c09da0() -> usize {
     crate::platform::rel(0x80C6_FCF4)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6fc74`.
 ///
 /// `// inferred:` entry 4 of 7 in the 12-byte constant-return run at
-/// `0x80C09D80..0x80C09DE0` (head: [`fn_80c09d80`]).
+/// `0x80C09D80..0x80C09DE0` (head: [`get_static_80c6fcb4_80c09d80`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c09db0` at `0x80C09DB0` (12 bytes)
@@ -1019,14 +1019,14 @@ pub unsafe fn fn_80c09da0() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09db0() -> usize {
+pub unsafe fn get_static_80c6fc74_80c09db0() -> usize {
     crate::platform::rel(0x80C6_FC74)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6fa74`.
 ///
 /// `// inferred:` entry 5 of 7 in the 12-byte constant-return run at
-/// `0x80C09D80..0x80C09DE0` (head: [`fn_80c09d80`]).
+/// `0x80C09D80..0x80C09DE0` (head: [`get_static_80c6fcb4_80c09d80`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c09dc0` at `0x80C09DC0` (12 bytes)
@@ -1047,14 +1047,14 @@ pub unsafe fn fn_80c09db0() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09dc0() -> usize {
+pub unsafe fn get_static_80c6fa74_80c09dc0() -> usize {
     crate::platform::rel(0x80C6_FA74)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6fa34`.
 ///
 /// `// inferred:` entry 6 of 7 in the 12-byte constant-return run at
-/// `0x80C09D80..0x80C09DE0` (head: [`fn_80c09d80`]).
+/// `0x80C09D80..0x80C09DE0` (head: [`get_static_80c6fcb4_80c09d80`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c09dd0` at `0x80C09DD0` (12 bytes)
@@ -1075,14 +1075,14 @@ pub unsafe fn fn_80c09dc0() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09dd0() -> usize {
+pub unsafe fn get_static_80c6fa34_80c09dd0() -> usize {
     crate::platform::rel(0x80C6_FA34)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6f9f4`.
 ///
 /// `// inferred:` entry 7 of 7 in the 12-byte constant-return run at
-/// `0x80C09D80..0x80C09DE0` (head: [`fn_80c09d80`]).
+/// `0x80C09D80..0x80C09DE0` (head: [`get_static_80c6fcb4_80c09d80`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c09de0` at `0x80C09DE0` (12 bytes)
@@ -1103,6 +1103,6 @@ pub unsafe fn fn_80c09dd0() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c09de0() -> usize {
+pub unsafe fn get_static_80c6f9f4_80c09de0() -> usize {
     crate::platform::rel(0x80C6_F9F4)
 }

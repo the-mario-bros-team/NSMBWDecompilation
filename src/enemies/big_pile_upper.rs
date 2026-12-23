@@ -24,7 +24,7 @@ const PARAM_80B2B3F8: usize = 0x80B2_B3F8;
 /// `0x80167B20` blend in the export.
 ///
 /// The matching destructor is `0x80A17FF0`, the first function of the next pass;
-/// its export is byte-identical to [`fn_80a17ca0`].
+/// its export is byte-identical to [`big_pile_under_destruct_and_free_80a17ca0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a17e20` at `0x80A17E20` (144 bytes)
@@ -43,7 +43,7 @@ const PARAM_80B2B3F8: usize = 0x80B2_B3F8;
 /// # Confidence
 /// high - both record pointers, the type byte and the four copied words are
 /// literal; the absence of the blend call matches the export.
-pub unsafe fn fn_80a17e20(this: usize) {
+pub unsafe fn big_pile_upper_init_cc_and_params_80a17e20(this: usize) {
     let act = DActor::at(this);
     let upper = DaEnBigPileUpper::at(this);
     call3(
@@ -95,7 +95,7 @@ pub unsafe fn fn_80a17e20(this: usize) {
 /// # Confidence
 /// high - the five holder releases, the guard and the base teardown are
 /// literal.
-pub unsafe fn fn_80a17ff0(this: usize, mode: i32) -> u32 {
+pub unsafe fn big_pile_upper_destruct_and_free_80a17ff0(this: usize, mode: i32) -> u32 {
     let sup = DaEnBigPile::at(this);
     let upper = DaEnBigPileUpper::at(this);
     if this != 0 {

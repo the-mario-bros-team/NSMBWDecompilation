@@ -5,7 +5,7 @@
 //! [`da_en_slip_penguin2_execute_state_slide`] / [`da_en_slip_penguin2_execute_state_damage`] (walking and sliding). Its states are
 //! `Wait`, `Pipe`, `Slide`, `Damage`, `Slow`, `IceSlow`, `IceFast`,
 //! `DieFumi` and `DieFall`. The ice block at `+0x5C4` has its own layout and
-//! functions ([`fn_80affc90`] is its phase machine).
+//! functions ([`slip_penguin_ice_update_by_phase_80affc90`] is its phase machine).
 //! Layouts: `layouts/enemies-ag/daEnSlipPenguin2_c.json` and
 //! `slipPenguinIce_c.json`.
 
@@ -69,7 +69,7 @@ use super::common_ag::*;
 /// Facing `0` compares `x + 0x80B319DC` against the scene's low bound at
 /// `0x80429E00+0x38`; facing `1` compares the high bound
 /// (`+0x38 + +0x40`) against `x - 0x80B319DC`. On a hit the walk animation is
-/// replayed and [`fn_80b01290`] performs the state switch.
+/// replayed and [`cooligan_cc_entry_then_vslot_d4_80b01290`] performs the state switch.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b01db0` at `0x80B01DB0` (192 bytes)
@@ -80,7 +80,7 @@ use super::common_ag::*;
 /// * `actor` - penguin actor.
 ///
 /// # Side effects
-/// May rebind the animation and switch state through [`fn_80b01290`].
+/// May rebind the animation and switch state through [`cooligan_cc_entry_then_vslot_d4_80b01290`].
 ///
 /// # Safety
 /// The scene bounds object and the actor must be valid.
@@ -103,7 +103,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_wait(actor: usize) {
                 0,
                 0,
             ));
-            platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
+            platform::in_frame(crate::platform::rel(0x80B0_1290u32), || cooligan_cc_entry_then_vslot_d4_80b01290(actor));
         }
     } else if view_area.unk_38() + view_area.unk_40()
         <= body.pos().x() - read_f32(crate::platform::rel(EDGE_MARGIN))
@@ -115,7 +115,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_wait(actor: usize) {
             0,
             0,
         ));
-        platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
+        platform::in_frame(crate::platform::rel(0x80B0_1290u32), || cooligan_cc_entry_then_vslot_d4_80b01290(actor));
     }
 }
 
@@ -168,7 +168,7 @@ pub unsafe fn da_en_slip_penguin2_initialize_state_pipe(actor: usize) {
 
 /// Advances the dive-attack animation and counts the dive timer down.
 ///
-/// When `+0x10B4` reaches zero, [`fn_80b01290`] switches the actor out of the
+/// When `+0x10B4` reaches zero, [`cooligan_cc_entry_then_vslot_d4_80b01290`] switches the actor out of the
 /// dive state.
 ///
 /// # Original
@@ -199,7 +199,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_pipe(actor: usize) {
     let timer = (penguin.dive_timer()).wrapping_sub(1);
     penguin.set_dive_timer((timer) as i16);
     if timer == 0 {
-        platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
+        platform::in_frame(crate::platform::rel(0x80B0_1290u32), || cooligan_cc_entry_then_vslot_d4_80b01290(actor));
     }
 }
 
@@ -867,7 +867,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_ice_fast(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are the whole body.
-pub unsafe fn fn_80b03780(state: usize, mode: i32) -> usize {
+pub unsafe fn cooligan_state_dtor_80b03780(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -877,7 +877,7 @@ pub unsafe fn fn_80b03780(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Second copy of [`fn_80b03780`].
+/// Second copy of [`cooligan_state_dtor_80b03780`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b037e0` at `0x80B037E0` (92 bytes)
@@ -892,7 +892,7 @@ pub unsafe fn fn_80b03780(state: usize, mode: i32) -> usize {
 /// `state`, unchanged.
 ///
 /// # Side effects
-/// Identical to [`fn_80b03780`].
+/// Identical to [`cooligan_state_dtor_80b03780`].
 ///
 /// # Safety
 /// `state` must be null or a live object.
@@ -1965,7 +1965,7 @@ pub unsafe fn align_pitch_to_heading(actor: usize, align: i32) {
 ///
 /// # Confidence
 /// high - both flag pairs and the `0x80075230` iterator are explicit.
-pub unsafe fn fn_80b00dd0(actor: usize) -> u32 {
+pub unsafe fn cooligan_scan_links_a_for_flag_pair_80b00dd0(actor: usize) -> u32 {
     let penguin = DaEnSlipPenguin2::at(actor);
     let mut node = penguin.bg_links_a() as usize;
     loop {
@@ -2006,7 +2006,7 @@ pub unsafe fn fn_80b00dd0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the node links and the mode byte are explicit.
-pub unsafe fn fn_80b00e60(actor: usize) -> u32 {
+pub unsafe fn cooligan_scan_links_b_for_kind1_80b00e60(actor: usize) -> u32 {
     let penguin = DaEnSlipPenguin2::at(actor);
     let mut node = penguin.bg_links_b() as usize;
     loop {
@@ -2040,10 +2040,10 @@ pub unsafe fn fn_80b00e60(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the short-circuit order of the two list checks is explicit.
-pub unsafe fn fn_80b00ea0(actor: usize) {
-    let mut found = fn_80b00e60(actor);
+pub unsafe fn cooligan_refresh_attack_if_linked_80b00ea0(actor: usize) {
+    let mut found = cooligan_scan_links_b_for_kind1_80b00e60(actor);
     if found == 0 {
-        found = platform::in_frame(crate::platform::rel(0x80B0_0DD0u32), || fn_80b00dd0(actor));
+        found = platform::in_frame(crate::platform::rel(0x80B0_0DD0u32), || cooligan_scan_links_a_for_flag_pair_80b00dd0(actor));
     }
     if found != 0 {
         platform::in_frame(crate::platform::rel(0x80B0_0730u32), || refresh_attack_block(actor));
@@ -2239,7 +2239,7 @@ pub unsafe fn apply_facing_pitch(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the state descriptor are explicit.
-pub unsafe fn fn_80b01290(actor: usize) {
+pub unsafe fn cooligan_cc_entry_then_vslot_d4_80b01290(actor: usize) {
     let act = DActor::at(actor);
     call1(D_CC_ENTRY, act.cc().addr);
     call2(
@@ -2337,7 +2337,7 @@ pub unsafe fn init_penguin_actor(actor: usize) -> u32 {
                     0,
                     0,
                 ));
-                platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
+                platform::in_frame(crate::platform::rel(0x80B0_1290u32), || cooligan_cc_entry_then_vslot_d4_80b01290(actor));
             } else {
                 switch_state(actor, crate::platform::rel(STATE_ID_WAIT));
             }
@@ -2353,7 +2353,7 @@ pub unsafe fn init_penguin_actor(actor: usize) -> u32 {
                     0,
                     0,
                 ));
-                platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
+                platform::in_frame(crate::platform::rel(0x80B0_1290u32), || cooligan_cc_entry_then_vslot_d4_80b01290(actor));
             } else {
                 call2(
                     vmethod(actor, 0x60, 0xD4),
@@ -2371,7 +2371,7 @@ pub unsafe fn init_penguin_actor(actor: usize) -> u32 {
                 0,
                 0,
             ));
-            platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
+            platform::in_frame(crate::platform::rel(0x80B0_1290u32), || cooligan_cc_entry_then_vslot_d4_80b01290(actor));
         }
     } else {
         if facing == 1 {
@@ -2556,7 +2556,7 @@ pub unsafe fn emit_sweat_effect(actor: usize) {
 /// # Confidence
 /// high - the instruction stream resolves the two prologue-lost pointers:
 /// `r3` is the penguin and `r4` is the other participant.
-pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
+pub unsafe fn cooligan_handle_contact_record_80b017a0(actor: usize, other: usize, record: usize) {
     let contact_record = AgContactRecord::at(record);
     let other_fbase = FBase::at(other);
     let penguin = DaEnSlipPenguin2::at(actor);
@@ -2664,7 +2664,7 @@ pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
 /// # Confidence
 /// medium - the control flow, the masks and every offset are literal, but the
 /// seven trajectory floats live in `main.dol` and are cited by address only.
-pub unsafe fn fn_80affc90(this: usize, pos: *const f32) {
+pub unsafe fn slip_penguin_ice_update_by_phase_80affc90(this: usize, pos: *const f32) {
     let block = SlipPenguinIce::at(this);
     let position = pos as usize;
     block.pos().set_x(read_f32(position));
@@ -2938,7 +2938,7 @@ pub unsafe fn emit_effect_26b(position: usize) {
 /// medium - the stores and the `0x800B80E0` call are literal; the three words at
 /// `0x80B781C8` live in BSS, so they are copied at run time rather than
 /// transcribed.
-pub unsafe fn fn_80affbf0(this: usize, source: usize) {
+pub unsafe fn slip_penguin_ice_init_pos_scale_80affbf0(this: usize, source: usize) {
     let block = SlipPenguinIce::at(this);
     let _ = call3(D_ICE_EF_MAKER_INIT, block.ice_ef_maker_addr(), 2, 0);
 
@@ -2981,7 +2981,7 @@ pub unsafe fn fn_80affbf0(this: usize, source: usize) {
 /// # Confidence
 /// high - the two `0x801C0BD0` triples, the merge order (`from`, `to`, `from`),
 /// the two holder writes and the virtual slot are literal.
-pub unsafe fn fn_80afffb0(this: usize) {
+pub unsafe fn slip_penguin_ice_rebuild_model_matrix_80afffb0(this: usize) {
     let block = SlipPenguinIce::at(this);
     if block.visible() == 0 {
         return;

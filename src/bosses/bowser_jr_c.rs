@@ -976,7 +976,7 @@ pub unsafe fn project_point_cache_80c33880(point: usize, actor: usize) {
 /// # Confidence
 /// medium - the `0x80663290` thunk's meaning is unknown, and the export drops
 /// the receiver argument of slot `+0x314`.
-pub unsafe fn spawn_guard_and_partner_80c32680(actor: usize) {
+pub unsafe fn spawn_two_owned_actors_80c32680(actor: usize) {
     // observed: `mr r30,r3` at 0x80C3269C, then `bl 0x80C336F0`, the bare
     // `b 0x80663290` thunk; the predicate receives the actor in `r3`.
     if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
@@ -1208,7 +1208,7 @@ pub unsafe fn forward_to_partner_slot128_80c339a0(actor: usize, point: usize) {
 /// # Confidence
 /// high - all seven instructions are literal, and the five-argument callee
 /// signature is printed by the `main.dol` export `80064610_FUN_80064610.c`.
-pub unsafe fn spawn_effect_12f_80c32660(this: usize) {
+pub unsafe fn spawn_actor_12f_80c32660(this: usize) {
     // observed: `li r4,0` overwrites the copied `this` after `r5` is formed,
     // so only `r5` carries the actor-relative record.
     platform::call5(
@@ -1441,7 +1441,7 @@ pub unsafe fn destroy_state_object_80c34950(this: usize, free_it: i32) -> usize 
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the Larry teardown pair; the sibling
-/// [`fn_80c34ca0`] differs only in the hidden `r12` adjustment
+/// [`call_interface_slot_24_80c34ca0`] differs only in the hidden `r12` adjustment
 /// (`+0x24` there, `+0x18` here). The pair sits immediately
 /// before the `0xE98`-byte Larry actor factory [`da_en_boss_larry_c_class_init`] and the Larry
 /// constructor [`init_larry_actor_80c34d90`].
@@ -1459,13 +1459,13 @@ pub unsafe fn destroy_state_object_80c34950(this: usize, free_it: i32) -> usize 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c34c70(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c34c70(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1473,7 +1473,7 @@ pub unsafe fn fn_80c34c70(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the Larry teardown pair; the sibling
-/// [`fn_80c34c70`] differs only in the hidden `r12` adjustment
+/// [`call_interface_slot_18_80c34c70`] differs only in the hidden `r12` adjustment
 /// (`+0x18` there, `+0x24` here). The pair sits immediately
 /// before the `0xE98`-byte Larry actor factory [`da_en_boss_larry_c_class_init`] and the Larry
 /// constructor [`init_larry_actor_80c34d90`].
@@ -1491,13 +1491,13 @@ pub unsafe fn fn_80c34c70(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c34ca0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c34ca0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

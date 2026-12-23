@@ -35879,13 +35879,13 @@ pub unsafe fn fn_802495f0(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - count, stride, null test and slot offset are literal.
-pub unsafe fn fn_80247b30(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_80247b30(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x1c);
 }
 
 /// Forwards one float to every live child's slot `+0x28`.
 ///
-/// Byte-for-byte the same loop as [`fn_80247b30`] with the other child slot.
+/// Byte-for-byte the same loop as [`forward_to_c273_dispatch_child_float_80247b30`] with the other child slot.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80247C20`.
@@ -35906,11 +35906,11 @@ pub unsafe fn fn_80247b30(object: usize, value: f32) {
 /// One virtual call per non-null child.
 ///
 /// # Safety
-/// Same requirements as [`fn_80247b30`], with child slot `+0x28`.
+/// Same requirements as [`forward_to_c273_dispatch_child_float_80247b30`], with child slot `+0x28`.
 ///
 /// # Confidence
 /// high - the body differs from slot 5 only in the slot literal.
-pub unsafe fn fn_80247c20(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_80247c20(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x28);
 }
 
@@ -35945,7 +35945,7 @@ pub unsafe fn fn_80247c20(object: usize, value: f32) {
 /// # Confidence
 /// high - the OR fold, the `0x8000` cell test and the final flag write are
 /// literal.
-pub unsafe fn test_children_clear_cells_80247d10(object: usize, info: usize) -> u32 {
+pub unsafe fn call_children_clear_cells_80247d10(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
     while index < G3dProcContainer::at(object).unk_18() as u32 {
@@ -36432,7 +36432,7 @@ pub unsafe fn detach_child_80247930(object: usize, index: u32) -> usize {
 /// ORs a four-argument per-child call and clears the parent cells of clear
 /// children.
 ///
-/// Same shape as [`test_children_clear_cells_80247d10`], but the child slot is `+0x50` and the callee
+/// Same shape as [`call_children_clear_cells_80247d10`], but the child slot is `+0x50` and the callee
 /// receives `(child, &local, arg3, arg4)`. The returned boolean is OR-folded
 /// across children, then bit `0x04` is set through `0x80249C60(object, 4, 1)`.
 ///
@@ -36460,7 +36460,7 @@ pub unsafe fn detach_child_80247930(object: usize, index: u32) -> usize {
 ///
 /// # Confidence
 /// high - the slot, argument order, OR fold and cell mask are literal.
-pub unsafe fn test_children_clear_cells_80247e10(object: usize, info: usize, arg3: u32, arg4: u32) -> u32 {
+pub unsafe fn call_children_args_clear_cells_80247e10(object: usize, info: usize, arg3: u32, arg4: u32) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
     while index < G3dProcContainer::at(object).unk_18() as u32 {
@@ -36747,7 +36747,7 @@ pub unsafe fn fn_80247cb0(object: usize) -> f32 {
 /// # Confidence
 /// high - the `stfsx` encoding, the `<<2` index scale and the `+0x20` load are
 /// literal.
-pub unsafe fn fn_80248970(object: usize, index: u32, value: f32) {
+pub unsafe fn write_value_80248970(object: usize, index: u32, value: f32) {
     let weights = G3dProcContainer::at(object).unk_20().to_bits() as usize;
     write_f32(weights + index as usize * 4, value);
 }
@@ -36779,7 +36779,7 @@ pub unsafe fn fn_80248970(object: usize, index: u32, value: f32) {
 ///
 /// # Confidence
 /// high - the `lfsx` encoding and the index scale are literal.
-pub unsafe fn fn_80248980(object: usize, index: u32) -> f32 {
+pub unsafe fn get_field_20_80248980(object: usize, index: u32) -> f32 {
     let weights = G3dProcContainer::at(object).unk_20().to_bits() as usize;
     read_f32(weights + index as usize * 4)
 }
@@ -37063,13 +37063,13 @@ pub unsafe fn return_data_802f8588_802449b0(_object: usize) -> usize {
 ///
 /// # Confidence
 /// high - count, stride, null test and slot offset are literal.
-pub unsafe fn fn_80243710(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_80243710(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x1c);
 }
 
 /// Forwards one float to every live child's slot `+0x28`.
 ///
-/// Byte-for-byte the same loop as [`fn_80243710`] with the other child slot.
+/// Byte-for-byte the same loop as [`forward_to_c273_dispatch_child_float_80243710`] with the other child slot.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80243800`.
@@ -37090,11 +37090,11 @@ pub unsafe fn fn_80243710(object: usize, value: f32) {
 /// One virtual call per non-null child.
 ///
 /// # Safety
-/// Same as [`fn_80243710`], with child slot `+0x28`.
+/// Same as [`forward_to_c273_dispatch_child_float_80243710`], with child slot `+0x28`.
 ///
 /// # Confidence
 /// high - the body differs from slot 5 only in the slot literal.
-pub unsafe fn fn_80243800(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_80243800(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x28);
 }
 
@@ -37130,7 +37130,7 @@ pub unsafe fn fn_80243800(object: usize, value: f32) {
 /// # Confidence
 /// high - the OR fold, the `0x8000` cell test and the final flag write are
 /// literal.
-pub unsafe fn test_children_clear_cells_802438f0(object: usize, info: usize) -> u32 {
+pub unsafe fn call_children_clear_cells_802438f0(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
     while index < G3dProcContainer::at(object).unk_18() as u32 {
@@ -37235,7 +37235,7 @@ pub unsafe fn reset_children_and_cells_802439f0(object: usize) {
 /// # Confidence
 /// high - the reverse bound, the `0xC000` cell mask, the `+0x38` slot and the
 /// `*result == 0` test are literal.
-pub unsafe fn find_last_transform_child_80243c70(object: usize, out: usize, index: u32) -> usize {
+pub unsafe fn find_last_child_result_80243c70(object: usize, out: usize, index: u32) -> usize {
     let count = G3dProcContainer::at(object).unk_18();
     let mut child_index = count - 1;
     let cell_offset = index as usize * 2;
@@ -37468,7 +37468,7 @@ pub unsafe fn dispatch_container_task_80243ab0(object: usize, task: u32, _arg3: 
 /// - Ghidra: none - no `functions.tsv` row for `0x802437A0`.
 /// - Extent: `0x802437A0..0x802437F4` (84 bytes), no frame, `bclr` at
 ///   `0x802437F0`; three zero words precede and the next body starts at
-///   `0x80243800` ([`fn_80243800`]).
+///   `0x80243800` ([`forward_to_c273_dispatch_child_float_80243800`]).
 /// - Table: slot 6 (`0x8034E290`), child slot `+0x20`; the fallback constant
 ///   is `lfs f1,0xFFFFB580(r2)` = `0x80433080 - 0x4A80` = `0x8042E600` =
 ///   `0x00000000` (`0.0f`).
@@ -37515,7 +37515,7 @@ pub unsafe fn fn_802437a0(object: usize) -> f32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80243890`.
 /// - Extent: `0x80243890..0x802438E4` (84 bytes), no frame, `bclr` at
 ///   `0x802438E0`; three zero words precede and the next body starts at
-///   `0x802438F0` ([`test_children_clear_cells_802438f0`]).
+///   `0x802438F0` ([`call_children_clear_cells_802438f0`]).
 /// - Table: slot 9 (`0x8034E29C`), child slot `+0x2C`. Only the slot literal
 ///   and the fallback (`lfs f1,0xFFFFB584(r2)` -> `-0x4A7C`) differ from slot
 ///   6.
@@ -37717,7 +37717,7 @@ pub unsafe fn fn_80245f80(object: usize) -> i32 {
 /// Forwards one float to every live child's slot `+0x1C`.
 ///
 /// The original keeps the array offset (`r31`) and the index (`r30`) apart, but
-/// the loads, null test and `fmr f1,f31` reload match [`fn_80243710`] exactly.
+/// the loads, null test and `fmr f1,f31` reload match [`forward_to_c273_dispatch_child_float_80243710`] exactly.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80244EE0`.
@@ -37743,7 +37743,7 @@ pub unsafe fn fn_80245f80(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - count, stride, null test and slot offset are literal.
-pub unsafe fn fn_80244ee0(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_80244ee0(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x1c);
 }
 
@@ -37769,17 +37769,17 @@ pub unsafe fn fn_80244ee0(object: usize, value: f32) {
 /// One virtual call per non-null child.
 ///
 /// # Safety
-/// Same as [`fn_80244ee0`], with child slot `+0x28`.
+/// Same as [`forward_to_c273_dispatch_child_float_80244ee0`], with child slot `+0x28`.
 ///
 /// # Confidence
 /// high - the body differs from slot 5 only in the slot literal.
-pub unsafe fn fn_80244fd0(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_80244fd0(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x28);
 }
 
 /// ORs a per-child predicate and clears the parent cells of clear children.
 ///
-/// Same contract as [`test_children_clear_cells_802438f0`]: for each non-null child it copies
+/// Same contract as [`call_children_clear_cells_802438f0`]: for each non-null child it copies
 /// `*(u32*)info` into a stack local, calls child slot `+0x30` with that local,
 /// OR-folds the returned boolean, and clears every parent cell whose matching
 /// child cell has bit `0x8000` clear. Finally it sets flag 4 through
@@ -37810,7 +37810,7 @@ pub unsafe fn fn_80244fd0(object: usize, value: f32) {
 /// # Confidence
 /// high - the `(old_result != 0) || (returned != 0)` fold, the `0x8000` cell
 /// test and the final flag write are literal.
-pub unsafe fn test_children_clear_cells_802450c0(object: usize, info: usize) -> u32 {
+pub unsafe fn call_children_clear_cells_802450c0(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
     while index < G3dProcContainer::at(object).unk_18() as u32 {
@@ -37917,9 +37917,9 @@ pub unsafe fn reset_children_and_cells_802451c0(object: usize) {
 /// # Confidence
 /// high - the reverse bound, the `0xC000` cell mask, the `+0x38` slot and the
 /// two `lbz` result tests are literal. This is the one structural difference
-/// from the `AnmObjMatClrOverride` slot 12 ([`find_last_transform_child_80243c70`]), which tests a
+/// from the `AnmObjMatClrOverride` slot 12 ([`find_last_child_result_80243c70`]), which tests a
 /// `u32` and stores a `u32`.
-pub unsafe fn find_last_transform_child_80245440(object: usize, out: usize, index: u32) -> usize {
+pub unsafe fn find_last_child_result_80245440(object: usize, out: usize, index: u32) -> usize {
     let count = G3dProcContainer::at(object).unk_18();
     let mut child_index = count - 1;
     let cell_offset = index as usize * 2;
@@ -38186,7 +38186,7 @@ pub unsafe fn return_data_802f85f0_80245fb0() -> usize {
 /// - Ghidra: none - no `functions.tsv` row for `0x80244F70`.
 /// - Extent: `0x80244F70..0x80244FC4` (84 bytes), no frame, `bclr` at
 ///   `0x80244FC0`; two zero words precede and the next body starts at
-///   `0x80244FD0` ([`fn_80244fd0`]).
+///   `0x80244FD0` ([`forward_to_c273_dispatch_child_float_80244fd0`]).
 /// - Table: slot 6 (`0x8034E3B0`), child slot `+0x20`; the fallback constant
 ///   is `lfs f1,0xFFFFB590(r2)` = `0x80433080 - 0x4A70` = `0x8042E610` =
 ///   `0x00000000` (`0.0f`).
@@ -38233,7 +38233,7 @@ pub unsafe fn fn_80244f70(object: usize) -> f32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80245060`.
 /// - Extent: `0x80245060..0x802450B4` (84 bytes), no frame, `bclr` at
 ///   `0x802450B0`; two zero words precede and the next body starts at
-///   `0x802450C0` ([`test_children_clear_cells_802450c0`]).
+///   `0x802450C0` ([`call_children_clear_cells_802450c0`]).
 /// - Table: slot 9 (`0x8034E3BC`), child slot `+0x2C`. Only the slot literal
 ///   and the fallback (`lfs f1,0xFFFFB594(r2)` -> `-0x4A6C`) differ from slot 6.
 /// - Evidence: `work/wave276/a_dis_leaves.txt`, `work/wave276/a_data.mjs`
@@ -38472,7 +38472,7 @@ pub unsafe fn fn_802475d0(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - count, stride, null test and slot offset are literal.
-pub unsafe fn fn_802464e0(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_802464e0(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x1c);
 }
 
@@ -38498,11 +38498,11 @@ pub unsafe fn fn_802464e0(object: usize, value: f32) {
 /// One virtual call per non-null child.
 ///
 /// # Safety
-/// Same as [`fn_802464e0`], with child slot `+0x28`.
+/// Same as [`forward_to_c273_dispatch_child_float_802464e0`], with child slot `+0x28`.
 ///
 /// # Confidence
 /// high - the body differs from slot 5 only in the slot literal.
-pub unsafe fn fn_802465d0(object: usize, value: f32) {
+pub unsafe fn forward_to_c273_dispatch_child_float_802465d0(object: usize, value: f32) {
     c273_dispatch_child_float(object, value, 0x28);
 }
 
@@ -38540,7 +38540,7 @@ pub unsafe fn fn_802465d0(object: usize, value: f32) {
 /// high - the `(old_result != 0) || (returned != 0)` fold at `0x80246720`
 /// (`cmpi r29,0`, clear `r29`, then test `r3` only when the old value was
 /// zero), the `0x8000` cell mask and the final flag write are literal.
-pub unsafe fn test_children_clear_cells_802466c0(object: usize, info: usize) -> u32 {
+pub unsafe fn call_children_clear_cells_802466c0(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
     while index < G3dProcContainer::at(object).unk_18() as u32 {
@@ -38649,10 +38649,10 @@ pub unsafe fn reset_children_and_cells_802467c0(object: usize) {
 /// high - the reverse bound (`addi r29,r6,-1` / `cmpi r29,0`), the `0xC000`
 /// cell mask (`rlwinm rc r0,r0,0,16,17`), the `+0x38` slot and the `lwz [r3]`
 /// result test are literal. This is the shape of the
-/// `AnmObjMatClrOverride` slot 12 ([`find_last_transform_child_80243c70`]) with one extra `out` word
+/// `AnmObjMatClrOverride` slot 12 ([`find_last_child_result_80243c70`]) with one extra `out` word
 /// store; it differs from the `AnmObjTexPatOverride` slot 12
-/// ([`find_last_transform_child_80245440`]), which tests and stores bytes.
-pub unsafe fn find_last_transform_child_80246a40(object: usize, out: usize, index: u32) -> usize {
+/// ([`find_last_child_result_80245440`]), which tests and stores bytes.
+pub unsafe fn find_last_child_result_80246a40(object: usize, out: usize, index: u32) -> usize {
     let count = G3dProcContainer::at(object).unk_18();
     let mut child_index = count - 1;
     let cell_offset = index as usize * 2;
@@ -38908,7 +38908,7 @@ pub unsafe fn return_data_802f8658_80247600(_object: usize) -> usize {
 /// - Ghidra: none - no `functions.tsv` row for `0x80246570`.
 /// - Extent: `0x80246570..0x802465C4` (84 bytes), no frame, `bclr` at
 ///   `0x802465C0`; two zero words follow and the next body starts at
-///   `0x802465D0` ([`fn_802465d0`]).
+///   `0x802465D0` ([`forward_to_c273_dispatch_child_float_802465d0`]).
 /// - Table: slot 6 (`0x8034E4D0`).
 /// - Constants: `lfs f1,0xFFFFB5A0(r2)` = `sda2(-0x4A60)` = `0x8042E620` =
 ///   `0x00000000` (`0.0f`).
@@ -38949,7 +38949,7 @@ pub unsafe fn fn_80246570(object: usize) -> f32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80246660`.
 /// - Extent: `0x80246660..0x802466B4` (84 bytes), no frame, `bclr` at
 ///   `0x802466B0`; two zero words follow and the next body starts at
-///   `0x802466C0` ([`test_children_clear_cells_802466c0`]).
+///   `0x802466C0` ([`call_children_clear_cells_802466c0`]).
 /// - Table: slot 9 (`0x8034E4DC`); the only differences from slot 6 are the
 ///   `+0x2C` slot and the fallback word `lfs f1,0xFFFFB5A4(r2)` =
 ///   `sda2(-0x4A5C)` = `0x8042E624` = `0x3F800000` (`1.0f`).
@@ -39210,7 +39210,7 @@ pub unsafe fn destroy_scn_root_802594e0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_8025a370(_object: usize) -> usize {
+pub unsafe fn get_w277_scn_root_type_8025a370(_object: usize) -> usize {
     W277_SCN_ROOT_TYPE
 }
 
@@ -39585,7 +39585,7 @@ pub unsafe fn read_group_flag_80257410(object: usize, task: u32, out: usize) -> 
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_80257620(object: usize) -> f32 {
+pub unsafe fn get_field_98_80257620(object: usize) -> f32 {
     -NW4RScnGroup::at(object).unk_98()
 }
 
@@ -39858,7 +39858,7 @@ unsafe fn wave278_entry_name_index(object: usize, source: usize, index: u32) -> 
 /// the refresh call are literal; the single-precision argument reaches
 /// `0x80241690` unchanged in `f1`, which the Rust widens to its documented
 /// `f64` parameter.
-pub unsafe fn set_chr_scale_refresh_80248c50(object: usize, value: f32) {
+pub unsafe fn set_anm_rate_refresh_80248c50(object: usize, value: f32) {
     NW4RAnmObjChrRes::at(object).set_unk_1c(value);
     if value != read_f32(sda2(W278_NEUTRAL)) {
         return;
@@ -39906,7 +39906,7 @@ pub unsafe fn set_chr_scale_refresh_80248c50(object: usize, value: f32) {
 /// high - the early test, the three kernel operands, the store and the refresh
 /// loop are literal; the dead first `lfs f2,0x1C` before the operand reloads is
 /// preserved only as a comment.
-pub unsafe fn recompute_entry_width_80248d20(object: usize) {
+pub unsafe fn advance_anm_frame_80248d20(object: usize) {
     if NW4RAnmObjChrRes::at(object).unk_1c() == read_f32(sda2(W278_NEUTRAL)) {
         return;
     }
@@ -40025,7 +40025,7 @@ pub unsafe fn resolve_entry_names_80248f10(object: usize, source: usize, start: 
 /// # Confidence
 /// high - the mode order, the `start >= end` guard, the eight-wide unroll and
 /// the `0x8000` fill are literal.
-pub unsafe fn hide_entry_range_80249110(object: usize, source: usize, start: u32, mode: u32) {
+pub unsafe fn clear_entry_range_80249110(object: usize, source: usize, start: u32, mode: u32) {
     if mode == 1 {
         let end = wave278_range_end(source, start);
         if start >= end {
@@ -40163,7 +40163,7 @@ pub unsafe fn check_rtti_type_802493b0(_object: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_802494a0(_object: usize) -> usize {
+pub unsafe fn get_w278_type_802494a0(_object: usize) -> usize {
     W278_TYPE
 }
 
@@ -40220,7 +40220,7 @@ pub unsafe fn fn_802494b0(object: usize) -> usize {
 // not `0x8034E590`, which the existing waves already rely on: slot 4
 // (`0x80249470`) loads `vtable + 0x14` and gets slot 3's RTTI record, and the
 // slot-1 tail call below loads `vtable + 0x24`, which is `0x8034E5AC` - slot 7,
-// the `+0x18` recompute [`recompute_entry_width_80248d20`], a `void` routine.
+// the `+0x18` recompute [`advance_anm_frame_80248d20`], a `void` routine.
 //
 // **Span.** The eight bodies sit in two clusters: the stub run
 // `0x80247740..0x80247784` (five entries, 32 bytes of code plus nine zero words
@@ -40237,7 +40237,7 @@ pub unsafe fn fn_802494b0(object: usize) -> usize {
 /// `G3dProc` task switch for the `AnmObjChrRes` entry object.
 ///
 /// Task `8` tail-calls the object's own `vtable + 0x24` slot - `0x8034E5AC`,
-/// the `+0x18` width recompute [`recompute_entry_width_80248d20`] - with the receiver in `r3` and
+/// the `+0x18` width recompute [`advance_anm_frame_80248d20`] - with the receiver in `r3` and
 /// the remaining argument registers unchanged; that callee is `void`, so the
 /// dispatcher carries no value of its own back. Tasks `0x10003` and `0x10002`
 /// store `0` and the fourth argument respectively in the `+0x04` word; every
@@ -40292,7 +40292,7 @@ pub unsafe fn dispatch_anm_chr_task_80249360(object: usize, task: u32, _arg3: u3
 /// - Ghidra: none - no `functions.tsv` row for `0x80248C40`.
 /// - Extent: `0x80248C40..0x80248C48` (8 bytes, 2 insns), no frame, `bclr` at
 ///   `0x80248C44`; two zero words follow and the next body starts at
-///   `0x80248C50` (slot 8, [`set_chr_scale_refresh_80248c50`]).
+///   `0x80248C50` (slot 8, [`set_anm_rate_refresh_80248c50`]).
 /// - Table: slot 6 (`0x8034E5A8`); the load is `lfs f1,r3+0x18`.
 /// - Evidence: `work/wave278/a_dis_e590.txt`
 ///
@@ -40317,7 +40317,7 @@ pub unsafe fn get_unk_18_80248c40(object: usize) -> f32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80248D10`.
 /// - Extent: `0x80248D10..0x80248D18` (8 bytes, 2 insns), no frame, `bclr` at
 ///   `0x80248D14`; two zero words follow and the next body starts at
-///   `0x80248D20` (slot 7, [`recompute_entry_width_80248d20`]).
+///   `0x80248D20` (slot 7, [`advance_anm_frame_80248d20`]).
 /// - Table: slot 9 (`0x8034E5B4`); the load is `lfs f1,r3+0x1c`.
 /// - Evidence: `work/wave278/a_dis_e590.txt`
 ///
@@ -40459,7 +40459,7 @@ pub unsafe fn noop_80247760() {}
 /// # Confidence
 /// high - the `sda2` offset and its zero word are literal (wave 278 checked the
 /// location as `0x8042E640`).
-pub unsafe fn fn_80247770() -> f32 {
+pub unsafe fn forward_to_sda2_80247770() -> f32 {
     read_f32(sda2(W278_NEUTRAL))
 }
 
@@ -40479,7 +40479,7 @@ pub unsafe fn fn_80247770() -> f32 {
 // **Identity.** Slot 0 ([`check_scn_mdl_type_8025ebb0`]) tests the argument's type word
 // against `0x802F8FF0` = `ScnMdl` (7), `0x802F8FD8` = `ScnMdlSimple` (13),
 // `0x802F8FA8` = `ScnLeaf` (8), `0x802F8F98` = `ScnObj` (7) and
-// `0x802F86F0` = `G3dObj` (7); slot 3 ([`fn_8025ec60`]) returns the
+// `0x802F86F0` = `G3dObj` (7); slot 3 ([`get_w285_scnmdl_type_8025ec60`]) returns the
 // `ScnMdl` record itself. The table is the `ScnMdl` vtable derived from the
 // `ScnMdlSimple` table above it.
 //
@@ -40623,7 +40623,7 @@ pub unsafe fn destroy_scn_mdl_8025eb40(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the address is a two-instruction literal.
-pub unsafe fn fn_8025ec60() -> usize {
+pub unsafe fn get_w285_scnmdl_type_8025ec60() -> usize {
     W285_SCNMDL_TYPE
 }
 
@@ -40652,7 +40652,7 @@ pub unsafe fn fn_8025ec60() -> usize {
 /// # Confidence
 /// high - the `addis 0xfffd` range test, the two flag writes and the `b` tail
 /// are literal.
-pub unsafe fn set_scn_mdl_request_8025dfe0(this: usize, kind: u32, flag: u32) -> u32 {
+pub unsafe fn set_scn_mdl_flag_bit1_8025dfe0(this: usize, kind: u32, flag: u32) -> u32 {
     if kind.wrapping_sub(0x30000) <= 1 {
         let value = NW4RScnMdlSimple::at(this).unk_13c();
         NW4RScnMdlSimple::at(this).set_unk_13c(if flag != 0 { value | 2 } else { value & !2 });
@@ -40683,7 +40683,7 @@ pub unsafe fn set_scn_mdl_request_8025dfe0(this: usize, kind: u32, flag: u32) ->
 /// # Confidence
 /// high - the null guard, the inverted `cntlzw` flag and the `b` tail are
 /// literal. The stored word is `1` when the bit is clear and `0` when set.
-pub unsafe fn read_scn_mdl_request_8025e020(this: usize, kind: u32, out: usize) -> u32 {
+pub unsafe fn read_scn_mdl_flag_bit1_8025e020(this: usize, kind: u32, out: usize) -> u32 {
     if out == 0 {
         return 0;
     }
@@ -40723,7 +40723,7 @@ pub unsafe fn read_scn_mdl_request_8025e020(this: usize, kind: u32, out: usize) 
 /// high - every branch, call and offset is literal. The duplicated bit-0 test
 /// at `0x80257934..0x80257950` is dead after the first arm and is not repeated
 /// in the Rust.
-pub unsafe fn emit_scn_mdl_matrices_80257900(this: usize, matrix: usize, mask: usize) {
+pub unsafe fn calc_world_matrix_80257900(this: usize, matrix: usize, mask: usize) {
     if mask != 0 && read_u32(mask) & 1 != 0 {
         write_u32(mask, read_u32(mask) & !1);
         return;
@@ -41482,7 +41482,7 @@ unsafe fn w290_entry(object: usize, out: usize, index: u32, stride: usize, fill:
 /// # Confidence
 /// high - the four `lis`/`addi` records and the final equality fold are
 /// literal; the `0x8034E230` table word is the class's `IsDerivedFrom`.
-pub unsafe fn fn_80244740(_object: usize, other: usize) -> u32 {
+pub unsafe fn forward_to_w290_is_derived_80244740(_object: usize, other: usize) -> u32 {
     w290_is_derived(other, &[W290_MATCLR_RES_TYPE as u32, W290_MATCLR_TYPE as u32,
         W290_ANMOBJ_TYPE as u32, W290_G3DOBJ_TYPE as u32, ])
 }
@@ -41558,7 +41558,7 @@ pub unsafe fn w290_destroy_thunk_80244840(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`addi` pair is literal.
-pub unsafe fn fn_80244830(_object: usize) -> usize {
+pub unsafe fn get_w290_matclr_res_type_80244830(_object: usize) -> usize {
     W290_MATCLR_RES_TYPE
 }
 
@@ -41761,7 +41761,7 @@ pub unsafe fn w290_noop_thunk_80243360() {
 ///
 /// # Confidence
 /// high - the four records and the equality fold are literal.
-pub unsafe fn fn_80245d40(_object: usize, other: usize) -> u32 {
+pub unsafe fn forward_to_w290_is_derived_80245d40(_object: usize, other: usize) -> u32 {
     w290_is_derived(other, &[W290_TEXPAT_RES_TYPE as u32, W290_TEXPAT_TYPE as u32,
         W290_ANMOBJ_TYPE as u32, W290_G3DOBJ_TYPE as u32, ])
 }
@@ -41834,7 +41834,7 @@ pub unsafe fn w290_destroy_thunk_80245e40(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`addi` pair is literal.
-pub unsafe fn fn_80245e30(_object: usize) -> usize {
+pub unsafe fn get_w290_texpat_res_type_80245e30(_object: usize) -> usize {
     W290_TEXPAT_RES_TYPE
 }
 
@@ -42035,7 +42035,7 @@ pub unsafe fn w290_noop_thunk_80244b30() {
 ///
 /// # Confidence
 /// high - the four records and the equality fold are literal.
-pub unsafe fn fn_80247390(_object: usize, other: usize) -> u32 {
+pub unsafe fn forward_to_w290_is_derived_80247390(_object: usize, other: usize) -> u32 {
     w290_is_derived(other, &[W290_TEXSRT_RES_TYPE as u32, W290_TEXSRT_TYPE as u32,
         W290_ANMOBJ_TYPE as u32, W290_G3DOBJ_TYPE as u32, ])
 }
@@ -42108,7 +42108,7 @@ pub unsafe fn w290_destroy_thunk_80247490(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`addi` pair is literal.
-pub unsafe fn fn_80247480(_object: usize) -> usize {
+pub unsafe fn get_w290_texsrt_res_type_80247480(_object: usize) -> usize {
     W290_TEXSRT_RES_TYPE
 }
 
@@ -42345,7 +42345,7 @@ pub unsafe fn w290_noop_thunk_80246130() {
 /// # Confidence
 /// high - the bit test, both argument choices and the closing call are
 /// literal and match the already-translated `+0x20` twin.
-pub unsafe fn refresh_scn_root_slot_80259360(this: usize) {
+pub unsafe fn draw_scn_root_80259360(this: usize) {
     call0(0x8025_8ce0);
     let slot = NW4RScnRoot::at(this).unk_e8() as usize;
     let vtable = read_u32(slot) as usize;
@@ -42396,7 +42396,7 @@ pub unsafe fn dispatch_mi_interrupt_801b2620(_exception: u32, context: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801b6bc0() -> u32 {
+pub unsafe fn clear_word_801b6bc0() -> u32 {
     crate::platform::write_u32(crate::runtime::os::sda(STM_IMMEDIATE_ARMED), 0);
     0
 }
@@ -42411,7 +42411,7 @@ pub unsafe fn fn_801b6bc0() -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801b6d50() {
+pub unsafe fn forward_to_playrecordcallback_801b6d50() {
     crate::platform::call2(0x801B_6D60, 0, 0);
 }
 
@@ -42652,7 +42652,7 @@ pub unsafe fn fn_8024b010(matrix: usize) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_8024b0d0(out: usize) {
+pub unsafe fn clear_word_8024b0d0(out: usize) {
     crate::platform::write_u32(out, 0);
 }
 

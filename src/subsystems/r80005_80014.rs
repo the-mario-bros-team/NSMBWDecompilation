@@ -94,7 +94,7 @@ use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, wr
 /// # Confidence
 /// medium - every branch, store and call target is literal; only the role of
 /// `+0x24` and of the `r4` flag word is inferred.
-pub unsafe fn fn_800067e0(this: usize, flags: i32) -> u32 {
+pub unsafe fn release_object_800067e0(this: usize, flags: i32) -> u32 {
     if this != 0 {
         if this.wrapping_add(0x24) != 0 {
             platform::call2(0x8022_9030, this.wrapping_add(0x24) as u32, 0);
@@ -127,7 +127,7 @@ pub unsafe fn fn_800067e0(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the register moves, mask and both call targets are literal; the
 /// meaning of the byte passed between the two callees is unknown.
-pub unsafe fn fn_80006a70(_this: u32, value: u32) -> u32 {
+pub unsafe fn forward_to_d_font_mng_get_font_80006a70(_this: u32, value: u32) -> u32 {
     let narrowed = platform::call1(0x800B_1410, value) & 0xFF;
     platform::call1(0x800B_1310, narrowed)
 }
@@ -260,7 +260,7 @@ pub unsafe fn release_resource_8000f730(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the single guard and call are literal; the callee's exact destructor
 /// contract is not identified.
-pub unsafe fn fn_8000f840(this: usize) -> u32 {
+pub unsafe fn destroy_scn_group_8000f840(this: usize) -> u32 {
     if this != 0 {
         platform::call2(0x8025_8780, this as u32, 0);
     }
@@ -370,7 +370,7 @@ pub unsafe fn store_object_if_refused_80012780(this: usize, object: u32) -> u32 
 /// # Confidence
 /// high - the register shuffle is the canonical `0x802DCBFC` thunk shape and
 /// the descriptor offset is literal.
-pub unsafe fn fn_80012910(interface: usize, object: u32) -> u32 {
+pub unsafe fn forward_to_interface_call_80012910(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call(interface, object, 0x24)
 }
 
@@ -1132,7 +1132,7 @@ pub unsafe fn init_res_mats_8000f030(this: u32, arg: u32) {
 /// high - the body is instruction-for-instruction the tabled sibling
 /// `0x8000F0F0` with only the writer (`0x8023D520` instead of `0x8023D3C0`)
 /// changed, so the argument order follows the reconstructed sibling.
-pub unsafe fn apply_res_points_8000f1b0(handle: u32, param: u32, source: u32) {
+pub unsafe fn apply_res_mat_value_8000f1b0(handle: u32, param: u32, source: u32) {
     let mut index = 0u32;
     loop {
         let count = platform::call1(0x8023_B8C0, handle);
@@ -1311,7 +1311,7 @@ pub unsafe fn set_point_and_pose_800077a0(
 /// medium - the extent, loop count and array tiling (`0x78`/`0x140`/`0x460`/
 /// `0x780` tile exactly to `0x10E0`) are literal; the pointer roles are
 /// inferred from the sibling `init_150_node_array` body.
-pub unsafe fn init_three_points_80007bc0(
+pub unsafe fn init_textures_and_nodes_80007bc0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1418,7 +1418,7 @@ pub unsafe fn init_three_points_80007bc0(
 /// # Confidence
 /// medium - every store, loop bound and the colour word are literal; the
 /// pointer roles are inferred from the `d3d` node-array siblings.
-pub unsafe fn init_three_points_80008a70(
+pub unsafe fn init_textures_and_nodes_80008a70(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1512,7 +1512,7 @@ pub unsafe fn init_three_points_80008a70(
 ///   `0x800093F8`.
 /// - Table: none - no data word points at `0x80009220` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: same descriptor/pose prologue as [`init_three_points_80008a70`], then a
+/// - Observed: same descriptor/pose prologue as [`init_textures_and_nodes_80008a70`], then a
 ///   75-pass loop clearing two `Vec3` arrays (`+0x9CC`, `+0xD50`), two `f32`
 ///   arrays (`+0x774`, `+0x8A0`), two `u32` arrays (`+0x648`, `+0x2C4`), a
 ///   `u16` pair (`+0x10D4`, `+0x116A`) and an interleaved `f32` pair
@@ -1536,8 +1536,8 @@ pub unsafe fn init_three_points_80008a70(
 ///
 /// # Confidence
 /// medium - the loop bound and every offset are literal; the pointer roles
-/// are inferred from [`init_three_points_80008a70`].
-pub unsafe fn init_three_points_80009220(
+/// are inferred from [`init_textures_and_nodes_80008a70`].
+pub unsafe fn init_textures_and_nodes_80009220(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1654,7 +1654,7 @@ pub unsafe fn init_three_points_80009220(
 /// # Confidence
 /// medium - the 12 + 4 unrolling, every offset and the stack argument slot
 /// are literal; the pointer roles follow the `d3d` siblings.
-pub unsafe fn init_five_points_8000a0c0(
+pub unsafe fn init_five_tex_objs_8000a0c0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1808,7 +1808,7 @@ pub unsafe fn copy_record_bytes_8000d500(out: usize, source: u32, name: u32, key
 /// # Confidence
 /// medium - every call, literal and FIFO word is observed; the GX state names
 /// and the visual meaning of the quads are not.
-pub unsafe fn draw_four_quads_8000ab50(this: usize) {
+pub unsafe fn draw_textured_quad_8000ab50(this: usize) {
     let obj8000ab50_this = Obj8000ab50This::at(this);
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
@@ -2019,7 +2019,7 @@ pub unsafe fn draw_sized_quad_80007860(this: usize) {
 /// # Confidence
 /// medium - the loop bound, bias idiom, constants (`0.1f`, `1.0f`) and every
 /// FIFO word are observed; the band's visual meaning is not.
-pub unsafe fn draw_triangles_800086c0(this: usize) {
+pub unsafe fn draw_quads_800086c0(this: usize) {
     let obj800086c0_this = Obj800086c0This::at(this);
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
@@ -2255,8 +2255,8 @@ pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
 /// # Confidence
 /// medium - every branch, store and call target is literal; the role of
 /// `+0x24` and of the `r4` flag word is inferred. Same body shape as
-/// `fn_800067E0`.
-pub unsafe fn fn_80006930(this: usize, flags: i32) -> u32 {
+/// `release_object_800067e0`.
+pub unsafe fn release_object_80006930(this: usize, flags: i32) -> u32 {
     if this != 0 {
         if this != 0 {
             if this.wrapping_add(0x24) != 0 {
@@ -2327,7 +2327,7 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 /// # Confidence
 /// medium - every call, stride, offset and literal is observed; the visual
 /// meaning of the band and the roles of the attribute words are inferred from
-/// the sibling `init_three_points_80008a70`/`init_three_points_80009220` bodies.
+/// the sibling `init_textures_and_nodes_80008a70`/`init_textures_and_nodes_80009220` bodies.
 pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     let g = platform::call1(0x802D_CD40, this as u32) as usize;
     let g_view = Obj80008c50G::at(g);
@@ -2499,7 +2499,7 @@ unsafe fn p70_gx_state_block(blend: u32) {
 ///
 /// # Confidence
 /// medium - every call, stride and offset is observed; the 75-entry bound comes
-/// from the sibling `init_three_points_80009220` and is read from `g+8` here.
+/// from the sibling `init_textures_and_nodes_80009220` and is read from `g+8` here.
 pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     // `0x802DCD40` is `_savegpr_14`, not a getter: it preserves `r3`.
     let g = this;
@@ -4189,7 +4189,7 @@ pub unsafe fn course_select_guide_finalize_state_scroll_guide_exit_anime_end_che
 ///
 /// # Confidence
 /// high - every compared constant is literal.
-pub unsafe fn fn_8000f7b0(_this: usize, tp: usize) -> u32 {
+pub unsafe fn is_field_0_set_8000f7b0(_this: usize, tp: usize) -> u32 {
     let tag = crate::platform::read_u32(tp);
     (tag == 0x802f_8fb8 || tag == 0x802f_8f98 || tag == 0x802f_86f0) as u32
 }
@@ -4225,7 +4225,7 @@ pub unsafe fn return_data_802f8fb8_8000f830() -> usize { 0x802f_8fb8 }
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80010b00(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot10_80010b00(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x10) as usize;
@@ -4250,7 +4250,7 @@ pub unsafe fn fn_80010b00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80010fe0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot18_80010fe0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x18) as usize;
@@ -4275,7 +4275,7 @@ pub unsafe fn fn_80010fe0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80012850(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot0c_80012850(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0xc) as usize;
@@ -4300,7 +4300,7 @@ pub unsafe fn fn_80012850(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80012890(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot20_80012890(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x20) as usize;
@@ -4318,7 +4318,7 @@ pub unsafe fn fn_80012890(this: usize) -> u32 {
 /// # Confidence
 /// medium - both targets and the tag compare are literal; the tag
 ///   means "different rel module" by shape only.
-pub unsafe fn fn_80006a50(a: u32, b: u32, c: u32) -> u32 {
+pub unsafe fn get_resource_or_font_data_80006a50(a: u32, b: u32, c: u32) -> u32 {
     if b.wrapping_add(0x9991_0000) == 0x6E74 {
         platform::call1(0x800B_12D0, c)
     } else {
@@ -4336,7 +4336,7 @@ pub unsafe fn fn_80006a50(a: u32, b: u32, c: u32) -> u32 {
 /// `1` when `*r4 == 0x802F86F0`, else `0`.
 /// # Confidence
 /// high - literal address compare.
-pub unsafe fn fn_8000d170(_this: usize, arg: usize) -> u32 {
+pub unsafe fn is_vtable_word_802f86f0_8000d170(_this: usize, arg: usize) -> u32 {
     let base = 0x802F_86F0u32;
     let z = base.wrapping_sub(read_u32(arg)).leading_zeros();
     (z.wrapping_shl(27) | (z >> 5)) & 0x07FF_FFFF
@@ -4351,7 +4351,7 @@ pub unsafe fn fn_8000d170(_this: usize, arg: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_8000f300(this: usize) -> u32 {
+pub unsafe fn dispatch_member24_vslot1c_8000f300(this: usize) -> u32 {
     let obj8000f300 = Obj8000f300::at(this);
     let obj = obj8000f300.unk_24() as usize;
     let vt = read_u32(obj) as usize;
@@ -4368,7 +4368,7 @@ pub unsafe fn fn_8000f300(this: usize) -> u32 {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal guard and constant arguments.
-pub unsafe fn fn_8000f3e0(this: usize) {
+pub unsafe fn call_rail_scn_group_proc_on_member24_8000f3e0(this: usize) {
     let obj8000f3e0 = Obj8000f3e0::at(this);
     let obj = obj8000f3e0.unk_24();
     if obj != 0 {
@@ -5013,7 +5013,7 @@ pub unsafe fn return_1_80012770() -> u32 {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_800127e0(_this: usize, out: usize) {
+pub unsafe fn clear_word_800127e0(_this: usize, out: usize) {
     write_u32(out, 0);
 }
 
@@ -5027,7 +5027,7 @@ pub unsafe fn fn_800127e0(_this: usize, out: usize) {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_800127f0(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot28_with_arg04_800127f0(this: usize) -> u32 {
     let obj800127f0 = Obj800127f0::at(this);
     let arg = obj800127f0.unk_4();
     let obj = obj800127f0.unk_8() as usize;
@@ -5045,7 +5045,7 @@ pub unsafe fn fn_800127f0(this: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_80012810(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot2c_with_arg04_80012810(this: usize) -> u32 {
     let obj80012810 = Obj80012810::at(this);
     let arg = obj80012810.unk_4();
     let obj = obj80012810.unk_8() as usize;
@@ -5063,7 +5063,7 @@ pub unsafe fn fn_80012810(this: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_80012830(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot30_with_arg04_80012830(this: usize) -> u32 {
     let obj80012830 = Obj80012830::at(this);
     let arg = obj80012830.unk_4();
     let obj = obj80012830.unk_8() as usize;
@@ -5097,7 +5097,7 @@ pub unsafe fn return_2_8000f720() -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal and the slot offset is explicit.
-pub unsafe fn fn_80012860(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot14_80012860(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x14) as usize;
@@ -5115,7 +5115,7 @@ pub unsafe fn fn_80012860(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal and the slot offset is explicit.
-pub unsafe fn fn_80012870(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot1c_80012870(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x1c) as usize;
@@ -5133,7 +5133,7 @@ pub unsafe fn fn_80012870(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal and the slot offset is explicit.
-pub unsafe fn fn_800128b0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot24_800128b0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x24) as usize;
@@ -5151,7 +5151,7 @@ pub unsafe fn fn_800128b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal and the slot offset is explicit.
-pub unsafe fn fn_800128d0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot28_800128d0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x28) as usize;
@@ -5169,7 +5169,7 @@ pub unsafe fn fn_800128d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal and the slot offset is explicit.
-pub unsafe fn fn_800128f0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot2c_800128f0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x2c) as usize;

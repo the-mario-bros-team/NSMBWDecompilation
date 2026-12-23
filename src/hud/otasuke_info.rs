@@ -87,14 +87,14 @@ pub unsafe fn otasuke_info_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - the two guards and the single free call are literal; the C prints the
 /// free without an argument, matching the `abi_call1!` fixup used elsewhere.
-pub unsafe fn fn_807a8b40(object: usize, free: i32) -> usize {
+pub unsafe fn free_otasuke_info_when_flagged_807a8b40(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }
     object
 }
 
-/// Second instantiation of [`fn_807a8b40`], one byte-compatible template.
+/// Second instantiation of [`free_otasuke_info_when_flagged_807a8b40`], one byte-compatible template.
 ///
 /// # Original
 /// - Ghidra: `FUN_807a8b80` at `0x807A8B80` (64 bytes)
@@ -115,8 +115,8 @@ pub unsafe fn fn_807a8b40(object: usize, free: i32) -> usize {
 /// `object` must be zero or a live heap object.
 ///
 /// # Confidence
-/// high - the export is identical to [`fn_807a8b40`]; only the address differs.
-pub unsafe fn fn_807a8b80(object: usize, free: i32) -> usize {
+/// high - the export is identical to [`free_otasuke_info_when_flagged_807a8b40`]; only the address differs.
+pub unsafe fn free_otasuke_info_when_flagged_807a8b80(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -147,7 +147,7 @@ pub unsafe fn fn_807a8b80(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the nested guards and both calls are literal; the C prints
 /// `param_1 + 0x18 != 0`, which is always true for a non-null object.
-pub unsafe fn fn_807a8bc0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_interface_then_free_when_flagged_807a8bc0(object: usize, free: i32) -> usize {
     if object != 0 {
         // observed: `param_1 + 0x18 != 0` can only fail for a null object,
         // which the outer guard already excluded.
@@ -159,7 +159,7 @@ pub unsafe fn fn_807a8bc0(object: usize, free: i32) -> usize {
     object
 }
 
-/// Second instantiation of [`fn_807a8bc0`], one byte-compatible template.
+/// Second instantiation of [`destroy_interface_then_free_when_flagged_807a8bc0`], one byte-compatible template.
 ///
 /// # Original
 /// - Ghidra: `FUN_807a8c20` at `0x807A8C20` (100 bytes)
@@ -181,9 +181,9 @@ pub unsafe fn fn_807a8bc0(object: usize, free: i32) -> usize {
 /// `object` must be zero or a live object of at least `0x1C` bytes.
 ///
 /// # Confidence
-/// high - the export is identical to [`fn_807a8bc0`]; only the four-byte size
+/// high - the export is identical to [`destroy_interface_then_free_when_flagged_807a8bc0`]; only the four-byte size
 /// difference (alignment padding) separates them.
-pub unsafe fn fn_807a8c20(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_interface_then_free_when_flagged_807a8c20(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F9F0, object + 0x18, 0);
         if free > 0 {
@@ -751,7 +751,7 @@ pub unsafe fn otasuke_info_initialize_state_clouse_anime_end_wait(actor: usize) 
 /// visible bit, dispatches descriptor `0x808333E0`, calls
 /// `0x8010C780(0x8042A2C8, 0)`; when `+0x26C` is set it re-runs
 /// [`write_otasuke_info_lines_807a9020`] and `0x80159D20(0x8042A328)`; in mode `4` it calls
-/// [`fn_807a9960`].
+/// [`clear_global_80429fe0_807a9960`].
 ///
 /// # Safety
 /// The layout, the pane handle and the two main.dol managers must be live.
@@ -777,7 +777,7 @@ pub unsafe fn otasuke_info_execute_state_clouse_anime_end_wait(actor: usize) {
         abi_call1!(0x8015_9D20, platform::read_u32(0x8042_A328));
     }
     if platform::read_i32(0x8042_A204) == 4 {
-        fn_807a9960();
+        clear_global_80429fe0_807a9960();
     }
 }
 
@@ -802,7 +802,7 @@ pub unsafe fn otasuke_info_execute_state_clouse_anime_end_wait(actor: usize) {
 ///
 /// # Confidence
 /// high - a single word store; the role of the global is `// unknown:`.
-pub unsafe fn fn_807a9960() {
+pub unsafe fn clear_global_80429fe0_807a9960() {
     platform::write_u8(0x8042_9FE0, 0);
 }
 
@@ -1016,7 +1016,7 @@ pub unsafe fn destroy_otasuke_info_state_807aa1f0(state: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807a9b60(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807a9b60(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1069,6 +1069,6 @@ pub unsafe fn fn_807a9b60(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807a9b90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807a9b90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

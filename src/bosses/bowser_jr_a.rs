@@ -383,7 +383,7 @@ pub unsafe fn da_en_boss_koopa_jr_a_initialize_state_demo_st(actor: usize) {
 ///
 /// # Confidence
 /// high - every constant was read from the named analysis-image word; the
-/// three `spawn_companion_object_80c2e8d0`/`seed_spawn_table_80c2e980`/`spawn_seven_arc_objects_80c2eac0` callees are untranslated but
+/// three `spawn_companion_object_80c2e8d0`/`seed_spawn_table_80c2e980`/`spawn_seven_actor_row_80c2eac0` callees are untranslated but
 /// are called at their original addresses.
 pub unsafe fn seed_flight_state_80c2e5c0(actor: usize) -> i32 {
     platform::call1(0x8009_B400, actor as u32);
@@ -657,7 +657,7 @@ pub unsafe fn seed_spawn_table_80c2e980(actor: usize) {
 /// # Confidence
 /// high - the export's GQR/`ldexpf` preamble is compiler bookkeeping; the
 /// arithmetic and the seven stores are literal.
-pub unsafe fn spawn_seven_arc_objects_80c2eac0(actor: usize) {
+pub unsafe fn spawn_seven_actor_row_80c2eac0(actor: usize) {
     // observed: the CONCAT44 conversion reduces to `i as f64`; see the
     // section header.
     let step = platform::read_f32(crate::platform::rel(0x80C5_7FAC)); // 64
@@ -840,7 +840,7 @@ pub unsafe fn forward_to_partner_slot128_80c2ef60(actor: usize, point: usize) {
 /// high - the loop count (`6` down to `0`, seven bodies), stride, offsets and
 /// both constants are literal. The export's GQR/`ldexpf` blocks are
 /// paired-single register noise and are not translated.
-pub unsafe fn advance_seven_effect_slots_80c2ebe0(manager: usize) {
+pub unsafe fn notify_seven_spawned_actors_80c2ebe0(manager: usize) {
     let bias = read_f64(crate::platform::rel(0x80C5_7FB8));
     let step = platform::read_f32(crate::platform::rel(0x80C5_7F54)) as f64;
     let mut slot = manager + 0x18;
@@ -1021,7 +1021,7 @@ pub unsafe fn clear_object_80c2fd50(this: usize, free_it: i32) -> usize {
 ///
 /// `// inferred:` first half of the W6 flying-boss destructor pair; it sits
 /// immediately before the `0xD78`-allocation factory [`da_en_boss_koopa_jr_b_c_class_init`] and the W6
-/// constructor [`da_en_boss_koopa_jr_b_da_en_boss_koopa_jr_b_c`]. The sibling [`fn_80c30080`] differs only in
+/// constructor [`da_en_boss_koopa_jr_b_da_en_boss_koopa_jr_b_c`]. The sibling [`call_interface_slot_24_80c30080`] differs only in
 /// the hidden `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -1037,13 +1037,13 @@ pub unsafe fn clear_object_80c2fd50(this: usize, free_it: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c30050(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c30050(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1052,7 +1052,7 @@ pub unsafe fn fn_80c30050(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of the W6 flying-boss destructor pair; it sits
 /// immediately before the `0xD78`-allocation factory [`da_en_boss_koopa_jr_b_c_class_init`] and the W6
-/// constructor [`da_en_boss_koopa_jr_b_da_en_boss_koopa_jr_b_c`]. The sibling [`fn_80c30050`] differs only in
+/// constructor [`da_en_boss_koopa_jr_b_da_en_boss_koopa_jr_b_c`]. The sibling [`call_interface_slot_18_80c30050`] differs only in
 /// the hidden `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original
@@ -1068,13 +1068,13 @@ pub unsafe fn fn_80c30050(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c30080(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c30080(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

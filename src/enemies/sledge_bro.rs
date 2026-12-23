@@ -1,8 +1,8 @@
 //! Unit sledge_bro: class daEnHimanBros_c (src/enemies/sledge_bro.rs), a bros-type enemy that walks, turns, throws, jumps and quakes; the name "sledge bro" comes from the unit name, not from the code.
 //! Fields below 0x524 belong to the base classes (layouts/actor/dEn_c.json, dActor_c.json, dBaseActor_c.json) and are not listed here.
-//! The model is g3d/bros_mega.brres, bound in fn_80a735d0; its clips are walk, throw, jump_st, jump_throw, jump_attack, jump_attack_stop and jump_attack_ed.
+//! The model is g3d/bros_mega.brres, bound in sledge_bro_bind_bros_mega_model_and_walk_80a735d0; its clips are walk, throw, jump_st, jump_throw, jump_attack, jump_attack_stop and jump_attack_ed.
 //! States, registered in register_himan_bros_states: Walk, Turn, Attack, AttackEd, Jump_St, JumpAttack, JumpAttack_Ed, Quake, Quake_Ed, DieFumi, DieFall; the last two are death states.
-//! Start with fn_80a735d0 (model setup) and register_himan_bros_states (state table), then the Walk handler da_en_himan_bros_execute_state_walk.
+//! Start with sledge_bro_bind_bros_mega_model_and_walk_80a735d0 (model setup) and register_himan_bros_states (state table), then the Walk handler da_en_himan_bros_execute_state_walk.
 //! State update functions: da_en_himan_bros_execute_state_walk, da_en_himan_bros_execute_state_turn, da_en_himan_bros_execute_state_attack, da_en_himan_bros_execute_state_attack_ed, da_en_himan_bros_execute_state_jump_st, da_en_himan_bros_execute_state_jump_attack, da_en_himan_bros_execute_state_jump_attack_ed, da_en_himan_bros_execute_state_quake, da_en_himan_bros_execute_state_quake_ed. State entry functions: da_en_himan_bros_initialize_state_walk, da_en_himan_bros_initialize_state_attack, da_en_himan_bros_initialize_state_jump_st, da_en_himan_bros_initialize_state_jump_attack, da_en_himan_bros_initialize_state_jump_attack_ed, da_en_himan_bros_initialize_state_quake, da_en_himan_bros_initialize_state_quake_ed.
 
 #![allow(unused_imports)]
@@ -165,7 +165,7 @@ pub unsafe fn da_en_himan_bros_execute_state_walk(actor: usize) {
     if at_12 != 0 {
         point[0] = bros.step_pos_a().x().to_bits();
         point[1] = bros.step_pos_a().y().to_bits();
-        platform::in_frame(rel(0x80A7_4410u32), || fn_80a74410(actor, point.as_mut_ptr() as usize));
+        platform::in_frame(rel(0x80A7_4410u32), || sledge_bro_landing_smoke_at_point_80a74410(actor, point.as_mut_ptr() as usize));
     } else {
         let at_29 = call2_f64(
             FANM_CHECK_FRAME,
@@ -175,17 +175,17 @@ pub unsafe fn da_en_himan_bros_execute_state_walk(actor: usize) {
         if at_29 != 0 {
             point[0] = bros.step_pos_b().x().to_bits();
             point[1] = bros.step_pos_b().y().to_bits();
-            platform::in_frame(rel(0x80A7_4410u32), || fn_80a74410(actor, point.as_mut_ptr() as usize));
+            platform::in_frame(rel(0x80A7_4410u32), || sledge_bro_landing_smoke_at_point_80a74410(actor, point.as_mut_ptr() as usize));
         }
     }
 
     let direction = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr);
     if u32::from(act.facing()) == direction {
-        if fn_80a73e20(actor) != 0 {
+        if sledge_bro_is_inside_stage_rect_80a73e20(actor) != 0 {
             let remaining = bros.walk_countdown() - 1;
             bros.set_walk_countdown(remaining);
             if remaining < 1 {
-                platform::in_frame(rel(0x80A7_3FD0u32), || fn_80a73fd0(actor));
+                platform::in_frame(rel(0x80A7_3FD0u32), || sledge_bro_step_jump_countdown_and_change_state_80a73fd0(actor));
             }
         }
     } else {
@@ -238,7 +238,7 @@ pub unsafe fn da_en_himan_bros_execute_state_turn(actor: usize) {
     if at_12 != 0 {
         point[0] = bros.step_pos_a().x().to_bits();
         point[1] = bros.step_pos_a().y().to_bits();
-        platform::in_frame(rel(0x80A7_4410u32), || fn_80a74410(actor, point.as_mut_ptr() as usize));
+        platform::in_frame(rel(0x80A7_4410u32), || sledge_bro_landing_smoke_at_point_80a74410(actor, point.as_mut_ptr() as usize));
     } else {
         let at_29 = call2_f64(
             FANM_CHECK_FRAME,
@@ -248,7 +248,7 @@ pub unsafe fn da_en_himan_bros_execute_state_turn(actor: usize) {
         if at_29 != 0 {
             point[0] = bros.step_pos_b().x().to_bits();
             point[1] = bros.step_pos_b().y().to_bits();
-            platform::in_frame(rel(0x80A7_4410u32), || fn_80a74410(actor, point.as_mut_ptr() as usize));
+            platform::in_frame(rel(0x80A7_4410u32), || sledge_bro_landing_smoke_at_point_80a74410(actor, point.as_mut_ptr() as usize));
         }
     }
 
@@ -310,7 +310,7 @@ pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
             bros.anim_addr(),
         );
         if at_attack != 0 && bros.target_latched() == 0 {
-            let effect = platform::in_frame(rel(0x80A7_3F20u32), || fn_80a73f20(actor));
+            let effect = platform::in_frame(rel(0x80A7_3F20u32), || sledge_bro_spawn_actor_0x75_at_side_80a73f20(actor));
             let effect_obj = SledgeBroEffect::at(effect as usize);
             if effect == 0 {
                 bros.set_target_id(0 as u32);
@@ -324,7 +324,7 @@ pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
             }
         }
     } else if phase == 2 {
-        let target = platform::in_frame(rel(0x80A7_3ED0u32), || fn_80a73ed0(actor));
+        let target = platform::in_frame(rel(0x80A7_3ED0u32), || sledge_bro_get_latched_target_if_unk414_zero_80a73ed0(actor));
         let target_obj = SledgeBroTarget::at(target as usize);
         if target == 0 {
             bros.set_target_id(0 as u32);
@@ -433,7 +433,7 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_st(actor: usize) {
         bros.anim_addr(),
     );
     if at_smoke != 0 {
-        platform::in_frame(rel(0x80A7_44D0u32), || fn_80a744d0(actor));
+        platform::in_frame(rel(0x80A7_44D0u32), || sledge_bro_landing_smoke_at_landing_pos_80a744d0(actor));
     }
 
     if bros.jump_kind() == 1 {
@@ -443,7 +443,7 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_st(actor: usize) {
             bros.anim_addr(),
         );
         if at_hit != 0 {
-            let effect = platform::in_frame(rel(0x80A7_3F20u32), || fn_80a73f20(actor));
+            let effect = platform::in_frame(rel(0x80A7_3F20u32), || sledge_bro_spawn_actor_0x75_at_side_80a73f20(actor));
             let effect_obj = SledgeBroEffect::at(effect as usize);
             if effect != 0 {
                 effect_obj.set_unk_410(fbase.id());
@@ -508,7 +508,7 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_attack(actor: usize) {
             body.angle().set_y((limit as u16) as i16);
         }
 
-        let target = platform::in_frame(rel(0x80A7_3ED0u32), || fn_80a73ed0(actor));
+        let target = platform::in_frame(rel(0x80A7_3ED0u32), || sledge_bro_get_latched_target_if_unk414_zero_80a73ed0(actor));
         let target_obj = SledgeBroTarget::at(target as usize);
         if target == 0 {
             bros.set_target_latched(0);
@@ -643,7 +643,7 @@ pub unsafe fn da_en_himan_bros_execute_state_quake(actor: usize) {
                 rel(STR_JUMP_ATTACK_STOP) as u32,
                 0,
             );
-            platform::in_frame(rel(0x80A7_44D0u32), || fn_80a744d0(actor));
+            platform::in_frame(rel(0x80A7_44D0u32), || sledge_bro_landing_smoke_at_landing_pos_80a744d0(actor));
 
             let sound = platform::read_u32(ENEMY_SOUND);
             let mut point = GuestLocal::new([0u32; 4]);
@@ -658,7 +658,7 @@ pub unsafe fn da_en_himan_bros_execute_state_quake(actor: usize) {
                 0,
             );
 
-            platform::in_frame(rel(0x80A7_40A0u32), || fn_80a740a0(actor));
+            platform::in_frame(rel(0x80A7_40A0u32), || sledge_bro_start_quake_on_grounded_players_80a740a0(actor));
             en.set_timer_0(0x3C);
             act.set_action_state(2 as u32);
         }
@@ -734,7 +734,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_walk(actor: usize) {
         rel(STATE_TURN) as u32,
     ) != 0
     {
-        platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(ro_f32(F_4) as f64, actor, rel(STR_WALK), 0));
+        platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(ro_f32(F_4) as f64, actor, rel(STR_WALK), 0));
         let base = call1(D_GAME_COM_RND_INT, 0xF) as i32;
         bros.set_walk_countdown(base + 0x30);
     }
@@ -771,7 +771,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_attack(actor: usize) {
 
     // observed: `4503601774854148.0 - 0x80B2DCC0`, where the subtrahend is the
     // 2^52 + 2^31 integer bias, i.e. exactly 4.0.
-    platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(4.0, actor, clip, 1));
+    platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(4.0, actor, clip, 1));
 
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
@@ -801,7 +801,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_attack(actor: usize) {
 pub unsafe fn da_en_himan_bros_initialize_state_jump_st(actor: usize) {
     let body = DBaseActor::at(actor);
     // observed: the same 4.0 bias expression as da_en_himan_bros_initialize_state_attack.
-    platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(4.0, actor, rel(STR_JUMP_ST), 1));
+    platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(4.0, actor, rel(STR_JUMP_ST), 1));
 
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
@@ -835,7 +835,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_jump_attack(actor: usize) {
     let clip = platform::read_u32(rel(TBL_JUMP_THROW) + side * 4) as usize;
 
     // observed: `4503601774854144.0 - 0x80B2DCC0` is exactly 0.0.
-    platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(0.0, actor, clip, 1));
+    platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(0.0, actor, clip, 1));
 
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
@@ -862,7 +862,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_jump_attack(actor: usize) {
 pub unsafe fn da_en_himan_bros_initialize_state_jump_attack_ed(actor: usize) {
     let body = DBaseActor::at(actor);
     // observed: `4503601774854144.0 - 0x80B2DCC0` is exactly 0.0.
-    platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(0.0, actor, rel(STR_JUMP_ED), 1));
+    platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(0.0, actor, rel(STR_JUMP_ED), 1));
 
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
@@ -889,7 +889,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_jump_attack_ed(actor: usize) {
 pub unsafe fn da_en_himan_bros_initialize_state_quake(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(ro_f32(F_0) as f64, actor, rel(STR_JUMP_ATTACK), 1));
+    platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(ro_f32(F_0) as f64, actor, rel(STR_JUMP_ATTACK), 1));
 
     body.speed().set_x(ro_f32(F_0));
     body.speed().set_y(ro_f32(F_5_75));
@@ -914,7 +914,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_quake(actor: usize) {
 /// high - the four operations are literal.
 pub unsafe fn da_en_himan_bros_initialize_state_quake_ed(actor: usize) {
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(
+    platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(
         ro_f32(F_0) as f64,
         actor,
         rel(STR_JUMP_ATTACK_ED),
@@ -1317,7 +1317,7 @@ pub unsafe fn s_f_state_id_da_en_himan_bros_finalize_state(state: u32, object: u
 ///
 /// # Confidence
 /// high - both asset strings, the ids and every argument are explicit.
-pub unsafe fn fn_80a735d0(actor: usize) {
+pub unsafe fn sledge_bro_bind_bros_mega_model_and_walk_80a735d0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1385,7 +1385,7 @@ pub unsafe fn fn_80a735d0(actor: usize) {
 /// # Confidence
 /// high - the angle order and all three matrix calls match the wave-5/6
 /// transform helpers in this file.
-pub unsafe fn fn_80a737b0(actor: usize) {
+pub unsafe fn sledge_bro_rebuild_model_transform_80a737b0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -1465,7 +1465,7 @@ pub unsafe fn fn_80a737b0(actor: usize) {
 ///
 /// # Confidence
 /// high - two literal calls.
-pub unsafe fn fn_80a73980(actor: usize) {
+pub unsafe fn sledge_bro_release_collision_objects_80a73980(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     call1(D_CC_RELEASE, act.cc().addr);
@@ -1491,12 +1491,12 @@ pub unsafe fn fn_80a73980(actor: usize) {
 ///
 /// # Confidence
 /// high - the four slots and two matrix indices are literal.
-pub unsafe fn fn_80a739c0(actor: usize) {
+pub unsafe fn sledge_bro_sample_node_positions_80a739c0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
-    platform::in_frame(rel(0x80A7_3F80u32), || fn_80a73f80(actor, bros.landing_pos().addr as usize, 0));
-    platform::in_frame(rel(0x80A7_3F80u32), || fn_80a73f80(actor, bros.unk_6bc_addr() as usize, 9));
-    platform::in_frame(rel(0x80A7_3F80u32), || fn_80a73f80(actor, bros.step_pos_a().addr as usize, 0xD));
-    platform::in_frame(rel(0x80A7_3F80u32), || fn_80a73f80(actor, bros.step_pos_b().addr as usize, 0x10));
+    platform::in_frame(rel(0x80A7_3F80u32), || sledge_bro_read_node_translation_80a73f80(actor, bros.landing_pos().addr as usize, 0));
+    platform::in_frame(rel(0x80A7_3F80u32), || sledge_bro_read_node_translation_80a73f80(actor, bros.unk_6bc_addr() as usize, 9));
+    platform::in_frame(rel(0x80A7_3F80u32), || sledge_bro_read_node_translation_80a73f80(actor, bros.step_pos_a().addr as usize, 0xD));
+    platform::in_frame(rel(0x80A7_3F80u32), || sledge_bro_read_node_translation_80a73f80(actor, bros.step_pos_b().addr as usize, 0x10));
     call3(BMDL_GET_NODE_WORLD_MTX, bros.model().addr, 4, bros.side_mtx_addr());
     call3(BMDL_GET_NODE_WORLD_MTX, bros.model().addr, 8, (actor + DaEnHimanBros::OFFSET_SIDE_MTX + 48) as u32);
 }
@@ -1520,9 +1520,9 @@ pub unsafe fn fn_80a739c0(actor: usize) {
 /// # Confidence
 /// medium - the call is explicit, but `0x800A73ED0` is printed with no
 /// argument and `0x806F48A0` has no body in this lane.
-pub unsafe fn fn_80a73a50(actor: usize) {
+pub unsafe fn sledge_bro_call_806f48a0_on_target_with_side_matrix_80a73a50(actor: usize) {
     // inferred: the only live receiver at the `FUN_80a73ed0()` call site.
-    let target = platform::in_frame(rel(0x80A7_3ED0u32), || fn_80a73ed0(actor)) as usize;
+    let target = platform::in_frame(rel(0x80A7_3ED0u32), || sledge_bro_get_latched_target_if_unk414_zero_80a73ed0(actor)) as usize;
     let target_obj = SledgeBroTarget::at(target as usize);
     if target != 0 {
         let side = target_obj.unk_348() as usize;
@@ -1591,7 +1591,7 @@ pub unsafe fn da_en_himan_bros_normal_vs_yoshi_hit_check(actor: u32, other: u32,
 /// # Confidence
 /// high - every bound is explicit; the identity of the reference object is
 /// outside this lane, but this file already uses it as the stage reference.
-pub unsafe fn fn_80a73e20(actor: usize) -> u32 {
+pub unsafe fn sledge_bro_is_inside_stage_rect_80a73e20(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let reference = platform::read_u32(DAT_80429E00) as usize;
@@ -1644,7 +1644,7 @@ pub unsafe fn fn_80a73e20(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three guards are explicit; only the `0x414` flag's meaning is
 /// `// inferred:` as "already claimed".
-pub unsafe fn fn_80a73ed0(actor: usize) -> usize {
+pub unsafe fn sledge_bro_get_latched_target_if_unk414_zero_80a73ed0(actor: usize) -> usize {
     let bros = DaEnHimanBros::at(actor);
     if (bros.target_latched() as u32) == 0 {
         return 0;
@@ -1682,7 +1682,7 @@ pub unsafe fn fn_80a73ed0(actor: usize) -> usize {
 /// # Confidence
 /// medium - the export declares the function `void`, but every caller uses
 /// `r3` as a handle, so the Rust returns the `0x80064610` result.
-pub unsafe fn fn_80a73f20(actor: usize) -> usize {
+pub unsafe fn sledge_bro_spawn_actor_0x75_at_side_80a73f20(actor: usize) -> usize {
     let act = DActor::at(actor);
     let side = act.facing() as usize;
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
@@ -1721,7 +1721,7 @@ pub unsafe fn fn_80a73f20(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - both helpers and the 12-byte output are explicit.
-pub unsafe fn fn_80a73f80(actor: usize, dst: usize, slot: u32) {
+pub unsafe fn sledge_bro_read_node_translation_80a73f80(actor: usize, dst: usize, slot: u32) {
     let bros = DaEnHimanBros::at(actor);
     let mut matrix = GuestLocal::new([0u32; 12]);
     call3(BMDL_GET_NODE_WORLD_MTX, bros.model().addr, slot, matrix.as_mut_ptr() as u32);
@@ -1750,7 +1750,7 @@ pub unsafe fn fn_80a73f80(actor: usize, dst: usize, slot: u32) {
 ///
 /// # Confidence
 /// high - both paths and the unsigned phase test are literal.
-pub unsafe fn fn_80a73fd0(actor: usize) {
+pub unsafe fn sledge_bro_step_jump_countdown_and_change_state_80a73fd0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let remaining = bros.jump_countdown() - 1;
     bros.set_jump_countdown(remaining);
@@ -1803,7 +1803,7 @@ pub unsafe fn fn_80a73fd0(actor: usize) {
 /// # Confidence
 /// medium - all four conditions and writes are explicit; the exact meaning of
 /// the `0x80137510` latch is outside this lane.
-pub unsafe fn fn_80a740a0(actor: usize) {
+pub unsafe fn sledge_bro_start_quake_on_grounded_players_80a740a0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     let mut slot = 0usize;
@@ -1844,7 +1844,7 @@ pub unsafe fn fn_80a740a0(actor: usize) {
 /// # Confidence
 /// medium - the loop and guard are explicit; `0x80137650` is printed without
 /// arguments and receives the player here by inference.
-pub unsafe fn fn_80a74140(actor: usize) {
+pub unsafe fn sledge_bro_end_quake_on_latched_players_80a74140(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
@@ -1876,7 +1876,7 @@ pub unsafe fn fn_80a74140(actor: usize) {
 ///
 /// # Confidence
 /// high - both names, the constants and the branch are explicit.
-pub unsafe fn fn_80a74410(actor: usize, point: usize) {
+pub unsafe fn sledge_bro_landing_smoke_at_point_80a74410(actor: usize, point: usize) {
     let act = DActor::at(actor);
     let position = GuestLocal::new([
         platform::read_u32(point),
@@ -1921,7 +1921,7 @@ pub unsafe fn fn_80a74410(actor: usize, point: usize) {
 ///
 /// # Confidence
 /// high - the two names, the constants and the branch are explicit.
-pub unsafe fn fn_80a744d0(actor: usize) {
+pub unsafe fn sledge_bro_landing_smoke_at_landing_pos_80a744d0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1976,7 +1976,7 @@ pub unsafe fn fn_80a744d0(actor: usize) {
 /// # Confidence
 /// high - the four call shapes bind every argument, including the `double`
 /// that the export types as `undefined8`.
-pub unsafe fn fn_80a74570(blend: f64, actor: usize, clip: usize, flag: u32) {
+pub unsafe fn sledge_bro_play_clip_with_blend_80a74570(blend: f64, actor: usize, clip: usize, flag: u32) {
     let bros = DaEnHimanBros::at(actor);
     let mut animation = GuestLocal::new([0u32; 1]);
     animation[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnHimanBros::OFFSET_RES_FILE) as u32, clip as u32);

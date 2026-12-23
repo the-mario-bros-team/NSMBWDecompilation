@@ -1299,7 +1299,7 @@ pub unsafe fn clamp_to_ceiling(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two compares are the entire body.
-pub unsafe fn fn_80ae6600(_unused: u32, a: u32, b: u32, c: u32, d: u32) -> u32 {
+pub unsafe fn cheep_cheep_compare_pairs_80ae6600(_unused: u32, a: u32, b: u32, c: u32, d: u32) -> u32 {
     if a != c {
         return 0;
     }

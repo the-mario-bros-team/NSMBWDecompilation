@@ -11,13 +11,13 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaFireBlitz, FBase, FireBlitzWorldRecord};
 
-/// Float stamped into the +0xD0..+0xD8 vector (fn_8067af10); also copied into +0x3FC by the constructor.
+/// Float stamped into the +0xD0..+0xD8 vector (fire_blitz_init_actor_8067af10); also copied into +0x3FC by the constructor.
 const SCALE: usize = 0x807C_9478;
-/// Float written to +0x318 and +0x31C (fn_8067af10).
+/// Float written to +0x318 and +0x31C (fire_blitz_init_actor_8067af10).
 const LIMIT: usize = 0x807C_94C4;
-/// Float 120.0 stored at +0x3FC (fn_8067b160).
+/// Float 120.0 stored at +0x3FC (fire_blitz_snapshot_pos_and_forward_8067b160).
 const CONST_120: usize = 0x807C_94C8;
-/// Effect name 'Wm_mr_fireball_hit' passed to 0x8008F9F0 (fn_8067b380).
+/// Effect name 'Wm_mr_fireball_hit' passed to 0x8008F9F0 (fire_blitz_spawn_hit_effect_and_arm_8067b380).
 const FIREBALL_HIT_EFFECT: usize = 0x807E_C140;
 
 /// Dispatches vtable slot `+0x98` and latches `+0x408 = 10`.
@@ -76,7 +76,7 @@ pub unsafe fn da_fire_blitz_initialize_state_vanish(this: usize) {
 ///
 /// # Confidence
 /// high - every state name, parameter address and the vtable are explicit.
-pub unsafe fn fn_8067b5b0() {
+pub unsafe fn fire_blitz_register_states_8067b5b0() {
     register_state_desc(
         crate::platform::rel(0x8082_A358),
         crate::platform::rel(0x807E_C2DC),
@@ -133,7 +133,7 @@ pub unsafe fn fn_8067b5b0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8067b8f0(state: usize, free: i32) -> usize {
+pub unsafe fn fire_blitz_state_dtor_8067b8f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -234,7 +234,7 @@ pub unsafe fn da_fire_blitz_c_class_init() -> usize {
 /// # Confidence
 /// medium - every offset, constant and call argument is literal; the meanings of
 /// the two binding calls and of the `0x8082A358` argument are inferred.
-pub unsafe fn fn_8067af10(this: usize) -> u32 {
+pub unsafe fn fire_blitz_init_actor_8067af10(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -313,7 +313,7 @@ pub unsafe fn fn_8067af10(this: usize) -> u32 {
 /// literal; the callee is only reachable through the table, so its behaviour is
 /// unknown. Ghidra could not recover the indirect branch
 /// (`WARNING: Could not recover jumptable at 0x8067B158`).
-pub unsafe fn fn_8067b140(this: usize) {
+pub unsafe fn call_slot_8_8067b140(this: usize) {
     let blitz = DaFireBlitz::at(this);
     vmethod2(blitz.mover_addr() as usize, 8, blitz.mover_allocator_addr(), 2);
 }
@@ -347,7 +347,7 @@ pub unsafe fn fn_8067b140(this: usize) {
 /// `this + 0x394` receiver and the BSS pointer are literal. `observed:` Ghidra
 /// prints the first call with no arguments, but `r3` is never reloaded after the
 /// prologue, so the receiver is `this`.
-pub unsafe fn fn_8067b200(this: usize) {
+pub unsafe fn call_member_state_mgr_slot_18_8067b200(this: usize) {
     actor_method0(this, 0x98);
     vmethod1(this + STATE_MGR, 0x18, crate::platform::rel(0x8082_A3D8));
 }
@@ -374,7 +374,7 @@ pub unsafe fn fn_8067b200(this: usize) {
 /// # Confidence
 /// high - the two `fcmpo`/`cror` pairs implement the inclusive window, and the
 /// `+0x38`/`+0x40` fields and `1`/`0` results are literal.
-pub unsafe fn fn_8067b1c0(this: usize) -> u32 {
+pub unsafe fn fire_blitz_is_x_in_window_8067b1c0(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let world = platform::read_u32(0x8042_9E00) as usize;
     let world_rec = FireBlitzWorldRecord::at(world as usize);
@@ -418,7 +418,7 @@ pub unsafe fn fn_8067b1c0(this: usize) -> u32 {
 /// the callee's `this`) and `lwz r12,0xc(r12)` are literal. The three
 /// `stfs f1..f3,8(r1)` stores are dead spills: the same values already sit in
 /// `f1..f3` at the `bcctr`. Slot is a byte offset, as for [`vmethod0`].
-pub unsafe fn fn_8067b160(this: usize) {
+pub unsafe fn fire_blitz_snapshot_pos_and_forward_8067b160(this: usize) {
     let blitz = DaFireBlitz::at(this);
     let body = DBaseActor::at(this);
     let x = body.pos().x();
@@ -459,7 +459,7 @@ pub unsafe fn fn_8067b160(this: usize) {
 /// high - the string at `0x807E_C140` was read from the ELF
 /// (`"Wm_mr_fireball_hit"`), the five `r3..r7` arguments, the `addi r5,r31,172`
 /// and the `li r0,1` store are literal.
-pub unsafe fn fn_8067b380(this: usize) {
+pub unsafe fn fire_blitz_spawn_hit_effect_and_arm_8067b380(this: usize) {
     let blitz = DaFireBlitz::at(this);
     let body = DBaseActor::at(this);
     // observed: the C's `s_Wm_mr_fireball_hit_807ec140` is the REL string at

@@ -195,7 +195,7 @@ pub unsafe fn decrement_counters_and_tick_8014adb0(this: u32) -> u32 {
 /// # Confidence
 /// medium - both call targets and the `+0x0C` offset are literal; the class
 /// role comes only from the table slot.
-pub unsafe fn fn_80169ef0(this: usize) {
+pub unsafe fn forward_to_m3d_bmdl_remove_80169ef0(this: usize) {
     platform::call1(0x8016_9C20, (this + 0x0C) as u32);
     platform::call1(0x8016_8B20, this as u32);
 }
@@ -222,7 +222,7 @@ pub unsafe fn fn_80169ef0(this: usize) {
 /// # Confidence
 /// medium - the two calls are literal; the class role is inferred from the
 /// table run shared with `0x80169EF0`.
-pub unsafe fn fn_80169f40(this: usize) {
+pub unsafe fn forward_to_m3d_mdl_mdl_callback_calc_blend_80169f40(this: usize) {
     platform::call1(0x8016_83E0, this as u32);
     platform::call1(0x8016_9C90, (this + 0x0C) as u32);
 }
@@ -354,7 +354,7 @@ pub unsafe fn release_if_flagged_8016af50(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the indirect call, both stores and the follow-up call are literal;
 /// the callback's contract and the meaning of the cached word are inferred.
-pub unsafe fn fn_8016b960(this: usize) -> u32 {
+pub unsafe fn invoke_callback_test_bit_8016b960(this: usize) -> u32 {
     let obj8016b960 = Obj8016b960::at(this);
     let target = obj8016b960.callback_target() as usize;
     let argument = obj8016b960.callback_arg();
@@ -789,7 +789,7 @@ pub unsafe fn create_object_17c8_8014b2c0() -> u32 {
 /// # Confidence
 /// medium - every load, branch and call is literal; the angle slots and the
 /// "stalled" meaning of the compare are inferred from the attach cluster.
-pub unsafe fn fn_8014f3e0(this: usize) {
+pub unsafe fn start_yoshi_eat_when_turned_8014f3e0(this: usize) {
     let da_yoshi = DaYoshi::at(this);
     if da_yoshi.unk_1524() == 0 {
         platform::call2(0x8014_ED00, this as u32, 0x8037_6E88);
@@ -848,7 +848,7 @@ pub unsafe fn fn_8014f3e0(this: usize) {
 /// medium - the float constants were read from `0x8042DAAC` (9.0) and
 /// `0x8042DA54` (10.0), and every branch is literal; the countdown's displayed
 /// meaning is inferred.
-pub unsafe fn fn_8014fbc0(this: usize) {
+pub unsafe fn update_yoshi_eat_big_action_8014fbc0(this: usize) {
     let da_yoshi = DaYoshi::at(this);
     let anim = da_yoshi.unk_14d8();
     let frame = lane_p12_call_u32_f32(0x8016_8080, anim + 0x60);
@@ -900,7 +900,7 @@ pub unsafe fn fn_8014fbc0(this: usize) {
 /// # Confidence
 /// medium - the constants (`8.0f` at `0x8042DA74`, `9.0f` at `0x8042DAAC`) and
 /// all three calls are literal; the state-bit roles are inferred.
-pub unsafe fn fn_8014fcc0(this: usize) {
+pub unsafe fn update_yoshi_eat_attack_window_8014fcc0(this: usize) {
     let da_yoshi = DaYoshi::at(this);
     let anim = da_yoshi.unk_14d8() + 0x60;
     let frame = lane_p12_call_u32_f32(0x8016_8080, anim);
@@ -1006,7 +1006,7 @@ pub unsafe fn mark_target_on_kind_match_801522b0(this: usize, target: usize) {
 /// # Confidence
 /// high - the five unrolled probes, the sixth-level `0x80154550` call and the
 /// `0x8015F930` tail are literal; the node roles are not named.
-pub unsafe fn find_ancestor_until_accepted_80154470(this: usize) -> u32 {
+pub unsafe fn get_ancestor_number_80154470(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -1630,7 +1630,7 @@ pub unsafe fn clear_then_release_8017e3c0(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// medium - the virtual slot, gate bit, constant and stack layout are literal;
 /// the two-word `0x801845A0` result is read through `guest_fn!` as `r3:r4`.
-pub unsafe fn fn_8017e420(this: u32, arg4: u32) {
+pub unsafe fn draw_layout_pane_outline_8017e420(this: u32, arg4: u32) {
     let arg4_view = Obj8017e420Arg4::at(arg4 as usize);
     if arg4_view.unk_50() & 0x04 != 0 {
         let vtable = read_u32(this as usize);
@@ -3003,7 +3003,7 @@ pub unsafe fn noop_80171ab0() {}
 /// # Confidence
 /// medium - every branch, byte extraction, call and stack offset is literal;
 /// the meaning of the two keys and of the `0x8032B07C` separator is inferred.
-pub unsafe fn fn_8017e0c0(
+pub unsafe fn find_archive_resource_8017e0c0(
     this: u32,
     arg4: u32,
     arg5: u32,
@@ -3698,7 +3698,7 @@ pub unsafe fn adjust_level_by_source_8016d820(this: u32) {
 /// # Confidence
 /// medium - every call, offset and store is literal; the classes behind the
 /// `0x802DB6xx` helper and the two virtual slots are unidentified.
-pub unsafe fn fn_8016d9a0(this: u32, arg4: u32, arg5: u32) {
+pub unsafe fn emit_one_shot_effect_at_pos_8016d9a0(this: u32, arg4: u32, arg5: u32) {
     let obj8016d9a0 = Obj8016d9a0::at(this as usize);
     obj8016d9a0.set_unk_24(arg4);
     let mut vector = GuestLocal::at_frame_unwritten(8, [0u32; 3]);
@@ -3872,7 +3872,7 @@ pub unsafe fn teardown_records_then_release_80173d90(this: u32, deleting: i32) -
 /// # Confidence
 /// high - both virtual slots, the `0x0800` test, the three targets and the
 /// argument order are literal.
-pub unsafe fn fn_8017d110(this: u32, _arg4: u32, arg5: u32, arg6: u32) {
+pub unsafe fn dispatch_home_button_pane_event_8017d110(this: u32, _arg4: u32, arg5: u32, arg6: u32) {
     let obj8017d110 = Obj8017d110::at(this as usize);
     let arg6_view = Obj8017d110Arg6::at(arg6 as usize);
     let child = obj8017d110.unk_4();
@@ -4265,7 +4265,7 @@ pub unsafe fn noop_8016c124() {}
 /// # Confidence
 /// medium - the multiply order, both calls and the six float arguments are
 /// literal; the roles of `0x802E8590` and `0x8016DEC0` are unidentified.
-pub unsafe fn fn_8016de00(this: u32, arg4: u32, f1: f32, f2: f32, f3: f32, f4: f32) {
+pub unsafe fn set_frustum_from_fovy_8016de00(this: u32, arg4: u32, f1: f32, f2: f32, f3: f32, f4: f32) {
     let a = read_f32(0x8042_DD18);
     let b = read_f32(0x8042_DD10);
     let c = read_f32(0x8042_DD14);
@@ -4317,7 +4317,7 @@ pub unsafe fn fn_8016de00(this: u32, arg4: u32, f1: f32, f2: f32, f3: f32, f4: f
 /// # Confidence
 /// high - the length test, both polarities of the `0x4000` branch, every
 /// load offset and the three `0x801611C0` calls are literal.
-pub unsafe fn compute_angle_pair_8016f050(this: u32, arg4: u32) {
+pub unsafe fn compute_rotation_angles_8016f050(this: u32, arg4: u32) {
     let base = this as usize;
     let base_view = Obj8016f050::at(base);
     let threshold = read_f32(0x8042_DD28);
@@ -4574,7 +4574,7 @@ pub unsafe fn clear_node_list_8016f980(this: u32) {
 /// # Confidence
 /// high - the four signed conversions, every call, the stack slots and the
 /// final receiver are literal; only the rectangle's field order is unnamed.
-pub unsafe fn draw_rect_cell_8016fc70(this: u32, row: u32, column: u32, height: u32, width: u32) {
+pub unsafe fn flush_text_page_ortho_8016fc70(this: u32, row: u32, column: u32, height: u32, width: u32) {
     let mut rect = GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     let mut cell = GuestLocal::at_frame_unwritten(8, [0u32; 11]);
     let f3 = row as i32 as f32;
@@ -4743,7 +4743,7 @@ pub unsafe fn draw_rect_cell_80170410(this: u32, row: u32, column: u32, height: 
 /// # Confidence
 /// high - the compare polarity, the three `fmuls` and the `0`/`1` returns are
 /// literal; `0x801C14C0` reads as a length.
-pub unsafe fn clamp_vector_length_80170a00(this: u32) -> u32 {
+pub unsafe fn set_vector_length_80170a00(this: u32) -> u32 {
     let base = this as usize;
     let length = crate::platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(this);
     let magnitude = length.abs();
@@ -4791,7 +4791,7 @@ pub unsafe fn clamp_vector_length_80170a00(this: u32) -> u32 {
 /// medium - the loads, scaling, both call targets and the four products are
 /// literal; the `psq_l ...,1,3` GQR3 conversion and the sine/cosine roles are
 /// read from the encoding, not from a symbol.
-pub unsafe fn rotate_vector_xz_80170a90(this: u32, angle: u32) {
+pub unsafe fn rotate_vector_yz_80170a90(this: u32, angle: u32) {
     let base = this as usize;
     let scale = read_f32(0x8042_DD50);
     let raw = read_u16(angle as usize) as i16 as f32;
@@ -4918,7 +4918,7 @@ pub unsafe fn noop_80170938() {}
 /// medium - the five unrolled tests, the `+0x30` descent, the `+0x0C` virtual
 /// call, the `0x8014A4F0` fallback and the final `0x8015F930` are literal; the
 /// interfaces behind `+0x0C` and `0x8014A4F0` are unnamed.
-pub unsafe fn find_ancestor_until_accepted_8014a410(this: u32) {
+pub unsafe fn get_ancestor_number_8014a410(this: u32) {
     let mut node = this;
     let mut matched = false;
     for _ in 0..5 {
@@ -5189,7 +5189,7 @@ pub unsafe fn release_table_entry_801648b0(index: i32) {
 /// medium - every call, slot and offset is literal; the copied object is the
 /// matrix read by `0x802540B0` through `0x801C0500`, and the virtual slot
 /// `+0x24` interface is unnamed.
-pub unsafe fn fn_80164d60(index: i32) {
+pub unsafe fn calc_scene_view_for_draw_80164d60(index: i32) {
     let table = read_u32(0x8042_A3D4);
     let slot = ((index as u32) << 2) as usize;
     if table != 0 && read_u32(table as usize + slot) != 0 {
@@ -5255,7 +5255,7 @@ pub unsafe fn fn_80164d60(index: i32) {
 /// # Confidence
 /// medium - the descriptor, the `+8` probe and the `+0x40` forward are
 /// literal; the descriptor's meaning and the `message` type are inferred.
-pub unsafe fn fn_80165780(this: u32, message: u32) -> u32 {
+pub unsafe fn forward_if_supported_80165780(this: u32, message: u32) -> u32 {
     let obj80165780 = Obj80165780::at(this as usize);
     let target = obj80165780.unk_4();
     let mut supported = 0u32;
@@ -5305,7 +5305,7 @@ pub unsafe fn fn_80165780(this: u32, message: u32) -> u32 {
 /// # Confidence
 /// medium - the descriptor probe, the `+0x18` count and the loop polarity are
 /// literal; the meaning of `0x80166280` and the child record are inferred.
-pub unsafe fn fn_801661d0(this: u32) {
+pub unsafe fn run_indexed_helper_loop_801661d0(this: u32) {
     let obj80165780 = Obj80165780::at(this as usize);
     let target = obj80165780.unk_4();
     let mut supported = 0u32;
@@ -5344,7 +5344,7 @@ pub unsafe fn fn_801661d0(this: u32) {
 /// - Address: `0x80166DD0`, extent 172 bytes, ending at the `bclr 20,0` at
 ///   `0x80166E78`; one zero word follows.
 /// - Table: single data word at `0x8032955C` (no `functions.tsv` run base).
-/// - Observed: the same shape as `fn_801661d0` with the descriptor
+/// - Observed: the same shape as `run_indexed_helper_loop_801661d0` with the descriptor
 ///   `lis r4,0x8030` / `addi r4,r4,-31248` (`0x803085F0`) and the per-entry
 ///   call `bl 0x80166E80`; the count is `lwz r30,0x18(r31)` and the loop is
 ///   `cmp r31,r30` + `bc 12,0`.
@@ -5358,7 +5358,7 @@ pub unsafe fn fn_801661d0(this: u32) {
 /// # Confidence
 /// medium - the descriptor probe, the `+0x18` count and the loop polarity are
 /// literal; the meaning of `0x80166E80` and the child record are inferred.
-pub unsafe fn fn_80166dd0(this: u32) {
+pub unsafe fn run_indexed_helper_loop_80166dd0(this: u32) {
     let obj80165780 = Obj80165780::at(this as usize);
     let target = obj80165780.unk_4();
     let mut supported = 0u32;
@@ -5544,7 +5544,7 @@ pub unsafe fn teardown_members_then_release_8014b130(this: u32, deleting: i32) -
 /// # Confidence
 /// medium - every constant, probe and store is literal; the "attach" role is
 /// inferred from the `+0x14D8` owner and the countdown.
-pub unsafe fn fn_8014f9b0(this: u32) {
+pub unsafe fn update_yoshi_swallow_action_8014f9b0(this: u32) {
     let base = this as usize;
     let base_view = DaYoshi::at(base);
     let holder = base_view.unk_1520();
@@ -5619,7 +5619,7 @@ pub unsafe fn fn_8014f9b0(this: u32) {
 /// # Confidence
 /// medium - every guard, index and call argument is literal; the pair/reaction
 /// roles are inferred from the two object layouts.
-pub unsafe fn fn_80152130(this: u32, target: u32) {
+pub unsafe fn handle_yoshi_player_collision_80152130(this: u32, target: u32) {
     let obj80123a10 = Obj80123a10::at(this as usize);
     let target_view = Obj80123a10::at(target as usize);
     let self_object = obj80123a10.actor();
@@ -5800,7 +5800,7 @@ pub unsafe fn pausewindow_create(this: u32) -> u32 {
 /// # Confidence
 /// medium - the descriptor probe, the `+0x18` count and the loop polarity are
 /// literal; the meaning of `0x80167AB0` and the child record are inferred.
-pub unsafe fn fn_80167a00(this: u32) {
+pub unsafe fn run_indexed_helper_loop_80167a00(this: u32) {
     let obj80165780 = Obj80165780::at(this as usize);
     let target = obj80165780.unk_4();
     let mut supported = 0u32;
@@ -5863,7 +5863,7 @@ pub unsafe fn fn_80167a00(this: u32) {
 /// # Confidence
 /// medium - every field, constant and branch is literal; the angle/step role
 /// is inferred from the virtual names and the clamp shape.
-pub unsafe fn blend_and_set_wrapped_80168de0(this: u32) {
+pub unsafe fn advance_frame_wrapped_80168de0(this: u32) {
     let obj80168de0 = Obj80168de0::at(this as usize);
     let target = obj80168de0.unk_4();
     let vtable = platform::read_u32(target as usize);
@@ -5948,7 +5948,7 @@ pub unsafe fn blend_and_set_wrapped_80168de0(this: u32) {
 /// # Confidence
 /// medium - the eight argument registers, the two out-slots and the default
 /// handle are literal; the request/lookup roles are inferred.
-pub unsafe fn fn_8016c070(this: u32) -> u32 {
+pub unsafe fn execute_dvd_ram_load_command_8016c070(this: u32) -> u32 {
     let base = this as usize;
     let base_view = Obj8016c070::at(base);
     let fallback = platform::read_u32(
@@ -6038,7 +6038,7 @@ unsafe fn call8_u32(addr: usize, args: [u32; 8]) -> u32 {
 /// # Confidence
 /// medium - every bitfield, constant and call is literal; the animation-entry
 /// role is inferred from the `0x801821xx`/`0x80182380` family.
-pub unsafe fn fn_801848f0(this: u32, value: u32) {
+pub unsafe fn append_material_texture_801848f0(this: u32, value: u32) {
     let obj801848f0 = Obj801848f0::at(this as usize);
     let info = obj801848f0.unk_28();
     let info_view = Obj801848f0Info::at(info as usize);
@@ -6167,7 +6167,7 @@ pub unsafe fn lerp_four_bytes_8016aa70(out: u32, from: u32, to: u32, t: f32) {
 /// medium - the entire call sequence and every constant slot are literal; the
 /// `PSMTXTrans`/`PSMTXScale`/`PSMTXConcat` roles are inferred from the call
 /// shapes.
-pub unsafe fn fn_80170e60(this: u32, t: f32) {
+pub unsafe fn set_fader_texture_matrix_80170e60(this: u32, t: f32) {
     let obj80170e60 = Obj80170e60::at(this as usize);
     let base = crate::boot::entry::SDA2_BASE;
     let left = read_f32(base - 0x5314);
@@ -6232,7 +6232,7 @@ pub unsafe fn fn_80170e60(this: u32, t: f32) {
 /// # Confidence
 /// medium - every table read, offset, mask and call is literal; the twelve-word
 /// block and the two roles are inferred from the surrounding calls.
-pub unsafe fn fn_80159630(this: u32) {
+pub unsafe fn spawn_effects_at_marker_panes_80159630(this: u32) {
     let obj80159630 = Obj80159630::at(this as usize);
     let constant = read_f32(crate::boot::entry::SDA2_BASE - 0x54C0);
     let mut index = 0u32;
@@ -6519,7 +6519,7 @@ pub unsafe fn move_toward_target_80160ae0(
 /// # Confidence
 /// high - every memory access, float conversion, stack object and virtual call
 /// is literal.
-pub unsafe fn setup_bounds_camera_80163b00(this: u32) {
+pub unsafe fn draw_with_ortho_camera_80163b00(this: u32) {
     let bounds = GuestLocal::at_frame(0x18, [0u32; 4]);
     let bounds_ptr = bounds.as_mut_ptr() as u32;
     platform::call2(0x802A_D520, bounds_ptr, this.wrapping_add(0x10));
@@ -6607,7 +6607,7 @@ pub unsafe fn setup_bounds_camera_80163b00(this: u32) {
 /// # Confidence
 /// high - every GX state call, stack buffer, constant load and FIFO write is
 /// literal.
-pub unsafe fn fn_80170f40(this: u32) {
+pub unsafe fn draw_fader_quad_80170f40(this: u32) {
     let obj80170f40 = Obj80170f40::at(this as usize);
     let half_w_base = read_f32(crate::boot::entry::SDA2_BASE - 0x52F8);
     let alpha_state = obj80170f40.unk_44();
@@ -7093,7 +7093,7 @@ pub unsafe fn return_0_80168b30() -> u32 { 0 }
 ///
 /// # Confidence
 /// high - single literal branch.
-pub unsafe fn fn_8016a6e0(this: usize) -> u32 {
+pub unsafe fn forward_to_relay_fields_8016a6e0(this: usize) -> u32 {
     crate::platform::call1(0x802b_8b10, this as u32)
 }
 
@@ -7114,7 +7114,7 @@ pub unsafe fn fn_8016a6e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single literal branch.
-pub unsafe fn fn_8016a6f0(this: usize) -> u32 {
+pub unsafe fn forward_to_relay_field_8016a6f0(this: usize) -> u32 {
     crate::platform::call1(0x802b_8b30, this as u32)
 }
 
@@ -7136,7 +7136,7 @@ pub unsafe fn fn_8016a6f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80158090(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot10_80158090(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x10) as usize;
@@ -7161,7 +7161,7 @@ pub unsafe fn fn_80158090(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80158e90(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot18_80158e90(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x18) as usize;
@@ -7186,7 +7186,7 @@ pub unsafe fn fn_80158e90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80159d40(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot28_80159d40(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x28) as usize;
@@ -7211,7 +7211,7 @@ pub unsafe fn fn_80159d40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80159e20(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot0c_80159e20(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0xc) as usize;
@@ -7236,7 +7236,7 @@ pub unsafe fn fn_80159e20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_8015ad60(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot18_8015ad60(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x18) as usize;
@@ -7261,7 +7261,7 @@ pub unsafe fn fn_8015ad60(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_8015b220(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot0c_8015b220(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0xc) as usize;
@@ -7286,7 +7286,7 @@ pub unsafe fn fn_8015b220(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_8015c610(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot10_8015c610(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x10) as usize;
@@ -7302,7 +7302,7 @@ pub unsafe fn fn_8015c610(this: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - four literal instructions; receiver and slot offset explicit.
-pub unsafe fn fn_8015c6f0(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot18_8015c6f0(this: usize) -> u32 {
     let sub = this + 0x18;
     let vt = read_u32(sub) as usize;
     platform::call1(read_u32(vt + 0x18) as usize, sub as u32)
@@ -7317,7 +7317,7 @@ pub unsafe fn fn_8015c6f0(this: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_8015ca40(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot28_8015ca40(this: usize) -> u32 {
     let sub = this + 0x18;
     let vt = read_u32(sub) as usize;
     platform::call1(read_u32(vt + 0x28) as usize, sub as u32)
@@ -7332,7 +7332,7 @@ pub unsafe fn fn_8015ca40(this: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_8015dc10(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot0c_8015dc10(this: usize) -> u32 {
     let sub = this + 0x18;
     let vt = read_u32(sub) as usize;
     platform::call1(read_u32(vt + 0x0C) as usize, sub as u32)
@@ -7347,7 +7347,7 @@ pub unsafe fn fn_8015dc10(this: usize) -> u32 {
 /// the slot's `r3`.
 /// # Confidence
 /// high - literal trampoline.
-pub unsafe fn fn_8015dd10(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot1c_8015dd10(this: usize) -> u32 {
     let sub = this + 0x18;
     let vt = read_u32(sub) as usize;
     platform::call1(read_u32(vt + 0x1C) as usize, sub as u32)
@@ -7545,7 +7545,7 @@ pub unsafe fn game_display_execute_state_proc_goal_end(this: usize) {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80159db0(_this: usize, target: usize) {
+pub unsafe fn clear_word_80159db0(_this: usize, target: usize) {
     write_u32(target, 0);
 }
 
@@ -7561,7 +7561,7 @@ pub unsafe fn fn_80159db0(_this: usize, target: usize) {
 ///
 /// # Confidence
 /// high - all loads and the slot literal.
-pub unsafe fn fn_80159dc0(this: usize) {
+pub unsafe fn dispatch_obj8_vslot28_with_arg_80159dc0(this: usize) {
     let obj80159dc0 = Obj80159dc0::at(this);
     let object = obj80159dc0.unk_8() as usize;
     let arg = obj80159dc0.unk_4();
@@ -7579,7 +7579,7 @@ pub unsafe fn fn_80159dc0(this: usize) {
 ///
 /// # Confidence
 /// high - all loads and the slot literal.
-pub unsafe fn fn_80159de0(this: usize) {
+pub unsafe fn dispatch_obj8_vslot2c_with_arg_80159de0(this: usize) {
     let obj80159de0 = Obj80159de0::at(this);
     let object = obj80159de0.unk_8() as usize;
     let arg = obj80159de0.unk_4();
@@ -7597,7 +7597,7 @@ pub unsafe fn fn_80159de0(this: usize) {
 ///
 /// # Confidence
 /// high - all loads and the slot literal.
-pub unsafe fn fn_80159e00(this: usize) {
+pub unsafe fn dispatch_obj8_vslot30_with_arg_80159e00(this: usize) {
     let obj80159e00 = Obj80159e00::at(this);
     let object = obj80159e00.unk_8() as usize;
     let arg = obj80159e00.unk_4();
@@ -7751,7 +7751,7 @@ pub unsafe fn pausewindow_finalize_state_clouse_anime_end_wait(this: usize) {
 ///
 /// # Confidence
 /// high - all loads and the slot literal.
-pub unsafe fn fn_8015b1c0(this: usize) {
+pub unsafe fn dispatch_obj8_vslot28_with_arg_8015b1c0(this: usize) {
     let obj8015b1c0 = Obj8015b1c0::at(this);
     let object = obj8015b1c0.unk_8() as usize;
     let arg = obj8015b1c0.unk_4();
@@ -7769,7 +7769,7 @@ pub unsafe fn fn_8015b1c0(this: usize) {
 ///
 /// # Confidence
 /// high - all loads and the slot literal.
-pub unsafe fn fn_8015b1e0(this: usize) {
+pub unsafe fn dispatch_obj8_vslot2c_with_arg_8015b1e0(this: usize) {
     let obj8015b1e0 = Obj8015b1e0::at(this);
     let object = obj8015b1e0.unk_8() as usize;
     let arg = obj8015b1e0.unk_4();
@@ -7787,7 +7787,7 @@ pub unsafe fn fn_8015b1e0(this: usize) {
 ///
 /// # Confidence
 /// high - all loads and the slot literal.
-pub unsafe fn fn_8015b200(this: usize) {
+pub unsafe fn dispatch_obj8_vslot30_with_arg_8015b200(this: usize) {
     let obj8015b200 = Obj8015b200::at(this);
     let object = obj8015b200.unk_8() as usize;
     let arg = obj8015b200.unk_4();
@@ -8132,7 +8132,7 @@ pub unsafe fn sc_boot_initialize_state_error_window_on_stage_wait() {
 ///
 /// # Confidence
 /// high - two instructions.
-pub unsafe fn fn_8015dca0(_this: usize, out: usize) {
+pub unsafe fn clear_word_8015dca0(_this: usize, out: usize) {
     write_u32(out, 0);
 }
 
@@ -8149,7 +8149,7 @@ pub unsafe fn fn_8015dca0(_this: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the fetch, the slot and the tail dispatch are literal.
-pub unsafe fn fn_8015dcb0(this: usize) -> u32 {
+pub unsafe fn call_obj8_vslot28_with_arg_8015dcb0(this: usize) -> u32 {
     let obj8015dcb0 = Obj8015dcb0::at(this);
     let object = obj8015dcb0.unk_8() as usize;
     let argument = obj8015dcb0.unk_4();
@@ -8157,18 +8157,18 @@ pub unsafe fn fn_8015dcb0(this: usize) -> u32 {
     platform::call2(method, object as u32, argument)
 }
 
-/// Slot `+0x2C` twin of [`fn_8015dcb0`].
+/// Slot `+0x2C` twin of [`call_obj8_vslot28_with_arg_8015dcb0`].
 ///
 /// # Original (untabled)
 /// - Extent: `0x8015DCD0..0x8015DCEC` (28 bytes), ends at `bcctr 20,0`.
-/// - observed: same fetch as [`fn_8015dcb0`] with `lwz r12,0x2C(r12)`.
+/// - observed: same fetch as [`call_obj8_vslot28_with_arg_8015dcb0`] with `lwz r12,0x2C(r12)`.
 ///
 /// # Returns
 /// Whatever the virtual method returns in `r3`.
 ///
 /// # Confidence
 /// high - only the slot differs.
-pub unsafe fn fn_8015dcd0(this: usize) -> u32 {
+pub unsafe fn call_obj8_vslot2c_with_arg_8015dcd0(this: usize) -> u32 {
     let obj8015dcd0 = Obj8015dcd0::at(this);
     let object = obj8015dcd0.unk_8() as usize;
     let argument = obj8015dcd0.unk_4();
@@ -8176,18 +8176,18 @@ pub unsafe fn fn_8015dcd0(this: usize) -> u32 {
     platform::call2(method, object as u32, argument)
 }
 
-/// Slot `+0x30` twin of [`fn_8015dcb0`].
+/// Slot `+0x30` twin of [`call_obj8_vslot28_with_arg_8015dcb0`].
 ///
 /// # Original (untabled)
 /// - Extent: `0x8015DCF0..0x8015DD0C` (28 bytes), ends at `bcctr 20,0`.
-/// - observed: same fetch as [`fn_8015dcb0`] with `lwz r12,0x30(r12)`.
+/// - observed: same fetch as [`call_obj8_vslot28_with_arg_8015dcb0`] with `lwz r12,0x30(r12)`.
 ///
 /// # Returns
 /// Whatever the virtual method returns in `r3`.
 ///
 /// # Confidence
 /// high - only the slot differs.
-pub unsafe fn fn_8015dcf0(this: usize) -> u32 {
+pub unsafe fn call_obj8_vslot30_with_arg_8015dcf0(this: usize) -> u32 {
     let obj8015dcf0 = Obj8015dcf0::at(this);
     let object = obj8015dcf0.unk_8() as usize;
     let argument = obj8015dcf0.unk_4();
@@ -8378,7 +8378,7 @@ pub unsafe fn return_4_80167c30() -> u32 {
 /// # Confidence
 /// medium-high - the constant load and the tail branch are literal; the target's
 /// argument shape is read from its prologue.
-pub unsafe fn fn_80169f30(this: usize, object: usize) -> u32 {
+pub unsafe fn set_anim_with_default_rate_80169f30(this: usize, object: usize) -> u32 {
     let value = read_f32(crate::boot::entry::SDA2_BASE - 0x53B8);
     let target = crate::platform::guest_fn!(0x8016_9F80, fn(f32, usize, usize) -> u32);
     target(value, this, object)
@@ -8558,7 +8558,7 @@ pub unsafe fn set_mode_flags_8016ac40(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - two instructions; the remaining argument words are the caller's.
-pub unsafe fn fn_8016b210() -> u32 {
+pub unsafe fn forward_to_8016b190_8016b210() -> u32 {
     let singleton = read_u32(crate::boot::entry::SDA1_BASE - 0x5254);
     platform::call1(0x8016_B190, singleton)
 }
@@ -8575,7 +8575,7 @@ pub unsafe fn fn_8016b210() -> u32 {
 ///
 /// # Confidence
 /// high - the guard and the tail branch are literal.
-pub unsafe fn clear_owned_object_8016c110(this: usize) -> u32 {
+pub unsafe fn free_owned_object_8016c110(this: usize) -> u32 {
     let obj8016c110 = Obj8016c110::at(this);
     let object = obj8016c110.unk_10();
     if object == 0 {
@@ -8732,7 +8732,7 @@ pub unsafe fn return_data_80378010_80172670() -> u32 {
 ///
 /// # Confidence
 /// high - every move is explicit and the tail branch is the last word.
-pub unsafe fn fn_8017e2f0(this: usize, a: u32, b: u32, c: u32) -> u32 {
+pub unsafe fn forward_find_resource_to_members_8017e2f0(this: usize, a: u32, b: u32, c: u32) -> u32 {
     platform::call5(
         0x8017_E0C0,
         (this + 4) as u32,
@@ -8773,7 +8773,7 @@ pub unsafe fn return_data_80377fd8_8017e4d0() -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the slot and the constant are literal.
-pub unsafe fn fn_8017ff10(this: usize, arg4: u32) -> u32 {
+pub unsafe fn call_object_vslot44_8017ff10(this: usize, arg4: u32) -> u32 {
     let obj8017ff10 = Obj8017ff10::at(this);
     let object = obj8017ff10.unk_10() as usize;
     if object == 0 {
@@ -8787,7 +8787,7 @@ pub unsafe fn fn_8017ff10(this: usize, arg4: u32) -> u32 {
 ///
 /// # Original (untabled)
 /// - Extent: `0x8017FF40..0x8017FF60` (32 bytes), ends at `bcctr 20,0`.
-/// - observed: same shape as [`fn_8017ff10`] with `lwz r12,0x48(r12)`.
+/// - observed: same shape as [`call_object_vslot44_8017ff10`] with `lwz r12,0x48(r12)`.
 ///
 /// # Arguments
 /// - `arg4`: `r4` reaches the dispatch untouched.
@@ -8796,8 +8796,8 @@ pub unsafe fn fn_8017ff10(this: usize, arg4: u32) -> u32 {
 /// `0` when the field is null, else the virtual method's `r3`.
 ///
 /// # Confidence
-/// high - only the slot differs from [`fn_8017ff10`].
-pub unsafe fn fn_8017ff40(this: usize, arg4: u32) -> u32 {
+/// high - only the slot differs from [`call_object_vslot44_8017ff10`].
+pub unsafe fn call_object_vslot48_8017ff40(this: usize, arg4: u32) -> u32 {
     let obj8017ff10 = Obj8017ff10::at(this);
     let object = obj8017ff10.unk_10() as usize;
     if object == 0 {
@@ -8818,7 +8818,7 @@ pub unsafe fn fn_8017ff40(this: usize, arg4: u32) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions.
-pub unsafe fn fn_8017ff70(this: usize) -> u32 {
+pub unsafe fn call_virtual_slot_18_8017ff70(this: usize) -> u32 {
     let method = read_u32(read_u32(this) as usize + 0x18) as usize;
     platform::call2(method, this as u32, 0)
 }
@@ -8838,7 +8838,7 @@ pub unsafe fn fn_8017ff70(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the slot and the constant are literal.
-pub unsafe fn fn_8017ff90(this: usize, arg4: u32, arg5: u32) -> u32 {
+pub unsafe fn call_object_vslot58_8017ff90(this: usize, arg4: u32, arg5: u32) -> u32 {
     let obj8017ff10 = Obj8017ff10::at(this);
     let object = obj8017ff10.unk_10() as usize;
     if object == 0 {
@@ -8861,7 +8861,7 @@ pub unsafe fn fn_8017ff90(this: usize, arg4: u32, arg5: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and the slot are literal.
-pub unsafe fn fn_8017ffc0(this: usize) -> u32 {
+pub unsafe fn call_object_vslot10_8017ffc0(this: usize) -> u32 {
     let obj8017ff10 = Obj8017ff10::at(this);
     let object = obj8017ff10.unk_10() as usize;
     if object == 0 {
@@ -8875,14 +8875,14 @@ pub unsafe fn fn_8017ffc0(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - Extent: `0x8017FFE0..0x8017FFFC` (28 bytes), ends at `bcctr 20,0`.
-/// - observed: same shape as [`fn_8017ffc0`] with `lwz r12,0x14(r12)`.
+/// - observed: same shape as [`call_object_vslot10_8017ffc0`] with `lwz r12,0x14(r12)`.
 ///
 /// # Returns
 /// `0` when the field is null, else the virtual method's `r3`.
 ///
 /// # Confidence
 /// high - only the slot differs.
-pub unsafe fn fn_8017ffe0(this: usize) -> u32 {
+pub unsafe fn call_object_vslot14_8017ffe0(this: usize) -> u32 {
     let obj8017ff10 = Obj8017ff10::at(this);
     let object = obj8017ff10.unk_10() as usize;
     if object == 0 {
@@ -8932,7 +8932,7 @@ pub unsafe fn game_display_finalize_state_proc_main_game(this: usize) {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_80159e30(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot14_80159e30(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x14) as usize;
@@ -8957,7 +8957,7 @@ pub unsafe fn fn_80159e30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_80159e40(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot1c_80159e40(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x1C) as usize;
@@ -8982,7 +8982,7 @@ pub unsafe fn fn_80159e40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_80159e50(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot20_80159e50(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x20) as usize;
@@ -9007,7 +9007,7 @@ pub unsafe fn fn_80159e50(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_80159e60(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot24_80159e60(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x24) as usize;
@@ -9032,7 +9032,7 @@ pub unsafe fn fn_80159e60(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_80159e70(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot2c_80159e70(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x2C) as usize;
@@ -9057,7 +9057,7 @@ pub unsafe fn fn_80159e70(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015a880(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot10_8015a880(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x10) as usize;
@@ -9082,7 +9082,7 @@ pub unsafe fn fn_8015a880(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal constant, offset and store width.
-pub unsafe fn fn_8015b1b0(_this: usize, out: usize) {
+pub unsafe fn clear_word_8015b1b0(_this: usize, out: usize) {
     crate::platform::write_u32(out, 0);
 }
 
@@ -9104,7 +9104,7 @@ pub unsafe fn fn_8015b1b0(_this: usize, out: usize) {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015b230(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot14_8015b230(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x14) as usize;
@@ -9129,7 +9129,7 @@ pub unsafe fn fn_8015b230(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015b240(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot1c_8015b240(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x1C) as usize;
@@ -9154,7 +9154,7 @@ pub unsafe fn fn_8015b240(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015b250(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot20_8015b250(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x20) as usize;
@@ -9181,7 +9181,7 @@ pub unsafe fn fn_8015b250(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015b260(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot24_8015b260(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x24) as usize;
@@ -9207,7 +9207,7 @@ pub unsafe fn fn_8015b260(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015b270(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot28_8015b270(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x28) as usize;
@@ -9233,7 +9233,7 @@ pub unsafe fn fn_8015b270(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015b280(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot2c_8015b280(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x2C) as usize;
@@ -9259,7 +9259,7 @@ pub unsafe fn fn_8015b280(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015dc20(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot14_8015dc20(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x14) as usize;
@@ -9285,7 +9285,7 @@ pub unsafe fn fn_8015dc20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015dc30(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot2c_8015dc30(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x2C) as usize;
@@ -9311,7 +9311,7 @@ pub unsafe fn fn_8015dc30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015dd20(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot20_8015dd20(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x20) as usize;
@@ -9337,7 +9337,7 @@ pub unsafe fn fn_8015dd20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four instructions, every operand literal.
-pub unsafe fn fn_8015dd30(this: usize) -> u32 {
+pub unsafe fn dispatch_member18_vslot24_8015dd30(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x24) as usize;
@@ -9403,6 +9403,6 @@ pub unsafe fn return_1_80160000() -> u32 {
 ///
 /// # Confidence
 /// high - the addend is literal and `r13` is `0x8042F680`.
-pub unsafe fn fn_80160ac0() -> u32 {
+pub unsafe fn get_sda_base_80160ac0() -> u32 {
     (crate::engine::globals::SDA_BASE - 0x6244) as u32
 }

@@ -652,7 +652,7 @@ pub unsafe fn emit_jump_effects_80c3e1a0(actor: usize) {
 /// # Confidence
 /// medium - the probe and random roles are inferred from their call shape; the
 /// arithmetic and the 2.0 margin at `0x80C58844` are exact.
-pub unsafe fn probe_water_column_80c3e270(actor: usize, out_byte: usize) -> u32 {
+pub unsafe fn search_player_and_check_x_range_80c3e270(actor: usize, out_byte: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0u32; 5]);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     point[0] = DBaseActor::at(actor).pos().x().to_bits();
@@ -798,7 +798,7 @@ pub unsafe fn advance_lift_speed_80c3e400(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the branch and both descriptors are literal.
-pub unsafe fn notify_controller_state_80c3e4c0(actor: usize) {
+pub unsafe fn change_state_by_state_query_80c3e4c0(actor: usize) {
     let controller = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     let found = vcall2(controller, 0x14, controller as u32, 0x8035_85C4);
 
@@ -920,8 +920,8 @@ pub unsafe fn bind_damage_clip_80c3e560(actor: usize) {
 /// The controller at `+0x394` must be live.
 ///
 /// # Confidence
-/// high - byte-identical to the already-translated [`step_and_clear_actor_80c350e0`].
-pub unsafe fn step_and_clear_actor_80c3dab0(this: usize) -> u32 {
+/// high - byte-identical to the already-translated [`update_state_and_check_offscreen_80c350e0`].
+pub unsafe fn update_state_and_check_offscreen_80c3dab0(this: usize) -> u32 {
     vcall1(this + DActorMultiState::OFFSET_STATE_MGR, 0x10, (this + DActorMultiState::OFFSET_STATE_MGR) as u32);
     platform::call2(0x8006_4F50, this as u32, 0);
     1
@@ -950,7 +950,7 @@ pub unsafe fn step_and_clear_actor_80c3dab0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
-pub unsafe fn find_pending_chain_node_80c42a80(node: usize) -> usize {
+pub unsafe fn find_chain_node_before_flagged_80c42a80(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -963,7 +963,7 @@ pub unsafe fn find_pending_chain_node_80c42a80(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_2A80u32), || find_pending_chain_node_80c42a80(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_2A80u32), || find_chain_node_before_flagged_80c42a80(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -1068,7 +1068,7 @@ pub unsafe fn return_1_80c3e360() -> i32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the Morton teardown pair; the sibling
-/// [`fn_80c42c50`] differs only in the hidden `r12` adjustment (`+0x18` here,
+/// [`call_interface_slot_24_80c42c50`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there). The pair sits immediately before the `0xEA0`-byte Morton
 /// factory [`da_en_boss_morton_c_class_init`] and the Morton constructor [`init_morton_actor_80c42d70`].
 ///
@@ -1085,13 +1085,13 @@ pub unsafe fn return_1_80c3e360() -> i32 {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c42c20(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c42c20(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1099,7 +1099,7 @@ pub unsafe fn fn_80c42c20(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the Morton teardown pair; byte-identical to
-/// [`fn_80c42c20`] except for the hidden `r12` adjustment, which is `+0x24`.
+/// [`call_interface_slot_18_80c42c20`] except for the hidden `r12` adjustment, which is `+0x24`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1114,13 +1114,13 @@ pub unsafe fn fn_80c42c20(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c42c50(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c42c50(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

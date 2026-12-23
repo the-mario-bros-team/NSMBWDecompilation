@@ -1,8 +1,8 @@
 //! daEnWaterStream_c: the Wm_ob_stream emitter (unit water_stream, file d_enemiesNP). It is a dEn_c-derived actor that owns a particle emitter and a Wm_ob_stream effect helper.
 //! Its own fields start at the dEn_c boundary: the variant, the emitter flag, the tracked base id and the helper.
-//! The emitter is started and stopped by fn_80b24ee0, fn_80b24f90 and fn_80b25020; fn_80b25020 is the per-frame update.
-//! The per-player counters are driven by fn_80b25280 (horizontal gap) and its vertical twin fn_80b253d0.
-//! The constructor is da_en_water_stream_c_class_init_80b24b60 (no parameter); start there, then fn_80b25020.
+//! The emitter is started and stopped by water_stream_toggle_cc_by_global_flags_80b24ee0, water_stream_init_cc_and_fields_164_170_80b24f90 and water_stream_toggle_activity_by_tracked_base_80b25020; water_stream_toggle_activity_by_tracked_base_80b25020 is the per-frame update.
+//! The per-player counters are driven by water_stream_set_player_uzu_speed_f_and_rumble_80b25280 (horizontal gap) and its vertical twin water_stream_set_player_uzu_speed_y_and_rumble_80b253d0.
+//! The constructor is da_en_water_stream_c_class_init_80b24b60 (no parameter); start there, then water_stream_toggle_activity_by_tracked_base_80b25020.
 
 #![allow(unused_imports)]
 
@@ -143,7 +143,7 @@ pub unsafe fn da_en_water_stream_c_class_init_80b24b60() -> usize {
 /// # Confidence
 /// medium - the copies, strides and scales are literal; the meaning of the
 /// resulting four words is `// unknown:`.
-pub unsafe fn fn_80b24d90(actor: usize) {
+pub unsafe fn water_stream_set_fields_164_170_by_variant_80b24d90(actor: usize) {
     let stream = DaEnWaterStream::at(actor);
     // observed: the three tables live in BSS with one-byte init guards.
     if platform::read_u8(rel(BSS_80B797A8)) == 0 {
@@ -227,7 +227,7 @@ pub unsafe fn fn_80b24d90(actor: usize) {
 /// # Confidence
 /// medium - the mask test and both emitter calls are literal; the two flag
 /// words are identified only by the shared `0x8042A078` mask pair.
-pub unsafe fn fn_80b24ee0(actor: usize) -> u32 {
+pub unsafe fn water_stream_toggle_cc_by_global_flags_80b24ee0(actor: usize) -> u32 {
     let stream = DaEnWaterStream::at(actor);
     let act = DActor::at(actor);
     let mut result = 1;
@@ -273,7 +273,7 @@ pub unsafe fn fn_80b24ee0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and the four table reads are literal; the meaning of the
 /// four words is `// unknown:`.
-pub unsafe fn fn_80b24f90(actor: usize) {
+pub unsafe fn water_stream_init_cc_and_fields_164_170_80b24f90(actor: usize) {
     let stream = DaEnWaterStream::at(actor);
     let act = DActor::at(actor);
     call3(D_CC_SET, act.cc().addr, actor as u32, rel(DATA_80B32948) as u32);
@@ -311,7 +311,7 @@ pub unsafe fn fn_80b24f90(actor: usize) {
 /// medium - the guard, the spawn and the two emitter calls are literal;
 /// `0x80B250F0` is called by address because its export stops on bad
 /// instruction data.
-pub unsafe fn fn_80b25020(actor: usize) {
+pub unsafe fn water_stream_toggle_activity_by_tracked_base_80b25020(actor: usize) {
     let stream = DaEnWaterStream::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -338,7 +338,7 @@ pub unsafe fn fn_80b25020(actor: usize) {
             position.as_mut_ptr() as u32,
             0,
         );
-        platform::in_frame(rel(0x80B2_5130u32), || fn_80b25130(actor));
+        platform::in_frame(rel(0x80B2_5130u32), || water_stream_spawn_wm_ob_stream_effect_80b25130(actor));
         // unknown: 0x80B250F0 is a 56-byte function whose export is
         // truncated on bad instruction data; called by address.
         call1(rel(0x80B2_50F0), actor as u32);
@@ -368,7 +368,7 @@ pub unsafe fn fn_80b25020(actor: usize) {
 /// medium - the six arguments and the fixed height are literal; the last
 /// `s16` block's role is `// inferred:` from its position in the argument
 /// list.
-pub unsafe fn fn_80b25130(actor: usize) {
+pub unsafe fn water_stream_spawn_wm_ob_stream_effect_80b25130(actor: usize) {
     let stream = DaEnWaterStream::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([0u8; 12]);
@@ -414,7 +414,7 @@ pub unsafe fn fn_80b25130(actor: usize) {
 /// # Confidence
 /// high - the `rlwinm.` + `bnelr` gate, the `mr r6,r3` and the `+10`/byte-mask
 /// sequence are literal in the ELF; the export truncates after the gate.
-pub unsafe fn fn_80b250f0(this: usize) {
+pub unsafe fn water_stream_call_80078470_every_other_frame_80b250f0(this: usize) {
     let stream = DaEnWaterStream::at(this);
     let body = DBaseActor::at(this);
     // observed: `rlwinm. r0,r0,0,31,31` isolates bit 0 and `bnelr` returns when
@@ -459,7 +459,7 @@ pub unsafe fn fn_80b250f0(this: usize) {
 /// high - the tables, both row sets, the `8` re-arm and the sign constant are
 /// literal; the counter lives on `this` while the player byte and the mode word
 /// live on `other`.
-pub unsafe fn fn_80b25280(this: usize, other: usize) {
+pub unsafe fn water_stream_set_player_uzu_speed_f_and_rumble_80b25280(this: usize, other: usize) {
     let other_obj = WaterStreamOther::at(other);
     let stream = DaEnWaterStream::at(this);
     let body = DBaseActor::at(this);
@@ -509,7 +509,7 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
 
 // --- 132b.6 `0x80B253D0` y-distance twin with the pitch tilt ----------------
 
-/// Vertical twin of fn_80b25280: the same counter and row logic keyed on the vertical gap, applying
+/// Vertical twin of water_stream_set_player_uzu_speed_f_and_rumble_80b25280: the same counter and row logic keyed on the vertical gap, applying
 /// the tilt through the other player setter with the sign chosen by the variant.
 ///
 /// # Original
@@ -533,7 +533,7 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
 /// # Confidence
 /// high - instruction-for-word identical to the x twin apart from the three
 /// documented differences.
-pub unsafe fn fn_80b253d0(this: usize, other: usize) {
+pub unsafe fn water_stream_set_player_uzu_speed_y_and_rumble_80b253d0(this: usize, other: usize) {
     let other_obj = WaterStreamOther::at(other);
     let stream = DaEnWaterStream::at(this);
     let body = DBaseActor::at(this);

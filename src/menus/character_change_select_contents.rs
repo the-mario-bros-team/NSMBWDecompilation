@@ -267,9 +267,9 @@ pub unsafe fn write_contents_counter_row_third_80605b20(screen: usize, index: us
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`fn_80600a90`] except the `bl` displacement
+/// high - identical to [`free_block_when_count_positive_80600a90`] except the `bl` displacement
 /// (`0x4BCB3D5D`).
-pub unsafe fn fn_80605500(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80605500(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -278,7 +278,7 @@ pub unsafe fn fn_80605500(this: usize, free: i32) -> usize {
 
 /// Fourth copy of [`destroy_arrow_member_block_80600b10`], without the redundant outer null test.
 ///
-/// 96-byte body for the registration site next to [`fn_80605500`].
+/// 96-byte body for the registration site next to [`free_object_when_flagged_80605500`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80605540` at `0x80605540` (96 bytes)
@@ -301,7 +301,7 @@ pub unsafe fn fn_80605500(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - instruction-for-instruction the same as [`destroy_arrow_member_block_80600b10`] (displaced
 /// `bl 0x8015F9F0` and `bl 0x802B9280` words only).
-pub unsafe fn fn_80605540(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80605540(this: usize, free: i32) -> usize {
     if this != 0 {
         // unknown: 0x8015F9F0 destroys the embedded object at `+0x18`.
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -314,8 +314,8 @@ pub unsafe fn fn_80605540(this: usize, free: i32) -> usize {
 
 /// Fifth copy of [`destroy_arrow_member_block_80600b10`], with the redundant outer null test.
 ///
-/// Closes the same registration block as [`fn_80605540`]; 100-byte body,
-/// identical to [`fn_80600b70`] apart from the `bl` displacements.
+/// Closes the same registration block as [`destroy_member_then_free_when_flagged_80605540`]; 100-byte body,
+/// identical to [`destroy_member_then_free_when_flagged_80600b70`] apart from the `bl` displacements.
 ///
 /// # Original
 /// - Ghidra: `FUN_806055a0` at `0x806055A0` (100 bytes)
@@ -337,8 +337,8 @@ pub unsafe fn fn_80605540(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the duplicate `cmpi cr0,3,r3,0` at `0x806055C0` matches
-/// [`fn_80600b70`] and the rest of the body is the same sequence.
-pub unsafe fn fn_806055a0(this: usize, free: i32) -> usize {
+/// [`destroy_member_then_free_when_flagged_80600b70`] and the rest of the body is the same sequence.
+pub unsafe fn destroy_member_then_free_when_flagged_806055a0(this: usize, free: i32) -> usize {
     if this != 0 {
         // unknown: 0x8015F9F0 destroys the embedded object at `+0x18`.
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -772,7 +772,7 @@ pub unsafe fn character_change_select_contents_execute_state_hit_anime_end_wait(
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806064e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806064e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -825,6 +825,6 @@ pub unsafe fn fn_806064e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80606510(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80606510(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

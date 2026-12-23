@@ -3,7 +3,7 @@
 //! Four player slots take part; a player near the spin gets a hit flag and a per-player offset.
 //! Two placement variants (variant 0 and variant 1) pick the table, the rotate arm and the effect ids.
 //! States: Wait and Move (registered by register_wrturn_states, both using callback 0x80B289A0).
-//! Start at da_en_wrturn_execute_state_move (the per-frame spin and finish) and fn_80b28100 (child placement); the actor is built by da_en_wrturn_c_class_init_80b27290.
+//! Start at da_en_wrturn_execute_state_move (the per-frame spin and finish) and wrturn_place_child_objects_80b28100 (child placement); the actor is built by da_en_wrturn_c_class_init_80b27290.
 
 #![allow(unused_imports)]
 
@@ -112,7 +112,7 @@ const STR_DA_EN_WRTURN_C_STATE_ID_MOVE: u32 = 0x80B6_D9E4;
 ///
 /// # Confidence
 /// high - the four-iteration loop and both calls are literal.
-pub unsafe fn fn_80b28310(this: usize) {
+pub unsafe fn wrturn_end_masked_players_ami_roll_80b28310(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let mut i: usize = 0;
     loop {
@@ -281,7 +281,7 @@ pub unsafe fn da_en_wrturn_bg_update(this: usize, variation: i32) {
 /// # Confidence
 /// medium - the seventeen-iteration loop and the null test are literal; the
 /// callee's own body is untranslated, so its slot contract is inferred.
-pub unsafe fn fn_80b28080(this: usize, angle: i32) {
+pub unsafe fn wrturn_reposition_child_slots_until_empty_80b28080(this: usize, angle: i32) {
     let mut slot = this;
     let mut i: u32 = 0;
     while i < 0x11 {
@@ -318,7 +318,7 @@ pub unsafe fn fn_80b28080(this: usize, angle: i32) {
 /// # Confidence
 /// medium - the loop, the mask test and every offset are literal; the two
 /// `main.dol` setters are inferred from their argument shape.
-pub unsafe fn fn_80b281c0(this: usize) {
+pub unsafe fn wrturn_set_masked_players_ami_roll_pos_80b281c0(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let body = DBaseActor::at(this);
     let variant = wrturn.variant();
@@ -455,7 +455,7 @@ pub unsafe fn da_en_wrturn_initialize_state_move(this: usize) {
 /// # Side effects
 /// Advances the angle by `+/-512` from `0x80B32C7C`/`0x80B32C80`, accumulates
 /// `|delta|`, sets the per-player hit byte `+0x1035`, relays
-/// [`fn_80b281c0`]/[`fn_80b28080`], and on a full turn resets the angle, emits
+/// [`wrturn_set_masked_players_ami_roll_pos_80b281c0`]/[`wrturn_reposition_child_slots_until_empty_80b28080`], and on a full turn resets the angle, emits
 /// `0x2F3` and dispatches the `+0xD4` class slot with `0x80B79930`.
 ///
 /// # Safety
@@ -531,8 +531,8 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
         }
     }
 
-    platform::in_frame(rel(0x80B2_81C0u32), || fn_80b281c0(this));
-    platform::in_frame(rel(0x80B2_8080u32), || fn_80b28080(this, (wrturn.raw_angle() as u16) as i16 as i32));
+    platform::in_frame(rel(0x80B2_81C0u32), || wrturn_set_masked_players_ami_roll_pos_80b281c0(this));
+    platform::in_frame(rel(0x80B2_8080u32), || wrturn_reposition_child_slots_until_empty_80b28080(this, (wrturn.raw_angle() as u16) as i16 as i32));
 
     let finished = if variant == 1 {
         (call1(
@@ -619,7 +619,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
 /// # Confidence
 /// high - the `0x11` iteration count, both strides and every store are literal;
 /// the incoming `r4` is recovered from `mr r26,r4` in the prologue.
-pub unsafe fn fn_80b28100(this: usize, angle: i32) {
+pub unsafe fn wrturn_place_child_objects_80b28100(this: usize, angle: i32) {
     for slot in 0..0x11usize {
         let handle = platform::read_u32(this + slot * 4 + DaEnWrturn::OFFSET_CHILD_HANDLES);
         if handle == 0 {
@@ -645,7 +645,7 @@ pub unsafe fn fn_80b28100(this: usize, angle: i32) {
 
 /// Re-heads one child from the base angle and slot bias and re-places it from the parent: the
 /// rotate arm (variant 1) rotates the slot offset, the other arm uses a cosine/sine pair on the
-/// radii; both arms then set the child's scale to the speed from fn_80b27dc0.
+/// radii; both arms then set the child's scale to the speed from wrturn_scale_factor_from_angle_80b27dc0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27ed0` at `0x80B27ED0` (432 bytes)
@@ -673,7 +673,7 @@ pub unsafe fn fn_80b28100(this: usize, angle: i32) {
 /// `r4` angle (`sth r28` before `psq_l`), not the `+0x102` heading the
 /// specification assumed; the rotate arm does write y as well. Field roles other
 /// than the position are `// inferred:`.
-pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
+pub unsafe fn wrturn_reposition_child_slot_80b27ed0(this: usize, angle: i16, slot: u32) {
     let wrturn = DaEnWrturn::at(this);
     let body = DBaseActor::at(this);
     let handle = platform::read_u32(this + DaEnWrturn::OFFSET_CHILD_HANDLES + slot as usize * 4);
@@ -755,7 +755,7 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
 /// high - the clamp triple, both constant sets, the mode compare and the sign
 /// halfword are literal in the raw stream, and the `u32 -> f32` bias is the
 /// documented `0x4330000080000000` pair.
-pub unsafe fn fn_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
+pub unsafe fn wrturn_scale_factor_from_angle_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
     let wrturn = DaEnWrturn::at(this);
     let mut magnitude = call1(ABS, angle as u32) as i32;
     // observed: `extsh r4,r3` - the absolute value is kept as an `s16`.
@@ -1043,7 +1043,7 @@ pub unsafe fn da_en_wrturn_destruct(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// high - the two sign extensions, the `*4` stride, the three subtractions and
 /// the two byte stores are literal.
-pub unsafe fn fn_80b27980(this: usize, player: u8) {
+pub unsafe fn wrturn_set_player_ami_roll_and_record_offset_80b27980(this: usize, player: u8) {
     let body = DBaseActor::at(this);
     let index = player as i8;
     let object = call1(DA_PY_MNG_GET_PLAYER, index as i32 as u32) as usize;

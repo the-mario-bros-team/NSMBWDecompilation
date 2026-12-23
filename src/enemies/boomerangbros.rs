@@ -11,9 +11,9 @@ use crate::game::layouts::{BoomerangbrosChild, DActor, DBaseActor, DaEnBoomerang
 
 /// Class vtable installed at +0x60 last by the allocating constructor (da_en_boomerangbros_c_class_init).
 const CLASS_VT: usize = 0x80B3_B604;
-/// Float 4.0 subtracted from the Y origin before placing the child (fn_80a2b4c0) or raising effect 0x6C (fn_80a2b780).
+/// Float 4.0 subtracted from the Y origin before placing the child (boomerangbros_place_child_at_origin_80a2b4c0) or raising effect 0x6C (boomerangbros_spawn_actor_0x6c_below_origin_80a2b780).
 const DROP_Y: usize = 0x80B2_BB20;
-/// Double 2^52 + 2^31, the integer-to-float magic constant used by fn_80a2b490.
+/// Double 2^52 + 2^31, the integer-to-float magic constant used by boomerangbros_return_constant_27_80a2b490.
 const INT_BIAS_F64: usize = 0x80B2_BB18;
 /// Module data at `0x8032_9958`.
 const VTABLE_80329958: u32 = 0x8032_9958;
@@ -90,11 +90,11 @@ pub unsafe fn da_en_boomerangbros_c_class_init() -> usize {
 
 /// Places the carried child at the actor's `+0x5EC` origin, four units lower.
 ///
-/// The child is obtained from [`fn_80a2b630`]; when it exists the three floats
+/// The child is obtained from [`boomerangbros_get_carried_child_80a2b630`]; when it exists the three floats
 /// at `+0x5EC` are copied with `0x8016F130`, the Y component is reduced by
 /// `0x80B2BB20` (`4.0`) and written to the child's `+0xAC..+0xB4`. The
 /// child's halfword angles `+0x102`/`+0x104` are preserved and its `+0x100`
-/// angle receives [`fn_80a2b570`]'s heading.
+/// angle receives [`boomerangbros_solve_heading_between_points_80a2b570`]'s heading.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2b4c0` at `0x80A2B4C0` (168 bytes)
@@ -103,7 +103,7 @@ pub unsafe fn da_en_boomerangbros_c_class_init() -> usize {
 ///
 /// # Arguments
 /// - `this`: actor with the origin `+0x5EC` and the child query of
-///   [`fn_80a2b630`].
+///   [`boomerangbros_get_carried_child_80a2b630`].
 ///
 /// # Side effects
 /// Writes the child's position and its `+0x100` angle.
@@ -113,10 +113,10 @@ pub unsafe fn da_en_boomerangbros_c_class_init() -> usize {
 ///
 /// # Confidence
 /// medium - every store is literal; the child's `+0x100` slot is inferred to be
-/// its yaw from the `+0x4000` quarter-turn bias in [`fn_80a2b570`].
-pub unsafe fn fn_80a2b4c0(this: usize) {
+/// its yaw from the `+0x4000` quarter-turn bias in [`boomerangbros_solve_heading_between_points_80a2b570`].
+pub unsafe fn boomerangbros_place_child_at_origin_80a2b4c0(this: usize) {
     let bros = DaEnBoomerangbros::at(this);
-    let child = platform::in_frame(crate::platform::rel(0x80A2_B630u32), || fn_80a2b630(this));
+    let child = platform::in_frame(crate::platform::rel(0x80A2_B630u32), || boomerangbros_get_carried_child_80a2b630(this));
     let child_body = DBaseActor::at(child as usize);
     if child != 0 {
         let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -127,7 +127,7 @@ pub unsafe fn fn_80a2b4c0(this: usize) {
         );
         let roll = child_body.angle().z() as u16;
         let pitch = child_body.angle().y() as u16;
-        let yaw = platform::in_frame(crate::platform::rel(0x80A2_B570u32), || fn_80a2b570(this));
+        let yaw = platform::in_frame(crate::platform::rel(0x80A2_B570u32), || boomerangbros_solve_heading_between_points_80a2b570(this));
         origin[1] -= read_f32(crate::platform::rel(DROP_Y));
         child_body.pos().set_x(origin[0]);
         child_body.pos().set_y(origin[1]);
@@ -162,7 +162,7 @@ pub unsafe fn fn_80a2b4c0(this: usize) {
 /// # Confidence
 /// high - both vector copies, the argument order and the `0x4000` bias are
 /// literal.
-pub unsafe fn fn_80a2b570(this: usize) -> i32 {
+pub unsafe fn boomerangbros_solve_heading_between_points_80a2b570(this: usize) -> i32 {
     let bros = DaEnBoomerangbros::at(this);
     let mut from = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut to = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -203,7 +203,7 @@ pub unsafe fn fn_80a2b570(this: usize) -> i32 {
 ///
 /// # Confidence
 /// medium - the three guards are literal; the lookup's argument is inferred.
-pub unsafe fn fn_80a2b630(this: usize) -> usize {
+pub unsafe fn boomerangbros_get_carried_child_80a2b630(this: usize) -> usize {
     let bros = DaEnBoomerangbros::at(this);
     let owner = bros.carried_owner();
     if owner == 0 {
@@ -239,7 +239,7 @@ pub unsafe fn fn_80a2b630(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the slot, the descriptor and both shifts are literal.
-pub unsafe fn fn_80a2b6d0(this: usize) {
+pub unsafe fn boomerangbros_set_state_and_halve_counters_80a2b6d0(this: usize) {
     let bros = DaEnBoomerangbros::at(this);
     call2(
         vmethod(this, VPTR, 0xD4),
@@ -278,7 +278,7 @@ pub unsafe fn fn_80a2b6d0(this: usize) {
 /// high - the twelve words are decoded from the ELF and match [`fn_80a6f8c0`]
 /// word for word apart from the literal (`0x1B` instead of `0x1E`) and the bias
 /// address.
-pub unsafe fn fn_80a2b490() -> f32 {
+pub unsafe fn boomerangbros_return_constant_27_80a2b490() -> f32 {
     // observed: `li r3,0x1B` + the 0x4330/0x8000 split = 2^52 + 2^31 + 27.
     let biased = f64::from_bits(0x4330_0000_8000_001B);
     // observed: 0x80B2BB18 = 0x4330000080000000 = 2^52 + 2^31.
@@ -310,7 +310,7 @@ pub unsafe fn fn_80a2b490() -> f32 {
 ///
 /// # Confidence
 /// high - the id, the composed argument and the `4.0` drop are literal.
-pub unsafe fn fn_80a2b780(this: usize) {
+pub unsafe fn boomerangbros_spawn_actor_0x6c_below_origin_80a2b780(this: usize) {
     let act = DActor::at(this);
     let bros = DaEnBoomerangbros::at(this);
     let mut origin = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);

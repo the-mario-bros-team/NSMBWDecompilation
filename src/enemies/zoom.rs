@@ -9,7 +9,7 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DaEnZoom, ZoomModeMgr, ZoomScene};
 
-/// Float 16.0; the x band width is this value times the actor band_scale (fn_80b2a360).
+/// Float 16.0; the x band width is this value times the actor band_scale (zoom_mark_player_in_band_80b2a360).
 const BAND_UNIT: usize = 0x80B3_2DB0;
 
 
@@ -48,7 +48,7 @@ const BAND_UNIT: usize = 0x80B3_2DB0;
 /// `clz(mode-1)`, so the body is skipped exactly for mode `1`), but the roles of
 /// `+0x909CB` (scene occupancy) and `+0x120C..+0x120E` (mode triple) live in
 /// `main.dol` and are `// inferred:` from their constants.
-pub unsafe fn fn_80b2a360(this: usize) -> u32 {
+pub unsafe fn zoom_mark_player_in_band_80b2a360(this: usize) -> u32 {
     let zoom = DaEnZoom::at(this);
     let low = zoom.unk_ac();
     let high = low + read_f32(crate::platform::rel(BAND_UNIT)) * zoom.band_scale();

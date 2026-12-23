@@ -22,7 +22,7 @@ use super::engine::*;
 /// Data table at `0x807C_FA38`, indexed by `da_wm_boss_base_create_model`.
 const TBL_807CFA38: usize = 0x807C_FA38;
 
-/// Data table at `0x807C_FAA0`, indexed by `check_director_id_in_table_80789d90`.
+/// Data table at `0x807C_FAA0`, indexed by `check_current_cut_in_table_80789d90`.
 const TBL_807CFAA0: usize = 0x807C_FAA0;
 
 /// `"?fff?"`
@@ -227,7 +227,7 @@ pub unsafe fn da_wm_boss_base_dtor(object: usize, free: i32) -> usize {
 //
 // The strings `ride_wait_broom`/`broom` identify this actor. `+0x334` is its
 // mode word, `+0x41C` the "active" byte, `+0x420` the ride model and `+0x438`
-// the slot array read by [`stop_broom_slot_80789e60`]. The `0x38`-stride part adapters at
+// the slot array read by [`check_boss_animation_stopped_80789e60`]. The `0x38`-stride part adapters at
 // `+0x1E4` and the `+0x3EC`/`+0x3F8` indices are shared by the placement
 // bodies. Constant tables live at `0x807CFA50..0x807CFB64`.
 // ---------------------------------------------------------------------------
@@ -253,7 +253,7 @@ pub unsafe fn da_wm_boss_base_dtor(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_807883e0(actor: usize) {
+pub unsafe fn set_field_334_807883e0(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     boss_base.set_unk_334((0) as i32);
     boss_base.set_unk_41c(1);
@@ -280,7 +280,7 @@ pub unsafe fn fn_807883e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single store is literal.
-pub unsafe fn fn_807884d0(actor: usize) {
+pub unsafe fn set_field_334_807884d0(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     boss_base.set_unk_334((1) as i32);
 }
@@ -307,7 +307,7 @@ pub unsafe fn fn_807884d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot and the three stores are literal.
-pub unsafe fn reset_broom_mode_80788530(actor: usize) {
+pub unsafe fn set_boss_mode_two_80788530(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     boss_base.set_unk_334((2) as i32);
     abi_call1!(ptr_at(ptr_at(actor + DaWmBossBase::OFFSET_VPTR) + 0xA0), actor as u32);
@@ -330,7 +330,7 @@ pub unsafe fn reset_broom_mode_80788530(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls vtable slot `+0xA4`; when it returns non-zero calls [`fn_807884d0`]
+/// Calls vtable slot `+0xA4`; when it returns non-zero calls [`set_field_334_807884d0`]
 /// and sets `+0x41C`.
 ///
 /// # Safety
@@ -338,10 +338,10 @@ pub unsafe fn reset_broom_mode_80788530(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, call and two stores are literal.
-pub unsafe fn promote_broom_when_grounded_80788580(actor: usize) {
+pub unsafe fn set_boss_mode_one_when_ready_80788580(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     if abi_call1!(ptr_at(ptr_at(actor + DaWmBossBase::OFFSET_VPTR) + 0xA4), actor as u32) != 0 {
-        fn_807884d0(actor);
+        set_field_334_807884d0(actor);
         boss_base.set_unk_41c(1);
     }
 }
@@ -361,7 +361,7 @@ pub unsafe fn promote_broom_when_grounded_80788580(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When `+0x124` is clear it calls [`fn_807884d0`]; otherwise it passes the
+/// When `+0x124` is clear it calls [`set_field_334_807884d0`]; otherwise it passes the
 /// ride model's `+0x1C` value and the current position to `0x80788B50` with
 /// the truncated count `(int)model[+0x18]`, then calls `0x80788CB0`.
 ///
@@ -371,11 +371,11 @@ pub unsafe fn promote_broom_when_grounded_80788580(actor: usize) {
 /// # Confidence
 /// medium - the guard, offsets and argument order are literal; the two callees
 /// are identified only by address.
-pub unsafe fn place_broom_on_ride_model_807885d0(actor: usize) {
+pub unsafe fn start_boss_jump_in_place_807885d0(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     let body = DBaseActor::at(actor);
     if !body.draw_enabled() {
-        fn_807884d0(actor);
+        set_field_334_807884d0(actor);
         return;
     }
     let model = boss_base.unk_420() as usize;
@@ -421,7 +421,7 @@ pub unsafe fn place_broom_on_ride_model_807885d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask and the shift are literal.
-pub unsafe fn fn_80789a60() -> u32 {
+pub unsafe fn get_field_5f4_0_80789a60() -> u32 {
     let manager = platform::read_u32(0x8042_A284) as usize;
     let wm_camera = DWCamera::at(manager);
     (wm_camera.unk_5f4() as u32).leading_zeros() >> 5
@@ -492,7 +492,7 @@ pub unsafe fn read_placement_word_80789b10(index: i32) -> u32 {
 /// # Confidence
 /// medium - the export drops the first argument of `0x80168FE0`; the value is
 /// recovered from the otherwise unused `DAT_807CFA08` load.
-pub unsafe fn switch_broom_part_80789b80(duration: f32, actor: usize, slot: i32) {
+pub unsafe fn switch_boss_animation_80789b80(duration: f32, actor: usize, slot: i32) {
     let boss_base = DaWmBossBase::at(actor);
     let name = platform::read_u32(
         boss_base.unk_438() as usize + (slot as usize) * 4,
@@ -546,7 +546,7 @@ pub unsafe fn switch_broom_part_80789b80(duration: f32, actor: usize, slot: i32)
 /// # Confidence
 /// medium - the loops and stores are literal; the callback is an indirect call
 /// whose receiver is not printed by the export.
-pub unsafe fn advance_broom_animation_parts_80789c60(actor: usize) {
+pub unsafe fn advance_boss_animation_blend_80789c60(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     for i in 0..2 {
         abi_call2!(0x8016_5780, actor + 0x39C, i);
@@ -608,7 +608,7 @@ pub unsafe fn advance_broom_animation_parts_80789c60(actor: usize) {
 ///
 /// # Confidence
 /// high - the fallback, stride and call are literal.
-pub unsafe fn stop_broom_slot_80789e60(actor: usize, slot: i32) {
+pub unsafe fn check_boss_animation_stopped_80789e60(actor: usize, slot: i32) {
     let boss_base = DaWmBossBase::at(actor);
     let name = platform::read_u32(
         boss_base.unk_438() as usize + (slot as usize) * 4,
@@ -645,7 +645,7 @@ pub unsafe fn stop_broom_slot_80789e60(actor: usize, slot: i32) {
 /// # Confidence
 /// medium - the folded integer-to-float sequence is reproduced bit for bit;
 /// the two clamp bounds are pool values.
-pub unsafe fn compute_broom_lean_angle_8078a170(actor: usize) {
+pub unsafe fn compute_angle_to_player_8078a170(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     let body = DBaseActor::at(actor);
     let target = platform::read_u32(0x8042_A1A0) as usize;
@@ -705,7 +705,7 @@ pub unsafe fn compute_broom_lean_angle_8078a170(actor: usize) {
 /// # Confidence
 /// medium - all six command arms, the four vtable slots and the five effect ids
 /// are literal; `0x80788AE0`/`0x80788B50`/`0x80788CB0` stay address-only.
-pub unsafe fn handle_screen_command_807886e0(this: usize, command: i32, run_first: i32) {
+pub unsafe fn handle_boss_cut_command_807886e0(this: usize, command: i32, run_first: i32) {
     let boss_base = DaWmBossBase::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
@@ -896,7 +896,7 @@ pub unsafe fn handle_screen_command_807886e0(this: usize, command: i32, run_firs
 /// high - both distance thresholds (100.0, 10.0), the `0.9`/`0.1` blend, the
 /// four state words and every call argument are literal; the `0x2 - v` slot
 /// idiom at `0x80788EE4` is `v == 2 ? 0 : 1`.
-pub unsafe fn run_broom_state_machine_80788cb0(this: usize) -> u32 {
+pub unsafe fn run_boss_jump_states_80788cb0(this: usize) -> u32 {
     let boss_base = DaWmBossBase::at(this);
     let body = DBaseActor::at(this);
     let mut reset = false;
@@ -1158,8 +1158,8 @@ pub unsafe fn finish_koopa_spawn_80787bd0(this: usize) -> u32 {
 /// resource manager, binds the model holder `+0x1A4`, walks the five named part
 /// slots at `+0x1E4` (names from the `+0x438` array), repeats name `0` in the
 /// sixth slot at `+0x2FC`, sets each part byte from the `0x807CFA38` table,
-/// re-arms each part at rate `1.0`, then runs [`switch_broom_part_80789b80`] twice,
-/// [`advance_broom_animation_parts_80789c60`], the `+0x39C` animation wrapper and the state hand-off.
+/// re-arms each part at rate `1.0`, then runs [`switch_boss_animation_80789b80`] twice,
+/// [`advance_boss_animation_blend_80789c60`], the `+0x39C` animation wrapper and the state hand-off.
 ///
 /// # Original
 /// - Ghidra: `FUN_80788090` at `0x80788090` (568 bytes)
@@ -1292,9 +1292,9 @@ pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
         0
     );
 
-    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_broom_part_80789b80(1.0, actor, 3));
-    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_broom_part_80789b80(1.0, actor, 0));
-    crate::platform::in_frame(crate::platform::rel(0x8078_9C60u32), || advance_broom_animation_parts_80789c60(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_boss_animation_80789b80(1.0, actor, 3));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_boss_animation_80789b80(1.0, actor, 0));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9C60u32), || advance_boss_animation_blend_80789c60(actor));
     abi_call2!(MDL_SET_CALLBACK, boss_base.model_addr(), actor + 0x404);
     // observed: the class vtable is at `+0x60`, but `this` is `actor`.
     let class_vtable = platform::read_u32(actor + DaWmBossBase::OFFSET_VPTR) as usize;
@@ -1329,7 +1329,7 @@ pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
 ///
 /// # Confidence
 /// high - `r4 = 0x807CFAF0`, `r5 = 3` and the tail `b` are literal.
-pub unsafe fn fn_8078a270(this: usize) -> u32 {
+pub unsafe fn forward_to_hash_0bba0d02_e2db304b_8078a270(this: usize) -> u32 {
     abi_call3!(0x800F_6D60, this, crate::platform::rel(0x807C_FAF0u32), 3)
 }
 
@@ -1406,7 +1406,7 @@ pub unsafe fn load_model_resources_807882e0(this: usize) -> u32 {
 /// pair is `fcmpu` + `bne` on `*position == +0xAC` and `position[2] == +0xB4`;
 /// `0x80789B80` is a `(f32, object in r3, slot in r4)` call, confirmed against
 /// its own raw words (`rlwinm r0,r4,2,0,29`, `lwz r5,0x438(r3)`).
-pub unsafe fn play_effect_at_position_80788b50(
+pub unsafe fn start_boss_jump_to_position_80788b50(
     first: f32,
     speed_a: f32,
     speed_b: f32,
@@ -1469,11 +1469,11 @@ pub unsafe fn play_effect_at_position_80788b50(
 /// Appears the `Wm_ro_pipeappear` object and drives it to the finished state.
 ///
 /// The `+0x35C` word is a seven-arm state machine. State `0` starts part `2`
-/// with the `5.0` rate; state `1` waits for [`stop_broom_slot_80789e60`] to release that
+/// with the `5.0` rate; state `1` waits for [`check_boss_animation_stopped_80789e60`] to release that
 /// part; state `2` transforms the anchor at `+0x340` through the scene matrix,
 /// spawns the `Wm_ro_pipeappear` effect with the truncated `+0x10` count of the
 /// model at `+0x420`, and hands the same point to `0x80789990` in mode `0`;
-/// state `3` waits for the ride update `0x80788CB0` and [`fn_80789a60`]; state
+/// state `3` waits for the ride update `0x80788CB0` and [`get_field_5f4_0_80789a60`]; state
 /// `0xE` caches the lowered position `+0xAC/+0xB0-150.0/+0xB4` into
 /// `+0x374/+0x378/+0x37C`; state `0xF` advances that cached point with
 /// `0x80160D10` and, when it arrives, clears `+0x124` and re-publishes through
@@ -1508,14 +1508,14 @@ pub unsafe fn play_effect_at_position_80788b50(
 /// `0x807CFA50`=1.0, `0x807CFA74`=150.0. Ghidra's `local_20`/`(longlong)iVar3`
 /// is the `fctiwz` scratch double whose low word is reloaded as `r5`; it is not
 /// a live local. `0x80100200` is the same `(dst, scene, node)` transform helper
-/// already used by [`start_climb_out_state_8077cfe0`] and [`run_course_entry_handover_8079f5f0`].
+/// already used by [`start_sub_player_exit_to_anchor_8077cfe0`] and [`run_course_entry_handover_8079f5f0`].
 pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
     let boss_base = DaWmBossBase::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
     match boss_base.unk_35c() {
         0 => {
-            crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_broom_part_80789b80(platform::read_f32(crate::platform::rel(0x807C_FA5C)), this, 2)); // observed: 5.0
+            crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_boss_animation_80789b80(platform::read_f32(crate::platform::rel(0x807C_FA5C)), this, 2)); // observed: 5.0
             boss_base.set_unk_35c((1) as i32);
         }
         1 => {
@@ -1551,11 +1551,11 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
                 (boss_member.unk_10() as i32) as u32,
                 0,
             );
-            publish_ride_anchor_point_80789990(this, 0, feedback.as_mut_ptr() as usize, 0);
+            set_camera_focus_point_80789990(this, 0, feedback.as_mut_ptr() as usize, 0);
             boss_base.set_unk_35c((3) as i32);
         }
         3 => {
-            if abi_call1!(crate::platform::rel(0x8078_8CB0), this) != 0 && fn_80789a60() != 0 {
+            if abi_call1!(crate::platform::rel(0x8078_8CB0), this) != 0 && get_field_5f4_0_80789a60() != 0 {
                 boss_base.set_unk_35c((0x0E) as i32);
             }
         }
@@ -1581,12 +1581,12 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
                 // of `0x80789990` never reads the vector, so a zero buffer is
                 // equivalent and avoids claiming a stale value.
                 let mut scratch = crate::platform::GuestLocal::new( [0f32; 3]);
-                publish_ride_anchor_point_80789990(this, 1, scratch.as_mut_ptr() as usize, 0);
+                set_camera_focus_point_80789990(this, 1, scratch.as_mut_ptr() as usize, 0);
                 boss_base.set_unk_35c((0x0B) as i32);
             }
         }
         0x0B => {
-            if fn_80789a60() != 0 {
+            if get_field_5f4_0_80789a60() != 0 {
                 demo.set_unk_139(1);
             }
         }
@@ -1616,10 +1616,10 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
 /// The actor list must be initialised; a null lookup would fault at `+0x1A8`.
 ///
 /// # Confidence
-/// medium - identical to [`play_door_open_animation_80785580`]'s four-call binding sequence; the pane
+/// medium - identical to [`spawn_actor_at_koopa_node_80785580`]'s four-call binding sequence; the pane
 /// name is the same string, but the lookup kind and `target` meaning are only
 /// identified by argument shape.
-pub unsafe fn rebind_koopa_pane_80788ae0(target: u32) {
+pub unsafe fn write_koopa_node_position_80788ae0(target: u32) {
     // unknown: 0x80162D50 is the actor-list lookup (`kind`, `previous`); 0x280
     // is the requested kind and 0 the list head.
     let object = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x280, 0);
@@ -1702,8 +1702,8 @@ pub unsafe fn dispatch_kind_handler_80789a80(kind: u32, first: u32, second: u32)
 /// high - the three dispatch arms, the two vector copies and the differing
 /// `+0x71C` writes were re-read from the raw words. Exact signature used by the
 /// existing caller [`drive_pipe_appear_sequence_80789790`] at `0x8078_9990`:
-/// `publish_ride_anchor_point_80789990(this: usize, mode: i32, point: usize, extra: u32)`.
-pub unsafe fn publish_ride_anchor_point_80789990(this: usize, mode: i32, point: usize, extra: u32) {
+/// `set_camera_focus_point_80789990(this: usize, mode: i32, point: usize, extra: u32)`.
+pub unsafe fn set_camera_focus_point_80789990(this: usize, mode: i32, point: usize, extra: u32) {
     let boss_base = DaWmBossBase::at(this);
     if mode != 0 && mode != 1 && mode != 2 {
         return;
@@ -1762,7 +1762,7 @@ pub unsafe fn publish_ride_anchor_point_80789990(this: usize, mode: i32, point: 
 /// high - the loop counter is 2 with four comparisons per pass (eight entries),
 /// and the raw `or`/`neg`/`rlwinm` sequence at `0x80789DDC..E40` is the
 /// boolean-OR idiom, not a bit mask. Table words read from the REL image.
-pub unsafe fn check_director_id_in_table_80789d90() -> u32 {
+pub unsafe fn check_current_cut_in_table_80789d90() -> u32 {
     let id = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, platform::read_u32(0x8042_A1AC));
     let mut matched = 0u32;
     for index in 0..8usize {

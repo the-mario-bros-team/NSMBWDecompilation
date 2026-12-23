@@ -451,7 +451,7 @@ pub unsafe fn da_en_black_pakkun_destruct(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal and byte-identical to
-/// [`fn_80a1a9f0`].
+/// [`release_descriptor_block_80a1a9f0`].
 pub unsafe fn s_f_state_virtual_id_da_en_black_pakkun_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);

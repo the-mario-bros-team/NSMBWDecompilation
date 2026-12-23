@@ -98,7 +98,7 @@ pub unsafe fn otehon_clear_construct(screen: usize) -> usize {
 /// # Confidence
 /// high - one condition and one call; Ghidra drops the pointer argument at the
 /// call, but its role is the same release helper used by the other destructors.
-pub unsafe fn fn_806357a0(state: usize, free: i32) -> usize {
+pub unsafe fn free_number_of_people_state_when_flagged_806357a0(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         // observed: Ghidra prints `func_0x802b9280()` with no argument.
         abi_call1!(0x802B_9280, state);
@@ -129,7 +129,7 @@ pub unsafe fn fn_806357a0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - two visible conditions and two calls.
-pub unsafe fn fn_806357e0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_806357e0(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -141,7 +141,7 @@ pub unsafe fn fn_806357e0(state: usize, free: i32) -> usize {
     state
 }
 
-/// Byte-identical twin of [`fn_806357e0`].
+/// Byte-identical twin of [`destroy_member_then_free_when_flagged_806357e0`].
 ///
 /// The REL keeps both entries even though their bodies match; the second one is
 /// registered as a separate state callback. The Rust deliberately keeps both
@@ -160,14 +160,14 @@ pub unsafe fn fn_806357e0(state: usize, free: i32) -> usize {
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_806357e0`].
+/// Same as [`destroy_member_then_free_when_flagged_806357e0`].
 ///
 /// # Safety
-/// Same as [`fn_806357e0`].
+/// Same as [`destroy_member_then_free_when_flagged_806357e0`].
 ///
 /// # Confidence
 /// high - the export body is identical to `0x806357E0`.
-pub unsafe fn fn_80635840(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80635840(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -541,7 +541,7 @@ pub unsafe fn destroy_otehon_clear_state_806367e0(state: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806360d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806360d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -594,6 +594,6 @@ pub unsafe fn fn_806360d0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80636100(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80636100(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

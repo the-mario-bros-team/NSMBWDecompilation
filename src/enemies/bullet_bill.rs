@@ -62,12 +62,12 @@ const PTR_80429D5C: usize = 0x8042_9D5C;
 /// `daEnKiller_c` `MagMove` middle handler: carry, roll and model commit.
 ///
 /// The state restarts the `+0x868` splash animator on the last frame of the
-/// `+0xA0A` countdown, then runs the shared sub-object step [`fn_80aa92b0`]. The position pair advances
+/// `+0xA0A` countdown, then runs the shared sub-object step [`bullet_bill_set_speed_x_from_target_scaled_in_water_80aa92b0`]. The position pair advances
 /// by `+0xE8`/`+0xEC`; when `+0x9E0` (resp. `+0x9E4`) is `1` the matching
 /// accumulated coordinate `+0x988` (resp. `+0x98C`) is used as an offset from
 /// the reference point at `0x80429E00` instead, which is the "carried by the
-/// player" mode. The shared roll step [`fn_80aa8d30`], the tail, the model
-/// body [`fn_80aa8470`], the animator's `+0x0C` slot and the `+0x8C4` render
+/// player" mode. The shared roll step [`bullet_bill_step_scale_z_pos_z_and_roll_80aa8d30`], the tail, the model
+/// body [`bullet_bill_dispatch_contact_nodes_80aa8470`], the animator's `+0x0C` slot and the `+0x8C4` render
 /// block follow.
 ///
 /// The record table at `0x80B53D18` installs this address at record `+0x20`
@@ -99,7 +99,7 @@ pub unsafe fn da_en_killer_execute_state_mag_move(this: usize) {
         call1(W107_FN_800DAE80, killer.splash_addr());
     }
 
-    fn_80aa92b0(this);
+    bullet_bill_set_speed_x_from_target_scaled_in_water_80aa92b0(this);
 
     let reference = platform::read_u32(W107_SCENE_REFERENCE) as usize;
     let scene = KillerReference::at(reference as usize);
@@ -118,8 +118,8 @@ pub unsafe fn da_en_killer_execute_state_mag_move(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || fn_80aa8d30(this));
-    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || bullet_bill_step_scale_z_pos_z_and_roll_80aa8d30(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this));
     noop_80aa9720(this);
     call1(crate::platform::rel(W107_FN_80AA8470), this as u32);
     invoke_slot(killer.splash_addr() as usize, 0x0C);
@@ -129,7 +129,7 @@ pub unsafe fn da_en_killer_execute_state_mag_move(this: usize) {
 /// `daEnKiller_c` `Move` middle handler: spin, impact spark and roll.
 ///
 /// The state commits the pending track on the `+0x148` holder on the last
-/// frame of the `+0xA0A` countdown, then runs [`fn_80aa92b0`]. While `+0x9CC` is set, the x speed
+/// frame of the `+0xA0A` countdown, then runs [`bullet_bill_set_speed_x_from_target_scaled_in_water_80aa92b0`]. While `+0x9CC` is set, the x speed
 /// `+0xE8` is halved and - when `+0x9D0` is clear and arming spin mode `1`
 /// moves `+0x9D8` to `2` - the `Wm_ob_cmnspark` effect is raised at
 /// `(+0x9AC, +0x9B0, +0xB4)` together with sound `0x1BF`, and `+0x9D8` drops
@@ -165,12 +165,12 @@ pub unsafe fn da_en_killer_execute_state_move(this: usize) {
         call1(D_CC_ENTRY, act.cc().addr);
     }
 
-    fn_80aa92b0(this);
+    bullet_bill_set_speed_x_from_target_scaled_in_water_80aa92b0(this);
 
     if crate::game::layouts::DaEnKiller::at(this as usize).spin_request() != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).speed().x() * read_f32(crate::platform::rel(W107_F32_HALF)));
         if crate::game::layouts::DaEnKiller::at(this as usize).spin_previous() == 0 {
-            fn_80aa8c30(this, 1);
+            bullet_bill_arm_spin_mode_80aa8c30(this, 1);
             if crate::game::layouts::DaEnKiller::at(this as usize).unk_9d8() == 2 {
                 crate::game::layouts::DaEnKiller::at(this as usize).set_unk_9d8(1);
                 let mut point = crate::platform::GuestLocal::new( [
@@ -216,8 +216,8 @@ pub unsafe fn da_en_killer_execute_state_move(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_8C60u32), || fn_80aa8c60(this));
-    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_8C60u32), || bullet_bill_step_spin_and_pos_z_countdown_80aa8c60(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this));
     noop_80aa9720(this);
 }
 
@@ -226,7 +226,7 @@ pub unsafe fn da_en_killer_execute_state_move(this: usize) {
 /// The `+0xA02` countdown ticks first. A non-zero `+0x9CC` arms spin mode `1`
 /// (when `+0x9D0` is clear) and reports `1` to the movement step. When the
 /// countdown has run out, `0x80AA93F0` runs the lane movement and a non-zero
-/// result arms spin mode `2`, followed by [`fn_80aa92e0`]; otherwise the last
+/// result arms spin mode `2`, followed by [`bullet_bill_advance_pending_turn_80aa92e0`]; otherwise the last
 /// countdown frame lowers `+0xB4` to `1564.0 - 16.0 * +0x9F0` and the actor
 /// runs at the per-side speed from `0x80B2F5C8` in `+0xE8`/`+0xF4`.
 ///
@@ -262,15 +262,15 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
     if crate::game::layouts::DaEnKiller::at(this as usize).spin_request() != 0 {
         armed = 1;
         if crate::game::layouts::DaEnKiller::at(this as usize).spin_previous() == 0 {
-            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || fn_80aa8c30(this, 1));
+            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || bullet_bill_arm_spin_mode_80aa8c30(this, 1));
         }
     }
 
     if (crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16) == 0 {
         if call2(crate::platform::rel(W107_FN_80AA93F0), this as u32, armed) != 0 {
-            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || fn_80aa8c30(this, 2));
+            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || bullet_bill_arm_spin_mode_80aa8c30(this, 2));
         }
-        platform::in_frame(crate::platform::rel(0x80AA_92E0u32), || fn_80aa92e0(this));
+        platform::in_frame(crate::platform::rel(0x80AA_92E0u32), || bullet_bill_advance_pending_turn_80aa92e0(this));
     } else {
         if (crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16) == 1 {
             let level = w90_u32_to_f32(crate::game::layouts::DaEnKiller::at(this as usize).loop_count());
@@ -282,8 +282,8 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || fn_80aa8b00(this));
-    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || bullet_bill_step_spin_mode_80aa8b00(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this));
     platform::in_frame(crate::platform::rel(0x80AA_9720u32), || noop_80aa9720(this));
     invoke_slot(killer.killer_anim_addr() as usize, 0x14);
     invoke_slot(killer.model_record_addr() as usize, 0x1C);
@@ -316,7 +316,7 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
 /// `+0x11C`; services four holders.
 ///
 /// # Safety
-/// The target pair must have been seeded by [`fn_80aa9630`]; the holders and
+/// The target pair must have been seeded by [`bullet_bill_pick_side_and_seed_search_lane_80aa9630`]; the holders and
 /// `0x80AA8470` must be valid.
 ///
 /// # Confidence
@@ -365,8 +365,8 @@ pub unsafe fn da_en_killer_execute_state_search_mag_move(this: usize) {
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || fn_80aa8d30(this));
-    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || bullet_bill_step_scale_z_pos_z_and_roll_80aa8d30(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this));
     noop_80aa9720(this);
     call1(crate::platform::rel(W107_FN_80AA8470), this as u32);
     invoke_slot(killer.splash_addr() as usize, 0x0C);
@@ -578,7 +578,7 @@ pub unsafe fn register_killer_states() {
 ///
 /// # Confidence
 /// high - every allocation, store and call is literal; the class label comes
-/// from the model binder [`fn_80aa86c0`].
+/// from the model binder [`bullet_bill_killer_bind_model_and_search_clip_80aa86c0`].
 pub unsafe fn da_en_killer_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0xA20) as usize;
     let killer = DaEnKiller::at(this as usize);
@@ -649,7 +649,7 @@ pub unsafe fn da_en_killer_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the two comparisons and the `u16` load are literal.
-pub unsafe fn fn_80aaa330(slot: u32) -> u32 {
+pub unsafe fn bullet_bill_is_index_nonzero_within_global_count_148_80aaa330(slot: u32) -> u32 {
     // `0x80429F10` holds a pointer to the counter block.
     if slot != 0 && slot <= platform::read_u16(platform::read_u32(W107_PLAYER_COUNTERS) as usize + 0x148) as u32 {
         return 1;
@@ -659,7 +659,7 @@ pub unsafe fn fn_80aaa330(slot: u32) -> u32 {
 
 /// Spawns object `0x7F` when the requested slot is free.
 ///
-/// The output flag is cleared first; when [`fn_80aaa330`] accepts `slot` the
+/// The output flag is cleared first; when [`bullet_bill_is_index_nonzero_within_global_count_148_80aaa330`] accepts `slot` the
 /// flag becomes `1` and `0x80064610` is asked for a `0x7F` object with the
 /// actor and owner words. Otherwise the call is skipped and `0` is returned.
 ///
@@ -686,9 +686,9 @@ pub unsafe fn fn_80aaa330(slot: u32) -> u32 {
 /// # Confidence
 /// medium - the guard, the flag store and the five call arguments are literal;
 /// the identity of object kind `0x7F` is not established.
-pub unsafe fn fn_80aaa360(owner: u32, actor: u32, flag: usize, slot: u32) -> u32 {
+pub unsafe fn bullet_bill_construct_actor_7f_if_index_out_of_range_80aaa360(owner: u32, actor: u32, flag: usize, slot: u32) -> u32 {
     platform::write_u8(flag, 0);
-    if fn_80aaa330(slot) == 0 {
+    if bullet_bill_is_index_nonzero_within_global_count_148_80aaa330(slot) == 0 {
         platform::write_u8(flag, 1);
         return call5(D_ACTOR_CONSTRUCT, 0x7F, actor, owner, 0, 0);
     }
@@ -697,7 +697,7 @@ pub unsafe fn fn_80aaa360(owner: u32, actor: u32, flag: usize, slot: u32) -> u32
 
 /// Spawns object `0x80` when the requested slot is free.
 ///
-/// Byte-identical to [`fn_80aaa360`] except for the object kind: `0x80`
+/// Byte-identical to [`bullet_bill_construct_actor_7f_if_index_out_of_range_80aaa360`] except for the object kind: `0x80`
 /// instead of `0x7F`.
 ///
 /// # Original
@@ -721,10 +721,10 @@ pub unsafe fn fn_80aaa360(owner: u32, actor: u32, flag: usize, slot: u32) -> u32
 /// `flag` must be writable and the object factory must be callable.
 ///
 /// # Confidence
-/// medium - only the object kind differs from [`fn_80aaa360`].
-pub unsafe fn fn_80aaa400(owner: u32, actor: u32, flag: usize, slot: u32) -> u32 {
+/// medium - only the object kind differs from [`bullet_bill_construct_actor_7f_if_index_out_of_range_80aaa360`].
+pub unsafe fn bullet_bill_construct_actor_80_if_index_out_of_range_80aaa400(owner: u32, actor: u32, flag: usize, slot: u32) -> u32 {
     platform::write_u8(flag, 0);
-    if fn_80aaa330(slot) == 0 {
+    if bullet_bill_is_index_nonzero_within_global_count_148_80aaa330(slot) == 0 {
         platform::write_u8(flag, 1);
         return call5(D_ACTOR_CONSTRUCT, 0x80, actor, owner, 0, 0);
     }
@@ -1145,15 +1145,15 @@ pub unsafe fn s_f_state_id_da_en_killer_finalize_state(first: u32, second: u32) 
 /// # Confidence
 /// high - the argument shuffle, the kind and both zeros are literal; the
 /// "shot spawn" name is inferred from the caller's slot/record handling, and
-/// the operand order matches [`fn_80aaa360`] (`0x7F`) and [`fn_80aaa400`]
+/// the operand order matches [`bullet_bill_construct_actor_7f_if_index_out_of_range_80aaa360`] (`0x7F`) and [`bullet_bill_construct_actor_80_if_index_out_of_range_80aaa400`]
 /// (`0x80`).
-pub unsafe fn fn_80aaa3e0(owner: u32, actor: u32) -> u32 {
+pub unsafe fn forward_to_d_actor_construct_80aaa3e0(owner: u32, actor: u32) -> u32 {
     call5(D_ACTOR_CONSTRUCT, 0x81, actor, owner, 0, 0)
 }
 
 // --- 122b. the nine remaining class-B rows ---------------------------------
 
-/// Spawns object kind `0x82`: the five-word sibling of [`fn_80aaa3e0`].
+/// Spawns object kind `0x82`: the five-word sibling of [`forward_to_d_actor_construct_80aaa3e0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aaa480` at `0x80AAA480` (20 bytes)
@@ -1175,9 +1175,9 @@ pub unsafe fn fn_80aaa3e0(owner: u32, actor: u32) -> u32 {
 /// The factory must be usable with the caller's live words.
 ///
 /// # Confidence
-/// high - word-identical to [`fn_80aaa3e0`] except for the kind byte, and the
+/// high - word-identical to [`forward_to_d_actor_construct_80aaa3e0`] except for the kind byte, and the
 /// tail target is the same import addend `0x80064610`.
-pub unsafe fn fn_80aaa480(owner: u32, actor: u32) -> u32 {
+pub unsafe fn forward_to_d_actor_construct_80aaa480(owner: u32, actor: u32) -> u32 {
     call5(D_ACTOR_CONSTRUCT, 0x82, actor, owner, 0, 0)
 }
 
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_80aaa480(owner: u32, actor: u32) -> u32 {
 /// `(1, 0)`). The normal variant arms the `+0x484` collision block with mode
 /// 1; the `killer` variant arms it with mode 0, bumps the shared counter at
 /// `0x80429F10 + 0x148` and sets bit `0x10000` of the collision mask
-/// `+0x4FC`. [`fn_80aa86c0`] then binds the model and clips.
+/// `+0x4FC`. [`bullet_bill_killer_bind_model_and_search_clip_80aa86c0`] then binds the model and clips.
 ///
 /// The spawn word at `+0x4` is decoded into the variant nibble `+0x9DC`
 /// (`& 0xF`), the two spawn bits `+0x9E0` (bit 20) and `+0x9E4` (bit 21),
@@ -1254,7 +1254,7 @@ pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
         platform::write_u16(counter, platform::read_u16(counter).wrapping_add(1));
         killer.set_collision_mask(killer.collision_mask() | 0x1_0000);
     }
-    platform::in_frame(crate::platform::rel(0x80AA_86C0u32), || fn_80aa86c0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_86C0u32), || bullet_bill_killer_bind_model_and_search_clip_80aa86c0(this));
 
     let spawn = fbase.params();
     let variant = spawn & 0xF;
@@ -1375,7 +1375,7 @@ pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
         } else {
             w90_set_state(this, crate::platform::rel(STATE_MAGMOVE));
         }
-        platform::in_frame(crate::platform::rel(0x80AA_8950u32), || fn_80aa8950(this));
+        platform::in_frame(crate::platform::rel(0x80AA_8950u32), || bullet_bill_init_record_868_from_facing_row_80aa8950(this));
         call3(
             D_CC_SET,
             killer.render_block_addr(),
@@ -1475,7 +1475,7 @@ pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
 /// # Confidence
 /// high - the conversion, the three rotation writes, the commit pair and the
 /// matrix read are all literal.
-pub unsafe fn fn_80aa6fc0(this: usize) {
+pub unsafe fn bullet_bill_commit_transform_and_cache_model_offset_80aa6fc0(this: usize) {
     let body = DBaseActor::at(this);
     let killer = DaEnKiller::at(this);
     // Every local sits at the original's own slot (`sp+0x1C`, `+0x14`, `+0x10`,
@@ -1530,7 +1530,7 @@ pub unsafe fn fn_80aa6fc0(this: usize) {
 
 /// Per-frame step of the `killer_mag` actor.
 ///
-/// [`fn_80aa6fc0`] commits the transform, the three countdowns `+0xA08`,
+/// [`bullet_bill_commit_transform_and_cache_model_offset_80aa6fc0`] commits the transform, the three countdowns `+0xA08`,
 /// `+0xA06` and `+0xA0A` are decremented, the embedded `+0x394` object runs
 /// its virtual step `+0x10`, `0x80064F50(this, 0)` updates the actor mode and
 /// the saved state word `+0x9CC` is moved to `+0x9D0` and cleared.
@@ -1559,7 +1559,7 @@ pub unsafe fn fn_80aa6fc0(this: usize) {
 /// are unnamed.
 pub unsafe fn da_en_killer_execute(this: usize) -> u32 {
     // The `+0x394` step below reads stack bytes this callee's frame leaves.
-    platform::in_frame(crate::platform::rel(0x80AA_6FC0u32), || fn_80aa6fc0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_6FC0u32), || bullet_bill_commit_transform_and_cache_model_offset_80aa6fc0(this));
 
     for offset in [0xA08usize, 0xA06, 0xA0A] {
         let value = read_i16(this + offset);
@@ -1655,7 +1655,7 @@ pub unsafe fn da_en_killer_fumi_score_set(this: usize, player: usize) {
 /// # Confidence
 /// medium - the two midpoint formulas are literal; the role of `+0x9D8` is
 /// inferred from the two constant modes.
-pub unsafe fn fn_80aa7680(first: usize, second: usize) {
+pub unsafe fn bullet_bill_mark_pair_and_store_point_past_max_coords_80aa7680(first: usize, second: usize) {
     let first_body = DBaseActor::at(first);
     let first_killer = DaEnKiller::at(first);
     let second_body = DBaseActor::at(second);
@@ -1709,7 +1709,7 @@ pub unsafe fn fn_80aa7680(first: usize, second: usize) {
 /// # Confidence
 /// high - every load, store and mask is literal; only the record's consumer
 /// is outside this lane.
-pub unsafe fn fn_80aa7b90(this: usize) {
+pub unsafe fn bullet_bill_set_death_info_arm1_80aa7b90(this: usize) {
     crate::game::layouts::DaEnKiller::at(this as usize).set_attack_arm(1);
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
@@ -1726,7 +1726,7 @@ pub unsafe fn fn_80aa7b90(this: usize) {
 
 /// Arms the attack record for a hit from the actor's front side.
 ///
-/// This is the sibling of [`fn_80aa7b90`]: the lateral speed keeps its sign,
+/// This is the sibling of [`bullet_bill_set_death_info_arm1_80aa7b90`]: the lateral speed keeps its sign,
 /// the preset at `0x80B2F750` is the same five words, the side byte is
 /// `+0x348` unchanged and the kind byte is the player's character type from
 /// its class slot `+0x6C`.
@@ -1749,7 +1749,7 @@ pub unsafe fn fn_80aa7b90(this: usize) {
 /// # Confidence
 /// high - every store is literal; the character-type read is the same slot
 /// used by the other attack helpers of this family.
-pub unsafe fn fn_80aa7c50(this: usize, player: usize) {
+pub unsafe fn bullet_bill_set_death_info_arm0_from_player_80aa7c50(this: usize, player: usize) {
     crate::game::layouts::DaEnKiller::at(this as usize).set_attack_arm(0);
     let kind = w90_player_kind(player);
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
@@ -1876,7 +1876,7 @@ pub unsafe fn da_en_killer_hit_callback_shell(this: usize, other: usize, node: u
 /// # Confidence
 /// medium - the calls and stores are literal; the two record tails and the
 /// `+0x20C` argument vector are interpreted from their consumers.
-pub unsafe fn fn_80aa8170(this: usize, player: usize) {
+pub unsafe fn bullet_bill_build_player_hit_record_vslot164_80aa8170(this: usize, player: usize) {
     let killer = DaEnKiller::at(this);
     let player_body = DBaseActor::at(player);
     let side = w90_call2_f64x2(
@@ -1915,10 +1915,10 @@ pub unsafe fn fn_80aa8170(this: usize, player: usize) {
 
 /// Second copy of the player-driven attack record builder.
 ///
-/// Identical to [`fn_80aa8170`] except for the actor's virtual slot
+/// Identical to [`bullet_bill_build_player_hit_record_vslot164_80aa8170`] except for the actor's virtual slot
 /// (`+0x158` instead of `+0x164`) and the record tail
 /// (`0x80B2F7E0/F7E8` instead of `0x80B2F7C0/F7C8`). The export is reached
-/// from [`fn_80aa8470`] when the player is not carrying the "grabbed" flag.
+/// from [`bullet_bill_dispatch_contact_nodes_80aa8470`] when the player is not carrying the "grabbed" flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aa82f0` at `0x80AA82F0` (380 bytes)
@@ -1936,9 +1936,9 @@ pub unsafe fn fn_80aa8170(this: usize, player: usize) {
 /// Both actors and their vtables must be live.
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_80aa8170`]; the two differences are
+/// medium - same reasoning as [`bullet_bill_build_player_hit_record_vslot164_80aa8170`]; the two differences are
 /// literal in the export.
-pub unsafe fn fn_80aa82f0(this: usize, player: usize) {
+pub unsafe fn bullet_bill_build_player_hit_record_vslot158_80aa82f0(this: usize, player: usize) {
     let killer = DaEnKiller::at(this);
     let player_body = DBaseActor::at(player);
     let side = w90_call2_f64x2(
@@ -2005,7 +2005,7 @@ pub unsafe fn fn_80aa82f0(this: usize, player: usize) {
 /// # Confidence
 /// high - the two asset names, the `search` clip and every call are printed
 /// literally; only the animation ids are opaque constants.
-pub unsafe fn fn_80aa86c0(this: usize) {
+pub unsafe fn bullet_bill_killer_bind_model_and_search_clip_80aa86c0(this: usize) {
     let killer = DaEnKiller::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -2182,7 +2182,7 @@ pub unsafe fn fn_80aa86c0(this: usize) {
 ///
 /// # Confidence
 /// high - the row arithmetic, the five calls and every store are literal.
-pub unsafe fn fn_80aa8950(this: usize) {
+pub unsafe fn bullet_bill_init_record_868_from_facing_row_80aa8950(this: usize) {
     let killer = DaEnKiller::at(this);
     let row = crate::platform::rel(0x80B2_F7F8) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 0x10;
     call6_f64x4(
@@ -2219,7 +2219,7 @@ pub unsafe fn fn_80aa8950(this: usize) {
 ///
 /// # Confidence
 /// high - the add, compare and clamp are literal.
-pub unsafe fn fn_80aa89f0(this: usize) {
+pub unsafe fn bullet_bill_grow_scale_z_clamped_to_scale_y_80aa89f0(this: usize) {
     // observed: `lfd` of the double 0.0078125 at 0x80B2_F818, `fadd` (double)
     // and `frsp`; its first word read as an f32 would be 1.0.
     let next = (crate::game::layouts::DBaseActor::at(this as usize).scale().z() as f64 + read_f64(crate::platform::rel(0x80B2_F818))) as f32;
@@ -2255,7 +2255,7 @@ pub unsafe fn fn_80aa89f0(this: usize) {
 ///
 /// # Confidence
 /// high - every compare and both clamps are literal.
-pub unsafe fn fn_80aa8a20(this: usize, side: u32, limit: i32, step: i16) {
+pub unsafe fn bullet_bill_step_roll_offset_between_zero_and_limit_80aa8a20(this: usize, side: u32, limit: i32, step: i16) {
     let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().z();
     let past_limit = if side == 0 {
         angle > 0xFFF
@@ -2302,7 +2302,7 @@ pub unsafe fn fn_80aa8a20(this: usize, side: u32, limit: i32, step: i16) {
 ///
 /// # Confidence
 /// high - the two branches and the flag flip are literal.
-pub unsafe fn fn_80aa8aa0(this: usize) {
+pub unsafe fn bullet_bill_apply_roll_offset_or_flip_when_zero_80aa8aa0(this: usize) {
     let offset = crate::game::layouts::DaEnKiller::at(this as usize).roll_offset() as i16;
     if crate::game::layouts::DaEnKiller::at(this as usize).roll_direction() != 0 {
         let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().z().wrapping_sub(offset);
@@ -2348,7 +2348,7 @@ pub unsafe fn fn_80aa8aa0(this: usize) {
 ///
 /// # Confidence
 /// high - the mode tests, the two limits and every store are literal.
-pub unsafe fn fn_80aa8b00(this: usize) -> u32 {
+pub unsafe fn bullet_bill_step_spin_mode_80aa8b00(this: usize) -> u32 {
     let mode = crate::game::layouts::DaEnKiller::at(this as usize).spin_mode();
     if mode.wrapping_sub(2) < 2 {
         let limit = if mode == 3 { 0x2_0000 } else { 0x1_0000 };
@@ -2411,7 +2411,7 @@ pub unsafe fn fn_80aa8b00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - five literal stores.
-pub unsafe fn fn_80aa8c10(this: usize) {
+pub unsafe fn bullet_bill_arm_spin_mode_3_80aa8c10(this: usize) {
     crate::game::layouts::DaEnKiller::at(this as usize).set_spin_mode(3);
     crate::game::layouts::DaEnKiller::at(this as usize).set_spin_accumulator(0);
     crate::game::layouts::DaEnKiller::at(this as usize).set_spin_saved_angle(crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
@@ -2441,7 +2441,7 @@ pub unsafe fn fn_80aa8c10(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and four stores are literal.
-pub unsafe fn fn_80aa8c30(this: usize, mode: u32) {
+pub unsafe fn bullet_bill_arm_spin_mode_80aa8c30(this: usize, mode: u32) {
     if crate::game::layouts::DaEnKiller::at(this as usize).spin_mode() != 0 {
         return;
     }
@@ -2453,9 +2453,9 @@ pub unsafe fn fn_80aa8c30(this: usize, mode: u32) {
 
 /// Frame step that runs the spin and the low-height descent.
 ///
-/// [`fn_80aa8b00`] advances an active spin; when nothing is spinning, the
+/// [`bullet_bill_step_spin_mode_80aa8b00`] advances an active spin; when nothing is spinning, the
 /// armed flag `+0x9D4` is clear and the `+0xA08` timer is spent, the roll
-/// pair [`fn_80aa8a20`]/[`fn_80aa8aa0`] runs. The `+0xA00` countdown is then
+/// pair [`bullet_bill_step_roll_offset_between_zero_and_limit_80aa8a20`]/[`bullet_bill_apply_roll_offset_or_flip_when_zero_80aa8aa0`] runs. The `+0xA00` countdown is then
 /// decremented and, on its last frame, the height `+0xB4` becomes
 /// `2564.0 - 16.0 * +0x9F0`.
 ///
@@ -2475,13 +2475,13 @@ pub unsafe fn fn_80aa8c30(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the guard chain, the countdown and the height formula are literal.
-pub unsafe fn fn_80aa8c60(this: usize) {
-    if fn_80aa8b00(this) == 0
+pub unsafe fn bullet_bill_step_spin_and_pos_z_countdown_80aa8c60(this: usize) {
+    if bullet_bill_step_spin_mode_80aa8b00(this) == 0
         && crate::game::layouts::DaEnKiller::at(this as usize).spin_mode() == 0
         && (crate::game::layouts::DaEnKiller::at(this as usize).descent_countdown() as i16) == 0
     {
-        fn_80aa8a20(this, crate::game::layouts::DaEnKiller::at(this as usize).roll_direction() as u32, 0x100, 0x10);
-        fn_80aa8aa0(this);
+        bullet_bill_step_roll_offset_between_zero_and_limit_80aa8a20(this, crate::game::layouts::DaEnKiller::at(this as usize).roll_direction() as u32, 0x100, 0x10);
+        bullet_bill_apply_roll_offset_or_flip_when_zero_80aa8aa0(this);
     }
 
     let countdown = crate::game::layouts::DaEnKiller::at(this as usize).height_countdown() as i16;
@@ -2498,7 +2498,7 @@ pub unsafe fn fn_80aa8c60(this: usize) {
 
 /// Frame step of the normal (non-`killer`) variant.
 ///
-/// While `+0x9EC` is zero the roll offset ramps through [`fn_80aa89f0`],
+/// While `+0x9EC` is zero the roll offset ramps through [`bullet_bill_grow_scale_z_clamped_to_scale_y_80aa89f0`],
 /// then on the last `+0xA08` frame the height `+0xB4` becomes
 /// `1564.0 - 16.0 * +0x9F0`. The roll angle `+0x104` then turns by `0x200`
 /// per frame in the direction of `+0x348`.
@@ -2519,10 +2519,10 @@ pub unsafe fn fn_80aa8c60(this: usize) {
 ///
 /// # Confidence
 /// high - the three guards, the height formula and the turn are literal.
-pub unsafe fn fn_80aa8d30(this: usize) {
+pub unsafe fn bullet_bill_step_scale_z_pos_z_and_roll_80aa8d30(this: usize) {
     if crate::game::layouts::DaEnKiller::at(this as usize).sub_state() == 0 {
         if crate::game::layouts::DaEnKiller::at(this as usize).descent_countdown() < 0x32 {
-            fn_80aa89f0(this);
+            bullet_bill_grow_scale_z_clamped_to_scale_y_80aa89f0(this);
         }
         if (crate::game::layouts::DaEnKiller::at(this as usize).descent_countdown() as i16) == 0 {
             let level = w90_u32_to_f32(crate::game::layouts::DaEnKiller::at(this as usize).loop_count());
@@ -2568,7 +2568,7 @@ pub unsafe fn fn_80aa8d30(this: usize) {
 /// # Confidence
 /// medium - every call and vector component is literal; the `0x80094420`
 /// scale is inferred from its position between the two effect branches.
-pub unsafe fn fn_80aa8df0(this: usize) {
+pub unsafe fn bullet_bill_emit_smoke_and_search_effects_80aa8df0(this: usize) {
     let killer = DaEnKiller::at(this);
     let handle = call1(BMDL_GET_RES_MDL, killer.model_record_addr());
     let mut handle_word = crate::platform::GuestLocal::new( handle);
@@ -2682,7 +2682,7 @@ pub unsafe fn fn_80aa8df0(this: usize) {
 /// GQR/paired-single prologue of the export writes two locals that are never
 /// read and is omitted, and the returned side flag is inferred from the two
 /// `+0x348` tests.
-pub unsafe fn fn_80aa8fe0(this: usize) -> u32 {
+pub unsafe fn bullet_bill_probe_water_sides_and_splash_80aa8fe0(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     // observed: the prologue's GQR0/paired-single block fills two stack
     // locals that the body never reads; it carries no observable work.
@@ -2784,7 +2784,7 @@ pub unsafe fn fn_80aa8fe0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the probe arguments and the single guarded call are literal.
-pub unsafe fn fn_80aa9250(this: usize) -> u32 {
+pub unsafe fn bullet_bill_clamp_speed_if_in_water_80aa9250(this: usize) -> u32 {
     let hit = call4_f64x2(
         D_BC_CHECK_WATER,
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
@@ -2821,7 +2821,7 @@ pub unsafe fn fn_80aa9250(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both branches are literal, including the `0.4` factor.
-pub unsafe fn fn_80aa92b0(this: usize) {
+pub unsafe fn bullet_bill_set_speed_x_from_target_scaled_in_water_80aa92b0(this: usize) {
     let en = DEn::at(this);
     if en.in_water() {
         let value = read_f32(crate::platform::rel(0x80B2_F844)) * crate::game::layouts::DBaseActor::at(this as usize).speed_target().x(); // 0.4 * forward
@@ -2858,7 +2858,7 @@ pub unsafe fn fn_80aa92b0(this: usize) {
 /// # Confidence
 /// medium - the two calls and the arm word are literal; the exact angle
 /// semantics of `0x80097B30` are inferred from the two table arguments.
-pub unsafe fn fn_80aa92e0(this: usize) -> u32 {
+pub unsafe fn bullet_bill_advance_pending_turn_80aa92e0(this: usize) -> u32 {
     if crate::game::layouts::DaEnKiller::at(this as usize).turn_pending() != 0 {
         let done = call3(
             W90_FN_80097B30,
@@ -2906,7 +2906,7 @@ pub unsafe fn fn_80aa92e0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the two solver calls, the `+-0x4000` bias and the angle store are
 /// literal; the role of `context` is not printed.
-pub unsafe fn fn_80aa9350(this: usize, target: usize, context: u32) -> i32 {
+pub unsafe fn bullet_bill_aim_angle_toward_target_80aa9350(this: usize, target: usize, context: u32) -> i32 {
     let angle = if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         (w90_call2_f64x2(
             C_M_ATAN2S,
@@ -2936,10 +2936,10 @@ pub unsafe fn fn_80aa9350(this: usize, target: usize, context: u32) -> i32 {
 
 /// Shared tail of the four `daEnKiller_c` move-state handlers.
 ///
-/// Probes both sides of the actor through [`fn_80aa8fe0`]. When that probe
+/// Probes both sides of the actor through [`bullet_bill_probe_water_sides_and_splash_80aa8fe0`]. When that probe
 /// reports that the actor is *not* standing on the side opposite to its facing
 /// direction, and the countdown `+0xA06` has run out, the death smoke and the
-/// search effect of [`fn_80aa8df0`] are raised.
+/// search effect of [`bullet_bill_emit_smoke_and_search_effects_80aa8df0`] are raised.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aa95e0` at `0x80AA95E0` (72 bytes)
@@ -2958,10 +2958,10 @@ pub unsafe fn fn_80aa9350(this: usize, target: usize, context: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the guard and the two calls are literal.
-pub unsafe fn fn_80aa95e0(this: usize) {
-    let stood_opposite = platform::in_frame(crate::platform::rel(0x80AA_8FE0u32), || fn_80aa8fe0(this));
+pub unsafe fn bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this: usize) {
+    let stood_opposite = platform::in_frame(crate::platform::rel(0x80AA_8FE0u32), || bullet_bill_probe_water_sides_and_splash_80aa8fe0(this));
     if (crate::game::layouts::DaEnKiller::at(this as usize).smoke_countdown() as i16) == 0 && stood_opposite == 0 {
-        platform::in_frame(crate::platform::rel(0x80AA_8DF0u32), || fn_80aa8df0(this));
+        platform::in_frame(crate::platform::rel(0x80AA_8DF0u32), || bullet_bill_emit_smoke_and_search_effects_80aa8df0(this));
     }
 }
 
@@ -3001,7 +3001,7 @@ pub unsafe fn fn_80aa95e0(this: usize) {
 /// exact role of `0x800A79A0` (and therefore of the coordinate it writes) is
 /// not established in this run; the pair `+0x9A0`/`+0x9A4` is described by its
 /// use in [`da_en_killer_execute_state_search_mag_move`], which subtracts it from `+0xAC`/`+0xB0`.
-pub unsafe fn fn_80aa9630(this: usize) -> u32 {
+pub unsafe fn bullet_bill_pick_side_and_seed_search_lane_80aa9630(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
     let player = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, probe.as_mut_ptr() as u32) as usize;
@@ -3080,7 +3080,7 @@ pub unsafe fn noop_80aa9720(_this: usize) {}
 /// medium - the list walk, the class tests and the call sites are literal; the
 /// `f30` term at `0x8042A310` and the `0x80429D5C` pointer live in `main.dol`
 /// and are cited by address only.
-pub unsafe fn fn_80aa8470(this: usize) {
+pub unsafe fn bullet_bill_dispatch_contact_nodes_80aa8470(this: usize) {
     let body = DBaseActor::at(this);
     let scale = read_f32(crate::platform::rel(DATA_80B2F6F4)) + read_f32(DATA_EXT_8042A310);
     let factor = read_f32(crate::platform::rel(DATA_80B2F6F8));
@@ -3194,7 +3194,7 @@ pub unsafe fn fn_80aa8470(this: usize) {
 ///
 /// # Safety
 /// The actor must be live; `+0x394`-style vtables are not touched, but the two
-/// in-module callees ([`fn_80aa9350`]) must be valid.
+/// in-module callees ([`bullet_bill_aim_angle_toward_target_80aa9350`]) must be valid.
 ///
 /// # Confidence
 /// high - the words and the export agree. Note that the specification's prose
@@ -3202,7 +3202,7 @@ pub unsafe fn fn_80aa8470(this: usize) {
 /// `sin`/`cos` pair that the shipped body does **not** contain; this port
 /// follows the words, which write no `+0xA4E` and negate the `sin` term of
 /// `+0xEC`.
-pub unsafe fn fn_80aa93f0(this: usize) -> u32 {
+pub unsafe fn bullet_bill_steer_toward_target_and_flip_side_80aa93f0(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     // observed: `0x80064740(this, r1+0x10)`; only the return value is used.
     let mut probe = crate::platform::GuestLocal::new( [0.0f32; 8]);
@@ -3239,7 +3239,7 @@ pub unsafe fn fn_80aa93f0(this: usize) -> u32 {
     let mut result = 0u32;
     if crate::game::layouts::DaEnKiller::at(this as usize).retarget_countdown() == 0 {
         if crate::game::layouts::DActor::at(this as usize).facing() == facing {
-            let angle = platform::in_frame(crate::platform::rel(0x80AA_9350u32), || fn_80aa9350(this, delta.as_ptr() as usize, 0xE0)) as i16;
+            let angle = platform::in_frame(crate::platform::rel(0x80AA_9350u32), || bullet_bill_aim_angle_toward_target_80aa9350(this, delta.as_ptr() as usize, 0xE0)) as i16;
             // observed: `0x80B2F848` is the per-actor 1/256 angle scale.
             let cos = w141_cos16(angle as u16 as f32 * (1.0 / 256.0));
             let sin = w141_sin16(angle as u16 as f32 * (1.0 / 256.0));
@@ -3260,7 +3260,7 @@ pub unsafe fn fn_80aa93f0(this: usize) -> u32 {
             result = 1;
         }
     } else {
-        let _ = platform::in_frame(crate::platform::rel(0x80AA_9350u32), || fn_80aa9350(this, this + DaEnKiller::OFFSET_TARGET_X, 0xE0));
+        let _ = platform::in_frame(crate::platform::rel(0x80AA_9350u32), || bullet_bill_aim_angle_toward_target_80aa9350(this, this + DaEnKiller::OFFSET_TARGET_X, 0xE0));
     }
 
     let _ = call1(D_BASE_ACTOR_POS_MOVE, this as u32);

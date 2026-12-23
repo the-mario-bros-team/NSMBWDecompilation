@@ -77,7 +77,7 @@ pub unsafe fn da_wm_note_ctor(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - one flag store and four float copies, all offsets literal.
-pub unsafe fn reset_interpolated_pose_80776360(this: usize) {
+pub unsafe fn reset_note_saved_position_80776360(this: usize) {
     let note = DaWmNote::at(this);
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);

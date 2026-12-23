@@ -17,7 +17,7 @@ const CARRY_SNAP: usize = 0x80B2_A850;
 const CARRY_HEIGHT: usize = 0x80B2_A86C;
 /// The float 2.0, distance a carried player is pulled per frame.
 const CARRY_STEP: usize = 0x80B2_A870;
-/// The float 24.0, added to the effect x in fn_80a01700.
+/// The float 24.0, added to the effect x in clampy_every_24_frames_call_80078470_80a01700.
 const EFFECT_X_OFFSET: usize = 0x80B2_A860;
 /// The float written to speed.y at launch and to speed_target.y on reset (+0xF8).
 const LAUNCH_UP: usize = 0x80B2_A8A8;
@@ -33,7 +33,7 @@ const SHELL_MODEL_PATH: usize = 0x80B3_2DE4;
 const SHELL_MODEL_NAME: usize = 0x80B3_2DFC;
 /// The clip name close, bound to the +0x5C4 holder.
 const CLIP_CLOSE: usize = 0x80B3_2E08;
-/// Table of four clip-name pointers indexed by fn_80a01600.
+/// Table of four clip-name pointers indexed by clampy_bind_shell_clip_by_index_80a01600.
 const CLIP_NAMES: usize = 0x80B3_2E30;
 /// The Wm_mr_sealandsmk_s effect name, played on a bounce.
 const EFFECT_SEALANDSMK_S: usize = 0x80B3_2E3C;
@@ -61,7 +61,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 
 /// Selects the open clip and resets the rocking speeds of the shell actor.
 ///
-/// The routine binds clip 1 through [`fn_80a01600`], advances the `+0x5C4`
+/// The routine binds clip 1 through [`clampy_bind_shell_clip_by_index_80a01600`], advances the `+0x5C4`
 /// holder with the current `+0x5EC` rate, then stores the three "at rest"
 /// speeds at `+0xE8..+0xF0`, the vertical tilt at `+0xF8`, the extra word at
 /// `+0x114` and clears the spin accumulator `+0x926`.
@@ -87,7 +87,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 /// high - all eight stores and the three constants are literal.
 pub unsafe fn da_en_akoya_initialize_state_down_wait(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
+    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || clampy_bind_shell_clip_by_index_80a01600(actor, 1));
     call2_f64(FANM_SET_FRAME, akoya.clip_rate() as f64, akoya.clip_addr());
 
     // observed: the three `DAT_80b2a8xx` words are copied verbatim.
@@ -107,13 +107,13 @@ pub unsafe fn da_en_akoya_initialize_state_down_wait(actor: usize) {
 /// Main per-frame handler of the shell actor.
 ///
 /// The frame runs five mutually exclusive modes selected by the input word from
-/// `0x80096E60` and the shell status returned by [`fn_80a01040`]:
+/// `0x80096E60` and the shell status returned by [`clampy_probe_two_side_points_mask_80a01040`]:
 ///
 /// 1. input bit 2 - switch to the "damaged" state `0x80B6E718` with a `1`/`2`
 ///    side byte;
 /// 2. input bit 0 - fire the `Wm_mr_sealandsmk_s` effect, bounce up to three
 ///    times, then switch to `0x80B6E598`;
-/// 3. `+0x908` non-zero - run the roll-angle stepper [`fn_80a01900`];
+/// 3. `+0x908` non-zero - run the roll-angle stepper [`clampy_step_roll_angle_table_80a01900`];
 /// 4. otherwise, while the launch speed `+0xEC` is at rest, spin `+0x926` by
 ///    `0x200` per frame and drive the rocking animation from a sine of that
 ///    angle;
@@ -148,14 +148,14 @@ pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
     let body = DBaseActor::at(actor);
     // observed: the export prints `FUN_80a01690()` without arguments, but the
     // actor is live in `r3` at the call.
-    if platform::in_frame(crate::platform::rel(0x80A0_1690u32), || fn_80a01690(actor)) != 0 || akoya.stop_flag() != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_1690u32), || clampy_any_player_in_bg_press_80a01690(actor)) != 0 || akoya.stop_flag() != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A85C))));
     }
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
-    let mut status = platform::in_frame(crate::platform::rel(0x80A0_1040u32), || fn_80a01040(actor)) as u8;
+    let mut status = platform::in_frame(crate::platform::rel(0x80A0_1040u32), || clampy_probe_two_side_points_mask_80a01040(actor)) as u8;
     let input = call1(D_EN_EN_BG_CHECK, actor as u32);
 
     if input & 4 != 0 {
@@ -197,7 +197,7 @@ pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
     }
 
     if akoya.bounce_count() != 0 {
-        platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor));
+        platform::in_frame(crate::platform::rel(0x80A0_1900u32), || clampy_step_roll_angle_table_80a01900(actor));
         return;
     }
 
@@ -255,7 +255,7 @@ pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
 /// medium - the guard and switch are literal; Ghidra prints no argument for
 /// `0x80A01900`, but the actor is live in `r3` at the call.
 pub unsafe fn da_en_akoya_execute_state_vibration_move(actor: usize) {
-    if platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_1900u32), || clampy_step_roll_angle_table_80a01900(actor)) != 0 {
         switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
 }
@@ -326,7 +326,7 @@ pub unsafe fn da_en_akoya_execute_state_close_before(actor: usize) {
 /// Resets the shell's rocking state and plays its open sound.
 ///
 /// Binds clip 1, clears the two mode bytes `+0x932`/`+0x934`, clears the four
-/// per-player bytes through [`fn_80a00ab0`], and requests sound `0x205` at the
+/// per-player bytes through [`clampy_clear_bytes_93c_to_93f_80a00ab0`], and requests sound `0x205` at the
 /// actor position.
 ///
 /// # Original
@@ -351,10 +351,10 @@ pub unsafe fn da_en_akoya_execute_state_close_before(actor: usize) {
 pub unsafe fn da_en_akoya_initialize_state_close(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
+    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || clampy_bind_shell_clip_by_index_80a01600(actor, 1));
     akoya.set_anim_window_flag(0);
     akoya.set_release_done(0);
-    fn_80a00ab0(actor);
+    clampy_clear_bytes_93c_to_93f_80a00ab0(actor);
 
     let sound = platform::read_u32(DAT_80429D5C);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -367,8 +367,8 @@ pub unsafe fn da_en_akoya_initialize_state_close(actor: usize) {
 /// The shell-open ramp at `+0x8F8` is decremented while the animation frame is
 /// below `0x80B2A8C4`. Two frame windows toggle the `+0x932` flag and the
 /// `+0x824` animation holder; `+0x8C8`, the "shell shut" window at `0x80B2A8C8`
-/// runs [`fn_80a012f0`] and raises `+0x934`. When the `+0x5C4` clip reports
-/// completion the handler calls [`fn_80a00b80`] and switches to `0x80B6E698`,
+/// runs [`clampy_disable_shell_children_80a012f0`] and raises `+0x934`. When the `+0x5C4` clip reports
+/// completion the handler calls [`clampy_fade_out_or_advance_players_in_state_2_80a00b80`] and switches to `0x80B6E698`,
 /// and the `+0x544` holder is always advanced last.
 ///
 /// # Original
@@ -413,7 +413,7 @@ pub unsafe fn da_en_akoya_execute_state_close(actor: usize) {
     let window = late_bound as f32 as f64;
     if frame < read_f32(crate::platform::rel(0x80B3_2DDC)) as f64 || window <= frame {
         if late_bound <= frame && akoya.anim_window_flag() != 0 {
-            platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || fn_80a00af0(actor));
+            platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || clampy_hide_eaten_players_and_advance_slots_80a00af0(actor));
             akoya.set_anim_window_flag(0);
             call1(D_CC_RELEASE, act.cc().addr);
             call2_f64(D_BG_CTR_SET_OFS_Y1, read_f32(crate::platform::rel(0x80B2_A858)) as f64, akoya.mesh_addr());
@@ -423,18 +423,18 @@ pub unsafe fn da_en_akoya_execute_state_close(actor: usize) {
             akoya.set_anim_window_flag(1);
             call1(D_CC_ENTRY, act.cc().addr);
         }
-        platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || fn_80a00af0(actor));
+        platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || clampy_hide_eaten_players_and_advance_slots_80a00af0(actor));
     }
 
     if read_f32(crate::platform::rel(0x80B2_A8C8)) as f64 <= frame && akoya.release_done() == 0 {
-        platform::in_frame(crate::platform::rel(0x80A0_12F0u32), || fn_80a012f0(actor));
+        platform::in_frame(crate::platform::rel(0x80A0_12F0u32), || clampy_disable_shell_children_80a012f0(actor));
         akoya.set_release_done(1);
     }
 
     if call1(FANM_IS_STOP, akoya.clip_addr()) != 0 {
         // observed: the image passes `actor` in `r3` (`mr r3,r30` right before
         // the call); the callee declares no parameter in the export.
-        platform::in_frame(crate::platform::rel(0x80A0_0B80u32), || fn_80a00b80(actor));
+        platform::in_frame(crate::platform::rel(0x80A0_0B80u32), || clampy_fade_out_or_advance_players_in_state_2_80a00b80(actor));
         switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
@@ -554,7 +554,7 @@ pub unsafe fn da_en_akoya_execute_state_close_wait(actor: usize) {
 /// high - every store and the effect name pointer are literal.
 pub unsafe fn da_en_akoya_initialize_state_open(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 0));
+    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || clampy_bind_shell_clip_by_index_80a01600(actor, 0));
     // "Wm_shellopen" effect at `+0x8EC`.
     call5(M_EF_CREATE_EFFECT, crate::platform::rel(EFFECT_SHELLOPEN as u32), 0, (actor + DaEnAkoya::OFFSET_EFFECT_X) as u32, 0, 0);
 
@@ -585,7 +585,7 @@ pub unsafe fn da_en_akoya_initialize_state_open(actor: usize) {
 /// passes `0x80B2A8D4`, runs three ascending frame windows, and drives the
 /// `+0x824` clip plus the `+0x628` mesh. Window 2 copies the `+0x8C8` block
 /// into `+0x840`; the last windows run the per-player clear helpers, release
-/// the shell pair through [`fn_80a01450`], and switch to `0x80B6E5D8` when the
+/// the shell pair through [`clampy_reenable_shell_children_80a01450`], and switch to `0x80B6E5D8` when the
 /// clip finishes.
 ///
 /// # Original
@@ -662,15 +662,15 @@ pub unsafe fn da_en_akoya_execute_state_open(actor: usize) {
     call1(crate::platform::rel(W71_FN_80A00D00), actor as u32);
 
     if read_f32(crate::platform::rel(0x80B3_2DE0)) as f64 <= frame && akoya.slots_cleared() == 0 {
-        platform::in_frame(crate::platform::rel(0x80A0_0C10u32), || fn_80a00c10(actor));
-        fn_80a00ab0(actor);
-        fn_80a00a90(actor);
-        fn_80a00ad0(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_0C10u32), || clampy_spit_out_players_in_state_3_80a00c10(actor));
+        clampy_clear_bytes_93c_to_93f_80a00ab0(actor);
+        clampy_clear_bytes_936_to_939_80a00a90(actor);
+        clampy_clear_bytes_92e_to_931_80a00ad0(actor);
         akoya.set_slots_cleared(1);
     }
 
     if read_f32(crate::platform::rel(0x80B2_A8F4)) as f64 <= frame && akoya.release_done() == 0 {
-        platform::in_frame(crate::platform::rel(0x80A0_1450u32), || fn_80a01450(actor));
+        platform::in_frame(crate::platform::rel(0x80A0_1450u32), || clampy_reenable_shell_children_80a01450(actor));
         akoya.set_release_done(1);
     }
 
@@ -684,7 +684,7 @@ pub unsafe fn da_en_akoya_execute_state_open(actor: usize) {
 /// Resets the shell to its rideable state.
 ///
 /// Stops the `+0x628` mesh and the `+0x824` clip, drains the effect list through
-/// [`fn_80a015b0`], picks the launch speed from `0x80B2A8FC`/`0x80B2A8F8`
+/// [`clampy_delete_connected_child_list_80a015b0`], picks the launch speed from `0x80B2A8FC`/`0x80B2A8F8`
 /// according to bit 1 of `+0x348`, and installs the `0x8006D090` controller on
 /// `+0x728` with the three-word parameter block at `+0x818`.
 ///
@@ -711,7 +711,7 @@ pub unsafe fn da_en_akoya_initialize_state_angle_down(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     call1(D_BG_CTR_RELEASE, akoya.mesh_addr());
     call1(D_CC_RELEASE, akoya.anim_holder_addr());
-    platform::in_frame(crate::platform::rel(0x80A0_15B0u32), || fn_80a015b0(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_15B0u32), || clampy_delete_connected_child_list_80a015b0(actor));
 
     let rest = platform::read_u32(crate::platform::rel(ZERO));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(rest));
@@ -742,8 +742,8 @@ pub unsafe fn da_en_akoya_initialize_state_angle_down(actor: usize) {
 ///
 /// The yaw at `+0x104` is stepped towards the facing side by `0x60`, the
 /// `+0x924` counter also advances by `0x60`, and past `0x1FFF` the routine arms
-/// the launch speeds, rocks both angles through [`fn_80a01760`] and
-/// [`fn_80a01830`], and inverts the forward speed on the first terrain contact
+/// the launch speeds, rocks both angles through [`clampy_rock_angle_x_step_80a01760`] and
+/// [`clampy_rock_angle_y_step_80a01830`], and inverts the forward speed on the first terrain contact
 /// reported by `0x80072CB0`. Past `0x3FFF` the actor switches to
 /// `0x80B6E758`.
 ///
@@ -795,8 +795,8 @@ pub unsafe fn da_en_akoya_execute_state_angle_down(actor: usize) {
             akoya.set_launch_latch(1);
         }
 
-        fn_80a01760(actor, akoya.yaw_rock_phase() as u32, 0x80, 8);
-        fn_80a01830(actor, akoya.pitch_rock_phase() as u32, 0x10, 4);
+        clampy_rock_angle_x_step_80a01760(actor, akoya.yaw_rock_phase() as u32, 0x80, 8);
+        clampy_rock_angle_y_step_80a01830(actor, akoya.pitch_rock_phase() as u32, 0x10, 4);
 
         if akoya.bounce_latch() == 0
             && call2(D_BC_CHECK_WALL_ENM, akoya.controller_addr(), body.speed().addr) != 0
@@ -847,8 +847,8 @@ pub unsafe fn da_en_akoya_execute_state_angle_fall_down(actor: usize) {
         akoya.set_bounce_latch(1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
     }
-    fn_80a01760(actor, akoya.yaw_rock_phase() as u32, 0x80, 8);
-    fn_80a01830(actor, akoya.pitch_rock_phase() as u32, 0x10, 4);
+    clampy_rock_angle_x_step_80a01760(actor, akoya.yaw_rock_phase() as u32, 0x80, 8);
+    clampy_rock_angle_y_step_80a01830(actor, akoya.pitch_rock_phase() as u32, 0x10, 4);
 }
 
 
@@ -936,7 +936,7 @@ pub unsafe fn da_en_akoya_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the guard, call order and `> 0` test are explicit.
-pub unsafe fn fn_80a00360(state: usize, mode: i32) -> usize {
+pub unsafe fn clampy_destroy_frame_anim_80a00360(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FANM_DT, state as u32, 0);
         if mode > 0 {
@@ -949,7 +949,7 @@ pub unsafe fn fn_80a00360(state: usize, mode: i32) -> usize {
 /// Runs the `+0x544` sub-object's vtable `+0x14` slot.
 ///
 /// Ghidra prints the virtual call with no arguments. As in
-/// [`fn_80b04060`], the receiver is the sub-object itself, so it is passed in
+/// [`snake_block_call_vslot10_on_model_and_anims_80b04060`], the receiver is the sub-object itself, so it is passed in
 /// `r3` explicitly. The handler always reports `1`.
 ///
 /// # Original
@@ -996,7 +996,7 @@ pub unsafe fn da_en_akoya_draw(actor: usize) -> u32 {
 /// `1`.
 ///
 /// # Side effects
-/// Advances `+0x628`, updates `+0x824`, then calls [`fn_80a00c90`] which may
+/// Advances `+0x628`, updates `+0x824`, then calls [`clampy_spit_out_flagged_players_80a00c90`] which may
 /// release up to four per-player effects.
 ///
 /// # Safety
@@ -1008,7 +1008,7 @@ pub unsafe fn da_en_akoya_do_delete(actor: usize) -> u32 {
     let akoya = DaEnAkoya::at(actor);
     call1(D_BG_CTR_RELEASE, akoya.mesh_addr());
     call1(D_CC_RELEASE, akoya.anim_holder_addr());
-    platform::in_frame(crate::platform::rel(0x80A0_0C90u32), || fn_80a00c90(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_0C90u32), || clampy_spit_out_flagged_players_80a00c90(actor));
     1
 }
 
@@ -1040,7 +1040,7 @@ pub unsafe fn da_en_akoya_do_delete(actor: usize) -> u32 {
 /// # Confidence
 /// high - the branch order and every call/store are explicit; the meaning of
 /// `+0x90C` is inferred from its use as a one-shot flag.
-pub unsafe fn fn_80a00710(actor: usize, other: usize) {
+pub unsafe fn clampy_contact_press_or_stop_flag_80a00710(actor: usize, other: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     let other_obj = DActor::at(other);
@@ -1085,7 +1085,7 @@ pub unsafe fn fn_80a00710(actor: usize, other: usize) {
 /// # Confidence
 /// high - the stack matrix in Ghidra is a 12-word 3x4 matrix; words 3, 7 and
 /// 11 correspond exactly to the three locals copied in the export.
-pub unsafe fn fn_80a00940(actor: usize) {
+pub unsafe fn clampy_commit_body_matrix_and_snapshot_nodes_80a00940(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     let en = DEn::at(actor);
@@ -1194,7 +1194,7 @@ pub unsafe fn fn_80a00940(actor: usize) {
 ///
 /// # Confidence
 /// high - four explicit stores.
-pub unsafe fn fn_80a00a90(actor: usize) {
+pub unsafe fn clampy_clear_bytes_936_to_939_80a00a90(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     akoya.set_unk_936(0);
     akoya.set_unk_937(0);
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80a00a90(actor: usize) {
 ///
 /// # Confidence
 /// high - four explicit stores.
-pub unsafe fn fn_80a00ab0(actor: usize) {
+pub unsafe fn clampy_clear_bytes_93c_to_93f_80a00ab0(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     akoya.set_unk_93c(0);
     akoya.set_unk_93d(0);
@@ -1246,7 +1246,7 @@ pub unsafe fn fn_80a00ab0(actor: usize) {
 ///
 /// # Confidence
 /// high - four explicit stores.
-pub unsafe fn fn_80a00ad0(actor: usize) {
+pub unsafe fn clampy_clear_bytes_92e_to_931_80a00ad0(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     akoya.set_unk_92e(0);
     akoya.set_unk_92f(0);
@@ -1277,7 +1277,7 @@ pub unsafe fn fn_80a00ad0(actor: usize) {
 /// # Confidence
 /// medium - the loop and calls are explicit; the exact effect is unknown, so
 /// the slot roles are described by their state values only.
-pub unsafe fn fn_80a00af0(actor: usize) {
+pub unsafe fn clampy_hide_eaten_players_and_advance_slots_80a00af0(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
         let slot = actor + index + crate::game::layouts::DaEnAkoya::OFFSET_UNK_93C;
@@ -1319,7 +1319,7 @@ pub unsafe fn fn_80a00af0(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit; the `+0x2A80` flag and the slot states are
 /// inferred from this loop only.
-pub unsafe fn fn_80a00b80(base: usize) {
+pub unsafe fn clampy_fade_out_or_advance_players_in_state_2_80a00b80(base: usize) {
     let mut index = 0usize;
     while index < 4 {
         let slot = base + index;
@@ -1360,7 +1360,7 @@ pub unsafe fn fn_80a00b80(base: usize) {
 /// # Confidence
 /// medium - the loop and calls are explicit; the state meaning is inferred
 /// from the neighbouring loops.
-pub unsafe fn fn_80a00c10(actor: usize) {
+pub unsafe fn clampy_spit_out_players_in_state_3_80a00c10(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
         let slot = actor + index + crate::game::layouts::DaEnAkoya::OFFSET_UNK_93C;
@@ -1394,7 +1394,7 @@ pub unsafe fn fn_80a00c10(actor: usize) {
 /// # Confidence
 /// medium - the loop and call are explicit; the slot state is only tested for
 /// non-zero.
-pub unsafe fn fn_80a00c90(actor: usize) {
+pub unsafe fn clampy_spit_out_flagged_players_80a00c90(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
         if platform::read_u8(actor + index + DaEnAkoya::OFFSET_UNK_93C) != 0 {
@@ -1433,7 +1433,7 @@ pub unsafe fn fn_80a00c90(actor: usize) {
 /// # Confidence
 /// high - the asset strings, holder offsets and binder call shapes are
 /// explicit.
-pub unsafe fn fn_80a00eb0(actor: usize) {
+pub unsafe fn clampy_bind_shell_fish_model_and_clips_80a00eb0(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1602,7 +1602,7 @@ pub unsafe fn s_f_state_id_da_en_akoya_destruct(state: usize, mode: i32) -> usiz
 /// medium - the probe loop and constants are literal, but Ghidra's GQR noise
 /// shows the two `f32` values were promoted to `double`; the callee roles are
 /// inferred from the surrounding base-enemy probe code.
-pub unsafe fn fn_80a01040(actor: usize) -> u32 {
+pub unsafe fn clampy_probe_two_side_points_mask_80a01040(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     // observed: `0x80B2A874` is subtracted from x once, `0x80B2A878` is the
     // per-step x increment.
@@ -1664,7 +1664,7 @@ pub unsafe fn fn_80a01040(actor: usize) -> u32 {
 /// medium - every store and the three flag words are literal; the mode bytes
 /// are named by their effect only, and the spawn table's contents were not
 /// decoded.
-pub unsafe fn fn_80a01120(actor: usize) {
+pub unsafe fn clampy_spawn_content_by_mode_80a01120(actor: usize) {
     let owner = actor;
     let owner_act = DActor::at(owner as usize);
     let owner_akoya = DaEnAkoya::at(owner as usize);
@@ -1787,7 +1787,7 @@ pub unsafe fn fn_80a01120(actor: usize) {
 /// # Confidence
 /// medium - the mode switch and flags are literal; `0x80162D00` is an
 /// untranslated engine sibling whose handle-to-object role is inferred.
-pub unsafe fn fn_80a012f0(actor: usize) {
+pub unsafe fn clampy_disable_shell_children_80a012f0(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let handle = akoya.shell_handle();
     if handle != 0 {
@@ -1845,7 +1845,7 @@ pub unsafe fn fn_80a012f0(actor: usize) {
 
 /// Re-enables the shell actor pair recorded at `+0x8D8`/`+0x8DC`.
 ///
-/// This is the exact inverse of [`fn_80a012f0`]: the same mode switch clears
+/// This is the exact inverse of [`clampy_disable_shell_children_80a012f0`]: the same mode switch clears
 /// the child flags (`+0x6C5`, `+0xA9A`, `+0xE00`, `+0x8AD`) and re-runs the
 /// matching animation reset (`0x8008C330` or `0x8007F900`). The two bodies
 /// differ only in the stored constants, which is why the lane keeps both.
@@ -1868,9 +1868,9 @@ pub unsafe fn fn_80a012f0(actor: usize) {
 /// Every resolved child must be writable at the cited offsets.
 ///
 /// # Confidence
-/// medium - byte-identical shape to [`fn_80a012f0`] with the constants
+/// medium - byte-identical shape to [`clampy_disable_shell_children_80a012f0`] with the constants
 /// flipped; the engine sibling `0x80162D00` is untranslated.
-pub unsafe fn fn_80a01450(actor: usize) {
+pub unsafe fn clampy_reenable_shell_children_80a01450(actor: usize) {
     let akoya = DaEnAkoya::at(actor);
     let handle = akoya.shell_handle();
     if handle != 0 {
@@ -1952,7 +1952,7 @@ pub unsafe fn fn_80a01450(actor: usize) {
 /// # Confidence
 /// medium - the traversal and free are literal; the three `0x801625xx`
 /// helpers are untranslated and their roles are inferred from the call shape.
-pub unsafe fn fn_80a015b0(this: usize) {
+pub unsafe fn clampy_delete_connected_child_list_80a015b0(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1991,7 +1991,7 @@ pub unsafe fn fn_80a015b0(this: usize) {
 /// # Confidence
 /// medium - the table indices and both binders are literal, but the clip
 /// names themselves live in the data section and were not decoded.
-pub unsafe fn fn_80a01600(actor: usize, index: usize) {
+pub unsafe fn clampy_bind_shell_clip_by_index_80a01600(actor: usize, index: usize) {
     let akoya = DaEnAkoya::at(actor);
     // observed: `PTR_DAT_80b32e30` is a four-entry array of clip-name pointers.
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
@@ -2040,7 +2040,7 @@ pub unsafe fn fn_80a01600(actor: usize, index: usize) {
 /// # Confidence
 /// medium - the loop bounds and result values are literal; the overlap
 /// predicate `0x800563C0` is an untranslated engine sibling.
-pub unsafe fn fn_80a01690(actor: usize) -> u32 {
+pub unsafe fn clampy_any_player_in_bg_press_80a01690(actor: usize) -> u32 {
     let mut index = 0u32;
     while index <= 3 {
         let player = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
@@ -2081,7 +2081,7 @@ pub unsafe fn fn_80a01690(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every branch, clamp and store is literal in the export.
-pub unsafe fn fn_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
+pub unsafe fn clampy_rock_angle_x_step_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     let mut step = step as i32;
@@ -2126,7 +2126,7 @@ pub unsafe fn fn_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
     }
 }
 
-/// Rocks the pitch axis (`+0x102`) with the same shape as [`fn_80a01760`].
+/// Rocks the pitch axis (`+0x102`) with the same shape as [`clampy_rock_angle_x_step_80a01760`].
 ///
 /// The limits are `0x1FF`/`-0x1FF`, the phase byte is `+0x93B` and the step
 /// accumulator is the halfword at `+0x92A`.
@@ -2153,7 +2153,7 @@ pub unsafe fn fn_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
 ///
 /// # Confidence
 /// high - every branch, clamp and store is literal in the export.
-pub unsafe fn fn_80a01830(actor: usize, side: u32, limit: i32, step: i16) {
+pub unsafe fn clampy_rock_angle_y_step_80a01830(actor: usize, side: u32, limit: i32, step: i16) {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     let mut step = step as i32;
@@ -2225,7 +2225,7 @@ pub unsafe fn fn_80a01830(actor: usize, side: u32, limit: i32, step: i16) {
 /// # Confidence
 /// medium - the loop bound, table index and result values are literal; the
 /// angle-stepper role of `0x8015F4F0` is inferred from its call shape.
-pub unsafe fn fn_80a01900(actor: usize) -> u32 {
+pub unsafe fn clampy_step_roll_angle_table_80a01900(actor: usize) -> u32 {
     let akoya = DaEnAkoya::at(actor);
     let body = DBaseActor::at(actor);
     let index = akoya.roll_step_index();
@@ -2329,7 +2329,7 @@ pub unsafe fn s_f_state_id_da_en_akoya_finalize_state(first: u32, second: u32) {
 /// high - the ten instructions are decoded from the ELF and agree with the
 /// truncated export up to the `li r0,24` reload; the `3` layer is literal even
 /// though other callers of `0x80078470` use `0`/`1`/`2`.
-pub unsafe fn fn_80a01700(this: usize) {
+pub unsafe fn clampy_every_24_frames_call_80078470_80a01700(this: usize) {
     let akoya = DaEnAkoya::at(this);
     let timer = akoya.effect_timer();
     if timer != 0 {
@@ -2381,7 +2381,7 @@ pub unsafe fn fn_80a01700(this: usize) {
 /// medium - the loop, the normalise call, the `2.0` pull and the `3.0` snap
 /// window are literal in the export; the four-byte marker table and the
 /// `17.0` carry height are `// inferred:` roles from the caller.
-pub unsafe fn fn_80a00d00(this: usize) {
+pub unsafe fn clampy_pull_marked_players_to_actor_80a00d00(this: usize) {
     let body = DBaseActor::at(this);
     let snap = read_f32(crate::platform::rel(CARRY_SNAP));
     let carry = read_f32(crate::platform::rel(CARRY_HEIGHT));

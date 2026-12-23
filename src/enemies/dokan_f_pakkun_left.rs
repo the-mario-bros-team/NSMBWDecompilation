@@ -89,14 +89,14 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_left_destruct(state: usi
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// `0x80358084`, the same word as [`fn_80a4d5f0`].
+/// `0x80358084`, the same word as [`get_state_80a4d5f0`].
 ///
 /// # Safety
 /// Safe; the address is a link-time constant.
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a4e110() -> u32 {
+pub unsafe fn get_state_80a4e110() -> u32 {
     STATE_80358084
 }
 

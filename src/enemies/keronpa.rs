@@ -1466,7 +1466,7 @@ pub unsafe fn da_en_keronpa_execute(actor: usize) -> u32 {
 /// `actor` and its transform holder must be live.
 ///
 /// # Confidence
-/// high - the angle order matches the existing [`fn_80a00940`] reconstruction
+/// high - the angle order matches the existing [`clampy_commit_body_matrix_and_snapshot_nodes_80a00940`] reconstruction
 /// of the same five-call sequence; every constant here is literal.
 pub unsafe fn da_en_keronpa_draw_80aa44a0(actor: usize) -> u32 {
     let keronpa = DaEnKeronpa::at(actor);
@@ -1829,7 +1829,7 @@ pub unsafe fn fn_80aa39d0(this: usize, index: u32) -> u32 {
 ///
 /// # Arguments
 /// - `this`: the actor; `+0xA4E` is the facing angle (written by
-///   [`fn_80aa93f0`]'s family) and the rest is the box record the callee fills.
+///   [`bullet_bill_steer_toward_target_and_flip_side_80aa93f0`]'s family) and the rest is the box record the callee fills.
 ///
 /// # Returns
 /// `1` when any of the four probes hits, `0` when all four miss.

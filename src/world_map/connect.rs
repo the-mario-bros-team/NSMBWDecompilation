@@ -131,7 +131,7 @@ pub unsafe fn d_wm_connect_dtor(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every branch and call is literal; the callee roles are inferred
 /// from their argument shapes.
-pub unsafe fn check_player_may_enter_80772180(this: usize) -> u32 {
+pub unsafe fn check_saved_course_is_eligible_80772180(this: usize) -> u32 {
     let connect = DWmConnect::at(this);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(manager);

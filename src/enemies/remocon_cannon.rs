@@ -131,7 +131,7 @@ const STATE_WAIT: u32 = STATE_80B779F0;
 ///
 /// # Confidence
 /// high - the three copies and the `-1` sentinel store are literal.
-pub unsafe fn fn_80af3540(this: usize) {
+pub unsafe fn remocon_cannon_pop_queue_head_80af3540(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     cannon.set_slot_0(((cannon.slot_1() as u32)) as i32);
     cannon.set_slot_1(((cannon.slot_2() as u32)) as i32);
@@ -159,7 +159,7 @@ pub unsafe fn fn_80af3540(this: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the two `1.0` constants are literal.
-pub unsafe fn fn_80af2520(this: usize) {
+pub unsafe fn remocon_guide_bind_wait_clip_80af2520(this: usize) {
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, this as u32, rel(BURST_NAME_GUIDE_WAIT));
     let mut clip_word = GuestLocal::new([clip]);
     call4(
@@ -198,7 +198,7 @@ pub unsafe fn fn_80af2520(this: usize) {
 /// # Confidence
 /// medium - the matrix pipeline is literal; the `+0xC0` vector role is
 /// inferred.
-pub unsafe fn fn_80af25a0(this: usize) {
+pub unsafe fn remocon_guide_rebuild_transform_80af25a0(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let update = platform::read_u32(platform::read_u32(RemoconGuide::at(this).model_addr() as usize) as usize + 0x1C) as usize;
     call1(update, RemoconGuide::at(this).model_addr());
@@ -349,7 +349,7 @@ pub unsafe fn da_en_remocon_cannon_create_model(this: usize) {
     let zero = ro_f32(F_0);
     call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, cannon.tex_pat_addr(), 0);
     call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, cannon.tex_pat_addr(), 0);
-    platform::in_frame(rel(0x80AF_22F0u32), || fn_80af22f0(cannon.guide_addr() as usize, cannon.heap_alloc_addr() as usize));
+    platform::in_frame(rel(0x80AF_22F0u32), || remocon_guide_create_80af22f0(cannon.guide_addr() as usize, cannon.heap_alloc_addr() as usize));
     cannon.set_slot_armed_0(0);
     cannon.set_slot_armed_1(0);
     cannon.set_slot_armed_2(0);
@@ -476,7 +476,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a95c00(this: usize) {
 /// medium - the export drops the register arguments of `0x8005F900` and
 /// `0x8013FAC0`; the slot just read is passed to both, which is the only
 /// reading consistent with the loop.
-pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
+pub unsafe fn remocon_cannon_queue_all_in_cannon_80af2ff0(this: usize) -> u32 {
     let mut index = 0u32;
     let mut probe = this;
     loop {
@@ -517,7 +517,7 @@ pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the `0x5A` comparison and the four-slot bound are
 /// literal.
-pub unsafe fn fn_80af3060() -> u32 {
+pub unsafe fn remocon_cannon_players_all_status_5a_80af3060() -> u32 {
     let mut slot = 0u32;
     loop {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot);
@@ -557,7 +557,7 @@ pub unsafe fn fn_80af3060() -> u32 {
 /// # Confidence
 /// high - both comparisons and the two constants (`6.0`, `2.0`, `14.0`) are
 /// literal; the latter two were verified in the REL image.
-pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
+pub unsafe fn remocon_cannon_player_in_x_reach_80af30c0(this: usize, player: usize) -> u32 {
     let player_body = DBaseActor::at(player);
     let player_obj = DaPlBase::at(player);
     let body = DBaseActor::at(this);
@@ -591,7 +591,7 @@ pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
 /// reported by the per-frame input table.
 ///
 /// # Side effects
-/// Fills a four-word stack array in [`fn_80af3210`].
+/// Fills a four-word stack array in [`remocon_cannon_collect_player_ids_from_flag_bits_80af3210`].
 ///
 /// # Safety
 /// The ring and the controller table must be readable.
@@ -599,17 +599,17 @@ pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
 /// # Confidence
 /// medium - the nested comparison and the "remaining == 0" idiom are literal;
 /// the ring/controller meaning is inferred from the surrounding block.
-pub unsafe fn fn_80af3130(this: usize) -> u32 {
+pub unsafe fn remocon_cannon_can_fire_80af3130(this: usize) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     let mut ids = GuestLocal::new([0xFFFF_FFFFu32; 4]);
-    let count = fn_80af3210(this, ids.as_mut_ptr());
-    if platform::in_frame(rel(0x80AF_2FF0u32), || fn_80af2ff0(this)) == 0 {
+    let count = remocon_cannon_collect_player_ids_from_flag_bits_80af3210(this, ids.as_mut_ptr());
+    if platform::in_frame(rel(0x80AF_2FF0u32), || remocon_cannon_queue_all_in_cannon_80af2ff0(this)) == 0 {
         return 0;
     }
     if ((cannon.ammo() as u32) as i32) < 1 {
         return 1;
     }
-    let filled = fn_80af3300(this);
+    let filled = remocon_cannon_queue_fill_count_80af3300(this);
     if count != filled {
         return 0;
     }
@@ -651,7 +651,7 @@ pub unsafe fn fn_80af3130(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the bit tests and the two-store-per-iteration pattern are literal.
-pub unsafe fn fn_80af3210(_this: usize, out: *mut u32) -> u32 {
+pub unsafe fn remocon_cannon_collect_player_ids_from_flag_bits_80af3210(_this: usize, out: *mut u32) -> u32 {
     platform::write_u32(out as usize, 0xFFFF_FFFF);
     platform::write_u32(out as usize + 4, 0xFFFF_FFFF);
     platform::write_u32(out as usize + 8, 0xFFFF_FFFF);
@@ -704,7 +704,7 @@ pub unsafe fn fn_80af3210(_this: usize, out: *mut u32) -> u32 {
 ///
 /// # Confidence
 /// high - the reset, the `-1` test and the store are literal.
-pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
+pub unsafe fn remocon_cannon_enqueue_player_80af32b0(this: usize, value: u32) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     cannon.set_ammo(0 as i32);
     for i in 0..4usize {
@@ -737,7 +737,7 @@ pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four `-1` tests are literal.
-pub unsafe fn fn_80af3300(this: usize) -> u32 {
+pub unsafe fn remocon_cannon_queue_fill_count_80af3300(this: usize) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     if ((cannon.slot_0() as u32) as i32) == -1 {
         return 0;
@@ -776,7 +776,7 @@ pub unsafe fn fn_80af3300(this: usize) -> u32 {
 /// # Confidence
 /// medium - the two calls are literal; their roles are inferred from the
 /// neighbouring ring helpers.
-pub unsafe fn fn_80af3350(this: usize) -> u32 {
+pub unsafe fn remocon_cannon_queue_head_player_pressed_two_80af3350(this: usize) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     let player = call1(DA_PY_MNG_GET_PLAYER, (cannon.slot_0() as u32));
     if player == 0 {
@@ -803,7 +803,7 @@ pub unsafe fn fn_80af3350(this: usize) -> u32 {
 ///
 /// # Side effects
 /// Calls [`da_en_remocon_cannon_fire_player`] with the ring head as the player slot, then shifts the
-/// ring through [`fn_80af3540`].
+/// ring through [`remocon_cannon_pop_queue_head_80af3540`].
 ///
 /// # Safety
 /// The ring must be readable and writable.
@@ -812,14 +812,14 @@ pub unsafe fn fn_80af3350(this: usize) -> u32 {
 /// high - the shift and the leading-zero test are literal, and the callee
 /// operands are visible: `lwz r4,r3+0x778` at `0x80AF33B4` is still live at
 /// `bl 0x80AF3400` (`0x80AF33C8`) with `r3 = this`.
-pub unsafe fn fn_80af33a0(this: usize) -> u32 {
+pub unsafe fn remocon_cannon_fire_head_and_pop_80af33a0(this: usize) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     let slot = (cannon.slot_0() as u32);
     if slot == u32::MAX {
         return 1;
     }
     platform::in_frame(rel(0x80AF_3400u32), || da_en_remocon_cannon_fire_player(this, slot));
-    fn_80af3540(this);
+    remocon_cannon_pop_queue_head_80af3540(this);
     let head = (cannon.slot_0() as u32).wrapping_add(1);
     // observed: `countLeadingZeros(x) >> 5`, i.e. "head == 0".
     (head == 0) as u32
@@ -844,7 +844,7 @@ pub unsafe fn fn_80af33a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three-call sequence and the node index are literal.
-pub unsafe fn fn_80af3640(this: usize) {
+pub unsafe fn remocon_cannon_muzzle_from_node2_80af3640(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     call1(BMDL_GET_RES_MDL, (this + DaEnRemoconCannon::OFFSET_BODY) as u32);
     let mut matrix = GuestLocal::new([0u32; 13]);
@@ -885,7 +885,7 @@ pub unsafe fn fn_80af3640(this: usize) {
 /// # Confidence
 /// medium - the thirteen-by-three unrolled probes are literal; the argument
 /// shape of `0x80AF3840` is taken from this call site.
-pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
+pub unsafe fn remocon_cannon_step_aim_angle_80af3690(this: usize, target: i16) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     let before = (cannon.aim_angle() as u16) as i16;
     call2(rel(BURST_FN_80AF3840), this as u32, target as i32 as u32);
@@ -949,7 +949,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
 /// * `player` - candidate player object; mode byte at `+0x38C`.
 ///
 /// # Side effects
-/// May insert into the ring through [`fn_80af32b0`] and set `+0xB50`.
+/// May insert into the ring through [`remocon_cannon_enqueue_player_80af32b0`] and set `+0xB50`.
 ///
 /// # Safety
 /// The owner chain and the player object must be valid.
@@ -957,7 +957,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
 /// # Confidence
 /// medium - the guard chain is literal; the two role-specific calls are
 /// identified by their position in the chain.
-pub unsafe fn fn_80af3950(this: usize, player: usize) {
+pub unsafe fn remocon_cannon_latch_player_in_reach_80af3950(this: usize, player: usize) {
     let player_act = DActor::at(player);
     let player_sup = DaPlBase::at(player);
     let cannon = DaEnRemoconCannon::at(this);
@@ -973,7 +973,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
     if matched != 0
         && cannon.latched() == 0
         && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
-        && fn_80af30c0(this, player) != 0
+        && remocon_cannon_player_in_x_reach_80af30c0(this, player) != 0
     {
         let mut position = GuestLocal::new([0u32; 3]);
         call2(
@@ -992,7 +992,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
                 platform::read_u32(player_sup.unk_60() as usize + 0x6C) as usize;
             let slot = call1(slot_fn, player as u32) as usize;
             // observed 0x80AF3A20: `extsb r4,r0` before the call, so 0xFF is -1.
-            fn_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
+            remocon_cannon_enqueue_player_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
             cannon.set_latched(1);
         }
     }
@@ -1017,7 +1017,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
 ///
 /// # Confidence
 /// medium - the state machine is literal; `0x8005F900`/`0x8013FAC0` have
-/// their arguments inferred, as in [`fn_80af2ff0`].
+/// their arguments inferred, as in [`remocon_cannon_queue_all_in_cannon_80af2ff0`].
 pub unsafe fn da_en_remocon_cannon_execute_state_wait(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let act = DActor::at(this);
@@ -1032,10 +1032,10 @@ pub unsafe fn da_en_remocon_cannon_execute_state_wait(this: usize) {
             }
         }
     } else if state == 2 {
-        if platform::in_frame(rel(0x80AF_3060u32), || fn_80af3060()) != 0 {
+        if platform::in_frame(rel(0x80AF_3060u32), || remocon_cannon_players_all_status_5a_80af3060()) != 0 {
             cannon.set_ammo(0 as i32);
         }
-        if platform::in_frame(rel(0x80AF_3130u32), || fn_80af3130(this)) != 0 {
+        if platform::in_frame(rel(0x80AF_3130u32), || remocon_cannon_can_fire_80af3130(this)) != 0 {
             let set_state =
                 platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
             call2(set_state, this as u32, rel(BURST_STATE_SECOND));
@@ -1143,7 +1143,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_waken(this: usize) {
 /// # Side effects
 /// Writes `+0x102 = 0x8000`, `+0x7B8 = 13`, `+0x360 = 1` and `+0xB58 = 0x46`;
 /// rebinds the `+0x8C4` clip; samples the cannon position through
-/// [`fn_80af45b0`] and spawns the effect with its z forced to `5500.0`.
+/// [`remocon_cannon_mark_node_position_80af45b0`] and spawns the effect with its z forced to `5500.0`.
 ///
 /// # Safety
 /// The model holder and effect manager must be live.
@@ -1174,7 +1174,7 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_control(this: usize) {
     call3_f64(MDL_SET_ANM, one as f64, (this + 0x544) as u32, cannon.body_anm_addr());
 
     let mut position = GuestLocal::new([0u32; 3]);
-    platform::in_frame(rel(0x80AF_45B0u32), || fn_80af45b0(position.as_mut_ptr() as usize, this));
+    platform::in_frame(rel(0x80AF_45B0u32), || remocon_cannon_mark_node_position_80af45b0(position.as_mut_ptr() as usize, this));
     // observed: the export overwrites the third word with 0x80B313C8 (5500.0)
     // before spawning the effect.
     position[2] = ro_f32(F_5500).to_bits();
@@ -1222,7 +1222,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_control(this: usize) {
     let previous = (cannon.aim_angle() as u16) as i16;
 
     if state == 1 {
-        platform::in_frame(rel(0x80AF_2520u32), || fn_80af2520(cannon.guide_addr() as usize));
+        platform::in_frame(rel(0x80AF_2520u32), || remocon_guide_bind_wait_clip_80af2520(cannon.guide_addr() as usize));
         act.set_action_state(2 as u32);
     } else if state == 2 {
         let timer = ((cannon.control_timer() as u32) as i32) - 1;
@@ -1233,7 +1233,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_control(this: usize) {
     } else if state == 3 {
         let steer = call1(rel(BURST_FN_80AF3850), this as u32) as i16;
         cannon.set_steer_angle((steer as u16) as i16);
-        platform::in_frame(rel(0x80AF_3690u32), || fn_80af3690(this, steer));
+        platform::in_frame(rel(0x80AF_3690u32), || remocon_cannon_step_aim_angle_80af3690(this, steer));
         let current = (cannon.aim_angle() as u16) as i16;
 
         if current < previous {
@@ -1279,7 +1279,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_control(this: usize) {
             cannon.set_fire_timer((((-1) as i32) as u32) as i32);
         }
 
-        if platform::in_frame(rel(0x80AF_3350u32), || fn_80af3350(this)) != 0 {
+        if platform::in_frame(rel(0x80AF_3350u32), || remocon_cannon_queue_head_player_pressed_two_80af3350(this)) != 0 {
             call6(
                 D_QUAKE_START_SHOCK,
                 platform::read_u32(BURST_DAT_8042A008),
@@ -1457,7 +1457,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_fire(this: usize) {
     let state = act.action_state() as i32;
     if state == 1 {
         if en.timer_0() == 0 {
-            if platform::in_frame(rel(0x80AF_33A0u32), || fn_80af33a0(this)) == 0 {
+            if platform::in_frame(rel(0x80AF_33A0u32), || remocon_cannon_fire_head_and_pop_80af33a0(this)) == 0 {
                 en.set_timer_0(3);
             } else {
                 en.set_timer_0(0x78);
@@ -1566,7 +1566,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_recover(this: usize) {
 /// medium - the guard, both constants, the `2^52` conversion, the `1.4`
 /// multiply and both clamps are literal; `0x800B3980`'s contract is inferred
 /// from its callers in `game::bases`.
-pub unsafe fn fn_80af38b0(this: usize) -> u32 {
+pub unsafe fn remocon_cannon_queue_head_player_angle_clamped_80af38b0(this: usize) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     let slot = (cannon.slot_0() as u32);
     if slot == 0xFFFF_FFFF {
@@ -1913,14 +1913,14 @@ pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
 ///
 /// # Arguments
 /// - `this`: the actor; `+0x778` is the controller-id ring read by
-///   [`fn_80af38b0`].
+///   [`remocon_cannon_queue_head_player_angle_clamped_80af38b0`].
 ///
 /// # Returns
 /// The steer target as a sign-extended `s16` angle in the same units as
 /// `+0x7A4`: a multiple of `800`.
 ///
 /// # Side effects
-/// None. The call to [`fn_80af38b0`] only reads the actor and its controller
+/// None. The call to [`remocon_cannon_queue_head_player_angle_clamped_80af38b0`] only reads the actor and its controller
 /// record.
 ///
 /// # Safety
@@ -1928,10 +1928,10 @@ pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
 ///
 /// # Confidence
 /// high - the bias, the reciprocal multiply, the sign fix and the final `extsh`
-/// are literal, and the only callee is translated ([`fn_80af38b0`]).
-pub unsafe fn fn_80af3850(this: usize) -> i32 {
+/// are literal, and the only callee is translated ([`remocon_cannon_queue_head_player_angle_clamped_80af38b0`]).
+pub unsafe fn remocon_cannon_aim_angle_rounded_800_80af3850(this: usize) -> i32 {
     // observed: `bl 0x80AF38B0` then `extsh r0,r0` on the `r3` result.
-    let value = (platform::in_frame(rel(0x80AF_38B0u32), || fn_80af38b0(this)) as u16) as i16;
+    let value = (platform::in_frame(rel(0x80AF_38B0u32), || remocon_cannon_queue_head_player_angle_clamped_80af38b0(this)) as u16) as i16;
     // observed: `addi r0,r3,-400` / `addi r0,r3,400` with `blt` between them.
     let biased = if value < 0 {
         value.wrapping_sub(400)
@@ -2163,7 +2163,7 @@ pub unsafe fn da_en_remocon_cannon_c_class_init_80af20f0() -> usize {
 ///
 /// # Confidence
 /// high - the vtable store and the six constant stores are literal.
-pub unsafe fn fn_80af2290(this: usize) -> usize {
+pub unsafe fn remocon_part_ctor_80af2290(this: usize) -> usize {
     // observed 0x80AF2290: the export prints `func_0x802d7aa0()`, but `r3`
     // still holds `this`, which `0x802D7AA0` initialises as its object.
     call1(EFFECT_CT, this as u32);
@@ -2199,7 +2199,7 @@ pub unsafe fn fn_80af2290(this: usize) -> usize {
 /// # Confidence
 /// medium - the calls and stores are literal; the role of the `+0xC0` triple
 /// is inferred to be an animation blend triple.
-pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
+pub unsafe fn remocon_guide_create_80af22f0(this: usize, holder: usize) {
     let resource = call3(
         D_RES_GET_RES,
         platform::read_u32(BURST_DAT_8042A038).wrapping_add(4),
@@ -2267,7 +2267,7 @@ pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
 /// # Confidence
 /// medium - the call chain is literal; the `+0xC` field is used as the node
 /// index, which is the only reading consistent with the following sample call.
-pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
+pub unsafe fn remocon_cannon_mark_node_position_80af45b0(out: usize, actor: usize) {
     let mut holder = GuestLocal::new(call1(BMDL_GET_RES_MDL, (actor + DaEnRemoconCannon::OFFSET_BODY) as u32));
     let node = call2(
         RES_MDL_GET_RES_NODE,

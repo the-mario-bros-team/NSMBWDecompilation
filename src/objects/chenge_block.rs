@@ -73,7 +73,7 @@ pub unsafe fn class_init_80673da0() -> usize {
 /// # Confidence
 /// medium - the two branches are literal mirrors; the input-mask semantics and
 /// the `0x80673F50` prototype are inferred.
-pub unsafe fn update_input_latch_806741e0(this: usize) {
+pub unsafe fn update_on_masked_words_change_806741e0(this: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let first = platform::read_u32(this + DActor::OFFSET_UNK_358) & platform::read_u32(masks);
     let second = DaChengeBlock::at(this).unk_35c() & platform::read_u32(masks + 4);

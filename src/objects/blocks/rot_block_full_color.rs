@@ -94,7 +94,7 @@ pub unsafe fn class_init_8072cdb0() -> usize {
 /// # Confidence
 /// medium - the offset, the call and the `1` return are literal; the callee role
 /// is `// inferred:` from the wave-30 `hikari` loader that fills `+0x4E0`.
-pub unsafe fn fn_8072cf80(this: usize) -> u32 {
+pub unsafe fn forward_to_draw_8072cf80(this: usize) -> u32 {
     abi_call1!(0x800B_FD80, this + 0x4E0);
     1
 }

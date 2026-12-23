@@ -303,7 +303,7 @@ pub unsafe fn latch_line_spin_pad_806eabf0(state: usize, pad: usize) {
 ///
 /// # Confidence
 /// high - the guard, the call and the store are literal.
-pub unsafe fn release_line_spin_pad_806eac40(state: usize, pad: usize, frames: u32) {
+pub unsafe fn hide_player_balloon_temporarily_806eac40(state: usize, pad: usize, frames: u32) {
     if DaLineSpinLiftState::at(state).unk_2() != 0 {
         abi_call3!(0x800B_3750, pad, 0x10, frames);
         DaLineSpinLiftState::at(state).set_unk_2(0);
@@ -379,7 +379,7 @@ pub unsafe fn update_line_spin_latch_806eacb0(state: usize, pad: usize, pressed:
         if proceed {
             if pressed == 0 {
                 if ActUnk806eab20State::at(state).unk_0() != 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || release_line_spin_pad_806eac40(state, pad, 60));
+                    crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || hide_player_balloon_temporarily_806eac40(state, pad, 60));
                 }
             } else if ActUnk806eab20State::at(state).unk_0() == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x806E_ABF0u32), || latch_line_spin_pad_806eabf0(state, pad));
@@ -649,7 +649,7 @@ pub unsafe fn feed_line_spin_latches_806eb060(actor: usize, pressed: u32, held: 
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`release_line_spin_pad_806eac40`] on the four latch words at `+0x5F4..+0x604`.
+/// Calls [`hide_player_balloon_temporarily_806eac40`] on the four latch words at `+0x5F4..+0x604`.
 ///
 /// # Safety
 /// `actor` must be writable.
@@ -661,7 +661,7 @@ pub unsafe fn release_line_spin_latches_806eb0e0(actor: usize) {
     let mut state = actor + 0x5F4;
     let mut index = 0usize;
     while index < 4 {
-        crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || release_line_spin_pad_806eac40(state, index, 60));
+        crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || hide_player_balloon_temporarily_806eac40(state, index, 60));
         index += 1;
         state += 4;
     }
@@ -734,7 +734,7 @@ pub unsafe fn destroy_line_spin_bolt_806eb880(this: usize, free_flag: i32) -> us
 ///
 /// # Confidence
 /// high - the guard, the base destructor and the conditional free are literal.
-pub unsafe fn destroy_line_spin_helper_806ebc40(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_state_object_806ebc40(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free_flag > 0 {
@@ -768,7 +768,7 @@ pub unsafe fn destroy_line_spin_helper_806ebc40(this: usize, free_flag: i32) -> 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ebd60(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806ebd60(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -796,6 +796,6 @@ pub unsafe fn fn_806ebd60(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ebd90(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806ebd90(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

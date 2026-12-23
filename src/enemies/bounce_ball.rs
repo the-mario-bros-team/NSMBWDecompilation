@@ -190,7 +190,7 @@ pub unsafe fn register_bounce_ball_states() {
 ///
 /// # Confidence
 /// high - the guard and all three calls are literal.
-pub unsafe fn fn_80a2cde0(object: usize, mode: i32) -> usize {
+pub unsafe fn bounce_ball_support_destruct_and_free_80a2cde0(object: usize, mode: i32) -> usize {
     let support = BounceBallSupport::at(object);
     if object != 0 {
         call2(W123_FN_802BE7C0, support.member_sub_addr(), 0xFFFF_FFFF);
@@ -225,7 +225,7 @@ pub unsafe fn fn_80a2cde0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three stores and the one call are literal.
-pub unsafe fn fn_80a2ce50(object: usize) -> usize {
+pub unsafe fn bounce_ball_support_construct_80a2ce50(object: usize) -> usize {
     let support = BounceBallSupport::at(object);
     support.set_unk_4(0);
     support.set_unk_8(0);
@@ -257,7 +257,7 @@ pub unsafe fn fn_80a2ce50(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and the release guard are literal.
-pub unsafe fn fn_80a2cea0(object: usize, mode: i32) -> usize {
+pub unsafe fn bounce_ball_teardown_802be7c0_and_free_80a2cea0(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W123_FN_802BE7C0, object as u32, 0);
         if mode > 0 {
@@ -290,7 +290,7 @@ pub unsafe fn fn_80a2cea0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and the release guard are literal.
-pub unsafe fn fn_80a2cf80(object: usize, mode: i32) -> usize {
+pub unsafe fn release_object_and_free_80a2cf80(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -315,7 +315,7 @@ pub unsafe fn fn_80a2cf80(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a2cfe0() -> u32 {
+pub unsafe fn get_word_80a2cfe0() -> u32 {
     crate::platform::rel(WORD_8082C47C)
 }
 
@@ -490,7 +490,7 @@ pub unsafe fn s_f_state_id_da_en_bounce_ball_finalize_state(param_1: u32, param_
 /// # Confidence
 /// medium - every call, slot and store is literal; the role of the two `0x298`
 /// / `0x29C` getters and of `0x806B4ED0`/`0x806B4F40` is inferred.
-pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
+pub unsafe fn bounce_ball_report_touch_to_other_80a2bae0(this: usize, other: usize) {
     let other_act = DActor::at(other);
     let other_body = DBaseActor::at(other);
     let other_obj = BounceBallOther::at(other);
@@ -532,7 +532,7 @@ pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
 /// relative x position: `1` when `this+0xAC` does not exceed `other+0xAC`
 /// (`// observed:` the export computes it with a `countLeadingZeros` of the
 /// `0.0 < dx` compare). Mode `3` raises the one-shot flag through
-/// [`fn_80a2c210`].
+/// [`bounce_ball_latch_one_shot_80a2c210`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2bbc0` at `0x80A2BBC0` (144 bytes)
@@ -552,7 +552,7 @@ pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
 /// # Confidence
 /// medium - the two branches and the derived flag are literal; the walker
 /// `0x80A2BC50` is untranslated (damaged export) and its role is inferred.
-pub unsafe fn fn_80a2bbc0(this: usize, other: usize) {
+pub unsafe fn bounce_ball_contact_dispatch_by_kind_80a2bbc0(this: usize, other: usize) {
     let body = DBaseActor::at(this);
     let other_act = DActor::at(other);
     let other_body = DBaseActor::at(other);
@@ -567,7 +567,7 @@ pub unsafe fn fn_80a2bbc0(this: usize, other: usize) {
         };
         call3(crate::platform::rel(W92_FN_80A2BC50), this as u32, other as u32, behind);
     } else if mode == 3 {
-        fn_80a2c210(this, 1);
+        bounce_ball_latch_one_shot_80a2c210(this, 1);
     }
 }
 
@@ -592,7 +592,7 @@ pub unsafe fn fn_80a2bbc0(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the id, the position copy and the four-argument call are literal.
-pub unsafe fn fn_80a2c100(this: usize) {
+pub unsafe fn bounce_ball_play_sound_0x537_80a2c100(this: usize) {
     let body = DBaseActor::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
@@ -607,7 +607,7 @@ pub unsafe fn fn_80a2c100(this: usize) {
 
 /// Raises position sound `0x538`, the first of the pair.
 ///
-/// Identical to [`fn_80a2c100`] with id `0x538`.
+/// Identical to [`bounce_ball_play_sound_0x537_80a2c100`] with id `0x538`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2c150` at `0x80A2C150` (80 bytes)
@@ -624,8 +624,8 @@ pub unsafe fn fn_80a2c100(this: usize) {
 /// The sound manager must be initialised.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_80a2c100`], id `0x538`.
-pub unsafe fn fn_80a2c150(this: usize) {
+/// high - same literal sequence as [`bounce_ball_play_sound_0x537_80a2c100`], id `0x538`.
+pub unsafe fn bounce_ball_play_sound_0x538_80a2c150(this: usize) {
     let body = DBaseActor::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
@@ -640,7 +640,7 @@ pub unsafe fn fn_80a2c150(this: usize) {
 
 /// Raises position sound `0x538`, the second copy.
 ///
-/// The export is byte-identical to [`fn_80a2c150`]; the two bodies exist because
+/// The export is byte-identical to [`bounce_ball_play_sound_0x538_80a2c150`]; the two bodies exist because
 /// the original has two distinct call sites.
 ///
 /// # Original
@@ -658,8 +658,8 @@ pub unsafe fn fn_80a2c150(this: usize) {
 /// The sound manager must be initialised.
 ///
 /// # Confidence
-/// high - between this body and [`fn_80a2c150`] only the call site differs.
-pub unsafe fn fn_80a2c1a0(this: usize) {
+/// high - between this body and [`bounce_ball_play_sound_0x538_80a2c150`] only the call site differs.
+pub unsafe fn bounce_ball_play_sound_0x538_80a2c1a0(this: usize) {
     let body = DBaseActor::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
@@ -688,7 +688,7 @@ pub unsafe fn fn_80a2c1a0(this: usize) {
 ///
 /// # Confidence
 /// high - both stores are the whole body.
-pub unsafe fn fn_80a2c210(this: usize, value: u32) {
+pub unsafe fn bounce_ball_latch_one_shot_80a2c210(this: usize, value: u32) {
     let ball = DaEnBounceBall::at(this);
     ball.set_one_shot(1);
     ball.set_one_shot_value(value);
@@ -721,7 +721,7 @@ pub unsafe fn fn_80a2c210(this: usize, value: u32) {
 /// # Confidence
 /// high - both constants are in-REL, every call argument is literal, and the
 /// two dead `Vector3` copies are reproduced because they are part of the body.
-pub unsafe fn fn_80a2bc50(this: usize, other: usize) {
+pub unsafe fn bounce_ball_bounce_other_actor_80a2bc50(this: usize, other: usize) {
     let ball = DaEnBounceBall::at(this);
     let body = DBaseActor::at(this);
     let other_act = DActor::at(other);
@@ -832,7 +832,7 @@ pub unsafe fn fn_80a2bc50(this: usize, other: usize) {
 /// `..0x80A2C2C8` block converts the literal `4096` through the `2^52` idiom
 /// and nothing reads it (Ghidra folds it into the `4.5e15 - DAT_80b2bbb8`
 /// factor, which is why waves 92/123 thought the yaw scale was unrecoverable).
-pub unsafe fn fn_80a2c2a0(this: usize) -> i32 {
+pub unsafe fn bounce_ball_negated_truncated_square_speed_x_80a2c2a0(this: usize) -> i32 {
     let body = DBaseActor::at(this);
     let x = body.speed().x();
     let product = x * x;

@@ -202,7 +202,7 @@ pub unsafe fn rebuild_random_transforms_807656b0(actor: usize) {
     body.pos().set_y(vector[1]);
     body.pos().set_z(vector[2]);
 
-    crate::platform::in_frame(crate::platform::rel(0x8076_5860u32), || sample_random_offset_bias_set_b_80765860(vector.as_mut_ptr() as usize, actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_5860u32), || offset_scene_point_set_b_80765860(vector.as_mut_ptr() as usize, actor));
     hanachan.set_unk_460(vector[0]);
     hanachan.set_unk_464(vector[1]);
     hanachan.set_unk_468(vector[2]);
@@ -321,7 +321,7 @@ pub unsafe fn sample_random_offset_bias_set_a_807657f0(out: usize, actor: usize)
 /// # Confidence
 /// medium - the stores are literal; the sampler argument is recovered from the
 /// caller as in [`sample_random_offset_bias_set_a_807657f0`].
-pub unsafe fn sample_random_offset_bias_set_b_80765860(out: usize, actor: usize) {
+pub unsafe fn offset_scene_point_set_b_80765860(out: usize, actor: usize) {
     let mut base = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(crate::platform::rel(0x8076_58D0), base.as_mut_ptr() as u32, actor);
     platform::write_f32(out, base[0] + platform::read_f32(crate::platform::rel(0x8081_5970)));
@@ -382,7 +382,7 @@ pub unsafe fn restore_cached_position_80765960(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the two constants and the slot offset are literal.
-pub unsafe fn release_five_panes_80765ba0(actor: usize) {
+pub unsafe fn draw_five_hanachan_parts_80765ba0(actor: usize) {
     let mut index = 0;
     let mut slot = actor;
     loop {
@@ -618,7 +618,7 @@ pub unsafe fn da_wm_hanachan_create_model(actor: usize) {
 /// # Confidence
 /// high - the store, the literal `1` and the tail branch are literal; the
 /// export's `halt_baddata` is the tail branch.
-pub unsafe fn fn_80765180(this: usize) -> u32 {
+pub unsafe fn forward_to_800f6cb0_80765180(this: usize) -> u32 {
     let hanachan = DaWmHanachan::at(this);
     hanachan.set_unk_47c(1);
     abi_call1!(0x800F_6CB0, this)
@@ -765,7 +765,7 @@ pub unsafe fn da_wm_hanachan_calc_model_80764c80(this: usize) {
 /// high - `r31` starts at `this + 0x1A8`, advances by `0x40` per iteration for
 /// four iterations, and the final dispatch uses `this + 0x38C`; the slot
 /// offset `0x1C` is read from the raw `lwz r12,0x1c(r12)`.
-pub unsafe fn destroy_sub_objects_and_pane_80764c00(this: usize) {
+pub unsafe fn play_hanachan_models_80764c00(this: usize) {
     let mut index = 0usize;
     while index < 4 {
         vmethod0(this + 0x1A8 + index * 0x40, 0x1C);
@@ -779,7 +779,7 @@ pub unsafe fn destroy_sub_objects_and_pane_80764c00(this: usize) {
 /// The object at `+0x38C` gets vtable slot `+0x14` first, then the four
 /// animation records at `+0x1A8 + index * 0x40` are released through their own
 /// slot `+0x14`, and finally the five `+0x440` panes are released by
-/// [`release_five_panes_80765ba0`].
+/// [`draw_five_hanachan_parts_80765ba0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80764910` at `0x80764910` (132 bytes)
@@ -797,7 +797,7 @@ pub unsafe fn destroy_sub_objects_and_pane_80764c00(this: usize) {
 /// `1`, loaded by `li r3,1` after the release loop.
 ///
 /// # Side effects
-/// Five virtual destructor-slot calls plus [`release_five_panes_80765ba0`].
+/// Five virtual destructor-slot calls plus [`draw_five_hanachan_parts_80765ba0`].
 ///
 /// # Safety
 /// The vtable pointer at `+0x38C` and each pane's vtable must still be live;
@@ -805,7 +805,7 @@ pub unsafe fn destroy_sub_objects_and_pane_80764c00(this: usize) {
 ///
 /// # Confidence
 /// high - slot `+0x14`, the `0x40` stride and the count `4` are literal.
-pub unsafe fn release_embedded_objects_and_panes_80764910(this: usize) -> u32 {
+pub unsafe fn draw_hanachan_models_80764910(this: usize) -> u32 {
     vmethod0(this + 0x38C, 0x14);
     let mut slot = this + 0x1A8;
     let mut index = 0;
@@ -817,14 +817,14 @@ pub unsafe fn release_embedded_objects_and_panes_80764910(this: usize) -> u32 {
         }
         slot += 0x40;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8076_5BA0u32), || release_five_panes_80765ba0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_5BA0u32), || draw_five_hanachan_parts_80765ba0(this));
     1
 }
 
 /// Re-anchors the actor on the sampled `W502` point and resets its timers.
 ///
 /// Clears `+0x47C`, runs `0x800F6CB0`, writes the `2.5` scale at `+0x10C`,
-/// samples the `W502` position through [`sample_random_offset_bias_set_b_80765860`], forms the three-word
+/// samples the `W502` position through [`offset_scene_point_set_b_80765860`], forms the three-word
 /// delta against the live position `+0xAC..+0xB4` and hands it to
 /// `0x800F6410`, then clears `+0x480`.
 ///
@@ -846,7 +846,7 @@ pub unsafe fn release_embedded_objects_and_panes_80764910(this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x800F6CB0`, [`sample_random_offset_bias_set_b_80765860`] and `0x800F6410`, and writes three
+/// Calls `0x800F6CB0`, [`offset_scene_point_set_b_80765860`] and `0x800F6410`, and writes three
 /// floats plus the two cleared words.
 ///
 /// # Safety
@@ -855,14 +855,14 @@ pub unsafe fn release_embedded_objects_and_panes_80764910(this: usize) -> u32 {
 /// # Confidence
 /// high - the local layout (`r1+0x14` sample, `r1+0x8` delta), the three
 /// subtractions and the `2.5` constant re-read from `0x80815990` are literal.
-pub unsafe fn reanchor_to_sampled_point_80764f00(this: usize) {
+pub unsafe fn aim_toward_sampled_point_80764f00(this: usize) {
     let hanachan = DaWmHanachan::at(this);
     let body = DBaseActor::at(this);
     hanachan.set_unk_47c(0);
     abi_call1!(0x800F_6CB0, this);
     body.set_forward_speed(platform::read_f32(crate::platform::rel(0x8081_5990))); // 2.5
     let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
-    crate::platform::in_frame(crate::platform::rel(0x8076_5860u32), || sample_random_offset_bias_set_b_80765860(sample.as_mut_ptr() as usize, this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_5860u32), || offset_scene_point_set_b_80765860(sample.as_mut_ptr() as usize, this));
     let mut delta = crate::platform::GuestLocal::new( [0f32; 3]);
     delta[0] = sample[0] - body.pos().x();
     delta[1] = sample[1] - body.pos().y();
@@ -946,7 +946,7 @@ pub unsafe fn sample_scene_point_with_offset_807658d0(out: usize) {
 /// high - the loop count, the `0x38` stride, the unsigned-int-to-float magic
 /// at `0x807CEF10`, the `45.0` step at `0x80815988` and the `4.0` fill are
 /// literal.
-pub unsafe fn init_wave_records_80764e00(this: usize) {
+pub unsafe fn init_position_records_80764e00(this: usize) {
     let hanachan = DaWmHanachan::at(this);
     let body = DBaseActor::at(this);
     body.angle().set_y(-0x4000);

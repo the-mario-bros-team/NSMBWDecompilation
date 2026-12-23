@@ -35,7 +35,7 @@ use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnGokubutoBigPileUnde
 /// # Confidence
 /// high - the allocation size, every store and the final class table are
 /// explicit; the class label is inferred from the model bound by
-/// [`fn_80a69270`].
+/// [`gokubuto_big_pile_under_bind_model_and_anim_80a69270`].
 pub unsafe fn da_en_gokubuto_big_pile_under_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6A8) as usize;
     let pile = DaEnGokubutoBigPileUnder::at(actor as usize);
@@ -88,7 +88,7 @@ pub unsafe fn da_en_gokubuto_big_pile_under_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every model name, holder offset and call is explicit in the export.
-pub unsafe fn fn_80a69270(actor: usize) {
+pub unsafe fn gokubuto_big_pile_under_bind_model_and_anim_80a69270(actor: usize) {
     let fbase = FBase::at(actor);
     let pile = DaEnGokubutoBigPileUnder::at(actor);
     call5(
@@ -216,7 +216,7 @@ pub unsafe fn fn_80a69270(actor: usize) {
 ///
 /// # Confidence
 /// high - the only call and the clamp are explicit.
-pub unsafe fn fn_80a695a0(actor: usize) -> f64 {
+pub unsafe fn gokubuto_big_pile_under_height_above_display_center_80a695a0(actor: usize) -> f64 {
     let body = DBaseActor::at(actor);
     let probe = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y) as f64;
     let difference = (body.pos().y() as f64 - probe) as f32 as f64;
@@ -251,7 +251,7 @@ pub unsafe fn fn_80a695a0(actor: usize) -> f64 {
 ///
 /// # Confidence
 /// high - both branches and the band constant are explicit.
-pub unsafe fn fn_80a69600(actor: usize) -> f64 {
+pub unsafe fn gokubuto_big_pile_under_band_distance_80a69600(actor: usize) -> f64 {
     let body = DBaseActor::at(actor);
     let probe = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) as f64;
     let centre = body.pos().x();
@@ -274,7 +274,7 @@ pub unsafe fn fn_80a69600(actor: usize) -> f64 {
 ///
 /// While flag bit 20 of `+4` is clear, the effect id is `0x2E4` and the amount
 /// is `100.0 * (height / 1728.0)`. When the flag is set, the height difference
-/// from [`fn_80a69600`] is divided by `288.0` and effect `0x2DF` is spawned
+/// from [`gokubuto_big_pile_under_band_distance_80a69600`] is divided by `288.0` and effect `0x2DF` is spawned
 /// only while the signed 16-bit amount is below `600`.
 ///
 /// # Original
@@ -294,7 +294,7 @@ pub unsafe fn fn_80a69600(actor: usize) -> f64 {
 /// # Confidence
 /// high - the branch, both divisors and both effect ids are explicit; the
 /// stack-vector width is inferred from the contiguous locals.
-pub unsafe fn fn_80a69670(actor: usize) {
+pub unsafe fn gokubuto_big_pile_under_play_sound_2e4_or_2df_80a69670(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     if (fbase.params() >> 0x14) & 1 == 0 {
@@ -304,7 +304,7 @@ pub unsafe fn fn_80a69670(actor: usize) {
         GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
         GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
-        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || gokubuto_big_pile_under_height_above_display_center_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -327,7 +327,7 @@ pub unsafe fn fn_80a69670(actor: usize) {
         GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
         GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
-        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || gokubuto_big_pile_under_band_distance_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -350,7 +350,7 @@ pub unsafe fn fn_80a69670(actor: usize) {
 
 /// Spawns the first-variant effect attached to one actor id.
 ///
-/// The same branch as [`fn_80a69670`], but the effect call is `0x801995A0`
+/// The same branch as [`gokubuto_big_pile_under_play_sound_2e4_or_2df_80a69670`], but the effect call is `0x801995A0`
 /// with `*actor` as the owner and ids `0x2E5`/`0x2E0`.
 ///
 /// # Original
@@ -369,7 +369,7 @@ pub unsafe fn fn_80a69670(actor: usize) {
 ///
 /// # Confidence
 /// high - the owner word, both ids and both divisors are explicit.
-pub unsafe fn fn_80a697a0(actor: usize) {
+pub unsafe fn gokubuto_big_pile_under_play_sound_2e5_or_2e0_80a697a0(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     if (fbase.params() >> 0x14) & 1 == 0 {
@@ -379,7 +379,7 @@ pub unsafe fn fn_80a697a0(actor: usize) {
         GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
         GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
-        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || gokubuto_big_pile_under_height_above_display_center_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -403,7 +403,7 @@ pub unsafe fn fn_80a697a0(actor: usize) {
         GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
         GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
-        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || gokubuto_big_pile_under_band_distance_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -427,7 +427,7 @@ pub unsafe fn fn_80a697a0(actor: usize) {
 
 /// Spawns the second first-variant effect pair (`0x2E7`/`0x2E2`).
 ///
-/// Byte-for-byte the same flow as [`fn_80a697a0`]; only the two effect ids
+/// Byte-for-byte the same flow as [`gokubuto_big_pile_under_play_sound_2e5_or_2e0_80a697a0`]; only the two effect ids
 /// differ. It is the third copy of the same export template.
 ///
 /// # Original
@@ -446,7 +446,7 @@ pub unsafe fn fn_80a697a0(actor: usize) {
 ///
 /// # Confidence
 /// high - only the two ids differ from the preceding function.
-pub unsafe fn fn_80a69a00(actor: usize) {
+pub unsafe fn gokubuto_big_pile_under_play_sound_2e7_or_2e2_80a69a00(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     if (fbase.params() >> 0x14) & 1 == 0 {
@@ -456,7 +456,7 @@ pub unsafe fn fn_80a69a00(actor: usize) {
         GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
         GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
-        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || gokubuto_big_pile_under_height_above_display_center_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -480,7 +480,7 @@ pub unsafe fn fn_80a69a00(actor: usize) {
         GokubutoUnderVec3::at(base as usize).set_y(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y));
         GokubutoUnderVec3::at(base as usize).set_z(body.pos().z());
 
-        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || gokubuto_big_pile_under_band_distance_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);

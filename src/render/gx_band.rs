@@ -33050,7 +33050,7 @@ pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) ->
 /// medium - the guard, matrix sources, destinations, axes and child walk are
 /// raw-verified; the two alpha computations use the CodeWarrior `2^52` bias
 /// pair, which collapses in single precision exactly as the hardware does.
-pub unsafe fn recompute_window_matrices_802aba60(window: usize, caller: usize) {
+pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
     let flags = platform::read_u8(window + 0xBB);
     let caller_flags = platform::read_u8(caller + 0x50);
     if (flags & 0x01) == 0 && (caller_flags & 0x08) == 0 {
@@ -33317,7 +33317,7 @@ pub unsafe fn update_window_and_children_802abd60(window: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - both slots, the guard and the walk are raw-verified.
-pub unsafe fn draw_window_and_children_802abe00(window: usize, param_2: u32) {
+pub unsafe fn draw_pane_and_children_802abe00(window: usize, param_2: u32) {
     let table = platform::read_u32(window) as usize;
     call2(platform::read_u32(table + 0x20) as usize, window as u32, param_2);
 
@@ -33371,7 +33371,7 @@ pub unsafe fn draw_window_and_children_802abe00(window: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - slots, guard and three-argument forwarding are raw-verified.
-pub unsafe fn run_interface_pass_802abf70(window: usize, param_2: u32, param_3: u32) {
+pub unsafe fn call_pane_and_children_slot_802abf70(window: usize, param_2: u32, param_3: u32) {
     let table = platform::read_u32(window) as usize;
     call3(
         platform::read_u32(table + 0x50) as usize,
@@ -33434,7 +33434,7 @@ pub unsafe fn run_interface_pass_802abf70(window: usize, param_2: u32, param_3: 
 /// medium - the slots, loop bounds and forwarding are raw-verified; the byte
 /// store's operand `r0` is not defined in this body (it holds the LR saved by
 /// the `0x802DCD70` prologue stub), so the stored value is not recoverable.
-pub unsafe fn dispatch_layout_pass_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn propagate_anim_flag_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u32) {
     let table = platform::read_u32(window) as usize;
     let selected = call1(platform::read_u32(table + 0x54) as usize, window as u32);
     if selected != 0 {
@@ -33523,7 +33523,7 @@ pub unsafe fn dispatch_layout_pass_802ac0e0(window: usize, param_2: u32, param_3
 ///
 /// # Confidence
 /// high - the two probes, array stride and virtual fallback are raw-verified.
-pub unsafe fn find_pane_by_name_802afad0(window: usize, name: u32, param_3: u32) -> usize {
+pub unsafe fn find_material_by_name_802afad0(window: usize, name: u32, param_3: u32) -> usize {
     let sub = platform::read_u32(window + 0x28) as usize;
     if sub != 0 && call2(W270_FN_802B67E0, (sub + 0x44) as u32, name) != 0 {
         return sub;
@@ -33700,7 +33700,7 @@ pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - the guard, array stride and slot are raw-verified.
-pub unsafe fn animate_window_and_children_802afe40(window: usize, param_2: u32) {
+pub unsafe fn animate_window_and_frame_materials_802afe40(window: usize, param_2: u32) {
     platform::in_frame(0x802A_BE90, || nw4r_lyt_pane_animate_self(window, param_2));
 
     let flags = Nw4rLytPane::at(window).unk_bb();
@@ -34054,7 +34054,7 @@ pub unsafe fn write_colour_byte_block_802afc40(window: usize, index: u32, value:
 /// - Ghidra: none - no `functions.tsv` row for `0x802ABF50`.
 /// - Table: `0x8034F9FC` slot 15 (`+0x03C`); vptr header `0x8034F9F4`.
 /// - Extent: `0x802ABF50..0x802ABF6C` (28 bytes); `0x802ABF70` is slot 16
-///   [`run_interface_pass_802abf70`] above.
+///   [`call_pane_and_children_slot_802abf70`] above.
 /// - Evidence: `work/wave271/d_dis.txt`; `lwz r12,0(r4)` at `0x802ABF50`,
 ///   the two `mr` swaps at `0x802ABF54`/`0x802ABF58`, `lwz r12,0x14(r12)`
 ///   at `0x802ABF5C` and `bcctr` at `0x802ABF68`.
@@ -34094,7 +34094,7 @@ pub unsafe fn forward_to_vslot14_802abf50(this: usize, other: usize) -> u32 {
 ///
 /// The body loads `r12` from `this`, moves the caller's `r4` into `r5`, sets
 /// `r4 = 0`, loads `+0x48` and `bcctr`s with `(this, 0, arg)`. On this table
-/// `+0x48` is slot 16 [`run_interface_pass_802abf70`] (`0x8034F9F4 + 0x48 = 0x8034FA3C`), so
+/// `+0x48` is slot 16 [`call_pane_and_children_slot_802abf70`] (`0x8034F9F4 + 0x48 = 0x8034FA3C`), so
 /// the wrapper is the zero-index form of the interface pass.
 ///
 /// # Original (untabled)
@@ -34122,7 +34122,7 @@ pub unsafe fn forward_to_vslot14_802abf50(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register moves and slot offset are literal.
-pub unsafe fn forward_to_802abf70_802ac000(window: usize, arg: u32) {
+pub unsafe fn forward_to_vslot48_802ac000(window: usize, arg: u32) {
     let table = platform::read_u32(window) as usize;
     call3(
         platform::read_u32(table + 0x48) as usize,
@@ -34164,7 +34164,7 @@ pub unsafe fn forward_to_802abf70_802ac000(window: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the adjust and tail branch are literal.
-pub unsafe fn fn_802ac0c0(window: usize) -> u32 {
+pub unsafe fn forward_to_802b62a0_802ac0c0(window: usize) -> u32 {
     call1(D271_FN_802B62A0, (window + 0x1C) as u32)
 }
 
@@ -34182,7 +34182,7 @@ pub unsafe fn fn_802ac0c0(window: usize) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x802AC0D0`.
 /// - Table: `0x8034F9FC` slot 20 (`+0x050`); vptr header `0x8034F9F4`.
 /// - Extent: `0x802AC0D0..0x802AC0D8` (8 bytes); `0x802AC0E0` is slot 21
-///   [`dispatch_layout_pass_802ac0e0`] above.
+///   [`propagate_anim_flag_802ac0e0`] above.
 /// - Evidence: `work/wave271/d_dis.txt`; `addi r3,r3,0x1C` at `0x802AC0D0`,
 ///   `b 0x802B62E0` at `0x802AC0D4`.
 ///
@@ -34201,7 +34201,7 @@ pub unsafe fn fn_802ac0c0(window: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the adjust and tail branch are literal.
-pub unsafe fn fn_802ac0d0(window: usize, record: u32) -> u32 {
+pub unsafe fn forward_to_802b62e0_802ac0d0(window: usize, record: u32) -> u32 {
     call2(D271_FN_802B62E0, (window + 0x1C) as u32, record)
 }
 
@@ -34263,7 +34263,7 @@ pub unsafe fn fn_802ac0d0(window: usize, record: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the load offset and the single return are literal.
-pub unsafe fn fn_802ac430(window: usize) -> u32 {
+pub unsafe fn get_field_28_802ac430(window: usize) -> u32 {
     platform::read_u32(window + 0x28)
 }
 
@@ -35045,7 +35045,7 @@ pub unsafe fn forward_to_vslot20_802ad1d0(this: usize, param_2: u32, param_3: u3
 /// medium - every offset, count, stride and call is literal; the record roles
 /// (window/collector/group entry) are `// inferred:` from the helper contracts
 /// translated in `resource::archive`, not from a name.
-pub unsafe fn create_node_bind_window_802ad1f0(this: usize, param_2: usize, param_3: u32) -> u32 {
+pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: usize, param_3: u32) -> u32 {
     if platform::read_u32(this + 0x10) == 0 {
         return 0;
     }
@@ -35655,7 +35655,7 @@ pub unsafe fn destroy_text_record_802ae190(this: usize, delete_flag: i32) -> usi
 ///
 /// # Confidence
 /// high - the two-instruction body and the adjacent initialiser are literal.
-pub unsafe fn fn_802af6d0() -> u32 {
+pub unsafe fn get_sda_802af6d0() -> u32 {
     SDA_8042ADD8 as u32
 }
 
@@ -36105,7 +36105,7 @@ pub unsafe fn get_text_draw_rect_802ae3d0(rect: usize, object: usize) {
 /// # Confidence
 /// high - the guard, ring sentinel, `-4` adjustment and slot offset are
 /// literal.
-pub unsafe fn find_pane_by_name_802ab9a0(this: usize, name: u32, param_3: u32) -> u32 {
+pub unsafe fn find_material_by_name_802ab9a0(this: usize, name: u32, param_3: u32) -> u32 {
     let material = platform::read_u32(this + 0x28) as usize;
     if material != 0
         && call1(W270_FN_802B67E0, (material + 0x44) as u32) != 0
@@ -36163,7 +36163,7 @@ pub unsafe fn find_pane_by_name_802ab9a0(this: usize, name: u32, param_3: u32) -
 ///
 /// # Confidence
 /// high - the four-instruction test is the canonical non-zero idiom.
-pub unsafe fn fn_802ac410(this: usize) -> u32 {
+pub unsafe fn is_field_28_set_802ac410(this: usize) -> u32 {
     (platform::read_u32(this + 0x28) != 0) as u32
 }
 
@@ -36175,7 +36175,7 @@ pub unsafe fn fn_802ac410(this: usize) -> u32 {
 ///
 /// The raw body is `cmpi cr0,0,r4,0`, `bc 4,2` (non-zero -> return 0), then
 /// `lwz r12,0(r3)`, `lwz r12,0x68(r12)`, `mtctr r12`, `bcctr`. On this table
-/// `+0x68` is `8 + 4*24`, i.e. slot 24 ([`fn_802ac430`], the `+0x28` getter),
+/// `+0x68` is `8 + 4*24`, i.e. slot 24 ([`get_field_28_802ac430`], the `+0x28` getter),
 /// but the receiver may be any pane, so the dispatch is written generically.
 ///
 /// # Original (untabled)
@@ -36412,24 +36412,24 @@ pub unsafe fn append_wide_chars_802aeec0(this: usize, source: u32, count: u32) -
 // | slot | target | existing body |
 // |---:|---|---|
 // | 0 | `0x802AB680` | [`nw4r_lyt_pane_dtor`] |
-// | 2 | `0x802ABA60` | [`recompute_window_matrices_802aba60`] |
+// | 2 | `0x802ABA60` | [`recompute_pane_matrices_802aba60`] |
 // | 3 | `0x802ABD60` | [`update_window_and_children_802abd60`] |
-// | 5 | `0x802ABE00` | [`draw_window_and_children_802abe00`] |
+// | 5 | `0x802ABE00` | [`draw_pane_and_children_802abe00`] |
 // | 6 | `0x802ABE90` | [`nw4r_lyt_pane_animate_self`] |
 // | 9 | `0x802AB870` | [`read_colour_byte_802ab870`] |
 // | 10 | `0x802AB8A0` | [`write_colour_byte_802ab8a0`] |
 // | 13 | `0x802AB8F0` | [`find_descendant_pane_802ab8f0`] |
-// | 14 | `0x802AB9A0` | [`find_pane_by_name_802ab9a0`] |
+// | 14 | `0x802AB9A0` | [`find_material_by_name_802ab9a0`] |
 // | 15 | `0x802ABF50` | [`forward_to_vslot14_802abf50`] |
-// | 16 | `0x802ABF70` | [`run_interface_pass_802abf70`] |
-// | 17 | `0x802AC000` | [`forward_to_802abf70_802ac000`] |
+// | 16 | `0x802ABF70` | [`call_pane_and_children_slot_802abf70`] |
+// | 17 | `0x802AC000` | [`forward_to_vslot48_802ac000`] |
 // | 18 | `0x802AC020` | [`nw4r_lyt_pane_unbind_animation_self`] |
-// | 19 | `0x802AC0C0` | [`fn_802ac0c0`] |
-// | 20 | `0x802AC0D0` | [`fn_802ac0d0`] |
-// | 21 | `0x802AC0E0` | [`dispatch_layout_pass_802ac0e0`] |
+// | 19 | `0x802AC0C0` | [`forward_to_802b62a0_802ac0c0`] |
+// | 20 | `0x802AC0D0` | [`forward_to_802b62e0_802ac0d0`] |
+// | 21 | `0x802AC0E0` | [`propagate_anim_flag_802ac0e0`] |
 // | 22 | `0x802AC1E0` | [`nw4r_lyt_pane_set_animation_enable`] |
-// | 23 | `0x802AC410` | [`fn_802ac410`] |
-// | 24 | `0x802AC430` | [`fn_802ac430`] |
+// | 23 | `0x802AC410` | [`is_field_28_set_802ac410`] |
+// | 24 | `0x802AC430` | [`get_field_28_802ac430`] |
 // | 25 | `0x802AC440` | [`fn_802ac440`] |
 // | 26 | `0x802AC2E0` | [`nw4r_lyt_pane_load_mtx`] |
 //
@@ -36491,7 +36491,7 @@ const A280_RTTI_8042ADC0: usize = 0x8042_ADC0;
 ///
 /// # Confidence
 /// high - the two-instruction body and the `.ctors` parent writes are literal.
-pub unsafe fn fn_800073c0() -> u32 {
+pub unsafe fn get_a280_rtti_800073c0() -> u32 {
     A280_RTTI_8042ADC0 as u32
 }
 
@@ -36563,7 +36563,7 @@ pub unsafe fn noop_802abdf0() {}
 ///
 /// # Confidence
 /// high - the constant and the store are literal.
-pub unsafe fn fn_802ab850(out: usize) {
+pub unsafe fn store_value_802ab850(out: usize) {
     platform::write_u32(out, 0xFFFF_FFFF);
 }
 

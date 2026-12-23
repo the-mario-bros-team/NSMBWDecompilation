@@ -53222,7 +53222,7 @@ unsafe fn d283_vcall1(object: usize, slot_word: usize, argument: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is one `addi` from `r13` and a return.
-pub unsafe fn fn_8022a9a0() -> usize {
+pub unsafe fn get_sda_4a58_d283_8022a9a0() -> usize {
     SDA_4A58_D283
 }
 
@@ -53328,7 +53328,7 @@ pub unsafe fn read_locked_file_stream_8022a750(object: usize, source: u32, len: 
 /// # Original (untabled)
 /// - Ghidra: none - no export for `0x8022A990`.
 /// - Extent: `0x8022A990..0x8022A998` (8 bytes, 2 instructions), two zero
-///   words before [`fn_8022a9a0`].
+///   words before [`get_sda_4a58_d283_8022a9a0`].
 /// - Table: slot 4, word `0x8034CCC0`.
 /// - Reach: vtable-only.
 /// - Observed: `li r3,0`; `4E800020 bclr 20,0`.
@@ -53950,7 +53950,7 @@ pub unsafe fn return_0_8022a980() -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022b6d0(object: usize) -> u32 {
+pub unsafe fn get_field_10_c_8022b6d0(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0C) as u32
 }
@@ -53959,7 +53959,7 @@ pub unsafe fn fn_8022b6d0(object: usize) -> u32 {
 ///
 /// Slot 2 of [`VT_8034CDAC`] (word `0x8034CDBC`). Calls slot 3 (word `+0x14`)
 /// and slot 4 (word `+0x18`) through the object's own vtable and adds the two
-/// results. The base bodies are [`fn_8022b740`] and [`fn_8022b750`], i.e. the
+/// results. The base bodies are [`get_field_10_8_8022b740`] and [`get_field_10_a_8022b750`], i.e. the
 /// `u16` pair at `inner + 8` and `inner + 0x0A`.
 ///
 /// # Original (untabled)
@@ -54018,7 +54018,7 @@ pub unsafe fn sum_font_metrics_8022b6e0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022b740(object: usize) -> u32 {
+pub unsafe fn get_field_10_8_8022b740(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 8) as u32
 }
@@ -54048,12 +54048,12 @@ pub unsafe fn fn_8022b740(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022b750(object: usize) -> u32 {
+pub unsafe fn get_field_10_a_8022b750(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0A) as u32
 }
 
-/// Returns the `u16` at `inner + 8`; duplicate of [`fn_8022b740`].
+/// Returns the `u16` at `inner + 8`; duplicate of [`get_field_10_8_8022b740`].
 ///
 /// Slot 5 of [`VT_8034CDAC`] (word `0x8034CDC8`). The instruction words are
 /// byte-identical to slot 3 but this is a separate address, so it keeps its own
@@ -54080,7 +54080,7 @@ pub unsafe fn fn_8022b750(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return; the duplication is literal.
-pub unsafe fn fn_8022b760(object: usize) -> u32 {
+pub unsafe fn get_field_10_8_8022b760(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 8) as u32
 }
@@ -54110,7 +54110,7 @@ pub unsafe fn fn_8022b760(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022b770(object: usize) -> u32 {
+pub unsafe fn get_field_10_12_8022b770(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x12) as u32
 }
@@ -54141,12 +54141,12 @@ pub unsafe fn fn_8022b770(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022b780(object: usize) -> u32 {
+pub unsafe fn get_field_10_10_8022b780(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x10) as u32
 }
 
-/// Returns the `u16` at `inner + 0x0C`; duplicate of [`fn_8022b6d0`].
+/// Returns the `u16` at `inner + 0x0C`; duplicate of [`get_field_10_c_8022b6d0`].
 ///
 /// Slot 8 of [`VT_8034CDAC`] (word `0x8034CDD4`); [`nw4r_ut_rom_font_load`] calls this
 /// slot through `+0x28` and stores the result in `object + 0x16`.
@@ -54172,7 +54172,7 @@ pub unsafe fn fn_8022b780(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return; the duplication is literal.
-pub unsafe fn fn_8022b790(object: usize) -> u32 {
+pub unsafe fn get_field_10_c_8022b790(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0C) as u32
 }
@@ -54260,7 +54260,7 @@ pub unsafe fn return_0_8022b7b0() -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022b7c0(object: usize) -> u32 {
+pub unsafe fn get_field_10_e_8022b7c0(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0E) as u32
 }
@@ -54414,7 +54414,7 @@ pub unsafe fn try_set_alternate_code_8022b810(object: usize, value: u32) -> bool
 ///
 /// # Confidence
 /// high - two instructions and a return.
-pub unsafe fn fn_8022b8a0(object: usize, value: u32) {
+pub unsafe fn set_field_e_8022b8a0(object: usize, value: u32) {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::write_u16(inner + 0x0E, value as u16);
 }
@@ -54896,7 +54896,7 @@ unsafe fn b289_cell_source(model: usize, index: u32) -> usize {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022bc30(object: usize) -> u32 {
+pub unsafe fn get_field_15_8022bc30(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x15) as u32
 }
@@ -54929,7 +54929,7 @@ pub unsafe fn fn_8022bc30(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022bc40(object: usize) -> u32 {
+pub unsafe fn get_field_14_8022bc40(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x14) as u32
 }
@@ -54962,7 +54962,7 @@ pub unsafe fn fn_8022bc40(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn fn_8022bc50(object: usize) -> u32 {
+pub unsafe fn get_field_16_8022bc50(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x16) as u32
 }
@@ -54997,7 +54997,7 @@ pub unsafe fn fn_8022bc50(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both loads and the subtract are literal.
-pub unsafe fn fn_8022bc60(object: usize) -> i32 {
+pub unsafe fn get_field_14_16_8022bc60(object: usize) -> i32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x14) as i32 - platform::read_u8(model + 0x16) as i32
 }
@@ -55236,7 +55236,7 @@ pub unsafe fn fn_8022bce0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one load, one sign extension and a return.
-pub unsafe fn fn_8022bcf0(object: usize) -> i32 {
+pub unsafe fn get_field_1_8022bcf0(object: usize) -> i32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 1) as i8 as i32
 }
@@ -55319,7 +55319,7 @@ pub unsafe fn fn_8022bd20(object: usize, source: usize) {
 /// Stores one byte at `model + 1`.
 ///
 /// Slot 15 of both [`VT_8034CE74`] and [`VT_8034CED0`] (word `0x8034CEB8` /
-/// `0x8034CF14`); the writer counterpart of [`fn_8022bcf0`].
+/// `0x8034CF14`); the writer counterpart of [`get_field_1_8022bcf0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row or export for `0x8022BE00`.
@@ -55344,7 +55344,7 @@ pub unsafe fn fn_8022bd20(object: usize, source: usize) {
 ///
 /// # Confidence
 /// high - one store and a return.
-pub unsafe fn fn_8022be00(object: usize, value: u32) {
+pub unsafe fn set_field_1_8022be00(object: usize, value: u32) {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::write_u8(model + 1, value as u8);
 }
@@ -55519,7 +55519,7 @@ pub unsafe fn fill_cell_descriptor_8022bf80(object: usize, out: usize, value: u3
 ///
 /// # Confidence
 /// high - the boolean fold is literal.
-pub unsafe fn fn_8022c050(object: usize, value: u32) -> bool {
+pub unsafe fn forward_to_b289_select_8022c050(object: usize, value: u32) -> bool {
     b289_select(object, value) != 0xFFFF
 }
 
@@ -55552,7 +55552,7 @@ pub unsafe fn fn_8022c050(object: usize, value: u32) -> bool {
 ///
 /// # Confidence
 /// high - one load and a return.
-pub unsafe fn fn_8022c110(object: usize) -> u32 {
+pub unsafe fn get_field_7_8022c110(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 7) as u32
 }

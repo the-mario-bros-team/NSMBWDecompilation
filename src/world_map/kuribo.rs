@@ -260,7 +260,7 @@ pub unsafe fn d_model_play_arrow_execute_state_title_open_anime_end_wait(this: u
 ///
 /// # Confidence
 /// high - every mask, constant, store and table address is literal.
-pub unsafe fn bind_model_by_variant_80792320(this: usize) {
+pub unsafe fn init_goomba_by_variant_80792320(this: usize) {
     let kuribo = DaWmKuribo::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -778,6 +778,6 @@ pub unsafe fn noop_80792a10() {}
 /// # Confidence
 /// medium - the only raw word is the tail branch; `0x80162590` is outside this
 /// REL, so the one-argument shape is inferred from the surrounding family.
-pub unsafe fn fn_80792ee0(this: usize) -> u32 {
+pub unsafe fn forward_to_f_base_get_connect_parent_80792ee0(this: usize) -> u32 {
     abi_call1!(F_BASE_GET_CONNECT_PARENT, this)
 }

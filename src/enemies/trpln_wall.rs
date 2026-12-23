@@ -9,11 +9,11 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DaEnTrplnWall};
 
-/// One of the three floats passed to the animator installer (fn_80b15a50).
+/// One of the three floats passed to the animator installer (trpln_wall_setup_bg_collision_80b15a50).
 const ANIM_PARAM_A: usize = 0x80B3_2220;
-/// One of the three floats passed to the animator installer (fn_80b15a50).
+/// One of the three floats passed to the animator installer (trpln_wall_setup_bg_collision_80b15a50).
 const ANIM_PARAM_B: usize = 0x80B3_2224;
-/// One of the three floats passed to the animator installer (fn_80b15a50).
+/// One of the three floats passed to the animator installer (trpln_wall_setup_bg_collision_80b15a50).
 const ANIM_PARAM_C: usize = 0x80B3_2228;
 /// Module data at `0x8037_7C48`.
 const DATA_80377C48: usize = 0x8037_7C48;
@@ -48,7 +48,7 @@ const PTR_80B15AD0: usize = 0x80B1_5AD0;
 ///
 /// # Confidence
 /// high - both strings, the archive pointer and every call argument are literal.
-pub unsafe fn fn_80b159a0(this: usize) {
+pub unsafe fn trpln_wall_load_test_lift_model_80b159a0(this: usize) {
     let wall = DaEnTrplnWall::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -106,7 +106,7 @@ pub unsafe fn fn_80b159a0(this: usize) {
 /// # Confidence
 /// medium - all arguments are literal, but the three `0x80B322xx` globals are
 /// printed as `(double)` casts and their width is inferred.
-pub unsafe fn fn_80b15a50(rate: f64, this: usize) {
+pub unsafe fn trpln_wall_setup_bg_collision_80b15a50(rate: f64, this: usize) {
     let wall = DaEnTrplnWall::at(this);
     en66_install_animator(
         read_f32(crate::platform::rel(ANIM_PARAM_A)) as f64,
@@ -149,7 +149,7 @@ pub unsafe fn fn_80b15a50(rate: f64, this: usize) {
 ///
 /// # Confidence
 /// high - the two additions are only on x/y and every call operand is literal.
-pub unsafe fn fn_80b15c60(this: usize) -> u32 {
+pub unsafe fn trpln_wall_place_model_holder_80b15c60(this: usize) -> u32 {
     let wall = DaEnTrplnWall::at(this);
     call4_f64_f64_f64(
         PSMTX_TRANS,

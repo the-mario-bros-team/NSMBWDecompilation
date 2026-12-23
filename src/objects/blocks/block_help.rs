@@ -118,7 +118,7 @@ pub unsafe fn class_init_80b209e0() -> usize {
 /// # Confidence
 /// medium - both calls are literal; the role of `0x80064540` is `// inferred:`
 /// from the shared "player exists" pattern.
-pub unsafe fn update_help_stance_80b20de0(actor: usize) -> bool {
+pub unsafe fn update_help_matrix_80b20de0(actor: usize) -> bool {
     // observed 0x80B20DF0 `mr r31,r3` + 0x80B20DF4 `bl 0x80064540`: r3 = actor.
     let player = call1(W94_FN_80064540, actor as u32);
     if player != 0 {
@@ -149,7 +149,7 @@ pub unsafe fn update_help_stance_80b20de0(actor: usize) -> bool {
 /// # Confidence
 /// medium - the call and the constant return are literal; the helper's role is
 /// `// inferred:` from the matching constructor call.
-pub unsafe fn fn_80b20e60(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80b20e60(actor: usize) -> u32 {
     call1(W94_FN_8007F950, (actor + 0x534) as u32);
     1
 }
@@ -425,12 +425,12 @@ pub unsafe fn delete_help_state_80b214e0(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80b21600(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80b21600(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, like [`fn_80b21600`] with a different adjustor.
+/// Second argument-swapping forwarder, like [`call_interface_slot_18_80b21600`] with a different adjustor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b21630` at `0x80B21630` (48 bytes)
@@ -448,8 +448,8 @@ pub unsafe fn fn_80b21600(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80b21600`]; only the adjustor differs (`0x24`).
-pub unsafe fn fn_80b21630(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80b21600`]; only the adjustor differs (`0x24`).
+pub unsafe fn call_interface_slot_24_80b21630(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

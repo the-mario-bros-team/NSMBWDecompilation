@@ -37,8 +37,8 @@ const DESC_80B6E954: usize = 0x80B6_E954;
 /// - `this`: the SyncroBarnar actor; `+0x9B4` receives the record's id word.
 ///
 /// # Side effects
-/// `fn_80b0ac50(this)` runs first; when it finds a record, its first word is
-/// stored at `+0x9B4` and [`fn_80b0abf0`] seeds `+0x99C`/`+0x9A0`/`+0x9A4`.
+/// `syncro_barnar_find_matching_0x99_actor_80b0ac50(this)` runs first; when it finds a record, its first word is
+/// stored at `+0x9B4` and [`syncro_barnar_seed_timers_from_source_80b0abf0`] seeds `+0x99C`/`+0x9A0`/`+0x9A4`.
 ///
 /// # Safety
 /// The actor and the registry it searches must be live.
@@ -46,13 +46,13 @@ const DESC_80B6E954: usize = 0x80B6_E954;
 /// # Confidence
 /// medium - every instruction is literal, but the `li r4,0` at `0x80B0AF68` is
 /// a leftover register fill: the callee is the one-argument recursive search
-/// [`fn_80b0ac50`], so the port passes one argument.
+/// [`syncro_barnar_find_matching_0x99_actor_80b0ac50`], so the port passes one argument.
 pub unsafe fn da_en_syncro_barnar_execute_state_syncro(this: usize) {
     let syncro = DaEnSyncroBarnar::at(this);
-    let found = platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, 0));
+    let found = platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || syncro_barnar_find_matching_0x99_actor_80b0ac50(this, 0));
     if found != 0 {
         syncro.set_record_id(platform::read_u32(found));
-        fn_80b0abf0(this, found);
+        syncro_barnar_seed_timers_from_source_80b0abf0(this, found);
     }
 }
 
@@ -129,7 +129,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_destruct_80b0b4b0(this: u
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// The literal `0x80B6E994`, the same address [`fn_80ab7630`] returns. It lies
+/// The literal `0x80B6E994`, the same address [`get_static_80b6e994_80ab7630`] returns. It lies
 /// in the module's BSS, so its contents are filled at run time and are not
 /// claimed here.
 ///
@@ -141,7 +141,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_destruct_80b0b4b0(this: u
 ///
 /// # Confidence
 /// high - the returned address is literal.
-pub unsafe fn fn_80b0b510() -> usize {
+pub unsafe fn get_desc_80b0b510() -> usize {
     crate::platform::rel(DESC_80B6E994)
 }
 
@@ -153,7 +153,7 @@ pub unsafe fn fn_80b0b510() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// The literal `0x80B6E954`, the same address [`fn_80ab7640`] returns.
+/// The literal `0x80B6E954`, the same address [`get_static_80b6e954_80ab7640`] returns.
 ///
 /// # Side effects
 /// None; the address is a link-time constant.
@@ -163,7 +163,7 @@ pub unsafe fn fn_80b0b510() -> usize {
 ///
 /// # Confidence
 /// high - the returned address is literal.
-pub unsafe fn fn_80b0b520() -> usize {
+pub unsafe fn get_desc_80b0b520() -> usize {
     crate::platform::rel(DESC_80B6E954)
 }
 
@@ -274,7 +274,7 @@ pub unsafe fn s_f_state_id_da_en_syncro_barnar_is_same_name(object: usize, name:
 ///
 /// # Confidence
 /// high - the four groups, the six releases and the `mode` guard are literal.
-pub unsafe fn fn_80b0b020(this: usize, mode: i32) -> usize {
+pub unsafe fn syncro_barnar_destruct_80b0b020(this: usize, mode: i32) -> usize {
     let syncro = DaEnSyncroBarnar::at(this);
     if this != 0 {
         syncro.set_unk_ae0(0x8032_9958);
@@ -388,7 +388,7 @@ pub unsafe fn s_f_state_id_da_en_syncro_barnar_finalize_state(param_1: u32, para
 /// # Confidence
 /// high - the table base, the index byte and the `mulli 12` are literal at
 /// `0x80B0A8D8..0x80B0A8F0`.
-pub unsafe fn fn_80b0a8d0(this: u32) {
+pub unsafe fn syncro_barnar_dispatch_by_index_80b0a8d0(this: u32) {
     let syncro = DaEnSyncroBarnar::at(this as usize);
     // observed 0x80B0A8D8..0x80B0A8F0: index +0x348, table 0x80B31D50 in r4.
     let _ = interface_call2::<u32>(
@@ -425,7 +425,7 @@ pub unsafe fn fn_80b0a8d0(this: u32) {
 /// # Confidence
 /// medium - the conversion, both divisors and the scale are literal; the role
 /// of the source word is inferred from the three timers it feeds.
-pub unsafe fn fn_80b0abf0(this: usize, source: usize) {
+pub unsafe fn syncro_barnar_seed_timers_from_source_80b0abf0(this: usize, source: usize) {
     let source_obj = SyncroBarnarSource::at(source);
     let syncro = DaEnSyncroBarnar::at(this);
     // observed: the 0x4330 word-to-double conversion of the +0x39C word.
@@ -464,7 +464,7 @@ pub unsafe fn fn_80b0abf0(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the lookup id, the compared fields and the recursion are literal.
-pub unsafe fn fn_80b0ac50(this: usize, start: usize) -> usize {
+pub unsafe fn syncro_barnar_find_matching_0x99_actor_80b0ac50(this: usize, start: usize) -> usize {
     let syncro = DaEnSyncroBarnar::at(this);
     // observed: `li r3,0x99` with `r4` (where the search starts) passed
     // through; the recursion resumes from the object just found (`mr r4,r3`).
@@ -473,7 +473,7 @@ pub unsafe fn fn_80b0ac50(this: usize, start: usize) -> usize {
     if found == 0 {
         0
     } else if syncro.match_id() != found_obj.unk_398() {
-        platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, found))
+        platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || syncro_barnar_find_matching_0x99_actor_80b0ac50(this, found))
     } else {
         found
     }

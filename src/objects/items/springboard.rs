@@ -395,7 +395,7 @@ pub unsafe fn check_jumpdai_ride_state_80a966f0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards and the single store are explicit.
-pub unsafe fn arm_jumpdai_flash_80a967b0(actor: usize) -> u32 {
+pub unsafe fn start_jumpdai_bounce_timer_80a967b0(actor: usize) -> u32 {
     if DaEnJumpdai::at(actor).hit_flag() != 0 && DaEnJumpdai::at(actor).collapse_timer() == 0 {
         DaEnJumpdai::at(actor).set_collapse_timer(0x11);
     }
@@ -588,7 +588,7 @@ pub unsafe fn finalize_state_carry_up(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x102`, `+0x348`, `+0x114`, `+0x5EC`, `+0xE8`, `+0xEC`, `+0xF0`;
-/// runs [`animate_jumpdai_collapse_80a97180`] at the end.
+/// runs [`animate_jumpdai_squash_80a97180`] at the end.
 ///
 /// # Safety
 /// The player, the `+0x394` controller and the `+0x1EC` record must be valid.
@@ -1156,7 +1156,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
 
 /// Runs the actor's twelve-frame collapse animation.
 ///
-/// `+0x632` counts down once per frame, [`arm_jumpdai_flash_80a967b0`] performs the shared
+/// `+0x632` counts down once per frame, [`start_jumpdai_bounce_timer_80a967b0`] performs the shared
 /// step, and while the counter is non-zero each of the four `+0x61C` slots is
 /// passed to [`launch_jumpdai_slot_80a96dc0`] with its index. At the `1` frame the `+0x62C`
 /// word is cleared and `+0x631` becomes `4`. The remaining block maps the
@@ -1183,7 +1183,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
 /// # Confidence
 /// medium - the ladder boundaries, the four constants and every store are
 /// literal; the field roles are `// inferred:` from the shape of the ladder.
-pub unsafe fn animate_jumpdai_collapse_80a97180(this: usize) {
+pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
     let mut timer = DaEnJumpdai::at(this).collapse_timer();
     if timer != 0 {
         timer -= 1;
@@ -1556,7 +1556,7 @@ pub unsafe fn class_init_80a95d60() -> usize {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
-pub unsafe fn delete_jumpdai_node_80a97ea0(node: usize, count: i32) -> usize {
+pub unsafe fn destroy_state_id_80a97ea0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
         if count > 0 {
@@ -1591,7 +1591,7 @@ pub unsafe fn delete_jumpdai_node_80a97ea0(node: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
-pub unsafe fn delete_jumpdai_node_80a97f00(node: usize, count: i32) -> usize {
+pub unsafe fn destroy_state_id_80a97f00(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
         if count > 0 {
@@ -1622,7 +1622,7 @@ pub unsafe fn delete_jumpdai_node_80a97f00(node: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a97f60() -> usize {
+pub unsafe fn get_dat_80a97f60() -> usize {
     DAT_80358104
 }
 
@@ -1650,7 +1650,7 @@ pub unsafe fn fn_80a97f60() -> usize {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn find_jumpdai_owner_80a98050(node: usize) -> usize {
+pub unsafe fn find_parent_chain_stop_80a98050(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let owner = DaEnJumpdaiCurrent::at(current as usize).unk_30() as usize;
@@ -1660,7 +1660,7 @@ pub unsafe fn find_jumpdai_owner_80a98050(node: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || find_jumpdai_owner_80a98050(current))
+    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || find_parent_chain_stop_80a98050(current))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied
@@ -1723,7 +1723,7 @@ pub unsafe fn compare_jumpdai_name_80a98130(object: usize, name: usize) -> bool 
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a981f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a981f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1749,7 +1749,7 @@ pub unsafe fn fn_80a981f0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a98220(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a98220(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

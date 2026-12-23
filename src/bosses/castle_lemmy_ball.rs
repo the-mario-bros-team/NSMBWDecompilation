@@ -52,7 +52,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air(this: usize) {
         (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
     );
     abi_call1!(actor_method(this, 0x304), this);
-    platform::in_frame(crate::platform::rel(0x806B_53F0u32), || reset_transform_records_806b53f0(this));
+    platform::in_frame(crate::platform::rel(0x806B_53F0u32), || set_bc_sensor_records_806b53f0(this));
 
     if clamp == 0 {
         let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -191,7 +191,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize)
             (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
         );
         abi_call1!(actor_method(this, 0x304), this);
-        platform::in_frame(crate::platform::rel(0x806B_53F0u32), || reset_transform_records_806b53f0(this));
+        platform::in_frame(crate::platform::rel(0x806B_53F0u32), || set_bc_sensor_records_806b53f0(this));
 
         // observed: the CONCAT44(0x43300000, byte) sequence only widens the
         // `+0x89D` byte to a float before the multiply.
@@ -480,7 +480,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_jump_ed(this: usize) {
 
 /// Enters the "ball waits big" state of the Lemmy-ball actor.
 ///
-/// Clears `+0x8A0`, counts the remaining wait steps with [`count_animation_steps_80671280`], binds
+/// Clears `+0x8A0`, counts the remaining wait steps with [`count_float_steps_80671280`], binds
 /// the `wait_ball_big` clip and seeds it with the count and with the frame that
 /// the `+0x584` clip currently shows; finally it queues sound `0x54B` at the
 /// `+0xAC` position.
@@ -512,7 +512,7 @@ pub unsafe fn da_castle_lemmy_ball_initialize_state_fill_air(this: usize) {
     DaCastleLemmyBall::at(this).set_step_start(platform::read_f32(crate::platform::rel(0x807C_90BC)));
 
     // observed: signed 32-bit count widened through the 0x807C9110 magic pair.
-    let count = count_animation_steps_80671280(this) as f32;
+    let count = count_float_steps_80671280(this) as f32;
     let frame = call_f32_1(0x8016_8080, (this + DaCastleLemmyBall::OFFSET_CHR_ANIM) as u32);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaCastleLemmyBall::OFFSET_RES_FILE, crate::platform::rel(0x807E_9ED0u32))]); // "wait_ball_big"
@@ -648,7 +648,7 @@ pub unsafe fn register_lemmy_ball_states_80672500() {
     // callback and receives `(0, 0xFFFFFFFF)` on teardown.
     push_registry_node_80600160(0, crate::platform::rel(0x8067_2C40), crate::platform::rel(0x8082_9A20));
 
-    let handler0 = fn_80672d30();
+    let handler0 = get_static_8082cc04_80672d30();
     register_state_desc(
         crate::platform::rel(0x8082_9B2C),
         crate::platform::rel(0x807E_A468),
@@ -676,7 +676,7 @@ pub unsafe fn register_lemmy_ball_states_80672500() {
         crate::platform::rel(0x8082_9BA0),
     );
 
-    let handler3 = fn_80672d20();
+    let handler3 = get_static_8082ce04_80672d20();
     register_state_desc(
         crate::platform::rel(0x8082_9BEC),
         crate::platform::rel(0x807E_A4E8),
@@ -901,7 +901,7 @@ pub unsafe fn destroy_state_object_80672cc0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single address return.
-pub unsafe fn fn_80672d20() -> u32 {
+pub unsafe fn get_static_8082ce04_80672d20() -> u32 {
     crate::platform::rel(0x8082_CE04)
 }
 
@@ -926,7 +926,7 @@ pub unsafe fn fn_80672d20() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single address return.
-pub unsafe fn fn_80672d30() -> u32 {
+pub unsafe fn get_static_8082cc04_80672d30() -> u32 {
     crate::platform::rel(0x8082_CC04)
 }
 
@@ -1053,7 +1053,7 @@ pub unsafe fn da_castle_lemmy_ball_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every destructor call and vtable store is literal.
-pub unsafe fn destroy_screen_object_806708e0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_lemmy_ball_806708e0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_76A0, this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
         DaCastleLemmyBall::at(this).set_effect_6fc(0x8032_9958);
@@ -1097,7 +1097,7 @@ pub unsafe fn destroy_screen_object_806708e0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, step and result are literal.
-pub unsafe fn count_animation_steps_80671280(this: usize) -> i32 {
+pub unsafe fn count_float_steps_80671280(this: usize) -> i32 {
     let step = platform::read_f32(crate::platform::rel(0x807C_90AC));
     let limit = DaCastleLemmyBall::at(this).step_limit();
     let mut value = DaCastleLemmyBall::at(this).step_start();
@@ -1201,7 +1201,7 @@ pub unsafe fn da_castle_lemmy_ball_destruct(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the merge, the two calls and the byte source are literal; the width
 /// of the `0x8000D5B0` output is `// inferred:` from the one-word copy.
-pub unsafe fn write_colour_index_80670bb0(this: usize) {
+pub unsafe fn set_model_color_low_byte_80670bb0(this: usize) {
     let mut state = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call4!(
         0x8000_D5B0,
@@ -1253,7 +1253,7 @@ pub unsafe fn write_colour_index_80670bb0(this: usize) {
 /// # Confidence
 /// medium - the branch and the two constants are literal; the query meaning and
 /// the dropped `this` arguments are `// inferred:`.
-pub unsafe fn get_ball_size_multiplier_80670f10(this: usize) -> f32 {
+pub unsafe fn select_float_by_parent_query_80670f10(this: usize) -> f32 {
     let owner = abi_call1!(0x8016_2590, this) as usize;
     let interface = ptr_at(owner + 0x5F8);
     let mut active = true;
@@ -1508,7 +1508,7 @@ pub unsafe fn emit_landsmoke_alt_80671060(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80672fc0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80672fc0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1561,6 +1561,6 @@ pub unsafe fn fn_80672fc0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80672ff0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80672ff0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

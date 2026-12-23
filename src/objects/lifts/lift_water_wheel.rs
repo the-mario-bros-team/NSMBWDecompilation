@@ -34,7 +34,7 @@ use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 /// Copies the stored spawn position back to `+0xAC..+0xB4`, resets the plank
 /// angle `+0x8C4` to `0xF000` and the tilt `+0x8C6` to `0`, and when the
 /// `+0x8C8` variant byte is set repositions the animation through
-/// `0x800C10F0`/`0x800C1580`. Then stops the planks ([`stop_lift_water_wheel_motion_806e2ca0`]) and
+/// `0x800C10F0`/`0x800C1580`. Then stops the planks ([`call_800dae80_on_lift_water_wheel_records_806e2ca0`]) and
 /// installs the three words from `0x807FCBF8..0x807FCC00` at
 /// `+0x7B0..+0x7B8`.
 ///
@@ -70,7 +70,7 @@ pub unsafe fn initialize_state_move_806e2fd0(actor: usize) {
         abi_call1!(0x800C_1580, actor + 0x7BC);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806E_2CA0u32), || stop_lift_water_wheel_motion_806e2ca0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_2CA0u32), || call_800dae80_on_lift_water_wheel_records_806e2ca0(actor));
 
     // unknown: the three words installed at +0x7B0..+0x7B8 form the animation
     // handle record; the export only names the source addresses.
@@ -450,7 +450,7 @@ pub unsafe fn forward_806e3370(block: usize) {
 /// word (Ghidra's `DAT_807cbbf0` locals), the setter order (`+0x16` to
 /// `0x8016EDD0`, `+0x14` to `0x8016ECB0`, `+0x18` to `0x8016EEF0`) and the
 /// `virtual +0x14` slot are literal.
-pub unsafe fn reset_lift_water_wheel_plank_806e33a0(this: usize) {
+pub unsafe fn update_lift_water_wheel_plank_model_806e33a0(this: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     call_f32x3_u32(
         0x801C_0BD0,
@@ -512,7 +512,7 @@ pub unsafe fn reset_lift_water_wheel_plank_806e33a0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e3910(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806e3910(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -540,7 +540,7 @@ pub unsafe fn fn_806e3910(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806e3940(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806e3940(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -675,7 +675,7 @@ pub unsafe fn build_lift_water_wheel_blocks_806e23e0(actor: usize) {
 /// medium - every offset and callee is literal; the export prints
 /// `func_0x80069020()` without the argument, and the pointer is restored from
 /// the identical call shape used by the other constructors in this module.
-pub unsafe fn clear_lift_water_wheel_plank_806e20b0(plank: usize) -> usize {
+pub unsafe fn construct_lift_water_wheel_plank_806e20b0(plank: usize) -> usize {
     // observed: `func_0x80069020();` loses its `this`; every other call to that
     // address in this file passes the object pointer.
     abi_call1!(0x8006_9020, plank);
@@ -704,7 +704,7 @@ pub unsafe fn clear_lift_water_wheel_plank_806e20b0(plank: usize) -> usize {
 /// (`0x80169D20`) and the accessor (`0x80069060`), then frees when requested.
 ///
 /// # Safety
-/// `plank` must be a record produced by [`clear_lift_water_wheel_plank_806e20b0`] and must not be used
+/// `plank` must be a record produced by [`construct_lift_water_wheel_plank_806e20b0`] and must not be used
 /// afterwards when `mode > 0`.
 ///
 /// # Confidence
@@ -917,7 +917,7 @@ pub unsafe fn setup_lift_water_wheel_planks_806e2460(actor: usize) {
 /// # Confidence
 /// high - the loop bounds and the single callee are explicit. The twin at
 /// `0x806E2C50` has the identical body.
-pub unsafe fn reset_lift_water_wheel_motion_806e2510(actor: usize) {
+pub unsafe fn unlink_lift_water_wheel_records_806e2510(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(0x800D_AED0, plank + 0x6C);
@@ -1027,7 +1027,7 @@ pub unsafe fn advance_lift_water_wheel_planks_806e25d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single callee and the loop bounds are explicit.
-pub unsafe fn reset_lift_water_wheel_transforms_806e2660(actor: usize) {
+pub unsafe fn update_lift_water_wheel_plank_models_806e2660(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(crate::platform::rel(0x806E_33A0), plank);
@@ -1239,7 +1239,7 @@ pub unsafe fn test_lift_water_wheel_ground_806e2b10(actor: usize) -> u32 {
 }
 
 /// Resets the motion block of every `lift_suisha` plank (twin of
-/// [`reset_lift_water_wheel_motion_806e2510`]).
+/// [`unlink_lift_water_wheel_records_806e2510`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_806E2C50` at `0x806E2C50` (72 bytes)
@@ -1259,9 +1259,9 @@ pub unsafe fn test_lift_water_wheel_ground_806e2b10(actor: usize) -> u32 {
 /// `actor` must be live and its planks writable.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same call loop as [`reset_lift_water_wheel_motion_806e2510`];
+/// high - the body is byte-for-byte the same call loop as [`unlink_lift_water_wheel_records_806e2510`];
 /// the two addresses are separate entries in `functions.tsv`.
-pub unsafe fn reset_lift_water_wheel_motion_806e2c50(actor: usize) {
+pub unsafe fn unlink_lift_water_wheel_records_806e2c50(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(0x800D_AED0, plank + 0x6C);
@@ -1292,9 +1292,9 @@ pub unsafe fn reset_lift_water_wheel_motion_806e2c50(actor: usize) {
 /// `actor` must be live and its planks writable.
 ///
 /// # Confidence
-/// high - the loop bounds and the callee differ from [`reset_lift_water_wheel_motion_806e2c50`] only by
+/// high - the loop bounds and the callee differ from [`unlink_lift_water_wheel_records_806e2c50`] only by
 /// address (`0x800DAE80` instead of `0x800DAED0`).
-pub unsafe fn stop_lift_water_wheel_motion_806e2ca0(actor: usize) {
+pub unsafe fn call_800dae80_on_lift_water_wheel_records_806e2ca0(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(0x800D_AE80, plank + 0x6C);
@@ -1320,7 +1320,7 @@ pub unsafe fn stop_lift_water_wheel_motion_806e2ca0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Destroys the plank sub-objects ([`reset_lift_water_wheel_transforms_806e2660`]), builds the matrix at
+/// Destroys the plank sub-objects ([`update_lift_water_wheel_plank_models_806e2660`]), builds the matrix at
 /// `+0x7C` from `(x, y, z - 0x8042BB90 * 0x807CBBEC)`, applies the `+0x100`,
 /// `+0x102` and `+0x8C4` angles, binds the matrix and the lazily initialised
 /// scale record `0x8082E124`, and runs model virtual `+0x14`.
@@ -1334,7 +1334,7 @@ pub unsafe fn stop_lift_water_wheel_motion_806e2ca0(actor: usize) {
 /// immediately before it are restored from the shared call shape used by
 /// [`fn_806b1970`].
 pub unsafe fn rebind_lift_water_wheel_model_806e2d00(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || reset_lift_water_wheel_transforms_806e2660(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || update_lift_water_wheel_plank_models_806e2660(actor));
 
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y();

@@ -310,7 +310,7 @@ pub unsafe fn da_en_middle_kuribo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the position copy, the id and the call are literal.
-pub unsafe fn fn_80ac7b70(this: usize) {
+pub unsafe fn goomba_middle_play_sound_1fe_80ac7b70(this: usize) {
     let body = DBaseActor::at(this);
     // observed: `bl 0x8006A4B0` with `r1 + 8` and `this + 0xAC`: the effect
     // gets the 8-byte projected record, not the actor's 3-float position.
@@ -325,7 +325,7 @@ pub unsafe fn fn_80ac7b70(this: usize) {
     );
 }
 
-/// Posts effect `0x1FF` at the actor's position; the twin of [`fn_80ac7b70`].
+/// Posts effect `0x1FF` at the actor's position; the twin of [`goomba_middle_play_sound_1fe_80ac7b70`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac7bc0` at `0x80AC7BC0` (80 bytes)
@@ -342,8 +342,8 @@ pub unsafe fn fn_80ac7b70(this: usize) {
 /// `this` must be live and the effect manager at `0x80429D5C` valid.
 ///
 /// # Confidence
-/// high - byte for byte identical to [`fn_80ac7b70`] except for the id.
-pub unsafe fn fn_80ac7bc0(this: usize) {
+/// high - byte for byte identical to [`goomba_middle_play_sound_1fe_80ac7b70`] except for the id.
+pub unsafe fn goomba_middle_play_sound_1ff_80ac7bc0(this: usize) {
     let body = DBaseActor::at(this);
     // observed: `bl 0x8006A4B0` with `r1 + 8` and `this + 0xAC`: the effect
     // gets the 8-byte projected record, not the actor's 3-float position.
@@ -429,7 +429,7 @@ pub unsafe fn da_en_middle_kuribo_destruct(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls and the guard are literal.
-pub unsafe fn fn_80ac7e50(this: usize, mode: i32) -> usize {
+pub unsafe fn goomba_middle_state_dtor_80ac7e50(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {

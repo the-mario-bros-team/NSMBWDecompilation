@@ -11,15 +11,15 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{DBaseActor, DaWakiWoodBox};
 
-/// The string box_iron_machine: the name passed to the BRRES loader and bound to the model (fn_8074e8d0).
+/// The string box_iron_machine: the name passed to the BRRES loader and bound to the model (waki_wood_box_load_model_8074e8d0).
 const BOX_NAME: usize = 0x8081_1F40;
-/// The string g3d/box_iron_machine.brres, loaded by fn_8074e8d0.
+/// The string g3d/box_iron_machine.brres, loaded by waki_wood_box_load_model_8074e8d0.
 const BOX_BRRES: usize = 0x8081_1F24;
 /// Float converted to u16 and used to reload hit_effect_timer when it expires (fn_8074ea10).
 const HIT_EFFECT_RELOAD: usize = 0x807C_E6B0;
-/// Float added to the actor x and y position before the model transform (fn_8074e7d0).
+/// Float added to the actor x and y position before the model transform (waki_wood_box_place_model_8074e7d0).
 const POSE_OFFSET: usize = 0x807C_E6B8;
-/// Float added to the actor y position when the hit effect is spawned (fn_8074e980).
+/// Float added to the actor y position when the hit effect is spawned (waki_wood_box_call_80b29a10_above_position_8074e980).
 const EFFECT_Y_OFFSET: usize = 0x807C_E6BC;
 
 /// Ticks the box-iron-machine hit-effect timer.
@@ -37,7 +37,7 @@ const EFFECT_Y_OFFSET: usize = 0x807C_E6BC;
 ///
 /// # Side effects
 /// Decrements the halfword timer when non-zero; at zero it reloads the timer
-/// from the float constant at `0x807CE6B0` and calls [`fn_8074e980`].
+/// from the float constant at `0x807CE6B0` and calls [`waki_wood_box_call_80b29a10_above_position_8074e980`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -53,7 +53,7 @@ pub unsafe fn da_waki_wood_box_execute_state_move(actor: usize) {
     }
     if timer == 0 {
         box_view.set_hit_effect_timer(platform::read_f32(crate::platform::rel(HIT_EFFECT_RELOAD)) as i32 as u16);
-        platform::in_frame(crate::platform::rel(0x8074_E980u32), || fn_8074e980(actor));
+        platform::in_frame(crate::platform::rel(0x8074_E980u32), || waki_wood_box_call_80b29a10_above_position_8074e980(actor));
     }
 }
 
@@ -82,7 +82,7 @@ pub unsafe fn da_waki_wood_box_execute_state_move(actor: usize) {
 ///
 /// # Confidence
 /// high - the state name and all ten stores are explicit.
-pub unsafe fn fn_8074eaf0() {
+pub unsafe fn waki_wood_box_register_move_state_8074eaf0() {
     register_state_desc(
         crate::platform::rel(0x8083_1A58),
         crate::platform::rel(0x8081_205C),
@@ -266,7 +266,7 @@ pub unsafe fn s_f_state_id_da_waki_wood_box_finalize_state(interface: usize, obj
 ///
 /// # Confidence
 /// high - the position/angle order and every model call are explicit.
-pub unsafe fn fn_8074e7d0(actor: usize) {
+pub unsafe fn waki_wood_box_place_model_8074e7d0(actor: usize) {
     let body = DBaseActor::at(actor);
     let box_view = DaWakiWoodBox::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -330,7 +330,7 @@ pub unsafe fn fn_8074e7d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the BRRES name, pane name, priority and all five calls are explicit.
-pub unsafe fn fn_8074e8d0(actor: usize) {
+pub unsafe fn waki_wood_box_load_model_8074e8d0(actor: usize) {
     let box_view = DaWakiWoodBox::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -389,7 +389,7 @@ pub unsafe fn fn_8074e8d0(actor: usize) {
 /// # Confidence
 /// high - the effect flag extraction and all three arguments are explicit;
 /// `0x80B29A10` is outside this REL and is called by address.
-pub unsafe fn fn_8074e980(actor: usize) {
+pub unsafe fn waki_wood_box_call_80b29a10_above_position_8074e980(actor: usize) {
     let body = DBaseActor::at(actor);
     let box_view = DaWakiWoodBox::at(actor);
     // `addi r3,r1,8`: 0x80B29A10 hands it to 0x80064610, which keeps this
@@ -432,7 +432,7 @@ pub unsafe fn fn_8074e980(actor: usize) {
 /// # Confidence
 /// high - the single call, its `addi r3,r3,0x434` argument and the `li r3,1`
 /// return are literal.
-pub unsafe fn fn_8074e7a0(this: usize) -> u32 {
+pub unsafe fn waki_wood_box_unlink_list_node_8074e7a0(this: usize) -> u32 {
     let box_view = DaWakiWoodBox::at(this);
     abi_call1!(0x8007_F950, box_view.list_node_addr() as usize);
     1

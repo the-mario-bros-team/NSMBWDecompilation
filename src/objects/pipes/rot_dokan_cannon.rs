@@ -507,7 +507,7 @@ pub unsafe fn load_obj_dokan(actor: usize) {
 /// medium - every offset, table address and store is literal; the receive of
 /// the `0x802DCD60` save thunk (this is `r3`) and the arm-record roles are
 /// inferred from the `0xE4` stride and the `+0x688` store.
-pub unsafe fn rebuild_rot_dokan_cannon_80730be0(actor: usize) -> u32 {
+pub unsafe fn create_rot_dokan_cannon_80730be0(actor: usize) -> u32 {
     // observed: 0x802DCD60/0x802DCDAC are compiler save/restore thunks. The
     // thunk leaves r3 intact, so Ghidra prints the incoming actor as its
     // "return value"; the parameter is restored here.
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80731fb0(this: usize) -> u32 {
 
 /// Moves the selected rotating arm to its socket and refreshes the arm binder.
 ///
-/// The arm angle halfword stored by [`rebuild_rot_dokan_cannon_80730be0`] at `+0x9D8 + index*2` is
+/// The arm angle halfword stored by [`create_rot_dokan_cannon_80730be0`] at `+0x9D8 + index*2` is
 /// advanced by a quarter turn (`0x4000`), scaled by `1/256` and fed to the
 /// cosine helper for the x axis and the sine helper for the y axis, each
 /// multiplied by `40.0`. The resulting point is handed to `0x80050D40` together
@@ -1242,7 +1242,7 @@ pub unsafe fn position_gun_part(this: usize, _unused: u32, node: usize, resource
 /// Resets the five `0xE4`-byte sub-slots that start at `+0x4D8`.
 ///
 /// Walks the slot array in declaration order and calls the same slot reset
-/// helper `0x8007F950` used by [`reset_rope_subobjects_80746100`], then reports success.
+/// helper `0x8007F950` used by [`release_rope_colliders_80746100`], then reports success.
 ///
 /// # Original
 /// - Ghidra: `FUN_80731330` at `0x80731330` (80 bytes)
@@ -1499,7 +1499,7 @@ pub unsafe fn update_scale_anim_80731d10(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80732770(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80732770(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1527,6 +1527,6 @@ pub unsafe fn fn_80732770(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807327a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_807327a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

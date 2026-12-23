@@ -151,7 +151,7 @@ pub unsafe fn da_en_water_bubble_bullet_c_class_init() -> usize {
 /// # Confidence
 /// medium - the two branches and the sign handling are literal; the two
 /// setters' exact axis is `// inferred:` from their pair of call sites.
-pub unsafe fn fn_80b21ac0(actor: usize, target: usize) {
+pub unsafe fn water_bubble_bullet_set_player_uzu_speed_80b21ac0(actor: usize, target: usize) {
     let water_bubble_bullet = DaEnWaterBubbleBullet::at(actor);
     call1(
         vmethod(target, VPTR, 0x6C),
@@ -206,7 +206,7 @@ pub unsafe fn fn_80b21ac0(actor: usize, target: usize) {
 /// # Confidence
 /// high - both clip lookups, the element size and every call are literal, and
 /// the body matches the other translated water-bubble binders.
-pub unsafe fn fn_80b21bd0(actor: usize) {
+pub unsafe fn water_bubble_bullet_load_model_and_clip_80b21bd0(actor: usize) {
     let water_bubble_bullet = DaEnWaterBubbleBullet::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -287,7 +287,7 @@ pub unsafe fn fn_80b21bd0(actor: usize) {
 /// # Confidence
 /// medium - every call and formula is literal; the three matrix setters are
 /// addressed but not named.
-pub unsafe fn fn_80b21cf0(actor: usize) {
+pub unsafe fn water_bubble_bullet_rebuild_model_matrix_80b21cf0(actor: usize) {
     let water_bubble_bullet = DaEnWaterBubbleBullet::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = water_bubble_bullet.unk_ac();
@@ -358,7 +358,7 @@ pub unsafe fn fn_80b21cf0(actor: usize) {
 ///
 /// # Confidence
 /// high - every release call, its sentinel and the mode test are literal.
-pub unsafe fn fn_80b21eb0(actor: usize, mode: i32) -> usize {
+pub unsafe fn water_bubble_bullet_destruct_80b21eb0(actor: usize, mode: i32) -> usize {
     let water_bubble_bullet = DaEnWaterBubbleBullet::at(actor);
     if actor != 0 {
         // observed: the export tests `actor + 0x584 != 0`, which is only false

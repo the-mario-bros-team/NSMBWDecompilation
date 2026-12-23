@@ -91,8 +91,8 @@ pub unsafe fn point_result_date_file_free_construct(actor: usize) -> usize {
 /// `this` must be null or a live heap object.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_806369d0`]; the two `bl` words differ.
-pub unsafe fn fn_8063a1d0(this: usize, free: i32) -> usize {
+/// high - identical shape to [`free_object_when_flagged_806369d0`]; the two `bl` words differ.
+pub unsafe fn free_object_when_flagged_8063a1d0(this: usize, free: i32) -> usize {
     // observed: 0x807B7970 and 0x807E0030 both hold this address.
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
@@ -121,9 +121,9 @@ pub unsafe fn fn_8063a1d0(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_806369d0`]; only the `bl` word differs.
-pub unsafe fn fn_8063a210(this: usize, free: i32) -> usize {
-    // observed: 0x807E0018 holds this address, one slot above fn_8063a1d0.
+/// high - identical shape to [`free_object_when_flagged_806369d0`]; only the `bl` word differs.
+pub unsafe fn free_object_when_flagged_8063a210(this: usize, free: i32) -> usize {
+    // observed: 0x807E0018 holds this address, one slot above free_object_when_flagged_8063a1d0.
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -151,8 +151,8 @@ pub unsafe fn fn_8063a210(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object of at least `0x1C` bytes.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_80636a50`]; only the two call words differ.
-pub unsafe fn fn_8063a250(this: usize, free: i32) -> usize {
+/// high - identical shape to [`destroy_member_then_free_when_flagged_80636a50`]; only the two call words differ.
+pub unsafe fn destroy_member_then_free_when_flagged_8063a250(this: usize, free: i32) -> usize {
     // observed: 0x807DFFE8 holds this address in the same vtable block.
     if this != 0 {
         if this + 0x18 != 0 {
@@ -186,9 +186,9 @@ pub unsafe fn fn_8063a250(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object of at least `0x1C` bytes.
 ///
 /// # Confidence
-/// high - the body is [`fn_8063a250`] plus the same redundant duplicate `beq`
-/// that [`fn_80636ab0`] carries.
-pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
+/// high - the body is [`destroy_member_then_free_when_flagged_8063a250`] plus the same redundant duplicate `beq`
+/// that [`destroy_member_then_free_when_flagged_80636ab0`] carries.
+pub unsafe fn destroy_member_then_free_when_flagged_8063a2b0(this: usize, free: i32) -> usize {
     // observed: 0x807DFFB8 holds this address.
     if this != 0 {
         if this + 0x18 != 0 {
@@ -366,7 +366,7 @@ pub unsafe fn check_point_result_pad_idle_8063a560(this: u32) -> u32 {
 /// high - the two loop bounds (`cmpi 3`/`cmpi 4`) and the single forwarded
 /// column register are literal; the outer counter is provably dead in the raw
 /// words (`r31` is only incremented and compared).
-pub unsafe fn upload_point_result_record_block_8063a850(this: usize) {
+pub unsafe fn cascade_point_result_record_block_8063a850(this: usize) {
     for _row in 0..4usize {
         for column in 0..3usize {
             // unknown: 0x8063A740 is the per-column record upload; its body is
@@ -811,7 +811,7 @@ pub unsafe fn destroy_point_result_free_state_8063b250(state: usize, free: i32) 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8063aeb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8063aeb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -864,6 +864,6 @@ pub unsafe fn fn_8063aeb0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8063aee0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8063aee0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

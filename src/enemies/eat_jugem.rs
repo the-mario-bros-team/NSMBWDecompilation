@@ -13,9 +13,9 @@ use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnEatJugem, JugemMode
 const CLASS_VTABLE: usize = 0x80B4_5B20;
 /// Vtable written into the +0x584 animation holder by the constructor.
 const BLEND_HOLDER_VTABLE: usize = 0x80B3_30E0;
-/// The float 1.0 used as the blend weight of the throw clip (fn_80a55220).
+/// The float 1.0 used as the blend weight of the throw clip (eat_jugem_bind_model_and_throw_clip_80a55220).
 const ONE: usize = 0x80B2_CE60;
-/// Fixed state descriptor returned by fn_80a555b0; not listed in states.txt.
+/// Fixed state descriptor returned by get_fixed_state_descriptor_80a555b0; not listed in states.txt.
 const FIXED_STATE_DESCRIPTOR: usize = 0x8035_8104;
 /// Module data at `0x80B4_5B10`.
 const STR_JUGEM: usize = 0x80B4_5B10;
@@ -32,7 +32,7 @@ const STR_THROW: usize = 0x80B4_5B18;
 /// context at `+0x524` (`0x80069020`), the cleared word at `+0x540`, the model
 /// record at `+0x544` (`0x80169CD0`) and the animation holder at `+0x584`
 /// (`0x80168D10`, vtable replaced by `0x80B330E0`). The model and clip are
-/// bound later by [`fn_80a55220`].
+/// bound later by [`eat_jugem_bind_model_and_throw_clip_80a55220`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a54fc0` at `0x80A54FC0` (132 bytes)
@@ -98,7 +98,7 @@ pub unsafe fn da_en_eat_jugem_c_class_init() -> usize {
 /// # Confidence
 /// high - the matrix build, the three rotation writes, the scale bind and the
 /// commit are literal; the position arguments reach `0x801C0BD0` in `f1`-`f3`,
-/// as in [`fn_80aa6fc0`].
+/// as in [`bullet_bill_commit_transform_and_cache_model_offset_80aa6fc0`].
 pub unsafe fn da_en_eat_jugem_draw(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let jugem = DaEnEatJugem::at(actor);
@@ -169,7 +169,7 @@ pub unsafe fn da_en_eat_jugem_draw(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three names, the two holder calls and every store are literal.
-pub unsafe fn fn_80a55220(actor: usize) {
+pub unsafe fn eat_jugem_bind_model_and_throw_clip_80a55220(actor: usize) {
     let jugem = DaEnEatJugem::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -272,7 +272,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_eat_jugem_destruct(object: usize, mode:
 
 /// Returns the fixed state descriptor `0x80358104`.
 ///
-/// The neighbouring shells return `0x80358084` ([`fn_80a50490`]); this one
+/// The neighbouring shells return `0x80358084` ([`get_state_80a50490`]); this one
 /// returns a different record. `0x80358104` is also the constant produced by
 /// the `wanwan` block (header item 77), so it is a shared record and does not
 /// identify this class by itself.
@@ -290,7 +290,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_eat_jugem_destruct(object: usize, mode:
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a555b0() -> u32 {
+pub unsafe fn get_fixed_state_descriptor_80a555b0() -> u32 {
     FIXED_STATE_DESCRIPTOR as u32
 }
 

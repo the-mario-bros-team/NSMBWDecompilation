@@ -589,9 +589,9 @@ pub unsafe fn spawn_mirrored_pair_80c30760(actor: usize) {
 /// `actor` must be live.
 ///
 /// # Confidence
-/// high - the translation is the same verified shape as [`spawn_seven_arc_objects_80c2eac0`] with
+/// high - the translation is the same verified shape as [`spawn_seven_actor_row_80c2eac0`] with
 /// the constants at `0x80C58090/0x80C580B0/0x80C580BC`.
-pub unsafe fn spawn_seven_arc_objects_80c30820(actor: usize) {
+pub unsafe fn spawn_seven_actor_row_80c30820(actor: usize) {
     let step = platform::read_f32(crate::platform::rel(0x80C5_80BC)); // 64
     let start = step * platform::read_f32(crate::platform::rel(0x80C5_80A4)); // 32
     let base_x = DEnBossKoopaJrBase::at(actor).spawn_x() - platform::read_f32(crate::platform::rel(0x80C5_80B0));
@@ -635,7 +635,7 @@ pub unsafe fn spawn_seven_arc_objects_80c30820(actor: usize) {
 ///
 /// # Confidence
 /// high - the list walk, the identity test and the notification are literal.
-pub unsafe fn notify_armed_actors_80c30a00() {
+pub unsafe fn notify_0x186_actors_by_state_80c30a00() {
     let mut actor = platform::call2(0x8016_2D50, 0x186, 0) as usize;
     while actor != 0 {
         let controller = vcall1(actor + 0x394, 0x28, (actor + 0x394) as u32) as usize;
@@ -664,7 +664,7 @@ pub unsafe fn notify_armed_actors_80c30a00() {
 ///
 /// # Confidence
 /// high - the loop and both calls are literal.
-pub unsafe fn run_list_teardown_80c30ab0(this: u32) {
+pub unsafe fn call_hook_on_0x186_actors_80c30ab0(this: u32) {
     // observed: `r3` passes straight through to 0x8009BE40.
     platform::call1(0x8009_BE40, this);
     let mut actor = platform::call2(0x8016_2D50, 0x186, 0) as usize;
@@ -736,7 +736,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_destruct(this: usize, free_it: i32) -> usize
 /// # Confidence
 /// medium - every field and constant is literal; the paired-single staging and
 /// the two `0x80064610`/`0x80064680` argument orders are taken from the export.
-pub unsafe fn spawn_guard_and_effect_ring_80c30560(actor: usize) {
+pub unsafe fn spawn_partner_and_actor_row_80c30560(actor: usize) {
     // `addi r6,r1,0x14`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x14, [0f32; 3]);
     position[0] = DEnBossKoopaJrBase::at(actor).spawn_x();
@@ -861,7 +861,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_finalize_state_needle_hit_rot_damp(actor: us
 
 /// Advances seven effect slots by a fixed time step.
 ///
-/// Same shape as [`advance_seven_effect_slots_80c2ebe0`], but the slot window starts at
+/// Same shape as [`notify_seven_spawned_actors_80c2ebe0`], but the slot window starts at
 /// `manager + 0xD6C` and walks down to `manager + 0xD54`, and the step is
 /// `5.0` from `0x80C5808C` against the bias at `0x80C580A8`.
 ///
@@ -888,7 +888,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_finalize_state_needle_hit_rot_damp(actor: us
 /// # Confidence
 /// high - the loop count, stride, offsets and both constants are literal; the
 /// GQR/`ldexpf` blocks are paired-single register noise.
-pub unsafe fn advance_seven_effect_slots_80c30940(manager: usize) {
+pub unsafe fn notify_seven_spawned_actors_80c30940(manager: usize) {
     let bias = read_f64(crate::platform::rel(0x80C5_80A8));
     let step = platform::read_f32(crate::platform::rel(0x80C5_808C)) as f64;
     let mut slot = manager + 0x18;
@@ -1125,7 +1125,7 @@ pub unsafe fn destroy_state_object_80c31ff0(this: usize, free_it: i32) -> usize 
 ///
 /// `// inferred:` first half of the W8 flying-boss destructor pair; it sits
 /// immediately before the `0xCB8`-allocation factory [`da_en_boss_koopa_jr_c_c_class_init`] and the W8
-/// constructor [`da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c`]. The sibling [`fn_80c32320`] differs only in
+/// constructor [`da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c`]. The sibling [`call_interface_slot_24_80c32320`] differs only in
 /// the hidden `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -1141,13 +1141,13 @@ pub unsafe fn destroy_state_object_80c31ff0(this: usize, free_it: i32) -> usize 
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c322f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c322f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1156,7 +1156,7 @@ pub unsafe fn fn_80c322f0(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of the W8 flying-boss destructor pair; it sits
 /// immediately before the `0xCB8`-allocation factory [`da_en_boss_koopa_jr_c_c_class_init`] and the W8
-/// constructor [`da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c`]. The sibling [`fn_80c322f0`] differs only in
+/// constructor [`da_en_boss_koopa_jr_c_da_en_boss_koopa_jr_c_c`]. The sibling [`call_interface_slot_18_80c322f0`] differs only in
 /// the hidden `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original
@@ -1172,13 +1172,13 @@ pub unsafe fn fn_80c322f0(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c32320(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c32320(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -16,10 +16,10 @@ use crate::game::layouts::WmIntCell;
 use crate::game::layouts::{DBaseActor, DaWmCloud, RetResMdlGetResNode8023b2a0};
 use super::engine::*;
 
-/// Data table at `0x807C_ED30`, indexed by `update_cloud_clip_highlights_807603d0`.
+/// Data table at `0x807C_ED30`, indexed by `update_cloud_node_visibility_807603d0`.
 const TBL_807CED30: usize = 0x807C_ED30;
 
-/// Data table at `0x8081_4E60`, indexed by `resolve_cloud_clip_slots_80760340`.
+/// Data table at `0x8081_4E60`, indexed by `resolve_cloud_node_ids_80760340`.
 const TBL_80814E60: usize = 0x8081_4E60;
 
 /// `"g3d/model.brres"`
@@ -80,7 +80,7 @@ pub unsafe fn da_wm_cloud_ctor(actor: usize) -> usize {
 //     (`0x807605C0..0x80761930`).
 // The class names are inferred from the archive/pane strings; the offsets,
 // calls and constants are literal. Start with [`da_wm_course_create_model`] (the loader) and
-// [`handle_door_events_80761040`] (the cue handler).
+// [`handle_course_node_cut_80761040`] (the cue handler).
 // ---------------------------------------------------------------------------
 
 /// Loads the `CS_W7` cloud model and binds its animated part.
@@ -330,7 +330,7 @@ pub unsafe fn set_unk_1f4_807602d0(lift: usize) {
 /// medium - the loop bound, the null test and both stores are literal; the role
 /// of `0x80164F00` (clip lookup by name) is inferred from the pair with
 /// `0x80168400`.
-pub unsafe fn resolve_cloud_clip_slots_80760340(lift: usize) {
+pub unsafe fn resolve_cloud_node_ids_80760340(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     for index in 0..20usize {
         let name = platform::read_u32(crate::platform::rel(TBL_80814E60) + index * 4);
@@ -362,7 +362,7 @@ pub unsafe fn resolve_cloud_clip_slots_80760340(lift: usize) {
 ///
 /// # Side effects
 /// For every non-negative slot, reads the part's current position
-/// ([`crate::engine::dsys::fn_800fc560`]), stores it with the walk constant at
+/// ([`crate::engine::dsys::forward_to_80168230_c_800fc560`]), stores it with the walk constant at
 /// `0x807CED30`, resolves
 /// the clip object through `0x8023B2A0`, tests it against the collision sphere
 /// set `0x800FE040` and sets or clears bit `0x100` of the clip's `+0x14` flags.
@@ -374,7 +374,7 @@ pub unsafe fn resolve_cloud_clip_slots_80760340(lift: usize) {
 /// medium - the loop, the bit operation and the four stores are literal; the
 /// identity of `0x800FE040` (sphere overlap test) and of the `0x807CED30` walk
 /// constants is inferred from the collision call.
-pub unsafe fn update_cloud_clip_highlights_807603d0(lift: usize) {
+pub unsafe fn update_cloud_node_visibility_807603d0(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     let collision = platform::read_u32(0x8042_A284) as usize;
     for index in 0..20usize {

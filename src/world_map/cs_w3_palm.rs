@@ -217,7 +217,7 @@ pub unsafe fn da_wm_cs_w3_palm_create_model(this: usize) {
 /// high - the flag byte, the `lfs` argument order (`r3` = node, `f1` = +0x1E0)
 /// and both call targets are literal; the `(double)` cast is Ghidra's rendering
 /// of the single-precision `lfs`, so [`call_f64_u32`] mirrors `set_model_anim_rate_807a10b0`.
-pub unsafe fn release_palm_node_8078d7c0(this: usize) {
+pub unsafe fn sync_palm_animation_rate_8078d7c0(this: usize) {
     let cs_w3_palm = DaWmCsW3Palm::at(this);
     let node = cs_w3_palm.unk_1f4() as usize;
     let node_obj = WmCsW3PalmUnk1f4::at(node);

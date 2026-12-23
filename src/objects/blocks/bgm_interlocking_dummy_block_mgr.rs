@@ -379,7 +379,7 @@ pub unsafe fn fn_80650390(object: usize, free: i32) -> usize {
 /// written as the plain `u16 as f32` widening the rest of the module uses for
 /// this `lis 0x4330`/`lfd`/`fsubs` sequence; a strict single-precision reading
 /// of the `fsubs` pair would subtract `2^31` from `2^31`.
-pub unsafe fn compute_timer_rate_806505b0() -> f32 {
+pub unsafe fn compute_frames_per_beat_806505b0() -> f32 {
     // observed: the first probe result is discarded (`bl` with no consumer).
     let _ = call0_ret(0x8006_A230);
     let sample = (call0_ret(0x8006_A230) & 0xFFFF) as f32;
@@ -410,7 +410,7 @@ pub unsafe fn compute_timer_rate_806505b0() -> f32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80650810(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80650810(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -438,6 +438,6 @@ pub unsafe fn fn_80650810(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80650840(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80650840(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

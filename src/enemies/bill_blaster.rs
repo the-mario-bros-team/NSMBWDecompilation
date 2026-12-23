@@ -89,7 +89,7 @@ pub unsafe fn da_en_kanon_initialize_state_walk(actor: usize) {
 /// `+0x86E` and restores the pre-jump X when it was set, then asks
 /// `0x80097B30` about the ground halves at `0x80B2F234`/`0x80B2F238`; a
 /// positive answer switches to `Walk` (`0x80B74648`). It finishes with the
-/// `+0x54C` holder tick and [`fn_80aa00a0`].
+/// `+0x54C` holder tick and [`kanon_emit_landing_smoke_on_frame_80aa00a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aa0700` at `0x80AA0700` (204 bytes)
@@ -146,7 +146,7 @@ pub unsafe fn da_en_kanon_execute_state_turn(actor: usize) {
         platform::read_u32(holder_vtable + 0x1C) as usize,
         kanon.holder_addr(),
     );
-    platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || fn_80aa00a0(actor));
+    platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || kanon_emit_landing_smoke_on_frame_80aa00a0(actor));
 }
 
 /// `daEnKanon_c` impact entry: zero the motion and start clip `3`.
@@ -273,7 +273,7 @@ pub unsafe fn da_en_kanon_initialize_state_damage(actor: usize) {
 /// The body runs the base updates and `0x80A9FF20`; with `+0x876` set it
 /// brakes `+0xE8` through `0x8015F470(0.0, 0.0625, &+0xE8)` and snaps it to
 /// zero below `0.1`. It then tests the `+0x70C` clip against `7.0` (calls
-/// `0x80AA0300`) and `13.0` (calls [`fn_80aa01d0`]), and finally switches to
+/// `0x80AA0300`) and `13.0` (calls [`kanon_spawn_landsmoke_at_actor_80aa01d0`]), and finally switches to
 /// `Wait` (`0x80B74748`) when the clip finishes.
 ///
 /// # Original
@@ -312,7 +312,7 @@ pub unsafe fn da_en_kanon_execute_state_damage(actor: usize) {
     }
 
     if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr()) == read_f32(crate::platform::rel(0x80B2_F2E4)) {
-        platform::in_frame(crate::platform::rel(0x80AA_01D0u32), || fn_80aa01d0(actor));
+        platform::in_frame(crate::platform::rel(0x80AA_01D0u32), || kanon_spawn_landsmoke_at_actor_80aa01d0(actor));
     }
 
     if call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0 {
@@ -389,7 +389,7 @@ pub unsafe fn da_en_kanon_execute_state_wait(actor: usize) {
 ///
 /// The body clears `+0x848`/`+0x868`, releases `+0x148` when `+0x872 == 1`
 /// (otherwise it sets bit `2` of `+0x17C`), and calls `0x80162510` with the
-/// actor when [`fn_80aa0340`] answers non-zero.
+/// actor when [`forward_to_f_base_get_connect_child_80aa0340`] answers non-zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aa0bb0` at `0x80AA0BB0` (108 bytes)
@@ -423,7 +423,7 @@ pub unsafe fn da_en_kanon_finalize_state_get_up(actor: usize) {
 
     // observed 0x80AA0BFC/0x80AA0C04: `0x80162510` receives the value
     // `0x80AA0340` returned in r3 (a linked child via 0x801625B0), with no reload.
-    let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(actor));
+    let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || forward_to_f_base_get_connect_child_80aa0340(actor));
     if target != 0 {
         call1(F_BASE_DELETE_REQUEST, target);
     }
@@ -518,8 +518,8 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
     let kanon = DaEnKanon::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || fn_80a9ff20(this));
-    let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(this)) as usize;
+    platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || kanon_update_foot_head_wall_flags_80a9ff20(this));
+    let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || forward_to_f_base_get_connect_child_80aa0340(this)) as usize;
     let target_body = DBaseActor::at(target as usize);
 
     let mut delta = read_f32(crate::platform::rel(F32_80B2F2F4));
@@ -565,7 +565,7 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
             position.as_mut_ptr() as u32,
             0,
         );
-        platform::in_frame(crate::platform::rel(0x80A9_FD50u32), || fn_80a9fd50(this, 2));
+        platform::in_frame(crate::platform::rel(0x80A9_FD50u32), || kanon_bind_clip_by_index_80a9fd50(this, 2));
     }
 
     if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
@@ -615,13 +615,13 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
 
 /// Per-frame dash/overlap step of the `daEnKanon_c` actor.
 ///
-/// The two shared integrators run first, then the [`fn_80a9ff20`] flag byte:
+/// The two shared integrators run first, then the [`kanon_update_foot_head_wall_flags_80a9ff20`] flag byte:
 /// bit 0 starts the dash (`+0x86E = 1`, `+0x850 = 0`, `+0x86C = 0`, speed from
 /// the `0x80B2F240` per-side table and the `+0x440` source saved to `+0x838`
 /// behind `+0x86C`); the dash-end arm either resets the x position to `+0xB8`
 /// and exits to `0x80B74688` or restores the saved speed; and bit 2 combined
 /// with `|dx| >= 0.1` exits to `0x80B74688` as well. `+0x54C`'s `+0x1C` slot
-/// and [`fn_80aa00a0`] close the frame.
+/// and [`kanon_emit_landing_smoke_on_frame_80aa00a0`] close the frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aa0530` at `0x80AA0530` (388 bytes)
@@ -651,7 +651,7 @@ pub unsafe fn da_en_kanon_execute_state_walk(this: usize) {
     call1(D_EN_POS_MOVE, this as u32);
     // observed: read after the helpers, consumed only by the step-6 wall test.
     let dx = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DActor::at(this as usize).bc().unk_4c();
-    let flags = platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || fn_80a9ff20(this));
+    let flags = platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || kanon_update_foot_head_wall_flags_80a9ff20(this));
 
     if (flags & 1) != 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
@@ -692,7 +692,7 @@ pub unsafe fn da_en_kanon_execute_state_walk(this: usize) {
 
     let vtable = platform::read_u32(kanon.holder_addr() as usize) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, kanon.holder_addr());
-    platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || fn_80aa00a0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || kanon_emit_landing_smoke_on_frame_80aa00a0(this));
 }
 
 // --- 134c.1 `0x80AA1030` base per-frame step ---------------------------------
@@ -708,7 +708,7 @@ pub unsafe fn da_en_kanon_execute_state_walk(this: usize) {
 /// - `actor`: the actor; `+0xAC` is its position.
 ///
 /// # Side effects
-/// Two base updates plus [`fn_80aa0080`] with scale `1.0`.
+/// Two base updates plus [`dispatch_on_params_bit0_to_callee_80aa0080`] with scale `1.0`.
 ///
 /// # Safety
 /// The actor and its vtable must be live.
@@ -720,7 +720,7 @@ pub unsafe fn da_en_kanon_execute_state_spin_die(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
-    let _ = fn_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(F32_80B2F2E0)));
+    let _ = dispatch_on_params_bit0_to_callee_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(F32_80B2F2E0)));
 }
 
 
@@ -1074,7 +1074,7 @@ pub unsafe fn s_f_state_id_da_en_kanon_is_same_name(object: usize, name: usize) 
 ///
 /// # Safety
 /// The stub reads its this-adjust pointer from the hidden `r12` register, which
-/// Modelled through `interface_call` like [`fn_80a6c810`].
+/// Modelled through `interface_call` like [`call_interface_slot_24_80a6c810`].
 ///
 /// # Confidence
 /// medium - the three-argument call is literal, but the receiver shuffle the
@@ -1132,7 +1132,7 @@ pub unsafe fn s_f_state_id_da_en_kanon_finalize_state(param_1: u32, param_2: u32
 /// # Confidence
 /// high - both table reads, the flag argument, the blend and the store are
 /// literal.
-pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
+pub unsafe fn kanon_bind_clip_by_index_80a9fd50(actor: usize, index: usize) {
     let kanon = DaEnKanon::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
@@ -1181,7 +1181,7 @@ pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
 ///
 /// # Confidence
 /// high - both boxes, the side byte and the two calls are literal.
-pub unsafe fn fn_80a9fe70(actor: usize, position: usize) -> u32 {
+pub unsafe fn kanon_is_screen_culled_or_out_of_zone_80a9fe70(actor: usize, position: usize) -> u32 {
     let act = DActor::at(actor);
     let mut dimensions = crate::platform::GuestLocal::new( [
         platform::read_u32(crate::platform::rel(DATA_80B2F2F4)),
@@ -1250,7 +1250,7 @@ pub unsafe fn fn_80a9fe70(actor: usize, position: usize) -> u32 {
 /// medium - the flag bits, the table index and the frame tail are literal; the
 /// `2^52 + 2^31` magic constant at `0x80B2F338` is modelled as the signed-byte
 /// conversion it performs.
-pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
+pub unsafe fn kanon_update_foot_head_wall_flags_80a9ff20(actor: usize) -> u8 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call1(D_EN_EN_BG_CHECK_FOOT, actor as u32);
@@ -1334,7 +1334,7 @@ pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
 /// # Confidence
 /// high - both tail targets are module-0 import addends and the selector mask
 /// is literal; the `bnelr` is retained as the `bit != 1` early return.
-pub unsafe fn fn_80aa0080(this: usize, point: usize, scale: f32) -> u32 {
+pub unsafe fn dispatch_on_params_bit0_to_callee_80aa0080(this: usize, point: usize, scale: f32) -> u32 {
     let fbase = FBase::at(this);
     let bit = fbase.params() & 1;
     if bit == 0 {
@@ -1372,7 +1372,7 @@ pub unsafe fn fn_80aa0080(this: usize, point: usize, scale: f32) -> u32 {
 /// # Confidence
 /// high - the four frame values, both snapshots and the effect call are
 /// explicit.
-pub unsafe fn fn_80aa00a0(actor: usize) {
+pub unsafe fn kanon_emit_landing_smoke_on_frame_80aa00a0(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     if kanon.variant() != 1 {
         return;
@@ -1461,7 +1461,7 @@ pub unsafe fn fn_80aa00a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the point, the height sentinel and both scale arms are explicit.
-pub unsafe fn fn_80aa01d0(actor: usize) {
+pub unsafe fn kanon_spawn_landsmoke_at_actor_80aa01d0(actor: usize) {
     let body = DBaseActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -1514,7 +1514,7 @@ pub unsafe fn fn_80aa01d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three-way clamp is explicit.
-pub unsafe fn fn_80aa0270(actor: usize, index: usize) {
+pub unsafe fn kanon_step_joint_toward_target_80aa0270(actor: usize, index: usize) {
     let kanon = DaEnKanon::at(actor);
     let joint = actor + index * 0xC;
     let target = read_f32(actor + index * 4 + DaEnKanon::OFFSET_UNK_81C);
@@ -1555,7 +1555,7 @@ pub unsafe fn fn_80aa0270(actor: usize, index: usize) {
 ///
 /// # Confidence
 /// high - the addition and the clamp are explicit.
-pub unsafe fn fn_80aa02d0(actor: usize, index: usize) {
+pub unsafe fn kanon_integrate_vertical_joint_clamped_80aa02d0(actor: usize, index: usize) {
     let body = DBaseActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     let joint = actor + index * 0xC;
@@ -1590,7 +1590,7 @@ pub unsafe fn fn_80aa02d0(actor: usize, index: usize) {
 /// high - the thirteen words are decoded from the ELF (the Ghidra export is
 /// `halt_baddata`), and the tail branch resolves to `0x80064680`, whose
 /// six-argument shape is documented in `docs/COVERAGE_REL_d_basesNP.md`.
-pub unsafe fn fn_80aa0300(actor: usize) {
+pub unsafe fn kanon_spawn_0xa5_with_flags_80aa0300(actor: usize) {
     let act = DActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     let low = kanon.variant() as u32;
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_80aa0300(actor: usize) {
 ///
 /// # Confidence
 /// high - the single call and the no-op guard are explicit.
-pub unsafe fn fn_80aa0340(this: usize) -> u32 {
+pub unsafe fn forward_to_f_base_get_connect_child_80aa0340(this: usize) -> u32 {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     call1(F_BASE_GET_CONNECT_CHILD, this as u32)
 }

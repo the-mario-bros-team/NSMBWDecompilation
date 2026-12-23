@@ -771,7 +771,7 @@ pub unsafe fn fn_80a950c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single read-modify-write is explicit.
-pub unsafe fn fn_80a95120(actor: usize) {
+pub unsafe fn set_x_80a95120(actor: usize) {
     let body = DBaseActor::at(actor);
     let pitch = body.angle().x();
     body.angle().set_x((pitch.wrapping_sub(0x44C)) as i16);

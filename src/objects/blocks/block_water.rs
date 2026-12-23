@@ -381,7 +381,7 @@ pub unsafe fn delete_water_state_80a24f20(state: usize, free_flag: i32) -> usize
 /// # Confidence
 /// medium - the call is literal; the `r12` receiver shuffle is outside the
 /// printed body.
-pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a25040(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -404,9 +404,9 @@ pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
 /// Same modelled `r12` convention as [`s_f_state_id_da_en_keronpa_execute_state`].
 ///
 /// # Confidence
-/// medium - same shape as [`fn_80a25040`], with adjustor `0x24` instead of `0x18`;
+/// medium - same shape as [`call_interface_slot_18_80a25040`], with adjustor `0x24` instead of `0x18`;
 /// the call itself is literal.
-pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a25070(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

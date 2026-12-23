@@ -281,7 +281,7 @@ pub unsafe fn alloc_coin_actor() -> usize {
 ///
 /// # Confidence
 /// high - all stores, the probe arguments and both switch targets are explicit.
-pub unsafe fn place_coin_angle_80a42300(actor: usize) -> u32 {
+pub unsafe fn init_coin_angle_80a42300(actor: usize) -> u32 {
     if platform::read_u8(0x8042_9D28) == 0 {
         DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_C6CC))));
     } else {
@@ -641,12 +641,12 @@ pub unsafe fn delete_coin_state_80a43150(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the hidden `r12` this-adjust is not
 /// modelled.
-pub unsafe fn fn_80a43270(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80a43270(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80a43270`].
+/// Second `0x802DCBFC` forwarder, byte-identical to [`call_interface_slot_18_80a43270`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a432a0` at `0x80A432A0` (48 bytes)
@@ -664,8 +664,8 @@ pub unsafe fn fn_80a43270(first: u32, second: u32) {
 /// Both values must be valid for the deleting destructor.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a43270`]; only the address differs.
-pub unsafe fn fn_80a432a0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`call_interface_slot_18_80a43270`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80a432a0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

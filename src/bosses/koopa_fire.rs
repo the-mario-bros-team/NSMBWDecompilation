@@ -537,7 +537,7 @@ pub unsafe fn return_data_80377a04_806baac0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806bc310() -> u32 {
+pub unsafe fn get_static_8082cb44_806bc310() -> u32 {
     crate::platform::rel(0x8082_CB44)
 }
 
@@ -555,7 +555,7 @@ pub unsafe fn fn_806bc310() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806bc320() -> u32 {
+pub unsafe fn get_static_8082cb04_806bc320() -> u32 {
     crate::platform::rel(0x8082_CB04)
 }
 
@@ -605,7 +605,7 @@ pub unsafe fn noop_806bb220() {}
 /// # Confidence
 /// high - `sth`, `lwzu`, the recomputed `-0x3844` descriptor and `bctr` are
 /// literal.
-pub unsafe fn fn_806baeb0(this: usize, value: u16) -> u32 {
+pub unsafe fn call_member_state_mgr_slot_18_806baeb0(this: usize, value: u16) -> u32 {
     DaKoopaFire::at(this).set_unk_6dc(value);
     vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C7BC))
 }
@@ -694,7 +694,7 @@ pub unsafe fn delete_destructor_806bc2b0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806bc5b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806bc5b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -747,6 +747,6 @@ pub unsafe fn fn_806bc5b0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806bc5e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806bc5e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

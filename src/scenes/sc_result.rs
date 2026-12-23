@@ -194,7 +194,7 @@ pub unsafe fn destroy_sc_result_state_807af400(state: usize, free: i32) -> usize
 /// # Confidence
 /// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
 /// identical forwarders.
-pub unsafe fn fn_807aee90(_this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_release_table_entry_807aee90(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
@@ -224,7 +224,7 @@ pub unsafe fn fn_807aee90(_this: usize, value: u32) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_807ae8a0(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_807ae8a0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -233,7 +233,7 @@ pub unsafe fn fn_807ae8a0(this: usize, count: u32) -> usize {
 
 /// Initialises one pane's two rectangles and the `+0x198` scale block.
 ///
-/// The `Wm_mr_`-family twin of [`init_multi_pane_rects_807adc00`]: reads the screen width/height
+/// The `Wm_mr_`-family twin of [`init_multi_screen_view_807adc00`]: reads the screen width/height
 /// from `[0x8042A480]` (`+6`/`+4`), builds the rect at `+0xD4` and the second
 /// rect at `+0x1BC` through `0x802BF420` / `0x802BFFF0`, publishes the
 /// `10000.0`/`1.0` block at `+0x198..+0x1B8` and binds the record returned by
@@ -260,11 +260,11 @@ pub unsafe fn fn_807ae8a0(this: usize, count: u32) -> usize {
 /// float-to-int helper used by the height branch.
 ///
 /// # Confidence
-/// high - same word stream as [`init_world9_pane_rects_807b08b0`] (identical offsets, both rect
+/// high - same word stream as [`init_world9_screen_view_807b08b0`] (identical offsets, both rect
 /// calls and all nine stores) with `+0x1A0` loaded from `0x807D07A8` (`10000.0`)
 /// instead of `6000.0`; the `0.0` and `1.0` words are `0x807D0794` and
 /// `0x807D079C`.
-pub unsafe fn init_result_pane_rects_807aeea0(this: usize) {
+pub unsafe fn init_result_screen_view_807aeea0(this: usize) {
     let result = DScResult::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
     record[0] = abi_call1!(0x8016_4B20, 1);
@@ -330,9 +330,9 @@ pub unsafe fn init_result_pane_rects_807aeea0(this: usize) {
 /// `+0x18`.
 ///
 /// # Confidence
-/// high - same body as [`fn_806357e0`] (the 96-byte variant, i.e. without the
+/// high - same body as [`destroy_member_then_free_when_flagged_806357e0`] (the 96-byte variant, i.e. without the
 /// redundant second `cmpi`).
-pub unsafe fn fn_807ae8e0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807ae8e0(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -366,10 +366,10 @@ pub unsafe fn fn_807ae8e0(state: usize, free: i32) -> usize {
 /// `+0x18`.
 ///
 /// # Confidence
-/// high - the 100-byte variant is byte-identical to [`fn_807ad210`]; the
+/// high - the 100-byte variant is byte-identical to [`destroy_member_then_free_when_flagged_807ad210`]; the
 /// duplicated `beq` after the null test is compiler output, not a second
 /// condition.
-pub unsafe fn fn_807ae940(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807ae940(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -410,7 +410,7 @@ pub unsafe fn fn_807ae940(state: usize, free: i32) -> usize {
 /// `mr r3,r31; li r4,1` argument pair and both branch targets are literal.
 pub unsafe fn open_result_env_scene_807aee30(this: usize) {
     // inferred: (resource, 0x24, 8, 2, 1, 1) is the same named-material key
-    // family as `sc_world9_de_mo_init_light` / `fn_807b5bf0`.
+    // family as `sc_world9_de_mo_init_light` / `call_indirect_807b5bf0`.
     abi_call6!(
         0x8000_7610,
         platform::read_u32(0x8042_AE10),
@@ -582,7 +582,7 @@ pub unsafe fn start_result_main_select_world_807aed70(_unused: u32, course: u32)
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807af1e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807af1e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -635,7 +635,7 @@ pub unsafe fn fn_807af1e0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807af210(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807af210(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
@@ -680,7 +680,7 @@ pub unsafe fn fn_807af210(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - a straight-line list of 20 calls and 11 immediates, all read from the
 /// raw words; `0x802DCD74`/`0x802DCDC0`-style helpers are absent from this body.
-pub unsafe fn reset_result_display_list_807ae400() {
+pub unsafe fn draw_result_scene_807ae400() {
     // observed: `r3` arrives live and is forwarded to 0x80163220 unchanged,
     // matching game_setup_draw_func; the exporter declares this body `void(void)`.
     platform::call0(0x8016_3220);

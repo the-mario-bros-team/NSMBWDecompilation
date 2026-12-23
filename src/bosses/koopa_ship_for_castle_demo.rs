@@ -349,7 +349,7 @@ pub unsafe fn copy_peach_bone_matrix_806bfdf0(actor: usize) {
 /// # Confidence
 /// high - both loops and every seed word are explicit; the class is
 /// `// inferred:` from the offsets shared with the wave-24 jump actor.
-pub unsafe fn init_ship_callback_arrays_806bff00(actor: usize) {
+pub unsafe fn init_ship_record_arrays_806bff00(actor: usize) {
     // observed: 0x802DCD74 saves the callee-saved registers and leaves the
     // incoming object pointer in r3.
     DBaseActor::at(actor).angle().set_y(0x900);
@@ -417,7 +417,7 @@ pub unsafe fn init_ship_callback_arrays_806bff00(actor: usize) {
 /// # Confidence
 /// high - the four identical loops, their counters and every seed word are
 /// explicit.
-pub unsafe fn init_ship_callback_tables_806c0010(actor: usize) {
+pub unsafe fn init_ship_record_tables_806c0010(actor: usize) {
     let c88 = platform::read_u32(crate::platform::rel(0x807C_AE88));
     let c94 = platform::read_u32(crate::platform::rel(0x807C_AE94));
     let c98 = platform::read_u32(crate::platform::rel(0x807C_AE98));
@@ -819,7 +819,7 @@ pub unsafe fn copy_jr_bone_matrix_806bfe60(actor: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c0b10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806c0b10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -872,6 +872,6 @@ pub unsafe fn fn_806c0b10(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c0b40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806c0b40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

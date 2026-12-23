@@ -295,7 +295,7 @@ pub unsafe fn apply_lift_dokan_offset_806c87e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the tail call and the constant return are explicit.
-pub unsafe fn fn_806c8a20(actor: usize) -> u32 {
+pub unsafe fn forward_to_position_lift_dokan_parts_806c8a20(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806C_86B0u32), || position_lift_dokan_parts_806c86b0(actor));
     1
 }
@@ -328,7 +328,7 @@ pub unsafe fn fn_806c8a20(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the nibble test, both string addresses and the vtable slot are
 /// literal; the strings' contents are not shipped and their roles are inferred.
-pub unsafe fn show_lift_dokan_message_806c8810(this: usize, flags: u32) {
+pub unsafe fn change_lift_dokan_state_806c8810(this: usize, flags: u32) {
     if (flags >> 12) & 0xF == 0 {
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
@@ -394,8 +394,8 @@ pub unsafe fn fn_806c84c0(state: usize, free: i32) -> usize {
 /// object.
 ///
 /// # Confidence
-/// high - same body shape as the wave-4 destructors [`fn_806357e0`] and
-/// [`fn_80635840`]; the `addic. r3,r3,24` null test is the C `if (p != 0)`.
+/// high - same body shape as the wave-4 destructors [`destroy_member_then_free_when_flagged_806357e0`] and
+/// [`destroy_member_then_free_when_flagged_80635840`]; the `addic. r3,r3,24` null test is the C `if (p != 0)`.
 pub unsafe fn destroy_lift_dokan_subobject_806c8500(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
@@ -501,7 +501,7 @@ pub unsafe fn init_lift_dokan_from_params_806c8880(this: usize) -> u32 {
     );
     DaLiftDokan::at(this).set_unk_550(1);
     abi_call1!(0x8007_F900, (this + 0x480) as u32);
-    crate::platform::in_frame(crate::platform::rel(0x806C_8810u32), || show_lift_dokan_message_806c8810(this, word));
+    crate::platform::in_frame(crate::platform::rel(0x806C_8810u32), || change_lift_dokan_state_806c8810(this, word));
     apply_lift_dokan_offset_806c87e0(this);
     1
 }
@@ -531,7 +531,7 @@ pub unsafe fn init_lift_dokan_from_params_806c8880(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - byte-for-byte the same instruction sequence as [`destroy_object_806bf4b0`].
-pub unsafe fn destroy_lift_dokan_806c8f00(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_id_806c8f00(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -565,7 +565,7 @@ pub unsafe fn destroy_lift_dokan_806c8f00(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c9020(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806c9020(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -593,6 +593,6 @@ pub unsafe fn fn_806c9020(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806c9050(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806c9050(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

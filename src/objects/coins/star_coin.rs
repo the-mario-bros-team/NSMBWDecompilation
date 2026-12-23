@@ -207,7 +207,7 @@ pub unsafe fn execute_state_wait_down_80b080b0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(chosen));
         }
     }
-    crate::platform::in_frame(crate::platform::rel(0x80B0_7880u32), || update_attached_star_80b07880(this));
+    crate::platform::in_frame(crate::platform::rel(0x80B0_7880u32), || collect_star_if_claimed_80b07880(this));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(EN82_DAT_80429E82)) as i16);
 }
 
@@ -529,7 +529,7 @@ pub unsafe fn check_star_slot_occupied_80b073a0(slot: usize) -> u32 {
 /// # Confidence
 /// medium - all four conditions are literal; the meaning of the two player
 /// bytes and of `0x800CE210` is inferred.
-pub unsafe fn check_star_spawn_gate_80b073d0(this: usize) -> u32 {
+pub unsafe fn check_star_coin_scene_gate_80b073d0(this: usize) -> u32 {
     let player = platform::read_u32(EN82_DAT_8042A1C8) as usize;
     let first = call2(
         EN82_FN_800E0380,
@@ -731,7 +731,7 @@ pub unsafe fn check_star_slots_scene_80b07580(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call and store is literal, but the callee `0x80B07C90`
 /// cannot be decoded, so its effect is unknown.
-pub unsafe fn update_star_coin_frame_80b07650(this: usize) {
+pub unsafe fn collect_star_coin_80b07650(this: usize) {
     if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() == 0 {
         crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6be(1);
     }
@@ -856,7 +856,7 @@ pub unsafe fn update_star_coin_frame_80b07650(this: usize) {
 /// `true` when `+0x6C2` is not `-1`.
 ///
 /// # Side effects
-/// Calls [`update_star_coin_frame_80b07650`] when the slot is set.
+/// Calls [`collect_star_coin_80b07650`] when the slot is set.
 ///
 /// # Safety
 /// `this` must be live.
@@ -865,10 +865,10 @@ pub unsafe fn update_star_coin_frame_80b07650(this: usize) {
 /// high - the byte test, the branch and the forwarded call are literal; the
 /// export prints the callee without arguments and the caller's actor is passed
 /// here instead.
-pub unsafe fn update_attached_star_80b07880(this: usize) -> bool {
+pub unsafe fn collect_star_if_claimed_80b07880(this: usize) -> bool {
     let attached = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 != -1;
     if attached {
-        crate::platform::in_frame(crate::platform::rel(0x80B0_7650u32), || update_star_coin_frame_80b07650(this));
+        crate::platform::in_frame(crate::platform::rel(0x80B0_7650u32), || collect_star_coin_80b07650(this));
     }
     attached
 }
@@ -983,7 +983,7 @@ pub unsafe fn test_star_overlap_80b07c20(_callback: u32, own_position: usize, bl
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_en_snake_block_destruct`]; only the address differs.
-pub unsafe fn delete_star_sibling_80b085b0(this: usize, mode: i32) -> usize {
+pub unsafe fn destroy_state_id_80b085b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN82_FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -1013,7 +1013,7 @@ pub unsafe fn delete_star_sibling_80b085b0(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80b086d0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80b086d0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -1036,8 +1036,8 @@ pub unsafe fn fn_80b086d0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80b086d0`]; only the address differs.
-pub unsafe fn fn_80b08700(first: u32, second: u32) {
+/// low - identical to [`call_interface_slot_18_80b086d0`]; only the address differs.
+pub unsafe fn call_interface_slot_24_80b08700(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

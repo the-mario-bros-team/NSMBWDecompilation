@@ -1,6 +1,6 @@
 //! `dWmPyCam2_c`: player-following camera mode 2, 10 functions.
 //!
-//! Start at [`update_effect_body_80c53c60`] (its first function). The fields are typed by the
+//! Start at [`update_player_camera_80c53c60`] (its first function). The fields are typed by the
 //! [`DWmPyCam2`] view of guest memory (`layouts/worldmap/dWmPyCam2_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -48,7 +48,7 @@ use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam2, DWmPyCamBase, Da
 /// # Confidence
 /// medium - the virtual slots and interval helper are exact, but the roles of
 /// the global object and of `0x80C56240` are inferred from the field layout.
-pub unsafe fn update_effect_body_80c53c60(this: usize) {
+pub unsafe fn update_player_camera_80c53c60(this: usize) {
     let cam = DWmPyCam2::at(this);
     let cam_base = DWmPyCamBase::at(this);
     let global = platform::read_u32(0x8042_A1A0) as usize;
@@ -158,7 +158,7 @@ pub unsafe fn resolve_segment_hit_80c543b0(magnitude: f64, actor: usize, directi
 /// # Side effects
 /// Many `f32` position copies, the staging word, `0x80C71158..0x80C71178`
 /// zeroes, the `+0x6C/+0x78` class slots, and a final
-/// [`init_flash_block_80c508f0`] call on `+0x7C`.
+/// [`init_camera_move_params_80c508f0`] call on `+0x7C`.
 ///
 /// # Safety
 /// The manager, the scene tables and the actor must be live.
@@ -166,7 +166,7 @@ pub unsafe fn resolve_segment_hit_80c543b0(magnitude: f64, actor: usize, directi
 /// # Confidence
 /// medium - the nested discovery chain and all constants are literal; the
 /// scene tables' row meaning is inferred from their masks.
-pub unsafe fn run_scene_phase_transition_80c53860(actor: usize) {
+pub unsafe fn select_camera_view_by_link_nodes_80c53860(actor: usize) {
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     let manager = platform::read_u32(0x8042_A18C) as usize;
@@ -282,7 +282,7 @@ pub unsafe fn run_scene_phase_transition_80c53860(actor: usize) {
         platform::write_u32(crate::platform::rel(0x80C6_C81C), 6);
     }
 
-    init_flash_block_80c508f0(0.2, 15.0, 1.0, 0.05, actor + 0x7C);
+    init_camera_move_params_80c508f0(0.2, 15.0, 1.0, 0.05, actor + 0x7C);
 }
 
 /// Moves the actor by the manager's velocity and notifies the owner.
@@ -435,7 +435,7 @@ pub unsafe fn get_scene_phase_id_80c53ec0() -> u32 {
 
 /// Constructs the `owner == 2` effect object.
 ///
-/// Runs the shared initializer [`init_effect_object_80c55db0`] with owner `2`, then replaces the
+/// Runs the shared initializer [`init_player_camera_base_80c55db0`] with owner `2`, then replaces the
 /// sub-object vtable at `+0x04` with `0x80C6C650`.
 ///
 /// # Original
@@ -453,18 +453,18 @@ pub unsafe fn get_scene_phase_id_80c53ec0() -> u32 {
 /// Writes the whole initializer block and the vtable at `+0x04`.
 ///
 /// # Safety
-/// `this` must cover every field written by [`init_effect_object_80c55db0`].
+/// `this` must cover every field written by [`init_player_camera_base_80c55db0`].
 ///
 /// # Confidence
 /// high - the owner constant and the vtable word are literal.
-pub unsafe fn construct_owner2_effect_80c537c0(this: usize) -> usize {
+pub unsafe fn construct_owner2_player_camera_80c537c0(this: usize) -> usize {
     let cam_base = DWmPyCamBase::at(this);
-    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || init_effect_object_80c55db0(this, 2));
+    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || init_player_camera_base_80c55db0(this, 2));
     cam_base.set_unk_4(crate::platform::rel(0x80C6_C650));
     this
 }
 
-/// Destroys an object through [`destroy_effect_arrays_80c55f30`], then releases it if asked.
+/// Destroys an object through [`destroy_player_camera_arrays_80c55f30`], then releases it if asked.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -479,7 +479,7 @@ pub unsafe fn construct_owner2_effect_80c537c0(this: usize) -> usize {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls [`destroy_effect_arrays_80c55f30`]`(this, 0)` and, when `free_it > 0`, `0x802B9280`.
+/// Calls [`destroy_player_camera_arrays_80c55f30`]`(this, 0)` and, when `free_it > 0`, `0x802B9280`.
 ///
 /// # Safety
 /// `this` must be null or a live object.
@@ -488,7 +488,7 @@ pub unsafe fn construct_owner2_effect_80c537c0(this: usize) -> usize {
 /// high - the guards and both callees are literal.
 pub unsafe fn destroy_object_80c53800(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || destroy_effect_arrays_80c55f30(this, 0));
+        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || destroy_player_camera_arrays_80c55f30(this, 0));
         if free_it > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
@@ -580,7 +580,7 @@ pub unsafe fn clamp_point_z_80c53e80(out: usize, bounds: usize, point: usize) {
 /// literal; the export's GQR staging is paired-single register noise, the roles
 /// of `0x800FA1D0` and the class check are inferred, and the sibling
 /// [`move_actor_along_x_80c52730`] shows the same contact shape with different offsets.
-pub unsafe fn copy_travel_segment_80c54050(actor: usize, enabled: i32, from: usize, to: usize) {
+pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usize, to: usize) {
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     cam.set_unk_128(platform::read_u32(from));

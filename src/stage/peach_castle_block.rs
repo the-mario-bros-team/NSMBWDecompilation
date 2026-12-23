@@ -65,7 +65,7 @@ pub unsafe fn peach_castle_block_run_frame_resets(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `lwzu r12,0x6B8(r3)` then slot `+0x14` then `bctr`.
-pub unsafe fn fn_8071fb10(this: usize) -> u32 {
+pub unsafe fn call_member_6b8_slot_14_8071fb10(this: usize) -> u32 {
     vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_6B8, 0x14)
 }
 
@@ -372,7 +372,7 @@ pub unsafe fn da_peach_castle_block_state_destruct(state: usize, free: i32) -> u
 /// Five unrolled levels of `child = object->+0x30`, stopping when the child's
 /// virtual `+0xC` returns non-zero and returning the *parent*, followed by a
 /// self-recursive tail on the advanced node. Byte-identical to the translated
-/// [`find_ancestor_with_child_806990b0`], [`find_ancestor_with_child_80659260`] and [`find_hit_ancestor_806535e0`] walks; the raw words of
+/// [`find_ancestor_with_child_806990b0`], [`follow_links_until_slot_c_80659260`] and [`find_chain_node_806535e0`] walks; the raw words of
 /// `0x807203D0`, `0x80722700` and `0x80723A30` are identical, so this is one
 /// routine duplicated per class.
 ///
@@ -504,7 +504,7 @@ pub unsafe fn peach_castle_block_compare_name_suffix(this: usize, name: usize) -
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80720570(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80720570(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -557,7 +557,7 @@ pub unsafe fn fn_80720570(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807205a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_807205a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

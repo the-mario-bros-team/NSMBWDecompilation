@@ -107,7 +107,7 @@ pub unsafe fn load_bolt_model_8071c0d0(actor: usize) {
 /// # Confidence
 /// high - the guard, both constants and the call are literal; the register
 /// carrying `channel` is forwarded untouched (`r5` is not read by the callee).
-pub unsafe fn start_channel_sound_8071bf20(this: usize, channel: u32) {
+pub unsafe fn start_player_slot_effect_8071bf20(this: usize, channel: u32) {
     if DaObjSpinParentThis::at(this).unk_2() == 0 {
         // unknown: 0x800B3600 takes (channel, sound id); it reads engine state
         // through r13 and has no REL-visible contract.
@@ -127,7 +127,7 @@ pub unsafe fn start_channel_sound_8071bf20(this: usize, channel: u32) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8071bf70_FUN_8071bf70.c`
 ///
 /// # Arguments
-/// * `this` - the same four-byte record as [`start_channel_sound_8071bf20`].
+/// * `this` - the same four-byte record as [`start_player_slot_effect_8071bf20`].
 /// * `channel` - channel index, forwarded to `0x800B3750`.
 /// * `arg3` - third argument, forwarded untouched; this REL's callers pass
 ///   `0x3C`.
@@ -144,7 +144,7 @@ pub unsafe fn start_channel_sound_8071bf20(this: usize, channel: u32) {
 /// # Confidence
 /// high - the guard, the two constants and the call are literal; `r5` is
 /// forwarded untouched, which is why the third parameter is explicit.
-pub unsafe fn stop_channel_sound_8071bf70(this: usize, channel: u32, arg3: u32) {
+pub unsafe fn stop_player_slot_effect_8071bf70(this: usize, channel: u32, arg3: u32) {
     if DaObjSpinParentThis::at(this).unk_2() != 0 {
         // unknown: 0x800B3750 forwards (channel, id, arg3) to 0x80157220.
         abi_call3!(0x800B_3750, channel, 10, arg3);
@@ -190,7 +190,7 @@ pub unsafe fn set_unk_0_8071bfc0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8071bfe0_FUN_8071bfe0.c`
 ///
 /// # Arguments
-/// * `this` - four-byte record (see [`start_channel_sound_8071bf20`]).
+/// * `this` - four-byte record (see [`start_player_slot_effect_8071bf20`]).
 /// * `channel` - channel index passed through to the sound helpers.
 /// * `enable` - non-zero requests playback, zero requests a stop.
 /// * `gate` - non-zero forces the state-machine path without an attempt count.
@@ -199,7 +199,7 @@ pub unsafe fn set_unk_0_8071bfc0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`start_channel_sound_8071bf20`] or [`stop_channel_sound_8071bf70`], or `0x800B3720` on the retry
+/// Calls [`start_player_slot_effect_8071bf20`] or [`stop_player_slot_effect_8071bf70`], or `0x800B3720` on the retry
 /// overflow; writes `+0x00..+0x03`.
 ///
 /// # Safety
@@ -220,10 +220,10 @@ pub unsafe fn step_channel_record_8071bfe0(this: usize, channel: u32, enable: u3
         if attempt {
             if enable == 0 {
                 if platform::read_u8(this + ActUnk8071bf20::OFFSET_UNK_0) != 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || stop_channel_sound_8071bf70(this, channel, 0x3C));
+                    crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || stop_player_slot_effect_8071bf70(this, channel, 0x3C));
                 }
             } else if platform::read_u8(this + ActUnk8071bf20::OFFSET_UNK_0) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8071_BF20u32), || start_channel_sound_8071bf20(this, channel));
+                crate::platform::in_frame(crate::platform::rel(0x8071_BF20u32), || start_player_slot_effect_8071bf20(this, channel));
             }
             platform::write_u8(this + ActUnk8071bf20::OFFSET_UNK_0, (enable != 0) as u8);
             DaObjSpinParentThis::at(this).set_unk_1((gate != 0) as u8);
@@ -287,7 +287,7 @@ pub unsafe fn reset_channel_records_8071c2b0(this: usize) {
 ///
 /// # Confidence
 /// high - the shift loop and both `& 1` extractions are literal.
-pub unsafe fn steer_channel_records_8071c300(this: usize, enable_mask: u32, gate_mask: u32) {
+pub unsafe fn step_channel_records_8071c300(this: usize, enable_mask: u32, gate_mask: u32) {
     let mut enable = enable_mask;
     let mut gate = gate_mask;
     for slot in 0..4usize {
@@ -311,7 +311,7 @@ pub unsafe fn steer_channel_records_8071c300(this: usize, enable_mask: u32, gate
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`stop_channel_sound_8071bf70`] for each slot, with the slot index as the channel and
+/// Calls [`stop_player_slot_effect_8071bf70`] for each slot, with the slot index as the channel and
 /// `0x3C` as the forwarded third argument.
 ///
 /// # Safety
@@ -321,7 +321,7 @@ pub unsafe fn steer_channel_records_8071c300(this: usize, enable_mask: u32, gate
 /// high - the `mr r4,r30` / `li r5,0x3c` argument setup is literal.
 pub unsafe fn stop_channel_records_8071c380(this: usize) {
     for slot in 0..4usize {
-        crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || stop_channel_sound_8071bf70(this + 0x420 + slot * 4, slot as u32, 0x3C));
+        crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || stop_player_slot_effect_8071bf70(this + 0x420 + slot * 4, slot as u32, 0x3C));
     }
 }
 
@@ -352,7 +352,7 @@ pub unsafe fn stop_channel_records_8071c380(this: usize) {
 ///
 /// # Confidence
 /// high - every offset, store and call argument is literal.
-pub unsafe fn refresh_mount_transform_8071c620(this: usize) -> u32 {
+pub unsafe fn update_spin_parent_model_matrix_8071c620(this: usize) -> u32 {
     let mut half = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().y() as u16]);
     call_f32x3_u32(
         0x801C_0BD0,

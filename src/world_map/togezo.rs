@@ -207,7 +207,7 @@ pub unsafe fn da_wm_togezo_calc_model(actor: usize, model: usize) {
 ///
 /// # Confidence
 /// medium - all stores are literal; the role of `+0x224` is `// unknown:`.
-pub unsafe fn drop_actor_below_camera_807844d0(actor: usize) {
+pub unsafe fn move_actor_below_player_807844d0(actor: usize) {
     let togezo = DaWmTogezo::at(actor);
     let body = DBaseActor::at(actor);
     let zero = platform::read_u32(crate::platform::rel(0x807C_F8B0));
@@ -322,7 +322,7 @@ pub unsafe fn start_togezo_at_offset_80784650(actor: usize) {
 /// # Confidence
 /// medium - the guard and the two event ids are literal; `0x800F64E0` and
 /// `0x800F6AB0` are identified as the landing timer/test by call shape.
-pub unsafe fn end_ride_on_landing_80784740(actor: usize) {
+pub unsafe fn end_jump_on_landing_80784740(actor: usize) {
     let togezo = DaWmTogezo::at(actor);
     let body = DBaseActor::at(actor);
     abi_call3!(D_WM_DEMO_ACTOR_ROT_DIRECTION_X, actor, 2000, 1);

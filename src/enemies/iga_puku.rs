@@ -85,7 +85,7 @@ pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let delta = platform::in_frame(rel(0x80A8_2880u32), || fn_80a82880(this)) as f32;
+    let delta = platform::in_frame(rel(0x80A8_2880u32), || forward_to_d_game_com_get_disp_center_x_80a82880(this)) as f32;
     pos.set_x(pos.x() + delta);
 
     if platform::in_frame(rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
@@ -144,7 +144,7 @@ pub unsafe fn da_en_iga_puku_execute_state_turn(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let delta = platform::in_frame(rel(0x80A8_2880u32), || fn_80a82880(this)) as f32;
+    let delta = platform::in_frame(rel(0x80A8_2880u32), || forward_to_d_game_com_get_disp_center_x_80a82880(this)) as f32;
     pos.set_x(pos.x() + delta);
 
     if platform::in_frame(rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
@@ -767,7 +767,7 @@ pub unsafe fn fn_80a82840(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the subtraction and the `f32` rounding are literal.
-pub unsafe fn fn_80a82880(this: usize) -> f64 {
+pub unsafe fn forward_to_d_game_com_get_disp_center_x_80a82880(this: usize) -> f64 {
     let puku = DaEnIgaPuku::at(this);
     let now = call0_ret_f64(D_GAME_COM_GET_DISP_CENTER_X);
     ((now - puku.ref_time() as f64) as f32) as f64
@@ -1154,7 +1154,7 @@ pub unsafe fn da_en_iga_puku_create_80a83a90(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the two `lis`/`addi` instructions are the whole body.
-pub unsafe fn fn_80a83af0() -> u32 {
+pub unsafe fn get_w128_dat_80a83af0() -> u32 {
     W128_DAT_80357BF4
 }
 

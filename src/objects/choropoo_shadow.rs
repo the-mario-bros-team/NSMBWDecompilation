@@ -35,7 +35,7 @@ use crate::game::layouts::{DaChoropooShadow};
 ///
 /// # Confidence
 /// high - the branch and the `countLeadingZeros` expression are literal.
-pub unsafe fn check_player_idle_80674470(actor: u32) -> u32 {
+pub unsafe fn pre_execute_screen_out_check_80674470(actor: u32) -> u32 {
     if platform::call1(0x8009_5240, actor) == 0 {
         return 0;
     }
@@ -66,7 +66,7 @@ pub unsafe fn check_player_idle_80674470(actor: u32) -> u32 {
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_806744c0(this: usize) -> u32 {
+pub unsafe fn call_member_394_slot_10_806744c0(this: usize) -> u32 {
     vmethod0(this + 0x394, 0x10);
     1
 }
@@ -151,7 +151,7 @@ pub unsafe fn load_choropoo_model_806744f0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the `li r4,0` and the `ble` free test are literal; the
-/// body matches [`fn_8067acd0`] byte for byte and the many already-translated
+/// body matches [`fall_fire_state_dtor_8067acd0`] byte for byte and the many already-translated
 /// `0x8015_F800` destructors.
 pub unsafe fn fn_80674840(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -187,7 +187,7 @@ pub unsafe fn fn_80674840(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80674960(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80674960(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -215,6 +215,6 @@ pub unsafe fn fn_80674960(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80674990(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80674990(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

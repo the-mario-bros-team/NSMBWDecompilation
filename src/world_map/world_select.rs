@@ -288,7 +288,7 @@ pub unsafe fn load_world_select_map_layout_807bb510(screen: usize) -> bool {
 /// medium - the guard, the four calls and the return are literal; the two
 /// receiver expressions are `// inferred:` because the export prints the first
 /// virtual call without arguments.
-pub unsafe fn finalize_world_select_screen_807bb630(screen: usize) -> u32 {
+pub unsafe fn execute_world_select_screen_807bb630(screen: usize) -> u32 {
     let select = DWorldSelect::at(screen);
     if select.unk_2b3() != 0 {
         // inferred: the interface object at `+0x20C` is the receiver.
@@ -403,7 +403,7 @@ pub unsafe fn set_world_pane_rotation_807bb9f0(value: f32, screen: usize) {
 /// medium - the loop bound, the store offset and the per-iteration call are
 /// literal; the export prints `0x80766F20` without arguments (`// unknown:`),
 /// so it is called with none.
-pub unsafe fn set_flag_on_world_panes_807bbc30(screen: usize, flag: u8) {
+pub unsafe fn set_flag_on_world_islands_807bbc30(screen: usize, flag: u8) {
     let select = DWorldSelect::at(screen);
     let count = select.unk_294();
     let mut slot = screen + 0x248;
@@ -677,7 +677,7 @@ pub unsafe fn d_world_select_initialize_state_exit_anime_end_wait(screen: usize)
 ///
 /// # Side effects
 /// When the layout reports idle: clears `+0x2B3`, clears the sub-layout's
-/// `+0x229`, clears bit 0 of the pane's `+0xBB`, calls [`set_flag_on_world_panes_807bbc30`] with
+/// `+0x229`, clears bit 0 of the pane's `+0xBB`, calls [`set_flag_on_world_islands_807bbc30`] with
 /// flag `0`, and switches the interface to descriptor `0x808340F8`.
 ///
 /// # Safety
@@ -696,7 +696,7 @@ pub unsafe fn d_world_select_execute_state_exit_anime_end_wait(screen: usize) {
         let pane = select.unk_270() as usize;
     let pane_obj = WorldSelectUnk270::at(pane);
         pane_obj.set_unk_bb(pane_obj.unk_bb() & 0xFE);
-        crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || set_flag_on_world_panes_807bbc30(screen, 0));
+        crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || set_flag_on_world_islands_807bbc30(screen, 0));
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_40F8));
     }
 }
@@ -1048,7 +1048,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
         sel = 0;
     }
     set_world_pane_rotation_807bb9f0(spacing * sel as f32, screen);
-    crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || set_flag_on_world_panes_807bbc30(screen, 1));
+    crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || set_flag_on_world_islands_807bbc30(screen, 1));
     select.set_unk_298(0);
 
     // 4. the selected pane object.
@@ -1750,7 +1750,7 @@ pub unsafe fn build_world_select_state_objects_807bd110() {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807bd0b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807bd0b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1803,6 +1803,6 @@ pub unsafe fn fn_807bd0b0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807bd0e0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807bd0e0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

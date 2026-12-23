@@ -37,7 +37,7 @@ const DATA_80B2EEB4: usize = 0x80B2_EEB4;
 
 /// Per-frame wrapper that runs the base update and re-enters the `Swim` arm.
 ///
-/// [`FN_8006CDE0`] and [`FN_800955F0`] run first, then [`fn_80a98ea0`] is
+/// [`FN_8006CDE0`] and [`FN_800955F0`] run first, then [`cheep_cheep_jumping_switch_state_if_below_level_80a98ea0`] is
 /// called with `mode 0`.
 ///
 /// # Original
@@ -59,7 +59,7 @@ const DATA_80B2EEB4: usize = 0x80B2_EEB4;
 pub unsafe fn da_en_jump_puku_execute_state_hit_spin_down(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
+    platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || cheep_cheep_jumping_switch_state_if_below_level_80a98ea0(actor, 0));
 }
 
 /// `Swim` step: clamps the fall, turns toward zero, ages the state timer.
@@ -147,7 +147,7 @@ pub unsafe fn da_en_jump_puku_execute_state_swim(actor: usize) {
 
 /// Jump step: re-enters `Swim` on the ground and turns the facing.
 ///
-/// [`fn_80a98ea0(actor, 1)`] is tried first. When it reports `0`, the pitch
+/// [`cheep_cheep_jumping_switch_state_if_below_level_80a98ea0(actor, 1)`] is tried first. When it reports `0`, the pitch
 /// `+0x118` is replaced by `4.875` if it equals `+0xEC`, and the facing is
 /// turned by `0x801611C0(-+0xEC, +0xE8 * side)` through `0x8015F2E0` with the
 /// `0x10`/`0x1000` mask. The `+0x544` holder is updated last.
@@ -161,7 +161,7 @@ pub unsafe fn da_en_jump_puku_execute_state_swim(actor: usize) {
 /// * `actor` - pukupuku object.
 ///
 /// # Side effects
-/// Writes `+0x118`, `+0x100`; may enter `JumpRear` through [`fn_80a98ea0`].
+/// Writes `+0x118`, `+0x100`; may enter `JumpRear` through [`cheep_cheep_jumping_switch_state_if_below_level_80a98ea0`].
 ///
 /// # Safety
 /// The holder and the grid object must be valid.
@@ -173,7 +173,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump_wait(actor: usize) {
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
-    if platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 1)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || cheep_cheep_jumping_switch_state_if_below_level_80a98ea0(actor, 1)) == 0 {
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() == crate::game::layouts::DBaseActor::at(actor as usize).fall_speed_limit() {
             crate::game::layouts::DBaseActor::at(actor as usize).set_fall_speed_limit(read_f32(crate::platform::rel(DAT_80B2EF84)));
         }
@@ -263,7 +263,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump_reary(actor: usize) {
 /// `0xC`/`0x5000`. When `+0xEC >= 0.0`, the actor is at most `12.0` above the
 /// ground and `+0x601` is clear, the position vector `(+0xAC, ground, +0xB4)`
 /// is built and sound `0x1DB` is played once, arming `+0x601`. A negative
-/// `+0xEC` re-enters the `Swim` arm through [`fn_80a98ea0(actor, 0)`]. The
+/// `+0xEC` re-enters the `Swim` arm through [`cheep_cheep_jumping_switch_state_if_below_level_80a98ea0(actor, 0)`]. The
 /// `+0x544` holder is updated last.
 ///
 /// # Original
@@ -329,7 +329,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump(actor: usize) {
             crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_landing_sound_armed(1);
         }
     } else {
-        platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
+        platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || cheep_cheep_jumping_switch_state_if_below_level_80a98ea0(actor, 0));
     }
 
     let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
@@ -414,7 +414,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
 /// Recomputes the `+0xE8`/`+0xF4` scale pair from the actor's height.
 ///
 /// The body stores `-0.375` at `+0x114`, reads the height above ground through
-/// [`fn_80a98dc0`], and picks `0.5` or `1.0` from the `+0x5FE` variant and the
+/// [`cheep_cheep_jumping_global_level_difference_80a98dc0`], and picks `0.5` or `1.0` from the `+0x5FE` variant and the
 /// `1.5`/`2.5` height thresholds. The result is multiplied by the signed
 /// per-side byte at `0x8042C1A0 + side` and written to both `+0xE8` and
 /// `+0xF4`; `+0x118` is set to `-2.0`.
@@ -431,7 +431,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
 /// Writes `+0x114`, `+0x118`, `+0xE8` and `+0xF4`.
 ///
 /// # Safety
-/// The `0x80429E00`/`0x80429DD0` globals used by [`fn_80a98dc0`] must be live.
+/// The `0x80429E00`/`0x80429DD0` globals used by [`cheep_cheep_jumping_global_level_difference_80a98dc0`] must be live.
 ///
 /// # Confidence
 /// medium - every constant and store is literal; the role of the `+0x114`/
@@ -439,7 +439,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
 pub unsafe fn da_en_jump_puku_initialize_state_jump_wait(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_EF74))));
 
-    let height = fn_80a98dc0() as f32;
+    let height = cheep_cheep_jumping_global_level_difference_80a98dc0() as f32;
     let mut scale = read_f32(crate::platform::rel(0x80B2_EF18));
     if crate::game::layouts::DaEnJumpPuku::at(this as usize).scale_mode() == 1 {
         if height.abs() < read_f32(crate::platform::rel(0x80B2_EF78)) {
@@ -631,7 +631,7 @@ pub unsafe fn da_en_jump_puku_c_class_init() -> usize {
 /// # Confidence
 /// high - the single virtual call, the mode write and the return value are
 /// explicit.
-pub unsafe fn fn_80a98420(actor: usize) -> u32 {
+pub unsafe fn cheep_cheep_jumping_execute_state_and_screen_out_check_80a98420(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + STATE_MGR) as usize;
     call1(
         platform::read_u32(vtable + 0x10) as usize,
@@ -667,7 +667,7 @@ pub unsafe fn fn_80a98420(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the seven stores, the side index and the vtable call are explicit.
-pub unsafe fn fn_80a98780(actor: usize, other: usize) {
+pub unsafe fn cheep_cheep_jumping_fill_hit_record_from_attacker_80a98780(actor: usize, other: usize) {
     let act = DActor::at(actor);
     let en = DEn::at(actor);
     let side = act.facing();
@@ -711,7 +711,7 @@ pub unsafe fn fn_80a98780(actor: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the two pointer dereferences and the subtraction are explicit.
-pub unsafe fn fn_80a98dc0() -> f64 {
+pub unsafe fn cheep_cheep_jumping_global_level_difference_80a98dc0() -> f64 {
     let reference = platform::read_u32(DAT_80429E00) as usize;
     let ref_view = JumpPukuReference::at(reference as usize);
     let grid = platform::read_u32(DAT_80429DD0) as usize;
@@ -744,7 +744,7 @@ pub unsafe fn fn_80a98dc0() -> f64 {
 ///
 /// # Confidence
 /// high - the four narrowing stores and the constant block are explicit.
-pub unsafe fn fn_80a98df0(
+pub unsafe fn cheep_cheep_jumping_fill_hit_record_from_floats_80a98df0(
     first: f64,
     second: f64,
     third: f64,
@@ -797,7 +797,7 @@ pub unsafe fn fn_80a98df0(
 ///
 /// # Confidence
 /// high - both states, the table index and the sound vector are explicit.
-pub unsafe fn fn_80a98ea0(actor: usize, mode: i32) -> u32 {
+pub unsafe fn cheep_cheep_jumping_switch_state_if_below_level_80a98ea0(actor: usize, mode: i32) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let puku = DaEnJumpPuku::at(actor);
@@ -867,7 +867,7 @@ pub unsafe fn fn_80a98ea0(actor: usize, mode: i32) -> u32 {
 /// # Confidence
 /// high - the null guard, the four releases and the conditional free are
 /// explicit.
-pub unsafe fn fn_80a99d30(actor: usize, free: i32) -> usize {
+pub unsafe fn cheep_cheep_jumping_destroy_80a99d30(actor: usize, free: i32) -> usize {
     let puku = DaEnJumpPuku::at(actor);
     if actor != 0 {
         call2(ANM_TEX_PAT_DT, puku.part_holder_addr(), 0xFFFF_FFFF);
@@ -956,7 +956,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jump_puku_destruct(node: usize, count: 
 
 /// Returns the `main.dol` pointer `0x80358104`.
 ///
-/// This is the same getter as [`fn_80a97f60`]; it is the extra callback of the
+/// This is the same getter as [`get_dat_80a97f60`]; it is the extra callback of the
 /// `daEnJumpPuku_c` `EatOut` state.
 ///
 /// # Original
@@ -975,7 +975,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jump_puku_destruct(node: usize, count: 
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a9a4f0() -> u32 {
+pub unsafe fn get_dat_80a9a4f0() -> u32 {
     DAT_80358104 as u32
 }
 
@@ -1113,7 +1113,7 @@ pub unsafe fn s_f_state_id_da_en_jump_puku_is_same_name(object: usize, name: usi
 /// `0x8042A050`, the actor, the contacting actor's variant id and its class
 /// byte. The `Wm_mr_softhit` effect is then raised at the contact record's
 /// `+0x90`/`+0x94` words with the z sentinel `0x80B2EEE0`, the `+0x600` hit
-/// latch is set and [`fn_80a98780`] writes the shared hit record.
+/// latch is set and [`cheep_cheep_jumping_fill_hit_record_from_attacker_80a98780`] writes the shared hit record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a98950` at `0x80A98950` (264 bytes)
@@ -1177,7 +1177,7 @@ pub unsafe fn da_en_jump_puku_hit_callback_hip_attk(actor: usize, contact: usize
     );
 
     crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_hit_latch(1);
-    platform::in_frame(crate::platform::rel(0x80A9_8780u32), || fn_80a98780(actor, attacker));
+    platform::in_frame(crate::platform::rel(0x80A9_8780u32), || cheep_cheep_jumping_fill_hit_record_from_attacker_80a98780(actor, attacker));
     1
 }
 
@@ -1212,7 +1212,7 @@ pub unsafe fn da_en_jump_puku_hit_callback_hip_attk(actor: usize, contact: usize
 /// # Confidence
 /// medium - the asset strings, ids, blends and every call are literal; the
 /// export passes adjacent stack slots whose width is not printed.
-pub unsafe fn fn_80a98c10(actor: usize) {
+pub unsafe fn cheep_cheep_jumping_bind_model_and_clips_80a98c10(actor: usize) {
     let puku = DaEnJumpPuku::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

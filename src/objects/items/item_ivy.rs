@@ -351,7 +351,7 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call and one constant.
-pub unsafe fn fn_80a8acc0(actor: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80a8acc0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x5F4) as u32);
     1
 }
@@ -927,7 +927,7 @@ pub unsafe fn gate_ivy_height_80a8b0c0(this: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a8b9f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a8b9f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -953,7 +953,7 @@ pub unsafe fn fn_80a8b9f0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a8ba20(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a8ba20(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

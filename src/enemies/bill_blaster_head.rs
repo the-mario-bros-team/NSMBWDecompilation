@@ -11,15 +11,15 @@ use crate::game::layouts::{BillBlasterHeadTarget, DActor, DBaseActor, DEn, DaEnK
 
 /// Class vtable installed by alloc_kanon_actor.
 const HEAD_VTABLE: usize = 0x80B5_2EF0;
-/// Archive path g3d/karon.brres loaded by fn_80aa2310.
+/// Archive path g3d/karon.brres loaded by kanon_head_bind_model_and_clip_80aa2310.
 const BRRES_PATH: usize = 0x80B5_2EA8;
-/// Model name karon, stored under the brres node (fn_80aa2310).
+/// Model name karon, stored under the brres node (kanon_head_bind_model_and_clip_80aa2310).
 const MODEL_NAME: usize = 0x80B5_2EB8;
-/// Mesh node name karon_head bound to the head holder (fn_80aa2310).
+/// Mesh node name karon_head bound to the head holder (kanon_head_bind_model_and_clip_80aa2310).
 const HEAD_NODE_NAME: usize = 0x80B5_2EC0;
-/// Clip name head_anim bound to the clip holder (fn_80aa2310).
+/// Clip name head_anim bound to the clip holder (kanon_head_bind_model_and_clip_80aa2310).
 const HEAD_CLIP_NAME: usize = 0x80B5_2ECC;
-/// Effect name Wm_en_landsmoke_s spawned on landing (fn_80aa2580).
+/// Effect name Wm_en_landsmoke_s spawned on landing (kanon_head_spawn_landsmoke_at_actor_80aa2580).
 const LANDSMOKE_EFFECT: usize = 0x80B5_2ED8;
 /// f32 x offset added to the player x on attach, per facing side (da_en_kanon_head_initialize_state_dead).
 const PLAYER_OFFSET_X_BY_SIDE: usize = 0x80B2_F478;
@@ -33,11 +33,11 @@ const HEAD_Y_DROP: usize = 0x80B2_F424;
 const HEAD_GRAVITY: usize = 0x80B2_F494;
 /// u16 two-entry yaw step table indexed by the bounce count (da_en_kanon_head_execute_state_vibration).
 const YAW_STEP_TABLE: usize = 0x80B2_F3F8;
-/// f32 blend weight applied to the head clip (fn_80aa2310).
+/// f32 blend weight applied to the head clip (kanon_head_bind_model_and_clip_80aa2310).
 const BLEND_WEIGHT: usize = 0x80B2_F420;
-/// f32 z of the landing effect point (fn_80aa2580).
+/// f32 z of the landing effect point (kanon_head_spawn_landsmoke_at_actor_80aa2580).
 const LANDSMOKE_Z: usize = 0x80B2_F460;
-/// f32 uniform scale of the landing effect when +0x5CC is 1 (fn_80aa2580).
+/// f32 uniform scale of the landing effect when +0x5CC is 1 (kanon_head_spawn_landsmoke_at_actor_80aa2580).
 const LANDSMOKE_SCALE: usize = 0x80B2_F468;
 /// f32 per-axis distance under which the homing head switches state (da_en_kanon_head_execute_state_search).
 const HOME_REACH: usize = 0x80B2_F498;
@@ -117,7 +117,7 @@ pub unsafe fn da_en_kanon_head_initialize_state_dead(actor: usize) {
 /// `daEnKanon_c` spin step: advance the frame, spin the head and release it
 /// once the player leaves `Wait`.
 ///
-/// The body runs [`fn_80aa26c0`], adds the spin delta `+0x5DC` to the yaw
+/// The body runs [`kanon_head_integrate_launch_and_probe_walls_80aa26c0`], adds the spin delta `+0x5DC` to the yaw
 /// `+0x100`, and then asks the player's owner for its state object. When that
 /// object is no longer in `Wait` (`0x80B74788`) the actor switches to the
 /// descriptor at `0x80B74908`.
@@ -140,7 +140,7 @@ pub unsafe fn da_en_kanon_head_initialize_state_dead(actor: usize) {
 /// high - the spin add, the owner query and the state switch are literal.
 pub unsafe fn da_en_kanon_head_execute_state_dead(actor: usize) {
     let head = DaEnKanonHead::at(actor);
-    platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || fn_80aa26c0(actor));
+    platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || kanon_head_integrate_launch_and_probe_walls_80aa26c0(actor));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(head.spin_delta())) as i16);
 
     let target = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
@@ -197,7 +197,7 @@ pub unsafe fn da_en_kanon_head_execute_state_vibration(actor: usize) {
     if en.timer_0() == 0 {
         switch_state(actor, crate::platform::rel(STATE_SEARCH));
     } else {
-        platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || fn_80aa26c0(actor));
+        platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || kanon_head_integrate_launch_and_probe_walls_80aa26c0(actor));
 
         let count = head.bounce_count().wrapping_add(1);
         head.set_bounce_count(count);
@@ -206,7 +206,7 @@ pub unsafe fn da_en_kanon_head_execute_state_vibration(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16)
                 .wrapping_add(platform::read_u16(crate::platform::rel(YAW_STEP_TABLE) + index))) as i16);
 
-        platform::in_frame(crate::platform::rel(0x80AA_2620u32), || fn_80aa2620(actor));
+        platform::in_frame(crate::platform::rel(0x80AA_2620u32), || kanon_head_hold_enemy_sound_80aa2620(actor));
     }
 
     let holder_vtable = platform::read_u32(head.head_holder_addr() as usize) as usize;
@@ -273,7 +273,7 @@ pub unsafe fn da_en_kanon_head_execute_state_search(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_SEARCH_END));
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_2620u32), || fn_80aa2620(actor));
+    platform::in_frame(crate::platform::rel(0x80AA_2620u32), || kanon_head_hold_enemy_sound_80aa2620(actor));
 
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16) != 0 {
         let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(0x800);
@@ -378,7 +378,7 @@ pub unsafe fn alloc_kanon_actor() -> usize {
 /// medium - the angle order and every matrix call are literal; the first
 /// `0x801C0BD0` is printed with one argument, so the three position words it
 /// saves on the stack are passed back in (`// inferred:`).
-pub unsafe fn fn_80aa21e0(actor: usize) {
+pub unsafe fn kanon_head_rebuild_model_matrix_80aa21e0(actor: usize) {
     let body = DBaseActor::at(actor);
     let head = DaEnKanonHead::at(actor);
     let x = body.pos().x();
@@ -459,7 +459,7 @@ pub unsafe fn fn_80aa21e0(actor: usize) {
 ///
 /// # Confidence
 /// high - both names, the animation id and every holder store are explicit.
-pub unsafe fn fn_80aa2310(actor: usize) {
+pub unsafe fn kanon_head_bind_model_and_clip_80aa2310(actor: usize) {
     let head_v = DaEnKanonHead::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -546,7 +546,7 @@ pub unsafe fn fn_80aa2310(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch, the two vectors and the five-argument spawn are literal.
-pub unsafe fn fn_80aa2580(actor: usize) {
+pub unsafe fn kanon_head_spawn_landsmoke_at_actor_80aa2580(actor: usize) {
     let body = DBaseActor::at(actor);
     let head = DaEnKanonHead::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
@@ -601,7 +601,7 @@ pub unsafe fn fn_80aa2580(actor: usize) {
 /// # Confidence
 /// high - both sound ids, the owner word and the shared argument tuple are
 /// literal.
-pub unsafe fn fn_80aa2620(actor: usize) {
+pub unsafe fn kanon_head_hold_enemy_sound_80aa2620(actor: usize) {
     let body = DBaseActor::at(actor);
     let head = DaEnKanonHead::at(actor);
     let owner = platform::read_u32(actor);
@@ -661,7 +661,7 @@ pub unsafe fn fn_80aa2620(actor: usize) {
 /// # Confidence
 /// medium - the frame flow is literal; the `2^52` side conversion is modelled as
 /// the signed table value it computes and `0x80072CB0` is left unnamed.
-pub unsafe fn fn_80aa26c0(actor: usize) {
+pub unsafe fn kanon_head_integrate_launch_and_probe_walls_80aa26c0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let head = DaEnKanonHead::at(actor);
@@ -696,7 +696,7 @@ pub unsafe fn fn_80aa26c0(actor: usize) {
         }
 
         if head.step_counter() < 4 {
-            platform::in_frame(crate::platform::rel(0x80AA_2580u32), || fn_80aa2580(actor));
+            platform::in_frame(crate::platform::rel(0x80AA_2580u32), || kanon_head_spawn_landsmoke_at_actor_80aa2580(actor));
         }
 
         head.set_launch_vel_x(act.bc().unk_20());

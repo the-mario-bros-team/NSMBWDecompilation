@@ -13,11 +13,11 @@ use crate::game::layouts::{DBaseActor, DaFallFire, FBase};
 
 /// The f32 seed written to the target block (+0x460..+0x468) and to +0xF0, and the timeout compared in da_fall_fire_execute_state_wait.
 const TIMER_SEED: usize = 0x807C_9408;
-/// The f32 blend passed to 0x80169F80 when the model is bound in fn_8067a1e0.
+/// The f32 blend passed to 0x80169F80 when the model is bound in fall_fire_load_archive_and_bind_clips_8067a1e0.
 const BIND_BLEND: usize = 0x807C_9454;
-/// Two f32 radii (1.333... and 2.0 per the fn_8067a520 doc) selected by bit 0 of +0x4, stride 4.
+/// Two f32 radii (1.333... and 2.0 per the fall_fire_aim_at_target_8067a520 doc) selected by bit 0 of +0x4, stride 4.
 const RADIUS_PAIR: usize = 0x807C_9460;
-/// The f32 scale from the 16-bit heading to the angle passed to the sine and cosine helpers in fn_8067a520.
+/// The f32 scale from the 16-bit heading to the angle passed to the sine and cosine helpers in fall_fire_aim_at_target_8067a520.
 const ANGLE_SCALE: usize = 0x807C_9468;
 /// Pointer table of model names indexed by the variant at +0x478 (stride 4).
 const MODEL_NAME_TABLE: usize = 0x807E_BDA8;
@@ -27,9 +27,9 @@ const ARCHIVE_PATH_TABLE: usize = 0x807E_BDD8;
 const ANIM_NAME_TABLE: usize = 0x807E_BE10;
 /// Pointer table of pane names indexed by the variant (stride 4).
 const PANE_NAME_TABLE: usize = 0x807E_BE20;
-/// The Wm_en_burst_m effect name emitted by fn_8067a6b0.
+/// The Wm_en_burst_m effect name emitted by fall_fire_burst_effects_sound_and_delete_8067a6b0.
 const BURST_EFFECT_NAME: usize = 0x807E_BE30;
-/// The Wm_en_firesnk_icehitsmk_h effect name emitted by fn_8067a6b0.
+/// The Wm_en_firesnk_icehitsmk_h effect name emitted by fall_fire_burst_effects_sound_and_delete_8067a6b0.
 const ICEHIT_EFFECT_NAME: usize = 0x807E_BE40;
 /// Pointer table of Wm_la_magicattack effect names indexed by the variant (stride 4).
 const MAGIC_EFFECT_NAME_TABLE: usize = 0x807E_BEE8;
@@ -124,7 +124,7 @@ pub unsafe fn da_fall_fire_initialize_state_move(this: usize) {
 ///
 /// # Side effects
 /// Runs virtual `+0x14` on `+0x434`, calls `0x8006CD40(this)` and
-/// [`fn_8067a750`].
+/// [`fall_fire_dispatch_magic_attack_effect_8067a750`].
 ///
 /// # Safety
 /// The `+0x434` animation and the effect interface must be live.
@@ -135,7 +135,7 @@ pub unsafe fn da_fall_fire_execute_state_move(this: usize) {
     let fire = DaFallFire::at(this);
     vmethod0(fire.anim_sub_addr() as usize, 0x14);
     abi_call1!(0x8006_CD40, this);
-    fn_8067a750(this);
+    fall_fire_dispatch_magic_attack_effect_8067a750(this);
 }
 
 /// Plays the `+0x478` motion sound and releases the object.
@@ -152,7 +152,7 @@ pub unsafe fn da_fall_fire_execute_state_move(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_8067a790`] (which loads `table[+0x478]` through `0x8016C890`),
+/// Runs [`fall_fire_emit_effect_from_variant_table_8067a790`] (which loads `table[+0x478]` through `0x8016C890`),
 /// converts `this + 0xAC` with `0x8006_A4B0`, queues sound `0x51E` through
 /// `0x8019_8C30` with the manager word at `0x80429D60`, and finally calls
 /// `0x8016_2510(this)`.
@@ -166,7 +166,7 @@ pub unsafe fn da_fall_fire_execute_state_move(this: usize) {
 /// [`fn_806b2930`].
 pub unsafe fn da_fall_fire_initialize_state_hit(this: usize) {
     let body = DBaseActor::at(this);
-    fn_8067a790(this);
+    fall_fire_emit_effect_from_variant_table_8067a790(this);
 
     // observed: the C declares a 16-byte scratch block; only the sample the
     // sound call reads is written by 0x8006_A4B0.
@@ -210,7 +210,7 @@ pub unsafe fn da_fall_fire_initialize_state_hit(this: usize) {
 /// # Confidence
 /// high - the size, the vtable and every offset are literal; the class
 /// attribution is `// inferred:` from the `larry_attack` strings used by
-/// [`fn_8067a1e0`].
+/// [`fall_fire_load_archive_and_bind_clips_8067a1e0`].
 pub unsafe fn da_fall_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5A8) as usize;
     let object_fire = DaFallFire::at(object as usize);
@@ -272,7 +272,7 @@ pub unsafe fn da_fall_fire_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - all four tables, the archive path and every call argument are literal.
-pub unsafe fn fn_8067a1e0(this: usize) {
+pub unsafe fn fall_fire_load_archive_and_bind_clips_8067a1e0(this: usize) {
     let fire = DaFallFire::at(this);
     let index = fire.variant() as u32;
     abi_call5!(
@@ -356,7 +356,7 @@ pub unsafe fn fn_8067a1e0(this: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs interface slot `+0x10` on `+0x394`, calls [`fn_8067a3e0`] and
+/// Runs interface slot `+0x10` on `+0x394`, calls [`fall_fire_rebuild_nw4r_transform_8067a3e0`] and
 /// `0x80064F50(this, 0)`.
 ///
 /// # Safety
@@ -364,9 +364,9 @@ pub unsafe fn fn_8067a1e0(this: usize) {
 ///
 /// # Confidence
 /// high - the slot, the helper call and the constant return are literal.
-pub unsafe fn fn_8067a330(this: usize) -> u32 {
+pub unsafe fn fall_fire_call_state_slot_10_and_rebuild_transform_8067a330(this: usize) -> u32 {
     vmethod0(this + STATE_MGR, 0x10);
-    platform::in_frame(crate::platform::rel(0x8067_A3E0u32), || fn_8067a3e0(this));
+    platform::in_frame(crate::platform::rel(0x8067_A3E0u32), || fall_fire_rebuild_nw4r_transform_8067a3e0(this));
     abi_call2!(0x8006_4F50, this, 0);
     1
 }
@@ -398,7 +398,7 @@ pub unsafe fn fn_8067a330(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the sequence matches [`chukan_point_rebuild_transform`] field for field.
-pub unsafe fn fn_8067a3e0(this: usize) {
+pub unsafe fn fall_fire_rebuild_nw4r_transform_8067a3e0(this: usize) {
     let body = DBaseActor::at(this);
     let fire = DaFallFire::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -433,7 +433,7 @@ pub unsafe fn fn_8067a3e0(this: usize) {
     abi_call2!(0x8016_A170, fire.model_addr() as usize, body.matrix_addr() as usize);
     abi_call2!(0x8016_A150, fire.model_addr() as usize, body.scale().addr as usize);
     abi_call2!(0x8016_A1A0, fire.model_addr() as usize, 0);
-    platform::in_frame(crate::platform::rel(0x8067_A4D0u32), || fn_8067a4d0(this));
+    platform::in_frame(crate::platform::rel(0x8067_A4D0u32), || fall_fire_copy_model_node0_translation_8067a4d0(this));
 }
 
 /// Samples animation frame `0` and copies it into the `+0x46C` clip state.
@@ -457,7 +457,7 @@ pub unsafe fn fn_8067a3e0(this: usize) {
 ///
 /// # Confidence
 /// high - the frame index and both call arguments are literal.
-pub unsafe fn fn_8067a4d0(this: usize) {
+pub unsafe fn fall_fire_copy_model_node0_translation_8067a4d0(this: usize) {
     let fire = DaFallFire::at(this);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 13]); // 52-byte animation sample
     abi_call3!(
@@ -492,7 +492,7 @@ pub unsafe fn fn_8067a4d0(this: usize) {
 ///
 /// # Confidence
 /// high - both effect names, the sound id and the release call are explicit.
-pub unsafe fn fn_8067a6b0(this: usize) {
+pub unsafe fn fall_fire_burst_effects_sound_and_delete_8067a6b0(this: usize) {
     let body = DBaseActor::at(this);
     abi_call5!(0x8016_C890, crate::platform::rel(BURST_EFFECT_NAME as u32), 0, body.pos().addr as usize, 0, body.scale().addr as usize);
     abi_call5!(0x8016_C890, crate::platform::rel(ICEHIT_EFFECT_NAME as u32), 0, body.pos().addr as usize, 0, body.scale().addr as usize);
@@ -535,7 +535,7 @@ pub unsafe fn fn_8067a6b0(this: usize) {
 /// # Confidence
 /// high - the table, the slot and the five arguments are literal; Ghidra's
 /// jump-table warning comes from the indirect call itself.
-pub unsafe fn fn_8067a750(this: usize) {
+pub unsafe fn fall_fire_dispatch_magic_attack_effect_8067a750(this: usize) {
     let body = DBaseActor::at(this);
     let fire = DaFallFire::at(this);
     let index = fire.variant() as u32;
@@ -576,7 +576,7 @@ pub unsafe fn fn_8067a750(this: usize) {
 /// # Confidence
 /// high - the `lwzx` table load, the `+0x478` index, the `+0xAC` position and
 /// the five `r3..r7` arguments are literal.
-pub unsafe fn fn_8067a790(this: usize) -> u32 {
+pub unsafe fn fall_fire_emit_effect_from_variant_table_8067a790(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let fire = DaFallFire::at(this);
     let index = (fire.variant() as u32) as usize;
@@ -608,7 +608,7 @@ pub unsafe fn fn_8067a790(this: usize) -> u32 {
 /// # Confidence
 /// high - byte-identical twin of [`fn_80674840`]; the guard, `li r4,0` and the
 /// `ble` free test are literal.
-pub unsafe fn fn_8067acd0(this: usize, free: i32) -> usize {
+pub unsafe fn fall_fire_state_dtor_8067acd0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -654,7 +654,7 @@ pub unsafe fn fn_8067acd0(this: usize, free: i32) -> usize {
 /// and the `+0x468 - +0xB4` delta is provably dead (it is only spilled). The
 /// only inference is which of `0x80237C40`/`0x80237BD0` is sine and which is
 /// cosine; the calls themselves are literal.
-pub unsafe fn fn_8067a520(this: usize) {
+pub unsafe fn fall_fire_aim_at_target_8067a520(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let fire = DaFallFire::at(this);

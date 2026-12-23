@@ -1,8 +1,8 @@
 //! daEnTogeTekkyu_c: the iron-ball enemy (model g3d/iron_ball.brres, sounds Wm_en_iron, Wm_en_landsmoke_s).
-//! Spawn: da_en_toge_tekkyu_create_80b13040 (create entry), gated by the spawn check fn_80b13220 and the facing setup fn_80b13300.
+//! Spawn: da_en_toge_tekkyu_create_80b13040 (create entry), gated by the spawn check toge_tekkyu_check_near_player_on_allowed_side_80b13220 and the facing setup toge_tekkyu_set_facing_from_flags_80b13300.
 //! States: Wait, Move, Waki and InIceLump, registered by register_toge_tekkyu_states; each has its own execute step.
 //! Execute steps: da_en_toge_tekkyu_execute_state_wait (Wait), da_en_toge_tekkyu_execute_state_waki (Waki), da_en_toge_tekkyu_execute_state_in_ice_lump (InIceLump); da_en_toge_tekkyu_execute_state_move (Move) is the main step.
-//! Helpers: landing smoke fn_80b13950, hit response fn_80b13620, bounce fn_80b137a0, animation fn_80b13840, iron sound fn_80b138e0.
+//! Helpers: landing smoke toge_tekkyu_spawn_landing_smoke_80b13950, hit response toge_tekkyu_random_hit_response_80b13620, bounce toge_tekkyu_bounce_step_80b137a0, animation toge_tekkyu_set_accel_by_slope_and_target_speed_80b13840, iron sound toge_tekkyu_play_iron_effect_80b138e0.
 //! Start at da_en_toge_tekkyu_execute_state_move (Move step) and da_en_toge_tekkyu_create_80b13040 (spawn).
 
 #![allow(unused_imports)]
@@ -157,7 +157,7 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_in_ice_lump(actor: usize) {
 
 /// Move state step, the main per-frame update: it moves the body, plays the landing smoke and sound
 /// on touchdown (guarded by foot_prev and landing_latch), and updates the facing side from
-/// horizontal motion. A contact that matches the current side makes it bounce (fn_80b137a0); it
+/// horizontal motion. A contact that matches the current side makes it bounce (toge_tekkyu_bounce_step_80b137a0); it
 /// ends with the yaw step and the animation selection.
 ///
 /// # Original
@@ -218,8 +218,8 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
         body.set_accel(zero);
     } else {
         if toge.foot_prev() == 0 {
-            platform::in_frame(rel(0x80B1_3950u32), || fn_80b13950(actor));
-            let amount = fn_80b13a10(actor) as i16 as i32 as u32;
+            platform::in_frame(rel(0x80B1_3950u32), || toge_tekkyu_spawn_landing_smoke_80b13950(actor));
+            let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
             let mut position = GuestLocal::new([0u8; 16]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
             call5(
@@ -234,11 +234,11 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
         }
 
         if body.speed().x() != zero {
-            platform::in_frame(rel(0x80B1_38E0u32), || fn_80b138e0(actor));
+            platform::in_frame(rel(0x80B1_38E0u32), || toge_tekkyu_play_iron_effect_80b138e0(actor));
         }
 
         body.speed().set_y(zero);
-        platform::in_frame(rel(0x80B1_3840u32), || fn_80b13840(actor));
+        platform::in_frame(rel(0x80B1_3840u32), || toge_tekkyu_set_accel_by_slope_and_target_speed_80b13840(actor));
     }
 
     if (act.unk_34a() & 4) == 0 {
@@ -275,13 +275,13 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
         }
         act.set_facing(side ^ 1);
         noop_80b13a00();
-        platform::in_frame(rel(0x80B1_37A0u32), || fn_80b137a0(actor));
+        platform::in_frame(rel(0x80B1_37A0u32), || toge_tekkyu_bounce_step_80b137a0(actor));
     }
 
-    fn_80b13a60(actor);
+    toge_tekkyu_advance_roll_by_speed_x_80b13a60(actor);
 
     if body.speed().x() != zero {
-        let amount = fn_80b13a10(actor) as i16 as i32 as u32;
+        let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
         let first_word = fbase.id();
         let mut position = GuestLocal::new([0u8; 16]);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
@@ -451,7 +451,7 @@ pub unsafe fn da_en_toge_tekkyu_c_class_init() -> usize {
 /// * `actor` - the iron-ball actor; the incoming `r3`.
 ///
 /// # Returns
-/// `1` on a successful spawn, `0` when [`fn_80b13220`] rejects it.
+/// `1` on a successful spawn, `0` when [`toge_tekkyu_check_near_player_on_allowed_side_80b13220`] rejects it.
 ///
 /// # Side effects
 /// Allocates the model, writes most motion/scale fields and calls one state
@@ -470,14 +470,14 @@ pub unsafe fn da_en_toge_tekkyu_create_80b13040(actor: usize) -> u32 {
     let fbase = FBase::at(actor);
     // observed: the export prints `FUN_80b13300()` with no argument because
     // r3 still holds the actor; the Rust call below passes it explicitly.
-    platform::in_frame(rel(0x80B1_3300u32), || fn_80b13300(actor));
+    platform::in_frame(rel(0x80B1_3300u32), || toge_tekkyu_set_facing_from_flags_80b13300(actor));
 
-    if platform::in_frame(rel(0x80B1_3220u32), || fn_80b13220(actor)) == 0 {
+    if platform::in_frame(rel(0x80B1_3220u32), || toge_tekkyu_check_near_player_on_allowed_side_80b13220(actor)) == 0 {
         call1(F_BASE_DELETE_REQUEST, actor as u32);
         return 0;
     }
 
-    platform::in_frame(rel(0x80B1_3370u32), || fn_80b13370(actor));
+    platform::in_frame(rel(0x80B1_3370u32), || toge_tekkyu_load_iron_ball_model_80b13370(actor));
 
     let one = ro_f32(F_1);
     let zero = ro_f32(F_0);
@@ -569,7 +569,7 @@ pub unsafe fn da_en_toge_tekkyu_create_80b13040(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two global checks and the `clz` side comparison are literal;
 /// the side-byte role is inferred from the neighbouring handlers.
-pub unsafe fn fn_80b13220(actor: usize) -> u32 {
+pub unsafe fn toge_tekkyu_check_near_player_on_allowed_side_80b13220(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let fbase = FBase::at(actor);
     if platform::read_u8(DAT_80429D19) != 0 {
@@ -621,7 +621,7 @@ pub unsafe fn fn_80b13220(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the mask and the three arms are literal; the returned value's
 /// exact side encoding is inferred from its use as a byte.
-pub unsafe fn fn_80b13300(actor: usize) {
+pub unsafe fn toge_tekkyu_set_facing_from_flags_80b13300(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -655,7 +655,7 @@ pub unsafe fn fn_80b13300(actor: usize) {
 ///
 /// # Confidence
 /// high - the asset strings, offsets and every call are explicit.
-pub unsafe fn fn_80b13370(actor: usize) {
+pub unsafe fn toge_tekkyu_load_iron_ball_model_80b13370(actor: usize) {
     let toge = DaEnTogeTekkyu::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -716,7 +716,7 @@ pub unsafe fn fn_80b13370(actor: usize) {
 /// # Confidence
 /// medium - the masks are literal; the named roles of both words are inferred
 /// from the surrounding handlers.
-pub unsafe fn fn_80b135e0(actor: usize) -> u32 {
+pub unsafe fn toge_tekkyu_is_touching_surface_80b135e0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     if (act.unk_34a() & 4) != 0 {
         let mask = act.bc().unk_88();
@@ -750,7 +750,7 @@ pub unsafe fn fn_80b135e0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every store, index and call is literal; the hit-record roles are
 /// inferred from the shared `+0x414` layout used elsewhere in this file.
-pub unsafe fn fn_80b13620(actor: usize) {
+pub unsafe fn toge_tekkyu_random_hit_response_80b13620(actor: usize) {
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
     let variant = call1(D_GAME_COM_RND_INT, 2);
@@ -814,7 +814,7 @@ pub unsafe fn fn_80b13620(actor: usize) {
 /// # Confidence
 /// medium - the flips and the effect id are literal; the two-element factor
 /// table's role is inferred from the bit test.
-pub unsafe fn fn_80b137a0(actor: usize) {
+pub unsafe fn toge_tekkyu_bounce_step_80b137a0(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let flags = fbase.params();
@@ -823,7 +823,7 @@ pub unsafe fn fn_80b137a0(actor: usize) {
     body.speed_target().set_x(-body.speed_target().x());
     body.speed().set_x(-body.speed().x() * factor);
 
-    let amount = fn_80b13a10(actor) as i16 as i32 as u32;
+    let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
 
     let mut position = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
@@ -858,7 +858,7 @@ pub unsafe fn fn_80b137a0(actor: usize) {
 /// # Confidence
 /// medium - both indices and the two tables are literal; the table layout is
 /// inferred from the byte offsets.
-pub unsafe fn fn_80b13840(actor: usize) {
+pub unsafe fn toge_tekkyu_set_accel_by_slope_and_target_speed_80b13840(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -897,7 +897,7 @@ pub unsafe fn fn_80b13840(actor: usize) {
 /// # Confidence
 /// medium - the slot, the name and the constants are literal; the slot's
 /// exact effect semantics are inferred from the name.
-pub unsafe fn fn_80b138e0(actor: usize) {
+pub unsafe fn toge_tekkyu_play_iron_effect_80b138e0(actor: usize) {
     let toge = DaEnTogeTekkyu::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -937,7 +937,7 @@ pub unsafe fn fn_80b138e0(actor: usize) {
 /// # Confidence
 /// medium - both effect names, the position offsets and the scale are
 /// literal; the animation-id comparison is taken verbatim from the export.
-pub unsafe fn fn_80b13950(actor: usize) {
+pub unsafe fn toge_tekkyu_spawn_landing_smoke_80b13950(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -1003,7 +1003,7 @@ pub unsafe fn noop_80b13a00() {}
 ///
 /// # Confidence
 /// high - the two absolute values, the maximum and the multiplier are literal.
-pub unsafe fn fn_80b13a10(actor: usize) -> i32 {
+pub unsafe fn toge_tekkyu_scaled_max_speed_component_80b13a10(actor: usize) -> i32 {
     let body = DBaseActor::at(actor);
     let mut largest = body.speed().y().abs();
     let vertical = body.speed().x().abs();
@@ -1032,7 +1032,7 @@ pub unsafe fn fn_80b13a10(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the truncation order, the two constants and both signs are literal.
-pub unsafe fn fn_80b13a60(actor: usize) {
+pub unsafe fn toge_tekkyu_advance_roll_by_speed_x_80b13a60(actor: usize) {
     let body = DBaseActor::at(actor);
     let magnitude = body.speed().x().abs();
     let step = (ro_f32(F_3072) * magnitude * ro_f32(F_0_5)) as i32 as i16;

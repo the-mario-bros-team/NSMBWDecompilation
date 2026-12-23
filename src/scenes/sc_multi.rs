@@ -118,7 +118,7 @@ pub unsafe fn sc_multi_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guards and the release are literal.
-pub unsafe fn fn_807ad170(object: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_807ad170(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         // observed: the export drops the argument; the object is in r3.
         abi_call1!(0x802B_9280, object);
@@ -149,7 +149,7 @@ pub unsafe fn fn_807ad170(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal.
-pub unsafe fn fn_807ad1b0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807ad1b0(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, object + 0x18, 0);
@@ -386,10 +386,10 @@ pub unsafe fn sc_multi_execute_state_return_title_hit_animr_end_wait(screen: usi
 /// `+0x18`.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the [`fn_806357e0`] template; the extra
+/// high - instruction-for-instruction the [`destroy_member_then_free_when_flagged_806357e0`] template; the extra
 /// `beq` after the null test is the compiler's repeated `cmpi` guard, and
 /// `addic. r3,r3,24` is the `+0x18 != 0` check.
-pub unsafe fn fn_807ad210(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807ad210(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -605,7 +605,7 @@ pub unsafe fn destroy_sc_multi_state_807ae2e0(state: usize, free: i32) -> usize 
 /// # Confidence
 /// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
 /// identical forwarders.
-pub unsafe fn fn_807adbf0(_this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_release_table_entry_807adbf0(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
@@ -637,13 +637,13 @@ pub unsafe fn fn_807adbf0(_this: usize, value: u32) -> u32 {
 /// float-to-int helper used by the height branch.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the same body as [`init_world9_pane_rects_807b08b0`] with the
+/// high - instruction-for-instruction the same body as [`init_world9_screen_view_807b08b0`] with the
 /// object shifted down by one word (`+0xD4`/`+0x134`/`+0x198`/`+0x1BC` ->
 /// `+0xD8`/`+0x138`/`+0x19C`/`+0x1C0`) and `+0x1A4 = 6000.0`, `+0x1B8 = 1.0`
 /// from `0x807D077C`/`0x807D0770`. The dimensions, both rect calls, the nine
 /// stores and both virtual slots are literal; `0x800B54B0`'s result is only
 /// tested for non-zero.
-pub unsafe fn init_multi_pane_rects_807adc00(this: usize) {
+pub unsafe fn init_multi_screen_view_807adc00(this: usize) {
     let multi = DScMulti::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
     record[0] = abi_call1!(0x8016_4B20, 1);
@@ -695,7 +695,7 @@ pub unsafe fn init_multi_pane_rects_807adc00(this: usize) {
 /// Binds the `Wm_mr_`-family material and runs its 188-byte continuation.
 ///
 /// The twin of [`game_setup_load_scene`] for the pane object prepared by
-/// [`init_multi_pane_rects_807adc00`]: same six-word material key, different continuation.
+/// [`init_multi_screen_view_807adc00`]: same six-word material key, different continuation.
 ///
 /// # Original
 /// - Ghidra: `FUN_807adb90` at `0x807ADB90` (84 bytes)
@@ -718,7 +718,7 @@ pub unsafe fn init_multi_pane_rects_807adc00(this: usize) {
 /// # Confidence
 /// high - the word stream is identical to `0x807ABEE0` except for the
 /// continuation target, and both keys are literal.
-pub unsafe fn fn_807adb90(this: usize) {
+pub unsafe fn call_indirect_807adb90(this: usize) {
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 1);
     abi_call2!(crate::platform::rel(0x807A_DAD0), this, 1);
 }
@@ -879,7 +879,7 @@ pub unsafe fn start_multi_main_select_world_807adad0(_unused: u32, course: u32) 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807adf40(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807adf40(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -932,7 +932,7 @@ pub unsafe fn fn_807adf40(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807adf70(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807adf70(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
@@ -959,7 +959,7 @@ pub unsafe fn fn_807adf70(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the fixed call sequence is literal.
-pub unsafe fn rebuild_course_setup_display_list_807acca0() {
+pub unsafe fn draw_course_setup_scene_807acca0() {
     platform::call0(0x8016_3220);
     platform::call0(0x8000_67B0);
     platform::call0(0x801C_4EA0);
@@ -1033,7 +1033,7 @@ pub unsafe fn check_course_setup_keys_pressed_807acd30() -> u32 {
 ///
 /// # Confidence
 /// high - one call and a constant return are literal.
-pub unsafe fn fn_807acd90() -> u32 {
+pub unsafe fn forward_to_daudio_loadscenesnd_void_807acd90() -> u32 {
     platform::call0(0x8006_A6F0);
     1
 }

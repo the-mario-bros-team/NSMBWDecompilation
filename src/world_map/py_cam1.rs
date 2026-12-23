@@ -1,6 +1,6 @@
 //! `dWmPyCam1_c`: player-following camera mode 1, 5 functions.
 //!
-//! Start at [`get_boss_phase_id_80c525a0`] (its first function). The fields are typed by the
+//! Start at [`get_scene_phase_id_80c525a0`] (its first function). The fields are typed by the
 //! [`DWmPyCam1`] view of guest memory (`layouts/worldmap/dWmPyCam1_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -40,7 +40,7 @@ use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam1, DWmPyCamBase, Da
 /// # Confidence
 /// medium - the phase ids and comparisons are exact; the meaning of the staging
 /// byte is inferred.
-pub unsafe fn get_boss_phase_id_80c525a0() -> u32 {
+pub unsafe fn get_scene_phase_id_80c525a0() -> u32 {
     let global = platform::read_u32(0x8042_A1A0) as usize;
     let wm_player = DaWmPlayer::at(global);
     let mode = (wm_player.unk_240() as i32);
@@ -268,7 +268,7 @@ pub unsafe fn integrate_local_position_80c52670(this: usize, update: i32) {
     }
 }
 
-/// Destroys an object through [`destroy_effect_arrays_80c55f30`], then releases it if asked.
+/// Destroys an object through [`destroy_player_camera_arrays_80c55f30`], then releases it if asked.
 ///
 /// Same shape as [`destroy_object_80c53800`].
 ///
@@ -281,7 +281,7 @@ pub unsafe fn integrate_local_position_80c52670(this: usize, update: i32) {
 /// high - byte-identical to [`destroy_object_80c53800`] after relocation.
 pub unsafe fn destroy_object_80c51ec0(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || destroy_effect_arrays_80c55f30(this, 0));
+        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || destroy_player_camera_arrays_80c55f30(this, 0));
         if free_it > 0 {
             platform::call1(0x802B_9280, this as u32);
         }

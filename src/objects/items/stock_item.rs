@@ -386,7 +386,7 @@ pub unsafe fn create_layout(this: usize) -> bool {
 /// # Confidence
 /// medium - the count-leading-zeros trick is literal; the identity of the two
 /// queries is `// inferred:` from their call sites in this class.
-pub unsafe fn check_stock_window_open_80642340(this: u32) -> u32 {
+pub unsafe fn pre_execute_unless_game_stopped_80642340(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -1377,7 +1377,7 @@ pub unsafe fn execute_state_window_close_wait(this: usize) {
 ///
 /// # Confidence
 /// high - both guards and both calls are explicit.
-pub unsafe fn delete_stock_screen_80641f30(this: usize, free: i32) -> usize {
+pub unsafe fn delete_object_80641f30(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C also tests `this + 0x18 != 0`, which is dead for a
         // non-null base.
@@ -1407,11 +1407,11 @@ pub unsafe fn delete_stock_screen_80641f30(this: usize, free: i32) -> usize {
 /// Calls `0x8015F9F0(this + 0x18, 0)` and, when `free > 0`, `0x802B9280(this)`.
 ///
 /// # Safety
-/// Same as [`delete_stock_screen_80641f30`].
+/// Same as [`delete_object_80641f30`].
 ///
 /// # Confidence
-/// high - identical body to [`delete_stock_screen_80641f30`], only the allocation size differs.
-pub unsafe fn delete_stock_screen_80641f90(this: usize, free: i32) -> usize {
+/// high - identical body to [`delete_object_80641f30`], only the allocation size differs.
+pub unsafe fn destroy_state_mgr_80641f90(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
         if free > 0 {
@@ -1884,7 +1884,7 @@ pub unsafe fn calc_use_effects(this: usize) {
 /// # Confidence
 /// high - the `26.0` constant (`0x807C8350`), the `mulli 0x114`, the five
 /// register moves and the seven call arguments are raw-byte verified.
-pub unsafe fn advance_stock_record_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
+pub unsafe fn create_follow_effect_raised_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
     let value = DStockItemRecord::at(record).unk_4() + 26.0;
     DStockItemRecord::at(record).set_unk_4(value);
     platform::call7(

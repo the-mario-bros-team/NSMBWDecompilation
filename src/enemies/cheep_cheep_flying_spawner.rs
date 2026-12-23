@@ -11,17 +11,17 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{CheepCameraView, CheepCeiling, DActor, DBaseActor, DaWakiTobiPuku};
 
-/// The float 4500.0 that the cycle height starts from before the step is subtracted (fn_8074db30).
+/// The float 4500.0 that the cycle height starts from before the step is subtracted (cheep_cheep_flying_spawner_next_cycle_value_8074db30).
 const CYCLE_BASE: usize = 0x807C_E668;
-/// The float 16.0: the cycle step factor and the y offset of the sprite (fn_8074db30, fn_8074dba0).
+/// The float 16.0: the cycle step factor and the y offset of the sprite (cheep_cheep_flying_spawner_next_cycle_value_8074db30, cheep_cheep_flying_spawner_construct_actor_184_8074dba0).
 const SIXTEEN: usize = 0x807C_E66C;
-/// The float 0.5 that scales the camera half-height in the sprite x (fn_8074dba0).
+/// The float 0.5 that scales the camera half-height in the sprite x (cheep_cheep_flying_spawner_construct_actor_184_8074dba0).
 const HALF: usize = 0x807C_E67C;
-/// The float 1.0 that the camera-relative height is compared against (fn_8074dba0).
+/// The float 1.0 that the camera-relative height is compared against (cheep_cheep_flying_spawner_construct_actor_184_8074dba0).
 const ONE: usize = 0x807C_E680;
-/// The float -8000.0 compared with the ceiling height to detect no ceiling (fn_8074dba0).
+/// The float -8000.0 compared with the ceiling height to detect no ceiling (cheep_cheep_flying_spawner_construct_actor_184_8074dba0).
 const CEILING_SENTINEL: usize = 0x807C_E684;
-/// The float 128.0 subtracted from the ceiling height before the x comparison (fn_8074dba0).
+/// The float 128.0 subtracted from the ceiling height before the x comparison (cheep_cheep_flying_spawner_construct_actor_184_8074dba0).
 const CEILING_MARGIN: usize = 0x807C_E688;
 
 /// Runs the `+0x3D4` countdown and, when it expires, counts overlapping players
@@ -40,9 +40,9 @@ const CEILING_MARGIN: usize = 0x807C_E688;
 ///
 /// # Side effects
 /// Decrements `+0x3D4` (when non-zero) and returns while it stays non-zero. At
-/// zero it scans four `0x8005F900` slots with `fn_8074da00`; if any overlaps,
-/// `fn_8074dad0` accepts, and the `0x80429D48` byte at `+0xBCA` is clear, it
-/// calls `fn_8074dba0`, increments `+0x3D8`, and re-arms `+0x3D4` to `0x50`
+/// zero it scans four `0x8005F900` slots with `cheep_cheep_flying_spawner_player_in_view_rect_8074da00`; if any overlaps,
+/// `cheep_cheep_flying_spawner_is_query_0x184_below_8_8074dad0` accepts, and the `0x80429D48` byte at `+0xBCA` is clear, it
+/// calls `cheep_cheep_flying_spawner_construct_actor_184_8074dba0`, increments `+0x3D8`, and re-arms `+0x3D4` to `0x50`
 /// (`0xB4` with `+0x3D8` reset to `0` once the chain reaches five).
 ///
 /// # Safety
@@ -51,7 +51,7 @@ const CEILING_MARGIN: usize = 0x807C_E688;
 /// # Confidence
 /// high - the countdown, the four-slot scan, the `0x80429D48 + 0xBCA` gate and
 /// the `0x50`/`0xB4`/`5` literals are all in the raw words. The export's 64-bit
-/// `uVar5` return from `fn_8074da00` is the decompiler mis-typing a plain `r3`
+/// `uVar5` return from `cheep_cheep_flying_spawner_player_in_view_rect_8074da00` is the decompiler mis-typing a plain `r3`
 /// word (the body returns `0`/`1`).
 pub unsafe fn da_waki_tobi_puku_execute_state_normal_waki(this: usize) {
     let spawner = DaWakiTobiPuku::at(this);
@@ -66,21 +66,21 @@ pub unsafe fn da_waki_tobi_puku_execute_state_normal_waki(this: usize) {
     let mut hit = false;
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_DA00u32), || fn_8074da00(this, player)) != 0 {
+        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_DA00u32), || cheep_cheep_flying_spawner_player_in_view_rect_8074da00(this, player)) != 0 {
             hit = true;
         }
     }
     if !hit {
         return;
     }
-    if platform::in_frame(crate::platform::rel(0x8074_DAD0u32), || fn_8074dad0(this)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x8074_DAD0u32), || cheep_cheep_flying_spawner_is_query_0x184_below_8_8074dad0(this)) == 0 {
         return;
     }
     if platform::read_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCA) != 0 {
         return;
     }
 
-    platform::in_frame(crate::platform::rel(0x8074_DBA0u32), || fn_8074dba0(this));
+    platform::in_frame(crate::platform::rel(0x8074_DBA0u32), || cheep_cheep_flying_spawner_construct_actor_184_8074dba0(this));
     let count = spawner.chain_index() + 1;
     spawner.set_chain_index(count);
     if count < 5 {
@@ -233,7 +233,7 @@ pub unsafe fn s_f_state_id_da_waki_tobi_puku_finalize_state(interface: usize, ob
 
 /// Releases the actor when its character byte is no longer used by a player.
 ///
-/// Twin of [`fn_8074c1f0`] for the second family; it compares `+0x349` across
+/// Twin of [`cheep_cheep_spawner_delete_if_no_player_matches_byte_349_8074c1f0`] for the second family; it compares `+0x349` across
 /// the four player slots and calls `0x80064D10(actor, 1)` when none matches.
 ///
 /// # Original
@@ -254,8 +254,8 @@ pub unsafe fn s_f_state_id_da_waki_tobi_puku_finalize_state(interface: usize, ob
 /// The player table and `actor` must be valid.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8074c1f0`].
-pub unsafe fn fn_8074d940(actor: usize) {
+/// high - byte-identical to [`cheep_cheep_spawner_delete_if_no_player_matches_byte_349_8074c1f0`].
+pub unsafe fn cheep_cheep_flying_spawner_release_if_no_player_match_8074d940(actor: usize) {
     let act = DActor::at(actor);
     let character = act.unk_349();
     let mut duplicate = false;
@@ -297,14 +297,14 @@ pub unsafe fn fn_8074d940(actor: usize) {
 ///
 /// # Confidence
 /// high - the two loads and the subtraction are literal.
-pub unsafe fn fn_8074d9d0() -> f64 {
+pub unsafe fn get_field_38_0_8074d9d0() -> f64 {
     (platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38)
         - platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8)) as f64
 }
 
 /// Tests a player against the rectangle whose player index is at `+0x3DC`.
 ///
-/// Same closed-rectangle test as [`fn_8074c280`], but the index byte lives at
+/// Same closed-rectangle test as [`cheep_cheep_spawner_player_in_view_rect_8074c280`], but the index byte lives at
 /// `+0x3DC` instead of `+0x433`.
 ///
 /// # Original
@@ -328,7 +328,7 @@ pub unsafe fn fn_8074d9d0() -> f64 {
 /// # Confidence
 /// medium - all four comparisons are literal; the rectangle field roles are
 /// inferred from the twin bodies.
-pub unsafe fn fn_8074da00(actor: usize, player: usize) -> u32 {
+pub unsafe fn cheep_cheep_flying_spawner_player_in_view_rect_8074da00(actor: usize, player: usize) -> u32 {
     let player_body = DBaseActor::at(player);
     let spawner = DaWakiTobiPuku::at(actor);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
@@ -371,7 +371,7 @@ pub unsafe fn fn_8074da00(actor: usize, player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the increment, the bound and the reset are literal.
-pub unsafe fn fn_8074db10(actor: usize) {
+pub unsafe fn cheep_cheep_flying_spawner_advance_cycle_8074db10(actor: usize) {
     let spawner = DaWakiTobiPuku::at(actor);
     let next = spawner.cycle() + 1;
     spawner.set_cycle(next);
@@ -402,7 +402,7 @@ pub unsafe fn fn_8074db10(actor: usize) {
 /// # Confidence
 /// high - the `xori 8`, `srawi 1`, `and 8` and the final rotate/mask are read
 /// from the raw words; the Ghidra expression omits the final mask.
-pub unsafe fn fn_8074dad0(this: usize) -> u32 {
+pub unsafe fn cheep_cheep_flying_spawner_is_query_0x184_below_8_8074dad0(this: usize) -> u32 {
     let value = abi_call2!(0x8006_CF10, this, 0x184) ^ 8;
     let delta = ((value as i32) >> 1).wrapping_sub((value & 8) as i32);
     (delta as u32) >> 31
@@ -442,7 +442,7 @@ pub unsafe fn fn_8074dad0(this: usize) -> u32 {
 /// tests and the `psq_st`-backed `f31` save are literal; the two helpers
 /// `0x8074D9D0` (camera-relative X, no arguments) and `0x80068BC0` (main.dol,
 /// returns the depth in `f1`) are address-only.
-pub unsafe fn fn_8074dba0(actor: usize) {
+pub unsafe fn cheep_cheep_flying_spawner_construct_actor_184_8074dba0(actor: usize) {
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let cam = CheepCameraView::at(camera as usize);
 
@@ -490,7 +490,7 @@ pub unsafe fn fn_8074dba0(actor: usize) {
 /// Returns the camera-relative height for the eight-step counter at `+0x3D0`.
 ///
 /// Converts the signed word at `+0x3D0` with the `2^52 + 2^31` magic, multiplies
-/// it by `16.0`, steps the counter via [`fn_8074db10`], and returns
+/// it by `16.0`, steps the counter via [`cheep_cheep_flying_spawner_advance_cycle_8074db10`], and returns
 /// `4500.0 - 16.0 * step`.
 ///
 /// # Original
@@ -506,7 +506,7 @@ pub unsafe fn fn_8074dba0(actor: usize) {
 /// counter advances.
 ///
 /// # Side effects
-/// Calls [`fn_8074db10`], which increments and wraps the `+0x3D0` counter.
+/// Calls [`cheep_cheep_flying_spawner_advance_cycle_8074db10`], which increments and wraps the `+0x3D0` counter.
 ///
 /// # Safety
 /// `this` must be live.
@@ -515,12 +515,12 @@ pub unsafe fn fn_8074dba0(actor: usize) {
 /// high - the `xoris`/`0x4330` pair plus the `0x807C_E670` magic
 /// (`4503601774854144.0`) is the signed-int-to-double idiom; `0x807C_E66C` is
 /// `16.0` and `0x807C_E668` is `4500.0`. This is the value
-/// [`fn_8074dba0`] consumes via `call_f32_1`.
-pub unsafe fn fn_8074db30(this: usize) -> f32 {
+/// [`cheep_cheep_flying_spawner_construct_actor_184_8074dba0`] consumes via `call_f32_1`.
+pub unsafe fn cheep_cheep_flying_spawner_next_cycle_value_8074db30(this: usize) -> f32 {
     let spawner = DaWakiTobiPuku::at(this);
     let step = spawner.cycle() as f32;
     let scaled = platform::read_f32(crate::platform::rel(SIXTEEN)) * step;
     let result = platform::read_f32(crate::platform::rel(CYCLE_BASE)) - scaled;
-    fn_8074db10(this);
+    cheep_cheep_flying_spawner_advance_cycle_8074db10(this);
     result
 }

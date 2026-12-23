@@ -328,7 +328,7 @@ pub unsafe fn fn_806c0cd0(this: usize, size: i32) -> usize {
 /// medium - the loop, the character-id test and both vtable slots are literal,
 /// and `f1`/`f2` are both the `0.0` at `0x807CAF68`; the meaning of the
 /// `0x400`/`0x434` slots and of the `0x1E` word is `// unknown:`.
-pub unsafe fn apply_small_character_setup_806c12f0(this: usize) {
+pub unsafe fn call_ladder_player_hooks_806c12f0(this: usize) {
     let mut node = DaLadder::at(this).unk_40c() as usize;
     while node != 0 {
         let actor = DaLadderNode::at(node).unk_4() as usize;

@@ -148,7 +148,7 @@ pub unsafe fn load_lift_zen_suisya_model_806e7900(actor: usize) {
 /// medium - the constant block at `0x807CBD88`, all five stores and both calls
 /// are literal; the two callees have no contract here, and `0x8082E3A8` is a
 /// zero-fill cell.
-pub unsafe fn seed_lift_zen_suisya_spawn_806e7a30(this: usize) -> u32 {
+pub unsafe fn create_lift_zen_suisya_806e7a30(this: usize) -> u32 {
     // observed: `lfs` at 0x807CBD8C/0x807CBD90/0x807CBD94 reads words 1-3 of
     // the four-float block at 0x807CBD88.
     let a = platform::read_f32(crate::platform::rel(0x807C_BD8C));
@@ -199,7 +199,7 @@ pub unsafe fn seed_lift_zen_suisya_spawn_806e7a30(this: usize) -> u32 {
 /// high - the `0x802DCA98` array teardown descriptor `(0x8007F810, 0xE4, 5)`,
 /// the `-1` sentinels, the `ble`-skipped free and the returned `r3` are literal;
 /// the second `this != 0` test is the compiler copy of the same guard, as in
-/// `destroy_kinoko_lift_806b3570`.
+/// `destroy_scn_leaf_array_object_806b3570`.
 pub unsafe fn destroy_lift_zen_suisya_806e7aa0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x418, 0x8007_F810, 0xE4, 5);

@@ -624,7 +624,7 @@ pub unsafe fn date_file_execute_state_on_anime_end_wait(actor: usize) {
 
 /// Releases a resource owner when it is non-null and the count is positive.
 ///
-/// Same 16-instruction leaf as [`fn_8060a040`]; the shipped image carries one
+/// Same 16-instruction leaf as [`free_object_when_flagged_8060a040`]; the shipped image carries one
 /// copy per owning class.
 ///
 /// # Original
@@ -646,7 +646,7 @@ pub unsafe fn date_file_execute_state_on_anime_end_wait(actor: usize) {
 /// # Confidence
 /// high - the null test, the signed `amount > 0` test and the single callee are
 /// literal.
-pub unsafe fn fn_8060f630(this: usize, amount: i32) -> usize {
+pub unsafe fn free_object_when_flagged_8060f630(this: usize, amount: i32) -> usize {
     if this != 0 && amount > 0 {
         // unknown: 0x802B9280 is the heap release entry used by this family.
         abi_call1!(0x802B_9280, this);
@@ -766,7 +766,7 @@ pub unsafe fn spawn_title_star_effects_8060fb50(this: usize) {
 
 /// Destroys the `+0x18` sub-object and optionally releases the storage.
 ///
-/// The raw words are instruction-for-instruction identical to [`fn_806357e0`]
+/// The raw words are instruction-for-instruction identical to [`destroy_member_then_free_when_flagged_806357e0`]
 /// apart from the two `bl` displacements, so the body is the same deleting
 /// destructor shape the module already uses for this family.
 ///
@@ -792,7 +792,7 @@ pub unsafe fn spawn_title_star_effects_8060fb50(this: usize) {
 /// # Confidence
 /// high - `cmpi`/`beq` guards, `addic. r3,r3,24` and `bc 4,1` (`ble` over the
 /// release) are literal, and the twin at `0x806357E0` is already translated.
-pub unsafe fn fn_8060f670(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_8060f670(state: usize, free: i32) -> usize {
     if state != 0 {
         // observed: `addic. r3,r3,24` is the compiler's null test on `state + 0x18`.
         if state + 0x18 != 0 {
@@ -1058,7 +1058,7 @@ pub unsafe fn render_pressed_button_digit_80610320(screen: usize, pad: usize) {
 /// (Ghidra prints `void`, the incoming `r3` is `screen`), and the record `+2`
 /// bit roles are `// inferred:` from [`render_pressed_button_digit_80610320`], which takes the same
 /// record as its pad argument.
-pub unsafe fn refresh_date_file_pad_flags_80610510(screen: usize) {
+pub unsafe fn refresh_date_file_save_flags_80610510(screen: usize) {
     let date_file = DDateFile::at(screen);
     let manager = platform::read_u32(0x8042_A040);
     // observed: `lwz` + `extsb` sign-extends the low byte of the index word.
@@ -1179,7 +1179,7 @@ pub unsafe fn refresh_date_file_pad_flags_80610510(screen: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80610850(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80610850(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1232,6 +1232,6 @@ pub unsafe fn fn_80610850(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80610880(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80610880(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

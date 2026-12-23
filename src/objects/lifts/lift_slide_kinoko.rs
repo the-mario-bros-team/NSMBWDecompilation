@@ -700,7 +700,7 @@ pub unsafe fn destroy_lift_slide_kinoko_806de400(object: usize, free: i32) -> us
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn destroy_lift_slide_actor_806deb00(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806deb00(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -869,7 +869,7 @@ pub unsafe fn compute_lift_slide_height_806dda10(this: usize, angle: i16) -> f32
 /// high - the `32.0`/`0.0625`/`0.5` pool values, the halfword constants and
 /// the `0x800DF890` halfword result are literal; the `0x8016A150` scale slot
 /// holds three `1.0`s from `0x807CC110`, matching the raw `stfs` triple.
-pub unsafe fn reset_lift_slide_state_806dd1a0(this: usize) -> u32 {
+pub unsafe fn update_lift_slide_806dd1a0(this: usize) -> u32 {
     // `lwz r12,0x394(r3)`: the interface is embedded at `+0x394`; that word is
     // its vtable.
     let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
@@ -943,7 +943,7 @@ pub unsafe fn reset_lift_slide_state_806dd1a0(this: usize) -> u32 {
 /// chain, the `1.0` at `0x807CB9B0` and the `+0x3F8`/`+0x6EC` offsets are all
 /// literal in the raw stream and match the already-translated `rebuild_rope_attachment`
 /// twin; only the render-chain roles are `// unknown:`.
-pub unsafe fn seed_lift_slide_model_806dd550(this: usize) {
+pub unsafe fn scale_lift_slide_model_node_806dd550(this: usize) {
     let mut descriptor = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
     let mut target = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_3f8() as usize;
     if target == 0 || vmethod1(target, 0x08, descriptor.as_mut_ptr() as u32) == 0 {
@@ -999,7 +999,7 @@ pub unsafe fn seed_lift_slide_model_806dd550(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806dec20(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806dec20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1027,6 +1027,6 @@ pub unsafe fn fn_806dec20(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806dec50(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806dec50(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

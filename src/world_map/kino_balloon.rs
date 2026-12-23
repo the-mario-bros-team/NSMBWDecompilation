@@ -132,7 +132,7 @@ pub unsafe fn start_kinopio_actor_8076a3a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the slot offset and the implicit receiver are literal.
-pub unsafe fn fn_8076a530(actor: usize) -> u32 {
+pub unsafe fn call_member_1a8_slot_14_8076a530(actor: usize) -> u32 {
     vmethod0(actor + 0x1A8, 0x14);
     1
 }
@@ -299,8 +299,8 @@ pub unsafe fn da_wm_kino_balloon_calc_model(actor: usize) {
 ///
 /// # Side effects
 /// Variant `0` clears the colour and creates the charge effect
-/// ([`create_charge_effect_8076afe0`]); variant `1` resets the colour; variants `2`/`3` mirror
-/// `0`/`1` and release the carried character ([`restore_carried_character_byte_8076ae20`]). Always ends with
+/// ([`create_kinopio_balloon_effect_8076afe0`]); variant `1` resets the colour; variants `2`/`3` mirror
+/// `0`/`1` and release the carried character ([`clear_rescued_toad_course_entry_8076ae20`]). Always ends with
 /// [`set_unk_1f0_8076a890`].
 ///
 /// # Safety
@@ -320,7 +320,7 @@ pub unsafe fn select_kinopio_variant_8076a750(actor: usize) {
     if variant == 0 {
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        crate::platform::in_frame(crate::platform::rel(0x8076_AFE0u32), || create_charge_effect_8076afe0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8076_AFE0u32), || create_kinopio_balloon_effect_8076afe0(actor));
     } else if variant == 1 {
         body.set_draw_enabled(false);
         body.scale().set_x(f32::from_bits(white));
@@ -331,7 +331,7 @@ pub unsafe fn select_kinopio_variant_8076a750(actor: usize) {
     } else if variant == 2 {
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        restore_carried_character_byte_8076ae20(actor);
+        clear_rescued_toad_course_entry_8076ae20(actor);
     } else if variant == 3 {
         body.set_draw_enabled(false);
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
@@ -448,7 +448,7 @@ pub unsafe fn spawn_at_player_position_8076a8b0(actor: usize) {
 ///
 /// # Side effects
 /// Sets `+0x1F0 = 2`, writes the negated/split speed and plays sound `0x70`
-/// through `0x80105240`, then stops the charge effect ([`stop_kinopio_charge_effect_8076b040`]).
+/// through `0x80105240`, then stops the charge effect ([`stop_kinopio_balloon_effect_8076b040`]).
 ///
 /// # Safety
 /// `actor` must be live.
@@ -467,7 +467,7 @@ pub unsafe fn play_release_sound_enter_state_8076aa40(actor: usize) {
         body.pos().addr,
         1
     );
-    crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || stop_kinopio_charge_effect_8076b040(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || stop_kinopio_balloon_effect_8076b040(actor));
 }
 
 /// Restores the player's character byte when a carried Toad is released.
@@ -494,7 +494,7 @@ pub unsafe fn play_release_sound_enter_state_8076aa40(actor: usize) {
 /// # Confidence
 /// medium - the guards and stores are literal; `0x2A` is inferred to mean "no
 /// character" from its reuse in [`spawn_at_player_position_8076a8b0`].
-pub unsafe fn restore_carried_character_byte_8076ae20(actor: usize) {
+pub unsafe fn clear_rescued_toad_course_entry_8076ae20(actor: usize) {
     let fbase = FBase::at(actor);
     if fbase.params() >> 16 & 0xFF != 2 {
         return;
@@ -647,7 +647,7 @@ pub unsafe fn da_wm_kino_balloon_balloon_appear() {
 /// # Confidence
 /// high - the negative-handle guard, the six call arguments and the store are
 /// literal.
-pub unsafe fn create_charge_effect_8076afe0(actor: usize) {
+pub unsafe fn create_kinopio_balloon_effect_8076afe0(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     if kino_balloon.unk_1fc() < 0 {
         let handle = abi_call6!(
@@ -685,7 +685,7 @@ pub unsafe fn create_charge_effect_8076afe0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and the two stores are literal.
-pub unsafe fn stop_kinopio_charge_effect_8076b040(actor: usize) {
+pub unsafe fn stop_kinopio_balloon_effect_8076b040(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     if kino_balloon.unk_1fc() >= 0 {
         abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (kino_balloon.unk_1fc() as u32));

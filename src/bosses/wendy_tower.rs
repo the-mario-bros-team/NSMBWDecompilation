@@ -631,7 +631,7 @@ pub unsafe fn da_en_boss_wendy_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the slot, the clear call and the return value are literal.
-pub unsafe fn step_and_clear_actor_80c4aca0(actor: usize) -> u32 {
+pub unsafe fn update_state_and_check_offscreen_80c4aca0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
     platform::call2(0x8006_4F50, actor as u32, 0);
     1
@@ -775,7 +775,7 @@ pub unsafe fn spawn_helper_object_80c4b230(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the effect-child role is inferred; the clamp, the constant and the
 /// call arguments are exact.
-pub unsafe fn emit_splash_at_actor_80c4b5b0(actor: usize) {
+pub unsafe fn spawn_effect_at_model_joint_80c4b5b0(actor: usize) {
     let child = DEnTorideKokoopa::at(actor).effect_names() as usize;
     if platform::read_u32(child + 8) != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -1541,7 +1541,7 @@ pub unsafe fn return_data_803576f4_80c4f0b0() -> u32 {
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
 /// bytes before the effect-slot publisher [`pre_game_set_player_rest`]; the second half
-/// [`fn_80c4f370`] is `0x30` bytes further on. The owner is not proven: the
+/// [`call_interface_slot_24_80c4f370`] is `0x30` bytes further on. The owner is not proven: the
 /// following body publishes effect slots and is not a constructor.
 ///
 /// # Original
@@ -1557,13 +1557,13 @@ pub unsafe fn return_data_803576f4_80c4f0b0() -> u32 {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c4f340(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c4f340(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1572,7 +1572,7 @@ pub unsafe fn fn_80c4f340(param_1: u32, param_2: u32) {
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
 /// bytes before the effect-slot publisher [`pre_game_set_player_rest`]; the first half
-/// [`fn_80c4f340`] is `0x30` bytes earlier. The owner is not proven.
+/// [`call_interface_slot_18_80c4f340`] is `0x30` bytes earlier. The owner is not proven.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1587,13 +1587,13 @@ pub unsafe fn fn_80c4f340(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
 ///
 /// # Safety
-/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+/// Same hidden-`r12` this-adjust convention as `game::bases::call_interface_slot_18_806512f0`.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80c4f370(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c4f370(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

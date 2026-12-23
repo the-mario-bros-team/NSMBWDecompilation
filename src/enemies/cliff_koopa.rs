@@ -120,7 +120,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_fool_move(actor: usize) {
 ///
 /// Lazily initialises the two probe tables at `0x80B71EB0`/`0x80B71EB4` from
 /// `0x80B2D284`, `0x80B2D27C` and `0x80B2D288`, runs the base animation update
-/// at `+0x1C`, then calls [`fn_80a5fe90`] with the direction-selected probe
+/// at `+0x1C`, then calls [`cliff_koopa_probe_kind_is_8_80a5fe90`] with the direction-selected probe
 /// pair. A zero result switches to `0x80B71DA0`.
 ///
 /// # Original
@@ -155,7 +155,7 @@ pub unsafe fn da_en_gake_noko_execute_state_fool_move(actor: usize) {
     position[0] = platform::read_u32(crate::platform::rel(DAT_80B71EB0) + index * 8);
     position[1] = platform::read_u32(crate::platform::rel(DAT_80B71EB4) + index * 8);
 
-    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, position.as_mut_ptr() as usize, position.as_mut_ptr() as usize + 4)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || cliff_koopa_probe_kind_is_8_80a5fe90(actor, position.as_mut_ptr() as usize, position.as_mut_ptr() as usize + 4)) == 0 {
         let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71DA0) as u32);
     }
@@ -317,7 +317,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_fall(actor: usize) {
 ///
 /// Runs the base updates, emits the `Wm_mr_sndbrakesmk` sound event at the
 /// actor position with the `0x80B2D27C` vertical offset, and switches to
-/// `0x80B71E20` when [`fn_80a5fe90`] reports a hit.
+/// `0x80B71E20` when [`cliff_koopa_probe_kind_is_8_80a5fe90`] reports a hit.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a60590` at `0x80A60590` (220 bytes)
@@ -357,7 +357,7 @@ pub unsafe fn da_en_gake_noko_execute_state_fall(actor: usize) {
         0,
     );
 
-    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47D98), crate::platform::rel(DAT_80B47D98) + 4)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || cliff_koopa_probe_kind_is_8_80a5fe90(actor, crate::platform::rel(DAT_80B47D98), crate::platform::rel(DAT_80B47D98) + 4)) != 0 {
         let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
     }
@@ -399,7 +399,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_fall2(actor: usize) {
 ///
 /// While `+0x5F0` is positive it only decrements. At zero it starts the long
 /// `0x80B2D290` blend and resets it with `0x80B2D238`, then emits the
-/// `Wm_mr_sndbrakesmk` event. Finally a successful [`fn_80a5fe90`] probe with
+/// `Wm_mr_sndbrakesmk` event. Finally a successful [`cliff_koopa_probe_kind_is_8_80a5fe90`] probe with
 /// the `0x80B47DB4`/`0x80B47DB8` offsets switches to `0x80B71E20`.
 ///
 /// # Original
@@ -458,7 +458,7 @@ pub unsafe fn da_en_gake_noko_execute_state_fall2(actor: usize) {
         crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(timer as u32);
     }
 
-    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47DB4), crate::platform::rel(DAT_80B47DB4) + 4)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || cliff_koopa_probe_kind_is_8_80a5fe90(actor, crate::platform::rel(DAT_80B47DB4), crate::platform::rel(DAT_80B47DB4) + 4)) != 0 {
         let switch_state = vmethod(actor, VPTR, 0xD4);
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
     }
@@ -628,7 +628,7 @@ pub unsafe fn alloc_gabon_actor() -> usize {
 ///
 /// # Confidence
 /// high - every store is explicit.
-pub unsafe fn fn_80a5fdf0(actor: usize, slot: u8) {
+pub unsafe fn cliff_koopa_init_attack_record_80a5fdf0(actor: usize, slot: u8) {
     let en = DEn::at(actor);
     en.set_death_pending(1);
     en.set_death_speed_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_D248))));
@@ -667,7 +667,7 @@ pub unsafe fn fn_80a5fdf0(actor: usize, slot: u8) {
 ///
 /// # Confidence
 /// high - the arithmetic is explicit.
-pub unsafe fn fn_80a5fe90(actor: usize, offset_x: usize, offset_y: usize) -> u32 {
+pub unsafe fn cliff_koopa_probe_kind_is_8_80a5fe90(actor: usize, offset_x: usize, offset_y: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     // observed: `lfs f1,0(r4)` and `lfs f0,0(r5)`: two separate pointers
@@ -731,7 +731,7 @@ pub unsafe fn da_en_gake_noko_destruct(actor: usize, free: i32) -> usize {
 ///
 /// Clears the registered state through `0x8015F800` and, only for a positive
 /// `mode`, runs the extra dispose call `0x802B9280`. The state pointer is
-/// returned unchanged. This is byte-identical to [`fn_80a5ae30`].
+/// returned unchanged. This is byte-identical to [`fire_snake_state_dtor_80a5ae30`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a610c0` at `0x80A610C0` (88 bytes)

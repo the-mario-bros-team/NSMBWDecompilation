@@ -372,7 +372,7 @@ pub unsafe fn class_init_80aee850() -> usize {
 /// # Confidence
 /// high - the 22 words are rank 1's body at base `0x80AEF910`; both branch
 /// targets (`0x80AEF94C`) and both callees are literal.
-pub unsafe fn destroy_rail_poly_80aef910(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_state_id_80aef910(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

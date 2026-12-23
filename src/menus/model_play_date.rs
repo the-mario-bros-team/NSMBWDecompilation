@@ -88,8 +88,8 @@ pub unsafe fn model_play_date_construct(actor: usize) -> usize {
 /// `this` must be null or a live heap object.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_80624150`]; the class is `// unknown:`.
-pub unsafe fn fn_806268c0(this: usize, free: i32) -> usize {
+/// high - identical in shape to [`free_object_when_flagged_80624150`]; the class is `// unknown:`.
+pub unsafe fn free_object_when_flagged_806268c0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -118,8 +118,8 @@ pub unsafe fn fn_806268c0(this: usize, free: i32) -> usize {
 /// `this` must be null or a live heap object with a `0x18`-byte sub-object.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_806241d0`]; the class is `// unknown:`.
-pub unsafe fn fn_80626940(this: usize, free: i32) -> usize {
+/// high - identical in shape to [`destroy_member_then_free_when_flagged_806241d0`]; the class is `// unknown:`.
+pub unsafe fn destroy_member_then_free_when_flagged_80626940(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -385,7 +385,7 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
 /// # Confidence
 /// high - byte-identical to the twenty-one Wave 165 destructors after
 /// normalising the single `bl` displacement.
-pub unsafe fn fn_80626900(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_80626900(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -395,7 +395,7 @@ pub unsafe fn fn_80626900(this: usize, count: u32) -> usize {
 /// Deleting destructor that also clears the `+0x18` sub-object.
 ///
 /// Fourth copy of the `0x80626`-screen destructor template, immediately after
-/// [`fn_806268c0`] and `0x80626900`/`0x80626940`. The extra duplicated
+/// [`free_object_when_flagged_806268c0`] and `0x80626900`/`0x80626940`. The extra duplicated
 /// `cmpi cr0,3,r3,0` at `0x806269C4` only re-tests the outer null guard.
 ///
 /// # Original
@@ -418,9 +418,9 @@ pub unsafe fn fn_80626900(this: usize, count: u32) -> usize {
 /// `this` must be null or a live heap object with a `0x18`-byte sub-object.
 ///
 /// # Confidence
-/// high - the body matches [`fn_806241d0`] instruction for instruction; the
+/// high - the body matches [`destroy_member_then_free_when_flagged_806241d0`] instruction for instruction; the
 /// class is `// unknown:`.
-pub unsafe fn fn_806269a0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_806269a0(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: `addic. r3,r3,24` is the `this + 0x18 != 0` test; it can
         // only fail when `this == -0x18`, already excluded by the first guard.
@@ -842,7 +842,7 @@ pub unsafe fn destroy_model_play_date_state_80627820(state: usize, free: i32) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80627600(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80627600(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -895,6 +895,6 @@ pub unsafe fn fn_80627600(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80627630(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80627630(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

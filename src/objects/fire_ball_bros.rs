@@ -105,7 +105,7 @@ pub unsafe fn return_data_80353f0c_8067c3a0() -> u32 {
 
 /// Probes the ground block, raises a flag on a hit, and resets both probes.
 ///
-/// This is the short sibling of [`fn_80667d00`]: it runs the collision probe
+/// This is the short sibling of [`bros_iceball_check_bg_or_water_contact_80667d00`]: it runs the collision probe
 /// `0x8006DB30` on `+0x1EC`, feeds its result to the ground query `0x800D9940`
 /// on `+0x2DC`, sets bit `0x8000` of the flag word at `+0x274` when the query
 /// reports a hit, then clears the two probe helpers in `0x8006FA40`/
@@ -132,8 +132,8 @@ pub unsafe fn return_data_80353f0c_8067c3a0() -> u32 {
 ///
 /// # Confidence
 /// high - the four calls, the `0x8000` bit and the offset set are explicit in
-/// the raw words, and the shape matches the already-translated [`fn_80667d00`].
-pub unsafe fn probe_ground_block_8067bc30(actor: usize) -> u32 {
+/// the raw words, and the shape matches the already-translated [`bros_iceball_check_bg_or_water_contact_80667d00`].
+pub unsafe fn check_foot_wall_head_8067bc30(actor: usize) -> u32 {
     let probe = abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
     let hit = abi_call4!(0x800D_9940, actor + DActor::OFFSET_RC, probe, 0, 0);
     if hit != 0 {
@@ -286,7 +286,7 @@ pub unsafe fn compare_object_name_suffix_8067c570(object: usize, name: usize) ->
 /// high - the probe (`vtable[+0xC]` on `*(node + 0x30)`) and the
 /// `bne`/`beq` pair that select "return node" versus "descend" are literal; the
 /// recursive tail is the same loop.
-pub unsafe fn find_hit_ancestor_8067c490(this: usize) -> usize {
+pub unsafe fn find_chain_node_8067c490(this: usize) -> usize {
     let mut node = this;
     loop {
         let child = DaFireBallBrosNode::at(node as usize).unk_30() as usize;
@@ -321,7 +321,7 @@ pub unsafe fn find_hit_ancestor_8067c490(this: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8067c630(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8067c630(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -349,6 +349,6 @@ pub unsafe fn fn_8067c630(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8067c660(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8067c660(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -90,7 +90,7 @@ pub unsafe fn return_data_80355d0c_806534f0() -> u32 {
 /// # Confidence
 /// medium - the unrolled depth and the recursion are literal; the virtual call's
 /// implicit `this` is dropped by Ghidra and restored as the child pointer.
-pub unsafe fn find_hit_ancestor_806535e0(object: usize) -> usize {
+pub unsafe fn find_chain_node_806535e0(object: usize) -> usize {
     let mut current = object;
     for _ in 0..5 {
         let child = ptr_at(current + 0x30);
@@ -99,7 +99,7 @@ pub unsafe fn find_hit_ancestor_806535e0(object: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8065_35E0u32), || find_hit_ancestor_806535e0(current))
+    crate::platform::in_frame(crate::platform::rel(0x8065_35E0u32), || find_chain_node_806535e0(current))
 }
 
 /// Compares the `:`-suffixed tails of two object names.
@@ -165,7 +165,7 @@ pub unsafe fn compare_object_name_suffix_806536c0(object: usize, name: usize) ->
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80653780(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80653780(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -193,7 +193,7 @@ pub unsafe fn fn_80653780(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806537b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806537b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

@@ -247,7 +247,7 @@ pub unsafe fn da_en_icicle_execute_state_anm_wait(this: usize) {
 
 /// Runs the Vibration state. It calls a virtual method on the model object, then switches to
 /// DownMove when the animation reports stopped. It holds sound 0x2D9 at the actor's position and
-/// then calls the tail helper fn_80a7e630.
+/// then calls the tail helper forward_to_800944c0_80a7e630.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7ed20` at `0x80A7ED20` (176 bytes)
@@ -304,7 +304,7 @@ pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
 
 /// Runs the DownMove state. It calls a virtual method on the model object, then calculate_speed_y
 /// and the position move helper, then fn_80a7e780 when the foot-contact check passes. Finally it
-/// calls DoStuffAndMarkDead with 1.0 and the tail helper fn_80a7e630.
+/// calls DoStuffAndMarkDead with 1.0 and the tail helper forward_to_800944c0_80a7e630.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7ee20` at `0x80A7EE20` (128 bytes)
@@ -349,7 +349,7 @@ pub unsafe fn da_en_icicle_execute_state_down_move(this: usize) {
 }
 
 /// Runs the DownWait state. When vibration_flag is set it switches the actor to Vibration, then
-/// calls the tail helper fn_80a7e630.
+/// calls the tail helper forward_to_800944c0_80a7e630.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7eca0` at `0x80A7ECA0` (84 bytes)
@@ -916,9 +916,9 @@ pub unsafe fn fn_80a7e640(this: usize) -> u32 {
 /// The actor and its `+0x5FC` sub-object must be live.
 ///
 /// # Confidence
-/// medium - word-identical to [`fn_80a12110`] except for the `0x5FC` offset and
+/// medium - word-identical to [`forward_to_800944c0_80a12110`] except for the `0x5FC` offset and
 /// the same import addend; the callee's role is not established.
-pub unsafe fn fn_80a7e630(this: usize) {
+pub unsafe fn forward_to_800944c0_80a7e630(this: usize) {
     let icicle = DaEnIcicle::at(this);
     let _ = call1(W140_FN_800944C0, icicle.unk_5fc_addr());
 }

@@ -182,14 +182,14 @@ pub unsafe fn rebuild_lift_seesaw_matrix_806dc9e0(this: usize) {
 ///
 /// # Side effects
 /// Calls `0x8015F800(this, 0)` when non-null and `0x802B9280(this)` when
-/// `free > 0`; byte-identical to [`destroy_ride_move_actor_806d90e0`].
+/// `free > 0`; byte-identical to [`destroy_state_object_806d90e0`].
 ///
 /// # Safety
 /// `this` must be a live object of this family.
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn destroy_lift_seesaw_copy_806dccc0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806dccc0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -223,7 +223,7 @@ pub unsafe fn destroy_lift_seesaw_copy_806dccc0(this: usize, free: i32) -> usize
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806dcde0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806dcde0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -251,7 +251,7 @@ pub unsafe fn fn_806dcde0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806dce10(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806dce10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

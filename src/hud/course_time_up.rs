@@ -100,7 +100,7 @@ pub unsafe fn course_time_up_construct(actor: usize) -> usize {
 /// # Confidence
 /// medium - the guards are literal; the release argument is restored from the
 /// sibling `0x8060E390` export.
-pub unsafe fn fn_8060e5e0(element: usize, free: i32) -> usize {
+pub unsafe fn free_course_time_up_element_when_flagged_8060e5e0(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         // observed: the export prints `func_0x802b9280()`; the element is in r3.
         abi_call1!(0x802B_9280, element);
@@ -131,7 +131,7 @@ pub unsafe fn fn_8060e5e0(element: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the teardown call and guards are literal; the release argument is
 /// restored from the sibling export.
-pub unsafe fn fn_8060e620(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_course_time_up_member_then_free_8060e620(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
@@ -165,9 +165,9 @@ pub unsafe fn fn_8060e620(element: usize, free: i32) -> usize {
 /// `element` must be null or a live heap allocation.
 ///
 /// # Confidence
-/// medium - same literal shape as `fn_8060e620`; the release argument is
+/// medium - same literal shape as `destroy_course_time_up_member_then_free_8060e620`; the release argument is
 /// restored from the sibling export.
-pub unsafe fn fn_8060e680(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_course_time_up_member_then_free_8060e680(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
@@ -668,7 +668,7 @@ pub unsafe fn destroy_course_time_up_state_8060f370(state: usize, free: i32) -> 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8060efb0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8060efb0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -721,6 +721,6 @@ pub unsafe fn fn_8060efb0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8060efe0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_8060efe0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

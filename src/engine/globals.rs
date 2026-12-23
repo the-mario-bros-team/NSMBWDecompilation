@@ -1132,7 +1132,7 @@ pub unsafe fn get_cut_data_value_80101630(param_1: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four `stw` instructions are explicit; the callers' argument
-/// mapping is documented at [`find_free_cut_slot_801016b0`].
+/// mapping is documented at [`fill_free_cut_slot_801016b0`].
 pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32) {
     platform::write_u32(dst as usize, a);
     platform::write_u32(dst as usize + 4, d);
@@ -1171,7 +1171,7 @@ pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32
 /// # Confidence
 /// medium - the loop and the inherited-argument behaviour are observed, but the
 /// stored values' meaning is unknown.
-pub unsafe fn find_free_cut_slot_801016b0(
+pub unsafe fn fill_free_cut_slot_801016b0(
     param_1: u32,
     arg_2: u32,
     arg_3: u32,
@@ -3014,7 +3014,7 @@ pub unsafe fn release_names_80101ea0() {
 // row.
 
 /// `0x800F0F30` - binds/keys the name at a `+0x1A0` record. Its guest return
-/// is the `0x80164F00` lookup answer, needed by [`fn_80100430`]'s loop.
+/// is the `0x80164F00` lookup answer, needed by [`count_chain_steps_80100430`]'s loop.
 ///
 /// The dSys body models the same call but declares no return value, so the
 /// value is taken through the address exactly as the existing
@@ -3076,7 +3076,7 @@ const W291_FN_800DFCE0: usize = 0x800D_FCE0;
 /// literal; the two callees are the same functions `engine::dsys` and
 /// `engine::display` already model, and the chain's semantic name is inferred
 /// from the row use in [`hash_5_c65_ba4_a_5035_daa7`].
-pub unsafe fn fn_80100430(scene: u32, arg: u32) -> u32 {
+pub unsafe fn count_chain_steps_80100430(scene: u32, arg: u32) -> u32 {
     let scene_view = DaWmMap::at(scene as usize);
     let row = scene_view.cur_index();
     let first = (scene as isize + row as isize * 0xBF8 + 0x1A0) as u32;
@@ -3220,7 +3220,7 @@ pub unsafe fn append_name_to_list_80101d40(name: u32) -> u32 {
 //
 // `0x80101E20` is the writer of the third counter/array pair that
 // [`release_names_80101ea0`] drains, completing the append/drain family of
-// `0x80101C60`/`0x80101D40`. `0x801004B0` is [`fn_80100430`]'s counted twin
+// `0x80101C60`/`0x80101D40`. `0x801004B0` is [`count_chain_steps_80100430`]'s counted twin
 // on the same `0x338C` course row.
 
 // ---------------------------------------------------------------------------
@@ -3288,7 +3288,7 @@ pub unsafe fn append_name_to_list_80101e20(name: u32) -> u32 {
 // `+0x1A8` chain
 // ---------------------------------------------------------------------------
 
-/// Counted twin of [`fn_80100430`]: probes the row's `+0x1A0` record, then
+/// Counted twin of [`count_chain_steps_80100430`]: probes the row's `+0x1A0` record, then
 /// resolves `+0x1A8` against the previous answer at most `count` times.
 ///
 /// The loop stops when the last answer is negative **or** the remaining count
@@ -3317,7 +3317,7 @@ pub unsafe fn append_name_to_list_80101e20(name: u32) -> u32 {
 ///   leaves the loop; `4181FFD8` is `bc 12,1` (`bt cr0.gt`) so the loop
 ///   repeats only while the signed counter is **greater than zero**.
 /// - Decoder note: `mulli` is the same `0xBF8` row stride as
-///   [`fn_80100430`]; the row index is re-read on every iteration instead of
+///   [`count_chain_steps_80100430`]; the row index is re-read on every iteration instead of
 ///   being cached. `4E800421` does not occur; both callees are reached by
 ///   direct `bl`.
 ///
@@ -3340,8 +3340,8 @@ pub unsafe fn append_name_to_list_80101e20(name: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the stride, offsets, two guards and the post-resolve decrement are
-/// literal; both callees are the ones [`fn_80100430`] already documents.
-pub unsafe fn fn_801004b0(scene: u32, arg: u32, count: i32) -> u32 {
+/// literal; both callees are the ones [`count_chain_steps_80100430`] already documents.
+pub unsafe fn walk_chain_801004b0(scene: u32, arg: u32, count: i32) -> u32 {
     let scene_view = DaWmMap::at(scene as usize);
     let row = scene_view.cur_index();
     let first = (scene as isize + row as isize * 0xBF8 + 0x1A0) as u32;

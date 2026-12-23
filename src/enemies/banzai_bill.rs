@@ -102,7 +102,7 @@ const DATA_80B2F964: usize = 0x80B2_F964;
 
 /// Runs the `+0xD4` state switch and the `+0x58C` holder tick.
 ///
-/// When the `+0x500` timer is zero and [`fn_80aaf470`] reports the actor inside
+/// When the `+0x500` timer is zero and [`king_killer_compare_x_with_scene_bounds_by_facing_80aaf470`] reports the actor inside
 /// the band, sound `0x1C2` plays at the actor position and the class `+0xD4`
 /// slot switches to the `0x80B74F90` record. The holder's `+0x14` slot always
 /// runs afterwards.
@@ -130,7 +130,7 @@ pub unsafe fn da_en_king_killer_execute_state_wait(actor: usize) {
     let body = DBaseActor::at(actor);
     let en = DEn::at(actor);
     let king = DaEnKingKiller::at(actor);
-    if en.timer_0() == 0 && fn_80aaf470(actor) != 0 {
+    if en.timer_0() == 0 && king_killer_compare_x_with_scene_bounds_by_facing_80aaf470(actor) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
@@ -254,7 +254,7 @@ pub unsafe fn da_en_king_killer_execute_state_move(actor: usize) {
     let act = DActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80AA_F3F0u32), || fn_80aaf3f0(actor));
+    platform::in_frame(crate::platform::rel(0x80AA_F3F0u32), || king_killer_apply_roll_ramp_80aaf3f0(actor));
 
     let variant = crate::game::layouts::DActor::at(actor as usize).facing();
     if variant < 2 {
@@ -450,7 +450,7 @@ pub unsafe fn da_en_king_killer_draw(actor: usize) -> u32 {
 /// # Confidence
 /// high - every field, scale and matrix call is literal; the copy pattern of
 /// the saved node-0 matrix is reproduced exactly.
-pub unsafe fn fn_80aaeb30(actor: usize) {
+pub unsafe fn king_killer_rebuild_pose_and_attachments_80aaeb30(actor: usize) {
     let body = DBaseActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     // The original is `stwu r1,-0x1A0(r1)` and every temporary it builds is one
@@ -678,7 +678,7 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
 /// # Confidence
 /// high - the model path, node name, animation id and all six calls are
 /// literal.
-pub unsafe fn fn_80aaf050(actor: usize) {
+pub unsafe fn king_killer_bind_brres_model_and_clip_80aaf050(actor: usize) {
     let king = DaEnKingKiller::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -759,7 +759,7 @@ pub unsafe fn fn_80aaf050(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and clamps are literal; the roles of the two cable
 /// angles are inferred from the `0x6AAA`/`0x1555` complements.
-pub unsafe fn fn_80aaf1c0(actor: usize) {
+pub unsafe fn king_killer_aim_cable_angles_80aaf1c0(actor: usize) {
     let act = DActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     let mut delta = crate::platform::GuestLocal::new( [0f32; 2]);
@@ -823,7 +823,7 @@ pub unsafe fn fn_80aaf1c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the fifteen stores and the `0xF0` stride are literal.
-pub unsafe fn fn_80aaf320(actor: usize) {
+pub unsafe fn king_killer_clear_15_record_words_80aaf320(actor: usize) {
     for segment in 0..15 {
         platform::write_u32(actor + DaEnKingKiller::OFFSET_UNK_994 + segment * 0xF0, 0);
     }
@@ -855,7 +855,7 @@ pub unsafe fn fn_80aaf320(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches, the step of 8 and both clamps are literal.
-pub unsafe fn fn_80aaf370(actor: usize, side: u32) {
+pub unsafe fn king_killer_step_roll_ramp_80aaf370(actor: usize, side: u32) {
     let body = DBaseActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     let roll = body.angle().z();
@@ -884,7 +884,7 @@ pub unsafe fn fn_80aaf370(actor: usize, side: u32) {
 
 /// Applies the roll ramp to `+0x104` and flips the direction byte.
 ///
-/// The ramp is first stepped by [`fn_80aaf370`] with the direction byte
+/// The ramp is first stepped by [`king_killer_step_roll_ramp_80aaf370`] with the direction byte
 /// `+0x1814`; direction 0 adds the ramp to the roll, direction 1 subtracts it.
 /// When the ramp has reached zero the direction byte flips.
 ///
@@ -907,11 +907,11 @@ pub unsafe fn fn_80aaf370(actor: usize, side: u32) {
 ///
 /// # Confidence
 /// high - both directions and the flip condition are literal.
-pub unsafe fn fn_80aaf3f0(actor: usize) {
+pub unsafe fn king_killer_apply_roll_ramp_80aaf3f0(actor: usize) {
     let body = DBaseActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     let direction = king.roll_direction();
-    fn_80aaf370(actor, direction as u32);
+    king_killer_step_roll_ramp_80aaf370(actor, direction as u32);
     let roll = body.angle().z() as u16;
     let ramp = king.roll_ramp();
     if direction == 0 {
@@ -951,7 +951,7 @@ pub unsafe fn fn_80aaf3f0(actor: usize) {
 ///
 /// # Confidence
 /// high - both comparisons are literal.
-pub unsafe fn fn_80aaf470(actor: usize) -> u32 {
+pub unsafe fn king_killer_compare_x_with_scene_bounds_by_facing_80aaf470(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let left = read_f32(platform::read_u32(SCENE) as usize + 0x38);
@@ -984,7 +984,7 @@ pub unsafe fn fn_80aaf470(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_en_kild_destruct`].
-pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
+pub unsafe fn release_descriptor_record_80aafb90(record: usize, count: i32) -> usize {
     if record != 0 {
         call2(S_STATE_ID_DT, record as u32, 0);
         if count > 0 {
@@ -1046,7 +1046,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
     let half_length = (bias - read_f64(crate::platform::rel(F64_80B2F9B0))) as f32;
     king.set_launch_speed(read_f32(crate::platform::rel(F32_80B2F98C)) * half_length);
 
-    platform::in_frame(crate::platform::rel(0x80AA_F050u32), || fn_80aaf050(this));
+    platform::in_frame(crate::platform::rel(0x80AA_F050u32), || king_killer_bind_brres_model_and_clip_80aaf050(this));
 
     let one = read_f32(crate::platform::rel(F32_80B2F990_F990));
     body.scale().set_x(one);
@@ -1094,7 +1094,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
     king.set_unk_704(king.unk_8e4());
     king.set_unk_708(king.unk_8e8());
 
-    platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || fn_80aaeb30(this));
+    platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || king_killer_rebuild_pose_and_attachments_80aaeb30(this));
 
     let radius = read_f32(crate::platform::rel(F32_80B2F998_F998));
     let step = read_f32(crate::platform::rel(F32_80B2F9A0));
@@ -1300,7 +1300,7 @@ pub unsafe fn s_f_state_id_da_en_king_killer_finalize_state(param_1: u32, param_
 /// # Confidence
 /// medium - all loads, compares and the multiply are literal; the identity of
 /// `0x80237BA0` as the square-root helper is inferred from this call site.
-pub unsafe fn fn_80aaf2b0(a: f32, b: f32) -> f32 {
+pub unsafe fn sqrt_of_difference_of_squares_or_a_80aaf2b0(a: f32, b: f32) -> f32 {
     let zero = read_f32(crate::platform::rel(F32_80B2F994_F994));
     if b == zero {
         return a;

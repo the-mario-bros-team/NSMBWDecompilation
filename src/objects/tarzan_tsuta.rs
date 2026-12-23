@@ -28,7 +28,7 @@ use crate::game::layouts::{DaTarzanTsutaNode, DaTarzanTsutaPad, DaTarzanTsutaPoi
 //   byte, a slot index and two pad bytes.
 // * `0x80742980..0x80743260` is the `0xAA0`-byte course object that loads
 //   `g3d/W7_shiroboss_bg_U.brres`. It reuses the base-class fingerprint already
-//   documented for [`construct_castle_ludwig_screen_806f52b0`] (`+0x524` accessor, `+0x544` model) but adds
+//   documented for [`construct_castle_ludwig_background_806f52b0`] (`+0x524` accessor, `+0x544` model) but adds
 //   a four-element `0x5C`-stride controller array at `+0x584` and a
 //   four-element `0xE4`-stride array at `+0x6F4`.
 //
@@ -117,7 +117,7 @@ pub unsafe fn rebuild_tsuta_records_807401c0(actor: usize) {
     DaTarzanTsuta::at(actor).set_unk_7ed(count as u8);
     sort_tsuta_records_80740290(actor + 0x680, count);
     smooth_tsuta_halfwords_807402f0(actor + 0x680, count);
-    crate::platform::in_frame(crate::platform::rel(0x8073_FF60u32), || step_marker_bounds_8073ff60(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_FF60u32), || step_tsuta_swing_records_8073ff60(actor));
     fill_tsuta_slots_80740160(actor);
 }
 
@@ -424,7 +424,7 @@ pub unsafe fn load_tarzan_tsuta_model_8073f8e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the `0xC` stride and both `0xFF` stores are literal.
-pub unsafe fn clear_lane_bytes_8073f990(lanes: usize) {
+pub unsafe fn reset_tsuta_player_ids_8073f990(lanes: usize) {
     let mut record = lanes;
     while record < lanes + 0x30 {
         DaTarzanTsutaTile::at(record as usize).set_unk_a(0xFF);
@@ -454,7 +454,7 @@ pub unsafe fn clear_lane_bytes_8073f990(lanes: usize) {
 ///
 /// # Confidence
 /// high - the load, the two stores and the stride are literal.
-pub unsafe fn shift_lane_ids_8073f9b0(lanes: usize) {
+pub unsafe fn save_tsuta_player_ids_8073f9b0(lanes: usize) {
     let end = lanes + 0x30;
     let mut record = lanes;
     while record < end {
@@ -480,7 +480,7 @@ pub unsafe fn shift_lane_ids_8073f9b0(lanes: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Shifts the old lane ids through [`shift_lane_ids_8073f9b0`], then walks the `+0x40C`
+/// Shifts the old lane ids through [`save_tsuta_player_ids_8073f9b0`], then walks the `+0x40C`
 /// singly linked list: every live node whose actor reports state `1` at
 /// `+0x38C` gets its character id from the actor's vtable slot `+0x6C` and
 /// fills `x` (`node + 0x1C`), `y` (`node + 0x24`) and the id from `0x800D2270`.
@@ -492,7 +492,7 @@ pub unsafe fn shift_lane_ids_8073f9b0(lanes: usize) {
 /// medium - the list walk, the four stores and the id call are literal; the
 /// `+0x38C` state byte meaning and the vtable slot role are inferred.
 pub unsafe fn fill_lane_records_8073f9e0(board: usize, lanes: usize) {
-    shift_lane_ids_8073f9b0(lanes);
+    save_tsuta_player_ids_8073f9b0(lanes);
     let mut node = DaTarzanTsuta::at(board).unk_40c() as usize;
     while node != 0 {
         let actor = DaTarzanTsutaNode::at(node).unk_4() as usize;
@@ -539,7 +539,7 @@ pub unsafe fn fill_lane_records_8073f9e0(board: usize, lanes: usize) {
 /// medium - the loop, the nine arguments and the four stores are literal; the
 /// `GQR0`/`ldexpf` pair in the export is spill noise (qr0 is a plain `f32`
 /// pair) and is omitted.
-pub unsafe fn reset_tsuta_tiles_8073faa0(board: usize) {
+pub unsafe fn reset_tsuta_records_8073faa0(board: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks.
     let zero = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // observed: 0.0f
     let mut tile = board + 0x480;
@@ -586,7 +586,7 @@ pub unsafe fn reset_tsuta_tiles_8073faa0(board: usize) {
 ///
 /// # Confidence
 /// high - the stride, both bounds and the comparison are literal.
-pub unsafe fn invalidate_stale_tiles_8073fb40(board: usize) {
+pub unsafe fn clear_stale_record_players_8073fb40(board: usize) {
     let mut tile = board + DaTarzanTsuta::OFFSET_UNK_480;
     while tile < board + DaTarzanTsuta::OFFSET_UNK_680 {
         let lane = DaTarzanTsutaTile::at(tile as usize).unk_1d() as u8;
@@ -623,7 +623,7 @@ pub unsafe fn invalidate_stale_tiles_8073fb40(board: usize) {
 /// # Confidence
 /// medium - the loop, the nine arguments and the four stores are literal; the
 /// `GQR0`/`ldexpf` pairs in the export are spill noise and are omitted.
-pub unsafe fn allocate_tsuta_tiles_8073fb90(board: usize) {
+pub unsafe fn allocate_tsuta_records_8073fb90(board: usize) {
     // observed: 0x802DCD70/0x802DCDBC are compiler save/restore thunks.
     let scale = platform::read_f32(crate::platform::rel(0x807C_DFB0)); // observed: 128.0f
     let offset = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // observed: 0.0f
@@ -692,7 +692,7 @@ pub unsafe fn allocate_tsuta_tiles_8073fb90(board: usize) {
 ///
 /// # Confidence
 /// high - the stride, the bounds and the copy are literal.
-pub unsafe fn copy_tile_previous_x_8073fcc0(board: usize) {
+pub unsafe fn save_previous_record_positions_8073fcc0(board: usize) {
     let mut tile = board + 0x480;
     while tile < board + 0x680 {
         DaTarzanTsutaTile::at(tile).set_unk_18(DaTarzanTsutaTile::at(tile as usize).unk_14());
@@ -726,7 +726,7 @@ pub unsafe fn copy_tile_previous_x_8073fcc0(board: usize) {
 /// # Confidence
 /// medium - the two clamps and the `0x14`-byte copy are literal; the record
 /// role ("last retired tile") is inferred from the copy direction.
-pub unsafe fn decay_tsuta_tiles_8073fce0(board: usize) {
+pub unsafe fn step_tsuta_records_8073fce0(board: usize) {
     let step = platform::read_f32(crate::platform::rel(0x807C_DFC4)); // observed: 2.0f
     let floor = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // observed: 0.0f
     let mut tile = board + DaTarzanTsuta::OFFSET_UNK_480;
@@ -795,7 +795,7 @@ pub unsafe fn decay_tsuta_tiles_8073fce0(board: usize) {
 /// medium - the two comparisons and the clear are literal; the export
 /// vectorises the final clear loop into eight-way blocks, which are written
 /// here as the equivalent per-tile clear.
-pub unsafe fn hide_occluded_tiles_8073fdd0(board: usize) {
+pub unsafe fn deactivate_passed_records_8073fdd0(board: usize) {
     let mut hidden = [0usize; 16];
     let mut count = 0usize;
     let mut tile = board + 0x480;
@@ -949,14 +949,14 @@ pub unsafe fn advance_trail_buffers_80740370(this: usize) {
 /// # Confidence
 /// high - Ghidra types the entry as `void` because `0x802DCD68` is a
 /// `_savegpr` thunk that preserves the incoming `r3`; the raw words read
-/// `r3 + 0x480` immediately, matching the `step_marker_bounds_8073ff60(actor)` call in
+/// `r3 + 0x480` immediately, matching the `step_tsuta_swing_records_8073ff60(actor)` call in
 /// [`rebuild_tsuta_records_807401c0`]. The two `ldexpf` guards and the `psq_l`/`psq_st` pair are
 /// the GQR0 compiler noise already established for this REL. Ghidra prints the
 /// short-to-float idiom as `CONCAT44(0x43300000, x) - 2^52`; the raw `fsubs`
 /// pair only feeds the `<= 0` / `>= 0` tests, so the body compares the signed
 /// halfwords directly. `0x807CDFC0` is `0.0` and the magic at `0x807CDFC8` is
 /// `0x43300000` (`2^52`).
-pub unsafe fn step_marker_bounds_8073ff60(this: usize) {
+pub unsafe fn step_tsuta_swing_records_8073ff60(this: usize) {
     let mut record = this + 0x480;
     while record < this + 0x680 {
         if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 {
@@ -1048,7 +1048,7 @@ pub unsafe fn step_marker_bounds_8073ff60(this: usize) {
 /// `0x801C0500(src, dst)` copies are literal; the `0x802DCD68` call is
 /// `_savegpr_25` (r3 survives), and `0x80064AF0`'s angle slot is the same call
 /// site as [`light_water_rebuild_raised_transform`].
-pub unsafe fn measure_node_clip_step_8073f810(this: usize, _unused: u32, out: *mut u32, key: u32) {
+pub unsafe fn rotate_tsuta_node_8073f810(this: usize, _unused: u32, out: *mut u32, key: u32) {
     let base = DaTarzanTsutaThis::at(this).unk_4() as usize;
     let resolved = abi_call1!(0x8023_B300, key) as usize;
     let offset = DaTarzanTsutaResolved::at(resolved).unk_8();

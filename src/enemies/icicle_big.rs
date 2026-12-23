@@ -939,7 +939,7 @@ pub unsafe fn fn_80a12120(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the constant id and the null check are literal, the object class
 /// behind id 500 is not established.
-pub unsafe fn fn_80a12200() -> u32 {
+pub unsafe fn forward_to_f_manager_search_base_by_prof_name_80a12200() -> u32 {
     call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 500, 0)
 }
 
@@ -961,7 +961,7 @@ pub unsafe fn fn_80a12200() -> u32 {
 /// One object lookup; no memory is written.
 ///
 /// # Safety
-/// The object returned by [`fn_80a12200`] must be readable at `+0x7A0`.
+/// The object returned by [`forward_to_f_manager_search_base_by_prof_name_80a12200`] must be readable at `+0x7A0`.
 ///
 /// # Confidence
 /// medium - the comparison and the scale are explicit; the timer role and the
@@ -969,7 +969,7 @@ pub unsafe fn fn_80a12200() -> u32 {
 pub unsafe fn fn_80a12240(actor: usize) -> u32 {
     let icicle = DaEnBigIcicle::at(actor);
     let body = DBaseActor::at(actor);
-    let target = platform::in_frame(rel(0x80A1_2200u32), || fn_80a12200());
+    let target = platform::in_frame(rel(0x80A1_2200u32), || forward_to_f_manager_search_base_by_prof_name_80a12200());
     if target != 0 {
         let target_x = IcicleTarget::at(target as usize).pos_x();
         let delta = (target_x - body.pos().x()).abs();
@@ -1336,7 +1336,7 @@ pub unsafe fn s_f_state_id_da_en_big_icicle_finalize_state(param_1: u32, param_2
 /// # Confidence
 /// medium - the `addi r3,r3,0x98C` and the import addend `0x800944C0` are
 /// exact; the callee has no export, so its role is not established.
-pub unsafe fn fn_80a12110(this: usize) {
+pub unsafe fn forward_to_800944c0_80a12110(this: usize) {
     let icicle = DaEnBigIcicle::at(this);
     let _ = call1(W140_FN_800944C0, icicle.unk_98c_addr());
 }

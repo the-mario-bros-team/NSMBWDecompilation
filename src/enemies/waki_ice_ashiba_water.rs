@@ -11,9 +11,9 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{DaWakiIceAshibaWater};
 
-/// First of twelve u32 words read by fn_807481b0; each value is passed to the spawn call.
+/// First of twelve u32 words read by waki_ice_ashiba_water_advance_spawn_ring_807481b0; each value is passed to the spawn call.
 const SPAWN_RING: usize = 0x8083_1750;
-/// End of SPAWN_RING; the ring cursor wraps back to SPAWN_RING here (fn_807481b0).
+/// End of SPAWN_RING; the ring cursor wraps back to SPAWN_RING here (waki_ice_ashiba_water_advance_spawn_ring_807481b0).
 const SPAWN_RING_END: usize = 0x8083_1780;
 
 /// Runs one update tick of the child spawner and returns `1`.
@@ -39,7 +39,7 @@ const SPAWN_RING_END: usize = 0x8083_1780;
 /// medium - the call, its literal second argument and the constant result are
 /// explicit; the callee `0x807481B0` is left untranslated because its export
 /// prints the receiver through a register-save fragment.
-pub unsafe fn fn_807482c0(actor: usize) -> u32 {
+pub unsafe fn call_indirect_807482c0(actor: usize) -> u32 {
     // unknown: 0x807481B0 walks the +0x3A0 pointer and spawns type 0x1C7;
     // see the coverage doc for why it has no body.
     abi_call2!(crate::platform::rel(0x8074_81B0), actor, 1);
@@ -79,7 +79,7 @@ pub unsafe fn fn_807482c0(actor: usize) -> u32 {
 /// medium - every field, the counter semantics and the wrap are literal, and the
 /// raw stream resolves the argument order that Ghidra inverts (`r3 = this`,
 /// `r4 = frames`). Spawn id `455` is passed straight through.
-pub unsafe fn fn_807481b0(this: usize, frames: i32) {
+pub unsafe fn waki_ice_ashiba_water_advance_spawn_ring_807481b0(this: usize, frames: i32) {
     let water = DaWakiIceAshibaWater::at(this);
     let mut remaining = frames;
     loop {

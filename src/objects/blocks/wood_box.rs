@@ -34,7 +34,7 @@ use crate::game::layouts::{DaEnWoodBoxBase, DaEnWoodBoxOther};
 ///
 /// # Confidence
 /// medium - every store and both guards are literal; the `0x80072BC0` probe is
-/// inferred from its use in [`latch_wood_lift_80b297a0`].
+/// inferred from its use in [`update_wood_box_contact_80b297a0`].
 pub unsafe fn initialize_state_wait_80b29910(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(W137_DAT_80B32CE0));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
@@ -65,7 +65,7 @@ pub unsafe fn initialize_state_wait_80b29910(this: usize) {
 ///
 /// # Side effects
 /// Moves `+0x704` into `+0xE8`, clears `+0x704`, calls `0x800955F0(this)`,
-/// clears `+0xE8` again, then runs [`latch_wood_lift_80b297a0`] and [`update_wood_box_break_80b29450`].
+/// clears `+0xE8` again, then runs [`update_wood_box_contact_80b297a0`] and [`update_wood_box_break_80b29450`].
 ///
 /// # Safety
 /// `this` must be live and the two sibling steps callable.
@@ -79,7 +79,7 @@ pub unsafe fn execute_state_wait_80b299a0(this: usize) {
     DaEnWoodBox::at(this).set_stored_speed_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
     let _ = call1(W137_FN_800955F0, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
-    crate::platform::in_frame(crate::platform::rel(0x80B2_97A0u32), || latch_wood_lift_80b297a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x80B2_97A0u32), || update_wood_box_contact_80b297a0(this));
     crate::platform::in_frame(crate::platform::rel(0x80B2_9450u32), || update_wood_box_break_80b29450(this));
 }
 
@@ -139,7 +139,7 @@ pub unsafe fn alloc_wrturn_actor() -> usize {
 ///
 /// # Confidence
 /// medium - identical to [`s_f_state_id_da_en_water_paipo_execute_state`].
-pub unsafe fn fn_80b29d70(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80b29d70(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -165,7 +165,7 @@ pub unsafe fn fn_80b29d70(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_en_wrturn_destruct`].
-pub unsafe fn delete_wood_record_80b29c50(record: u32, mode: i32) -> u32 {
+pub unsafe fn destroy_state_id_80b29c50(record: u32, mode: i32) -> u32 {
     if record != 0 {
         call2(W129_FN_8015F800, record, 0);
         if mode > 0 {
@@ -316,7 +316,7 @@ pub unsafe fn bind_wood_box_model_80b292d0(this: usize) {
 /// # Confidence
 /// medium - the call target, the `+0x534` argument and the constant return are
 /// literal; the unlink semantics are read from `0x8007F950`'s own export.
-pub unsafe fn fn_80b28f60(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80b28f60(this: usize) -> u32 {
     let _ = call1(W137_FN_8007F950, (this + 0x534) as u32);
     1
 }
@@ -591,7 +591,7 @@ pub unsafe fn update_wood_box_break_80b29450(this: usize) {
 /// # Confidence
 /// medium - the two branches, every store and each effect id are literal; the
 /// `0x800D8C60`/`0x80198FC0` roles are inferred from sibling bodies.
-pub unsafe fn latch_wood_lift_80b297a0(this: usize) {
+pub unsafe fn update_wood_box_contact_80b297a0(this: usize) {
     if DaEnWoodBox::at(this).lift_armed() == 0 {
         if call1(W137_FN_80072BC0, (this + DActor::OFFSET_BC) as u32) == 0 {
             DaEnWoodBox::at(this).set_unk_710(0xC1);
@@ -673,7 +673,7 @@ pub unsafe fn latch_wood_lift_80b297a0(this: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_80b29da0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80b29da0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

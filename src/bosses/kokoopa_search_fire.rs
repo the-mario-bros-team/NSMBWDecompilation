@@ -249,7 +249,7 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806b9720`]`(this)`, then virtual slot `+0xE0` of the `+0x60`
+/// Calls [`forward_to_m_ef_create_effect_806b9720`]`(this)`, then virtual slot `+0xE0` of the `+0x60`
 /// vtable with `this` as the receiver, then `0x8016_2510(this)` (the actor
 /// allocator's release).
 ///
@@ -263,7 +263,7 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
 /// passed; the `+0xE0` slot is loaded from `+0x60` and the release target is
 /// the same one used by [`fn_806b1be0`].
 pub unsafe fn da_kokoopa_search_fire_initialize_state_hit(this: usize) {
-    fn_806b9720(this);
+    forward_to_m_ef_create_effect_806b9720(this);
     actor_method0(this, 0xE0);
     abi_call1!(0x8016_2510, this);
 }
@@ -454,7 +454,7 @@ pub unsafe fn load_ef_attack_ludwig_806b9040(actor: usize) {
 ///
 /// # Confidence
 /// high - the two conditions and both virtual slots are explicit.
-pub unsafe fn retire_unless_higher_player_806b9170(actor: usize) -> u32 {
+pub unsafe fn execute_state_checking_parent_806b9170(actor: usize) -> u32 {
     let player = abi_call1!(0x8016_2590, actor) as usize;
     let player_count = if player == 0 {
         0
@@ -891,7 +891,7 @@ pub unsafe fn pick_random_player_slot_806b9740(_actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the comma expression and both branches are explicit.
-pub unsafe fn release_shared_path_806ba180(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_and_free_object_806ba180(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -923,7 +923,7 @@ pub unsafe fn release_shared_path_806ba180(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the table constant, the three zero literals and the tail branch are
 /// literal.
-pub unsafe fn fn_806b9720(actor: usize) -> u32 {
+pub unsafe fn forward_to_m_ef_create_effect_806b9720(actor: usize) -> u32 {
     abi_call5!(0x8016_C890, crate::platform::rel(0x807F_61D4u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0)
 }
 
@@ -957,7 +957,7 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// argument order (`f1` = second vector's `[1]`, `f2` = first vector's `[0]`)
 /// are literal; the position-vector roles follow the established
 /// `0x8006CED0` usage in [`place_lift_down_on_model_806c9b70`].
-pub unsafe fn aim_at_player_806b9800(this: usize) -> u32 {
+pub unsafe fn compute_angle_to_player_806b9800(this: usize) -> u32 {
     let target = abi_call1!(0x8005_F900, DaKokoopaSearchFire::at(this as usize).player_no());
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -1017,7 +1017,7 @@ pub unsafe fn aim_at_player_806b9800(this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ba2a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806ba2a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1070,6 +1070,6 @@ pub unsafe fn fn_806ba2a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ba2d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806ba2d0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -39,7 +39,7 @@ mod from_bases {
 ///
 /// # Confidence
 /// high - the two guards, the free call and the return are literal.
-pub unsafe fn fn_807b7500(object: usize, count: i32) -> usize {
+pub unsafe fn free_element_array_when_nonempty_807b7500(object: usize, count: i32) -> usize {
     if object != 0 && count > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -699,8 +699,8 @@ pub unsafe fn sc_stage_proc_exit_mode(this: usize) {
 /// # Confidence
 /// medium - the call, the key words and the continuation are literal; the key
 /// semantics are `// inferred:` from the material helper.
-pub unsafe fn fn_807b8c50(screen: usize) {
-    // inferred: the sibling key of `fn_807b5bf0` with the last two words zero.
+pub unsafe fn call_indirect_807b8c50(screen: usize) {
+    // inferred: the sibling key of `call_indirect_807b5bf0` with the last two words zero.
     // observed 0x807B8C68: the fifth selector is 1 (.blight), not 0.
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 0);
     abi_call2!(crate::platform::rel(0x807B_8CB0), screen, 0);
@@ -730,7 +730,7 @@ pub unsafe fn fn_807b8c50(screen: usize) {
 ///
 /// # Confidence
 /// high - the negate/or/shift sequence is exactly a non-zero test.
-pub unsafe fn fn_807b83b0(this: u32) -> u32 {
+pub unsafe fn forward_to_800e1be0_807b83b0(this: u32) -> u32 {
     (platform::call1(0x800E_1BE0, this) != 0) as u32
 }
 
@@ -1042,7 +1042,7 @@ pub unsafe fn bring_up_stage_resources_807b87f0(this: usize) {
 /// # Confidence
 /// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
 /// identical forwarders.
-pub unsafe fn fn_807b8ec0(_this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_release_table_entry_807b8ec0(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
@@ -1247,7 +1247,7 @@ pub unsafe fn seed_world_map_bookmark_807b8a90(this: usize) {
 /// only different if `0x8008E6B0` returns an index >= 23; `0x802C8840` takes
 /// `r3`/`f1`/`r4..r6`, so a mixed integer/float signature is needed. The
 /// `0x802DCD6C`/`0x802DCDB8` prologue helpers are not emitted.
-pub unsafe fn load_stage_scene_resource_names_807b8cb0(_screen: usize, parent: usize) {
+pub unsafe fn bind_stage_env_resources_807b8cb0(_screen: usize, parent: usize) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let course = platform::read_u32(0x8042_A1C8) as usize;
     let stage_table = platform::read_u32(0x8042_9E98) as usize;

@@ -23,7 +23,7 @@ const VTABLE_80B44264: u32 = 0x80B4_4264;
 
 /// Deleting destructor of the first `0x80A50000`-bucket state skeleton.
 ///
-/// Same guard/teardown shape as [`fn_80a4c7e0`]: the object is cleared through
+/// Same guard/teardown shape as [`crowber_state_dtor_80a4c7e0`]: the object is cleared through
 /// `0x8015F800(object, 0)` and, when the mode is positive, its storage is
 /// released through `0x802B9280`.
 ///
@@ -56,7 +56,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_down_destruct(state: usize
 
 /// Returns the fixed state descriptor `0x80358084`.
 ///
-/// The same pointer comes back from [`fn_80a50f90`], [`fn_80a52690`] and the
+/// The same pointer comes back from [`get_state_80a50f90`], [`get_state_80a52690`] and the
 /// unrelated `0x80AC0350`, so it is a shared base-class record and does not
 /// name this class.
 ///
@@ -76,7 +76,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_down_destruct(state: usize
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a50490() -> u32 {
+pub unsafe fn get_state_80a50490() -> u32 {
     STATE_80358084
 }
 

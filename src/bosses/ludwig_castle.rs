@@ -647,7 +647,7 @@ pub unsafe fn destroy_array_element_80c0a350(this: usize, free_it: i32) -> usize
 ///
 /// # Confidence
 /// high - the offset table, stores and call order are exact.
-pub unsafe fn spawn_rig_effects_80c0a6f0(actor: usize) {
+pub unsafe fn spawn_three_rig_actors_80c0a6f0(actor: usize) {
     let spread = platform::read_f32(crate::platform::rel(0x80C5_7480)) * platform::read_f32(crate::platform::rel(0x80C5_B83C));
     let mut offsets = [
         -spread,
@@ -712,7 +712,7 @@ pub unsafe fn spawn_rig_effects_80c0a6f0(actor: usize) {
 ///
 /// # Confidence
 /// high - id, position and store are literal.
-pub unsafe fn spawn_effect_187_80c0a890(actor: usize) {
+pub unsafe fn spawn_actor_187_80c0a890(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
         DaEnBossCastleLudwig::at(actor).base_x().to_bits(),
@@ -800,7 +800,7 @@ pub unsafe fn test_collision_cell_80c0ac50(x: f64, y: f64, actor: usize) -> bool
 /// # Confidence
 /// medium - the slot offsets and constants are exact; the virtual receivers
 /// are printed without arguments.
-pub unsafe fn select_duration_80c0b2c0(actor: usize) -> i32 {
+pub unsafe fn select_value_by_query_80c0b2c0(actor: usize) -> i32 {
     let mut active = true;
     let probe = DEnBoss::at(actor).hit_points() as usize;
     if vcall0(probe, 0xC) == 0 && vcall0(probe, 0x10) == 0 {
@@ -1036,7 +1036,7 @@ pub unsafe fn compare_object_name_80c0e230(this: usize, candidate: u32) -> u32 {
 /// # Confidence
 /// medium - the list walk, the three appends and the unlink are literal; the
 /// `0x802BE800` list role and the paired-single staging are inferred.
-pub unsafe fn spawn_chain_effects_80c0a910(actor: usize) {
+pub unsafe fn spawn_chain_actors_80c0a910(actor: usize) {
     // The export stages local_68/local_64/local_60 as one three-float vector.
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut node = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
@@ -1288,7 +1288,7 @@ pub unsafe fn da_en_boss_castle_ludwig_post_execute(actor: usize, mode: u32) {
 /// # Confidence
 /// high - the body is byte-identical to `0x80C11A70` and matches
 /// [`find_pending_chain_node_80c09ed0`] instruction for instruction after relocation.
-pub unsafe fn find_pending_chain_node_80c0e150(node: usize) -> usize {
+pub unsafe fn find_chain_node_before_flagged_80c0e150(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -1301,7 +1301,7 @@ pub unsafe fn find_pending_chain_node_80c0e150(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C0_E150u32), || find_pending_chain_node_80c0e150(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C0_E150u32), || find_chain_node_before_flagged_80c0e150(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -1369,7 +1369,7 @@ pub unsafe fn destroy_object_80c0df80(this: usize, free_it: i32) -> usize {
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1391,14 +1391,14 @@ pub unsafe fn destroy_object_80c0df80(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c0e2f0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c0e2f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1420,7 +1420,7 @@ pub unsafe fn fn_80c0e2f0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c0e320(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c0e320(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1451,14 +1451,14 @@ pub unsafe fn fn_80c0e320(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c0dfe0() -> usize {
+pub unsafe fn get_static_80c7027c_80c0dfe0() -> usize {
     crate::platform::rel(0x80C7_027C)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c7023c`.
 ///
 /// `// inferred:` entry 2 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0dff0` at `0x80C0DFF0` (12 bytes)
@@ -1479,14 +1479,14 @@ pub unsafe fn fn_80c0dfe0() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c0dff0() -> usize {
+pub unsafe fn get_static_80c7023c_80c0dff0() -> usize {
     crate::platform::rel(0x80C7_023C)
 }
 
 /// Returns the opaque state word `0x80358704`.
 ///
 /// `// inferred:` entry 3 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e000` at `0x80C0E000` (12 bytes)
@@ -1514,7 +1514,7 @@ pub unsafe fn return_data_80358704_80c0e000() -> u32 {
 /// Returns the opaque state word `0x803586C4`.
 ///
 /// `// inferred:` entry 4 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e010` at `0x80C0E010` (12 bytes)
@@ -1542,7 +1542,7 @@ pub unsafe fn return_data_803586c4_80c0e010() -> u32 {
 /// Returns the fixed address of the module-image word `DAT_80c701fc`.
 ///
 /// `// inferred:` entry 5 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e020` at `0x80C0E020` (12 bytes)
@@ -1563,14 +1563,14 @@ pub unsafe fn return_data_803586c4_80c0e010() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c0e020() -> usize {
+pub unsafe fn get_static_80c701fc_80c0e020() -> usize {
     crate::platform::rel(0x80C7_01FC)
 }
 
 /// Returns the opaque state word `0x80358584`.
 ///
 /// `// inferred:` entry 6 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e030` at `0x80C0E030` (12 bytes)
@@ -1598,7 +1598,7 @@ pub unsafe fn return_data_80358584_80c0e030() -> u32 {
 /// Returns the opaque state word `0x803583C4`.
 ///
 /// `// inferred:` entry 7 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e040` at `0x80C0E040` (12 bytes)
@@ -1626,7 +1626,7 @@ pub unsafe fn return_data_803583c4_80c0e040() -> u32 {
 /// Returns the fixed address of the module-image word `DAT_80c7017c`.
 ///
 /// `// inferred:` entry 8 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e050` at `0x80C0E050` (12 bytes)
@@ -1647,14 +1647,14 @@ pub unsafe fn return_data_803583c4_80c0e040() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c0e050() -> usize {
+pub unsafe fn get_static_80c7017c_80c0e050() -> usize {
     crate::platform::rel(0x80C7_017C)
 }
 
 /// Returns the fixed address of the module-image word `DAT_80c6ffbc`.
 ///
 /// `// inferred:` entry 9 of 9 in the 12-byte constant-return run at
-/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+/// `0x80C0DFE0..0x80C0E060` (head: [`get_static_80c7027c_80c0dfe0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c0e060` at `0x80C0E060` (12 bytes)
@@ -1675,7 +1675,7 @@ pub unsafe fn fn_80c0e050() -> usize {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c0e060() -> usize {
+pub unsafe fn get_static_80c6ffbc_80c0e060() -> usize {
     crate::platform::rel(0x80C6_FFBC)
 }
 
@@ -1706,7 +1706,7 @@ pub unsafe fn fn_80c0e060() -> usize {
 /// lookup. Two of them pass the lookup result together with `this + 0x774` to
 /// `0x806EEE20`, so `+0x770` and the three floats at `+0x774..+0x77C` form a
 /// handle/vector pair. The same read-then-lookup chain appears inline in
-/// [`transfer_contact_result_80c191a0`] and [`send_handle_block_to_partner_80c43670`], which is why the shape is certain even
+/// [`send_player_position_to_linked_actor_80c191a0`] and [`send_player_position_to_linked_actor_80c43670`], which is why the shape is certain even
 /// though this copy is out of line.
 ///
 /// # Original
@@ -1733,7 +1733,7 @@ pub unsafe fn fn_80c0e060() -> usize {
 /// high - both instructions decode from the raw text, the tail target is
 /// relocation-backed and resolves to `0x80162D00`, and the inline siblings in
 /// this file prove the `(handle) -> descriptor` shape.
-pub unsafe fn fn_80c0b510(this: usize) -> u32 {
+pub unsafe fn forward_to_f_manager_search_base_by_id_80c0b510(this: usize) -> u32 {
     // observed: lwz r3,0x770(r3) ; b 0x80162D00 - the loaded handle is r3.
     platform::call1(0x8016_2D00, DEnTorideKokoopa::at(this).base_id())
 }

@@ -135,7 +135,7 @@ pub unsafe fn noop_801d5500() {}
 /// # Confidence
 /// high - every constant, call target and branch is literal; the names of the
 /// check, the IDs and the retry status are inferred from the shape.
-pub unsafe fn fn_801d0cf0() {
+pub unsafe fn check_disc_bca_801d0cf0() {
     write_u32(0x8042_A9DC, 0);
     let mut finish_with_0800 = false;
     'retry: loop {
@@ -250,7 +250,7 @@ pub unsafe fn fn_801d0cf0() {
 /// # Confidence
 /// high - every pointer, offset and length is literal; the "banner text" role
 /// is inferred from the alternating `0x8D`/`0x48` pairs and the display reset.
-pub unsafe fn fn_801d0f20() {
+pub unsafe fn patch_fatal_messages_and_show_801d0f20() {
     let handle = read_u32(0x802F_6AE0);
     let handle_view = Obj801d0f20::at(handle as usize);
     handle_view.set_unk_3(0x8D);
@@ -387,7 +387,7 @@ pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) 
 /// # Confidence
 /// high - every phase byte and call is literal; the stack block is placed at
 /// the original's `r1+8` slot so the callees see the same frame.
-pub unsafe fn fn_801d9d20(this: u32, arg: u32) -> u32 {
+pub unsafe fn close_nand_safe_file_801d9d20(this: u32, arg: u32) -> u32 {
     let obj801d9d20 = Obj801d9d20::at(this as usize);
     let scratch = GuestLocal::at_frame(8, [0u32; 16]);
     if platform::guest_fn!(0x801D_A550, fn() -> u32)() == 0 {
@@ -534,7 +534,7 @@ pub unsafe fn normalize_clamped_vector2_801ec770(out: u32, a: u32, b: u32, c: u3
 /// # Confidence
 /// high - all bytes, constants and the `/100` magic `0x10624DD3` are literal;
 /// the "banner animation" role is inferred from the callback and the strings.
-pub unsafe fn fn_801f3980() -> u32 {
+pub unsafe fn start_wud_periodic_alarm_801f3980() -> u32 {
     platform::call1(0x801F_6A70, 0x8034_67B8);
     let mut result = 0u32;
     let token = platform::guest_fn!(0x801B_1140, fn() -> u32)();
@@ -794,7 +794,7 @@ pub unsafe fn noop_801f6a38() {}
 /// medium - every tag test, call, stack offset and store is literal; the event
 /// record's field meanings and the final handler's role are inferred from the
 /// dispatch.
-pub unsafe fn fn_801feec0(this: u32, record: u32) {
+pub unsafe fn handle_bta_hh_device_event_801feec0(this: u32, record: u32) {
     let record_view = Obj801feec0::at(record as usize);
     let obj801feec0_this = Obj801feec0This::at(this as usize);
     let event = GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
@@ -1139,7 +1139,7 @@ pub unsafe fn extract_bitfield_801c46bc(this: usize, _unused: usize, first: usiz
 ///
 /// # Confidence
 /// high - two instructions.
-pub unsafe fn fn_801fadb0(this: usize) -> u32 {
+pub unsafe fn forward_to_btm_setlocaldevicename_801fadb0(this: usize) -> u32 {
     platform::call1(0x8020_34FC, (this + 8) as u32)
 }
 
@@ -1156,7 +1156,7 @@ pub unsafe fn fn_801fadb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the constant pointer load and the two argument words are literal.
-pub unsafe fn fn_801fb834() -> u32 {
+pub unsafe fn call_indirect_801fb834() -> u32 {
     let dispatch = read_u32(0x803D_1798) as usize;
     platform::call2(dispatch, 3, 0)
 }
@@ -1166,14 +1166,14 @@ pub unsafe fn fn_801fb834() -> u32 {
 ///
 /// # Original (untabled)
 /// - Extent: `0x801FBB28..0x801FBB40` (24 bytes), ends at `bcctr 20,0`.
-/// - observed: same shape as [`fn_801fb834`] with `li r3,4`.
+/// - observed: same shape as [`call_indirect_801fb834`] with `li r3,4`.
 ///
 /// # Returns
 /// The dispatched function's `r3`.
 ///
 /// # Confidence
 /// high - only the selector differs.
-pub unsafe fn fn_801fbb28() -> u32 {
+pub unsafe fn call_indirect_801fbb28() -> u32 {
     let dispatch = read_u32(0x803D_1798) as usize;
     platform::call2(dispatch, 4, 0)
 }
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_801fbb28() -> u32 {
 ///
 /// # Confidence
 /// high - one branch word.
-pub unsafe fn fn_801fc038(this: usize) -> u32 {
+pub unsafe fn forward_to_btm_cancelremotedevicename_801fc038(this: usize) -> u32 {
     platform::call1(0x8020_4AF4, this as u32)
 }
 
@@ -1252,7 +1252,7 @@ pub unsafe fn stage_block_fields_801fc444(this: usize) {
 ///
 /// # Confidence
 /// high - three instructions.
-pub unsafe fn fn_801fde4c(this: usize) -> u32 {
+pub unsafe fn forward_to_bta_dm_pm_set_mode_801fde4c(this: usize) -> u32 {
     platform::call2(0x801F_D83C, (this + 8) as u32, 1)
 }
 
@@ -1288,7 +1288,7 @@ pub unsafe fn dispatch_event_code_10_801feea4(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe44(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_120_801ffe44(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x120)
 }
 
@@ -1305,7 +1305,7 @@ pub unsafe fn fn_801ffe44(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe4c(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_138_801ffe4c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x138)
 }
 
@@ -1322,7 +1322,7 @@ pub unsafe fn fn_801ffe4c(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe54(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_14c_801ffe54(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x14C)
 }
 
@@ -1339,7 +1339,7 @@ pub unsafe fn fn_801ffe54(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe5c(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_164_801ffe5c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x164)
 }
 
@@ -1356,7 +1356,7 @@ pub unsafe fn fn_801ffe5c(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe64(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_178_801ffe64(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x178)
 }
 
@@ -1373,7 +1373,7 @@ pub unsafe fn fn_801ffe64(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe6c(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_190_801ffe6c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x190)
 }
 
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_801ffe6c(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe74(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_1a8_801ffe74(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1A8)
 }
 
@@ -1407,7 +1407,7 @@ pub unsafe fn fn_801ffe74(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe7c(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_1bc_801ffe7c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1BC)
 }
 
@@ -1424,7 +1424,7 @@ pub unsafe fn fn_801ffe7c(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe84(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_1d4_801ffe84(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1D4)
 }
 
@@ -1441,7 +1441,7 @@ pub unsafe fn fn_801ffe84(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe8c(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_1f0_801ffe8c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x1F0)
 }
 
@@ -1458,7 +1458,7 @@ pub unsafe fn fn_801ffe8c(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe94(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_204_801ffe94(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x204)
 }
 
@@ -1475,7 +1475,7 @@ pub unsafe fn fn_801ffe94(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffe9c(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_21c_801ffe9c(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x21C)
 }
 
@@ -1492,7 +1492,7 @@ pub unsafe fn fn_801ffe9c(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffea4(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_238_801ffea4(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x238)
 }
 
@@ -1509,7 +1509,7 @@ pub unsafe fn fn_801ffea4(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffeac(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_250_801ffeac(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x250)
 }
 
@@ -1526,7 +1526,7 @@ pub unsafe fn fn_801ffeac(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_801ffeb4(_this: u32, base: u32) -> u32 {
+pub unsafe fn get_addr_268_801ffeb4(_this: u32, base: u32) -> u32 {
     base.wrapping_add(0x268)
 }
 
@@ -1549,7 +1549,7 @@ pub unsafe fn fn_801ffeb4(_this: u32, base: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three instructions and the four table pointers are literal.
-pub unsafe fn fn_801c3fc8(_this: usize, out: usize) {
+pub unsafe fn clear_word_801c3fc8(_this: usize, out: usize) {
     crate::platform::write_u32(out, 0);
 }
 
@@ -1606,6 +1606,6 @@ pub unsafe fn set_state_five_801ca624(_param_1: usize, _param_2: usize, param_3:
 ///
 /// # Confidence
 /// high - single literal addend.
-pub unsafe fn fn_801ffe3c(_this: usize, param_2: usize) -> usize {
+pub unsafe fn get_addr_108_801ffe3c(_this: usize, param_2: usize) -> usize {
     param_2.wrapping_add(0x108)
 }

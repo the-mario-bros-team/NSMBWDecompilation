@@ -18,13 +18,13 @@ use crate::game::layouts::Rec80762890Slots;
 use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DaWmDokanRoute, FBase};
 use super::engine::*;
 
-/// Data table at `0x807C_EE40`, indexed by `select_stage_sound_entry_80762fe0`.
+/// Data table at `0x807C_EE40`, indexed by `arm_route_timer_if_course_cleared_80762fe0`.
 const TBL_807CEE40: usize = 0x807C_EE40;
 
-/// Data table at `0x8081_5470`, indexed by `select_stage_sound_entry_80762fe0`.
+/// Data table at `0x8081_5470`, indexed by `arm_route_timer_if_course_cleared_80762fe0`.
 const TBL_80815470: usize = 0x8081_5470;
 
-/// Data table at `0x8081_5494`, indexed by `select_stage_sound_entry_80762fe0`.
+/// Data table at `0x8081_5494`, indexed by `arm_route_timer_if_course_cleared_80762fe0`.
 const TBL_80815494: usize = 0x8081_5494;
 
 /// `"cobDokanRoute"`
@@ -376,7 +376,7 @@ pub unsafe fn set_unk_254_80762c40(this: usize) {
 /// high - the table base, the `0x18` stride, the four `lha` offsets and both
 /// constants (`1.0f` at `0x807CEE64`, the `2^52 + 2^31` double at `0x807CEE68`)
 /// were read from the image.
-pub unsafe fn fn_80763290(this: usize) -> f32 {
+pub unsafe fn forward_to_course_ramp_mean_80763290(this: usize) -> f32 {
     let fbase = FBase::at(this);
     course_ramp_mean(fbase.params(), crate::platform::rel(0x8081_5494), 0x18, 0x14)
 }
@@ -402,7 +402,7 @@ pub unsafe fn fn_80763290(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - `lwzu r12,0x1AC(r3)`, the `+0x1C` slot load and `bctr` are literal.
-pub unsafe fn fn_80762b20(this: usize) -> u32 {
+pub unsafe fn call_member_1ac_slot_1c_80762b20(this: usize) -> u32 {
     vmethod0(this + 0x1AC, 0x1C)
 }
 
@@ -675,7 +675,7 @@ pub unsafe fn advance_appear_wait_fade_807630c0(this: usize) {
 /// high - the call order, the three identical `stfs` of the `1.0` constant and
 /// the final call are literal; `0x80762EA0` has no Rust body yet, so it is
 /// called by address.
-pub unsafe fn reset_ride_animation_state_80762bf0(this: usize) {
+pub unsafe fn init_dokan_route_state_80762bf0(this: usize) {
     let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8076_2CE0u32), || place_spawned_actor_from_record_80762ce0(this));
     crate::platform::in_frame(crate::platform::rel(0x8076_2EA0u32), || apply_variant_vine_value_80762ea0(this));
@@ -717,7 +717,7 @@ pub unsafe fn reset_ride_animation_state_80762bf0(this: usize) {
 /// # Confidence
 /// high - the `rlwinm` byte extraction, both query branches, the `0x18` stride
 /// and the sign-extending `lha` are all literal.
-pub unsafe fn select_stage_sound_entry_80762fe0(this: usize) {
+pub unsafe fn arm_route_timer_if_course_cleared_80762fe0(this: usize) {
     let dokan_route = DaWmDokanRoute::at(this);
     let fbase = FBase::at(this);
     let state = fbase.params();
@@ -746,7 +746,7 @@ pub unsafe fn select_stage_sound_entry_80762fe0(this: usize) {
 ///
 /// The low byte of `+0x04` selects a record in the class-name table
 /// `0x80815470`; the matching byte in `0x807CEE40` picks one of the two
-/// course-query pairs. On a hit the World-6 vine mean [`fn_80763290`] replaces
+/// course-query pairs. On a hit the World-6 vine mean [`forward_to_course_ramp_mean_80763290`] replaces
 /// the default `0.0`, and the result is pushed into the `+0x1EC` pane.
 ///
 /// # Original
@@ -794,13 +794,13 @@ pub unsafe fn apply_variant_vine_value_80762ea0(this: usize) {
         if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
             && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0
         {
-            value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
+            value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || forward_to_course_ramp_mean_80763290(this));
         }
     } else if kind == 0
         && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
         && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, info.unk_44()) == 0
     {
-        value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
+        value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || forward_to_course_ramp_mean_80763290(this));
     }
     call_f32_u32(FANM_SET_FRAME, value, (this + 0x1EC) as u32);
     call_f32_u32(

@@ -160,7 +160,7 @@ pub unsafe fn da_en_net_noko_lr_execute_state_move(this: usize) {
         // observed: `bl 0x80168080` with r3 = this+0x588 leaves the live clip
         // frame in `f1`, and `bl 0x80ACDB00` consumes it unchanged. Wave 155
         // corrected this call site from `call1` (which dropped `f1`) to the
-        // f32 ABI that `fn_80acdb00` now declares.
+        // f32 ABI that `climbing_koopa_lr_bind_walk_clip_and_frame_80acdb00` now declares.
         let frame = call1_ret_f32(BANM_GET_FRAME, (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32);
         let _ = w155_call_fu(crate::platform::rel(W141_FN_80ACDB00), frame, this as u32);
     } else {
@@ -384,7 +384,7 @@ pub unsafe fn da_en_net_noko_lr_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - identical to the literal body of [`s_f_state_virtual_id_da_en_mist_man_destruct`].
-pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
+pub unsafe fn climbing_koopa_lr_release_node_80ace3c0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -481,7 +481,7 @@ pub unsafe fn s_f_state_id_da_en_net_noko_lr_finalize_state(param_1: u32, param_
 /// # Confidence
 /// high - all 37 instructions decode; the only judgement call is the `f32`
 /// width, which the `lfs`/`stfd`/`fmr` sequence settles.
-pub unsafe fn fn_80acdb00(this: usize, frame: f32) {
+pub unsafe fn climbing_koopa_lr_bind_walk_clip_and_frame_80acdb00(this: usize, frame: f32) {
     let act = DActor::at(this);
     let net_noko_l_r = DaEnNetNokoLR::at(this);
     // observed: `addi r3,r3,0x544` / `bl 0x8023A0B0` / `stw r3,8(r1)`.

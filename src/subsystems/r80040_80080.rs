@@ -145,7 +145,7 @@ pub unsafe fn destroy_with_member_80041400(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the null gate, both calls and the `free_it > 0` test are literal.
-pub unsafe fn fn_80041860(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80041860(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this, 0);
         if free_it > 0 {
@@ -189,7 +189,7 @@ pub unsafe fn fn_80041860(this: u32, free_it: i32) -> u32 {
 /// medium - the depth of five, the `+0x30` link, the `+0x0C` virtual slot and
 /// the two tail helpers are literal; the meaning of the per-node test is
 /// inferred from the chain shape (`0x80041A00` repeats the same probe).
-pub unsafe fn find_matching_ancestor_80041920(this: u32) -> u32 {
+pub unsafe fn get_base_state_number_80041920(this: u32) -> u32 {
     let mut node = this as usize;
     let mut probe = 0;
     while probe < 5 {
@@ -234,7 +234,7 @@ pub unsafe fn find_matching_ancestor_80041920(this: u32) -> u32 {
 /// high - the argument shuffle, `+0x0C` offset and dispatcher address are
 /// literal; the dispatcher's register contract is documented on
 /// [`crate::game::bases::interface_call_thunk`].
-pub unsafe fn fn_80041b70(a: u32, b: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80041b70(a: u32, b: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x0C)
 }
 
@@ -263,7 +263,7 @@ pub unsafe fn fn_80041b70(a: u32, b: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the null gate, both calls and the `free_it > 0` test are literal.
-pub unsafe fn fn_80042ec0(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80042ec0(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8006_71B0, this, 0);
         if free_it > 0 {
@@ -280,7 +280,7 @@ pub unsafe fn fn_80042ec0(this: u32, free_it: i32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80043740`.
 /// - Address: `0x80043740`, extent `0x30` bytes (end `0x80043770`), ending at the `bclr 20,0`.
 /// - Table: slot `8` of `0x8030735C` (word at `0x8030737C`), role unknown.
-/// - Observed: the same twelve-instruction body as [`fn_80041b70`]: `r5 = r3`,
+/// - Observed: the same twelve-instruction body as [`call_interface_slot_c_80041b70`]: `r5 = r3`,
 ///   `r3 = r4`, `r12 = r5 + 0x0C`, `bl 0x802DCBFC`, return the callee's `r3`.
 ///
 /// # Arguments
@@ -294,11 +294,11 @@ pub unsafe fn fn_80042ec0(this: u32, free_it: i32) -> u32 {
 /// Whatever the selected interface method does.
 ///
 /// # Safety
-/// Same contract as [`fn_80041b70`].
+/// Same contract as [`call_interface_slot_c_80041b70`].
 ///
 /// # Confidence
-/// high - byte-for-byte the same thunk as [`fn_80041b70`].
-pub unsafe fn fn_80043740(a: u32, b: u32) -> u32 {
+/// high - byte-for-byte the same thunk as [`call_interface_slot_c_80041b70`].
+pub unsafe fn call_interface_slot_c_80043740(a: u32, b: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x0C)
 }
 
@@ -327,7 +327,7 @@ pub unsafe fn fn_80043740(a: u32, b: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the null gate, both calls and the `free_it > 0` test are literal.
-pub unsafe fn fn_80044400(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80044400(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x800D_AE00, this, 0);
         if free_it > 0 {
@@ -440,7 +440,7 @@ pub unsafe fn refresh_on_change_80044850(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the single call, the `+0x4E4` bias and the `1` return are literal.
-pub unsafe fn fn_80045cd0(this: u32) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_release_80045cd0(this: u32) -> u32 {
     platform::call1(0x8007_F950, this + 0x4E4);
     1
 }
@@ -473,7 +473,7 @@ pub unsafe fn fn_80045cd0(this: u32) -> u32 {
 /// # Confidence
 /// high - the offsets, the `-1` argument, the redundant null re-test and the
 /// `free_it > 0` guard are literal.
-pub unsafe fn fn_80046000(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80046000(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let t = this as usize;
         platform::call2(0x8007_F810, (t + 0x3E0) as u32, 0xFFFF_FFFF);
@@ -518,7 +518,7 @@ pub unsafe fn fn_80046000(this: u32, free_it: i32) -> u32 {
 /// # Confidence
 /// high - the array helper, element dtor, count/stride pair, destructor and
 /// free guard are literal; the three repeated `beq`s are noted as dead.
-pub unsafe fn fn_800465f0(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_800465f0(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let t = this as usize;
         platform::call4(0x802D_CA98, (t + 0x74) as u32, 0x8004_6490, 8, 6);
@@ -575,7 +575,7 @@ pub unsafe fn store_object_if_refused_80059120(this: u32, other: u32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x8005B090`.
 /// - Address: `0x8005B090`, extent `0x58` bytes (end `0x8005B0E8`), ending at the `bclr 20,0`.
 /// - Table: slot `0` of `0x803095DC` (word at `0x803095DC`), role unknown.
-/// - Observed: instruction-for-instruction [`fn_80041860`]: null gate on `r3`,
+/// - Observed: instruction-for-instruction [`release_object_80041860`]: null gate on `r3`,
 ///   `bl 0x8015F800(r30,0)`, `free_it > 0` guard and `bl 0x802B9280(r30)`.
 ///
 /// # Arguments
@@ -592,8 +592,8 @@ pub unsafe fn store_object_if_refused_80059120(this: u32, other: u32) -> u32 {
 /// A non-null `this` must be a live object accepted by `0x8015F800`.
 ///
 /// # Confidence
-/// high - the body matches [`fn_80041860`] word for word.
-pub unsafe fn fn_8005b090(this: u32, free_it: i32) -> u32 {
+/// high - the body matches [`release_object_80041860`] word for word.
+pub unsafe fn release_object_8005b090(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this, 0);
         if free_it > 0 {
@@ -609,7 +609,7 @@ pub unsafe fn fn_8005b090(this: u32, free_it: i32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80061B00`.
 /// - Address: `0x80061B00`, extent `0x58` bytes (end `0x80061B58`), ending at the `bclr 20,0`.
 /// - Table: slot `16` of `0x80309760` (word at `0x803097A0`), role unknown.
-/// - Observed: instruction-for-instruction [`fn_80042ec0`]: null gate on `r3`,
+/// - Observed: instruction-for-instruction [`release_object_80042ec0`]: null gate on `r3`,
 ///   `bl 0x800671B0(r30,0)`, `free_it > 0` guard and `bl 0x80162920(r30)`.
 ///
 /// # Arguments
@@ -626,8 +626,8 @@ pub unsafe fn fn_8005b090(this: u32, free_it: i32) -> u32 {
 /// A non-null `this` must be a live object accepted by `0x800671B0`.
 ///
 /// # Confidence
-/// high - the body matches [`fn_80042ec0`] word for word.
-pub unsafe fn fn_80061b00(this: u32, free_it: i32) -> u32 {
+/// high - the body matches [`release_object_80042ec0`] word for word.
+pub unsafe fn release_object_80061b00(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8006_71B0, this, 0);
         if free_it > 0 {
@@ -675,7 +675,7 @@ pub unsafe fn fn_80061b00(this: u32, free_it: i32) -> u32 {
 /// # Confidence
 /// medium - the guard polarity, bounds, stride and call are literal; the
 /// record role is inferred from the stride and the callee.
-pub unsafe fn fn_80062920(this: u32) {
+pub unsafe fn run_track_records_80062920(this: u32) {
     let t = this as usize;
     let t_view = Obj80062920::at(t);
     if t_view.unk_3d8() != 0 {
@@ -716,7 +716,7 @@ pub unsafe fn fn_80062920(this: u32) {
 /// # Confidence
 /// medium - the child bias, slot and tail branch are literal; only the
 /// forwarded `r4` argument shape is inferred.
-pub unsafe fn fn_80062c20(this: u32, arg: u32) -> u32 {
+pub unsafe fn forward_member30_vslot0c_80062c20(this: u32, arg: u32) -> u32 {
     let obj80041920 = Obj80041920::at(this as usize);
     let child = obj80041920.child() as usize;
     let vtable = read_u32(child) as usize;
@@ -751,7 +751,7 @@ pub unsafe fn fn_80062c20(this: u32, arg: u32) -> u32 {
 /// # Confidence
 /// high - every register move, the `+0x0C` offset and the dispatcher address
 /// are literal, matching the documented `interface_call3` thunk shape.
-pub unsafe fn fn_80062e70(first: u32, second: u32) {
+pub unsafe fn call_member_pointer_at_0c_80062e70(first: u32, second: u32) {
     let _ = crate::game::bases::interface_call3::<u32>(
         first as usize,
         second,
@@ -789,7 +789,7 @@ pub unsafe fn fn_80062e70(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the comparison, count, stride and all call sites are literal.
-pub unsafe fn release_part_array_80063630(this: u32) -> u32 {
+pub unsafe fn call_part_model_slot10_80063630(this: u32) -> u32 {
     let t = this as usize;
     let t_view = Obj80044760::at(t);
     let unlinked = platform::call1(0x8007_F950, (t + 0x558) as u32);
@@ -883,7 +883,7 @@ pub unsafe fn destroy_with_members_80063770(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the branch polarity and the `(-v | v) >> 31` idiom are literal.
-pub unsafe fn fn_80063b60(this: u32) -> u32 {
+pub unsafe fn pre_draw_if_member3d0_set_80063b60(this: u32) -> u32 {
     let t = this as usize;
     let t_view = Obj80063B60::at(t);
     if platform::call1(0x8006_4540, this) == 0 {
@@ -899,7 +899,7 @@ pub unsafe fn fn_80063b60(this: u32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80063EF0`.
 /// - Address: `0x80063EF0`, extent `0x30` bytes (end `0x80063F20`), ending at the `bclr 20,0`.
 /// - Table: slot `8` of `0x80309F20` (word at `0x80309F40`), role unknown.
-/// - Observed: the same twelve-instruction body as [`fn_80062e70`]:
+/// - Observed: the same twelve-instruction body as [`call_member_pointer_at_0c_80062e70`]:
 ///   `r5 = r3`, `r3 = r4`, `r12 = r5 + 0x0C`, `bl 0x802DCBFC`, nop, epilogue.
 ///
 /// # Arguments
@@ -913,11 +913,11 @@ pub unsafe fn fn_80063b60(this: u32) -> u32 {
 /// Whatever the selected interface method does.
 ///
 /// # Safety
-/// Same contract as [`fn_80062e70`].
+/// Same contract as [`call_member_pointer_at_0c_80062e70`].
 ///
 /// # Confidence
-/// high - byte-for-byte the same thunk as [`fn_80062e70`].
-pub unsafe fn fn_80063ef0(first: u32, second: u32) {
+/// high - byte-for-byte the same thunk as [`call_member_pointer_at_0c_80062e70`].
+pub unsafe fn call_member_pointer_at_0c_80063ef0(first: u32, second: u32) {
     let _ = crate::game::bases::interface_call3::<u32>(
         first as usize,
         second,
@@ -951,7 +951,7 @@ pub unsafe fn fn_80063ef0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - both guards and the free call are literal.
-pub unsafe fn fn_80067060(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80067060(this: u32, free_it: i32) -> u32 {
     if this != 0 && free_it > 0 {
         platform::call1(0x802B_9280, this);
     }
@@ -986,7 +986,7 @@ pub unsafe fn fn_80067060(this: u32, free_it: i32) -> u32 {
 /// # Confidence
 /// high - the offsets, the two `0x8015F9F0` calls and the free guard are
 /// literal; the repeated null tests are dead on the non-null path.
-pub unsafe fn fn_80067320(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_members_80067320(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let t = this as usize;
         if this != 0 {
@@ -1029,7 +1029,7 @@ pub unsafe fn fn_80067320(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the free guard are literal.
-pub unsafe fn fn_80067ae0(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80067ae0(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this, 0);
         if free_it > 0 {
@@ -1108,7 +1108,7 @@ pub unsafe fn release_array_object_80069ae0(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the release call, the explicit zero and the free guard are literal.
-pub unsafe fn fn_80069d70(this: u32, free_it: i32) -> u32 {
+pub unsafe fn release_object_80069d70(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8019_8BB0, this, 0);
         if free_it > 0 {
@@ -2432,7 +2432,7 @@ pub unsafe fn push_byte_list_head_80043f10(this: usize, value: u32) {
 /// # Confidence
 /// high - every load, stack store, call argument and post-call store is
 /// literal; the pair order comes from the registers, not a name table.
-pub unsafe fn init_bg_ctr_pair_80045f40(this: u32, pair_a: u32, pair_b: u32) {
+pub unsafe fn init_bg_ctr_80045f40(this: u32, pair_a: u32, pair_b: u32) {
     let obj80045f40_this = Obj80045f40This::at(this as usize);
     let first = GuestLocal::at_frame(
         0x18,
@@ -2506,7 +2506,7 @@ pub unsafe fn init_bg_ctr_pair_80045f40(this: u32, pair_a: u32, pair_b: u32) {
 /// virtual call is passed only `r3`/`r4` because the original leaves `r5` as
 /// the first call left it, and the `arg4`/`arg5`/`arg6` roles are inferred
 /// from their uses.
-pub unsafe fn fn_80052ef0(this: u32, arg4: u32, arg5: u32, arg6: u32) {
+pub unsafe fn change_player_demo_state_with_mode_80052ef0(this: u32, arg4: u32, arg5: u32, arg6: u32) {
     let da_pl_base = DaPlBase::at(this as usize);
     let sub = this.wrapping_add(0x1418);
     let vtable = read_u32(sub as usize);
@@ -2718,7 +2718,7 @@ pub unsafe fn noop_80060850() {}
 /// # Confidence
 /// high - the five probes, the `0x80040720` call and the `0x8015F930` tail are
 /// literal; the slot meanings are inferred.
-pub unsafe fn fn_80040640(this: usize) -> u32 {
+pub unsafe fn walk_child_chain_80040640(this: usize) -> u32 {
     let mut parent = this;
     for step in 0..5 {
         let child = Obj80041920::at(parent).child() as usize;
@@ -2809,7 +2809,7 @@ pub unsafe fn update_local_matrix_800447c0(this: usize) -> u32 {
 /// - Table: slot `7` of `0x803078B0` (word at `0x803078CC`), role unknown.
 /// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
 ///   after the fifth zero `bl 0x80044FF0`, `mr r31,r3`, then the common
-///   `0x8015F930` tail; identical to [`fn_80040640`] apart from the recursion
+///   `0x8015F930` tail; identical to [`walk_child_chain_80040640`] apart from the recursion
 ///   target.
 ///
 /// # Arguments
@@ -2819,11 +2819,11 @@ pub unsafe fn update_local_matrix_800447c0(this: usize) -> u32 {
 /// The word at `+0x08` of the node `0x8015F930` receives.
 ///
 /// # Safety
-/// Same chain contract as [`fn_80040640`].
+/// Same chain contract as [`walk_child_chain_80040640`].
 ///
 /// # Confidence
-/// high - same shape as [`fn_80040640`] with only the helper address changed.
-pub unsafe fn fn_80044f10(this: usize) -> u32 {
+/// high - same shape as [`walk_child_chain_80040640`] with only the helper address changed.
+pub unsafe fn walk_child_chain_80044f10(this: usize) -> u32 {
     let mut parent = this;
     for step in 0..5 {
         let child = Obj80041920::at(parent).child() as usize;
@@ -2853,7 +2853,7 @@ pub unsafe fn fn_80044f10(this: usize) -> u32 {
 ///   `0x80307904`), role unknown.
 /// - Observed: `mr r5,r3`; `mr r3,r4`; `addi r12,r5,12`;
 ///   `bl 0x802DCBFC`; nop; epilogue; identical to
-///   [`crate::subsystems::r80014_80040::fn_80027260`].
+///   [`crate::subsystems::r80014_80040::call_interface_slot_c_80027260`].
 ///
 /// # Arguments
 /// * `interface` - object whose `+0x0C` descriptor selects the member (`r3`).
@@ -2869,7 +2869,7 @@ pub unsafe fn fn_80044f10(this: usize) -> u32 {
 /// # Confidence
 /// high - the argument shuffle, descriptor offset and dispatcher address are
 /// literal.
-pub unsafe fn fn_80045160(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80045160(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x0C)
 }
 
@@ -2905,7 +2905,7 @@ pub unsafe fn fn_80045160(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the null gate, four block calls, the base teardown and the signed
 /// release test are literal; the member roles are inferred from the shape.
-pub unsafe fn fn_80045650(this: usize, free_it: i32) -> u32 {
+pub unsafe fn destroy_object_80045650(this: usize, free_it: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8007_F810, (this + 0x4E4) as u32, 0xFFFF_FFFF);
         platform::call4(
@@ -3092,7 +3092,7 @@ pub unsafe fn update_twin_local_matrices_80045b50(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_80059230(interface: u32, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80059230(interface: u32, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x24)
 }
 
@@ -3176,7 +3176,7 @@ pub unsafe fn call_lane_p61_chain_tail_80061e10(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_80062060(interface: u32, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_80062060(interface: u32, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface as usize, object, 0x0C)
 }
 
@@ -3277,7 +3277,7 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
 /// # Confidence
 /// medium - every field, mask, branch and call is literal; the `+0x3D0` block
 /// and `0x80355DD0` handler are only known by shape.
-pub unsafe fn fn_800639e0(this: usize) -> u32 {
+pub unsafe fn init_spin_child_from_param_800639e0(this: usize) -> u32 {
     let obj80063_b60 = Obj80063B60::at(this);
     let word = obj80063_b60.unk_4();
     let flag = ((word >> 7) & 1) as f32;
@@ -3372,7 +3372,7 @@ pub unsafe fn match_name_suffix_80063e60(this: usize, name: u32) -> u32 {
 /// # Confidence
 /// high - the null gate, both member calls and the `free_it > 0` test are
 /// literal; the duplicate address tests are compiler-generated and written once.
-pub unsafe fn fn_800673b0(this: u32, free_it: i32) -> u32 {
+pub unsafe fn destroy_object_800673b0(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let base = this as usize;
         if base + 0x40 != 0 && base + 0x58 != 0 {
@@ -3411,7 +3411,7 @@ pub unsafe fn fn_800673b0(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the null gate, member call and `free_it > 0` test are literal.
-pub unsafe fn fn_80067440(this: u32, free_it: i32) -> u32 {
+pub unsafe fn destroy_object_80067440(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let base = this as usize;
         if base + 0x18 != 0 {
@@ -3449,7 +3449,7 @@ pub unsafe fn fn_80067440(this: u32, free_it: i32) -> u32 {
 /// # Confidence
 /// high - the whole body is literal and only omits the second member of
 /// `0x80067440`.
-pub unsafe fn fn_800674b0(this: u32, free_it: i32) -> u32 {
+pub unsafe fn destroy_object_800674b0(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let base = this as usize;
         if base + 0x18 != 0 {
@@ -3868,7 +3868,7 @@ pub unsafe fn noop_80060718() {}
 /// medium - every offset, call target and branch is literal; the actor/effect
 /// roles come from the sibling spawner sites, and the callee choice is the
 /// sign of the `extsb` byte.
-pub unsafe fn fn_800656c0(this: u32, kind: u32, gate: u32) {
+pub unsafe fn burst_object_and_award_score_800656c0(this: u32, kind: u32, gate: u32) {
     let base = this as usize;
     let base_view = Obj800656C0::at(base);
     let mut position = GuestLocal::new([
@@ -4218,7 +4218,7 @@ pub unsafe fn sync_bg_obj_actors_8007e520(this: u32) {
 /// medium - the two loads, the slot and the child object are literal; the
 /// callee signature is taken as `(this)` because the same slot is called that
 /// way by `0x8009A9C0`.
-pub unsafe fn fn_80067ba0(this: u32) {
+pub unsafe fn call_child_method_0c_80067ba0(this: u32) {
     let obj80041920 = Obj80041920::at(this as usize);
     let object = obj80041920.child();
     let vtable = platform::read_u32(object as usize);
@@ -4252,8 +4252,8 @@ pub unsafe fn fn_80067ba0(this: u32) {
 /// # Confidence
 /// medium - every branch, offset and call target is literal; `0x8016A630` is
 /// the child destructor with "do not delete", matching the shape of
-/// `fn_8008c0b0`.
-pub unsafe fn fn_80077e30(this: u32, deleting: i32) -> u32 {
+/// `destroy_object_8008c0b0`.
+pub unsafe fn destroy_object_80077e30(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A630, this.wrapping_add(8), 0xFFFF_FFFF);
         platform::call2(0x8016_A030, this, 0);
@@ -4288,7 +4288,7 @@ pub unsafe fn fn_80077e30(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// medium - the branches, offsets and call targets are literal; the callee
 /// roles are inferred from their argument shapes.
-pub unsafe fn fn_800825e0(this: u32) {
+pub unsafe fn draw_bg_tex_buffer_on_option6_800825e0(this: u32) {
     let obj800825_e0 = Obj800825E0::at(this as usize);
     let mut out = GuestLocal::at_frame(8, [0u32; 1]);
     let result = platform::call3(0x8016_A110, this, 6, out.as_mut_ptr() as u32);
@@ -4326,7 +4326,7 @@ pub unsafe fn fn_800825e0(this: u32) {
 ///
 /// # Confidence
 /// medium - the two tests, the state compare and the call are literal.
-pub unsafe fn fn_80082660(this: u32) {
+pub unsafe fn draw_bg_tex_buffer_on_option7_80082660(this: u32) {
     let obj800825_e0 = Obj800825E0::at(this as usize);
     let mut out = GuestLocal::at_frame(8, [0u32; 1]);
     let result = platform::call3(0x8016_A110, this, 7, out.as_mut_ptr() as u32);
@@ -4346,7 +4346,7 @@ pub unsafe fn fn_80082660(this: u32) {
 /// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
 /// hands the surviving node to `0x8015F930`.
 ///
-/// Same body as `r80014_80040::find_matching_ancestor_8002ec70` with the sixth-level recursion at
+/// Same body as `r80014_80040::get_base_state_number_8002ec70` with the sixth-level recursion at
 /// `0x800435D0`; each class's table run installs its own copy.
 ///
 /// # Original (untabled)
@@ -4374,7 +4374,7 @@ pub unsafe fn fn_80082660(this: u32) {
 /// # Confidence
 /// high - the five unrolled probes, the sixth-level `0x800435D0` call and the
 /// `0x8015F930` tail are literal; the node roles are not named.
-pub unsafe fn walk_child_until_result_800434f0(this: usize) -> u32 {
+pub unsafe fn get_base_state_number_800434f0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -4999,7 +4999,7 @@ pub unsafe fn insert_slot_entry_8007d930(this: u32, entry: u32, group: u32, mode
 /// # Confidence
 /// high - both instructions are literal and the argument is the only register
 /// the branch does not touch.
-pub unsafe fn fn_80045f20(this: usize) -> u32 {
+pub unsafe fn forward_to_d_bg_ctr_entry_80045f20(this: usize) -> u32 {
     platform::call1(0x8007_f900, this.wrapping_add(0x3e0) as u32)
 }
 
@@ -5021,7 +5021,7 @@ pub unsafe fn fn_80045f20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80040bc0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot28_80040bc0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x28) as usize;
@@ -5046,7 +5046,7 @@ pub unsafe fn fn_80040bc0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_800471e0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot14_800471e0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x14) as usize;
@@ -5071,7 +5071,7 @@ pub unsafe fn fn_800471e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80047430(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot18_80047430(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x18) as usize;
@@ -5096,7 +5096,7 @@ pub unsafe fn fn_80047430(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_80047470(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot10_80047470(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x10) as usize;
@@ -5121,7 +5121,7 @@ pub unsafe fn fn_80047470(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_8004a2b0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot28_8004a2b0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x28) as usize;
@@ -5146,7 +5146,7 @@ pub unsafe fn fn_8004a2b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_800591f0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot0c_800591f0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0xc) as usize;
@@ -5171,7 +5171,7 @@ pub unsafe fn fn_800591f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_800675f0(this: usize) -> u32 {
+pub unsafe fn forward_member18_vslot0c_800675f0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0xc) as usize;
@@ -5196,7 +5196,7 @@ pub unsafe fn fn_800675f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four instructions are literal.
-pub unsafe fn fn_800676f0(this: usize, arg: u32) -> u32 {
+pub unsafe fn forward_member18_vslot20_with_arg_800676f0(this: usize, arg: u32) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
     let f = crate::platform::read_u32(vt + 0x20) as usize;
@@ -5244,7 +5244,7 @@ pub unsafe fn return_1_80040ae0() -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80057ed0(this: usize) -> u32 {
+pub unsafe fn forward_to_publish_cue_first_free_row_80057ed0(this: usize) -> u32 {
     crate::platform::call1(0x8019_9FB0, this as u32)
 }
 
@@ -5259,7 +5259,7 @@ pub unsafe fn fn_80057ed0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80057f50(this: usize, arg1: u32, arg2: u32) -> u32 {
+pub unsafe fn forward_to_publish_cue_first_free_row_kind1_80057f50(this: usize, arg1: u32, arg2: u32) -> u32 {
     crate::platform::call3(0x8019_A1F0, this as u32, arg1, (arg2 as i16) as u32)
 }
 
@@ -5274,7 +5274,7 @@ pub unsafe fn fn_80057f50(this: usize, arg1: u32, arg2: u32) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80057fc0(this: usize) -> u32 {
+pub unsafe fn forward_to_publish_cue_reuse_row_80057fc0(this: usize) -> u32 {
     crate::platform::call1(0x8019_A0A0, this as u32)
 }
 
@@ -5289,7 +5289,7 @@ pub unsafe fn fn_80057fc0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80058040(this: usize, arg1: u32, arg2: u32) -> u32 {
+pub unsafe fn forward_to_sndobjctply_holdsound_unsigned_long_short_unsigne_80058040(this: usize, arg1: u32, arg2: u32) -> u32 {
     crate::platform::call3(0x8019_A310, this as u32, arg1, (arg2 as i16) as u32)
 }
 
@@ -5297,14 +5297,14 @@ pub unsafe fn fn_80058040(this: usize, arg1: u32, arg2: u32) -> u32 {
 ///
 /// # Original (untabled)
 /// - `0x80059190`, extent 28 bytes, ending at `bcctr 20,0` at `0x800591A8`.
-/// - observed: same thunk as [`fn_800181f0`].
+/// - observed: same thunk as [`forward_member08_vslot28_with_arg04_800181f0`].
 ///
 /// # Returns
 /// The callee's `r3`.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80059190(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot28_with_arg04_80059190(this: usize) -> u32 {
     let obj800181f0 = Obj800181f0::at(this);
     let object = obj800181f0.object() as usize;
     let arg = obj800181f0.arg();
@@ -5323,7 +5323,7 @@ pub unsafe fn fn_80059190(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800591b0(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot2c_with_arg04_800591b0(this: usize) -> u32 {
     let obj800181f0 = Obj800181f0::at(this);
     let object = obj800181f0.object() as usize;
     let arg = obj800181f0.arg();
@@ -5342,7 +5342,7 @@ pub unsafe fn fn_800591b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800591d0(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot30_with_arg04_800591d0(this: usize) -> u32 {
     let obj800181f0 = Obj800181f0::at(this);
     let object = obj800181f0.object() as usize;
     let arg = obj800181f0.arg();
@@ -5361,7 +5361,7 @@ pub unsafe fn fn_800591d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80061af0(this: usize) -> u32 {
+pub unsafe fn forward_to_800619c0_80061af0(this: usize) -> u32 {
     crate::platform::call1(0x8006_19C0, this as u32)
 }
 
@@ -5376,7 +5376,7 @@ pub unsafe fn fn_80061af0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80062800(this: usize) -> u32 {
+pub unsafe fn forward_to_d_actor_actor_scr_out_check_80062800(this: usize) -> u32 {
     crate::platform::call2(0x8006_4F50, this as u32, 0)
 }
 
@@ -5476,7 +5476,7 @@ pub unsafe fn da_spin_child_base_finalize_state_move() {}
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800675c0(this: usize) -> u32 {
+pub unsafe fn forward_subobject394_vslot18_800675c0(this: usize) -> u32 {
     let object = this + 0x394;
     let holder = crate::platform::read_u32(object) as usize;
     let method = crate::platform::read_u32(holder + 0x18) as usize;
@@ -5487,14 +5487,14 @@ pub unsafe fn fn_800675c0(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - `0x80067690`, extent 28 bytes, ending at `bcctr 20,0` at `0x800676A8`.
-/// - observed: same thunk as [`fn_800181f0`].
+/// - observed: same thunk as [`forward_member08_vslot28_with_arg04_800181f0`].
 ///
 /// # Returns
 /// The callee's `r3`.
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80067690(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot28_with_arg04_80067690(this: usize) -> u32 {
     let obj800181f0 = Obj800181f0::at(this);
     let object = obj800181f0.object() as usize;
     let arg = obj800181f0.arg();
@@ -5513,7 +5513,7 @@ pub unsafe fn fn_80067690(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800676b0(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot2c_with_arg04_800676b0(this: usize) -> u32 {
     let obj800181f0 = Obj800181f0::at(this);
     let object = obj800181f0.object() as usize;
     let arg = obj800181f0.arg();
@@ -5532,7 +5532,7 @@ pub unsafe fn fn_800676b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800676d0(this: usize) -> u32 {
+pub unsafe fn forward_member08_vslot30_with_arg04_800676d0(this: usize) -> u32 {
     let obj800181f0 = Obj800181f0::at(this);
     let object = obj800181f0.object() as usize;
     let arg = obj800181f0.arg();
@@ -5618,7 +5618,7 @@ pub unsafe fn return_1_80040dd0() -> u32 {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80058900(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot2c_80058900(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(
@@ -5645,7 +5645,7 @@ pub unsafe fn fn_80058900(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_80059180(_this: u32, out: u32) {
+pub unsafe fn clear_word_80059180(_this: u32, out: u32) {
     crate::platform::write_u32(out as usize, 0);
 }
 
@@ -5668,7 +5668,7 @@ pub unsafe fn fn_80059180(_this: u32, out: u32) {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80059200(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot1c_80059200(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(
@@ -5685,7 +5685,7 @@ pub unsafe fn fn_80059200(this: u32) -> u32 {
 /// - Address: `0x80059210`, extent `0x10` bytes, ending at the `bcctr 20,0` at
 ///   `0x8005921C`; the next word (`0x80059220`) is the third sibling, so there
 ///   is no data-word site.
-/// - Observed: same shape as [`fn_80059200`] with slot `+0x20`.
+/// - Observed: same shape as [`forward_subobject18_vslot1c_80059200`] with slot `+0x20`.
 ///
 /// # Arguments
 /// * `this` - outer object; only `+0x18` is read.
@@ -5695,7 +5695,7 @@ pub unsafe fn fn_80059200(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80059210(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot20_80059210(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(
@@ -5712,7 +5712,7 @@ pub unsafe fn fn_80059210(this: u32) -> u32 {
 /// - Address: `0x80059220`, extent `0x10` bytes, ending at the `bcctr 20,0` at
 ///   `0x8005922C`; the next word (`0x80059230`, `stwu`) starts a real body, so
 ///   there is no data-word site.
-/// - Observed: byte-identical to [`fn_80067700`]. The following entry
+/// - Observed: byte-identical to [`forward_subobject18_vslot24_80067700`]. The following entry
 ///   (`0x80059230`) is the descriptor form of the same family (`addi
 ///   r12,r5,0x24` then `bl 0x802DCBFC`), which fixes the reading of this body
 ///   as a pure vtable tail call, not a dispatcher client.
@@ -5725,7 +5725,7 @@ pub unsafe fn fn_80059210(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - four literal instructions plus the neighbouring descriptor thunk.
-pub unsafe fn fn_80059220(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot24_80059220(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(
@@ -5771,7 +5771,7 @@ pub unsafe fn return_0_800621b0() -> u32 {
 ///
 /// # Confidence
 /// high - three literal loads and the `bcctr`.
-pub unsafe fn fn_800675d0(this: u32) -> u32 {
+pub unsafe fn forward_member7c_vslot18_800675d0(this: u32) -> u32 {
     let obj80034700 = Obj80034700::at(this as usize);
     let object = obj80034700.unk_7c();
     let vtable = crate::platform::read_u32(object as usize);
@@ -5800,7 +5800,7 @@ pub unsafe fn fn_800675d0(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80067600(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot14_80067600(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(
@@ -5818,7 +5818,7 @@ pub unsafe fn fn_80067600(this: u32) -> u32 {
 ///   `0x8006761C`; the next word (`0x80067620`, `stwu`) starts a real body, so
 ///   there is no data-word site.
 /// - Observed: `lwzu r12,0x18(r3)`, slot `+0x2C`, `bcctr`; byte-identical to
-///   [`fn_80058900`], receiver `this+0x18`.
+///   [`forward_subobject18_vslot2c_80058900`], receiver `this+0x18`.
 ///
 /// # Arguments
 /// * `this` - outer object; only `+0x18` is read.
@@ -5828,7 +5828,7 @@ pub unsafe fn fn_80067600(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80067610(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot2c_80067610(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(
@@ -5845,7 +5845,7 @@ pub unsafe fn fn_80067610(this: u32) -> u32 {
 ///   `0x80067688`; the data-word site is `0x8006768C` (one zero word) and the
 ///   next entry starts at `0x80067690`.
 /// - Observed: `li r0,0` / `stw r0,0x0(r4)` / `bclr`, byte-identical to
-///   [`fn_80059180`]; `r3` is never touched.
+///   [`clear_word_80059180`]; `r3` is never touched.
 ///
 /// # Arguments
 /// * `_this` - incoming `r3`, never read.
@@ -5856,7 +5856,7 @@ pub unsafe fn fn_80067610(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_80067680(_this: u32, out: u32) {
+pub unsafe fn clear_word_80067680(_this: u32, out: u32) {
     crate::platform::write_u32(out as usize, 0);
 }
 
@@ -5869,7 +5869,7 @@ pub unsafe fn fn_80067680(_this: u32, out: u32) {
 ///   `0x8006770C`; the next word (`0x80067710`, `stwu`) starts a real body, so
 ///   there is no data-word site.
 /// - Observed: `lwzu r12,0x18(r3)`, slot `+0x24`, `bcctr`; byte-identical to
-///   [`fn_80059220`], receiver `this+0x18`.
+///   [`forward_subobject18_vslot24_80059220`], receiver `this+0x18`.
 ///
 /// # Arguments
 /// * `this` - outer object; only `+0x18` is read.
@@ -5879,7 +5879,7 @@ pub unsafe fn fn_80067680(_this: u32, out: u32) {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_80067700(this: u32) -> u32 {
+pub unsafe fn forward_subobject18_vslot24_80067700(this: u32) -> u32 {
     let interface = this + 0x18;
     let vtable = crate::platform::read_u32(interface as usize);
     crate::platform::call1(

@@ -303,7 +303,7 @@ pub unsafe fn fn_80a435c0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop, the byte compare and the two exits are literal.
-pub unsafe fn find_matching_floor_80a43660(actor: usize) -> usize {
+pub unsafe fn find_matching_actor_80a43660(actor: usize) -> usize {
     let mut index = 0u32;
     loop {
         let found = call2(FN_80162D50, 0x261, index);
@@ -344,7 +344,7 @@ pub unsafe fn find_matching_floor_80a43660(actor: usize) -> usize {
 /// high - the guard, the two calls, the `bgt` and the saved-register return are
 /// literal; the 22 words match the ledgered `fn_80a1f390` once the branch
 /// displacements are normalised.
-pub unsafe fn delete_floor_coin_80a43dc0(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_state_id_80a43dc0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {
@@ -386,7 +386,7 @@ pub unsafe fn delete_floor_coin_80a43dc0(this: usize, free_count: i32) -> usize 
 /// # Confidence
 /// high - both `subfic`/`extsh` conversions, the two `psq_l` angle loads, the
 /// `fneg` of the y term and the inverted return are literal.
-pub unsafe fn project_floor_coin_80a436c0(this: usize, other: usize) -> u32 {
+pub unsafe fn check_coin_anchor_tile_80a436c0(this: usize, other: usize) -> u32 {
     // observed: `subfic r0,r0,0x4000` then `extsh`.
     let angle = 0x4000u16.wrapping_sub(DaEnCoinFloor::at(this).unk_910() as u16);
     DaEnCoinFloor::at(this).set_unk_900(ActUnk80a432d0Other::at(other).unk_0());
@@ -448,7 +448,7 @@ pub unsafe fn project_floor_coin_80a436c0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the id test, the `+0x4000` arithmetic and both trig calls are literal
 /// in the export; the z copy is a raw 32-bit store.
-pub unsafe fn place_coin_behind_sub_80a43810(this: usize) {
+pub unsafe fn place_coin_around_actor_80a43810(this: usize) {
     let sub = call1(W141_FN_80162D00, DaEnCoinFloor::at(this).unk_900()) as usize;
     if sub == 0 {
         let _ = call2(W140_FN_80064D10, this as u32, 0);
@@ -492,7 +492,7 @@ pub unsafe fn place_coin_behind_sub_80a43810(this: usize) {
 /// # Confidence
 /// medium - the offset and the vtable slot are literal and `interface_call`
 /// models the hidden `r12` operand.
-pub unsafe fn fn_80a43ee0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a43ee0(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x18` at 0x80A43EF4.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -521,7 +521,7 @@ pub unsafe fn fn_80a43ee0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the offset and the vtable slot are literal and `interface_call`
 /// models the hidden `r12` operand.
-pub unsafe fn fn_80a43f10(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a43f10(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` at 0x80A43F24.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

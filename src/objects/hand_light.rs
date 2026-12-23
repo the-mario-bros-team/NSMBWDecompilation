@@ -198,7 +198,7 @@ pub unsafe fn load_light_search_model_80690850(actor: usize) {
 /// # Side effects
 /// Copies the position into `+0x4C4..+0x4D0`, refreshes the matrix owner
 /// `+0x4C0`, writes the `+0x5BC` record (`0.0`, `163.0`, byte `0x28`) and
-/// spawns a child effect through [`store_spawn_transform_806905c0`].
+/// spawns a child effect through [`set_light_transform_806905c0`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x4C0` constructed.
@@ -206,7 +206,7 @@ pub unsafe fn load_light_search_model_80690850(actor: usize) {
 /// # Confidence
 /// high - every store and the tail call are literal; the three constants were
 /// re-read from the pool (`0x807C9D28`, `0x807C9D2C`, `0x807C9D30`).
-pub unsafe fn build_effect_transform_806909e0(actor: usize) {
+pub unsafe fn sync_light_to_pose_806909e0(actor: usize) {
     DaHandLight::at(actor).set_unk_4c4(DBaseActor::at(actor).pos().x());
     DaHandLight::at(actor).set_unk_4c8(DBaseActor::at(actor).pos().y());
     DaHandLight::at(actor).set_unk_4cc(DBaseActor::at(actor).pos().z());
@@ -216,7 +216,7 @@ pub unsafe fn build_effect_transform_806909e0(actor: usize) {
     DaHandLight::at(actor).set_unk_5bc(0.0);
     DaHandLight::at(actor).set_unk_5c0(163.0);
     DaHandLight::at(actor).set_unk_5c4(0x28);
-    crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || store_spawn_transform_806905c0(
+    crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || set_light_transform_806905c0(
         actor + 0x4DC,
         actor + DBaseActor::OFFSET_POS,
         DBaseActor::at(actor).angle().z(),
@@ -467,7 +467,7 @@ pub unsafe fn return_data_80355d0c_80691160() -> usize {
 /// medium - the five unrolled steps plus the recursive tail are literal, but
 /// the query's `this` argument is dropped by Ghidra and is inferred to be the
 /// child object.
-pub unsafe fn find_hit_ancestor_80691250(actor: usize) -> usize {
+pub unsafe fn find_chain_node_bounded_80691250(actor: usize) -> usize {
     let mut current = actor;
     // observed: the C unrolls five steps before recursing on the same chain.
     for _ in 0..5 {
@@ -479,7 +479,7 @@ pub unsafe fn find_hit_ancestor_80691250(actor: usize) -> usize {
     }
     // observed 0x80691304: `lwz r3,0x30(r31)` where `r31` is the node probed
     // last, i.e. the loop's final `current` (not its child).
-    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || find_hit_ancestor_80691250(current))
+    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || find_chain_node_bounded_80691250(current))
 }
 
 /// Compares the type suffix of the actor's name with a query string.
@@ -541,7 +541,7 @@ pub unsafe fn compare_object_name_suffix_80691330(actor: usize, name: usize) -> 
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806913f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806913f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -569,7 +569,7 @@ pub unsafe fn fn_806913f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80691420(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -597,7 +597,7 @@ pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the vtable offset, both extra arguments and the tail call are
 /// literal.
-pub unsafe fn reset_flashlight_model_80690570(actor: usize) {
+pub unsafe fn init_flashlight_model_80690570(actor: usize) {
     let vtable = ptr_at(actor + 0x1C);
     let reset = platform::read_u32(vtable + 8) as usize;
     abi_call3!(reset, actor + 0x1C, actor, 7);
@@ -633,7 +633,7 @@ pub unsafe fn reset_flashlight_model_80690570(actor: usize) {
 /// medium - the record stores and both matrix calls are literal, but the
 /// purpose of the second matrix (an X offset of `+0xE0 + +0xE4`) and of the
 /// shared three-float block are inferred.
-pub unsafe fn store_spawn_transform_806905c0(actor: usize, position: usize, angle: i16) {
+pub unsafe fn set_light_transform_806905c0(actor: usize, position: usize, angle: i16) {
     let scale = DBaseActor::at(actor).scale().y();
     ActUnk80690430::at(actor).set_unk_20(platform::read_f32(position));
     ActUnk80690430::at(actor).set_unk_24(DaHandLightPosition::at(position).unk_4());
@@ -736,7 +736,7 @@ pub unsafe fn store_spawn_transform_806905c0(actor: usize, position: usize, angl
 ///
 /// # Confidence
 /// high - the two vtable offsets are literal.
-pub unsafe fn fn_80690780(actor: usize) {
+pub unsafe fn call_member_actor_link_next_slot_14_80690780(actor: usize) {
     vmethod0(actor + 0x1C, 0x10);
     vmethod0(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x14);
 }

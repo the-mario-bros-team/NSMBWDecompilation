@@ -36,7 +36,7 @@ use crate::game::layouts::{DActor, DaEnBrickBlock};
 /// # Confidence
 /// high - the `lhz`/`sth` reload-decrement, both guards, the five calls and the
 /// final byte store are literal.
-pub unsafe fn fn_80a2d660(this: usize) -> u32 {
+pub unsafe fn brick_block_count_down_and_retire_80a2d660(this: usize) -> u32 {
     let act = DActor::at(this);
     let brick = DaEnBrickBlock::at(this);
     let _ = call2(D_BC_CHECK_HEAD, act.bc().addr, 0);
@@ -82,7 +82,7 @@ pub unsafe fn fn_80a2d660(this: usize) -> u32 {
 /// high - the unsigned load, the compare against `2` and both import addends
 /// are literal; the two callees are the bases already named by
 /// `bounce_block_on_hit_80a1c7a0`.
-pub unsafe fn fn_80a2d460(this: usize) -> u32 {
+pub unsafe fn brick_block_bg_pon_check_by_category_80a2d460(this: usize) -> u32 {
     let brick = DaEnBrickBlock::at(this);
     if brick.category() == 2 {
         return call1(DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK_JUMP, this as u32);

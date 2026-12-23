@@ -269,7 +269,7 @@ pub unsafe fn fn_8064b270(this: usize, amount: i32) -> usize {
 /// `{0, -1, 0x8064_B6C0}`, `{0, -1, 0x8064_B6F0}`, `{0, -1, 0x8064_B720}` and
 /// `{0, -1, 0x8064_B750}`; the dispatch below reproduces `0x802D_CBFC`
 /// (negative index = literal function address).
-pub unsafe fn release_waterbubble_actor_8064b660(this: usize) {
+pub unsafe fn execute_water_bubble_8064b660(this: usize) {
     vmethod0(this + 0x3B4, 0x1C);
     // observed: `addi r12,r31,1068` builds the `{self_adjust, index, table}`
     // record at `this + 0x42C` and `mr r3,r31` passes `this`. The static records

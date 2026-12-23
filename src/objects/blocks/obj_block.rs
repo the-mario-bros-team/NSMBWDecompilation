@@ -85,7 +85,7 @@ pub unsafe fn execute_state_serch_obj_pol_id_80ad4850(this: usize) {
 /// Runs one of the two carrier steps selected by `+0x84C`.
 ///
 /// Mode `4` runs [`enter_popped`] (the `+0x664/+0x662` kill gate); every other
-/// value runs [`update_bubble_block_80ad3d50`] (the bubble step). `0x80021780` validates the
+/// value runs [`handle_obj_block_contact_80ad3d50`] (the bubble step). `0x80021780` validates the
 /// actor afterwards.
 ///
 /// # Original
@@ -109,7 +109,7 @@ pub unsafe fn execute_state_wait_80ad48c0(this: usize) {
     if DaEnObjBlock::at(this).state_phase() == 4 {
         crate::platform::in_frame(crate::platform::rel(0x80AD_4000u32), || enter_popped(this));
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || update_bubble_block_80ad3d50(this));
+        crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || handle_obj_block_contact_80ad3d50(this));
     }
     call1(W133_FN_80021780, this as u32);
 }
@@ -166,7 +166,7 @@ pub unsafe fn destroy_80ad4dc0(this: usize, flags: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80ad4ee0(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_18_80ad4ee0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -189,7 +189,7 @@ pub unsafe fn fn_80ad4ee0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// low - identical literal reshuffle; target role unknown.
-pub unsafe fn fn_80ad4f10(first: u32, second: u32) {
+pub unsafe fn call_interface_slot_24_80ad4f10(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -217,7 +217,7 @@ pub unsafe fn fn_80ad4f10(first: u32, second: u32) {
 /// # Confidence
 /// high - the class test, the two animation tokens and the record layout are
 /// literal; the `main.dol` pointers are operands only.
-pub unsafe fn update_bubble_block_80ad3d50(this: usize) {
+pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
     if w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B76630)) >= 0 {
         return;
     }
@@ -348,7 +348,7 @@ pub unsafe fn update_bubble_block_80ad3d50(this: usize) {
 ///
 /// # Confidence
 /// high - the state guard, the two-entry window and both writes are literal.
-pub unsafe fn check_surface_contact_80ad4220(this: usize) -> u32 {
+pub unsafe fn advance_obj_block_substate_80ad4220(this: usize) -> u32 {
     if DaEnObjBlock::at(this).sub_state() != 10 {
         return 1;
     }
@@ -499,7 +499,7 @@ pub unsafe fn dispatch_obj_block_state_80ad4420(this: usize, mode: i32) {
 /// # Confidence
 /// medium - the record layout, the two-arm gate and the state-2/4 override are
 /// literal; the meaning of the flag/count bytes is inferred.
-pub unsafe fn report_contact_pad_80ad42e0(this: usize) {
+pub unsafe fn create_block_item_80ad42e0(this: usize) {
     if call2(
         W132_FN_80022770,
         this as u32,

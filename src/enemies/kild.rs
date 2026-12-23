@@ -1707,7 +1707,7 @@ pub unsafe fn fn_80aad490(actor: usize) -> u32 {
     let zero = crate::platform::GuestLocal::<u8>::at_frame(8, 0u8);
     let point_ptr = point.as_mut_ptr() as u32;
     let zero_ptr = (zero.as_ptr() as *const u8) as usize;
-    let handle = platform::in_frame(rel(0x80AA_A360u32), || fn_80aaa360(
+    let handle = platform::in_frame(rel(0x80AA_A360u32), || bullet_bill_construct_actor_7f_if_index_out_of_range_80aaa360(
         point_ptr,
         variant | (slot_word << 8),
         zero_ptr,

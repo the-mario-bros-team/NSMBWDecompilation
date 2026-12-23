@@ -25,7 +25,7 @@ use crate::game::bases::*;
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x8006CD40`, [`fn_806ba630`], then [`test_on_ground_806ba5e0`]; when the ground
+/// Calls `0x8006CD40`, [`forward_to_fireball_register_hit_effects_806ba630`], then [`check_unit_at_position_806ba5e0`]; when the ground
 /// test succeeds it calls the generic teardown `0x80162510(actor)`.
 ///
 /// # Safety
@@ -33,11 +33,11 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - `r31` preserves the actor across all three calls, and the single
-/// branch is the `test_on_ground_806ba5e0` result test.
+/// branch is the `check_unit_at_position_806ba5e0` result test.
 pub unsafe fn da_kokoopa_threeway_blitz_execute_state_move(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    fn_806ba630(actor);
-    if platform::in_frame(crate::platform::rel(0x806B_A5E0u32), || test_on_ground_806ba5e0(actor)) != 0 {
+    forward_to_fireball_register_hit_effects_806ba630(actor);
+    if platform::in_frame(crate::platform::rel(0x806B_A5E0u32), || check_unit_at_position_806ba5e0(actor)) != 0 {
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -96,7 +96,7 @@ pub unsafe fn da_kokoopa_threeway_blitz_c_class_init() -> usize {
 /// # Side effects
 /// When the other actor's `+0x38C` byte is `1` and the hit type is not `0x0B`,
 /// calls the other actor's `+0x60` virtual `+0x3F4` with `(other, owner, 0)`
-/// and then [`mark_player_available_806ba5a0`] (whose body ignores the owner argument).
+/// and then [`set_parent_flag_780_806ba5a0`] (whose body ignores the owner argument).
 ///
 /// # Safety
 /// Both actors must be live; `record + 4` must be the owner.
@@ -111,7 +111,7 @@ pub unsafe fn report_valid_hit_806ba530(record: usize, entry: usize) {
         abi_call3!(function, other, owner, 0);
         // observed: the owner travels in `r3` and `0x80162590` reads its
         // `+0x10` payload to find the local player.
-        platform::in_frame(crate::platform::rel(0x806B_A5A0u32), || mark_player_available_806ba5a0(owner as usize));
+        platform::in_frame(crate::platform::rel(0x806B_A5A0u32), || set_parent_flag_780_806ba5a0(owner as usize));
     }
 }
 
@@ -139,7 +139,7 @@ pub unsafe fn report_valid_hit_806ba530(record: usize, entry: usize) {
 /// # Confidence
 /// high - the null gate, state byte and store are explicit; the receiver is the
 /// untouched `r3` of `work/rel-d_basesNP` (`mr r3,r31` at `0x806BA57C`).
-pub unsafe fn mark_player_available_806ba5a0(owner: usize) {
+pub unsafe fn set_parent_flag_780_806ba5a0(owner: usize) {
     let player = abi_call1!(0x8016_2590, owner) as usize;
     if player != 0 && platform::read_u8(player + DActor::OFFSET_UNK_390) == 0 {
         platform::write_u32(player + 0x780, 1);
@@ -168,7 +168,7 @@ pub unsafe fn mark_player_available_806ba5a0(owner: usize) {
 ///
 /// # Confidence
 /// high - the two float loads, selector and mask are explicit.
-pub unsafe fn test_on_ground_806ba5e0(actor: usize) -> u32 {
+pub unsafe fn check_unit_at_position_806ba5e0(actor: usize) -> u32 {
     let result = call_f32x2_u32(
         0x8007_0BA0,
         DBaseActor::at(actor).pos().x(),
@@ -204,7 +204,7 @@ pub unsafe fn test_on_ground_806ba5e0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - `addi r3,r3,0xAC` and the tail `b` are literal, but the export
 /// truncates and `0x800944F0` is address-only.
-pub unsafe fn fn_806ba630(actor: usize) -> u32 {
+pub unsafe fn forward_to_fireball_register_hit_effects_806ba630(actor: usize) -> u32 {
     abi_call1!(0x8009_44F0, actor + DBaseActor::OFFSET_POS)
 }
 
@@ -291,7 +291,7 @@ pub unsafe fn delete_destructor_806ba820(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ba940(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_806ba940(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -344,6 +344,6 @@ pub unsafe fn fn_806ba940(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806ba970(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_806ba970(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

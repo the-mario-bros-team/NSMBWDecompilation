@@ -90,7 +90,7 @@ pub unsafe fn da_wm_manta_ctor(this: usize) -> usize {
 ///
 /// # Returns
 /// The byte at `0x8042A24D`. `// inferred:` it is the current world/area id:
-/// `run_approach_state_machine_807702a0` compares it against `2` before spawning effects.
+/// `run_ship_takeoff_state_machine_807702a0` compares it against `2` before spawning effects.
 ///
 /// # Side effects
 /// None (one global byte read).
@@ -100,7 +100,7 @@ pub unsafe fn da_wm_manta_ctor(this: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the load is literal, the meaning is inferred from its callers.
-pub unsafe fn fn_807714f0() -> u8 {
+pub unsafe fn get_global_8042a24d_807714f0() -> u8 {
     platform::read_u8(0x8042_A24D)
 }
 

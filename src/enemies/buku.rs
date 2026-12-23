@@ -84,7 +84,7 @@ const PTR_80429DD0: usize = 0x8042_9DD0;
 ///
 /// # Side effects
 /// Writes `+0xE8..+0xF0`, `+0x11C`, `+0x6DF` and rebinds the `+0x584`
-/// animation holder through [`fn_80a045a0`].
+/// animation holder through [`buku_select_animation_by_index_80a045a0`].
 ///
 /// # Safety
 /// The actor must be a live `daEnBuku_c` object.
@@ -98,7 +98,7 @@ pub unsafe fn da_en_buku_initialize_state_swim(actor: usize) {
     body.speed().set_x(f32::from_bits(zero));
     body.speed().set_y(f32::from_bits(zero));
     body.speed().set_z(f32::from_bits(zero));
-    platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || fn_80a045a0(actor, 0));
+    platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || buku_select_animation_by_index_80a045a0(actor, 0));
     body.set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2A9B0))));
     buku.set_unk_6df(0);
 }
@@ -136,7 +136,7 @@ pub unsafe fn da_en_buku_execute_state_src_swim(actor: usize) {
         read_f32(crate::platform::rel(DAT_80B2A990)) as f64,
         actor as u32,
     );
-    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || buku_poll_turn_finished_80a048d0(actor));
     if buku.turn_in_progress() == 0 {
         let dx = buku.neighbour_delta_x();
         let dy = buku.neighbour_delta_y();
@@ -183,12 +183,12 @@ pub unsafe fn da_en_buku_execute_state_src_swim(actor: usize) {
 pub unsafe fn da_en_buku_initialize_state_attack_swim(actor: usize) {
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || fn_80a045a0(actor, 1));
+    platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || buku_select_animation_by_index_80a045a0(actor, 1));
     let hover_speed = platform::read_u32(crate::platform::rel(DAT_80B2AA34));
     body.pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2AA30))));
     buku.set_swim_speed(f32::from_bits(hover_speed));
     buku.set_pull_latch(0);
-    fn_80a03e70(actor);
+    buku_reset_grab_slot_bytes_80a03e70(actor);
     buku.set_tail_timer(0);
     buku.set_unk_6dc(0);
     buku.set_unk_6d8(0);
@@ -226,7 +226,7 @@ pub unsafe fn da_en_buku_execute_state_attack_wait(actor: usize) {
         buku.swim_speed() as f64,
         actor as u32,
     );
-    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || buku_poll_turn_finished_80a048d0(actor));
     if en.timer_0() == 0 {
         call2(
             vmethod(actor, VPTR, 0xD4),
@@ -308,12 +308,12 @@ pub unsafe fn da_en_buku_execute_state_attack_swim(this: usize) {
     }
 
     if frame >= read_f32(crate::platform::rel(F32_80B2AA40)) {
-        platform::in_frame(crate::platform::rel(0x80A0_4BF0u32), || fn_80a04bf0(this, buku.swim_speed()));
+        platform::in_frame(crate::platform::rel(0x80A0_4BF0u32), || buku_turn_and_move_along_stored_delta_80a04bf0(this, buku.swim_speed()));
     } else {
         w132_call_fu(crate::platform::rel(W146_FN_80A04A90), buku.swim_speed(), this as u32);
     }
 
-    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(this));
+    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || buku_poll_turn_finished_80a048d0(this));
 
     if frame < read_f32(crate::platform::rel(F32_80B2AA44)) || read_f32(crate::platform::rel(F32_80B2A9B8)) < frame {
         buku.set_unk_6dd(0);
@@ -338,10 +338,10 @@ pub unsafe fn da_en_buku_execute_state_attack_swim(this: usize) {
         }
     }
 
-    platform::in_frame(crate::platform::rel(0x80A0_3FF0u32), || fn_80a03ff0(this, frame));
+    platform::in_frame(crate::platform::rel(0x80A0_3FF0u32), || buku_latch_and_pull_players_80a03ff0(this, frame));
 
     if frame == read_f32(crate::platform::rel(F32_80B2AA48)) {
-        platform::in_frame(crate::platform::rel(0x80A0_3ED0u32), || fn_80a03ed0(this));
+        platform::in_frame(crate::platform::rel(0x80A0_3ED0u32), || buku_play_grab_scream_for_flagged_slots_80a03ed0(this));
     }
     if buku.tail_timer() == 0 {
         w141_vcall0(buku.anim_holder_addr(), 0x1C);
@@ -353,14 +353,14 @@ pub unsafe fn da_en_buku_execute_state_attack_swim(this: usize) {
 
 /// One `daEnBuku_c` per-state step: pitch wobble, landing rebind, swim latch.
 ///
-/// [`fn_80a049d0`] runs first, then a landing reported by [`fn_80a048d0`]
+/// [`buku_oscillate_speed_y_turn_and_move_80a049d0`] runs first, then a landing reported by [`buku_poll_turn_finished_80a048d0`]
 /// re-applies the `0.5` clip rate to the `+0x584` holder. While the actor is not
 /// mid-turn (`+0x6E0 == 0`) the predicted-position neighbour query
 /// `0x80064740` supplies a second actor; when the velocity-adjusted x/y
 /// separation is inside the `120^2` circle and that actor's `+0x3D4` predicate
 /// reports "eligible", the class vtable slot `+0xD4` switches this actor to the
 /// `SrcSwim` state object. The embedded owner at `+0x544` is stepped through its
-/// own `+0x1C` slot and [`fn_80a03c30`] runs the 24-frame effect timer.
+/// own `+0x1C` slot and [`buku_tick_effect_timer_and_spawn_effect_80a03c30`] runs the 24-frame effect timer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a04d10` at `0x80A04D10` (360 bytes)
@@ -385,8 +385,8 @@ pub unsafe fn da_en_buku_execute_state_attack_swim(this: usize) {
 /// dropped.
 pub unsafe fn da_en_buku_execute_state_swim(this: usize) {
     let buku = DaEnBuku::at(this);
-    platform::in_frame(crate::platform::rel(0x80A0_49D0u32), || fn_80a049d0(this));
-    if platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(this)) != 0 {
+    platform::in_frame(crate::platform::rel(0x80A0_49D0u32), || buku_oscillate_speed_y_turn_and_move_80a049d0(this));
+    if platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || buku_poll_turn_finished_80a048d0(this)) != 0 {
         call2_f64(BANM_SET_RATE, read_f32(crate::platform::rel(HALF)) as f64, buku.anim_clip_addr());
     }
 
@@ -698,7 +698,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_buku_destruct(state: usize, mode: i32) 
 /// # Confidence
 /// high - the returned constant is the whole body, and the call site is the
 /// already-translated `DieFall` registration.
-pub unsafe fn fn_80a059d0() -> u32 {
+pub unsafe fn get_word_80a059d0() -> u32 {
     WORD_80357BF4
 }
 
@@ -777,7 +777,7 @@ pub unsafe fn s_f_state_id_da_en_buku_finalize_state(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the slot and receiver are explicit; only the slot name is unknown.
-pub unsafe fn fn_80a03850(actor: usize) -> u32 {
+pub unsafe fn buku_call_anim_holder_vslot14_80a03850(actor: usize) -> u32 {
     let buku = DaEnBuku::at(actor);
     let vtable = platform::read_u32(buku.anim_holder_addr() as usize) as usize;
     call1(
@@ -808,7 +808,7 @@ pub unsafe fn fn_80a03850(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call and one constant return.
-pub unsafe fn fn_80a03880(actor: usize) -> u32 {
+pub unsafe fn buku_release_helper_object_80a03880(actor: usize) -> u32 {
     let buku = DaEnBuku::at(actor);
     call1(D_CC_RELEASE, buku.helper_addr());
     1
@@ -852,7 +852,7 @@ pub unsafe fn fn_80a03880(actor: usize) -> u32 {
 /// # Confidence
 /// high - every call, argument and store is explicit; the "+-" scale pair is
 /// reproduced as written rather than simplified.
-pub unsafe fn fn_80a038b0(actor: usize) {
+pub unsafe fn buku_rebuild_body_matrix_and_node_anchors_80a038b0(actor: usize) {
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
     // observed: +0xAC..+0xB4 is the position, +0x100..+0x104 the three angles.
@@ -1008,7 +1008,7 @@ pub unsafe fn fn_80a038b0(actor: usize) {
 /// # Confidence
 /// high - the two asset strings and every call argument are explicit; the
 /// `_DAT_` globals are read from their synthetic addresses.
-pub unsafe fn fn_80a03b10(actor: usize) {
+pub unsafe fn buku_bind_model_and_swim_clip_80a03b10(actor: usize) {
     let buku = DaEnBuku::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1098,7 +1098,7 @@ pub unsafe fn fn_80a03b10(actor: usize) {
 ///
 /// # Confidence
 /// high - eight explicit byte stores.
-pub unsafe fn fn_80a03e70(actor: usize) {
+pub unsafe fn buku_reset_grab_slot_bytes_80a03e70(actor: usize) {
     let buku = DaEnBuku::at(actor);
     buku.set_unk_6c8(0xFF);
     buku.set_unk_6d0(0);
@@ -1113,7 +1113,7 @@ pub unsafe fn fn_80a03e70(actor: usize) {
 /// Releases the grab effect belonging to one player index.
 ///
 /// The original keeps `param_1` unused; the player index is the sign-extended
-/// byte that [`fn_80a042c0`] reads out of `+0x6C4`.
+/// byte that [`buku_tick_grab_timers_80a042c0`] reads out of `+0x6C4`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a03ea0` at `0x80A03EA0` (48 bytes)
@@ -1133,7 +1133,7 @@ pub unsafe fn fn_80a03e70(actor: usize) {
 /// # Confidence
 /// high - the lookup, null test and call are explicit; only the callee's
 /// arguments are dropped by the export, as in the wave-11 loops.
-pub unsafe fn fn_80a03ea0(_actor: usize, player_index: i8) {
+pub unsafe fn buku_fade_out_eaten_player_80a03ea0(_actor: usize, player_index: i8) {
     let player = call1(DA_PY_MNG_GET_PLAYER, player_index as i32 as u32) as usize;
     if player != 0 {
         call1(D_AC_PY_SET_EAT_DIE_FADE_OUT, player as u32);
@@ -1158,7 +1158,7 @@ pub unsafe fn fn_80a03ea0(_actor: usize, player_index: i8) {
 ///
 /// # Confidence
 /// high - the four-iteration loop, null test and call are explicit.
-pub unsafe fn fn_80a03ed0(actor: usize) {
+pub unsafe fn buku_play_grab_scream_for_flagged_slots_80a03ed0(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
         if platform::read_u8(actor + index + DaEnBuku::OFFSET_UNK_6D8) != 0 {
@@ -1200,7 +1200,7 @@ pub unsafe fn fn_80a03ed0(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit and the receiver is now an argument; the
 /// player lookup's argument is still inferred from the loop index.
-pub unsafe fn fn_80a03f40(actor: usize) -> u32 {
+pub unsafe fn buku_hide_pending_eaten_players_80a03f40(actor: usize) -> u32 {
     let mut any = 0u32;
     let mut index = 0usize;
     while index < 4 {
@@ -1231,7 +1231,7 @@ pub unsafe fn fn_80a03f40(actor: usize) -> u32 {
 /// Ticks the four halfword timers and resolves the slots that reach `1`.
 ///
 /// Each non-zero timer at `+0x6B4` is decremented; when the result is exactly
-/// `1` the slot's effect is released through [`fn_80a03ea0`], the timer and
+/// `1` the slot's effect is released through [`buku_fade_out_eaten_player_80a03ea0`], the timer and
 /// the `+0x6B4`/`+0x6BC` pair are cleared, and the `+0x6C4`/`+0x6CC`/`+0x6D4`
 /// bytes are reset.
 ///
@@ -1255,7 +1255,7 @@ pub unsafe fn fn_80a03f40(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the loop is explicit; the `1` comparison is a signed-short test in
 /// the export.
-pub unsafe fn fn_80a042c0(actor: usize) {
+pub unsafe fn buku_tick_grab_timers_80a042c0(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
         let timers = actor + index * 2;
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80a042c0(actor: usize) {
             platform::write_u16(timers + DaEnBuku::OFFSET_UNK_6B4, next as u16);
             if next == 1 {
                 let slot = actor + index;
-                platform::in_frame(crate::platform::rel(0x80A0_3EA0u32), || fn_80a03ea0(actor, platform::read_u8(slot + DaEnBuku::OFFSET_UNK_6C4) as i8));
+                platform::in_frame(crate::platform::rel(0x80A0_3EA0u32), || buku_fade_out_eaten_player_80a03ea0(actor, platform::read_u8(slot + DaEnBuku::OFFSET_UNK_6C4) as i8));
                 platform::write_u16(timers + DaEnBuku::OFFSET_UNK_6B4, 0);
                 platform::write_u8(slot + DaEnBuku::OFFSET_UNK_6C4, 0xFF);
                 platform::write_u8(slot + DaEnBuku::OFFSET_UNK_6CC, 0xFF);
@@ -1304,7 +1304,7 @@ pub unsafe fn fn_80a042c0(actor: usize) {
 /// `1`.
 ///
 /// # Side effects
-/// Runs [`fn_80a04640`] and one engine callback.
+/// Runs [`buku_set_multi_item_at_position_80a04640`] and one engine callback.
 ///
 /// # Safety
 /// The actor must be valid; `0x8009F840` must accept the forwarded words.
@@ -1312,8 +1312,8 @@ pub unsafe fn fn_80a042c0(actor: usize) {
 /// # Confidence
 /// medium - the two calls and the constant return are explicit; the first
 /// callee's receiver is inferred because the export omits it.
-pub unsafe fn fn_80a04540(actor: usize, first: u32, second: u32) -> u32 {
-    platform::in_frame(crate::platform::rel(0x80A0_4640u32), || fn_80a04640(actor));
+pub unsafe fn buku_set_multi_item_and_forward_args_80a04540(actor: usize, first: u32, second: u32) -> u32 {
+    platform::in_frame(crate::platform::rel(0x80A0_4640u32), || buku_set_multi_item_at_position_80a04640(actor));
     call3(FN_8009F840, actor as u32, first, second);
     1
 }
@@ -1342,7 +1342,7 @@ pub unsafe fn fn_80a04540(actor: usize, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the table indirections, call arguments and store are explicit.
-pub unsafe fn fn_80a045a0(actor: usize, animation_index: i32) {
+pub unsafe fn buku_select_animation_by_index_80a045a0(actor: usize, animation_index: i32) {
     let buku = DaEnBuku::at(actor);
     let name = platform::read_u32(crate::platform::rel(PTR_TABLE_80B336B4) + animation_index as usize * 4);
     let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBuku::OFFSET_MODEL) as u32, name)]);
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_80a045a0(actor: usize, animation_index: i32) {
 ///
 /// # Confidence
 /// high - the eight arguments and the four-word record are explicit.
-pub unsafe fn fn_80a04640(actor: usize) {
+pub unsafe fn buku_set_multi_item_at_position_80a04640(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let record = crate::platform::GuestLocal::new( [7u32; 4]);
@@ -1429,7 +1429,7 @@ pub unsafe fn fn_80a04640(actor: usize) {
 ///
 /// # Confidence
 /// high - the arithmetic and six stores are explicit.
-pub unsafe fn fn_80a04750(actor: usize) {
+pub unsafe fn buku_copy_anchor_delta_to_cc_80a04750(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
@@ -1480,7 +1480,7 @@ pub unsafe fn fn_80a04750(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch, table index and store is explicit.
-pub unsafe fn fn_80a04790(actor: usize) -> u32 {
+pub unsafe fn buku_steer_turn_around_target_80a04790(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
@@ -1549,7 +1549,7 @@ pub unsafe fn fn_80a04790(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, call, flag update and double test are explicit.
-pub unsafe fn fn_80a048d0(actor: usize) -> u32 {
+pub unsafe fn buku_poll_turn_finished_80a048d0(actor: usize) -> u32 {
     let buku = DaEnBuku::at(actor);
     if buku.turn_in_progress() != 0 {
         let landed = call3(
@@ -1596,7 +1596,7 @@ pub unsafe fn fn_80a048d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the facing inversion, the two constants and the read-modify-write
 /// of `+0x100` are explicit.
-pub unsafe fn fn_80a04940(actor: usize, direction: usize, mode: u32) {
+pub unsafe fn buku_chase_angle_x_toward_direction_80a04940(actor: usize, direction: usize, mode: u32) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let x = read_f32(direction);
@@ -1626,7 +1626,7 @@ pub unsafe fn fn_80a04940(actor: usize, direction: usize, mode: u32) {
 /// the matching limit table `[-0.25, +0.25]`; the index byte at `+0x6E2`
 /// advances when the limit is reached. The direction vector
 /// `(+0xE8, +0xEC, 0.0)` is normalised through `0x80170A00`, the yaw is turned
-/// toward it with mode `0x40`, [`fn_80a04790`] runs the facing logic, and the
+/// toward it with mode `0x40`, [`buku_steer_turn_around_target_80a04790`] runs the facing logic, and the
 /// two movement helpers `0x8006CD90`/`0x8006CD40` close the step.
 ///
 /// # Original
@@ -1647,7 +1647,7 @@ pub unsafe fn fn_80a04940(actor: usize, direction: usize, mode: u32) {
 /// # Confidence
 /// high - the frame gate, both tables, the index byte and every call are
 /// explicit.
-pub unsafe fn fn_80a049d0(actor: usize) {
+pub unsafe fn buku_oscillate_speed_y_turn_and_move_80a049d0(actor: usize) {
     let body = DBaseActor::at(actor);
     let buku = DaEnBuku::at(actor);
     if platform::read_u32(0x8042_A200) & 7 == 0 {
@@ -1666,8 +1666,8 @@ pub unsafe fn fn_80a049d0(actor: usize) {
         platform::read_u32(crate::platform::rel(DAT_80B2A994)),
     ]);
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
-    platform::in_frame(crate::platform::rel(0x80A0_4940u32), || fn_80a04940(actor, direction.as_ptr() as usize, 0x40));
-    platform::in_frame(crate::platform::rel(0x80A0_4790u32), || fn_80a04790(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_4940u32), || buku_chase_angle_x_toward_direction_80a04940(actor, direction.as_ptr() as usize, 0x40));
+    platform::in_frame(crate::platform::rel(0x80A0_4790u32), || buku_steer_turn_around_target_80a04790(actor));
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 }
@@ -1703,7 +1703,7 @@ pub unsafe fn fn_80a049d0(actor: usize) {
 /// medium - the three `qr3` widenings, the `16.0` amplitude, the `fneg` and both
 /// store offsets are literal; the roles of `+0x5D8`/`+0x5DC` are not
 /// established, so the pair is described by its arithmetic only.
-pub unsafe fn fn_80a03c90(this: usize) {
+pub unsafe fn buku_store_heading_pitch_vector_80a03c90(this: usize) {
     let body = DBaseActor::at(this);
     let buku = DaEnBuku::at(this);
     let pre_scale = read_f32(crate::platform::rel(F32_80B2A9B0));
@@ -1722,7 +1722,7 @@ pub unsafe fn fn_80a03c90(this: usize) {
 /// Turns the `+0x670` planar pair by the actor's heading, normalises it and
 /// rescales it by `weight` into `+0xE8/+0xEC/+0xF0`.
 ///
-/// `fn_80a04940(this, &v, 0x200)` writes the shared direction vector,
+/// `buku_chase_angle_x_toward_direction_80a04940(this, &v, 0x200)` writes the shared direction vector,
 /// `0x80170A00(&v)` normalises it in place, and each component is multiplied by
 /// the `f32` in `f1`. The scaled x and y reach `+0xE8`/`+0xEC`; `+0xF0` is
 /// written from the `0.0` constant, not from the scaled z. `0x8006CD40(this)`
@@ -1749,7 +1749,7 @@ pub unsafe fn fn_80a03c90(this: usize) {
 /// medium - the turn, the in-place normalise, the three multiplies and the two
 /// stores are literal; the roles of `+0x670` (source pair) and `+0xE8..0xF0`
 /// (scaled direction) are inferred from their use as a vector triple.
-pub unsafe fn fn_80a04bf0(this: usize, weight: f32) {
+pub unsafe fn buku_turn_and_move_along_stored_delta_80a04bf0(this: usize, weight: f32) {
     let body = DBaseActor::at(this);
     let buku = DaEnBuku::at(this);
     let mut direction = crate::platform::GuestLocal::new( [
@@ -1757,7 +1757,7 @@ pub unsafe fn fn_80a04bf0(this: usize, weight: f32) {
         buku.neighbour_delta_y(),
         read_f32(crate::platform::rel(F32_80B2A994)),
     ]);
-    platform::in_frame(crate::platform::rel(0x80A0_4940u32), || fn_80a04940(this, direction.as_mut_ptr() as usize, 0x200));
+    platform::in_frame(crate::platform::rel(0x80A0_4940u32), || buku_chase_angle_x_toward_direction_80a04940(this, direction.as_mut_ptr() as usize, 0x200));
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
 
     body.speed().set_x(direction[0] * weight);
@@ -1803,7 +1803,7 @@ pub unsafe fn fn_80a04bf0(this: usize, weight: f32) {
 /// high - every constant, table index and call is literal. The `42.0..44.0`
 /// block sits inside the `+0x6DE` latch in the export, so the second slot loop
 /// only runs while that latch is set.
-pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
+pub unsafe fn buku_latch_and_pull_players_80a03ff0(this: usize, frame: f32) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let buku = DaEnBuku::at(this);
@@ -1873,7 +1873,7 @@ pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
             }
         } else {
             body.pos().set_z(read_f32(crate::platform::rel(F32_80B2A9BC)));
-            if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || fn_80a03f40(this)) != 0 {
+            if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || buku_hide_pending_eaten_players_80a03f40(this)) != 0 {
                 buku.set_saved_facing(act.facing());
                 switch_state(this, STATE_80B7E7B8);
                 return;
@@ -1882,7 +1882,7 @@ pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
     }
 
     if frame >= read_f32(crate::platform::rel(F32_80B2A9C4)) {
-        if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || fn_80a03f40(this)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || buku_hide_pending_eaten_players_80a03f40(this)) != 0 {
             buku.set_saved_facing(act.facing());
             switch_state(this, STATE_80B7E7B8);
         } else {
@@ -1928,7 +1928,7 @@ pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
 /// medium - every load, store and call is literal; the role of `0x80A04940`
 /// (a 140-byte untranslated sibling) and the `512` mode word are `// inferred:`
 /// from their single call site.
-pub unsafe fn fn_80a04a90(this: usize, scale: f32) {
+pub unsafe fn buku_chase_nearest_player_80a04a90(this: usize, scale: f32) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let buku = DaEnBuku::at(this);
@@ -2002,7 +2002,7 @@ pub unsafe fn fn_80a04a90(this: usize, scale: f32) {
 /// # Confidence
 /// high - every operand, both table entries and the six staged registers are
 /// literal in the ELF words; the export's `halt_baddata` is only the tail `b`.
-pub unsafe fn fn_80a03c30(this: usize) {
+pub unsafe fn buku_tick_effect_timer_and_spawn_effect_80a03c30(this: usize) {
     let act = DActor::at(this);
     let buku = DaEnBuku::at(this);
     let timer = buku.effect_timer() as i32;

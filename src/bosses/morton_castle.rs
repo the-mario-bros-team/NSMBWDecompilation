@@ -145,7 +145,7 @@ pub unsafe fn da_en_boss_castle_morton_execute_state_demo_awake_end(actor: usize
 /// # Side effects
 /// Clears or arms `+0xED9` on ground contact; on a hit (`0x8006FA40`) it plays
 /// clip `0x512`, flips `+0x348`, negates the horizontal speeds `+0xE8/+0xF4`,
-/// then calls [`play_drop_effect_80c43d10`] with `1`. It always advances `+0x102` and, when
+/// then calls [`emit_speed_based_effects_80c43d10`] with `1`. It always advances `+0x102` and, when
 /// the `+0x500` timer is zero and the actor's x lies between the two side
 /// objects `+0xEA0`/`+0xEB4`, moves to state 2, which dispatches the action at
 /// `0x80C70604`.
@@ -182,7 +182,7 @@ pub unsafe fn da_en_boss_castle_morton_execute_state_shell_atk(actor: usize) {
         DBaseActor::at(actor).speed_target().set_x(-DBaseActor::at(actor).speed_target().x());
     }
     vcall1(actor + DaEnBossCastleMorton::OFFSET_VPTR, 0x544, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80C4_3D10u32), || play_drop_effect_80c43d10(actor, (hit != 0) as i32));
+    platform::in_frame(crate::platform::rel(0x80C4_3D10u32), || emit_speed_based_effects_80c43d10(actor, (hit != 0) as i32));
     vcall1(actor + DaEnBossCastleMorton::OFFSET_VPTR, 0x570, actor as u32);
     DBaseActor::at(actor).angle().set_y(((DBaseActor::at(actor).angle().y() as u16).wrapping_add(DEnTorideKokoopa::at(actor).shell_spin() as u16)) as i16);
 
@@ -374,7 +374,7 @@ pub unsafe fn da_en_boss_castle_morton_da_en_boss_castle_morton_c(actor: usize) 
 /// # Confidence
 /// high - the spawn loop and both link passes are copied literally; the GQR
 /// scaling preamble is decompiler noise and is documented, not translated.
-pub unsafe fn build_phase_objects_80c0e4c0(actor: usize) -> u32 {
+pub unsafe fn spawn_and_link_six_actors_80c0e4c0(actor: usize) -> u32 {
     let z = platform::read_f32(crate::platform::rel(0x80C5_765C));
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -1227,7 +1227,7 @@ pub unsafe fn compare_name_suffix_80c11b50(object: usize, name: usize) -> bool {
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1249,14 +1249,14 @@ pub unsafe fn compare_name_suffix_80c11b50(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c11c10(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80c11c10(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
 ///
-/// Same shape as [`fn_80c04ad0`].
+/// Same shape as [`call_interface_slot_18_80c04ad0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1278,7 +1278,7 @@ pub unsafe fn fn_80c11c10(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
 /// `bl 0x802DCBFC` are the entire body.
-pub unsafe fn fn_80c11c40(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80c11c40(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1432,7 +1432,7 @@ pub unsafe fn return_data_803583c4_80c11920() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c11930() -> usize {
+pub unsafe fn get_static_80c70704_80c11930() -> usize {
     crate::platform::rel(0x80C7_0704)
 }
 
@@ -1516,7 +1516,7 @@ pub unsafe fn return_data_80358244_80c11950() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c11960() -> usize {
+pub unsafe fn get_static_80c706c4_80c11960() -> usize {
     crate::platform::rel(0x80C7_06C4)
 }
 
@@ -1572,6 +1572,6 @@ pub unsafe fn return_data_803576f4_80c11970() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal data-address return and the
 /// 12-byte size matches `functions.tsv`.
-pub unsafe fn fn_80c11980() -> usize {
+pub unsafe fn get_static_80c70544_80c11980() -> usize {
     crate::platform::rel(0x80C7_0544)
 }

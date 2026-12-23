@@ -131,7 +131,7 @@ pub unsafe fn dispatch_fire_effect_8067caa0(actor: usize) {
 
 /// Resets both collision probes without querying the ground.
 ///
-/// Identical to [`probe_ground_block_8067bc30`] minus the `0x800D9940` hit test: it runs the
+/// Identical to [`check_foot_wall_head_8067bc30`] minus the `0x800D9940` hit test: it runs the
 /// `0x8006DB30` probe, clears `0x8006FA40`/`0x8006EF40`, and returns the flag
 /// word at `+0x274`.
 ///
@@ -154,7 +154,7 @@ pub unsafe fn dispatch_fire_effect_8067caa0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the single return load are explicit.
-pub unsafe fn reset_probes_8067cd10(actor: usize) -> u32 {
+pub unsafe fn check_foot_wall_head_no_rc_8067cd10(actor: usize) -> u32 {
     abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
@@ -249,7 +249,7 @@ pub unsafe fn fn_8067d1a0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the two masked tests (`0x3F`, `0x3C000000`), the early-outs and the
 /// low-half `== 3` comparison are raw-word verified.
-pub unsafe fn check_actor_in_area_8067cd60(this: usize) -> bool {
+pub unsafe fn check_collision_contact_8067cd60(this: usize) -> bool {
     let flags = DaFireBallPakkun::at(this).unk_274();
     if flags & 0x0020_0000 == 0 {
         if abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) != 0 {
@@ -389,7 +389,7 @@ pub unsafe fn class_init_8067c690() -> usize {
 /// # Confidence
 /// high - the body is byte-identical to the decoded `0x8067C490`; the probe,
 /// the descend and both early exits are literal.
-pub unsafe fn find_hit_ancestor_8067d2f0(this: usize) -> usize {
+pub unsafe fn find_chain_node_8067d2f0(this: usize) -> usize {
     let mut node = this;
     loop {
         let child = DaFireBallPakkunNode::at(node as usize).unk_30() as usize;
@@ -424,7 +424,7 @@ pub unsafe fn find_hit_ancestor_8067d2f0(this: usize) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8067d490(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_8067d490(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -452,6 +452,6 @@ pub unsafe fn fn_8067d490(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8067d4c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_8067d4c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

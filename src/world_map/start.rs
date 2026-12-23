@@ -444,7 +444,7 @@ pub unsafe fn handle_state_command_8077ac30(this: usize, command: i32, run_first
 /// medium - the four mode arms, the two strings and all fourteen `0x800F2A00`
 /// calls are literal; `0x800F2A00` itself is unclaimed and is described only by
 /// its argument shape `(id, owner, flags, position, 0) -> child`.
-pub unsafe fn spawn_or_clear_ride_children_8077a4b0(this: usize) {
+pub unsafe fn spawn_or_clear_start_point_children_8077a4b0(this: usize) {
     let start = DaWmStart::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -598,7 +598,7 @@ pub unsafe fn spawn_or_clear_ride_children_8077a4b0(this: usize) {
 /// # Confidence
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
-pub unsafe fn fn_8077a9f0(this: usize) -> u32 {
+pub unsafe fn call_member_1ac_slot_14_8077a9f0(this: usize) -> u32 {
     vmethod0(this + 0x1AC, 0x14);
     1
 }

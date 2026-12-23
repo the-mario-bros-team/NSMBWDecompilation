@@ -265,7 +265,7 @@ pub unsafe fn rebind_nut_lane_807067f0(record: usize, source: usize) {
 /// # Confidence
 /// high - the null gate, the constant second argument and the signed delete
 /// branch are literal.
-pub unsafe fn destroy_nut_80706bd0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80706bd0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -299,7 +299,7 @@ pub unsafe fn destroy_nut_80706bd0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the null guard, the `-1` sentinels (`li r4,-1`) and the `count > 0`
 /// test (`cmpwi`/`bc 4,1` = branch unless greater) are all explicit.
-pub unsafe fn destroy_nut_table_80706980(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_nut_actor_80706980(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x438, crate::platform::rel(0x8070_5C20u32), 0xC, 0xC);
         abi_call2!(0x8016_A340, this + 0x3F0, 0xFFFF_FFFFu32);
@@ -353,7 +353,7 @@ pub unsafe fn destroy_nut_table_80706980(this: usize, count: i32) -> usize {
 /// high - the guard chain, the 16-bit subtraction, the `{3, 2}` shift table
 /// indexed by bit 4, the `0x7C00` limit, the `0.5`/`1/256` constants and the
 /// `+0xEC`/`+0x38C` gates are literal.
-pub unsafe fn advance_nut_item_80706850(this: usize) {
+pub unsafe fn update_nut_rider_slot_80706850(this: usize) {
     let owner = abi_call1!(0x8016_2D00, DaNutThis::at(this).unk_4()) as usize;
     let target_count = DaNutOwner::at(owner).unk_100();
     let offset = DaNutThis::at(this).unk_8();
@@ -423,7 +423,7 @@ pub unsafe fn advance_nut_item_80706850(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80706cf0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80706cf0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -451,7 +451,7 @@ pub unsafe fn fn_80706cf0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80706d20(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_80706d20(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -819,7 +819,7 @@ pub unsafe fn find_nut_id_80706360(this: usize, key: usize) -> u32 {
 /// # Confidence
 /// high - the `r3` flag is set to `1` after the call and tested once after the
 /// loop; both `sth` immediates (`0x600`, `0x30`) are literal.
-pub unsafe fn reseat_nut_slots_80706440(this: usize) {
+pub unsafe fn update_nut_slots_80706440(this: usize) {
     let mut any = false;
     let mut entry = this + 0x438;
     for _ in 0..12 {
@@ -925,7 +925,7 @@ pub unsafe fn rebuild_nut_transform_80706110(this: usize) {
 /// high - the state window `(byte)(v - 1) < 2`, the `0.5`/`0.2` constants and
 /// both folded compare windows are literal; the `cror 2,0,2`/`cror 2,1,2`
 /// pairs make the two tests `<=` and `>=`.
-pub unsafe fn test_nut_window_80706280(this: usize, other: usize) {
+pub unsafe fn add_nut_rider_on_contact_80706280(this: usize, other: usize) {
     let first = DaNutThis::at(this).unk_4() as usize;
     let second = DaNutOther::at(other).unk_4() as usize;
 

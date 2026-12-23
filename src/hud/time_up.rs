@@ -116,7 +116,7 @@ pub unsafe fn load_time_up_layout_80645f90(this: usize) -> bool {
 
 /// Reports whether the time-up screen still owns a free player slot.
 ///
-/// Same shape as [`check_stock_window_open_80642340`], but the second query is the in-module
+/// Same shape as [`pre_execute_unless_game_stopped_80642340`], but the second query is the in-module
 /// [`check_character_change_available_80600510`] instead of `0x800B3B50`.
 ///
 /// # Original
@@ -138,8 +138,8 @@ pub unsafe fn load_time_up_layout_80645f90(this: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the count-leading-zeros trick is literal; the two query roles are
-/// `// inferred:` from [`check_stock_window_open_80642340`], which has the identical shape.
-pub unsafe fn check_time_up_free_slot_80646050(this: u32) -> u32 {
+/// `// inferred:` from [`pre_execute_unless_game_stopped_80642340`], which has the identical shape.
+pub unsafe fn check_time_up_can_count_80646050(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -334,7 +334,7 @@ pub unsafe fn time_up_execute_state_exit_anime_end_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the release call are explicit.
-pub unsafe fn fn_80645d30(this: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80645d30(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -363,7 +363,7 @@ pub unsafe fn fn_80645d30(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are explicit.
-pub unsafe fn fn_80645db0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80645db0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if free > 0 {
@@ -396,7 +396,7 @@ pub unsafe fn fn_80645db0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical in shape to [`release_sub_object_8062b460`]; the class is `// unknown:`.
-pub unsafe fn fn_80645e10(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_80645e10(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0u32);
@@ -434,7 +434,7 @@ pub unsafe fn fn_80645e10(this: usize, free: i32) -> usize {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80645d70(this: usize, count: u32) -> usize {
+pub unsafe fn free_block_when_count_positive_80645d70(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -585,7 +585,7 @@ pub unsafe fn destroy_time_up_state_80646930(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80646590(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80646590(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -638,6 +638,6 @@ pub unsafe fn fn_80646590(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806465c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_806465c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

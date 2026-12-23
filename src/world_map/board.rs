@@ -184,7 +184,7 @@ pub unsafe fn da_wm_board_calc_model(actor: usize) {
 /// # Confidence
 /// high - the mask, the guard and the three identical stores are literal; only
 /// the role of `0x800FC470` is inferred from the argument shape.
-pub unsafe fn reset_board_scale_and_effect_8075c9e0(actor: usize) {
+pub unsafe fn reset_board_scale_and_state_8075c9e0(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     if abi_call1!(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, fbase.params() & 0xF) != 0 {

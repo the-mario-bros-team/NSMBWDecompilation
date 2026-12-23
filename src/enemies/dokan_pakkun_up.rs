@@ -67,7 +67,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_up_destruct(state: usize, 
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a52690() -> u32 {
+pub unsafe fn get_state_80a52690() -> u32 {
     STATE_80358084
 }
 

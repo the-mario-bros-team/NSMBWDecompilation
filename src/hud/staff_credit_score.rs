@@ -103,7 +103,7 @@ pub unsafe fn staff_credit_score_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - the null/positive guard, the free call and the returned value are
 /// literal; the second byte of `80640570` is the same body at another address.
-pub unsafe fn fn_80640530(state: usize, free: i32) -> usize {
+pub unsafe fn free_staff_credit_state_when_flagged_80640530(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         abi_call1!(0x802B_9280, state);
     }
@@ -131,8 +131,8 @@ pub unsafe fn fn_80640530(state: usize, free: i32) -> usize {
 /// `state` must be null or a live object from this class.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80640530`]; the export is literal.
-pub unsafe fn fn_80640570(state: usize, free: i32) -> usize {
+/// high - byte-identical to [`free_staff_credit_state_when_flagged_80640530`]; the export is literal.
+pub unsafe fn free_staff_credit_state_when_flagged_80640570(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         abi_call1!(0x802B_9280, state);
     }
@@ -162,7 +162,7 @@ pub unsafe fn fn_80640570(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the nested guard and both calls are literal; the `+0x18` comparison
 /// against zero is preserved even though it can only fail for `state == -0x18`.
-pub unsafe fn fn_806405b0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_staff_credit_member_when_flagged_806405b0(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -189,14 +189,14 @@ pub unsafe fn fn_806405b0(state: usize, free: i32) -> usize {
 /// `state`.
 ///
 /// # Side effects
-/// Same as [`fn_806405b0`]; the extra four bytes are alignment padding.
+/// Same as [`destroy_staff_credit_member_when_flagged_806405b0`]; the extra four bytes are alignment padding.
 ///
 /// # Safety
 /// `state` must be null or a live object from this class.
 ///
 /// # Confidence
 /// high - the C body is identical to `806405b0`.
-pub unsafe fn fn_80640610(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_staff_credit_member_when_flagged_80640610(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -1015,7 +1015,7 @@ pub unsafe fn destroy_staff_credit_state_80641c00(state: usize, free: i32) -> us
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80641570(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_80641570(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1068,6 +1068,6 @@ pub unsafe fn fn_80641570(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806415a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_806415a0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

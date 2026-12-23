@@ -168,7 +168,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_lw_destruct(object: usize, mode: i32) -
 ///   value; `addi r29,r3,0x5F0` right after it is the owner, and the epilogue
 ///   `bl` passes nothing (`void` routine).
 /// - Corrected: the body previously stored here was a second copy of
-///   `0x806E5370`'s translation (already present as [`construct_lift_zen_kaihei_806e5370`]) and did
+///   `0x806E5370`'s translation (already present as [`create_lift_zen_kaihei_806e5370`]) and did
 ///   not match the image at this address; it has been replaced with the actual
 ///   `FUN_806e3c50`.
 ///

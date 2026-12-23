@@ -118,7 +118,7 @@ pub unsafe fn sc_game_setup_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the release are literal.
-pub unsafe fn fn_807aab10(object: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_807aab10(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         // observed: the export drops the argument; the object is in r3.
         abi_call1!(0x802B_9280, object);
@@ -149,7 +149,7 @@ pub unsafe fn fn_807aab10(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal.
-pub unsafe fn fn_807aab50(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_then_free_when_flagged_807aab50(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, object + 0x18, 0);
@@ -182,8 +182,8 @@ pub unsafe fn fn_807aab50(object: usize, free: i32) -> usize {
 /// `object` must be null or a live screen object.
 ///
 /// # Confidence
-/// high - this is the byte-identical twin of [`fn_807aab50`].
-pub unsafe fn fn_807aabb0(object: usize, free: i32) -> usize {
+/// high - this is the byte-identical twin of [`destroy_member_then_free_when_flagged_807aab50`].
+pub unsafe fn destroy_member_then_free_when_flagged_807aabb0(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, object + 0x18, 0);
@@ -266,7 +266,7 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
 /// # Confidence
 /// high - the clear range, the nine-iteration loop and both final stores are
 /// literal.
-pub unsafe fn rebuild_hint_player_mask_807aae80() {
+pub unsafe fn rebuild_hint_flags_807aae80() {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     for offset in 0..0xBu32 {
         platform::write_u8(screen + 0xAE0 + offset as usize, 0);
@@ -596,7 +596,7 @@ pub unsafe fn sc_game_setup_finalize_state_nand_access() {
 /// The byte at `screen + 0xAFD` is always cleared. When bit `0x10` of the
 /// global flag word `0x8042_9F80` is set, the two slots `+0x3E4`/`+0x3E8` are
 /// zeroed, the scene is released through `0x800B_0DB0(0)`, the nine-slot
-/// player mask is rebuilt by [`rebuild_hint_player_mask_807aae80`] and sound `(0xB, 0, 0)` is
+/// player mask is rebuilt by [`rebuild_hint_flags_807aae80`] and sound `(0xB, 0, 0)` is
 /// requested.
 ///
 /// # Original
@@ -613,7 +613,7 @@ pub unsafe fn sc_game_setup_finalize_state_nand_access() {
 ///
 /// # Side effects
 /// Writes `screen + 0xAFD`, and conditionally `screen + 0x3E4`,
-/// `screen + 0x3E8`; calls `0x800B_0DB0(0)`, [`rebuild_hint_player_mask_807aae80`] and
+/// `screen + 0x3E8`; calls `0x800B_0DB0(0)`, [`rebuild_hint_flags_807aae80`] and
 /// `0x800E_1E60(0xB, 0, 0)`.
 ///
 /// # Safety
@@ -630,7 +630,7 @@ pub unsafe fn sc_game_setup_finalize_state_low_battery_check(_this: usize) {
         DInfo::at(screen).set_unk_3e4(0);
         DInfo::at(screen).set_unk_3e8(0);
         abi_call1!(0x800B_0DB0, 0);
-        crate::platform::in_frame(crate::platform::rel(0x807A_AE80u32), || rebuild_hint_player_mask_807aae80());
+        crate::platform::in_frame(crate::platform::rel(0x807A_AE80u32), || rebuild_hint_flags_807aae80());
         abi_call3!(0x800E_1E60, 0xB, 0, 0);
     }
 }
@@ -1090,7 +1090,7 @@ pub unsafe fn destroy_sc_game_setup_state_807acb80(object: usize, teardown: i32)
 ///
 /// # Confidence
 /// high - `lwz`/`lwz`/`mtctr`/`bctr`, four instructions.
-pub unsafe fn fn_807ac260(this: usize) -> u32 {
+pub unsafe fn call_slot_8_807ac260(this: usize) -> u32 {
     vmethod0(this, 0x8)
 }
 
@@ -1115,7 +1115,7 @@ pub unsafe fn fn_807ac260(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - byte-identical to `0x807AC260`.
-pub unsafe fn fn_807ac270(this: usize) -> u32 {
+pub unsafe fn call_slot_8_807ac270(this: usize) -> u32 {
     vmethod0(this, 0x8)
 }
 
@@ -1140,7 +1140,7 @@ pub unsafe fn fn_807ac270(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - byte-identical to `0x807AC260`.
-pub unsafe fn fn_807ac280(this: usize) -> u32 {
+pub unsafe fn call_slot_8_807ac280(this: usize) -> u32 {
     vmethod0(this, 0x8)
 }
 
@@ -1167,7 +1167,7 @@ pub unsafe fn fn_807ac280(this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
 /// identical forwarders.
-pub unsafe fn fn_807abf40(_this: usize, value: u32) -> u32 {
+pub unsafe fn forward_to_release_table_entry_807abf40(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
@@ -1199,7 +1199,7 @@ pub unsafe fn fn_807abf40(_this: usize, value: u32) -> u32 {
 /// float-to-int helper used by the height branch.
 ///
 /// # Confidence
-/// high - this is word-for-word the translated sibling [`init_world9_pane_rects_807b08b0`] with
+/// high - this is word-for-word the translated sibling [`init_world9_screen_view_807b08b0`] with
 /// every member offset shifted by `+0x38` (`0xD4 -> 0x10C`, `0x134 -> 0x16C`,
 /// `0x198 -> 0x1D0`, `0x1BC -> 0x1F4`); the constants are read out of the REL
 /// (`0x807D0738 = 0.0`, `0x807D0740 = 1.0`, `0x807D074C = 6000.0`). The screen
@@ -1273,7 +1273,7 @@ pub unsafe fn init_game_setup_pane_rects_807abf50(this: usize) {
 ///
 /// # Confidence
 /// high - the six key words and the `(this, 1)` continuation are literal and
-/// mirror the already-translated [`fn_807b5bf0`] pair; the key semantics are
+/// mirror the already-translated [`call_indirect_807b5bf0`] pair; the key semantics are
 /// `// inferred:`.
 pub unsafe fn game_setup_load_scene(this: usize) {
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 1);
@@ -1438,7 +1438,7 @@ pub unsafe fn start_main_select_world_807abe20(_unused: u32, course: u32) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807ac290(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_24_807ac290(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -1491,7 +1491,7 @@ pub unsafe fn fn_807ac290(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807ac2c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_18_807ac2c0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1544,7 +1544,7 @@ pub unsafe fn fn_807ac2c0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807ac2f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn call_interface_slot_c_807ac2f0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 

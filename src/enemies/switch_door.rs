@@ -96,7 +96,7 @@ pub unsafe fn da_en_switch_door_c_class_init() -> usize {
 /// # Confidence
 /// medium - the branch, the mask test and the two float stores are literal;
 /// the meaning of the two `main.dol` words is not established.
-pub unsafe fn fn_80b0a4b0(this: usize) {
+pub unsafe fn switch_door_update_visibility_80b0a4b0(this: usize) {
     let switch = DaEnSwitchDoor::at(this);
     let mut commit = true;
     if platform::read_u8(DATA_80429D19) != 0 {

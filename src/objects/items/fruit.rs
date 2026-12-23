@@ -164,7 +164,7 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
 /// # Confidence
 /// medium - the flow is explicit, but Ghidra omits the receiver of
 /// `0x8027A200` and the callback role is inferred from the table position.
-pub unsafe fn delete_fruit_element_80a5bce0(state: usize, mode: i32) -> usize {
+pub unsafe fn destroy_element_80a5bce0(state: usize, mode: i32) -> usize {
     if state != 0 {
         // inferred: the live object is in r3 even though Ghidra prints no
         // operand for 0x8027A200.
@@ -321,7 +321,7 @@ pub unsafe fn seed_fruit_frame_80a5c210(actor: usize) {
 
 /// Registration callback used by the `0x668`-byte `gabon_rock` object.
 ///
-/// Identical to [`fn_80a5ae30`]: clear the state, dispose on a positive mode,
+/// Identical to [`fire_snake_state_dtor_80a5ae30`]: clear the state, dispose on a positive mode,
 /// and return the state pointer.
 ///
 /// # Original
@@ -376,7 +376,7 @@ pub unsafe fn delete_gabon_state_80a5d1b0(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a5d2d0(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_18_80a5d2d0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -402,7 +402,7 @@ pub unsafe fn fn_80a5d2d0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
+pub unsafe fn call_interface_slot_24_80a5d300(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -440,7 +440,7 @@ pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
 /// high - the mask bits, the mode gate over the two `main.dol` globals and the
 /// three explicit `lfs` operands (`+0x64`, `+0x70`) are literal, so the export's
 /// `extraout_f1` is not a missing argument.
-pub unsafe fn apply_fruit_attack_masks_80a5c660(this: usize, position: usize) {
+pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
     DaEnFruit::at(this).set_unk_a4(platform::read_u32(position));
     DaEnFruit::at(this).set_unk_a8(DaEnFruitPosition::at(position).unk_4());
 
