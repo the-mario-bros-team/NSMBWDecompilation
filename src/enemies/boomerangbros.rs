@@ -6,6 +6,19 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnBoomerangbros};
+
+/// Class vtable installed at +0x60 last by the allocating constructor (fn_80a2b1d0).
+const CLASS_VT: usize = 0x80B3_B604;
+/// Float 4.0 subtracted from the Y origin before placing the child (fn_80a2b4c0) or raising effect 0x6C (fn_80a2b780).
+const DROP_Y: usize = 0x80B2_BB20;
+/// Double 2^52 + 2^31, the integer-to-float magic constant used by fn_80a2b490.
+const INT_BIAS_F64: usize = 0x80B2_BB18;
+/// Module data at `0x8032_9958`.
+const VTABLE_80329958: u32 = 0x8032_9958;
+/// Module data at `0x8035_2BB4`.
+const STATE_80352BB4: u32 = 0x8035_2BB4;
 
 
 /// Allocates and constructs the `0x858`-byte `daEnBomhei_c` actor.
@@ -38,38 +51,39 @@ use crate::game::enemies::*;
 /// high - the size, every store and the call order are literal; the class name
 /// is inferred from the create slot `0x80B3B5F8` that points at this address.
 pub unsafe fn fn_80a2b1d0() -> usize {
-    let actor = call1(FN_801628C0, 0x858) as usize;
+    let actor = call1(F_BASE_NW, 0x858) as usize;
+    let bros = DaEnBoomerangbros::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, DAT_80302414);
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5BC, 0);
-        platform::write_u32(actor + 0x5C0, DAT_803295D8);
-        platform::write_u32(actor + 0x5C4, 0);
-        platform::write_u32(actor + 0x5C8, 0);
-        call1(FN_8016A5E0, (actor + 0x5CC) as u32);
-        platform::write_u32(actor + 0x5C0, DAT_80329548);
-        platform::write_u32(actor + 0x5E8, 0);
-        platform::write_u16(actor + 0x704, 0);
-        platform::write_u16(actor + 0x706, 0);
-        platform::write_u32(actor + 0x718, 0);
-        platform::write_u32(actor + 0x71C, DAT_80302738);
-        platform::write_u32(actor + 0x720, actor as u32);
-        call1(FN_802D7AA0, (actor + 0x724) as u32);
-        platform::write_u32(actor + 0x724, W92_VT_80329958);
-        platform::write_u32(actor + 0x838, 0);
-        platform::write_u32(actor + 0x83C, 0);
-        platform::write_u8(actor + 0x840, 0);
-        platform::write_u8(actor + 0x841, 0);
-        platform::write_u32(actor + 0x844, 0);
-        platform::write_u32(actor + 0x848, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W92_VT_80B3B604));
-        platform::write_u32(actor + 0x84C, 0);
-        platform::write_u32(actor + 0x850, 1);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, DAT_80302414);
+        call1(D_HEAP_ALLOCATOR_CT, bros.heap_allocator_addr());
+        bros.set_model_resource(0);
+        call1(MDL_CT, bros.model_addr());
+        call1(FANM_CT, bros.anm_chr_addr());
+        platform::write_u32(bros.anm_chr_addr() as usize, crate::platform::rel(DAT_80B330E0) as u32);
+        bros.set_unk_5bc(0);
+        bros.set_unk_5c0(DAT_803295D8);
+        bros.set_unk_5c4(0);
+        bros.set_unk_5c8(0);
+        call1(M_ALLOCATOR_CT, bros.anm_allocator_addr());
+        bros.set_unk_5c0(DAT_80329548);
+        bros.set_unk_5e8(0);
+        bros.set_unk_704(0);
+        bros.set_unk_706(0);
+        bros.set_carried_owner(0);
+        bros.set_unk_71c(DAT_80302738);
+        bros.set_self_ref(actor as u32);
+        call1(EFFECT_CT, bros.helper_addr());
+        platform::write_u32(bros.helper_addr() as usize, VTABLE_80329958);
+        bros.set_unk_838(0);
+        bros.set_unk_83c(0);
+        bros.set_unk_840(0);
+        bros.set_unk_841(0);
+        bros.set_unk_844(0);
+        bros.set_unk_848(0);
+        platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VT as u32));
+        bros.set_unk_84c(0);
+        bros.set_unk_850(1);
     }
     actor
 }
@@ -101,24 +115,26 @@ pub unsafe fn fn_80a2b1d0() -> usize {
 /// medium - every store is literal; the child's `+0x100` slot is inferred to be
 /// its yaw from the `+0x4000` quarter-turn bias in [`fn_80a2b570`].
 pub unsafe fn fn_80a2b4c0(this: usize) {
+    let bros = DaEnBoomerangbros::at(this);
     let child = platform::in_frame(crate::platform::rel(0x80A2_B630u32), || fn_80a2b630(this));
+    let child_body = DBaseActor::at(child as usize);
     if child != 0 {
         let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
         call2(
-            FN_8016F130,
-            (this + 0x5EC) as u32,
+            M_MTX_MULT_VEC_ZERO,
+            bros.origin().addr,
             origin.as_mut_ptr() as u32,
         );
-        let roll = platform::read_u16(child + 0x104);
-        let pitch = platform::read_u16(child + 0x102);
+        let roll = child_body.angle().z() as u16;
+        let pitch = child_body.angle().y() as u16;
         let yaw = platform::in_frame(crate::platform::rel(0x80A2_B570u32), || fn_80a2b570(this));
-        origin[1] -= read_f32(crate::platform::rel(W92_DAT_80B2BB20));
-        platform::write_f32(child + 0xAC, origin[0]);
-        platform::write_f32(child + 0xB0, origin[1]);
-        platform::write_f32(child + 0xB4, origin[2]);
-        platform::write_u16(child + 0x100, yaw as u16);
-        platform::write_u16(child + 0x102, pitch);
-        platform::write_u16(child + 0x104, roll);
+        origin[1] -= read_f32(crate::platform::rel(DROP_Y));
+        child_body.pos().set_x(origin[0]);
+        child_body.pos().set_y(origin[1]);
+        child_body.pos().set_z(origin[2]);
+        child_body.angle().set_x((yaw) as i16);
+        child_body.angle().set_y((pitch) as i16);
+        child_body.angle().set_z((roll) as i16);
     }
 }
 
@@ -147,16 +163,17 @@ pub unsafe fn fn_80a2b4c0(this: usize) {
 /// high - both vector copies, the argument order and the `0x4000` bias are
 /// literal.
 pub unsafe fn fn_80a2b570(this: usize) -> i32 {
+    let bros = DaEnBoomerangbros::at(this);
     let mut from = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut to = crate::platform::GuestLocal::new( [0.0f32; 3]);
     call2(
-        FN_8016F130,
-        (this + 0x5EC) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        bros.origin().addr,
         from.as_mut_ptr() as u32,
     );
-    call2(FN_8016F130, (this + 0x61C) as u32, to.as_mut_ptr() as u32);
+    call2(M_MTX_MULT_VEC_ZERO, bros.heading_point().addr, to.as_mut_ptr() as u32);
     let angle = w90_call2_f64x2(
-        FN_801611C0,
+        C_M_ATAN2S,
         (from[1] - to[1]) as f64,
         (from[0] - to[0]) as f64,
     ) as i16;
@@ -187,11 +204,12 @@ pub unsafe fn fn_80a2b570(this: usize) -> i32 {
 /// # Confidence
 /// medium - the three guards are literal; the lookup's argument is inferred.
 pub unsafe fn fn_80a2b630(this: usize) -> usize {
-    let owner = platform::read_u32(this + 0x718);
+    let bros = DaEnBoomerangbros::at(this);
+    let owner = bros.carried_owner();
     if owner == 0 {
         return 0;
     }
-    let child = call1(FN_80162D00, owner) as usize;
+    let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, owner) as usize;
     if child == 0 || platform::read_u32(child + 0x410) != 0 {
         return 0;
     }
@@ -221,16 +239,16 @@ pub unsafe fn fn_80a2b630(this: usize) -> usize {
 /// # Confidence
 /// high - the slot, the descriptor and both shifts are literal.
 pub unsafe fn fn_80a2b6d0(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let bros = DaEnBoomerangbros::at(this);
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        vmethod(this, VPTR, 0xD4),
         this as u32,
-        W92_STATE_80352BB4,
+        STATE_80352BB4,
     );
-    let upper = platform::read_i32(this + 0x6E0);
-    platform::write_i32(this + 0x6E0, upper >> 1);
-    let lower = platform::read_i32(this + 0x6DC);
-    platform::write_i32(this + 0x6DC, lower >> 1);
+    let upper = bros.unk_6e0();
+    bros.set_unk_6e0(upper >> 1);
+    let lower = bros.unk_6dc();
+    bros.set_unk_6dc(lower >> 1);
 }
 
 /// Produces the shipped `27` constant through the `2^52` integer idiom.
@@ -263,7 +281,7 @@ pub unsafe fn fn_80a2b490() -> f32 {
     // observed: `li r3,0x1B` + the 0x4330/0x8000 split = 2^52 + 2^31 + 27.
     let biased = f64::from_bits(0x4330_0000_8000_001B);
     // observed: 0x80B2BB18 = 0x4330000080000000 = 2^52 + 2^31.
-    let bias = read_f64(crate::platform::rel(W138_DAT_80B2BB18));
+    let bias = read_f64(crate::platform::rel(INT_BIAS_F64));
     // observed: `fsubs f1,f0,f1` rounds both operands to single precision.
     (biased as f32) - (bias as f32)
 }
@@ -292,17 +310,19 @@ pub unsafe fn fn_80a2b490() -> f32 {
 /// # Confidence
 /// high - the id, the composed argument and the `4.0` drop are literal.
 pub unsafe fn fn_80a2b780(this: usize) {
+    let act = DActor::at(this);
+    let bros = DaEnBoomerangbros::at(this);
     let mut origin = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     call2(
-        FN_8016F130,
-        (this + 0x5EC) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        bros.origin().addr,
         origin.as_mut_ptr() as u32,
     );
-    origin[1] -= read_f32(crate::platform::rel(W92_DAT_80B2BB20));
+    origin[1] -= read_f32(crate::platform::rel(DROP_Y));
     call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x6C,
-        platform::read_u8(this + 0x348) as u32 | 0x000E_0000,
+        act.facing() as u32 | 0x000E_0000,
         origin.as_mut_ptr() as u32,
         0,
         0,
