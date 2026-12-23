@@ -25,6 +25,12 @@
       "note": "Written 0x0F once in fn_806420b0 at the end of init; never read in this class."
     },
     {
+      "offset": 521,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_209"
+    },
+    {
       "offset": 524,
       "size": 4,
       "type": "sub",

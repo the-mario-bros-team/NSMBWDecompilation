@@ -66,6 +66,12 @@
       "name": "unk_678"
     },
     {
+      "offset": 1660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_67c"
+    },
+    {
       "offset": 1676,
       "size": 4,
       "type": "u32",

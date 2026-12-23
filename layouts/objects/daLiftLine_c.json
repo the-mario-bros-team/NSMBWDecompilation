@@ -28,6 +28,12 @@
       "name": "unk_518"
     },
     {
+      "offset": 1384,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_568"
+    },
+    {
       "offset": 1630,
       "size": 1,
       "type": "u8",
