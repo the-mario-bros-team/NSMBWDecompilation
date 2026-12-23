@@ -89,9 +89,9 @@ pub unsafe fn fn_80c1ea60(actor: usize) {
 pub unsafe fn fn_80c1c740(this: usize) -> usize {
     platform::call1(0x800A_88A0, this as u32);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_01CC));
-    DaEnBossKameck::at(this).set_unk_e74(0);
+    DaEnBossKameck::at(this).set_ramp_level(0);
     DaEnBossKameck::at(this).set_unk_e78(crate::platform::rel(0x80C6_0810));
-    DaEnBossKameck::at(this).set_unk_e7c(this as u32);
+    DaEnBossKameck::at(this).set_self_ptr(this as u32);
     platform::call1(0x8016_9CD0, (this + DaEnBossKameck::OFFSET_MODEL_1090) as u32);
     platform::call1(0x8016_8D10, (this + DaEnBossKameck::OFFSET_ANIM_10D0) as u32);
     DaEnBossKameck::at(this).set_anim_10d0(crate::platform::rel(0x80C6_0960));
@@ -104,8 +104,8 @@ pub unsafe fn fn_80c1c740(this: usize) -> usize {
         1,
     );
     let tail = platform::read_u32(crate::platform::rel(0x80C5_7BEC));
-    DaEnBossKameck::at(this).set_unk_1228(f32::from_bits(DBaseActor::at(this as usize).pos().x().to_bits()));
-    DaEnBossKameck::at(this).set_unk_122c(f32::from_bits(DBaseActor::at(this as usize).pos().y().to_bits()));
+    DaEnBossKameck::at(this).set_origin_x(f32::from_bits(DBaseActor::at(this as usize).pos().x().to_bits()));
+    DaEnBossKameck::at(this).set_origin_y(f32::from_bits(DBaseActor::at(this as usize).pos().y().to_bits()));
     DaEnBossKameck::at(this).set_unk_1230(tail);
     this
 }
@@ -168,7 +168,7 @@ pub unsafe fn fn_80c1c840(this: usize, free_it: i32) -> usize {
 /// high - the slot, the increment and the return value are literal.
 pub unsafe fn fn_80c1cc80(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
-    DaEnBossKameck::at(actor).set_unk_1084(DaEnBossKameck::at(actor).unk_1084() + 1);
+    DaEnBossKameck::at(actor).set_phase(DaEnBossKameck::at(actor).phase() + 1);
     1
 }
 
@@ -275,8 +275,8 @@ pub unsafe fn fn_80c1d130(actor: usize) -> i32 {
 pub unsafe fn fn_80c1d2d0(actor: usize, point: usize) -> u32 {
     let x = platform::read_f32(point);
     let y = platform::read_f32(point + 4);
-    let origin_x = DaEnBossKameck::at(actor).unk_1228();
-    let origin_y = DaEnBossKameck::at(actor).unk_122c();
+    let origin_x = DaEnBossKameck::at(actor).origin_x();
+    let origin_y = DaEnBossKameck::at(actor).origin_y();
 
     if origin_x + platform::read_f32(crate::platform::rel(0x80C6_0104)) <= x
         && x <= origin_x + platform::read_f32(crate::platform::rel(0x80C6_010C))
@@ -395,20 +395,20 @@ pub unsafe fn fn_80c1d780(actor: usize) {
 pub unsafe fn fn_80c1dbc0(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
-    let mut timer = DaEnBossKameck::at(actor).unk_e74() - platform::read_i32(crate::platform::rel(0x80C6_00F4));
+    let mut timer = DaEnBossKameck::at(actor).ramp_level() - platform::read_i32(crate::platform::rel(0x80C6_00F4));
     if timer < platform::read_i32(crate::platform::rel(0x80C6_00F8)) {
         timer = platform::read_i32(crate::platform::rel(0x80C6_00F8));
     }
-    DaEnBossKameck::at(actor).set_unk_e74(timer);
+    DaEnBossKameck::at(actor).set_ramp_level(timer);
 
     platform::call1(0x8007_2BC0, (actor + DActor::OFFSET_BC) as u32);
 
-    if DaEnBossKameck::at(actor).unk_1084() == platform::read_i32(crate::platform::rel(0x80C6_0118)) {
+    if DaEnBossKameck::at(actor).phase() == platform::read_i32(crate::platform::rel(0x80C6_0118)) {
         platform::call1(0x8008_C380, (actor + DActor::OFFSET_CC) as u32);
         DBaseActor::at(actor).set_flags_120(DBaseActor::at(actor).flags_120() & 0xFFFF_FFF7);
     }
 
-    if DaEnBossKameck::at(actor).unk_1084() == platform::read_i32(crate::platform::rel(0x80C6_011C)) {
+    if DaEnBossKameck::at(actor).phase() == platform::read_i32(crate::platform::rel(0x80C6_011C)) {
         let table = DEnTorideKokoopa::at(actor).unk_6a4() as usize;
         if platform::read_u32(table + 0x04) != 0 {
             DEnBoss::at(actor).set_hit_timer(0);
@@ -473,11 +473,11 @@ pub unsafe fn fn_80c1dbc0(actor: usize) {
 pub unsafe fn fn_80c1e420(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
-    let mut timer = DaEnBossKameck::at(actor).unk_e74() + platform::read_i32(crate::platform::rel(0x80C6_00F0));
+    let mut timer = DaEnBossKameck::at(actor).ramp_level() + platform::read_i32(crate::platform::rel(0x80C6_00F0));
     if platform::read_i32(crate::platform::rel(0x80C6_00FC)) < timer {
         timer = platform::read_i32(crate::platform::rel(0x80C6_00FC));
     }
-    DaEnBossKameck::at(actor).set_unk_e74(timer);
+    DaEnBossKameck::at(actor).set_ramp_level(timer);
 
     platform::call1(0x8007_2BC0, (actor + DActor::OFFSET_BC) as u32);
 
@@ -503,17 +503,17 @@ pub unsafe fn fn_80c1e420(actor: usize) {
         DBaseActor::at(actor).pos().x().to_bits(),
         DBaseActor::at(actor).pos().y().to_bits(),
     ]);
-    let found = DaEnBossKameck::at(actor).unk_1080() < 1
+    let found = DaEnBossKameck::at(actor).cooldown() < 1
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x85) != 0
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x51) != 0
         && platform::in_frame(crate::platform::rel(0x80C1_D430u32), || fn_80c1d430(actor, probe_point.as_mut_ptr() as usize)) != 0;
 
     if found {
-        DaEnBossKameck::at(actor).set_unk_1080((platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || fn_80c1d6f0()) as u32) as i32);
+        DaEnBossKameck::at(actor).set_cooldown((platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || fn_80c1d6f0()) as u32) as i32);
         class_call1(actor, 0x4B0, actor as u32);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E744));
     } else {
-        DaEnBossKameck::at(actor).set_unk_1080(DaEnBossKameck::at(actor).unk_1080() - 1);
+        DaEnBossKameck::at(actor).set_cooldown(DaEnBossKameck::at(actor).cooldown() - 1);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E684));
     }
 }

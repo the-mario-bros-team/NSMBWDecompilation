@@ -9452,23 +9452,23 @@ impl DaEnBossKameck {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en_toride_kokoopa(&self) -> DEnTorideKokoopa { DEnTorideKokoopa { addr: self.addr } }
-    pub const OFFSET_UNK_E74: usize = 0xe74;
-    #[inline] pub unsafe fn unk_e74(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_E74) }
-    #[inline] pub unsafe fn set_unk_e74(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_E74, v) }
+    pub const OFFSET_RAMP_LEVEL: usize = 0xe74;
+    #[inline] pub unsafe fn ramp_level(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RAMP_LEVEL) }
+    #[inline] pub unsafe fn set_ramp_level(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RAMP_LEVEL, v) }
     pub const OFFSET_UNK_E78: usize = 0xe78;
     #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
     #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
-    pub const OFFSET_UNK_E7C: usize = 0xe7c;
-    #[inline] pub unsafe fn unk_e7c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E7C) }
-    #[inline] pub unsafe fn set_unk_e7c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E7C, v) }
+    pub const OFFSET_SELF_PTR: usize = 0xe7c;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
     pub const OFFSET_UNK_E80: usize = 0xe80;
     #[inline] pub fn unk_e80_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_E80 as u32 }
-    pub const OFFSET_UNK_1080: usize = 0x1080;
-    #[inline] pub unsafe fn unk_1080(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_1080) }
-    #[inline] pub unsafe fn set_unk_1080(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_1080, v) }
-    pub const OFFSET_UNK_1084: usize = 0x1084;
-    #[inline] pub unsafe fn unk_1084(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_1084) }
-    #[inline] pub unsafe fn set_unk_1084(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_1084, v) }
+    pub const OFFSET_COOLDOWN: usize = 0x1080;
+    #[inline] pub unsafe fn cooldown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COOLDOWN) }
+    #[inline] pub unsafe fn set_cooldown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COOLDOWN, v) }
+    pub const OFFSET_PHASE: usize = 0x1084;
+    #[inline] pub unsafe fn phase(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_PHASE) }
+    #[inline] pub unsafe fn set_phase(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_PHASE, v) }
     pub const OFFSET_MODEL_1090: usize = 0x1090;
     #[inline] pub fn model_1090_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_1090 as u32 }
     pub const OFFSET_ANIM_10D0: usize = 0x10d0;
@@ -9476,12 +9476,12 @@ impl DaEnBossKameck {
     #[inline] pub unsafe fn set_anim_10d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_10D0, v) }
     pub const OFFSET_UNK_1114: usize = 0x1114;
     #[inline] pub fn unk_1114_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1114 as u32 }
-    pub const OFFSET_UNK_1228: usize = 0x1228;
-    #[inline] pub unsafe fn unk_1228(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1228) }
-    #[inline] pub unsafe fn set_unk_1228(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1228, v) }
-    pub const OFFSET_UNK_122C: usize = 0x122c;
-    #[inline] pub unsafe fn unk_122c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_122C) }
-    #[inline] pub unsafe fn set_unk_122c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_122C, v) }
+    pub const OFFSET_ORIGIN_X: usize = 0x1228;
+    #[inline] pub unsafe fn origin_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ORIGIN_X) }
+    #[inline] pub unsafe fn set_origin_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ORIGIN_X, v) }
+    pub const OFFSET_ORIGIN_Y: usize = 0x122c;
+    #[inline] pub unsafe fn origin_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ORIGIN_Y) }
+    #[inline] pub unsafe fn set_origin_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ORIGIN_Y, v) }
     pub const OFFSET_UNK_1230: usize = 0x1230;
     #[inline] pub unsafe fn unk_1230(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1230) }
     #[inline] pub unsafe fn set_unk_1230(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1230, v) }
@@ -22448,17 +22448,17 @@ mod tests {
 
     #[test]
     fn da_en_boss_kameck_c_layout() {
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_E74, 0xe74);
+        assert_eq!(DaEnBossKameck::OFFSET_RAMP_LEVEL, 0xe74);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_E78, 0xe78);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_E7C, 0xe7c);
+        assert_eq!(DaEnBossKameck::OFFSET_SELF_PTR, 0xe7c);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_E80, 0xe80);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_1080, 0x1080);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_1084, 0x1084);
+        assert_eq!(DaEnBossKameck::OFFSET_COOLDOWN, 0x1080);
+        assert_eq!(DaEnBossKameck::OFFSET_PHASE, 0x1084);
         assert_eq!(DaEnBossKameck::OFFSET_MODEL_1090, 0x1090);
         assert_eq!(DaEnBossKameck::OFFSET_ANIM_10D0, 0x10d0);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_1114, 0x1114);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_1228, 0x1228);
-        assert_eq!(DaEnBossKameck::OFFSET_UNK_122C, 0x122c);
+        assert_eq!(DaEnBossKameck::OFFSET_ORIGIN_X, 0x1228);
+        assert_eq!(DaEnBossKameck::OFFSET_ORIGIN_Y, 0x122c);
         assert_eq!(DaEnBossKameck::OFFSET_UNK_1230, 0x1230);
     }
 
