@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnKanon, KanonContact, KanonContactEvent};
+use crate::game::layouts::{BigKanonOther, DActor, DBaseActor, DaEnKanon, KanonContact, KanonContactEvent};
 
 /// daEnKanon_c::StateID_Walk (states.txt).
 const STATE_KANON_WALK: usize = 0x80B7_4648;
@@ -678,7 +678,8 @@ pub unsafe fn fn_80a9e5b0() -> usize {
 /// only inferred datum is the caller-side name of `r4` (the conditional part
 /// recorded by `docs/SPEC_WAVE139_ENEMIES.md` and wave 135).
 pub unsafe fn fn_80a9f750(_self: usize, other: usize) {
-    let state = (platform::read_u8(other + 0x1080) as i8) as i32;
+    let other_obj = BigKanonOther::at(other);
+    let state = (other_obj.unk_1080() as i8) as i32;
     // observed: `extsb` then `cmpi` against 7, `bltlr`.
     if state < 7 {
         return;
