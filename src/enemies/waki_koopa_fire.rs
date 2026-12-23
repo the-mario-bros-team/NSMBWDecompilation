@@ -8,6 +8,11 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase, DaWakiKoopaFire};
+
+/// Class vtable installed at +0x60 by da_waki_koopa_fire_c_class_init.
+const CLASS_VT: usize = 0x8081_14C8;
+
 /// Returns the constant pointer `0x80377A04`.
 ///
 /// `// unknown:` the record at `0x80377A04` is a `main.dol` data address; the
@@ -210,9 +215,10 @@ pub unsafe fn s_f_state_id_da_waki_koopa_fire_is_same_name(object: usize, name: 
 /// are `// inferred:` from their exports.
 pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A8u32) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_14C8));
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
@@ -283,9 +289,10 @@ pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
 /// rectangle shape. The dead `lfs`/`stfs` spill block at `0x8074A524..0x8074A55C`
 /// (globals `0x80429E00+0x38..0x44`) is compiler residue and is omitted.
 pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
+    let kfire = DaWakiKoopaFire::at(this);
     // observed: the query is issued before the guard, with `r3 = this`.
     let players = call0_ret(0x8005_FEF0);
-    if (platform::read_u32(this + 4) & 0xF) != 1 {
+    if (kfire.unk_4() & 0xF) != 1 {
         return 0;
     }
 
@@ -294,10 +301,10 @@ pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_E598))
     };
-    let left = platform::read_f32(this + 0x3D4);
-    let width = platform::read_f32(this + 0x3DC);
-    let top = platform::read_f32(this + 0x3D8);
-    let height = platform::read_f32(this + 0x3E0);
+    let left = kfire.rect_left();
+    let width = kfire.rect_width();
+    let top = kfire.rect_top();
+    let height = kfire.rect_height();
 
     if left <= x && x < (left + width) + shift && y < top && (top - height) <= y {
         1

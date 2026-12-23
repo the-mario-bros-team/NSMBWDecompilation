@@ -21557,6 +21557,33 @@ impl DaWakiKiller {
     #[inline] pub unsafe fn set_sub_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SUB_INDEX, v) }
 }
 
+/// `daWakiKoopaFire_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiKoopaFire { pub addr: u32 }
+impl DaWakiKoopaFire {
+    pub const SIZE: usize = 0x4a8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_RECT_LEFT: usize = 0x3d4;
+    #[inline] pub unsafe fn rect_left(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_LEFT) }
+    #[inline] pub unsafe fn set_rect_left(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_LEFT, v) }
+    pub const OFFSET_RECT_TOP: usize = 0x3d8;
+    #[inline] pub unsafe fn rect_top(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_TOP) }
+    #[inline] pub unsafe fn set_rect_top(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_TOP, v) }
+    pub const OFFSET_RECT_WIDTH: usize = 0x3dc;
+    #[inline] pub unsafe fn rect_width(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_WIDTH) }
+    #[inline] pub unsafe fn set_rect_width(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_WIDTH, v) }
+    pub const OFFSET_RECT_HEIGHT: usize = 0x3e0;
+    #[inline] pub unsafe fn rect_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RECT_HEIGHT) }
+    #[inline] pub unsafe fn set_rect_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_HEIGHT, v) }
+}
+
 /// `daWakiPukuPuku_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiPukuPuku { pub addr: u32 }
@@ -124086,6 +124113,16 @@ mod tests {
         assert_eq!(DaWakiKiller::OFFSET_VIEW_INDEX, 0x3eb);
         assert_eq!(DaWakiKiller::OFFSET_QUAD_COUNT, 0x3ec);
         assert_eq!(DaWakiKiller::OFFSET_SUB_INDEX, 0x3ed);
+    }
+
+    #[test]
+    fn da_waki_koopa_fire_c_layout() {
+        assert_eq!(DaWakiKoopaFire::SIZE, 0x4a8);
+        assert_eq!(DaWakiKoopaFire::OFFSET_UNK_4, 0x4);
+        assert_eq!(DaWakiKoopaFire::OFFSET_RECT_LEFT, 0x3d4);
+        assert_eq!(DaWakiKoopaFire::OFFSET_RECT_TOP, 0x3d8);
+        assert_eq!(DaWakiKoopaFire::OFFSET_RECT_WIDTH, 0x3dc);
+        assert_eq!(DaWakiKoopaFire::OFFSET_RECT_HEIGHT, 0x3e0);
     }
 
     #[test]
