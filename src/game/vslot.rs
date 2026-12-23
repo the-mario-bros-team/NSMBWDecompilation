@@ -197,3 +197,153 @@ pub const M_EF_LEVEL_ONE_EFFECT_RESET: usize = 0x98;
 
 // m3d::anmTexPat_c
 pub const M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP: usize = 0x14; // name inferred from the function body
+// DynamicModuleControl
+pub const DYNAMIC_MODULE_CONTROL_MODULE_SIZE: usize = 0x10; // name inferred from the function body
+
+// EGG::Allocator
+pub const EGG_ALLOCATOR_RELAY_FIELDS: usize = 0xC; // name inferred from the function body
+
+// EGG::Archive
+pub const EGG_ARCHIVE_REMOVE_FROM_LIST_AND_RELEASE: usize = 0x8; // name inferred from the function body
+
+// EGG::CoreControllerMgr
+pub const EGG_CORE_CONTROLLER_MGR_BEGIN_FRAME: usize = 0x8;
+pub const EGG_CORE_CONTROLLER_MGR_END_FRAME: usize = 0xC;
+
+// EGG::Effect
+pub const EGG_EFFECT_REFRESH_CHILD_EFFECT: usize = 0xC; // name inferred from the function body
+pub const EGG_EFFECT_UPDATE: usize = 0x94;
+
+// EGG::EffectCreator
+pub const EGG_EFFECT_CREATOR_EFFECT_INSTALL_STATE_AND_DRAW: usize = 0x1C; // name inferred from the function body
+pub const EGG_EFFECT_CREATOR_CREATE_EFFECT_BY_EMITTER_NAME: usize = 0x20; // name inferred from the function body
+
+// EGG::ExEffect
+pub const EGG_EX_EFFECT_RESET: usize = 0x24;
+
+// EGG::ExEmitter
+pub const EGG_EX_EMITTER_RESET: usize = 0x2C;
+
+// EGG::ExParticle
+pub const EGG_EX_PARTICLE_RESET: usize = 0x18;
+
+// EGG::ExParticleManager
+pub const EGG_EX_PARTICLE_MANAGER_RESET: usize = 0x24;
+
+// EGG::ExpHeap
+pub const EGG_EXP_HEAP_HEAP_DESTROY_VIA_DESTRUCTOR: usize = 0x1C; // name inferred from the function body
+
+// EGG::FrmHeap
+pub const EGG_FRM_HEAP_DESTROY_AND_FREE_IN_PARENT: usize = 0x1C; // name inferred from the function body
+
+// EGG::LightManager
+pub const EGG_LIGHT_MANAGER_ROW_TABLE_UPDATE_PASS: usize = 0x20; // name inferred from the function body
+pub const EGG_LIGHT_MANAGER_ROW_TABLE_CLEAR_UPDATE_FLAGS: usize = 0x28; // name inferred from the function body
+
+// EGG::Screen
+pub const EGG_SCREEN_COPY_TO_G3_D: usize = 0x10;
+
+// EGG::TextureBuffer
+pub const EGG_TEXTURE_BUFFER_CONFIGURE: usize = 0xC;
+
+// MemoryManager
+pub const MEMORY_MANAGER_ALLOC_HEAP: usize = 0x60;
+
+// bgTex_c
+pub const BG_TEX_DESTROY_OBJECT: usize = 0x8; // name inferred from the function body
+
+// dEf::followEffect_c
+pub const D_EF_FOLLOW_EFFECT_CREATE_EFFECT: usize = 0xA0;
+pub const D_EF_FOLLOW_EFFECT_FOLLOW: usize = 0xB0;
+
+// m3d::anmMatClr_c::child_c
+pub const M3D_ANM_MAT_CLR_CHILD_REMOVE: usize = 0x10;
+pub const M3D_ANM_MAT_CLR_CHILD_ADVANCE_FRAME_WRAPPED: usize = 0x14; // name inferred from the function body
+
+// m3d::anmTexPat_c::child_c
+pub const M3D_ANM_TEX_PAT_CHILD_REMOVE: usize = 0x10;
+pub const M3D_ANM_TEX_PAT_CHILD_ADVANCE_FRAME_WRAPPED: usize = 0x14; // name inferred from the function body
+
+// m3d::anmTexSrt_c::child_c
+pub const M3D_ANM_TEX_SRT_CHILD_REMOVE: usize = 0x10;
+pub const M3D_ANM_TEX_SRT_CHILD_ADVANCE_FRAME_WRAPPED: usize = 0x14; // name inferred from the function body
+
+// m3d::mdl_c
+pub const M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE: usize = 0x18; // name inferred from the function body
+pub const M3D_MDL_PLAY_BMDL_AND_CALC_BLEND: usize = 0x1C; // name inferred from the function body
+
+// mDvd_command_c
+pub const M_DVD_COMMAND_DTOR: usize = 0x8;
+
+// mEf::levelEffect_c
+pub const M_EF_LEVEL_EFFECT_CREATE_EFFECT: usize = 0xA0;
+
+// mFaderBase_c
+pub const M_FADER_BASE_FADE_IN: usize = 0x14;
+pub const M_FADER_BASE_FADE_OUT: usize = 0x18;
+pub const M_FADER_BASE_CALC: usize = 0x1C;
+
+// nw4r::g3d::AnmObjChr
+pub const NW4R_G3D_ANM_OBJ_CHR_RELEASE: usize = 0x34;
+
+// nw4r::g3d::AnmObjChrBlend
+pub const NW4R_G3D_ANM_OBJ_CHR_BLEND_REPLACE_CHILD: usize = 0x3C; // name inferred from the function body
+pub const NW4R_G3D_ANM_OBJ_CHR_BLEND_WRITE_VALUE: usize = 0x48; // name inferred from the function body
+
+// nw4r::g3d::AnmObjChrNode
+pub const NW4R_G3D_ANM_OBJ_CHR_NODE_REPLACE_CHILD: usize = 0x3C; // name inferred from the function body
+
+// nw4r::g3d::AnmObjChrRes
+pub const NW4R_G3D_ANM_OBJ_CHR_RES_BIND: usize = 0x30;
+
+// nw4r::g3d::AnmObjMatClrOverride
+pub const NW4R_G3D_ANM_OBJ_MAT_CLR_OVERRIDE_DETACH_CHILD: usize = 0x40; // name inferred from the function body
+
+// nw4r::g3d::AnmObjTexPatOverride
+pub const NW4R_G3D_ANM_OBJ_TEX_PAT_OVERRIDE_DETACH_CHILD: usize = 0x40; // name inferred from the function body
+
+// nw4r::g3d::AnmObjTexSrtOverride
+pub const NW4R_G3D_ANM_OBJ_TEX_SRT_OVERRIDE_DETACH_CHILD: usize = 0x40; // name inferred from the function body
+
+// nw4r::g3d::ScnGroup
+pub const NW4R_G3D_SCN_GROUP_APPLY_SCENE_TRANSFORM: usize = 0x30; // name inferred from the function body
+pub const NW4R_G3D_SCN_GROUP_REMOVE_3C: usize = 0x3C;
+
+// nw4r::g3d::ScnMdl
+pub const NW4R_G3D_SCN_MDL_ATTACH_ANM_OBJ_CHILD: usize = 0x34; // name inferred from the function body
+
+// nw4r::g3d::ScnMdlSimple
+pub const NW4R_G3D_SCN_MDL_SIMPLE_READ_FLAG_BIT8: usize = 0x24; // name inferred from the function body
+pub const NW4R_G3D_SCN_MDL_SIMPLE_CALC_WORLD_MATRIX: usize = 0x30; // name inferred from the function body
+pub const NW4R_G3D_SCN_MDL_SIMPLE_SET_ANM_OBJ: usize = 0x34;
+pub const NW4R_G3D_SCN_MDL_SIMPLE_REMOVE_ANM_OBJ_3C: usize = 0x3C;
+
+// nw4r::g3d::ScnObj
+pub const NW4R_G3D_SCN_OBJ_READ_GROUP_FLAG: usize = 0x24; // name inferred from the function body
+pub const NW4R_G3D_SCN_OBJ_GET_NEGATED_FIELD_98: usize = 0x28; // name inferred from the function body
+
+// nw4r::g3d::ScnRoot
+pub const NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK: usize = 0xC; // name inferred from the function body
+pub const NW4R_G3D_SCN_ROOT_GET_W277_SCN_ROOT_TYPE: usize = 0x14; // name inferred from the function body
+pub const NW4R_G3D_SCN_ROOT_SEARCH_CHILD_TREE: usize = 0x1C; // name inferred from the function body
+pub const NW4R_G3D_SCN_ROOT_INSERT_CHILD: usize = 0x34; // name inferred from the function body
+pub const NW4R_G3D_SCN_ROOT_REMOVE: usize = 0x38;
+
+// nw4r::lyt::Layout
+pub const NW4R_LYT_LAYOUT_BUILD_LAYOUT_TREE_FROM_RLYT: usize = 0xC; // name inferred from the function body
+
+// nw4r::lyt::Material
+pub const NW4R_LYT_MATERIAL_LAYOUT_RING_FIND_BY_DESCRIPTOR_KEY: usize = 0x24; // name inferred from the function body
+
+// nw4r::lyt::Pane
+pub const NW4R_LYT_PANE_DTOR: usize = 0x8;
+pub const NW4R_LYT_PANE_PROPAGATE_ANIM_FLAG: usize = 0x5C; // name inferred from the function body
+
+// nw4r::ut::TagProcessorBase<wchar_t>
+pub const NW4R_UT_TAG_PROCESSOR_BASE_WCHAR_T_CALC_RECT: usize = 0x10;
+
+// sFStateID_c<daLightBase_c>
+pub const S_F_STATE_ID_DA_LIGHT_BASE_GET_NAME: usize = 0x20; // name inferred from the function body
+
+// sFStateID_c<daRotObjsBase_c>
+pub const S_F_STATE_ID_DA_ROT_OBJS_BASE_GET_NAME: usize = 0x20; // name inferred from the function body

@@ -166,7 +166,7 @@ pub unsafe fn da_intermittent_execute_state_wait(actor: usize) {
     }
 
     let vtable = intermittent.unk_1548() as usize;
-    let spawn = platform::read_u32(vtable + 0xA0) as usize;
+    let spawn = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         spawn,
         actor + DaIntermittent::OFFSET_UNK_1548,
@@ -293,7 +293,7 @@ pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_9F10)),
     ]);
     let vtable = intermittent.unk_1548() as usize;
-    let spawn = platform::read_u32(vtable + 0xA0) as usize;
+    let spawn = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         spawn,
         actor + DaIntermittent::OFFSET_UNK_1548,
@@ -318,7 +318,7 @@ pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
     );
 
     let first_vtable = intermittent.unk_12f8() as usize;
-    let first_spawn = platform::read_u32(first_vtable + 0xA0) as usize;
+    let first_spawn = platform::read_u32(first_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         first_spawn,
         actor + DaIntermittent::OFFSET_UNK_12F8,
@@ -329,7 +329,7 @@ pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
         0
     );
     let second_vtable = intermittent.unk_1420() as usize;
-    let second_spawn = platform::read_u32(second_vtable + 0xA0) as usize;
+    let second_spawn = platform::read_u32(second_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         second_spawn,
         actor + DaIntermittent::OFFSET_UNK_1420,
@@ -474,7 +474,7 @@ pub unsafe fn da_intermittent_execute_state_splush_end(actor: usize) {
     let progress = call_u32x2_f32(0x8016_62E0, (actor + DaIntermittent::OFFSET_UNK_460) as u32, 0);
     if progress < platform::read_f32(crate::platform::rel(0x807C_9F40)) {
         let first_vtable = intermittent.unk_12f8() as usize;
-        let first_spawn = platform::read_u32(first_vtable + 0xA0) as usize;
+        let first_spawn = platform::read_u32(first_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
         abi_call6!(
             first_spawn,
             actor + DaIntermittent::OFFSET_UNK_12F8,
@@ -485,7 +485,7 @@ pub unsafe fn da_intermittent_execute_state_splush_end(actor: usize) {
             0
         );
         let second_vtable = intermittent.unk_1420() as usize;
-        let second_spawn = platform::read_u32(second_vtable + 0xA0) as usize;
+        let second_spawn = platform::read_u32(second_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
         abi_call6!(
             second_spawn,
             actor + DaIntermittent::OFFSET_UNK_1420,

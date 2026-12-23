@@ -337,7 +337,7 @@ pub unsafe fn md_camera_bind_layout_and_anims(actor: usize) {
 
     // observed: the layout vtable sits at +0xA8 while `this` is +0x70.
     let layout_vtable = md_camera.unk_a8() as usize;
-    let set_animation = platform::read_u32(layout_vtable + 0x10) as usize;
+    let set_animation = platform::read_u32(layout_vtable + crate::game::vslot::EGG_SCREEN_COPY_TO_G3_D) as usize;
     abi_call2!(set_animation, actor + DMdCamera::OFFSET_UNK_70, (first.as_ptr() as *const u32) as u32);
 
     let second = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, 1));

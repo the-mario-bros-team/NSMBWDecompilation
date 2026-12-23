@@ -2112,7 +2112,7 @@ pub unsafe fn egg_archive_unmount(object: usize) {
 /// high - the virtual call shape is explicit.
 unsafe fn res_archive_destroy(object: usize) {
     let vtable = platform::read_u32(object + RES_ARCHIVE_VTABLE) as usize;
-    let destructor = platform::read_u32(vtable + 8) as usize;
+    let destructor = platform::read_u32(vtable + crate::game::vslot::EGG_ARCHIVE_REMOVE_FROM_LIST_AND_RELEASE) as usize;
     platform::call2(destructor, object as u32, 1);
 }
 

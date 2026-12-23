@@ -39,7 +39,7 @@ pub unsafe fn stage_block_waterwave_step(this: usize) {
     stage_block_waterwave_ground_snap(this);
     let owner = this + DEffWaterSplash::OFFSET_UNK_68;
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let slot = read_u32(vtable + 0xB0) as usize;
+    let slot = read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_FOLLOW) as usize;
     let result = platform::call4(
         slot,
         owner as u32,
@@ -112,7 +112,7 @@ pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
     if !direct {
         let owner = this + DEffWaterSplash::OFFSET_UNK_68;
         let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-        let slot = read_u32(vtable + 0xA0) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_CREATE_EFFECT) as usize;
         platform::call6(
             slot,
             owner as u32,

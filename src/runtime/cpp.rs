@@ -3412,7 +3412,7 @@ pub unsafe fn egg_texture_buffer_initialize(param_1: u32, param_2: u32) {
         platform::write_u32(bank, node as u32);
 
         let vtable = platform::read_u32(node) as usize;
-        let init = platform::read_u32(vtable + 0xC) as usize;
+        let init = platform::read_u32(vtable + crate::game::vslot::EGG_TEXTURE_BUFFER_CONFIGURE) as usize;
         platform::call1(init, node as u32);
 
         let node = platform::read_u32(bank) as usize;
@@ -3902,7 +3902,7 @@ pub unsafe fn egg_ex_effect_reset(object: usize) {
     // observed: `lwzu r12,0xa0(r3)`: the object is embedded at `+0xA0`.
     let target = object + 0xA0;
     let vtable = platform::read_u32(target) as usize;
-    let method = platform::read_u32(vtable + 0x0C) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::EGG_EX_EFFECT_PARAM_RESET) as usize;
     platform::call1(method, target as u32);
 }
 
@@ -6460,7 +6460,7 @@ pub unsafe fn egg_ex_effect_construct(object: usize) -> usize {
     egg_ex_effect.set_unk_1c(0x8035_0940);
     platform::in_frame(0x802D_BB70, || egg_ex_effect_param_construct(object + 0xA0));
     let vtable = egg_ex_effect.unk_1c() as usize;
-    let finalise = platform::read_u32(vtable + 0x24) as usize;
+    let finalise = platform::read_u32(vtable + crate::game::vslot::EGG_EX_EFFECT_RESET) as usize;
     platform::call1(finalise, object as u32);
     object
 }
@@ -6531,7 +6531,7 @@ pub unsafe fn egg_ex_emitter_construct(object: usize) -> usize {
     platform::call1(0x8028_7130, object as u32);
     egg_ex_emitter.set_unk_1c(0x8035_0968);
     let vtable = egg_ex_emitter.unk_1c() as usize;
-    let finalise = platform::read_u32(vtable + 0x2C) as usize;
+    let finalise = platform::read_u32(vtable + crate::game::vslot::EGG_EX_EMITTER_RESET) as usize;
     platform::call1(finalise, object as u32);
     object
 }
@@ -6671,7 +6671,7 @@ pub unsafe fn egg_ex_particle_construct(object: usize) -> usize {
     platform::call1(0x8029_19A0, object as u32);
     egg_ex_particle.set_unk_1c(0x8035_0998);
     let vtable = egg_ex_particle.unk_1c() as usize;
-    let finalise = platform::read_u32(vtable + 0x18) as usize;
+    let finalise = platform::read_u32(vtable + crate::game::vslot::EGG_EX_PARTICLE_RESET) as usize;
     platform::call1(finalise, object as u32);
     object
 }
@@ -6737,7 +6737,7 @@ pub unsafe fn egg_ex_particle_manager_construct(object: usize) -> usize {
     platform::call1(0x8029_2810, object as u32);
     egg_ex_particle_manager.set_unk_1c(0x8035_09B8);
     let vtable = egg_ex_particle_manager.unk_1c() as usize;
-    let finalise = platform::read_u32(vtable + 0x24) as usize;
+    let finalise = platform::read_u32(vtable + crate::game::vslot::EGG_EX_PARTICLE_MANAGER_RESET) as usize;
     platform::call1(finalise, object as u32);
     object
 }
@@ -8816,7 +8816,7 @@ pub unsafe fn egg_effect_reset(object: usize) {
 
     let child = object + 0x7C;
     let vtable = platform::read_u32(child) as usize;
-    let reset = platform::read_u32(vtable + 0x0C) as usize;
+    let reset = platform::read_u32(vtable + crate::game::vslot::EGG_EX_EFFECT_PARAM_RESET) as usize;
     platform::call1(reset, child as u32);
 }
 
@@ -9171,7 +9171,7 @@ pub unsafe fn egg_effect_manager_draw(object: usize, arg2: u32, index: usize, ar
         return;
     }
     let vtable = platform::read_u32(entry) as usize;
-    let method = platform::read_u32(vtable + 0x1C) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::EGG_EFFECT_CREATOR_EFFECT_INSTALL_STATE_AND_DRAW) as usize;
     let fourth = egg_effect_manager.unk_34() as u32;
     platform::call4(method, entry as u32, arg2, arg4, fourth);
 }
@@ -9264,7 +9264,7 @@ pub unsafe fn egg_effect_manager_create_effect(object: usize, arg4: u32, index: 
     let table = EGGEffectManager::at(object).unk_2c() as usize;
     let entry = platform::read_u32(table + index.wrapping_mul(4)) as usize;
     let vtable = platform::read_u32(entry) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::EGG_EFFECT_CREATOR_CREATE_EFFECT_BY_EMITTER_NAME) as usize;
     platform::call2(method, entry as u32, arg4)
 }
 
@@ -9727,7 +9727,7 @@ unsafe fn build_element_list(
     vtable: u32,
 ) -> usize {
     let vtable_ptr = platform::read_u32(owner) as usize;
-    let allocate = platform::read_u32(vtable_ptr + 0x60) as usize;
+    let allocate = platform::read_u32(vtable_ptr + crate::game::vslot::MEMORY_MANAGER_ALLOC_HEAP) as usize;
 
     let mut first: usize = 0;
     if count > 0 {
@@ -9885,7 +9885,7 @@ pub unsafe fn egg_sound_heap_mgr_create_sound_heap(output: usize, provider: usiz
     }
     // observed: vtable = *(provider + 0x10); call vtable[0x0C](provider, arg).
     let vtable = SdkSoundHeapProvider::at(provider).unk_10() as usize;
-    let lookup = platform::read_u32(vtable + 0x0C) as usize;
+    let lookup = platform::read_u32(vtable + crate::game::vslot::EGG_ALLOCATOR_RELAY_FIELDS) as usize;
     let result = platform::call2(lookup, provider as u32, arg);
     if result != 0 {
         platform::call3(0x8027_A310, (output + 4) as u32, result, arg);
@@ -12876,7 +12876,7 @@ pub unsafe fn egg_audio_fx_destruct(this: usize, mode: i32) -> usize {
         let loaded = EGGAudioFx::at(this).unk_c();
         let vtable = platform::read_u32(loaded as usize) as usize;
         // inferred: vtable slot +0x1C, called with the loaded object.
-        let release = platform::read_u32(vtable + 0x1C);
+        let release = platform::read_u32(vtable + crate::game::vslot::EGG_EXP_HEAP_HEAP_DESTROY_VIA_DESTRUCTOR);
         let _ = platform::call1(release as usize, loaded);
         if mode > 0 {
             platform::call1(0x802B_9280, this as u32);
@@ -14943,7 +14943,7 @@ pub unsafe fn egg_texture_buffer_alloc_3700(width: u16, height: u16, format: u8)
     EGGTextureBuffer::at(node).set_unk_6(height);
     EGGTextureBuffer::at(node).set_unk_9(format);
     let vtable = platform::read_u32(node) as usize;
-    platform::call1(platform::read_u32(vtable + 0x0C) as usize, node as u32);
+    platform::call1(platform::read_u32(vtable + crate::game::vslot::EGG_TEXTURE_BUFFER_CONFIGURE) as usize, node as u32);
     let texture = platform::call5(
         0x801C_6BA0,
         width as u32,
@@ -15362,7 +15362,7 @@ pub unsafe fn egg_ex_one_emitter_create(this: usize, scaled: u32) -> u32 {
     if egg_ex_one_emitter.unk_8() == 0 {
         let object = egg_ex_one_emitter.unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let ready = platform::call1(platform::read_u32(vtable + 0x0C) as usize, object as u32);
+        let ready = platform::call1(platform::read_u32(vtable + crate::game::vslot::EGG_EFFECT_REFRESH_CHILD_EFFECT) as usize, object as u32);
         if ready == 0 {
             egg_ex_one_emitter.set_unk_8(2);
             let source = platform::call1(0x802D_87C0, object as u32) as usize;
@@ -15479,7 +15479,7 @@ pub unsafe fn egg_ex_one_emitter_update(this: usize) {
     if phase == 1 {
         let object = egg_ex_one_emitter.unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let slot = platform::read_u32(vtable + 0x94) as usize;
+        let slot = platform::read_u32(vtable + crate::game::vslot::EGG_EFFECT_UPDATE) as usize;
         platform::call1(slot, object as u32);
         return;
     }

@@ -639,7 +639,7 @@ pub unsafe fn da_far_bg_get_other_bg_data_p(object: usize) -> u32 {
 pub unsafe fn da_far_bg_mdl_data_t_update_kazan_effect(base: usize, arg: u32, index: i32) -> u8 {
     let object = base + (index as usize) * 0x114 + 0x18;
     let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
-    let entry = platform::read_u32(vtable + 0xB0) as usize;
+    let entry = platform::read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_FOLLOW) as usize;
     let result = platform::call4(entry, object as u32, arg, 0, 0) as u8;
     platform::write_u8(base + index as usize + SFarBgTileS::OFFSET_UNK_12, result);
     result

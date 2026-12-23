@@ -493,7 +493,7 @@ pub unsafe fn wire_remocon_load_model(actor: usize) {
     );
 
     let model_vtable = wire_remocon.unk_47c();
-    let slot = platform::read_u32(model_vtable as usize + 0x18);
+    let slot = platform::read_u32(model_vtable as usize + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE);
     abi_call2!(slot as usize, actor + DaWireRemocon::OFFSET_UNK_47C, actor + DaWireRemocon::OFFSET_UNK_4F8);
     call_f32_u32x2(
         0x8016_6EF0,
@@ -614,7 +614,7 @@ pub unsafe fn wire_remocon_update_rider_anim(actor: usize) {
 
     if crate::game::layouts::RecWireRemoconUpdateRiderAnimActor::at(actor as usize).unk_634() != 0 {
         let model_vtable = wire_remocon.unk_47c();
-        let slot = platform::read_u32(model_vtable as usize + 0x1C);
+        let slot = platform::read_u32(model_vtable as usize + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND);
         abi_call1!(slot as usize, actor + DaWireRemocon::OFFSET_UNK_47C);
 
         if abi_call1!(0x8016_9020, actor + DaWireRemocon::OFFSET_UNK_4BC) != 0 {

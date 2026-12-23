@@ -63,7 +63,7 @@ pub unsafe fn stage_block_render_setup(this: usize) {
     platform::call1(0x8024_D5E0, 0x7ff);
     let owner = call0_ret(0x8016_4B10) as usize;
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let register = read_u32(vtable + 0x1c) as usize;
+    let register = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_SEARCH_CHILD_TREE) as usize;
     platform::call4(
         register,
         owner as u32,

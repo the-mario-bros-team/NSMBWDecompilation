@@ -10951,7 +10951,7 @@ pub unsafe fn nw4r_lyt_layout_dtor(object: usize, param_2: usize) -> usize {
         if other != 0 && Nw4rLytPane::at(other).is_user_allocated() == 0 {
             let vtable = Nw4rLytPane::at(other).unk_0() as usize;
             call2(
-                platform::read_u32(vtable + 0x08) as usize,
+                platform::read_u32(vtable + crate::game::vslot::NW4R_LYT_PANE_DTOR) as usize,
                 other as u32,
                 0xffff_ffff,
             );
@@ -20034,7 +20034,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
             Nw4rUtTextWriterBaseWcharT::at(ctx).set_unk_2c(carriage);
             let object = Nw4rUtTextWriterBaseWcharT::at(ctx).unk_60() as usize;
             let vtable = platform::read_u32(object) as usize;
-            let draw = crate::platform::guest_fn!(platform::read_u32(vtable + 0x10) as usize, fn(u32, u32, u32, u32) -> u32);
+            let draw = crate::platform::guest_fn!(platform::read_u32(vtable + crate::game::vslot::NW4R_UT_TAG_PROCESSOR_BASE_WCHAR_T_CALC_RECT) as usize, fn(u32, u32, u32, u32) -> u32);
             code_state[1] = state[0] as u32;
             code_state[4] = (previous_offset == 0) as u32;
             let result = draw(

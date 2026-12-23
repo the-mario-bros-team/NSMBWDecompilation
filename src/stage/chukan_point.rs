@@ -232,7 +232,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
         let rider = abi_call1!(0x8014_E9B0, player) as usize;
         if rider != 0 {
             let rider_vtable = platform::read_u32(rider + DActor::OFFSET_VPTR) as usize;
-            if abi_call1!(platform::read_u32(rider_vtable + 0xE0) as usize, rider) != 0 {
+            if abi_call1!(platform::read_u32(rider_vtable + crate::game::vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize, rider) != 0 {
                 return;
             }
         }

@@ -501,7 +501,7 @@ pub unsafe fn s_f_state_id_c_da_light_base_c_is_same_name(object: usize, name: u
         reference = colon + 1;
     }
     let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::S_F_STATE_ID_DA_LIGHT_BASE_GET_NAME) as usize;
     let own_name = platform::call1(method, object as u32) as usize;
     let own_colon = platform::call2(FN_802E1C40_D, own_name as u32, 0x3A) as usize;
     let diff = platform::call2(FN_802E1AB4_D, (own_colon + 1) as u32, reference as u32) as i32;

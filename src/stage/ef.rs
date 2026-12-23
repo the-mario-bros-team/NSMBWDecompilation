@@ -131,7 +131,7 @@ pub unsafe fn ddyl_path_vtable_call(
  56]);
     ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let function = read_u32(vtable + 0xa0) as usize;
+    let function = read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     platform::call6(
         function,
         owner,
@@ -169,7 +169,7 @@ pub unsafe fn ddyl_path_vtable_call_b(
  56]);
     ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let function = read_u32(vtable + 0xa0) as usize;
+    let function = read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_CREATE_EFFECT) as usize;
     platform::call6(
         function,
         owner,
@@ -235,7 +235,7 @@ pub unsafe fn ddyl_loader_vtable_call(
     a7: u32,) {
     write_u32(G_DDYL_CURRENT_PATH, path_id);
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let function = read_u32(vtable + 0xa0) as usize;
+    let function = read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     platform::call6(function, owner, a3, a4, a5, a6, a7);
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
@@ -265,7 +265,7 @@ pub unsafe fn ddyl_loader_vtable_call_b(
     a7: u32,) {
     write_u32(G_DDYL_CURRENT_PATH, path_id);
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let function = read_u32(vtable + 0xa0) as usize;
+    let function = read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_CREATE_EFFECT) as usize;
     platform::call6(function, owner, a3, a4, a5, a6, a7);
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
