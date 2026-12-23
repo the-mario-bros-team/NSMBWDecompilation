@@ -264,9 +264,8 @@ pub unsafe fn boomerangbros_set_state_and_halve_counters_80a2b6d0(this: usize) {
 /// and `27`.
 ///
 /// # Returns
-/// `fsubs((f64)(2^52 + 2^31 + 27), *(f64*)0x80B2BB18)`. As in
-/// [`fn_80a6f8c0`], the single-precision operand rounding makes the shipped
-/// result `0.0`; the double difference would be `27.0`.
+/// `fsubs((f64)(2^52 + 2^31 + 27), *(f64*)0x80B2BB18)`, which is `27.0`:
+/// the subtraction is in double precision and only the result is rounded.
 ///
 /// # Side effects
 /// None.
@@ -283,8 +282,8 @@ pub unsafe fn boomerangbros_return_constant_27_80a2b490() -> f32 {
     let biased = f64::from_bits(0x4330_0000_8000_001B);
     // observed: 0x80B2BB18 = 0x4330000080000000 = 2^52 + 2^31.
     let bias = read_f64(crate::platform::rel(INT_BIAS_F64));
-    // observed: `fsubs f1,f0,f1` rounds both operands to single precision.
-    (biased as f32) - (bias as f32)
+    // observed: `fsubs f1,f0,f1` subtracts the doubles, then rounds once.
+    crate::platform::fsubs(biased, bias)
 }
 
 
