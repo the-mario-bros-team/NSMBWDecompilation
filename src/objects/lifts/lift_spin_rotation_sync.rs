@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaLiftSpinRotation, DaLiftSpinRotationSync};
+use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 
 
 /// Binds the actor whose `+0x6F8` key matches `+0x6FC` and selects state
@@ -258,7 +259,7 @@ pub unsafe fn fn_806e0dc0(this: usize) -> usize {
         if other == 0 {
             return 0;
         }
-        if DaLiftSpinRotationSync::at(this).unk_6fc() == platform::read_u32(other + 0x6F8) {
+        if DaLiftSpinRotationSync::at(this).unk_6fc() == DaLiftSpinRotationSyncOther::at(other).unk_6f8() {
             return other;
         }
         index += 1;
