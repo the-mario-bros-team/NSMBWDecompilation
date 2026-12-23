@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaUnitRailEntry, DaUnitRailMaterial};
+use crate::game::layouts::{FBase};
 
 
 /// Re-runs the rail pass and reports success.
@@ -64,7 +65,7 @@ pub unsafe fn fn_80745270(actor: usize) -> u32 {
 /// medium - the table stride and the four calls are literal; the offset
 /// semantics are `// inferred:` from the two float loads.
 pub unsafe fn fn_807452a0(actor: usize) {
-    let variant = (platform::read_u32(actor + 4) & 0xFF) as usize;
+    let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) as usize;
     let x = DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x8081_0818) + variant * 8);
     let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x8081_081C) + variant * 8);
     let z = f32::from_bits(DBaseActor::at(actor).pos().z().to_bits());
@@ -242,7 +243,7 @@ pub unsafe fn fn_80745490(actor: usize, slot: u32, value: usize) {
 /// high - both resource strings, the name table and the three helper calls
 /// are literal.
 pub unsafe fn fn_80745550(actor: usize) -> u32 {
-    let variant = (platform::read_u32(actor + 4) & 0xFF) as usize;
+    let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) as usize;
     let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
