@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaLiftTorideRoll};
 
 
 /// Constructs a `daLiftSpinRotationSync_c` lift helper (`0x438` bytes).
@@ -43,7 +44,7 @@ pub unsafe fn fn_806e1240() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_C808));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaLiftTorideRoll::at(actor).set_unk_3ec(0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
     }
