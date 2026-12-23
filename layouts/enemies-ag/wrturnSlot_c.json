@@ -1,0 +1,29 @@
+{
+  "name": "wrturnSlot_c",
+  "fields": [
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_744"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_754"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764"
+    }
+  ]
+}

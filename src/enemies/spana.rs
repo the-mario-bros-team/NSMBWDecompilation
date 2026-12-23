@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBase, DBaseActor, DaSpana};
+use crate::game::layouts::{DActor, DBase, DBaseActor, DaSpana, SpanaScene};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{PSMTX_TRANS, D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT};
 use crate::game::bases::*;
@@ -43,9 +43,10 @@ use crate::platform::rel;
 /// the rider object (inferred from the `+0x390` "gone" byte).
 pub unsafe fn da_spana_execute_state_wait(actor: usize) {
     let sp = DaSpana::at(actor);
-    if (platform::read_u32(actor + 4) >> 4) & 1 == 1 {
+    if (platform::read_u32(actor + crate::game::layouts::FBase::OFFSET_PARAMS) >> 4) & 1 == 1 {
         let rider = abi_call1!(0x8016_2D00, sp.unk_444()) as usize;
-        if rider == 0 || platform::read_u8(rider + 0x390) != 0 {
+        let rider_act = DActor::at(rider as usize);
+        if rider == 0 || rider_act.unk_390() {
             abi_call1!(0x8016_2510, actor);
         } else if sp.unk_434() != 0 {
             vmethod1(sp.unk_394_addr() as usize, 0x18, rel(0x8083_1228));
@@ -104,7 +105,8 @@ pub unsafe fn da_spana_initialize_state_move(actor: usize) {
     sp.set_unk_458(0);
 
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    sp.set_unk_45c(platform::read_f32(scene + 0x3C));
+    let scene_obj = SpanaScene::at(scene as usize);
+    sp.set_unk_45c(scene_obj.unk_3c());
 }
 
 /// Per-frame update: plays the board's position sound, latches the travel flag once the board has
@@ -176,7 +178,8 @@ pub unsafe fn da_spana_execute_state_move(actor: usize) {
     let previous_camera_y = sp.unk_45c();
     sp.set_unk_460(previous_camera_y);
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let camera_y = platform::read_f32(scene + 0x3C);
+    let scene_obj = SpanaScene::at(scene as usize);
+    let camera_y = scene_obj.unk_3c();
     sp.set_unk_45c(camera_y);
 
     let y = body.pos().y() + (camera_y - previous_camera_y);

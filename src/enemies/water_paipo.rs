@@ -228,6 +228,7 @@ pub unsafe fn fn_80b222e0(actor: usize) {
 /// layout expected by `0x800B8700` is `// inferred:` from the printed field
 /// writes.
 pub unsafe fn fn_80b22540(actor: usize) -> u32 {
+    let water_paipo = DaEnWaterPaipo::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
     record[2] = (crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - 10.0f32).to_bits();
@@ -238,7 +239,7 @@ pub unsafe fn fn_80b22540(actor: usize) -> u32 {
 
     let result = call3(
         D_ICE_MNG_CREATE_ICE,
-        (actor + 0x484) as u32,
+        water_paipo.unk_484_addr(),
         record.as_mut_ptr() as u32,
         1,
     );

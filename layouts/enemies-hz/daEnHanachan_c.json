@@ -31,6 +31,12 @@
       "name": "unk_548"
     },
     {
+      "offset": 1356,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_54c"
+    },
+    {
       "offset": 1420,
       "size": 4,
       "type": "u32",
@@ -49,6 +55,18 @@
       "type": "mAng3_c",
       "name": "root_ang",
       "note": "three u16 zeroed in fn_80a70500 and passed as the angle argument of 0x800B6830; inside root_segment (segment +0x8C)"
+    },
+    {
+      "offset": 1544,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1708,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_6ac"
     },
     {
       "offset": 1896,

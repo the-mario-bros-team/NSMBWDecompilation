@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DaEnWakiIgaPuku, DaEnWakiIgaPukuShot, WakiIgaPukuWindowRec};
+use crate::game::layouts::{DActor, DBaseActor, DaEnWakiIgaPuku, DaEnWakiIgaPukuShot, WakiIgaPukuWindowRec};
 
 
 /// Releases the live projectile held at `+0x524`.
@@ -421,8 +421,9 @@ pub unsafe fn fn_80b19250(this: usize, first: usize) -> u32 {
 /// medium - the comparison is literal; the export prints the second argument
 /// of the callers without it, so the player receiver is inferred.
 pub unsafe fn fn_80b192f0(this: usize, player: usize) -> u32 {
+    let player_body = DBaseActor::at(player);
     let puku = DaEnWakiIgaPuku::at(this);
-    let x = call1_f64_ret_f64(D_SC_STAGE_GET_LOOP_POS_X, read_f32(player + 0xAC) as f64);
+    let x = call1_f64_ret_f64(D_SC_STAGE_GET_LOOP_POS_X, player_body.pos().x() as f64);
     let low = puku.window_left() as f64;
     let high = puku.window_right() as f64;
     if x < low || high < x {

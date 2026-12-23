@@ -456,7 +456,7 @@ pub unsafe fn da_waki_kokoopa_fire_c_class_init() -> usize {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
         platform::call1(D_ACTOR_STATE_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(0x8081_1358));
+        platform::write_u32(object + VPTR, rel(0x8081_1358));
     }
     object
 }
@@ -618,7 +618,7 @@ pub unsafe fn fn_80749d00(actor: usize) -> i32 {
     for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
-            platform::read_u32(actor + index as usize * 4 + 0x3DC)
+            platform::read_u32(actor + index as usize * 4 + DaWakiKokoopaFire::OFFSET_UNK_3DC)
         ) as usize;
         let axis = if wk.unk_400() == 1 {
             DBaseActor::at(player).pos().y() - camera_y
@@ -666,7 +666,7 @@ pub unsafe fn fn_80749de0(actor: usize) -> i32 {
     for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
-            platform::read_u32(actor + index as usize * 4 + 0x3DC)
+            platform::read_u32(actor + index as usize * 4 + DaWakiKokoopaFire::OFFSET_UNK_3DC)
         ) as usize;
         let axis = if wk.unk_400() == 1 {
             DBaseActor::at(player).pos().y()
@@ -714,7 +714,7 @@ pub unsafe fn fn_80749e90(actor: usize) -> i32 {
     for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
-            platform::read_u32(actor + index as usize * 4 + 0x3DC)
+            platform::read_u32(actor + index as usize * 4 + DaWakiKokoopaFire::OFFSET_UNK_3DC)
         ) as usize;
         let axis = if wk.unk_400() == 1 {
             DBaseActor::at(player).pos().y()

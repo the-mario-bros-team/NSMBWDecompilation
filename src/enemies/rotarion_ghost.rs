@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnRotarionGhost};
+use crate::game::layouts::{DActor, DBaseActor, DaEnRotarionGhost, RotarionGhostProbe};
 
 /// Module data at `0x80B6_4058`.
 const STR_80B64058: usize = 0x80B6_4058;
@@ -232,8 +232,9 @@ pub unsafe fn s_f_state_id_da_en_rotarion_ghost_finalize_state(param_1: u32, par
 /// # Confidence
 /// high - both receiver registers and both slot offsets are printed.
 pub unsafe fn fn_80af6840(this: usize) -> u32 {
-    release_via_slot(this + 0x544, 0x14);
-    release_via_slot(this + 0x584, 0x14);
+    let rotarion_ghost = DaEnRotarionGhost::at(this);
+    release_via_slot(rotarion_ghost.unk_544_addr() as usize, 0x14);
+    release_via_slot(rotarion_ghost.unk_584_addr() as usize, 0x14);
     1
 }
 
@@ -754,11 +755,12 @@ pub unsafe fn fn_80af7240(this: usize) {
         this as u32,
         surface.as_mut_ptr() as u32,
     ) as usize;
+    let probe_obj = RotarionGhostProbe::at(probe as usize);
     if probe == 0 {
         return;
     }
-    let target_x = read_f32(probe + 0xAC) + body.center_offset().x();
-    let target_y = read_f32(probe + 0xB0) + body.center_offset().y();
+    let target_x = probe_obj.unk_ac() + body.center_offset().x();
+    let target_y = probe_obj.unk_b0() + body.center_offset().y();
     let dx = target_x - body.pos().x();
     let dy = target_y - body.pos().y();
     let mirrored = surface[0] < 0.0;

@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnTestman};
+use crate::game::layouts::{DBase, DaEnTestman, TestmanObject};
 
 /// Module data at `0x80B6_8420`.
 const STR_80B68420: usize = 0x80B6_8420;
@@ -65,33 +65,34 @@ const DATA_80B31F3C: usize = 0x80B3_1F3C;
 /// high - the name, the four engine calls and the three stores are literal;
 /// the stored float is the block's shared zero speed.
 pub unsafe fn da_en_testman_initialize_state_ready_st(this: usize) {
+    let testman = DaEnTestman::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x540) as u32,
+        (this + DaEnTestman::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_80B68420) as u32,
     )]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        testman.unk_584_addr(),
+        testman.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        testman.unk_544_addr(),
+        testman.unk_584_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B31F30)) as f64,
-        (this + 0x584) as u32,
+        testman.unk_584_addr(),
     );
     call2_f64(
         FANM_SET_FRAME,
         read_f32(crate::platform::rel(DATA_80B31F40)) as f64,
-        (this + 0x584) as u32,
+        testman.unk_584_addr(),
     );
     let zero = read_f32(crate::platform::rel(DATA_80B31F34));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -124,7 +125,8 @@ pub unsafe fn da_en_testman_initialize_state_ready_st(this: usize) {
 /// # Confidence
 /// high - every call, the state pointer and the guard are literal.
 pub unsafe fn da_en_testman_execute_state_ready_st(this: usize) {
-    let holder = this + 0x544;
+    let testman = DaEnTestman::at(this);
+    let holder = testman.unk_544_addr() as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -132,10 +134,10 @@ pub unsafe fn da_en_testman_execute_state_ready_st(this: usize) {
     );
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    if call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0 {
+    if call1(D_BC_CHECK_FOOT_ENM, testman.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B31F34)));
     }
-    if call1(FANM_IS_STOP, (this + 0x584) as u32) != 0 {
+    if call1(FANM_IS_STOP, testman.unk_584_addr()) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
@@ -166,28 +168,29 @@ pub unsafe fn da_en_testman_execute_state_ready_st(this: usize) {
 /// # Confidence
 /// high - the name, the three engine calls and the three stores are literal.
 pub unsafe fn da_en_testman_initialize_state_ready(this: usize) {
+    let testman = DaEnTestman::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x540) as u32,
+        (this + DaEnTestman::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_80B68430) as u32,
     )]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        testman.unk_584_addr(),
+        testman.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        testman.unk_544_addr(),
+        testman.unk_584_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B31F30)) as f64,
-        (this + 0x584) as u32,
+        testman.unk_584_addr(),
     );
     let zero = read_f32(crate::platform::rel(DATA_80B31F34));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -216,7 +219,8 @@ pub unsafe fn da_en_testman_initialize_state_ready(this: usize) {
 /// # Confidence
 /// high - every call and the guard are literal.
 pub unsafe fn da_en_testman_execute_state_ready(this: usize) {
-    let holder = this + 0x544;
+    let testman = DaEnTestman::at(this);
+    let holder = testman.unk_544_addr() as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -224,7 +228,7 @@ pub unsafe fn da_en_testman_execute_state_ready(this: usize) {
     );
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    if call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0 {
+    if call1(D_BC_CHECK_FOOT_ENM, testman.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B31F34)));
     }
 }
@@ -255,14 +259,16 @@ pub unsafe fn da_en_testman_execute_state_ready(this: usize) {
 /// high - the size, the vtable and every call are literal.
 pub unsafe fn da_en_testman_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x5C0) as usize;
+    let object_obj = TestmanObject::at(object as usize);
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(VTABLE_80B68448));
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(MDL_CT, (object + 0x544) as u32);
-        call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(VTABLE_80B330E0));
+        object_fbase.set_unk_60(crate::platform::rel(VTABLE_80B68448));
+        call1(D_HEAP_ALLOCATOR_CT, object_obj.unk_524_addr());
+        object_obj.set_unk_540(0);
+        call1(MDL_CT, object_obj.unk_544_addr());
+        call1(FANM_CT, (object + TestmanObject::OFFSET_UNK_584) as u32);
+        object_obj.set_unk_584(crate::platform::rel(VTABLE_80B330E0));
     }
     object
 }

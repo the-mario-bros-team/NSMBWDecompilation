@@ -8,7 +8,40 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DHanaBodyBase, DaEnHanachan};
+
+/// Module data at `0x80B2_DB50`.
+const DATA_80B2DB50: usize = 0x80B2_DB50;
+/// Module data at `0x80B2_DBA8`.
+const DATA_80B2DBA8: usize = 0x80B2_DBA8;
+/// Module data at `0x80B4_B4B0`.
+const STR_WM_EN_HANAPETAL_B4B0: usize = 0x80B4_B4B0;
+/// Module data at `0x80B2_DBAC`.
+const DATA_80B2DBAC: usize = 0x80B2_DBAC;
+/// Module data at `0x80B2_DB80`.
+const DATA_80B2DB80: usize = 0x80B2_DB80;
+/// Module data at `0x80B3_5600`.
+const STR_WALK_NORMAL_5600: usize = 0x80B3_5600;
+/// Module data at `0x80B3_55F4`.
+const STR_WALK_ANGLY_55F4: usize = 0x80B3_55F4;
+/// Module data at `0x80B2_DAE4`.
+const U16_80B2DAE4: usize = 0x80B2_DAE4;
+/// Module data at `0x80B2_DB70`.
+const F32_80B2DB70: usize = 0x80B2_DB70;
+/// Module data at `0x8042_C1A0`.
+const TABLE_8042C1A0: usize = 0x8042_C1A0;
+/// Module data at `0x8031_58D8`.
+const VTABLE_803158D8: u32 = 0x8031_58D8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8042_C5C8`.
+const F32_8042C5C8: usize = 0x8042_C5C8;
+/// Module data at `0x8031_5840`.
+const VTABLE_80315840: u32 = 0x8031_5840;
+/// Module data at `0x8032_95D8`.
+const VTABLE_803295D8: u32 = 0x8032_95D8;
+/// Module data at `0x8032_9548`.
+const VTABLE_80329548: u32 = 0x8032_9548;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DHanaBodyBase, DaEnHanachan, WigglerInfo, WigglerScene};
 
 /// `dBc_c::checkGround( const mVec3_c*, float*, int*, unsigned char, unsigned char, signed char )`.
 const D_BC_CHECK_GROUND: usize = 0x8007_57E0;
@@ -41,10 +74,10 @@ use crate::platform::rel;
 const F_7000: usize = DAT_80B4AFFC;
 const F_0: usize = DAT_80B2DAD8;
 const F_24: usize = DAT_80B2DBB4;
-const STR_A_FF: usize = W121_DAT_80B2DB50;
-const F_1500: usize = W121_DAT_80B2DBA8;
-const STR_WM_EN_HANAPETAL: usize = W121_STR_WM_EN_HANAPETAL;
-const F_1_5: usize = W121_DAT_80B2DBAC;
+const STR_A_FF: usize = DATA_80B2DB50;
+const F_1500: usize = DATA_80B2DBA8;
+const STR_WM_EN_HANAPETAL: usize = STR_WM_EN_HANAPETAL_B4B0;
+const F_1_5: usize = DATA_80B2DBAC;
 const STATE_WALK: u32 = 0x80B7_29E8;
 const STR_DA_EN_HANACHAN_C_STATE_ID_WALK: u32 = 0x80B4_B388;
 const STATE_ANGRY: u32 = 0x80B7_2A28;
@@ -64,11 +97,11 @@ const F_14_2: usize = DAT_80B2DB9C;
 const F_1: usize = DAT_80B2DB68;
 const STATE_ANGRY_2: usize = STATE_80B72A28;
 const F_4_281: usize = DAT_80B2DBA0;
-const F_0_003906: usize = W121_DAT_80B2DB80;
-const STR_WALK_NORMAL: usize = W121_STR_WALK_NORMAL;
-const STR_WALK_ANGLY: usize = W121_STR_WALK_ANGLY;
-const H_4000: usize = W152_U16_80B2DAE4;
-const F_NEG_1: usize = W152_F32_80B2DB70;
+const F_0_003906: usize = DATA_80B2DB80;
+const STR_WALK_NORMAL: usize = STR_WALK_NORMAL_5600;
+const STR_WALK_ANGLY: usize = STR_WALK_ANGLY_55F4;
+const H_4000: usize = U16_80B2DAE4;
+const F_NEG_1: usize = F32_80B2DB70;
 
 
 /// Angry state update. Every segment runs its per-frame hook; in the first phase the segment at
@@ -740,6 +773,7 @@ pub unsafe fn register_hanachan_states() {
 /// class label is `// inferred:` from the shared chain layout.
 pub unsafe fn da_en_hanachan_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x988) as usize;
+    let hanachan = DaEnHanachan::at(base as usize);
     if base != 0 {
         call1(D_EN_CT, base as u32);
         platform::write_u32(base + DActor::OFFSET_VPTR, rel(VTABLE_SEGMENTED_988));
@@ -753,8 +787,8 @@ pub unsafe fn da_en_hanachan_c_class_init() -> usize {
 
         platform::write_u32(DaEnHanachan::at(base).head_addr() as usize, VTABLE_SEGMENT_ROOT);
         DaEnHanachan::at(base).set_unk_548(0);
-        call1(MDL_CT, (base + 0x54C) as u32);
-        call1(FANM_CT, (base + 0x58C) as u32);
+        call1(MDL_CT, hanachan.unk_54c_addr());
+        call1(FANM_CT, (base + DaEnHanachan::OFFSET_UNK_58C) as u32);
         DaEnHanachan::at(base).set_unk_58c(rel(VTABLE_GURU_ROTATE));
         DaEnHanachan::at(base).root_pos().set_x(f32::from_bits(x));
         DaEnHanachan::at(base).root_pos().set_y(f32::from_bits(y));
@@ -762,8 +796,8 @@ pub unsafe fn da_en_hanachan_c_class_init() -> usize {
         DaEnHanachan::at(base).root_ang().set_x(0);
         DaEnHanachan::at(base).root_ang().set_y(0);
         DaEnHanachan::at(base).root_ang().set_z(0);
-        call1(D_CC_CT, (base + 0x608) as u32);
-        call1(D_CC_CT, (base + 0x6AC) as u32);
+        call1(D_CC_CT, hanachan.unk_608_addr());
+        call1(D_CC_CT, hanachan.unk_6ac_addr());
 
         DaEnHanachan::at(base).set_unk_768(base as u32);
         DaEnHanachan::at(base).set_unk_76c(1);
@@ -781,9 +815,9 @@ pub unsafe fn da_en_hanachan_c_class_init() -> usize {
         );
         platform::write_u32(DaEnHanachan::at(base).head_addr() as usize, VTABLE_SEGMENT_BODY);
 
-        call1(FANM_CT, (base + 0x7BC) as u32);
+        call1(FANM_CT, (base + DaEnHanachan::OFFSET_UNK_7BC) as u32);
         DaEnHanachan::at(base).set_unk_7bc(rel(VTABLE_SEGMENT_AUX));
-        call1(EFFECT_CT, (base + 0x7F4) as u32);
+        call1(EFFECT_CT, (base + DaEnHanachan::OFFSET_UNK_7F4) as u32);
         DaEnHanachan::at(base).set_unk_7f4(DAT_80329958);
 
         DaEnHanachan::at(base).set_unk_908(0);
@@ -1089,13 +1123,14 @@ pub unsafe fn fn_80a70fe0(actor: usize) -> u32 {
 /// medium - the height test and calls are explicit; the virtual slot names are
 /// `// inferred:` from the neighbouring handlers.
 pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize, collision: usize) {
+    let info_obj = WigglerInfo::at(info);
     let multi = DActorMultiState::at(actor);
     let body = DBaseActor::at(actor);
     let other = platform::read_u32(collision + 4) as usize;
 
     let mut landed = false;
-    if platform::read_i32(info + 0x18) == 1 {
-        let bottom = body.pos().y() + read_f32(info + 0x20);
+    if info_obj.unk_18() == 1 {
+        let bottom = body.pos().y() + info_obj.unk_20();
         if bottom - ro_f32(F_1) <= DBaseActor::at(other).pos().y() {
             landed = true;
         }
@@ -1274,9 +1309,9 @@ pub unsafe fn fn_80a71820(actor: usize) {
         D_BC_SET,
         act.bc().addr,
         actor as u32,
-        (actor + 0x920) as u32,
+        (actor + DaEnHanachan::OFFSET_UNK_920) as u32,
         0,
-        (actor + 0x92C) as u32,
+        (actor + DaEnHanachan::OFFSET_UNK_92C) as u32,
     );
 
     let mut segment = wiggler.head_addr() as usize;
@@ -1476,7 +1511,7 @@ pub unsafe fn fn_80a73060(actor: usize) -> usize {
     let mut current = actor;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         // inferred: the child is still in r3 at the call site.
         if call1(platform::read_u32(vtable + 0x0C) as usize, child as u32) != 0 {
@@ -1616,8 +1651,9 @@ pub unsafe fn fn_80a70e20(point: usize) -> bool {
     call2(D_BASE_ACTOR_GET_CENTER_POS, scratch.as_mut_ptr() as u32, point as u32);
 
     let scene = platform::read_u32(DAT_80429E00) as usize;
-    let origin = read_f32(scene + 0x38);
-    let extent = read_f32(scene + 0x40);
+    let scene_obj = WigglerScene::at(scene as usize);
+    let origin = scene_obj.unk_38();
+    let extent = scene_obj.unk_40();
     if x < origin {
         return false;
     }
@@ -1830,7 +1866,7 @@ pub unsafe fn fn_80a707e0(actor: usize) {
     let mut x = wiggler.root_pos().x();
     let y = wiggler.root_pos().y();
     let z = wiggler.root_pos().z();
-    let direction = platform::read_u8(W152_TABLE_8042C1A0 + (side ^ 1)) as i8 as f32;
+    let direction = platform::read_u8(TABLE_8042C1A0 + (side ^ 1)) as i8 as f32;
     let step = direction * ro_f32(STR_A_FF);
     let count = (wiggler.extra_segment_count() as u32) as i32;
 
@@ -1839,11 +1875,11 @@ pub unsafe fn fn_80a707e0(actor: usize) {
         x += step;
         let object = call1(NW, 0x278) as usize;
         if object != 0 {
-            DHanaBodyBase::at(object).set_vtable(W152_VT_803158D8);
+            DHanaBodyBase::at(object).set_vtable(VTABLE_803158D8);
             DHanaBodyBase::at(object).set_unk_4(0);
             call1(MDL_CT, (object + 8) as u32);
             call1(FANM_CT, (object + 0x48) as u32);
-            DHanaBodyBase::at(object).set_anim_vtable(rel(W152_VT_80B330E0));
+            DHanaBodyBase::at(object).set_anim_vtable(rel(VTABLE_80B330E0));
             DHanaBodyBase::at(object).pos().set_x(x);
             DHanaBodyBase::at(object).pos().set_y(y);
             DHanaBodyBase::at(object).pos().set_z(z);
@@ -1859,18 +1895,18 @@ pub unsafe fn fn_80a707e0(actor: usize) {
             DHanaBodyBase::at(object).set_next(0);
             call4_f64(
                 D_HANA_BODY_BASE_SET_POS_ANGLE,
-                read_f32(W152_F32_8042C5C8) as f64,
+                read_f32(F32_8042C5C8) as f64,
                 object as u32,
                 DHanaBodyBase::at(object).pos().addr,
                 DHanaBodyBase::at(object).angle().addr,
             );
-            DHanaBodyBase::at(object).set_vtable(W152_VT_80315840);
+            DHanaBodyBase::at(object).set_vtable(VTABLE_80315840);
             DHanaBodyBase::at(object).set_unk_23c(0);
-            DHanaBodyBase::at(object).set_unk_240(W152_VT_803295D8);
+            DHanaBodyBase::at(object).set_unk_240(VTABLE_803295D8);
             DHanaBodyBase::at(object).set_unk_244(0);
             DHanaBodyBase::at(object).set_unk_248(0);
             call1(M_ALLOCATOR_CT, (object + 0x24C) as u32);
-            DHanaBodyBase::at(object).set_unk_240(W152_VT_80329548);
+            DHanaBodyBase::at(object).set_unk_240(VTABLE_80329548);
             DHanaBodyBase::at(object).set_unk_268(0);
             DHanaBodyBase::at(object).set_unk_26c(ro_f32(F_NEG_1));
             // observed: `stw r28,0x270` - the slot index, not zero.

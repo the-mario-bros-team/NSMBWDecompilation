@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DaEnSuperBigPileLeft};
+use crate::game::layouts::{AgOwnerChainNode, DaEnSuperBigPileLeft, SuperBigPileLeftClass};
 
 /// Class vtable of the left actor, stored at +0x60 last.
 const CLASS_VTABLE: usize = 0x80B6_6DB4;
@@ -169,8 +169,9 @@ pub unsafe fn fn_80b08950(this: usize) {
     point[1] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y).to_bits();
     point[2] = left.unk_b4();
     let class = platform::read_u32(this + VPTR) as usize;
+    let class_obj = SuperBigPileLeftClass::at(class as usize);
     let angle =
-        call1_ret_f32(platform::read_u32(class + 0x2B0) as usize, this as u32) as i32 as i16 as i32;
+        call1_ret_f32(class_obj.unk_2b0() as usize, this as u32) as i32 as i16 as i32;
     // observed: `bl 0x8006A4B0` projects the point into the 8-byte record at
     // `r1 + 8`; the sound call receives that record, not the point.
     let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -212,8 +213,9 @@ pub unsafe fn fn_80b089f0(this: usize) {
     point[1] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y).to_bits();
     point[2] = left.unk_b4();
     let class = platform::read_u32(this + VPTR) as usize;
+    let class_obj = SuperBigPileLeftClass::at(class as usize);
     let angle =
-        call1_ret_f32(platform::read_u32(class + 0x2B0) as usize, this as u32) as i32 as i16 as i32;
+        call1_ret_f32(class_obj.unk_2b0() as usize, this as u32) as i32 as i16 as i32;
     // observed: `bl 0x8006A4B0` projects the point into the 8-byte record at
     // `r1 + 8`; the sound call receives that record, not the point.
     let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -254,8 +256,9 @@ pub unsafe fn fn_80b08b40(this: usize) {
     point[1] = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_Y).to_bits();
     point[2] = left.unk_b4();
     let class = platform::read_u32(this + VPTR) as usize;
+    let class_obj = SuperBigPileLeftClass::at(class as usize);
     let angle =
-        call1_ret_f32(platform::read_u32(class + 0x2B0) as usize, this as u32) as i32 as i16 as i32;
+        call1_ret_f32(class_obj.unk_2b0() as usize, this as u32) as i32 as i16 as i32;
     // observed: `bl 0x8006A4B0` projects the point into the 8-byte record at
     // `r1 + 8`; the sound call receives that record, not the point.
     let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);

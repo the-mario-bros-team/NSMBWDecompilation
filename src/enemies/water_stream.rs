@@ -54,7 +54,7 @@ const DATA_80B32948: usize = 0x80B3_2948;
 const DATA_80B32A70: usize = 0x80B3_2A70;
 /// Module data at `0x8042_9DD0`.
 const PTR_80429DD0: usize = 0x8042_9DD0;
-use crate::game::layouts::{DActor, DBaseActor, DaEnWaterStream, WmObStreamEffect};
+use crate::game::layouts::{DActor, DBaseActor, DaEnWaterStream, WaterStreamOther, WmObStreamEffect};
 
 /// `dQuake_c::shockMotor( signed char, dQuake_c::TYPE_SHOCK_e, int, bool )`.
 const D_QUAKE_SHOCK_MOTOR: usize = 0x800D_8BB0;
@@ -460,6 +460,7 @@ pub unsafe fn fn_80b250f0(this: usize) {
 /// literal; the counter lives on `this` while the player byte and the mode word
 /// live on `other`.
 pub unsafe fn fn_80b25280(this: usize, other: usize) {
+    let other_obj = WaterStreamOther::at(other);
     let stream = DaEnWaterStream::at(this);
     let body = DBaseActor::at(this);
     let mut predicted = GuestLocal::new([0f32; 3]);
@@ -482,7 +483,7 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
     let count = platform::read_i32(slot) - 1;
     platform::write_i32(slot, count);
     if count < 1 {
-        let rows = if platform::read_i32(other + 0x1090) == 5 {
+        let rows = if other_obj.unk_1090() == 5 {
             rel(0x80B3_29B0usize)
         } else {
             rel(0x80B3_2990usize)
@@ -533,6 +534,7 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
 /// high - instruction-for-word identical to the x twin apart from the three
 /// documented differences.
 pub unsafe fn fn_80b253d0(this: usize, other: usize) {
+    let other_obj = WaterStreamOther::at(other);
     let stream = DaEnWaterStream::at(this);
     let body = DBaseActor::at(this);
     let mut predicted = GuestLocal::new([0f32; 3]);
@@ -555,7 +557,7 @@ pub unsafe fn fn_80b253d0(this: usize, other: usize) {
     let count = platform::read_i32(slot) - 1;
     platform::write_i32(slot, count);
     if count < 1 {
-        let rows = if platform::read_i32(other + 0x1090) == 5 {
+        let rows = if other_obj.unk_1090() == 5 {
             rel(0x80B3_29B0usize)
         } else {
             rel(0x80B3_2990usize)

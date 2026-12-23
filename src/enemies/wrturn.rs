@@ -57,7 +57,7 @@ const VTABLE_80B6D6E8: u32 = 0x80B6_D6E8;
 const VTABLE_80315BF8: u32 = 0x8031_5BF8;
 /// Module data at `0x80A0_0200`.
 const THUNK_80A00200: u32 = 0x80A0_0200;
-use crate::game::layouts::{DActor, DBaseActor, DaEnWrturn, WrturnChild};
+use crate::game::layouts::{DActor, DBaseActor, DaEnWrturn, DaPlBase, WrturnChild, WrturnObject, WrturnOffset, WrturnSlot};
 
 /// `dCc_c::set( dActor_c*, sCcDatNewF*, unsigned char )`.
 const D_CC_SET_8008C440: usize = 0x8008_C440;
@@ -116,7 +116,7 @@ pub unsafe fn fn_80b28310(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let mut i: usize = 0;
     loop {
-        if platform::read_u8(this + i + 0x8C4) != 0 {
+        if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_MASK) != 0 {
             let value = (wrturn.raw_angle() as u16) as i16 as i32 as u32;
             let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
             call2(D_AC_PY_END_AMI_ROLL_ACTION, player, value);
@@ -285,7 +285,7 @@ pub unsafe fn fn_80b28080(this: usize, angle: i32) {
     let mut slot = this;
     let mut i: u32 = 0;
     while i < 0x11 {
-        if platform::read_u32(slot + 0x6E8) == 0 {
+        if WrturnSlot::at(slot as usize).unk_6e8() == 0 {
             return;
         }
         let _ = call3(rel(W137_FN_80B27ED0), this as u32, angle as u32, i);
@@ -325,12 +325,12 @@ pub unsafe fn fn_80b281c0(this: usize) {
     let mut i: usize = 0;
     let mut slot = this;
     while i < 4 {
-        if platform::read_u8(this + i + 0x8C4) != 0 {
+        if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_MASK) != 0 {
             if variant == 1 {
                 let mut source = GuestLocal::new([
-                    platform::read_u32(slot + 0x744),
-                    platform::read_u32(slot + 0x754),
-                    platform::read_u32(slot + 0x764),
+                    WrturnSlot::at(slot as usize).unk_744().to_bits(),
+                    WrturnSlot::at(slot as usize).unk_754(),
+                    WrturnSlot::at(slot as usize).unk_764(),
                 ]);
                 let mut projected = GuestLocal::new([0u32; 3]);
                 let _ = call3(
@@ -348,7 +348,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
                 let angle = (body.angle().y() as u16) as i16 as i32 as u32;
                 // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
                 let spin = crate::platform::guest_fn!(rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
-                    read_f32(slot + 0x744),
+                    WrturnSlot::at(slot as usize).unk_744(),
                     this as u32,
                     angle,
                 );
@@ -363,7 +363,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
                 let angle = (body.angle().y() as u16) as i16 as i32 as u32;
                 // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
                 let spin = crate::platform::guest_fn!(rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
-                    read_f32(slot + 0x744),
+                    WrturnSlot::at(slot as usize).unk_744(),
                     this as u32,
                     angle,
                 );
@@ -514,16 +514,17 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     if level != 0 {
         let mut i: usize = 0;
         while i < 4 {
-            if platform::read_u8(this + i + 0x8C4) != 0
-                && platform::read_u8(this + i + 0x8BC) == 0
+            if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_MASK) != 0
+                && platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_FLAG) == 0
             {
                 let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
-                if platform::read_u8(this + i + 0x8C0) == 1 {
-                    platform::write_u8(player + 0x1035, 2);
-                    platform::write_u8(this + i + 0x8BC, 1);
+                let player_obj = DaPlBase::at(player as usize);
+                if platform::read_u8(this + i + DaEnWrturn::OFFSET_PLAYER_1035) == 1 {
+                    player_obj.set_unk_1035(2);
+                    platform::write_u8(this + i + DaEnWrturn::OFFSET_PLAYER_FLAG, 1);
                 } else if level == 2 {
-                    platform::write_u8(player + 0x1035, 1);
-                    platform::write_u8(this + i + 0x8BC, 1);
+                    player_obj.set_unk_1035(1);
+                    platform::write_u8(this + i + DaEnWrturn::OFFSET_PLAYER_FLAG, 1);
                 }
             }
             i += 1;
@@ -620,7 +621,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
 /// the incoming `r4` is recovered from `mr r26,r4` in the prologue.
 pub unsafe fn fn_80b28100(this: usize, angle: i32) {
     for slot in 0..0x11usize {
-        let handle = platform::read_u32(this + slot * 4 + 0x6E8);
+        let handle = platform::read_u32(this + slot * 4 + DaEnWrturn::OFFSET_CHILD_HANDLES);
         if handle == 0 {
             continue;
         }
@@ -628,9 +629,9 @@ pub unsafe fn fn_80b28100(this: usize, angle: i32) {
         if child == 0 {
             continue;
         }
-        let local = platform::read_u16(this + slot * 2 + 0x884) as i16 as i32;
+        let local = platform::read_u16(this + slot * 2 + DaEnWrturn::OFFSET_SLOT_ANGLE_BIAS) as i16 as i32;
         WrturnChild::at(child).set_angle_y((angle.wrapping_add(local)) as i16);
-        WrturnChild::at(child).set_pos_y(f32::from_bits(platform::read_u32(this + slot * 4 + 0x840)));
+        WrturnChild::at(child).set_pos_y(f32::from_bits(platform::read_u32(this + slot * 4 + DaEnWrturn::OFFSET_SLOT_HEIGHT)));
         WrturnChild::at(child).set_unk_524(0);
         WrturnChild::at(child).set_scale_x(ro_f32(F_1));
         WrturnChild::at(child).set_scale_y(ro_f32(F_1));
@@ -685,11 +686,12 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
     WrturnChild::at(target).set_angle_y((angle.wrapping_add(bias)) as i16);
 
     let offset = this + slot as usize * 4;
+    let offset_obj = WrturnOffset::at(offset as usize);
     if wrturn.variant() == 1 {
         let mut local = GuestLocal::new([
-            platform::read_u32(offset + 0x774),
-            platform::read_u32(offset + 0x7B8),
-            platform::read_u32(offset + 0x7FC),
+            offset_obj.unk_774().to_bits(),
+            offset_obj.unk_7b8(),
+            offset_obj.unk_7fc().to_bits(),
         ]);
         let mut rotated = GuestLocal::new([0u32; 3]);
         call3(
@@ -702,8 +704,8 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
         WrturnChild::at(target).set_pos_y(wrturn.base_y() + f32::from_bits(rotated[1]));
         WrturnChild::at(target).set_pos_z(wrturn.base_z() + f32::from_bits(rotated[2]));
     } else {
-        let radius_x = read_f32(offset + 0x774);
-        let radius_z = read_f32(offset + 0x7FC);
+        let radius_x = offset_obj.unk_774();
+        let radius_z = offset_obj.unk_7fc();
         // observed: both `qr3` loads widen the incoming `angle` (the `sth r28`
         // copies), not the `+0x102` heading the body has just written.
         let phase = angle as u16 as f32 * ro_f32(F_0_003906);
@@ -715,7 +717,7 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
 
     // observed: r3 is `this` (`mr r3,r27`) and r4 the yaw at the call.
     let speed = w151_radius_speed(
-        read_f32(offset + 0x774),
+        offset_obj.unk_774(),
         this as u32,
         (body.angle().y() as u16) as i16 as i32,
     );
@@ -1045,6 +1047,8 @@ pub unsafe fn fn_80b27980(this: usize, player: u8) {
     let body = DBaseActor::at(this);
     let index = player as i8;
     let object = call1(DA_PY_MNG_GET_PLAYER, index as i32 as u32) as usize;
+    let object_obj = WrturnObject::at(object as usize);
+    let object_body = DBaseActor::at(object as usize);
     if call2(D_AC_PY_SET_AMI_ROLL_ACTION, object as u32, body.pos().addr) == 0 {
         return;
     }
@@ -1052,19 +1056,19 @@ pub unsafe fn fn_80b27980(this: usize, player: u8) {
     let slot = index as i32 as isize;
     write_f32(
         (this as isize + 0x744 + 4 * slot) as usize,
-        read_f32(object + 0xAC) - body.pos().x(),
+        object_body.pos().x() - body.pos().x(),
     );
     write_f32(
         (this as isize + 0x754 + 4 * slot) as usize,
-        read_f32(object + 0xB0) - body.pos().y(),
+        object_body.pos().y() - body.pos().y(),
     );
     write_f32(
         (this as isize + 0x764 + 4 * slot) as usize,
-        read_f32(object + 0xB4) - body.pos().z(),
+        object_body.pos().z() - body.pos().z(),
     );
     platform::write_u8(
         (this as isize + 0x8C0 + slot) as usize,
-        platform::read_u8(object + 0x1035),
+        object_obj.unk_1035(),
     );
     platform::write_u8((this as isize + 0x8C4 + slot) as usize, 1);
 }

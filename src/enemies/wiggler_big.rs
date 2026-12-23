@@ -119,7 +119,7 @@ const VTABLE_80329548: u32 = 0x8032_9548;
 const VTABLE_80315770: u32 = 0x8031_5770;
 /// Module data at `0x8031_57C0`.
 const VTABLE_803157C0: u32 = 0x8031_57C0;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DHanaBodyBase, DaEnBigHanachan, DaEnBigHanachanBody, FBase, HanaTrailRecord};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DHanaBodyBase, DaEnBigHanachan, DaEnBigHanachanBody, FBase, HanaTrailRecord, WigglerBigNode, WigglerBigPage, WigglerBigTrail};
 
 /// `dBc_c::getSakaUpDown( unsigned char )`.
 const D_BC_GET_SAKA_UP_DOWN: usize = 0x8007_0820;
@@ -268,7 +268,8 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
     // observed: `lwz r12,0x544(r3)` / `lwz r12,0x2C(r12)` / `mtspr CTR` /
     // `bctrl` with r3 = this+0x544 and r4 = 0.
     let trail = wiggler.head() as usize;
-    let slot = platform::read_u32(trail + 0x2C) as usize;
+    let trail_obj = WigglerBigTrail::at(trail as usize);
+    let slot = trail_obj.unk_2c() as usize;
     let slot_result = call2(slot, (this + 0x544) as u32, 0);
 
     // observed: `lbz r0,0x348` / `lfsx f1,r4,r0` on 0x80B35230 / `stfs f1,0xE8`
@@ -431,7 +432,7 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
             k += 1;
         }
         // observed: `lwz r30,0x238(r30)` / `addi r29,r29,1`.
-        node = platform::read_u32(node + 0x238) as usize;
+        node = WigglerBigNode::at(node as usize).unk_238() as usize;
         index += 1;
     }
 }
@@ -552,7 +553,7 @@ pub unsafe fn fn_80a11270() -> u32 {
 pub unsafe fn fn_80a11360(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -946,7 +947,7 @@ pub unsafe fn fn_80a10590(this: usize) {
     );
 
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this + 0x544;
+    let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         call2(FN_800B66F0, segment as u32, rel(DATA_80B2ADD4) as u32);
@@ -979,7 +980,7 @@ pub unsafe fn fn_80a10590(this: usize) {
 pub unsafe fn fn_80a10630(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this + 0x544;
+    let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         let target = DHanaBodyBase::at(segment).owner() as usize;
@@ -1015,7 +1016,7 @@ pub unsafe fn fn_80a10630(this: usize) {
 pub unsafe fn fn_80a106c0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this + 0x544;
+    let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         call1(D_CC_RELEASE, (segment + 0xC4) as u32);
@@ -1050,7 +1051,7 @@ pub unsafe fn fn_80a106c0(this: usize) {
 pub unsafe fn fn_80a10730(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this as usize + 0x544;
+    let mut segment = this as usize + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         call3_f64(
@@ -1092,7 +1093,7 @@ pub unsafe fn fn_80a10730(this: usize) {
 pub unsafe fn fn_80a0ffd0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = (wiggler.segment_count() as u32) as i32 + 1;
-    let mut holder = this + 0x544;
+    let mut holder = this + DaEnBigHanachan::OFFSET_HEAD;
     for _ in 0..count {
         call1(vmethod(holder, 0, 0x24), holder as u32);
         holder = DHanaBodyBase::at(holder).next() as usize;
@@ -1137,7 +1138,7 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
     let mut scales = crate::platform::GuestLocal::at_frame(8, scales);
     let scales_base = scales.as_mut_ptr() as usize;
     let count = (wiggler.segment_count() as u32) as i32 + 1;
-    let mut holder = this + 0x544;
+    let mut holder = this + DaEnBigHanachan::OFFSET_HEAD;
     for index in 0..count {
         call2(
             vmethod(holder, 0, 0x0C),
@@ -1256,8 +1257,9 @@ pub unsafe fn da_en_big_hanachan_create_80a0f490(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let page = rel(DATA_80B2AD90_AD90);
-    let first_z = read_f32(page + 0x94) + read_f32(DATA_8042BB0C);
-    let second_z = read_f32(page + 0x98) + read_f32(DATA_8042BB08);
+    let page_obj = WigglerBigPage::at(page as usize);
+    let first_z = page_obj.unk_94() + read_f32(DATA_8042BB0C);
+    let second_z = page_obj.unk_98() + read_f32(DATA_8042BB08);
 
     act.set_facing(1);
     wiggler.set_segment_count(4 as i32);
@@ -1433,7 +1435,7 @@ pub unsafe fn fn_80a0f610(this: usize) {
     let mut z = wiggler.head_pos().z();
     let step = ro_f32(F_10);
     let count = (wiggler.segment_count() as u32) as i32;
-    let mut link = this + 0x544;
+    let mut link = this + DaEnBigHanachan::OFFSET_HEAD;
 
     for index in 0..count {
         // observed: `lfs f0,84(r1)` / `fsubs f0,f0,f29` / `stfs f0,84(r1)`.

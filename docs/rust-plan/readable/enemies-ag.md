@@ -55,3 +55,21 @@ method names them. They are mostly file-local helpers that the game calls
 directly, and per-class template or embedded-member code whose method has no
 named counterpart. Their owning class is in `phase1-rel-owners.tsv`, and each
 has a doc comment saying what it does.
+
+## r to z (taken over from `enemies-hz`)
+
+All 56 files `src/enemies/[r-z]*.rs` are on typed layouts. Rename rows for them
+are in `renames/enemies-ag.tsv`; 346 of 369 `fn_<address>` functions have no
+row because nothing named matches them.
+
+Raw on purpose:
+
+- vtable reads and writes through `DActor::OFFSET_VPTR` / `VPTR`;
+- `urchin.rs` `base + N` reads of its constant float table, and other data tables;
+- float and word triples through `out`, `base`, `desc` and `position` pointers;
+- array elements, written as `<Layout>::OFFSET_<FIELD> + index * stride`;
+- members of objects whose class is not identified (`node + 8`, `node + 0xC`,
+  `zoom.rs` `player + 0x152C`, manager byte `+0x120E`).
+
+`layouts/actor/daPlBase_c.json` and `layouts/engine/daPlBase_c.json` both
+describe `daPlBase_c`; regenerate and check after editing either.

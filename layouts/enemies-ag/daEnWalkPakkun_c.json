@@ -11,6 +11,30 @@
       "name": "unk_4"
     },
     {
+      "offset": 124,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_7c"
+    },
+    {
+      "offset": 172,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 220,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 258,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_102"
+    },
+    {
       "offset": 328,
       "size": 1,
       "type": "sub",

@@ -27,7 +27,7 @@ const DATA_80B66480: usize = 0x80B6_6480;
 const PTR_8042A1C8: usize = 0x8042_A1C8;
 /// Module data at `0x8042_9E98`.
 const PTR_80429E98: usize = 0x8042_9E98;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnSnakeBlock, FBase, SnakeBlockHead, SnakeBlockSegment};
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnSnakeBlock, FBase, SnakeBlockArea, SnakeBlockFollow, SnakeBlockFrame, SnakeBlockHead, SnakeBlockSection, SnakeBlockSegment};
 
 /// `dBg_ctr_c::__ct( void )`.
 const D_BG_CTR_CT: usize = 0x8007_F7A0;
@@ -858,8 +858,9 @@ pub unsafe fn fn_80b04270(owner: usize, target: usize, position: usize) {
     }
 
     let follow = SnakeBlockSegment::at(owner).follow_target() as usize;
-    let dx = SnakeBlockSegment::at(owner).pos().x() - read_f32(follow + 0xAC);
-    let dy = SnakeBlockSegment::at(owner).pos().y() - read_f32(follow + 0xB0);
+    let follow_obj = SnakeBlockFollow::at(follow as usize);
+    let dx = SnakeBlockSegment::at(owner).pos().x() - follow_obj.unk_ac();
+    let dy = SnakeBlockSegment::at(owner).pos().y() - follow_obj.unk_b0();
     let margin = ro_f32(F_8);
 
     call12_f64x4(
@@ -904,8 +905,9 @@ pub unsafe fn fn_80b04270(owner: usize, target: usize, position: usize) {
 /// high - the rectangle arithmetic, the bit set and the two calls are explicit.
 pub unsafe fn fn_80b04340(owner: usize) {
     let follow = SnakeBlockSegment::at(owner).follow_target() as usize;
-    let dx = SnakeBlockSegment::at(owner).pos().x() - read_f32(follow + 0xAC);
-    let dy = SnakeBlockSegment::at(owner).pos().y() - read_f32(follow + 0xB0);
+    let follow_obj = SnakeBlockFollow::at(follow as usize);
+    let dx = SnakeBlockSegment::at(owner).pos().x() - follow_obj.unk_ac();
+    let dy = SnakeBlockSegment::at(owner).pos().y() - follow_obj.unk_b0();
     let margin = ro_f32(F_8);
 
     call6_f64x4(
@@ -1043,11 +1045,12 @@ pub unsafe fn fn_80b043f0(owner: usize, rail: usize) {
 /// # Confidence
 /// high - both player predicates and the single state comparison are explicit.
 pub unsafe fn fn_80b04580(owner: usize, other: usize) {
+    let other_act = DActor::at(other);
     let multi = DActorMultiState::at(owner);
     let mut is_player = false;
-    if platform::read_u8(other + 0x38C) == 1 {
+    if other_act.kind() == 1 {
         is_player = true;
-    } else if platform::read_u8(other + 0x38C) == 2 {
+    } else if other_act.kind() == 2 {
         let kind = call1(vmethod(other, 0x60, 0x6C), other as u32) as usize;
         if platform::read_u8(kind) != 0xFF {
             is_player = true;
@@ -1733,8 +1736,9 @@ pub unsafe fn fn_80b055d0(actor: usize) {
 pub unsafe fn fn_80b05620(actor: usize) -> bool {
     let snake = DaEnSnakeBlock::at(actor);
     let frame = platform::read_u32(0x8042_9E00) as usize;
+    let frame_obj = SnakeBlockFrame::at(frame as usize);
     snake.tail_pos().y()
-        < (read_f32(frame + 0x3C) - read_f32(frame + 0x44)) - ro_f32(F_16)
+        < (frame_obj.unk_3c() - frame_obj.unk_44()) - ro_f32(F_16)
 }
 
 /// Returns false while the controller is in the Wait state. Otherwise it returns true once the
@@ -1770,10 +1774,11 @@ pub unsafe fn fn_80b05670(actor: usize) -> bool {
     }
 
     let frame = platform::read_u32(0x8042_9E00) as usize;
+    let frame_obj = SnakeBlockFrame::at(frame as usize);
     // observed 0x80B056E4/0x80B056E8: `fadds f2,f3,f2` (0x38 + 0x40) first, then
     // `fadds f0,f0,f2` (const + that).
     ro_f32(F_512)
-        + (read_f32(frame + 0x38) + read_f32(frame + 0x40))
+        + (frame_obj.unk_38() + frame_obj.unk_40())
         <= body.pos().x()
 }
 
@@ -1893,20 +1898,21 @@ pub unsafe fn fn_80b04a90(this: usize) {
     let fbase = FBase::at(this);
     let word = fbase.params();
     let section = call1(D_RAIL_GET_RAIL_INFO_P, (word >> 4) & 0xF) as usize;
+    let section_obj = SnakeBlockSection::at(section as usize);
 
     let mut area = platform::read_u32(DAT_80429E98) as usize
         + platform::read_u8(
             (platform::read_u32(DAT_8042A1C8) as usize).wrapping_add(0x120E),
         ) as usize
             * 0x3B0;
-    if platform::read_u32(area + 0x2C) == 0 {
+    if SnakeBlockArea::at(area as usize).unk_2c() == 0 {
         // observed 0x80B04B00/0x80B04B08: the record is cleared to null and the
         // stream then still reads its `+0x3C` word, i.e. `*(u32 *)0x3C`.
         area = 0;
     }
 
-    let segments = platform::read_u16(section + 2) as usize;
-    let table = platform::read_u32(area + 0x3C) as usize
+    let segments = section_obj.unk_2() as usize;
+    let table = SnakeBlockArea::at(area as usize).unk_3c() as usize
         + segments * 0x10
         + ((word >> 8) & 0xFF0) as usize;
     let a = read_i16(table);
@@ -1984,7 +1990,7 @@ pub unsafe fn fn_80b04e90(this: usize) {
     let section_index = platform::read_u8(platform::read_u32(PTR_8042A1C8) as usize + 0x120E);
     let mut section = platform::read_u32(PTR_80429E98) as usize + section_index as usize * 0x3B0;
     // observed: `lwz r0,0x2C(r4)` / `cmpwi` / `beq` -> `li r4,0`.
-    if platform::read_u32(section + 0x2C) == 0 {
+    if SnakeBlockSection::at(section as usize).unk_2c() == 0 {
         section = 0;
     }
 
@@ -1993,7 +1999,7 @@ pub unsafe fn fn_80b04e90(this: usize) {
     // `lhz r3,4(r3)` (point count).
     let count = platform::read_u16(entry + 4) as i32;
     let points = (((param >> 8) & 0xFF0) as usize)
-        + platform::read_u32(section + 0x3C) as usize
+        + SnakeBlockSection::at(section as usize).unk_3c() as usize
         + platform::read_u16(entry + 2) as usize * 0x10;
     let start = ((param >> 12) & 0xFF) as i32;
 

@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnWalkPakkun};
+use crate::game::layouts::{AgOwnerChainNode, DaEnWalkPakkun, StalkingPiranhaPlantClass, StalkingPiranhaPlantHitter};
 
 /// Module data at `0x80B7_9178`.
 const NAME_80B79178: u32 = 0x80B7_9178;
@@ -132,7 +132,8 @@ const DATA_80B324F8: usize = 0x80B3_24F8;
 /// medium - every offset and constant is literal; the `0x800B2EE0(2)` result
 /// is used as a random delay and its range is not established.
 pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
-    let holder = this + 0x394;
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    let holder = this + STATE_MGR;
     let state = call1(
         platform::read_u32(platform::read_u32(holder) as usize + 0x2C) as usize,
         holder as u32,
@@ -145,26 +146,26 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
     {
         let mut clip = crate::platform::GuestLocal::new( [call2(
             RES_FILE_GET_RES_ANM_CHR,
-            (this + 0x540) as u32,
+            (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
             crate::platform::rel(STR_80B6ADE8),
         )]);
         call4(
             ANM_CHR_SET_ANM,
-            (this + 0x584) as u32,
-            (this + 0x544) as u32,
+            (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
+            walk_pakkun.unk_544_addr(),
             clip.as_mut_ptr() as u32,
             0,
         );
         call3_f64(
             MDL_SET_ANM,
             read_f32(crate::platform::rel(DATA_80B324B4)) as f64,
-            (this + 0x544) as u32,
-            (this + 0x584) as u32,
+            walk_pakkun.unk_544_addr(),
+            (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
         );
         call2_f64(
             BANM_SET_RATE,
             read_f32(crate::platform::rel(DATA_80B32498)) as f64,
-            (this + 0x584) as u32,
+            (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
         );
         let delay = call1(D_GAME_COM_RND_INT, 2) as i32;
         crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc(delay.wrapping_mul(0x80).wrapping_add(0x78) as u32);
@@ -207,7 +208,8 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
 /// high - the three base calls, the two gate branches and both state targets
 /// are literal.
 pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
-    let holder = this + 0x544;
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    let holder = walk_pakkun.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 
@@ -220,9 +222,9 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
             0
         });
 
-    call2(D_BC_CHECK_WALL_ENM, (this + 0x1EC) as u32, 0);
-    call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32);
-    if call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) != 0 {
+    call2(D_BC_CHECK_WALL_ENM, walk_pakkun.unk_1ec_addr(), 0);
+    call1(D_BC_CHECK_FOOT_ENM, walk_pakkun.unk_1ec_addr());
+    if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B324B4))));
     }
 
@@ -239,17 +241,18 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
             let start = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5c4();
             let bound = crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x();
             let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+            let class_obj = StalkingPiranhaPlantClass::at(class as usize);
             if x < start || start <= bound {
                 if x <= start && start < bound {
                     call2(
-                        platform::read_u32(class + 0xD4) as usize,
+                        class_obj.unk_d4() as usize,
                         this as u32,
                         crate::platform::rel(NAME_80B791B8),
                     );
                 }
             } else {
                 call2(
-                    platform::read_u32(class + 0xD4) as usize,
+                    class_obj.unk_d4() as usize,
                     this as u32,
                     crate::platform::rel(NAME_80B791B8),
                 );
@@ -290,28 +293,29 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
 /// high - the clip name, both rates, the table read and the division are
 /// literal.
 pub unsafe fn da_en_walk_pakkun_initialize_state_attack_st(this: usize) {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x540) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_80B6ADF8),
     )]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
+        walk_pakkun.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B324B4)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        walk_pakkun.unk_544_addr(),
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B32498)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
 
     // observed: the export also materialises `(int)+0x5AC` in a dead local.
@@ -352,20 +356,21 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_attack_st(this: usize) {
 /// high - the turn call, the mirror-angle arithmetic, the rate `0x80B32528`
 /// and the sound id are literal.
 pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
-    let holder = this + 0x544;
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    let holder = walk_pakkun.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32);
-    if call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) != 0 {
+    call1(D_BC_CHECK_FOOT_ENM, walk_pakkun.unk_1ec_addr());
+    if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B324B4))));
     }
 
     let turning = call3(
         S_LIB_CHASE_ANGLE,
-        (this + 0x102) as u32,
+        walk_pakkun.unk_102_addr(),
         0,
         crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
     );
@@ -377,14 +382,14 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
     let blended = call2_f64(
         FANM_CHECK_FRAME,
         read_f32(crate::platform::rel(DATA_80B32528)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
     if blended != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             point.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            walk_pakkun.unk_ac_addr(),
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
@@ -395,7 +400,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
         );
     }
 
-    if turning != 0 && call1(FANM_IS_STOP, (this + 0x584) as u32) != 0 {
+    if turning != 0 && call1(FANM_IS_STOP, (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
@@ -425,28 +430,29 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
 /// # Confidence
 /// high - the clip name, both rates and the two constant stores are literal.
 pub unsafe fn da_en_walk_pakkun_initialize_state_attack(this: usize) {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x540) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_80B6AE04),
     )]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
+        walk_pakkun.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B324F4)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        walk_pakkun.unk_544_addr(),
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B32498)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
     crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc(0xB4);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
@@ -473,14 +479,15 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_attack(this: usize) {
 /// # Confidence
 /// high - every call and both stores are literal.
 pub unsafe fn da_en_walk_pakkun_execute_state_attack(this: usize) {
-    let holder = this + 0x544;
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    let holder = walk_pakkun.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32);
-    if call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) != 0 {
+    call1(D_BC_CHECK_FOOT_ENM, walk_pakkun.unk_1ec_addr());
+    if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B324B4))));
     }
 
@@ -520,28 +527,29 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack(this: usize) {
 /// high - the clip name, both rates, the table read and the division are
 /// literal.
 pub unsafe fn da_en_walk_pakkun_initialize_state_attack_ed(this: usize) {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x540) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
         crate::platform::rel(STR_80B6AE0C),
     )]);
     call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
+        walk_pakkun.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
         MDL_SET_ANM,
         read_f32(crate::platform::rel(DATA_80B324BC)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        walk_pakkun.unk_544_addr(),
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
     call2_f64(
         BANM_SET_RATE,
         read_f32(crate::platform::rel(DATA_80B32498)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
 
     let duration = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5ac() as i32;
@@ -576,14 +584,15 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_attack_ed(this: usize) {
 /// high - the target angle, the mirror arithmetic, the rate `0x80B3252C` and
 /// the sound id are literal.
 pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
-    let holder = this + 0x544;
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    let holder = walk_pakkun.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32);
-    if call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) != 0 {
+    call1(D_BC_CHECK_FOOT_ENM, walk_pakkun.unk_1ec_addr());
+    if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B324B4))));
     }
 
@@ -591,7 +600,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
     let target_angle = read_i16(crate::platform::rel(DATA_80B32488) + side * 2);
     let turning = call3(
         S_LIB_CHASE_ANGLE,
-        (this + 0x102) as u32,
+        walk_pakkun.unk_102_addr(),
         target_angle as i32 as u32,
         crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
     );
@@ -602,14 +611,14 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
     let blended = call2_f64(
         FANM_CHECK_FRAME,
         read_f32(crate::platform::rel(DATA_80B3252C)) as f64,
-        (this + 0x584) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
     if blended != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             point.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            walk_pakkun.unk_ac_addr(),
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
@@ -620,7 +629,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
         );
     }
 
-    if turning != 0 && call1(FANM_IS_STOP, (this + 0x584) as u32) != 0 {
+    if turning != 0 && call1(FANM_IS_STOP, (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((target_angle as u16) as i16);
         call2(
             vmethod(this, VPTR, 0xD4),
@@ -654,13 +663,14 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
 /// `0x8042C1A0` is indexed by the side byte and consumed arithmetically
 /// (sign-extended, times `13653`), so a byte-exact port still needs that table.
 pub unsafe fn da_en_walk_pakkun_execute_state_turn(this: usize) {
-    w131_vt(this + 0x544, 0x1C);
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    w131_vt(walk_pakkun.unk_544_addr() as usize, 0x1C);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
 
-    call2(D_BC_CHECK_WALL_ENM, (this + 0x1EC) as u32, 0);
-    call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32);
-    if call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) != 0 {
+    call2(D_BC_CHECK_WALL_ENM, walk_pakkun.unk_1ec_addr(), 0);
+    call1(D_BC_CHECK_FOOT_ENM, walk_pakkun.unk_1ec_addr());
+    if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B324B4_24B4)));
     }
 
@@ -672,7 +682,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_turn(this: usize) {
     let offset = (platform::read_u16(crate::platform::rel(TABLE_80B32488) + side * 2) as i16) as i32;
     let target = ((count * 13653 - offset) as i16 as i32) as u32;
 
-    let stepped = call3(S_LIB_CHASE_ANGLE, (this + 0x5D2) as u32, target, 0x600);
+    let stepped = call3(S_LIB_CHASE_ANGLE, (this + DaEnWalkPakkun::OFFSET_UNK_5D2) as u32, target, 0x600);
     if gate != 0 && stepped != 0 {
         w130_state_call(this, crate::platform::rel(TOKEN_80B79138));
     }
@@ -794,7 +804,7 @@ pub unsafe fn fn_80b1c400() -> u32 {
 pub unsafe fn fn_80b1c4f0(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -1049,9 +1059,10 @@ pub unsafe fn fn_80b1a420(this: usize) -> u32 {
 /// high - the three strings, the holder offsets and every call argument are
 /// explicit in the export.
 pub unsafe fn fn_80b1a580(this: usize) {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        (this + 0x524) as u32,
+        walk_pakkun.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DATA_80377C48),
         0,
@@ -1066,31 +1077,31 @@ pub unsafe fn fn_80b1a580(this: usize) {
     );
     crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_540(resource);
 
-    let model = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, crate::platform::rel(STR_80B6ADDC));
+    let model = call2(RES_FILE_GET_RES_MDL, (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B6ADDC));
     let mut model_id = crate::platform::GuestLocal::new( [model]);
     call6(
         MDL_CREATE,
-        (this + 0x544) as u32,
+        walk_pakkun.unk_544_addr(),
         model_id.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        walk_pakkun.unk_524_addr(),
         0x120,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, walk_pakkun.unk_544_addr());
 
-    let walk_clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_80B6ADE8));
+    let walk_clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B6ADE8));
     let mut clip = crate::platform::GuestLocal::new( [walk_clip]);
     let mut animation = crate::platform::GuestLocal::new( [model]);
     call5(
         ANM_CHR_CREATE,
-        (this + 0x584) as u32,
+        (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
         animation.as_mut_ptr() as u32,
         clip.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        walk_pakkun.unk_524_addr(),
         0,
     );
-    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, walk_pakkun.unk_524_addr());
 }
 
 /// Walk-side gate: reports `1` when the actor has stepped past its start
@@ -1122,6 +1133,7 @@ pub unsafe fn fn_80b1a580(this: usize) {
 /// high - both side comparisons, the mask shift and the restore store are
 /// literal.
 pub unsafe fn fn_80b1a760(this: usize) -> u32 {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         if crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5c4() + crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5bc() <= x {
@@ -1133,7 +1145,7 @@ pub unsafe fn fn_80b1a760(this: usize) -> u32 {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
     if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side) == 0 {
-        if call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) == 0 {
+        if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) == 0 {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x().to_bits()));
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y().to_bits()));
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().z().to_bits()));
@@ -1201,6 +1213,7 @@ pub unsafe fn fn_80b1a830(this: usize) {
 /// medium - every read, matrix call and store is literal; which of the three
 /// angles is yaw, roll or pitch is inferred from the slot each helper uses.
 pub unsafe fn fn_80b1a860(this: usize) {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -1223,12 +1236,12 @@ pub unsafe fn fn_80b1a860(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
     );
     let mut angle = crate::platform::GuestLocal::new( [rotation[1]]);
     call2(
         M_MTX_YROT_M,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
         angle.as_mut_ptr() as u32,
     );
 
@@ -1243,14 +1256,14 @@ pub unsafe fn fn_80b1a860(this: usize) {
     );
     call3(
         PSMTX_CONCAT,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
         yaw.as_mut_ptr() as u32,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
     );
     let mut angle = crate::platform::GuestLocal::new( [rotation[0]]);
     call2(
         M_MTX_XROT_M,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
         angle.as_mut_ptr() as u32,
     );
 
@@ -1264,20 +1277,20 @@ pub unsafe fn fn_80b1a860(this: usize) {
     );
     call3(
         PSMTX_CONCAT,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
         pitch.as_mut_ptr() as u32,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
     );
     let mut angle = crate::platform::GuestLocal::new( [rotation[2]]);
     call2(
         M_MTX_ZROT_M,
-        (this + 0x7C) as u32,
+        walk_pakkun.unk_7c_addr(),
         angle.as_mut_ptr() as u32,
     );
 
-    call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x544) as u32, (this + 0x7C) as u32);
-    call2(SCN_LEAF_SET_SCALE, (this + 0x544) as u32, (this + 0xDC) as u32);
-    call2(SCN_LEAF_CALC, (this + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, walk_pakkun.unk_544_addr(), walk_pakkun.unk_7c_addr());
+    call2(SCN_LEAF_SET_SCALE, walk_pakkun.unk_544_addr(), walk_pakkun.unk_dc_addr());
+    call2(SCN_LEAF_CALC, walk_pakkun.unk_544_addr(), 0);
     platform::in_frame(crate::platform::rel(0x80B1_A9A0u32), || fn_80b1a9a0(this));
 }
 
@@ -1306,7 +1319,8 @@ pub unsafe fn fn_80b1a860(this: usize) {
 /// medium - the lookup, frame read and matrix extraction are literal; the
 /// node role is inferred from the `check` string and the stored value.
 pub unsafe fn fn_80b1a9a0(this: usize) {
-    let mut name = crate::platform::GuestLocal::new( [call1(BMDL_GET_RES_MDL, (this + 0x544) as u32)]);
+    let walk_pakkun = DaEnWalkPakkun::at(this);
+    let mut name = crate::platform::GuestLocal::new( [call1(BMDL_GET_RES_MDL, walk_pakkun.unk_544_addr())]);
     let node = call2(
         RES_MDL_GET_RES_NODE,
         name.as_mut_ptr() as u32,
@@ -1321,7 +1335,7 @@ pub unsafe fn fn_80b1a9a0(this: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (this + 0x544) as u32,
+        walk_pakkun.unk_544_addr(),
         frame,
         matrix.as_mut_ptr() as u32,
     );
@@ -1367,7 +1381,9 @@ pub unsafe fn fn_80b1a9a0(this: usize) {
 /// meaning of the virtual `+0x6C` return value is inferred from its use as an
 /// index.
 pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let hitter = platform::read_u32(contact + 4) as usize;
+    let hitter_obj = StalkingPiranhaPlantHitter::at(hitter as usize);
 
     let slot = vmethod(hitter, VPTR, 0x6C);
     // observed 0x80B1AA64 `extsb` + 0x80B1AA68 `rlwinm 1,0,30` + `add`:
@@ -1385,7 +1401,7 @@ pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
         platform::write_u16(slot_addr, 0x10);
 
         let mut rate = read_f32(crate::platform::rel(DATA_80B324C8));
-        if crate::game::layouts::DBaseActor::at(this as usize).pos().x() < read_f32(hitter + 0xAC) {
+        if crate::game::layouts::DBaseActor::at(this as usize).pos().x() < hitter_obj.unk_ac() {
             rate = read_f32(crate::platform::rel(DATA_80B324C4));
         }
         call6_f64x2(
@@ -1402,7 +1418,7 @@ pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             point.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            walk_pakkun.unk_ac_addr(),
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
@@ -1465,7 +1481,7 @@ pub unsafe fn fn_80b1acd0(a: u32, b: u32, c: u32) {
 /// medium - every slot, name word and comparison is literal; the predicate's
 /// role in the state machine is inferred from its three callers.
 pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
-    let holder = this + 0x394;
+    let holder = this + STATE_MGR;
 
     let provider = call1(
         platform::read_u32(platform::read_u32(holder) as usize + 0x28) as usize,
@@ -1490,7 +1506,7 @@ pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
         crate::platform::rel(NAME_80B791B8),
     ) != 0
     {
-        let rate = call1_ret_f32(BANM_GET_FRAME, (this + 0x584) as u32);
+        let rate = call1_ret_f32(BANM_GET_FRAME, (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32);
         if read_f32(crate::platform::rel(DATA_80B324FC)) <= rate {
             return 1;
         }
@@ -1506,7 +1522,7 @@ pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
         crate::platform::rel(NAME_80B79238),
     ) != 0
     {
-        let rate = call1_ret_f32(BANM_GET_FRAME, (this + 0x584) as u32);
+        let rate = call1_ret_f32(BANM_GET_FRAME, (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32);
         if rate <= read_f32(crate::platform::rel(DATA_80B32500)) {
             return 1;
         }
@@ -1543,11 +1559,12 @@ pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
 /// high - the eight words, the table base and the import addend `0x8015F4F0`
 /// are literal; `da_en_walk_pakkun_execute_state_turn` already models this entry as its `g1` gate.
 pub unsafe fn fn_80b1b0e0(this: usize) -> u32 {
+    let walk_pakkun = DaEnWalkPakkun::at(this);
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let target = read_i16(crate::platform::rel(TABLE_80B32488_2488) + side * 2) as i32;
     call3(
         S_LIB_CHASE_ANGLE,
-        (this + 0x102) as u32,
+        walk_pakkun.unk_102_addr(),
         target as u32,
         0x800,
     )
