@@ -75,7 +75,7 @@ pub unsafe fn fn_806b9930(actor: usize) {
     DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
     DaKokoopaSearchFire::at(actor as usize).set_unk_470(0x10);
 
-    DaKokoopaSearchFire::at(actor as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
+    DaKokoopaSearchFire::at(actor as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
 
     // unknown: 0x806B9800 is GQR-rejected; it returns a `s16` angle in r3.
     let angle = abi_call1!(crate::platform::rel(0x806B_9800), actor) as u16 as i16;
@@ -176,7 +176,7 @@ pub unsafe fn fn_806b9a30(this: usize) {
     // pointer derived from the actor; its result is only forwarded to the two
     // imports below.
     let global = abi_call1!(0x8016_2590, this) as usize;
-    vmethod0(this + DaKokoopaSearchFire::OFFSET_UNK_434, 0x14);
+    vmethod0(this + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM, 0x14);
     // unknown: 0x80C3DFC0 / 0x80C3DFB0 are import-relocation targets outside the
     // REL image; the first returns an angle, the second a repeat period.
     let target_angle = abi_call1!(crate::platform::rel(0x80C3_DFC0), global) as u16 as i16;
@@ -212,15 +212,15 @@ pub unsafe fn fn_806b9a30(this: usize) {
             let period = abi_call1!(crate::platform::rel(0x80C3_DFB0), global) as i32;
             // `divw` by zero leaves the dividend as the remainder (no trap).
             if remaining.checked_rem(period).unwrap_or(remaining) == 0 {
-                let selector = DaKokoopaSearchFire::at(this as usize).unk_484();
+                let selector = DaKokoopaSearchFire::at(this as usize).player_no();
                 // observed: `lbz` of the main.dol bitmask at 0x80429CA8.
                 let mask = platform::read_u8(0x8042_9CA8) as u32;
                 if abi_call1!(0x8005_F900, selector) == 0
                     || (mask & ((1u64 << ((selector & 0xFF) & 63)) as u32)) == 0
                 {
-                    DaKokoopaSearchFire::at(this as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
+                    DaKokoopaSearchFire::at(this as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
                 }
-                if DaKokoopaSearchFire::at(this as usize).unk_484() < 4 {
+                if DaKokoopaSearchFire::at(this as usize).player_no() < 4 {
                     // unknown: 0x806B9800 is the untranslated next-angle picker;
                     // its result is stored as a halfword.
                     DaKokoopaSearchFire::at(this as usize).set_unk_47c(abi_call1!(crate::platform::rel(0x806B_9800), this) as u16);
@@ -302,27 +302,27 @@ pub unsafe fn fn_806b8e70() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_VPTR, crate::platform::rel(0x807F_61F0));
-        abi_call1!(0x8006_9020, actor + DaKokoopaSearchFire::OFFSET_UNK_3D0);
-        DaKokoopaSearchFire::at(actor).set_unk_3ec(0);
-        abi_call1!(0x8016_9CD0, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_9020, actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_3D0);
+        DaKokoopaSearchFire::at(actor).set_res_file(0);
+        abi_call1!(0x8016_9CD0, actor + DaKokoopaSearchFire::OFFSET_MODEL);
         DaKokoopaSearchFire::at(actor).set_unk_430(0);
-        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_UNK_434, 0x8032_95D8);
+        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM, 0x8032_95D8);
         DaKokoopaSearchFire::at(actor).set_unk_438(0);
         DaKokoopaSearchFire::at(actor).set_unk_43c(0);
-        abi_call1!(0x8016_A5E0, actor + DaKokoopaSearchFire::OFFSET_UNK_440);
-        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_UNK_434, 0x8032_9578);
+        abi_call1!(0x8016_A5E0, actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_440);
+        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM, 0x8032_9578);
         DaKokoopaSearchFire::at(actor).set_unk_45c(0);
         DaKokoopaSearchFire::at(actor).set_unk_460(0);
-        abi_call1!(0x802D_7AA0, actor + DaKokoopaSearchFire::OFFSET_UNK_488);
-        DaKokoopaSearchFire::at(actor).set_unk_488(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaKokoopaSearchFire::OFFSET_EFFECT_488);
+        DaKokoopaSearchFire::at(actor).set_effect_488(0x8032_9958);
         DaKokoopaSearchFire::at(actor).set_unk_59c(0);
         DaKokoopaSearchFire::at(actor).set_unk_5a0(0);
         DaKokoopaSearchFire::at(actor).set_unk_5a4(0);
         DaKokoopaSearchFire::at(actor).set_unk_5a5(0);
         DaKokoopaSearchFire::at(actor).set_unk_5a8(0);
         DaKokoopaSearchFire::at(actor).set_unk_5ac(0);
-        abi_call1!(0x802D_7AA0, actor + DaKokoopaSearchFire::OFFSET_UNK_5B0);
-        DaKokoopaSearchFire::at(actor).set_unk_5b0(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaKokoopaSearchFire::OFFSET_EFFECT_5B0);
+        DaKokoopaSearchFire::at(actor).set_effect_5b0(0x8032_9958);
         DaKokoopaSearchFire::at(actor).set_unk_6c4(0);
         DaKokoopaSearchFire::at(actor).set_unk_6c8(0);
         DaKokoopaSearchFire::at(actor).set_unk_6cc(0);
@@ -365,7 +365,7 @@ pub unsafe fn fn_806b8e70() -> usize {
 pub unsafe fn fn_806b9040(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_3D0,
+        actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -380,54 +380,54 @@ pub unsafe fn fn_806b9040(actor: usize) {
         crate::platform::rel(0x807F_6148u32),
         crate::platform::rel(0x807F_612Cu32)
     );
-    DaKokoopaSearchFire::at(actor).set_unk_3ec(resource);
+    DaKokoopaSearchFire::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaKokoopaSearchFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6158u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKokoopaSearchFire::OFFSET_RES_FILE, crate::platform::rel(0x807F_6158u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_3F0,
+        actor + DaKokoopaSearchFire::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_3D0,
+        actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_3D0,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_4BE0, actor + DaKokoopaSearchFire::OFFSET_MODEL);
 
-    let animation = abi_call2!(0x8023_A270, actor + DaKokoopaSearchFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6158u32));
+    let animation = abi_call2!(0x8023_A270, actor + DaKokoopaSearchFire::OFFSET_RES_FILE, crate::platform::rel(0x807F_6158u32));
     DaKokoopaSearchFire::at(actor).set_unk_430(animation);
 
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let mut animation_arg = crate::platform::GuestLocal::new( [animation]);
     abi_call6!(
         0x8016_7420,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_434,
+        actor + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM,
         model_arg.as_mut_ptr() as u32,
         animation_arg.as_mut_ptr() as u32,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_3D0,
+        actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_3D0,
         0,
         1
     );
     let mut animation_source = crate::platform::GuestLocal::new( [DaKokoopaSearchFire::at(actor).unk_430()]);
     abi_call5!(
         0x8016_7800,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_434,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_3F0,
+        actor + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM,
+        actor + DaKokoopaSearchFire::OFFSET_MODEL,
         animation_source.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call3!(0x8016_7B60, actor + DaKokoopaSearchFire::OFFSET_UNK_434, 0, 0);
+    abi_call3!(0x8016_7B60, actor + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM, 0, 0);
 
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_AC30)),
-        (actor + DaKokoopaSearchFire::OFFSET_UNK_3F0) as u32,
-        (actor + DaKokoopaSearchFire::OFFSET_UNK_434) as u32,
+        (actor + DaKokoopaSearchFire::OFFSET_MODEL) as u32,
+        (actor + DaKokoopaSearchFire::OFFSET_TEX_SRT_ANIM) as u32,
     );
 
-    abi_call1!(0x8006_90E0, actor + DaKokoopaSearchFire::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_90E0, actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_3D0);
 }
 
 /// Retires the actor unless a higher player is present.
@@ -526,9 +526,9 @@ pub unsafe fn fn_806b92c0(actor: usize) {
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
-    abi_call2!(0x8016_A1A0, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0, 0);
+    abi_call2!(0x8016_A170, actor + DaKokoopaSearchFire::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaKokoopaSearchFire::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaKokoopaSearchFire::OFFSET_MODEL, 0);
     platform::in_frame(crate::platform::rel(0x806B_93B0u32), || fn_806b93b0(actor));
 }
 
@@ -556,7 +556,7 @@ pub unsafe fn fn_806b92c0(actor: usize) {
 /// # Confidence
 /// high - the lookup, the conditional word and the 60-byte buffer are explicit.
 pub unsafe fn fn_806b93b0(actor: usize) {
-    let model = abi_call1!(0x8016_8400, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0);
+    let model = abi_call1!(0x8016_8400, actor + DaKokoopaSearchFire::OFFSET_MODEL);
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let node = abi_call2!(0x8023_B200, model_arg.as_mut_ptr() as u32, crate::platform::rel(0x807F_6158u32));
     let value = if node == 0 {
@@ -569,7 +569,7 @@ pub unsafe fn fn_806b93b0(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     abi_call3!(
         0x8016_8180,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_3F0,
+        actor + DaKokoopaSearchFire::OFFSET_MODEL,
         value,
         transform.as_mut_ptr() as u32
     );
@@ -769,11 +769,11 @@ pub unsafe fn fn_806b9620(actor: usize, variant: u32) {
 /// high - the effect name, slot and argument block are explicit. Ghidra notes
 /// an unrecovered callee jump table, which does not affect this call site.
 pub unsafe fn fn_806b96c0(actor: usize) {
-    let vtable = DaKokoopaSearchFire::at(actor).unk_5b0() as usize;
+    let vtable = DaKokoopaSearchFire::at(actor).effect_5b0() as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         function,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_5B0,
+        actor + DaKokoopaSearchFire::OFFSET_EFFECT_5B0,
         crate::platform::rel(0x807F_61A8u32),
         0,
         actor + DaKokoopaSearchFire::OFFSET_UNK_464,
@@ -805,11 +805,11 @@ pub unsafe fn fn_806b96c0(actor: usize) {
 /// # Confidence
 /// high - the effect name, slot and argument block are explicit.
 pub unsafe fn fn_806b96f0(actor: usize) {
-    let vtable = DaKokoopaSearchFire::at(actor).unk_488() as usize;
+    let vtable = DaKokoopaSearchFire::at(actor).effect_488() as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         function,
-        actor + DaKokoopaSearchFire::OFFSET_UNK_488,
+        actor + DaKokoopaSearchFire::OFFSET_EFFECT_488,
         crate::platform::rel(0x807F_61BCu32),
         0,
         actor + DBaseActor::OFFSET_POS,
@@ -958,7 +958,7 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// are literal; the position-vector roles follow the established
 /// `0x8006CED0` usage in [`fn_806c9b70`].
 pub unsafe fn fn_806b9800(this: usize) -> u32 {
-    let target = abi_call1!(0x8005_F900, DaKokoopaSearchFire::at(this as usize).unk_484());
+    let target = abi_call1!(0x8005_F900, DaKokoopaSearchFire::at(this as usize).player_no());
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, first.as_mut_ptr(), target);
