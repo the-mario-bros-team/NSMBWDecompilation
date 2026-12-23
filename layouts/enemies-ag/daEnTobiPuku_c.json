@@ -5,10 +5,10 @@
   "vptr": 96,
   "fields": [
     {
-      "offset": 96,
-      "size": 4,
-      "type": "vptr",
-      "name": "vtable"
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
     },
     {
       "offset": 1344,
@@ -17,10 +17,28 @@
       "name": "unk_540"
     },
     {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_584"
+    },
+    {
       "offset": 1468,
       "size": 4,
       "type": "u32",
       "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5c0"
     },
     {
       "offset": 1516,
