@@ -673,7 +673,7 @@ pub unsafe fn fn_80061b00(this: u32, free_it: i32) -> u32 {
 /// record role is inferred from the stride and the callee.
 pub unsafe fn fn_80062920(this: u32) {
     let t = this as usize;
-    if read_u32(t + 0x3D8) == 0 {
+    if read_u32(t + 0x3D8) != 0 {
         let mut record = read_u32(t + 0x3DC) as usize;
         let end = read_u32(t + 0x3E0) as usize;
         while record < end {
