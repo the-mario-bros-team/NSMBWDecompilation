@@ -43,7 +43,6 @@ pass had made write one pointer's vector through the other (`eacb451c`).
 
 ## Open in the hand-typed files
 
-- `bg_unit.rs`: `fn_80084690` (object expansion) is still offset arithmetic.
 - The zoom tables (`getZoomTarget*`, 0x80078D00 onwards) are copied to the stack by the original, so
   an index past a table's end reads the next stack copy; the Rust reads the next ROM table. Whether
   any course data reaches that is unknown.
