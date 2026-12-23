@@ -24,6 +24,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f0a0` at `0x8064F0A0` (708 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::executeState_WaitForNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064f0a0_FUN_8064f0a0.c`
 ///
@@ -129,6 +130,7 @@ pub unsafe fn execute_state_wait_for_normal(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8064ed70` at `0x8064ED70` (300 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::initializeState_WaitForLeader()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064ed70_FUN_8064ed70.c`
 ///
@@ -199,6 +201,7 @@ pub unsafe fn initialize_state_wait_for_leader(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8064eeb0` at `0x8064EEB0` (332 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::executeState_WaitForLeader()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064eeb0_FUN_8064eeb0.c`
 ///
@@ -254,6 +257,7 @@ pub unsafe fn execute_state_wait_for_leader(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f390` at `0x8064F390` (348 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::executeState_MoveRightLeader()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064f390_FUN_8064f390.c`
 ///
@@ -342,6 +346,7 @@ pub unsafe fn execute_state_move_right_leader(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f6a0` at `0x8064F6A0` (348 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::executeState_MoveLeftLeader()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064f6a0_FUN_8064f6a0.c`
 ///
@@ -423,6 +428,7 @@ pub unsafe fn execute_state_move_left_leader(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f510` at `0x8064F510` (360 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::executeState_MoveRightNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064f510_FUN_8064f510.c`
 ///
@@ -523,6 +529,7 @@ pub unsafe fn execute_state_move_right_normal(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f820` at `0x8064F820` (360 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlock_c::executeState_MoveLeftNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064f820_FUN_8064f820.c`
 ///

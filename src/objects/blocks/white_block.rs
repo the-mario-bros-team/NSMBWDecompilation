@@ -17,6 +17,7 @@ use crate::game::layouts::{DaEnWhiteBlockCurrent, DaEnWhiteBlockSlot};
 ///
 /// # Original
 /// - Ghidra: `FUN_80b25de0` at `0x80B25DE0` (64 bytes)
+/// - Symbol: `daEnWhiteBlock_c::clear()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b25de0_FUN_80b25de0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -544,6 +545,7 @@ pub unsafe fn fn_80b265a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b265c0` at `0x80B265C0` (84 bytes)
+/// - Symbol: `daEnWhiteBlock_c::FUN_80AC9260()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b265c0_FUN_80b265c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -706,6 +708,7 @@ pub unsafe fn fn_80b266e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b26a10` at `0x80B26A10` (168 bytes)
+/// - Symbol: `daEnWhiteBlock_c::executeState_DownWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b26a10_FUN_80b26a10.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

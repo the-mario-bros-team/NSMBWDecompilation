@@ -17,6 +17,7 @@ use crate::game::layouts::{DActor, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80abbcc0` at `0x80ABBCC0` (56 bytes)
+/// - Symbol: `daEnLiftZenToge_c::executeState_MoveNormal()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abbcc0_FUN_80abbcc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

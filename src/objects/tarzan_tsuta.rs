@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8073f7d0Descriptor, ActUnk8073f7d0Destination, ActUnk8073f7d0Record};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaTarzanTsuta};
@@ -70,7 +71,7 @@ pub unsafe fn fn_80740160(actor: usize) {
         if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 && slot >= 0 && (slot as usize) < 4 {
             platform::write_u16(
                 actor + slot as usize * 2 + 0x430,
-                platform::read_u16(record),
+                platform::read_u16(record as usize + ActUnk8073f7d0Record::OFFSET_UNK_0),
             );
         }
         record += 0x20;
@@ -251,8 +252,8 @@ pub unsafe fn fn_807402f0(array: usize, count: usize) {
             let next = platform::read_u32(array + (index + 1) * 4) as usize;
             after = ((DaTarzanTsutaTile::at(next).unk_2() as i32 - value) as i16 as i32) >> 12;
         }
-        let current = platform::read_u16(record) as i32;
-        platform::write_u16(record, (current + before + after) as u16);
+        let current = platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i32;
+        platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, (current + before + after) as u16);
     }
 }
 
@@ -499,11 +500,11 @@ pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
             // observed: the export drops the receiver; r3 still holds the actor.
             let function = ptr_at(ptr_at(actor + 0x60) + 0x6C);
             let descriptor = abi_call1!(function, actor) as usize;
-            let lane = platform::read_u8(descriptor) as i8;
+            let lane = ActUnk8073f7d0Descriptor::at(descriptor).unk_0() as i8;
             if (lane as u32) < 4 {
                 let record = lanes + lane as usize * 0xC;
                 DaTarzanTsutaTile::at(record as usize).set_unk_a(lane as u8);
-                platform::write_u32(record, DaTarzanTsutaNode::at(node).unk_1c());
+                ActUnk8073f7d0Record::at(record as usize).set_unk_0(DaTarzanTsutaNode::at(node).unk_1c());
                 platform::write_u32(record + DaTarzanTsutaTile::OFFSET_UNK_4, DaTarzanTsutaNode::at(node).unk_24());
                 let id = abi_call1!(0x800D_2270, node);
                 DaTarzanTsutaTile::at(record as usize).set_unk_8((id as u16) as i16);
@@ -655,7 +656,7 @@ pub unsafe fn fn_8073fb90(board: usize) {
                         8,
                         0x20,
                     );
-                    let x = platform::read_u32(record);
+                    let x = ActUnk8073f7d0Record::at(record as usize).unk_0();
                     DaTarzanTsutaTile::at(tile as usize).set_unk_14(f32::from_bits(x));
                     DaTarzanTsutaTile::at(tile as usize).set_unk_18(f32::from_bits(x));
                     break;
@@ -897,7 +898,7 @@ pub unsafe fn fn_80740370(this: usize) {
             while copy < 8 {
                 source = source.wrapping_sub(2) & 0x3F;
                 let value = platform::read_u16(this + DaTarzanTsuta::OFFSET_UNK_76C + source as usize * 2);
-                platform::write_u16(destination, value);
+                ActUnk8073f7d0Destination::at(destination).set_unk_0(value);
                 destination += 2;
                 copy += 1;
             }
@@ -907,7 +908,7 @@ pub unsafe fn fn_80740370(this: usize) {
         while remaining != 0 {
             source = source.wrapping_sub(2) & 0x3F;
             let value = platform::read_u16(this + DaTarzanTsuta::OFFSET_UNK_76C + source as usize * 2);
-            platform::write_u16(destination, value);
+            ActUnk8073f7d0Destination::at(destination).set_unk_0(value);
             destination += 2;
             remaining -= 1;
         }
@@ -970,41 +971,41 @@ pub unsafe fn fn_8073ff60(this: usize) {
                 let pad = platform::read_u32(pads + kind as usize * 4 + 4) as usize;
                 let flags = DaTarzanTsutaPad::at(pad).unk_14();
                 if (flags & 0x8) != 0 {
-                    let x = platform::read_u16(record) as i16;
+                    let x = platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16;
                     if x <= 0 {
                         if (DaTarzanTsutaTile::at(record as usize).unk_2()) > 0 {
-                            platform::write_u16(record, (x - 8) as u16);
+                            platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, (x - 8) as u16);
                         }
                     } else {
                         platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 4);
                     }
                 } else if (flags & 0x4) != 0 {
-                    let x = platform::read_u16(record) as i16;
+                    let x = platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16;
                     if x < 0 {
                         platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 4);
                     } else if (DaTarzanTsutaTile::at(record as usize).unk_2()) < 0 {
-                        platform::write_u16(record, (x + 8) as u16);
+                        platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, (x + 8) as u16);
                     }
                 }
             }
 
             let y = DaTarzanTsutaTile::at(record as usize).unk_2();
             if y < 0 {
-                if (platform::read_u16(record) as i16) >= 0 {
+                if (platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16) >= 0 {
                     platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 0);
                 }
-            } else if (platform::read_u16(record) as i16) <= 0 {
+            } else if (platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16) <= 0 {
                 platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 0);
             }
 
             let clamp = abi_call1!(0x800D_F890, record) as u16 as i16;
             let limit = DaTarzanTsutaTile::at(record as usize).unk_e();
             if y <= 0 {
-                if clamp >= 0 && (platform::read_u16(record) as i16) < limit {
-                    platform::write_u16(record, limit as u16);
+                if clamp >= 0 && (platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16) < limit {
+                    platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, limit as u16);
                 }
-            } else if clamp <= 0 && -(limit as i32) < platform::read_u16(record) as i16 as i32 {
-                platform::write_u16(record, (-(limit as i32)) as u16);
+            } else if clamp <= 0 && -(limit as i32) < platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16 as i32 {
+                platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, (-(limit as i32)) as u16);
             }
         }
         record += 0x20;

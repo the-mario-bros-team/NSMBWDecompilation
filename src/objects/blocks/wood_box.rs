@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80b28f30};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -17,6 +18,7 @@ use crate::game::layouts::{DaEnWoodBoxBase, DaEnWoodBoxOther};
 ///
 /// # Original
 /// - Ghidra: `FUN_80b29910` at `0x80B29910` (128 bytes)
+/// - Symbol: `daEnWoodBox_c::initializeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b29910_FUN_80b29910.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -54,6 +56,7 @@ pub unsafe fn initialize_state_wait_80b29910(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b299a0` at `0x80B299A0` (104 bytes)
+/// - Symbol: `daEnWoodBox_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b299a0_FUN_80b299a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -89,6 +92,7 @@ pub unsafe fn execute_state_wait_80b299a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28b20` at `0x80B28B20` (120 bytes)
+/// - Symbol: `daEnWoodBox_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b28b20_FUN_80b28b20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -606,8 +610,8 @@ pub unsafe fn fn_80b297a0(this: usize) {
         contact = 1;
         DBaseActor::at(this).speed().set_y(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
         platform::write_u32(this + DEn::OFFSET_MOVE_OFFSET, DaEnWoodBox::at(this).unk_20c());
-        platform::write_u32(this + DEn::OFFSET_MOVE_OFFSET + 4, DaEnWoodBox::at(this).unk_210());
-        platform::write_u32(this + DEn::OFFSET_MOVE_OFFSET + 8, DaEnWoodBox::at(this).unk_214());
+        ActUnk80b28f30::at(this).set_unk_444(DaEnWoodBox::at(this).unk_210());
+        ActUnk80b28f30::at(this).set_unk_448(DaEnWoodBox::at(this).unk_214());
         if DaEnWoodBox::at(this).contact_flag() == 0 {
             let slot = DaEnWoodBox::at(this).variant() as u16 as i16 as i32 as u32;
             let manager = platform::read_u32(W137_PTR_80429D60);

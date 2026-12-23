@@ -64,6 +64,7 @@ pub unsafe fn fn_806d8860(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d89d0` at `0x806D89D0` (96 bytes)
+/// - Symbol: `daLiftRideMove_c::initializeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d89d0_FUN_806d89d0.c`
 ///
@@ -100,6 +101,7 @@ pub unsafe fn initialize_state_wait_806d89d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d8a40` at `0x806D8A40` (196 bytes)
+/// - Symbol: `daLiftRideMove_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d8a40_FUN_806d8a40.c`
 ///
@@ -144,6 +146,7 @@ pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d8b90` at `0x806D8B90` (544 bytes)
+/// - Symbol: `daLiftRideMove_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d8b90_FUN_806d8b90.c`
 ///
@@ -269,6 +272,7 @@ pub unsafe fn execute_state_move_806d8b90(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806D86E0` at `0x806D86E0` (384 bytes)
+/// - Symbol: `daLiftRideMove_c::isAllPlayerOnLift()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d-basesNP/export/806d86e0_FUN_806d86e0.c`
 ///
@@ -354,6 +358,7 @@ pub unsafe fn is_all_player_on_lift(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d82c0` at `0x806D82C0` (156 bytes)
+/// - Symbol: `daLiftRideMove_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d82c0_FUN_806d82c0.c`
 ///

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a15c20Controller, ActUnk80a15c20ControllerVtable, ActUnk80a15c20Slot, ActUnk80a15c20SlotVtable, ActUnk80a16820Child, ActUnk80a16820ChildVtable};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
@@ -28,6 +29,7 @@ use crate::game::layouts::{DaEnBigBlockCurrent};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a16410` at `0x80A16410` (300 bytes)
+/// - Symbol: `daEnBigBlock_c::FUN_809B90B0()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a16410_FUN_80a16410.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -110,6 +112,7 @@ pub unsafe fn da_en_big_block_fun_809_b90_b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a16760` at `0x80A16760` (152 bytes)
+/// - Symbol: `daEnBigBlock_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a16760_FUN_80a16760.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -196,6 +199,7 @@ pub unsafe fn execute_state_off_disp(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a15c20` at `0x80A15C20` (144 bytes)
+/// - Symbol: `daEnBigBlock_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a15c20_FUN_80a15c20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -488,11 +492,11 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
 
     // inferred: `+0x394` is the controller object and `+0x28` its active slot.
     let controller = this + DActorMultiState::OFFSET_STATE_MGR;
-    let controller_vtable = platform::read_u32(controller) as usize;
-    let slot = call1(platform::read_u32(controller_vtable + 0x28) as usize, controller as u32) as usize;
-    let slot_vtable = platform::read_u32(slot) as usize;
+    let controller_vtable = ActUnk80a15c20Controller::at(controller).unk_0() as usize;
+    let slot = call1(ActUnk80a15c20ControllerVtable::at(controller_vtable).unk_28() as usize, controller as u32) as usize;
+    let slot_vtable = ActUnk80a15c20Slot::at(slot).unk_0() as usize;
     let applies = call2(
-        platform::read_u32(slot_vtable + 0x14) as usize,
+        ActUnk80a15c20SlotVtable::at(slot_vtable).unk_14() as usize,
         slot as u32,
         crate::platform::rel(W68_STATE_80B6F2D8) as u32,
     );
@@ -701,8 +705,8 @@ pub unsafe fn fn_80a16f50(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = DaEnBigBlockCurrent::at(current as usize).unk_30() as usize;
-        let child_vtable = platform::read_u32(child) as usize;
-        let probe = platform::read_u32(child_vtable + 0xC) as usize;
+        let child_vtable = ActUnk80a16820Child::at(child).unk_0() as usize;
+        let probe = ActUnk80a16820ChildVtable::at(child_vtable).unk_c() as usize;
         if call1(probe, child as u32) != 0 {
             return current;
         }

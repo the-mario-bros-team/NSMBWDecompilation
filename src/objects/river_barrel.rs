@@ -13,6 +13,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Original
 /// - Ghidra: `FUN_8072ae50` at `0x8072AE50` (76 bytes)
+/// - Symbol: `daRiverBarrel_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ae50_FUN_8072ae50.c`
 ///

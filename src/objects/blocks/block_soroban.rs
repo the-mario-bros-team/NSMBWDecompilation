@@ -16,6 +16,7 @@ use crate::game::layouts::{DaEnBlockSoroban};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a213a0` at `0x80A213A0` (208 bytes)
+/// - Symbol: `daEnBlockSoroban_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a213a0_FUN_80a213a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -177,6 +178,7 @@ pub unsafe fn fn_80a21640(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a21670` at `0x80A21670` (40 bytes)
+/// - Symbol: `daEnIcicle_c::executeState_ParentChildDel()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a21670_FUN_80a21670.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -393,6 +395,7 @@ pub unsafe fn fn_80a217b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a21960` at `0x80A21960` (196 bytes)
+/// - Symbol: `daEnIcicle_c::executeState_DownWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a21960_FUN_80a21960.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

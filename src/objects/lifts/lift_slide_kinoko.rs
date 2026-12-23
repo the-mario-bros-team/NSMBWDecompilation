@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806dce40Field};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
@@ -16,6 +17,7 @@ use crate::game::layouts::{DaLiftSlideKinokoNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_806ddf50` at `0x806DDF50` (204 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_StretchMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ddf50_FUN_806ddf50.c`
 ///
@@ -50,7 +52,7 @@ pub unsafe fn execute_state_stretch_move(actor: usize) {
             crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0x8000);
         }
         let sound = platform::read_u32(0x8042_9D60);
-        let id = platform::read_u32(actor);
+        let id = FBase::at(actor).id();
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
@@ -71,6 +73,7 @@ pub unsafe fn execute_state_stretch_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806de1c0` at `0x806DE1C0` (204 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_ShrinkMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de1c0_FUN_806de1c0.c`
 ///
@@ -104,7 +107,7 @@ pub unsafe fn execute_state_shrink_move(actor: usize) {
             crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0);
         }
         let sound = platform::read_u32(0x8042_9D60);
-        let id = platform::read_u32(actor);
+        let id = FBase::at(actor).id();
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
@@ -126,6 +129,7 @@ pub unsafe fn execute_state_shrink_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806de0b0` at `0x806DE0B0` (132 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_ShrinkReady()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de0b0_FUN_806de0b0.c`
 ///
@@ -170,6 +174,7 @@ pub unsafe fn execute_state_shrink_ready(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806de320` at `0x806DE320` (132 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_StretchReady()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de320_FUN_806de320.c`
 ///
@@ -282,6 +287,7 @@ pub unsafe fn fn_806dd650(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dce40` at `0x806DCE40` (204 bytes)
+/// - Symbol: `daLiftSlideKinoko_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dce40_FUN_806dce40.c`
 ///
@@ -614,11 +620,11 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let mut lane = 0usize;
         while lane < 2 {
             let field = base + lane * 4;
-            let current = platform::read_i32(field);
+            let current = ActUnk806dce40Field::at(field as usize).unk_0();
             if (current == 0 && wanted[lane] == 1) || (current == 1 && wanted[lane] == 0) {
                 changed = true;
             }
-            platform::write_i32(field, wanted[lane]);
+            ActUnk806dce40Field::at(field as usize).set_unk_0(wanted[lane]);
             lane += 1;
         }
         pair += 1;

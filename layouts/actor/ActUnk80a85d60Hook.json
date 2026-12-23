@@ -1,0 +1,20 @@
+{
+  "name": "ActUnk80a85d60Hook",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a0"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    }
+  ]
+}

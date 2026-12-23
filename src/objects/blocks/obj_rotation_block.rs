@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80ad83a0Child, ActUnk80ad83a0ChildVtable, ActUnk80ad83a0Sub, ActUnk80ad83a0SubVtable, ActUnk80ad83a0Target};
+use crate::game::layouts::{ActUnk80ad83a0};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorMultiState};
@@ -20,6 +22,7 @@ use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInne
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad8a60` at `0x80AD8A60` (92 bytes)
+/// - Symbol: `daEnObjRotationBlock_c::executeState_SearchID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad8a60_FUN_80ad8a60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -179,8 +182,8 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
     }
 
     let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
-    let sub_vtable = platform::read_u32(sub as usize) as usize;
-    call1(platform::read_u32(sub_vtable + 0x10) as usize, sub);
+    let sub_vtable = ActUnk80ad83a0Sub::at(sub as usize).unk_0() as usize;
+    call1(ActUnk80ad83a0SubVtable::at(sub_vtable).unk_10() as usize, sub);
 
     if DaEnObjRotationBlock::at(this).countdown() == 1 {
         call7_u32(
@@ -205,11 +208,11 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
     platform::in_frame(crate::platform::rel(0x80AD_8720u32), || fn_80ad8720(this));
 
     let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
-    let sub_vtable = platform::read_u32(sub as usize) as usize;
-    let child = call1(platform::read_u32(sub_vtable + 0x28) as usize, sub) as usize;
-    let child_vtable = platform::read_u32(child) as usize;
+    let sub_vtable = ActUnk80ad83a0Sub::at(sub as usize).unk_0() as usize;
+    let child = call1(ActUnk80ad83a0SubVtable::at(sub_vtable).unk_28() as usize, sub) as usize;
+    let child_vtable = ActUnk80ad83a0Child::at(child).unk_0() as usize;
     let answer = call2(
-        platform::read_u32(child_vtable + 0x14) as usize,
+        ActUnk80ad83a0ChildVtable::at(child_vtable).unk_14() as usize,
         child as u32,
         crate::platform::rel(EN80_NAME_80B767C8),
     );
@@ -251,7 +254,7 @@ pub unsafe fn fn_80ad8720(this: usize) {
         DBaseActor::at(this).pos().z() as f64,
         (this + 0x698) as u32,
     );
-    let pitch = -(read_i16(this + DBaseActor::OFFSET_ANGLE + 4) as i32);
+    let pitch = -((ActUnk80ad83a0::at(this).unk_104()) as i16 as i32);
     call3_f64(
         EN80_FN_800146F0,
         DBaseActor::at(this).scale().x() as f64,
@@ -339,7 +342,7 @@ pub unsafe fn fn_80ad8790(this: usize) -> usize {
 /// `0x80237ED0` and `0x807073D0` are `// inferred:` from their shapes, as in
 /// the identical coin step `0x80A428B0`.
 pub unsafe fn fn_80ad8820(this: usize, target: usize) {
-    DaEnObjRotationBlock::at(this).set_target_id(platform::read_u32(target));
+    DaEnObjRotationBlock::at(this).set_target_id(ActUnk80ad83a0Target::at(target).unk_0());
 
     let target_x = DBaseActor::at(target).pos().x();
     let target_z = DBaseActor::at(target).pos().y();
@@ -420,12 +423,6 @@ pub unsafe fn fn_80ad8900(this: usize) {
         this + DBaseActor::OFFSET_POS,
         (x - DBaseActor::at(this).center_offset().x()) + DaEnObjRotationBlock::at(this).orbit_bias().x(),
     );
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        (y - DBaseActor::at(this).center_offset().y()) + DaEnObjRotationBlock::at(this).orbit_bias().y(),
-    );
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 8,
-        (sub_z - DBaseActor::at(this).center_offset().z()) + DaEnObjRotationBlock::at(this).orbit_bias().z(),
-    );
+    ActUnk80ad83a0::at(this).set_unk_b0((y - DBaseActor::at(this).center_offset().y()) + DaEnObjRotationBlock::at(this).orbit_bias().y());
+    ActUnk80ad83a0::at(this).set_unk_b4((sub_z - DBaseActor::at(this).center_offset().z()) + DaEnObjRotationBlock::at(this).orbit_bias().z());
 }

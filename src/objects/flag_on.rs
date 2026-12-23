@@ -16,6 +16,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Original
 /// - Ghidra: `FUN_8067D4F0` at `0x8067D4F0` (76 bytes)
+/// - Symbol: `daFlagOn_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/8067d4f0_FUN_8067d4f0.c`
 ///

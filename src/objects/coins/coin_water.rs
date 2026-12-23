@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a45c30Flag};
+use crate::game::layouts::{ActUnk80a45db0};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -19,6 +21,7 @@ use crate::game::layouts::{Unk80429D40};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a45c30` at `0x80A45C30` (384 bytes)
+/// - Symbol: `daEnCoinWater_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a45c30_FUN_80a45c30.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD6C` entry call and the `0x802DCDB8` exit
@@ -342,7 +345,7 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
     );
     if hit != 0 {
         let flag = platform::read_u32(W130_PTR_EXT_80429D14) as usize;
-        platform::write_u8(flag, platform::read_u8(flag) | 1);
+        ActUnk80a45c30Flag::at(flag).set_unk_0(ActUnk80a45c30Flag::at(flag).unk_0() | 1);
         return 2;
     }
 
@@ -481,7 +484,7 @@ pub unsafe fn fn_80a46200(this: usize) {
         disp = read_f32(crate::platform::rel(W142_TABLE_80B2C7A0) + 0x20) * w141_sin16(theta);
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS + 4, disp + (meas + DaEnCoinWater::at(this).unk_61c()));
+    ActUnk80a45db0::at(this).set_unk_b0(disp + (meas + DaEnCoinWater::at(this).unk_61c()));
     crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || fn_80a46180(this));
     platform::write_u32(this + DaEnCoinWater::OFFSET_UNK_AD4, Unk80429D40::at(manager as usize).unk_2c());
 }

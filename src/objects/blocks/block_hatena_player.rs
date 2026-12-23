@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a20130Delta};
+use crate::game::layouts::{ActUnk80a20810};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a20e70` at `0x80A20E70` (76 bytes)
+/// - Symbol: `daEnBlockHatenaPlayer_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a20e70_FUN_80a20e70.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -48,6 +51,7 @@ pub unsafe fn execute_state_wait_80a20e70(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a20130` at `0x80A20130` (116 bytes)
+/// - Symbol: `daEnBlockHatenaPlayer_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a20130_FUN_80a20130.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -148,7 +152,7 @@ pub unsafe fn fn_80a20770() -> u32 {
 /// high - the two reads, the `double` ABI and the `short` truncation are
 /// literal.
 pub unsafe fn fn_80a207e0(delta: usize) -> i32 {
-    let x = read_f32(delta) as f64;
+    let x = ActUnk80a20130Delta::at(delta).unk_0() as f64;
     let y = DaEnBlockHatenaPlayerDelta::at(delta).unk_4() as f64;
     (call2_f64_f64(FN_801611C0, x, y) as u16 as i16) as i32
 }
@@ -541,7 +545,7 @@ pub unsafe fn fn_80a20900(this: usize) {
                             0x8019_95A0,
                             platform::read_u32(DAT_80429D60),
                             0x43B,
-                            platform::read_u32(this),
+                            ActUnk80a20810::at(this).unk_0(),
                             packed.as_ptr() as usize as u32,
                             (distance as i32 as i16) as u32,
                             handle,

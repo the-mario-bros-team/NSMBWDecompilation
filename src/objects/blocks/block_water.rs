@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a24490};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -20,6 +21,7 @@ use crate::game::layouts::{Unk80429D40};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a24040` at `0x80A24040` (116 bytes)
+/// - Symbol: `daEnBlockWater_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24040_FUN_80a24040.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -86,7 +88,7 @@ pub unsafe fn fn_80a24490(actor: usize) {
         W76_FN_800146F0,
         DBaseActor::at(actor).scale().x() as f64,
         (actor + 0x698) as u32,
-        (-(read_i16(actor + DBaseActor::OFFSET_ANGLE + 4) as i32)) as u32,
+        (-((ActUnk80a24490::at(actor).unk_104()) as i16 as i32)) as u32,
     );
 }
 
@@ -115,7 +117,7 @@ pub unsafe fn fn_80a24490(actor: usize) {
 /// # Confidence
 /// high - both limits, the `0x10` step and the two clamps are literal.
 pub unsafe fn fn_80a24500(actor: usize, side: u32) {
-    let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4);
+    let roll = (ActUnk80a24490::at(actor).unk_104()) as i16;
     let release = if side == 0 {
         roll > 0x3FF
     } else {
@@ -168,13 +170,13 @@ pub unsafe fn fn_80a24580(actor: usize) {
 
     let band = DaEnBlockWater::at(actor).turn_band();
     if DaEnBlockWater::at(actor).turn_side() == 0 {
-        let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4).wrapping_add(band);
+        let roll = ((ActUnk80a24490::at(actor).unk_104()) as i16).wrapping_add(band);
         DBaseActor::at(actor).angle().set_z((roll as u16) as i16);
         if band == 0 {
             DaEnBlockWater::at(actor).set_turn_side(1);
         }
     } else {
-        let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4).wrapping_sub(band);
+        let roll = ((ActUnk80a24490::at(actor).unk_104()) as i16).wrapping_sub(band);
         DBaseActor::at(actor).angle().set_z((roll as u16) as i16);
         if band == 0 {
             DaEnBlockWater::at(actor).set_turn_side(0);
@@ -268,11 +270,11 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
 /// medium - every constant, index and offset is literal; the roles of the item
 /// gate, the handle query and the mode word are inferred from the flow.
 pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
-    platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, DaEnBlockWater::at(actor).saved_pos_z().to_bits());
+    ActUnk80a24490::at(actor).set_unk_b4(DaEnBlockWater::at(actor).saved_pos_z().to_bits());
     platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED, 0);
-    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED + 1, 0);
-    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED + 2, 0);
-    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED + 3, 0);
+    ActUnk80a24490::at(actor).set_unk_676(0);
+    ActUnk80a24490::at(actor).set_unk_677(0);
+    ActUnk80a24490::at(actor).set_unk_678(0);
 
     let item = DaEnBlockWater::at(actor).item_id();
     if DaEnBlockWater::at(actor).item_mode() == 2 && item == 0 {
@@ -295,7 +297,7 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
             actor as u32,
             request.as_mut_ptr() as u32,
             handle,
-            (read_i16(actor + DBaseActor::OFFSET_ANGLE + 4) > 0) as u32,
+            ((ActUnk80a24490::at(actor).unk_104()) as i16 > 0) as u32,
         );
     }
 
@@ -479,7 +481,7 @@ pub unsafe fn fn_80a24ad0(this: usize) {
             * w141_sin16(DaEnBlockWater::at(this).bob_angle() as u16 as f32 * (1.0 / 256.0));
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS + 4, bob + (rise + DaEnBlockWater::at(this).y_offset()));
+    ActUnk80a24490::at(this).set_unk_b0(bob + (rise + DaEnBlockWater::at(this).y_offset()));
     crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
     platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, Unk80429D40::at(manager as usize).unk_2c());
 }

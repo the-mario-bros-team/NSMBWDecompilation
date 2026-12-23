@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806d1ef0};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaLiftRemoconSeesaw};
@@ -437,6 +438,7 @@ pub unsafe fn fn_806d1670(object: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d1ed0` at `0x806D1ED0` (28 bytes)
+/// - Symbol: `daLiftRemoconSeesaw_c::CalculateInitialAngle()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d1ed0_FUN_806d1ed0.c`
 ///
@@ -810,10 +812,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
         }
     }
 
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 4,
-        (DaLiftRemoconSeesaw::at(this).beam_angle()).wrapping_neg() as u16,
-    );
+    ActUnk806d1ef0::at(this).set_unk_104((DaLiftRemoconSeesaw::at(this).beam_angle()).wrapping_neg() as u16);
 }
 
 /// Spawns effect kind `7` from the signed `+0x430` id.

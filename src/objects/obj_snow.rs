@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071a400Interface};
 use crate::game::bases::*;
 use crate::game::layouts::{DaObjSnow};
 use crate::game::layouts::{FBase};
@@ -124,7 +125,7 @@ pub unsafe fn fn_8071ad90(this: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DaObjSnow::at(this).unk_538() != current {
         let interface = DaObjSnow::at(this).unk_544() as usize;
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + DaObjSnow::OFFSET_UNK_544);
+        abi_call1!(ActUnk8071a400Interface::at(interface).unk_10() as usize, this + DaObjSnow::OFFSET_UNK_544);
     }
     1
 }

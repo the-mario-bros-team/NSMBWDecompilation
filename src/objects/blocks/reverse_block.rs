@@ -20,6 +20,7 @@ use crate::game::layouts::{DaReverseBlockBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_8072ac00` at `0x8072ac00` (40 bytes)
+/// - Symbol: `daReverseBlock_c::resetPlayerData()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ac00_FUN_8072ac00.c`
 ///
@@ -49,6 +50,7 @@ pub unsafe fn reset_player_data(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8072ad60` at `0x8072AD60` (100 bytes)
+/// - Symbol: `daReverseBlock_c::updatePlayer(dAcPy_c* player, int index)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ad60_FUN_8072ad60.c`
 ///

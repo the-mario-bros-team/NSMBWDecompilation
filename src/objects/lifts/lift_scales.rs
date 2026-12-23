@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806d9260Element};
+use crate::game::layouts::{FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -16,6 +18,7 @@ use crate::game::layouts::{DaLiftScalesBase, DaLiftScalesNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_806da220` at `0x806DA220` (128 bytes)
+/// - Symbol: `daLiftScales_c::executeState_NoDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806da220_FUN_806da220.c`
 ///
@@ -55,6 +58,7 @@ pub unsafe fn execute_state_no_disp_806da220(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806da2e0` at `0x806DA2E0` (268 bytes)
+/// - Symbol: `daLiftScales_c::executeState_HoldStop()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806da2e0_FUN_806da2e0.c`
 ///
@@ -108,6 +112,7 @@ pub unsafe fn execute_state_hold_stop(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806da410` at `0x806DA410` (236 bytes)
+/// - Symbol: `daLiftScales_c::executeState_HoldStopMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806da410_FUN_806da410.c`
 ///
@@ -157,6 +162,7 @@ pub unsafe fn execute_state_hold_stop_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806da890` at `0x806DA890` (172 bytes)
+/// - Symbol: `daLiftScales_c::executeState_Still()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806da890_FUN_806da890.c`
 ///
@@ -216,6 +222,7 @@ pub unsafe fn execute_state_still(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806da520` at `0x806DA520` (804 bytes)
+/// - Symbol: `daLiftScales_c::executeState_HoldMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806da520_FUN_806da520.c`
 ///
@@ -249,8 +256,8 @@ pub unsafe fn execute_state_hold_move(this: usize) {
     if present != 0 {
         // `0x8042A078` holds a pointer to a two-word rider mask in main.dol BSS.
         let mask = platform::read_u32(0x8042_A078) as usize;
-        hit = (platform::read_u32(mask) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
-            || (platform::read_u32(mask + 4) & DaLiftScales::at(this).unk_35c()) != 0;
+        hit = (FBase::at(mask).id() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+            || (FBase::at(mask).params() & DaLiftScales::at(this).unk_35c()) != 0;
     }
     if present != 0 && !hit {
         crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || fn_806d9f70(this));
@@ -321,7 +328,7 @@ pub unsafe fn execute_state_hold_move(this: usize) {
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
             0x2B5u32,
-            platform::read_u32(this),
+            FBase::at(this).id(),
             out.as_mut_ptr(),
             0u32
         );
@@ -474,6 +481,7 @@ pub unsafe fn fn_806d96a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d9260` at `0x806D9260` (220 bytes)
+/// - Symbol: `daLiftScales_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9260_FUN_806d9260.c`
 ///
@@ -670,7 +678,7 @@ pub unsafe fn fn_806d9810(this: usize) {
 /// `0x8023CC90`/`0x8023CFA0` are `// inferred:` from their call shape.
 pub unsafe fn fn_806d9870(this: usize, slot: u32) {
     let element = this + (slot & 0xFF) as usize * 0x40 + 0x474;
-    let mut model = platform::read_u32(element) as usize;
+    let mut model = ActUnk806d9260Element::at(element).unk_0() as usize;
 
     let mut accepted = false;
     if model != 0 {

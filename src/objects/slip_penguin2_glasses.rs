@@ -16,6 +16,7 @@ use crate::game::layouts::{DaSlipPenguin2Glasses};
 ///
 /// # Original
 /// - Ghidra: `FUN_8073a6e0` at `0x8073a6e0` (236 bytes)
+/// - Symbol: `daSlipPenguin2Glasses_c::executeState_Release()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8073a6e0_FUN_8073a6e0.c`
 ///

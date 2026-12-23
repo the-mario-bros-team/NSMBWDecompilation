@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk807262c0Character, ActUnk807262c0HolderVtable};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn};
@@ -587,9 +588,9 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
 /// high - the three stores and both virtual slots are literal.
 pub unsafe fn fn_80726fc0(this: usize, holder: usize) {
     let holder_vtable = platform::read_u32(holder + DBase::OFFSET_VPTR) as usize;
-    let character_of = platform::read_u32(holder_vtable + 0x6C) as usize;
+    let character_of = ActUnk807262c0HolderVtable::at(holder_vtable).unk_6c() as usize;
     let character = abi_call1!(character_of, holder) as usize;
-    crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u8(character)) as i8);
+    crate::game::layouts::DActor::at(this as usize).set_owner_player((ActUnk807262c0Character::at(character).unk_0()) as i8);
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_76c(holder as u32);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -807,6 +808,7 @@ pub unsafe fn fn_807272c0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807274D0` at `0x807274d0` (408 bytes)
+/// - Symbol: `daPropBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807274d0_FUN_807274d0.c`
 ///
@@ -897,6 +899,7 @@ pub unsafe fn execute_state_wait_807274d0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80727670` at `0x80727670` (88 bytes)
+/// - Symbol: `daPropBlock_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80727670_FUN_80727670.c`
 ///
@@ -933,6 +936,7 @@ pub unsafe fn initialize_state_carry_80727670(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80727720` at `0x80727720` (460 bytes)
+/// - Symbol: `daPropBlock_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80727720_FUN_80727720.c`
 ///
@@ -1028,6 +1032,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807278F0` at `0x807278f0` (252 bytes)
+/// - Symbol: `daPropBlock_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807278f0_FUN_807278f0.c`
 ///
@@ -1088,6 +1093,7 @@ pub unsafe fn initialize_state_throw_807278f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80727A30` at `0x80727a30` (412 bytes)
+/// - Symbol: `daPropBlock_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80727a30_FUN_80727a30.c`
 ///
@@ -1382,6 +1388,7 @@ pub unsafe fn fn_807280e0(state: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_807262c0` at `0x807262C0` (48 bytes)
+/// - Symbol: `daPropBlock_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807262c0_FUN_807262c0.c`
 ///

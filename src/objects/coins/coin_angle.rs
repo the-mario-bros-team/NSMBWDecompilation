@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a42180Flags, ActUnk80a42180Holder, ActUnk80a42180HolderVtable, ActUnk80a42180Inner, ActUnk80a42180InnerVtable, ActUnk80a42180Target};
+use crate::game::layouts::{ActUnk80a42300};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -23,6 +25,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a42bc0` at `0x80A42BC0` (92 bytes)
+/// - Symbol: `daEnCoinAngle_c::executeState_SearchID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42bc0_FUN_80a42bc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -63,6 +66,7 @@ pub unsafe fn execute_state_search_id_80a42bc0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a42c20` at `0x80A42C20` (144 bytes)
+/// - Symbol: `daEnCoinAngle_c::initializeState_WaitDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42c20_FUN_80a42c20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -110,6 +114,7 @@ pub unsafe fn initialize_state_wait_down_80a42c20(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a42cc0` at `0x80A42CC0` (240 bytes)
+/// - Symbol: `daEnCoinAngle_c::executeState_WaitDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42cc0_FUN_80a42cc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -175,6 +180,7 @@ pub unsafe fn execute_state_wait_down_80a42cc0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a42180` at `0x80A42180` (384 bytes)
+/// - Symbol: `daEnCoinAngle_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42180_FUN_80a42180.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -297,17 +303,17 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
 
     if probe != 0 {
         let flags = platform::read_u32(0x8042_9D14) as usize;
-        platform::write_u32(flags, platform::read_u32(flags) | 1);
+        ActUnk80a42180Flags::at(flags).set_unk_0(ActUnk80a42180Flags::at(flags).unk_0() | 1);
         return 2;
     }
 
     let offset = read_f32(crate::platform::rel(0x80B2_C6D0));
     write_f32(actor + DBaseActor::OFFSET_POS, DBaseActor::at(actor).pos().x() + offset);
-    write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() - offset);
+    ActUnk80a42300::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() - offset);
     DaEnCoinAngle::at(actor).set_unk_710(0);
     DaEnCoinAngle::at(actor).set_unk_ae4(0);
     // observed: the character id is the low byte of the flag word at +0x04.
-    platform::write_u8(actor + DaEnCoinAngle::OFFSET_UNK_AF4, platform::read_u8(actor + FBase::OFFSET_PARAMS + 3));
+    platform::write_u8(actor + DaEnCoinAngle::OFFSET_UNK_AF4, ActUnk80a42300::at(actor).unk_7());
 
     let speed_lo = platform::read_u32(crate::platform::rel(0x80B2_C6D4));
     DBaseActor::at(actor).scale().set_x(f32::from_bits(speed_lo));
@@ -413,14 +419,14 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
 /// "hit" layout are inferred from the constants.
 pub unsafe fn fn_80a426f0(actor: usize) {
     let holder = actor + DActorMultiState::OFFSET_STATE_MGR;
-    let holder_vtable = platform::read_u32(holder) as usize;
+    let holder_vtable = ActUnk80a42180Holder::at(holder as usize).unk_0() as usize;
     let inner = call1(
-        platform::read_u32(holder_vtable + 0x28) as usize,
+        ActUnk80a42180HolderVtable::at(holder_vtable).unk_28() as usize,
         holder as u32,
     ) as usize;
-    let inner_vtable = platform::read_u32(inner) as usize;
+    let inner_vtable = ActUnk80a42180Inner::at(inner).unk_0() as usize;
     let flag = call2(
-        platform::read_u32(inner_vtable + 0x14) as usize,
+        ActUnk80a42180InnerVtable::at(inner_vtable).unk_14() as usize,
         inner as u32,
         crate::platform::rel(0x80B7_0B28),
     );
@@ -546,7 +552,7 @@ pub unsafe fn fn_80a42810(actor: usize) -> usize {
 /// medium - the arithmetic is explicit; the roles of `0x802BE470`,
 /// `0x80237ED0` and `0x807073D0` are inferred from their shapes.
 pub unsafe fn fn_80a428b0(actor: usize, target: usize) {
-    DaEnCoinAngle::at(actor).set_unk_ae4(platform::read_u32(target));
+    DaEnCoinAngle::at(actor).set_unk_ae4(ActUnk80a42180Target::at(target).unk_0());
 
     let target_x = DBaseActor::at(target).pos().x();
     let target_z = DBaseActor::at(target).pos().y();
@@ -714,10 +720,10 @@ pub unsafe fn fn_80a429c0(this: usize) {
         let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
         let radius = DaEnCoinAngle::at(this).unk_ae8();
         write_f32(this + DBaseActor::OFFSET_POS, owner_x + radius * cos - DBaseActor::at(this).center_offset().x());
-        write_f32(this + DBaseActor::OFFSET_POS + 4, owner_y + radius * sin - DBaseActor::at(this).center_offset().y());
+        ActUnk80a42300::at(this).set_unk_b0(owner_y + radius * sin - DBaseActor::at(this).center_offset().y());
         // observed: the third term is `this+0xB4 - this+0xD8`; the owner's z is
         // read at entry into a dead stack slot and never used.
-        write_f32(this + DBaseActor::OFFSET_POS + 8, DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z());
+        ActUnk80a42300::at(this).set_unk_b4(DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z());
         let _ = call1(crate::platform::rel(W141_FN_80707400), owner as u32);
     } else {
         // observed: `addi r29,r29,0x4000` - no compensating subtraction exists.
@@ -727,8 +733,8 @@ pub unsafe fn fn_80a429c0(this: usize) {
         let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
         let ra = DaEnCoinAngle::at(this).unk_acc();
         let rb = DaEnCoinAngle::at(this).unk_ad0();
-        write_f32(this + DBaseActor::OFFSET_POS + 8, DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z());
+        ActUnk80a42300::at(this).set_unk_b4(DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z());
         write_f32(this + DBaseActor::OFFSET_POS, owner_x + (ra * cos - rb * sin) - DBaseActor::at(this).center_offset().x());
-        write_f32(this + DBaseActor::OFFSET_POS + 4, owner_y + (ra * sin + rb * cos) - DBaseActor::at(this).center_offset().y());
+        ActUnk80a42300::at(this).set_unk_b0(owner_y + (ra * sin + rb * cos) - DBaseActor::at(this).center_offset().y());
     }
 }

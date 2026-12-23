@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8064b910OutLength, ActUnk8064b910OutOffset};
 use crate::game::bases::*;
 use crate::game::layouts::{DaBarnarMgr};
 
@@ -40,19 +41,16 @@ pub unsafe fn fn_8064b910(this: usize, out_offset: usize, out_length: usize) -> 
     let value = fn_8064baa0(this);
     let span = DaBarnarMgr::at(this).unk_3a0();
     if value < span {
-        platform::write_u32(out_offset, value);
-        platform::write_i32(out_length, (span as i32) - (value as i32));
+        ActUnk8064b910OutOffset::at(out_offset).set_unk_0(value);
+        ActUnk8064b910OutLength::at(out_length).set_unk_0((span as i32) - (value as i32));
         0
     } else if value < span || span + 10 <= value {
-        platform::write_u32(out_offset, value - (span + 10));
-        platform::write_i32(
-            out_length,
-            (span + DaBarnarMgr::at(this).unk_3a4() + 10) as i32 - (value as i32),
-        );
+        ActUnk8064b910OutOffset::at(out_offset).set_unk_0(value - (span + 10));
+        ActUnk8064b910OutLength::at(out_length).set_unk_0((span + DaBarnarMgr::at(this).unk_3a4() + 10) as i32 - (value as i32));
         2
     } else {
-        platform::write_u32(out_offset, value - span);
-        platform::write_i32(out_length, (span + 10) as i32 - (value as i32));
+        ActUnk8064b910OutOffset::at(out_offset).set_unk_0(value - span);
+        ActUnk8064b910OutLength::at(out_length).set_unk_0((span + 10) as i32 - (value as i32));
         1
     }
 }

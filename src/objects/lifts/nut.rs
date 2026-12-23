@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80705c20Entry, ActUnk80705c20Key, ActUnk80705c20Slot, ActUnk807067f0Record, ActUnk807067f0Source};
+use crate::game::layouts::{ActUnk80705c20, ActUnk80706850};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaNut};
@@ -27,6 +29,7 @@ use crate::game::layouts::{DaNutOther, DaNutRecord, DaNutThis};
 ///
 /// # Original
 /// - Ghidra: `FUN_80706510` at `0x80706510` (340 bytes)
+/// - Symbol: `daNut_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80706510_FUN_80706510.c`
 ///
@@ -82,7 +85,7 @@ pub unsafe fn execute_state_wait_80706510(this: usize) {
                     0x8019_95A0,
                     platform::read_u32(0x8042_9D60),
                     0x2F7,
-                    platform::read_u32(this),
+                    FBase::at(this).id(),
                     sample.as_ptr() as u32,
                     wrapped as i32 as u32,
                     0
@@ -108,7 +111,7 @@ pub unsafe fn execute_state_wait_80706510(this: usize) {
     } else {
         let interface = DaNut::at(this).unk_394() as usize;
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
+            FBase::at(interface).manager().connect_node().prev() as usize,
             this + DaNut::OFFSET_UNK_394,
             crate::platform::rel(0x8082_F3A0u32)
         );
@@ -126,6 +129,7 @@ pub unsafe fn execute_state_wait_80706510(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80706690` at `0x80706690` (340 bytes)
+/// - Symbol: `daNut_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80706690_FUN_80706690.c`
 ///
@@ -179,7 +183,7 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
         0x8019_95A0,
         platform::read_u32(0x8042_9D60),
         0x2F6,
-        platform::read_u32(this),
+        FBase::at(this).id(),
         sample.as_ptr() as u32,
         wrapped as i32 as u32,
         0
@@ -191,7 +195,7 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
         let interface = DaNut::at(this).unk_394() as usize;
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
+            FBase::at(interface).manager().connect_node().prev() as usize,
             this + DaNut::OFFSET_UNK_394,
             crate::platform::rel(0x8082_F360u32)
         );
@@ -229,7 +233,7 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
 /// `lhz 0x100` source and the tail call to `0x80706850` are explicit.
 pub unsafe fn fn_807067f0(record: usize, source: usize) {
     let owner = abi_call1!(0x8016_2D00, DaNutRecord::at(record).unk_4()) as usize;
-    platform::write_u32(record, platform::read_u32(source));
+    ActUnk807067f0Record::at(record).set_unk_0(ActUnk807067f0Source::at(source).unk_0());
     DaNutRecord::at(record).set_unk_8(DBaseActor::at(owner).angle().x() as u16);
     // 0x80706850 has no Rust body yet; it is reached as a plain address.
     abi_call1!(crate::platform::rel(0x8070_6850), record);
@@ -367,11 +371,11 @@ pub unsafe fn fn_80706850(this: usize) {
     let angle = (difference as u32).wrapping_sub(dropped);
 
     if angle & 0xFFFF > 0x7C00 {
-        platform::write_u32(this, 0);
+        ActUnk80706850::at(this).set_unk_0(0);
         return;
     }
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this)) as usize;
+    let target = abi_call1!(0x8016_2D00, ActUnk80706850::at(this).unk_0()) as usize;
     if target == 0 {
         return;
     }
@@ -381,7 +385,7 @@ pub unsafe fn fn_80706850(this: usize) {
     }
     if DBaseActor::at(target).speed().y() > platform::read_f32(crate::platform::rel(0x807C_C6C4)) {
         // observed: 0x807CC6C4 is 0.0 - a positive timer rejects the record.
-        platform::write_u32(this, 0);
+        ActUnk80706850::at(this).set_unk_0(0);
         return;
     }
 
@@ -683,7 +687,7 @@ pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
 pub unsafe fn fn_80706410(this: usize, other: usize) {
     for index in 0..12usize {
         let slot = this + 0x438 + index * 12;
-        if platform::read_u32(slot) == 0 {
+        if ActUnk80705c20Slot::at(slot).unk_0() == 0 {
             // observed: a tail call (`b`) with `r4` (the other actor) passed through.
             abi_call2!(crate::platform::rel(0x8070_67F0), slot, other);
             return;
@@ -713,7 +717,7 @@ pub unsafe fn fn_80706410(this: usize, other: usize) {
 /// # Confidence
 /// high - the shared source word and all twelve store offsets are literal.
 pub unsafe fn fn_807061f0(this: usize) {
-    let value = platform::read_u32(this);
+    let value = ActUnk80705c20::at(this).unk_0();
     for index in 0..12usize {
         platform::write_u32(this + DaNut::OFFSET_UNK_43C + index * 12, value);
     }
@@ -782,11 +786,11 @@ pub unsafe fn fn_80706230(this: usize) {
 /// literal `0` (`li r3,0`), which Ghidra mis-rendered as the dead `uVar2`
 /// accumulator (`5` on the second pass).
 pub unsafe fn fn_80706360(this: usize, key: usize) -> u32 {
-    let wanted = platform::read_u32(key);
+    let wanted = ActUnk80705c20Key::at(key).unk_0();
     let mut entry = this + 0x438;
     let mut index = 0;
     while index < 12 {
-        if platform::read_u32(entry) == wanted {
+        if ActUnk80705c20Entry::at(entry).unk_0() == wanted {
             return 0;
         }
         entry += 0xC;
@@ -822,7 +826,7 @@ pub unsafe fn fn_80706440(this: usize) {
     let mut any = false;
     let mut entry = this + 0x438;
     for _ in 0..12 {
-        if platform::read_u32(entry) != 0 {
+        if ActUnk80705c20Entry::at(entry).unk_0() != 0 {
             // observed: `0x80706850` has no Rust body yet; reached by address.
             abi_call1!(crate::platform::rel(0x8070_6850), entry);
             any = true;

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806c94a0Part};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftDownOnNormal, FBase};
 use crate::game::layouts::{DaLiftDownOnNormalGroup, DaLiftDownOnNormalPart, DaLiftDownOnNormalThis};
@@ -81,12 +82,12 @@ pub unsafe fn class_init_806c94a0() -> usize {
 /// # Confidence
 /// high - every store and the single constructor call are explicit.
 pub unsafe fn fn_806c9590(part: usize) -> usize {
-    platform::write_u32(part, 0x8032_95D8);
+    ActUnk806c94a0Part::at(part).set_unk_0(0x8032_95D8);
     DaLiftDownOnNormalPart::at(part).set_unk_4(0);
     DaLiftDownOnNormalPart::at(part).set_unk_8(0);
     abi_call1!(0x8016_A5E0, part + 0x0C);
     DaLiftDownOnNormalPart::at(part).set_unk_28(0);
-    platform::write_u32(part, 0x8032_9548);
+    ActUnk806c94a0Part::at(part).set_unk_0(0x8032_9548);
     part
 }
 

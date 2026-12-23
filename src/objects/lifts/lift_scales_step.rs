@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806db0b0Pointer};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaLiftScalesStep, FBase};
@@ -140,7 +141,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
             let pointer = actor_method0(rider, 0x6C) as usize;
             // observed: `*pcVar4` is a signed char, so `-1` becomes
             // `0xFFFFFFFF` in the C.
-            let index = platform::read_u8(pointer) as i8;
+            let index = ActUnk806db0b0Pointer::at(pointer).unk_0() as i8;
             if index == -1 {
                 let count = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c() + 1;
                 crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(count);
@@ -314,6 +315,7 @@ pub unsafe fn fn_806dba30(actor: usize) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dbae0` at `0x806DBAE0` (64 bytes)
+/// - Symbol: `daLiftScalesStep_c::executeState_Release()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dbae0_FUN_806dbae0.c`
 ///
@@ -343,6 +345,7 @@ pub unsafe fn execute_state_release_806dbae0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dbb20` at `0x806DBB20` (56 bytes)
+/// - Symbol: `daLiftScalesStep_c::initializeState_NoDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dbb20_FUN_806dbb20.c`
 ///
@@ -369,6 +372,7 @@ pub unsafe fn initialize_state_no_disp_806dbb20(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dbb80` at `0x806DBB80` (56 bytes)
+/// - Symbol: `daLiftScalesStep_c::initializeState_Disp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dbb80_FUN_806dbb80.c`
 ///
@@ -396,6 +400,7 @@ pub unsafe fn initialize_state_disp(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dbbd0` at `0x806DBBD0` (72 bytes)
+/// - Symbol: `daLiftScalesStep_c::executeState_Disp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dbbd0_FUN_806dbbd0.c`
 ///
@@ -617,6 +622,7 @@ pub unsafe fn fn_806db300(this: usize, count: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806db0b0` at `0x806DB0B0` (48 bytes)
+/// - Symbol: `daLiftScalesStep_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806db0b0_FUN_806db0b0.c`
 ///

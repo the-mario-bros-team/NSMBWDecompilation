@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a6ba60TypePtr};
+use crate::game::layouts::{DBgParameter};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -24,6 +26,7 @@ use crate::game::layouts::{DaEnGreenCoinOwner, DaEnGreenCoinTarget};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6c2f0` at `0x80A6C2F0` (204 bytes)
+/// - Symbol: `daEnGreenCoin_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a6c2f0_FUN_80a6c2f0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -84,6 +87,7 @@ pub unsafe fn execute_state_wait_80a6c2f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6c3e0` at `0x80A6C3E0` (120 bytes)
+/// - Symbol: `daEnGreenCoin_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a6c3e0_FUN_80a6c3e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -210,6 +214,7 @@ pub unsafe fn fn_80a6c810(param_1: u32, param_2: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6ba60` at `0x80A6BA60` (228 bytes)
+/// - Symbol: `daEnGreenCoin_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a6ba60_FUN_80a6ba60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -369,7 +374,7 @@ pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
             platform::read_u32(vtable + 0x6C) as usize,
             other as u32,
         ) as usize;
-        DaEnGreenCoinDestination::at(destination).set_unk_622(platform::read_u8(type_ptr));
+        DaEnGreenCoinDestination::at(destination).set_unk_622(ActUnk80a6ba60TypePtr::at(type_ptr).unk_0());
     }
 }
 
@@ -472,8 +477,8 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
         if call2(FN_80066A40, event_manager as u32, 2) != 0 {
             let scene = platform::read_u32(DAT_80429E00) as usize;
             let mut burst = crate::platform::GuestLocal::new( [0u32; 3]);
-            burst[0] = platform::read_u32(scene + FBase::OFFSET_MANAGER + 56);
-            burst[1] = platform::read_u32(scene + FBase::OFFSET_MANAGER + 60);
+            burst[0] = DBgParameter::at(scene).unk_48().to_bits();
+            burst[1] = DBgParameter::at(scene).unk_4c();
             burst[2] = platform::read_u32(crate::platform::rel(DAT_80B2D87C));
             let mut burst_out = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(

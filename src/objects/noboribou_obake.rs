@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80705540Target};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -289,7 +290,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
     if mode == 1 {
         let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
         let mut rotation = crate::platform::GuestLocal::new( [0f32; 12]);
-        let destination = platform::read_u32(target) as usize;
+        let destination = ActUnk80705540Target::at(target).unk_0() as usize;
 
         abi_call2!(0x801C_0500, destination, matrix.as_mut_ptr() as u32);
 
@@ -326,7 +327,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
     } else if mode == 2 {
         let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
         let mut rotation = crate::platform::GuestLocal::new( [0f32; 12]);
-        let destination = platform::read_u32(target) as usize;
+        let destination = ActUnk80705540Target::at(target).unk_0() as usize;
 
         abi_call2!(0x801C_0500, destination, matrix.as_mut_ptr() as u32);
 

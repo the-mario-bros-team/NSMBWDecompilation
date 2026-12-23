@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DYoshiModelHIOCRecord};
 use crate::game::player::*;
 
 
@@ -65,11 +66,8 @@ pub unsafe fn d_yoshi_model_hio_ctor(record: u32) -> u32 {
 /// # Confidence
 /// high - the four source words and the four stores are literal.
 pub unsafe fn d_yoshi_model_hio_reset_param(record: usize) {
-    platform::write_u32(record, platform::read_u32(W91_RECORD_WORDS_8042BA58));
-    platform::write_u32(record + 4, platform::read_u32(W91_RECORD_WORDS_8042BA58 + 4));
-    platform::write_u32(record + 8, platform::read_u32(W91_RECORD_WORDS_8042BA58 + 8));
-    platform::write_u32(
-        record + 12,
-        platform::read_u32(W91_RECORD_WORDS_8042BA58 + 12),
-    );
+    DYoshiModelHIOCRecord::at(record).set_unk_0(platform::read_u32(W91_RECORD_WORDS_8042BA58));
+    DYoshiModelHIOCRecord::at(record).set_unk_4(platform::read_u32(W91_RECORD_WORDS_8042BA58 + 4));
+    DYoshiModelHIOCRecord::at(record).set_unk_8(platform::read_u32(W91_RECORD_WORDS_8042BA58 + 8));
+    DYoshiModelHIOCRecord::at(record).set_unk_c(platform::read_u32(W91_RECORD_WORDS_8042BA58 + 12));
 }

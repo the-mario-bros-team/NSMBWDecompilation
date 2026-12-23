@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e5ac0KindOut, ActUnk806e5ac0Source, DaLiftZenShiroUnk580, FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -17,6 +18,7 @@ use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZe
 ///
 /// # Original
 /// - Ghidra: `FUN_806e6530` at `0x806E6530` (268 bytes)
+/// - Symbol: `daLiftZenShiro_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6530_FUN_806e6530.c`
 ///
@@ -49,7 +51,7 @@ pub unsafe fn execute_state_move_806e6530(this: usize) {
         return;
     }
 
-    if platform::read_u32(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize + 0x0C) != 0 {
+    if DaLiftZenShiroUnk580::at(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize).unk_c() != 0 {
         vmethod0(this + 0x3F0, 0x1C);
     }
     let lift = DaLiftZenShiroCaptured::at(captured).unk_524();
@@ -70,6 +72,7 @@ pub unsafe fn execute_state_move_806e6530(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e6640` at `0x806E6640` (76 bytes)
+/// - Symbol: `daLiftZenShiro_c::initializeState_Vanish()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6640_FUN_806e6640.c`
 ///
@@ -103,6 +106,7 @@ pub unsafe fn initialize_state_vanish(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e66a0` at `0x806E66A0` (216 bytes)
+/// - Symbol: `daLiftZenShiro_c::executeState_Vanish()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e66a0_FUN_806e66a0.c`
 ///
@@ -148,6 +152,7 @@ pub unsafe fn execute_state_vanish_806e66a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e6450` at `0x806E6450` (128 bytes)
+/// - Symbol: `daLiftZenShiro_c::executeState_Searchparent()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6450_FUN_806e6450.c`
 ///
@@ -185,7 +190,7 @@ pub unsafe fn execute_state_searchparent(this: usize) {
         let source = crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize;
         call_f32x2_u32x2(
             crate::platform::rel(0x806E_5FE0),
-            platform::read_f32(source),
+            f32::from_bits(FBase::at(source).id()),
             platform::read_f32(source + DaLiftZenShiroPoint::OFFSET_Y),
             this as u32,
             *state,
@@ -214,6 +219,7 @@ pub unsafe fn execute_state_searchparent(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e64d0` at `0x806E64D0` (72 bytes)
+/// - Symbol: `daLiftZenShiro_c::initializeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e64d0_FUN_806e64d0.c`
 ///
@@ -463,10 +469,10 @@ pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
     let record = DaLiftZenShiroSource::at(source).unk_528();
     let flag = DaLiftZenShiroSource::at(source).unk_5a1();
     let flags = DaLiftZenShiroSource::at(source).unk_4();
-    DaLiftZenShiro::at(actor).set_unk_468(platform::read_u32(source));
+    DaLiftZenShiro::at(actor).set_unk_468(ActUnk806e5ac0Source::at(source).unk_0());
     DaLiftZenShiro::at(actor).set_unk_57c(record);
     DaLiftZenShiro::at(actor).set_unk_593(flag);
-    platform::write_u32(kind_out, (flags >> 4) & 0xF);
+    ActUnk806e5ac0KindOut::at(kind_out).set_unk_0((flags >> 4) & 0xF);
 }
 
 /// Allocates and constructs the `0x598`-byte lift whose state ids are
@@ -474,6 +480,7 @@ pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e5ac0` at `0x806E5AC0` (140 bytes)
+/// - Symbol: `daLiftZenShiro_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e5ac0_FUN_806e5ac0.c`
 ///

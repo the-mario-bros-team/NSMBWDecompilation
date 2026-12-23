@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -17,6 +18,7 @@ use crate::game::layouts::{DaRemoLineLiftLink};
 ///
 /// # Original
 /// - Ghidra: `FUN_807293f0` at `0x807293F0` (156 bytes)
+/// - Symbol: `daRemoLineLift_c::executeState_Fall()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807293f0_FUN_807293f0.c`
 ///
@@ -57,6 +59,7 @@ pub unsafe fn execute_state_fall_807293f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80729490` at `0x80729490` (288 bytes)
+/// - Symbol: `daRemoLineLift_c::initializeState_ChangePlayer()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80729490_FUN_80729490.c`
 ///
@@ -137,6 +140,7 @@ pub unsafe fn initialize_state_change_player(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807295c0` at `0x807295C0` (104 bytes)
+/// - Symbol: `daRemoLineLift_c::executeState_ChangePlayer()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807295c0_FUN_807295c0.c`
 ///
@@ -171,6 +175,7 @@ pub unsafe fn execute_state_change_player(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80729650` at `0x80729650` (276 bytes)
+/// - Symbol: `daRemoLineLift_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80729650_FUN_80729650.c`
 ///
@@ -214,12 +219,12 @@ pub unsafe fn execute_state_wait_80729650(actor: usize) {
 
     if value < 0x2000 {
         if value < -0x1FFF && mask & 2 == 0 {
-            platform::write_u8(player_slot, 1);
+            platform::write_u8(player_slot as usize + FBase::OFFSET_ID, 1);
             crate::game::layouts::DActor::at(actor as usize).set_facing(1);
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0818));
         }
     } else if mask & 1 == 0 {
-        platform::write_u8(player_slot, 1);
+        platform::write_u8(player_slot as usize + FBase::OFFSET_ID, 1);
         crate::game::layouts::DActor::at(actor as usize).set_facing(0);
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0818));
     }
@@ -229,6 +234,7 @@ pub unsafe fn execute_state_wait_80729650(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80729770` at `0x80729770` (148 bytes)
+/// - Symbol: `daRemoLineLift_c::initializeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80729770_FUN_80729770.c`
 ///
@@ -273,6 +279,7 @@ pub unsafe fn initialize_state_move_80729770(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80729820` at `0x80729820` (428 bytes)
+/// - Symbol: `daRemoLineLift_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80729820_FUN_80729820.c`
 ///
@@ -391,6 +398,7 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80728bf0` at `0x80728BF0` (200 bytes)
+/// - Symbol: `daRemoLineLift_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80728bf0_FUN_80728bf0.c`
 ///

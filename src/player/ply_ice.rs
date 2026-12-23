@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlyIceC};
 use crate::game::layouts::{DActor, DBaseActor, DaPlyIce};
 use crate::game::worldmap::*;
 
@@ -306,7 +307,7 @@ pub unsafe fn wm_map_object_exit_effect_b(object: usize) {
 /// high - the mask test and conditional call are explicit. The dropped `r3`
 /// argument of `0x8014AE30` is passed as `object`.
 pub unsafe fn wm_map_object_exit_if_flagged(object: usize) -> bool {
-    let flagged = (platform::read_u32(object + 0x4FC) & 0xE) != 0;
+    let flagged = (DaPlyIceC::at(object).unk_4fc() & 0xE) != 0;
     if flagged {
         wm_map_object_exit_effect(object);
     }

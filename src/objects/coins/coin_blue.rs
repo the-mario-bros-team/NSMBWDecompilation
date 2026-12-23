@@ -23,6 +23,7 @@ use crate::game::layouts::{DaEnBlueCoinPlayer};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a258a0` at `0x80A258A0` (168 bytes)
+/// - Symbol: `daEnBlueCoin_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a258a0_FUN_80a258a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -72,6 +73,7 @@ pub unsafe fn execute_state_wait_80a258a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a25950` at `0x80A25950` (180 bytes)
+/// - Symbol: `daEnBlueCoin_c::initializeState_DemoUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a25950_FUN_80a25950.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -123,6 +125,7 @@ pub unsafe fn initialize_state_demo_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a25a20` at `0x80A25A20` (148 bytes)
+/// - Symbol: `daEnBlueCoin_c::executeState_DemoUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a25a20_FUN_80a25a20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -187,6 +190,7 @@ pub unsafe fn execute_state_demo_up_80a25a20(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a250a0` at `0x80A250A0` (288 bytes)
+/// - Symbol: `daEnBlueCoin_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a250a0_FUN_80a250a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD74` entry call and the `0x802DCDC0` exit

@@ -15,6 +15,7 @@ use crate::game::layouts::DBase;
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Ghidra: `FUN_806f5250` at `0x806F5250` (76 bytes)
+/// - Symbol: `daBottomBGForCastleLudwig_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f5250_FUN_806f5250.c`
 ///
 /// # Arguments

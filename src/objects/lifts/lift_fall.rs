@@ -159,6 +159,7 @@ pub unsafe fn execute_state_guragura(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806ca470` at `0x806CA470` (52 bytes)
+/// - Symbol: `daLiftFall_c::executeState_Fall()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ca470_FUN_806ca470.c`
 ///

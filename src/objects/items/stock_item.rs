@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80641e10Element, ActUnk80642340LayoutVtable, ActUnk80642df0Interface, ActUnk80643260Cursor};
+use crate::game::layouts::{ActUnk80641f30, ActUnk80642340, DStockItemC};
 use crate::game::bases::*;
 use crate::game::layouts::{DStockItem};
 use crate::game::layouts::{FBase};
@@ -109,7 +111,7 @@ pub unsafe fn d_stock_item_c(actor: usize) -> usize {
 /// `0x802D7AA0` exactly as it does in [`d_stock_item_c`], which passes `+0x77C`.
 pub unsafe fn construct_item_element(element: usize) -> usize {
     abi_call1!(0x802D_7AA0, element);
-    platform::write_u32(element, crate::platform::rel(0x807E_2740));
+    ActUnk80641e10Element::at(element).set_unk_0(crate::platform::rel(0x807E_2740));
     element
 }
 
@@ -247,16 +249,16 @@ pub unsafe fn open_item_window(this: usize) -> u32 {
         let pointer = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 52 + pane * 4) as usize;
         platform::write_u8(pointer + DStockItemPointer::OFFSET_UNK_BB, DStockItemPointer::at(pointer).unk_bb() & 0xFE);
     }
-    let first = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 52) as usize;
+    let first = ActUnk80641f30::at(this).unk_280() as usize;
     platform::write_u8(first + DStockItemFirst::OFFSET_UNK_BB, DStockItemFirst::at(first).unk_bb() & 0xFE);
 
     DStockItem::at(this).set_confirm_cooldown((0) as i32);
     DStockItem::at(this).set_window_initialised(1);
     DStockItem::at(this).set_window_active(0);
     platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT, 4);
-    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4, 4);
-    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 8, 4);
-    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 12, 4);
+    ActUnk80641f30::at(this).set_unk_894(4);
+    ActUnk80641f30::at(this).set_unk_898(4);
+    ActUnk80641f30::at(this).set_unk_89c(4);
     DStockItem::at(this).set_cached_column((0xE) as i32);
     DStockItem::at(this).set_unk_80(0xF);
 
@@ -305,6 +307,7 @@ pub unsafe fn item_id_for_slot(_this: usize, index: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80642250` at `0x80642250` (240 bytes)
+/// - Symbol: `dStockItem_c::createLayout()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80642250_FUN_80642250.c`
 ///
@@ -431,7 +434,7 @@ pub unsafe fn run_item_window_frame(this: usize) -> u32 {
         abi_call1!(0x800C_9560, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
         crate::platform::in_frame(crate::platform::rel(0x8064_2470u32), || reset_icon_scale_when_anim_done(this));
         let layout_vtable = DStockItem::at(this).layout_vtable() as usize;
-        let draw = platform::read_u32(layout_vtable + 0x10) as usize;
+        let draw = ActUnk80642340LayoutVtable::at(layout_vtable).unk_10() as usize;
         abi_call1!(draw, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
         // unknown: 0x80642540 (1,236 bytes) rebuilds the seven item panes;
         // 0x80642D20 is the paired-single draw pass and stays address-only.
@@ -484,7 +487,7 @@ pub unsafe fn reset_icon_scale_when_anim_done(this: usize) {
 
     DStockItem::at(this).set_anim_latch((0x1E) as i32);
     let one = platform::read_f32(crate::platform::rel(0x807C_8300));
-    let pane = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28) as usize;
+    let pane = ActUnk80642340::at(this).unk_2a0() as usize;
     if platform::read_f32(pane + FBase::OFFSET_MANAGER + 52) != one || platform::read_f32(pane + FBase::OFFSET_MANAGER + 56) != one {
         platform::write_f32(pane + FBase::OFFSET_MANAGER + 52, one);
         platform::write_f32(pane + FBase::OFFSET_MANAGER + 56, one);
@@ -500,6 +503,7 @@ pub unsafe fn reset_icon_scale_when_anim_done(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80642510` at `0x80642510` (36 bytes)
+/// - Symbol: `dStockItem_c::getIconPictureIDforPlayer( int )`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80642510_FUN_80642510.c`
 ///
@@ -565,6 +569,7 @@ pub unsafe fn set_window_slot_value(this: usize, value: u32, index: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643300` at `0x80643300` (76 bytes)
+/// - Symbol: `dStockItem_c::initializeState_WindowOpenInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643300_FUN_80643300.c`
 ///
@@ -600,6 +605,7 @@ pub unsafe fn initialize_state_window_open_init(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643350` at `0x80643350` (248 bytes)
+/// - Symbol: `dStockItem_c::executeState_WindowOpenInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643350_FUN_80643350.c`
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -667,6 +673,7 @@ pub unsafe fn execute_state_window_open_init(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643560` at `0x80643560` (388 bytes)
+/// - Symbol: `dStockItem_c::executeState_WindowOpenAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643560_FUN_80643560.c`
 ///
@@ -727,6 +734,7 @@ pub unsafe fn execute_state_window_open_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643710` at `0x80643710` (160 bytes)
+/// - Symbol: `dStockItem_c::initializeState_ButtonChangeAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643710_FUN_80643710.c`
 ///
@@ -769,6 +777,7 @@ pub unsafe fn initialize_state_button_change_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806437B0` at `0x806437B0` (140 bytes)
+/// - Symbol: `dStockItem_c::executeState_ButtonChangeAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806437b0_FUN_806437b0.c`
 ///
@@ -941,7 +950,7 @@ pub unsafe fn apply_column_transform(this: usize) {
     block[4] = block[1];
     block[5] = block[2];
     let interface = DStockItem::at(this).item_element() as usize;
-    let apply = platform::read_u32(interface + 0xB0) as usize;
+    let apply = ActUnk80642df0Interface::at(interface).unk_b0() as usize;
     abi_call4!(
         apply,
         this + DStockItem::OFFSET_ITEM_ELEMENT,
@@ -955,6 +964,7 @@ pub unsafe fn apply_column_transform(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643040` at `0x80643040` (532 bytes)
+/// - Symbol: `dStockItem_c::checkItemSelect()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643040_FUN_80643040.c`
 /// - Removed: the modelled `_savegpr_25` prologue call (`0x802DCD6C`) and the
@@ -1037,6 +1047,7 @@ pub unsafe fn check_item_select(owner: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643880` at `0x80643880` (520 bytes)
+/// - Symbol: `dStockItem_c::executeState_ItemSelectWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643880_FUN_80643880.c`
 ///
@@ -1110,6 +1121,7 @@ pub unsafe fn execute_state_item_select_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643ac0` at `0x80643AC0` (432 bytes)
+/// - Symbol: `dStockItem_c::executeState_SuccessionItemSelectWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643ac0_FUN_80643ac0.c`
 ///
@@ -1172,6 +1184,7 @@ pub unsafe fn execute_state_succession_item_select_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643c90` at `0x80643C90` (64 bytes)
+/// - Symbol: `dStockItem_c::initializeState_WindowCloseAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643c90_FUN_80643c90.c`
 ///
@@ -1200,6 +1213,7 @@ pub unsafe fn initialize_state_window_close_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643cd0` at `0x80643CD0` (108 bytes)
+/// - Symbol: `dStockItem_c::executeState_WindowCloseAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643cd0_FUN_80643cd0.c`
 ///
@@ -1233,6 +1247,7 @@ pub unsafe fn execute_state_window_close_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643e50` at `0x80643E50` (72 bytes)
+/// - Symbol: `dStockItem_c::initializeState_HitAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643e50_FUN_80643e50.c`
 ///
@@ -1265,6 +1280,7 @@ pub unsafe fn initialize_state_hit_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643ea0` at `0x80643EA0` (88 bytes)
+/// - Symbol: `dStockItem_c::executeState_HitAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643ea0_FUN_80643ea0.c`
 ///
@@ -1293,6 +1309,7 @@ pub unsafe fn execute_state_hit_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643f30` at `0x80643F30` (208 bytes)
+/// - Symbol: `dStockItem_c::executeState_WindowCloseWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643f30_FUN_80643f30.c`
 ///
@@ -1408,6 +1425,7 @@ pub unsafe fn fn_80641f90(this: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80642540` at `0x80642540` (1236 bytes)
+/// - Symbol: `dStockItem_c::calcPosScale()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80642540_FUN_80642540.c`
 ///
@@ -1510,8 +1528,8 @@ pub unsafe fn calc_pos_scale(this: usize) {
         pane += 1;
     }
 
-    let first = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 44) as usize;
-    let second = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 48) as usize;
+    let first = DStockItemC::at(this).unk_278() as usize;
+    let second = DStockItemC::at(this).unk_27c() as usize;
     let output = platform::read_u32(DStockItem::at(this).model_block() as usize + 0x208) as usize;
     platform::write_u32(output + DStockItemOutput::OFFSET_UNK_2C, DStockItemFirst::at(first).unk_90());
     platform::write_u32(output + DStockItemOutput::OFFSET_UNK_30, DStockItemFirst::at(first).unk_a0());
@@ -1543,6 +1561,7 @@ pub unsafe fn calc_pos_scale(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80642a20` at `0x80642A20` (660 bytes)
+/// - Symbol: `dStockItem_c::calc2DPlayerItemUpdate()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80642a20_FUN_80642a20.c`
 ///
@@ -1680,6 +1699,7 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643d40` at `0x80643D40` (268 bytes)
+/// - Symbol: `dStockItem_c::finalizeState_WindowCloseAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643d40_FUN_80643d40.c`
 ///
@@ -1736,6 +1756,7 @@ pub unsafe fn finalize_state_window_close_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80643470` at `0x80643470` (228 bytes)
+/// - Symbol: `dStockItem_c::initializeState_WindowOpenAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80643470_FUN_80643470.c`
 ///
@@ -1792,6 +1813,7 @@ pub unsafe fn initialize_state_window_open_anime_end_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80642d20` at `0x80642D20` (204 bytes)
+/// - Symbol: `dStockItem_c::calcUseEffects()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80642d20_FUN_80642d20.c`
 ///
@@ -1915,30 +1937,30 @@ pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
 pub unsafe fn step_column_cursor(this: usize, cursor: usize) {
     if DStockItem::at(this).scroll_direction() == 1 {
         loop {
-            let index = platform::read_i32(cursor);
+            let index = ActUnk80643260Cursor::at(cursor).unk_0();
             if index < 0 {
                 break;
             }
             let next = index - 1;
-            platform::write_i32(cursor, next);
+            ActUnk80643260Cursor::at(cursor).set_unk_0(next);
             if next >= 0 && platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + next as usize * 4) != 0 {
                 return;
             }
         }
     } else {
         loop {
-            let index = platform::read_i32(cursor);
+            let index = ActUnk80643260Cursor::at(cursor).unk_0();
             if index >= 7 {
                 break;
             }
             let next = index + 1;
-            platform::write_i32(cursor, next);
+            ActUnk80643260Cursor::at(cursor).set_unk_0(next);
             if next < 7 && platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + next as usize * 4) != 0 {
                 return;
             }
         }
     }
-    platform::write_i32(cursor, DStockItem::at(this).selected_column());
+    ActUnk80643260Cursor::at(cursor).set_unk_0(DStockItem::at(this).selected_column());
     // observed: the export ends in `b 0x80195380` (sound queue), not a return.
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
 }

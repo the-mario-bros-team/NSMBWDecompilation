@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80682120Angles};
+use crate::game::layouts::{ActUnk806822b0};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -28,6 +30,7 @@ use crate::game::layouts::{DaFloorHoleDokanNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_80683200` at `0x8068_3200` (420 bytes)
+/// - Symbol: `daFloorHoleDokan_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/80683200_FUN_80683200.c`
 ///
@@ -504,10 +507,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
         depth = platform::read_u32(crate::platform::rel(0x807C_9750)); // -3490.0
     }
     DBaseActor::at(this).pos().set_z(f32::from_bits(depth));
-    platform::write_f32(
-        this + DBaseActor::OFFSET_POS + 8,
-        DBaseActor::at(this).pos().z() - tenth * ((spawn >> 16) & 0xF) as f32,
-    );
+    ActUnk806822b0::at(this).set_unk_b4(DBaseActor::at(this).pos().z() - tenth * ((spawn >> 16) & 0xF) as f32);
 
     // unknown: 0x80682900 and 0x806829C0 are REL-local initialisers.
     abi_call1!(crate::platform::rel(0x8068_2900), this);
@@ -605,7 +605,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
         );
 
         let angles = this + DaFloorHoleDokan::OFFSET_UNK_AB4 + pane * 2;
-        platform::write_u16(angles, DaFloorHoleDokan::at(this).unk_ab0() as u16);
+        ActUnk80682120Angles::at(angles).set_unk_0(DaFloorHoleDokan::at(this).unk_ab0() as u16);
         // unknown: 0x8007FD80 commits the two pane transforms.
         abi_call2!(0x8007_FD80, dest_a, angles);
         abi_call2!(0x8007_FD80, dest_b, angles);

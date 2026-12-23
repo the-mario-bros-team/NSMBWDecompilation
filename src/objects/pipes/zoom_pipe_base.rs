@@ -29,6 +29,7 @@ use crate::game::layouts::{DaZoomPipeBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80063F80` at `0x80063F80` (176 bytes)
+/// - Symbol: `daZoomPipeBase_c::init( unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/80063f80_FUN_80063f80.c`
 ///
 /// # Arguments
@@ -115,6 +116,7 @@ pub unsafe fn init_80063f80(this: usize, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80064030` at `0x80064030` (212 bytes)
+/// - Symbol: `daZoomPipeBase_c::execute( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80064030_FUN_80064030.c`
 ///
 /// # Arguments

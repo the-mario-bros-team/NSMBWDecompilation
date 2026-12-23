@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCollectionCoinCSource};
 use crate::game::bases::*;
 use crate::game::layouts::{DCollectionCoin};
 use crate::game::layouts::{DCollectionCoinRecord, DCollectionCoinSlot, DCollectionCoinSource, LytPane, Unk80429F7C};
@@ -588,6 +589,7 @@ pub unsafe fn fn_80607620(screen: usize, slot: usize, row: usize, column: usize)
 ///
 /// # Original
 /// - Ghidra: `FUN_80607680` at `0x80607680` (192 bytes)
+/// - Symbol: `dCollectionCoin_c::initializeState_Initial()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607680_FUN_80607680.c`
 ///
@@ -645,6 +647,7 @@ pub unsafe fn initialize_state_initial(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607740` at `0x80607740` (504 bytes)
+/// - Symbol: `dCollectionCoin_c::executeState_Initial()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607740_FUN_80607740.c`
 /// - Removed: the modelled `_savegpr_21` prologue call (`0x802DCD5C`) and the
@@ -716,7 +719,7 @@ pub unsafe fn execute_state_initial(screen: usize) {
         let layout = ptr_at(screen + layout_index * 4 + 0x74);
         for word in 0..12usize {
             let source = screen + (layout_index * 12 + word) * 4 + 0x7C;
-            platform::write_u32(layout + word * 4 + 0x70, platform::read_u32(source));
+            platform::write_u32(layout + word * 4 + 0x70, DCollectionCoinCSource::at(source as usize).unk_0());
         }
     }
 
@@ -727,6 +730,7 @@ pub unsafe fn execute_state_initial(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607A50` at `0x80607A50` (164 bytes)
+/// - Symbol: `dCollectionCoin_c::executeState_OnStageSetup()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607a50_FUN_80607a50.c`
 ///
@@ -768,6 +772,7 @@ pub unsafe fn execute_state_on_stage_setup_80607a50(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607B10` at `0x80607B10` (176 bytes)
+/// - Symbol: `dCollectionCoin_c::initializeState_OpenAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607b10_FUN_80607b10.c`
 ///
@@ -823,6 +828,7 @@ pub unsafe fn initialize_state_open_anime_end_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607BC0` at `0x80607BC0` (104 bytes)
+/// - Symbol: `dCollectionCoin_c::executeState_OpenAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607bc0_FUN_80607bc0.c`
 ///
@@ -854,6 +860,7 @@ pub unsafe fn execute_state_open_anime_end_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607C50` at `0x80607C50` (148 bytes)
+/// - Symbol: `dCollectionCoin_c::executeState_KeyWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607c50_FUN_80607c50.c`
 ///
@@ -894,6 +901,7 @@ pub unsafe fn execute_state_key_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607D00` at `0x80607D00` (172 bytes)
+/// - Symbol: `dCollectionCoin_c::initializeState_WorldChangeWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607d00_FUN_80607d00.c`
 ///
@@ -937,6 +945,7 @@ pub unsafe fn initialize_state_world_change_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607DB0` at `0x80607DB0` (160 bytes)
+/// - Symbol: `dCollectionCoin_c::executeState_WorldChangeWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607db0_FUN_80607db0.c`
 ///
@@ -980,6 +989,7 @@ pub unsafe fn execute_state_world_change_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80607E50` at `0x80607E50` (280 bytes)
+/// - Symbol: `dCollectionCoin_c::finalizeState_WorldChangeWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80607e50_FUN_80607e50.c`
 ///
@@ -1050,6 +1060,7 @@ pub unsafe fn finalize_state_world_change_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80608040` at `0x80608040` (76 bytes)
+/// - Symbol: `dCollectionCoin_c::initializeState_ExitAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80608040_FUN_80608040.c`
 ///
@@ -1076,6 +1087,7 @@ pub unsafe fn initialize_state_exit_anime_end_wait(screen: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80608090` at `0x80608090` (88 bytes)
+/// - Symbol: `dCollectionCoin_c::executeState_ExitAnimeEndWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80608090_FUN_80608090.c`
 ///

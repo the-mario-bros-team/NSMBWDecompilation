@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DScStage};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -26,6 +27,7 @@ use crate::game::layouts::{DaEnRailPolyObj};
 ///
 /// # Original
 /// - Ghidra: `FUN_80aef130` at `0x80AEF130` (1180 bytes)
+/// - Symbol: `daEnRailPoly_c::executeState_RailMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aef130_FUN_80aef130.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -48,19 +50,19 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
     let player_table = platform::read_u32(0x8042_A1C8);
-    let pindex = platform::read_u8(player_table as usize + 0x120E) as u32;
+    let pindex = DScStage::at(player_table as usize).unk_120e() as u32;
     let rec_tbl = platform::read_u32(0x8042_9E98).wrapping_add(944u32.wrapping_mul(pindex));
-    let rec_tbl = if platform::read_u32(rec_tbl as usize + 0x2C) == 0 {
+    let rec_tbl = if FBase::at(rec_tbl as usize).manager().execute_node().owner() == 0 {
         0usize
     } else {
         rec_tbl as usize
     };
     let count = DaEnRailPolyObj::at(obj as usize).unk_2() as u32;
     let index = DaEnRailPoly::at(this).waypoint_index();
-    let rec = platform::read_u32(rec_tbl + 0x3C)
+    let rec = FBase::at(rec_tbl as usize).manager().draw_node().owner()
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
-    let way_x = read_i16(rec) as f32;
+    let way_x = read_i16(rec + FBase::OFFSET_ID) as f32;
     let way_y = -(DaEnRailPolyRec::at(rec).unk_2() as f32);
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
@@ -277,6 +279,7 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80aee850` at `0x80AEE850` (296 bytes)
+/// - Symbol: `daEnRailPoly_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aee850_FUN_80aee850.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

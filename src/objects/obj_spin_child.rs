@@ -16,6 +16,7 @@ use crate::game::layouts::{DaObjSpinChild, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_8071bbb0` at `0x8071BBB0` (148 bytes)
+/// - Symbol: `daObjSpinChild_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8071bbb0_FUN_8071bbb0.c`
 ///

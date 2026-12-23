@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a432d0Other};
+use crate::game::layouts::{ActUnk80a435c0};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -22,6 +24,7 @@ use crate::game::layouts::{DaEnCoinFloorBase, DaEnCoinFloorFound, DaEnCoinFloorO
 ///
 /// # Original
 /// - Ghidra: `FUN_80a439a0` at `0x80A439A0` (128 bytes)
+/// - Symbol: `daEnCoinFloor_c::executeState_FloorSearch()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a439a0_FUN_80a439a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -69,6 +72,7 @@ pub unsafe fn execute_state_floor_search(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a43a40` at `0x80A43A40` (148 bytes)
+/// - Symbol: `daEnCoinFloor_c::executeState_AngleMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43a40_FUN_80a43a40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -153,6 +157,7 @@ pub unsafe fn register_coin_floor_states() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a432d0` at `0x80A432D0` (276 bytes)
+/// - Symbol: `daEnCoinFloor_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a432d0_FUN_80a432d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -384,7 +389,7 @@ pub unsafe fn fn_80a43dc0(this: usize, free_count: i32) -> usize {
 pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
     // observed: `subfic r0,r0,0x4000` then `extsh`.
     let angle = 0x4000u16.wrapping_sub(DaEnCoinFloor::at(this).unk_910() as u16);
-    DaEnCoinFloor::at(this).set_unk_900(platform::read_u32(other));
+    DaEnCoinFloor::at(this).set_unk_900(ActUnk80a432d0Other::at(other).unk_0());
     // observed: `fadds f1,+0x8FC,other+0x4D4` first, then `8.0 +`.
     let radius = 8.0 + (DaEnCoinFloor::at(this).unk_8fc() + DaEnCoinFloorOther::at(other).unk_4d4());
     DaEnCoinFloor::at(this).set_unk_904(radius);
@@ -460,11 +465,8 @@ pub unsafe fn fn_80a43810(this: usize) {
         this + DBaseActor::OFFSET_POS,
         DaEnCoinFloorSub::at(sub).unk_4b8() + radius * w141_cos16(angle),
     );
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        DaEnCoinFloorSub::at(sub).unk_4bc() + radius * w141_sin16(angle),
-    );
-    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnCoinFloorSub::at(sub).unk_4c0());
+    ActUnk80a435c0::at(this).set_unk_b0(DaEnCoinFloorSub::at(sub).unk_4bc() + radius * w141_sin16(angle));
+    ActUnk80a435c0::at(this).set_unk_b4(DaEnCoinFloorSub::at(sub).unk_4c0());
     DBaseActor::at(this).angle().set_z((angle16.wrapping_sub(0x4000) as u16) as i16);
 }
 

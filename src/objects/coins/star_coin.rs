@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80b06a50Class, ActUnk80b06a50PlayerClass, ActUnk80b06a50SlotPtr, ActUnk80b06a50Source};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -18,6 +19,7 @@ use crate::game::layouts::{DaEnStarCoinBlock, DaEnStarCoinOther, DaEnStarCoinOwn
 ///
 /// # Original
 /// - Ghidra: `FUN_80b07ce0` at `0x80B07CE0` (100 bytes)
+/// - Symbol: `daEnStarCoin_c::executeState_SearchID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b07ce0_FUN_80b07ce0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -40,7 +42,7 @@ pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
         crate::platform::in_frame(crate::platform::rel(0x80B0_7250u32), || fn_80b07250(this));
         let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(class + 0xD4) as usize,
+            DBaseActor::at(class).center_offset().y().to_bits() as usize,
             this as u32,
             crate::platform::rel(EN82_NAME_80B786C8),
         );
@@ -59,6 +61,7 @@ pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b07ed0` at `0x80B07ED0` (328 bytes)
+/// - Symbol: `daEnStarCoin_c::executeState_DemoDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b07ed0_FUN_80b07ed0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -127,6 +130,7 @@ pub unsafe fn execute_state_demo_down(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b08020` at `0x80B08020` (128 bytes)
+/// - Symbol: `daEnStarCoin_c::initializeState_WaitDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b08020_FUN_80b08020.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -169,6 +173,7 @@ pub unsafe fn initialize_state_wait_down_80b08020(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b080b0` at `0x80B080B0` (176 bytes)
+/// - Symbol: `daEnStarCoin_c::executeState_WaitDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b080b0_FUN_80b080b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -218,6 +223,7 @@ pub unsafe fn execute_state_wait_down_80b080b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b07d70` at `0x80B07D70` (252 bytes)
+/// - Symbol: `daEnStarCoin_c::executeState_GetWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b07d70_FUN_80b07d70.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -267,6 +273,7 @@ pub unsafe fn execute_state_get_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b06a50` at `0x80B06A50` (108 bytes)
+/// - Symbol: `daEnStarCoin_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b06a50_FUN_80b06a50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -360,7 +367,7 @@ pub unsafe fn fn_80b071e0(this: usize) -> usize {
 /// # Confidence
 /// high - the single load and store are literal.
 pub unsafe fn fn_80b07240(this: usize, source: usize) {
-    crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6c8(platform::read_u32(source));
+    crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6c8(ActUnk80b06a50Source::at(source).unk_0());
 }
 
 /// Places the actor beside the object stored at `+0x6C8`.
@@ -826,7 +833,7 @@ pub unsafe fn fn_80b07650(this: usize) {
     if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() == 0 {
         let class = platform::read_u32(this + crate::game::layouts::DaEnStarCoin::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(class + 0xD4) as usize,
+            ActUnk80b06a50Class::at(class).unk_d4() as usize,
             this as u32,
             crate::platform::rel(EN82_NAME_80B78708),
         );
@@ -899,20 +906,20 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
     if mode < 2 {
         let class = platform::read_u32(other_actor + DBase::OFFSET_VPTR) as usize;
         let slot_ptr = call1(
-            platform::read_u32(class + 0x6C) as usize,
+            ActUnk80b06a50Class::at(class).unk_6c() as usize,
             other_actor as u32,
         ) as usize;
-        let index = platform::read_u8(slot_ptr) as i8 as i32;
+        let index = ActUnk80b06a50SlotPtr::at(slot_ptr).unk_0() as i8 as i32;
         let player = call1(EN82_FN_8005FB90, index as u32) as usize;
         if DaPlBase::at(player).unk_107c() as i32 == 0 {
             let collectible = DaEnStarCoinPair::at(pair).unk_4() as usize;
             let player_class = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             let refused = call1(
-                platform::read_u32(player_class + 0xE0) as usize,
+                ActUnk80b06a50PlayerClass::at(player_class).unk_e0() as usize,
                 player as u32,
             );
             if refused == 0 {
-                DaEnStarCoinCollectible::at(collectible).set_unk_6c2(platform::read_u8(slot_ptr));
+                DaEnStarCoinCollectible::at(collectible).set_unk_6c2(ActUnk80b06a50SlotPtr::at(slot_ptr).unk_0());
             } else {
                 DaEnStarCoinCollectible::at(collectible).set_unk_6c2(0);
             }

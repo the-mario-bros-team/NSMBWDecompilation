@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806dec80First, ActUnk806dec80FlagAt, ActUnk806dec80TagPointer};
+use crate::game::layouts::{ActUnkExecuteStateOrderMove, ActUnkExecuteStateReverseMove};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaLiftSpinRotationChild, DaLiftSpinRotationNode, DaLi
 ///
 /// # Original
 /// - Ghidra: `FUN_806dfcc0` at `0x806DFCC0` (120 bytes)
+/// - Symbol: `daLiftSpinRotation_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dfcc0_FUN_806dfcc0.c`
 ///
@@ -51,6 +54,7 @@ pub unsafe fn execute_state_wait_806dfcc0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dff70` at `0x806DFF70` (220 bytes)
+/// - Symbol: `daLiftSpinRotation_c::executeState_OrderWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dff70_FUN_806dff70.c`
 ///
@@ -149,7 +153,7 @@ pub unsafe fn execute_state_order_move(actor: usize) {
     } else {
         if (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_654() as i32) == 0 {
             let sound = platform::read_u32(0x8042_9D60);
-            let owner = platform::read_u32(actor);
+            let owner = ActUnkExecuteStateOrderMove::at(actor).unk_0();
             if variant == 0 {
                 // observed: this branch fills the 16-byte slot at r1+0x10.
                 let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -294,7 +298,7 @@ pub unsafe fn execute_state_reverse_move(this: usize) {
                     0x8019_9390,
                     platform::read_u32(0x8042_9D60),
                     0x2C2,
-                    platform::read_u32(this),
+                    ActUnkExecuteStateReverseMove::at(this).unk_0(),
                     position.as_mut_ptr() as u32,
                     0
                 );
@@ -309,6 +313,7 @@ pub unsafe fn execute_state_reverse_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dec80` at `0x806DEC80` (160 bytes)
+/// - Symbol: `daLiftSpinRotation_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dec80_FUN_806dec80.c`
 ///
@@ -1056,9 +1061,9 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                     abi_call1!(platform::read_u32(vtable + 0x6C) as usize, subject) as usize;
                 // observed: `extsb` then `<<2` - a signed byte index into the
                 // 4-word array, with no bounds check in the binary.
-                let tag = (platform::read_u8(tag_pointer) as i8) as i32;
+                let tag = (ActUnk806dec80TagPointer::at(tag_pointer as usize).unk_0() as i8) as i32;
                 let flag_at = flags_at.wrapping_add((tag as u32) << 2) as usize;
-                platform::write_u32(flag_at, 1);
+                ActUnk806dec80FlagAt::at(flag_at).set_unk_0(1);
                 call_f32_u32(
                     0x8012_8E60,
                     crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6ec(),
@@ -1071,7 +1076,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                         best = value;
                     }
                     mode = 2;
-                    platform::write_u32(flag_at, 2);
+                    ActUnk806dec80FlagAt::at(flag_at).set_unk_0(2);
                 }
                 if mode == 0 {
                     mode = 1;
@@ -1188,13 +1193,13 @@ pub unsafe fn fn_806dfa60(this: usize) {
     for pair in 0..2usize {
         let first = this + 0x668 + pair * 8;
         let wanted = pair * 2;
-        if platform::read_u32(first) == 0 && occupied[wanted] == 1 {
+        if ActUnk806dec80First::at(first).unk_0() == 0 && occupied[wanted] == 1 {
             changed = 1;
         }
-        if platform::read_u32(first) == 1 && occupied[wanted] == 0 {
+        if ActUnk806dec80First::at(first).unk_0() == 1 && occupied[wanted] == 0 {
             changed = 1;
         }
-        platform::write_u32(first, occupied[wanted]);
+        ActUnk806dec80First::at(first).set_unk_0(occupied[wanted]);
         if DaLiftSpinRotationFirst::at(first as usize).unk_4() == 0 && occupied[wanted + 1] == 1 {
             changed = 1;
         }

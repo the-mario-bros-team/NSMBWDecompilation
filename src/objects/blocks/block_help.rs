@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80b209e0HolderVtable};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
@@ -50,6 +51,7 @@ pub unsafe fn register_block_help_states() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80b209e0` at `0x80B209E0` (212 bytes)
+/// - Symbol: `daEnBlockHelp_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b209e0_FUN_80b209e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -302,7 +304,7 @@ pub unsafe fn fn_80b20f80(actor: usize) {
 
     let holder_vtable = DaEnBlockHelp::at(actor).model_node() as usize;
     call2(
-        platform::read_u32(holder_vtable + 0x18) as usize,
+        ActUnk80b209e0HolderVtable::at(holder_vtable).unk_18() as usize,
         (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32,
         (actor + 0x6F8) as u32,
     );

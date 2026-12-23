@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806f2e50Cursor, ActUnk806f2e50Entry, ActUnk806f2e50ModelSlot};
+use crate::game::layouts::{ActUnk806f3010};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -22,6 +24,7 @@ use crate::game::layouts::{DaMdActorEntry, DaMdActorThis};
 ///
 /// # Original
 /// - Ghidra: `FUN_806f2e50` at `0x806F2E50` (436 bytes)
+/// - Symbol: `daMdActor_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f2e50_FUN_806f2e50.c`
 ///
@@ -63,7 +66,7 @@ pub unsafe fn class_init_806f2e50() -> usize {
     // observed: the two CTR loops clear this exact 0x9C-byte span.
     let mut cursor = this + 0x158;
     while cursor < this + 0x1F4 {
-        platform::write_u32(cursor, 0);
+        ActUnk806f2e50Cursor::at(cursor).set_unk_0(0);
         cursor += 4;
     }
     abi_call5!(
@@ -171,7 +174,7 @@ pub unsafe fn fn_806f3350(this: usize) {
     let mut pane = 0usize;
     while pane < pane_count {
         let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
-        let name = platform::read_u32(entry) as usize;
+        let name = ActUnk806f2e50Entry::at(entry as usize).unk_0() as usize;
         if name != 0 {
             // observed: `0x802DF098` compares the first 13 bytes with
             // "DEMO_field_op" (0x808011E0); the fallbacks use "DEMO_field_end"
@@ -200,7 +203,7 @@ pub unsafe fn fn_806f3350(this: usize) {
                 );
             }
             let model_slot = this + DaMdActor::OFFSET_UNK_154 + pane * 4;
-            platform::write_u32(model_slot, resource);
+            ActUnk806f2e50ModelSlot::at(model_slot).set_unk_0(resource);
 
             let pane_object = this + 0x1F4 + pane * 0x40;
             let binding = abi_call2!(0x8023_9E30, model_slot, name);
@@ -351,19 +354,19 @@ pub unsafe fn fn_806f3350(this: usize) {
             // observed: the export re-writes slot 0's four fields after the loop.
             platform::write_u32(
                 this + pane * 4 + 0xBC34,
-                platform::read_u32(entry + 4),
+                ActUnk806f2e50Entry::at(entry as usize).unk_4(),
             );
             platform::write_u32(
                 this + pane * 4 + 0xBCD4,
-                platform::read_u32(entry + 8),
+                ActUnk806f2e50Entry::at(entry as usize).unk_8(),
             );
             platform::write_u32(
                 this + pane * 4 + 0xBE14,
-                platform::read_u32(entry + 0x10),
+                ActUnk806f2e50Entry::at(entry as usize).unk_10(),
             );
             platform::write_u32(
                 this + pane * 4 + 0xBD74,
-                platform::read_u32(entry + 0x0C),
+                ActUnk806f2e50Entry::at(entry as usize).unk_c(),
             );
         }
         pane += 1;
@@ -488,13 +491,13 @@ pub unsafe fn fn_806f42f0(this: usize) -> u32 {
 /// already translated inline in `da_water_xinfinit_move_c_class_init` and `da_obj_iggy_wanwan_c_class_init`; only the
 /// final vtable differs.
 pub unsafe fn fn_806f3010(this: usize) -> usize {
-    platform::write_u32(this, 0x8032_95D8);
+    ActUnk806f3010::at(this).set_unk_0(0x8032_95D8);
     DaMdActorThis::at(this).set_unk_4(0);
     DaMdActorThis::at(this).set_unk_8(0);
     // unknown: 0x8016A5E0 constructs the embedded sub-object at +0x0C.
     abi_call1!(0x8016_A5E0, this + 0x0C);
     DaMdActorThis::at(this).set_unk_28(0);
-    platform::write_u32(this, 0x8032_9578);
+    ActUnk806f3010::at(this).set_unk_0(0x8032_9578);
     this
 }
 
@@ -523,11 +526,11 @@ pub unsafe fn fn_806f3010(this: usize) -> usize {
 /// high - byte-for-byte identical to [`fn_806f3010`] apart from
 /// `0x80329518` in place of `0x80329578`.
 pub unsafe fn fn_806f3080(this: usize) -> usize {
-    platform::write_u32(this, 0x8032_95D8);
+    ActUnk806f3010::at(this).set_unk_0(0x8032_95D8);
     DaMdActorThis::at(this).set_unk_4(0);
     DaMdActorThis::at(this).set_unk_8(0);
     abi_call1!(0x8016_A5E0, this + 0x0C);
     DaMdActorThis::at(this).set_unk_28(0);
-    platform::write_u32(this, 0x8032_9518);
+    ActUnk806f3010::at(this).set_unk_0(0x8032_9518);
     this
 }

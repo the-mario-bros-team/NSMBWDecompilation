@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071ec20Cooldown};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -471,9 +472,9 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
 pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
     let mut cooldown = this + 0x558;
     while cooldown < this + 0x55C {
-        let value = platform::read_u8(cooldown);
+        let value = ActUnk8071ec20Cooldown::at(cooldown).unk_0();
         if value != 0 {
-            platform::write_u8(cooldown, value - 1);
+            ActUnk8071ec20Cooldown::at(cooldown).set_unk_0(value - 1);
         }
         cooldown += 1;
     }

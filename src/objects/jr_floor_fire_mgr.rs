@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806a8560Entry};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaJrFloorFireMgr};
@@ -156,7 +157,7 @@ pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
     let mut handle = 0u32;
     if index >= 0 {
         let entry = owner + index as usize * 4 + 0x428;
-        let current = platform::read_u32(entry);
+        let current = ActUnk806a8560Entry::at(entry as usize).unk_0();
         let existing = abi_call1!(0x8016_2D00, current) as usize;
         if existing == 0 {
             // observed: `r1 + 8`, filled by 0x806A8AA0 (three floats);
@@ -179,7 +180,7 @@ pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
             DaJrFloorFireMgrSpawned::at(spawned).set_unk_77c(slot);
             DaJrFloorFireMgrSpawned::at(spawned).set_unk_774(slot);
             handle = platform::read_u32(spawned);
-            platform::write_u32(entry, handle);
+            ActUnk806a8560Entry::at(entry as usize).set_unk_0(handle);
         } else {
             platform::write_u32(existing + DaJrFloorFireMgrExisting::OFFSET_UNK_774, DaJrFloorFireMgrExisting::at(existing).unk_77c());
             handle = current;

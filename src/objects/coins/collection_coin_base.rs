@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCollectionCoinBaseContainerUnk248, DCollectionCoinBaseUnk23c};
 use crate::game::bases::*;
 use crate::game::layouts::{DCollectionCoinBase};
 use crate::game::layouts::{DCollectionCoinBaseContainer, DCollectionCoinBaseRender, DCollectionCoinBaseSource, LytPane};
@@ -81,7 +82,7 @@ pub unsafe fn fn_80608df0(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_6730)); // observed: 0.0
     // observed: the orientation source is re-loaded every iteration but cannot
     // change, because the body contains no call.
-    let orientation = platform::read_u8(DCollectionCoinBase::at(this).unk_23c() as usize + 0xB8);
+    let orientation = DCollectionCoinBaseUnk23c::at(DCollectionCoinBase::at(this).unk_23c() as usize).unk_b8();
 
     for i in 0..12usize {
         let source = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_240 + 4 * i) as usize;
@@ -96,10 +97,7 @@ pub unsafe fn fn_80608df0(this: usize) {
         platform::write_f32(render + DCollectionCoinBaseRender::OFFSET_UNK_44, DCollectionCoinBaseSource::at(source).unk_84());
         platform::write_f32(render + DCollectionCoinBaseRender::OFFSET_UNK_48, DCollectionCoinBaseSource::at(source).unk_98());
 
-        platform::write_u8(
-            DCollectionCoinBaseContainer::at(container).unk_248() as usize + 0xB8,
-            orientation,
-        );
+        DCollectionCoinBaseContainerUnk248::at(DCollectionCoinBaseContainer::at(container).unk_248() as usize).set_unk_b8(orientation);
     }
 }
 

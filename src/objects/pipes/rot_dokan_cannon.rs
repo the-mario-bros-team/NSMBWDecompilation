@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80730af0Character, ActUnk80730af0Value};
+use crate::game::layouts::{ActUnk80730ba0};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -19,6 +21,7 @@ use crate::game::layouts::{DaRotDokanCannonState};
 ///
 /// # Original
 /// - Ghidra: `FUN_80732010` at `0x80732010` (164 bytes)
+/// - Symbol: `daRotDokanCannon_c::executeState_RotationWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80732010_FUN_80732010.c`
 ///
@@ -64,6 +67,7 @@ pub unsafe fn execute_state_rotation_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807320F0` at `0x807320F0` (280 bytes)
+/// - Symbol: `daRotDokanCannon_c::executeState_RotationMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807320f0_FUN_807320f0.c`
 ///
@@ -122,6 +126,7 @@ pub unsafe fn execute_state_rotation_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80732230` at `0x80732230` (232 bytes)
+/// - Symbol: `daRotDokanCannon_c::executeState_ReturnRotationMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80732230_FUN_80732230.c`
 ///
@@ -522,7 +527,7 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
     DaRotDokanCannon::at(actor).set_unk_954(f32::from_bits(unit));
     DaRotDokanCannon::at(actor).set_unk_9fc(unit);
     DBaseActor::at(actor).angle().set_z((pitch) as i16);
-    platform::write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() + lift);
+    ActUnk80730ba0::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() + lift);
 
     // observed: the export prints `FUN_80731550()` with the receiver dropped;
     // both loaders take the actor in r3 (see their own exports).
@@ -639,9 +644,9 @@ pub unsafe fn reset_scales(actor: usize) {
     DaRotDokanCannon::at(actor).set_arm_a_done(0);
     DaRotDokanCannon::at(actor).set_arm_b_done(0);
     platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING, unit);
-    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 4, unit);
-    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 8, unit);
-    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 12, unit);
+    ActUnk80730ba0::at(actor).set_unk_9bc(unit);
+    ActUnk80730ba0::at(actor).set_unk_9c0(unit);
+    ActUnk80730ba0::at(actor).set_unk_9c4(unit);
 }
 
 /// Steps one arm scale toward its limit.
@@ -677,20 +682,20 @@ pub unsafe fn step_scale_80731cb0(limit: f32, step: f32, actor: usize, value: us
     let mut reached = 0u32;
     let mut next;
     if DaRotDokanCannon::at(actor).direction() == 0 {
-        next = platform::read_f32(value) + step;
+        next = ActUnk80730af0Value::at(value).unk_0() + step;
         if limit <= next {
             reached = 1;
             next = limit;
         }
     } else {
-        next = platform::read_f32(value) - step;
+        next = ActUnk80730af0Value::at(value).unk_0() - step;
         let floor = platform::read_f32(crate::platform::rel(0x807C_D710)); // observed: 1.0f
         if next <= floor {
             reached = 1;
             next = floor;
         }
     }
-    platform::write_f32(value, next);
+    ActUnk80730af0Value::at(value).set_unk_0(next);
     reached
 }
 
@@ -1316,7 +1321,7 @@ pub unsafe fn latch_rider_character(this: usize, rider: usize) {
         && abi_call2!(0x8005_6CF0, rider, 0xA4) != 0
     {
         let character = actor_method0(rider, 0x6C);
-        DaRotDokanCannon::at(this).set_mode((platform::read_u8(character as usize)) as i8);
+        DaRotDokanCannon::at(this).set_mode((ActUnk80730af0Character::at(character as usize).unk_0()) as i8);
     }
 }
 

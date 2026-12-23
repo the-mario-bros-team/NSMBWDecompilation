@@ -18,6 +18,7 @@ use crate::game::layouts::{DaEnBlockHatenaAngle};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1dad0` at `0x80A1DAD0` (116 bytes)
+/// - Symbol: `daEnBlockHatenaAngle_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1dad0_FUN_80a1dad0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

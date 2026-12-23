@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80ad3c10};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -23,6 +24,7 @@ use crate::game::layouts::{DaEnObjBlockHolder, DaPlBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad47e0` at `0x80AD47E0` (80 bytes)
+/// - Symbol: `daEnObjBlock_c::executeState_SerchRailID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad47e0_FUN_80ad47e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -56,6 +58,7 @@ pub unsafe fn execute_state_serch_rail_id_80ad47e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad4850` at `0x80AD4850` (80 bytes)
+/// - Symbol: `daEnObjBlock_c::executeState_SerchObjPolID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad4850_FUN_80ad4850.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -87,6 +90,7 @@ pub unsafe fn execute_state_serch_obj_pol_id_80ad4850(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad48c0` at `0x80AD48C0` (72 bytes)
+/// - Symbol: `daEnObjBlock_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad48c0_FUN_80ad48c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -261,7 +265,7 @@ pub unsafe fn fn_80ad3d50(this: usize) {
         DaEnObjBlock::at(this).set_sub_state(0x11);
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS + 8, DBaseActor::at(this).pos().z() + read_f32(crate::platform::rel(W129_DAT_80B30930)));
+    ActUnk80ad3c10::at(this).set_unk_b4(DBaseActor::at(this).pos().z() + read_f32(crate::platform::rel(W129_DAT_80B30930)));
 
     if class == 1 {
         let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
@@ -393,10 +397,7 @@ pub unsafe fn sample_rail_position(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(W130_FN_800C12B0, sample.as_mut_ptr() as u32, (this + DaEnObjBlock::OFFSET_RAIL_TRACK) as u32);
     DBaseActor::at(this).pos().set_x(f32::from_bits(sample[0]));
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        (f32::from_bits(sample[1]) - read_f32(crate::platform::rel(W130_DAT_80B30948))) + DaEnObjBlock::at(this).bias_y(),
-    );
+    ActUnk80ad3c10::at(this).set_unk_b0((f32::from_bits(sample[1]) - read_f32(crate::platform::rel(W130_DAT_80B30948))) + DaEnObjBlock::at(this).bias_y());
 }
 
 /// State callback of the `+0x854` machine: rewrites the position z and the
@@ -425,7 +426,7 @@ pub unsafe fn sample_rail_position(this: usize) {
 /// inferred from the compared values and the six function-pointer stores.
 pub unsafe fn fn_80ad4420(this: usize, mode: i32) {
     // 0x80AD4440: the store order is fixed: z first, then the four bytes.
-    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnObjBlock::at(this).source_z());
+    ActUnk80ad3c10::at(this).set_unk_b4(DaEnObjBlock::at(this).source_z());
     platform::write_u8(this + DaEnBlockMain::OFFSET_FOOT_HANDLED, 0);
     DaEnObjBlock::at(this).set_unk_676(0);
     DaEnObjBlock::at(this).set_unk_677(0);
@@ -815,7 +816,7 @@ pub unsafe fn commit_holder_offset(this: usize) {
     let z = hz + DaEnObjBlock::at(this).holder_offset_z();
 
     write_f32(this + DBaseActor::OFFSET_POS, x + DaEnObjBlock::at(this).bias_x());
-    write_f32(this + DBaseActor::OFFSET_POS + 4, y + DaEnObjBlock::at(this).bias_y());
+    ActUnk80ad3c10::at(this).set_unk_b0(y + DaEnObjBlock::at(this).bias_y());
     DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W154_F32_80B30924)));
     write_f32(this + DaEnObjBlock::OFFSET_Y_DELTA, DaEnObjBlock::at(this).last_point_y() - y);
     DaEnObjBlock::at(this).set_last_point_x(x);
@@ -873,13 +874,10 @@ pub unsafe fn advance_frame(this: usize) {
             (DaEnObjBlock::at(this).collision_box() + step) as f64,
         ) as f32;
         DBaseActor::at(this).pos().set_x(wrapped);
-        write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnObjBlock::at(this).frame_offset_y() + DaEnObjBlock::at(this).bias_y());
+        ActUnk80ad3c10::at(this).set_unk_b0(DaEnObjBlock::at(this).frame_offset_y() + DaEnObjBlock::at(this).bias_y());
         DaEnObjBlock::at(this).set_frame_delta_x(wrapped - previous);
     } else {
         DaEnObjBlock::at(this).set_frame_delta_x(read_f32(crate::platform::rel(W154_F32_80B3092C)));
-        write_f32(
-            this + DBaseActor::OFFSET_POS + 4,
-            DaEnObjBlock::at(this).bias_y() + DaEnObjBlock::at(this).frame_offset_y() + step,
-        );
+        ActUnk80ad3c10::at(this).set_unk_b0(DaEnObjBlock::at(this).bias_y() + DaEnObjBlock::at(this).frame_offset_y() + step);
     }
 }

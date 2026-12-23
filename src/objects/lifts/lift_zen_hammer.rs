@@ -73,6 +73,7 @@ pub unsafe fn fn_806e4540(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806E44B0` at `0x806E44B0` (132 bytes)
+/// - Symbol: `daLiftZenHammer_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e44b0_FUN_806e44b0.c`
 ///

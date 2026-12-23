@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8074eff0Character, ActUnk8074eff0CharacterAddress};
 use crate::game::bases::*;
 use crate::game::layouts::{Unk80429E00};
 use crate::game::layouts::DBase;
@@ -420,6 +421,7 @@ pub unsafe fn initialize_state_shoot_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80750000` at `0x80750000` (104 bytes)
+/// - Symbol: `daWarpCannon_c::executeState_ShootWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80750000_FUN_80750000.c`
 ///
@@ -460,6 +462,7 @@ pub unsafe fn execute_state_shoot_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80750090` at `0x80750090` (228 bytes)
+/// - Symbol: `daWarpCannon_c::executeState_Scroll()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80750090_FUN_80750090.c`
 ///
@@ -516,6 +519,7 @@ pub unsafe fn execute_state_scroll(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80750180` at `0x80750180` (124 bytes)
+/// - Symbol: `daWarpCannon_c::initializeState_Shoot()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80750180_FUN_80750180.c`
 ///
@@ -736,7 +740,7 @@ pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
         if abi_call3!(0x8013_F9E0, target, position.as_mut_ptr() as u32, 2) != 0 {
             // observed: the returned pointer is dereferenced as a character id.
             let character = actor_method0(target, 0x6C) as usize;
-            fn_8074f550(actor, platform::read_u8(character) as u32);
+            fn_8074f550(actor, ActUnk8074eff0Character::at(character).unk_0() as u32);
         }
     }
 }
@@ -922,7 +926,7 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
         if DActor::at(target).kind() == 1 {
             // observed: the virtual call returns a pointer to the character id.
             let character_address = actor_method0(target, 0x6C) as usize;
-            let character = platform::read_u8(character_address) as i8 as i32;
+            let character = ActUnk8074eff0CharacterAddress::at(character_address).unk_0() as i8 as i32;
             if (character as u32) < 4 {
                 if (DaWarpCannon::at(actor).unk_6a4() & (1u8 << (character as u32))) == 0 {
                     let mut range = platform::read_f32(crate::platform::rel(0x807C_E708));

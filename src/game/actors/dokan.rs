@@ -64,6 +64,8 @@
 //! animation bindings; `0x800460D0` (828 bytes) is a large constructor that
 //! likely owns this object. Both stay staged until a lane reads them.
 
+use crate::game::layouts::{ActUnkA292PlacePartOwner};
+use crate::game::layouts::{ActUnk80041ec0, DActor, DBaseActor, DaFlyDokanC, FBase};
 use crate::platform;
 
 // ---------------------------------------------------------------------------
@@ -177,6 +179,7 @@ unsafe fn call6(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f6: u32) ->
 ///
 /// # Original
 /// - Ghidra: `FUN_80041C00` at `0x80041C00` (308 bytes)
+/// - Symbol: `daFlyDokan_c::create( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80041c00_FUN_80041c00.c`
 ///
 /// # Arguments
@@ -208,16 +211,16 @@ unsafe fn call6(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f6: u32) ->
 /// and `-0x8000` are the same angle; the code below uses `+0x8000` to match
 /// the register values. `0x54C` keeps the unmodified heading.
 pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
-    let params = platform::read_u32(actor + OFF_PARAMS);
+    let params = FBase::at(actor).params();
 
     // observed 0x80041C1C/0x80041C24: mode = (params >> 4) & 3.
     let mode = (params >> 4) & 3;
-    platform::write_u32(actor + OFF_MODE, mode);
+    DaFlyDokanC::at(actor).set_unk_558(mode);
 
     // observed 0x80041C20/0x80041C28: player = (params >> 12) & 3, stored as
     // a single byte at +0x38D.
     let player = (params >> 12) & 3;
-    platform::write_u8(actor + OFF_PLAYER, player as u8);
+    DActor::at(actor).set_owner_player(player as i8);
 
     // observed 0x80041C2C: load the BRRES models (and their 32 B parts).
     da_fly_dokan_create_mdl(actor);
@@ -229,38 +232,38 @@ pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
         //   +0x0DC = [0x8042B758] = 2.0f
         //   +0x0E0 = [0x8042B75C] = 1.0f
         //   +0x0E4 = [0x8042B75C] = 1.0f
-        write_f32(actor + 0x554, 8.0); // observed: 0x8042B754
-        write_f32(actor + 0x0DC, 2.0); // observed: 0x8042B758
-        write_f32(actor + 0x0E0, 1.0); // observed: 0x8042B75C
-        write_f32(actor + 0x0E4, 1.0); // observed: 0x8042B75C
+        DaFlyDokanC::at(actor).set_unk_554(8.0); // observed: 0x8042B754
+        DBaseActor::at(actor).scale().set_x(2.0); // observed: 0x8042B758
+        DBaseActor::at(actor).scale().set_y(1.0); // observed: 0x8042B75C
+        DBaseActor::at(actor).scale().set_z(1.0); // observed: 0x8042B75C
     } else {
         // observed 0x80041C6C..0x80041C80:
         //   +0x554 = [0x8042B760] = 16.0f; +0x0DC/+0x0E0/+0x0E4 = 1.0f.
-        write_f32(actor + 0x554, 16.0); // observed: 0x8042B760
-        write_f32(actor + 0x0DC, 1.0);  // observed: 0x8042B75C
-        write_f32(actor + 0x0E0, 1.0);  // observed: 0x8042B75C
-        write_f32(actor + 0x0E4, 1.0);  // observed: 0x8042B75C
+        DaFlyDokanC::at(actor).set_unk_554(16.0); // observed: 0x8042B760
+        DBaseActor::at(actor).scale().set_x(1.0);  // observed: 0x8042B75C
+        DBaseActor::at(actor).scale().set_y(1.0);  // observed: 0x8042B75C
+        DBaseActor::at(actor).scale().set_z(1.0);  // observed: 0x8042B75C
     }
 
     // observed 0x80041C84..0x80041CB0: bounds/scale block.
     //   +0x318 = 128.0f [0x8042B76C]   +0x31C = 128.0f
     //   +0x320 =   0.0f [0x8042B764]   +0x324 =  48.0f [0x8042B768]
     //   +0x328 =  80.0f [0x8042BB08]   +0x32C = 256.0f [0x8042BB0C]
-    write_f32(actor + 0x318, 128.0); // observed: 0x8042B76C
-    write_f32(actor + 0x31C, 128.0); // observed: 0x8042B76C
-    write_f32(actor + 0x320, 0.0);   // observed: 0x8042B764
-    write_f32(actor + 0x324, 48.0);  // observed: 0x8042B768
-    write_f32(actor + 0x328, 80.0);  // observed: 0x8042BB08
-    write_f32(actor + 0x32C, 256.0); // observed: 0x8042BB0C
+    DActor::at(actor).visible_size().set_x(128.0); // observed: 0x8042B76C
+    DActor::at(actor).visible_size().set_y(128.0); // observed: 0x8042B76C
+    DActor::at(actor).visible_offset().set_x(0.0);   // observed: 0x8042B764
+    DActor::at(actor).visible_offset().set_y(48.0);  // observed: 0x8042B768
+    DActor::at(actor).unk_328().set_x(80.0);  // observed: 0x8042BB08
+    DActor::at(actor).unk_328().set_y(256.0); // observed: 0x8042BB0C
 
     // observed 0x80041CB4..0x80041CC0: virtual slot +0xD4 with `actor` in r3.
-    let vtable = platform::read_u32(actor + OFF_VTABLE) as usize;
+    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let on_spawn = platform::read_u32(vtable + 0xD4) as usize;
     platform::call1(on_spawn, actor as u32);
 
     // observed 0x80041CC4/0x80041CCC: copy the heading to the first angle.
-    let angle = read_i16(actor + OFF_ANGLE);
-    write_i16(actor + 0x54C, angle);
+    let angle = DBaseActor::at(actor).angle().z();
+    DaFlyDokanC::at(actor).set_unk_54c(angle as u16);
 
     // observed 0x80041CD0..0x80041CEC: project the world position to screen
     // space and start sound 0x70E at that position.
@@ -283,9 +286,9 @@ pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
     // turn; all other modes copy it unchanged.
     if mode == 2 {
         // observed: `addis +1` then `addi -0x8000` = +0x8000 (see doc above).
-        write_i16(actor + 0x54E, (angle as u16).wrapping_add(0x8000) as i16);
+        DaFlyDokanC::at(actor).set_unk_54e(((angle as u16).wrapping_add(0x8000)) as u16);
     } else {
-        write_i16(actor + 0x54E, angle);
+        DaFlyDokanC::at(actor).set_unk_54e(angle as u16);
     }
 
     1
@@ -300,6 +303,7 @@ pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80041D40` at `0x80041D40` (380 bytes)
+/// - Symbol: `daFlyDokan_c::createMdl( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80041d40_FUN_80041d40.c`
 ///
 /// # Arguments
@@ -355,11 +359,11 @@ pub unsafe fn da_fly_dokan_create_mdl(actor: usize) {
         0x8030_6D38 /* "obj_dokan" in main.dol */,
         0x8030_6D24 /* "g3d/obj_dokan.brres" in main.dol */,
     );
-    platform::write_u32(actor + 0x3B0, brres);
+    DaFlyDokanC::at(actor).set_unk_3b0(brres);
 
-    let params = platform::read_u32(actor + OFF_PARAMS);
+    let params = FBase::at(actor).params();
     let kind = (params >> 16) & 0xFF;
-    let mode = platform::read_u32(actor + OFF_MODE) as usize;
+    let mode = DaFlyDokanC::at(actor).unk_558() as usize;
 
     // observed 0x80041D98..0x80041DDC: choose "obj_dokan_D" when kind < 2 and
     // the variant is not 1, otherwise table[mode].
@@ -439,6 +443,7 @@ pub unsafe fn da_fly_dokan_create_mdl(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042350` at `0x80042350` (104 bytes)
+/// - Symbol: `daFlyDokan_c::fly( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80042350_FUN_80042350.c`
 ///
 /// # Arguments
@@ -462,7 +467,7 @@ pub unsafe fn da_fly_dokan_create_mdl(actor: usize) {
 /// "rotation" role.
 pub unsafe fn da_fly_dokan_fly(actor: usize) {
     // observed 0x80042364..0x80042370: vtable[+0xDC](actor).
-    let vtable = platform::read_u32(actor + OFF_VTABLE) as usize;
+    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let execute = platform::read_u32(vtable + 0xDC) as usize;
     platform::call1(execute, actor as u32);
 
@@ -471,10 +476,10 @@ pub unsafe fn da_fly_dokan_fly(actor: usize) {
 
     // observed 0x8004237C..0x800423A0: four `lha`/`sth` pairs; all three
     // angles advance by the same signed 16-bit delta.
-    let delta = read_i16(actor + 0x550);
-    write_i16(actor + 0x104, read_i16(actor + 0x104).wrapping_add(delta));
-    write_i16(actor + 0x54C, read_i16(actor + 0x54C).wrapping_add(delta));
-    write_i16(actor + 0x54E, read_i16(actor + 0x54E).wrapping_add(delta));
+    let delta = (DaFlyDokanC::at(actor).unk_550()) as i16;
+    DBaseActor::at(actor).angle().set_z(DBaseActor::at(actor).angle().z().wrapping_add(delta));
+    DaFlyDokanC::at(actor).set_unk_54c((((DaFlyDokanC::at(actor).unk_54c()) as i16).wrapping_add(delta)) as u16);
+    DaFlyDokanC::at(actor).set_unk_54e((((DaFlyDokanC::at(actor).unk_54e()) as i16).wrapping_add(delta)) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -486,6 +491,7 @@ pub unsafe fn da_fly_dokan_fly(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042970` at `0x80042970` (68 bytes)
+/// - Symbol: `daIceAshibaBase_c::doDelete( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80042970_FUN_80042970.c`
 ///
 /// # Arguments
@@ -508,7 +514,7 @@ pub unsafe fn da_fly_dokan_fly(actor: usize) {
 /// destructor slot and the list unlink.
 pub unsafe fn da_ice_ashiba_base_do_delete(actor: usize) -> u32 {
     // observed 0x80042984..0x80042990: vtable[+0xE8](actor).
-    let vtable = platform::read_u32(actor + OFF_VTABLE) as usize;
+    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let destroy = platform::read_u32(vtable + 0xE8) as usize;
     platform::call1(destroy, actor as u32);
 
@@ -526,6 +532,7 @@ pub unsafe fn da_ice_ashiba_base_do_delete(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042A70` at `0x80042A70` (36 bytes)
+/// - Symbol: `daKawanagareObj_c::create( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80042a70_FUN_80042a70.c`
 ///
 /// # Arguments
@@ -710,8 +717,8 @@ unsafe fn a292_place_part(
     position[2] = z;
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = platform::read_u16(owner + 0x100);
-    angles[1] = platform::read_u16(owner + 0x102);
+    angles[0] = ActUnkA292PlacePartOwner::at(owner).unk_100();
+    angles[1] = ActUnkA292PlacePartOwner::at(owner).unk_102();
     angles[2] = angle;
 
     platform::call3(
@@ -825,12 +832,12 @@ pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
 /// `f29 - 8.0` and steps `f29` down by 16 per part (0x80041FD8/0x80041FE0/
 /// 0x80041FE4/0x80041FE8, 0x800420BC, 0x80042178).
 pub unsafe fn fn_80041f00(actor: usize) -> u32 {
-    let phase = platform::read_u16(actor + 0x104).wrapping_add(0x4000);
+    let phase = ActUnk80041ec0::at(actor).unk_104().wrapping_add(0x4000);
     let argument = phase as f32 * a292_read_f32(A292_F32_ANGLE_SCALE_8042B770);
     let cosine = a292_call_f32(0x8023_7C40, argument);
     let sine = a292_call_f32(0x8023_7BD0, argument);
 
-    let kind = (platform::read_u32(actor + OFF_PARAMS) >> 16) & 0xFF;
+    let kind = (ActUnk80041ec0::at(actor).unk_4() >> 16) & 0xFF;
 
     // observed 0x80041FA4..0x80041FE8 and 0x800420BC: the radial offset of each
     // placement is `16*kind` minus the `+0x554` value, minus half of `16*kind`
@@ -846,10 +853,10 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
         cosine,
         sine,
         radial - half_scaled,
-        platform::read_u16(actor + 0x54C),
+        ActUnk80041ec0::at(actor).unk_54c(),
     );
 
-    let run_chain = kind > 1 || platform::read_u32(actor + 0x558) == 1;
+    let run_chain = kind > 1 || ActUnk80041ec0::at(actor).unk_558() == 1;
     if run_chain {
         radial -= 8.0;
         let count = kind as i32 - 2;
@@ -862,7 +869,7 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
                 cosine,
                 sine,
                 radial - half_scaled,
-                platform::read_u16(actor + 0x104),
+                ActUnk80041ec0::at(actor).unk_104(),
             );
             radial -= 16.0;
             part += 0x0C;
@@ -876,7 +883,7 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
         cosine,
         sine,
         radius - half_scaled,
-        platform::read_u16(actor + 0x54E),
+        ActUnk80041ec0::at(actor).unk_54e(),
     );
 
     1
@@ -951,7 +958,7 @@ pub unsafe fn fn_800422a0() {}
 /// trailing virtual calls are literal.
 pub unsafe fn fn_800422b0(actor: usize) -> u32 {
     let stream = crate::resource::registry::m_allocator_dummy_heap_get_instance();
-    if platform::read_u32(actor + 0x3A8) != stream {
+    if ActUnk80041ec0::at(actor).unk_3a8() != stream {
         let mut part = actor + 0x3C0;
         let mut index = 0;
         while index < 32 {

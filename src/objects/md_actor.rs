@@ -16,6 +16,7 @@ use crate::game::stage::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_800cd770` at `0x800CD770` (88 bytes)
+/// - Symbol: `dMdActor_c::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800cd770_FUN_800cd770.c`
 /// - observed: `if ((param_1 != 0) && (FUN_8006c7f0(param_1,0), 0 < param_2)) {
 ///   FUN_80162920(param_1); } return param_1;`.

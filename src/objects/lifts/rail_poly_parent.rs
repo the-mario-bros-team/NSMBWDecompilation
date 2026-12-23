@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80aedb90Object, ActUnk80aedb90Sub};
+use crate::game::layouts::{DScStage};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
@@ -26,6 +28,7 @@ use crate::game::layouts::{DaEnRailPolyParentObj, DaEnRailPolyParentRec};
 ///
 /// # Original
 /// - Ghidra: `FUN_80aedd40` at `0x80AEDD40` (1208 bytes)
+/// - Symbol: `daEnRailPolyParent_c::executeState_RailMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aedd40_FUN_80aedd40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -60,21 +63,21 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     // `lis 0x8043` + `lwz -0x5E38` / `-0x6168`: the globals are 0x8042A1C8 and
     // 0x80429E98.
     let player_table = platform::read_u32(0x8042_A1C8);
-    let pindex = platform::read_u8(player_table as usize + 0x120E) as u32;
+    let pindex = DScStage::at(player_table as usize).unk_120e() as u32;
     let rec_tbl = platform::read_u32(0x8042_9E98).wrapping_add(944u32.wrapping_mul(pindex));
-    let rec_tbl = if platform::read_u32(rec_tbl as usize + 0x2C) == 0 {
+    let rec_tbl = if FBase::at(rec_tbl as usize).manager().execute_node().owner() == 0 {
         0usize
     } else {
         rec_tbl as usize
     };
     let count = DaEnRailPolyParentObj::at(obj as usize).unk_2() as u32;
     let index = DaEnRailPolyParent::at(this).waypoint_index();
-    let rec = platform::read_u32(rec_tbl + 0x3C)
+    let rec = FBase::at(rec_tbl as usize).manager().draw_node().owner()
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
     // observed: `lhax` + the `2^52 + 2^31` bias -> the signed halfword as `f32`;
     // the second halfword is negated before the conversion.
-    let way_x = read_i16(rec) as f32;
+    let way_x = read_i16(rec + FBase::OFFSET_ID) as f32;
     let way_y = -(DaEnRailPolyParentRec::at(rec).unk_2() as f32);
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
@@ -231,8 +234,8 @@ pub unsafe fn fn_80aee6d0(this: usize, free_count: i32) -> usize {
 pub unsafe fn fn_80aedc90(this: usize) -> u32 {
     let sub = this + DActorMultiState::OFFSET_STATE_MGR;
     // observed: `lwzu r12,0x394(r3)` loads the pointer and leaves r3 = this+0x394.
-    let object = platform::read_u32(sub) as usize;
-    let slot = platform::read_u32(object + 0x10) as usize;
+    let object = ActUnk80aedb90Sub::at(sub).unk_0() as usize;
+    let slot = ActUnk80aedb90Object::at(object).unk_10() as usize;
     let method = crate::platform::guest_fn!(slot, fn(u32) -> u32);
     let _ = method(sub as u32);
     1
@@ -248,6 +251,7 @@ pub unsafe fn fn_80aedc90(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80aedb90` at `0x80AEDB90` (76 bytes)
+/// - Symbol: `daEnRailPolyParent_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aedb90_FUN_80aedb90.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

@@ -15,6 +15,7 @@ use crate::game::layouts::{DActorState, DaLiftRideHMove, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_806d4af0` at `0x806D4AF0` (56 bytes)
+/// - Symbol: `daLiftRideHMove_c::initializeState_NoDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d4af0_FUN_806d4af0.c`
 ///
@@ -42,6 +43,7 @@ pub unsafe fn initialize_state_no_disp_806d4af0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d4b50` at `0x806D4B50` (148 bytes)
+/// - Symbol: `daLiftRideHMove_c::executeState_NoDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d4b50_FUN_806d4b50.c`
 ///
@@ -84,6 +86,7 @@ pub unsafe fn execute_state_no_disp_806d4b50(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d4c10` at `0x806D4C10` (224 bytes)
+/// - Symbol: `daLiftRideHMove_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d4c10_FUN_806d4c10.c`
 ///
@@ -145,6 +148,7 @@ pub unsafe fn execute_state_move_806d4c10(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d4d30` at `0x806D4D30` (164 bytes)
+/// - Symbol: `daLiftRideHMove_c::executeState_Fall()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d4d30_FUN_806d4d30.c`
 ///
@@ -233,6 +237,7 @@ pub unsafe fn fn_806d5110(actor: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d44b0` at `0x806D44B0` (156 bytes)
+/// - Symbol: `daLiftRideHMove_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d44b0_FUN_806d44b0.c`
 ///

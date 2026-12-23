@@ -15,6 +15,7 @@ use crate::game::layouts::{DActorState, DaObjClearBlock};
 ///
 /// # Original
 /// - Ghidra: `FUN_80708070` at `0x8070_8070` (240 bytes)
+/// - Symbol: `daObjClearBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x8060_0000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80708070_FUN_80708070.c`
 ///
@@ -81,6 +82,7 @@ pub unsafe fn execute_state_wait_80708070(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80707d40` at `0x80707D40` (76 bytes)
+/// - Symbol: `daObjClearBlock_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80707d40_FUN_80707d40.c`
 ///

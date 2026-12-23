@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk80a45280",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkSFStateVirtualIdDActorMultiStateSuperIdParent};
 use crate::game::player::*;
 
 
@@ -303,7 +304,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_multi_state_super_id(object: usize) -
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
-        let child = platform::read_u32(parent + 0x30) as usize;
+        let child = ActUnkSFStateVirtualIdDActorMultiStateSuperIdParent::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {

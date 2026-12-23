@@ -14,6 +14,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkCommonCallBackFEnemyOther, ActUnkCommonCallBackHRecord, ActUnkPlayerBigmarioCheckPlayer, ActUnkShellCallBackWOther, ActUnkYossyColorSearchOwner, DaEnBlockMainCOther};
+use crate::game::layouts::{ActUnkObjBgHitCheck};
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnBlockMain, FBase};
 use crate::platform;
 use crate::ui::hud::*;
@@ -213,7 +215,7 @@ pub unsafe fn common_call_back_f_enemy(this: usize, other: usize) {
             DEn::at(other).set_unk_458(dir as u8);
 
             if FBase::at(other).profile_name() == PROFILE_ITEM {
-                let state = platform::read_u16(other + ITEM_FIELD_DCA);
+                let state = ActUnkCommonCallBackFEnemyOther::at(other).unk_dca();
                 if state == 0xE || state == 0xB || state == 1 {
                     block.set_unk_667(1);
                 }
@@ -299,7 +301,7 @@ pub unsafe fn common_call_back_h(this: usize, other: usize) -> usize {
 
     // observed: `add` with the sign-extended number, then the fixup stores.
     let record = (block.head_players_addr() as usize).wrapping_add(player_no as i32 as isize as usize);
-    platform::write_u8(record, player_no as u8);
+    ActUnkCommonCallBackHRecord::at(record as usize).set_unk_0(player_no as u8);
     block.set_hit_type(HIT_HEAD);
     DActor::at(this).set_owner_player(player_no);
     this
@@ -354,7 +356,7 @@ pub unsafe fn call_back_f_80020bf0(this: usize, other: usize) {
             platform::write_u8((block.foot_seen_addr() as usize).wrapping_add(index), 1);
         }
 
-        let powerup = platform::read_u32(other + PLAYER_POWERUP);
+        let powerup = DaEnBlockMainCOther::at(other).unk_1090();
         let small = powerup == 0 || powerup == 3;
         if platform::call2(IS_STATUS, other as u32, STATUS_1F) != 0 {
             block.set_hit_type(HIT_FOOT);
@@ -478,7 +480,7 @@ pub unsafe fn shell_call_back_w(this: usize, other: usize, move_dir: u8) -> u32 
     if DActor::at(other).kind() != KIND_ENEMY {
         return 0;
     }
-    if (platform::read_u32(other + SHELL_HIT_FLAGS) & 1) == 0 {
+    if (ActUnkShellCallBackWOther::at(other).unk_4fc() & 1) == 0 {
         return 0;
     }
     let state_mgr = other + 0x394;
@@ -563,7 +565,7 @@ pub unsafe fn obj_bg_hit_check(this: usize) -> u32 {
             let player_no = platform::read_u8(head + index);
             if player_no != 0xFF {
                 block.set_hit_player(player_no);
-                platform::write_u8(this + BC_PLAYER_NO, player_no);
+                ActUnkObjBgHitCheck::at(this).set_unk_284(player_no);
             }
         }
         block.set_move_dir(MOVE_UP);
@@ -597,7 +599,7 @@ pub unsafe fn obj_bg_hit_check(this: usize) -> u32 {
             let player_no = platform::read_u8(wall + index);
             if player_no != 0xFF {
                 block.set_hit_player(player_no);
-                platform::write_u8(this + BC_PLAYER_NO, player_no);
+                ActUnkObjBgHitCheck::at(this).set_unk_284(player_no);
             }
         }
     }
@@ -870,14 +872,14 @@ pub unsafe fn yossy_color_search(this: usize) -> u32 {
     const CURSOR: usize = 0xBC8;
     let mut tries = 0usize;
     let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-    let mut slot = platform::read_u16(owner + CURSOR) as u32;
+    let mut slot = ActUnkYossyColorSearchOwner::at(owner).unk_bc8() as u32;
     loop {
         if !crate::platform::in_frame(0x8002_1AB0, || is_yossy_color(this, slot)) {
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-            platform::write_u16(owner + CURSOR, slot as u16);
+            ActUnkYossyColorSearchOwner::at(owner).set_unk_bc8(slot as u16);
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-            let advanced = (platform::read_u16(owner + CURSOR) + 1) & 3;
-            platform::write_u16(owner + CURSOR, advanced);
+            let advanced = (ActUnkYossyColorSearchOwner::at(owner).unk_bc8() + 1) & 3;
+            ActUnkYossyColorSearchOwner::at(owner).set_unk_bc8(advanced);
             return slot;
         }
         tries += 1;
@@ -1118,7 +1120,7 @@ pub unsafe fn player_bigmario_check(this: usize, player_no: i8) -> bool {
     if player == 0 {
         return false;
     }
-    let powerup = platform::read_i32(player + PLAYER_POWERUP) as i8 as u8;
+    let powerup = ActUnkPlayerBigmarioCheckPlayer::at(player).unk_1090() as i8 as u8;
     powerup.wrapping_sub(4) <= 2 || powerup.wrapping_sub(1) <= 1
 }
 
@@ -1157,7 +1159,7 @@ pub unsafe fn player_item_set(this: usize, mode: i32) {
     }
     let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
     if players == 1 {
-        platform::write_i32(modes, mode);
+        FBase::at(modes).set_id(mode as u32);
         return;
     }
 
@@ -1171,7 +1173,7 @@ pub unsafe fn player_item_set(this: usize, mode: i32) {
     }
     let mode = if mode == 0 { 9 } else { mode };
     if ready == 0 {
-        platform::write_i32(modes, mode);
+        FBase::at(modes).set_id(mode as u32);
         return;
     }
     let mut written = 0usize;

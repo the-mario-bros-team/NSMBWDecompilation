@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80650b00Angles};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaBigShell};
@@ -263,7 +264,7 @@ pub unsafe fn fn_80650d40(
     let position_x = f32::from_bits(platform::read_u32(position as usize));
     let position_y = f32::from_bits(DaBigShellPosition::at(position as usize).unk_4());
     let position_z = f32::from_bits(DaBigShellPosition::at(position as usize).unk_8());
-    let angle_x = platform::read_u16(angles as usize);
+    let angle_x = ActUnk80650b00Angles::at(angles as usize).unk_0();
     let angle_y = DaBigShellAngles::at(angles as usize).unk_2();
     let angle_z = DaBigShellAngles::at(angles as usize).unk_4();
 

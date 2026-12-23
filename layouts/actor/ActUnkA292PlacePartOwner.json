@@ -1,0 +1,20 @@
+{
+  "name": "ActUnkA292PlacePartOwner",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 256,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_100"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_102"
+    }
+  ]
+}

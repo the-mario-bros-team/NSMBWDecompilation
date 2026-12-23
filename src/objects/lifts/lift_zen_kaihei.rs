@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e4da0Animator, ActUnk806e4da0Motion};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftZenKaihei};
@@ -15,6 +16,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_806E5680` at `0x806E5680` (68 bytes)
+/// - Symbol: `daLiftZenKaihei_c::executeState_MoveNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e5680_FUN_806e5680.c`
 ///
@@ -427,9 +429,9 @@ pub unsafe fn fn_806e4f30(this: usize) {
     // with the `main.dol` BSS type tag at 0x803717E0.
     let animator = this + 0x428;
     let motion =
-        abi_call1!(ptr_at(platform::read_u32(animator) as usize + 0x28), animator) as usize;
+        abi_call1!(ptr_at(ActUnk806e4da0Animator::at(animator).unk_0() as usize + 0x28), animator) as usize;
     let has = abi_call2!(
-        ptr_at(platform::read_u32(motion) as usize + 0x14),
+        ptr_at(ActUnk806e4da0Motion::at(motion as usize).unk_0() as usize + 0x14),
         motion,
         0x8037_17E0u32
     ) != 0;

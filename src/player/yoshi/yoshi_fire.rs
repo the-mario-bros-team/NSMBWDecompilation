@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk807a5230OtherName, ActUnk807a5230SelfName};
 use crate::game::layouts::{DCc};
 use crate::game::layouts::{DActor, DaPlBase, DaYoshiFire};
 use crate::game::bases::*;
@@ -104,10 +105,10 @@ pub unsafe fn fn_807a5230(record: usize, other_record: usize) {
 
     if DActor::at(other_actor).kind().wrapping_sub(1) < 2 {
         let other_name = actor_method0(other_actor, 0x6C) as usize;
-        let other_first = platform::read_u8(other_name);
+        let other_first = ActUnk807a5230OtherName::at(other_name).unk_0();
         let self_name = actor_method0(self_actor, 0x6C) as usize;
 
-        if platform::read_u8(self_name) == other_first {
+        if ActUnk807a5230SelfName::at(self_name).unk_0() == other_first {
             DCc::at(record).set_unk_98(DCc::at(record).unk_98() & 0xFFFE);
         } else if actor_method0(other_actor, 0x3F0) == 0 {
             if (DaPlBase::at(other_actor).powerup()) as i32 != 3 {

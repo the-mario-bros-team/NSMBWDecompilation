@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071bf20MaskA, ActUnk8071bf20MaskB, ActUnk8071bf20TagPointer};
+use crate::game::layouts::{ActUnk8071bf20};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaObjSpinParent};
@@ -172,7 +174,7 @@ pub unsafe fn fn_8071bf70(this: usize, channel: u32, arg3: u32) {
 /// # Confidence
 /// high - four byte stores, nothing else.
 pub unsafe fn fn_8071bfc0(this: usize) {
-    platform::write_u32(this, 0);
+    ActUnk8071bf20::at(this).set_unk_0(0);
 }
 
 /// Steps one four-byte channel record from the two request bits.
@@ -217,13 +219,13 @@ pub unsafe fn fn_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
 
         if attempt {
             if enable == 0 {
-                if platform::read_u8(this) != 0 {
+                if platform::read_u8(this + ActUnk8071bf20::OFFSET_UNK_0) != 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || fn_8071bf70(this, channel, 0x3C));
                 }
-            } else if platform::read_u8(this) == 0 {
+            } else if platform::read_u8(this + ActUnk8071bf20::OFFSET_UNK_0) == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8071_BF20u32), || fn_8071bf20(this, channel));
             }
-            platform::write_u8(this, (enable != 0) as u8);
+            platform::write_u8(this + ActUnk8071bf20::OFFSET_UNK_0, (enable != 0) as u8);
             DaObjSpinParentThis::at(this).set_unk_1((gate != 0) as u8);
         } else {
             // unknown: 0x800B3720 is the cancel entry point of the same engine.
@@ -442,14 +444,14 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
         let actor = DaObjSpinParentChild::at(child).unk_4() as usize;
         if DActor::at(actor).kind() == 1 {
             let tag_pointer = actor_method0(actor, 0x6C) as usize;
-            let tag = platform::read_u8(tag_pointer) as i8 as i32;
+            let tag = ActUnk8071bf20TagPointer::at(tag_pointer).unk_0() as i8 as i32;
 
             if (tag as u32) < 4
                 && abi_call2!(0x8005_6CF0, actor, 0x32) == 0
                 && abi_call2!(0x8005_6CF0, actor, 0x45) == 0
             {
                 let bit = 1u32 << tag;
-                platform::write_u32(mask_a, platform::read_u32(mask_a) | bit);
+                ActUnk8071bf20MaskA::at(mask_a).set_unk_0(ActUnk8071bf20MaskA::at(mask_a).unk_0() | bit);
                 call_f32_u32(0x8012_8E60, DBaseActor::at(this).pos().x(), actor as u32);
 
                 if abi_call2!(0x8005_6CF0, actor, 0x2B) != 0 {
@@ -460,7 +462,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
                         best = value as i32;
                     }
                     mode = 2;
-                    platform::write_u32(mask_b, platform::read_u32(mask_b) | bit);
+                    ActUnk8071bf20MaskB::at(mask_b).set_unk_0(ActUnk8071bf20MaskB::at(mask_b).unk_0() | bit);
                 }
 
                 if mode == 0 {
