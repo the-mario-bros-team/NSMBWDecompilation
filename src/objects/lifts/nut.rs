@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaNut};
 use crate::game::layouts::{DaNutOwner};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaNutOther, DaNutRecord, DaNutThis};
 
 
 /// Advances the height-follower state machine of the `0x80705xxx` actor.
@@ -227,9 +228,9 @@ pub unsafe fn fn_80706690(this: usize) {
 /// high - both stores, the `0x80162D00` resolve of `record + 0x4`, the
 /// `lhz 0x100` source and the tail call to `0x80706850` are explicit.
 pub unsafe fn fn_807067f0(record: usize, source: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(record + 4)) as usize;
+    let owner = abi_call1!(0x8016_2D00, DaNutRecord::at(record).unk_4()) as usize;
     platform::write_u32(record, platform::read_u32(source));
-    platform::write_u16(record + 8, DBaseActor::at(owner).angle().x() as u16);
+    DaNutRecord::at(record).set_unk_8(DBaseActor::at(owner).angle().x() as u16);
     // 0x80706850 has no Rust body yet; it is reached as a plain address.
     abi_call1!(crate::platform::rel(0x8070_6850), record);
 }
@@ -349,9 +350,9 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// indexed by bit 4, the `0x7C00` limit, the `0.5`/`1/256` constants and the
 /// `+0xEC`/`+0x38C` gates are literal.
 pub unsafe fn fn_80706850(this: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(this + 4)) as usize;
+    let owner = abi_call1!(0x8016_2D00, DaNutThis::at(this).unk_4()) as usize;
     let target_count = DaNutOwner::at(owner).unk_100();
-    let offset = platform::read_u16(this + 8);
+    let offset = DaNutThis::at(this).unk_8();
 
     // observed: `0xFFFF - offset` + `cmpl` selects the borrow-aware difference.
     let difference = if offset <= target_count {
@@ -924,8 +925,8 @@ pub unsafe fn fn_80706110(this: usize) {
 /// both folded compare windows are literal; the `cror 2,0,2`/`cror 2,1,2`
 /// pairs make the two tests `<=` and `>=`.
 pub unsafe fn fn_80706280(this: usize, other: usize) {
-    let first = platform::read_u32(this + 4) as usize;
-    let second = platform::read_u32(other + 4) as usize;
+    let first = DaNutThis::at(this).unk_4() as usize;
+    let second = DaNutOther::at(other).unk_4() as usize;
 
     if DActor::at(second).kind().wrapping_sub(1) < 2
         && (DBaseActor::at(second).pos().x() - DaNut::at(first).unk_ac()).abs()
