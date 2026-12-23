@@ -111,7 +111,7 @@ pub unsafe fn fn_80b11cf0(this: usize) {
     platform::in_frame(crate::platform::rel(0x80B1_0F80u32), || fn_80b10f80(this));
     platform::in_frame(crate::platform::rel(0x80B1_1020u32), || fn_80b11020(this));
     let speed = crate::game::layouts::DaEnTogeMet::at(this as usize).unk_7ec();
-    if w96_abs(speed) <= 0.525 {
+    if !(w96_abs(speed) > 0.525) {
         let mut hit = crate::platform::GuestLocal::new( [0u32; 1]);
         if platform::in_frame(crate::platform::rel(0x80B1_0440u32), || fn_80b10440(this, hit.as_mut_ptr() as usize)) != 0 {
             platform::in_frame(crate::platform::rel(0x80B1_1A70u32), || fn_80b11a70(this, hit[0] as usize));
@@ -1777,13 +1777,13 @@ pub unsafe fn fn_80b115a0(this: usize) -> u32 {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let side_yaw = read_i16(crate::platform::rel(0x80B3_1FF0) + side * 2);
-    let relative = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_sub(side_yaw) as u16, 0]);
+    let relative = crate::platform::GuestLocal::new( [side_yaw.wrapping_sub(crate::game::layouts::DBaseActor::at(this as usize).angle().y()) as u16, 0]);
     call2(0x8016_EDD0, matrix.as_mut_ptr() as u32, relative.as_ptr() as u32);
 
     let pitch = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16), 0]);
     call2(0x8016_ECB0, matrix.as_mut_ptr() as u32, pitch.as_ptr() as u32);
 
-    let inverse = crate::platform::GuestLocal::new( [side_yaw.wrapping_sub(crate::game::layouts::DBaseActor::at(this as usize).angle().y()) as u16, 0]);
+    let inverse = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_sub(side_yaw) as u16, 0]);
     call2(0x8016_EDD0, matrix.as_mut_ptr() as u32, inverse.as_ptr() as u32);
 
     let roll = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16), 0]);
