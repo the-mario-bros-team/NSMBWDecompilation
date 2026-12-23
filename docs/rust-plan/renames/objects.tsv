@@ -1,0 +1,56 @@
+address	new_name	evidence
+0x80020910	common_call_back_f_enemy	symbol map: common_callBackF_enemy__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020aa0	common_call_back_h	symbol map: common_callBackH__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020bf0	call_back_f	symbol map: callBackF__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020e70	call_back_h	symbol map: callBackH__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020ea0	nomal_call_back_h	symbol map: nomal_callBackH__15daEnBlockMain_cFP8dActor_cP8dActor_c
+0x80020ed0	side_block_moveset	symbol map: side_block_moveset__15daEnBlockMain_cFP15daEnBlockMain_cP8dActor_cUc
+0x80020f40	shell_call_back_w	symbol map: shell_callBackW__15daEnBlockMain_cFP8dActor_cP8dActor_cUc
+0x80021100	enemy_only_call_back_w	symbol map: enemy_only_callBackW__15daEnBlockMain_cFP8dActor_cP8dActor_cUc
+0x800212c0	obj_bg_hit_check	symbol map: ObjBgHitCheck__15daEnBlockMain_cFv
+0x800214f0	obj_bg_pon_check	symbol map: ObjBg_PonCheck__15daEnBlockMain_cFv
+0x80021600	obj_bg_pon_check_jump	symbol map: ObjBg_PonCheck_jump__15daEnBlockMain_cFv
+0x80021740	hop_coin_bgcheck_set	symbol map: HopCoinBgcheckSet__15daEnBlockMain_cFv
+0x80021780	hop_coin_bgcheck	symbol map: HopCoinBgcheck__15daEnBlockMain_cFv
+0x800217f0	jumpdai_set	symbol map: jumpdai_set__15daEnBlockMain_cFv
+0x80021a20	item_ivy_set	symbol map: item_ivy_set__15daEnBlockMain_cFUcUc
+0x80021ab0	is_yossy_color	symbol map: isYossyColor__15daEnBlockMain_cFUs
+0x80021b30	yossy_color_search	symbol map: yossy_color_search__15daEnBlockMain_cFv
+0x80021bd0	yossy_set	symbol map: yossy_set__15daEnBlockMain_cFUl
+0x80021c80	multi_yossy_set	symbol map: multi_yossy_set__15daEnBlockMain_cFUl
+0x80021ea0	eggitem_set	symbol map: eggitem_set__15daEnBlockMain_cFUl
+0x80021f50	multi_eggitem_set	symbol map: multi_eggitem_set__15daEnBlockMain_cFUl
+0x80022180	player_bigmario_check	symbol map: player_bigmario_check__15daEnBlockMain_cFSc
+0x800221e0	player_item_set	symbol map: daEnBlockMain_c::player_item_set
+0x80022370	propeller_kinoko_check	symbol map: propeller_kinoko_check__15daEnBlockMain_cFiSc
+0x80022390	playernumber_set	symbol map: playernumber_set__15daEnBlockMain_cFv
+0x800223c0	yoshi_egg_create_check	symbol map: YoshiEggCreateCheck__15daEnBlockMain_cFi
+0x80022490	item_sound_set	symbol map: item_sound_set__15daEnBlockMain_cFR7mVec3_ciScUcUc
+0x800238c0	_dt	symbol map: __dt__30sFStateID_c<15daEnBlockMain_c>Fv
+0x80023920	_dt	symbol map: __dt__37sFStateVirtualID_c<15daEnBlockMain_c>Fv
+0x80023a60	super_id	symbol map: superID__37sFStateVirtualID_c<15daEnBlockMain_c>CFv
+0x80023b40	is_same_name	symbol map: isSameName__30sFStateID_c<15daEnBlockMain_c>CFPCc
+0x80023c00	execute_state	symbol map: executeState__30sFStateID_c<15daEnBlockMain_c>CFR15daEnBlockMain_c
+0x80023c30	finalize_state	symbol map: finalizeState__30sFStateID_c<15daEnBlockMain_c>CFR15daEnBlockMain_c
+0x80045710	create_mdl	symbol map: createMdl__15daObjPipeBase_cFf
+0x800459f0	calc_scale	symbol map: calc_scale__15daObjPipeBase_cFv
+0x80045b10	execute	symbol map: execute__15daObjPipeBase_cFv
+0x80045d00	calc_down_length	symbol map: calcDownLength__15daObjPipeBase_cFf
+0x80a855a0	play_get_item_effect	symbol map: daEnItem_c::playGetItemEffect
+0x80a85d20	calc_z_pos	symbol map: daEnItem_c::calcZPos
+0x80a86420	check_water	symbol map: daEnItem_c::checkWater
+0x80a869f0	initialize_state_up_move	symbol map: daEnItem_c::initializeState_UpMove
+0x80a86a50	execute_state_up_move	symbol map: daEnItem_c::executeState_UpMove
+0x80a86b60	execute_state_down_move	symbol map: daEnItem_c::executeState_DownMove
+0x80a86bf0	initialize_state_drop_move	symbol map: daEnItem_c::initializeState_DropMove
+0x80a86d70	execute_state_drop_move	symbol map: daEnItem_c::executeState_DropMove
+0x80a86e40	initialize_state_red_coin_flash	symbol map: daEnItem_c::initializeState_RedCoinFlash
+0x80a86ed0	execute_state_red_coin_flash	symbol map: daEnItem_c::executeState_RedCoinFlash
+0x80a87310	initialize_state_kinoko_move	symbol map: daEnItem_c::initializeState_KinokoMove
+0x80a873c0	execute_state_kinoko_move	symbol map: daEnItem_c::executeState_KinokoMove
+0x80718750	create	daObjPipeUp_c::create, behaviour
+0x80718120	create	daObjPipeDown_c::create, behaviour
+0x80718330	create	daObjPipeLeft_c::create, behaviour
+0x80718540	create	daObjPipeRight_c::create, behaviour
+0x80718960	note_player_on_top	collision callback: stores the player number of the actor on the pipe
+0x807189d0	enter_noted_player	calls daPlBase_c::setObjDokanIn for the noted player
