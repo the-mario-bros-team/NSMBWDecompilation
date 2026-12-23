@@ -1,0 +1,38 @@
+{
+  "name": "ArcUnk80265890NodeArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6"
+    },
+    {
+      "offset": 7,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7"
+    }
+  ]
+}

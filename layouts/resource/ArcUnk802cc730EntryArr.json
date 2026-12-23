@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk802cc730EntryArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 59,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3b"
+    }
+  ]
+}

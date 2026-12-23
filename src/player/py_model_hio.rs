@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005ddc0ThisArr};
 use crate::game::layouts::{DPyModelHIOC};
 use crate::game::player::*;
 
@@ -76,21 +77,21 @@ pub unsafe fn d_py_model_hio_reset_param(this: usize, index: u32) {
     let narrow = W98_RECORD_BASE_802EF0B8 + index as usize * 0x10;
     let mut word = 0usize;
     while word < 4 {
-        platform::write_u32(this + 4 + word * 4, platform::read_u32(narrow + word * 4));
+        ActUnk8005ddc0ThisArr::at(this).set_arr_4_x4(word, platform::read_u32(narrow + word * 4));
         word += 1;
     }
 
     let wide = W98_RECORD_WIDE_802EF0E8 + index as usize * 0x20;
     word = 0;
     while word < 8 {
-        platform::write_u32(this + 0x14 + word * 4, platform::read_u32(wide + word * 4));
+        ActUnk8005ddc0ThisArr::at(this).set_arr_14_x4(word, platform::read_u32(wide + word * 4));
         word += 1;
     }
 
     let tail = W98_RECORD_TAIL_802EF148 + index as usize * 0x10;
     word = 0;
     while word < 4 {
-        platform::write_u32(this + 0x34 + word * 4, platform::read_u32(tail + word * 4));
+        ActUnk8005ddc0ThisArr::at(this).set_arr_34_x4(word, platform::read_u32(tail + word * 4));
         word += 1;
     }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk800a0a30ThisArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394"
+    }
+  ]
+}

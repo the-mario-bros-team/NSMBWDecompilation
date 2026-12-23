@@ -1,0 +1,36 @@
+{
+  "name": "ActUnk80142660TableArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_0_x4",
+      "stride": 4
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_10_x4",
+      "stride": 4
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_20_x4",
+      "stride": 4
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_30_x4",
+      "stride": 4
+    }
+  ]
+}
