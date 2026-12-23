@@ -1,0 +1,20 @@
+{
+  "name": "WheelNode_c",
+  "size": 16,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "player",
+      "note": "player actor pointer, tested for the byte at +0x38C in fn_806f0db0"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "next",
+      "note": "next node in the list, walked in fn_806f0db0"
+    }
+  ]
+}

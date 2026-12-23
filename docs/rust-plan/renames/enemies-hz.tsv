@@ -395,3 +395,73 @@
 0x80A5F6F0	daEnGabon_c::postDelete	slot +0x1C of the vtable at 0x80B47CF0
 0x80A5F7B0	daEnGabon_c::draw	slot +0x2C of the vtable at 0x80B47CF0
 0x80A5F7E0	daEnGabon_c::preDraw	slot +0x30 of the vtable at 0x80B47CF0
+0x80A809F0	daEnIgaKuribo_c::executeState_KyoroSt	state table record next to the StateID name
+0x80A80A60	daEnIgaKuribo_c::initializeState_Kyoro	state table record next to the StateID name
+0x80A80B10	daEnIgaKuribo_c::executeState_Kyoro	state table record next to the StateID name
+0x80A80C60	daEnIgaKuribo_c::executeState_IgaWalk	state table record next to the StateID name
+0x80A80D60	daEnIgaKuribo_c::executeState_IgaTurn	state table record next to the StateID name
+0x80A81050	daEnIgaKuribo_c::initializeState_Jump	state table record next to the StateID name
+0x80A81150	daEnIgaKuribo_c::executeState_Jump	state table record next to the StateID name
+0x80A80F40	daEnIgaKuribo_c::executeState_Sleep	state table record next to the StateID name
+0x80A80E50	daEnIgaKuribo_c::initializeState_Sleep	state table record next to the StateID name
+0x80A7F6F0	daEnIgaKuribo_c::create	slot +0x8 of the vtable at 0x80B4D728
+0x80A819E0	daEnIgaKuribo_c::create	slot +0x8 of the vtable at 0x80B4DC78
+0x80A81A40	daEnIgaKuribo_c::create	slot +0x8 of the vtable at 0x80B4DC44
+0x80A81C70	daEnIgaKuribo_c::postDelete	slot +0x1C of the vtable at 0x80B4DC44
+0x80A81D30	daEnIgaKuribo_c::draw	slot +0x2C of the vtable at 0x80B4DC44
+0x80A81D60	daEnIgaKuribo_c::preDraw	slot +0x30 of the vtable at 0x80B4DC44
+0x80AF3A90	daEnRemoconCannon_c::executeState_Wait	state table record next to the StateID name
+0x80AF3B40	daEnRemoconCannon_c::initializeState_Waken	state table record next to the StateID name
+0x80AF3C00	daEnRemoconCannon_c::executeState_Waken	state table record next to the StateID name
+0x80AF3C80	daEnRemoconCannon_c::initializeState_Control	state table record next to the StateID name
+0x80AF3D60	daEnRemoconCannon_c::executeState_Control	state table record next to the StateID name
+0x80AF3F70	daEnRemoconCannon_c::initializeState_Fire	state table record next to the StateID name
+0x80AF4150	daEnRemoconCannon_c::executeState_Fire	state table record next to the StateID name
+0x80AF4210	daEnRemoconCannon_c::initializeState_FireEnd	state table record next to the StateID name
+0x80AF43C0	daEnRemoconCannon_c::executeState_Recover	state table record next to the StateID name
+0x80AF42C0	daEnRemoconCannon_c::executeState_FireEnd	state table record next to the StateID name
+0x80AF4BF0	daEnRemoconCannon_c::create	slot +0x8 of the vtable at 0x80B6313C
+0x80AF4D10	daEnRemoconCannon_c::draw	slot +0x2C of the vtable at 0x80B6313C
+0x80AF4D40	daEnRemoconCannon_c::preDraw	slot +0x30 of the vtable at 0x80B6313C
+0x80AF20F0	daEnRemoconCannon_c::create	slot +0x8 of the vtable at 0x80B62B60
+0x80A9A800	daEnKaitenHoudai_c::postDraw	slot +0x34 of the vtable at 0x80B51C1C
+0x80A9AB50	daEnKaitenHoudai_c::execute	slot +0x20 of the vtable at 0x80B51D10
+0x80A9AF00	daEnKaitenHoudai_c::doDelete	slot +0x14 of the vtable at 0x80B51D10
+0x80ADC920	daEnParaBomhei_c::initializeState_Fall	state table record next to the StateID name
+0x80ADCA00	daEnParaBomhei_c::executeState_Fall	state table record next to the StateID name
+0x80ADCB00	daEnParaBomhei_c::initializeState_ParaEnd	state table record next to the StateID name
+0x80ADCBC0	daEnParaBomhei_c::executeState_ParaEnd	state table record next to the StateID name
+0x80ADCC80	daEnParaBomhei_c::initializeState_LandOn	state table record next to the StateID name
+0x80ADC0F0	daEnParaBomhei_c::create	slot +0x8 of the vtable at 0x80B5ED98
+0x80ADD200	daEnParaBomhei_c::draw	slot +0x2C of the vtable at 0x80B5F194
+0x80ADD230	daEnParaBomhei_c::preDraw	slot +0x30 of the vtable at 0x80B5F194
+0x80ADD0E0	daEnParaBomhei_c::create	slot +0x8 of the vtable at 0x80B5F194
+0x80A6EE90	daEnHammerBros_c::create	slot +0x8 of the vtable at 0x80B4AB78
+0x80A6F450	daEnHammerBros_c::hitCallback_Ice	slot +0x134 of the vtable at 0x80B4ABA0
+0x80A70140	daEnHammerBros_c::create	slot +0x8 of the vtable at 0x80B4AFBC
+0x80A701A0	daEnHammerBros_c::create	slot +0x8 of the vtable at 0x80B4AF88
+0x80A703E0	daEnHammerBros_c::postDelete	slot +0x1C of the vtable at 0x80B4AF88
+0x80A704A0	daEnHammerBros_c::draw	slot +0x2C of the vtable at 0x80B4AF88
+0x80A704D0	daEnHammerBros_c::preDraw	slot +0x30 of the vtable at 0x80B4AF88
+0x80A0E190	daEnBeansKuribo_c::initializeState_Walk	state table record next to the StateID name
+0x80A0E220	daEnBeansKuribo_c::executeState_Walk	state table record next to the StateID name
+0x80A0E3B0	daEnBeansKuribo_c::executeState_Turn	state table record next to the StateID name
+0x80A0E450	daEnBeansKuribo_c::initializeState_Around	state table record next to the StateID name
+0x80A0E580	daEnBeansKuribo_c::executeState_Around	state table record next to the StateID name
+0x80A0D350	daEnBeansKuribo_c::create	slot +0x8 of the vtable at 0x80B34DA8
+0x80A0EE70	daEnBeansKuribo_c::create	slot +0x8 of the vtable at 0x80B351EC
+0x80A0EED0	daEnBeansKuribo_c::create	slot +0x8 of the vtable at 0x80B351B8
+0x80A0F100	daEnBeansKuribo_c::postDelete	slot +0x1C of the vtable at 0x80B351B8
+0x80A0F1C0	daEnBeansKuribo_c::draw	slot +0x2C of the vtable at 0x80B351B8
+0x80A0F1F0	daEnBeansKuribo_c::preDraw	slot +0x30 of the vtable at 0x80B351B8
+0x80A0D5B0	daEnBeansKuribo_c::draw	slot +0x2C of the vtable at 0x80B34E08
+0x806F1340	daManta_c::executeState_Fly_Rise	state table record next to the StateID name
+0x806F1480	daManta_c::executeState_Fly_Wait	state table record next to the StateID name
+0x806F1560	daManta_c::executeState_Fly_Fall	state table record next to the StateID name
+0x806F1210	daManta_c::initializeState_Fly_Rise	state table record next to the StateID name
+0x806EFEF0	daManta_c::create	slot +0x8 of the vtable at 0x807FED30
+0x806F0140	daManta_c::create	slot +0x8 of the vtable at 0x807FED90
+0x806F0BC0	daManta_c::doDelete	slot +0x14 of the vtable at 0x807FED90
+0x806F1B30	daManta_c::create	slot +0x8 of the vtable at 0x807FF088
+0x806F1C50	daManta_c::draw	slot +0x2C of the vtable at 0x807FF088
+0x806F1C80	daManta_c::preDraw	slot +0x30 of the vtable at 0x807FF088

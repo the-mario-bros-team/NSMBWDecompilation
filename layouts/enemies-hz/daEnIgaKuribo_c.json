@@ -1,0 +1,106 @@
+{
+  "name": "daEnIgaKuribo_c",
+  "base": "dEn_c",
+  "size": 1944,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c ctor 0x80069020 in alloc_icicle_actor; createFrmHeap-style call on it at the start of fn_80a7f930 and its close at the end; allocator argument of the model, anm and holder creates in fn_80a7f930"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "written by the model create 0x800DF180 in fn_80a7f930; receiver (as address of this field) of the named resource getters 0x8023A0B0, 0x8023A120, 0x8023A190, 0x8023A200 and 0x80239E30 in fn_80a7f930, fn_80a80710, fn_80a80780, fn_80a807f0 and fn_80a80860"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "body_mdl",
+      "note": "ctor 0x80169CD0 in alloc_icicle_actor; setAnm 0x80169F80 in fn_80a80710 and fn_80a80860; attach 0x80169D90 in fn_80a7f930; vtable slot 0x1C update in fn_80a80b10, fn_80a80c60, fn_80a80d60, fn_80a81150; vtable slot 0x18 attach of the vis, clr holders in fn_80a80780 and fn_80a807f0"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "walk_anm",
+      "note": "fanm_c ctor 0x80168D10 and vtable 0x80B330E0 in alloc_icicle_actor; anmChr attach 0x801651F0 with the walk and look clips in fn_80a80710; rate set 0x801680E0 in fn_80a81050 and fn_80a81150; isStop test 0x80169020 in fn_80a80b10"
+    },
+    {
+      "offset": 1468,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "vis_anm",
+      "note": "fanm_c ctor 0x80168D10 and vtable 0x80B354B8 in alloc_icicle_actor; anmVis setAnm 0x80167D60 with the GetResAnmVis clip in fn_80a80780; setFrame 0x80168FE0 in fn_80a80e50; vtable slot 0x14 update in fn_80a80b10, fn_80a80c60, fn_80a80d60, fn_80a81150; attach through the model slot 0x18 in fn_80a80780"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "wake_anm",
+      "note": "vtables 0x803295D8 then 0x80329518 and an allocator at +0x600 in alloc_icicle_actor; anmMatClr setAnm 0x80165FD0 with the GetResAnmClr \"wakeUp\" clip in fn_80a807f0 and fn_80a7f930; vtable slot 0x14 in fn_80a80b10, fn_80a80c60, fn_80a80d60, fn_80a81150; slot 0xC handle read in fn_80a81150 and passed to 0x80168520"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "texpat_clip",
+      "note": "GetResAnmTexPat result stored in fn_80a80860 and in fn_80a7f930 (the second walk clip)"
+    },
+    {
+      "offset": 1572,
+      "size": 40,
+      "type": "anmTexPat_c",
+      "name": "tex_anm",
+      "note": "vtables 0x803295D8 then 0x80329548 and allocator at +0x630 in alloc_icicle_actor; anmTexPat setAnm 0x80166BD0 in fn_80a80860 and 0x80166830 in fn_80a7f930; vtable slot 0x14 in fn_80a80b10, fn_80a80c60, fn_80a80d60, fn_80a81150"
+    },
+    {
+      "offset": 1616,
+      "size": 4,
+      "type": "u32",
+      "name": "owner_probe_on",
+      "note": "set to 1 in alloc_icicle_actor; read in fn_80a804d0: when zero the effect uses the fixed scale pair, when nonzero it asks the owner (+0x394) and picks the scale from that answer"
+    },
+    {
+      "offset": 1624,
+      "size": 2,
+      "type": "i16",
+      "name": "swing_amp",
+      "note": "halfword written by fn_80a80f40 (ramp by 16 each frame, clamped to 0x300 above and 0xD0 below, signed compares) and set to 0xD0 in fn_80a80e50"
+    },
+    {
+      "offset": 1626,
+      "size": 2,
+      "type": "i16",
+      "name": "swing_phase",
+      "note": "halfword read and rewritten by fn_80a80f40 (phase += amplitude, then widened as unsigned for the sine); set to 0xC000 in fn_80a80e50"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "i32",
+      "name": "swing_timer",
+      "note": "decremented by fn_80a80f40 (addic.), which switches to KyoroSt when it reaches zero or below; set to rand(90) + 300 in fn_80a80e50"
+    },
+    {
+      "offset": 1632,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "effect_pos",
+      "note": "written from the model matrix translation by fn_80a7fce0; read as the X and Y words of the effect record in fn_80a80470 and fn_80a806b0"
+    },
+    {
+      "offset": 1644,
+      "size": 276,
+      "type": "EffectSlot_c",
+      "name": "smoke_fx",
+      "note": "EGG::Effect ctor 0x802D7AA0 and vtable 0x80329958 in alloc_icicle_actor; vtable slot 0xA0 raises the Wm_en_atitismoke effect in fn_80a80470; size from the zeroed words at 0x780..0x790 that alloc_icicle_actor writes inside it"
+    }
+  ]
+}

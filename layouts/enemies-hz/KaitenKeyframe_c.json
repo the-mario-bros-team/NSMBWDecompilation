@@ -1,0 +1,27 @@
+{
+  "name": "KaitenKeyframe_c",
+  "size": 12,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "note": "first word of the record, copied from the descriptor in fn_80a9b1b0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "note": "second word of the record, copied in fn_80a9b1b0 (base+0xB08)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "note": "third word of the record, copied in fn_80a9b1b0 (base+0xB0C)"
+    }
+  ]
+}

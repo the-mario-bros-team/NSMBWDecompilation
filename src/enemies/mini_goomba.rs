@@ -1,14 +1,77 @@
-//! `daEnBeansKuribo_c`: 29 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnBeansKuribo_c: the kuriboMini bean Goomba enemy (unit mini_goomba), a dEn_c with a 0x618-byte object.
+//! Four states: Walk, Turn, Around and DieFall, registered by register_beans_kuribo_states.
+//! Walk (init fn_80a0e190, step fn_80a0e220) bounces three times, then pauses; it switches to Turn on a side change or a wall.
+//! Turn (step fn_80a0e3b0) switches back to Walk when its band test passes.
+//! Around (init fn_80a0e450, step fn_80a0e580) hops and orbits the player on an eight-unit circle, claims a stage pad and releases it.
+//! Start at fn_80a0d350 for construction, fn_80a0ddd0 for the model, and fn_80a0e580 for the orbit step.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{
+    BeansKuriboHit, DActor, DActorMultiState, DBase, DBaseActor, DEn, DaEnBeansKuribo,
+};
+
+/// `daPlBase_c::onFollowMameKuribo( void )`.
+const DA_PL_BASE_ON_FOLLOW_MAME_KURIBO: usize = 0x8005_7C40;
+/// `daPlBase_c::getFollowMameKuribo( void )`.
+const DA_PL_BASE_GET_FOLLOW_MAME_KURIBO: usize = 0x8005_7CC0;
+/// `dAcPyKey_c::triggerDown( void ) const`.
+const D_AC_PY_KEY_TRIGGER_DOWN: usize = 0x8005_E540;
+/// `dAcPyKey_c::triggerLeft( void ) const`.
+const D_AC_PY_KEY_TRIGGER_LEFT: usize = 0x8005_E550;
+/// `dAcPyKey_c::triggerRight( void ) const`.
+const D_AC_PY_KEY_TRIGGER_RIGHT: usize = 0x8005_E560;
+/// `dAcPyKey_c::triggerTwo( void ) const`.
+const D_AC_PY_KEY_TRIGGER_TWO: usize = 0x8005_E570;
+/// `dAcPyKey_c::triggerOne( void ) const`.
+const D_AC_PY_KEY_TRIGGER_ONE: usize = 0x8005_E590;
+/// `dAcPyKey_c::triggerShakeJump( void ) const`.
+const D_AC_PY_KEY_TRIGGER_SHAKE_JUMP: usize = 0x8005_E780;
+/// `dBeansKuriboMng_c::getBeansKuriboRandamInfo( fBaseID_e, int, unsigned short, signed char )`.
+const D_BEANS_KURIBO_MNG_GET_BEANS_KURIBO_RANDAM_INFO: usize = 0x8007_6DC0;
+/// `dQuake_c::startShock( signed char, dQuake_c::TYPE_SHOCK_e, int, int, bool )`.
+const D_QUAKE_START_SHOCK: usize = 0x800D_8B00;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0_4: usize = EN112_DAT_80B34DC0;
+const F_1: usize = EN112_DAT_80B2AD58;
+const F_0: u32 = EN112_DAT_80B2AD18;
+const STATE_TURN: usize = EN112_STATE_80B6EE58;
+const F_1_5: u32 = EN112_DAT_80B34DC4;
+const F_2_5: u32 = EN112_DAT_80B34DC8;
+const F_0_4_2: usize = EN112_DAT_80B2AD5C;
+const STATE_WALK: usize = EN112_STATE_80B6EE18;
+const F_4: usize = W133_DAT_80B2AD10;
+const F_0_15: usize = W133_DAT_80B2AD60;
+const F_0_2: usize = W142_F32_80B2AD18;
+const F_0_003906: usize = W142_F32_80B2AD64;
+const F_8: usize = W142_F32_80B2AD68;
+const STATE_WALK_2: u32 = 0x80B6_EE18;
+const STR_DA_EN_BEANS_KURIBO_C_STATE_ID_WALK: u32 = 0x80B3_5130;
+const STATE_TURN_2: u32 = 0x80B6_EE58;
+const STR_DA_EN_BEANS_KURIBO_C_STATE_ID_TURN: u32 = 0x80B3_5150;
+const STATE_AROUND: u32 = 0x80B6_EE98;
+const STR_DA_EN_BEANS_KURIBO_C_STATE_ID_AROUND: u32 = 0x80B3_5170;
+const STR_DA_EN_BEANS_KURIBO_C_STATE_ID_DIE_FALL: u32 = 0x80B3_5194;
+const STATE_AROUND_2: usize = EN112_DAT_80B6EE98;
+const F_NEG_3: u32 = EN112_DAT_80B2AD20;
+const F_3: u32 = EN112_DAT_80B2AD1C;
+const F_3_2: u32 = EN112_DAT_80B2AD3C;
+const F_NEG_4: u32 = EN112_DAT_80B2AD40;
+const F_NEG_0_1875: u32 = EN112_DAT_80B2AD44;
+const STR_KURIBO_MINI: usize = EN112_NAME_KURIBOMINI;
+const STR_G3D_KURIBO_MINI_BRRES: usize = EN112_PATH_KURIBOMINI;
+const STR_WALK: usize = EN112_NAME_80B34DFC;
+const F_60: usize = EN112_DAT_80B34DCC;
+const F_3_3: usize = EN112_DAT_80B34DD4;
+const F_8_2: usize = EN112_DAT_80B34DD0;
 
 
-/// Turn step: sets the side-dependent speed and rewinds the animation.
+/// Initialises the Walk state: sets the horizontal speed to plus or minus 0.4 by facing, sets the
+/// animation rate to 1.0, and clears bounce_count, side_check and the pause timer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e190` at `0x80A0E190` (116 bytes)
@@ -29,29 +92,30 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the side test, the negation and the four stores are literal.
 pub unsafe fn fn_80a0e190(actor: usize) {
-    if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
+    let kuribo = DaEnBeansKuribo::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    if act.facing() == 0 {
+        body.speed().set_x(ro_f32(F_0_4));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
+        body.speed().set_x(-ro_f32(F_0_4));
     }
     call2_f64(
-        EN112_FN_801680E0,
-        read_f32(crate::platform::rel(EN112_DAT_80B2AD58)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        kuribo.anm_addr(),
     );
-    crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_5f0(0);
-    crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_60c(0);
-    crate::game::layouts::DEn::at(actor as usize).set_timer_0(0);
+    kuribo.set_bounce_count(0 as i32);
+    kuribo.set_side_check(0);
+    en.set_timer_0(0);
 }
 
-/// Walk step: counts three ground contacts before the long pause.
-///
-/// After the two base updates the `+0x1EC` ground query decides: on contact the
-/// actor either re-arms the side query when `+0x60C` was set (and leaves when
-/// the side changed), or advances `+0x5F0`; the third contact writes
-/// `0x80B34DC8`, clears the counter and arms the `0x3C` timer at `+0x500`.
-/// A second query through `0x8006FA40` can also leave the state. The body then
-/// commits the holder and snaps the position.
+/// Runs the Walk step. On ground contact it first handles a pending side_check: if the facing has
+/// changed it switches to Turn. Otherwise it counts a bounce in bounce_count, sets the vertical
+/// speed to 1.5, or to 2.5 on the third bounce, which also resets the count, sets side_check and
+/// arms the 60-frame pause timer. A wall contact also switches to Turn. The body is then committed
+/// and the shared update runs.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e220` at `0x80A0E220` (328 bytes)
@@ -70,46 +134,51 @@ pub unsafe fn fn_80a0e190(actor: usize) {
 /// # Confidence
 /// medium - the flow is literal; the state and side roles are inferred.
 pub unsafe fn fn_80a0e220(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(EN112_FN_800955F0, actor as u32);
+    let kuribo = DaEnBeansKuribo::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B2AD18) as usize));
-        if crate::game::layouts::DaEnBeansKuribo::at(actor as usize).unk_60c() != 0 {
-            let side = call2(EN112_FN_80096240, actor as u32, (actor + 0xAC) as u32);
-            crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_60c(0);
-            if crate::game::layouts::DActor::at(actor as usize).facing() as u32 != side {
-                switch_state(actor, crate::platform::rel(EN112_STATE_80B6EE58));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(rel(F_0) as usize));
+        if kuribo.side_check() != 0 {
+            let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr);
+            kuribo.set_side_check(0);
+            if act.facing() as u32 != side {
+                switch_state(actor, rel(STATE_TURN));
                 return;
             }
         }
-        if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 && platform::read_u8(actor + 0x45D) == 0 {
-            let count = (crate::game::layouts::DaEnBeansKuribo::at(actor as usize).unk_5f0() as i32) + 1;
-            crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_5f0((count) as u32);
+        if en.timer_0() == 0 && !en.in_water() {
+            let count = ((kuribo.bounce_count() as u32) as i32) + 1;
+            kuribo.set_bounce_count((count as u32) as i32);
             if count < 3 {
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B34DC4) as usize));
+                body.speed().set_y(read_f32(rel(F_1_5) as usize));
             } else {
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B34DC8) as usize));
-                crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_5f0(0);
-                crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x3C);
-                crate::game::layouts::DaEnBeansKuribo::at(actor as usize).set_unk_60c(1);
+                body.speed().set_y(read_f32(rel(F_2_5) as usize));
+                kuribo.set_bounce_count(0 as i32);
+                en.set_timer_0(0x3C);
+                kuribo.set_side_check(1);
             }
         }
     }
 
-    if call2(EN112_FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EE58));
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        switch_state(actor, rel(STATE_TURN));
     }
     fn_80a0def0(actor);
     call3_f64(
-        EN112_FN_80097170,
-        read_f32(crate::platform::rel(EN112_DAT_80B2AD5C)) as f64,
+        DO_STUFF_AND_MARK_DEAD,
+        ro_f32(F_0_4_2) as f64,
         actor as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
 }
 
-/// Idle/slide step built from the same pieces as the walk step.
+/// Runs the Turn step: runs both base updates and the ground query, switches to Walk when the band
+/// test passes, then commits the body and runs the shared update.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e3b0` at `0x80A0E3B0` (148 bytes)
@@ -131,9 +200,10 @@ pub unsafe fn fn_80a0e220(actor: usize) {
 /// medium - the calls are literal; the band test's two data words are not
 /// identified by the export.
 pub unsafe fn fn_80a0e3b0(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(EN112_FN_800955F0, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80A0_E0F0u32), || fn_80a0e0f0(actor));
+    let body = DBaseActor::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    platform::in_frame(rel(0x80A0_E0F0u32), || fn_80a0e0f0(actor));
     if call3(
         FN_80097B30,
         actor as u32,
@@ -141,19 +211,22 @@ pub unsafe fn fn_80a0e3b0(actor: usize) {
         EN112_DAT_8042C1A8 as u32,
     ) != 0
     {
-        switch_state(actor, crate::platform::rel(EN112_STATE_80B6EE18));
+        switch_state(actor, rel(STATE_WALK));
     }
     fn_80a0def0(actor);
     call3_f64(
-        EN112_FN_80097170,
-        read_f32(crate::platform::rel(EN112_DAT_80B2AD5C)) as f64,
+        DO_STUFF_AND_MARK_DEAD,
+        ro_f32(F_0_4_2) as f64,
         actor as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
 }
 
-/// Re-arms the pad block after comparing the owning player's height with a
-/// probe position.
+/// Initialises the Around state: releases the collision area, and stores the smaller of two
+/// absolute height gaps in hop_height, one between the actor and the player, the other between the
+/// actor and a probe point above the player. It claims the stage pad for the player slot, sets
+/// hop_velocity to 0.15, zeroes the orbit angle, the hop direction and the counters, then starts
+/// the screen shock for the player slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e450` at `0x80A0E450` (276 bytes)
@@ -179,24 +252,26 @@ pub unsafe fn fn_80a0e3b0(actor: usize) {
 /// query and the eight unconditional stores are literal; the dead stack copies
 /// of the position are not reproduced.
 pub unsafe fn fn_80a0e450(this: usize) {
-    call1(W132_FN_8008C380, (this + 0x148) as u32);
+    let kuribo = DaEnBeansKuribo::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    call1(D_CC_RELEASE, act.cc().addr);
 
     // observed: `lbz` + `extsb` of `+0x614`, then `0x8005F900(index)`.
-    let index = (crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8) as i32 as u32;
-    let player = call1(W132_FN_8005F900, index) as usize;
+    let index = (kuribo.player_slot() as i8) as i32 as u32;
+    let player = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
 
     let player_y = read_f32(player + 0xB0);
-    let mut best = (player_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y()).abs();
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(best);
+    let mut best = (player_y - body.pos().y()).abs();
+    kuribo.set_hop_height(best);
 
     // observed: the `+0x3C0` slot of the player's class vtable (`+0x60`) is
     // called with `r3 = player`.
-    let vtable = platform::read_u32(player + 0x60) as usize;
-    let probe = call1(platform::read_u32(vtable + 0x3C0) as usize, player as u32) as usize;
-    let near = ((read_f32(probe + 4) - read_f32(crate::platform::rel(W133_DAT_80B2AD10))) - player_y).abs();
+    let probe = call1(vmethod(player, 0x60, 0x3C0), player as u32) as usize;
+    let near = ((read_f32(probe + 4) - ro_f32(F_4)) - player_y).abs();
     if best >= near {
         best = near;
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(best);
+        kuribo.set_hop_height(best);
     }
 
     let pad = call3(
@@ -205,32 +280,29 @@ pub unsafe fn fn_80a0e450(this: usize) {
         platform::read_u32(this),
         index,
     );
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_610(pad as u16);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_615(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5ec(read_f32(crate::platform::rel(W133_DAT_80B2AD60)));
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_612(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f4(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f8(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5fc(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_600(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_604(0);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_608(0);
+    kuribo.set_pad_id(pad as u16);
+    kuribo.set_hop_dir(0);
+    kuribo.set_hop_velocity(ro_f32(F_0_15));
+    kuribo.set_orbit_angle(0);
+    kuribo.set_claim_count(0 as i32);
+    kuribo.set_button_bits(0);
+    kuribo.set_press_count(0 as i32);
+    kuribo.set_last_button_bits(0);
+    kuribo.set_change_count(0 as i32);
+    kuribo.set_stomp_timer(0 as i32);
 
-    call1(crate::platform::rel(W133_FN_80A0E160), this as u32);
+    call1(rel(W133_FN_80A0E160), this as u32);
 }
 
 // --- 124a. `daEnBeansKuribo_c` orbit/hop step -------------------------------
 
-/// Runs the `daEnBeansKuribo_c` hop integrator and orbit placement.
-///
-/// The hop height `+0x5E8` is integrated by `+0x5EC` and ping-pongs between the
-/// player-relative ceiling `|probe.y - 4.0 - player.y|` and the `0.0` floor; a
-/// bounce flips `+0x615` and negates the velocity. The actor is then placed on
-/// an eight-unit circle around the player using the `+0x612` orbit angle, both
-/// `+0x102` and `+0x612` advancing by `0x400` per frame. A contact-mode word
-/// derived from the player scratch word (`< 4` -> 1, `4..=8` -> 2, `> 8` -> 3)
-/// feeds the pad claim, and a non-zero flag word drives the side byte, the
-/// animation pose push and the release path.
+/// Runs the Around step. It advances hop_height by hop_velocity and bounces it between the
+/// player-relative gap and 0.0, flipping hop_dir and negating hop_velocity at each bounce. It then
+/// places the actor on an eight-unit circle around the player, advancing orbit_angle by 0x400 per
+/// frame. A mode taken from the player's scratch word, together with player status flags, decides
+/// whether the pad is claimed through claim_count, and a flag leads to facing the actor toward the
+/// player, copying the attack record, and on flag 2 giving the score. The claimed pad is then
+/// released, and the body is committed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e580` at `0x80A0E580` (968 bytes)
@@ -260,41 +332,44 @@ pub unsafe fn fn_80a0e450(this: usize) {
 /// three-band contact word and every call argument are literal in the export;
 /// the two `qr3` loads are the pinned u16 widening.
 pub unsafe fn fn_80a0e580(this: usize) {
+    let kuribo = DaEnBeansKuribo::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     let owner = platform::read_u32(this);
-    let slot = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8;
-    let player = call1(FN_8005F900, slot as i32 as u32) as usize;
+    let slot = kuribo.player_slot() as i8;
+    let player = call1(DA_PY_MNG_GET_PLAYER, slot as i32 as u32) as usize;
     let px = read_f32(player + 0xAC);
     let py = read_f32(player + 0xB0);
     let pz = read_f32(player + 0xB4);
 
     // 1. hop integrator + target height.
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8() + crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
+    kuribo.set_hop_height(kuribo.hop_height() + kuribo.hop_velocity());
     // observed: `lwz r12,0x60(r3)`: the actor's vtable at `+0x60`.
     let probe = w144_actor_vcall(player as u32, 0x3C0) as usize;
-    let qy = read_f32(probe + 4) - read_f32(crate::platform::rel(W142_F32_80B2AD10));
+    let qy = read_f32(probe + 4) - ro_f32(F_4);
     let dy = (qy - py).abs();
-    let hop = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8();
+    let hop = kuribo.hop_height();
     if hop >= dy {
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(dy);
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_615(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_615() ^ 1);
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5ec(-crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
-    } else if hop < read_f32(crate::platform::rel(W142_F32_80B2AD18)) {
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(read_f32(crate::platform::rel(W142_F32_80B2AD18)));
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_615(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_615() ^ 1);
-        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5ec(-crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
+        kuribo.set_hop_height(dy);
+        kuribo.set_hop_dir(kuribo.hop_dir() ^ 1);
+        kuribo.set_hop_velocity(-kuribo.hop_velocity());
+    } else if hop < ro_f32(F_0_2) {
+        kuribo.set_hop_height(ro_f32(F_0_2));
+        kuribo.set_hop_dir(kuribo.hop_dir() ^ 1);
+        kuribo.set_hop_velocity(-kuribo.hop_velocity());
     }
 
     // 2. orbit around the player.
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(0x400) as u16) as i16);
-    let orbit = (crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_612() as i16).wrapping_add(0x400);
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_612(orbit as u16);
-    let a = w142_qr3_u16(this + 0x612) * read_f32(crate::platform::rel(W142_F32_80B2AD64));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(px + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_cos16(a));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py + crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8());
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(pz + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_sin16(a));
+    body.angle().set_y((body.angle().y().wrapping_add(0x400) as u16) as i16);
+    let orbit = ((kuribo.orbit_angle() as u16) as i16).wrapping_add(0x400);
+    kuribo.set_orbit_angle((orbit as u16) as i16);
+    let a = w142_qr3_u16(this + 0x612) * ro_f32(F_0_003906);
+    body.pos().set_x(px + ro_f32(F_8) * w141_cos16(a));
+    body.pos().set_y(py + kuribo.hop_height());
+    body.pos().set_z(pz + ro_f32(F_8) * w141_sin16(a));
 
     // 3. contact mode, pad bookkeeping and the touch cue.
-    let scratch = call1(W142_FN_80057CC0, player as u32);
+    let scratch = call1(DA_PL_BASE_GET_FOLLOW_MAME_KURIBO, player as u32);
     let mode = if scratch.wrapping_sub(4) < 5 {
         2
     } else if (scratch as i32) > 8 {
@@ -302,14 +377,14 @@ pub unsafe fn fn_80a0e580(this: usize) {
     } else {
         1
     };
-    let _ = call1(W142_FN_80057C40, player as u32);
+    let _ = call1(DA_PL_BASE_ON_FOLLOW_MAME_KURIBO, player as u32);
     // observed: `0x8006A4B0` fills two floats at `r1+0x18` (and later at
     // `r1+0x10`), the original's own slots.
     let pos = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 2]);
-    call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, pos.as_mut_ptr() as u32, body.pos().addr);
     let _ = call5(
-        FN_80198660,
-        platform::read_u32(DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1FC,
         owner,
         pos.as_mut_ptr() as u32,
@@ -318,22 +393,22 @@ pub unsafe fn fn_80a0e580(this: usize) {
 
     // 4. flag word.
     let mut flags = 0u32;
-    if call2(FN_80056CF0, player as u32, 4) != 0 {
+    if call2(DA_PL_BASE_IS_STATUS, player as u32, 4) != 0 {
         flags = 3;
     }
-    let world = call1(FN_8013AAA0, player as u32);
-    if world != 0 && call2(FN_80056CF0, world, 0x2B) != 0 {
+    let world = call1(D_AC_PY_GET_RIDE_PLAYER, player as u32);
+    if world != 0 && call2(DA_PL_BASE_IS_STATUS, world, 0x2B) != 0 {
         flags = 1;
     }
-    if call2(FN_80056CF0, player as u32, 0x1D) != 0 {
+    if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x1D) != 0 {
         flags = 1;
     }
-    if call1(W110_FN_8005E780, (player + 0xEA4) as u32) != 0
-        || platform::in_frame(crate::platform::rel(0x80A0_DF00u32), || fn_80a0df00(this, player)) != 0
+    if call1(D_AC_PY_KEY_TRIGGER_SHAKE_JUMP, (player + 0xEA4) as u32) != 0
+        || platform::in_frame(rel(0x80A0_DF00u32), || fn_80a0df00(this, player)) != 0
     {
-        let pad = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_610() as u32;
+        let pad = kuribo.pad_id() as u32;
         if call5(
-            W142_FN_80076DC0,
+            D_BEANS_KURIBO_MNG_GET_BEANS_KURIBO_RANDAM_INFO,
             platform::read_u32(W142_PTR_80429DC0),
             owner,
             scratch,
@@ -343,8 +418,8 @@ pub unsafe fn fn_80a0e580(this: usize) {
         {
             flags = 1;
         } else {
-            let count = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5f4();
-            crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f4(count.wrapping_add(1));
+            let count = (kuribo.claim_count() as u32);
+            kuribo.set_claim_count((count.wrapping_add(1)) as i32);
             if (count.wrapping_add(1) as i32) >= mode {
                 flags = 1;
             }
@@ -360,16 +435,16 @@ pub unsafe fn fn_80a0e580(this: usize) {
     }
 
     // 5. side byte, pose push and release.
-    crate::game::layouts::DActor::at(this as usize).set_facing(if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= px { 0 } else { 1 });
-    platform::in_frame(crate::platform::rel(0x80A0_DCC0u32), || fn_80a0dcc0(this, player));
+    act.set_facing(if body.pos().x() >= px { 0 } else { 1 });
+    platform::in_frame(rel(0x80A0_DCC0u32), || fn_80a0dcc0(this, player));
     if flags == 2 {
         let anim = call2(
-            EN84_FN_8009F710,
+            D_EN_COMBO_GET_COMBO_SCORE,
             (this + 0x510) as u32,
-            call1(W103_FN_8009F630, player as u32),
+            call1(D_EN_COMBO_CALC_PL_STAR_CNT, player as u32),
         );
         let _ = call6_f64x2(
-            FN_800E20A0,
+            D_SCORE_MNG_SCORE_SET,
             read_f32(DAT_8042CC88) as f64,
             read_f32(DAT_8042CC8C) as f64,
             platform::read_u32(DAT_8042A050),
@@ -379,13 +454,13 @@ pub unsafe fn fn_80a0e580(this: usize) {
         );
     }
     let pos = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 2]);
-    call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
-    let _ = call4(FN_80197F00, platform::read_u32(DAT_80429D5C), 0x1FA, pos.as_mut_ptr() as u32, 0);
-    let pad = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_610();
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, pos.as_mut_ptr() as u32, body.pos().addr);
+    let _ = call4(SND_OBJCT_CMN_EMY_START_SOUND, platform::read_u32(ENEMY_SOUND), 0x1FA, pos.as_mut_ptr() as u32, 0);
+    let pad = kuribo.pad_id();
     if pad != 0xFFFF {
         let _ = call2(W142_FN_80076FB0, platform::read_u32(W142_PTR_80429DC0), pad as u32);
     }
-    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_610(0xFFFF);
+    kuribo.set_pad_id(0xFFFF);
     fn_80a0def0(this);
 }
 
@@ -400,11 +475,8 @@ pub unsafe fn fn_80a0e580(this: usize) {
 // r22..r31), not real calls, so they are omitted here.
 // ===========================================================================
 
-/// Registers the four `daEnBeansKuribo_c` (bean Goomba) states.
-///
-/// States, in link order: `Walk`, `Turn`, `Aroun` (turn-around/around),
-/// `DieFa` (death/fall). The last state is the only one with an extra
-/// callback, produced by `0x80A0EF30`.
+/// Registers the four kuriboMini states, Walk, Turn, Around and DieFall, each with its state
+/// record, name, parameter block and free callback. DieFall also takes an extra value.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0eb10` at `0x80A0EB10` (852 bytes)
@@ -422,51 +494,46 @@ pub unsafe fn fn_80a0e580(this: usize) {
 /// high - all four names appear verbatim in the state strings.
 pub unsafe fn register_beans_kuribo_states() {
     register_state(
-        crate::platform::rel(0x80B6_EE08),
-        crate::platform::rel(0x80B6_EE18),
-        crate::platform::rel(0x80B3_5130),
-        crate::platform::rel(0x80B3_51EC),
-        crate::platform::rel(0x80B3_50A0),
-        crate::platform::rel(0x80A0_EE70),
+        rel(0x80B6_EE08),
+        rel(STATE_WALK_2 as usize),
+        rel(STR_DA_EN_BEANS_KURIBO_C_STATE_ID_WALK as usize),
+        rel(0x80B3_51EC),
+        rel(0x80B3_50A0),
+        rel(0x80A0_EE70),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B6_EE48),
-        crate::platform::rel(0x80B6_EE58),
-        crate::platform::rel(0x80B3_5150),
-        crate::platform::rel(0x80B3_51EC),
-        crate::platform::rel(0x80B3_50C4),
-        crate::platform::rel(0x80A0_EE70),
+        rel(0x80B6_EE48),
+        rel(STATE_TURN_2 as usize),
+        rel(STR_DA_EN_BEANS_KURIBO_C_STATE_ID_TURN as usize),
+        rel(0x80B3_51EC),
+        rel(0x80B3_50C4),
+        rel(0x80A0_EE70),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B6_EE88),
-        crate::platform::rel(0x80B6_EE98),
-        crate::platform::rel(0x80B3_5170),
-        crate::platform::rel(0x80B3_51EC),
-        crate::platform::rel(0x80B3_50E8),
-        crate::platform::rel(0x80A0_EE70),
+        rel(0x80B6_EE88),
+        rel(STATE_AROUND as usize),
+        rel(STR_DA_EN_BEANS_KURIBO_C_STATE_ID_AROUND as usize),
+        rel(0x80B3_51EC),
+        rel(0x80B3_50E8),
+        rel(0x80A0_EE70),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B6_EEC8),
-        crate::platform::rel(0x80B6_EED4),
-        crate::platform::rel(0x80B3_5194),
-        crate::platform::rel(0x80B3_51B8),
-        crate::platform::rel(0x80B3_510C),
-        crate::platform::rel(0x80A0_EED0),
-        Some(call0_ret_u32(crate::platform::rel(0x80A0_EF30))),
+        rel(0x80B6_EEC8),
+        rel(0x80B6_EED4),
+        rel(STR_DA_EN_BEANS_KURIBO_C_STATE_ID_DIE_FALL as usize),
+        rel(0x80B3_51B8),
+        rel(0x80B3_510C),
+        rel(0x80A0_EED0),
+        Some(call0_ret_u32(rel(0x80A0_EF30))),
     );
 }
 
-/// Allocates and initialises the `0x618`-byte actor whose class vtable is
-/// `0x80B34E08`.
-///
-/// The shell is the usual one for this REL: `+0x524` transform object,
-/// `+0x540` model handle left null, `+0x544` matrix holder and `+0x584`
-/// animation holder. Two owner-interface words are then written at `+0x5BC`
-/// (`0x803295D8`, later replaced by `0x80329548`), and a `+0x5C8` sub-object is
-/// initialised before the trailing `+0x5E4` word is cleared.
+/// Constructs one kuriboMini actor: allocates it, runs the base constructor, sets its class vtable,
+/// creates the heap allocator, the body model, the animation holder and the allocator, and clears
+/// the owner words. Returns the actor, or 0 when allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d350` at `0x80A0D350` (184 bytes)
@@ -486,19 +553,19 @@ pub unsafe fn register_beans_kuribo_states() {
 /// # Confidence
 /// high - the allocation size, the class vtable and every store are literal.
 pub unsafe fn fn_80a0d350() -> usize {
-    let object = call1(EN83_FN_801628C0, 0x618) as usize;
+    let object = call1(F_BASE_NW, 0x618) as usize;
     if object != 0 {
-        call1(EN83_FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B34E08));
-        call1(EN83_FN_80069020, (object + 0x524) as u32);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + 0x60, rel(EN83_VT_80B34E08));
+        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
-        call1(EN83_FN_80169CD0, (object + 0x544) as u32);
-        call1(EN83_FN_80168D10, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(EN83_VT_80B330E0));
-        platform::write_u32(object + 0x5BC, EN83_WORD_803295D8);
+        call1(MDL_CT, (object + 0x544) as u32);
+        call1(FANM_CT, (object + 0x584) as u32);
+        platform::write_u32(object + 0x584, rel(EN83_VT_80B330E0));
+        platform::write_u32(object + 0x5BC, ANM_BASE_VTABLE as u32);
         platform::write_u32(object + 0x5C0, 0);
         platform::write_u32(object + 0x5C4, 0);
-        call1(EN83_FN_8016A5E0, (object + 0x5C8) as u32);
+        call1(M_ALLOCATOR_CT, (object + 0x5C8) as u32);
         platform::write_u32(object + 0x5BC, EN83_WORD_80329548);
         platform::write_u32(object + 0x5E4, 0);
     }
@@ -507,7 +574,8 @@ pub unsafe fn fn_80a0d350() -> usize {
 
 // --- `0x80A0EE70..0x80A0F220`: a single-producer copy of the shell. ---
 
-/// Frees one object of the `0x938`-byte family and returns it.
+/// Destroys one object of this family if it is not null and returns it. When the mode is positive
+/// it also frees the memory.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0ee70` at `0x80A0EE70` (88 bytes)
@@ -532,15 +600,15 @@ pub unsafe fn fn_80a0d350() -> usize {
 /// high - guard, both calls and the returned pointer are literal.
 pub unsafe fn fn_80a0ee70(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(EN83_FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(EN83_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
 }
 
-/// Second copy of the freeing helper; only the address differs.
+/// Second copy of the destructor fn_80a0ee70, with the same behaviour.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0eed0` at `0x80A0EED0` (92 bytes)
@@ -564,19 +632,15 @@ pub unsafe fn fn_80a0ee70(this: usize, mode: i32) -> usize {
 /// high - byte-identical body to [`fn_80a0ee70`].
 pub unsafe fn fn_80a0eed0(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(EN83_FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(EN83_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
 }
 
-/// Returns the shared state-record word `0x80357BF4` for the third shell.
-///
-/// This shell has only one producer, unlike the `0x80A0CF90` pair. The record
-/// is the same main.dol word returned by [`fn_80a0d050`] and
-/// [`fn_80a059d0`]; its fields are `// unknown:`.
+/// Returns the fixed shared record that is passed as DieFall's extra value.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0ef30` at `0x80A0EF30` (12 bytes)
@@ -598,11 +662,9 @@ pub unsafe fn fn_80a0ef30() -> u32 {
     EN83_WORD_80357BF4
 }
 
-/// Five-link `+0x30` chain walker of the third shell.
-///
-/// Identical to [`fn_80a0d150`]: each link's vtable slot `+0x0C` is called with
-/// the link as receiver, a non-zero answer returns the *current* object, and a
-/// five-link miss recurses on the last link's `+0x30`.
+/// Walks a chain of linked objects through their first links. It returns the object before the
+/// first link whose predicate matches, checking five links at a time and continuing the walk past
+/// them.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f020` at `0x80A0F020` (224 bytes)
@@ -635,12 +697,11 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80A0_F020u32), || fn_80a0f020(object))
+    platform::in_frame(rel(0x80A0_F020u32), || fn_80a0f020(object))
 }
 
-/// `:`-suffix name predicate of the third shell.
-///
-/// Identical to [`da_en_buku_post_delete`], [`fn_80a0d230`] and [`fn_80a08340`].
+/// Name predicate: returns true when the part of the given name after its colon equals the part of
+/// the object's own name after its colon.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f100` at `0x80A0F100` (136 bytes)
@@ -665,7 +726,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
 /// their call shape rather than by name.
 pub unsafe fn fn_80a0f100(object: usize, name: usize) -> bool {
     let mut rhs = name;
-    let first = call2(EN83_FN_802E1C40, name as u32, 0x3A) as usize;
+    let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
         rhs = first + 1;
     }
@@ -674,12 +735,13 @@ pub unsafe fn fn_80a0f100(object: usize, name: usize) -> bool {
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let lhs = call1(get_name, object as u32) as usize;
 
-    let second = call2(EN83_FN_802E1C40, lhs as u32, 0x3A) as usize;
+    let second = call2(STRRCHR, lhs as u32, 0x3A) as usize;
     // observed: the original adds one even when the search returned null.
-    call2(EN83_FN_802E1AB4, (second + 1) as u32, rhs as u32) == 0
+    call2(STRCMP, (second + 1) as u32, rhs as u32) == 0
 }
 
-/// 48-byte argument-swapping forwarder to `0x802DCBFC`.
+/// Forwards to a shared interface call on the second object, passing the second object twice and
+/// the first object as the interface holder.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f1c0` at `0x80A0F1C0` (48 bytes)
@@ -704,7 +766,7 @@ pub unsafe fn fn_80a0f1c0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second copy of the 48-byte argument-swapping forwarder.
+/// Second forwarder of fn_80a0f1c0, using a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f1f0` at `0x80A0F1F0` (48 bytes)
@@ -728,13 +790,8 @@ pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
-/// Rebuilds the actor matrix at `+0x7C` from its position and angle triple.
-///
-/// The position at `+0xAC` is first transformed by the three `+0x100`/`+0x102`/
-/// `+0x104` angles (`0x80064AF0`), then handed to `0x801C0BD0` together with the
-/// matrix. The same three angles are written back into the matrix through
-/// `0x8016EDD0`/`0x8016ECB0`/`0x8016EEF0`, the matrix is copied into the
-/// `+0x544` holder with the `+0x464` scale triple, and the holder is committed.
+/// Rebuilds the actor's model matrix from its position and its three angles, sets the body model's
+/// local matrix, scale and calc, and commits the body holder. Returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d5b0` at `0x80A0D5B0` (268 bytes)
@@ -757,69 +814,72 @@ pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
 /// # Confidence
 /// high - every call, argument and store is literal.
 pub unsafe fn fn_80a0d5b0(actor: usize) -> u32 {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
-    position[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits();
-    position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
+    let kuribo = DaEnBeansKuribo::at(actor);
+    let en = DEn::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([0u32; 3]);
+    position[0] = body.pos().x().to_bits();
+    position[1] = body.pos().y().to_bits();
+    position[2] = body.pos().z().to_bits();
 
-    let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16;
-    angles[1] = crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16;
-    angles[2] = crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16;
+    let mut angles = GuestLocal::new([0u16; 3]);
+    angles[0] = body.angle().x() as u16;
+    angles[1] = body.angle().y() as u16;
+    angles[2] = body.angle().z() as u16;
     call3(
-        EN112_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
 
     call4_f64x3(
-        EN112_FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut single = crate::platform::GuestLocal::new( [0u16; 1]);
+    let mut single = GuestLocal::new([0u16; 1]);
     single[0] = angles[1];
     call2(
-        EN112_FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         single.as_mut_ptr() as u32,
     );
     single[0] = angles[0];
     call2(
-        EN112_FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         single.as_mut_ptr() as u32,
     );
     single[0] = angles[2];
     call2(
-        EN112_FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         single.as_mut_ptr() as u32,
     );
 
-    call2(EN112_FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, (actor + 0x544) as u32, body.matrix_addr());
 
-    let mut scale = crate::platform::GuestLocal::new( [0u32; 3]);
-    scale[0] = crate::game::layouts::DEn::at(actor as usize).boyo_scale().x().to_bits();
-    scale[1] = crate::game::layouts::DEn::at(actor as usize).boyo_scale().y().to_bits();
-    scale[2] = crate::game::layouts::DEn::at(actor as usize).boyo_scale().z().to_bits();
+    let mut scale = GuestLocal::new([0u32; 3]);
+    scale[0] = en.boyo_scale().x().to_bits();
+    scale[1] = en.boyo_scale().y().to_bits();
+    scale[2] = en.boyo_scale().z().to_bits();
     call2(
-        EN112_FN_8016A150,
+        SCN_LEAF_SET_SCALE,
         (actor + 0x544) as u32,
         scale.as_mut_ptr() as u32,
     );
-    call2(EN112_FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, (actor + 0x544) as u32, 0);
 
-    let holder = crate::game::layouts::DaEnBeansKuribo::at(actor as usize).unk_544() as usize;
+    let holder = kuribo.body_mdl() as usize;
     call1(platform::read_u32(holder + 0x14) as usize, (actor + 0x544) as u32);
     1
 }
 
-/// Emits sound event `0x1F9` at the actor position.
+/// Plays sound effect 0x1F9 at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d8a0` at `0x80A0D8A0` (80 bytes)
@@ -838,18 +898,19 @@ pub unsafe fn fn_80a0d5b0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the event id and the argument order are literal.
 pub unsafe fn fn_80a0d8a0(actor: usize) {
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-    call2(EN112_FN_8006A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let body = DBaseActor::at(actor);
+    let mut vector = GuestLocal::new([0u8; 16]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        EN112_FN_80197F00,
-        platform::read_u32(EN112_SOUND_MANAGER),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1F9,
         vector.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Emits sound event `0x1FA` at the actor position.
+/// Plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d8f0` at `0x80A0D8F0` (80 bytes)
@@ -868,18 +929,19 @@ pub unsafe fn fn_80a0d8a0(actor: usize) {
 /// # Confidence
 /// high - one event id, three literal arguments.
 pub unsafe fn fn_80a0d8f0(actor: usize) {
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-    call2(EN112_FN_8006A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let body = DBaseActor::at(actor);
+    let mut vector = GuestLocal::new([0u8; 16]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        EN112_FN_80197F00,
-        platform::read_u32(EN112_SOUND_MANAGER),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1FA,
         vector.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Second copy of the `0x1FA` sound wrapper.
+/// Second copy of fn_80a0d8f0: plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d940` at `0x80A0D940` (80 bytes)
@@ -898,18 +960,19 @@ pub unsafe fn fn_80a0d8f0(actor: usize) {
 /// # Confidence
 /// high - byte-identical to [`fn_80a0d8f0`].
 pub unsafe fn fn_80a0d940(actor: usize) {
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-    call2(EN112_FN_8006A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let body = DBaseActor::at(actor);
+    let mut vector = GuestLocal::new([0u8; 16]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        EN112_FN_80197F00,
-        platform::read_u32(EN112_SOUND_MANAGER),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1FA,
         vector.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Third copy of the `0x1FA` sound wrapper.
+/// Third copy of fn_80a0d8f0: plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d990` at `0x80A0D990` (80 bytes)
@@ -928,18 +991,19 @@ pub unsafe fn fn_80a0d940(actor: usize) {
 /// # Confidence
 /// high - byte-identical to [`fn_80a0d8f0`].
 pub unsafe fn fn_80a0d990(actor: usize) {
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-    call2(EN112_FN_8006A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let body = DBaseActor::at(actor);
+    let mut vector = GuestLocal::new([0u8; 16]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        EN112_FN_80197F00,
-        platform::read_u32(EN112_SOUND_MANAGER),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1FA,
         vector.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Fourth copy of the `0x1FA` sound wrapper.
+/// Fourth copy of fn_80a0d8f0: plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d9e0` at `0x80A0D9E0` (80 bytes)
@@ -958,23 +1022,21 @@ pub unsafe fn fn_80a0d990(actor: usize) {
 /// # Confidence
 /// high - byte-identical to [`fn_80a0d8f0`].
 pub unsafe fn fn_80a0d9e0(actor: usize) {
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-    call2(EN112_FN_8006A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let body = DBaseActor::at(actor);
+    let mut vector = GuestLocal::new([0u8; 16]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        EN112_FN_80197F00,
-        platform::read_u32(EN112_SOUND_MANAGER),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1FA,
         vector.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Contact handler: forwards the hit record unless the owner reports a state.
-///
-/// The `+0x394` holder is asked for its record through `vtable +0x28`, and that
-/// record is queried with `vtable +0x14` against `0x80B6EE98`. Only when the
-/// query returns `0` (the export tests `-result | result >= 0`) does the body
-/// forward `(actor, first, second)` to `0x800A0150`.
+/// Contact handler: asks the body holder for its hit record and queries that record against a fixed
+/// state value. When the query reports no match it forwards the contact to the hit callback.
+/// Returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0da30` at `0x80A0DA30` (144 bytes)
@@ -998,20 +1060,22 @@ pub unsafe fn fn_80a0d9e0(actor: usize) {
 /// medium - the double dispatch is literal; the meaning of `0x80B6EE98` is not
 /// established by the export.
 pub unsafe fn fn_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
-    let holder = actor + 0x394;
+    let multi = DActorMultiState::at(actor);
+    let holder = multi.state_mgr_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     let get_record = platform::read_u32(vtable + 0x28) as usize;
-    let record = call1(get_record, (actor + 0x394) as u32) as usize;
+    let record = call1(get_record, multi.state_mgr_addr()) as usize;
 
     let record_vtable = platform::read_u32(record) as usize;
     let query = platform::read_u32(record_vtable + 0x14) as usize;
-    if call2(query, record as u32, crate::platform::rel(EN112_DAT_80B6EE98) as u32) == 0 {
+    if call2(query, record as u32, rel(STATE_AROUND_2) as u32) == 0 {
         call3(EN112_FN_800A0150, actor as u32, first, second);
     }
     1
 }
 
-/// Contact callback: plays the hit sound and transfers the attacker height.
+/// Contact callback: plays sound effect 0x1FB at the actor position, passes the attacker from the
+/// contact record to fn_80a0db40, and returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0dac0` at `0x80A0DAC0` (116 bytes)
@@ -1035,21 +1099,22 @@ pub unsafe fn fn_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - the sound call and the record dereference are literal.
 pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-    call2(EN112_FN_8006A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let body = DBaseActor::at(actor);
+    let mut vector = GuestLocal::new([0u8; 16]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        EN112_FN_80197F00,
-        platform::read_u32(EN112_SOUND_MANAGER),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1FB,
         vector.as_mut_ptr() as u32,
         0,
     );
-    fn_80a0db40(actor, platform::read_u32(record + 0x04) as usize);
+    fn_80a0db40(actor, BeansKuriboHit::at(record).attacker() as usize);
     1
 }
 
-/// Picks the upward or downward speed against the attacker's height, then
-/// switches state.
+/// Sets the horizontal speed to plus 3.0 when the attacker is left of the actor and to minus 3.0
+/// otherwise, then switches the actor to a shared state outside this file.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0db40` at `0x80A0DB40` (68 bytes)
@@ -1071,24 +1136,21 @@ pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
 /// cannot recover the jump table at `0x80A0DB80`; the tail below is its
 /// best-effort reading (a state switch with record `0x80358044`).
 pub unsafe fn fn_80a0db40(actor: usize, other: usize) {
+    let body = DBaseActor::at(actor);
     // observed: `fcmpo other.x, actor.x` / `bge`: a NaN takes the `0x80B2AD20` arm.
-    if !(read_f32(other + 0xAC) < read_f32(actor + 0xAC)) {
+    if !(DBaseActor::at(other).pos().x() < body.pos().x()) {
         // observed: `lfs`/`stfs`: the float at the address, not the address.
-        platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD20) as usize));
+        body.speed().set_x(f32::from_bits(platform::read_u32(rel(F_NEG_3) as usize)));
     } else {
-        platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD1C) as usize));
+        body.speed().set_x(f32::from_bits(platform::read_u32(rel(F_3) as usize)));
     }
     // observed: the `bctr` at `0x80A0DB80` is the `+0x60` vtable's `+0xD4` tail call.
     switch_state(actor, EN112_DAT_80358044);
 }
 
-/// Copies the attacker's record and the spawn-word side into `+0x414`.
-///
-/// The `+0x348` side byte indexes a four-byte table at `0x8042C1B0`; the result
-/// becomes the first word of the attack record at `+0x414`, followed by the six
-/// words at `0x80B2AD3C`, the side byte itself at `+0x430` and the attacker's
-/// player byte at `+0x431`. The `+0x432` flag is set and the collision block at
-/// `+0x148` is reset.
+/// Copies the attack record for the current side into the actor's hit record: a table entry for the
+/// side, fixed attack values, the side byte and the attacker's player byte. It then releases the
+/// collision area.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0dcc0` at `0x80A0DCC0` (264 bytes)
@@ -1109,34 +1171,32 @@ pub unsafe fn fn_80a0db40(actor: usize, other: usize) {
 /// medium - every store is literal; the table and record roles are inferred
 /// from the attack-record shape shared with the surrounding classes.
 pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
-    let side = platform::read_u8(actor + 0x348) as usize;
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let side = act.facing() as usize;
     let first = platform::read_u32(EN112_DAT_8042C1B0 + side * 4);
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
+    let vtable = DBase::at(other).unk_60() as usize;
     let get_player = platform::read_u32(vtable + 0x6C) as usize;
     let player = platform::read_u8(call1(get_player, other as u32) as usize);
 
-    platform::write_u8(actor + 0x432, 1);
-    platform::write_u32(actor + 0x414, first);
+    en.set_death_pending(1);
+    en.set_death_speed_x(f32::from_bits(first));
     // observed: the words are copied from the 0x80B2AD38 record (`lwzu`/`lwz`
     // into a stack copy, then `stfs`/`stw`), not the record's addresses.
-    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD3C) as usize));
-    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD40) as usize));
-    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD44) as usize));
-    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD48) as usize));
-    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD4C) as usize));
-    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD50) as usize));
-    platform::write_u8(actor + 0x430, side as u8);
-    platform::write_u8(actor + 0x431, player);
-    call1(EN112_FN_8008C380, (actor + 0x148) as u32);
+    en.set_death_speed_y(f32::from_bits(platform::read_u32(rel(F_3_2) as usize)));
+    en.set_death_fall_limit(f32::from_bits(platform::read_u32(rel(F_NEG_4) as usize)));
+    en.set_death_accel(f32::from_bits(platform::read_u32(rel(F_NEG_0_1875) as usize)));
+    en.set_death_state(platform::read_u32(rel(EN112_DAT_80B2AD48) as usize));
+    en.set_death_unk_428(platform::read_u32(rel(EN112_DAT_80B2AD4C) as usize));
+    en.set_death_unk_42c(platform::read_u32(rel(EN112_DAT_80B2AD50) as usize));
+    en.set_death_variant(side as u8);
+    en.set_death_killer_slot(player);
+    call1(D_CC_RELEASE, act.cc().addr);
 }
 
-/// Binds `g3d/kuriboMini.brres` and the `kuriboMini` node to the actor.
-///
-/// The binder initialises the `+0x524` model holder, loads the resource,
-/// resolves the `kuriboMini` node into `+0x540`, builds the `+0x544` body
-/// holder around that node, looks up the clip named at `0x80B34DFC` and binds it
-/// to the `+0x584` animation holder, then applies the `0x80B2AD58` blend.
+/// Loads the kuriboMini model resource, creates the body model and its walk animation on the heap,
+/// applies the animation blend, and finishes the heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0ddd0` at `0x80A0DDD0` (276 bytes)
@@ -1155,69 +1215,70 @@ pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
 /// # Confidence
 /// high - the resource path, the node name and every holder offset are literal.
 pub unsafe fn fn_80a0ddd0(actor: usize) {
+    let kuribo = DaEnBeansKuribo::at(actor);
     call5(
-        EN83_FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        kuribo.heap_alloc_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(EN83_DAT_80377C48 as usize),
+        platform::read_u32(GAME_HEAP as usize),
         0,
         0x20,
     );
 
     let model = call3(
-        EN83_FN_800DF180,
-        platform::read_u32(EN83_DAT_8042A038) + 4,
-        crate::platform::rel(EN112_NAME_KURIBOMINI) as u32,
-        crate::platform::rel(EN112_PATH_KURIBOMINI) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_KURIBO_MINI) as u32,
+        rel(STR_G3D_KURIBO_MINI_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x540, model);
+    platform::write_u32(kuribo.res_file_addr() as usize, model);
 
-    let resolved = call2(EN83_FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(EN112_NAME_KURIBOMINI) as u32);
-    let mut node_arg = crate::platform::GuestLocal::new( [resolved]);
+    let resolved = call2(RES_FILE_GET_RES_MDL, kuribo.res_file_addr(), rel(STR_KURIBO_MINI) as u32);
+    let mut node_arg = GuestLocal::new([resolved]);
     call6(
-        EN112_FN_80169D90,
+        MDL_CREATE,
         (actor + 0x544) as u32,
         node_arg.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        kuribo.heap_alloc_addr(),
         0x20,
         1,
         0,
     );
-    call1(EN112_FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (actor + 0x544) as u32);
 
     let clip = call2(
-        EN112_FN_8023A0B0,
-        (actor + 0x540) as u32,
-        crate::platform::rel(EN112_NAME_80B34DFC) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        kuribo.res_file_addr(),
+        rel(STR_WALK) as u32,
     );
-    let mut node_ptr = crate::platform::GuestLocal::new( [resolved]);
-    let mut clip_ptr = crate::platform::GuestLocal::new( [clip]);
+    let mut node_ptr = GuestLocal::new([resolved]);
+    let mut clip_ptr = GuestLocal::new([clip]);
     call5(
-        EN112_FN_801650D0,
-        (actor + 0x584) as u32,
+        ANM_CHR_CREATE,
+        kuribo.anm_addr(),
         node_ptr.as_mut_ptr() as u32,
         clip_ptr.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        kuribo.heap_alloc_addr(),
         0,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        EN112_FN_801651F0,
-        (actor + 0x584) as u32,
+        ANM_CHR_SET_ANM,
+        kuribo.anm_addr(),
         (actor + 0x544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        EN112_FN_80169F80,
-        read_f32(crate::platform::rel(EN112_DAT_80B2AD58)) as f64,
+        MDL_SET_ANM,
+        ro_f32(F_1) as f64,
         (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        kuribo.anm_addr(),
     );
-    call1(EN83_FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, kuribo.heap_alloc_addr());
 }
 
-/// Commits the `+0x544` holder through its `vtable +0x1C` slot.
+/// Commits the body holder through its update slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0def0` at `0x80A0DEF0` (16 bytes)
@@ -1237,20 +1298,16 @@ pub unsafe fn fn_80a0ddd0(actor: usize) {
 /// medium - the export drops the object argument; the three frame steps pass
 /// the actor in `r3` and the slot is the one the other holders use.
 pub unsafe fn fn_80a0def0(actor: usize) {
+    let kuribo = DaEnBeansKuribo::at(actor);
     // inferred: Ghidra prints no argument, but `+0x544` is still live in r3.
-    let holder = platform::read_u32(actor + 0x544) as usize;
+    let holder = kuribo.body_mdl() as usize;
     call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x544) as u32);
 }
 
-/// Six-button stomp counter of the `kuriboMini` actor.
-///
-/// The six controller predicates on `player + 0xEA4` build a bit mask (bits
-/// `0x08`, `0x04`, `0x02`, `0x01`, `0x10`, `0x20`). A non-zero mask first arms
-/// the `+0x608` timer with `0x80B34DCC` when `+0x600` is still clear, then
-/// counts the `0x20` press into `+0x5FC` and any change of the mask into
-/// `+0x604`. Both counters trip once they pass `0x80B2AD58 + 0x80B34DD4` /
-/// `+0x80B34DD0`, which clears the whole block and returns `1`. When the timer
-/// reaches `1` the block is cleared without a hit.
+/// Stomp counter: reads the six player buttons into a mask and arms stomp_timer at 60 when
+/// last_button_bits is clear and a mask is held. It counts presses of one button in press_count and
+/// changes of the mask in change_count, and returns 1 when either count reaches its limit, clearing
+/// the counters. A timer that reaches 1 clears the block and returns 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0df00` at `0x80A0DF00` (484 bytes)
@@ -1275,38 +1332,39 @@ pub unsafe fn fn_80a0def0(actor: usize) {
 /// medium - the six predicates and the arithmetic are literal; the individual
 /// button meanings are not named by the export.
 pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
-    let mut timer = platform::read_i32(actor + 0x608);
+    let kuribo = DaEnBeansKuribo::at(actor);
+    let mut timer = kuribo.stomp_timer();
     if timer != 0 {
         timer -= 1;
-        platform::write_i32(actor + 0x608, timer);
+        kuribo.set_stomp_timer(timer);
     }
 
     let mut bits = 0u32;
     if call1(EN112_FN_8005E530, (player + 0xEA4) as u32) != 0 {
         bits = 8;
     }
-    if call1(EN112_FN_8005E540, (player + 0xEA4) as u32) != 0 {
+    if call1(D_AC_PY_KEY_TRIGGER_DOWN, (player + 0xEA4) as u32) != 0 {
         bits |= 4;
     }
-    if call1(EN112_FN_8005E550, (player + 0xEA4) as u32) != 0 {
+    if call1(D_AC_PY_KEY_TRIGGER_LEFT, (player + 0xEA4) as u32) != 0 {
         bits |= 2;
     }
-    if call1(EN112_FN_8005E560, (player + 0xEA4) as u32) != 0 {
+    if call1(D_AC_PY_KEY_TRIGGER_RIGHT, (player + 0xEA4) as u32) != 0 {
         bits |= 1;
     }
-    if call1(EN112_FN_8005E590, (player + 0xEA4) as u32) != 0 {
+    if call1(D_AC_PY_KEY_TRIGGER_ONE, (player + 0xEA4) as u32) != 0 {
         bits |= 0x10;
     }
-    if call1(EN112_FN_8005E570, (player + 0xEA4) as u32) != 0 {
+    if call1(D_AC_PY_KEY_TRIGGER_TWO, (player + 0xEA4) as u32) != 0 {
         bits |= 0x20;
     }
 
     if timer == 1 {
-        platform::write_u32(actor + 0x5F8, 0);
-        platform::write_u32(actor + 0x5FC, 0);
-        platform::write_u32(actor + 0x604, 0);
-        platform::write_u32(actor + 0x600, 0);
-        platform::write_u32(actor + 0x608, 0);
+        kuribo.set_button_bits(0);
+        kuribo.set_press_count(0 as i32);
+        kuribo.set_change_count(0 as i32);
+        kuribo.set_last_button_bits(0);
+        kuribo.set_stomp_timer(0 as i32);
         return 0;
     }
     if bits == 0 {
@@ -1314,37 +1372,38 @@ pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
     }
 
     let mut fire = false;
-    if platform::read_i32(actor + 0x600) == 0 {
-        // observed 0x80A0E000: `lfs f0,0x1c(r30)` then `fctiwz` -- the word at the\n        // constant is a float VALUE (60.0), not an address.\n        platform::write_i32(actor + 0x608, read_f32(crate::platform::rel(EN112_DAT_80B34DCC)) as i32);
+    if (kuribo.last_button_bits() as i32) == 0 {
+        // observed 0x80A0E000: `lfs f0,0x1c(r30)` then `fctiwz` -- the word at the\n        // constant is a float VALUE (60.0), not an address.\n        kuribo.set_stomp_timer(ro_f32(F_60) as i32);
     }
     if (bits & 0x20) != 0 {
-        platform::write_u32(actor + 0x5F8, bits);
-        let count = platform::read_i32(actor + 0x5FC) + 1;
-        platform::write_i32(actor + 0x5FC, count);
-        if ((read_f32(crate::platform::rel(EN112_DAT_80B2AD58)) + read_f32(crate::platform::rel(EN112_DAT_80B34DD4))) as i32) <= count {
+        kuribo.set_button_bits(bits);
+        let count = kuribo.press_count() + 1;
+        kuribo.set_press_count(count);
+        if ((ro_f32(F_1) + ro_f32(F_3_3)) as i32) <= count {
             fire = true;
         }
     }
-    if (bits & platform::read_u32(actor + 0x600)) == 0 {
-        platform::write_u32(actor + 0x600, bits);
-        let count = platform::read_i32(actor + 0x604) + 1;
-        platform::write_i32(actor + 0x604, count);
-        if ((read_f32(crate::platform::rel(EN112_DAT_80B2AD58)) + read_f32(crate::platform::rel(EN112_DAT_80B34DD0))) as i32) <= count {
+    if (bits & kuribo.last_button_bits()) == 0 {
+        kuribo.set_last_button_bits(bits);
+        let count = kuribo.change_count() + 1;
+        kuribo.set_change_count(count);
+        if ((ro_f32(F_1) + ro_f32(F_8_2)) as i32) <= count {
             fire = true;
         }
     }
     if fire {
-        platform::write_u32(actor + 0x5FC, 0);
-        platform::write_u32(actor + 0x5F8, 0);
-        platform::write_u32(actor + 0x604, 0);
-        platform::write_u32(actor + 0x600, 0);
-        platform::write_u32(actor + 0x608, 0);
+        kuribo.set_press_count(0 as i32);
+        kuribo.set_button_bits(0);
+        kuribo.set_change_count(0 as i32);
+        kuribo.set_last_button_bits(0);
+        kuribo.set_stomp_timer(0 as i32);
         return 1;
     }
     0
 }
 
-/// Ground query that arms the fall speed when the actor has landed.
+/// Ground query for the fall: checks foot contact, zeroes the vertical speed on contact, always
+/// releases the wall query, and returns whether the actor touched ground.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e0f0` at `0x80A0E0F0` (100 bytes)
@@ -1367,12 +1426,14 @@ pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
 /// # Confidence
 /// high - the two calls and the conditional store are literal.
 pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
-    let hit = call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let hit = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if hit != 0 {
         // `lfs`/`stfs`: the float at `0x80B2AD18`, not its address.
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD18) as usize));
+        body.speed().set_y(f32::from_bits(platform::read_u32(rel(F_0) as usize)));
     }
-    call2(EN112_FN_8006FA40, (actor + 0x1EC) as u32, 0);
+    call2(D_BC_CHECK_WALL, act.bc().addr, 0);
     if hit != 0 {
         1
     } else {
@@ -1380,7 +1441,7 @@ pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
     }
 }
 
-/// Effect-band thunk with a signed player byte (`+0x614`).
+/// Starts the screen shock for the actor's player slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0e160` at `0x80A0E160` (36 bytes)
@@ -1402,7 +1463,8 @@ pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
 /// `halt_baddata`); `li r5,7` is a literal row and `extsb` is the signed form
 /// the ledgered callee re-narrows to `u8`.
 pub unsafe fn fn_80a0e160(this: usize) {
-    let player = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8 as i32 as u32;
+    let kuribo = DaEnBeansKuribo::at(this);
+    let player = kuribo.player_slot() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
-    let _ = call6(W139_FN_800D8B00, object, player, 7, 2, 0, 0);
+    let _ = call6(D_QUAKE_START_SHOCK, object, player, 7, 2, 0, 0);
 }

@@ -1,0 +1,76 @@
+{
+  "name": "RemoconGuide_c",
+  "size": 204,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res",
+      "note": "resource from dRes_c::getRes stored by fn_80af22f0; zeroed in fn_80af20f0"
+    },
+    {
+      "offset": 4,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "constructed in fn_80af20f0; created in fn_80af22f0; setAnm and the vtable +0x1C refresh in fn_80af2520 and fn_80af25a0"
+    },
+    {
+      "offset": 68,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "anm",
+      "note": "setAnm with guide_wait in fn_80af2520; setRate in fn_80af2520 and fn_80af2400; constructed in fn_80af20f0 through the 0x80168D10 constructor"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "tex_pat_res",
+      "note": "GetResAnmTexPat result stored by fn_80af22f0; passed to the texture-pattern create in fn_80af22f0"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "anmTexPat_c:0x2C",
+      "name": "tex_pat",
+      "note": "created in fn_80af22f0; rate and frame set in fn_80af2400; size from the position at 0xAC"
+    },
+    {
+      "offset": 172,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "pos",
+      "note": "read by fn_80af25a0 (x, y, z) to build the guide transform"
+    },
+    {
+      "offset": 184,
+      "size": 2,
+      "type": "i16",
+      "name": "angle_x",
+      "note": "read by fn_80af25a0 for the X rotation"
+    },
+    {
+      "offset": 186,
+      "size": 2,
+      "type": "i16",
+      "name": "angle_y",
+      "note": "read by fn_80af25a0 for the Y rotation"
+    },
+    {
+      "offset": 188,
+      "size": 2,
+      "type": "i16",
+      "name": "angle_z",
+      "note": "read by fn_80af25a0 for the Z rotation"
+    },
+    {
+      "offset": 192,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "scale",
+      "note": "set to 1.0 on each axis in fn_80af22f0 and passed to the scale call in fn_80af25a0"
+    }
+  ]
+}

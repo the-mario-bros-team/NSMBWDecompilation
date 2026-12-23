@@ -1,20 +1,34 @@
-//! `daEnKaitenHoudai_c`: 12 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnKaitenHoudai_c: the killer_rot_houdai rotating platform enemy (unit kaiten_houdai). Its file holds 12 functions; the own fields start at 0x524 on a dEn_c base.
+//! Two body variants (_a and _b) are chosen per slot by side_mask; body_models holds the models and anims holds the shot clips.
+//! Per slot a state byte (keyframe_lock, step_dir and force_hit are shared flags) runs an arm, advance and idle cycle in fn_80a9b3c0; the keyframe step is fn_80a9b870.
+//! Shot handles live in shot_slots and keyframe records in keyframes; fn_80a9b1b0 writes a keyframe and fn_80a9b280 forwards a slot release.
+//! Start at fn_80a9a800 (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and fn_80a9ab50 (dispose).
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnKaitenHoudai, KaitenKeyframe};
+
+/// `__ptmf_test`.
+const PTMF_TEST: usize = 0x802D_CB90;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const STR_KILLER_ROT_HOUDAI_A: usize = W118_STR_80B51C98;
+const STR_KILLER_ROT_HOUDAI_B: usize = W118_STR_80B51CAC;
+const STR_SHOT: usize = W118_DAT_80B51CC0;
+const F_1: usize = W118_DAT_80B2EFE0;
+const F_0: usize = W118_DAT_80B2EFE4;
+const F_8: usize = W156_F32_80B2EFFC;
+const F_16: usize = W156_F32_80B2EFF8;
+const F_0_5: usize = W156_F32_80B2F010;
+const F_3000: usize = W156_F32_80B2F014;
 
 
-/// Allocates and constructs the `0xC90`-byte `killer_rot_houdai` platform.
-///
-/// The class vtable [`VT_80B51D10`] goes to `+0x60`. Five containers are then
-/// built with `0x802DC9A0(this, ctor, dtor, element_size, count)`:
-/// `+0x544` (`0x40` bytes, 8 elements), `+0x744` (`0x38`, 8), `+0xB64`
-/// (`0x0C`, 8) and `+0xBC4` (`0x0C`, 8). The `+0x904` holder is initialised
-/// by `0x8007F7A0`.
+/// Constructs the platform: runs the base actor constructor, sets up the heap, builds the
+/// body_models and anims containers and the bg_ctr, then two more 8-slot containers. Returns the
+/// new object, or 0 when allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9a800` at `0x80A9A800` (236 bytes)
@@ -35,44 +49,44 @@ use crate::game::enemies::*;
 /// high - the allocation, all four container calls and the holder
 /// initialisation are explicit.
 pub unsafe fn fn_80a9a800() -> usize {
-    let object = call1(FN_801628C0, 0xC90) as usize;
+    let object = call1(F_BASE_NW, 0xC90) as usize;
     if object != 0 {
         // inferred: the base constructor takes the receiver in r3; Ghidra
         // prints it without arguments.
-        call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(VT_80B51D10) as u32);
-        call1(FN_80069020, (object + 0x524) as u32);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + 0x60, rel(VT_80B51D10) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (object + 0x544) as u32,
-            FN_80169CD0 as u32,
-            FN_80169D20 as u32,
+            MDL_CT as u32,
+            MDL_DT as u32,
             0x40,
             8,
         );
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (object + 0x744) as u32,
-            crate::platform::rel(FN_80A66C40) as u32,
-            crate::platform::rel(FN_80A00360) as u32,
+            rel(FN_80A66C40) as u32,
+            rel(FN_80A00360) as u32,
             0x38,
             8,
         );
-        call1(FN_8007F7A0, (object + 0x904) as u32);
+        call1(D_BG_CTR_CT, (object + 0x904) as u32);
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (object + 0xB64) as u32,
-            crate::platform::rel(FN_80A2FC50) as u32,
-            crate::platform::rel(FN_80A00200) as u32,
+            rel(FN_80A2FC50) as u32,
+            rel(FN_80A00200) as u32,
             0x0C,
             8,
         );
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (object + 0xBC4) as u32,
-            crate::platform::rel(FN_80A2FC50) as u32,
-            crate::platform::rel(FN_80A00200) as u32,
+            rel(FN_80A2FC50) as u32,
+            rel(FN_80A00200) as u32,
             0x0C,
             8,
         );
@@ -80,15 +94,9 @@ pub unsafe fn fn_80a9a800() -> usize {
     object
 }
 
-/// Releases every `killer_rot_houdai` slot and hands the actor to the retire
-/// path.
-///
-/// For each of the `+0xC81` slots, both sides (`0` and `1`) are swept through
-/// [`fn_80a9aff0`] and the holder is released through `0x80A9B280`. After the
-/// loop `0x80A9B310` releases the active holders, `+0xC84` is cleared and the
-/// `+0x904` container is released. When `+0xC24` is zero the actor is hidden
-/// with `0x80064F50(actor, 0)`; otherwise, if the two bytes `+0xC85`/`+0xC86`
-/// match, it is retired with `0x80064D10(actor, 1)`.
+/// Dispose callback: releases every slot's shot and keyframe state, clears keyframe_lock and
+/// releases the bg_ctr. It then hides the platform when its flag is zero, or retires it when its
+/// two check bytes match.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9ab50` at `0x80A9AB50` (200 bytes)
@@ -110,27 +118,28 @@ pub unsafe fn fn_80a9a800() -> usize {
 /// # Confidence
 /// high - the loop bounds, both releases and the three-way tail are explicit.
 pub unsafe fn fn_80a9ab50(actor: usize) -> u32 {
-    let count = platform::read_u8(actor + 0xC81) as i32;
+    let kaiten = DaEnKaitenHoudai::at(actor);
+    let count = kaiten.slot_count() as i32;
     let mut index = 0i32;
     while index < count {
-        platform::in_frame(crate::platform::rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 0));
-        platform::in_frame(crate::platform::rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 1));
-        call2(crate::platform::rel(FN_80A9B280), actor as u32, index as u32);
+        platform::in_frame(rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 0));
+        platform::in_frame(rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 1));
+        call2(rel(FN_80A9B280), actor as u32, index as u32);
         index += 1;
     }
-    call1(crate::platform::rel(FN_80A9B310), actor as u32);
-    platform::write_u8(actor + 0xC84, 0);
-    call1(FN_8007FDA0, (actor + 0x904) as u32);
+    call1(rel(FN_80A9B310), actor as u32);
+    kaiten.set_keyframe_lock(0);
+    call1(D_BG_CTR_CALC, kaiten.bg_ctr_addr());
 
-    if platform::read_i32(actor + 0xC24) == 0 {
-        call2(FN_80064F50, actor as u32, 0);
-    } else if platform::read_u8(actor + 0xC85) == platform::read_u8(actor + 0xC86) {
-        call2(FN_80064D10, actor as u32, 1);
+    if kaiten.unk_c24() == 0 {
+        call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 0);
+    } else if kaiten.unk_c85() == kaiten.unk_c86() {
+        call2(D_ACTOR_DELETE_ACTOR, actor as u32, 1);
     }
     1
 }
 
-/// Releases the `+0x904` holder and reports success.
+/// Releases the bg_ctr and reports success.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9af00` at `0x80A9AF00` (40 bytes)
@@ -152,15 +161,13 @@ pub unsafe fn fn_80a9ab50(actor: usize) -> u32 {
 /// # Confidence
 /// high - one call and one constant return are explicit.
 pub unsafe fn fn_80a9af00(actor: usize) -> u32 {
-    call1(FN_8007F950, (actor + 0x904) as u32);
+    let kaiten = DaEnKaitenHoudai::at(actor);
+    call1(D_BG_CTR_RELEASE, kaiten.bg_ctr_addr());
     1
 }
 
 
-/// Clears one eight-word slot record.
-///
-/// The record starts at `+0xA04 + index * 0x20`; all eight words
-/// `+0xA04..+0xA20` are zeroed.
+/// Clears the eight words of one shot_slots record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9af50` at `0x80A9AF50` (48 bytes)
@@ -191,10 +198,8 @@ pub unsafe fn fn_80a9af50(actor: usize, index: usize) {
     platform::write_u32(base + 0xA20, 0);
 }
 
-/// Returns the first free sub-slot of one slot record.
-///
-/// The record is addressed by `actor + index * 0x20 + side * 4`; the four
-/// words `+0xA04`, `+0xA0C`, `+0xA14` and `+0xA1C` are tested in order.
+/// Returns the first free sub-slot of one shot record for the given side, or -1 when all four are
+/// taken.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9af80` at `0x80A9AF80` (104 bytes)
@@ -234,11 +239,7 @@ pub unsafe fn fn_80a9af80(actor: usize, index: usize, side: u32) -> i32 {
     -1
 }
 
-/// Drops slot handles whose object no longer resolves.
-///
-/// Four sub-slots are visited with an `8`-byte stride starting at
-/// `actor + index * 0x20 + side * 4`. For each non-zero `+0xA04` handle,
-/// `0x80162D00` is queried; a zero answer clears the handle.
+/// Clears the shot handles of one record and side whose object no longer resolves.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9aff0` at `0x80A9AFF0` (120 bytes)
@@ -264,7 +265,7 @@ pub unsafe fn fn_80a9aff0(actor: usize, index: usize, side: u32) {
     let mut count = 0;
     loop {
         let handle = platform::read_u32(slot + 0xA04);
-        if handle != 0 && call1(FN_80162D00, handle) == 0 {
+        if handle != 0 && call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) == 0 {
             platform::write_u32(slot + 0xA04, 0);
         }
         count += 1;
@@ -275,15 +276,9 @@ pub unsafe fn fn_80a9aff0(actor: usize, index: usize, side: u32) {
     }
 }
 
-/// Toggles one `killer_rot_houdai` slot between its two facing targets.
-///
-/// While `+0xC88` is `0`, the side bit `1 << slot` at `+0x348` is flipped and
-/// the slot state becomes `1`; `0xFF` is left untouched. Otherwise the stored
-/// angle `+0xC38 + slot * 2` is compared with the target
-/// `0x80B2EFDC[side_bit]`. On equality, when `+0xC84` is clear, the three-word
-/// descriptor at `0x80B51D04` is written into the slot array through
-/// `0x80A9B1B0`. On inequality the angle is advanced by the per-side delta at
-/// `0x8042C1A8`.
+/// Keyframe step for one slot: on the first pass it flips the slot's facing bit and arms the slot.
+/// Afterwards it compares the slot's angle with its target and, when they match and keyframe_lock
+/// is clear, writes the keyframe; otherwise it advances the angle by the step_dir delta.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9b870` at `0x80A9B870` (268 bytes)
@@ -308,14 +303,16 @@ pub unsafe fn fn_80a9aff0(actor: usize, index: usize, side: u32) {
 /// # Confidence
 /// high - both state arms, the angle compare and the delta table are explicit.
 pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
+    let kaiten = DaEnKaitenHoudai::at(actor);
+    let act = DActor::at(actor);
     let slot_byte = actor + slot as usize;
     let state = platform::read_u8(slot_byte + 0xC88);
     if state == 0 {
         let mask = 1u8 << (slot & 7);
-        platform::write_u8(actor + 0x348, platform::read_u8(actor + 0x348) ^ mask);
+        act.set_facing(act.facing() ^ mask);
         platform::write_u8(slot_byte + 0xC88, 1);
     } else if state != 0xFF {
-        let side = platform::read_u8(actor + 0x348);
+        let side = act.facing();
         let bit = if (side & (1u8 << (slot & 7))) != 0 {
             1usize
         } else {
@@ -323,15 +320,15 @@ pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
         };
         let angle_address = actor + slot as usize * 2 + 0xC38;
         let angle = read_i16(angle_address);
-        if angle == read_i16(crate::platform::rel(DAT_80B2EFDC) + bit * 2) {
-            if platform::read_u8(actor + 0xC84) == 0 {
-                let mut descriptor = crate::platform::GuestLocal::new( [
-                    platform::read_u32(crate::platform::rel(DAT_80B51D04)),
-                    platform::read_u32(crate::platform::rel(DAT_80B51D04) + 4),
-                    platform::read_u32(crate::platform::rel(DAT_80B51D04) + 8),
+        if angle == read_i16(rel(DAT_80B2EFDC) + bit * 2) {
+            if kaiten.keyframe_lock() == 0 {
+                let mut descriptor = GuestLocal::new([
+                    platform::read_u32(rel(DAT_80B51D04)),
+                    platform::read_u32(rel(DAT_80B51D04) + 4),
+                    platform::read_u32(rel(DAT_80B51D04) + 8),
                 ]);
                 call3(
-                    crate::platform::rel(FN_80A9B1B0),
+                    rel(FN_80A9B1B0),
                     actor as u32,
                     descriptor.as_mut_ptr() as u32,
                     slot,
@@ -340,7 +337,7 @@ pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
         } else {
             // `lbz r0,0xC82(r3)`: the step direction is the slot's bit of
             // `+0xC82`, not of `+0x348`.
-            let step_bit = if (platform::read_u8(actor + 0xC82) & (1u8 << (slot & 7))) != 0 {
+            let step_bit = if (kaiten.step_dir() & (1u8 << (slot & 7))) != 0 {
                 1usize
             } else {
                 0usize
@@ -352,13 +349,9 @@ pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
     1
 }
 
-/// Binds both `killer_rot_houdai` variants to every slot of the platform.
-///
-/// The loop runs over the `+0xC81` slot count. Bit `n` of the `+0xC80` side
-/// mask selects the `_a` or `_b` model; the model is bound to the `+0x544`
-/// array entry (`0x40` bytes each) with id `0x20`, and for the `_a` variant the
-/// `+0x744` clip entry (`0x38` bytes each) is bound with the `0x80B51CC0` name
-/// and the `0x80B2EFE0` blend.
+/// Binds each slot's body model into body_models, as killer_rot_houdai_b when its side_mask bit is
+/// set or _a when it is clear. For the _a variant it also loads the shot clip into anims and blends
+/// it in.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9b070` at `0x80A9B070` (312 bytes)
@@ -382,68 +375,69 @@ pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
 /// medium - the loop, the side mask, the two model names and the two strides
 /// are literal.
 pub unsafe fn fn_80a9b070(actor: usize) {
-    let slots = platform::read_u8(actor + 0xC81) as u32;
-    let mask = platform::read_u8(actor + 0xC80) as u32;
+    let kaiten = DaEnKaitenHoudai::at(actor);
+    let slots = kaiten.slot_count() as u32;
+    let mask = kaiten.side_mask() as u32;
 
-    let mut model = actor + 0x544;
-    let mut clip = actor + 0x744;
+    let mut model = kaiten.body_models_addr() as usize;
+    let mut clip = kaiten.anims_addr() as usize;
     let mut index = 0u32;
     while index < slots {
         let side = (mask >> (index & 0x3F)) & 1;
         let handle = if side == 0 {
             call2(
-                W118_FN_80239E30,
-                (actor + 0x540) as u32,
-                crate::platform::rel(W118_STR_80B51C98) as u32,
+                RES_FILE_GET_RES_MDL,
+                kaiten.res_file_addr(),
+                rel(STR_KILLER_ROT_HOUDAI_A) as u32,
             )
         } else {
             call2(
-                W118_FN_80239E30,
-                (actor + 0x540) as u32,
-                crate::platform::rel(W118_STR_80B51CAC) as u32,
+                RES_FILE_GET_RES_MDL,
+                kaiten.res_file_addr(),
+                rel(STR_KILLER_ROT_HOUDAI_B) as u32,
             )
         };
 
-        let mut word = crate::platform::GuestLocal::new( [handle]);
+        let mut word = GuestLocal::new([handle]);
         call6(
-            W118_FN_80169D90,
+            MDL_CREATE,
             model as u32,
             word.as_mut_ptr() as u32,
-            (actor + 0x524) as u32,
+            kaiten.heap_addr(),
             0x20,
             1,
             0,
         );
-        call1(W118_FN_80064BD0, model as u32);
+        call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, model as u32);
 
         if side == 0 {
             let name = call2(
-                W118_FN_8023A0B0,
-                (actor + 0x540) as u32,
-                crate::platform::rel(W118_DAT_80B51CC0) as u32,
+                RES_FILE_GET_RES_ANM_CHR,
+                kaiten.res_file_addr(),
+                rel(STR_SHOT) as u32,
             );
             // unknown: adjacent stack slots; the callee may read more than one
             // word from each pointer.
-            let mut body_word = crate::platform::GuestLocal::new( [handle]);
-            let mut clip_word = crate::platform::GuestLocal::new( [name]);
+            let mut body_word = GuestLocal::new([handle]);
+            let mut clip_word = GuestLocal::new([name]);
             call5(
-                W118_FN_801650D0,
+                ANM_CHR_CREATE,
                 clip as u32,
                 body_word.as_mut_ptr() as u32,
                 clip_word.as_mut_ptr() as u32,
-                (actor + 0x524) as u32,
+                kaiten.heap_addr(),
                 0,
             );
             call4(
-                W118_FN_801651F0,
+                ANM_CHR_SET_ANM,
                 clip as u32,
                 model as u32,
                 clip_word.as_mut_ptr() as u32,
                 1,
             );
             call3_f64(
-                W118_FN_80169F80,
-                read_f32(crate::platform::rel(W118_DAT_80B2EFE0)) as f64,
+                MDL_SET_ANM,
+                ro_f32(F_1) as f64,
                 model as u32,
                 clip as u32,
             );
@@ -455,12 +449,8 @@ pub unsafe fn fn_80a9b070(actor: usize) {
     }
 }
 
-/// Writes one three-word position into a `killer_rot_houdai` slot record.
-///
-/// The record is at `+0xB04 + slot * 0xC`. When `0x802DCBC0`/`0x802DCB90`
-/// report that the record is in use, the per-slot byte `+0xC88` is set to `-1`
-/// first and the hidden-`r12` stub is invoked. The three words are then copied
-/// and the byte is cleared.
+/// Stores a three-word keyframe for one slot into keyframes. A busy record is released first, and
+/// the slot's state byte is set to -1 for that release and cleared after the copy. Returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9b1b0` at `0x80A9B1B0` (208 bytes)
@@ -487,29 +477,28 @@ pub unsafe fn fn_80a9b070(actor: usize) {
 /// `0x802DCBFC` calls resolve `actor + 0xB04 + 12 * slot` and forward the slot
 /// index in `r4`, matching `0x80A9B218..0x80A9B254`.
 pub unsafe fn fn_80a9b1b0(actor: usize, vector: usize, slot: usize) -> u32 {
+    let kaiten = DaEnKaitenHoudai::at(actor);
     let base = actor + slot * 0xC;
     let record = base + 0xB04;
 
     if call1(W118_FN_802DCBC0, record as u32) != 0 {
-        if call1(W118_FN_802DCB90, record as u32) != 0 {
+        if call1(PTMF_TEST, record as u32) != 0 {
             platform::write_u8(actor + slot + 0xC88, 0xFF);
             // observed: r12 = actor + 0xB04 + 12 * slot, r3 = actor, r4 = slot.
-            let _ = interface_call2::<u32>(actor + 0xB04, actor as u32, (slot * 12) as u32, slot as u32);
+            let _ = interface_call2::<u32>(kaiten.keyframes_addr() as usize, actor as u32, (slot * 12) as u32, slot as u32);
         }
         let second = platform::read_u32(vector + 4);
-        platform::write_u32(record, platform::read_u32(vector));
+        KaitenKeyframe::at(record).set_unk_0(platform::read_u32(vector));
         platform::write_u32(base + 0xB08, second);
         platform::write_u32(base + 0xB0C, platform::read_u32(vector + 8));
         platform::write_u8(actor + slot + 0xC88, 0);
         // observed: same record dispatch as the branch above.
-        let _ = interface_call2::<u32>(actor + 0xB04, actor as u32, (slot * 12) as u32, slot as u32);
+        let _ = interface_call2::<u32>(kaiten.keyframes_addr() as usize, actor as u32, (slot * 12) as u32, slot as u32);
     }
     1
 }
 
-/// Forwards one slot release through the hidden-`r12` stub `0x802DCBFC`.
-///
-/// The third argument is the slot record at `actor + slot * 0xC`.
+/// Forwards one slot's release to its keyframe record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9b280` at `0x80A9B280` (48 bytes)
@@ -537,13 +526,8 @@ pub unsafe fn fn_80a9b280(actor: u32, slot: u32) {
     crate::game::bases::interface_call3::<u32>(interface, actor, 0xB04, slot, interface as u32);
 }
 
-/// Releases every armed `killer_rot_houdai` slot animation.
-///
-/// The loop runs over the `+0xC81` slot count. For each slot whose `+0xC58`
-/// byte is set, the `+0x544` container's vtable slot `+0x1C` is invoked; if
-/// `0x80169020` then reports a running animation, the byte is cleared and the
-/// `+0x744` slot animation is restarted through `0x80168FE0` with the
-/// `0x80B2EFE4` blend.
+/// Steps the body models and anims: calls each body model's update, and when a slot's armed
+/// animation has stopped it clears the arm byte and restarts the animation at its first frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9b310` at `0x80A9B310` (164 bytes)
@@ -566,20 +550,20 @@ pub unsafe fn fn_80a9b280(actor: u32, slot: u32) {
 /// medium - the loop bounds, the strides, the slot call and the blend are
 /// literal.
 pub unsafe fn fn_80a9b310(actor: usize) {
-    let count = platform::read_u8(actor + 0xC81) as usize;
+    let kaiten = DaEnKaitenHoudai::at(actor);
+    let count = kaiten.slot_count() as usize;
 
-    let mut holder = actor + 0x544;
-    let mut animation = actor + 0x744;
+    let mut holder = kaiten.body_models_addr() as usize;
+    let mut animation = kaiten.anims_addr() as usize;
     let mut index = 0;
     while index < count {
         if platform::read_u8(actor + index + 0xC58) != 0 {
-            let vtable = platform::read_u32(holder) as usize;
-            call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
-            if call1(W118_FN_80169020, animation as u32) != 0 {
+            call1(vmethod(holder, 0, 0x1C), holder as u32);
+            if call1(FANM_IS_STOP, animation as u32) != 0 {
                 platform::write_u8(actor + index + 0xC58, 0);
                 call2_f64(
-                    W118_FN_80168FE0,
-                    read_f32(crate::platform::rel(W118_DAT_80B2EFE4)) as f64,
+                    FANM_SET_FRAME,
+                    ro_f32(F_0) as f64,
                     animation as u32,
                 );
             }
@@ -590,30 +574,9 @@ pub unsafe fn fn_80a9b310(actor: usize) {
     }
 }
 
-/// Steps one of the four per-player shot slots of a turret actor.
-///
-/// The slot block is `this + slot` for the byte fields and `this + slot * size`
-/// for the wider ones. A slot has three phases driven by the `s8` state byte
-/// `+0xC88`:
-///
-/// * `0` - arm: select the launch angle from `0x80B2EFDC`, load the `+0xC48`
-///   countdown (`0x20`, or `(s8)0x800B2EE0(6) * 0x20 + 0x10` when bit 28 of
-///   `this+4` is set) unless the slot's `+0xC80` mask bit is already set, set
-///   the `+0xC50` pre-timer to `0x40` and bump the state to `1`;
-/// * `-1` - idle, nothing to do;
-/// * other - advance: a free slot (`+0xC80` bit clear) either counts `+0xC48`
-///   down and, on zero, builds the shot point (`x`, `y + 8 + 16 * slot`,
-///   `z - 16`), tests the actor's `+0xC83`/`+0x318` reach against the stage
-///   region, asks `0x80A9AF80` for a hit and, on a hit, spawns the record
-///   through `0x80AAA360`, stores its word at `+0xA04 + slot*0x20 + hit*8 +
-///   side*4`, plays sound `0x1BD` and resets the `+0x744 + slot*0x38` collider;
-///   an occupied slot instead scans upward through `+0xC81` slots and then
-///   downward from `slot`, comparing each `+0xB04 + index*0xC` record with
-///   `0x802DCBC0` and dispatching `0x80A9B1B0` for the first free one.
-///
-/// The two record patterns are the three-word `{0, -1, 0x80A9B870}` blocks at
-/// `0x80B51CC8`/`0x80B51CD4` (up) and `0x80B51CE0`/`0x80B51CEC` (down); the
-/// `+0xC50` expiry uses the identical block at `0x80B51CF8`.
+/// Steps one slot's shot cycle. An idle slot arms its angle and countdown. A slot whose countdown
+/// has run out fires a shot when the platform is inside the stage region, and otherwise hands its
+/// keyframe to a free slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9b3c0` at `0x80A9B3C0` (1196 bytes)
@@ -644,6 +607,9 @@ pub unsafe fn fn_80a9b310(actor: usize) {
 /// `0x80A9B1B0`/`0x80A9AF80`/`0x80AAA360` contracts are inferred from this
 /// body's staging only, and the slot argument comes from an indirect caller.
 pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
+    let kaiten = DaEnKaitenHoudai::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     /// The five keyframe patterns are all `{0, -1, 0x80A9B870}`.
     const KEYFRAME: [u32; 3] = [0, 0xFFFF_FFFF, 0x80A9_B870];
 
@@ -653,18 +619,18 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
     if state == 0 {
         // observed: `lbz r5,0x348` / `slw r8,1,slot` / `and` / `sraw` /
         // `rlwinm 1,23,30` / `lwzx` on 0x80B2EFDC / `sth 0xC38(this+slot*2)`.
-        let facing = (platform::read_u8(this + 0x348).wrapping_shr(slot as u32)) & 1;
-        let angle = platform::read_u16(crate::platform::rel(W156_TABLE_80B2EFDC) + facing as usize * 2);
+        let facing = (act.facing().wrapping_shr(slot as u32)) & 1;
+        let angle = platform::read_u16(rel(W156_TABLE_80B2EFDC) + facing as usize * 2);
         platform::write_u16(this + slot * 2 + 0xC38, angle);
         // observed: `lbz r0,0xC80` / `and` / `sraw` / `bne` past the timer arm.
-        if (platform::read_u8(this + 0xC80).wrapping_shr(slot as u32)) & 1 == 0 {
+        if (kaiten.side_mask().wrapping_shr(slot as u32)) & 1 == 0 {
             // observed: `lwz r0,4(r3)` / `rlwinm 0,4,31,31` / `beq`.
             if platform::read_u32(this + 4) & 0x1000_0000 == 0 {
                 platform::write_u8(per_slot + 0xC48, 0x20);
             } else {
                 // observed: `li r3,6` / `bl 0x800B2EE0` / `rlwinm r4,r3,5,0,26`
                 // / `addi r0,r4,0x10` / `stb`.
-                let frames = call1(W156_FN_800B2EE0, 6) as u8 as i8 as i32;
+                let frames = call1(D_GAME_COM_RND_INT, 6) as u8 as i8 as i32;
                 platform::write_u8(per_slot + 0xC48, (frames * 0x20 + 0x10) as u8);
             }
         }
@@ -678,7 +644,7 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
     }
 
     // observed: `lbz r7,0xC80` loaded once for the slot test and both scans.
-    let mask = platform::read_u8(this + 0xC80);
+    let mask = kaiten.side_mask();
     if (mask.wrapping_shr(slot as u32)) & 1 == 0 {
         let timer = platform::read_u8(per_slot + 0xC48) as i8;
         if timer == 0 {
@@ -689,11 +655,11 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                 let next = pre.wrapping_sub(1);
                 platform::write_u8(per_slot + 0xC50, next as u8);
                 if next == 0 {
-                    let mut record = crate::platform::GuestLocal::new([KEYFRAME[0], KEYFRAME[1], crate::platform::rel(KEYFRAME[2])]);
+                    let mut record = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                     let _ = call3(
-                        crate::platform::rel(W156_FN_80A9B1B0),
+                        rel(W156_FN_80A9B1B0),
                         this as u32,
-                        ((record.as_mut_ptr() as *mut u32)) as u32,
+                        record.as_mut_ptr() as u32,
                         slot as u32,
                     );
                 }
@@ -705,10 +671,10 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                 // observed: `lfs r4,0xAC` / `stfs` (x), `lfs r1,0xB0` /
                 // `fadds 8.0` / `fadds 16.0*slot` (y), `lfs r0,0x0C(r30)` = 0.0
                 // (z), `lfs r0,0x20(r30)` = 16.0.
-                let mut x = read_f32(this + 0xAC);
-                let mut y = read_f32(this + 0xB0)
-                    + (read_f32(crate::platform::rel(W156_F32_80B2EFFC))
-                        + read_f32(crate::platform::rel(W156_F32_80B2EFF8)) * (slot as f32));
+                let mut x = body.pos().x();
+                let mut y = body.pos().y()
+                    + (ro_f32(F_8)
+                        + ro_f32(F_16) * (slot as f32));
                 // observed: the shot arm first stores `0.0f` at the point's z
                 // (0x80A9B660) and then overwrites it with `z - 16.0`
                 // (0x80A9B74C) before the factory call; only the second store
@@ -719,9 +685,9 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                 if platform::read_u32(manager + 0x24) == 0 {
                     // observed: `lbz r0,0xC83` / `cmpli 1` / `bne`, then the
                     // four region comparisons with `0.5 * +0x318`.
-                    let mut inside = platform::read_u8(this + 0xC83) as i8 == 1;
+                    let mut inside = kaiten.force_hit() as i8 == 1;
                     if !inside {
-                        let reach = read_f32(crate::platform::rel(W156_F32_80B2F010)) * read_f32(this + 0x318);
+                        let reach = ro_f32(F_0_5) * act.visible_size().x();
                         let region = platform::read_u32(W155_PTR_80429E00) as usize;
                         let bound_x = read_f32(region + 0x38);
                         let bound_w = read_f32(region + 0x40);
@@ -729,17 +695,17 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                         let bound_h = read_f32(region + 0x44);
                         inside = bound_x <= x + reach
                             && x - reach <= bound_x + bound_w
-                            && y < read_f32(crate::platform::rel(W156_F32_80B2EFFC)) + bound_y
-                            && (bound_y - bound_h) - read_f32(crate::platform::rel(W156_F32_80B2EFFC)) < y;
+                            && y < ro_f32(F_8) + bound_y
+                            && (bound_y - bound_h) - ro_f32(F_8) < y;
                     }
                     if inside {
                         // observed: `lbz r0,0x348` / `and` / `sraw` / `rlwinm`
                         // then `bl 0x80A9AF80(this,slot,side)`.
-                        let side = (platform::read_u8(this + 0x348).wrapping_shr(slot as u32)) & 1;
-                        let hit = call3(crate::platform::rel(W156_FN_80A9AF80), this as u32, slot as u32, side as u32);
+                        let side = (act.facing().wrapping_shr(slot as u32)) & 1;
+                        let hit = call3(rel(W156_FN_80A9AF80), this as u32, slot as u32, side as u32);
                         if hit != 0xFFFF_FFFF {
                             // observed: `lfs r1,0xB4` / `lfs r0,16.0` / `fsubs`.
-                            let mut z = read_f32(this + 0xB4) - read_f32(crate::platform::rel(W156_F32_80B2EFF8));
+                            let mut z = body.pos().z() - ro_f32(F_16);
                             // observed: `addi r5,r1,8` and `addi r3,r1,0x54`; the
                             // point reaches 0x80064610, which keeps its address
                             // in a global (`0x80429D98`).
@@ -752,7 +718,7 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                             // / `rlwinm r3,hit,8,0,23`.
                             let packed = ((side as u32) << 4) | 2 | (hit << 8);
                             let object = call4(
-                                crate::platform::rel(W156_FN_80AAA360),
+                                rel(W156_FN_80AAA360),
                                 point.as_mut_ptr() as u32,
                                 packed,
                                 scratch.as_mut_ptr() as u32,
@@ -761,11 +727,11 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                             // observed: `cmpwi r26,0` / `beq` -> x = 8.0 + 0xAC,
                             // else x = 0xAC - 8.0.
                             if side == 0 {
-                                x = read_f32(crate::platform::rel(W156_F32_80B2EFFC)) + read_f32(this + 0xAC);
+                                x = ro_f32(F_8) + body.pos().x();
                             } else {
-                                x = read_f32(this + 0xAC) - read_f32(crate::platform::rel(W156_F32_80B2EFFC));
+                                x = body.pos().x() - ro_f32(F_8);
                             }
-                            z = read_f32(crate::platform::rel(W156_F32_80B2F014));
+                            z = ro_f32(F_3000);
                             write_f32(point.as_mut_ptr() as usize, x);
                             write_f32(point.as_mut_ptr() as usize + 8, z);
                             let _ = call1(W156_FN_80094490, point.as_mut_ptr() as u32);
@@ -780,14 +746,14 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                                     + 0xA04;
                                 platform::write_u32(word, platform::read_u32(object as usize));
                                 let sound = platform::read_u32(W156_PTR_80429D60);
-                                let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
+                                let mut vector = GuestLocal::new([0u32; 3]);
                                 let _ = call2(
-                                    FN_8006A4B0,
+                                    D_AUDIO_CVT_SND_OBJCT_POS,
                                     vector.as_mut_ptr() as u32,
-                                    (this + 0xAC) as u32,
+                                    body.pos().addr,
                                 );
                                 let _ = call4(
-                                    FN_80198C30,
+                                    SND_OBJCT_CMN_MAP_START_SOUND,
                                     sound,
                                     0x1BD,
                                     vector.as_mut_ptr() as u32,
@@ -795,8 +761,8 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                                 );
                                 platform::write_u8(this + slot + 0xC58, 1);
                                 let _ = w155_call_fu(
-                                    FN_80168FE0,
-                                    read_f32(crate::platform::rel(W156_F32_80B2EFE4)),
+                                    FANM_SET_FRAME,
+                                    ro_f32(F_0),
                                     (this + slot * 0x38 + 0x744) as u32,
                                 );
                             }
@@ -808,24 +774,24 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
     } else {
         // observed: `addi r8,r4,1` / `lbz r4,0xC81` / `subf` then the upward
         // scan with `cntlzw` + `rlwinm 27,5,31` (i.e. `result == 0`).
-        let count = platform::read_u8(this + 0xC81) as usize;
+        let count = kaiten.slot_count() as usize;
         let mut index = slot + 1;
         while index < count {
             if (mask.wrapping_shr(index as u32)) & 1 == 0 {
                 // observed: the 0x80B51CC8 copy, the 0x802DCBC0 compare and the
                 // 0x80B51CD4 fallback record.
-                let mut record = crate::platform::GuestLocal::new([KEYFRAME[0], KEYFRAME[1], crate::platform::rel(KEYFRAME[2])]);
+                let mut record = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                 let result = call2(
                     W156_FN_802DCBC0,
                     (this + index * 0xC + 0xB04) as u32,
-                    ((record.as_mut_ptr() as *mut u32)) as u32,
+                    record.as_mut_ptr() as u32,
                 );
                 if result == 0 {
-                    let mut alternate = crate::platform::GuestLocal::new([KEYFRAME[0], KEYFRAME[1], crate::platform::rel(KEYFRAME[2])]);
+                    let mut alternate = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                     let _ = call3(
-                        crate::platform::rel(W156_FN_80A9B1B0),
+                        rel(W156_FN_80A9B1B0),
                         this as u32,
-                        ((alternate.as_mut_ptr() as *mut u32)) as u32,
+                        alternate.as_mut_ptr() as u32,
                         slot as u32,
                     );
                 }
@@ -839,18 +805,18 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
         while down >= 0 {
             let index = down as usize;
             if (mask.wrapping_shr(index as u32)) & 1 == 0 {
-                let mut record = crate::platform::GuestLocal::new([KEYFRAME[0], KEYFRAME[1], crate::platform::rel(KEYFRAME[2])]);
+                let mut record = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                 let result = call2(
                     W156_FN_802DCBC0,
                     (this + index * 0xC + 0xB04) as u32,
-                    ((record.as_mut_ptr() as *mut u32)) as u32,
+                    record.as_mut_ptr() as u32,
                 );
                 if result == 0 {
-                    let mut alternate = crate::platform::GuestLocal::new([KEYFRAME[0], KEYFRAME[1], crate::platform::rel(KEYFRAME[2])]);
+                    let mut alternate = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                     let _ = call3(
-                        crate::platform::rel(W156_FN_80A9B1B0),
+                        rel(W156_FN_80A9B1B0),
                         this as u32,
-                        ((alternate.as_mut_ptr() as *mut u32)) as u32,
+                        alternate.as_mut_ptr() as u32,
                         slot as u32,
                     );
                 }
