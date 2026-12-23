@@ -18,9 +18,16 @@ are still `unk_<offset>`.
 
 ## Next
 
-1. `src/game/worldmap.rs` (leave its `dAcPy_c` / `daPlBase_c` functions to the
-   player session).
+1. `src/game/worldmap.rs`: about 2,400 raw accesses are left. The `dAcPy_c` /
+   `daPlBase_c` functions belong to the player session. Functions with a named
+   class on both sides in the symbol map are done; many of the rest have no
+   symbol name and sit between two classes, so their class has to be proven from
+   callers first.
 2. Accesses through other pointers in `src/world_map/` (next section).
+
+Also raw on purpose in `worldmap.rs`: eight `daYoshi_c` accesses whose width or
+type differs from the field in that class's layout (`+0x100..0x104` read as
+`i16`, `+0xEBD`, `+0x1034`, `+0x1134`).
 
 ## Raw accesses still in `src/world_map/`
 
