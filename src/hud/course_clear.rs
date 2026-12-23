@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCourseClear};
 
 
 /// Destroys one `0x128`-byte `dCourseTimeUp_c` array element.
@@ -78,37 +79,38 @@ pub unsafe fn fn_8060c0f0(element: usize, free: i32) -> usize {
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dContinue_c` table and vtable family.
 pub unsafe fn fn_8060c000(actor: usize) -> usize {
+    let course_clear = DCourseClear::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_38F0));
-    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + DCourseClear::OFFSET_VPTR, crate::platform::rel(0x807D_38F0));
+    abi_call1!(0x800C_8950, actor + DCourseClear::OFFSET_LAYOUT);
     // unknown: 0x802D7AA0 constructs the NW4R interface sub-object.
     abi_call1!(0x802D_7AA0, actor + 0x208);
     // unknown: 0x80329958 is an imported main.dol vtable stored at +0x208.
-    platform::write_u32(actor + 0x208, 0x8032_9958);
-    platform::write_u32(actor + 0x31C, 0);
+    course_clear.set_unk_208(0x8032_9958);
+    course_clear.set_unk_31c(0);
     // observed: the C spells this offset as decimal 800, i.e. 0x320.
-    platform::write_u32(actor + 0x320, 0);
-    platform::write_u8(actor + 0x324, 0);
-    platform::write_u8(actor + 0x325, 0);
-    platform::write_u32(actor + 0x328, 0);
-    platform::write_u32(actor + 0x32C, 0);
-    platform::write_u32(actor + 0x330, crate::platform::rel(0x807D_3970));
-    platform::write_u32(actor + 0x334, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x338, crate::platform::rel(0x807D_39A0));
-    platform::write_u32(actor + 0x33C, crate::platform::rel(0x807D_39B8));
-    platform::write_u32(actor + 0x340, actor as u32);
-    platform::write_u32(actor + 0x344, 0);
+    course_clear.set_unk_320(0);
+    course_clear.set_unk_324(0);
+    course_clear.set_unk_325(0);
+    course_clear.set_unk_328(0);
+    course_clear.set_unk_32c(0);
+    platform::write_u32(course_clear.state_mgr_addr() as usize, crate::platform::rel(0x807D_3970));
+    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_39A0));
+    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_39B8));
+    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x348,
-        actor + 0x334,
-        actor + 0x338,
+        actor + DCourseClear::OFFSET_STATE_MGR + 0x18,
+        actor + DCourseClear::OFFSET_STATE_MGR + 0x4,
+        actor + DCourseClear::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_3580u32)
     );
-    platform::write_u8(actor + 0x374, 0);
-    platform::write_u32(actor + 0x330, crate::platform::rel(0x807D_3940));
+    course_clear.set_unk_374(0);
+    platform::write_u32(course_clear.state_mgr_addr() as usize, crate::platform::rel(0x807D_3940));
     actor
 }
 
@@ -280,7 +282,8 @@ pub unsafe fn fn_8060c250(this: usize, count: i32) -> usize {
 /// `0x807D_3634/36AC/3724/379C/3814` whose pointees are the five
 /// `corseClear_<region>_inText.brlan` names (observed in the REL).
 pub unsafe fn fn_8060c400(this: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807D_366Cu32), 1);
+    let course_clear = DCourseClear::at(this);
+    let loaded = abi_call3!(0x800C_8CB0, this + DCourseClear::OFFSET_LAYOUT, crate::platform::rel(0x807D_366Cu32), 1);
     if loaded == 0 {
         return false;
     }
@@ -303,9 +306,9 @@ pub unsafe fn fn_8060c400(this: usize) -> bool {
     abi_call3!(0x802E_1A68, name.as_mut_ptr() as u32, crate::platform::rel(0x807D_38D0u32), 99);
 
     // observed: vtable word lives at +0x78 while `this` is +0x70.
-    let vtable = platform::read_u32(this + 0x78) as usize;
+    let vtable = course_clear.layout().sub_vtable() as usize;
     let load_layout = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(load_layout, this + 0x70, name.as_mut_ptr() as u32, 0);
+    abi_call3!(load_layout, this + DCourseClear::OFFSET_LAYOUT, name.as_mut_ptr() as u32, 0);
 
     // observed: the region byte is queried again, not cached.
     let region = call0_ret(0x800B_4600) as u8;
@@ -316,14 +319,14 @@ pub unsafe fn fn_8060c400(this: usize) -> bool {
         4 => crate::platform::rel(0x807D_3814),
         _ => crate::platform::rel(0x807D_3634),
     };
-    abi_call3!(0x800C_8FB0, this + 0x70, animation, 3);
-    abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807D_3848u32), crate::platform::rel(0x807C_6948u32), 3);
+    abi_call3!(0x800C_8FB0, this + DCourseClear::OFFSET_LAYOUT, animation, 3);
+    abi_call4!(0x800C_90F0, this + DCourseClear::OFFSET_LAYOUT, crate::platform::rel(0x807D_3848u32), crate::platform::rel(0x807C_6948u32), 3);
 
-    let handle = abi_call1!(0x8000_7220, this + 0x70);
-    platform::write_u32(this + 0x36C, handle);
+    let handle = abi_call1!(0x8000_7220, this + DCourseClear::OFFSET_LAYOUT);
+    course_clear.set_unk_36c(handle);
     abi_call4!(
         0x800C_8D60,
-        this + 0x70,
+        this + DCourseClear::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_3868u32),
         this + 0x370,
         1
@@ -366,15 +369,16 @@ pub unsafe fn fn_8060c400(this: usize) -> bool {
 /// `li r3,1` are literal; `0x8060C6D0` stays an address because it has no Rust
 /// body.
 pub unsafe fn fn_8060c5f0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x374) != 0 && platform::read_u8(this + 0x375) != 0 {
+    let course_clear = DCourseClear::at(this);
+    if course_clear.unk_374() != 0 && course_clear.unk_375() != 0 {
         // observed: `lwzu r12,0x330(r3)` makes r3 = this+0x330 for the call.
-        vmethod0(this + 0x330, 0x10);
+        vmethod0(this + DCourseClear::OFFSET_STATE_MGR, 0x10);
         // unknown: 0x800C9560 resets/clears the NW4R layout at +0x70.
-        abi_call1!(0x800C_9560, this + 0x70);
+        abi_call1!(0x800C_9560, this + DCourseClear::OFFSET_LAYOUT);
         // observed: vtable word is at +0x78 while the receiver is +0x70.
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = course_clear.layout().sub_vtable() as usize;
         let update = platform::read_u32(vtable + 0x10) as usize;
-        abi_call1!(update, this + 0x70);
+        abi_call1!(update, this + DCourseClear::OFFSET_LAYOUT);
         abi_call1!(crate::platform::rel(0x8060_C6D0), this);
     }
     1
@@ -407,10 +411,10 @@ pub unsafe fn fn_8060c5f0(this: usize) -> u32 {
 /// descriptor address are literal.
 pub unsafe fn fn_8060c840(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; -1 means "any".
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+    if abi_call2!(0x800C_9610, this + DCourseClear::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // observed: descriptor name at 0x807D3B5C is
         // "dCourseClear_c::StateID_Disp".
-        vmethod1(this + 0x330, 0x18, crate::platform::rel(0x8082_3600));
+        vmethod1(this + DCourseClear::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3600));
     }
 }
 
@@ -442,13 +446,14 @@ pub unsafe fn fn_8060c840(this: usize) {
 /// high - the `-1` argument, both byte stores, the `+0x18` slot and the
 /// descriptor address are literal.
 pub unsafe fn fn_8060c960(this: usize) {
+    let course_clear = DCourseClear::at(this);
     // unknown: 0x800C9610 queries an NW4R layout animation; -1 means "any".
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(this + 0x376, 0);
-        platform::write_u8(this + 0x375, 0);
+    if abi_call2!(0x800C_9610, this + DCourseClear::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        course_clear.set_unk_376(0);
+        course_clear.set_unk_375(0);
         // observed: descriptor name at 0x807D3BA8 is
         // "dCourseClear_c::StateID_GoalDeMoEndWait".
-        vmethod1(this + 0x330, 0x18, crate::platform::rel(0x8082_3680));
+        vmethod1(this + DCourseClear::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3680));
     }
 }
 
@@ -480,7 +485,8 @@ pub unsafe fn fn_8060c960(this: usize) {
 /// role of `0x800B37E0` stays `// unknown:`; record index 3 is never written
 /// by the export (`// unknown:`).
 pub unsafe fn fn_8060c6d0(this: usize) {
-    let actor = platform::read_u32(this + 0x370) as usize;
+    let course_clear = DCourseClear::at(this);
+    let actor = course_clear.unk_370() as usize;
 
     // observed: 3x4 matrix record at r1+0x08. Words 0..2 are the translation,
     // word 3 is never written by the stream, words 4..15 are the copied basis.
@@ -503,7 +509,7 @@ pub unsafe fn fn_8060c6d0(this: usize) {
 
     // unknown: 0x800B37E0 post-processes the transform record.
     abi_call2!(0x800B_37E0, record.as_mut_ptr(), 0);
-    let vtable = platform::read_u32(this + 0x208) as usize;
+    let vtable = course_clear.unk_208() as usize;
     let spawn = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         spawn,
