@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnStarCoin};
 
 
 /// Binds the collectible to the first matching class object and enters the
@@ -584,7 +585,7 @@ pub unsafe fn fn_80b07470(this: usize) {
     let variant = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() as usize;
     let mut clip = crate::platform::GuestLocal::new( [call2(
         EN82_FN_80239E30,
-        (this + 0x630) as u32,
+        (this + DaEnStarCoin::OFFSET_UNK_630) as u32,
         platform::read_u32(crate::platform::rel(EN82_PTR_80B66990) + variant * 4),
     )]);
     call6(
@@ -671,7 +672,7 @@ pub unsafe fn fn_80b07580(actor: usize) -> u32 {
     let low = platform::read_u8(EN82_DAT_80315B9C) as u32;
     let high = platform::read_u8(EN82_DAT_80315B9D) as u32;
     let mut result = 0;
-    if platform::read_i32(actor + 0x6A8) == 0 {
+    if DaEnStarCoin::at(actor).unk_6a8() == 0 {
         let scene = call2(
             EN82_FN_800E0380,
             platform::read_u32(EN82_DAT_8042A040),
