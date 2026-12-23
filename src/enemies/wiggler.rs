@@ -1956,6 +1956,6 @@ pub unsafe fn fn_80a707e0(actor: usize) {
             platform::write_u16(object + 0x276, 0);
         }
         platform::write_u32(link + 0x238, object as u32);
-        link = object + 0x238;
+        link = object;
     }
 }
