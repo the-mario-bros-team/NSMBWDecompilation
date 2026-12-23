@@ -288,9 +288,9 @@ pub unsafe fn fn_806eeca0(this: usize) -> u32 {
 
     let object = abi_call6!(0x8006_4680, 0x116, platform::read_u32(this + 0x28), 0, 0, 0, 0) as usize;
     platform::write_u32(object + 0x394, count as u32);
-    platform::write_f32(object + 0xAC, platform::read_f32(this));
-    platform::write_f32(object + 0xB0, platform::read_f32(this + 4));
-    platform::write_f32(object + 0xB4, platform::read_f32(this + 8));
+    DBaseActor::at(object).pos().set_x(platform::read_f32(this));
+    DBaseActor::at(object).pos().set_y(platform::read_f32(this + 4));
+    DBaseActor::at(object).pos().set_z(platform::read_f32(this + 8));
 
     let mut offset = 0i32;
     let mut index = 0i32;

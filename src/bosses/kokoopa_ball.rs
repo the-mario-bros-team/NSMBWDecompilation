@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DActor, DBaseActor, DaKokoopaBall};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -1039,7 +1040,7 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
     vector[1] *= scale;
     vector[2] *= scale;
 
-    let limit = if platform::read_u32(other + 0x1090) == 3 {
+    let limit = if DaPlBase::at(other).powerup() == 3 {
         actor_method0_f32(this, 0x29C)
     } else {
         actor_method0_f32(this, 0x298)
