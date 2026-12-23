@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn};
 use crate::game::layouts::{DaPropBlock, FBase};
 use crate::game::layouts::{DaPropBlockOwner};
+use crate::game::layouts::{DaPropBlockNode, DaPropBlockThis};
 
 
 /// Constructs a `daPropBlock_c` actor in caller-provided storage.
@@ -1206,7 +1207,7 @@ pub unsafe fn fn_80727a30(this: usize) {
 pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model: usize) {
     // unknown: 0x8023B300(model, node_index) resolves a named model node.
     let node = abi_call2!(0x8023_B300, model, node_index) as usize;
-    let name_offset = platform::read_u32(node + 8);
+    let name_offset = DaPropBlockNode::at(node).unk_8();
     let name = if name_offset == 0 {
         0
     } else {
@@ -1218,7 +1219,7 @@ pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model:
         return;
     }
 
-    let owner = platform::read_u32(this + 4) as usize;
+    let owner = DaPropBlockThis::at(this).unk_4() as usize;
     // observed: `lha` of the signed halfword at +0x854.
     let angle = DaPropBlockOwner::at(owner).unk_854() as i32;
     // observed: mulli 90, srawi 14, addze -> truncation toward zero.
