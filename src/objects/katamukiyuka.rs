@@ -240,7 +240,7 @@ pub unsafe fn find_tagged_actor_any_806afab0(tag: u32) -> usize {
 ///
 /// # Confidence
 /// high - the single load and store are literal.
-pub unsafe fn call_at_806afaf0(this: usize, source: usize) {
+pub unsafe fn copy_source_word_to_unk_430_806afaf0(this: usize, source: usize) {
     DaKatamukiyuka::at(this).set_unk_430(ActUnk806af8c0Source::at(source).unk_0());
 }
 
@@ -266,7 +266,7 @@ pub unsafe fn call_at_806afaf0(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the offset and the single store are literal.
-pub unsafe fn call_at_806afb00(this: usize, other: usize) {
+pub unsafe fn set_angle_z_to_other_plus_4000_806afb00(this: usize, other: usize) {
     DBaseActor::at(this).angle().set_z(((DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000)) as i16);
 }
 
@@ -284,7 +284,7 @@ pub unsafe fn call_at_806afb00(this: usize, other: usize) {
 /// The live actor behind `+0x430`, or `0` when it is stale.
 ///
 /// # Side effects
-/// When found, calls [`call_at_806afb00`] to copy its heading.
+/// When found, calls [`set_angle_z_to_other_plus_4000_806afb00`] to copy its heading.
 ///
 /// # Safety
 /// `+0x430` must hold zero or a pointer `0x80162D00` accepts.
@@ -294,7 +294,7 @@ pub unsafe fn call_at_806afb00(this: usize, other: usize) {
 pub unsafe fn look_up_target_and_refresh_heading_806afb10(this: usize) -> usize {
     let target = abi_call1!(0x8016_2D00, DaKatamukiyuka::at(this).unk_430()) as usize;
     if target != 0 {
-        call_at_806afb00(this, target);
+        set_angle_z_to_other_plus_4000_806afb00(this, target);
     }
     target
 }
@@ -314,7 +314,7 @@ pub unsafe fn look_up_target_and_refresh_heading_806afb10(this: usize) -> usize 
 /// The adopted actor, or `0`.
 ///
 /// # Side effects
-/// Stores the pointer, copies the heading with [`call_at_806afb00`] and dispatches
+/// Stores the pointer, copies the heading with [`set_angle_z_to_other_plus_4000_806afb00`] and dispatches
 /// the `+0x394` interface with descriptor `0x8082BEC8`.
 ///
 /// # Safety
@@ -325,8 +325,8 @@ pub unsafe fn look_up_target_and_refresh_heading_806afb10(this: usize) -> usize 
 pub unsafe fn adopt_tagged_target_806afb70(this: usize, tag: u32) -> usize {
     let target = crate::platform::in_frame(crate::platform::rel(0x806A_FAB0u32), || find_tagged_actor_any_806afab0(tag));
     if target != 0 {
-        call_at_806afaf0(this, target);
-        call_at_806afb00(this, target);
+        copy_source_word_to_unk_430_806afaf0(this, target);
+        set_angle_z_to_other_plus_4000_806afb00(this, target);
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_BEC8));
     }
     target

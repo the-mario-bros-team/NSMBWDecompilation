@@ -8382,7 +8382,7 @@ pub unsafe fn is_vtable_one_of_three_802431c0(_this: usize, class: usize) -> u32
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308540_80243240() -> u32 {
+pub unsafe fn return_data_802f8540_80243240() -> u32 {
     0x802F_8540
 }
 
@@ -8399,7 +8399,7 @@ pub unsafe fn return_data_80308540_80243240() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308530_802432d0() -> u32 {
+pub unsafe fn return_data_802f8530_802432d0() -> u32 {
     0x802F_8530
 }
 
@@ -8416,7 +8416,7 @@ pub unsafe fn return_data_80308530_802432d0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308570_80244a60() -> u32 {
+pub unsafe fn return_data_802f8570_80244a60() -> u32 {
     0x802F_8570
 }
 
@@ -8433,7 +8433,7 @@ pub unsafe fn return_data_80308570_80244a60() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308558_80244aa0() -> u32 {
+pub unsafe fn return_data_802f8558_80244aa0() -> u32 {
     0x802F_8558
 }
 
@@ -8450,7 +8450,7 @@ pub unsafe fn return_data_80308558_80244aa0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_803085d8_80246060() -> u32 {
+pub unsafe fn return_data_802f85d8_80246060() -> u32 {
     0x802F_85D8
 }
 
@@ -8467,7 +8467,7 @@ pub unsafe fn return_data_803085d8_80246060() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_803085c0_802460a0() -> u32 {
+pub unsafe fn return_data_802f85c0_802460a0() -> u32 {
     0x802F_85C0
 }
 
@@ -8507,7 +8507,7 @@ pub unsafe fn is_vtable_one_of_three_80247400(_this: usize, class: usize) -> u32
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308640_802476b0() -> u32 {
+pub unsafe fn return_data_802f8640_802476b0() -> u32 {
     0x802F_8640
 }
 
@@ -8524,7 +8524,7 @@ pub unsafe fn return_data_80308640_802476b0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308628_802476f0() -> u32 {
+pub unsafe fn return_data_802f8628_802476f0() -> u32 {
     0x802F_8628
 }
 
@@ -8541,7 +8541,7 @@ pub unsafe fn return_data_80308628_802476f0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_803086a0_802496d0() -> u32 {
+pub unsafe fn return_data_802f86a0_802496d0() -> u32 {
     0x802F_86A0
 }
 
@@ -8558,7 +8558,7 @@ pub unsafe fn return_data_803086a0_802496d0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308690_80249710() -> u32 {
+pub unsafe fn return_data_802f8690_80249710() -> u32 {
     0x802F_8690
 }
 
@@ -8575,7 +8575,7 @@ pub unsafe fn return_data_80308690_80249710() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_803086f0_80249bd0() -> u32 {
+pub unsafe fn return_data_802f86f0_80249bd0() -> u32 {
     0x802F_86F0
 }
 
@@ -8729,7 +8729,7 @@ pub unsafe fn is_vtable_one_of_three_80258880(_this: usize, class: usize) -> u32
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308fa8_80258900() -> u32 {
+pub unsafe fn return_data_802f8fa8_80258900() -> u32 {
     0x802F_8FA8
 }
 
@@ -8843,7 +8843,7 @@ pub unsafe fn is_one_of_four_type_records_8025c370(_this: usize, class: usize) -
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80308fd8_8025c410() -> u32 {
+pub unsafe fn return_data_802f8fd8_8025c410() -> u32 {
     0x802F_8FD8
 }
 
@@ -8886,7 +8886,7 @@ pub unsafe fn is_one_of_four_type_records_8025f1c0(_this: usize, class: usize) -
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn return_data_80309018_8025f260() -> u32 {
+pub unsafe fn return_data_802f9018_8025f260() -> u32 {
     0x802F_9018
 }
 

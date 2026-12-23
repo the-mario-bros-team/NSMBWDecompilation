@@ -202,7 +202,7 @@ pub unsafe fn release_object_80015e40(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the vtable slot, store and both returns are literal; the predicate's
 /// meaning is inferred from the admission shape.
-pub unsafe fn store_object_if_admitted_800168b0(this: usize, object: u32) -> u32 {
+pub unsafe fn store_object_if_refused_800168b0(this: usize, object: u32) -> u32 {
     let obj800168b0 = Obj800168b0::at(this);
     let vtable = read_u32(object as usize) as usize;
     let target = read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize;

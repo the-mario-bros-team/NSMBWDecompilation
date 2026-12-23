@@ -38,7 +38,7 @@ use crate::game::layouts::{DaEnStarCoinBlock, DaEnStarCoinOther, DaEnStarCoinOwn
 pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
     let target = crate::platform::in_frame(crate::platform::rel(0x80B0_71E0u32), || find_star_partner_80b071e0(this));
     if target != 0 {
-        call_at_80b07240(this, target);
+        copy_source_word_to_unk_6c8_80b07240(this, target);
         crate::platform::in_frame(crate::platform::rel(0x80B0_7250u32), || place_star_beside_target_80b07250(this));
         let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
@@ -366,7 +366,7 @@ pub unsafe fn find_star_partner_80b071e0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the single load and store are literal.
-pub unsafe fn call_at_80b07240(this: usize, source: usize) {
+pub unsafe fn copy_source_word_to_unk_6c8_80b07240(this: usize, source: usize) {
     crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6c8(ActUnk80b06a50Source::at(source).unk_0());
 }
 

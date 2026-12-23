@@ -3930,8 +3930,8 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 3930	d_basesNP	0x806af9f0	0x8081d070	src/objects/katamukiyuka.rs	find_tagged_actor_806af9f0				free		noName			
 3931	d_basesNP	0x806afa50	0x8081d0d0	src/objects/katamukiyuka.rs	find_tagged_actor_806afa50				free		noName			
 3932	d_basesNP	0x806afab0	0x8081d130	src/objects/katamukiyuka.rs	find_tagged_actor_any_806afab0				free		noName			
-3933	d_basesNP	0x806afaf0	0x8081d170	src/objects/katamukiyuka.rs	call_at_806afaf0				free		noName			
-3934	d_basesNP	0x806afb00	0x8081d180	src/objects/katamukiyuka.rs	call_at_806afb00				free		noName			
+3933	d_basesNP	0x806afaf0	0x8081d170	src/objects/katamukiyuka.rs	copy_source_word_to_unk_430_806afaf0				free		noName			
+3934	d_basesNP	0x806afb00	0x8081d180	src/objects/katamukiyuka.rs	set_angle_z_to_other_plus_4000_806afb00				free		noName			
 3935	d_basesNP	0x806afb10	0x8081d190	src/objects/katamukiyuka.rs	look_up_target_and_refresh_heading_806afb10				free		noName			
 3936	d_basesNP	0x806afb70	0x8081d1f0	src/objects/katamukiyuka.rs	adopt_tagged_target_806afb70				free		noName			
 3937	d_basesNP	0x806afd00	0x8081d380	src/objects/katamukiyuka.rs	update_follow_state_806afd00				free		noName			
@@ -4317,7 +4317,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4317	d_basesNP	0x806cde30	0x8083b4b0	src/objects/lifts/lift_objbg_h_move.rs	call_interface_slot_24_806cde30				free		noName			
 4318	d_basesNP	0x806cde60	0x8083b4e0	src/objects/lifts/lift_objbg_v_move.rs	class_init_806cde60	daLiftObjbgVMove_c_classInit	daLiftObjbgVMove_c_classInit()		free	daLiftObjbgVMove_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_objbg_vmove.h#L10 | reviewedE1:34635
 4319	d_basesNP	0x806ce290	0x8083b910	src/objects/lifts/lift_objbg_v_move.rs	call_member_3d4_helper_if_inactive_806ce290				free		noName			
-4320	d_basesNP	0x806ce2d0	0x8083b950	src/objects/lifts/lift_objbg_v_move.rs	update_model_and_release_bg_ctr_806ce2d0				free		noName			
+4320	d_basesNP	0x806ce2d0	0x8083b950	src/objects/lifts/lift_objbg_v_move.rs	call_grid_cells_vslot10_and_release_bg_ctr_806ce2d0				free		noName			
 4321	d_basesNP	0x806ce430	0x8083bab0	src/objects/lifts/lift_objbg_v_move.rs	initialize_state_move_806ce430	daLiftObjbgVMove_c::initializeState_Move	daLiftObjbgVMove_c::initializeState_Move()	daLiftObjbgVMove_c	class	initializeState_Move	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_objbg_vmove.h#L37 | reviewedE1:34639
 4322	d_basesNP	0x806ce4b0	0x8083bb30	src/objects/lifts/lift_objbg_v_move.rs	execute_state_move_806ce4b0	daLiftObjbgVMove_c::executeState_Move	daLiftObjbgVMove_c::executeState_Move()	daLiftObjbgVMove_c	class	executeState_Move	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_objbg_vmove.h#L38 | reviewedE1:34641
 4323	d_basesNP	0x806ce5a0	0x8083bc20	src/objects/lifts/lift_objbg_v_move.rs	destroy_objbg_v_move_806ce5a0				free		noName			
@@ -4572,14 +4572,14 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4572	d_basesNP	0x806e08a0	0x8084df20	src/objects/lifts/lift_spin_rotation_sync.rs	class_init_806e08a0	daLiftSpinRotationSync_c_classInit	daLiftSpinRotationSync_c_classInit()		free	daLiftSpinRotationSync_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_spinrotation_sync.h#L10 | reviewedE1:34786
 4573	d_basesNP	0x806e0d60	0x8084e3e0	src/objects/lifts/lift_spin_rotation_sync.rs	rebind_lift_spin_sync_panes_806e0d60				free		noName			
 4574	d_basesNP	0x806e0dc0	0x8084e440	src/objects/lifts/lift_spin_rotation_sync.rs	find_lift_spin_sync_partner_806e0dc0				free		noName			
-4575	d_basesNP	0x806e0e20	0x8084e4a0	src/objects/lifts/lift_spin_rotation_sync.rs	call_at_806e0e20				free		noName			
+4575	d_basesNP	0x806e0e20	0x8084e4a0	src/objects/lifts/lift_spin_rotation_sync.rs	copy_source_word_to_unk_700_806e0e20				free		noName			
 4576	d_basesNP	0x806e0ea0	0x8084e520	src/objects/lifts/lift_spin_rotation_sync.rs	execute_state_search_id_806e0ea0	daLiftSpinRotationSync_c::executeState_SearchID	daLiftSpinRotationSync_c::executeState_SearchID()	daLiftSpinRotationSync_c	class	executeState_SearchID	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_spinrotation_sync.h#L31 | reviewedE1:34789
 4577	d_basesNP	0x806e0fb0	0x8084e630	src/objects/lifts/lift_spin_rotation_sync.rs	register_state_descriptor_806e0fb0				free		noName			
 4578	d_basesNP	0x806e10c0	0x8084e740	src/objects/lifts/lift_spin_rotation_sync.rs	destroy_lift_spin_sync_state_806e10c0				free		noName			
 4579	d_basesNP	0x806e11e0	0x8084e860	src/objects/lifts/lift_spin_rotation_sync.rs	call_interface_slot_18_806e11e0				free		noName			
 4580	d_basesNP	0x806e1210	0x8084e890	src/objects/lifts/lift_spin_rotation_sync.rs	call_interface_slot_24_806e1210				free		noName			
 4581	d_basesNP	0x806e1240	0x8084e8c0	src/objects/lifts/lift_toride_roll.rs	class_init_806e1240	daLiftTorideRoll_c_classInit	daLiftTorideRoll_c_classInit()		free	daLiftTorideRoll_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_toride_roll.h#L10 | reviewedE1:34790
-4582	d_basesNP	0x806e12b0	0x8084e930	src/objects/lifts/lift_toride_roll.rs	adjust_heap_at_3d0_806e12b0				free		noName			
+4582	d_basesNP	0x806e12b0	0x8084e930	src/objects/lifts/lift_toride_roll.rs	create_and_adjust_frm_heap_at_3d0_806e12b0				free		noName			
 4583	d_basesNP	0x806e1600	0x8084ec80	src/objects/lifts/lift_toride_roll.rs	destroy_lift_toride_state_806e1600				free		noName			
 4584	d_basesNP	0x806e1720	0x8084eda0	src/objects/lifts/lift_toride_roll.rs	call_interface_slot_18_806e1720				free		noName			
 4585	d_basesNP	0x806e1750	0x8084edd0	src/objects/lifts/lift_toride_roll.rs	call_interface_slot_24_806e1750				free		noName			
@@ -6428,7 +6428,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6428	d_basesNP	0x807718b0	0x808def30	src/world_map/connect.rs	d_wm_connect_dtor	dWmConnect_c::~dWmConnect_c	dWmConnect_c::~dWmConnect_c()	dWmConnect_c	class	~dWmConnect_c	singleSource	explicit-header-name-and-relocated-vtable-pointer	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_static/d_wm/d_wm_connect.h#L85 | reviewedE1:35892
 6429	d_basesNP	0x80772180	0x808df800	src/world_map/connect.rs	check_saved_course_is_eligible_80772180				free		noName			
 6430	d_basesNP	0x80772280	0x808df900	src/game/bases.rs	lookup_record_key_80772280				free		noName			
-6431	d_basesNP	0x80772300	0x808df980	src/game/bases.rs	look_up_table_entry_by_node_and_key_80772300				free		noName			
+6431	d_basesNP	0x80772300	0x808df980	src/game/bases.rs	find_link_by_point_name_and_key_80772300				free		noName			
 6432	d_basesNP	0x80772370	0x808df9f0	src/game/bases.rs	test_key_pair_link_80772370				free		noName			
 6433	d_basesNP	0x807727d0	0x808dfe50	src/world_map/map.rs	da_wm_map_create_enemy_actors	daWmMap_c::createEnemyActors	daWmMap_c::createEnemyActors()	daWmMap_c	class	createEnemyActors	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_wm_actors\d_a_wm_Map.cpp | reviewedE1:35893
 6434	d_basesNP	0x80772ad0	0x808e0150	src/world_map/map.rs	pick_other_slot_node_index_80772ad0				free		noName			
@@ -9001,7 +9001,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 9001	d_enemiesNP	0x80a45100	0x809e7dc0	src/objects/coins/coin_volt.rs	class_init_80a45100	daEnCoinVolt_c_classInit	daEnCoinVolt_c_classInit()		free	daEnCoinVolt_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_coin_volt.h#L10 | reviewedE1:37524
 9002	d_enemiesNP	0x80a45280	0x809e7f40	src/objects/coins/coin_volt.rs	create_volt_coin_80a45280				free		noName			
 9003	d_enemiesNP	0x80a45650	0x809e8310	src/objects/coins/coin_volt.rs	find_volt_partner_80a45650				free		noName			
-9004	d_enemiesNP	0x80a456b0	0x809e8370	src/objects/coins/coin_volt.rs	call_at_80a456b0				free		noName			
+9004	d_enemiesNP	0x80a456b0	0x809e8370	src/objects/coins/coin_volt.rs	copy_source_word_to_unk_acc_80a456b0				free		noName			
 9005	d_enemiesNP	0x80a456c0	0x809e8380	src/objects/coins/coin_volt.rs	apply_volt_offset_80a456c0				free		noName			
 9006	d_enemiesNP	0x80a45780	0x809e8440	src/objects/coins/coin_volt.rs	execute_state_search_id_80a45780	daEnCoinVolt_c::executeState_SearchID	daEnCoinVolt_c::executeState_SearchID()	daEnCoinVolt_c	class	executeState_SearchID	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_coin_volt.h#L31 | reviewedE1:37527
 9007	d_enemiesNP	0x80a45ab0	0x809e8770	src/objects/coins/coin_volt.rs	destroy_state_id_80a45ab0				free		noName			
@@ -9504,7 +9504,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 9504	d_enemiesNP	0x80a701a0	0x80a12e60	src/enemies/hammer_bro.rs	s_f_state_virtual_id_da_en_hammer_bros_destruct				free		noName			
 9505	d_enemiesNP	0x80a70200	0x80a12ec0	src/enemies/hammer_bro.rs	get_dat_80a70200				free		noName			
 9506	d_enemiesNP	0x80a70210	0x80a12ed0	src/enemies/hammer_bro.rs	get_dat_80a70210				free		noName			
-9507	d_enemiesNP	0x80a70300	0x80a12fc0	src/enemies/hammer_bro.rs	hammer_bro_find_chain_node_passing_probe_80a70300				free		noName			
+9507	d_enemiesNP	0x80a70300	0x80a12fc0	src/enemies/hammer_bro.rs	call_chain_entry_vslot_0c_80a70300				free		noName			
 9508	d_enemiesNP	0x80a703e0	0x80a130a0	src/enemies/hammer_bro.rs	s_f_state_id_da_en_hammer_bros_is_same_name				free		noName			
 9509	d_enemiesNP	0x80a704a0	0x80a13160	src/enemies/hammer_bro.rs	s_f_state_id_da_en_hammer_bros_execute_state				free		noName			
 9510	d_enemiesNP	0x80a704d0	0x80a13190	src/enemies/hammer_bro.rs	s_f_state_id_da_en_hammer_bros_finalize_state				free		noName			
@@ -11284,7 +11284,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 11284	d_enemiesNP	0x80b06a20	0x80aa96e0	src/enemies/snake_block.rs	s_f_state_id_da_en_snake_block_finalize_state				free		noName			
 11285	d_enemiesNP	0x80b06a50	0x80aa9710	src/objects/coins/star_coin.rs	class_init_80b06a50	daEnStarCoin_c_classInit	daEnStarCoin_c_classInit()		free	daEnStarCoin_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_star_coin.h#L10 | reviewedE1:39173
 11286	d_enemiesNP	0x80b071e0	0x80aa9ea0	src/objects/coins/star_coin.rs	find_star_partner_80b071e0				free		noName			
-11287	d_enemiesNP	0x80b07240	0x80aa9f00	src/objects/coins/star_coin.rs	call_at_80b07240				free		noName			
+11287	d_enemiesNP	0x80b07240	0x80aa9f00	src/objects/coins/star_coin.rs	copy_source_word_to_unk_6c8_80b07240				free		noName			
 11288	d_enemiesNP	0x80b07250	0x80aa9f10	src/objects/coins/star_coin.rs	place_star_beside_target_80b07250				free		noName			
 11289	d_enemiesNP	0x80b072f0	0x80aa9fb0	src/objects/coins/star_coin.rs	place_star_transform_80b072f0				free		noName			
 11290	d_enemiesNP	0x80b07350	0x80aaa010	src/objects/coins/star_coin.rs	read_star_transform_80b07350				free		noName			

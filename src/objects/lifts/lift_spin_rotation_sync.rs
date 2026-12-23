@@ -16,7 +16,7 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 /// `0x8082DEE8` on the interface object at `+0x394`.
 ///
 /// Runs the key search [`find_lift_spin_sync_partner_806e0dc0`]; when it finds a partner, copies its
-/// first word into `+0x700` through [`call_at_806e0e20`] and dispatches virtual
+/// first word into `+0x700` through [`copy_source_word_to_unk_700_806e0e20`] and dispatches virtual
 /// `+0x18` of the `+0x394` interface with the state descriptor `0x8082DEE8`.
 ///
 /// # Original
@@ -45,7 +45,7 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 pub unsafe fn execute_state_search_id_806e0ea0(this: usize) {
     let found = crate::platform::in_frame(crate::platform::rel(0x806E_0DC0u32), || find_lift_spin_sync_partner_806e0dc0(this));
     if found != 0 {
-        call_at_806e0e20(this, found);
+        copy_source_word_to_unk_700_806e0e20(this, found);
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEE8));
     }
 }
@@ -291,7 +291,7 @@ pub unsafe fn find_lift_spin_sync_partner_806e0dc0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - `lwz`/`stw`/`blr`.
-pub unsafe fn call_at_806e0e20(this: usize, source: usize) {
+pub unsafe fn copy_source_word_to_unk_700_806e0e20(this: usize, source: usize) {
     DaLiftSpinRotationSync::at(this).set_unk_700(ActUnk806e08a0Source::at(source).unk_0());
 }
 

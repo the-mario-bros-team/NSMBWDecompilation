@@ -3161,7 +3161,7 @@ pub(crate) unsafe fn call6_f64x2(
     f(first, second, a, b, c, d)
 }
 
-/// One probe step of [`hammer_bro_find_chain_node_passing_probe_80a70300`]: asks a chain entry's virtual `+0x0C`
+/// One probe step of [`call_chain_entry_vslot_0c_80a70300`]: asks a chain entry's virtual `+0x0C`
 /// slot whether the entry is occupied.
 ///
 /// The `this` pointer is the entry itself, which Ghidra drops from the printed
@@ -24470,10 +24470,10 @@ pub unsafe fn return_1_8001d210() -> u32 {
 ///
 /// # Confidence
 /// high - the immediates are literal and slots 33/34 confirm the usage.
-/// Delegates to [`crate::game::player::forward_8001d200`], the canonical owner of this address.
-pub unsafe fn forward_8001d200(this: usize) -> usize {
-    // canonical: crate::game::player::forward_8001d200 owns this address.
-    crate::game::player::forward_8001d200(this)
+/// Delegates to [`crate::game::player::get_unk_38d_ptr_8001d200`], the canonical owner of this address.
+pub unsafe fn get_unk_38d_ptr_8001d200(this: usize) -> usize {
+    // canonical: crate::game::player::get_unk_38d_ptr_8001d200 owns this address.
+    crate::game::player::get_unk_38d_ptr_8001d200(this)
 }
 
 // ---------------------------------------------------------------------------
@@ -24707,7 +24707,7 @@ pub unsafe fn noop_80065860() {
 ///
 /// Sequence: vtable `+0xA4` (word `0x80314104`, slot 39) runs with
 /// `(this, other)`; the other actor's `+0x6C` virtual (table slot 25,
-/// [`forward_8001d200`]) returns its `+0x38D` pointer, whose byte is the player slot
+/// [`get_unk_38d_ptr_8001d200`]) returns its `+0x38D` pointer, whose byte is the player slot
 /// and is sign-extended. That slot selects the halfword at
 /// `this + 0x504 + 2 * slot`, which is set to `16`. The facing byte `+0x348`
 /// is copied from the other actor, vtable `+0x9C` and `+0xA0` run on `this`,
@@ -24749,7 +24749,7 @@ pub unsafe fn noop_80065860() {
 /// # Confidence
 /// high - the dispatch offsets, the sign extension, the `16` immediate, the
 /// `+0x348` copy and the literal record are all explicit.
-pub unsafe fn arm_player_slot_80097d30(this: usize, other: usize) -> u32 {
+pub unsafe fn set_player_timer_and_change_state_80097d30(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call2(
         DEnCVtable::at(vtable).unk_a4() as usize,
@@ -24790,7 +24790,7 @@ pub unsafe fn arm_player_slot_80097d30(this: usize, other: usize) -> u32 {
 /// When the `+0x37C` mode word is `2` the whole drop is skipped. Otherwise the
 /// body builds a position from the other actor (`+0xAC`, `+0xB0 + 40.0`,
 /// `+0xB4`), reads that actor's player slot from the `+0x6C` virtual (table
-/// slot 25, [`forward_8001d200`]) and spawns the mode-selected id at that position
+/// slot 25, [`get_unk_38d_ptr_8001d200`]) and spawns the mode-selected id at that position
 /// through `0x800B3540` with the slot and `0` as the last two arguments.
 /// Unless the slot is `0xFF` (none), the mode-selected value from the sibling
 /// table is awarded to that slot through
@@ -24981,7 +24981,7 @@ pub(crate) unsafe fn w233d_call_f32_f32_u32_u32(addr: usize, a: f32, b: f32, c: 
 /// `+0x1C` and `+0x2C`; only the first two are stored, so `+0xB4` keeps its
 /// previous value.
 ///
-/// Wave 232 slot 33 (`arm_player_slot_80097d30`) calls vtable `+0xA4` (this slot) with
+/// Wave 232 slot 33 (`set_player_timer_and_change_state_80097d30`) calls vtable `+0xA4` (this slot) with
 /// `(this, other)` at the start of its tie-up step, which is where the
 /// two-argument shape comes from.
 ///
@@ -25018,10 +25018,10 @@ pub(crate) unsafe fn w233d_call_f32_f32_u32_u32(addr: usize, a: f32, b: f32, c: 
 /// # Confidence
 /// high - the argument registers, the three SDA floats, both matrix calls and
 /// the two stores are literal.
-/// Delegates to [`crate::game::player::forward_80065970`], the canonical owner of this address.
-pub unsafe fn forward_80065970(this: usize, other: usize) {
-    // canonical: crate::game::player::forward_80065970 owns this address.
-    crate::game::player::forward_80065970(this, other);
+/// Delegates to [`crate::game::player::set_pos_from_yoshi_mouth_80065970`], the canonical owner of this address.
+pub unsafe fn set_pos_from_yoshi_mouth_80065970(this: usize, other: usize) {
+    // canonical: crate::game::player::set_pos_from_yoshi_mouth_80065970 owns this address.
+    crate::game::player::set_pos_from_yoshi_mouth_80065970(this, other);
 }
 
 // ---------------------------------------------------------------------------
@@ -25065,10 +25065,10 @@ pub unsafe fn forward_80065970(this: usize, other: usize) {
 /// # Confidence
 /// high - the call order, the `4.0` lift, the descriptor address and the
 /// five-argument tail are literal.
-/// Delegates to [`crate::game::player::forward_80065660`], the canonical owner of this address.
-pub unsafe fn forward_80065660(this: usize) {
-    // canonical: crate::game::player::forward_80065660 owns this address.
-    crate::game::player::forward_80065660(this);
+/// Delegates to [`crate::game::player::create_burst_effect_above_center_80065660`], the canonical owner of this address.
+pub unsafe fn create_burst_effect_above_center_80065660(this: usize) {
+    // canonical: crate::game::player::create_burst_effect_above_center_80065660 owns this address.
+    crate::game::player::create_burst_effect_above_center_80065660(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -25292,7 +25292,7 @@ pub unsafe fn post_effect_play_sound_800973f0(this: usize, position: usize, scal
 ///
 /// # Confidence
 /// high - the three changed constants and both tag arms are literal.
-pub unsafe fn post_slam_effect_tier1_800974f0(this: usize, position: usize, scale: f32) {
+pub unsafe fn post_water_splash_effect_with_sound_800974f0(this: usize, position: usize, scale: f32) {
     let x = read_f32(position);
     let y = read_f32(position + 4);
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -28404,7 +28404,7 @@ pub unsafe fn noop_800a19f0() {}
 /// # Confidence
 /// high - the name address, the zero request words, the stack block and the
 /// trailing slot are all literal; only the effect/transform role is inferred
-/// from [`crate::game::player::forward_80065660`], which uses the same request shape.
+/// from [`crate::game::player::create_burst_effect_above_center_80065660`], which uses the same request shape.
 pub unsafe fn spawn_yoshistep_effect_800a1ac0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     crate::game::player::d_base_actor_get_center_pos_8006ced0(position.as_mut_ptr() as usize, this);
@@ -31845,7 +31845,7 @@ pub unsafe fn noop_800ae500() {}
 /// # Confidence
 /// high - the call and the constant are literal; the countdown role is
 /// inferred from slot 162.
-pub unsafe fn start_countdown_800ae2d0(this: usize) {
+pub unsafe fn enter_die_fire_state_set_timer_800ae2d0(this: usize) {
     crate::game::stage::d_en_boss_initialize_state_die_fire(this);
     DEn::at(this).set_timer_0(60);
 }
@@ -31857,7 +31857,7 @@ pub unsafe fn start_countdown_800ae2d0(this: usize) {
 /// Runs the `+0x53C` vtable call while `+0x500` is non-zero, then the `+0x170`
 /// tail dispatch.
 ///
-/// This is the counterpart of slot 161 ([`start_countdown_800ae2d0`]): it reads the `+0x500`
+/// This is the counterpart of slot 161 ([`enter_die_fire_state_set_timer_800ae2d0`]): it reads the `+0x500`
 /// countdown halfword, calls `this.vt[+0x53C]` only when it is still set, and
 /// finally tail-calls the actor's `+0x170` entry through `0x80099FA0`.
 ///
@@ -31888,7 +31888,7 @@ pub unsafe fn start_countdown_800ae2d0(this: usize) {
 /// # Confidence
 /// high - the guard, both slot offsets and the call order are literal; the
 /// countdown role is inferred from slot 161.
-pub unsafe fn run_countdown_hook_800ae320(this: usize) {
+pub unsafe fn execute_die_fire_state_with_timer_hook_800ae320(this: usize) {
     if DEn::at(this).timer_0() != 0 {
         let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
         let _ = call1(DEnBossCVtable::at(vtable).unk_53c() as usize, this as u32);
@@ -32125,7 +32125,7 @@ pub unsafe fn dispatch_slot_174_80099fc0(this: usize) {
 ///
 /// The body calls `0x80099FE0` (a tail dispatch to `this.vt[+0x16C]`) and then
 /// writes the halfword `60` at `+0x500`. It is the `0x800AE3xx` twin of slot
-/// 161 ([`start_countdown_800ae2d0`]); slot 168 consumes the countdown.
+/// 161 ([`enter_die_fire_state_set_timer_800ae2d0`]); slot 168 consumes the countdown.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800AE370`.
@@ -32156,7 +32156,7 @@ pub unsafe fn dispatch_slot_174_80099fc0(this: usize) {
 /// # Confidence
 /// high for the call, the constant and the frame; medium for the countdown
 /// role, inferred from slot 161.
-pub unsafe fn start_countdown_800ae370(this: usize) {
+pub unsafe fn enter_die_shell_state_set_timer_800ae370(this: usize) {
     crate::game::stage::d_en_boss_initialize_state_die_shell(this);
     DEn::at(this).set_timer_0(TIMER_60_C245);
 }
@@ -32168,8 +32168,8 @@ pub unsafe fn start_countdown_800ae370(this: usize) {
 /// Runs the `+0x554` vtable call while `+0x500` is non-zero, then the sibling
 /// `+0x170` dispatch.
 ///
-/// This is the counterpart of slot 167 ([`start_countdown_800ae370`]) and the `0x800AE3xx`
-/// twin of slot 162 ([`run_countdown_hook_800ae320`]): it reads the `+0x500` countdown
+/// This is the counterpart of slot 167 ([`enter_die_shell_state_set_timer_800ae370`]) and the `0x800AE3xx`
+/// twin of slot 162 ([`execute_die_fire_state_with_timer_hook_800ae320`]): it reads the `+0x500` countdown
 /// halfword, calls `this.vt[+0x554]` only when it is still set, and finally
 /// calls `0x8009A000` (a tail dispatch to `this.vt[+0x170]`).
 ///
@@ -32204,7 +32204,7 @@ pub unsafe fn start_countdown_800ae370(this: usize) {
 /// # Confidence
 /// high for the guard, both slot offsets and the call order; medium for the
 /// countdown role, inferred from slot 162.
-pub unsafe fn run_countdown_hook_800ae3c0(this: usize) {
+pub unsafe fn execute_die_shell_state_with_timer_hook_800ae3c0(this: usize) {
     if DEn::at(this).timer_0() != 0 {
         let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
         let _ = call1(DEnBossCVtable::at(vtable).unk_554() as usize, this as u32);
@@ -33997,7 +33997,7 @@ pub unsafe fn retire_actor_arm_record_800a9810(this: usize, other: usize) {
 /// # Confidence
 /// high - all 85 instructions and the `0x802F0940` record were re-read;
 /// `+0x431` is the literal second byte of `0x00FF0000`.
-pub unsafe fn retire_actor_notice_800a9a90(this: usize) {
+pub unsafe fn retire_actor_score_arm_record_800a9a90(this: usize) {
     let flag = u8::from(platform::in_frame(0x8009_6240u32, || crate::game::stage::d_en_get_pl_l_rflag(this as u32, this + DBaseActor::OFFSET_POS)));
 
     let motion = DEn::at(this).unk_6a4() as usize;
@@ -35986,7 +35986,7 @@ pub unsafe fn noop_800ab910() {}
 /// original; the translation models it as `this`, which is what `0x800A9FC0`
 /// receives and returns through its own `mr r3,r31` prologue (medium on that
 /// single argument).
-pub unsafe fn rebind_anim_entry1_800ab9f0(this: usize) -> u32 {
+pub unsafe fn set_anim_entry1_and_launch_jump_800ab9f0(this: usize) -> u32 {
     let table = DEnBoss::at(this).unk_754() as usize;
     let name = DEnTorideKokoopaCUnk754::at(table).unk_4();
     if name != 0 {
@@ -36262,7 +36262,7 @@ pub unsafe fn noop_800abcd0() {}
 /// Rebinds animation entry 3 and applies the `+0x1C`/`+0x20` or
 /// `+0x2C`/`+0x30` scale pair, then runs class slots `+0x528`/`+0x55C`.
 ///
-/// Byte-identical to [`rebind_anim_entry1_800ab9f0`] apart from the table index (`3` instead of
+/// Byte-identical to [`set_anim_entry1_and_launch_jump_800ab9f0`] apart from the table index (`3` instead of
 /// `1`) and the four float offsets; the fourth `+0x754` word selects the clip.
 /// The `+0x5F8` `+0xC`/`+0x10` gate, the `0x800A9FC0` scale, the
 /// `0x8042C1A0` side multiply and the `+0xE8`/`+0xEC` stores are the same.
@@ -36291,12 +36291,12 @@ pub unsafe fn noop_800abcd0() {}
 /// At most one animation bind, two speed stores and two virtual calls.
 ///
 /// # Safety
-/// Same as [`rebind_anim_entry1_800ab9f0`], with entry 3 of the `+0x754` table.
+/// Same as [`set_anim_entry1_and_launch_jump_800ab9f0`], with entry 3 of the `+0x754` table.
 ///
 /// # Confidence
 /// high - byte-level diff against slot 229 shows only the table index, the four
 /// float offsets and call displacements.
-pub unsafe fn rebind_anim_entry3_800abdb0(this: usize) -> u32 {
+pub unsafe fn set_anim_entry3_and_launch_jump_800abdb0(this: usize) -> u32 {
     let table = DEnBoss::at(this).unk_754() as usize;
     let name = DEnTorideKokoopaCUnk754::at(table).unk_c();
     if name != 0 {
@@ -38234,10 +38234,10 @@ pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_add_thunk(this: usize, source
 ///
 /// # Confidence
 /// high - every call, comparison and store offset is literal.
-/// Delegates to [`crate::resource::archive::forward_802d80b0`], the canonical owner of this address.
-pub unsafe fn forward_802d80b0(this: usize, source: usize) {
-    // canonical: crate::resource::archive::forward_802d80b0 owns this address.
-    crate::resource::archive::forward_802d80b0(this, source);
+/// Delegates to [`crate::resource::archive::set_effect_node_vec3_84_if_kind_1_or_2_802d80b0`], the canonical owner of this address.
+pub unsafe fn set_effect_node_vec3_84_if_kind_1_or_2_802d80b0(this: usize, source: usize) {
+    // canonical: crate::resource::archive::set_effect_node_vec3_84_if_kind_1_or_2_802d80b0 owns this address.
+    crate::resource::archive::set_effect_node_vec3_84_if_kind_1_or_2_802d80b0(this, source);
 }
 
 // ---------------------------------------------------------------------------
@@ -42301,7 +42301,7 @@ pub unsafe fn return_50_800aa730() -> u32 {
 /// Both queries reload `[this + 0x5F8]` and its vtable; the calls receive the
 /// state object, not `this`. A non-zero answer from either slot leaves the local
 /// flag set, so `+0x798 = 1`; two zero answers clear it and store `2`. This is
-/// the same `+0xC`/`+0x10` pair used by [`rebind_anim_entry1_800ab9f0`] and [`step_action_state_800ac560`],
+/// the same `+0xC`/`+0x10` pair used by [`set_anim_entry1_and_launch_jump_800ab9f0`] and [`step_action_state_800ac560`],
 /// but here its answer is latched instead of consumed.
 ///
 /// # Original (untabled)

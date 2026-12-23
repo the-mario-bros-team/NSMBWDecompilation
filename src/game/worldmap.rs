@@ -13907,10 +13907,10 @@ pub unsafe fn return_1_8001d210() -> u32 {
 /// # Confidence
 /// high - the single immediate is the whole body; the sound-id reading is
 /// `// inferred:` from `0x80141640`.
-/// Delegates to [`crate::game::player::forward_8001d200`], the canonical owner of this address.
-pub unsafe fn forward_8001d200(this: usize) -> usize {
-    // canonical: crate::game::player::forward_8001d200 owns this address.
-    crate::game::player::forward_8001d200(this)
+/// Delegates to [`crate::game::player::get_unk_38d_ptr_8001d200`], the canonical owner of this address.
+pub unsafe fn get_unk_38d_ptr_8001d200(this: usize) -> usize {
+    // canonical: crate::game::player::get_unk_38d_ptr_8001d200 owns this address.
+    crate::game::player::get_unk_38d_ptr_8001d200(this)
 }
 
 // ---------------------------------------------------------------------------
@@ -13949,10 +13949,10 @@ pub unsafe fn forward_8001d200(this: usize) -> usize {
 /// # Confidence
 /// high - the four loads, two `fadds` and two `stfs` are literal; the
 /// "base + offset" reading is `// inferred:` from the offsets.
-/// Delegates to [`crate::game::player::forward_80065620`], the canonical owner of this address.
-pub unsafe fn forward_80065620(out: usize, src: usize) {
-    // canonical: crate::game::player::forward_80065620 owns this address.
-    crate::game::player::forward_80065620(out, src);
+/// Delegates to [`crate::game::player::get_center_pos_2d_80065620`], the canonical owner of this address.
+pub unsafe fn get_center_pos_2d_80065620(out: usize, src: usize) {
+    // canonical: crate::game::player::get_center_pos_2d_80065620 owns this address.
+    crate::game::player::get_center_pos_2d_80065620(out, src);
 }
 
 // ---------------------------------------------------------------------------
@@ -15591,10 +15591,10 @@ pub unsafe fn da_pl_base_is_item_kinopio() -> u32 {
 /// # Confidence
 /// high - two literal instructions. Table slot 0 calls this slot with
 /// `(this, 1, 0)`, so only `1` is ever seen at startup.
-/// Delegates to [`crate::game::player::forward_80056bc0`], the canonical owner of this address.
-pub unsafe fn forward_80056bc0(this: usize, value: u32) {
-    // canonical: crate::game::player::forward_80056bc0 owns this address.
-    crate::game::player::forward_80056bc0(this, value);
+/// Delegates to [`crate::game::player::set_powerup_80056bc0`], the canonical owner of this address.
+pub unsafe fn set_powerup_80056bc0(this: usize, value: u32) {
+    // canonical: crate::game::player::set_powerup_80056bc0 owns this address.
+    crate::game::player::set_powerup_80056bc0(this, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -16201,10 +16201,10 @@ pub unsafe fn d_ac_py_eat_move(this: usize, other: usize) {
 /// # Confidence
 /// high - the three transform constants, the compose order and the two
 /// translation reads are literal; the dead stack stores are `// observed:`.
-/// Delegates to [`crate::game::player::forward_80065970`], the canonical owner of this address.
-pub unsafe fn forward_80065970(this: usize, other: usize) {
-    // canonical: crate::game::player::forward_80065970 owns this address.
-    crate::game::player::forward_80065970(this, other);
+/// Delegates to [`crate::game::player::set_pos_from_yoshi_mouth_80065970`], the canonical owner of this address.
+pub unsafe fn set_pos_from_yoshi_mouth_80065970(this: usize, other: usize) {
+    // canonical: crate::game::player::set_pos_from_yoshi_mouth_80065970 owns this address.
+    crate::game::player::set_pos_from_yoshi_mouth_80065970(this, other);
 }
 
 // ---------------------------------------------------------------------------
@@ -16240,10 +16240,10 @@ pub unsafe fn forward_80065970(this: usize, other: usize) {
 /// # Confidence
 /// high - the `+4.0` add, the record address and all five spawn arguments are
 /// literal; the `"Wm_en_burst_s"` string is `// observed:` in `main.dol`.
-/// Delegates to [`crate::game::player::forward_80065660`], the canonical owner of this address.
-pub unsafe fn forward_80065660(this: usize) {
-    // canonical: crate::game::player::forward_80065660 owns this address.
-    crate::game::player::forward_80065660(this);
+/// Delegates to [`crate::game::player::create_burst_effect_above_center_80065660`], the canonical owner of this address.
+pub unsafe fn create_burst_effect_above_center_80065660(this: usize) {
+    // canonical: crate::game::player::create_burst_effect_above_center_80065660 owns this address.
+    crate::game::player::create_burst_effect_above_center_80065660(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -37690,11 +37690,11 @@ pub unsafe fn d_ac_py_start_quake_action(this: usize, event_value: u32) {
 pub(crate) const B277_FUN_800643F0: usize = 0x8006_43F0;
 /// `0x800B81B0`: releases the four-float vector at `object + 0x620`.
 pub(crate) const B277_FUN_800B81B0: usize = 0x800B_81B0;
-/// `0x800B8110`: releases the `+0x620` vector head in [`shut_down_children_and_save_position_8011bc30`].
+/// `0x800B8110`: releases the `+0x620` vector head in [`run_states_and_save_position_8011bc30`].
 pub(crate) const B277_FUN_800B8110: usize = 0x800B_8110;
 /// `0x8007F810`: releases the `+0x460` sub-object in [`destroy_ice_actor_members_80121df0`].
 pub(crate) const B277_FUN_8007F810: usize = 0x8007_F810;
-/// `0x800651C0`: posts the four-float cue built by [`shut_down_children_and_save_position_8011bc30`].
+/// `0x800651C0`: posts the four-float cue built by [`run_states_and_save_position_8011bc30`].
 pub(crate) const B277_FUN_800651C0: usize = 0x8006_51C0;
 /// `0x80065FC0`: identity test used by [`check_contact_candidate_valid_8011bfb0`].
 pub(crate) const B277_FUN_80065FC0: usize = 0x8006_5FC0;
@@ -37793,7 +37793,7 @@ pub unsafe fn forward_to_diceefmaker_c_fin_void_8011be40(object: usize) -> u32 {
 /// # Confidence
 /// medium - the call order, offsets, cue ids and float arithmetic are literal;
 /// the "defeat" role is inferred from the sibling handlers.
-pub unsafe fn shut_down_children_and_save_position_8011bc30(object: usize) -> u32 {
+pub unsafe fn run_states_and_save_position_8011bc30(object: usize) -> u32 {
     let ice = DaIce::at(object);
     let act = DActor::at(object);
     let body = DBaseActor::at(object);

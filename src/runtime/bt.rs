@@ -45008,7 +45008,7 @@ pub unsafe fn advance_text_cursor_line_802296d0(_unused: u32, context: usize) {
 ///
 /// # Confidence
 /// medium - same shape as [`advance_text_cursor_line_802296d0`] with the one callee replaced.
-pub unsafe fn advance_text_cursor_line_stream_80229b80(_unused: u32, context: usize) {
+pub unsafe fn advance_wide_text_cursor_line_80229b80(_unused: u32, context: usize) {
     let object = platform::read_u32(context) as usize;
     let offset = crate::game::layouts::RecAdvanceTextCursorLineStream80229b80Context::at(context as usize).unk_8();
     let y = SdkTextWriterBase::at(object).unk_30();
@@ -54396,7 +54396,7 @@ pub unsafe fn set_field_10_e_8022b8a0(object: usize, value: u32) {
 /// # Confidence
 /// medium - the encoding branch is literal, the codec's return meaning is
 /// inferred from the writer's own use of the output pointer.
-pub unsafe fn look_up_code_byte_8022b8b0(object: usize, value: u32) -> u32 {
+pub unsafe fn get_font_width_for_code_8022b8b0(object: usize, value: u32) -> u32 {
     let accepted = d283_vcall1(object, 0x54, value) != 0;
     let code = if accepted {
         value & 0xFFFF
@@ -54562,7 +54562,7 @@ pub unsafe fn measure_code_unit_8022b990(object: usize, out: usize, value: u32) 
 ///   `0x8022BB4C bclr`; the next body starts at `0x8022BB50`.
 /// - Table: slot 19.
 /// - Reach: vtable-only; called through `+0x54` by
-///   [`try_set_alternate_code_8022b810`], [`look_up_code_byte_8022b8b0`] and [`measure_code_unit_8022b990`].
+///   [`try_set_alternate_code_8022b810`], [`get_font_width_for_code_8022b8b0`] and [`measure_code_unit_8022b990`].
 /// - Observed: `lhz r0,r13-0x5CF0`; `cmpli r4,0x20` / `cmpli r4,0xFF` for
 ///   mode 0; `cmpli r4,0x7E`, `0xA1`, `0xDF` for mode 1; the two-byte case
 ///   tests `(r4 >> 8)` against `0x81..0x98` and `(r4 & 0xFF)` against
@@ -54635,7 +54635,7 @@ pub unsafe fn is_code_unit_valid_8022ba90(value: u32) -> bool {
 ///
 /// # Confidence
 /// high - three constant returns behind two comparisons.
-pub unsafe fn get_bytes_per_code_unit_8022bb50() -> u32 {
+pub unsafe fn get_font_encoding_8022bb50() -> u32 {
     let mode = platform::read_u16(SDA_DEVICE_ID);
     if mode == 1 {
         2
@@ -55325,7 +55325,7 @@ pub unsafe fn set_field_14_1_8022be00(object: usize, value: u32) {
 /// # Confidence
 /// high - the dispatch offset, both rotate/mask pairs and the sign extension
 /// are literal.
-pub unsafe fn get_cell_entry_high_byte_8022be10(object: usize, value: u32) -> i32 {
+pub unsafe fn get_cell_entry_mid_byte_8022be10(object: usize, value: u32) -> i32 {
     let packed = b289_vcall1(object, 0x4C, value);
     ((packed >> 8) & 0xFF) as u8 as i8 as i32
 }

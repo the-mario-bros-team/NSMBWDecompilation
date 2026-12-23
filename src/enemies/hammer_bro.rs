@@ -628,7 +628,7 @@ pub unsafe fn get_dat_80a70210() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are explicit.
-pub unsafe fn hammer_bro_find_chain_node_passing_probe_80a70300(node: usize) -> usize {
+pub unsafe fn call_chain_entry_vslot_0c_80a70300(node: usize) -> usize {
     let mut current = node;
     let mut taken = chain_probe_80a70300(current);
     if taken == 0 {
@@ -644,7 +644,7 @@ pub unsafe fn hammer_bro_find_chain_node_passing_probe_80a70300(node: usize) -> 
                     current = ChainNode::at(current).child() as usize;
                     taken = chain_probe_80a70300(current);
                     if taken == 0 {
-                        current = platform::in_frame(rel(0x80A7_0300u32), || hammer_bro_find_chain_node_passing_probe_80a70300(ChainNode::at(current).child() as usize));
+                        current = platform::in_frame(rel(0x80A7_0300u32), || call_chain_entry_vslot_0c_80a70300(ChainNode::at(current).child() as usize));
                     }
                 }
             }

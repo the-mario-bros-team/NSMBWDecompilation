@@ -111,7 +111,7 @@ pub unsafe fn destroy_lift_toride_state_806e1600(state: usize, free: i32) -> usi
 /// high - the five argument registers (`r4 = -1`, `r5` loaded from
 /// `0x80377C48`, `r6 = 0`, `r7 = 0x20`) and the follow-up `0x800690E0` call are
 /// literal.
-pub unsafe fn adjust_heap_at_3d0_806e12b0(this: usize) {
+pub unsafe fn create_and_adjust_frm_heap_at_3d0_806e12b0(this: usize) {
     abi_call5!(
         0x8006_90C0,
         this + 0x3D0,

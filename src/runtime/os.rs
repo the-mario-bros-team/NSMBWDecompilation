@@ -40810,7 +40810,7 @@ pub unsafe fn attach_anm_obj_child_8025e740(this: usize, node: usize, kind: u32)
 ///
 /// # Confidence
 /// high - the kind test, the virtual call and the child load are literal.
-pub unsafe fn remove_anm_obj_and_return_child_8025eab0(this: usize, kind: u32) -> u32 {
+pub unsafe fn remove_anm_obj_or_call_slot_38_on_kind_5_child_8025eab0(this: usize, kind: u32) -> u32 {
     if kind == 5 {
         let child = NW4RScnMdlSimple::at(this).unk_138() as usize;
         call2(w285_vtable(this, 0, 0x38), this as u32, child as u32);

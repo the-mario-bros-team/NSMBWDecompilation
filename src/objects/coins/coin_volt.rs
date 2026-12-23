@@ -27,7 +27,7 @@ use crate::game::layouts::{DaEnCoinVoltCurrent, DaEnCoinVoltTarget};
 /// - `this` - Actor; key byte at `+0xADC`, class vtable at `+0x60`.
 ///
 /// # Side effects
-/// Calls [`find_volt_partner_80a45650`], then [`call_at_80a456b0`] and [`apply_volt_offset_80a456c0`] with the
+/// Calls [`find_volt_partner_80a45650`], then [`copy_source_word_to_unk_acc_80a456b0`] and [`apply_volt_offset_80a456c0`] with the
 /// match, then the class `+0xD4` set-state method.
 ///
 /// # Safety
@@ -39,7 +39,7 @@ use crate::game::layouts::{DaEnCoinVoltCurrent, DaEnCoinVoltTarget};
 pub unsafe fn execute_state_search_id_80a45780(this: usize) {
     let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || find_volt_partner_80a45650(this));
     if found != 0 {
-        call_at_80a456b0(this, found);
+        copy_source_word_to_unk_acc_80a456b0(this, found);
         crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || apply_volt_offset_80a456c0(this));
         let set_state =
             platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
@@ -155,7 +155,7 @@ pub unsafe fn class_init_80a45100() -> usize {
 /// `0x1E`, the `0x800146B0` placement helper runs, the `0x80027310` mode is
 /// chosen from `0x8042BB18`, the two callback slots `+0x6D4`/`+0x578` are set
 /// to `0x80A3F360`, and the actor is either put in state `0x80B70CA8`
-/// (no class-`0x23C` match) or positioned through [`call_at_80a456b0`]/
+/// (no class-`0x23C` match) or positioned through [`copy_source_word_to_unk_acc_80a456b0`]/
 /// [`apply_volt_offset_80a456c0`] and put in state `0x80353930`.
 ///
 /// # Safety
@@ -277,7 +277,7 @@ pub unsafe fn create_volt_coin_80a45280(this: usize) -> u32 {
     if found == 0 {
         call2(set_state, this as u32, crate::platform::rel(EN59_STATE_80B70CA8));
     } else {
-        call_at_80a456b0(this, found);
+        copy_source_word_to_unk_acc_80a456b0(this, found);
         crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || apply_volt_offset_80a456c0(this));
         call2(set_state, this as u32, EN59_STATE_80353930);
     }
@@ -340,7 +340,7 @@ pub unsafe fn find_volt_partner_80a45650(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - a single literal load/store.
-pub unsafe fn call_at_80a456b0(this: usize, source: usize) {
+pub unsafe fn copy_source_word_to_unk_acc_80a456b0(this: usize, source: usize) {
     DaEnCoinVolt::at(this).set_unk_acc(ActUnk80a45100Source::at(source).unk_0());
 }
 

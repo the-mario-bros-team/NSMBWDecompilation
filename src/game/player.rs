@@ -13150,7 +13150,7 @@ pub unsafe fn return_1_8001d210() -> u32 {
 /// # Confidence
 /// high - the offset is literal and the neighbouring vtable uses it as the
 /// slot-index byte.
-pub unsafe fn forward_8001d200(this: usize) -> usize {
+pub unsafe fn get_unk_38d_ptr_8001d200(this: usize) -> usize {
     this + 0x38D
 }
 
@@ -13187,7 +13187,7 @@ pub unsafe fn forward_8001d200(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - all four loads, both adds and both stores are literal.
-pub unsafe fn forward_80065620(out: usize, source: usize) {
+pub unsafe fn get_center_pos_2d_80065620(out: usize, source: usize) {
     let x = DBaseActor::at(source).pos().x() + DBaseActor::at(source).center_offset().x();
     let y = DBaseActor::at(source).pos().y() + DBaseActor::at(source).center_offset().y();
     MVec2::at(out).set_x(x);
@@ -13422,7 +13422,7 @@ pub unsafe fn return_1_80065870() -> u32 {
 ///    on the stack (`stfs` order is X, Y, Z at `r1+8`, `r1+0xC`, `r1+0x10`);
 /// 2. ask the collected item's class slot `+0x6C` for the owning-player byte
 ///    address and read it as an `i8` (on this same vtable that is
-///    [`forward_8001d200`], i.e. `item + 0x38D`, the `params & 3` byte);
+///    [`get_unk_38d_ptr_8001d200`], i.e. `item + 0x38D`, the `params & 3` byte);
 /// 3. draw the score text through `0x800B3540(anchor, rows[state], player, 0)`,
 ///    where `rows` is [`TEXT_ROWS_8042BB58_B232`] (`1` for state 0, `4` for
 ///    state 1) and `player` doubles as the colour row - `-1` becomes
@@ -13649,7 +13649,7 @@ pub(crate) const E_EFFECT_WM_EN_BURST_S_80309F5C: usize = 0x8030_9F5C;
 /// full 0x30-byte matrix (only the first 0x10 bytes are provably written by the
 /// forwarding body), and the "owner position" reading rests on the resulting
 /// X/Y stores.
-pub unsafe fn forward_80065970(this: usize, source: usize) {
+pub unsafe fn set_pos_from_yoshi_mouth_80065970(this: usize, source: usize) {
     // observed: the query target at r1+0x50 is consumed as a 3x4 matrix.
     let mut query = crate::platform::GuestLocal::new( [0u32; 12]);
     let mut translation = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -13716,7 +13716,7 @@ pub unsafe fn forward_80065970(this: usize, source: usize) {
 /// medium - the call order, the name address, the `4.0` lift and all four zero
 /// arguments are literal; the effect/transform roles are inferred from the
 /// `0x8016C890` signature.
-pub unsafe fn forward_80065660(this: usize) {
+pub unsafe fn create_burst_effect_above_center_80065660(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     d_base_actor_get_center_pos_8006ced0(position.as_mut_ptr() as usize, this);
     position[1] = (f32::from_bits(position[1]) + E_LIFT_8042BB54_B233).to_bits();
@@ -14115,7 +14115,7 @@ pub unsafe fn da_pl_base_is_item_kinopio() -> u32 {
 ///
 /// # Confidence
 /// high - load/store and the offset are literal.
-pub unsafe fn forward_80056bc0(this: usize, value: u32) {
+pub unsafe fn set_powerup_80056bc0(this: usize, value: u32) {
     DaPlBase::at(this as usize).set_powerup(value);
 }
 
@@ -14282,7 +14282,7 @@ pub unsafe fn da_pl_base_get_wall_bg_point_data() -> u32 {
 
 /// Always answers `0` (`li r3,0`).
 ///
-/// The next body `0x80056BC0` is this module's [`forward_80056bc0`] (slot 55, the
+/// The next body `0x80056BC0` is this module's [`set_powerup_80056bc0`] (slot 55, the
 /// `+0x1090` setter), so slot 59 is the usual zero leaf inserted before a
 /// shared setter implementation.
 ///

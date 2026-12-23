@@ -56272,7 +56272,7 @@ pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_thunk(this: usize, source: us
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D80A0..0x802D80A7`:
 ///   `addi r3,r3,124`; `b 0x802DC020`.
 /// - extent: 8 bytes; the zero words `0x802D80A8`/`0x802D80AC` pad up to
-///   [`forward_802d80b0`].
+///   [`set_effect_node_vec3_84_if_kind_1_or_2_802d80b0`].
 /// - table evidence: word `0x80350808`, raw word 20 (slot 18) of
 ///   `0x803507B8`; also `0x80308AD0`, `0x80310F28`, `0x80329848`,
 ///   `0x803298EC`, `0x803299A8` and `0x80329A6C`.
@@ -56350,7 +56350,7 @@ pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_add_thunk(this: usize, source
 ///
 /// # Confidence
 /// high - the gate, the re-query and all three loads/stores are literal.
-pub unsafe fn forward_802d80b0(this: usize, source: usize) {
+pub unsafe fn set_effect_node_vec3_84_if_kind_1_or_2_802d80b0(this: usize, source: usize) {
     let node = crate::render::gx_band::nw4r_ef_handle_base_get_ptr(this.wrapping_add(0x74));
     let kind = if node == 0 {
         0
@@ -64089,7 +64089,7 @@ pub unsafe fn anim_target_init_from_descriptor_802b51c0(this: usize, descriptor:
 /// high - the two flag paths, the offset arithmetic, the slot-record layout
 /// and the two binding helpers are literal; [`scan_slot_105`] is the same
 /// inline scan the export uses in [`nw4r_lyt_detail_anim_pane_tree_bind`].
-pub unsafe fn anim_target_bind_nodes_flag_clear_802b5330(this: usize, source: usize, third: u32, mode: u8) {
+pub unsafe fn anim_target_bind_all_nodes_802b5330(this: usize, source: usize, third: u32, mode: u8) {
     let descriptor = ArcUnk802b5110::at(this).unk_c() as usize;
     let base = descriptor + ArcUnk802b5110Descriptor::at(descriptor).unk_10() as usize;
     let count = ArcUnk802b5110Descriptor::at(descriptor).unk_e() as u32;
@@ -64122,7 +64122,7 @@ pub unsafe fn anim_target_bind_nodes_flag_clear_802b5330(this: usize, source: us
 
 /// Binds every descriptor node with `+0x15 == 1` after a `0x802B67E0` guard.
 ///
-/// Unlike [`anim_target_bind_nodes_flag_clear_802b5330`] the successful record is inserted into `source`'s own
+/// Unlike [`anim_target_bind_all_nodes_802b5330`] the successful record is inserted into `source`'s own
 /// list through [`D281_FN_802B49E0`], and the guard compares a 20-byte header
 /// at `source + 0x44` with the node.
 ///

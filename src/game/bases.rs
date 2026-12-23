@@ -204,7 +204,7 @@
 //! unnamed `0x5C7F4`-byte manager built by [`da_wm_map_ctor`], which owns three
 //! fixed-stride inline arrays (element constructors [`construct_map_model_element_807715f0`],
 //! [`d_wm_connect_ctor`], destructors [`destroy_map_model_anim_80771740`], [`d_wm_connect_dtor`]) and the
-//! collision queries [`check_saved_course_is_eligible_80772180`], [`lookup_record_key_80772280`] and [`look_up_table_entry_by_node_and_key_80772300`];
+//! collision queries [`check_saved_course_is_eligible_80772180`], [`lookup_record_key_80772280`] and [`find_link_by_point_name_and_key_80772300`];
 //! and the `cobPeachCastle` / `peach` course actors
 //! (`0x807769F0..0x80777670`), whose model loaders [`da_wm_peach_create_model`] and
 //! [`da_wm_peach_castle_create_model`] share a `0x38`-stride pane-record array, with the
@@ -1290,7 +1290,7 @@
 //! `0x860`-byte actor built by [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`]. The third is the target seeker
 //! at `0x806AF9F0..0x806AFE38`: the two profile walks
 //! [`find_tagged_actor_806af9f0`]/[`find_tagged_actor_806afa50`], their combiner [`find_tagged_actor_any_806afab0`], the pointer
-//! and heading writers [`call_at_806afaf0`]/[`call_at_806afb00`], the re-read
+//! and heading writers [`copy_source_word_to_unk_430_806afaf0`]/[`set_angle_z_to_other_plus_4000_806afb00`], the re-read
 //! [`look_up_target_and_refresh_heading_806afb10`], the adoption [`adopt_tagged_target_806afb70`], the follow-state step
 //! [`update_follow_state_806afd00`] and the helper release [`forward_to_d_ride_ctr_release_806afe10`].
 //! Wave 96 adds 30 functions from the `0x8066` bucket. Six clusters: the
@@ -3588,7 +3588,7 @@ pub unsafe fn lookup_record_key_80772280(this: usize, node: u32, key: u32) -> u3
 ///
 /// # Confidence
 /// high - both calls and the index arithmetic are literal.
-pub unsafe fn look_up_table_entry_by_node_and_key_80772300(this: usize, node: u32, key: u32) -> u32 {
+pub unsafe fn find_link_by_point_name_and_key_80772300(this: usize, node: u32, key: u32) -> u32 {
     let index = DBasesNP::at(this).unk_338c() as u32 as usize;
     let element = abi_call2!(0x800F_56B0, this + index * 0x16518 + 0x3394, node);
     abi_call3!(
