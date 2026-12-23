@@ -1,0 +1,29 @@
+{
+  "name": "remoconCannonSrc_c",
+  "fields": [
+    {
+      "offset": 1944,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_798"
+    },
+    {
+      "offset": 1948,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_79c"
+    },
+    {
+      "offset": 1952,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7a0"
+    },
+    {
+      "offset": 1956,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7a4"
+    }
+  ]
+}

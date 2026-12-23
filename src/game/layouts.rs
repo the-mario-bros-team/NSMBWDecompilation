@@ -22478,6 +22478,63 @@ impl PukuTrailPoint {
     #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
 }
 
+/// `remoconCannonOwner_c`
+#[derive(Clone, Copy)]
+pub struct RemoconCannonOwner { pub addr: u32 }
+impl RemoconCannonOwner {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
+/// `remoconCannonProbe_c`
+#[derive(Clone, Copy)]
+pub struct RemoconCannonProbe { pub addr: u32 }
+impl RemoconCannonProbe {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_778: usize = 0x778;
+    #[inline] pub unsafe fn unk_778(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_778) }
+    #[inline] pub unsafe fn set_unk_778(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_778, v) }
+}
+
+/// `remoconCannonSrc_c`
+#[derive(Clone, Copy)]
+pub struct RemoconCannonSrc { pub addr: u32 }
+impl RemoconCannonSrc {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_798: usize = 0x798;
+    #[inline] pub unsafe fn unk_798(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_798) }
+    #[inline] pub unsafe fn set_unk_798(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_798, v) }
+    pub const OFFSET_UNK_79C: usize = 0x79c;
+    #[inline] pub unsafe fn unk_79c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_79C) }
+    #[inline] pub unsafe fn set_unk_79c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_79C, v) }
+    pub const OFFSET_UNK_7A0: usize = 0x7a0;
+    #[inline] pub unsafe fn unk_7a0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7A0) }
+    #[inline] pub unsafe fn set_unk_7a0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7A0, v) }
+    pub const OFFSET_UNK_7A4: usize = 0x7a4;
+    #[inline] pub unsafe fn unk_7a4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_7A4) }
+    #[inline] pub unsafe fn set_unk_7a4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_7A4, v) }
+}
+
+/// `remoconCannonTarget_c`
+#[derive(Clone, Copy)]
+pub struct RemoconCannonTarget { pub addr: u32 }
+impl RemoconCannonTarget {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_14D4: usize = 0x14d4;
+    #[inline] pub unsafe fn unk_14d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14D4) }
+    #[inline] pub unsafe fn set_unk_14d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14D4, v) }
+}
+
 /// `sakasaManager_c`
 #[derive(Clone, Copy)]
 pub struct SakasaManager { pub addr: u32 }
@@ -124654,6 +124711,29 @@ mod tests {
         assert_eq!(PukuTrailPoint::OFFSET_X, 0x0);
         assert_eq!(PukuTrailPoint::OFFSET_Y, 0x4);
         assert_eq!(PukuTrailPoint::OFFSET_Z, 0x8);
+    }
+
+    #[test]
+    fn remocon_cannon_owner_c_layout() {
+        assert_eq!(RemoconCannonOwner::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn remocon_cannon_probe_c_layout() {
+        assert_eq!(RemoconCannonProbe::OFFSET_UNK_778, 0x778);
+    }
+
+    #[test]
+    fn remocon_cannon_src_c_layout() {
+        assert_eq!(RemoconCannonSrc::OFFSET_UNK_798, 0x798);
+        assert_eq!(RemoconCannonSrc::OFFSET_UNK_79C, 0x79c);
+        assert_eq!(RemoconCannonSrc::OFFSET_UNK_7A0, 0x7a0);
+        assert_eq!(RemoconCannonSrc::OFFSET_UNK_7A4, 0x7a4);
+    }
+
+    #[test]
+    fn remocon_cannon_target_c_layout() {
+        assert_eq!(RemoconCannonTarget::OFFSET_UNK_14D4, 0x14d4);
     }
 
     #[test]
