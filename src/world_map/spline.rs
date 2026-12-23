@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{RecDWmSplineCalcCurrentPointTrack, RecDWmSplineCalcSplinePointCursor, RecDWmSplineCalcSplinePointCurve, RecDWmSplineCreateDummyPointRecord, RecDWmSplineGetLengthToParam1, RecDWmSplineGetLengthToParam2, RecWmObjectReleaseObject};
 
 
 /// Scans a vector table for a match and returns an accumulated weight.
@@ -46,9 +47,9 @@ use crate::game::worldmap::*;
 /// medium - the loop is explicit, but the `-1.0` result and record roles are
 /// not explained by the evidence.
 pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
-    let count = platform::read_u32(param_1 + 0x08) as i32;
+    let count = RecDWmSplineGetLengthToParam1::at(param_1).unk_8() as i32;
     let weights = platform::read_u32(param_1) as usize;
-    let vectors = platform::read_u32(param_1 + 0x04) as usize;
+    let vectors = RecDWmSplineGetLengthToParam1::at(param_1).unk_4() as usize;
     let mut visited: i32 = 1;
     let mut sum = read_f32(R2_5E78_ZERO) as f64;
     let mut vector_offset = 0x0Cusize;
@@ -58,8 +59,8 @@ pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
         loop {
             let vector = vectors + vector_offset;
             let matched = read_f32(vector) == read_f32(param_2)
-                && read_f32(vector + 4) == read_f32(param_2 + 4)
-                && read_f32(vector + 8) == read_f32(param_2 + 8);
+                && read_f32(vector + 4) == RecDWmSplineGetLengthToParam2::at(param_2).unk_4()
+                && read_f32(vector + 8) == RecDWmSplineGetLengthToParam2::at(param_2).unk_8();
             if matched {
                 break;
             }
@@ -149,10 +150,10 @@ pub unsafe fn wm_transform_record_copy(dst: usize, base: usize, index: i32) {
 /// explicit.
 pub unsafe fn wm_object_release(object: usize, free_flag: i32) -> usize {
     if object != 0 {
-        platform::call1(FUN_802B9290, platform::read_u32(object + 8));
+        platform::call1(FUN_802B9290, RecWmObjectReleaseObject::at(object).unk_8());
         platform::call2(
             FUN_802DCB10,
-            platform::read_u32(object + 0x10),
+            RecWmObjectReleaseObject::at(object).unk_10(),
             FUN_8000FBF0 as u32,
         );
         if free_flag > 0 {
@@ -193,7 +194,7 @@ pub unsafe fn wm_object_release(object: usize, free_flag: i32) -> usize {
 /// inlined because their values are not in the export.
 pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: usize) {
     let segments = platform::read_u32(track) as usize;
-    let count = platform::read_i32(track + 8);
+    let count = RecDWmSplineCalcCurrentPointTrack::at(track).unk_8();
     let mut segment = 0i32;
     let mut offset = 0usize;
     let mut remaining = count;
@@ -288,8 +289,8 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
 /// medium - the four weights and the control-point arithmetic are literal; the
 /// two `0x802E55A4` curve constants are addressed but not named by the export.
 pub unsafe fn d_wm_spline_calc_spline_point(t: f64, out: usize, curve: usize, cursor: usize) {
-    let index = platform::read_i32(cursor + 4);
-    let base = platform::read_u32(curve + 4) as usize;
+    let index = RecDWmSplineCalcSplinePointCursor::at(cursor).unk_4();
+    let base = RecDWmSplineCalcSplinePointCurve::at(curve).unk_4() as usize;
     let prev = (base as isize + (index - 1) as isize * 0xC) as usize;
     let next = (base as isize + (index + 1) as isize * 0xC) as usize;
     let current = (base as isize + index as isize * 0xC) as usize;
@@ -319,7 +320,7 @@ pub unsafe fn d_wm_spline_calc_spline_point(t: f64, out: usize, curve: usize, cu
     );
     let weight_b = curve_b as f32;
     let scale = read_f32(W103_R2_5E58);
-    let span = read_f32(curve + 0x10);
+    let span = RecDWmSplineCalcSplinePointCurve::at(curve).unk_10();
     let t = t as f32;
     let q = read_f32(W103_R2_5E50);
     let w0 = span * ((scale * weight_a - weight_b) - t);
@@ -358,7 +359,7 @@ pub unsafe fn d_wm_spline_calc_spline_point(t: f64, out: usize, curve: usize, cu
 /// are literal; the two `0x80238270`/`0x801C1160` roles are inferred from their
 /// matrix arguments.
 pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
-    let base = platform::read_u32(record + 4) as usize;
+    let base = RecDWmSplineCreateDummyPointRecord::at(record).unk_4() as usize;
     // observed: the first three floats are rebuilt from the 3rd, 6th and 9th
     // neighbours before the cursor is read.
     write_f32(base, read_f32(base + 0xC) + read_f32(base + 0x18) - read_f32(base + 0x24));
@@ -370,7 +371,7 @@ pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
         base + 8,
         read_f32(base + 0x14) + read_f32(base + 0x20) - read_f32(base + 0x2C),
     );
-    let cursor = platform::read_i32(record + 8);
+    let cursor = RecDWmSplineCreateDummyPointRecord::at(record).unk_8();
     let current = (base as isize + cursor as isize * 0xC) as usize;
     let prev = (base as isize + (cursor - 1) as isize * 0xC) as usize;
     let prev2 = (base as isize + (cursor - 2) as isize * 0xC) as usize;

@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
+use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Rec8076c900Record, Rec8076d1f0Record, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
 use super::engine::*;
 
 /// `"kinopio_all_root"`
@@ -189,7 +189,7 @@ pub unsafe fn fn_8076c900(this: usize) {
             }
             let index = platform::read_i32(0x8042_A464);
             let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
-            let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
+            let flagged = Rec8076c900Record::at(record).unk_1c() & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let g_obj2 = DCourseSelectManager::at(g);
@@ -240,7 +240,7 @@ pub unsafe fn fn_8076c900(this: usize) {
             }
             let index = platform::read_i32(0x8042_A464);
             let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
-            let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
+            let flagged = Rec8076c900Record::at(record).unk_1c() & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let g_obj4 = DCourseSelectManager::at(g);
@@ -815,13 +815,13 @@ pub unsafe fn fn_8076d1f0(this: usize, name: u32, record: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_F130));
     call_f32x3_u32x5(
         0x800F_69F0,
-        platform::read_f32(record + 4),
-        scale * platform::read_f32(record + 0xC),
-        scale * platform::read_f32(record + 0x10),
+        Rec8076d1f0Record::at(record).unk_4(),
+        scale * Rec8076d1f0Record::at(record).unk_c(),
+        scale * Rec8076d1f0Record::at(record).unk_10(),
         this as u32,
         position.as_mut_ptr() as u32,
         0,
-        (platform::read_u16(record + 8) as i16) as u32,
+        (Rec8076d1f0Record::at(record).unk_8() as i16) as u32,
         0x8037_7DD4,
     );
     kinopio.set_unk_1b4(0);

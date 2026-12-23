@@ -13,6 +13,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{RecDaWmItemCtorActor};
 use crate::game::layouts::DaWmItem;
 
 /// `daWmItem_c`'s vtable.
@@ -76,7 +77,7 @@ pub unsafe fn da_wm_item_ctor(actor: usize) -> usize {
     abi_call1!(0x8006_9020, item.heap_allocator_addr()); // dHeapAllocator_c ctor
     abi_call1!(0x8016_9CD0, item.model_addr()); // m3d::mdl_c ctor
     abi_call1!(0x8016_8D10, item.chr_anim_addr()); // m3d::fanm_c ctor
-    platform::write_u32(actor + 0x1BC, 0); // model_res
+    RecDaWmItemCtorActor::at(actor).set_unk_1bc(0); // model_res
     platform::write_u32(item.chr_anim_addr() as usize, crate::platform::rel(0x807E_3E98));
     item.set_anim_res(0);
     item.set_tex_pat_res(0);

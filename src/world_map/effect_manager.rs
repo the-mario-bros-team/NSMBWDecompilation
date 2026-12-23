@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{EffectParamT};
+use crate::game::layouts::{EffectParamT, RecDWmEffectManagerInitializeRecord};
 
 
 // ===========================================================================
@@ -141,15 +141,15 @@ pub unsafe fn d_wm_effect_manager_initialize(base: usize) {
     let mut record = base;
     let mut remaining: i32 = SLOT_COUNT;
     loop {
-        platform::write_u32(record + 0x04, SLOT_INITIAL_TAG);
-        platform::write_u32(record + 0x08, 0);
-        platform::write_u32(record + 0x0C, 0);
-        platform::write_u32(record + 0x10, 0);
-        platform::write_u32(record + 0x14, 0);
-        platform::write_u32(record + 0x18, 0);
-        platform::write_u32(record + 0x1C, platform::read_u32(INIT_WORD_80377DC8));
-        platform::write_u32(record + 0x20, platform::read_u32(INIT_WORD_80377DCC));
-        platform::write_u32(record + 0x24, platform::read_u32(INIT_WORD_80377DD0));
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_4(SLOT_INITIAL_TAG);
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_8(0);
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_c(0);
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_10(0);
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_14(0);
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_18(0);
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_1c(platform::read_u32(INIT_WORD_80377DC8));
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_20(platform::read_u32(INIT_WORD_80377DCC));
+        RecDWmEffectManagerInitializeRecord::at(record).set_unk_24(platform::read_u32(INIT_WORD_80377DD0));
         record += SLOT_STRIDE;
         platform::write_u8(record, 0);
         remaining -= 1;

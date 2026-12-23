@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DMultiCourseSelectContents, FBase, MultiCourseSelectContentsUnk288};
+use crate::game::layouts::{DMultiCourseSelectContents, FBase, MultiCourseSelectContentsUnk288, RecDMultiCourseSelectContentsInitializeStateClearAnimeEndWaitThis};
 use super::engine::*;
 
 /// `"MultiCourseSelectContents_03.brlyt"`
@@ -884,7 +884,7 @@ pub unsafe fn d_multi_course_select_contents_initialize_state_clear_anime_end_wa
     abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 5, 0);
     contents.set_unk_293(1);
     contents.set_unk_2a8((0x4B) as i32);
-    platform::write_u8(this + 0x7C, 0x0D);
+    RecDMultiCourseSelectContentsInitializeStateClearAnimeEndWaitThis::at(this).set_unk_7c(0x0D);
 }
 
 /// Runs the `0x4B`-frame clear-state timer and leaves when animation ends.

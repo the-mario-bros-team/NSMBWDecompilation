@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, WmAnmChr};
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, Rec80768470Actor, WmAnmChr};
 use super::engine::*;
 
 /// `"cobKiller"`
@@ -834,9 +834,9 @@ pub unsafe fn fn_80768470(this: usize) {
 
     while actor != 0 {
         let position = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0x1F8),
-            platform::read_f32(actor + 0x1FC),
-            platform::read_f32(actor + 0x200),
+            Rec80768470Actor::at(actor).unk_1f8(),
+            Rec80768470Actor::at(actor).unk_1fc(),
+            Rec80768470Actor::at(actor).unk_200(),
         ]);
         // observed: 0x801C1650 returns the squared distance in f1, and
         // 0x802BE470 (a square root) takes it straight from f1.
@@ -846,7 +846,7 @@ pub unsafe fn fn_80768470(this: usize) {
             position.as_ptr() as u32,
         );
         let distance = call_f32_f32(MATH_F32_SQRT, squared).abs();
-        let id = platform::read_u32(actor + 4) & 0xFF;
+        let id = Rec80768470Actor::at(actor).unk_4() & 0xFF;
         if platform::read_f32(crate::platform::rel(0x807C_EFBC)) <= distance {
             if killer.unk_204() == id {
                 killer.set_unk_204(0xFFFF_FFFF);

@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{DWmSeManager, RetFun802b9210};
+use crate::game::layouts::{DWmSeManager, RecWmEffectPoolFindFreeCursor, RecWmEffectRecordDispatchObject, RetFun802b9210};
 
 
 /// Runs the teardown/free call for `base` when both it and the count are
@@ -347,43 +347,43 @@ pub unsafe fn wm_effect_pool_find_free(base: usize) -> i32 {
     let mut free: i32;
     loop {
         free = index;
-        if platform::read_u8(cursor + 0x50) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_50() == 0 {
             break;
         }
         free = index + 1;
-        if platform::read_u8(cursor + 0x84) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_84() == 0 {
             break;
         }
         free = index + 2;
-        if platform::read_u8(cursor + 0xB8) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_b8() == 0 {
             break;
         }
         free = index + 3;
-        if platform::read_u8(cursor + 0xEC) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_ec() == 0 {
             break;
         }
         free = index + 4;
-        if platform::read_u8(cursor + 0x120) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_120() == 0 {
             break;
         }
         free = index + 5;
-        if platform::read_u8(cursor + 0x154) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_154() == 0 {
             break;
         }
         free = index + 6;
-        if platform::read_u8(cursor + 0x188) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_188() == 0 {
             break;
         }
         free = index + 7;
-        if platform::read_u8(cursor + 0x1BC) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_1bc() == 0 {
             break;
         }
         free = index + 8;
-        if platform::read_u8(cursor + 0x1F0) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_1f0() == 0 {
             break;
         }
         free = index + 9;
-        if platform::read_u8(cursor + 0x224) == 0 {
+        if RecWmEffectPoolFindFreeCursor::at(cursor).unk_224() == 0 {
             break;
         }
         cursor += 0x208;
@@ -834,7 +834,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
         if tag == 0x0C {
             let object = sounds.unk_20() as usize;
             let channel = wm_effect_channel(base, platform::read_u32(record + 0x4C));
-            platform::write_u32(object + 0xB0, channel);
+            RecWmEffectRecordDispatchObject::at(object).set_unk_b0(channel);
             let vtable = platform::read_u32(object) as usize;
             let entry = platform::read_u32(vtable + 0x34) as usize;
             platform::call4(
@@ -848,7 +848,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
             let slot = platform::read_u32(record + 0x48) as usize;
             let object = platform::read_u32(base + slot * 4 + 0x10) as usize;
             let channel = wm_effect_channel(base, platform::read_u32(record + 0x4C));
-            platform::write_u32(object + 0xB0, channel);
+            RecWmEffectRecordDispatchObject::at(object).set_unk_b0(channel);
             let vtable = platform::read_u32(object) as usize;
             if short_ptr == 0 {
                 let entry = platform::read_u32(vtable + 0x28) as usize;

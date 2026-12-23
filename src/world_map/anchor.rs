@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmAnchor, SceneA18C};
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmAnchor, Rec8075ab00Found, SceneA18C};
 use super::engine::*;
 
 /// `"cobAnchor"`
@@ -287,7 +287,7 @@ pub unsafe fn fn_8075ab00(actor: usize) {
         body.pos().set_z(fallback);
     } else {
         let found = found as usize;
-        let offset = platform::read_i32(found + 8);
+        let offset = Rec8075ab00Found::at(found).unk_8();
         let position = if offset == 0 {
             0
         } else {

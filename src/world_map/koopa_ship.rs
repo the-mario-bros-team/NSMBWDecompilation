@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
+use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, Rec8076ef80Object, Rec80770aa0Actor, Rec80770c50Owner, RecDaWmKoopaShipSetupActor, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
 use super::engine::*;
 
 /// `"cobKoopaShip"`
@@ -671,7 +671,7 @@ pub unsafe fn fn_807709f0(actor: usize, value: u8) {
 pub unsafe fn fn_80770aa0(value: u32) {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
-        if platform::read_u8(actor + 0x124) != 0 {
+        if Rec80770aa0Actor::at(actor).unk_124() != 0 {
             crate::platform::in_frame(crate::platform::rel(0x8077_09F0u32), || fn_807709f0(actor, value as u8));
         }
         actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, actor) as usize;
@@ -707,7 +707,7 @@ pub unsafe fn fn_80770aa0(value: u32) {
 pub unsafe fn da_wm_koopa_ship_setup() {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
-        platform::write_u8(actor + 0x124, 0);
+        RecDaWmKoopaShipSetupActor::at(actor).set_unk_124(0);
         actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, actor) as usize;
     }
 
@@ -1910,7 +1910,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             body.set_fall_speed_limit(zero);
             let view = fn_80789b10(platform::read_u8(0x8042_A24D) as i32);
             let object = fn_80789a80(view, 0, 0) as usize;
-            platform::write_u8(object + 0x124, 0);
+            Rec8076ef80Object::at(object).set_unk_124(0);
             koopa_ship.set_unk_3c8(0);
         } else if state == 0x29 {
             let selector = (call0_ret(0x800F_C040) == 0) as u32;
@@ -1985,9 +1985,9 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                                 & 0xFFFF,
                             0
                         ) as usize;
-                        platform::write_u32(object + 0xAC, body.pos().x().to_bits());
-                        platform::write_u32(object + 0xB0, body.pos().y().to_bits());
-                        platform::write_u32(object + 0xB4, body.pos().z().to_bits());
+                        Rec8076ef80Object::at(object).set_unk_ac(body.pos().x().to_bits());
+                        Rec8076ef80Object::at(object).set_unk_b0(body.pos().y().to_bits());
+                        Rec8076ef80Object::at(object).set_unk_b4(body.pos().z().to_bits());
                         demo.set_unk_139(1);
                     }
                 }
@@ -2040,9 +2040,9 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     abi_call1!(D_WM_LIB_GET_WORLD_BOSS_PROF_ID, platform::read_u8(0x8042_A24D) as u32) & 0xFFFF,
                     0
                 ) as usize;
-                platform::write_u32(object + 0xAC, body.pos().x().to_bits());
-                platform::write_u32(object + 0xB0, body.pos().y().to_bits());
-                platform::write_u32(object + 0xB4, body.pos().z().to_bits());
+                Rec8076ef80Object::at(object).set_unk_ac(body.pos().x().to_bits());
+                Rec8076ef80Object::at(object).set_unk_b0(body.pos().y().to_bits());
+                Rec8076ef80Object::at(object).set_unk_b4(body.pos().z().to_bits());
                 demo.set_unk_139(1);
             }
         }
@@ -2190,9 +2190,9 @@ pub unsafe fn fn_80770c50(owner: usize) {
     }
 
     let mut flags = platform::read_u16(crate::platform::rel(0x8083_27E8));
-    if platform::read_u8(owner + 0x124) != 0 {
+    if Rec80770c50Owner::at(owner).unk_124() != 0 {
         let mut in_range = false;
-        let kind = platform::read_u32(owner + 4) & 0xF;
+        let kind = Rec80770c50Owner::at(owner).unk_4() & 0xF;
         if kind < 3 || kind > 4 {
             if kind == 1 {
                 let state = abi_call1!(crate::platform::rel(0x8079_95A0), player);

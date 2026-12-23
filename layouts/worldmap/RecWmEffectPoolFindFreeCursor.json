@@ -1,0 +1,65 @@
+{
+  "name": "RecWmEffectPoolFindFreeCursor",
+  "fields": [
+    {
+      "offset": 80,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50"
+    },
+    {
+      "offset": 132,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_84"
+    },
+    {
+      "offset": 184,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8"
+    },
+    {
+      "offset": 236,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 288,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_120"
+    },
+    {
+      "offset": 340,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_154"
+    },
+    {
+      "offset": 392,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_188"
+    },
+    {
+      "offset": 444,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1bc"
+    },
+    {
+      "offset": 496,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1f0"
+    },
+    {
+      "offset": 548,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_224"
+    }
+  ]
+}

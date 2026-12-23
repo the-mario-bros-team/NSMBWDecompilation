@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Ret800F9BE0};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Rec80761260Door, Ret800F9BE0};
 use super::engine::*;
 
 /// `"cobCourse"`
@@ -614,7 +614,7 @@ pub unsafe fn fn_80761260(rate: f32, start: f32, door: usize, slot: i32) {
     vmethod1(door + 0x1A8, 0x18, entry as u32);
     call_f32_u32x2(ANM_MAT_CLR_SET_RATE, rate, entry as u32, 0);
     call_f32_u32x2(ANM_MAT_CLR_SET_FRAME, start, entry as u32, 0);
-    platform::write_i32(door + 0x238, slot);
+    Rec80761260Door::at(door).set_unk_238(slot);
 }
 
 /// Runs the door's four-state open sequence.

@@ -17,7 +17,7 @@ pub use from_actor::*;
 mod from_actor {
     use crate::game::actor::*;
 use crate::world_map::engine::*;
-use crate::game::layouts::{DCourseSelectGuide, DInfo};
+use crate::game::layouts::{DCourseSelectGuide, DInfo, RecDCourseSelectGuideCollectionCoinSetSlotCursor, RecDCourseSelectGuideCollectionCoinSetStateCursor, RecDCourseSelectGuideCourseNumberSetHidden, RecDCourseSelectGuideCourseNumberSetShown, RecDCourseSelectGuideWaKuPosSetPane, RecDCourseSelectGuideWaKuPosSetWidgetCursor};
 
 
 /// Releases `this` after calling the release-if-positive helper.
@@ -730,6 +730,12 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetSlotCursor;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetStateCursor;
+    use crate::game::layouts::RecDCourseSelectGuideCourseNumberSetHidden;
+    use crate::game::layouts::RecDCourseSelectGuideCourseNumberSetShown;
+    use crate::game::layouts::RecDCourseSelectGuideWaKuPosSetPane;
+    use crate::game::layouts::RecDCourseSelectGuideWaKuPosSetWidgetCursor;
 use crate::world_map::engine::*;
 use crate::game::layouts::{DCourseSelectGuide};
 
@@ -1532,7 +1538,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
     // observed: the four panes at +0x3F0..+0x3FC are hidden before the loop.
     for offset in [0x3F0usize, 0x3F4, 0x3F8, 0x3FC] {
         let pane = platform::read_u32(root + offset) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideWaKuPosSetPane::at(pane).unk_bb() & 0xFE);
     }
 
     // observed: the widget cursor only advances for a connected player, so the
@@ -1544,7 +1550,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
         // observed: 0x800B4710 reads r3, the player index 0x80060110 returned.
         let player = platform::call1(DA_PY_MNG_GET_PLAYER_INDEX, p32(channel));
         if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, player) != 0 {
-            let widget = platform::read_u32(widget_cursor + 0x384) as usize;
+            let widget = RecDCourseSelectGuideWaKuPosSetWidgetCursor::at(widget_cursor).unk_384() as usize;
             widget_cursor += 4;
             let x = platform::read_u32(widget + 0x2C);
             let y = platform::read_u32(widget + 0x30);
@@ -1552,10 +1558,10 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
             last_connected += 1;
             let slot = platform::read_u32(TABLE_PANEL_PANES + channel * 4) as usize;
             let pane = platform::read_u32(root + 0x3D4 + slot * 4) as usize;
-            platform::write_u32(pane + 0x2C, x);
-            platform::write_u32(pane + 0x30, y);
-            platform::write_u32(pane + 0x34, z);
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+            RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_2c(x);
+            RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_30(y);
+            RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_34(z);
+            RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideWaKuPosSetPane::at(pane).unk_bb() & 0xFE | 1);
         }
     }
 
@@ -1564,11 +1570,11 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
     // which reads the word just before `+0x384` exactly as the original does.
     for offset in [0x384usize, 0x388, 0x38C, 0x390] {
         let pane = platform::read_u32(root + offset) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideWaKuPosSetPane::at(pane).unk_bb() & 0xFE);
     }
     let last = (root as isize + 0x384 + last_connected as isize * 4) as usize;
     let pane = platform::read_u32(last) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+    RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideWaKuPosSetPane::at(pane).unk_bb() & 0xFE | 1);
 }
 
 /// Restarts the message animation of every channel whose state changed.
@@ -1825,18 +1831,18 @@ pub unsafe fn d_course_select_guide_course_number_set(this: usize, kind: u32) {
             platform::write_u32(global + 0x3B8, kind);
             platform::call5(LYT_TEXT_BOX_SET_MESSAGE, guide.unk_3b4(), handle, 4, 0x32, 0);
             let shown = guide.unk_3b4() as usize;
-            platform::write_u8(shown + 0xBB, platform::read_u8(shown + 0xBB) & 0xFE | 1);
+            RecDCourseSelectGuideCourseNumberSetShown::at(shown).set_unk_bb(RecDCourseSelectGuideCourseNumberSetShown::at(shown).unk_bb() & 0xFE | 1);
             let hidden = guide.unk_3b8() as usize;
-            platform::write_u8(hidden + 0xBB, platform::read_u8(hidden + 0xBB) & 0xFE);
+            RecDCourseSelectGuideCourseNumberSetHidden::at(hidden).set_unk_bb(RecDCourseSelectGuideCourseNumberSetHidden::at(hidden).unk_bb() & 0xFE);
             return;
         }
     };
 
     platform::call5(LYT_TEXT_BOX_SET_MESSAGE, guide.unk_3b8(), handle, 4, code, 0);
     let hidden = guide.unk_3b4() as usize;
-    platform::write_u8(hidden + 0xBB, platform::read_u8(hidden + 0xBB) & 0xFE);
+    RecDCourseSelectGuideCourseNumberSetHidden::at(hidden).set_unk_bb(RecDCourseSelectGuideCourseNumberSetHidden::at(hidden).unk_bb() & 0xFE);
     let shown = guide.unk_3b8() as usize;
-    platform::write_u8(shown + 0xBB, platform::read_u8(shown + 0xBB) & 0xFE | 1);
+    RecDCourseSelectGuideCourseNumberSetShown::at(shown).set_unk_bb(RecDCourseSelectGuideCourseNumberSetShown::at(shown).unk_bb() & 0xFE | 1);
 }
 
 /// Shows or hides the three per-player message panes.
@@ -1880,10 +1886,10 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
     let mut state_cursor = global + 8;
     let mut slot_cursor = root;
     loop {
-        let outer = platform::read_u32(slot_cursor + 0x3E0) as usize;
+        let outer = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3e0() as usize;
         platform::write_u8(outer + 0xBB, platform::read_u8(outer + 0xBB) & 0xFE | 1);
         platform::write_u8(outer + 0xB8, 0xFF);
-        let inner = platform::read_u32(slot_cursor + 0x3D4) as usize;
+        let inner = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3d4() as usize;
         platform::write_u8(inner + 0xB8, 0xFF);
 
         let mut keep_outer = false;
@@ -1903,13 +1909,13 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
                     platform::read_u32(root + 0x40C),
                     index,
                 );
-                let pane = platform::read_u32(slot_cursor + 0x3D4) as usize;
+                let pane = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3d4() as usize;
                 if selected as u8 == 0 {
                     let same_player = platform::read_u32(root + 0x408)
                         == platform::read_u8(global + 0x20) as u32
                         && platform::read_u32(root + 0x40C)
                             == platform::read_u8(global + 0x21) as u32;
-                    if same_player && platform::read_i32(state_cursor + 0x20) != 4 {
+                    if same_player && RecDCourseSelectGuideCollectionCoinSetStateCursor::at(state_cursor).unk_20() != 4 {
                         platform::write_u8(outer + 0xB8, 0);
                         platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
                         platform::write_u8(pane + 0xB8, 0x46);

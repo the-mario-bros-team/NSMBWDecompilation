@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
+use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, Rec807bef60Frame, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
 
 
@@ -635,7 +635,7 @@ pub unsafe fn fn_807bef60(this: usize) {
         // "wide" arm: shrink both animations to a multiple of four texels.
         let holder = platform::read_u32(0x8042_A480) as usize;
         let frame = platform::read_u32(holder) as usize;
-        let e = platform::read_u16(frame + 6) as f32;
+        let e = Rec807bef60Frame::at(frame).unk_6() as f32;
         let n = (a * (d / c)) as i32;
         let n4 = (n / 4) as f32 * platform::read_f32(crate::platform::rel(0x807D_0AF4)); // 4.0
         let f = platform::read_f32(crate::platform::rel(0x807D_0AC0)) * (e - n4); // 0.5
@@ -694,8 +694,8 @@ pub unsafe fn fn_807bef60(this: usize) {
     let mut rect_handle = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, 1u32)]);
     let holder = platform::read_u32(0x8042_A480) as usize;
     let frame = platform::read_u32(holder) as usize;
-    let e = platform::read_u16(frame + 6) as f32;
-    let f = platform::read_u16(frame + 4) as f32;
+    let e = Rec807bef60Frame::at(frame).unk_6() as f32;
+    let f = Rec807bef60Frame::at(frame).unk_4() as f32;
     let scaled = if call0_ret(0x800B_54B0) as u8 == 0 {
         f
     } else {

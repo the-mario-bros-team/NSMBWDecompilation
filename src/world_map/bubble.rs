@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Ret802B9210};
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Rec8075ccb0Slot, Ret802B9210};
 use super::engine::*;
 
 /// `"bubble"`
@@ -131,14 +131,14 @@ pub unsafe fn da_wm_bubble_ctor(actor: usize) -> usize {
 /// high - the two vtable words and the sub-object calls are literal.
 pub unsafe fn fn_8075ccb0(slot: usize) -> usize {
     abi_call1!(MDL_CT, slot + 0x10);
-    platform::write_u32(slot + 0x50, 0x8032_95D8);
-    platform::write_u32(slot + 0x54, 0);
-    platform::write_u32(slot + 0x58, 0);
+    Rec8075ccb0Slot::at(slot).set_unk_50(0x8032_95D8);
+    Rec8075ccb0Slot::at(slot).set_unk_54(0);
+    Rec8075ccb0Slot::at(slot).set_unk_58(0);
     abi_call1!(M_ALLOCATOR_CT, slot + 0x5C);
-    platform::write_u32(slot + 0x78, 0);
+    Rec8075ccb0Slot::at(slot).set_unk_78(0);
     // observed: the C sets the vtable word a second time, so the final value is
     // 0x80329578 rather than 0x803295D8.
-    platform::write_u32(slot + 0x50, 0x8032_9578);
+    Rec8075ccb0Slot::at(slot).set_unk_50(0x8032_9578);
     slot
 }
 

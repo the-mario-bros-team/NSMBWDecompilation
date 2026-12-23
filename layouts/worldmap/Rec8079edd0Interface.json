@@ -1,0 +1,17 @@
+{
+  "name": "Rec8079edd0Interface",
+  "fields": [
+    {
+      "offset": 337,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_151"
+    },
+    {
+      "offset": 338,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_152"
+    }
+  ]
+}

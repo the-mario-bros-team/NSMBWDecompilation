@@ -1,0 +1,11 @@
+{
+  "name": "RecDCourseSelectGuideCourseNumberSetHidden",
+  "fields": [
+    {
+      "offset": 187,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bb"
+    }
+  ]
+}

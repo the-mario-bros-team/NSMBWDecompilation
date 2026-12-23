@@ -14,7 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-use crate::game::layouts::{DInfo, DScWMap, DScene, RetM3dGetLightMgr};
+use crate::game::layouts::{DInfo, DScWMap, DScene, Rec807b9f40This, Rec807bab20Object, Rec807bae90Token, Rec807baf50Object, RetM3dGetLightMgr};
 use crate::world_map::engine::*;
 
 /// `"W%X/pointW%X.csv"`
@@ -452,7 +452,7 @@ pub unsafe fn d_sc_w_map_set_prev_collection_coin_num() {
 /// (remembered ids) and `0x8083_2EB0` are `// inferred:` from the surrounding
 /// wave-103 bodies; wave 103 deferred this body for exactly that naming pass.
 pub unsafe fn fn_807b9f40(this: usize) -> u32 {
-    let request = platform::read_u32(this + 4);
+    let request = Rec807b9f40This::at(this).unk_4();
     platform::write_u8(0x8042_A24D, (request & 0xF) as u8);
     platform::write_u8(0x8042_A24E, ((request >> 4) & 0xF) as u8);
     platform::write_u32(
@@ -546,10 +546,10 @@ pub unsafe fn fn_807bae90(owner: usize, token: usize) -> i32 {
     if platform::read_u8(token) != b'W' {
         return 0x2A;
     }
-    let letter = platform::read_u8(token + 2);
+    let letter = Rec807bae90Token::at(token).unk_2();
     if letter.wrapping_sub(b'0') <= 9 {
         // observed: `extsb` then `addi r3,r3,-49`.
-        return platform::read_u8(token + 3) as i8 as i32 - 49;
+        return Rec807bae90Token::at(token).unk_3() as i8 as i32 - 49;
     }
     match letter {
         b'T' => 0x15,
@@ -864,7 +864,7 @@ pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
     let mut found = 0u32;
     let mut object = manager;
     for _ in 0..4usize {
-        let owner = if platform::read_u32(object + 0x2C) != 0 {
+        let owner = if Rec807bab20Object::at(object).unk_2c() != 0 {
             object
         } else {
             0
@@ -1225,9 +1225,9 @@ pub unsafe fn fn_807baf50() {
             let object = abi_call1!(0x802B_9210, 0x16518) as usize;
             if object != 0 {
                 platform::write_u32(object, 0x8031_BE20);
-                platform::write_u32(object + 0xC, 0);
-                platform::write_u32(object + 0x10, 0);
-                platform::write_u32(object + 0x14, 0);
+                Rec807baf50Object::at(object).set_unk_c((0) as i32);
+                Rec807baf50Object::at(object).set_unk_10(0);
+                Rec807baf50Object::at(object).set_unk_14(0);
             }
             let cell = manager + 0x80 + (slot + slot_base) * 4;
             platform::write_u32(cell, object as u32);
@@ -1235,7 +1235,7 @@ pub unsafe fn fn_807baf50() {
 
             let object = platform::read_u32(cell) as usize;
             let mut index = 0usize;
-            let elements = platform::read_i32(object + 0xC);
+            let elements = Rec807baf50Object::at(object).unk_c();
             while index < elements as usize {
                 let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, object, index) as usize;
                 if abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, element) == 3 {

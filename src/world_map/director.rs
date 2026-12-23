@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, Rec8078dc70Course, Rec8078dc70Player, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
 use super::engine::*;
 
 /// `"cobKinoko1up"`
@@ -1512,13 +1512,13 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 platform::write_u8(crate::platform::rel(0x8081_A554), 0);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let player_obj3 = DCourseSelectManager::at(player);
-                platform::write_u8(player + 0x50A, 1);
+                Rec8078dc70Player::at(player).set_unk_50a(1);
             }
             0x81 => {
                 platform::write_u8(crate::platform::rel(0x8081_A554), 1);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let player_obj4 = DCourseSelectManager::at(player);
-                platform::write_u8(player + 0x50A, 0);
+                Rec8078dc70Player::at(player).set_unk_50a(0);
                 fn_807c39d0(player);
             }
             0x84 => {
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 } else {
                     let course = platform::read_u32(0x8042_9F7C) as usize;
                     let course_obj3 = DInfo::at(course);
-                    if platform::read_u8(course + 0x380) == 0 {
+                    if Rec8078dc70Course::at(course).unk_380() == 0 {
                         director.set_unk_1b8((1) as i32);
                     } else {
                         director.set_unk_1b8((0x3C) as i32);
