@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DStockItem};
 
 
 /// Constructs a `dStaffCreditScore_c` object in place.
@@ -41,34 +42,34 @@ pub unsafe fn fn_80641d20(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2660));
-    abi_call1!(0x800C_8950, actor + 0x74);
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_20(f32::from_bits(crate::platform::rel(0x807E_26E0)));
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_24(f32::from_bits(crate::platform::rel(0x807D_1018)));
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_28(f32::from_bits(crate::platform::rel(0x807E_2710)));
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_2c(f32::from_bits(crate::platform::rel(0x807E_2728)));
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_30(f32::from_bits(actor as u32));
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_34(f32::from_bits(0));
+    abi_call1!(0x800C_8950, actor + DStockItem::OFFSET_LAYOUT_CONTEXT);
+    platform::write_u32(actor + DStockItem::OFFSET_INTERFACE, crate::platform::rel(0x807E_26E0));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_2710));
+    platform::write_u32(actor + 0x218, crate::platform::rel(0x807E_2728));
+    DStockItem::at(actor).set_self_pointer(actor as u32);
+    platform::write_u32(actor + 0x220, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x224,
+        actor + DStockItem::OFFSET_INTERFACE_WRAPPER,
         actor + 0x210,
         actor + 0x214,
         crate::platform::rel(0x8082_78E8u32)
     );
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_20(f32::from_bits(crate::platform::rel(0x807E_26B0)));
+    platform::write_u32(actor + DStockItem::OFFSET_INTERFACE, crate::platform::rel(0x807E_26B0));
     // unknown: 0x802DC9A0 builds a fixed array of 4 elements of 0x114 bytes.
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x32C,
+        actor + DStockItem::OFFSET_ITEM_ELEMENT_ARRAY,
         crate::platform::rel(0x8064_1E10u32),
         crate::platform::rel(0x8064_1E50u32),
         0x114,
         4
     );
-    abi_call1!(0x802D_7AA0, actor + 0x77C);
-    platform::write_u8(actor + 0x8DC, 0);
-    platform::write_u32(actor + 0x77C, crate::platform::rel(0x807E_2740));
+    abi_call1!(0x802D_7AA0, actor + DStockItem::OFFSET_ITEM_ELEMENT);
+    DStockItem::at(actor).set_window_initialised(0);
+    DStockItem::at(actor).set_item_element(crate::platform::rel(0x807E_2740));
     actor
 }
 
@@ -218,7 +219,7 @@ pub unsafe fn fn_80641ef0(block: usize, free: i32) -> usize {
 /// manager pointer at `0x80429F7C` and the query `0x800BB380` are `// inferred:`
 /// from their use (the manager is dereferenced, not used as an address).
 pub unsafe fn fn_806420b0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x8DC) != 0 {
+    if DStockItem::at(this).window_initialised() != 0 {
         return 1;
     }
 
@@ -235,29 +236,29 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
         // observed: the callee returns a `char`, so the store keeps the
         // sign-extended value the C casts to `int`.
         let owned = abi_call2!(0x800B_B380, manager, item) as u8 as i8 as i32;
-        platform::write_u32(this + 0x8B4 + index * 4, owned as u32);
+        platform::write_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4, owned as u32);
     }
 
     // observed: the export clears the panes in this order - seven icons from
     // `+0x284` up, then the `+0x280` pane.
     for pane in 1..8 {
-        let pointer = platform::read_u32(this + 0x280 + pane * 4) as usize;
+        let pointer = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 52 + pane * 4) as usize;
         platform::write_u8(pointer + 0xBB, platform::read_u8(pointer + 0xBB) & 0xFE);
     }
-    let first = crate::game::layouts::DActor::at(this as usize).bc().unk_94() as usize;
+    let first = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 52) as usize;
     platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
 
-    platform::write_u32(this + 0x8A8, 0);
-    platform::write_u8(this + 0x8DC, 1);
-    platform::write_u8(this + 0x8DD, 0);
-    platform::write_u32(this + 0x890, 4);
-    platform::write_u32(this + 0x894, 4);
-    platform::write_u32(this + 0x898, 4);
-    platform::write_u32(this + 0x89C, 4);
-    platform::write_u32(this + 0x8D0, 0xE);
-    platform::write_u8(this + 0x80, 0xF);
+    DStockItem::at(this).set_confirm_cooldown((0) as i32);
+    DStockItem::at(this).set_window_initialised(1);
+    DStockItem::at(this).set_window_active(0);
+    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT, 4);
+    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4, 4);
+    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 8, 4);
+    platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 12, 4);
+    DStockItem::at(this).set_cached_column((0xE) as i32);
+    DStockItem::at(this).set_unk_80(0xF);
 
-    let root = crate::game::layouts::DActor::at(this as usize).bc().unk_5c() as usize;
+    let root = DStockItem::at(this).root_pane() as usize;
     platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE);
     1
 }
@@ -326,28 +327,28 @@ pub unsafe fn fn_80642230(_this: usize, index: usize) -> u32 {
 pub unsafe fn fn_80642250(this: usize) -> bool {
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x74, crate::platform::rel(0x807E_2610u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_2610u32), 0);
     if loaded != 0 {
         // observed: the layout vtable lives at `+0x7C`, eight bytes past the
         // context, so the receiver stays `this + 0x74`.
-        let vtable = platform::read_u32(this + 0x7C) as usize;
+        let vtable = DStockItem::at(this).layout_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, this + 0x74, crate::platform::rel(0x807E_2628u32), 0);
+        abi_call3!(load_layout, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_2628u32), 0);
         // observed: 0x807E21E0 is the first of six `stockItem_27_inWindow`
         // animation names.
-        abi_call3!(0x800C_8FB0, this + 0x74, crate::platform::rel(0x807E_21E0u32), 6);
-        abi_call4!(0x800C_90F0, this + 0x74, crate::platform::rel(0x807E_2278u32), crate::platform::rel(0x807C_8280u32), 0x1E);
-        crate::game::layouts::DActor::at(this as usize).bc().set_unk_5c(abi_call1!(0x8000_7220, this + 0x74));
-        abi_call4!(0x800C_8D60, this + 0x74, crate::platform::rel(0x807E_23D0u32), this + 0x24C, 0xE);
+        abi_call3!(0x800C_8FB0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_21E0u32), 6);
+        abi_call4!(0x800C_90F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_2278u32), crate::platform::rel(0x807C_8280u32), 0x1E);
+        DStockItem::at(this).set_root_pane(abi_call1!(0x8000_7220, this + DStockItem::OFFSET_LAYOUT_CONTEXT));
+        abi_call4!(0x800C_8D60, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_23D0u32), this + DStockItem::OFFSET_USE_PANE, 0xE);
         abi_call5!(
             0x800C_8F20,
-            this + 0x74,
+            this + DStockItem::OFFSET_LAYOUT_CONTEXT,
             crate::platform::rel(0x807E_2428u32),
             crate::platform::rel(0x807C_82F8u32),
             2,
             2
         );
-        abi_call4!(0x800C_8E40, this + 0x74, crate::platform::rel(0x807E_25B0u32), this + 0x284, 0x18);
+        abi_call4!(0x800C_8E40, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_25B0u32), this + DStockItem::OFFSET_ICON_PANE, 0x18);
     }
     loaded != 0
 }
@@ -419,17 +420,17 @@ pub unsafe fn fn_80642340(this: u32) -> u32 {
 /// the interface slot is printed without arguments in the export and the two
 /// big helpers are address-only calls.
 pub unsafe fn fn_80642380(this: usize) -> u32 {
-    if platform::read_u8(this + 0x8DC) != 0 && platform::read_u8(this + 0x8DD) != 0 {
+    if DStockItem::at(this).window_initialised() != 0 && DStockItem::at(this).window_active() != 0 {
         // observed: the export prints this interface slot without arguments;
         // vmethod0 still passes the interface receiver, like every other call
         // into `+0x20C` in this class.
-        vmethod0(this + 0x20C, 0x10);
+        vmethod0(this + DStockItem::OFFSET_INTERFACE, 0x10);
         // unknown: 0x800C9560 recalculates the NW4R layout.
-        abi_call1!(0x800C_9560, this + 0x74);
+        abi_call1!(0x800C_9560, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
         crate::platform::in_frame(crate::platform::rel(0x8064_2470u32), || fn_80642470(this));
-        let layout_vtable = platform::read_u32(this + 0x7C) as usize;
+        let layout_vtable = DStockItem::at(this).layout_vtable() as usize;
         let draw = platform::read_u32(layout_vtable + 0x10) as usize;
-        abi_call1!(draw, this + 0x74);
+        abi_call1!(draw, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
         // unknown: 0x80642540 (1,236 bytes) rebuilds the seven item panes;
         // 0x80642D20 is the paired-single draw pass and stays address-only.
         abi_call1!(crate::platform::rel(0x8064_2540), this);
@@ -470,18 +471,18 @@ pub unsafe fn fn_80642380(this: usize) -> u32 {
 /// the two field names are `// inferred:` from their use elsewhere in this
 /// class.
 pub unsafe fn fn_80642470(this: usize) {
-    if platform::read_i32(this + 0x8D4) == 0x1E {
+    if DStockItem::at(this).anim_latch() == 0x1E {
         return;
     }
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation" and a zero result means it has finished.
-    if abi_call2!(0x800C_9610, this + 0x74, platform::read_u32(this + 0x8D4)) != 0 {
+    if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, DStockItem::at(this).anim_latch() as u32) != 0 {
         return;
     }
 
-    platform::write_u32(this + 0x8D4, 0x1E);
+    DStockItem::at(this).set_anim_latch((0x1E) as i32);
     let one = platform::read_f32(crate::platform::rel(0x807C_8300));
-    let pane = crate::game::layouts::DActor::at(this as usize).bc().unk_b4() as usize;
+    let pane = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28) as usize;
     if platform::read_f32(pane + 0x44) != one || platform::read_f32(pane + 0x48) != one {
         platform::write_f32(pane + 0x44, one);
         platform::write_f32(pane + 0x48, one);
@@ -517,7 +518,7 @@ pub unsafe fn fn_80642470(this: usize) {
 /// medium - the stride and offset are literal; that the words are message ids
 /// is `// inferred:` from the `0x800C9A60` text writers in this class.
 pub unsafe fn fn_80642510(this: usize, index: usize) -> u32 {
-    let row = platform::read_i32(this + 0x8B0) - 1;
+    let row = DStockItem::at(this).used_slot_count() - 1;
     let address = crate::platform::rel(0x807C_8308u32) as isize + row as isize * 0x10 + index as isize * 4;
     platform::read_u32(address as usize)
 }
@@ -550,7 +551,7 @@ pub unsafe fn fn_80642510(this: usize, index: usize) -> u32 {
 /// medium - both stores are literal; the block/pane split is `// inferred:`
 /// from the two callers [`fn_80643350`] and `0x80642A20`.
 pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
-    let block = crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize;
+    let block = DStockItem::at(this).model_block() as usize;
     platform::write_u8(block + 0x262, 1);
     platform::write_u32(block + 0x264 + index * 4, value);
 }
@@ -580,9 +581,9 @@ pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
 /// # Confidence
 /// high - the latch value, the animation index and the dirty store are literal.
 pub unsafe fn fn_80643300(this: usize) {
-    platform::write_u32(this + 0x8D4, 0x1E);
-    abi_call3!(0x800C_93D0, this + 0x74, 0, 0);
-    let block = crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize;
+    DStockItem::at(this).set_anim_latch((0x1E) as i32);
+    abi_call3!(0x800C_93D0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0, 0);
+    let block = DStockItem::at(this).model_block() as usize;
     platform::write_u8(block + 0x261, 1);
 }
 
@@ -628,30 +629,30 @@ pub unsafe fn fn_80643350(screen: usize) {
     // observed: 0x80429F7C holds a pointer; the export's `_DAT_` name hides it.
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     platform::write_u8(manager + 0xAFC, 1);
-    platform::write_u32(screen + 0x8B0, 0);
+    DStockItem::at(screen).set_used_slot_count((0) as i32);
 
     for player in 0..4 {
         // observed: 0x80354E60 is the main.dol player-index table.
         let slot = platform::read_i32(0x8035_4E60 + player * 4) as isize;
         if abi_call1!(0x800B_4710, player as u32) == 0 {
-            platform::write_u8(screen + 0x8D8 + player, 0);
+            platform::write_u8(screen + DStockItem::OFFSET_PLAYER_ACTIVE + player, 0);
         } else {
-            platform::write_u8(screen + 0x8D8 + player, 1);
+            platform::write_u8(screen + DStockItem::OFFSET_PLAYER_ACTIVE + player, 1);
             let record = (screen as isize + slot * 4) as usize;
             let pane = platform::read_u32(record + 0x2E4) as usize;
             platform::write_u8(pane + 0x261, 1);
             platform::write_u8(pane + 0x267, 1);
-            let count = platform::read_u32(screen + 0x8B0) + 1;
-            platform::write_u32(screen + 0x8B0, count);
+            let count = DStockItem::at(screen).used_slot_count() as u32 + 1;
+            DStockItem::at(screen).set_used_slot_count((count) as i32);
         }
     }
 
     for index in 0..7 {
-        let value = platform::read_u32(screen + 0x8B4 + index * 4);
+        let value = platform::read_u32(screen + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4);
         fn_80642cc0(screen, value, index);
     }
 
-    vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8082_7928));
+    vmethod1(screen + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7928));
 }
 
 /// Selects the item slot the current player may use.
@@ -684,34 +685,34 @@ pub unsafe fn fn_80643350(screen: usize) {
 /// pointers are literal; `+0xAF8` is `// inferred:` to be the current player.
 pub unsafe fn fn_80643560(this: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    if abi_call2!(0x800C_9610, this + 0x74, 0xFFFF_FFFF) != 0 {
+    if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) != 0 {
         return;
     }
 
     let current = platform::read_i32(manager + 0xAF8);
-    if current >= 0 && platform::read_i32(this + 0x8B4 + current as usize * 4) != 0 {
-        platform::write_u32(this + 0x8A0, current as u32);
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7968));
+    if current >= 0 && platform::read_i32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + current as usize * 4) != 0 {
+        DStockItem::at(this).set_selected_column((current as u32) as i32);
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
         return;
     }
 
-    platform::write_u32(this + 0x8A0, 0xFFFF_FFFF);
+    DStockItem::at(this).set_selected_column((0xFFFF_FFFF as u32) as i32);
     // observed: the export spells this as a seven-deep `if` chain that keeps
     // the index of the first owned item; this loop is the same walk and the
     // same `-1` result when no slot is owned.
     let mut selected: i32 = -1;
     for index in 0..7 {
-        if platform::read_i32(this + 0x8B4 + index * 4) != 0 {
+        if platform::read_i32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4) != 0 {
             selected = index as i32;
             break;
         }
     }
-    platform::write_u32(this + 0x8A0, selected as u32);
+    DStockItem::at(this).set_selected_column((selected as u32) as i32);
 
     if selected < 0 {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_79A8));
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
     } else {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7968));
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
     }
 }
 
@@ -743,19 +744,19 @@ pub unsafe fn fn_80643560(this: usize) {
 /// # Confidence
 /// high - every index, call and store is literal.
 pub unsafe fn fn_80643710(this: usize) {
-    let previous = platform::read_i32(this + 0x8A4);
+    let previous = DStockItem::at(this).committed_column();
     if previous >= 0 {
-        abi_call3!(0x800C_92F0, this + 0x74, (previous + 0x16) as u32, 0);
+        abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, (previous + 0x16) as u32, 0);
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
         if previous == 0 {
-            platform::write_u32(this + 0x8D4, 0x16);
+            DStockItem::at(this).set_anim_latch((0x16) as i32);
         }
     }
 
-    let selected = platform::read_i32(this + 0x8A0);
-    abi_call2!(0x800C_9490, this + 0x74, (selected + 0x16) as u32);
-    abi_call3!(0x800C_92F0, this + 0x74, (selected + 1) as u32, 0);
+    let selected = DStockItem::at(this).selected_column();
+    abi_call2!(0x800C_9490, this + DStockItem::OFFSET_LAYOUT_CONTEXT, (selected + 0x16) as u32);
+    abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, (selected + 1) as u32, 0);
 }
 
 /// Commits the highlighted slot once the button animation has finished.
@@ -785,14 +786,14 @@ pub unsafe fn fn_80643710(this: usize) {
 /// high - the animation gate, the copy and both transition pointers are
 /// literal.
 pub unsafe fn fn_806437b0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x74, 0xFFFF_FFFF) != 0 {
+    if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) != 0 {
         return;
     }
-    platform::write_u32(this + 0x8A4, platform::read_u32(this + 0x8A0));
-    if platform::read_u8(this + 0x8DE) == 0 {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_79A8));
+    platform::write_u32(this + DStockItem::OFFSET_COMMITTED_COLUMN, DStockItem::at(this).selected_column() as u32);
+    if DStockItem::at(this).succession_flag() == 0 {
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
     } else {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_79E8));
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79E8));
     }
 }
 
@@ -837,7 +838,7 @@ pub unsafe fn fn_806437b0(this: usize) {
 /// role of the `0x800B32E0` conversion are `// inferred:` from the shape of the
 /// block, and the twelve source words are kept in the export's order.
 pub unsafe fn fn_80642df0(this: usize) {
-    let column = platform::read_i32(this + 0x8A0);
+    let column = DStockItem::at(this).selected_column();
     let table = platform::read_i32(crate::platform::rel(0x807C_8370) + column as usize * 4);
     let source = platform::read_u32(this + table as usize * 4 + 0x24C) as usize;
     // observed: the export fills the block at fixed stack slots; the order is
@@ -872,14 +873,14 @@ pub unsafe fn fn_80642df0(this: usize) {
     platform::call7(
         0x8008_FBF0,
         0,
-        (this + 0x77C) as u32,
+        (this + DStockItem::OFFSET_ITEM_ELEMENT) as u32,
         crate::platform::rel(0x807E_2650),
         0,
         block.as_mut_ptr().add(3) as u32,
         0,
         0,
     );
-    platform::write_u32(this + 0x8D0, platform::read_u32(crate::platform::rel(0x807C_8370) + column as usize * 4));
+    DStockItem::at(this).set_cached_column((platform::read_u32(crate::platform::rel(0x807C_8370) + column as usize * 4)) as i32);
 }
 
 /// Applies the cached column transform to the screen's item interface.
@@ -908,7 +909,7 @@ pub unsafe fn fn_80642df0(this: usize) {
 /// medium - every store and the virtual dispatch are literal; the block field
 /// order is preserved from the export and its meaning is `// inferred:`.
 pub unsafe fn fn_80642f30(this: usize) {
-    let column = platform::read_i32(this + 0x8D0);
+    let column = DStockItem::at(this).cached_column();
     if column == 0xE {
         return;
     }
@@ -937,11 +938,11 @@ pub unsafe fn fn_80642f30(this: usize) {
     block[3] = block[0];
     block[4] = block[1];
     block[5] = block[2];
-    let interface = platform::read_u32(this + 0x77C) as usize;
+    let interface = DStockItem::at(this).item_element() as usize;
     let apply = platform::read_u32(interface + 0xB0) as usize;
     abi_call4!(
         apply,
-        this + 0x77C,
+        this + DStockItem::OFFSET_ITEM_ELEMENT,
         block.as_mut_ptr().add(3) as u32,
         0,
         0
@@ -975,12 +976,12 @@ pub unsafe fn fn_80642f30(this: usize) {
 /// the `0x800FC850` query and of the two `0x80354E6C`/`0x80354E80` arrays is
 /// `// inferred:` from their use as pad and player status words.
 pub unsafe fn fn_80643040(owner: usize) -> u32 {
-    let mode = platform::read_i32(owner + 0x8A0) as usize;
-    platform::write_u32(owner + 0x328, platform::read_u32(crate::platform::rel(0x807C_838C) + mode * 4));
+    let mode = DStockItem::at(owner).selected_column() as usize;
+    DStockItem::at(owner).set_query_kind(platform::read_u32(crate::platform::rel(0x807C_838C) + mode * 4));
     let mut result = 0u32;
     if mode == 6 {
         let mut first_player_won = false;
-        if platform::read_u8(owner + 0x8D8) != 0 {
+        if platform::read_u8(owner + DStockItem::OFFSET_PLAYER_ACTIVE) != 0 {
             let first = platform::read_i32(0x8035_4E60) as usize;
             if platform::read_i32(0x8035_4E70 + first * 4) == 3 {
                 first_player_won = true;
@@ -1008,9 +1009,9 @@ pub unsafe fn fn_80643040(owner: usize) -> u32 {
             let seat = platform::read_i32(0x8035_4E60 + slot * 4) as usize;
             status[0] = (platform::read_u32(0x8035_4E80 + seat * 4) & 1) as u8;
             let element = platform::read_i32(0x8035_4E70 + seat * 4);
-            let mapped = abi_call3!(0x800F_C850, platform::read_u32(owner + 0x328), element, status.as_mut_ptr());
+            let mapped = abi_call3!(0x800F_C850, DStockItem::at(owner).query_kind(), element, status.as_mut_ptr());
             if mapped != element as u32 && platform::read_u8(owner + slot + 0x8D8) != 0 {
-                match platform::read_u32(owner + 0x328) {
+                match DStockItem::at(owner).query_kind() {
                     0 | 1 | 3 => abi_call3!(
                         0x8019_5380,
                         platform::read_u32(0x8042_A488),
@@ -1060,7 +1061,7 @@ pub unsafe fn fn_80643040(owner: usize) -> u32 {
 /// (`// partial:`), and the pad-word role is `// inferred:`.
 pub unsafe fn fn_80643880(this: usize) {
     let pad_base = platform::read_u32(0x8042_9F50) as usize;
-    let mut cursor = crate::platform::GuestLocal::new( [platform::read_i32(this + 0x8A0)]);
+    let mut cursor = crate::platform::GuestLocal::new( [DStockItem::at(this).selected_column()]);
     let paused = abi_call1!(0x800B_53A0, 0);
     if paused == 0 {
         if cursor[0] < 0 {
@@ -1072,34 +1073,34 @@ pub unsafe fn fn_80643880(this: usize) {
             let flags =
                 platform::read_u32(platform::read_u32(pad_base + index * 4 + 4) as usize + 0x1C);
             if flags & 8 != 0 {
-                crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(1));
+                DStockItem::at(this).set_scroll_direction((1) as i32);
                 // partial: 0x80643260 ends in `halt_baddata`; the scan is kept
                 // as an address call.
                 abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
             }
             if flags & 4 != 0 {
-                crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(2));
+                DStockItem::at(this).set_scroll_direction((2) as i32);
                 abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
             }
-            if cursor[0] == platform::read_i32(this + 0x8A0) {
+            if cursor[0] == DStockItem::at(this).selected_column() {
                 if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
                     if crate::platform::in_frame(crate::platform::rel(0x8064_3040u32), || fn_80643040(this)) == 0 {
                         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
                     } else {
                         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
                         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
-                        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7A68));
+                        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7A68));
                     }
                 }
             } else {
-                platform::write_i32(this + 0x8A0, cursor[0]);
-                vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7968));
+                DStockItem::at(this).set_selected_column(cursor[0]);
+                vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
             }
         }
     } else {
         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7A28));
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7A28));
     }
 }
 
@@ -1133,35 +1134,35 @@ pub unsafe fn fn_80643ac0(this: usize) {
     let pad_base = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let flags = platform::read_u32(platform::read_u32(pad_base + index * 4 + 4) as usize + 0x14);
-    let mut cursor = crate::platform::GuestLocal::new( [platform::read_i32(this + 0x8A0)]);
-    if platform::read_i32(this + 0x314) == 1 {
+    let mut cursor = crate::platform::GuestLocal::new( [DStockItem::at(this).selected_column()]);
+    if DStockItem::at(this).scroll_direction() == 1 {
         if flags & 8 == 0 {
-            vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_79A8));
-            platform::write_u8(this + 0x8DE, 0);
+            vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
+            DStockItem::at(this).set_succession_flag(0);
             return;
         }
-    } else if platform::read_i32(this + 0x314) == 2 && flags & 4 == 0 {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_79A8));
-        platform::write_u8(this + 0x8DE, 0);
+    } else if DStockItem::at(this).scroll_direction() == 2 && flags & 4 == 0 {
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
+        DStockItem::at(this).set_succession_flag(0);
         return;
     }
-    if platform::read_i32(this + 0x8AC) == 0 {
+    if DStockItem::at(this).repeat_counter() == 0 {
         if flags & 8 != 0 {
-            crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(1));
+            DStockItem::at(this).set_scroll_direction((1) as i32);
             abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
         }
         if flags & 4 != 0 {
-            crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(2));
+            DStockItem::at(this).set_scroll_direction((2) as i32);
             abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
         }
-        if cursor[0] == platform::read_i32(this + 0x8A0) {
-            vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_79A8));
+        if cursor[0] == DStockItem::at(this).selected_column() {
+            vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
         } else {
-            platform::write_i32(this + 0x8A0, cursor[0]);
-            vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7968));
+            DStockItem::at(this).set_selected_column(cursor[0]);
+            vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
         }
     } else {
-        platform::write_i32(this + 0x8AC, platform::read_i32(this + 0x8AC) - 1);
+        platform::write_i32(this + DStockItem::OFFSET_REPEAT_COUNTER, DStockItem::at(this).repeat_counter() - 1);
     }
 }
 
@@ -1189,8 +1190,8 @@ pub unsafe fn fn_80643ac0(this: usize) {
 /// high - both calls and the clip index are literal.
 pub unsafe fn fn_80643c90(this: usize) {
     // unknown: 0x800C9500/0x800C92F0 are the NW4R layout stop/start pair.
-    abi_call1!(0x800C_9500, this + 0x74);
-    abi_call3!(0x800C_92F0, this + 0x74, 0x1D, 0);
+    abi_call1!(0x800C_9500, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
+    abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0x1D, 0);
 }
 
 /// Runs the closing step once the outgoing column animation has finished.
@@ -1218,11 +1219,11 @@ pub unsafe fn fn_80643c90(this: usize) {
 /// # Confidence
 /// high - the guard, both stores and the dispatch are literal.
 pub unsafe fn fn_80643cd0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x74, 0xFFFF_FFFF) == 0 {
+    if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) == 0 {
         // observed: the C adds the offset to the symbol address directly.
         platform::write_u8(platform::read_u32(0x8042_9F7C) as usize + 0xAFC, 0);
-        platform::write_u8(this + 0x8DD, 0);
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_78E8));
+        DStockItem::at(this).set_window_active(0);
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_78E8));
     }
 }
 
@@ -1255,7 +1256,7 @@ pub unsafe fn fn_80643e50(this: usize) {
     // unknown: 0x80642A20 rebuilds the screen's column table.
     platform::call1(crate::platform::rel(0x8064_2A20), this as u32);
     crate::platform::in_frame(crate::platform::rel(0x8064_2DF0u32), || fn_80642df0(this));
-    abi_call3!(0x800C_92F0, this + 0x74, platform::read_i32(this + 0x8A0) + 0xF, 0);
+    abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, DStockItem::at(this).selected_column() + 0xF, 0);
 }
 
 /// Runs the item-close step once its animation has finished.
@@ -1281,8 +1282,8 @@ pub unsafe fn fn_80643e50(this: usize) {
 /// # Confidence
 /// high - the guard and the dispatch are literal.
 pub unsafe fn fn_80643ea0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7AA8));
+    if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7AA8));
     }
 }
 
@@ -1314,15 +1315,15 @@ pub unsafe fn fn_80643f30(this: usize) {
     let first = platform::read_u32(platform::read_u32(0x8042_A028) as usize + 4) as usize;
     if platform::read_i32(first + 0x10) == 0 {
         if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x100) != 0 {
-            platform::write_u32(this + 0x8A8, 0);
+            DStockItem::at(this).set_confirm_cooldown((0) as i32);
         }
     } else if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x800) != 0 {
-        platform::write_u32(this + 0x8A8, 0);
+        DStockItem::at(this).set_confirm_cooldown((0) as i32);
     }
-    if platform::read_i32(this + 0x8A8) == 0 {
-        vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_7A28));
+    if DStockItem::at(this).confirm_cooldown() == 0 {
+        vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7A28));
     } else {
-        platform::write_i32(this + 0x8A8, platform::read_i32(this + 0x8A8) - 1);
+        platform::write_i32(this + DStockItem::OFFSET_CONFIRM_COOLDOWN, DStockItem::at(this).confirm_cooldown() - 1);
     }
 }
 
@@ -1442,7 +1443,7 @@ pub unsafe fn fn_80642540(this: usize) {
     // no later instruction reads.
     let _dead = platform::read_u32(
         platform::read_u32(
-            this + (platform::read_u32(this + 0x8B0) as usize - 1) * 4 + 0x24C,
+            this + (DStockItem::at(this).used_slot_count() as u32 as usize - 1) * 4 + 0x24C,
         ) as usize
             + 0x44,
     );
@@ -1485,7 +1486,7 @@ pub unsafe fn fn_80642540(this: usize) {
 
     let mut pane = 0usize;
     while pane < 7 {
-        let source = platform::read_u32(this + 0x25C + pane * 4) as usize;
+        let source = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 16 + pane * 4) as usize;
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let mut input = crate::platform::GuestLocal::new( [0u32; 3]);
         input[0] = platform::read_u32(source + 0x90);
@@ -1496,20 +1497,20 @@ pub unsafe fn fn_80642540(this: usize) {
             position.as_mut_ptr() as u32,
             input.as_ptr() as u32
         );
-        let dest = platform::read_u32(this + 0x2F4 + pane * 4) as usize;
+        let dest = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + pane * 4) as usize;
         platform::write_u32(dest + 0xAC, position[0]);
         platform::write_u32(dest + 0xB0, position[1]);
         platform::write_u32(dest + 0xB4, position[2]);
-        let link = platform::read_u32(this + 0x2A0 + pane * 4) as usize;
+        let link = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28 + pane * 4) as usize;
         platform::write_u32(dest + 0x1F4, platform::read_u32(link + 0x44));
         platform::write_u32(dest + 0x1F8, platform::read_u32(link + 0x48));
         platform::write_u32(dest + 0x1FC, one.to_bits());
         pane += 1;
     }
 
-    let first = crate::game::layouts::DActor::at(this as usize).bc().unk_8c() as usize;
-    let second = crate::game::layouts::DActor::at(this as usize).bc().unk_90() as usize;
-    let output = platform::read_u32(crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize + 0x208) as usize;
+    let first = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 44) as usize;
+    let second = platform::read_u32(this + DStockItem::OFFSET_USE_PANE + 48) as usize;
+    let output = platform::read_u32(DStockItem::at(this).model_block() as usize + 0x208) as usize;
     platform::write_u32(output + 0x2C, platform::read_u32(first + 0x90));
     platform::write_u32(output + 0x30, platform::read_u32(first + 0xA0));
     platform::write_u32(output + 0x34, zero.to_bits());
@@ -1520,9 +1521,9 @@ pub unsafe fn fn_80642540(this: usize) {
     // bytes on both sides.
     let mut step = 0usize;
     while step < 7 {
-        let source = platform::read_u32(this + 0x2A0 + step * 4) as usize;
+        let source = platform::read_u32(this + DStockItem::OFFSET_ICON_PANE + 28 + step * 4) as usize;
         let dest =
-            platform::read_u32(crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize + 0x244 + step * 4)
+            platform::read_u32(DStockItem::at(this).model_block() as usize + 0x244 + step * 4)
                 as usize;
         platform::write_u32(dest + 0x44, platform::read_u32(source + 0x44));
         platform::write_u32(dest + 0x48, platform::read_u32(source + 0x48));
@@ -1571,7 +1572,7 @@ pub unsafe fn fn_80642a20(this: usize) {
     const PLAYER_CLAIMED: usize = 0x8035_4E80;
 
     let mut wrote_any = false;
-    if platform::read_u32(this + 0x8A0) == 6 {
+    if DStockItem::at(this).selected_column() as u32 == 6 {
         let mut player = 0usize;
         while player < 4 {
             let id = platform::read_i32(PLAYER_ID + player * 4) as usize;
@@ -1593,7 +1594,7 @@ pub unsafe fn fn_80642a20(this: usize) {
                 // observed: `r4` is not reloaded before this call, so slot
                 // `+0x48` takes no argument.
                 vmethod0(sub, 0x48);
-                platform::write_u32(this + 0x890 + 4 * player, id as u32);
+                platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4 * player, id as u32);
                 wrote_any = true;
                 abi_call4!(
                     crate::platform::rel(0x8064_2CE0),
@@ -1606,7 +1607,7 @@ pub unsafe fn fn_80642a20(this: usize) {
             player += 1;
         }
     } else {
-        let table = crate::game::layouts::DActor::at(this as usize).unk_328().x().to_bits() as usize;
+        let table = DStockItem::at(this).query_kind() as usize;
         let mut player = 0usize;
         while player < 4 {
             let id = platform::read_i32(PLAYER_ID + player * 4) as usize;
@@ -1627,7 +1628,7 @@ pub unsafe fn fn_80642a20(this: usize) {
                     crate::platform::rel(0x8075_9770),
                     obj,
                     platform::read_u32(
-                        crate::platform::rel(0x807C_8358) + platform::read_u32(this + 0x8A0) as usize * 4
+                        crate::platform::rel(0x807C_8358) + DStockItem::at(this).selected_column() as u32 as usize * 4
                     )
                 );
                 let vec = crate::platform::GuestLocal::new( [
@@ -1635,7 +1636,7 @@ pub unsafe fn fn_80642a20(this: usize) {
                     platform::read_f32(obj + 0xB0),
                     platform::read_f32(obj + 0xB4),
                 ]);
-                platform::write_u32(this + 0x890 + 4 * player, id as u32);
+                platform::write_u32(this + DStockItem::OFFSET_PLAYER_SLOT + 4 * player, id as u32);
                 wrote_any = true;
                 abi_call4!(
                     crate::platform::rel(0x8064_2CE0),
@@ -1653,9 +1654,9 @@ pub unsafe fn fn_80642a20(this: usize) {
         abi_call2!(
             0x800B_B330,
             platform::read_u32(0x8042_9F7C),
-            platform::read_u32(this + 0x8A0)
+            DStockItem::at(this).selected_column() as u32
         );
-        let mode = platform::read_u32(this + 0x8A0) as usize;
+        let mode = DStockItem::at(this).selected_column() as u32 as usize;
         let counter = platform::read_i32(this + mode * 4 + 0x8B4) - 1;
         platform::write_i32(this + mode * 4 + 0x8B4, counter);
         abi_call3!(crate::platform::rel(0x8064_2CC0), this, counter as u32, mode as u32);
@@ -1702,9 +1703,9 @@ pub unsafe fn fn_80642a20(this: usize) {
 pub unsafe fn fn_80643d40(this: usize) {
     let mut index = 0usize;
     while index < 4 {
-        if platform::read_u8(this + 0x8D8 + index) != 0 {
+        if platform::read_u8(this + DStockItem::OFFSET_PLAYER_ACTIVE + index) != 0 {
             let slot = platform::read_u32(0x8035_4E60 + index * 4) as usize;
-            let pane = platform::read_u32(this + 0x2E4 + slot * 4) as usize;
+            let pane = platform::read_u32(this + DStockItem::OFFSET_PLAYER_ACTOR + slot * 4) as usize;
             platform::write_u8(pane + 0x269, 1);
         }
         index += 1;
@@ -1712,14 +1713,14 @@ pub unsafe fn fn_80643d40(this: usize) {
 
     let mut slot = 0usize;
     while slot < 7 {
-        let pane = platform::read_u32(this + 0x2F4 + slot * 4) as usize;
+        let pane = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + slot * 4) as usize;
         platform::write_u8(pane + 0x209, 0);
         // observed: r3 holds the pane pointer; the export shows no parameter.
         abi_call1!(crate::platform::rel(0x8076_78C0), pane);
         slot += 1;
     }
 
-    let model = crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize;
+    let model = DStockItem::at(this).model_block() as usize;
     platform::write_u8(model + 0x261, 0);
     abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
 }
@@ -1755,27 +1756,27 @@ pub unsafe fn fn_80643d40(this: usize) {
 /// and the three channel helpers are already translated with this signature.
 pub unsafe fn fn_80643470(this: usize) {
     // unknown: 0x800C9500 clears and rewinds the animation-channel array.
-    abi_call1!(0x800C_9500, this + 0x74);
+    abi_call1!(0x800C_9500, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
     // observed: `li r30,1` / `cmpwi r30,7` / `ble` -> channels 1 through 7.
     for i in 1..=7u32 {
         // unknown: 0x800C93D0 applies channel `i` with descriptor offset 0.
-        abi_call3!(0x800C_93D0, this + 0x74, i, 0);
+        abi_call3!(0x800C_93D0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, i, 0);
     }
     // unknown: 0x800C92F0 starts channel 0.
-    abi_call3!(0x800C_92F0, this + 0x74, 0, 0);
+    abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0, 0);
 
-    let flags = crate::game::layouts::DActor::at(this as usize).bc().unk_5c() as usize;
+    let flags = DStockItem::at(this).root_pane() as usize;
     // observed: `lbz` / `rlwinm ...,0,24,30` / `ori ...,1` / `stb`.
     platform::write_u8(flags + 0xBB, (platform::read_u8(flags + 0xBB) & 0xFE) | 1);
 
     for i in 0..7usize {
-        let record = platform::read_u32(this + 0x2F4 + 4 * i) as usize;
+        let record = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + 4 * i) as usize;
         platform::write_u8(record + 0x209, 1);
         // unknown: 0x807678C0 resets the actor behind one record.
         crate::platform::in_frame(crate::platform::rel(0x8076_78C0u32), || fn_807678c0(record));
         platform::write_u32(
             record + 0x204,
-            (platform::read_u32(this + 0x8B4 + 4 * i) == 0) as u32,
+            (platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + 4 * i) == 0) as u32,
         );
     }
 
@@ -1913,7 +1914,7 @@ pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
 /// `b 0x80195380` is the sound queue already used by `fn_806376e0` and
 /// `fn_80602db0` (Ghidra's `halt_baddata` is only the unmodelled tail call).
 pub unsafe fn fn_80643260(this: usize, cursor: usize) {
-    if platform::read_i32(this + 0x314) == 1 {
+    if DStockItem::at(this).scroll_direction() == 1 {
         loop {
             let index = platform::read_i32(cursor);
             if index < 0 {
@@ -1921,7 +1922,7 @@ pub unsafe fn fn_80643260(this: usize, cursor: usize) {
             }
             let next = index - 1;
             platform::write_i32(cursor, next);
-            if next >= 0 && platform::read_u32(this + 0x8B4 + next as usize * 4) != 0 {
+            if next >= 0 && platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + next as usize * 4) != 0 {
                 return;
             }
         }
@@ -1933,12 +1934,12 @@ pub unsafe fn fn_80643260(this: usize, cursor: usize) {
             }
             let next = index + 1;
             platform::write_i32(cursor, next);
-            if next < 7 && platform::read_u32(this + 0x8B4 + next as usize * 4) != 0 {
+            if next < 7 && platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + next as usize * 4) != 0 {
                 return;
             }
         }
     }
-    platform::write_i32(cursor, platform::read_i32(this + 0x8A0));
+    platform::write_i32(cursor, DStockItem::at(this).selected_column());
     // observed: the export ends in `b 0x80195380` (sound queue), not a return.
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
 }
