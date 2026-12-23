@@ -10849,7 +10849,7 @@ const WAVE83_KEY_E180: u32 = 0x8034_e180;
 /// high - the load, the zero test and the add are literal in all six exports.
 #[inline]unsafe fn wave83_sub_table(object: usize) -> u32 {
     let header = read_u32(object);
-    let displacement = read_u32(header as usize + 0x10);
+    let displacement = read_u32(header as usize + NW4RScnObj::OFFSET_UNK_10);
     if displacement == 0 {
         0
     } else {
@@ -19161,7 +19161,7 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_shp_primitive(_param_1: u32, _param_2
         write_u32(WAVE92_STATE_AUX, aux | 1);
     }
     let record = read_u32(handle) as usize;
-    let selector = read_u32(record + 8);
+    let selector = read_u32(record + NW4RG3dStateRes::OFFSET_UNK_8);
     if selector as i32 >= 0 {
         if length == 0 {
             call2(0x801c_9990, selector & 0xffff, 0);
@@ -22920,11 +22920,11 @@ command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_h
             }
         }
         write_u64(descriptor, pair);
-        write_u32(descriptor + 0x08, command_length);
-        write_u32(descriptor + 0x0c, buffer);
-        write_u32(descriptor + 0x10, receive_length);
-        write_u32(descriptor + 0x14, callback);
-        write_u64(descriptor + 0x18, deadline);
+        write_u32(descriptor + SiDescriptor::OFFSET_UNK_8, command_length);
+        write_u32(descriptor + SiDescriptor::OFFSET_UNK_C, buffer);
+        write_u32(descriptor + SiDescriptor::OFFSET_UNK_10, receive_length);
+        write_u32(descriptor + SiDescriptor::OFFSET_UNK_14, callback);
+        write_u64(descriptor + SiDescriptor::OFFSET_UNK_18, deadline);
         call1(0x801b_1180, mask);
     } else {
         call1(0x801b_1180, mask);
@@ -23209,7 +23209,7 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
             cursor = cursor.wrapping_add(1) & 3;
             let descriptor = wave98_si_desc(cursor, 0);
             if read_u32(descriptor) != 0xffff_ffff {
-                let deadline = read_u64(descriptor + 0x18);
+                let deadline = read_u64(descriptor + SiDescriptor::OFFSET_UNK_18);
                 if (get_time() as i64) >= (deadline as i64) {
                     found = crate::platform::in_frame(0x801B_AFB0, || si_transfer_801bafb0(read_u32(descriptor), SiDescriptor::at(descriptor as usize).unk_4(), SiDescriptor::at(descriptor as usize).unk_8(),
                         SiDescriptor::at(descriptor as usize).unk_c(), SiDescriptor::at(descriptor as usize).unk_10(), SiDescriptor::at(descriptor as usize).unk_14(), )) as i32;
@@ -24140,12 +24140,12 @@ pub unsafe fn nw4r_g3d_apply_clr_anm_result(holder: usize, channel: u32, masks: 
         if selector & 1 != 0 {
             let base = read_u32(holder) as usize;
             *mask = NW4RApplyAnmResult::at(base).unk_4();
-            write_u32(base + 4, read_u32(masks + 4) | (read_u32(masks + 0x30) & *mask));
+            write_u32(base + NW4RApplyAnmResult::OFFSET_UNK_4, read_u32(masks + 4) | (read_u32(masks + 0x30) & *mask));
         }
         if selector & 4 != 0 {
             let base = read_u32(holder) as usize;
             *mask = NW4RApplyAnmResult::at(base).unk_8();
-            write_u32(base + 8, read_u32(masks + 0x0c) | (read_u32(masks + 0x38) & *mask));
+            write_u32(base + NW4RApplyAnmResult::OFFSET_UNK_8, read_u32(masks + 0x0c) | (read_u32(masks + 0x38) & *mask));
         }
         if selector & 2 != 0 {
             let base = read_u32(holder) as usize;
@@ -24670,7 +24670,7 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_calc_billboard_persp_std(out: us
 /// `state` must start with a readable header word.
 #[inline]unsafe fn block_of(state: usize, offset: usize) -> u32 {
     let header = read_u32(state) as usize;
-    let relocation = read_u32(header + 0x3c) as usize;
+    let relocation = read_u32(header + NW4RCalcView::OFFSET_UNK_3C) as usize;
     if relocation == 0 {
         offset as u32
     } else {

@@ -521,6 +521,7 @@
 //! is invented. Their docs record the observed effect. Descriptive names are
 //! used only where the body plus callers/strings identify the role.
 
+use crate::game::layouts::SettingsRecord801dc280;
 use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010, WpadRingHeader801e4a40};
 use crate::platform::{self, call4, call6, call7};
 use crate::runtime::os::{
@@ -4051,7 +4052,7 @@ unsafe fn dvd_low_init_contexts() {
         let record = DVD_LOW_CONTEXT + index as usize * DVD_LOW_CONTEXT_STRIDE;
         platform::write_u32(record, 0);
         DVDLowContext801d1060::at(record as usize).set_unk_4(0);
-        platform::write_u32(record + 8, 0);
+        platform::write_u32(record + DVDLowContext801d1060::OFFSET_UNK_8, 0);
         DVDLowContext801d1060::at(record as usize).set_unk_c(DVD_LOW_CONTEXT_MAGIC);
         DVDLowContext801d1060::at(record as usize).set_unk_10(index);
         index += 1;
@@ -23957,7 +23958,7 @@ pub unsafe fn gx_load_tlut(src: usize, which: u32) {
     gx_flush_texture_state();
     let word = (platform::read_u32(target) & 0x3FF) | (platform::read_u32(src) & 0xFFFF_FC00);
     GXTlutObject801c7350::at(target).set_unk_4(word);
-    platform::write_u32(target + 8, platform::read_u32(src + 4));
+    platform::write_u32(target + GXTlutObject801c7350::OFFSET_UNK_8, platform::read_u32(src + 4));
     platform::write_u32(target + GXTlutObject801c7350::OFFSET_UNK_C, platform::read_u32(src + 8));
     platform::write_u32(src, word);
 }
@@ -29362,7 +29363,7 @@ pub unsafe fn delete_item_by_id(id: u32) {
     }
 
     let entry = SETTINGS_DIR_BASE + offset as usize;
-    let span = platform::read_u16(entry + 2) as i32 - platform::read_u16(entry) as i32;
+    let span = platform::read_u16(entry + SettingsRecord801dc280::OFFSET_UNK_2) as i32 - platform::read_u16(entry) as i32;
     let total = platform::read_u16(
         (SETTINGS_DIR_BASE as isize + 6 + records as isize * 2) as usize,
     ) as u32;

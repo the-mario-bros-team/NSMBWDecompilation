@@ -16,6 +16,12 @@
       "name": "unk_8"
     },
     {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
       "offset": 100,
       "size": 4,
       "type": "u32",
@@ -82,5 +88,6 @@
       "name": "unk_da"
     }
   ],
-  "note": "Record reached through a pointer in src/runtime/os.rs."
+  "note": "Record reached through a pointer in src/runtime/os.rs.",
+  "size": null
 }

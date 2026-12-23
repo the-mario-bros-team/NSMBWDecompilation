@@ -32,7 +32,14 @@
       "size": 4,
       "type": "u32",
       "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 8,
+      "type": "u64",
+      "name": "unk_18"
     }
   ],
-  "note": "Record reached through a pointer in src/runtime/os.rs."
+  "note": "Record reached through a pointer in src/runtime/os.rs.",
+  "size": null
 }

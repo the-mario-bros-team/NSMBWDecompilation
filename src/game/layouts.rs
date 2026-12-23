@@ -67766,6 +67766,9 @@ impl NW4RCalcView {
     pub const OFFSET_UNK_2C: usize = 0x2c;
     #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
     #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
     pub const OFFSET_UNK_70: usize = 0x70;
     #[inline] pub unsafe fn unk_70(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_70) }
     #[inline] pub unsafe fn set_unk_70(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_70, v) }
@@ -68882,6 +68885,9 @@ impl NW4RScnObj {
     pub const OFFSET_UNK_8: usize = 0x8;
     #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
     #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
+    pub const OFFSET_UNK_10: usize = 0x10;
+    #[inline] pub unsafe fn unk_10(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_10) }
+    #[inline] pub unsafe fn set_unk_10(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10, v) }
     pub const OFFSET_UNK_64: usize = 0x64;
     #[inline] pub unsafe fn unk_64(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_64) }
     #[inline] pub unsafe fn set_unk_64(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_64, v) }
@@ -81115,6 +81121,8 @@ impl SiDescriptor {
     pub const OFFSET_UNK_14: usize = 0x14;
     #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
     #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
+    pub const OFFSET_UNK_18: usize = 0x18;
+    #[inline] pub fn unk_18_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_18 as u32 }
 }
 
 /// `SiLastStamp`
@@ -145123,6 +145131,7 @@ mod tests {
         assert_eq!(NW4RCalcView::OFFSET_UNK_C, 0xc);
         assert_eq!(NW4RCalcView::OFFSET_UNK_1C, 0x1c);
         assert_eq!(NW4RCalcView::OFFSET_UNK_2C, 0x2c);
+        assert_eq!(NW4RCalcView::OFFSET_UNK_3C, 0x3c);
         assert_eq!(NW4RCalcView::OFFSET_UNK_70, 0x70);
     }
 
@@ -145525,6 +145534,7 @@ mod tests {
     fn nw4_r_scn_obj_layout() {
         assert_eq!(NW4RScnObj::OFFSET_UNK_4, 0x4);
         assert_eq!(NW4RScnObj::OFFSET_UNK_8, 0x8);
+        assert_eq!(NW4RScnObj::OFFSET_UNK_10, 0x10);
         assert_eq!(NW4RScnObj::OFFSET_UNK_64, 0x64);
         assert_eq!(NW4RScnObj::OFFSET_UNK_98, 0x98);
         assert_eq!(NW4RScnObj::OFFSET_UNK_CC, 0xcc);
@@ -150543,6 +150553,7 @@ mod tests {
         assert_eq!(SiDescriptor::OFFSET_UNK_C, 0xc);
         assert_eq!(SiDescriptor::OFFSET_UNK_10, 0x10);
         assert_eq!(SiDescriptor::OFFSET_UNK_14, 0x14);
+        assert_eq!(SiDescriptor::OFFSET_UNK_18, 0x18);
     }
 
     #[test]
