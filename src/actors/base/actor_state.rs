@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkSFStateVirtualIdDActorStateNumberVtableView, ActUnkSFStateVirtualIdDActorStateSuperIdVtableView};
 use crate::game::layouts::{ActUnkSFStateVirtualIdDActorStateNumberParent, ActUnkSFStateVirtualIdDActorStateSuperIdParent};
 use crate::game::layouts::{DActorStateC};
 use crate::game::layouts::{DActorState};
@@ -303,7 +304,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
     while stage < 5 {
         let child = ActUnkSFStateVirtualIdDActorStateNumberParent::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
-        let method = platform::read_u32(vtable + 0xC) as usize;
+        let method = ActUnkSFStateVirtualIdDActorStateNumberVtableView::at(vtable).unk_c() as usize;
         if platform::call1(method, child as u32) != 0 {
             return;
         }
@@ -344,7 +345,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_super_id(object: usize) -> usiz
     while stage < 5 {
         let child = ActUnkSFStateVirtualIdDActorStateSuperIdParent::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
-        let method = platform::read_u32(vtable + 0xC) as usize;
+        let method = ActUnkSFStateVirtualIdDActorStateSuperIdVtableView::at(vtable).unk_c() as usize;
         if platform::call1(method, child as u32) != 0 {
             return parent;
         }

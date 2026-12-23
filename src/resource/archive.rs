@@ -641,6 +641,7 @@
 //! the decoder source/length arguments, which the Ghidra export does not show;
 //! every other body is complete.
 
+use crate::game::layouts::{ArcUnk80261640VtableView, ArcUnk80265b50DstView, ArcUnk80265b50VtableView, ArcUnk802676c0VtableView, ArcUnk80267760VtableView, ArcUnk80286270VtableView, ArcUnk802b1d60DstView, ArcUnk802b2720DstView, ArcUnk802b28b0DstView, ArcUnk802b28e0DstView, ArcUnk802b2910DstView, ArcUnk802b2950DstView, ArcUnk802b51a0VtableView, ArcUnk802b6b50DstView, ArcUnk802b7f80VtableView, ArcUnk802baed0VtableView, ArcUnk802bc7a0ThisView, ArcUnk802bc800ThisView, ArcUnk802bc8c0DstView, ArcUnk802bc920ThisView, ArcUnk802bc9c0ThisView, ArcUnk802bc9e0ThisView, ArcUnk802bd1e0ThisView, ArcUnk802be210VtableView, ArcUnk802be260VtableView, ArcUnk802be2f0VtableView, ArcUnk802be340VtableView, ArcUnk802be640VectorView, ArcUnk802be6b0VectorView, ArcUnk802be8d0DstView, ArcUnk802be8d0VtableView, ArcUnk802be930DstView, ArcUnk802be930VtableView, ArcUnk802be990DstView, ArcUnk802be990VtableView, ArcUnk802c4700VtableView, ArcUnk802c6ae0DestView, ArcUnk802c6bf0DstView, ArcUnk802c7d30DstView, ArcUnk802c7d30VectorView, ArcUnk802c80c0VtableView, ArcUnk802c81d0VtableView, ArcUnk802ca880VectorView, ArcUnk802cd160VtableView, ArcUnk802cdb60VtableView, ArcUnk802ceaf0DstView, ArcUnk802d8230VtableView, ArcUnk802d8d30VtableView, ArcUnk802da3b0VtableView, ArcUnk802da670VtableView, ArcUnk802daa20VtableView, ArcUnk802db1a0VtableView, ArcUnk802db870VtableView, ArcUnk802dba60VtableView, ArcUnkCopyRgbaCDstView, ArcUnkDispatchPaneVtableView, ArcUnkReleaseChainRecordVtableView, ArcUnkReleaseHandleD259VtableView, ArcUnkReleaseRecordD259VtableView, ArcUnkVcallInner3C221VtableView, ArcUnkVcallSlot6c220aVtableView};
 use crate::game::layouts::{ArcUnk802d01b0Block, ArcUnk802d01b0Values, EGGConfigurationDataDebugHeap, EGGConfigurationDataMem1Heap, EGGConfigurationDataMem2Heap, EGGConfigurationDataSystemHeap, EGGCoreControllerMgrObject, EGGDrawPathBasePanelUnk8, EGGG3DUtilityEntry, EGGXfbManagerListUnk0, Nw4rSndDetailBankTarget, Nw4rSndDetailChannelRecord, Nw4rSndDetailDisposeCallbackManagerNodeUnk8};
 use crate::game::layouts::{ArcUnk80089e00Cursor, ArcUnk80089e00Data, ArcUnk80089e00Info, ArcUnk80089e00Src, ArcUnk80089e00Table, ArcUnk80269270Object, ArcUnk8026da40List, ArcUnk8026da40Node, ArcUnk80275630Anchor, ArcUnk80275630Base, ArcUnk80275630Context, ArcUnk80275630ContextObject, ArcUnk80275630Cursor, ArcUnk80275630Descriptor, ArcUnk80275630Driver, ArcUnk80275630Face, ArcUnk80275630Faces, ArcUnk80275630Manager, ArcUnk80275630ModeSource, ArcUnk80275630Node, ArcUnk80275630OutSlot, ArcUnk80275630Owner, ArcUnk80275630Parent, ArcUnk80275630Pool, ArcUnk80275630Record, ArcUnk80275630Source, ArcUnk80275630SrcSlot, ArcUnk80275630UnkBc, ArcUnk802b0dc0Anchor, ArcUnk802b0dc0Base, ArcUnk802b0dc0Table, ArcUnk802b0dc0Window, ArcUnk802b1d60Src, ArcUnk802b2720Src, ArcUnk802b3b00Entry, ArcUnk802b3b00Record, ArcUnk802b4960Node, ArcUnk802b4960Sentinel, ArcUnk802b4a20Child, ArcUnk802b4a20Descriptor, ArcUnk802b4a20Entry, ArcUnk802b4a20Node, ArcUnk802b4a20Record, ArcUnk802b4a20Sentinel, ArcUnk802b4df0Entries, ArcUnk802b4df0HighPoint, ArcUnk802b4df0LowPoint, ArcUnk802b4df0Next, ArcUnk802b4df0Points, ArcUnk802b5110Child, ArcUnk802b5110Descriptor, ArcUnk802b5110Key, ArcUnk802b5110Node, ArcUnk802b5110Record, ArcUnk802b5110Slot, ArcUnk802b5110Target, ArcUnk802b6320Node, ArcUnk802b6320Sentinel, ArcUnk802b67b0Header, ArcUnk802b6ae0At, ArcUnk802b6ae0First, ArcUnk802b6ae0Handle, ArcUnk802b6ae0Head, ArcUnk802b6ae0Node, ArcUnk802b6ae0Second, ArcUnk802b6ae0Src, ArcUnk802b8600Source, ArcUnk802b8600State, ArcUnk802b9500Previous, ArcUnk802b9500PreviousVtable, ArcUnk802b9c60Heap, ArcUnk802b9c60Previous, ArcUnk802b9c60PreviousVtable, ArcUnk802b9e20Heap, ArcUnk802bac30Parent, ArcUnk802bac30Receiver, ArcUnk802bd420Handler, ArcUnk802bd420Sub, ArcUnk802c3270Unk4, ArcUnk802c3980Child, ArcUnk802c3980Record, ArcUnk802c50b0Record, ArcUnk802c5760Child, ArcUnk802c5760Geometry, ArcUnk802c5760Owner, ArcUnk802c5760Pane, ArcUnk802c6170From, ArcUnk802c6170Record, ArcUnk802c6170To, ArcUnk802c66f0Block, ArcUnk802c66f0From, ArcUnk802c66f0Record, ArcUnk802c7560Context, ArcUnk802c7560Pair, ArcUnk802c7560Record, ArcUnk802c7560Table, ArcUnk802c8620Record, ArcUnk802c8d10Block, ArcUnk802c8d10From, ArcUnk802c8d10Record, ArcUnk802c8d10To, ArcUnk802ca8e0From, ArcUnk802ca8e0Record, ArcUnk802ca8e0To, ArcUnk802cb410Source, ArcUnk802ccab0Entry, ArcUnk802ccab0Record, ArcUnk802ce7a0Unk28, ArcUnk802d01b0Base, ArcUnk802d01b0Child, ArcUnk802d01b0Context, ArcUnk802d01b0Current, ArcUnk802d01b0First, ArcUnk802d01b0Head, ArcUnk802d01b0Live, ArcUnk802d01b0Manager, ArcUnk802d01b0Next, ArcUnk802d01b0NextBlock, ArcUnk802d01b0NextNext, ArcUnk802d01b0NextPrevious, ArcUnk802d01b0Node, ArcUnk802d01b0Owner, ArcUnk802d01b0Pair, ArcUnk802d01b0Pool, ArcUnk802d01b0Previous, ArcUnk802d01b0PreviousBlock, ArcUnk802d01b0Probe, ArcUnk802d01b0Record, ArcUnk802d01b0Second, ArcUnk802d01b0Source, ArcUnk802d01b0Successor, ArcUnk802d01b0Table, ArcUnkClampParamF32LowerSlot, ArcUnkClampParamF32UpperSlot, ArcUnkClearMatrixWD259Matrix, ArcUnkClearRangeFieldBase, ArcUnkCopyDefaultTintF240Child, ArcUnkCopyDefaultTintF240Src, ArcUnkCopyRgbaCSrc, ArcUnkDispatchPanePane, ArcUnkDrainRecordList102Inner, ArcUnkDrainRecordList102Link, ArcUnkFillRecords105Record, ArcUnkInitRecordNode102Node, ArcUnkRamp102End, ArcUnkRamp102Index, ArcUnkRamp102Start, ArcUnkRamp102Total, ArcUnkReadF64105Addr, ArcUnkReadF64FAddr, ArcUnkReleaseChainRecordRecord, ArcUnkReleaseHandleD259Handle, ArcUnkReleaseRecordD259Counter, ArcUnkReleaseRecordD259Owner, ArcUnkReleaseRecordD259Parent, ArcUnkReleaseRecordD259Record, ArcUnkReleaseVirtualFTable, ArcUnkScanSlot105At, ArcUnkScanSlot105Owner, ArcUnkSettleNodeD258Node, ArcUnkStoreVoiceWord102Handle, ArcUnkTypeProbeDTable, ArcUnkVcallCountAUnk4, ArcUnkVcallF32PairAUnk28, ArcUnkVcallInner3C221Inner, ArcUnkVcallNodeD258Node, ArcUnkVcallSlot6c220aOwner, ArcUnkW270RlytFacetFace, ArcUnkW270RlytFacetFaceSlot, ArcUnkW270RlytFacetPaneSlot, ArcUnkW270RlytQuadTemplate, EGGAssertHeapHeap, EGGAsyncDisplayHolder, EGGAsyncDisplayParams, EGGAsyncDisplayRecord, EGGAsyncDisplaySource, EGGBaseCameraSource, EGGCapTextureDesc, EGGCapTextureRecord, EGGColorFaderSource, EGGColorFaderSrc, EGGConfigurationDataRoot, EGGControllerRumbleMgrNode, EGGControllerRumbleUnitCursor, EGGCoreControllerMgrFieldVtable, EGGCoreControllerMgrManager, EGGCoreControllerMgrUnk14, EGGCoreControllerSrc, EGGCpuTextureAddress, EGGCpuTextureDesc, EGGCpuTextureObject, EGGCpuTexturePane, EGGCpuTextureParam1, EGGCpuTextureSource, EGGCpuTextureTexture, EGGDisplayCurrent, EGGDisplayRecord, EGGDisplayState, EGGDrawGXColour, EGGDrawGXEntry, EGGDrawGXParam2, EGGDrawGXRecord, EGGDrawGXSlot, EGGDrawGXSource, EGGDrawPathBaseFirst, EGGDrawPathBasePanel, EGGDrawPathBaseSlot, EGGDrawPathDOFCell, EGGDrawPathDOFCreated, EGGDrawPathDOFGeometry, EGGDrawPathDOFHolder, EGGDrawPathDOFHud, EGGDrawPathDOFLaneEntry, EGGDrawPathDOFLayout, EGGDrawPathDOFMemberB, EGGDrawPathDOFMemberC, EGGDrawPathDOFNode, EGGDrawPathDOFOther, EGGDrawPathDOFOverlay, EGGDrawPathDOFOverlayCell, EGGDrawPathDOFOwner, EGGDrawPathDOFPane, EGGDrawPathDOFPanel, EGGDrawPathDOFParam1, EGGDrawPathDOFPoints, EGGDrawPathDOFRecord, EGGDrawPathDOFRender, EGGDrawPathDOFRow, EGGDrawPathDOFScaleRecord, EGGDrawPathDOFSecond, EGGDrawPathDOFSrc, EGGDrawPathDOFTarget, EGGDrawPathDOFTexture, EGGDvdRipperAllocator, EGGDvdRipperAllocatorVtable, EGGDvdRipperArchive, EGGDvdRipperArchiveVtable, EGGDvdRipperDecoder, EGGDvdRipperDecoderVtable, EGGDvdRipperLengthOut, EGGDvdRipperProducedOut, EGGDvdRipperSizeOut, EGGExpHeapHeap, EGGFogRecord, EGGFrmHeapHeap, EGGFrustumObj, EGGFrustumOutA, EGGFrustumOutB, EGGFrustumOutC, EGGFrustumOutD, EGGFrustumOutW, EGGFrustumOutX, EGGFrustumOutY, EGGFrustumOutZ, EGGFrustumOwner, EGGFrustumSource, EGGFrustumSrc, EGGG3DUtilityHolder, EGGG3DUtilityObject, EGGG3DUtilityRecord, EGGG3DUtilitySource, EGGG3DUtilityTable, EGGGXUtilityAddr, EGGGXUtilityDesc, EGGGXUtilityTerms, EGGGfxEngineConfigurationSource, EGGGlobalDrawStateSub, EGGGlobalDrawStateTarget, EGGGraphicsR, EGGHeapChosen, EGGHeapExpected, EGGHeapHeap, EGGHeapNode, EGGHeapNodeUsize, EGGHeapStream, EGGIBinaryEGGFogRecord, EGGIBinaryEGGFogTable, EGGIScnProcEntry, EGGIScnProcLink, EGGIScnProcObject, EGGIScnProcRecord, EGGIScnProcTable, EGGLightManagerArray, EGGLightManagerBase, EGGLightManagerContainer, EGGLightManagerEntries, EGGLightManagerEntry, EGGLightManagerHolder, EGGLightManagerLookup, EGGLightManagerObj, EGGLightManagerOwner, EGGLightManagerRecord, EGGLightManagerSlot, EGGLightManagerTable, EGGLightManagerTarget, EGGLightObjectCell, EGGLightObjectConfig, EGGLightObjectFirst, EGGLightObjectParam2, EGGLightObjectPosition, EGGLightObjectPrevious, EGGLightObjectRecord, EGGLightObjectSecond, EGGLightObjectSource, EGGLightObjectState, EGGLightObjectTransform, EGGLightTextureColour, EGGLightTextureEntry, EGGLightTextureGlyph, EGGLightTextureInner, EGGLightTextureManagerCursor, EGGLightTextureManagerDescriptor, EGGLightTextureManagerEntry, EGGLightTextureManagerItem, EGGLightTextureManagerOwner, EGGLightTextureManagerRecord, EGGLightTextureManagerSlot, EGGLightTextureOutA, EGGLightTextureOutB, EGGLightTextureOutC, EGGLightTextureOutD, EGGLightTextureOwner, EGGLightTexturePublished, EGGLightTextureTable, EGGLightTextureUnk30, EGGModelExManager, EGGModelExObject, EGGModelExPlayer, EGGModelExSelected, EGGModelExTarget, EGGOrthoDataHolder, EGGOrthoDataRecord, EGGOutput, EGGPostEffectBaseMode, EGGPostEffectBaseSrc, EGGPostEffectBlurBase, EGGPostEffectBlurRecord, EGGPostEffectBlurSizes, EGGPostEffectMaskDOFPane, EGGSource, EGGState, EGGUnitHeapHeap, EGGVideoMode, EGGVideoSlot, EGGViewportParam1, EGGViewportRecord, EGGXfbCurrent, EGGXfbManagerCurrent, EGGXfbManagerHead, EGGXfbManagerList, EGGXfbManagerNext, EGGXfbManagerNode, EGGXfbManagerPending, EGGXfbManagerTail, EGGXfbRecord, MTextureCObject, Nw4rLytAlphaCompareSrc, Nw4rLytAnimResourceChild, Nw4rLytAnimResourceEntry, Nw4rLytAnimResourceHead, Nw4rLytAnimResourceHeader, Nw4rLytAnimResourceNode, Nw4rLytAnimResourceSection, Nw4rLytAnimTransformUnkC, Nw4rLytArcResourceAccessorHead, Nw4rLytArcResourceAccessorNode, Nw4rLytBlendModeSrc, Nw4rLytChanCtrlSrc, Nw4rLytDetailAnimPaneTreeData, Nw4rLytDetailAnimPaneTreeEntry, Nw4rLytDetailAnimPaneTreeRecord, Nw4rLytDetailAnimPaneTreeSection, Nw4rLytDetailAnimPaneTreeSlot, Nw4rLytDetailTexCoordAryAt, Nw4rLytIndirectStageSrc, Nw4rLytMaterialCopyFrom, Nw4rLytMaterialData, Nw4rLytMaterialEntry, Nw4rLytMaterialRecord, Nw4rLytMaterialTarget, Nw4rLytResMaterialResourceNumWord, Nw4rLytTevSwapModeSrc, Nw4rLytTexCoordGenSrc, Nw4rLytTexMapDesc, Nw4rLytTexMapDescriptor, Nw4rLytTexMapFirst, Nw4rLytTexMapPair, Nw4rLytTexMapSecond, Nw4rLytTexSRTSrc, Nw4rLytWindowAnchor, Nw4rLytWindowBase, Nw4rLytWindowFace, Nw4rLytWindowFaces, Nw4rLytWindowTemplate, Nw4rMathVEC2Src, Nw4rSndDetailAxManagerActive, Nw4rSndDetailAxManagerBase, Nw4rSndDetailAxManagerCursor, Nw4rSndDetailAxManagerHead, Nw4rSndDetailAxManagerNode, Nw4rSndDetailAxVoiceAt, Nw4rSndDetailAxVoiceChild, Nw4rSndDetailAxVoiceChild2, Nw4rSndDetailAxVoiceCurrent, Nw4rSndDetailAxVoiceHandle, Nw4rSndDetailAxVoiceManagerManager, Nw4rSndDetailAxVoiceManagerNode, Nw4rSndDetailAxVoiceManagerRecord, Nw4rSndDetailAxVoiceManagerResult, Nw4rSndDetailAxVoiceNode, Nw4rSndDetailAxVoiceOther, Nw4rSndDetailAxVoiceOutConfig, Nw4rSndDetailAxVoiceOutHistory0, Nw4rSndDetailAxVoiceOutHistory1, Nw4rSndDetailAxVoiceParamBlockChild, Nw4rSndDetailAxVoiceParamBlockHandle, Nw4rSndDetailAxVoiceSource, Nw4rSndDetailAxVoiceSrc, Nw4rSndDetailAxfxImplWriter, Nw4rSndDetailBankDescriptor, Nw4rSndDetailBankFileReaderBase, Nw4rSndDetailBankFileReaderChild, Nw4rSndDetailBankFileReaderDescriptor, Nw4rSndDetailBankFileReaderEntry, Nw4rSndDetailBankFileReaderHeader, Nw4rSndDetailBankFileReaderNode, Nw4rSndDetailBankFileReaderOutHandle, Nw4rSndDetailBankFileReaderReader, Nw4rSndDetailBankFileReaderSrc, Nw4rSndDetailBankFileReaderTable, Nw4rSndDetailBasicPlayerWord, Nw4rSndDetailBasicSoundChannel, Nw4rSndDetailBasicSoundChild, Nw4rSndDetailBasicSoundOwner, Nw4rSndDetailBasicSoundRecord, Nw4rSndDetailBasicSoundSource, Nw4rSndDetailBasicSoundTarget, Nw4rSndDetailChannelManagerHead, Nw4rSndDetailChannelManagerNode, Nw4rSndDetailChannelManagerSentinel, Nw4rSndDetailDisposeCallbackManagerBackward, Nw4rSndDetailDisposeCallbackManagerCounter, Nw4rSndDetailDisposeCallbackManagerForward, Nw4rSndDetailDisposeCallbackManagerNode, Nw4rSndDetailEnvGeneratorSlot, Nw4rSndDetailExternalSoundPlayerBest, Nw4rSndDetailExternalSoundPlayerHead, Nw4rSndDetailExternalSoundPlayerList, Nw4rSndDetailExternalSoundPlayerNode, Nw4rSndDetailExternalSoundPlayerOwner, Nw4rSndDetailFrameHeapCursor, Nw4rSndDetailFrameHeapDescriptor, Nw4rSndDetailFrameHeapInner, Nw4rSndDetailFrameHeapLink, Nw4rSndDetailFrameHeapNode, Nw4rSndDetailMmlParserAt, Nw4rSndDetailMmlParserCursor, Nw4rSndDetailMmlParserEntry, Nw4rSndDetailMmlParserLengthOut, Nw4rSndDetailMmlParserP, Nw4rSndDetailPoolImplCursor, Nw4rSndDetailPoolImplLinkAddr, Nw4rSndDetailPoolImplList, Nw4rSndDetailPoolImplNode, Nw4rSndDvdSoundArchiveCursor, Nw4rSndDvdSoundArchiveReader, Nw4rSndFxChorusDpl2Manager, Nw4rSndFxChorusDpl2Owner, Nw4rSndFxChorusOwner, Nw4rSndFxDelayDpl2Manager, Nw4rSndFxDelayDpl2Owner, Nw4rSndFxDelayOwner, Nw4rSndFxReverbHiBlock, Nw4rSndFxReverbHiDpl2Block, Nw4rSndFxReverbHiDpl2Source, Nw4rSndFxReverbHiSource, Nw4rSndFxReverbStdBlock, Nw4rSndFxReverbStdDpl2Block, Nw4rSndFxReverbStdDpl2Singleton, Nw4rSndFxReverbStdDpl2Source, Nw4rSndFxReverbStdSource, Nw4rSndNandSoundArchiveCursor, Nw4rSndNandSoundArchiveNandFileStreamReader, Nw4rSndNandSoundArchiveP, Nw4rSndNandSoundArchiveReader, Nw4rSndNandSoundArchiveScan, Nw4rSndNandSoundArchiveSrc, Nw4rUtColorSrc};
 use crate::game::layouts::{ArcUnk80269270, ArcUnk80275630, ArcUnk802b3b00, ArcUnk802b5110, ArcUnk802b92e0, ArcUnk802b9680, ArcUnk802b9710, ArcUnk802b9b00, ArcUnk802b9e20, ArcUnk802bd290, ArcUnk802be210, ArcUnk802c3270, ArcUnk802c3980, ArcUnk802c50b0, ArcUnk802c5760, ArcUnk802c6170, ArcUnk802c66f0, ArcUnk802c6c70, ArcUnk802c8620, ArcUnk802c8d10, ArcUnk802c9810, ArcUnk802ca8e0, ArcUnk802cbd90, ArcUnk802ccab0, ArcUnk802ccfc0, ArcUnk802ce7a0, ArcUnk802cf760, ArcUnk802d01b0, ArcUnkCallDrawSlotF32x2D222, ArcUnkCallDrawSlotF32x4D222, ArcUnkCallDrawSlotU32F245, ArcUnkDrainRecordList102, ArcUnkReleaseStream102, ArcUnkReleaseVirtualF, ArcUnkStoreVoiceWord102, ArcUnkVcallCountA, ArcUnkVcallF32PairA, EGGAllocator, EGGAssertHeap, EGGAsyncDisplay, EGGBoundBox2f, EGGColorFader, EGGControllerRumbleMgr, EGGControllerRumbleUnit, EGGCoreController, EGGCoreControllerMgr, EGGCoreStatus, EGGCpuTexture, EGGDisplay, EGGDrawPathBase, EGGDrawPathDOF, EGGDrawPathShadowVolume, EGGDvdFile, EGGExpHeap, EGGFog, EGGFogManager, EGGFrmHeap, EGGFrustum, EGGGfxEngineConfiguration, EGGGraphicsFifo, EGGHeap, EGGIScnProc, EGGLightManager, EGGLightObject, EGGLightTexture, EGGLightTextureManager, EGGLookAtCamera, EGGMatrix34f, EGGModelEx, EGGOrthoData, EGGPerspectiveData, EGGPostEffectBase, EGGPostEffectBlur, EGGPostEffectMask, EGGPostEffectMaskDOF, EGGStreamDecompLZ, EGGStreamDecompSZS, EGGTBufferEGGCoreController, EGGUnitHeap, EGGViewport, Nw4rLytAlphaCompare, Nw4rLytAnimResource, Nw4rLytAnimTransform, Nw4rLytAnimTransformBasic, Nw4rLytArcResourceAccessor, Nw4rLytBlendMode, Nw4rLytBounding, Nw4rLytDetailAnimPaneTree, Nw4rLytDetailTexCoordAry, Nw4rLytDrawInfo, Nw4rLytIndirectStage, Nw4rLytMaterial, Nw4rLytResTexMap, Nw4rLytResourceAccessor, Nw4rLytTexMap, Nw4rMathVEC2, Nw4rSndDetailAxManager, Nw4rSndDetailAxVoice, Nw4rSndDetailAxVoiceManager, Nw4rSndDetailAxVoiceParamBlock, Nw4rSndDetailAxfxImpl, Nw4rSndDetailBank, Nw4rSndDetailBankFileReader, Nw4rSndDetailBasicPlayer, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailChannelManager, Nw4rSndDetailEnvGenerator, Nw4rSndDetailExternalSoundPlayer, Nw4rSndDetailFrameHeap, Nw4rSndDetailLfo, Nw4rSndDetailLfoParam, Nw4rSndDetailMmlSeqTrack, Nw4rSndDetailPlayerHeap, Nw4rSndDetailPlayerParamSet, Nw4rSndDvdSoundArchive, Nw4rSndFxChorus, Nw4rSndFxChorusDpl2, Nw4rSndFxDelay, Nw4rSndFxDelayDpl2, Nw4rSndFxReverbHi, Nw4rSndFxReverbHiDpl2, Nw4rSndFxReverbStd, Nw4rSndFxReverbStdDpl2, Nw4rSndMemorySoundArchive, Nw4rSndNandSoundArchive, Nw4rUtLinkListNw4rLytAnimationLink0};
@@ -3037,7 +3038,7 @@ pub unsafe fn arc_object_read_entry(
     // observed: vtable slot +0x1C returns the member size.
     let vtable = platform::read_u32(this) as usize;
     let size = platform::call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        ArcUnk802b7f80VtableView::at(vtable).unk_1c() as usize,
         this as u32,
     );
     if size_out != 0 {
@@ -8165,9 +8166,9 @@ pub unsafe fn gx_color_s10_as(dst: usize, src: usize) {
     let c = ArcUnk802b2720Src::at(src).unk_4();
     let d = ArcUnk802b2720Src::at(src).unk_6();
     platform::write_u16(dst, a);
-    platform::write_u16(dst + 2, b);
-    platform::write_u16(dst + 4, c);
-    platform::write_u16(dst + 6, d);
+    ArcUnk802b2720DstView::at(dst).set_unk_2(b);
+    ArcUnk802b2720DstView::at(dst).set_unk_4(c);
+    ArcUnk802b2720DstView::at(dst).set_unk_6(d);
 }
 
 /// Copies one word between two layout-header fields.
@@ -8687,9 +8688,9 @@ pub unsafe fn nw4r_lyt_tex_coord_gen_as(dst: usize, src: usize) {
     let c = Nw4rLytTexCoordGenSrc::at(src).unk_2();
     let d = Nw4rLytTexCoordGenSrc::at(src).unk_3();
     platform::write_u8(dst, a);
-    platform::write_u8(dst + 1, b);
-    platform::write_u8(dst + 2, c);
-    platform::write_u8(dst + 3, d);
+    ArcUnk802b28b0DstView::at(dst).set_unk_1(b);
+    ArcUnk802b28b0DstView::at(dst).set_unk_2(c);
+    ArcUnk802b28b0DstView::at(dst).set_unk_3(d);
 }
 
 /// Copies one four-byte field from `src` to `dst`.
@@ -8722,9 +8723,9 @@ pub unsafe fn nw4r_lyt_chan_ctrl_as(dst: usize, src: usize) {
     let c = Nw4rLytChanCtrlSrc::at(src).unk_2();
     let d = Nw4rLytChanCtrlSrc::at(src).unk_3();
     platform::write_u8(dst, a);
-    platform::write_u8(dst + 1, b);
-    platform::write_u8(dst + 2, c);
-    platform::write_u8(dst + 3, d);
+    ArcUnk802b28e0DstView::at(dst).set_unk_1(b);
+    ArcUnk802b28e0DstView::at(dst).set_unk_2(c);
+    ArcUnk802b28e0DstView::at(dst).set_unk_3(d);
 }
 
 /// Copies one four-byte field from `src` to `dst`.
@@ -8757,9 +8758,9 @@ pub unsafe fn nw4r_ut_color_as_802b2910(dst: usize, src: usize) {
     let c = platform::read_u8(src + Nw4rUtColorSrc::OFFSET_UNK_0 + 0x2);
     let d = platform::read_u8(src + Nw4rUtColorSrc::OFFSET_UNK_0 + 0x3);
     platform::write_u8(dst, a);
-    platform::write_u8(dst + 1, b);
-    platform::write_u8(dst + 2, c);
-    platform::write_u8(dst + 3, d);
+    ArcUnk802b2910DstView::at(dst).set_unk_1(b);
+    ArcUnk802b2910DstView::at(dst).set_unk_2(c);
+    ArcUnk802b2910DstView::at(dst).set_unk_3(d);
 }
 
 /// Copies one byte from `src` to `dst`.
@@ -8823,10 +8824,10 @@ pub unsafe fn nw4r_lyt_tex_srt_as(dst: usize, src: usize) {
     let d = Nw4rLytTexSRTSrc::at(src).unk_c();
     let e = Nw4rLytTexSRTSrc::at(src).unk_10();
     platform::write_u32(dst, a);
-    platform::write_u32(dst + 4, b);
-    platform::write_u32(dst + 8, c);
-    platform::write_u32(dst + 12, d);
-    platform::write_u32(dst + 16, e);
+    ArcUnk802b2950DstView::at(dst).set_unk_4(b);
+    ArcUnk802b2950DstView::at(dst).set_unk_8(c);
+    ArcUnk802b2950DstView::at(dst).set_unk_c(d);
+    ArcUnk802b2950DstView::at(dst).set_unk_10(e);
 }
 
 /// Deletes a layout-header object: vtable restore, embedded-list teardown and
@@ -10866,7 +10867,7 @@ pub unsafe fn egg_core_controller_get_dpd_raw_pos(dst: usize, src: usize) {
     let first = EGGCoreControllerSrc::at(src).unk_38();
     let second = EGGCoreControllerSrc::at(src).unk_3c();
     platform::write_u32(dst, first);
-    platform::write_u32(dst + 0x04, second);
+    ArcUnk802bc8c0DstView::at(dst).set_unk_4(second);
 }
 
 /// Returns the float at `+0x60` widened to a double.
@@ -11008,7 +11009,7 @@ pub unsafe fn egg_core_controller_create_rumble_mgr(this: usize, source: u32) {
     } else {
         0
     };
-    platform::write_u32(this + 0xB48, child);
+    ArcUnk802bc920ThisView::at(this).set_unk_b48(child);
     platform::call3(0x802B_DD60, child, source, this as u32);
 }
 
@@ -12640,7 +12641,7 @@ pub unsafe fn nw4r_lyt_detail_multiple_alpha(dst: usize, src: usize, mode: u32) 
     let scaled = (platform::read_u8(src + ArcUnk802b6ae0Src::OFFSET_UNK_0 + 0x3) as i32).wrapping_mul(mode as i32);
     let quotient = scaled / 0xFF + (scaled >> 31);
     let corrected = quotient.wrapping_sub(quotient >> 31) as u8;
-    platform::write_u8(dst + 3, corrected);
+    ArcUnk802b6b50DstView::at(dst).set_unk_3(corrected);
 }
 
 /// Scales a 16-byte colour block by `scale / 0xFF` and forwards it.
@@ -13157,7 +13158,7 @@ pub unsafe fn egg_t_buffer_egg_e_core_dev_type_allocate(this: usize, count: u32)
     let block = nwa_802b9250(count << 2);
     ArcUnk802be210::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
-    let slot = platform::read_u32(vtable + 0x14) as usize;
+    let slot = ArcUnk802be210VtableView::at(vtable).unk_14() as usize;
     platform::call2(slot, this as u32, 0);
 }
 
@@ -13198,7 +13199,7 @@ pub unsafe fn egg_t_buffer_egg_e_core_dev_type_allocate_802be260(this: usize, co
     let block = nwa(count << 2, heap, 4);
     ArcUnk802be210::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
-    let slot = platform::read_u32(vtable + 0x14) as usize;
+    let slot = ArcUnk802be260VtableView::at(vtable).unk_14() as usize;
     platform::call2(slot, this as u32, heap as u32);
 }
 
@@ -13233,7 +13234,7 @@ pub unsafe fn egg_t_buffer_egg_core_controller_allocate(this: usize, count: u32)
     let block = nwa_802b9250(count << 2);
     EGGTBufferEGGCoreController::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
-    let slot = platform::read_u32(vtable + 0x14) as usize;
+    let slot = ArcUnk802be2f0VtableView::at(vtable).unk_14() as usize;
     platform::call2(slot, this as u32, 0);
 }
 
@@ -13273,7 +13274,7 @@ pub unsafe fn egg_t_buffer_egg_core_controller_allocate_802be340(this: usize, co
     let block = nwa(count << 2, heap, 4);
     EGGTBufferEGGCoreController::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
-    let slot = platform::read_u32(vtable + 0x14) as usize;
+    let slot = ArcUnk802be340VtableView::at(vtable).unk_14() as usize;
     platform::call2(slot, this as u32, heap as u32);
 }
 
@@ -13900,7 +13901,7 @@ pub unsafe fn nw4r_snd_detail_basic_sound_detach_temp_general_handle(this: usize
 pub unsafe fn nw4r_snd_detail_basic_sound_set_id(this: usize, value: u32) {
     Nw4rSndDetailBasicSound::at(this).set_unk_9c(value);
     let vtable = platform::read_u32(this) as usize;
-    let slot = platform::read_u32(vtable + 0x24) as usize;
+    let slot = ArcUnk80267760VtableView::at(vtable).unk_24() as usize;
     let child = platform::call1(slot, this as u32) as usize;
     Nw4rSndDetailBasicSoundChild::at(child).set_unk_b0(value);
 }
@@ -15347,15 +15348,15 @@ pub unsafe fn egg_t_buffer_egg_core_controller_dtor(this: usize, deleting: i32) 
 pub unsafe fn egg_base_camera_get_look_vector(dst: usize, object: usize) {
     let vtable = platform::read_u32(object) as usize;
     let source = platform::call1(
-        platform::read_u32(vtable + 0x08) as usize,
+        ArcUnk802be8d0VtableView::at(vtable).unk_8() as usize,
         object as u32,
     ) as usize;
     let first = EGGBaseCameraSource::at(source).unk_20();
     let second = EGGBaseCameraSource::at(source).unk_24();
     let third = EGGBaseCameraSource::at(source).unk_28();
     platform::write_f32(dst, first);
-    platform::write_f32(dst + 0x04, second);
-    platform::write_f32(dst + 0x08, third);
+    ArcUnk802be8d0DstView::at(dst).set_unk_4(second);
+    ArcUnk802be8d0DstView::at(dst).set_unk_8(third);
 }
 
 /// Reads the three-word record a virtual `+0x08` getter returns.
@@ -15387,15 +15388,15 @@ pub unsafe fn egg_base_camera_get_look_vector(dst: usize, object: usize) {
 pub unsafe fn egg_base_camera_get_right_vector(dst: usize, object: usize) {
     let vtable = platform::read_u32(object) as usize;
     let source = platform::call1(
-        platform::read_u32(vtable + 0x08) as usize,
+        ArcUnk802be930VtableView::at(vtable).unk_8() as usize,
         object as u32,
     ) as usize;
     let first = EGGBaseCameraSource::at(source).unk_0();
     let second = EGGBaseCameraSource::at(source).unk_4();
     let third = EGGBaseCameraSource::at(source).unk_8();
     platform::write_f32(dst, first);
-    platform::write_f32(dst + 0x04, second);
-    platform::write_f32(dst + 0x08, third);
+    ArcUnk802be930DstView::at(dst).set_unk_4(second);
+    ArcUnk802be930DstView::at(dst).set_unk_8(third);
 }
 
 /// Reads the three-word record at `+0x10` of the object a virtual `+0x08`
@@ -15429,15 +15430,15 @@ pub unsafe fn egg_base_camera_get_right_vector(dst: usize, object: usize) {
 pub unsafe fn egg_base_camera_get_up_vector(dst: usize, object: usize) {
     let vtable = platform::read_u32(object) as usize;
     let source = platform::call1(
-        platform::read_u32(vtable + 0x08) as usize,
+        ArcUnk802be990VtableView::at(vtable).unk_8() as usize,
         object as u32,
     ) as usize;
     let first = EGGBaseCameraSource::at(source).unk_10();
     let second = EGGBaseCameraSource::at(source).unk_14();
     let third = EGGBaseCameraSource::at(source).unk_18();
     platform::write_f32(dst, first);
-    platform::write_f32(dst + 0x04, second);
-    platform::write_f32(dst + 0x08, third);
+    ArcUnk802be990DstView::at(dst).set_unk_4(second);
+    ArcUnk802be990DstView::at(dst).set_unk_8(third);
 }
 
 /// Returns the cached frame scale, or the small-data default when no cache is
@@ -16608,7 +16609,7 @@ pub unsafe fn nw4r_snd_detail_basic_sound_get_ambient_priority(this: usize, valu
     }
     let vtable = platform::read_u32(object) as usize;
     platform::call3(
-        platform::read_u32(vtable + 0x10) as usize,
+        ArcUnk802676c0VtableView::at(vtable).unk_10() as usize,
         object as u32,
         Nw4rSndDetailBasicSound::at(this).unk_c(),
         value,
@@ -18098,13 +18099,13 @@ pub unsafe fn egg_core_status_get_fs_stick_button(this: usize) -> u32 {
 /// # Confidence
 /// high - both copies and the direct call to [`egg_core_controller_get_dpd_raw_pos`] are literal.
 pub unsafe fn egg_core_controller_end_frame(this: usize) {
-    platform::write_u32(this + 0xB20, EGGCoreController::at(this).unk_24().to_bits());
-    platform::write_u32(this + 0xB24, EGGCoreController::at(this).unk_28().to_bits());
-    platform::write_u32(this + 0xB28, EGGCoreController::at(this).unk_2c().to_bits());
+    ArcUnk802bd1e0ThisView::at(this).set_unk_b20(EGGCoreController::at(this).unk_24().to_bits());
+    ArcUnk802bd1e0ThisView::at(this).set_unk_b24(EGGCoreController::at(this).unk_28().to_bits());
+    ArcUnk802bd1e0ThisView::at(this).set_unk_b28(EGGCoreController::at(this).unk_2c().to_bits());
     let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
     egg_core_controller_get_dpd_raw_pos(pair.as_mut_ptr() as usize, this);
-    platform::write_u32(this + 0xB2C, pair[0]);
-    platform::write_u32(this + 0xB30, pair[1]);
+    ArcUnk802bd1e0ThisView::at(this).set_unk_b2c(pair[0]);
+    ArcUnk802bd1e0ThisView::at(this).set_unk_b30(pair[1]);
 }
 
 /// Clears the two SDA words that hold the active effect object.
@@ -18426,7 +18427,7 @@ pub unsafe fn nw4r_snd_detail_ax_manager_shutdown_effect(this: usize, slot: u32)
     while node != head {
         let object = node - 4;
         let vtable = platform::read_u32(object) as usize;
-        let destroy = platform::read_u32(vtable + 0x10) as usize;
+        let destroy = ArcUnk80261640VtableView::at(vtable).unk_10() as usize;
         platform::call1(destroy, object as u32);
         node = Nw4rSndDetailAxManagerNode::at(node).unk_0() as usize;
     }
@@ -20655,7 +20656,7 @@ pub unsafe fn egg_display_copy_ef_bto_xfb(state: usize) {
     }
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
     let vtable = platform::read_u32(manager) as usize;
-    let slot = platform::read_u32(vtable + 0x08) as usize;
+    let slot = ArcUnk802baed0VtableView::at(vtable).unk_8() as usize;
     let current = platform::call1(slot, manager as u32) as usize;
     let record = EGGDisplayCurrent::at(current).unk_0() as usize;
     let palette = EGGDisplayRecord::at(record).unk_19() as u32;
@@ -20667,7 +20668,7 @@ pub unsafe fn egg_display_copy_ef_bto_xfb(state: usize) {
         (record + 0x32) as u32,
     );
     let flags = EGGDisplayState::at(state).unk_0();
-    let slot = platform::read_u32(vtable + 0x14) as usize;
+    let slot = ArcUnk802baed0VtableView::at(vtable).unk_14() as usize;
     let stream = platform::call1(slot, manager as u32);
     platform::in_frame(0x802B_C350, || egg_xfb_manager_copy_efb(stream as usize, (flags & 1) as u32));
 }
@@ -20850,7 +20851,7 @@ pub unsafe fn egg_xfb_ctor(out: u32, heap: u32) -> u32 {
 pub unsafe fn egg_core_controller_ctor(this: usize) -> usize {
     EGGCoreController::at(this).set_unk_0(VTABLE_80350030 as u32);
     EGGCoreController::at(this).set_unk_b1c(0);
-    platform::write_u32(this + 0xB48, 0);
+    ArcUnk802bc7a0ThisView::at(this).set_unk_b48(0);
     EGGCoreController::at(this).set_unk_8(0);
     EGGCoreController::at(this).set_unk_c(0);
     EGGCoreController::at(this).set_unk_10(0);
@@ -20893,25 +20894,25 @@ pub unsafe fn egg_core_controller_scene_reset(this: usize) {
         platform::write_u32(this + offset, zero);
         offset += 4;
     }
-    platform::write_u32(this + 0xB34, 0);
+    ArcUnk802bc800ThisView::at(this).set_unk_b34(0);
     egg_matrix34f_make_identity(this + 0xB7C);
     egg_matrix34f_make_identity(this + 0xB4C);
     let fill = platform::read_u32(SDA2_FLOAT_ZERO);
     let alternate = platform::read_u32(SDA2_802BC800_ALT_ZERO);
-    platform::write_u32(this + 0xBB0, 10);
-    platform::write_u32(this + 0xBC0, alternate);
-    platform::write_u32(this + 0xBC4, fill);
-    platform::write_u32(this + 0xBC8, fill);
-    platform::write_u32(this + 0xBCC, fill);
-    platform::write_u8(this + 0xBAC, 0);
-    platform::write_u32(this + 0xBBC, 0);
-    platform::write_u32(this + 0xBB8, 0);
-    platform::write_u32(this + 0xBB4, 0);
-    platform::write_u32(this + 0xB38, 0);
-    platform::write_u32(this + 0xB40, 0);
-    platform::write_u8(this + 0xB3C, 0);
-    platform::write_u8(this + 0xB44, 0x20);
-    platform::write_u8(this + 0xB45, 0x1F);
+    ArcUnk802bc800ThisView::at(this).set_unk_bb0(10);
+    ArcUnk802bc800ThisView::at(this).set_unk_bc0(alternate);
+    ArcUnk802bc800ThisView::at(this).set_unk_bc4(fill);
+    ArcUnk802bc800ThisView::at(this).set_unk_bc8(fill);
+    ArcUnk802bc800ThisView::at(this).set_unk_bcc(fill);
+    ArcUnk802bc800ThisView::at(this).set_unk_bac(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_bbc(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_bb8(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_bb4(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_b38(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_b40(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_b3c(0);
+    ArcUnk802bc800ThisView::at(this).set_unk_b44(0x20);
+    ArcUnk802bc800ThisView::at(this).set_unk_b45(0x1F);
     // `// inferred:` `0x802BC9C0` is the sibling rebind body (untouched by this
     // lane); its receiver is the same object and stays in `r3`.
     platform::call1(FN_802BC9C0, this as u32);
@@ -20953,7 +20954,7 @@ pub unsafe fn egg_core_controller_scene_reset(this: usize) {
 /// medium - the guard, all products and every store are literal; the axis
 /// meanings are inferred from the layout.
 pub unsafe fn egg_core_controller_calc_posture_matrix(this: usize, out: usize, enable: i32) {
-    if enable == 0 || (platform::read_u8(this + 0xBAC) & 7) == 7 {
+    if enable == 0 || (ArcUnk802bc9e0ThisView::at(this).unk_bac() & 7) == 7 {
         let zero = platform::read_f32(SDA2_FLOAT_ZERO);
         let one = platform::read_f32(SDA2_FLOAT_ONE);
         let inert = platform::read_f32(SDA2_QUEUE_INERT);
@@ -20965,19 +20966,19 @@ pub unsafe fn egg_core_controller_calc_posture_matrix(this: usize, out: usize, e
         platform::in_frame(0x802B_E6B0, || egg_vector3f_normalise(first.as_mut_ptr() as usize));
         let mut third = crate::platform::GuestLocal::new( [one, zero, zero]);
         let mut second = crate::platform::GuestLocal::new( [zero, zero, one]);
-        let base = zero * platform::read_f32(this + 0xB84)
-            + zero * platform::read_f32(this + 0xB94);
-        if one * platform::read_f32(this + 0xBA4) + base
-            < inert * platform::read_f32(this + 0xBA4) + base
+        let base = zero * ArcUnk802bc9e0ThisView::at(this).unk_b84()
+            + zero * ArcUnk802bc9e0ThisView::at(this).unk_b94();
+        if one * ArcUnk802bc9e0ThisView::at(this).unk_ba4() + base
+            < inert * ArcUnk802bc9e0ThisView::at(this).unk_ba4() + base
         {
             second[2] = inert;
         }
-        let left = zero * platform::read_f32(this + 0xB9C)
-            + one * platform::read_f32(this + 0xB7C)
-            + zero * platform::read_f32(this + 0xB8C);
-        let right = zero * platform::read_f32(this + 0xB9C)
-            + inert * platform::read_f32(this + 0xB7C)
-            + zero * platform::read_f32(this + 0xB8C);
+        let left = zero * ArcUnk802bc9e0ThisView::at(this).unk_b9c()
+            + one * ArcUnk802bc9e0ThisView::at(this).unk_b7c()
+            + zero * ArcUnk802bc9e0ThisView::at(this).unk_b8c();
+        let right = zero * ArcUnk802bc9e0ThisView::at(this).unk_b9c()
+            + inert * ArcUnk802bc9e0ThisView::at(this).unk_b7c()
+            + zero * ArcUnk802bc9e0ThisView::at(this).unk_b8c();
         if left < right {
             third[0] = inert;
         }
@@ -21300,13 +21301,13 @@ pub unsafe fn egg_matrix34f_ctor(
 /// behaviour is inferred from the divide.
 pub unsafe fn egg_vector2f_normalise(vector: usize) {
     let x = platform::read_f32(vector);
-    let y = platform::read_f32(vector + 0x04);
+    let y = ArcUnk802be640VectorView::at(vector).unk_4();
     let length = call_double(FN_802BE470, (x * x + y * y) as f64);
     if (platform::read_f32(SDA2_802BE640_LIMIT) as f64) < length {
         // observed 0x802BE680/0x802BE6FC: `fdivs` rounds the quotient to single precision.
         let scale = platform::read_f32(SDA2_802BE640_SCALE) / length as f32;
         platform::write_f32(vector, x * scale);
-        platform::write_f32(vector + 0x04, y * scale);
+        ArcUnk802be640VectorView::at(vector).set_unk_4(y * scale);
     }
 }
 
@@ -21339,16 +21340,16 @@ pub unsafe fn egg_vector2f_normalise(vector: usize) {
 /// behaviour is inferred from the divide.
 pub unsafe fn egg_vector3f_normalise(vector: usize) {
     let x = platform::read_f32(vector);
-    let y = platform::read_f32(vector + 0x04);
-    let z = platform::read_f32(vector + 0x08);
+    let y = ArcUnk802be6b0VectorView::at(vector).unk_4();
+    let z = ArcUnk802be6b0VectorView::at(vector).unk_8();
     // observed: `fadds f0,x*x,y*y` then `fadds f1,z*z,f0`.
     let length = call_double(FN_802BE470, (z * z + (x * x + y * y)) as f64);
     if (platform::read_f32(SDA2_802BE640_LIMIT) as f64) < length {
         // observed 0x802BE680/0x802BE6FC: `fdivs` rounds the quotient to single precision.
         let scale = platform::read_f32(SDA2_802BE640_SCALE) / length as f32;
         platform::write_f32(vector, x * scale);
-        platform::write_f32(vector + 0x04, y * scale);
-        platform::write_f32(vector + 0x08, z * scale);
+        ArcUnk802be6b0VectorView::at(vector).set_unk_4(y * scale);
+        ArcUnk802be6b0VectorView::at(vector).set_unk_8(z * scale);
     }
 }
 
@@ -21942,7 +21943,7 @@ unsafe fn virtual_call3_80260000(object: usize, offset: usize, a: u32, b: u32) -
 /// `dst` and `src` must be readable/writable for `0x80` bytes.
 unsafe fn copy_wave_record_80265b50(dst: usize, src: usize) {
     platform::write_u32(dst, Nw4rSndDetailBankFileReaderSrc::at(src).unk_0());
-    platform::write_u8(dst + 0x04, Nw4rSndDetailBankFileReaderSrc::at(src).unk_4());
+    ArcUnk80265b50DstView::at(dst).set_unk_4(Nw4rSndDetailBankFileReaderSrc::at(src).unk_4());
     let mut index = 2usize;
     while index < 32 {
         platform::write_u32(dst + index * 4, platform::read_u32(src + index * 4));
@@ -22510,7 +22511,7 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_read_wave_info(
             return 0;
         }
         let vtable = platform::read_u32(source as usize) as usize;
-        let slot = platform::read_u32(vtable + 0x08) as usize;
+        let slot = ArcUnk80265b50VtableView::at(vtable).unk_8() as usize;
         let record = platform::call1(slot, source);
         if record == 0 {
             return 0;
@@ -24114,18 +24115,18 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_material_cpp_calc_texture_mtx(dst: usize, src
     let origin_y = ArcUnk802b1d60Src::at(src).unk_4();
     let limit = platform::read_f32(SDA2_802B1E70_LIMIT);
     platform::write_f32(dst, along_x);
-    platform::write_f32(dst + 0x04, side_x);
-    platform::write_f32(dst + 0x08, flat);
+    ArcUnk802b1d60DstView::at(dst).set_unk_4(side_x);
+    ArcUnk802b1d60DstView::at(dst).set_unk_8(flat);
     // observed: `(origin + wrap) + along * -wrap` first, then `side * -wrap` in front.
-    platform::write_f32(dst + 0x0C, side_x * -wrap + ((origin_x + wrap) + along_x * -wrap));
-    platform::write_f32(dst + 0x10, along_y);
-    platform::write_f32(dst + 0x14, side_y);
-    platform::write_f32(dst + 0x18, flat);
-    platform::write_f32(dst + 0x1C, side_y * -wrap + ((origin_y + wrap) + along_y * -wrap));
-    platform::write_f32(dst + 0x20, flat);
-    platform::write_f32(dst + 0x24, flat);
-    platform::write_f32(dst + 0x28, limit);
-    platform::write_f32(dst + 0x2C, flat);
+    ArcUnk802b1d60DstView::at(dst).set_unk_c(side_x * -wrap + ((origin_x + wrap) + along_x * -wrap));
+    ArcUnk802b1d60DstView::at(dst).set_unk_10(along_y);
+    ArcUnk802b1d60DstView::at(dst).set_unk_14(side_y);
+    ArcUnk802b1d60DstView::at(dst).set_unk_18(flat);
+    ArcUnk802b1d60DstView::at(dst).set_unk_1c(side_y * -wrap + ((origin_y + wrap) + along_y * -wrap));
+    ArcUnk802b1d60DstView::at(dst).set_unk_20(flat);
+    ArcUnk802b1d60DstView::at(dst).set_unk_24(flat);
+    ArcUnk802b1d60DstView::at(dst).set_unk_28(limit);
+    ArcUnk802b1d60DstView::at(dst).set_unk_2c(flat);
 }
 
 /// Uploads one GX attribute block for a texture or palette handle.
@@ -24702,7 +24703,7 @@ pub unsafe fn egg_video_get_tick_per_v_retrace_802bbfa0() {
 /// medium - the guard and the call target are literal; the forwarded argument
 /// is inferred from the callee's translated body.
 pub unsafe fn egg_core_controller_stop_rumble_mgr(this: usize) {
-    let child = platform::read_u32(this + 0xB48);
+    let child = ArcUnk802bc9c0ThisView::at(this).unk_b48();
     if child == 0 {
         return;
     }
@@ -31538,7 +31539,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_lite(object: usize, mode: u32) {
         EGGDrawPathDOFHolder::at(holder).set_unk_8(0);
         EGGDrawPathDOFHolder::at(holder).set_unk_24(-platform::read_f32(SDA2_F32_HALF_B));
         let vtable = EGGDrawPathDOFHolder::at(holder).unk_28() as usize;
-        let draw_slot = platform::read_u32(vtable + 0x0C) as usize;
+        let draw_slot = ArcUnk802c4700VtableView::at(vtable).unk_c() as usize;
         call_void_f64_f64_u32(draw_slot, half_w as f64, half_h as f64, holder as u32);
 
         if node != 0 {
@@ -31843,9 +31844,9 @@ const SDA2_C_ONE_3D40: usize = SDA2_BASE - 0x3D40;
 /// `src..src+4` must be readable and `dst..dst+4` writable.
 unsafe fn copy_rgba_c(dst: usize, src: usize) {
     platform::write_u8(dst, ArcUnkCopyRgbaCSrc::at(src).unk_0());
-    platform::write_u8(dst + 1, ArcUnkCopyRgbaCSrc::at(src).unk_1());
-    platform::write_u8(dst + 2, ArcUnkCopyRgbaCSrc::at(src).unk_2());
-    platform::write_u8(dst + 3, ArcUnkCopyRgbaCSrc::at(src).unk_3());
+    ArcUnkCopyRgbaCDstView::at(dst).set_unk_1(ArcUnkCopyRgbaCSrc::at(src).unk_1());
+    ArcUnkCopyRgbaCDstView::at(dst).set_unk_2(ArcUnkCopyRgbaCSrc::at(src).unk_2());
+    ArcUnkCopyRgbaCDstView::at(dst).set_unk_3(ArcUnkCopyRgbaCSrc::at(src).unk_3());
 }
 
 /// Calls `one f64 + three u32` (`0x802C0450`'s shape).
@@ -35260,7 +35261,7 @@ const FN_802C9A30_220A: usize = 0x802C_9A30;
 /// `(owner, pointer)`.
 unsafe fn vcall_slot_6c_220a(owner: usize, arg: usize) {
     let vtable = ArcUnkVcallSlot6c220aOwner::at(owner).unk_4() as usize;
-    let slot = platform::read_u32(vtable + 0x6C) as usize;
+    let slot = ArcUnkVcallSlot6c220aVtableView::at(vtable).unk_6c() as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, usize));
     target(owner as u32, arg);
 }
@@ -35949,38 +35950,38 @@ pub unsafe fn egg_fog_dtor(ptr: usize, count: i32) -> usize {
 pub unsafe fn egg_frustum_reset_orthographic(p1: f32, p2: f32, p3: f32, p4: f32, p5: f32, p6: f32, dest: usize) {
     let width = p4 - p3;
     platform::write_u32(dest, 0);
-    platform::write_f32(dest + 0x30, 1.0);
-    platform::write_f32(dest + 0x2C, 1.0);
-    platform::write_f32(dest + 0x28, 1.0);
-    platform::write_f32(dest + 0x08, width);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_30(1.0);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_2c(1.0);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_28(1.0);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_8(width);
     if width < 0.0 {
-        platform::write_f32(dest + 0x28, -1.0);
-        platform::write_f32(dest + 0x08, width * -1.0);
+        ArcUnk802c6ae0DestView::at(dest).set_unk_28(-1.0);
+        ArcUnk802c6ae0DestView::at(dest).set_unk_8(width * -1.0);
     }
     let height = p1 - p2;
-    platform::write_f32(dest + 0x0C, height);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_c(height);
     if height < 0.0 {
-        if platform::read_u32(dest + 0x04) != 1 {
-            platform::write_u32(dest + 0x04, 1);
-            let flags = platform::read_u16(dest + 0x34) | 1;
-            platform::write_u16(dest + 0x34, flags);
+        if ArcUnk802c6ae0DestView::at(dest).unk_4() != 1 {
+            ArcUnk802c6ae0DestView::at(dest).set_unk_4(1);
+            let flags = ArcUnk802c6ae0DestView::at(dest).unk_34() | 1;
+            ArcUnk802c6ae0DestView::at(dest).set_unk_34(flags);
         }
-        platform::write_f32(dest + 0x20, 0.0);
-        platform::write_f32(dest + 0x24, p1);
-        platform::write_f32(dest + 0x0C, height * -1.0);
+        ArcUnk802c6ae0DestView::at(dest).set_unk_20(0.0);
+        ArcUnk802c6ae0DestView::at(dest).set_unk_24(p1);
+        ArcUnk802c6ae0DestView::at(dest).set_unk_c(height * -1.0);
     } else {
-        if platform::read_u32(dest + 0x04) != 0 {
-            platform::write_u32(dest + 0x04, 0);
-            let flags = platform::read_u16(dest + 0x34) | 1;
-            platform::write_u16(dest + 0x34, flags);
+        if ArcUnk802c6ae0DestView::at(dest).unk_4() != 0 {
+            ArcUnk802c6ae0DestView::at(dest).set_unk_4(0);
+            let flags = ArcUnk802c6ae0DestView::at(dest).unk_34() | 1;
+            ArcUnk802c6ae0DestView::at(dest).set_unk_34(flags);
         }
-        platform::write_f32(dest + 0x20, 0.5 * (p4 + p3));
-        platform::write_f32(dest + 0x24, 0.5 * (p1 + p2));
+        ArcUnk802c6ae0DestView::at(dest).set_unk_20(0.5 * (p4 + p3));
+        ArcUnk802c6ae0DestView::at(dest).set_unk_24(0.5 * (p1 + p2));
     }
-    platform::write_f32(dest + 0x18, p5);
-    platform::write_f32(dest + 0x1C, p6);
-    let flags = platform::read_u16(dest + 0x34) | 1;
-    platform::write_u16(dest + 0x34, flags);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_18(p5);
+    ArcUnk802c6ae0DestView::at(dest).set_unk_1c(p6);
+    let flags = ArcUnk802c6ae0DestView::at(dest).unk_34() | 1;
+    ArcUnk802c6ae0DestView::at(dest).set_unk_34(flags);
 }
 
 /// Maps one point through the descriptor's two-state mode.
@@ -36367,11 +36368,11 @@ pub unsafe fn hash_3_be39_fa6_69_c45_be2(dst: usize, vector: usize) {
         }
     };
     let x = 127.0 + 128.0 * platform::read_f32(vector);
-    let z = 127.0 + 128.0 * platform::read_f32(vector + 0x08);
-    let y = 127.0 + 128.0 * platform::read_f32(vector + 0x04);
-    platform::write_u8(dst + 3, clamp(x) as i32 as u8);
-    platform::write_u8(dst + 2, clamp(y) as i32 as u8);
-    platform::write_u8(dst + 1, clamp(z) as i32 as u8);
+    let z = 127.0 + 128.0 * ArcUnk802c7d30VectorView::at(vector).unk_8();
+    let y = 127.0 + 128.0 * ArcUnk802c7d30VectorView::at(vector).unk_4();
+    ArcUnk802c7d30DstView::at(dst).set_unk_3(clamp(x) as i32 as u8);
+    ArcUnk802c7d30DstView::at(dst).set_unk_2(clamp(y) as i32 as u8);
+    ArcUnk802c7d30DstView::at(dst).set_unk_1(clamp(z) as i32 as u8);
 }
 
 /// Calls one virtual method for every entry of a small table.
@@ -36404,7 +36405,7 @@ pub unsafe fn egg_i_scn_proc_push_back_to_scn_group(table: usize, object: usize)
         let base = EGGIScnProcTable::at(table).unk_0() as usize;
         let argument = platform::read_u32(base + (index & 0xFFFF) as usize * 0x0C + 0x04);
         let vtable = platform::read_u32(object) as usize;
-        let method = platform::read_u32(vtable + 0x34) as usize;
+        let method = ArcUnk802c80c0VtableView::at(vtable).unk_34() as usize;
         platform::call3(
             method,
             object as u32,
@@ -38585,7 +38586,7 @@ pub unsafe fn egg_i_scn_proc_draw_proc_func_no_global_state(this: usize) {
     let object = EGGIScnProcLink::at(link).unk_0() as usize;
     let argument = EGGIScnProcLink::at(link).unk_8();
     let vtable = EGGIScnProcObject::at(object).unk_8() as usize;
-    let slot = platform::read_u32(vtable + 0x08) as usize;
+    let slot = ArcUnk802c81d0VtableView::at(vtable).unk_8() as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, u32));
     target(object as u32, argument as u32);
 }
@@ -39164,12 +39165,12 @@ pub unsafe fn egg_fog_manager_calc(this: usize) {
 /// halfword are all visible in the raw instructions.
 pub unsafe fn egg_frustum_copy_from_another(dst: usize, src: usize) {
     platform::write_u32(dst, EGGFrustumSrc::at(src).unk_0());
-    platform::write_u32(dst + 0x04, EGGFrustumSrc::at(src).unk_4());
+    ArcUnk802c6bf0DstView::at(dst).set_unk_4(EGGFrustumSrc::at(src).unk_4());
     for index in 0..11 {
         let offset = 0x08 + index * 4;
         platform::write_f32(dst + offset, platform::read_f32(src + offset));
     }
-    platform::write_u16(dst + 0x34, EGGFrustumSrc::at(src).unk_34());
+    ArcUnk802c6bf0DstView::at(dst).set_unk_34(EGGFrustumSrc::at(src).unk_34());
 }
 
 /// Tail-dispatches on the `+0x00` word of a record.
@@ -41650,7 +41651,7 @@ unsafe fn vcall_inner3_C221(object: usize, selector: u32, flags: u32) {
     // r3 = inner.
     let inner = platform::read_u32(platform::read_u32(object) as usize + 0xF0) as usize;
     let vtable = ArcUnkVcallInner3C221Inner::at(inner).unk_8() as usize;
-    let slot = platform::read_u32(vtable + 0x10) as usize;
+    let slot = ArcUnkVcallInner3C221VtableView::at(vtable).unk_10() as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, u32, u32));
     target(inner as u32, selector, flags);
 }
@@ -44053,8 +44054,8 @@ pub unsafe fn egg_light_object_calc_dir_dist(this: usize) {
 /// high - the three copies and the tail branch are literal.
 pub unsafe fn egg_light_object_set_at(this: usize, vector: usize) {
     EGGLightObject::at(this).set_unk_8(platform::read_f32(vector));
-    EGGLightObject::at(this).set_unk_c(platform::read_f32(vector + 0x04));
-    EGGLightObject::at(this).set_unk_10(platform::read_f32(vector + 0x08));
+    EGGLightObject::at(this).set_unk_c(ArcUnk802ca880VectorView::at(vector).unk_4());
+    EGGLightObject::at(this).set_unk_10(ArcUnk802ca880VectorView::at(vector).unk_8());
     egg_light_object_calc_dir_dist(this);
 }
 
@@ -44100,7 +44101,7 @@ pub unsafe fn egg_light_texture_manager_delete_texture(this: usize, index: i32) 
         return 0;
     }
     let vtable = platform::read_u32(object) as usize;
-    let release = crate::platform::guest_fn!(platform::read_u32(vtable + 0x08) as usize, fn(u32, u32));
+    let release = crate::platform::guest_fn!(ArcUnk802cd160VtableView::at(vtable).unk_8() as usize, fn(u32, u32));
     release(object as u32, 1);
     platform::write_u32(base + index as usize * 4, 0);
     1
@@ -44132,7 +44133,7 @@ pub unsafe fn egg_light_texture_manager_delete_texture(this: usize, index: i32) 
 /// high - all four instructions are literal.
 pub unsafe fn egg_i_binary_egg_light_texture_set_binary(this: usize) -> u32 {
     let vtable = platform::read_u32(this) as usize;
-    let slot = platform::read_u32(vtable + 0x08) as usize;
+    let slot = ArcUnk802cdb60VtableView::at(vtable).unk_8() as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32) -> u32);
     target(this as u32)
 }
@@ -45953,9 +45954,9 @@ pub unsafe fn egg_post_effect_base_scale_rgba(scale: f32, dst: usize, src: usize
 
     if flag == 0 {
         platform::write_u8(dst, v0 as i32 as u8);
-        platform::write_u8(dst + 1, v1 as i32 as u8);
-        platform::write_u8(dst + 2, v2 as i32 as u8);
-        platform::write_u8(dst + 3, v3 as i32 as u8);
+        ArcUnk802ceaf0DstView::at(dst).set_unk_1(v1 as i32 as u8);
+        ArcUnk802ceaf0DstView::at(dst).set_unk_2(v2 as i32 as u8);
+        ArcUnk802ceaf0DstView::at(dst).set_unk_3(v3 as i32 as u8);
     } else {
         // observed: the comparison is `if (product < 255.0f) keep product`, and
         // the ceiling is re-loaded from `r2 - 0x3BAC` before every test.
@@ -45965,9 +45966,9 @@ pub unsafe fn egg_post_effect_base_scale_rgba(scale: f32, dst: usize, src: usize
         let c2 = if v2 < ceiling { v2 } else { ceiling };
         let c3 = if v3 < ceiling { v3 } else { ceiling };
         platform::write_u8(dst, c0 as i32 as u8);
-        platform::write_u8(dst + 1, c1 as i32 as u8);
-        platform::write_u8(dst + 2, c2 as i32 as u8);
-        platform::write_u8(dst + 3, c3 as i32 as u8);
+        ArcUnk802ceaf0DstView::at(dst).set_unk_1(c1 as i32 as u8);
+        ArcUnk802ceaf0DstView::at(dst).set_unk_2(c2 as i32 as u8);
+        ArcUnk802ceaf0DstView::at(dst).set_unk_3(c3 as i32 as u8);
     }
 }
 
@@ -47207,7 +47208,7 @@ unsafe fn build_pane(width: u16, height: u16, format: u8) -> u32 {
 #[inline]
 unsafe fn dispatch_pane(pane: u32) {
     let vtable = platform::read_u32(pane as usize);
-    platform::call1(platform::read_u32(vtable as usize + 0x0C) as usize, pane);
+    platform::call1(ArcUnkDispatchPaneVtableView::at(vtable as usize).unk_c() as usize, pane);
     egg_cpu_texture_alloc_with_header_debug(pane as usize, 0);
     ArcUnkDispatchPanePane::at(pane as usize).set_unk_a(0);
     ArcUnkDispatchPanePane::at(pane as usize).set_unk_b(0);
@@ -54834,7 +54835,7 @@ pub unsafe fn call_in_frame_802d4d6c(this: usize, mode: u32, argument: u32) -> u
 unsafe fn release_chain_record(record: usize) {
     let object = ArcUnkReleaseChainRecordRecord::at(record).unk_0() as usize;
     let vtable = platform::read_u32(object) as usize;
-    let release = platform::read_u32(vtable + 0x20);
+    let release = ArcUnkReleaseChainRecordVtableView::at(vtable).unk_20();
     platform::call1(release as usize, object as u32);
 }
 
@@ -56963,11 +56964,11 @@ pub unsafe fn build_reciprocal_pair_and_publish_802d8230(this: usize, direction:
     }
 
     let vtable = platform::read_u32(this) as usize;
-    let first = platform::read_u32(vtable + 0x84) as usize;
+    let first = ArcUnk802d8230VtableView::at(vtable).unk_84() as usize;
     platform::call3(first, this as u32, direction as u32, pair as u32);
 
     let vtable = platform::read_u32(this) as usize;
-    let second = platform::read_u32(vtable + 0x68) as usize;
+    let second = ArcUnk802d8230VtableView::at(vtable).unk_68() as usize;
     platform::call3(
         second,
         this as u32,
@@ -57487,7 +57488,7 @@ pub unsafe fn create_effect_by_emitter_name_802d8d30(this: usize, name: usize) -
     let id = (platform::read_u8(entry + 0x96) as u32) << 8
         | platform::read_u8(entry + 0x97) as u32;
     let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x0C) as usize;
+    let method = ArcUnk802d8d30VtableView::at(vtable).unk_c() as usize;
     let result = platform::call2(method, this as u32, id);
     let bucket = ArcUnk802d01b0::at(this).unk_14() | result;
     platform::in_frame(0x8028_6810, || crate::render::gx_band::nw4r_ef_effect_system_create_effect(effect_table, entry, bucket, 0))
@@ -58745,7 +58746,7 @@ pub unsafe fn record_release_handles_unlist_dtor_802da3b0(record: usize, release
         ArcUnk802d01b0Record::at(record).set_unk_0(RECORD_VTABLE_E257 as u32);
         if ArcUnk802d01b0Record::at(record).unk_10() != 0 && ArcUnk802d01b0Record::at(record).unk_14() != 0 {
             let vtable = platform::read_u32(record) as usize;
-            let release_handles = platform::read_u32(vtable + 0x10) as usize;
+            let release_handles = ArcUnk802da3b0VtableView::at(vtable).unk_10() as usize;
             platform::call1(release_handles, record as u32);
         }
         crate::runtime::bt::nw4r_ut_list_remove(G_RECORD_LIST_E257, record);
@@ -59053,7 +59054,7 @@ unsafe fn settle_node_d258(node: usize) {
 /// call are literal.
 pub unsafe fn call_vslot24_then_effect_initialize_802da670(this: usize, owner: usize, param_3: u32, credit: i16) -> u32 {
     let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
-    let notify = platform::read_u32(vtable + 0x24) as usize;
+    let notify = ArcUnk802da670VtableView::at(vtable).unk_24() as usize;
     platform::call1(notify, this as u32);
     platform::in_frame(0x8028_58E0, || crate::render::gx_band::nw4r_ef_effect_initialize(this, owner, param_3, credit))
 }
@@ -59351,7 +59352,7 @@ pub unsafe fn forward_to_target_if_flag2_80286270(this: usize, _param: u32) -> u
     }
     let target = ArcUnk80275630::at(this).unk_9c() as usize;
     let vtable = platform::read_u32(target) as usize;
-    let method = platform::read_u32(vtable + 0x10) as usize;
+    let method = ArcUnk80286270VtableView::at(vtable).unk_10() as usize;
     platform::call2(method, target as u32, this as u32)
 }
 
@@ -59541,7 +59542,7 @@ pub unsafe fn retire_emitter_particles_and_dependents_80287270(this: usize) {
 /// literal.
 pub unsafe fn call_vslot2c_cache_ex_param_and_init_emitter_802daa20(this: usize, resource: usize, param_3: usize, param_4: u8) -> u32 {
     let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
-    let notify = platform::read_u32(vtable + 0x2c) as usize;
+    let notify = ArcUnk802daa20VtableView::at(vtable).unk_2c() as usize;
     platform::call1(notify, this as u32);
 
     let child = crate::runtime::cpp::egg_ex_effect_get_ex_effect_param(resource);
@@ -60039,7 +60040,7 @@ unsafe fn release_record_d259(owner: usize, record: usize) -> u32 {
     let parent = ArcUnkReleaseRecordD259Owner::at(owner).unk_bc() as usize;
     let handler = ArcUnkReleaseRecordD259Parent::at(parent).unk_9c() as usize;
     let vtable = platform::read_u32(handler) as usize;
-    let method = platform::read_u32(vtable + 0x0c) as usize;
+    let method = ArcUnkReleaseRecordD259VtableView::at(vtable).unk_c() as usize;
     platform::call3(method, handler as u32, parent as u32, record as u32);
 
     let counter = ArcUnkReleaseRecordD259Record::at(record).unk_20() as usize;
@@ -60047,7 +60048,7 @@ unsafe fn release_record_d259(owner: usize, record: usize) -> u32 {
     ArcUnkReleaseRecordD259Counter::at(counter).set_unk_10(live);
     if live == 0 && ArcUnkReleaseRecordD259Counter::at(counter).unk_c() == 2 {
         let vtable = ArcUnkReleaseRecordD259Counter::at(counter).unk_1c() as usize;
-        let method = platform::read_u32(vtable + 0x08) as usize;
+        let method = ArcUnkReleaseRecordD259VtableView::at(vtable).unk_8() as usize;
         platform::call1(method, counter as u32);
     }
 
@@ -60068,7 +60069,7 @@ unsafe fn release_handle_d259(owner: usize, handle: usize) -> u32 {
     ArcUnkReleaseHandleD259Handle::at(handle).set_unk_10(live);
     if live == 0 && ArcUnkReleaseHandleD259Handle::at(handle).unk_c() == 2 {
         let vtable = ArcUnkReleaseHandleD259Handle::at(handle).unk_1c() as usize;
-        let method = platform::read_u32(vtable + 0x08) as usize;
+        let method = ArcUnkReleaseHandleD259VtableView::at(vtable).unk_8() as usize;
         platform::call1(method, handle as u32);
     }
 
@@ -60799,7 +60800,7 @@ pub unsafe fn noop_80292880() {}
 /// high - the virtual slot, the child store and the tail call are literal.
 pub unsafe fn particle_manager_derived_create_802db1a0(this: usize, param_2: usize, param_3: usize) -> u32 {
     let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
-    let method = platform::read_u32(vtable + 0x24) as usize;
+    let method = ArcUnk802db1a0VtableView::at(vtable).unk_24() as usize;
     platform::call3(method, this as u32, param_2 as u32, param_3 as u32);
 
     let child = crate::runtime::cpp::egg_ex_emitter_get_ex_effect_param(param_2);
@@ -61195,7 +61196,7 @@ pub unsafe fn one_emitter_state_stop_802db870(this: usize) {
     if ArcUnk802d01b0::at(this).unk_8() == 1 {
         let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let slot = platform::read_u32(vtable + 0x10) as usize;
+        let slot = ArcUnk802db870VtableView::at(vtable).unk_10() as usize;
         // observed: `bcctr` tail branch with `r3 = object`.
         platform::call1(slot, object as u32);
         return;
@@ -61299,16 +61300,16 @@ pub unsafe fn one_emitter_copy_value_block_if_phase2_802db910(this: usize, value
 pub unsafe fn one_emitter_state_begin_802dba60(this: usize) -> u32 {
     let object = ArcUnk802d01b0::at(this).unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
-    let ready = platform::call1(platform::read_u32(vtable + 0x0c) as usize, object as u32);
+    let ready = platform::call1(ArcUnk802dba60VtableView::at(vtable).unk_c() as usize, object as u32);
     if ready != 0 {
         ArcUnk802d01b0::at(this).set_unk_8(1);
         let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let set_block = platform::read_u32(vtable + 0x88) as usize;
+        let set_block = ArcUnk802dba60VtableView::at(vtable).unk_88() as usize;
         platform::call2(set_block, object as u32, (this + 0x14) as u32);
         let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let advance = platform::read_u32(vtable + 0x94) as usize;
+        let advance = ArcUnk802dba60VtableView::at(vtable).unk_94() as usize;
         platform::call1(advance, object as u32);
     } else {
         ArcUnk802d01b0::at(this).set_unk_8(2);
@@ -64018,7 +64019,7 @@ pub unsafe fn anim_target_forward_with_count_802b51a0(this: usize, record: usize
     let vtable = platform::read_u32(this) as usize;
     let count = ArcUnk802b5110Record::at(record).unk_e() as u32;
     platform::call4(
-        platform::read_u32(vtable + 0x10) as usize,
+        ArcUnk802b51a0VtableView::at(vtable).unk_10() as usize,
         this as u32,
         record as u32,
         third,

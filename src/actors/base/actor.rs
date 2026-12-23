@@ -93,6 +93,7 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{ActUnk800643f0VtableView, ActUnk80064540VtableView, ActUnk800646e0VtableView, ActUnk80064c10VtableView};
     use crate::game::layouts::{ActUnkDActorDeleteActorFlags, ActUnkDActorDeleteActorTimer, DActorCText};
     use crate::game::layouts::{DScStage, MVec2, PlUnkRecord3b0};
     use crate::game::layouts::{DaYoshi};
@@ -371,7 +372,7 @@ pub unsafe fn d_actor_pre_execute_800643f0(this: usize) -> u32 {
     if platform::read_u8(this + DActor::OFFSET_BLOCK_HIT_PENDING) == 1 {
         actor.set_block_hit_pending(false);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let method = platform::read_u32(vtable + 0x64) as usize;
+        let method = ActUnk800643f0VtableView::at(vtable).unk_64() as usize;
         platform::call1(method, this as u32);
     }
 
@@ -497,7 +498,7 @@ pub unsafe fn d_actor_pre_draw_80064540(this: usize) -> u32 {
     }
 
     let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x60) as usize;
+    let method = ActUnk80064540VtableView::at(vtable).unk_60() as usize;
     if platform::call1(method, this as u32) == 0 {
         1
     } else {
@@ -657,7 +658,7 @@ pub unsafe fn d_actor_construct_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: 
 pub unsafe fn d_actor_set_kind(object: usize, kind: u8) {
     crate::game::layouts::DActor::at(object as usize).set_kind(kind);
     let vtable = platform::read_u32(object + DActor::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x4C) as usize;
+    let method = ActUnk800646e0VtableView::at(vtable).unk_4c() as usize;
     let derived = platform::call1(method, object as u32);
     crate::game::layouts::DBase::at(object as usize).set_kind_string(derived);
 }
@@ -1976,7 +1977,7 @@ pub unsafe fn d_actor_set_soft_light_item(object: usize) {
         if entry != 0 {
             let descriptor_slot = crate::platform::GuestLocal::<u32>::new( DAT_80308FF0_A as u32);
             let vtable = platform::read_u32(entry) as usize;
-            let method = platform::read_u32(vtable + 0x08) as usize;
+            let method = ActUnk80064c10VtableView::at(vtable).unk_8() as usize;
             accepted = platform::call2(
                 method,
                 entry as u32,

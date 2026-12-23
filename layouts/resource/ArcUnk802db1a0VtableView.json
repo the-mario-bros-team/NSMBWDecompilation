@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk802db1a0VtableView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    }
+  ]
+}

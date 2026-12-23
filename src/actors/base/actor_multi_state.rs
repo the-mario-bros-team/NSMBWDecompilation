@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkSFStateIdDActorMultiStateIsSameNameVtableView, ActUnkSFStateVirtualIdDActorMultiStateSuperIdVtableView};
 use crate::game::layouts::{ActUnkSFStateVirtualIdDActorMultiStateSuperIdParent};
 use crate::game::player::*;
 
@@ -306,7 +307,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_multi_state_super_id(object: usize) -
     while stage < 5 {
         let child = ActUnkSFStateVirtualIdDActorMultiStateSuperIdParent::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
-        let method = platform::read_u32(vtable + 0xC) as usize;
+        let method = ActUnkSFStateVirtualIdDActorMultiStateSuperIdVtableView::at(vtable).unk_c() as usize;
         if platform::call1(method, child as u32) != 0 {
             return parent;
         }
@@ -352,7 +353,7 @@ pub unsafe fn s_f_state_id_d_actor_multi_state_is_same_name(object: usize, name:
         reference = colon + 1;
     }
     let vtable = platform::read_u32(object) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = ActUnkSFStateIdDActorMultiStateIsSameNameVtableView::at(vtable).unk_20() as usize;
     let own_name = platform::call1(method, object as u32) as usize;
     let own_colon = platform::call2(FN_802E1C40_D, own_name as u32, 0x3A) as usize;
     let diff = platform::call2(FN_802E1AB4_D, (own_colon + 1) as u32, reference as u32) as i32;

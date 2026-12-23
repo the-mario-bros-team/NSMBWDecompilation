@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80094e80VtableView, ActUnk80095130VtableView, ActUnk80095240VtableView, ActUnk80095c20VtableView, ActUnk80095c80VtableView, ActUnk80096330VtableView, ActUnk80096780VtableView, ActUnk80096790VtableView, ActUnk800967a0VtableView, ActUnk800967f0VtableView, ActUnk80097250VtableView, ActUnk80097700VtableView, ActUnk80097c40VtableView, ActUnk80097f70VtableView, ActUnk800a02d0VtableView, ActUnk800a0550VtableView, ActUnk800a0700VtableView, ActUnk800a0a30VtableView, ActUnk800a0dc0VtableView, ActUnk800a0ea0PositionView, ActUnk800a0ea0VtableView, ActUnk800a0fb0VtableView, ActUnk800a1190VtableView, ActUnk800a16a0VtableView, ActUnk800a1980VtableView, ActUnk800a1c80VtableView, ActUnk800a2670VtableView, ActUnk800a2750VtableView};
 use crate::game::layouts::{DEnCHolder, DEnCInterfaceVtable, DEnCKind, DEnCKindPtr, DEnCOwner, DEnCOwnerVtable, DEnCPoint, DEnCRecorder, DEnCSlotVtable};
 use crate::game::layouts::{DBgParameter, DCc, PlUnk80429f10, SFStateVirtualID};
 use crate::game::layouts::{DaPlBase};
@@ -122,7 +123,7 @@ pub unsafe fn d_en_ctor(param_1: usize) {
     let previous = DEn::at(this).unk_51c() as usize;
     if previous != 0 {
         let vtable = read_u32(previous) as usize;
-        platform::call2(read_u32(vtable + 8) as usize, previous as u32, 1);
+        platform::call2(ActUnk80094e80VtableView::at(vtable).unk_8() as usize, previous as u32, 1);
     }
     let slot_114 = read_u32(W69_W_114);
     let slot_f8 = read_u32(W69_W_F8);
@@ -184,7 +185,7 @@ pub unsafe fn d_en_dtor(this: usize, size: i32) -> usize {
         DEn::at(this).set_unk_514(0x8031_1E60);
         if holder != 0 {
             let vtable = read_u32(holder) as usize;
-            platform::call2(read_u32(vtable + 8) as usize, holder as u32, 1);
+            platform::call2(ActUnk80095130VtableView::at(vtable).unk_8() as usize, holder as u32, 1);
         }
         d_ice_mng_destruct(this + 0x484, -1);
         platform::call2(0x8006_7270, this as u32, 0);
@@ -290,18 +291,18 @@ pub unsafe fn d_en_pre_execute(this: usize) -> u32 {
         // (`0x800952A0`-`0x800952AC`), not a sign test on the word.
         if status != 0 {
             let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-            if platform::call1(read_u32(vtable + 0x150) as usize, this as u32) != 0 {
+            if platform::call1(ActUnk80095240VtableView::at(vtable).unk_150() as usize, this as u32) != 0 {
                 let word = read_u32(read_u32(W69_G_INPUT_STATE) as usize + 0x30);
                 if word & 2 == 0 {
                     if word & 4 == 0 {
                         if word & 1 != 0 {
-                            platform::call1(read_u32(vtable + 0x214) as usize, this as u32);
+                            platform::call1(ActUnk80095240VtableView::at(vtable).unk_214() as usize, this as u32);
                         }
-                    } else if platform::call1(read_u32(vtable + 0x218) as usize, this as u32) != 0 {
-                        platform::call2(read_u32(vtable + 0x144) as usize, this as u32, 1);
+                    } else if platform::call1(ActUnk80095240VtableView::at(vtable).unk_218() as usize, this as u32) != 0 {
+                        platform::call2(ActUnk80095240VtableView::at(vtable).unk_144() as usize, this as u32, 1);
                     }
-                } else if platform::call1(read_u32(vtable + 0x218) as usize, this as u32) != 0 {
-                    platform::call2(read_u32(vtable + 0x144) as usize, this as u32, 0);
+                } else if platform::call1(ActUnk80095240VtableView::at(vtable).unk_218() as usize, this as u32) != 0 {
+                    platform::call2(ActUnk80095240VtableView::at(vtable).unk_144() as usize, this as u32, 0);
                 }
             }
         }
@@ -322,7 +323,7 @@ pub unsafe fn d_en_pre_execute(this: usize) -> u32 {
             d_en_set_nice_point_death(this);
             let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
             platform::call2(
-                read_u32(vtable + 0xD4) as usize,
+                ActUnk80095240VtableView::at(vtable).unk_d4() as usize,
                 this as u32,
                 DEn::at(this as usize).death_state(),
             );
@@ -330,7 +331,7 @@ pub unsafe fn d_en_pre_execute(this: usize) -> u32 {
         DEn::at(this as usize).set_death_pending(0);
     }
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x228) as usize, this as u32);
+    platform::call1(ActUnk80095240VtableView::at(vtable).unk_228() as usize, this as u32);
     u32::from(read_u8(this + FBase::OFFSET_DELETE_REQUEST) == 0)
 }
 
@@ -482,7 +483,7 @@ pub unsafe fn d_en_normal_vs_pl_hit_check(this: usize, _mode: u32, event: usize)
     let id = DCc::at(event).owner();
     if d_en_line_boundary_check(this, id as usize) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-        platform::call2(read_u32(vtable + 0x220) as usize, this as u32, id);
+        platform::call2(ActUnk80095c20VtableView::at(vtable).unk_220() as usize, this as u32, id);
     }
 }
 
@@ -517,7 +518,7 @@ pub unsafe fn d_en_normal_vs_yoshi_hit_check(this: usize, _mode: u32, event: usi
     let id = DCc::at(event).owner();
     if d_en_line_boundary_check(this, id as usize) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-        platform::call2(read_u32(vtable + 0x220) as usize, this as u32, id);
+        platform::call2(ActUnk80095c80VtableView::at(vtable).unk_220() as usize, this as u32, id);
     }
 }
 
@@ -636,7 +637,7 @@ pub unsafe fn d_en_carry_check(this: usize, other: usize) -> bool {
     let found = platform::call3(0x8012_E400, other as u32, this as u32, 1);
     if found != 0 {
         let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+        let name = platform::call1(ActUnk80096330VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
         DActor::at(this as usize).set_owner_player((read_u8(name)) as i8);
     }
     found != 0
@@ -681,7 +682,7 @@ pub unsafe fn d_en_carry_check(this: usize, other: usize) -> bool {
 /// parameter so the adapter takes `other` from `r4`.
 pub unsafe fn d_en_player_fumi_jump(_this: usize, other: usize, value: f32) {
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-    let slot = read_u32(vtable + 0x3FC) as usize;
+    let slot = ActUnk800967a0VtableView::at(vtable).unk_3fc() as usize;
     let call = crate::platform::guest_fn!(slot, fn(u32, u32, u32, u32, f32, f32) -> u32);
     call(other as u32, 1, 0, 2, value, DBaseActor::at(other).forward_speed());
     let state = read_u32(W69_G_EVENT_STATE) as usize;
@@ -771,7 +772,7 @@ pub unsafe fn d_en_set_fumi_combo_score(this: usize, other: usize) {
     point[1] = y.to_bits();
     let owner = read_u32(W69_G_NOTICE_OWNER);
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-    let kind = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let kind = platform::call1(ActUnk800967f0VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
     // `0x80096880` / `0x800968B8` load the byte with `lwz`+`extsb`, so the
     // argument is a sign-extended `s8`.
     let kind = DEnCKind::at(kind as usize).unk_0() as i8 as i32 as u32;
@@ -1302,7 +1303,7 @@ pub unsafe fn d_en_en_water_flag_check(this: usize, point: usize) -> bool {
     let grounded = status.wrapping_sub(1) < 2;
     if grounded {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-        platform::call1(read_u32(vtable + 0x21C) as usize, this as u32);
+        platform::call1(ActUnk80097700VtableView::at(vtable).unk_21c() as usize, this as u32);
     }
     grounded
 }
@@ -1382,11 +1383,11 @@ pub unsafe fn d_en_player_carry_check(owner: usize) -> u32 {
 /// restores the `r3 = this` receiver the register still holds.
 pub unsafe fn d_en_set_eat_tongue(this: usize) {
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
+    platform::call1(ActUnk80097c40VtableView::at(vtable).unk_98() as usize, this as u32);
     DActor::at(this as usize).unk_370().set_x(f32::from_bits(DBaseActor::at(this as usize).scale().x().to_bits()));
     DActor::at(this as usize).unk_370().set_y(f32::from_bits(DBaseActor::at(this as usize).scale().y().to_bits()));
     DActor::at(this as usize).unk_370().set_z(f32::from_bits(DBaseActor::at(this as usize).scale().z().to_bits()));
-    platform::call2(read_u32(vtable + 0xD4) as usize, this as u32, W84_DESC_80358084 as u32);
+    platform::call2(ActUnk80097c40VtableView::at(vtable).unk_d4() as usize, this as u32, W84_DESC_80358084 as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -1472,7 +1473,7 @@ pub unsafe fn d_en_iceball_invalid(_first: u32, _second: u32, event: usize) {
 pub unsafe fn d_en_block_hit_init(this: usize) {
     let variant = DEn::at(this as usize).unk_458();
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, this as u32) as usize;
+    let name = platform::call1(ActUnk80097f70VtableView::at(vtable).unk_6c() as usize, this as u32) as usize;
     let slot = read_u8(name);
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
@@ -1631,7 +1632,7 @@ pub unsafe fn d_en_enfumi_check(this: usize, request: u32, target: usize, mode: 
 /// the identical slot `+0x24C` directly in its answer-1 path.
 pub unsafe fn d_en_spin_fumi_jump_set(this: usize, other: u32) {
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    platform::call2(read_u32(vtable + 0x24C) as usize, this as u32, other);
+    platform::call2(ActUnk80096780VtableView::at(vtable).unk_24c() as usize, this as u32, other);
 }
 
 // ---------------------------------------------------------------------------
@@ -1667,7 +1668,7 @@ pub unsafe fn d_en_spin_fumi_jump_set(this: usize, other: u32) {
 /// without arguments.
 pub unsafe fn d_en_spin_fumi_score_set(this: usize, other: u32) {
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    platform::call2(read_u32(vtable + 0x250) as usize, this as u32, other);
+    platform::call2(ActUnk80096790VtableView::at(vtable).unk_250() as usize, this as u32, other);
 }
 
 // ---------------------------------------------------------------------------
@@ -2085,18 +2086,18 @@ pub unsafe fn d_en_water_line_proc(scale: f64, this: usize, point: usize) -> i32
             DEn::at(this as usize).set_saved_gravity(f32::from_bits(DBaseActor::at(this as usize).gravity().to_bits()));
             DEn::at(this as usize).set_saved_speed_target_y(f32::from_bits(DBaseActor::at(this as usize).speed_target().y().to_bits()));
             DEn::at(this as usize).set_saved_fall_speed_limit(f32::from_bits(DBaseActor::at(this as usize).fall_speed_limit().to_bits()));
-            platform::call1(read_u32(vtable + 0x21C) as usize, this as u32);
-            w113_vcall_f64_ptr2(read_u32(vtable + 0xC8) as usize, scale, this, record);
+            platform::call1(ActUnk80097250VtableView::at(vtable).unk_21c() as usize, this as u32);
+            w113_vcall_f64_ptr2(ActUnk80097250VtableView::at(vtable).unk_c8() as usize, scale, this, record);
         }
     } else if code == 3 {
         if !enemy.in_water() {
             enemy.set_in_water(true);
-            w113_vcall_f64_ptr2(read_u32(vtable + 0xCC) as usize, scale, this, record);
+            w113_vcall_f64_ptr2(ActUnk80097250VtableView::at(vtable).unk_cc() as usize, scale, this, record);
         }
     } else if code == 4 {
         if !enemy.in_water() {
             enemy.set_in_water(true);
-            w113_vcall_f64_ptr2(read_u32(vtable + 0xD0) as usize, scale, this, record);
+            w113_vcall_f64_ptr2(ActUnk80097250VtableView::at(vtable).unk_d0() as usize, scale, this, record);
         }
     } else {
         if enemy.in_water() {
@@ -2161,7 +2162,7 @@ pub unsafe fn d_en_set_death_info_spin_fumi(this: usize, other: usize) {
         DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x(),
     ) as usize;
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let name = platform::call1(ActUnk800a1190VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
     let slot = read_u8(name);
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(W84_VARIANT_TABLE + variant * 4));
@@ -2288,7 +2289,7 @@ pub unsafe fn d_en_initialize_state_die_smoke(this: usize) {
         0,
     );
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
+    platform::call1(ActUnk800a1980VtableView::at(vtable).unk_98() as usize, this as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2357,12 +2358,12 @@ pub unsafe fn d_en_set_death_info_fumi(this: usize, source: usize, position: usi
     ) as u8;
 
     let vtable = read_u32(source + DActor::OFFSET_VPTR) as usize;
-    let recorder = platform::call1(read_u32(vtable + 0x6C) as usize, source as u32) as usize;
+    let recorder = platform::call1(ActUnk800a0ea0VtableView::at(vtable).unk_6c() as usize, source as u32) as usize;
     let recorder_byte = DEnCRecorder::at(recorder).unk_0();
 
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(position));
-    DEn::at(this as usize).set_death_speed_y(read_f32(position + 4));
+    DEn::at(this as usize).set_death_speed_y(ActUnk800a0ea0PositionView::at(position).unk_4());
     DEn::at(this as usize).set_death_fall_limit(read_f32(W223B_F_MINUS_4));
     DEn::at(this as usize).set_death_accel(read_f32(W223B_F_420));
     DEn::at(this as usize).set_death_state(arg4);
@@ -2417,7 +2418,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_super_id(this: usize) -> usize {
     for _ in 0..5usize {
         let child = SFStateVirtualID::at(current as usize).unk_30() as usize;
         let vtable = read_u32(child) as usize;
-        if platform::call1(read_u32(vtable + 0xC) as usize, child as u32) != 0 {
+        if platform::call1(ActUnk800a2670VtableView::at(vtable).unk_c() as usize, child as u32) != 0 {
             return current;
         }
         current = child;
@@ -2529,7 +2530,7 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
     let sector = sector_of(forward_this, forward_other) as u8;
 
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
+    let kind_ptr = platform::call1(ActUnk800a0700VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
     let kind = DEnCKindPtr::at(kind_ptr).unk_0();
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -2610,7 +2611,7 @@ pub unsafe fn d_en_set_death_info_smoke(this: usize, other: usize) {
     let mut variant = (DActor::at(this as usize).owner_player() as u8);
     if other != 0 {
         let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
+        let kind_ptr = platform::call1(ActUnk800a0dc0VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
         variant = DEnCKindPtr::at(kind_ptr).unk_0();
     }
     DEn::at(this as usize).set_death_pending(1);
@@ -2692,7 +2693,7 @@ pub unsafe fn d_en_set_death_sound_slip(this: usize, other: usize) {
     let raw = DaPlBase::at(other).unk_1082() as i8 as i32 as u32;
     let index = if raw > 8 { 8 } else { raw };
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    let selected = platform::call2(read_u32(vtable + 0x248) as usize, this as u32, index);
+    let selected = platform::call2(ActUnk800a1c80VtableView::at(vtable).unk_248() as usize, this as u32, index);
     if selected != 0 {
         platform::call1(W223C_PLAYER_NOTIFY, read_u32(W48_G_PLAYER_STATS));
     }
@@ -2835,7 +2836,7 @@ pub unsafe fn d_en_hit_callback_yoshi_hip_attk(this: usize, _arg: u32, event: us
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).center_offset().x(),
     );
     let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
+    let name = platform::call1(ActUnk800a02d0VtableView::at(vtable).unk_6c() as usize, actor as u32) as usize;
     let slot = read_u8(name);
     let frame = platform::call1(0x8009_F5F0, actor as u32);
     let index = platform::call2(0x8009_F710, (this + 0x510) as u32, frame) as i32;
@@ -2929,7 +2930,7 @@ pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usi
         0,
     );
     let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
+    let name = platform::call1(ActUnk800a0550VtableView::at(vtable).unk_6c() as usize, actor as u32) as usize;
     let slot = read_u8(name);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     point[0] = read_u32(other + DBaseActor::OFFSET_MATRIX + 0x14);
@@ -3013,7 +3014,7 @@ pub unsafe fn d_en_hit_callback_ice(this: usize, _arg: u32, event: usize) -> u32
             }
         }
         let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        let name = platform::call1(read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
+        let name = platform::call1(ActUnk800a0a30VtableView::at(vtable).unk_6c() as usize, actor as u32) as usize;
         DEn::at(this).set_unk_4b4((read_u8(name) as i8 as i32) as u32);
         let slot_vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
         platform::call2(
@@ -3195,7 +3196,7 @@ pub unsafe fn d_en_set_death_info_yoshi_fumi(this: usize, other: usize) {
         DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x(),
     ) as u8;
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
+    let name = platform::call1(ActUnk800a0fb0VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
     let slot = read_u8(name);
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(W223_RECORD_E));
@@ -3350,7 +3351,7 @@ pub unsafe fn d_en_initialize_state_die_fall(this: usize) {
         }
     }
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
+    platform::call1(ActUnk800a16a0VtableView::at(vtable).unk_98() as usize, this as u32);
     DActor::at(this).bc().set_unk_88(0);
     DBaseActor::at(this as usize).speed().set_x(DEn::at(this as usize).death_speed_x());
     DBaseActor::at(this as usize).speed().set_y(DEn::at(this as usize).death_speed_y());
@@ -3452,7 +3453,7 @@ pub unsafe fn s_f_state_id_d_en_is_same_name(this: usize, name: usize) -> bool {
         tail = colon + 1;
     }
     let vtable = read_u32(this) as usize;
-    let own_name = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let own_name = platform::call1(ActUnk800a2750VtableView::at(vtable).unk_20() as usize, this as u32);
     let own_colon = platform::call2(FN_802E1C40_F, own_name, 0x3A);
     platform::call2(FN_802E1AB4_F, own_colon.wrapping_add(1), tail) == 0
 }

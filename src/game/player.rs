@@ -650,6 +650,7 @@
 //! ninety-one rows is `game/player`. Every row keeps its `# Original` evidence
 //! block; this is a move, not a re-implementation.
 
+use crate::game::layouts::{ActUnk80068de0FrameView, ActUnkCallActorPosFVtableView, ActUnkD282ChangeStateVtableView, ActUnkDBaseActorDraw2DActorOnLyt2VtableView, ActUnkE242CallEffect3fcVtableView, ActUnkReadF64DAddrView, ActUnkReadF64EAddrView, ActUnkW211aBindPartVtableView, ActUnkW91CallEffect3fcVtableView, ActUnkW92ReadF64AddrView};
 use crate::game::layouts::{ActUnk8001d1d0Descriptor, ActUnk8001d1d0Record, ActUnk800464f0Levels, ActUnk800464f0Slot, ActUnk80058c10Slot, ActUnk80059030ActorPtr, ActUnk80059030Block, ActUnk80059030EntryPtr, ActUnk80059030FlagPtr, ActUnk80059030Flags, ActUnk80059030Index, ActUnk80059030MaskPtr, ActUnk80059030Record, ActUnk80059030Slot, ActUnk8006b330Slot, ActUnkDaPlBaseExecuteStateAnimePlayModel, ActUnkHash35Adaaa0B52B635EId, ActUnkHashE8F9A8B8172E2CfbBlock, ActUnkIntSLibCalcTimerIntCounter, ActUnkInvokePmfDPmf, ActUnkW109StateDescriptorBase, ActUnkW214dMemberTargetDDescriptor, ActUnkW282AcquireRankedSlot, ActUnkW282AcquireTaggedSlot, NMSndObject4Slot, PlUnk80044960Unk394};
 use crate::game::layouts::{MVec3};
 use crate::game::layouts::{PlUnk80042700, PlUnk80044960, PlUnk800618f0, PlUnk80062600, PlUnk80307930, PlUnk80323d38};
@@ -3685,7 +3686,7 @@ pub(crate) const W91_BOUND_CENTRE_8008C510: usize = 0x8008_C510;
 /// exact six-argument shape.
 pub(crate) unsafe fn w91_call_effect_3fc(player: usize, a: f32, b: f32, flag: u32) -> u32 {
     let vtable = platform::read_u32(player + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x3FC) as usize;
+    let method = ActUnkW91CallEffect3fcVtableView::at(vtable).unk_3fc() as usize;
     let function = crate::platform::guest_fn!(method, fn(f32, f32, u32, u32, u32, u32) -> u32);
     function(a, b, player as u32, 1, flag, 0)
 }
@@ -4188,7 +4189,7 @@ pub(crate) unsafe fn w92_call_f64_f64_f64(addr: usize, a: f64, b: f64, c: f64, o
 pub(crate) unsafe fn w92_read_f64(addr: usize) -> f64 {
     let mut raw = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::write_u32(raw.as_mut_ptr() as usize, platform::read_u32(addr));
-    platform::write_u32(raw.as_mut_ptr() as usize + 4, platform::read_u32(addr + 4));
+    platform::write_u32(raw.as_mut_ptr() as usize + 4, ActUnkW92ReadF64AddrView::at(addr).unk_4());
     f64::from_bits(((raw[0] as u64) << 32) | raw[1] as u64)
 }
 
@@ -7800,7 +7801,7 @@ pub(crate) unsafe fn w211a_bind_part(
     platform::call2(FN_8016A1A0_A, model as u32, 0);
 
     let vtable = platform::read_u32(model) as usize;
-    let method = platform::read_u32(vtable + 0x14) as usize;
+    let method = ActUnkW211aBindPartVtableView::at(vtable).unk_14() as usize;
     platform::call1(method, model as u32);
 }
 
@@ -9836,7 +9837,7 @@ pub(crate) unsafe fn call_u64_3_F(addr: usize, a: u32, b: u32, c: u32) -> u64 {
 /// `actor + 0x60` must hold a live vtable and `out` must be eight writable bytes.
 pub(crate) unsafe fn call_actor_pos_F(actor: usize, out: *mut f32) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x70) as usize;
+    let method = ActUnkCallActorPosFVtableView::at(vtable).unk_70() as usize;
     platform::call2(method, out as u32, actor as u32);
 }
 
@@ -9934,7 +9935,7 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
     }
 
     let record_tag = ActUnk80059030Record::at(record).unk_d();
-    let phase = if (platform::read_u16(frame + 0x24) & 8) != 0 {
+    let phase = if (ActUnk80068de0FrameView::at(frame).unk_24() & 8) != 0 {
         if record_tag != 0 {
             // Translated above; the other three legs are dispatched by address.
             call_f32_1_F(0x80068D70, counters)
@@ -9950,9 +9951,9 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut block = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     block[0] = (ActUnk80059030Record::at(record).unk_2() as u32)
-        .wrapping_add(platform::read_u32(frame + 0x04)) as i32 as f32;
+        .wrapping_add(ActUnk80068de0FrameView::at(frame).unk_4()) as i32 as f32;
     block[1] = (ActUnk80059030Record::at(record).unk_4() as u32)
-        .wrapping_sub(platform::read_u32(frame + 0x08))
+        .wrapping_sub(ActUnk80068de0FrameView::at(frame).unk_8())
         .wrapping_neg() as i32 as f32;
     block[2] = phase;
 
@@ -10006,13 +10007,13 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
         platform::write_u32(actor + DActor::OFFSET_UNK_358, mask_hi);
         platform::write_u32(actor + DActor::OFFSET_UNK_358 + 0x4, mask_lo);
         DActor::at(actor as usize).set_block_hit_pending(false);
-        DActor::at(actor as usize).set_unk_364(platform::read_u16(frame + 0x24));
+        DActor::at(actor as usize).set_unk_364(ActUnk80068de0FrameView::at(frame).unk_24());
         if DActor::at(actor as usize).visible_size().x() == 0.0
             && DActor::at(actor as usize).visible_size().y() == 0.0
         {
             let scale = platform::read_f32(F_8042BBE4_F);
-            DActor::at(actor as usize).visible_size().set_x(scale * (platform::read_u32(frame + 0x14) as i32 as f32));
-            DActor::at(actor as usize).visible_size().set_y(scale * (platform::read_u32(frame + 0x18) as i32 as f32));
+            DActor::at(actor as usize).visible_size().set_x(scale * (ActUnk80068de0FrameView::at(frame).unk_14() as i32 as f32));
+            DActor::at(actor as usize).visible_size().set_y(scale * (ActUnk80068de0FrameView::at(frame).unk_18() as i32 as f32));
         }
     }
     ActUnk80059030Flags::at(flags).set_unk_0(ActUnk80059030Flags::at(flags).unk_0() | 1);
@@ -12137,7 +12138,7 @@ pub(crate) const W214D_D_SIXTEEN_8042BC50: usize = 0x8042_BC50;
 #[inline]
 pub(crate) unsafe fn read_f64_D(addr: usize) -> f64 {
     let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let low = ActUnkReadF64DAddrView::at(addr).unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -12503,7 +12504,7 @@ pub(crate) unsafe fn call_f64_f64_E(addr: usize, f1: f64, f2: f64) -> f64 {
 #[inline]
 pub(crate) unsafe fn read_f64_E(addr: usize) -> f64 {
     let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let low = ActUnkReadF64EAddrView::at(addr).unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -15357,7 +15358,7 @@ pub(crate) unsafe fn e242_call_effect_3fc(
     extra: u32,
 ) -> u32 {
     let vtable = platform::read_u32(player + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x3FC) as usize;
+    let method = ActUnkE242CallEffect3fcVtableView::at(vtable).unk_3fc() as usize;
     let function = crate::platform::guest_fn!(method, fn(f32, f32, u32, u32, u32, u32) -> u32);
     function(a, b, player as u32, 1, flag, extra)
 }
@@ -21530,7 +21531,7 @@ pub unsafe fn d_base_actor_draw2_d_actor_on_lyt2() {
             break;
         }
         let vtable = platform::read_u32(object as usize + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
-        let method = platform::read_u32(vtable + 0x54) as usize;
+        let method = ActUnkDBaseActorDraw2DActorOnLyt2VtableView::at(vtable).unk_54() as usize;
         platform::call1(method, object);
     }
 }
@@ -21660,7 +21661,7 @@ pub(crate) const D282_STEP_0_25: f32 = 0.25;
 pub(crate) unsafe fn d282_change_state(this: usize, state: usize) {
     let machine = this + D282_STATE_MACHINE;
     let vtable = platform::read_u32(machine) as usize;
-    let method = platform::read_u32(vtable + 0x18) as usize;
+    let method = ActUnkD282ChangeStateVtableView::at(vtable).unk_18() as usize;
     platform::call2(method, machine as u32, state as u32);
 }
 

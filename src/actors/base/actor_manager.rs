@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80066ec0VtableView};
 use crate::game::layouts::{DActorMngCArgCursor, DActorMngCCursor, DActorMngCPoint, DActorMngCRecord, DActorMngCSource, DActorMngCTypeCursor};
 use crate::game::layouts::{PlUnk80066a40, PlUnk80429d40};
 use crate::game::layouts::{DBgParameter, DScStage, MVec3};
@@ -1032,7 +1033,7 @@ pub unsafe fn d_actor_mng_final_update() {
         }
         if platform::read_u8(object as usize + FBase::OFFSET_DELETE_REQUEST) == 0 {
             let vtable = platform::read_u32(object as usize + DActor::OFFSET_VPTR) as usize;
-            let destroy = platform::read_u32(vtable + 0x5C) as usize;
+            let destroy = ActUnk80066ec0VtableView::at(vtable).unk_5c() as usize;
             platform::call1(destroy, object as u32);
         }
     }
@@ -1047,7 +1048,7 @@ pub unsafe fn d_actor_mng_final_update() {
             && platform::read_u8(object as usize + FBase::OFFSET_DELETE_REQUEST) == 0
         {
             let vtable = platform::read_u32(object as usize + DActor::OFFSET_VPTR) as usize;
-            let destroy = platform::read_u32(vtable + 0x5C) as usize;
+            let destroy = ActUnk80066ec0VtableView::at(vtable).unk_5c() as usize;
             platform::call1(destroy, object as u32);
         }
     }

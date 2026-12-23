@@ -1,0 +1,20 @@
+{
+  "name": "ActUnkDaPlBaseSetCloudOnVtableView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_294"
+    },
+    {
+      "offset": 940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ac"
+    }
+  ]
+}
