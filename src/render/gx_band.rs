@@ -28715,13 +28715,15 @@ unsafe fn band_key_blend(mode: u8, t: f32, from: f32, to: f32) -> f32 {
     match mode & 3 {
         0 => from + t * (to - from),
         1 => {
+            // The `fmuls`/`fadds` order is the listing's: each step rounds to
+            // single, so regrouping changes the last bit.
             if mode == 1 {
-                from + t * t * (three - two * t) * (to - from)
+                from + (three - two * t) * (to - from) * t * t
             } else {
                 let a = if mode >> 3 & 1 != 0 { one_and_a_half } else { zero };
                 let b = if mode >> 2 & 1 != 0 { one_and_a_half } else { zero };
-                from + t * (to - from)
-                    * (a + t * t * ((a + b) - two) + t * (three + (minus_two * a - b)))
+                let slope = three + (minus_two * a - b);
+                from + (t * (to - from)) * (a + (t * (t * ((a + b) - two)) + t * slope))
             }
         }
         2 => from,
