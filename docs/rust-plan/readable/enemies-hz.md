@@ -194,6 +194,6 @@ and `wiggler.rs` and was left alone), and the class behind some functions in `op
   destructor, `+0x1C` `isSameName`, `+0x2C`/`+0x30`/`+0x34` execute, finalize, initialize; some tables
   were profile records, so the function is the classInit). Check a table is the class's own before
   naming a slot from it.
-- Open: 591 `fn_<address>` functions in the h to q files have no proven name.
+- Open: 537 `fn_<address>` functions in the h to q files have no proven name.
 - Open: `w149_aim` in `src/game/enemies.rs` and `fn_80ab1d60` in `kopone.rs` translate the same
   steps.
