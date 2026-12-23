@@ -23473,6 +23473,89 @@ impl TogetekkyuContact {
     #[inline] pub unsafe fn set_other(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OTHER, v) }
 }
 
+/// `wakiAnkohCamera_c`
+#[derive(Clone, Copy)]
+pub struct WakiAnkohCamera { pub addr: u32 }
+impl WakiAnkohCamera {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+    pub const OFFSET_UNK_44: usize = 0x44;
+    #[inline] pub unsafe fn unk_44(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_44) }
+    #[inline] pub unsafe fn set_unk_44(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_44, v) }
+}
+
+/// `wakiAnkohInterface_c`
+#[derive(Clone, Copy)]
+pub struct WakiAnkohInterface { pub addr: u32 }
+impl WakiAnkohInterface {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_18: usize = 0x18;
+    #[inline] pub unsafe fn unk_18(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_18) }
+    #[inline] pub unsafe fn set_unk_18(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_18, v) }
+}
+
+/// `wakiAnkohScene_c`
+#[derive(Clone, Copy)]
+pub struct WakiAnkohScene { pub addr: u32 }
+impl WakiAnkohScene {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+}
+
+/// `wakiAnkohSlot_c`
+#[derive(Clone, Copy)]
+pub struct WakiAnkohSlot { pub addr: u32 }
+impl WakiAnkohSlot {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+}
+
+/// `wakiAnkohStage_c`
+#[derive(Clone, Copy)]
+pub struct WakiAnkohStage { pub addr: u32 }
+impl WakiAnkohStage {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+}
+
+/// `wakiAnkohTarget_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct WakiAnkohTarget { pub addr: u32 }
+impl WakiAnkohTarget {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
 /// `wakiFireMgr_c`
 #[derive(Clone, Copy)]
 pub struct WakiFireMgr { pub addr: u32 }
@@ -125932,6 +126015,39 @@ mod tests {
     #[test]
     fn togetekkyu_contact_c_layout() {
         assert_eq!(TogetekkyuContact::OFFSET_OTHER, 0x4);
+    }
+
+    #[test]
+    fn waki_ankoh_camera_c_layout() {
+        assert_eq!(WakiAnkohCamera::OFFSET_UNK_38, 0x38);
+        assert_eq!(WakiAnkohCamera::OFFSET_UNK_3C, 0x3c);
+        assert_eq!(WakiAnkohCamera::OFFSET_UNK_40, 0x40);
+        assert_eq!(WakiAnkohCamera::OFFSET_UNK_44, 0x44);
+    }
+
+    #[test]
+    fn waki_ankoh_interface_c_layout() {
+        assert_eq!(WakiAnkohInterface::OFFSET_UNK_18, 0x18);
+    }
+
+    #[test]
+    fn waki_ankoh_scene_c_layout() {
+        assert_eq!(WakiAnkohScene::OFFSET_UNK_38, 0x38);
+        assert_eq!(WakiAnkohScene::OFFSET_UNK_40, 0x40);
+    }
+
+    #[test]
+    fn waki_ankoh_slot_c_layout() {
+        assert_eq!(WakiAnkohSlot::OFFSET_UNK_2C, 0x2c);
+    }
+
+    #[test]
+    fn waki_ankoh_stage_c_layout() {
+        assert_eq!(WakiAnkohStage::OFFSET_UNK_2C, 0x2c);
+    }
+
+    #[test]
+    fn waki_ankoh_target_c_layout() {
     }
 
     #[test]

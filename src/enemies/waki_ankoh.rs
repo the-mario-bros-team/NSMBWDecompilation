@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaWakiAnkoh};
+use crate::game::layouts::{DActor, DBaseActor, DaWakiAnkoh, WakiAnkohCamera, WakiAnkohInterface, WakiAnkohScene, WakiAnkohSlot, WakiAnkohStage};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{D_BC_CHECK_WATER};
 use crate::game::bases::*;
@@ -45,9 +45,10 @@ pub unsafe fn da_waki_ankoh_execute_state_waki(actor: usize) {
     if !(camera_y - reference < platform::read_f32(rel(0x807C_E47C))) && fn_80746510(actor) {
         abi_call1!(rel(0x8074_6640), actor);
         let interface = wa.unk_394() as usize;
+        let interface_obj = WakiAnkohInterface::at(interface as usize);
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
-            actor + 0x394,
+            interface_obj.unk_18() as usize,
+            actor + crate::enemies::common_ag::STATE_MGR,
             rel(0x8083_16A0u32)
         );
     }
@@ -81,22 +82,25 @@ pub unsafe fn da_waki_ankoh_execute_state_waki(actor: usize) {
 pub unsafe fn da_waki_ankoh_execute_state_wait(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     let interface = wa.unk_394() as usize;
-    let signal = platform::read_u32(interface + 0x18) as usize;
+    let interface_obj = WakiAnkohInterface::at(interface as usize);
+    let signal = interface_obj.unk_18() as usize;
     let watched = wa.unk_3dc();
     if watched == 0 {
-        abi_call2!(signal, actor + 0x394, rel(0x8083_1660u32));
+        abi_call2!(signal, actor + crate::enemies::common_ag::STATE_MGR, rel(0x8083_1660u32));
         return;
     }
     let target = abi_call1!(0x8016_2D00, watched) as usize;
+    let target_body = DBaseActor::at(target as usize);
     if target == 0 {
-        abi_call2!(signal, actor + 0x394, rel(0x8083_1660u32));
+        abi_call2!(signal, actor + crate::enemies::common_ag::STATE_MGR, rel(0x8083_1660u32));
         return;
     }
     let camera = platform::read_u32(0x8042_9E00) as usize;
-    let camera_y = platform::read_f32(camera + 0x38);
-    let camera_scale = platform::read_f32(camera + 0x40);
-    if platform::read_f32(target + 0xAC) < camera_y + camera_scale {
-        abi_call2!(signal, actor + 0x394, rel(0x8083_1660u32));
+    let camera_obj = WakiAnkohCamera::at(camera as usize);
+    let camera_y = camera_obj.unk_38();
+    let camera_scale = camera_obj.unk_40();
+    if target_body.pos().x() < camera_y + camera_scale {
+        abi_call2!(signal, actor + crate::enemies::common_ag::STATE_MGR, rel(0x8083_1660u32));
     }
 }
 
@@ -312,8 +316,9 @@ pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
         let half = platform::read_f32(rel(0x807C_E3CC));
         let width = platform::read_f32(rel(0x807C_E3C0));
         let camera = platform::read_u32(0x8042_9E00) as usize;
-        let camera_y = platform::read_f32(camera + 0x38);
-        let camera_scale = platform::read_f32(camera + 0x40);
+        let camera_obj = WakiAnkohCamera::at(camera as usize);
+        let camera_y = camera_obj.unk_38();
+        let camera_scale = camera_obj.unk_40();
         for index in 0..count as usize {
             let record = platform::read_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + index * 4) as usize;
             let y = DBaseActor::at(record).pos().y();
@@ -430,8 +435,9 @@ pub unsafe fn fn_80746640(actor: usize) {
     let list = rel(0x807C_E3E0) + variant * 12;
 
     let scene = platform::read_u32(0x8042_9E00) as usize;
+    let scene_obj = WakiAnkohScene::at(scene as usize);
     let mut x = platform::read_f32(rel(0x807C_E458))
-        + (platform::read_f32(scene + 0x38) + platform::read_f32(scene + 0x40));
+        + (scene_obj.unk_38() + scene_obj.unk_40());
     let z = platform::read_f32(rel(0x807C_E45C));
     let pitch = platform::read_f32(rel(0x807C_E460));
 
@@ -518,8 +524,9 @@ pub unsafe fn fn_80746910(actor: usize, out: usize) {
     );
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
-    let ceiling = platform::read_f32(camera + 0x3C);
-    let lower = ceiling - platform::read_f32(camera + 0x44);
+    let camera_obj = WakiAnkohCamera::at(camera as usize);
+    let ceiling = camera_obj.unk_3c();
+    let lower = ceiling - camera_obj.unk_44();
     let step = platform::read_f32(rel(0x807C_E3C0));
     let count = (bounds[3] * platform::read_f32(rel(0x807C_E464))) as i32;
 
@@ -577,9 +584,10 @@ pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
     );
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
+    let camera_obj = WakiAnkohCamera::at(camera as usize);
     let step = platform::read_f32(rel(0x807C_E464)); // 0.03125
-    let rows = (platform::read_f32(camera + 0x44) * step) as i32;
-    let start = ((rect[1] - (platform::read_f32(camera + 0x3C) - platform::read_f32(rel(0x807C_E3CC))))
+    let rows = (camera_obj.unk_44() * step) as i32;
+    let start = ((rect[1] - (camera_obj.unk_3c() - platform::read_f32(rel(0x807C_E3CC))))
         .abs()
         * step) as i32;
 
@@ -655,7 +663,7 @@ pub unsafe fn fn_80746c20(
     let player = platform::read_u32(0x8042_A1C8) as usize;
     let index = platform::read_u8(player + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
-    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+    let stage = if WakiAnkohStage::at(stage as usize).unk_2c() == 0 {
         0
     } else {
         stage
@@ -806,7 +814,7 @@ pub unsafe fn fn_80746400(this: usize) -> u32 {
     let table = platform::read_u32(0x8042_9E98) as usize;
     let scene = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let mut slot = table + scene * 0x3B0;
-    if platform::read_u32(slot + 0x2C) == 0 {
+    if WakiAnkohSlot::at(slot as usize).unk_2c() == 0 {
         slot = 0;
     }
 
