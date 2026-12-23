@@ -11,6 +11,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
 use crate::game::layouts::{DaEnRedcoin};
 use crate::game::layouts::{DBgParameter, DaPlBase, FBase};
+use crate::game::layouts::{DaEnRedcoinEventRecord};
 
 
 /// Scans the four players and selects the red-coin item they should receive.
@@ -494,8 +495,8 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
     // observed: the per-player event record is four bytes wide.
     let event_record = platform::read_u32(DAT_80429F10) as usize
         + DaEnRedcoin::at(actor).unk_668() as usize * 4;
-    let counter = platform::read_u32(event_record + 0x114).wrapping_add(1);
-    platform::write_u32(event_record + 0x114, counter);
+    let counter = (DaEnRedcoinEventRecord::at(event_record as usize).unk_114()).wrapping_add(1);
+    DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(counter);
 
     // 0x80B312FC = 8.0, 0x80B31320 = 5500.0: the effect column.
     let mut sparkle = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -538,8 +539,8 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
     call2(W73_FN_80060690, 100, player);
 
     // observed: the same counter is clamped again after the drop call.
-    if platform::read_u32(event_record + 0x114) > 7 {
-        platform::write_u32(event_record + 0x114, 0);
+    if DaEnRedcoinEventRecord::at(event_record as usize).unk_114() > 7 {
+        DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(0);
     }
 
     let mut sound_manager = platform::read_u32(DAT_80429D60);
