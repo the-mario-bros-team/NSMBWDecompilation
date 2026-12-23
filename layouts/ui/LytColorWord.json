@@ -1,0 +1,26 @@
+{
+  "name": "LytColorWord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 40,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_28"
+    },
+    {
+      "offset": 42,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2a"
+    },
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c"
+    }
+  ]
+}

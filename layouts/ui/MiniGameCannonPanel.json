@@ -1,0 +1,14 @@
+{
+  "name": "MiniGameCannonPanel",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 185,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b9"
+    }
+  ]
+}

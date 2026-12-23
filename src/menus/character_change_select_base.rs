@@ -9,6 +9,7 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
+    use crate::game::layouts::UiStateMgr;
     use crate::game::bases::*;
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
     use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
@@ -54,11 +55,11 @@ pub unsafe fn character_change_select_base_construct(object: usize) -> usize {
     abi_call1!(0x800C_8950, object + DCharacterChangeSelectBase::OFFSET_LAYOUT);
 
     platform::write_u32(character_change_select_base.state_mgr_addr() as usize, crate::platform::rel(0x807D_14B0));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_14E0));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_14F8));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x10, object as u32);
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_14E0));
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_14F8));
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_10( object as u32);
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // unknown: 0x8015FC90 constructs a helper object from two interface
     // pointers and the shared context at 0x80822A58.

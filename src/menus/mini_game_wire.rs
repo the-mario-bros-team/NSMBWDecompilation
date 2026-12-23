@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameWire};
 use crate::game::layouts::LytPane;
@@ -49,11 +50,11 @@ pub unsafe fn mini_game_wire_construct(actor: usize) -> usize {
     platform::write_u32(actor + DMiniGameWire::OFFSET_VPTR, crate::platform::rel(0x807D_98B0));
     abi_call1!(0x800C_8950, actor + DMiniGameWire::OFFSET_LAYOUT);
     platform::write_u32(mini_game_wire.state_mgr_addr() as usize, crate::platform::rel(0x807D_9930));
-    platform::write_u32(actor + DMiniGameWire::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DMiniGameWire::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_9960));
-    platform::write_u32(actor + DMiniGameWire::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_9978));
-    platform::write_u32(actor + DMiniGameWire::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DMiniGameWire::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DMiniGameWire::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DMiniGameWire::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_9960));
+    UiStateMgr::at(actor + DMiniGameWire::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_9978));
+    UiStateMgr::at(actor + DMiniGameWire::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DMiniGameWire::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,

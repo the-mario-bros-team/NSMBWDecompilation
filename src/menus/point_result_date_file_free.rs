@@ -5,11 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultFreeColumn};
 use crate::game::layouts::{PointResultFreeSource};
+use crate::game::layouts::{PointResultColumn};
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -48,11 +50,11 @@ pub unsafe fn point_result_date_file_free_construct(actor: usize) -> usize {
     platform::write_u32(actor + DPointResultDateFileFree::OFFSET_VPTR, crate::platform::rel(0x807D_FF60));
     abi_call1!(0x800C_8950, actor + DPointResultDateFileFree::OFFSET_LAYOUT);
     platform::write_u32(point_result_date_file_free.state_mgr_addr() as usize, crate::platform::rel(0x807D_FFE0));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_0010));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_0028));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_0010));
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_0028));
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -466,8 +468,9 @@ pub unsafe fn fn_8063a680(this: usize) {
 /// which Ghidra folds to `>> 0/1/2 & 1` and are spelled that way here.
 pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
     let entry = this + index as usize * 0x1C;
-    let flags = platform::read_u8(entry + 0x2CC);
-    let id = platform::read_u32(entry + 0x2E0) as usize;
+    let column_view = PointResultColumn::at(entry);
+    let flags = column_view.unk_2cc();
+    let id = column_view.unk_2e0() as usize;
 
     for member in 0..3usize {
         let table = [crate::platform::rel(0x807C_7FC0usize), crate::platform::rel(0x807C_7FD0), crate::platform::rel(0x807C_7FE0)][member];
@@ -629,7 +632,7 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
     }
     let mut record = (this as isize + column as isize * 0x1C) as usize;
     for _ in column..3 {
-        if platform::read_u8(record + 0x2E5) == 0 && PointResultFreeColumn::at(record).unk_301() != 0 {
+        if PointResultColumn::at(record).unk_2e5() == 0 && PointResultFreeColumn::at(record).unk_301() != 0 {
             let old_2cc = PointResultFreeColumn::at(record).unk_2cc();
             let old_2d0 = PointResultFreeColumn::at(record).unk_2d0();
             let old_2d4 = PointResultFreeColumn::at(record).unk_2d4();
@@ -637,14 +640,14 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
             let old_2dc = PointResultFreeColumn::at(record).unk_2dc();
             let old_2e0 = PointResultFreeColumn::at(record).unk_2e0();
             let old_2e4 = PointResultFreeColumn::at(record).unk_2e4();
-            platform::write_u8(record + 0x2CC, PointResultFreeColumn::at(record).unk_2e8());
+            PointResultColumn::at(record).set_unk_2cc(PointResultFreeColumn::at(record).unk_2e8());
             PointResultFreeColumn::at(record).set_unk_2d0(PointResultFreeColumn::at(record).unk_2ec());
             PointResultFreeColumn::at(record).set_unk_2d4(PointResultFreeColumn::at(record).unk_2f0());
             PointResultFreeColumn::at(record).set_unk_2d8(PointResultFreeColumn::at(record).unk_2f4());
             PointResultFreeColumn::at(record).set_unk_2dc(PointResultFreeColumn::at(record).unk_2f8());
             PointResultFreeColumn::at(record).set_unk_2e0(PointResultFreeColumn::at(record).unk_2fc());
-            platform::write_u8(record + 0x2E5, PointResultFreeColumn::at(record).unk_301());
-            platform::write_u8(record + 0x2E4, 1);
+            PointResultColumn::at(record).set_unk_2e5(PointResultFreeColumn::at(record).unk_301());
+            PointResultColumn::at(record).set_unk_2e4(1);
             PointResultFreeColumn::at(record).set_unk_2e8((old_2cc >> 24) as u8);
             PointResultFreeColumn::at(record).set_unk_2ec(old_2d0);
             PointResultFreeColumn::at(record).set_unk_2f0(old_2d4);

@@ -1,0 +1,20 @@
+{
+  "name": "NumberOfPeopleHigh",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a0"
+    }
+  ]
+}

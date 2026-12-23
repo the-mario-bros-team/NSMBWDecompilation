@@ -1,0 +1,104 @@
+{
+  "name": "UiSceneState",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e0"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e4"
+    },
+    {
+      "offset": 487,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1e7"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
+    },
+    {
+      "offset": 1703,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6a7"
+    },
+    {
+      "offset": 1732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c4"
+    },
+    {
+      "offset": 1736,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c8"
+    }
+  ]
+}

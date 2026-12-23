@@ -5,11 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::ui::hud::*;
 use crate::game::layouts::{DWarningBattery};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{WarningBatteryShared};
 use crate::game::layouts::{WarningBatteryBase};
+use crate::game::layouts::{WarningBatteryPlayer};
 
 
 // ===========================================================================
@@ -60,13 +62,13 @@ pub unsafe fn warning_battery_ct(this: usize) -> usize {
 
     // +0x1A0..+0x1AC: four member sub-object vtables.
     platform::write_u32(warning.state_mgr_addr() as usize, VT_BATTERY_MEMBER_A_FIRST);
-    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x4, VT_SHARED_MEMBER_1A4);
-    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x8, VT_BATTERY_MEMBER_A8);
-    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0xC, VT_BATTERY_MEMBER_AC);
+    UiStateMgr::at(this + DWarningBattery::OFFSET_STATE_MGR).set_unk_4( VT_SHARED_MEMBER_1A4);
+    UiStateMgr::at(this + DWarningBattery::OFFSET_STATE_MGR).set_unk_8( VT_BATTERY_MEMBER_A8);
+    UiStateMgr::at(this + DWarningBattery::OFFSET_STATE_MGR).set_unk_c( VT_BATTERY_MEMBER_AC);
 
     // +0x1B0/+0x1B4: back-pointer to the scene and a zero word.
-    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x10, p32(this));
-    platform::write_u32(this + DWarningBattery::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(this + DWarningBattery::OFFSET_STATE_MGR).set_unk_10( p32(this));
+    UiStateMgr::at(this + DWarningBattery::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // +0x1B8: base sub-object; Ghidra shows a 1-argument prototype but the
     // call site passes four arguments, so all four are forwarded here.
@@ -710,7 +712,7 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
         let mut entry_offset = 0usize;
 
         while index < 4 {
-            let pane = platform::read_u32(slot + 0x1E0) as usize;
+            let pane = WarningBatteryPlayer::at(slot).unk_1e0() as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
 
             if platform::call1(FN_800B4710, index) != 0 {
@@ -723,7 +725,7 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
                     aborted = true;
                     break;
                 }
-                platform::write_i32(slot + 0x294, level);
+                WarningBatteryPlayer::at(slot).set_unk_294(level);
                 platform::write_u8(base + index as usize + 0x286, 1);
             }
 
@@ -788,7 +790,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
                 let pane = platform::read_u32(block + 0x204 + index * 4) as usize;
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             }
-            let last = platform::read_u32(block + 0x228) as usize;
+            let last = WarningBatteryPlayer::at(block).unk_228() as usize;
             LytPane::at(last as usize).set_flags_bb(LytPane::at(last as usize).flags_bb() & 0xFE);
             block += 0x28;
         }

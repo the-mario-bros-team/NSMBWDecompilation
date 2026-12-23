@@ -15,6 +15,12 @@
       "size": 2,
       "type": "u16",
       "name": "unk_f8"
+    },
+    {
+      "offset": 250,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_fa"
     }
   ]
 }
