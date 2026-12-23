@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaPalmTree, FBase};
+use crate::game::layouts::{DaPalmTreeBlock, DaPalmTreeRecord};
 
 /// Allocates `0x560` bytes and constructs the `obj_yashi` actor whose vtable
 /// is `0x80809A04`.
@@ -41,12 +42,12 @@ pub unsafe fn fn_8071ec20() -> usize {
         abi_call1!(0x8006_4110, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_9A04));
         abi_call1!(0x8006_9020, object + 0x394);
-        platform::write_u32(object + 0x3B0, 0);
+        DaPalmTree::at(object).set_unk_3b0(0);
         abi_call1!(0x8016_9CD0, object + 0x3B4);
-        abi_call1!(0x8016_8D10, object + 0x3F4);
-        platform::write_u32(object + 0x3F4, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(object + 0x42C, crate::platform::rel(0x8080_9AD8));
-        platform::write_u32(object + 0x430, object as u32);
+        abi_call1!(0x8016_8D10, object + DaPalmTree::OFFSET_UNK_3F4);
+        DaPalmTree::at(object).set_unk_3f4(crate::platform::rel(0x807E_3E98));
+        DaPalmTree::at(object).set_unk_42c(crate::platform::rel(0x8080_9AD8));
+        DaPalmTree::at(object).set_unk_430(object as u32);
         // unknown: 0x802DC9A0 builds a callback table (stride 0x60, 3 entries).
         abi_call5!(
             0x802D_C9A0,
@@ -391,8 +392,8 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
         1,
         0,
     );
-    platform::write_u8(record + 0x47, 10);
-    platform::write_u32(record + 0x3C, 0x20D80);
+    DaPalmTreeRecord::at(record as usize).set_unk_47(10);
+    DaPalmTreeRecord::at(record as usize).set_unk_3c(0x20D80);
 
     // observed: `fadds f2,f0,f29` is `-96.0 + value`; f3/f5 are `0.0` and f4
     // is the `4.0 + 16.0 / cos` kept in f30.
@@ -409,8 +410,8 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
         1,
         0,
     );
-    platform::write_u8(record + 0xA7, 10);
-    platform::write_u32(record + 0x9C, 0x20900);
+    DaPalmTreeRecord::at(record as usize).set_unk_a7(10);
+    DaPalmTreeRecord::at(record as usize).set_unk_9c(0x20900);
 
     call_f32x5_u32x5(
         0x800D_B180,
@@ -425,8 +426,8 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
         1,
         0,
     );
-    platform::write_u8(record + 0x107, 10);
-    platform::write_u32(record + 0xFC, 0x20480);
+    DaPalmTreeRecord::at(record as usize).set_unk_107(10);
+    DaPalmTreeRecord::at(record as usize).set_unk_fc(0x20480);
 }
 
 /// Ticks the four per-player cooldowns and returns the mask of the actors that
@@ -479,7 +480,7 @@ pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
     let mut mask = 0u32;
     let mut block = this + 0x434;
     while block < this + 0x554 {
-        let mut node = platform::read_u32(block + 0x10) as usize;
+        let mut node = DaPalmTreeBlock::at(block as usize).unk_10() as usize;
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
             let mut index = 0i32;
