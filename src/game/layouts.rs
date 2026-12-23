@@ -22563,6 +22563,85 @@ impl SakasaManager {
     #[inline] pub unsafe fn set_unk_3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
 }
 
+/// `shellBounds_c`
+#[derive(Clone, Copy)]
+pub struct ShellBounds { pub addr: u32 }
+impl ShellBounds {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+    pub const OFFSET_UNK_44: usize = 0x44;
+    #[inline] pub unsafe fn unk_44(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_44) }
+    #[inline] pub unsafe fn set_unk_44(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_44, v) }
+}
+
+/// `shellNode_c`
+#[derive(Clone, Copy)]
+pub struct ShellNode { pub addr: u32 }
+impl ShellNode {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_30: usize = 0x30;
+    #[inline] pub unsafe fn unk_30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_30) }
+    #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
+}
+
+/// `shellOther_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct ShellOther { pub addr: u32 }
+impl ShellOther {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_1080: usize = 0x1080;
+    #[inline] pub unsafe fn unk_1080(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1080) }
+    #[inline] pub unsafe fn set_unk_1080(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1080, v) }
+    pub const OFFSET_UNK_10D4: usize = 0x10d4;
+    #[inline] pub unsafe fn unk_10d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_10D4) }
+    #[inline] pub unsafe fn set_unk_10d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10D4, v) }
+}
+
+/// `shellParam2_c`
+#[derive(Clone, Copy)]
+pub struct ShellParam2 { pub addr: u32 }
+impl ShellParam2 {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_90: usize = 0x90;
+    #[inline] pub unsafe fn unk_90(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_90) }
+    #[inline] pub unsafe fn set_unk_90(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_90, v) }
+    pub const OFFSET_UNK_94: usize = 0x94;
+    #[inline] pub unsafe fn unk_94(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_94) }
+    #[inline] pub unsafe fn set_unk_94(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_94, v) }
+}
+
+/// `shellSource_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct ShellSource { pub addr: u32 }
+impl ShellSource {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_27E0: usize = 0x27e0;
+    #[inline] pub unsafe fn unk_27e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_27E0) }
+    #[inline] pub unsafe fn set_unk_27e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_27E0, v) }
+}
+
 /// `slipPenguinIce_c`
 #[derive(Clone, Copy)]
 pub struct SlipPenguinIce { pub addr: u32 }
@@ -124760,6 +124839,36 @@ mod tests {
     #[test]
     fn sakasa_manager_c_layout() {
         assert_eq!(SakasaManager::OFFSET_UNK_3C, 0x3c);
+    }
+
+    #[test]
+    fn shell_bounds_c_layout() {
+        assert_eq!(ShellBounds::OFFSET_UNK_38, 0x38);
+        assert_eq!(ShellBounds::OFFSET_UNK_3C, 0x3c);
+        assert_eq!(ShellBounds::OFFSET_UNK_40, 0x40);
+        assert_eq!(ShellBounds::OFFSET_UNK_44, 0x44);
+    }
+
+    #[test]
+    fn shell_node_c_layout() {
+        assert_eq!(ShellNode::OFFSET_UNK_30, 0x30);
+    }
+
+    #[test]
+    fn shell_other_c_layout() {
+        assert_eq!(ShellOther::OFFSET_UNK_1080, 0x1080);
+        assert_eq!(ShellOther::OFFSET_UNK_10D4, 0x10d4);
+    }
+
+    #[test]
+    fn shell_param2_c_layout() {
+        assert_eq!(ShellParam2::OFFSET_UNK_90, 0x90);
+        assert_eq!(ShellParam2::OFFSET_UNK_94, 0x94);
+    }
+
+    #[test]
+    fn shell_source_c_layout() {
+        assert_eq!(ShellSource::OFFSET_UNK_27E0, 0x27e0);
     }
 
     #[test]
