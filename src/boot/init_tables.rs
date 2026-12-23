@@ -3559,7 +3559,7 @@ pub unsafe fn construct_object_table_80094950() {
         Obj80094950::at(object).set_unk_124(0);
         Obj80094950::at(object).set_unk_0(0x8032_989C);
         let vtable = Obj80094950::at(object).unk_0() as usize;
-        let method = platform::read_u32(vtable + 0x98) as usize;
+        let method = platform::read_u32(vtable + crate::game::vslot::EGG_EFFECT_RESET) as usize;
         platform::call1(method, object as u32);
         platform::call3(
             FN_802DC780,

@@ -1576,24 +1576,24 @@ pub unsafe fn d_system_fix_heaps_sub(param_1: u32, param_2: u32) {
     platform::call2(FN_802B9660, param_1, 0xFF);
 
     let vtable = platform::read_u32(param_1 as usize);
-    let resize = platform::read_u32(vtable as usize + 0x14);
+    let resize = platform::read_u32(vtable as usize + crate::game::vslot::EGG_HEAP_ALLOC);
     let first = platform::call3(resize as usize, param_1, param_2, 0xFFFF_FFE0);
 
     if first != 0 {
         loop {
             let vtable = platform::read_u32(param_1 as usize);
-            let pop = platform::read_u32(vtable as usize + 0x28);
+            let pop = platform::read_u32(vtable as usize + crate::game::vslot::EGG_HEAP_GET_ALLOCATABLE_SIZE);
             let element = platform::call2(pop as usize, param_1, 4);
             if element == 0 {
                 break;
             }
             let vtable = platform::read_u32(param_1 as usize);
-            let remove = platform::read_u32(vtable as usize + 0x14);
+            let remove = platform::read_u32(vtable as usize + crate::game::vslot::EGG_HEAP_ALLOC);
             platform::call3(remove as usize, param_1, element, 4);
         }
 
         let vtable = platform::read_u32(param_1 as usize);
-        let release = platform::read_u32(vtable as usize + 0x18);
+        let release = platform::read_u32(vtable as usize + crate::game::vslot::EGG_HEAP_FREE);
         platform::call2(release as usize, param_1, first);
         platform::call2(FN_802B9660, param_1, 1);
         return;
@@ -5593,7 +5593,7 @@ pub unsafe fn d_wan_kusari_piece_draw(param_1: usize) {
         return;
     }
     let vtable = d_wan_kusari_piece.unk_4() as usize;
-    platform::call1(platform::read_u32(vtable + 0x14) as usize, (param_1 + 4) as u32);
+    platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_SMDL_PUSH_BACK) as usize, (param_1 + 4) as u32);
 }
 
 /// Rebuilds the node's draw frame from its position and three `u16` angles.
@@ -6002,7 +6002,7 @@ pub unsafe fn d_water_draw_model_repeatset(param_1: usize) {
     let mut child = d_water_draw.unk_24() as usize;
     if child != 0 {
         let vtable = platform::read_u32(child) as usize;
-        let slot = platform::read_u32(vtable + 8) as usize;
+        let slot = platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize;
         if platform::call2(slot, child as u32, descriptor.as_ptr() as u32) == 0 {
             child = 0;
         }
@@ -6037,7 +6037,7 @@ pub unsafe fn d_water_draw_model_repeatset(param_1: usize) {
     let mut child2 = d_water_draw.unk_64() as usize;
     if child2 != 0 {
         let vtable = platform::read_u32(child2) as usize;
-        let slot = platform::read_u32(vtable + 8) as usize;
+        let slot = platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize;
         if platform::call2(slot, child2 as u32, descriptor2.as_ptr() as u32) == 0 {
             child2 = 0;
         }
@@ -6096,7 +6096,7 @@ pub unsafe fn d_water_draw_model_anmplay(param_1: usize) {
     let mode = d_water_draw.unk_141() as i8;
     if mode == 2 {
         let vtable = d_water_draw.unk_a0() as usize;
-        platform::call1(platform::read_u32(vtable + 0x14) as usize, (param_1 + 0xA0) as u32);
+        platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_ANM_TEX_SRT_PLAY) as usize, (param_1 + 0xA0) as u32);
     } else {
         let counter = platform::read_u32(G_COUNTER_5480);
         let stride = d_water_draw.unk_13c();
@@ -6118,7 +6118,7 @@ pub unsafe fn d_water_draw_model_anmplay(param_1: usize) {
     if ((mode as i32 - 2) as u8) < 2 {
         let vtable = d_water_draw.unk_cc() as usize;
         platform::call1(
-            platform::read_u32(vtable + 0x14) as usize,
+            platform::read_u32(vtable + crate::game::vslot::M3D_ANM_TEX_SRT_PLAY) as usize,
             (param_1 + 0xCC) as u32,
         );
     }
@@ -6248,7 +6248,7 @@ pub unsafe fn d_wm_map_model_get_translate_v(param_1: usize, param_2: u32) -> f6
     if child != 0 {
         let mut descriptor = crate::platform::GuestLocal::new( [DESC_802F8FF0 as u32; 1]);
         let vtable = platform::read_u32(child) as usize;
-        let slot = platform::read_u32(vtable + 8) as usize;
+        let slot = platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize;
         if platform::call2(slot, child as u32, descriptor.as_ptr() as u32) == 0 {
             child = 0;
         }
@@ -6304,7 +6304,7 @@ pub unsafe fn d_wm_map_model_set_translate_v(param_1: f64, param_2: usize, param
     if child != 0 {
         let mut descriptor = crate::platform::GuestLocal::new( [DESC_802F8FF0 as u32; 1]);
         let vtable = platform::read_u32(child) as usize;
-        let slot = platform::read_u32(vtable + 8) as usize;
+        let slot = platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize;
         if platform::call2(slot, child as u32, descriptor.as_ptr() as u32) == 0 {
             child = 0;
         }
@@ -9689,7 +9689,7 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
         let holder = platform::read_u32(record.as_ptr() as usize + 0x48) as usize;
         let vtable = platform::read_u32(holder) as usize;
         // observed: r3 = holder (`lwz r3,0x50(r1)`) at the `bctrl`.
-        let raw = platform::call1(platform::read_u32(vtable + 0x48) as usize, holder as u32);
+        let raw = platform::call1(platform::read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_CELL_ENTRY_HIGH_BYTE) as usize, holder as u32);
         let bits = raw ^ 0x8000_0000;
         offset += 2;
         // observed: the product is narrowed to `f32` before the addition.
@@ -9747,7 +9747,7 @@ pub unsafe fn tag_processor_picture_font_calc_rect(param_1: u32, param_2: usize,
     let vtable = platform::read_u32(manager) as usize;
     let name = platform::read_u16(table) as u32 & 0xFF;
     let raw_step = platform::call2(
-        platform::read_u32(vtable + 0x48) as usize,
+        platform::read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_CELL_ENTRY_HIGH_BYTE) as usize,
         manager as u32,
         name,
     );
@@ -9761,7 +9761,7 @@ pub unsafe fn tag_processor_picture_font_calc_rect(param_1: u32, param_2: usize,
     let holder = object_view.unk_48() as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
     // observed: r3 = holder (`lwz r3,0x48(r4)`) at the `bctrl`.
-    let raw_base = platform::call1(platform::read_u32(holder_vtable + 0x10) as usize, holder as u32);
+    let raw_base = platform::call1(platform::read_u32(holder_vtable + crate::game::vslot::NW4R_UT_FONT_GET_FIELD_14_14) as usize, holder as u32);
     let base = (f64::from_bits(0x4330_0000_0000_0000 | (raw_base ^ 0x8000_0000) as u64) - read_f64(F_BIAS_6388)) as f32 as f64;
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x19]);
@@ -10067,7 +10067,7 @@ pub unsafe fn d_wm_map_model_play_switch_anim(param_1: u32, param_2: u32, param_
             call_f64_u32(FN_80168FE0, read_f32(F_CONST_61AC) as f64, record as u32);
             call_f64_u32(FN_801680E0, read_f32(F_CONST_61B0) as f64, record as u32);
             let vtable = WmMapTrack::at(record).unk_0() as usize;
-            platform::call1(platform::read_u32(vtable + 0x14) as usize, record as u32);
+            platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_FANM_PLAY) as usize, record as u32);
         }
     }
 
@@ -10166,7 +10166,7 @@ pub unsafe fn d_wm_map_model_set_antlion(param_1: u32, param_2: u32, param_3: i3
         let vtable = platform::read_u32(candidate) as usize;
         let mut descriptor = crate::platform::GuestLocal::new( [DESC_802F8FF0 as u32; 1]);
         if platform::call2(
-            platform::read_u32(vtable + 8) as usize,
+            platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize,
             candidate as u32,
             descriptor.as_mut_ptr() as u32,
         ) != 0
@@ -10369,7 +10369,7 @@ pub unsafe fn d_wm_map_model_create_blend_anim(param_1: usize, param_2: u32) {
 
     let vtable = d_wm_map_model.unk_8() as usize;
     platform::call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         (param_1 + 8) as u32,
         (param_1 + 0x48) as u32,
     );
@@ -10602,7 +10602,7 @@ pub unsafe fn tag_processor_font_change(_context: u32, stream: usize) {
     let holder = record[0x12] as usize;
     let vtable = platform::read_u32(holder) as usize;
     let step = platform::call2(
-        platform::read_u32(vtable + 0x10) as usize,
+        platform::read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_FIELD_14_14) as usize,
         holder as u32,
         cursor as u32,
     );
@@ -11992,7 +11992,7 @@ pub unsafe fn d_wm_map_model_set_rate_chr_anm(param_1: f64, param_2: u32, param_
                 call_f64_u32(FN_801680E0, param_1, record as u32);
                 call_f64_u32(FN_80168FE0, read_f32(F_CONST_61AC) as f64, record as u32);
                 let vtable = platform::read_u32(record) as usize;
-                platform::call1(platform::read_u32(vtable + 0x14) as usize, record as u32);
+                platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_FANM_PLAY) as usize, record as u32);
             }
             return index;
         }
@@ -13351,7 +13351,7 @@ pub unsafe fn d_wm_map_model_create_tex_srt_anim(
             0x10,
         );
         let vtable = platform::read_u32(object.wrapping_add(8) as usize);
-        let slot = platform::read_u32(vtable as usize + 0x18);
+        let slot = platform::read_u32(vtable as usize + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE);
         platform::call2(slot as usize, object.wrapping_add(8), object.wrapping_add(0x9C));
     }
 
@@ -13477,7 +13477,7 @@ pub unsafe fn d_wm_map_model_create_color_anim(
             0x10,
         );
         let vtable = platform::read_u32(object.wrapping_add(8) as usize);
-        let slot = platform::read_u32(vtable as usize + 0x18);
+        let slot = platform::read_u32(vtable as usize + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE);
         platform::call2(slot as usize, object.wrapping_add(8), object.wrapping_add(0x70));
     }
 
@@ -14668,7 +14668,7 @@ pub unsafe fn d_wm_map_ex_anim_info_play_800f1e10(this: usize) {
 
     let track = this + 0x58;
     let vtable = platform::read_u32(track) as usize;
-    let release = platform::read_u32(vtable + 0x14) as usize;
+    let release = platform::read_u32(vtable + crate::game::vslot::M3D_FANM_PLAY) as usize;
     platform::call1(release, track as u32);
 }
 
@@ -22150,7 +22150,7 @@ pub unsafe fn d_wm_enemy_is_player_coming_core(param_1: u32) -> u32 {
         return 1;
     }
     let vtable = base_view.unk_60() as usize;
-    if platform::call1(platform::read_u32(vtable + 0x70) as usize, param_1) != wanted as u32 {
+    if platform::call1(platform::read_u32(vtable + crate::game::vslot::D_WM_ENEMY_GET_ENEMY_RECORD_VALUE) as usize, param_1) != wanted as u32 {
         return 1;
     }
     0
@@ -22199,7 +22199,7 @@ pub unsafe fn d_wm_enemy_is_need_chase_player(param_1: u32) -> u32 {
         return 0;
     }
     let vtable = base_view.unk_60() as usize;
-    if platform::call1(platform::read_u32(vtable + 0xD4) as usize, param_1) != 0 {
+    if platform::call1(platform::read_u32(vtable + crate::game::vslot::D_WM_ENEMY_IS_PLAYER_COMING_CORE_THUNK) as usize, param_1) != 0 {
         return 1;
     }
     0
@@ -22332,7 +22332,7 @@ pub unsafe fn d_wm_enemy_check_is_hit_to_player(param_1: u32) -> u32 {
     let base = param_1 as usize;
     let base_view = DWmEnemy::at(base);
     let vtable = base_view.unk_60() as usize;
-    let finished = platform::call1(platform::read_u32(vtable + 0xBC) as usize, param_1);
+    let finished = platform::call1(platform::read_u32(vtable + crate::game::vslot::D_WM_ENEMY_CHECK_REACHED_POINT) as usize, param_1);
     let timed_out = platform::in_frame(0x800F_8E90, || d_wm_enemy_is_hit_to_move_player(param_1));
 
     if finished != 0 || timed_out != 0 {
@@ -29143,7 +29143,7 @@ pub unsafe fn d_yoshi_mdl_create_player_model(param_1: u32) {
 
     let owner = platform::call1(vt_method_w218e(param_1, 0x28), param_1);
     let vtable = platform::read_u32(owner as usize);
-    let apply = platform::read_u32(vtable as usize + 0x18) as usize;
+    let apply = platform::read_u32(vtable as usize + crate::game::vslot::M3D_BMDL_SET_ANM) as usize;
     platform::call2(apply, owner, param_1 + 0x220);
 
     let phase = call_f32_arg_ret(FN_800B2F10, read_f32(F_6018_W218E));
@@ -33786,7 +33786,7 @@ pub unsafe fn execute_wm_enemy_update_800f77a0(this: usize) -> u32 {
     let id = platform::call1(FN_801015E0_B, queue);
     let vtable = d_wm_enemy.unk_60() as usize;
     platform::call3(
-        platform::read_u32(vtable + 0x60) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_WM_ENEMY_SET_STAGE_FLAG) as usize,
         this as u32,
         id,
         u32::from(queue_view.unk_164()),

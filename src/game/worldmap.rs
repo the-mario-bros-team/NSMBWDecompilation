@@ -21770,10 +21770,10 @@ pub(crate) const B238_R2_77D4_FOUR: usize = SDA2_BASE - 0x77D4;
 pub(crate) unsafe fn b238_record_test(this: usize, record: usize) -> u32 {
     let controller = this + 0x1464;
     let accessor_vtable = platform::read_u32(controller) as usize;
-    let accessor = platform::read_u32(accessor_vtable + 0x28) as usize;
+    let accessor = platform::read_u32(accessor_vtable + crate::game::vslot::S_FSTATE_MGR_GET_STATE_ID) as usize;
     let object = platform::call1(accessor, controller as u32) as usize;
     let vtable = platform::read_u32(object) as usize;
-    let test = platform::read_u32(vtable + 0x10) as usize;
+    let test = platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_EQUAL) as usize;
     platform::call2(test, object as u32, record as u32)
 }
 

@@ -85,7 +85,7 @@ pub unsafe fn wm_anim_transform_create(source: usize) {
 pub unsafe fn wm_anim_transform_bind(object: usize, source: usize) {
     let descriptor = call0_u32(FUN_8022B680);
     let vtable = platform::read_u32(source) as usize;
-    let entry = platform::read_u32(vtable + 0x14) as usize;
+    let entry = platform::read_u32(vtable + crate::game::vslot::EGG_HEAP_ALLOC) as usize;
     let bound = platform::call3(entry, source as u32, descriptor, 0x20);
     platform::call2(FUN_8022B5A0, object as u32, bound);
     let manager = DRomFontMgr::at(object);

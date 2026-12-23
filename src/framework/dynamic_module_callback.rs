@@ -51,19 +51,19 @@ pub unsafe fn ddyl_resource_complete() -> u32 {
     let mut result = call_vtable_slot2(loader, 0xc, STAGE_RESOURCE_STRING as u32);
     if result != 0 {
         let loader_vtable = read_u32(loader) as usize;
-        let size_query = read_u32(loader_vtable + 0x1c) as usize;
+        let size_query = read_u32(loader_vtable + crate::game::vslot::EGG_DVD_FILE_GET_FILE_SIZE) as usize;
         result = platform::call1(size_query, loader as u32);
         if result != 0 {
             let size = result.wrapping_add(0x1f) & 0xffff_ffe0;
             let allocator = read_u32(G_RESOURCE_ALLOCATOR) as usize;
             let allocator_vtable = read_u32(allocator) as usize;
-            let allocate = read_u32(allocator_vtable + 0x14) as usize;
+            let allocate = read_u32(allocator_vtable + crate::game::vslot::EGG_HEAP_ALLOC) as usize;
             let buffer = platform::call3(allocate, allocator as u32, size, 0x20);
-            let copy = read_u32(loader_vtable + 0x14) as usize;
+            let copy = read_u32(loader_vtable + crate::game::vslot::EGG_DVD_FILE_READ_DATA) as usize;
             platform::call4(copy, loader as u32, buffer, size, 0);
             platform::call1(RESOURCE_POST, buffer);
         }
-        let close = read_u32(loader_vtable + 0x10) as usize;
+        let close = read_u32(loader_vtable + crate::game::vslot::EGG_DVD_FILE_CLOSE) as usize;
         platform::call1(close, loader as u32);
     }
     let word = platform::call1(RESOURCE_QUERY, STAGE_RESOURCE_WAIT_WORD as u32);

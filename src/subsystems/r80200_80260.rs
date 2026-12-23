@@ -354,7 +354,7 @@ pub unsafe fn advance_anim_frame_80242e20(this: u32) {
         platform::guest_fn!(method as usize, fn(u32, f32, f32, f32) -> f32)(this, f1, f2, sum);
     obj80242e20.set_unk_18(result);
     let vtable = obj80242e20.unk_0();
-    let slot = read_u32(vtable as usize + 0x0C);
+    let slot = read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_ANM_OBJ_VIS_RES_G3D_PROC);
     platform::call4(slot as usize, this, 8, 0, 0);
 }
 //
@@ -425,7 +425,7 @@ pub unsafe fn release_if_nonnull_80243250(this: usize) -> usize {
 /// purpose is inferred from the returned member pointer.
 pub unsafe fn call_vslot14_plus4_802432a0(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_VIS_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -482,7 +482,7 @@ pub unsafe fn release_if_nonnull_80243370(this: usize) -> usize {
 /// table slot.
 pub unsafe fn call_vslot14_plus4_80244a30(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_MAT_CLR_NODE_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -511,7 +511,7 @@ pub unsafe fn call_vslot14_plus4_80244a30(this: usize) -> u32 {
 /// table slot.
 pub unsafe fn call_vslot14_plus4_80244a70(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_MAT_CLR_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -568,7 +568,7 @@ pub unsafe fn release_if_nonnull_80244b40(this: usize) -> usize {
 /// table slot.
 pub unsafe fn call_vslot14_plus4_80246030(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_TEX_PAT_NODE_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -597,7 +597,7 @@ pub unsafe fn call_vslot14_plus4_80246030(this: usize) -> u32 {
 /// table slot.
 pub unsafe fn call_vslot14_plus4_80246070(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_TEX_PAT_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -654,7 +654,7 @@ pub unsafe fn release_if_nonnull_80246140(this: usize) -> usize {
 /// table slot.
 pub unsafe fn call_vslot14_plus4_80247680(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_TEX_SRT_NODE_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -683,7 +683,7 @@ pub unsafe fn call_vslot14_plus4_80247680(this: usize) -> u32 {
 /// table slot.
 pub unsafe fn call_vslot14_plus4_802496a0(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_NODE_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -822,7 +822,7 @@ pub unsafe fn send_code6_to_array_8025a150(this: usize, value: u32) {
     while index < count {
         let object = Obj8025a150Array::at(array).unk_0_by_4((index as usize)) as usize;
         let vtable = read_u32(object) as usize;
-        let target = read_u32(vtable + 0x0C) as usize;
+        let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_OBJ_G3D_PROC) as usize;
         platform::call4(target, object as u32, 6, 0, value);
         index = index.wrapping_add(1);
     }
@@ -877,7 +877,7 @@ pub unsafe fn send_code7_to_array_8025a1e0(this: usize, context: u32) -> u32 {
     while index != count {
         let element = Obj8025a1e0Array::at(array).unk_0_by_1(offset as usize) as usize;
         let vtable = read_u32(element) as usize;
-        let target = read_u32(vtable + 0x0C) as usize;
+        let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_OBJ_G3D_PROC) as usize;
         last = platform::call4(target, element as u32, 7, 0, context);
         index = index.wrapping_add(1);
         offset = offset.wrapping_add(4);
@@ -909,7 +909,7 @@ pub unsafe fn send_code7_to_array_8025a1e0(this: usize, context: u32) -> u32 {
 /// method returns and why four is added are inferred.
 pub unsafe fn call_vslot14_plus4_8025c3e0(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_MDL_SIMPLE_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -939,7 +939,7 @@ pub unsafe fn call_vslot14_plus4_8025c3e0(this: usize) -> u32 {
 /// class behind the table is unidentified.
 pub unsafe fn call_vslot14_plus4_8025f230(this: usize) -> u32 {
     let vtable = read_u32(this) as usize;
-    let target = read_u32(vtable + 0x14) as usize;
+    let target = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_PROC_GET_TYPE_OBJ) as usize;
     platform::call1(target, this as u32).wrapping_add(4)
 }
 
@@ -3732,7 +3732,7 @@ pub unsafe fn build_index_map_80242eb0(this: u32, arg4: u32) -> u32 {
 /// high - the virtual slot, the `+4` and the return are literal.
 pub unsafe fn call_vslot14_plus4_802476c0(this: u32) -> u32 {
     let vtable = read_u32(this as usize);
-    let method = read_u32(vtable as usize + 0x14);
+    let method = read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_ANM_OBJ_TEX_SRT_GET_TYPE_OBJ);
     platform::call1(method as usize, this).wrapping_add(4)
 }
 
@@ -3794,7 +3794,7 @@ pub unsafe fn release_if_nonnull_80247790(this: u32) -> u32 {
 /// high - the virtual slot, the `+4` and the return are literal.
 pub unsafe fn call_vslot14_plus4_802496e0(this: u32) -> u32 {
     let vtable = read_u32(this as usize);
-    let method = read_u32(vtable as usize + 0x14);
+    let method = read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_GET_TYPE_OBJ);
     platform::call1(method as usize, this).wrapping_add(4)
 }
 
@@ -3824,7 +3824,7 @@ pub unsafe fn call_vslot14_plus4_802496e0(this: u32) -> u32 {
 /// high - the virtual slot, the `+4` and the return are literal.
 pub unsafe fn call_vslot14_plus4_80249ba0(this: u32) -> u32 {
     let vtable = read_u32(this as usize);
-    let method = read_u32(vtable as usize + 0x14);
+    let method = read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_G3D_OBJ_GET_TYPE_OBJ);
     platform::call1(method as usize, this).wrapping_add(4)
 }
 
@@ -3871,7 +3871,7 @@ const P67_SDA_VALIDATE: usize = crate::boot::entry::SDA1_BASE - 0x49B0;
 /// same shape as the staged `0x802496E0`/`0x80249BA0`.
 pub unsafe fn call_vslot14_plus4_802589a0(this: u32) -> u32 {
     let vtable = read_u32(this as usize);
-    let method = read_u32(vtable as usize + 0x14);
+    let method = read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_SCN_OBJ_GET_TYPE_OBJ);
     platform::call1(method as usize, this).wrapping_add(4)
 }
 
@@ -3919,7 +3919,7 @@ pub unsafe fn register_entry_in_lists_80259560(this: u32, entry: u32, flag5: u32
     if read_u32(P67_SDA_VALIDATE) != 0 {
         let reply = crate::platform::GuestLocal::at_frame_unwritten(0x08, 0u32);
         let vtable = read_u32(entry as usize);
-        let method = read_u32(vtable as usize + 0x24);
+        let method = read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_SCN_OBJ_GET_SCN_OBJ_OPTION);
         platform::call3(method as usize, entry, 9, reply.as_ptr() as u32);
         if read_u32(reply.as_ptr() as usize) != 0 {
             let record = crate::platform::GuestLocal::at_frame(0x10, [0u32; 6]);
@@ -7256,14 +7256,14 @@ pub unsafe fn dispatch_scn_mdl_simple_task_8025ab10(this: u32, task: u32, param:
                 let obj = Nw4rG3dScnMdlSimple::at(this as usize).unk_0_by_1(off);
                 if obj != 0 {
                     let vtbl = read_u32(obj as usize);
-                    let func = read_u32(vtbl as usize + 0x24);
+                    let func = read_u32(vtbl as usize + crate::game::vslot::NW4R_G3D_ANM_OBJ_UPDATE_FRAME);
                     platform::call1(func as usize, obj);
                 }
             }
         }
         0x1_0001 => {
             let vtbl = read_u32(this as usize);
-            let func = read_u32(vtbl as usize + 0x38);
+            let func = read_u32(vtbl as usize + crate::game::vslot::NW4R_G3D_SCN_MDL_SIMPLE_REMOVE_ANM_OBJ);
             platform::call2(func as usize, this, info);
         }
         _ => {

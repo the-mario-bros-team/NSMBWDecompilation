@@ -151,7 +151,7 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
                 let existing_view = RecDdylResourceTableBuild::at(existing);
                 if existing != 0 {
                     let vtable = existing_view.unk_c() as usize;
-                    let getter = read_u32(vtable + 0xc) as usize;
+                    let getter = read_u32(vtable + crate::game::vslot::DYNAMIC_MODULE_CONTROL_GET_MODULE_NAME) as usize;
                     let existing_name = platform::call1(getter, existing as u32);
                     if platform::call2(STRCMP, name, existing_name) == 0 {
                         let value = RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(probe as usize);

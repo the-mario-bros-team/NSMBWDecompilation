@@ -7620,7 +7620,7 @@ pub unsafe fn rotate_and_scale_node_world_mtx_800d5070(this: u32, mode: u32, par
     let holder = base_view.unk_4();
     let holder_view = Obj800d5070Holder::at(holder as usize);
     let vtable = holder_view.unk_0();
-    let method = platform::read_u32(vtable as usize + 0xA0);
+    let method = platform::read_u32(vtable as usize + crate::game::vslot::D_PLAYER_MDL_GET_FIELD_780);
     let get_angle = crate::platform::guest_fn!(method, fn(u32) -> u32);
     platform::write_u16(angle.as_mut_ptr() as usize, get_angle(holder) as u16);
     platform::call2(
@@ -7974,7 +7974,7 @@ pub unsafe fn update_rotated_segment_endpoints_800db2f0(this: u32) {
     base_view.set_unk_28(platform::fsubs(y_top as f64, y_bottom as f64));
 
     let vtable = base_view.unk_0();
-    let method = platform::read_u32(vtable as usize + 0x10);
+    let method = platform::read_u32(vtable as usize + crate::game::vslot::D_RIDE_CTR_ADVANCE_CHILD_NODES);
     let draw = crate::platform::guest_fn!(method, fn(u32));
     draw(this);
 
@@ -9797,7 +9797,7 @@ pub unsafe fn change_line_state_by_left_unit_800c1580(this: u32) {
     if reduced <= -0.1 || reduced >= 0.1 {
         let vtable = obj800c1580.unk_6c() as usize;
         platform::call2(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_CHANGE_STATE) as usize,
             this + 0x6C,
             0x8035_8E50,
         );
@@ -9821,14 +9821,14 @@ pub unsafe fn change_line_state_by_left_unit_800c1580(this: u32) {
         let name = if kind == 6 { 0x8035_8F50 } else { 0x8035_8F90 };
         let vtable = obj800c1580.unk_6c() as usize;
         platform::call2(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_CHANGE_STATE) as usize,
             this + 0x6C,
             name,
         );
     } else {
         let vtable = obj800c1580.unk_6c() as usize;
         platform::call2(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_CHANGE_STATE) as usize,
             this + 0x6C,
             0x8035_8E50,
         );
@@ -13375,7 +13375,7 @@ pub unsafe fn dispatch_member_vslot18_800c1210(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let member = obj800cfb9c.member() as usize;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13425,7 +13425,7 @@ pub unsafe fn dispatch_member_vslot2c_800c7310(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let member = obj800cfb9c.member() as usize;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_GET_OLD_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13451,7 +13451,7 @@ pub unsafe fn dispatch_member_vslot1c_800c7400(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let member = obj800cfb9c.member() as usize;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_REFRESH_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13478,7 +13478,7 @@ pub unsafe fn store_member_dispatch_vslot18_800c7420(this: usize) -> u32 {
     let member = this + 0x40;
     obj800cfb9c.set_member(member as u32);
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13504,7 +13504,7 @@ pub unsafe fn dispatch_member_vslot20_800c7440(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let member = obj800cfb9c.member() as usize;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_GET_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13530,7 +13530,7 @@ pub unsafe fn dispatch_member_vslot24_800c7460(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let member = obj800cfb9c.member() as usize;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_GET_NEW_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13555,7 +13555,7 @@ pub unsafe fn dispatch_member_vslot24_800c7460(this: usize) -> u32 {
 pub unsafe fn dispatch_member4_vslot28_800c7480(this: usize) -> u32 {
     let member = this + 0x4;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_MGR_GET_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13624,7 +13624,7 @@ pub unsafe fn set_state_800cfb90(this: usize) {
 pub unsafe fn dispatch_member18_vslot28_800dc560(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13649,7 +13649,7 @@ pub unsafe fn dispatch_member18_vslot28_800dc560(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot18_800dc810(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_CHANGE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13674,7 +13674,7 @@ pub unsafe fn dispatch_member18_vslot18_800dc810(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot18_800dcb40(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_CHANGE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13699,7 +13699,7 @@ pub unsafe fn dispatch_member18_vslot18_800dcb40(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot1c_800dd130(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_REFRESH_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13724,7 +13724,7 @@ pub unsafe fn dispatch_member18_vslot1c_800dd130(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot0c_800de350(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_INITIALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -13749,7 +13749,7 @@ pub unsafe fn dispatch_member18_vslot0c_800de350(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot1c_800de450(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_REFRESH_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -14106,7 +14106,7 @@ pub unsafe fn call_object_vslot28_with_arg_800c73a0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x28) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_INITIALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14127,7 +14127,7 @@ pub unsafe fn call_object_vslot2c_with_arg_800c73c0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x2c) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_EXECUTE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14148,7 +14148,7 @@ pub unsafe fn call_object_vslot30_with_arg_800c73e0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x30) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_FINALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14788,7 +14788,7 @@ pub unsafe fn call_object_vslot28_with_arg_800dd070(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x28) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_INITIALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14809,7 +14809,7 @@ pub unsafe fn call_object_vslot2c_with_arg_800dd090(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x2c) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_EXECUTE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14830,7 +14830,7 @@ pub unsafe fn call_object_vslot30_with_arg_800dd0b0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x30) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_FINALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14852,7 +14852,7 @@ pub unsafe fn call_object_vslot28_with_arg_800dd0d0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x28) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_INITIALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14873,7 +14873,7 @@ pub unsafe fn call_object_vslot2c_with_arg_800dd0f0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x2c) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_EXECUTE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -14894,7 +14894,7 @@ pub unsafe fn call_object_vslot30_with_arg_800dd110(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x30) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_FINALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -15002,7 +15002,7 @@ pub unsafe fn call_object_vslot28_with_arg_800de3f0(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x28) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_INITIALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -15023,7 +15023,7 @@ pub unsafe fn call_object_vslot2c_with_arg_800de410(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x2c) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_EXECUTE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -15044,7 +15044,7 @@ pub unsafe fn call_object_vslot30_with_arg_800de430(this: usize) -> u32 {
     let object = obj800c73a0.object() as usize;
     let argument = obj800c73a0.argument();
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x30) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_FINALIZE_STATE) as usize;
     crate::platform::call2(method, object as u32, argument)
 }
 
@@ -15305,7 +15305,7 @@ pub unsafe fn dispatch_member_vslot10_800c1290(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let object = obj800cfb9c.member() as usize;
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x10) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_EXECUTE_STATE) as usize;
     crate::platform::call1(method, object as u32)
 }
 
@@ -15329,7 +15329,7 @@ pub unsafe fn dispatch_member_vslot28_800c14f0(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let object = obj800cfb9c.member() as usize;
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0x28) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_GET_STATE_ID) as usize;
     crate::platform::call1(method, object as u32)
 }
 
@@ -15353,7 +15353,7 @@ pub unsafe fn dispatch_member_vslot0c_800c7200(this: usize) -> u32 {
     let obj800cfb9c = Obj800cfb9c::at(this);
     let object = obj800cfb9c.member() as usize;
     let vtable = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(vtable + 0xc) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_INITIALIZE_STATE) as usize;
     crate::platform::call1(method, object as u32)
 }
 
@@ -15395,7 +15395,7 @@ pub unsafe fn clear_word_800c7390(_this: usize, out: usize) {
 pub unsafe fn dispatch_member18_vslot0c_800c7490(this: usize) -> u32 {
     let member = this + 0x18;
     let vtable = crate::platform::read_u32(member) as usize;
-    let method = crate::platform::read_u32(vtable + 0xc) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_METHOD_INITIALIZE_STATE_METHOD) as usize;
     crate::platform::call1(method, member as u32)
 }
 
@@ -15418,7 +15418,7 @@ pub unsafe fn dispatch_member18_vslot0c_800c7490(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot10_800c74a0(this: usize) -> u32 {
     let member = this + 0x18;
     let vtable = crate::platform::read_u32(member) as usize;
-    let method = crate::platform::read_u32(vtable + 0x10) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_METHOD_EXECUTE_STATE_METHOD) as usize;
     crate::platform::call1(method, member as u32)
 }
 
@@ -15441,7 +15441,7 @@ pub unsafe fn dispatch_member18_vslot10_800c74a0(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot14_800c74b0(this: usize) -> u32 {
     let member = this + 0x18;
     let vtable = crate::platform::read_u32(member) as usize;
-    let method = crate::platform::read_u32(vtable + 0x14) as usize;
+    let method = crate::platform::read_u32(vtable + crate::game::vslot::S_STATE_METHOD_FINALIZE_STATE_METHOD) as usize;
     crate::platform::call1(method, member as u32)
 }
 
@@ -15561,7 +15561,7 @@ pub unsafe fn remocon_mng_d_connect_d_extension_initialize_state_none(this: usiz
 pub unsafe fn dispatch_member18_vslot18_800c74c0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_CHANGE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15587,7 +15587,7 @@ pub unsafe fn dispatch_member18_vslot18_800c74c0(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot1c_800c74d0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_REFRESH_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15613,7 +15613,7 @@ pub unsafe fn dispatch_member18_vslot1c_800c74d0(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot20_800c74e0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15639,7 +15639,7 @@ pub unsafe fn dispatch_member18_vslot20_800c74e0(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot24_800c74f0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_NEW_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15665,7 +15665,7 @@ pub unsafe fn dispatch_member18_vslot24_800c74f0(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot28_800c7500(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15691,7 +15691,7 @@ pub unsafe fn dispatch_member18_vslot28_800c7500(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot2c_800c7510(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_OLD_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15717,7 +15717,7 @@ pub unsafe fn dispatch_member18_vslot2c_800c7510(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot10_800dc980(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_EXECUTE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15743,7 +15743,7 @@ pub unsafe fn dispatch_member18_vslot10_800dc980(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot10_800dcf10(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_EXECUTE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15769,7 +15769,7 @@ pub unsafe fn dispatch_member18_vslot10_800dcf10(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot0c_800dcf20(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x0c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_INITIALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15795,7 +15795,7 @@ pub unsafe fn dispatch_member18_vslot0c_800dcf20(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot14_800dcf30(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_FINALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15821,7 +15821,7 @@ pub unsafe fn dispatch_member18_vslot14_800dcf30(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot2c_800dcf40(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_OLD_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15847,7 +15847,7 @@ pub unsafe fn dispatch_member18_vslot2c_800dcf40(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot0c_800dcf50(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x0c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_INITIALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15873,7 +15873,7 @@ pub unsafe fn dispatch_member18_vslot0c_800dcf50(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot14_800dcf60(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_FINALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15899,7 +15899,7 @@ pub unsafe fn dispatch_member18_vslot14_800dcf60(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot28_800dcf70(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15925,7 +15925,7 @@ pub unsafe fn dispatch_member18_vslot28_800dcf70(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot2c_800dcf80(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_OLD_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15951,7 +15951,7 @@ pub unsafe fn dispatch_member18_vslot2c_800dcf80(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot20_800dd140(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -15977,7 +15977,7 @@ pub unsafe fn dispatch_member18_vslot20_800dd140(this: usize) -> u32 {
 pub unsafe fn dispatch_member18_vslot24_800dd150(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_NEW_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 

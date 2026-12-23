@@ -1893,7 +1893,7 @@ pub(crate) unsafe fn ro_u32(addr: usize) -> u32 {
 pub(crate) unsafe fn change_actor_state(actor: usize, state_id: impl platform::RelWord) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor as u32,
         platform::rel(state_id).to_u32(),
     );
@@ -1905,10 +1905,10 @@ pub(crate) unsafe fn change_actor_state(actor: usize, state_id: impl platform::R
 pub(crate) unsafe fn actor_state_is(actor: usize, state_id: impl platform::RelWord) -> u32 {
     let manager = actor + 0x394;
     let manager_vtable = platform::read_u32(manager) as usize;
-    let current = call1(platform::read_u32(manager_vtable + 0x28) as usize, manager as u32) as usize;
+    let current = call1(platform::read_u32(manager_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, manager as u32) as usize;
     let current_vtable = platform::read_u32(current) as usize;
     call2(
-        platform::read_u32(current_vtable + 0x14) as usize,
+        platform::read_u32(current_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
         current as u32,
         platform::rel(state_id).to_u32(),
     )
@@ -2630,7 +2630,7 @@ pub(crate) unsafe fn call2_ret_f32(addr: usize, a: u32, b: u32) -> f32 {
 #[inline]
 pub(crate) unsafe fn controller_state(controller: usize) -> usize {
     let vtable = platform::read_u32(controller) as usize;
-    call1(platform::read_u32(vtable + 0x28) as usize, controller as u32) as usize
+    call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, controller as u32) as usize
 }
 
 /// Returns non-zero when `state`'s current name object equals `name`.
@@ -2644,7 +2644,7 @@ pub(crate) unsafe fn controller_state(controller: usize) -> usize {
 #[inline]
 pub(crate) unsafe fn state_has_name(state: usize, name: usize) -> u32 {
     let vtable = platform::read_u32(state) as usize;
-    call2(platform::read_u32(vtable + 0x14) as usize, state as u32, name as u32)
+    call2(platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize, state as u32, name as u32)
 }
 
 // ===========================================================================
@@ -3543,7 +3543,7 @@ pub(crate) unsafe fn call1_ret_f32(addr: usize, a: u32) -> f32 {
 pub(crate) unsafe fn switch_state(actor: usize, state: usize) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor as u32,
         state as u32,
     );
@@ -10237,7 +10237,7 @@ pub(crate) unsafe fn w89_class_slot(actor: usize, slot: usize) -> u32 {
 pub(crate) unsafe fn w89_effect_slot(holder: usize, name: usize, target: usize) {
     let vtable = platform::read_u32(holder) as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         holder as u32,
         name as u32,
         0,
@@ -10478,7 +10478,7 @@ pub(crate) unsafe fn w90_u32_to_f32(value: u32) -> f32 {
 #[inline]
 pub(crate) unsafe fn w90_player_kind(player: usize) -> u8 {
     let vtable = platform::read_u32(player + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let f = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(u32) -> usize);
+    let f = crate::platform::guest_fn!(platform::read_u32(vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, fn(u32) -> usize);
     platform::read_u8(f(player as u32))
 }
 
@@ -10487,7 +10487,7 @@ pub(crate) unsafe fn w90_player_kind(player: usize) -> u8 {
 pub(crate) unsafe fn w90_set_state(this: usize, state: usize) {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         state as u32,
     );
@@ -13603,10 +13603,10 @@ pub(crate) unsafe fn w109_set_state(actor: usize, state: usize) {
 pub(crate) unsafe fn w109_matches(actor: usize, record: usize) -> u32 {
     let object = actor + DActorMultiState::OFFSET_STATE_MGR;
     let vtable = platform::read_u32(object) as usize;
-    let inner = call1(platform::read_u32(vtable + 0x28) as usize, object as u32) as usize;
+    let inner = call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, object as u32) as usize;
     let inner_vtable = platform::read_u32(inner) as usize;
     call2(
-        platform::read_u32(inner_vtable + 0x14) as usize,
+        platform::read_u32(inner_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
         inner as u32,
         record as u32,
     )
@@ -14026,7 +14026,7 @@ pub(crate) const W111_PLAYER_80358004: usize = 0x8035_8004;
 #[inline]
 pub(crate) unsafe fn w111_switch_state(actor: usize, state: usize) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let switch = platform::read_u32(vtable + 0xD4) as usize;
+    let switch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     call2(switch, actor as u32, state as u32);
 }
 
@@ -17803,7 +17803,7 @@ pub(crate) const W130_MASK_80429D24: usize = 0x8042_9D24;
 #[inline]
 pub(crate) unsafe fn w130_state_call(this: usize, token: u32) {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, token);
+    let _ = call2(platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize, this as u32, token);
 }
 
 /// Pushes a `u16` angle through one of the three matrix rotation helpers.
@@ -18473,7 +18473,7 @@ pub(crate) unsafe fn w131_vt1(receiver: usize, slot: usize, a: u32) {
 pub(crate) unsafe fn w131_emit_effect(emitter: usize, token: u32, record: u32) {
     let vtable = platform::read_u32(emitter) as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         emitter as u32,
         token,
         0,
@@ -23387,7 +23387,7 @@ pub unsafe fn activate_boss_actor_80098660(this: usize) -> u32 {
     let member = this + DActorMultiState::OFFSET_STATE_MGR;
     let member_vtable = platform::read_u32(member) as usize;
     platform::call1(
-        platform::read_u32(member_vtable + 0x1C) as usize,
+        platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_REFRESH_STATE) as usize,
         member as u32,
     );
     1
@@ -23615,19 +23615,19 @@ pub unsafe fn run_frame_step_800a8c60(this: usize) -> u32 {
     // object's `+0x14` slot with the state descriptor in r4; the
     // `neg/or/rlwinm.` test skips ahead when a probe answers non-zero.
     let member_vtable = platform::read_u32(member) as usize;
-    let state = platform::call1(platform::read_u32(member_vtable + 0x28) as usize, member as u32) as usize;
+    let state = platform::call1(platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, member as u32) as usize;
     let state_vtable = platform::read_u32(state) as usize;
     let first = platform::call2(
-        platform::read_u32(state_vtable + 0x14) as usize,
+        platform::read_u32(state_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
         state as u32,
         W230F_BSS_8035_83C4,
     );
     if first == 0 {
         let member_vtable = platform::read_u32(member) as usize;
-        let state = platform::call1(platform::read_u32(member_vtable + 0x28) as usize, member as u32) as usize;
+        let state = platform::call1(platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, member as u32) as usize;
         let state_vtable = platform::read_u32(state) as usize;
         let second = platform::call2(
-            platform::read_u32(state_vtable + 0x14) as usize,
+            platform::read_u32(state_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
             state as u32,
             W230F_BSS_8035_8604,
         );
@@ -24000,7 +24000,7 @@ pub unsafe fn try_create_heap_once_801627f0(this: usize, requested: u32, heap_ar
     ));
     if handle != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let loaded = platform::call1(platform::read_u32(vtable + 0x44) as usize, this as u32);
+        let loaded = platform::call1(platform::read_u32(vtable + crate::game::vslot::F_BASE_CREATE_HEAP) as usize, this as u32);
         platform::in_frame(0x8016_E980u32, || crate::resource::registry::m_heap_restore_current_heap());
         if loaded != 0 {
             rec_this.set_unk_5c(handle);
@@ -24660,7 +24660,7 @@ pub unsafe fn call_hooks_and_forward_member_value_80097cb0(this: usize) {
     let member = this + DActorMultiState::OFFSET_STATE_MGR;
     let member_vtable = platform::read_u32(member) as usize;
     let value = platform::call1(
-        platform::read_u32(member_vtable + 0x2C) as usize,
+        platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_OLD_STATE_ID) as usize,
         member as u32,
     );
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
@@ -25392,23 +25392,23 @@ pub unsafe fn hand_off_to_member_800a7df0(this: usize, other: usize) {
     let member = this + DActorMultiState::OFFSET_STATE_MGR;
     let member_vtable = platform::read_u32(member) as usize;
     let object = call2(
-        platform::read_u32(member_vtable + 0x28) as usize,
+        platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize,
         member as u32,
         other as u32,
     );
     let object_vtable = platform::read_u32(object as usize) as usize;
     let answer = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        platform::read_u32(object_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
         object,
         W233D_EVENT_8035_8004,
     );
     if answer != 0 {
         let member_vtable = platform::read_u32(member) as usize;
-        call1(platform::read_u32(member_vtable + 0x34) as usize, member as u32);
+        call1(platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_RETURN_STATE) as usize, member as u32);
     }
     let member_vtable = platform::read_u32(member) as usize;
     call2(
-        platform::read_u32(member_vtable + 0x18) as usize,
+        platform::read_u32(member_vtable + crate::game::vslot::S_STATE_STATE_MGR_CHANGE_STATE) as usize,
         member as u32,
         other as u32,
     );
@@ -26069,7 +26069,7 @@ pub unsafe fn dispatch_contact_mode2_80098b60(this: usize, other: usize, event: 
         platform::in_frame(0x8009_5C20u32, || crate::game::stage::d_en_normal_vs_pl_hit_check(this, other as u32, event));
         if crate::game::player::da_pl_base_is_status(actor, 63) != 0 {
             let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+            let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
             let index = platform::read_u8(name);
             if index <= 3 {
                 crate::game::layouts::DEn::at(this).set_timer_2_at_u16(index as usize, 16);
@@ -26250,7 +26250,7 @@ pub unsafe fn damage_boss_on_contact_80099af0(this: usize, _other: u32, event: u
         DEnBossCUnk5f8::at(source).set_unk_4(0);
         call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
         let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
         let name_byte = (platform::read_u8(name) as i8) as i32;
         crate::game::player::da_py_demo_mng_set_boss_down_player_no(
             platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
@@ -26380,7 +26380,7 @@ pub unsafe fn fill_death_record_from_side_speed_8009fe40(this: usize, _other: u3
     let actor_centre = read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_POS) + read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_CENTER_OFFSET);
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+    let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
     let side_offset = (crate::game::layouts::AgTblW235fSideTable8042c1a0::at(W235F_SIDE_TABLE_8042_C1A0).item_0_u8((side) as usize) as i8) as f32;
     let delta = side_offset + (read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_SPEED) - DBaseActor::at(this).speed().x());
     let clamped = if delta > read_f32(W235F_CLAMP_MAX_8042_C2E8) {
@@ -26582,7 +26582,7 @@ pub unsafe fn reduce_hit_counter_800998d0(this: usize, _other: u32, event: usize
         DEnBossCUnk5f8::at(source).set_unk_4(0);
         call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
         let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
         crate::game::player::da_py_demo_mng_set_boss_down_player_no(
             platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
             (platform::read_u8(name) as i8) as i32 as u32,
@@ -26758,7 +26758,7 @@ pub unsafe fn damage_boss_on_contact_80099690(this: usize, _other: u32, event: u
         DEnBossCUnk5f8::at(source).set_unk_4(0);
         call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
         let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
         crate::game::player::da_py_demo_mng_set_boss_down_player_no(
             platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
             (platform::read_u8(name) as i8) as i32 as u32,
@@ -26952,7 +26952,7 @@ pub unsafe fn fill_hit_record_8009f9d0(this: usize, other: usize, event: usize) 
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
 
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+    let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
     let name_byte = platform::read_u8(name);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -27084,7 +27084,7 @@ pub unsafe fn reduce_hit_counter_800993c0(this: usize, _other: u32, event: usize
         call1(DEnBossCVtable::at(vtable).unk_370() as usize, this as u32);
         call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
         let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
         crate::game::player::da_py_demo_mng_set_boss_down_player_no(
             platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
             (platform::read_u8(name) as i8) as i32 as u32,
@@ -27230,7 +27230,7 @@ pub unsafe fn reduce_counter_on_fireball_hit_80099060(this: usize, other: usize,
         call1(DEnCVtable::at(vtable).unk_378() as usize, this as u32);
         call1(DEnCVtable::at(vtable).unk_2f0() as usize, this as u32);
         let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
         crate::game::player::da_py_demo_mng_set_boss_down_player_no(
             platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
             (platform::read_u8(name) as i8) as i32 as u32,
@@ -27446,7 +27446,7 @@ pub unsafe fn fill_death_record_spawn_coin_800a03c0(this: usize, other: usize, e
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
 
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
+    let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
     let name_byte = platform::read_u8(name);
 
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
@@ -27723,10 +27723,10 @@ pub unsafe fn check_allow_gate_800a9090(this: usize) -> u32 {
     }
     let sub = this + DActorMultiState::OFFSET_STATE_MGR;
     let sub_vtable = platform::read_u32(sub) as usize;
-    let object = call1(platform::read_u32(sub_vtable + 0x28) as usize, sub as u32) as usize;
+    let object = call1(platform::read_u32(sub_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, sub as u32) as usize;
     let object_vtable = platform::read_u32(object) as usize;
     let answer = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        platform::read_u32(object_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
         object as u32,
         DESC_803585C4_D237 as u32,
     );
@@ -30429,7 +30429,7 @@ pub unsafe fn noop_800a8160() {}
 pub unsafe fn dispatch_member_hook_800a8180(this: usize) {
     let member = this + DActorMultiState::OFFSET_STATE_MGR;
     let vtable = platform::read_u32(member) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x34) as usize, member as u32);
+    let _ = call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_RETURN_STATE) as usize, member as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -33385,7 +33385,7 @@ pub unsafe fn retire_actor_arm_record_800a9280(this: usize, other: usize) {
     DEn::at(this).set_unk_790(0);
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     // observed: `extsb` then `cmpli cr0,0,r6,3`, i.e. the sign-extended byte is
     // compared unsigned, so only 0..3 take the notice branch.
@@ -33425,7 +33425,7 @@ pub unsafe fn retire_actor_arm_record_800a9280(this: usize, other: usize) {
     let w18 = crate::game::layouts::AgTblReactionParams802f08e0c247::at(REACTION_PARAMS_802F_08E0_C247).word_18();
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind_byte = platform::read_u8(kind_ptr);
 
     DEn::at(this).set_death_speed_x(f32::from_bits(w00));
@@ -33764,7 +33764,7 @@ pub unsafe fn retire_actor_800a9720(this: usize, other: usize) {
     call1(FN_8008C380, (this + DEn::OFFSET_UNK_79C) as u32);
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     // observed: `extsb` then `cmpli cr0,0,r6,3`, i.e. the sign-extended byte is
     // compared unsigned, so only 0..3 take the notice branch.
     let kind = platform::read_u8(kind_ptr) as i8 as i32 as u32;
@@ -33885,7 +33885,7 @@ pub unsafe fn retire_actor_arm_record_800a9810(this: usize, other: usize) {
     DEn::at(this).set_unk_790(0);
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
         // observed 0x800A98CC: r6 is still the sign-extended byte.
@@ -33923,7 +33923,7 @@ pub unsafe fn retire_actor_arm_record_800a9810(this: usize, other: usize) {
     let w18 = crate::game::layouts::AgTblReactionParams802f0920c248::at(REACTION_PARAMS_802F_0920_C248).word_18();
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind_byte = platform::read_u8(kind_ptr);
 
     DEn::at(this).set_death_speed_x(f32::from_bits(w00));
@@ -34127,7 +34127,7 @@ pub unsafe fn retire_actor_gated_800a9bf0(this: usize, other: usize) {
     call1(FN_8008C380, (this + DEn::OFFSET_UNK_79C) as u32);
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
         // observed 0x800A9C9C: r6 is still the sign-extended byte.
@@ -34224,7 +34224,7 @@ pub unsafe fn retire_actor_arm_record_800a9d00(this: usize, other: usize) {
     DEn::at(this).set_unk_790(0);
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
         // observed 0x800A9D98: r6 is still the sign-extended byte.
@@ -34265,7 +34265,7 @@ pub unsafe fn retire_actor_arm_record_800a9d00(this: usize, other: usize) {
     let w18 = crate::game::layouts::AgTblReactionParams802f0960c248::at(REACTION_PARAMS_802F_0960_C248).word_18();
 
     let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
     let kind_byte = platform::read_u8(kind_ptr);
 
     DEn::at(this).set_death_speed_x(f32::from_bits(w00));
@@ -36567,7 +36567,7 @@ pub unsafe fn refresh_child_effect_802d7b80(this: usize) -> u32 {
         return 0;
     }
     let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x98) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::EGG_EFFECT_RESET) as usize;
     let _ = call1(method, this as u32);
 
     let manager = platform::read_u32(D252_G_EFFECT_MANAGER) as usize;
@@ -38808,7 +38808,7 @@ pub unsafe fn build_child_list_entry_8016cbf0(
     }
 
     let vtable = platform::read_u32(this) as usize;
-    let build = platform::read_u32(vtable + 0xA4) as usize;
+    let build = platform::read_u32(vtable + crate::game::vslot::M_EF_EFFECT_CREATE_EFFECT_AT_MTX) as usize;
     if call4(build, this as u32, a2, a3, a4) == 0 {
         let object_vtable = rec_object.unk_8() as usize;
         let destroy = platform::read_u32(object_vtable + 0x08) as usize;
@@ -39869,7 +39869,7 @@ pub unsafe fn step_scale_toward_limit_800acd70(this: usize) {
             let interface = (this + DActorMultiState::OFFSET_STATE_MGR) as usize;
             let interface_vtable = platform::read_u32(interface) as usize;
             let _ = call1(
-                platform::read_u32(interface_vtable + 0x1C) as usize,
+                platform::read_u32(interface_vtable + crate::game::vslot::S_STATE_STATE_MGR_REFRESH_STATE) as usize,
                 interface as u32,
             );
         }
@@ -40591,7 +40591,7 @@ pub(crate) const W255C_STATE_8035_8584: u32 = 0x8035_8584;
 pub(crate) unsafe fn w255c_interface_object(this: usize) -> usize {
     let interface = this + DActorMultiState::OFFSET_STATE_MGR;
     let vtable = platform::read_u32(interface) as usize;
-    call1(platform::read_u32(vtable + 0x2C) as usize, interface as u32) as usize
+    call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_OLD_STATE_ID) as usize, interface as u32) as usize
 }
 
 /// Queries one tag through the object resolved by [`w255c_interface_object`].
@@ -41320,7 +41320,7 @@ pub unsafe fn enter_state_rebind_clips_800adce0(this: usize) {
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
     let _ = call1(platform::read_u32(vtable + 0x56C) as usize, this as u32);
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x590) as usize, this as u32);
+    let _ = call1(platform::read_u32(vtable + crate::game::vslot::D_EN_TORIDE_KOKOOPA_TRIGGER_CUE_ENTRY_07) as usize, this as u32);
 
     let object = DEn::at(this).unk_5f8() as usize;
     let vtable = DEnTorideKokoopaCUnk5f8::at(object).unk_0() as usize;
@@ -43546,7 +43546,7 @@ pub unsafe fn step_rate_decrement_80022ea0(this: usize) {
         rate_v.set_unk_ec(rate);
     }
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = call2(platform::read_u32(vtable + 0x2A0) as usize, this as u32, 0);
+    let _ = call2(platform::read_u32(vtable + crate::game::vslot::D_EN_BLOCK_MAIN_STEP_SCALE_BY_SPEED_SIGN) as usize, this as u32, 0);
     crate::game::player::d_base_actor_pos_move_8006cd40(this);
     let _ = crate::ui::hud::hop_coin_bgcheck(this);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -43647,7 +43647,7 @@ pub unsafe fn step_rate_increment_80022f80(this: usize) {
         rate_v.set_unk_ec(rate);
     }
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let _ = call2(platform::read_u32(vtable + 0x2A0) as usize, this as u32, 1);
+    let _ = call2(platform::read_u32(vtable + crate::game::vslot::D_EN_BLOCK_MAIN_STEP_SCALE_BY_SPEED_SIGN) as usize, this as u32, 1);
     crate::game::player::d_base_actor_pos_move_8006cd40(this);
     let _ = crate::ui::hud::hop_coin_bgcheck(this);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;

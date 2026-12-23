@@ -58,7 +58,7 @@ pub unsafe fn lyt_text_box_set_text_800c9e80(this: usize, format: u32, a3: u32, 
         a5,
     );
     let vtable = read_u32(this) as usize;
-    let draw = read_u32(vtable + 0x80) as usize;
+    let draw = read_u32(vtable + crate::game::vslot::NW4R_LYT_TEXT_BOX_SET_STRING) as usize;
     platform::call4(
         draw,
         this as u32,
@@ -382,7 +382,7 @@ pub unsafe fn lyt_text_box_set_message_800c9b50(
     };
     let font_ptr = platform::call1(W116_CALL_802AF070, this as u32) as usize;
     let vtable = read_u32(font_ptr) as usize;
-    let slot = read_u32(vtable + 0xc) as usize;
+    let slot = read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_WIDTH) as usize;
     let font_width = signed_to_f32(platform::call1(slot, font_ptr as u32));
 
     text_box.set_font_height(saved_height);
@@ -438,7 +438,7 @@ pub unsafe fn lyt_text_box_set_message_800c9b50(
         if shrunk < base_width {
             let font_ptr = platform::call1(W116_CALL_802AF070, this as u32) as usize;
             let vtable = read_u32(font_ptr) as usize;
-            let slot = read_u32(vtable + 0xc) as usize;
+            let slot = read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_WIDTH) as usize;
             let font_width = signed_to_f32(platform::call1(slot, font_ptr as u32));
             text_box.set_font_height(saved_height);
             text_box.set_font_width(shrunk * font_width);

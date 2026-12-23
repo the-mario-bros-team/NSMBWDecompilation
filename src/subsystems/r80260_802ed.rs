@@ -277,11 +277,11 @@ pub unsafe fn destroy_and_free_in_parent_802b9910(this: usize) {
     }
     let child = platform::call1(0x802B_8F20, this as u32);
     let vtable = read_u32(this) as usize;
-    platform::call2(read_u32(vtable + 8) as usize, this as u32, u32::MAX);
+    platform::call2(read_u32(vtable + crate::game::vslot::EGG_HEAP_DTOR) as usize, this as u32, u32::MAX);
     if child != 0 {
         let child_vtable = read_u32(child as usize) as usize;
         platform::call2(
-            read_u32(child_vtable + 0x18) as usize,
+            read_u32(child_vtable + crate::game::vslot::EGG_HEAP_FREE) as usize,
             child,
             this as u32,
         );
@@ -407,11 +407,11 @@ pub unsafe fn destroy_and_free_in_parent_802ba0f0(this: usize) {
     }
     let child = platform::call1(0x802B_8F20, this as u32);
     let vtable = read_u32(this) as usize;
-    platform::call2(read_u32(vtable + 8) as usize, this as u32, u32::MAX);
+    platform::call2(read_u32(vtable + crate::game::vslot::EGG_HEAP_DTOR) as usize, this as u32, u32::MAX);
     if child != 0 {
         let child_vtable = read_u32(child as usize) as usize;
         platform::call2(
-            read_u32(child_vtable + 0x18) as usize,
+            read_u32(child_vtable + crate::game::vslot::EGG_HEAP_FREE) as usize,
             child,
             this as u32,
         );
@@ -1586,7 +1586,7 @@ pub unsafe fn destroy_object_8026aa90(this: usize, flags: i32) -> u32 {
         let first = Dat8034eaf0::at(0x8034_EAF0).unk_10() as usize;
         platform::call1(first, this as u32);
         let vtable = read_u32(this) as usize;
-        let second = read_u32(vtable + 0x20) as usize;
+        let second = read_u32(vtable + crate::game::vslot::NW4R_SND_FX_CHORUS_RELEASE_WORK_BUFFER) as usize;
         platform::call1(second, this as u32);
         if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
@@ -1743,7 +1743,7 @@ pub unsafe fn destroy_object_8026b5c0(this: usize, flags: i32) -> u32 {
         let first = Dat8034eb40::at(0x8034_EB40).unk_10() as usize;
         platform::call1(first, this as u32);
         let vtable = read_u32(this) as usize;
-        let second = read_u32(vtable + 0x20) as usize;
+        let second = read_u32(vtable + crate::game::vslot::NW4R_SND_FX_DELAY_RELEASE_WORK_BUFFER) as usize;
         platform::call1(second, this as u32);
         if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
@@ -2423,7 +2423,7 @@ pub unsafe fn teardown_and_free_802b1cd0(this: usize, flags: i32) -> u32 {
 pub unsafe fn forward_converted_value_802b7cb0(this: usize, value: usize) -> u32 {
     let converted = crate::platform::call1(0x801C_A680, value as u32);
     let vtable = crate::platform::read_u32(this) as usize;
-    let target = crate::platform::read_u32(vtable + 0x20) as usize;
+    let target = crate::platform::read_u32(vtable + crate::game::vslot::EGG_DVD_FILE_OPEN_BY_ENTRY_NUM) as usize;
     crate::platform::call2(target, this as u32, converted)
 }
 
@@ -6369,7 +6369,7 @@ pub unsafe fn destroy_object_8026c270(this: u32, flags: i32) -> u32 {
         let first = Dat8034eb90::at(0x8034_EB90).unk_10() as usize;
         platform::call1(first, this);
         let vtable = read_u32(this as usize) as usize;
-        let second = read_u32(vtable + 0x20) as usize;
+        let second = read_u32(vtable + crate::game::vslot::NW4R_SND_FX_REVERB_HI_RELEASE_WORK_BUFFER) as usize;
         platform::call1(second, this);
         if flags > 0 {
             platform::call1(0x802B_9280, this);
@@ -6622,7 +6622,7 @@ pub unsafe fn destroy_object_8026d030(this: u32, flags: i32) -> u32 {
         let first = Dat8034ebe0::at(0x8034_EBE0).unk_10() as usize;
         platform::call1(first, this);
         let vtable = read_u32(this as usize) as usize;
-        let second = read_u32(vtable + 0x20) as usize;
+        let second = read_u32(vtable + crate::game::vslot::NW4R_SND_FX_REVERB_STD_RELEASE_WORK_BUFFER) as usize;
         platform::call1(second, this);
         if flags > 0 {
             platform::call1(0x802B_9280, this);
@@ -8441,7 +8441,7 @@ pub unsafe fn build_record_block_and_dispatch_80274f10(this: u32, arg4: u32, arg
         mode &= !0x08;
     }
     let vtable = read_u32(this as usize);
-    let method = read_u32(vtable as usize + 0x18);
+    let method = read_u32(vtable as usize + crate::game::vslot::NW4R_SND_SOUND_3D_ENGINE_UPDATE_AMBIENT_PARAM);
     platform::call6(
         method as usize,
         this,
@@ -10013,8 +10013,8 @@ pub unsafe fn draw_material_nodes_802a2310(this: u32, arg4: u32, arg5: u32) {
 
     let vtable = obj8029f7e0.unk_0();
     let mask = context_view.flags() & 0x0800;
-    let begin = read_u32(vtable as usize + 0x10) as usize;
-    let advance = read_u32(vtable as usize + 0x14) as usize;
+    let begin = read_u32(vtable as usize + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize;
+    let advance = read_u32(vtable as usize + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize;
     let _first = platform::call2(begin, this, mask as u32);
     let pair = crate::platform::guest_fn!(advance, fn(u32, u32) -> u64)(this, mask as u32);
     let mut current = platform::call2(begin, arg5, pair as u32);
@@ -11770,10 +11770,10 @@ pub unsafe fn draw_rotated_quads_802a1a20(this: u32, draw_info: u32, manager: u3
 
     let vt0 = obj8029f7e0.unk_0();
     let mask0 = (desc_view.flags() & 0x0800) as u32;
-    let get_first = platform::call2(read_u32(vt0 as usize + 0x10) as usize, this, mask0);
+    let get_first = platform::call2(read_u32(vt0 as usize + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this, mask0);
     let vt1 = obj8029f7e0.unk_0();
     let mask1 = (desc_view.flags() & 0x0800) as u32;
-    let get_next = platform::call2(read_u32(vt1 as usize + 0x14) as usize, this, mask1);
+    let get_next = platform::call2(read_u32(vt1 as usize + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize, this, mask1);
 
     let mut particle = platform::call1(get_first as usize, manager);
     let mut first_pass = 1u32;
@@ -12216,12 +12216,12 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
     if render {
         let vtable = obj8029f7e0.unk_0() as usize;
         let worker = platform::call2(
-            read_u32(vtable + 0x18) as usize,
+            read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_CALC_AHEAD_FUNC) as usize,
             this as u32,
             descriptor as u32,
         ) as usize;
-        let first = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
-        let second = platform::call2(read_u32(vtable + 0x14) as usize, this as u32, bit) as usize;
+        let first = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this as u32, bit) as usize;
+        let second = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize, this as u32, bit) as usize;
 
         let mut node = platform::call1(first, descriptor as u32) as usize;
         if node == 0 {
@@ -12329,7 +12329,7 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
     platform::call2(0x801C_9940, (base + 0x140) as u32, 0);
 
     let vtable = obj8029f7e0.unk_0() as usize;
-    let worker = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
+    let worker = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this as u32, bit) as usize;
     if obj8029f7e0.unk_d0() != 0 {
         flags |= 1;
     }
@@ -12527,12 +12527,12 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
     if (mode == 1 && count < 3) || (mode == 0 && count < 2) {
         let vtable = obj8029f7e0.unk_0() as usize;
         let worker = platform::call2(
-            read_u32(vtable + 0x18) as usize,
+            read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_CALC_AHEAD_FUNC) as usize,
             this as u32,
             descriptor as u32,
         ) as usize;
-        let first = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
-        let second = platform::call2(read_u32(vtable + 0x14) as usize, this as u32, bit) as usize;
+        let first = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this as u32, bit) as usize;
+        let second = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize, this as u32, bit) as usize;
 
         let mut node = platform::call1(first, descriptor as u32) as usize;
         if node == 0 {
@@ -12640,7 +12640,7 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
     platform::call2(0x801C_9940, (base + 0x110) as u32, 0);
 
     let vtable = obj8029f7e0.unk_0() as usize;
-    let worker = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, bit) as usize;
+    let worker = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this as u32, bit) as usize;
     if obj8029f7e0.unk_d0() != 0 {
         flags |= 1;
     }
@@ -13035,8 +13035,8 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
     // 0x8029D6A4: the owner hands out the begin/next function pointers.
     let vtable = obj8029f7e0.unk_0() as usize;
     let attribute_mask = (record_view.flags() & 0x800) as u32;
-    let begin = platform::call2(read_u32(vtable + 0x10) as usize, this, attribute_mask) as usize;
-    let next = platform::call2(read_u32(vtable + 0x14) as usize, this, attribute_mask) as usize;
+    let begin = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this, attribute_mask) as usize;
+    let next = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize, this, attribute_mask) as usize;
     // r4 is the leftover mask for this call, so only r3 is modelled.
     let mut node = platform::call1(begin, arg5);
 
@@ -13653,10 +13653,10 @@ pub unsafe fn draw_posed_quads_8029dd40(this: usize, draw_info: usize, manager: 
     // 0x8029E070: the two particle closures, then the seeded walk.
     let vtable = obj8029f7e0.unk_0() as usize;
     let mask = (state_view.flags() & 0x0800) as u32;
-    let first = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, mask);
+    let first = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this as u32, mask);
     let vtable = obj8029f7e0.unk_0() as usize;
     let mask = (state_view.flags() & 0x0800) as u32;
-    let second = platform::call2(read_u32(vtable + 0x14) as usize, this as u32, mask);
+    let second = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize, this as u32, mask);
 
     let mut node = platform::call1(first as usize, manager as u32);
     let mut first_pass = 1u32;
@@ -14062,15 +14062,15 @@ pub unsafe fn draw_basis_quads_8029e5b0(this: usize, record: usize, descriptor: 
     // two receive `*(u16 *)state & 0x800`, the first receives `descriptor`.
     let vtable = obj8029f7e0.unk_0() as usize;
     let projector = platform::call2(
-        read_u32(vtable + 0x18) as usize,
+        read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_CALC_AHEAD_FUNC) as usize,
         this as u32,
         descriptor as u32,
     ) as usize;
     let mask = (state_view.flags() & 0x0800) as u32;
     let vtable = obj8029f7e0.unk_0() as usize;
-    let begin = platform::call2(read_u32(vtable + 0x10) as usize, this as u32, mask) as usize;
+    let begin = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_FIRST_PARTICLE_FUNC) as usize, this as u32, mask) as usize;
     let vtable = obj8029f7e0.unk_0() as usize;
-    let next = platform::call2(read_u32(vtable + 0x14) as usize, this as u32, mask) as usize;
+    let next = platform::call2(read_u32(vtable + crate::game::vslot::NW4R_EF_DRAW_STRATEGY_GET_NEXT_PARTICLE_FUNC) as usize, this as u32, mask) as usize;
     // observed 0x8029E8D8..0x8029E8E4 and 0x8029ECD8..0x8029ECEC: the two
     // factories return function pointers, called with one and two arguments.
     let begin = crate::platform::guest_fn!(begin, fn(u32) -> u32);
@@ -15418,7 +15418,7 @@ pub unsafe fn dispatch_masked_config_80274ea0(this: usize, a: u32, config: u32, 
         mask |= 0x20;
     }
     let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x18) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::NW4R_SND_SOUND_3D_ENGINE_UPDATE_AMBIENT_PARAM) as usize;
     platform::call5(method, this as u32, a, config as u32, c, mask);
 }
 

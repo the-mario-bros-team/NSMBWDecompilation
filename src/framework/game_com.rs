@@ -952,7 +952,7 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
         if object != 0 {
             base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
@@ -1021,7 +1021,7 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
         if object != 0 {
             base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
@@ -1092,7 +1092,7 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
         if object != 0 {
             base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
@@ -1165,7 +1165,7 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
         if object != 0 {
             base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
@@ -1236,7 +1236,7 @@ pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
         if object != 0 {
             base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
@@ -1648,7 +1648,7 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
         write_u8(W75_COLOR_B_READY, 1);
     }
     let vtable = read_u32(this) as usize;
-    let getter = read_u32(vtable + 0x78) as usize;
+    let getter = read_u32(vtable + crate::game::vslot::NW4R_LYT_WINDOW_GET_FRAME_MATERIAL) as usize;
     let record = platform::call2(getter, this as u32, 0) as usize;
     let base = index as usize * 4;
     let material = LytMaterial::at(record);
@@ -2136,7 +2136,7 @@ pub unsafe fn d_game_com_player1up_color(this: usize, index: u32) {
     }
 
     let vtable = read_u32(this) as usize;
-    let setter = read_u32(vtable + 0x28) as usize;
+    let setter = read_u32(vtable + crate::game::vslot::NW4R_LYT_PANE_SET_VTX_COLOR) as usize;
     let mut value = crate::platform::GuestLocal::new( DatW94BColourA::at(W94_B_COLOUR_A).unk_0_by_4(index as usize));
     platform::call3(setter, this as u32, 0, ((value.as_mut_ptr() as *mut u32)) as u32);
     *value = DatW94BColourB::at(W94_B_COLOUR_B).unk_0_by_4(index as usize);
