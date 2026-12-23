@@ -1,0 +1,105 @@
+address	new_name	evidence
+800B58E0	game_key_create_instance	dGameKey_c::createInstance; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B5930	game_key_construct	dGameKey_c::dGameKey_c; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B5AB0	game_key_read	dGameKey_c::read; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B5B00	game_key_core_construct	dGameKeyCore_c::dGameKeyCore_c; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B5B90	game_key_core_all_clear	dGameKeyCore_c::allclear; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B5C50	game_key_core_acc_vertical_angle_x	dGameKeyCore_c::getAccVerticalAngleX; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B5C60	game_key_core_read	dGameKeyCore_c::read; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B6080	game_key_core_set_config_key	dGameKeyCore_c::setConfigKey; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B61A0	game_key_core_update_angle	writes the getAccVerticalAngleX field; no symbol
+800B6250	game_key_core_set_shake_y	dGameKeyCore_c::setShakeY; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800B63A0	game_key_core_trigger_any_menu	dGameKeyCore_c::triggerAnyMenu; symbol map (RootCubed nsmbw-symbols), E1 address offset and size match
+800CDED0	mj2d_game_initialize	dMj2dGame_c::initialize; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE020	mj2d_game_version_update	dMj2dGame_c::versionUpdate; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE060	mj2d_game_set_plr_id	dMj2dGame_c::setPlrID; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE070	mj2d_game_get_plr_id	dMj2dGame_c::getPlrID; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE080	mj2d_game_set_plr_mode	dMj2dGame_c::setPlrMode; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE090	mj2d_game_get_plr_mode	dMj2dGame_c::getPlrMode; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE0A0	mj2d_game_set_rest	dMj2dGame_c::setRest; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE0B0	mj2d_game_get_rest	dMj2dGame_c::getRest; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE0C0	mj2d_game_set_create_item	dMj2dGame_c::setCreateItem; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE0D0	mj2d_game_get_create_item	dMj2dGame_c::getCreateItem; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE0E0	mj2d_game_set_coin	dMj2dGame_c::setCoin; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE0F0	mj2d_game_get_coin	dMj2dGame_c::getCoin; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE100	mj2d_game_set_score	dMj2dGame_c::setScore; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE110	mj2d_game_get_score	dMj2dGame_c::getScore; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE190	mj2d_game_get_total_world_collect_coin	dMj2dGame_c::getTotalWorldCollectCoin; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE210	mj2d_game_is_collect_coin	dMj2dGame_c::isCollectCoin; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE240	mj2d_game_set_start_kinoko_kind	dMj2dGame_c::setStartKinokoKind; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE250	mj2d_game_get_start_kinoko_kind	dMj2dGame_c::getStartKinokoKind; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE330	mj2d_game_set_stock_item	dMj2dGame_c::setStockItem; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE350	mj2d_game_is_world_data_flag	dMj2dGame_c::isWorldDataFlag; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE3A0	mj2d_game_get_course_data_flag	dMj2dGame_c::getCourseDataFlag; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE3C0	mj2d_game_is_course_data_flag	dMj2dGame_c::isCourseDataFlag; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE3F0	mj2d_game_on_course_data_flag	dMj2dGame_c::onCourseDataFlag; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE410	mj2d_game_off_course_data_flag	dMj2dGame_c::offCourseDataFlag; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE430	mj2d_game_set_cs_enemy_revival_cnt	dMj2dGame_c::setCSEnemyRevivalCnt; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE450	mj2d_game_get_cs_enemy_revival_cnt	dMj2dGame_c::getCSEnemyRevivalCnt; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE470	mj2d_game_set_cs_enemy_scene_no	dMj2dGame_c::setCSEnemySceneNo; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE490	mj2d_game_get_cs_enemy_scene_no	dMj2dGame_c::getCSEnemySceneNo; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE4B0	mj2d_game_set_cs_enemy_pos_index	dMj2dGame_c::setCSEnemyPosIndex; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE4D0	mj2d_game_get_cs_enemy_pos_index	dMj2dGame_c::getCSEnemyPosIndex; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE4F0	mj2d_game_set_cs_enemy_walk_dir	dMj2dGame_c::setCSEnemyWalkDir; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE510	mj2d_game_get_cs_enemy_walk_dir	dMj2dGame_c::getCSEnemyWalkDir; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE530	mj2d_game_set_kinopio_course_no	dMj2dGame_c::setKinopioCourseNo; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE540	mj2d_game_get_kinopio_course_no	dMj2dGame_c::getKinopioCourseNo; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE550	mj2d_game_set_ibara_now	dMj2dGame_c::setIbaraNow; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE560	mj2d_game_get_ibara_now	dMj2dGame_c::getIbaraNow; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE570	mj2d_header_construct	dMj2dHeader_c::dMj2dHeader_c; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE580	mj2d_header_initialize	dMj2dHeader_c::initialize; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE5F0	mj2d_header_set_select_file_no	dMj2dHeader_c::setSelectFileNo; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE680	mj2d_header_on_multi_world_open_flag	dMj2dHeader_c::onMultiWorldOpenFlag; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CE6C0	mj2d_header_version_update	dMj2dHeader_c::versionUpdate; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800E1840	save_mng_init_load_game	dSaveMng_c::initLoadGame; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800E1940	save_mng_load_quick_save_data	dSaveMng_c::loadQuickSaveData; symbol map (RootCubed nsmbw-symbols), address offset and size match
+8008DCF0	center_save_mng_all_do_delete	dCenterSaveMng_c::allDoDelete; symbol map (RootCubed nsmbw-symbols), address offset and size match
+8008DDB0	center_save_mng_center_entry	dCenterSaveMng_c::center_entry; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CEC10	nand_thread_construct	dNandThread_c::dNandThread_c; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CEDB0	nand_thread_destruct	dNandThread_c::~dNandThread_c; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CEE20	nand_thread_cmd_exist_check	dNandThread_c::cmdExistCheck; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CEE90	nand_thread_exist_check	dNandThread_c::existCheck; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CEFE0	nand_thread_space_check	dNandThread_c::spaceCheck; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CF080	nand_thread_cmd_save	inferred dNandThread_c::cmdSave: copies the image and posts command 4
+800CF110	nand_thread_save	dNandThread_c::save; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CF290	nand_thread_create_banner	dNandThread_c::createBanner; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CF410	nand_thread_write_banner	dNandThread_c::writeBanner; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CF590	nand_thread_load	dNandThread_c::load; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CF820	nand_thread_check_crc	dNandThread_c::checkCRC; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CF960	nand_thread_delete_file	dNandThread_c::deleteFile; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CFAB0	nand_thread_create	dNandThread_c::create; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CFB30	nand_thread_set_nand_error	dNandThread_c::setNandError; symbol map (RootCubed nsmbw-symbols), address offset and size match
+800CFBB0	nand_thread_get_save_data	dNandThread_c::getSaveData; symbol map (RootCubed nsmbw-symbols), address offset and size match
+8008DFF0	cd_file_load_course_data	dCdFile_c::loadCourseData; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E530	cd_file_get_area_zoom_type	dCdFile_c::getAreaZoomType; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E560	cd_file_get_area_zoom_id	dCdFile_c::getAreaZoomID; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E590	cd_file_get_area_zoom_change	dCdFile_c::getAreaZoomChange; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E5C0	cd_file_get_area_bgm	dCdFile_c::getAreaBgm; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E5F0	cd_file_get_area_bgm_mode	dCdFile_c::getAreaBgmMode; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E620	cd_file_get_area_mask_no	dCdFile_c::getAreaMaskNo; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E6B0	cd_file_get_area_color_obj	dCdFile_c::getAreaColorOBJ; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E710	cd_file_get_area_direction	dCdFile_c::getAreaDirection; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E740	cd_file_get_area_size_x	dCdFile_c::getAreaSizeX; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008E950	cd_file_check_range_point	dCdFile_c::checkRange(mVec3_c*, sRangeData*); symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008EA20	cd_file_check_range_rect	dCdFile_c::checkRange(sRangePosSize*, sRangePosSize*); symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008EAF0	cd_file_get_scrl_area_data_p	dCdFile_c::getScrlAreaDataP; symbol map (RootCubed nsmbw-symbols), exact address and size match
+8008EBA0	cd_file_destruct	dCdFile_c::~dCdFile_c; symbol map (RootCubed nsmbw-symbols), exact address and size match
+800B2350	info_get_world_no	dInfo_c::getWorldNo; returns the byte getStartKinokoKind takes as the world
+800B2360	info_get_course_no	dInfo_c::getCourseNo; returns the byte compared against course numbers
+800BB090	info_construct	dInfo_c constructor; installs the vtable at 0x80315BA0
+800BB130	info_player_state_init	dInfo_c::PlayerStateInit? symbol map, matched by size and order (low confidence)
+800BB170	info_course_select_init	dInfo_c::CourseSelectInit? symbol map, matched by size and order (low confidence)
+800BB3C0	info_clear_stock_item	dInfo_c::clsStockItem; symbol map, matched by size and order
+800BB400	info_init_game	dInfo_c::initGame? symbol map, matched by size and order
+800BB560	info_init_multi_mode	dInfo_c::initMultiMode? symbol map, matched by size and order (low confidence)
+800BB780	info_start_game	dInfo_c::startGame; symbol map, matched by size and order
+800BB8F0	info_init_stage	dInfo_c::initStage? symbol map, matched by size and order
+800BBB70	info_set_world_map_enemy	dInfo_c::SetWorldMapEnemy; symbol map, matched by size and order
+800BBBB0	info_get_world_map_enemy	dInfo_c::GetWorldMapEnemy; symbol map, matched by size and order
+800BBBD0	info_set_map_enemy_info	dInfo_c::SetMapEnemyInfo; symbol map, matched by size and order
+800BBBF0	info_set_map_enemy_unk_08	stores the third word of an enemy cell
+800BBC10	info_get_map_enemy_info	dInfo_c::GetMapEnemyInfo; symbol map, matched by size and order
+800BBC50	info_set_ibara_now	dInfo_c::SetIbaraNow; symbol map, matched by size and order
+800BBC60	info_set_ibara_old	dInfo_c::SetIbaraOld; symbol map, matched by size and order
+800BBC70	info_get_ibara_now	dInfo_c::GetIbaraNow; symbol map, matched by size and order
+80614D40	info_clear_course_mode_bits	d_basesNP: clears bits of the course mode word
