@@ -84,8 +84,8 @@ pub unsafe fn fn_80608df0(this: usize) {
     let orientation = platform::read_u8(DCollectionCoinBase::at(this).unk_23c() as usize + 0xB8);
 
     for i in 0..12usize {
-        let source = platform::read_u32(this + 0x240 + 4 * i) as usize;
-        let container = platform::read_u32(this + 0x070 + 4 * i) as usize;
+        let source = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_240 + 4 * i) as usize;
+        let container = platform::read_u32(this + DCollectionCoinBase::OFFSET_UNK_70 + 4 * i) as usize;
         let render = DCollectionCoinBaseContainer::at(container).unk_244() as usize;
 
         // observed: the source words pass through `stw`/`lfs` scratch, so each
