@@ -1,0 +1,27 @@
+{
+  "name": "RideRecord_c",
+  "size": 12,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "handle",
+      "note": "occupancy word, zero when the slot is empty; resolved to the partner object in fn_80ac0840"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "owner_id",
+      "note": "written from the actor's first word in fn_80ac0d60; resolved to the owner object in fn_80ac0840"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "phase_ref",
+      "note": "compared with the owner's counter at +0x100 in fn_80ac0840"
+    }
+  ]
+}

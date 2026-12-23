@@ -753,3 +753,20 @@
 0x80AD2E10	daEnObakeDoor_c::__dt	slot +0x48 of the vtable at 0x80B5B7D8
 0x80A8EBD0	daEnJimenBigFpakkun_c::postDraw	slot +0x34 of the vtable at 0x80B4FAD4
 0x80A8F330	daEnJimenBigFpakkun_c::finalUpdate	slot +0x5C of the vtable at 0x80B4FB18
+0x80A90B40	daEnJimenPakkun_c::postDraw	slot +0x34 of the vtable at 0x80B504AC
+0x80A912E0	daEnJimenPakkun_c::create	slot +0x8 of the vtable at 0x80B50868
+0x806E3BE0	daEnLw_c::draw	slot +0x2C of the vtable at 0x807FCDF8
+0x80A1BBD0	daEnBlackPakkun_c::executeState_IceWait	state table record next to the StateID name
+0x80A1BD10	daEnBlackPakkun_c::__dt	slot +0x48 of the vtable at 0x80B37FC8
+0x80AC0660	daEnMaruta_c::postDraw	slot +0x34 of the vtable at 0x80B586BC
+0x8074BB00	daWakiParabom_c::executeState_Waki	state table record next to the StateID name
+0x8074B590	daWakiParabom_c::postDraw	slot +0x34 of the vtable at 0x8081167C
+0x80AB0360	daEnKoopaDoor_c::__dt	slot +0x48 of the vtable at 0x80B548C4
+0x80AAFD10	daEnKoopaDoor_c::create	slot +0x8 of the vtable at 0x80B54880
+0x80AAFE00	daEnKoopaDoor_c::execute	slot +0x20 of the vtable at 0x80B548C4
+0x806F4B10	daMegaHammer_c::executeState_Wait	state table record next to the StateID name
+0x806F4C80	daMegaHammer_c::executeState_Move	state table record next to the StateID name
+0x806F50A0	daMegaHammer_c::create	slot +0x8 of the vtable at 0x808014C0
+0x806F51C0	daMegaHammer_c::draw	slot +0x2C of the vtable at 0x808014C0
+0x806F51F0	daMegaHammer_c::preDraw	slot +0x30 of the vtable at 0x808014C0
+0x80A9D990	daEnKanitama_c::postDraw	slot +0x34 of the vtable at 0x80B524DC

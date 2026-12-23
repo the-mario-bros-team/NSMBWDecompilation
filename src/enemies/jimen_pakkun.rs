@@ -1,17 +1,21 @@
-//! `daEnJimenPakkun_c`: 10 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Module: daEnJimenPakkun_c, the Jimen Pakkun enemy (Piranha-style plant that spits a three-layer fire).
+//! Main class: daEnJimenPakkun_c, built on dEn_c (own fields start at 0x524).
+//! Constructor: da_en_jimen_pakkun_c_class_init allocates the actor and sets up its sub-objects.
+//! Fire: fn_80a90c20 is the only gameplay routine; it reads fire_kind, fire_x and fire_y.
+//! States: the state-ID helpers (is_same_name, execute_state, finalize_state) and the release callbacks are shared with the state vtables.
+//! Start reading at fn_80a90c20, then the constructor.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnJimenPakkun};
+use super::common_ag::*;
+use crate::platform::rel;
 
 
-/// Allocates and constructs the `0x778`-byte `daEnJimenFPakkun_c`-family actor.
-///
-/// The class vtable `0x80B504F8` follows the state vtable `0x80B504AC` of the
-/// adjacent table at `0x80A90740`, so the class label is `// inferred:`.
+/// Allocates the actor block, runs the base enemy constructor, and sets up the heap, model, anim,
+/// alloc and cc sub-objects before storing the final class vtable. Returns the new actor, or 0 if
+/// the allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a90b40` at `0x80A90B40` (212 bytes)
@@ -30,33 +34,30 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, vtable and every call are explicit.
 pub unsafe fn da_en_jimen_pakkun_c_class_init() -> usize {
-    let actor = call1(FN_801628C0, 0x778) as usize;
+    let actor = call1(F_BASE_NW, 0x778) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
+        call1(D_EN_CT, actor as u32);
         platform::write_u32(actor + 0x60, VT_8030448C as u32);
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
+        call1(MDL_CT, (actor + 0x544) as u32);
+        call1(FANM_CT, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, rel(DAT_80B330E0) as u32);
         platform::write_u32(actor + 0x5BC, VT_803295D8 as u32);
         platform::write_u32(actor + 0x5C0, 0);
         platform::write_u32(actor + 0x5C4, 0);
-        call1(FN_8016A5E0, (actor + 0x5C8) as u32);
+        call1(M_ALLOCATOR_CT, (actor + 0x5C8) as u32);
         platform::write_u32(actor + 0x5BC, VT_80329518 as u32);
         platform::write_u32(actor + 0x5E4, 0);
-        call1(FN_8008C200, (actor + 0x5E8) as u32);
-        call1(FN_8008C200, (actor + 0x68C) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(VT_80B504F8) as u32);
+        call1(D_CC_CT, (actor + 0x5E8) as u32);
+        call1(D_CC_CT, (actor + 0x68C) as u32);
+        platform::write_u32(actor + 0x60, rel(VT_80B504F8) as u32);
     }
     actor
 }
 
-/// Spawns the three-layer fire effect selected by the attack side.
-///
-/// `+0x774` indexes 12-byte records at `0x80B2E9C0`; each record is three `u32`
-/// layer counts. Every positive count produces one `0x80078470` request with
-/// the layer index and the count in the low byte.
+/// Spawns the fire effect for the actor's fire_kind: up to three layers, each with its own count,
+/// all emitted at fire_x and fire_y.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a90c20` at `0x80A90C20` (200 bytes)
@@ -76,13 +77,14 @@ pub unsafe fn da_en_jimen_pakkun_c_class_init() -> usize {
 /// medium - the three layer calls are explicit, but the layer meaning of
 /// `0x80078470` is inferred from the call shape because it has no export.
 pub unsafe fn fn_80a90c20(actor: usize) {
-    let record = platform::read_u32(actor + 0x774) as usize * 0xC;
-    let count0 = platform::read_u32(crate::platform::rel(DAT_80B2E9C0) + record);
-    let count1 = platform::read_u32(crate::platform::rel(DAT_80B2E9C0) + record + 4);
-    let count2 = platform::read_u32(crate::platform::rel(DAT_80B2E9C0) + record + 8);
+    let pakkun = DaEnJimenPakkun::at(actor);
+    let record = pakkun.fire_kind() as usize * 0xC;
+    let count0 = platform::read_u32(rel(DAT_80B2E9C0) + record);
+    let count1 = platform::read_u32(rel(DAT_80B2E9C0) + record + 4);
+    let count2 = platform::read_u32(rel(DAT_80B2E9C0) + record + 8);
 
-    let x = read_f32(actor + 0x754) as f64;
-    let y = read_f32(actor + 0x758) as f64;
+    let x = pakkun.fire_x() as f64;
+    let y = pakkun.fire_y() as f64;
     let manager = platform::read_u32(0x8042_9DD0);
 
     if (count0 as i32) > 0 {
@@ -96,7 +98,8 @@ pub unsafe fn fn_80a90c20(actor: usize) {
     }
 }
 
-/// Second copy of the common state callback at [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
+/// Releases the given state record when it is non-zero, and runs the second release callback too
+/// when the mode is positive. Returns the state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91280` at `0x80A91280` (88 bytes)
@@ -120,15 +123,16 @@ pub unsafe fn fn_80a90c20(actor: usize) {
 /// high - identical to [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
 pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_destruct(state: u32, mode: i32) -> u32 {
     if state != 0 {
-        call2(FN_8015F800, state, 0);
+        call2(S_STATE_ID_DT, state, 0);
         if mode > 0 {
-            call1(FN_802B9280, state);
+            call1(DL, state);
         }
     }
     state
 }
 
-/// Third copy of the common state callback at [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
+/// Same behaviour as the destruct callback above: releases the given state record when non-zero,
+/// runs the second release callback for positive mode, and returns the state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a912e0` at `0x80A912E0` (92 bytes)
@@ -152,15 +156,15 @@ pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_destruct(state: u32, mode:
 /// high - identical to [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
 pub unsafe fn fn_80a912e0(state: u32, mode: i32) -> u32 {
     if state != 0 {
-        call2(FN_8015F800, state, 0);
+        call2(S_STATE_ID_DT, state, 0);
         if mode > 0 {
-            call1(FN_802B9280, state);
+            call1(DL, state);
         }
     }
     state
 }
 
-/// Constant producer: returns the table at `0x803534AC`.
+/// Returns a fixed data table used by the enemy's state setup.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91340` at `0x80A91340` (12 bytes)
@@ -182,7 +186,7 @@ pub unsafe fn fn_80a91340() -> usize {
     0x8035_34AC
 }
 
-/// Constant producer: returns the table at `0x8035346C`.
+/// Returns a second fixed data table used by the enemy.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91350` at `0x80A91350` (12 bytes)
@@ -204,13 +208,8 @@ pub unsafe fn fn_80a91350() -> usize {
     0x8035_346C
 }
 
-/// Walks up to five `+0x30` owner links and returns the first node whose
-/// parent satisfies the virtual `+0xC` query.
-///
-/// Each test asks the parent (`node + 0x30`) through its vtable slot `+0xC`
-/// and returns the current node when the answer is non-zero. After five
-/// failed tests the function recurses on the next parent. This is the same
-/// unrolled walker as [`fn_80a8e9d0`].
+/// Walks up to five parent links from the given node and returns the first node whose parent passes
+/// the parent's query. If none passes, it continues the walk from the fifth parent.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91440` at `0x80A91440` (224 bytes)
@@ -235,9 +234,8 @@ pub unsafe fn fn_80a91440(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let parent = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(parent) as usize;
         if call1(
-            platform::read_u32(vtable + 0xC) as usize,
+            vmethod(parent, 0, 0xC),
             parent as u32,
         ) != 0
         {
@@ -245,15 +243,11 @@ pub unsafe fn fn_80a91440(node: usize) -> usize {
         }
         current = parent;
     }
-    platform::in_frame(crate::platform::rel(0x80A9_1440u32), || fn_80a91440(current))
+    platform::in_frame(rel(0x80A9_1440u32), || fn_80a91440(current))
 }
 
-/// Compares the class name after the last `:` with the requested suffix.
-///
-/// `0x802E1C40` is a `strchr`-like search for `':'` (character `0x3A`); the
-/// object's name comes from its vtable slot `+0x20`, and `0x802E1AB4` is the
-/// `strcmp`-like compare. When the object name has no colon the original still
-/// passes `result + 1`; that is preserved.
+/// Returns true when the object's own class name and the requested name match after their colon
+/// separators.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91520` at `0x80A91520` (136 bytes)
@@ -276,15 +270,14 @@ pub unsafe fn fn_80a91440(node: usize) -> usize {
 /// # Confidence
 /// high - the two string helpers and the compare are explicit.
 pub unsafe fn s_f_state_id_da_en_jimen_pakkun_is_same_name(this: usize, name: usize) -> bool {
-    let colon = call2(FN_802E1C40, name as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
-    let vtable = platform::read_u32(this) as usize;
-    let own = call1(platform::read_u32(vtable + 0x20) as usize, this as u32) as usize;
-    let own_colon = call2(FN_802E1C40, own as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, tail as u32) == 0
+    let own = call1(vmethod(this, 0, 0x20), this as u32) as usize;
+    let own_colon = call2(STRRCHR, own as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, tail as u32) == 0
 }
 
-/// Third `0x802DCBFC` state trampoline, `+0x18` adjustor.
+/// Forwards the execute entry of the given state, with the object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a915e0` at `0x80A915E0` (48 bytes)
@@ -310,7 +303,7 @@ pub unsafe fn s_f_state_id_da_en_jimen_pakkun_execute_state(param_1: u32, param_
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Fourth `0x802DCBFC` state trampoline, `+0x24` adjustor.
+/// Forwards the finalize entry of the given state, with the object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91610` at `0x80A91610` (48 bytes)

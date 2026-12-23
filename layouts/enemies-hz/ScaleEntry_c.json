@@ -1,0 +1,27 @@
+{
+  "name": "ScaleEntry_c",
+  "size": 12,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "note": "loaded from 0x807CBC50 and stored in fn_806e3fc0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y",
+      "note": "loaded from 0x807CBC54 and stored in fn_806e3fc0"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_z",
+      "note": "loaded from 0x807CBC58 and stored in fn_806e3fc0"
+    }
+  ]
+}

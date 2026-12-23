@@ -1,22 +1,23 @@
-//! `daMegaHammer_c`: 8 functions.
+//! `daMegaHammer_c`: the mega hammer enemy, 8 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Derived from `dEn_c` (constructor 0x80094E80, called from the class constructor at 0x806F52B0).
+//! Every offset the eight functions touch is below 0x524, so no own fields are named here;
+//! the base fields (matrix 0x7C, position 0xAC, angle 0x100, collision 0x148, facing 0x348) carry the state.
+//! States: the wait state (`da_mega_hammer_execute_state_wait`) and the move state (`da_mega_hammer_execute_state_move`),
+//! entered through `da_mega_hammer_initialize_state_move`. Start there.
+//! `fn_806f50a0`, `fn_806f51c0` and `fn_806f51f0` belong to the state object, not the actor.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DEn};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Releases the actor once its watched handle stops reporting the expected
-/// sub-object.
-///
-/// Resolves the handle at `+0x410` with `0x80162D00`, then asks the target's
-/// `+0x394` interface for its `+0x28` view and probes that view for the binding
-/// `0x80358004`. On a zero result the actor either idles (no `+0x414` word) or
-/// fires event `0x8082EA70` and the follow-up virtual `+0x1C`; on any other
-/// result, and whenever the handle or the target check fails, the actor is
-/// retired with `0x80162510`.
+/// Each frame, when the actor has a watched target that is still in the expected state, it does
+/// nothing. If the target is gone or has changed, the actor is retired. When the expected binding
+/// is found and a follow-up word is set, it fires the event and the follow-up transition.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F4B10` at `0x806F4B10` (208 bytes)
@@ -53,7 +54,7 @@ pub unsafe fn da_mega_hammer_execute_state_wait(actor: usize) {
                 if platform::read_u32(actor + 0x414) == 0 {
                     return;
                 }
-                vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_EA70));
+                vmethod1(actor + 0x394, 0x18, rel(0x8082_EA70));
                 vmethod0(actor + 0x394, 0x1C);
                 return;
             }
@@ -62,13 +63,9 @@ pub unsafe fn da_mega_hammer_execute_state_wait(actor: usize) {
     }
 }
 
-/// Seeds the actor's speed/scale table entry and rebuilds its matrix.
-///
-/// Reads the variant byte at `+0x348`, selects one of the two sign-paired
-/// speed values from `0x807CC1A0` (`1.5`/`-1.5`), writes the five float
-/// constants, rebuilds the `+0x7C` matrix from the `+0xAC` position and the
-/// `+0x100` angles, arms the `+0x41C` countdown with `4` and resets the
-/// `+0x148` collision block.
+/// Sets the actor's starting speeds, gravity and speed target from its facing, and rebuilds its
+/// transform from its position and angles. It also arms the countdown to 4 and resets the collision
+/// block.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f4be0` at `0x806F4BE0` (140 bytes)
@@ -94,30 +91,26 @@ pub unsafe fn da_mega_hammer_execute_state_wait(actor: usize) {
 /// the four `lfs` constants (`0.0` at `0x807CC160`, `3.5`, `-6.0`, `-0.125`)
 /// are all read from the raw words.
 pub unsafe fn da_mega_hammer_initialize_state_move(this: usize) {
+    let speed = DBaseActor::at(this).speed();
+    let en = DEn::at(this);
     let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C1A0) + variant * 4));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_C1A8)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_C160)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(platform::read_f32(crate::platform::rel(0x807C_C1AC)));
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_C1B0)));
+    speed.set_x(platform::read_f32(rel(0x807C_C1A0) + variant * 4));
+    speed.set_y(platform::read_f32(rel(0x807C_C1A8)));
+    speed.set_z(platform::read_f32(rel(0x807C_C160)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(platform::read_f32(rel(0x807C_C1AC)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(platform::read_f32(rel(0x807C_C1B0)));
 
     // observed: `0x8016F130` applies the `+0xAC` translation to the `+0x7C`
     // matrix, `0x8016F050` rebuilds it from the `+0x100` source angles.
     abi_call2!(0x8016_F130, this + 0x7C, this + 0xAC);
     abi_call2!(0x8016_F050, this + 0x7C, this + 0x100);
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(4));
+    en.set_death_fall_limit(f32::from_bits(4));
     abi_call1!(0x8008_C330, this + 0x148);
 }
 
-/// Steps the actor's `+0x100` angle, ticks the `+0x41C` countdown and posts cue
-/// `0x1ED`.
-///
-/// The signed angle at `+0x100` advances by the 16-bit table entry at
-/// `0x807CC1B4 + variant * 2` (`2048`, `-2048`, `0`, `493`, ...). The physics
-/// pair `0x8006CDE0`/`0x8006CD40` then runs; while the `+0x41C` countdown is
-/// positive it decrements and, at zero, sets bit `0x200` of `+0x17C`. Finally
-/// the actor's first word is forwarded as the fifth argument of the 5-argument
-/// sound helper `0x80198660` with cue `0x1ED` and the `+0xAC` position.
+/// Turns the actor by a facing-dependent angle step each frame, runs its two per-frame physics
+/// helpers, and counts down the hit timer. When the timer reaches zero it sets the collision flag
+/// bit 0x200, then plays sound 0x1ED at the actor's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f4c80` at `0x806F4C80` (184 bytes)
@@ -141,7 +134,7 @@ pub unsafe fn da_mega_hammer_initialize_state_move(this: usize) {
 /// high - the `lhax`/`add`/`sth` angle update, the `addic.` countdown, the
 /// `0x200` mask, the `493` cue and the five call arguments are literal.
 pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
-    let step = platform::read_u16(crate::platform::rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 2)
+    let step = platform::read_u16(rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 2)
         as i16;
     let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16).wrapping_add(step);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
@@ -157,7 +150,7 @@ pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
         }
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut position = GuestLocal::new([0u32; 3]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
     abi_call5!(
         0x8019_8660,
@@ -170,10 +163,7 @@ pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
 }
 
 
-/// Standard registered-state destructor (second copy).
-///
-/// Byte-for-byte the same store/teardown shape as [`fn_806f2cd0`]; the class is
-/// the `0x768`-byte screen whose constructor is [`fn_806f52b0`].
+/// Destroys the state object and frees its storage when the caller asks for that.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F50A0` at `0x806F50A0` (88 bytes)
@@ -205,7 +195,7 @@ pub unsafe fn fn_806f50a0(this: usize, free: i32) -> usize {
     this
 }
 
-/// Dispatches the interface embedded at `interface + 0x18` for `object`.
+/// Forwards the draw call to the state interface's slot at +0x18 with the object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F51C0` at `0x806F51C0` (48 bytes)
@@ -260,7 +250,7 @@ pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
 /// high - `addi r12,r5,0x24` is the only difference from [`fn_806f51c0`], whose
 /// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
 
-/// Second copy of the `+0x24` interface forwarder.
+/// Forwards the pre-draw call to the state interface's slot at +0x24 with the object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F51F0` at `0x806F51F0` (48 bytes)
@@ -290,7 +280,8 @@ pub unsafe fn fn_806f51f0(interface: usize, object: u32) -> u32 {
 }
 
 
-/// Loads `g3d/bros_mega.brres` and binds the `mega_hammer` pane.
+/// Loads the mega hammer brres resource, creates its model with priority 0x20 and binds the model's
+/// finalisation.
 ///
 /// # Original
 /// `FUN_806F46A0`, `0x806F46A0`, 136 bytes,
@@ -318,13 +309,13 @@ pub unsafe fn fn_806f46a0(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8080_12A8u32),
-        crate::platform::rel(0x8080_1294u32)
+        rel(0x8080_12A8u32),
+        rel(0x8080_1294u32)
     );
     platform::write_u32(actor + 0x400, resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x400, crate::platform::rel(0x8080_12B4u32));
-    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    let model = abi_call2!(0x8023_9E30, actor + 0x400, rel(0x8080_12B4u32));
+    let mut model_binding = GuestLocal::new([model]);
     abi_call6!(
         0x8016_A3A0,
         actor + 0x404,
@@ -337,7 +328,8 @@ pub unsafe fn fn_806f46a0(actor: usize) {
     abi_call1!(0x8006_4BD0, actor + 0x404);
 }
 
-/// Copies a 12-word transform onto the `bros_mega` model.
+/// Copies a 12-word transform into the actor's matrix, then applies it to the model with the
+/// position and scale setters.
 ///
 /// # Original
 /// `FUN_806F48A0`, `0x806F48A0`, 172 bytes,

@@ -1,22 +1,21 @@
-//! `daEnLw_c`: 10 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Module: daEnLw_c, a lift actor whose model set is the test_lift archive.
+//! Main class: daEnLw_c, built on dActor_c (its constructor calls 0x80066FC0, not dEn_c); own fields start at 0x394.
+//! Constructor: da_en_lw_c_class_init allocates the actor and builds the accessor, model, scale and rail arrays.
+//! Rails: four 0x60-byte rail segments whose ring positions fn_806e3eb0 rewrites, and whose collision boxes fn_806e3c50 installs.
+//! Models: fn_806e3fc0 loads the test_lift set; fn_806e3ce0 and fn_806e3d80 release the slots and rails.
+//! Start reading at da_en_lw_c_class_init, then fn_806e3fc0.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaEnLw, LiftRail, ScaleEntry};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Constructs a `daLiftWaterWheel_c` lift actor (`0x778` bytes).
-///
-/// Installs class vtable `0x807FCDF8` at `+0x60`, initialises the motion
-/// holder at `+0x3D4`, clears `+0x3F0`, and builds four fixed arrays through
-/// `0x802DC9A0`: an element array at `+0x434` (0x1C-byte elements, 4), the
-/// word block at `+0x4B4` (0x40-byte elements, 4), the `0x80601E60` array at
-/// `+0x5B4` (0xC-byte elements, 4), and the `0x800DB130` array at `+0x5F0`
-/// (0x60-byte elements, 4). The three words at `+0x4A8..+0x4B0` are zeroed
-/// before the second array is built.
+/// Allocates the lift actor, runs its base constructor, installs the class vtable, clears the flag
+/// and the handle block, and builds the accessor, model, scale and rail arrays. Returns the new
+/// actor, or 0 if allocation fails.
 ///
 /// # Original
 /// `FUN_806E3970`, `0x806E3970`, 292 bytes,
@@ -45,7 +44,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_CDF8));
+        platform::write_u32(actor + 0x60, rel(0x807F_CDF8));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, 0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
@@ -88,8 +87,8 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
         abi_call5!(
             0x802D_C9A0,
             actor + 0x5B4,
-            crate::platform::rel(0x8060_1E60u32),
-            crate::platform::rel(0x8060_1CD0u32),
+            rel(0x8060_1E60u32),
+            rel(0x8060_1CD0u32),
             0xC,
             4
         );
@@ -99,7 +98,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
             0x802D_C9A0,
             actor + 0x5F0,
             0x800D_B130,
-            crate::platform::rel(0x8066_91D0u32),
+            rel(0x8066_91D0u32),
             0x60,
             4
         );
@@ -117,7 +116,8 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
 // `+0x40C`, four-controller array `+0x418`.
 // ---------------------------------------------------------------------------
 
-/// Releases an actor through `0x8015F800` and optionally frees it.
+/// Releases the actor when it is non-zero, and frees its storage as well when the mode is positive.
+/// Returns the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_806E4330` at `0x806E4330` (88 bytes)
@@ -152,7 +152,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_lw_destruct(object: usize, mode: i32) -
     object
 }
 
-/// Installs the collision box of the four `0x60`-byte rail slots at `+0x5F0`.
+/// Installs the collision box for each of the four rail segments of the lift, attached to the
+/// owner, after copying a shared flag byte into each segment.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3c50` at `0x806E3C50` (132 bytes; three zero words follow
@@ -188,17 +189,18 @@ pub unsafe fn s_f_state_virtual_id_da_en_lw_destruct(object: usize, mode: i32) -
 /// high - the loop bounds, the `0x60` stride, the five float operands and the
 /// argument order are literal.
 pub unsafe fn fn_806e3c50(owner: usize) {
-    let mut plank = owner + 0x5F0;
+    let lift = DaEnLw::at(owner);
+    let mut plank = lift.rails_addr() as usize;
     loop {
-        let unit = platform::read_f32(crate::platform::rel(0x807C_BC34));
-        platform::write_u8(plank + 0x4A, platform::read_u8(0x8042_9D28));
+        let unit = platform::read_f32(rel(0x807C_BC34));
+        LiftRail::at(plank).set_unk_4a(platform::read_u8(0x8042_9D28));
         call_f64x5_u32x5(
             0x800D_B180,
             unit as f64,
             unit as f64,
-            platform::read_f32(crate::platform::rel(0x807C_BC3C)) as f64,
-            platform::read_f32(crate::platform::rel(0x807C_BC40)) as f64,
-            platform::read_f32(crate::platform::rel(0x807C_BC44)) as f64,
+            platform::read_f32(rel(0x807C_BC3C)) as f64,
+            platform::read_f32(rel(0x807C_BC40)) as f64,
+            platform::read_f32(rel(0x807C_BC44)) as f64,
             plank as u32,
             owner as u32,
             0,
@@ -206,20 +208,14 @@ pub unsafe fn fn_806e3c50(owner: usize) {
             0,
         );
         plank += 0x60;
-        if plank >= owner + 0x770 {
+        if plank >= lift.unk_770_addr() as usize {
             break;
         }
     }
 }
 
-/// Releases the four ride slots and the four rail blocks of the `test_lift`
-/// family actor.
-///
-/// The four interface records live at `+0x4B4` with a `0x40`-byte stride; each
-/// is released through vtable slot `+0x10` when its cached scene word at
-/// `+0x448` (records at `0x1C` stride) no longer matches the current scene.
-/// The four `0x60`-byte rail blocks at `+0x5F0..+0x770` are then destroyed with
-/// `0x800DAED0`.
+/// Releases the lift's model slots, each only when its cached scene word no longer matches the
+/// current scene, and then destroys the four rail segments.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3ce0` at `0x806E3CE0` (160 bytes)
@@ -243,7 +239,8 @@ pub unsafe fn fn_806e3c50(owner: usize) {
 /// medium - the strides, guards and calls are literal; `0x8016A5D0` is printed
 /// with no arguments, so its meaning is `// unknown:`.
 pub unsafe fn fn_806e3ce0(this: usize) {
-    let mut slot = this + 0x4B4;
+    let lift = DaEnLw::at(this);
+    let mut slot = lift.unk_4b4_addr() as usize;
     let mut owner = this;
     for _ in 0..4 {
         // unknown: 0x8016A5D0 takes no visible argument; the compare against the
@@ -256,14 +253,14 @@ pub unsafe fn fn_806e3ce0(this: usize) {
         owner += 0x1C;
     }
 
-    let mut rail = this + 0x5F0;
-    while rail < this + 0x770 {
+    let mut rail = lift.rails_addr() as usize;
+    while rail < lift.unk_770_addr() as usize {
         abi_call1!(0x800D_AED0, rail);
         rail += 0x60;
     }
 }
 
-/// Destroys the four `0x60`-byte rail blocks of the `test_lift` family actor.
+/// Calls the virtual destructor of each of the four rail segments.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3d80` at `0x806E3D80` (84 bytes)
@@ -285,23 +282,17 @@ pub unsafe fn fn_806e3ce0(this: usize) {
 /// # Confidence
 /// high - the loop bounds and the slot are literal.
 pub unsafe fn fn_806e3d80(this: usize) {
-    let mut rail = this + 0x5F0;
-    while rail < this + 0x770 {
+    let lift = DaEnLw::at(this);
+    let mut rail = lift.rails_addr() as usize;
+    while rail < lift.unk_770_addr() as usize {
         vmethod0(rail, 0x0C);
         rail += 0x60;
     }
 }
 
-/// Loads the four `test_lift` models of a `test_lift`-family lift actor.
-///
-/// One four-iteration loop. Iteration `i` writes the triple
-/// `(3.0, 0.5, 1.0)` (read from `0x807CBC50`/`0x807CBC54`/`0x807CBC58`) into the
-/// `0xC`-byte element at `+0x5B4 + 0xC*i`, opens the NW4R accessor at
-/// `+0x434 + 0x1C*i`, loads `g3d/test_lift.brres` under the `test_lift` name
-/// through the main.dol archive manager at `0x8042A038`, stores the resource
-/// word in the `4`-byte slot `+0x4A4 + 4*i`, resolves the `test_lift` pane from
-/// that word and binds it into the `0x40`-byte model block at `+0x4B4 + 0x40*i`
-/// with priority `0x20`.
+/// Loads the test_lift model set. For each of the four entries it sets the scale triple, opens an
+/// accessor, loads the test_lift archive, stores the resource handle, looks up the test_lift pane,
+/// binds it to the model with priority, and then finishes the model and the accessor.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3fc0` at `0x806E3FC0` (316 bytes)
@@ -337,20 +328,21 @@ pub unsafe fn fn_806e3d80(this: usize) {
 /// modelled as an ordinary argument because `0x802DCD5C` is a `_savegpr_N`
 /// prologue fragment and preserves `r3`.
 pub unsafe fn fn_806e3fc0(this: usize) {
+    let lift = DaEnLw::at(this);
     // observed: 0x802DCD5C is a `_savegpr_N` fragment (never emitted); r3
     // survives it, so the actor is the plain first argument.
-    let scale_x = platform::read_f32(crate::platform::rel(0x807C_BC50));
-    let scale_y = platform::read_f32(crate::platform::rel(0x807C_BC54));
-    let scale_z = platform::read_f32(crate::platform::rel(0x807C_BC58));
+    let scale_x = platform::read_f32(rel(0x807C_BC50));
+    let scale_y = platform::read_f32(rel(0x807C_BC54));
+    let scale_z = platform::read_f32(rel(0x807C_BC58));
 
-    let mut element = this + 0x5B4;
-    let mut accessor = this + 0x434;
-    let mut resource = this + 0x4A4;
-    let mut model = this + 0x4B4;
+    let mut element = lift.scales_addr() as usize;
+    let mut accessor = lift.unk_434_addr() as usize;
+    let mut resource = lift.unk_4a4_addr() as usize;
+    let mut model = lift.unk_4b4_addr() as usize;
     for _ in 0..4 {
-        platform::write_f32(element, scale_x);
-        platform::write_f32(element + 4, scale_y);
-        platform::write_f32(element + 8, scale_z);
+        ScaleEntry::at(element).set_scale_x(scale_x);
+        ScaleEntry::at(element).set_scale_y(scale_y);
+        ScaleEntry::at(element).set_scale_z(scale_z);
 
         // unknown: 0x8016A7F0 opens an NW4R resource accessor; the five guard
         // arguments are literal (`-1`, loader heap, 0, 0x20, 0).
@@ -368,15 +360,15 @@ pub unsafe fn fn_806e3fc0(this: usize) {
         let handle = abi_call3!(
             0x800D_F180,
             platform::read_u32(0x8042_A038) + 4,
-            crate::platform::rel(0x807F_CDECu32), // "test_lift"
-            crate::platform::rel(0x807F_CDD8u32)  // "g3d/test_lift.brres"
+            rel(0x807F_CDECu32), // "test_lift"
+            rel(0x807F_CDD8u32)  // "g3d/test_lift.brres"
         );
         platform::write_u32(resource, handle);
 
         // observed: the freshly stored resource word is the holder passed to
         // the pane lookup, which is keyed by the same `test_lift` name.
-        let pane = abi_call2!(0x8023_9E30, resource, crate::platform::rel(0x807F_CDECu32));
-        let mut pane_binding = crate::platform::GuestLocal::new( [pane]);
+        let pane = abi_call2!(0x8023_9E30, resource, rel(0x807F_CDECu32));
+        let mut pane_binding = GuestLocal::new([pane]);
         abi_call6!(
             0x8016_9D90,
             model,
@@ -396,8 +388,9 @@ pub unsafe fn fn_806e3fc0(this: usize) {
     }
 }
 
-/// Rewrites the four `0x60`-stride ring segments at `+0x5F0` from the `+0x104`
-/// angle.
+/// Rewrites the ring positions of the four rail segments: each segment gets the cosine and sine of
+/// an angle, scaled by 96. The angle starts from the lift's base angle and advances by a quarter
+/// turn per segment.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3eb0` at `0x806E3EB0` (188 bytes)
@@ -424,9 +417,11 @@ pub unsafe fn fn_806e3fc0(this: usize) {
 /// literal. `0x802DCD74` is a `_savegpr` helper (its `r3` survives), so the
 /// `int` base Ghidra recovered from its return value is the incoming argument.
 pub unsafe fn fn_806e3eb0(this: usize) {
-    let mut angle = platform::read_u16(this + 0x104);
-    let mut slot = this + 0x5F0;
-    let end = this + 0x770;
+    let lift = DaEnLw::at(this);
+    let body = DBaseActor::at(this);
+    let mut angle = (body.angle().z() as u16);
+    let mut slot = lift.rails_addr() as usize;
+    let end = lift.unk_770_addr() as usize;
     while slot < end {
         // observed: the same halfword is re-sampled for both components.
         let radians = angle as f32 * 0.00390625;
@@ -435,14 +430,14 @@ pub unsafe fn fn_806e3eb0(this: usize) {
         // pair elsewhere in this module.
         let cosine = f32_of_f32(0x8023_7C40, radians);
         let sine = f32_of_f32(0x8023_7BD0, radians);
-        platform::write_f32(slot + 0x4C, cosine * 96.0);
-        platform::write_f32(slot + 0x50, sine * 96.0);
+        LiftRail::at(slot).set_ring_x(cosine * 96.0);
+        LiftRail::at(slot).set_ring_y(sine * 96.0);
         angle = angle.wrapping_add(0x4000);
         slot += 0x60;
     }
 }
 
-/// Dispatches the interface embedded at `this + 0x5E4` and returns 1.
+/// Dispatches the interface embedded in the lift actor and returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3be0` at `0x806E3BE0` (44 bytes)
@@ -494,8 +489,7 @@ pub unsafe fn fn_806e3be0(this: usize) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Forwards the execute entry of the given state, with the given object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e4450` at `0x806E4450` (48 bytes)
@@ -547,8 +541,7 @@ pub unsafe fn s_f_state_id_da_en_lw_execute_state(interface: usize, object: u32)
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Forwards the finalize entry of the given state, with the given object as receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e4480` at `0x806E4480` (48 bytes)

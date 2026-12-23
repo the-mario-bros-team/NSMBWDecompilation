@@ -1,14 +1,29 @@
-//! `daEnKoopaDoor_c`: 8 functions.
+//! `daEnKoopaDoor_c`: the koopa door enemy object, 8 functions.
 //!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Derived from `dEn_c` (constructor 0x80094E80); own fields start at 0x524.
+//! It owns a heap allocator, a model, an animation holder (0x584) and two owner
+//! sub-objects (0x5E0, 0x60C) that the execute function ticks.
+//! Start at `da_en_koopa_door_c_class_init` for construction and `fn_80aafe00` for the per-frame body.
+//! The small `fn_80ab0xxx` helpers set the animation blend and play the two door sound effects.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnKoopaDoor};
+
+/// `daEnDoor_c::calcMdl( void )`.
+const DA_EN_DOOR_CALC_MDL: usize = 0x8002_B180;
+/// `m3d::anmMatClr_c::__dt( void )`.
+const ANM_MAT_CLR_DT: usize = 0x8016_5E70;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_1: usize = DAT_80B2FA4C;
+const F_0: usize = DAT_80B2FA44;
 
 
-/// Starts a 1.0-unit animation blend and latches the actor into mode 3.
+/// Starts the door's animation blend at full weight and sets its mode to 3.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0180` at `0x80AB0180` (64 bytes)
@@ -29,15 +44,16 @@ use crate::game::enemies::*;
 /// high - both the blend call and the mode write are literal; `1.0` was
 /// verified in the REL image at `0x80B2FA4C`.
 pub unsafe fn fn_80ab0180(actor: usize) {
+    let door = DaEnKoopaDoor::at(actor);
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(DAT_80B2FA4C)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        door.anim_holder_addr(),
     );
-    platform::write_u8(actor + 0x5B8, 3);
+    door.set_mode(3);
 }
 
-/// Zeroes the animation blend twice on the actor's holder.
+/// Clears the door's animation blend rate and frame to zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab01c0` at `0x80AB01C0` (76 bytes)
@@ -57,12 +73,13 @@ pub unsafe fn fn_80ab0180(actor: usize) {
 /// high - the two calls and the shared `0.0` constant are explicit
 /// (`0x80B2FA44` is `0f32`).
 pub unsafe fn fn_80ab01c0(actor: usize) {
-    let zero = read_f32(crate::platform::rel(DAT_80B2FA44)) as f64;
-    call2_f64(FN_801680E0, zero, (actor + 0x584) as u32);
-    call2_f64(FN_80168FE0, zero, (actor + 0x584) as u32);
+    let door = DaEnKoopaDoor::at(actor);
+    let zero = ro_f32(F_0) as f64;
+    call2_f64(BANM_SET_RATE, zero, door.anim_holder_addr());
+    call2_f64(FANM_SET_FRAME, zero, door.anim_holder_addr());
 }
 
-/// Emits effect `0x294` at the actor's position.
+/// Plays effect sound 0x294 at the door's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0270` at `0x80AB0270` (80 bytes)
@@ -82,18 +99,18 @@ pub unsafe fn fn_80ab01c0(actor: usize) {
 /// # Confidence
 /// high - the id and the four-argument effect call are literal.
 pub unsafe fn fn_80ab0270(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let mut position = GuestLocal::new([0u8; 20]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
     call4(
-        FN_80198C30,
-        platform::read_u32(DAT_80429D60),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(MAP_SOUND),
         0x294,
         position.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Emits effect `0x292` at the actor's position.
+/// Plays effect sound 0x292 at the door's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab02c0` at `0x80AB02C0` (80 bytes)
@@ -113,19 +130,19 @@ pub unsafe fn fn_80ab0270(actor: usize) {
 /// # Confidence
 /// high - the id and the four-argument effect call are literal.
 pub unsafe fn fn_80ab02c0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let mut position = GuestLocal::new([0u8; 20]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
     call4(
-        FN_80198C30,
-        platform::read_u32(DAT_80429D60),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(MAP_SOUND),
         0x292,
         position.as_mut_ptr() as u32,
         0,
     );
 }
 
-/// Tests whether the actor's controller-side object reports a `0x80353090`
-/// state through the method at vtable `+0x14`.
+/// Returns 1 when the door's owner reports a non-zero state through its getter and state test,
+/// otherwise 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0310` at `0x80AB0310` (80 bytes)
@@ -157,8 +174,7 @@ pub unsafe fn fn_80ab0310(actor: usize) -> u32 {
     (result != 0) as u32
 }
 
-/// Destructor for the `0x80AB0000`-bucket actor that owns the `+0x524..+0x60C`
-/// holders.
+/// Tears down the door's animation, model, heap and base parts, and frees the object when asked to.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab0360` at `0x80AB0360` (164 bytes)
@@ -184,26 +200,23 @@ pub unsafe fn fn_80ab0310(actor: usize) -> u32 {
 /// high - every release call and offset is literal. The export prints the
 /// non-null test twice; the second test is redundant and is not repeated.
 pub unsafe fn fn_80ab0360(actor: usize, free_flag: i32) -> usize {
+    let door = DaEnKoopaDoor::at(actor);
     if actor != 0 {
-        call2(FN_80165E70, (actor + 0x60C) as u32, 0xFFFF_FFFF);
-        call2(FN_801676A0, (actor + 0x5E0) as u32, 0xFFFF_FFFF);
-        call2(FN_80168D80, (actor + 0x584) as u32, 0);
-        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(ANM_MAT_CLR_DT, door.owner_b_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_SRT_DT, door.owner_a_addr(), 0xFFFF_FFFF);
+        call2(FANM_DT, door.anim_holder_addr(), 0);
+        call2(MDL_DT, door.model_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, door.heap_alloc_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
         if free_flag > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
 }
 
-/// Allocates and constructs the `0x638`-byte descriptor object.
-///
-/// The base class word `0x80303658` is replaced by the real vtable
-/// `0x80B548C4` after the `+0x524` transform, the `+0x544` model record, the
-/// `+0x584` animation holder and the two owner interfaces at `+0x5E0` and
-/// `+0x60C` (each with its own `+0x5EC`/`+0x618` animation holder) are built.
+/// Allocates the koopa door object, builds its base part, model, animation holders and both owner
+/// sub-objects, and returns it or 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aafd10` at `0x80AAFD10` (240 bytes)
@@ -225,39 +238,36 @@ pub unsafe fn fn_80ab0360(actor: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - the allocation size, both vtables and every offset are literal.
 pub unsafe fn da_en_koopa_door_c_class_init() -> usize {
-    let object = call1(W125_FN_801628C0, 0x638) as usize;
+    let object = call1(F_BASE_NW, 0x638) as usize;
     if object != 0 {
-        call1(W125_FN_80094E80, object as u32);
+        call1(D_EN_CT, object as u32);
         platform::write_u32(object + 0x60, W125_WORD_80303658);
-        call1(W125_FN_80069020, (object + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
-        call1(W125_FN_80169CD0, (object + 0x544) as u32);
-        call1(W125_FN_80168D10, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(W125_VT_80B330E0));
+        call1(MDL_CT, (object + 0x544) as u32);
+        call1(FANM_CT, (object + 0x584) as u32);
+        platform::write_u32(object + 0x584, rel(W125_VT_80B330E0));
         platform::write_u32(object + 0x5D0, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(W125_WORD_80B548C4));
+        platform::write_u32(object + 0x60, rel(W125_WORD_80B548C4));
         platform::write_u32(object + 0x5DC, 0);
-        platform::write_u32(object + 0x5E0, W125_WORD_803295D8);
+        platform::write_u32(object + 0x5E0, ANM_BASE_VTABLE as u32);
         platform::write_u32(object + 0x5E4, 0);
         platform::write_u32(object + 0x5E8, 0);
-        call1(W125_FN_8016A5E0, (object + 0x5EC) as u32);
+        call1(M_ALLOCATOR_CT, (object + 0x5EC) as u32);
         platform::write_u32(object + 0x5E0, W125_WORD_80329578);
         platform::write_u32(object + 0x608, 0);
-        platform::write_u32(object + 0x60C, W125_WORD_803295D8);
+        platform::write_u32(object + 0x60C, ANM_BASE_VTABLE as u32);
         platform::write_u32(object + 0x610, 0);
         platform::write_u32(object + 0x614, 0);
-        call1(W125_FN_8016A5E0, (object + 0x618) as u32);
+        call1(M_ALLOCATOR_CT, (object + 0x618) as u32);
         platform::write_u32(object + 0x60C, W125_WORD_80329518);
         platform::write_u32(object + 0x634, 0);
     }
     object
 }
 
-/// Releases the three holders and the body of the `0x638`-byte object.
-///
-/// The `+0x394`, `+0x60C` and `+0x5E0` holders are ticked through their `+0x10`
-/// or `+0x14` slots, the body is released with `0x8002B180`, the collision flag
-/// is cleared and the function reports success.
+/// Ticks the door's owner objects and animation holders, runs the model calculation and the
+/// screen-out check, and returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aafe00` at `0x80AAFE00` (124 bytes)
@@ -279,22 +289,20 @@ pub unsafe fn da_en_koopa_door_c_class_init() -> usize {
 /// # Confidence
 /// high - the three slots, both calls and the constant return are literal.
 pub unsafe fn fn_80aafe00(object: usize) -> u32 {
-    let first = platform::read_u32(object + 0x394) as usize;
+    let door = DaEnKoopaDoor::at(object);
     call1(
-        platform::read_u32(first + 0x10) as usize,
+        vmethod(object + 0x394, 0, 0x10),
         (object + 0x394) as u32,
     );
-    let second = platform::read_u32(object + 0x60C) as usize;
     call1(
-        platform::read_u32(second + 0x14) as usize,
-        (object + 0x60C) as u32,
+        vmethod(door.owner_b_addr() as usize, 0, 0x14),
+        door.owner_b_addr(),
     );
-    let third = platform::read_u32(object + 0x5E0) as usize;
     call1(
-        platform::read_u32(third + 0x14) as usize,
-        (object + 0x5E0) as u32,
+        vmethod(door.owner_a_addr() as usize, 0, 0x14),
+        door.owner_a_addr(),
     );
-    call1(W125_FN_8002B180, object as u32);
-    call2(W125_FN_80064F50, object as u32, 0);
+    call1(DA_EN_DOOR_CALC_MDL, object as u32);
+    call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, object as u32, 0);
     1
 }

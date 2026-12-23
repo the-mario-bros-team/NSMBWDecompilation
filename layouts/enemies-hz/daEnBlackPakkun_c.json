@@ -1,0 +1,77 @@
+{
+  "name": "daEnBlackPakkun_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "address passed to dHeapAllocator_c::__ct in da_en_black_pakkun_c_class_init; frame heap built in fn_80a1b980"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res",
+      "note": "written by 0x800DF180 (resource load) in fn_80a1b980; passed as the resource to 0x80239E30, 0x8023A0B0, 0x8023A200"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "constructor 0x80169CD0 in class_init; bound by 0x80169D90 in fn_80a1b980; destroyed in fn_80a1bd10"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "constructor 0x80168D10 in class_init; frame set by 0x80168FE0 in fn_80a1b910"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "frame_period",
+      "note": "divisor of the global frame counter in fn_80a1b910"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "anmTexPat_c:0xC",
+      "name": "tex_pat",
+      "note": "created and bound in fn_80a1b980 (0x80166830, 0x80166BD0); its frame is set in execute_state_ice_wait"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "alloc",
+      "note": "constructor 0x8016A5E0 in class_init"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_x",
+      "note": "read in execute_state_ice_wait and fn_80a1bb30 as the probe point x"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_y",
+      "note": "read in execute_state_ice_wait and fn_80a1bb30 as the probe point y"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "i32",
+      "name": "variant",
+      "note": "selects the holder id table entry and the variant-1 branches in fn_80a1b980 and execute_state_ice_wait"
+    }
+  ]
+}
