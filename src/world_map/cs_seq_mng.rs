@@ -390,7 +390,7 @@ pub unsafe fn fn_807a7df0(_owner: usize) {
 /// is the same observed convention.
 pub unsafe fn fn_807a7e60(owner: usize) {
     let seq = DCsSeqMng::at(owner);
-    seq.set_unk_158((0) as i32);
+    seq.set_unk_158(0);
     seq.set_unk_15c(0);
     seq.set_unk_164(1);
     crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
