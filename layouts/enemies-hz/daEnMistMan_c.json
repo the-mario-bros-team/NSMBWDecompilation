@@ -1,0 +1,127 @@
+{
+  "name": "daEnMistMan_c",
+  "base": "dEn_c",
+  "size": 3040,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct (0x80069020) on +0x524 in fn_80ac7fd0; createFrmHeap (0x800690C0) and adjustFrmHeap (0x800690E0) take it in fn_80ac82b0"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "getRes (0x800DF180) result stored at +0x540 in fn_80ac82b0; +0x540 is the receiver of GetResMdl, GetResAnmChr and GetResAnmClr in fn_80ac82b0 and fn_80ac9020/fn_80ac90b0"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "model",
+      "note": "mdl ctor (0x80169CD0) in fn_80ac7fd0, create (0x80169D90) in fn_80ac82b0, setAnm (0x80169F80) in fn_80ac82b0 and fn_80ac9020; size up to +0x584"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "anim",
+      "note": "anmChr create (0x801650D0) and setAnm (0x801651F0) in fn_80ac82b0, fn_80ac9020; checkFrame, getFrame, setRate and isStop on it in fn_80ac93e0, fn_80ac95d0, fn_80ac9870, fn_80ac9aa0; size up to +0x5BC"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "anmMatClr_c:0x2C",
+      "name": "mat_clr",
+      "note": "create (0x80165C30) in fn_80ac82b0; setAnm (0x80165FD0) in fn_80ac90b0; setFrame (0x801662F0) and setRate (0x80166310) in fn_80ac9ff0; the object holds an allocator at +0xC (fn_80ac7fd0) and is 0x2C bytes so that +0x28 is inside it"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "i32",
+      "name": "wait_timer",
+      "note": "set to 0xB4 in fn_80ac9380; decremented in fn_80ac93e0, which enters Mist_St when it drops below 1 and the turn is done"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "i32",
+      "name": "breath_timer",
+      "note": "set to 0xB4 in fn_80ac97f0; decremented in fn_80ac9870, which spawns breath at 25 or more and enters Mist_Ed at 0 or less"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "dead_flag",
+      "note": "set to 1 in fn_80ac9c20, fn_80ac9d60, fn_80ac9ff0; zeroed in fn_80ac8140 and fn_80ac97f0"
+    },
+    {
+      "offset": 1528,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "breath_pos",
+      "note": "written from node 10 (translated by z 7) in fn_80ac8f70; point of the breath effects (+0x628, +0x750) in fn_80ac95d0 and fn_80ac9870"
+    },
+    {
+      "offset": 1540,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "float_pos",
+      "note": "written from node 0 in fn_80ac8f70; point of the float effect in fn_80ac93e0, fn_80ac9870, fn_80ac9aa0, fn_80ac95d0; point of the damage effects in fn_80ac9c20, fn_80ac9d60, fn_80ac9f10, fn_80ac9ff0"
+    },
+    {
+      "offset": 1552,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "haze_pos",
+      "note": "written from node 4 in fn_80ac8f70; point of the haze effect in fn_80ac93e0, fn_80ac95d0, fn_80ac9870 and of the first record in fn_80ac9aa0"
+    },
+    {
+      "offset": 1572,
+      "size": 4,
+      "type": "u32",
+      "name": "spawn_bit",
+      "note": "copied from bit 0 of the word at +4 in fn_80ac8140; selects effect mode 0x30 or 0x10 in fn_80ac8140 and fn_80ac95d0"
+    },
+    {
+      "offset": 1576,
+      "size": 296,
+      "type": "u32",
+      "name": "breath_fx",
+      "note": "EGG::Effect ctor (0x802D7AA0) in fn_80ac7fd0; Wm_en_huhubreath emitter through vtable slot +0xA0 in fn_80ac95d0 and fn_80ac9870; size up to +0x750"
+    },
+    {
+      "offset": 1872,
+      "size": 296,
+      "type": "u32",
+      "name": "breath_start_fx",
+      "note": "EGG::Effect ctor in fn_80ac7fd0; Wm_en_huhubreathstart emitter through vtable slot +0xA0 in fn_80ac95d0"
+    },
+    {
+      "offset": 2168,
+      "size": 296,
+      "type": "u32",
+      "name": "haze_fx",
+      "note": "EGG::Effect ctor in fn_80ac7fd0; Wm_en_huhuhaze emitter through vtable slot +0xA0 in fn_80ac93e0, fn_80ac95d0, fn_80ac9870, fn_80ac9aa0"
+    },
+    {
+      "offset": 2464,
+      "size": 296,
+      "type": "u32",
+      "name": "float_fx",
+      "note": "EGG::Effect ctor in fn_80ac7fd0; Wm_en_huhufloat emitter through vtable slot +0xA0 in fn_80ac93e0, fn_80ac95d0, fn_80ac9870, fn_80ac9aa0"
+    },
+    {
+      "offset": 2760,
+      "size": 280,
+      "type": "DamageFxSlot_c",
+      "name": "damage_fx",
+      "note": "EGG::Effect ctor in fn_80ac7fd0 with the vtable replaced by 0x80B4C310; Wm_en_huhudamage02 emitter through slot +0xA0 in fn_80ac9d60, fn_80ac9ff0 and slot +0xB0 in fn_80ac9f10"
+    }
+  ]
+}

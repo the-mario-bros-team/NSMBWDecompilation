@@ -465,3 +465,67 @@
 0x806F1B30	daManta_c::create	slot +0x8 of the vtable at 0x807FF088
 0x806F1C50	daManta_c::draw	slot +0x2C of the vtable at 0x807FF088
 0x806F1C80	daManta_c::preDraw	slot +0x30 of the vtable at 0x807FF088
+0x80B14DB0	daEnTogezo_c::finalizeState_Hold_Jugem	state table record next to the StateID name
+0x80B146E0	daEnTogezo_c::postDraw	slot +0x34 of the vtable at 0x80B6947C
+0x80B151B0	daEnTogezo_c::create	slot +0x8 of the vtable at 0x80B69828
+0x80B152D0	daEnTogezo_c::draw	slot +0x2C of the vtable at 0x80B69828
+0x80B15300	daEnTogezo_c::preDraw	slot +0x30 of the vtable at 0x80B69828
+0x8073BB50	daSpana_c::executeState_Wait	state table record next to the StateID name
+0x8073BC00	daSpana_c::initializeState_Move	state table record next to the StateID name
+0x8073BCC0	daSpana_c::executeState_Move	state table record next to the StateID name
+0x8073B5C0	daSpana_c::create	slot +0x8 of the vtable at 0x8080E8C0
+0x8073B6A0	daSpana_c::setDeathInfo_IceBreak	slot +0x148 of the vtable at 0x8080E900
+0x8073C120	daSpana_c::create	slot +0x8 of the vtable at 0x8080EAF0
+0x8073C240	daSpana_c::draw	slot +0x2C of the vtable at 0x8080EAF0
+0x8073C270	daSpana_c::preDraw	slot +0x30 of the vtable at 0x8080EAF0
+0x8003DBD0	daEnTogezoBase_c::create	slot +0x8 of the vtable at 0x80B647FC
+0x80039D70	daEnShell_c::hitCallback_YoshiHipAttk	slot +0x11C of the vtable at 0x80B592A8
+0x8003A0C0	daEnShell_c::block_hit_init	slot +0x64 of the vtable at 0x80B592A8
+0x8003A570	daEnShell_c::setEatTongue	slot +0x80 of the vtable at 0x80B592A8
+0x8003BE00	daEnShell_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B592A8
+0x8003BE80	daEnShell_c::executeState_DieFall	slot +0x17C of the vtable at 0x80B592A8
+0x80AC9380	daEnMistMan_c::initializeState_Wait	state table record next to the StateID name
+0x80AC93E0	daEnMistMan_c::executeState_Wait	state table record next to the StateID name
+0x80AC9540	daEnMistMan_c::initializeState_Mist_St	state table record next to the StateID name
+0x80AC97F0	daEnMistMan_c::initializeState_Mist	state table record next to the StateID name
+0x80AC9A40	daEnMistMan_c::initializeState_Mist_Ed	state table record next to the StateID name
+0x80AC9C20	daEnMistMan_c::initializeState_FumiDmg	state table record next to the StateID name
+0x80AC9D00	daEnMistMan_c::executeState_FumiDmg	state table record next to the StateID name
+0x80AC9D60	daEnMistMan_c::initializeState_Vanish	state table record next to the StateID name
+0x80AC9F10	daEnMistMan_c::executeState_Vanish	state table record next to the StateID name
+0x80AC9FF0	daEnMistMan_c::initializeState_IceBreak	state table record next to the StateID name
+0x80ACA1D0	daEnMistMan_c::executeState_IceBreak	state table record next to the StateID name
+0x80AC95D0	daEnMistMan_c::executeState_Mist_St	state table record next to the StateID name
+0x80AC9AA0	daEnMistMan_c::executeState_Mist_Ed	state table record next to the StateID name
+0x80AC9870	daEnMistMan_c::executeState_Mist	state table record next to the StateID name
+0x80AC8140	daEnMistMan_c::create	slot +0x8 of the vtable at 0x80B59D88
+0x80ACA9A0	daEnMistMan_c::create	slot +0x8 of the vtable at 0x80B5A2B0
+0x80ACAAC0	daEnMistMan_c::draw	slot +0x2C of the vtable at 0x80B5A2B0
+0x80ACAAF0	daEnMistMan_c::preDraw	slot +0x30 of the vtable at 0x80B5A2B0
+0x80B11BF0	daEnTogeMet_c::initializeState_Walk	state table record next to the StateID name
+0x80B11CF0	daEnTogeMet_c::executeState_Walk	state table record next to the StateID name
+0x80B11EC0	daEnTogeMet_c::executeState_Turn	state table record next to the StateID name
+0x80B11F80	daEnTogeMet_c::executeState_WindTurn	state table record next to the StateID name
+0x80B123D0	daEnTogeMet_c::initializeState_DieBreak	state table record next to the StateID name
+0x80B12470	daEnTogeMet_c::executeState_DieBreak	state table record next to the StateID name
+0x80B12BC0	daEnTogeMet_c::create	slot +0x8 of the vtable at 0x80B69050
+0x80B12C20	daEnTogeMet_c::create	slot +0x8 of the vtable at 0x80B6901C
+0x80B12E60	daEnTogeMet_c::postDelete	slot +0x1C of the vtable at 0x80B6901C
+0x80B12F20	daEnTogeMet_c::draw	slot +0x2C of the vtable at 0x80B6901C
+0x80B12F50	daEnTogeMet_c::preDraw	slot +0x30 of the vtable at 0x80B6901C
+0x80B0FD70	daEnTogeMet_c::postDraw	slot +0x34 of the vtable at 0x80B68B7C
+0x80A0B910	daEnBasa_c::initializeState_Wait	state table record next to the StateID name
+0x80A0BA80	daEnBasa_c::executeState_Wait	state table record next to the StateID name
+0x80A0BBE0	daEnBasa_c::initializeState_GroupWait	state table record next to the StateID name
+0x80A0BEF0	daEnBasa_c::initializeState_Drop	state table record next to the StateID name
+0x80A0BFE0	daEnBasa_c::executeState_Drop	state table record next to the StateID name
+0x80A0C160	daEnBasa_c::initializeState_Fly	state table record next to the StateID name
+0x80A0C2D0	daEnBasa_c::executeState_Fly	state table record next to the StateID name
+0x80A0C470	daEnBasa_c::executeState_Escape	state table record next to the StateID name
+0x80A0BD20	daEnBasa_c::executeState_GroupWait	state table record next to the StateID name
+0x80A0CF90	daEnBasa_c::create	slot +0x8 of the vtable at 0x80B34D78
+0x80A0CFF0	daEnBasa_c::create	slot +0x8 of the vtable at 0x80B34D44
+0x80A0D230	daEnBasa_c::postDelete	slot +0x1C of the vtable at 0x80B34D44
+0x80A0D2F0	daEnBasa_c::draw	slot +0x2C of the vtable at 0x80B34D44
+0x80A0D320	daEnBasa_c::preDraw	slot +0x30 of the vtable at 0x80B34D44
+0x80A0A3C0	daEnBasa_c::create	slot +0x8 of the vtable at 0x80B34850
