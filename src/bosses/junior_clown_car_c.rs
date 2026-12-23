@@ -414,7 +414,7 @@ pub unsafe fn fn_8069e880(actor: usize) {
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
     let other = abi_call2!(0x8006_4740, actor, probe.as_mut_ptr() as u32) as usize;
     if other != 0 {
-        let mut difference = DBaseActor::at(actor as usize).pos().x() - platform::read_f32(other + 0xAC);
+        let mut difference = DBaseActor::at(actor as usize).pos().x() - DBaseActor::at(other).pos().x();
         if difference <= platform::read_f32(crate::platform::rel(0x807C_A1FC)) {
             difference = -difference;
         }
@@ -422,10 +422,10 @@ pub unsafe fn fn_8069e880(actor: usize) {
             let character = platform::read_u8(
                 0x8042_C1A0 + DActor::at(actor as usize).facing() as usize,
             ) as i8;
-            DaJrClownC::at(actor).set_unk_768(platform::read_f32(other + 0xAC)
+            DaJrClownC::at(actor).set_unk_768(DBaseActor::at(other).pos().x()
                     + (character as f32) * platform::read_f32(crate::platform::rel(0x807C_A1D4)));
         } else {
-            DaJrClownC::at(actor).set_unk_768(f32::from_bits(platform::read_u32(other + 0xAC)));
+            DaJrClownC::at(actor).set_unk_768(f32::from_bits(DBaseActor::at(other).pos().x().to_bits()));
         }
         DEnJrClownBase::at(actor).set_unk_76c(DEnJrClownBase::at(actor).unk_754() + platform::read_f32(crate::platform::rel(0x807C_A1A0)));
     }
