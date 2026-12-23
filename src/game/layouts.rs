@@ -25930,8 +25930,19 @@ impl DaEnUnizoo {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_8, v) }
+    pub const OFFSET_UNK_484: usize = 0x484;
+    #[inline] pub fn unk_484_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_484 as u32 }
     pub const OFFSET_UNK_524: usize = 0x524;
     #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_UNK_528: usize = 0x528;
+    #[inline] pub unsafe fn unk_528(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_528) }
+    #[inline] pub unsafe fn set_unk_528(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_528, v) }
     pub const OFFSET_HEAP: usize = 0x52c;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
     pub const OFFSET_RES_FILE: usize = 0x548;
@@ -25944,6 +25955,9 @@ impl DaEnUnizoo {
     #[inline] pub fn chr_anm_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANM as u32 }
     pub const OFFSET_TEX_ANM: usize = 0x5c4;
     #[inline] pub fn tex_anm_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_ANM as u32 }
+    pub const OFFSET_UNK_5EC: usize = 0x5ec;
+    #[inline] pub unsafe fn unk_5ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5EC) }
+    #[inline] pub unsafe fn set_unk_5ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5EC, v) }
     pub const OFFSET_EYE_DY: usize = 0x5f0;
     #[inline] pub unsafe fn eye_dy(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_EYE_DY) }
     #[inline] pub unsafe fn set_eye_dy(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_EYE_DY, v) }
@@ -124746,12 +124760,17 @@ mod tests {
     #[test]
     fn da_en_unizoo_c_layout() {
         assert_eq!(DaEnUnizoo::SIZE, 0x670);
+        assert_eq!(DaEnUnizoo::OFFSET_UNK_4, 0x4);
+        assert_eq!(DaEnUnizoo::OFFSET_UNK_8, 0x8);
+        assert_eq!(DaEnUnizoo::OFFSET_UNK_484, 0x484);
         assert_eq!(DaEnUnizoo::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnUnizoo::OFFSET_UNK_528, 0x528);
         assert_eq!(DaEnUnizoo::OFFSET_HEAP, 0x52c);
         assert_eq!(DaEnUnizoo::OFFSET_RES_FILE, 0x548);
         assert_eq!(DaEnUnizoo::OFFSET_BODY_MDL, 0x54c);
         assert_eq!(DaEnUnizoo::OFFSET_CHR_ANM, 0x58c);
         assert_eq!(DaEnUnizoo::OFFSET_TEX_ANM, 0x5c4);
+        assert_eq!(DaEnUnizoo::OFFSET_UNK_5EC, 0x5ec);
         assert_eq!(DaEnUnizoo::OFFSET_EYE_DY, 0x5f0);
         assert_eq!(DaEnUnizoo::OFFSET_EYE_DX, 0x5f4);
         assert_eq!(DaEnUnizoo::OFFSET_FX_X, 0x5f8);
