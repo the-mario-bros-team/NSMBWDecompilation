@@ -1416,7 +1416,7 @@ pub unsafe fn da_py_demo_mng_execute_goal_demo_jump(this: usize) {
     }
     if cursor == 0 && DaPyDemoMng::at(this).unk_54() == 0 {
         let variant = if DaPyDemoMng::at(this).unk_40() == 0 { 0 } else { 1 };
-        crate::audio::ax::fn_8019c1e0(platform::read_u32(W74_SOUND_8042A4A8), variant);
+        crate::audio::ax::snd_scene_mgr_start_goal(platform::read_u32(W74_SOUND_8042A4A8), variant);
         let hold = DaPyDemoMng::at(this).unk_54().wrapping_add(1);
         DaPyDemoMng::at(this).set_unk_54(hold);
     }

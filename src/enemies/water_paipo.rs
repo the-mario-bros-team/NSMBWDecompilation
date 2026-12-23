@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the clamp and the state switch are literal; the `+0x8FEC4` field's
 /// role is `// inferred:` from its use as a floor.
-pub unsafe fn fn_80b22680(actor: usize) {
+pub unsafe fn da_en_water_paipo_execute_state_waki(actor: usize) {
     call1(W94_FN_8006CDE0, actor as u32);
     call1(W94_FN_800955F0, actor as u32);
     let scene = platform::read_u32(W94_DAT_80429DD0) as usize;
@@ -71,7 +71,7 @@ pub unsafe fn fn_80b22680(actor: usize) {
 /// medium - the `qr3` widen, the `0x300` step, the `1/256` scale and the surface
 /// offset are literal; the angle's role beyond "phase of a vertical bob" is
 /// `// inferred:` from the single call site.
-pub unsafe fn fn_80b22750(this: usize) {
+pub unsafe fn da_en_water_paipo_execute_state_move(this: usize) {
     call1(FN_8006CD90, this as u32);
     call1(FN_800955F0, this as u32);
 
@@ -112,7 +112,7 @@ pub unsafe fn fn_80b22750(this: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every store are literal.
-pub unsafe fn fn_80b221d0() -> usize {
+pub unsafe fn da_en_water_paipo_c_class_init() -> usize {
     let actor = call1(W94_FN_801628C0, 0x558) as usize;
     if actor != 0 {
         call1(W94_FN_80094E80, actor as u32);

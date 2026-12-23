@@ -12,11 +12,11 @@ use crate::game::stage::*;
 // 0x800A2B20
 // ---------------------------------------------------------------------------
 
-/// Gates [`fn_800a2870`] on one `+0x1524` word of the actor's owner record.
+/// Gates [`d_en_fumi_check_operate`] on one `+0x1524` word of the actor's owner record.
 ///
 /// The owner is reached as `*(*(actor + 8) + 4)`; its `+0x1524` word must be
 /// non-zero before the predicate is asked. The three incoming registers are
-/// forwarded unchanged: `r3` (the `context` of [`fn_800a2870`]), `r4` (the
+/// forwarded unchanged: `r3` (the `context` of [`d_en_fumi_check_operate`]), `r4` (the
 /// actor) and `r5` (the mode), which Ghidra dropped from its prototype.
 ///
 /// # Original
@@ -28,26 +28,26 @@ use crate::game::stage::*;
 ///   padding before `0x800A2B70`.
 ///
 /// # Arguments
-/// - `context`: forwarded to [`fn_800a2870`].
+/// - `context`: forwarded to [`d_en_fumi_check_operate`].
 /// - `actor`: actor whose owner record is tested; also forwarded.
-/// - `mode`: forwarded to [`fn_800a2870`].
+/// - `mode`: forwarded to [`d_en_fumi_check_operate`].
 ///
 /// # Returns
 /// `1` when the owner word is set and the predicate answers non-zero, else `0`.
 ///
 /// # Side effects
-/// Whatever [`fn_800a2870`] does.
+/// Whatever [`d_en_fumi_check_operate`] does.
 ///
 /// # Safety
 /// `actor`, `*(actor + 8)` and `*(*(actor + 8) + 4)` must be readable, and
-/// whatever [`fn_800a2870`] needs must be live.
+/// whatever [`d_en_fumi_check_operate`] needs must be live.
 ///
 /// # Confidence
 /// medium - the word test and the call are literal; the three forwarded
 /// arguments are read off the register file because the export prints none.
-pub unsafe fn fn_800a2b20(context: u32, actor: usize, mode: u32) -> u32 {
+pub unsafe fn d_en_fumi_proc_vs_yoshi_check(context: u32, actor: usize, mode: u32) -> u32 {
     let owner = read_u32(read_u32(actor + 8) as usize + 4) as usize;
-    if read_u32(owner + 0x1524) != 0 && platform::in_frame(0x800A_2870u32, || fn_800a2870(context as usize, actor, mode)) != 0 {
+    if read_u32(owner + 0x1524) != 0 && platform::in_frame(0x800A_2870u32, || d_en_fumi_check_operate(context as usize, actor, mode)) != 0 {
         1
     } else {
         0
@@ -63,7 +63,7 @@ pub unsafe fn fn_800a2b20(context: u32, actor: usize, mode: u32) -> u32 {
 ///
 /// The query block is the same three-word shape used by [`d_en_enfumi_check`]:
 /// `[desc + 8]` is the object pointer, `[object + 4]` the candidate whose
-/// `+0x38C` byte selects the evaluator. `1` runs [`fn_800a2a20`], `2` runs
+/// `+0x38C` byte selects the evaluator. `1` runs [`d_en_fumi_proc_vs_player_check`], `2` runs
 /// `0x800A2B20`, anything else answers `0` without a call. `this`, `desc` and
 /// `flag` are forwarded unchanged: the original reaches both `bl` sites with
 /// `r3`/`r4`/`r5` untouched, which is why the Ghidra export of this function
@@ -94,7 +94,7 @@ pub unsafe fn fn_800a2b20(context: u32, actor: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - the two-way dispatch, the two-byte kind field and the pass-through
 /// arguments are all literal.
-pub unsafe fn fn_800a29c0(this: usize, desc: usize, flag: u32) -> u32 {
+pub unsafe fn d_en_fumi_proc_operate(this: usize, desc: usize, flag: u32) -> u32 {
     let record = read_u32(desc + 8) as usize;
     let candidate = read_u32(record + 4) as usize;
     match read_u8(candidate + 0x38C) {
@@ -152,7 +152,7 @@ pub unsafe fn fn_800a29c0(this: usize, desc: usize, flag: u32) -> u32 {
 /// high - the flag literals `0x45`/`0x1C`/`0x2B`, the mode compare with `3` and
 /// the `1`/`2`/`3` answers are all literal; the prologue helper was identified
 /// from its `_restgpr` counterpart.
-pub unsafe fn fn_800a2a20(_this: usize, desc: usize, flag: u32) -> u32 {
+pub unsafe fn d_en_fumi_proc_vs_player_check(_this: usize, desc: usize, flag: u32) -> u32 {
     let record = read_u32(desc + 8) as usize;
     let candidate = read_u32(record + 4) as usize;
     if platform::call2(FN_80056CF0_F, candidate as u32, 0x45) != 0 {

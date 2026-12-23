@@ -33,7 +33,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - every offset, global and call is literal; only the meaning of the
 /// constant record is unknown.
-pub unsafe fn fn_80b14db0(this: usize) {
+pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
     // observed: a packed constant record - word, word, word, word, byte, byte,
     // word, word, half-word, word - with two bytes of padding.
     platform::write_u32(this + 0x5F0, platform::read_u32(EN66_DAT_802EE810));

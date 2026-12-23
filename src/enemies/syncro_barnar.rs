@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// medium - every instruction is literal, but the `li r4,0` at `0x80B0AF68` is
 /// a leftover register fill: the callee is the one-argument recursive search
 /// [`fn_80b0ac50`], so the port passes one argument.
-pub unsafe fn fn_80b0af60(this: usize) {
+pub unsafe fn da_en_syncro_barnar_execute_state_syncro(this: usize) {
     let found = platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, 0));
     if found != 0 {
         platform::write_u32(this + 0x9B4, platform::read_u32(found));

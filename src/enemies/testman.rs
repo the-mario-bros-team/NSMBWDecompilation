@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the name, the four engine calls and the three stores are literal;
 /// the stored float is the block's shared zero speed.
-pub unsafe fn fn_80b0e8c0(this: usize) {
+pub unsafe fn da_en_testman_initialize_state_ready_st(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         FN_8023A0B0,
         (this + 0x540) as u32,
@@ -90,7 +90,7 @@ pub unsafe fn fn_80b0e8c0(this: usize) {
 ///
 /// # Confidence
 /// high - every call, the state pointer and the guard are literal.
-pub unsafe fn fn_80b0e970(this: usize) {
+pub unsafe fn da_en_testman_execute_state_ready_st(this: usize) {
     let holder = this + 0x544;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(
@@ -114,7 +114,7 @@ pub unsafe fn fn_80b0e970(this: usize) {
 
 /// Binds the `demo_battleA_wait` clip on the same two holders.
 ///
-/// The layout is [`fn_80b0e8c0`] with two differences taken from the export:
+/// The layout is [`da_en_testman_initialize_state_ready_st`] with two differences taken from the export:
 /// `0x801651F0` gets flag `0` and the `0x80168FE0` blend call is absent.
 ///
 /// # Original
@@ -133,7 +133,7 @@ pub unsafe fn fn_80b0e970(this: usize) {
 ///
 /// # Confidence
 /// high - the name, the three engine calls and the three stores are literal.
-pub unsafe fn fn_80b0ea10(this: usize) {
+pub unsafe fn da_en_testman_initialize_state_ready(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         FN_8023A0B0,
         (this + 0x540) as u32,
@@ -165,7 +165,7 @@ pub unsafe fn fn_80b0ea10(this: usize) {
 
 /// Per-frame step of the waiting `larry` actor.
 ///
-/// Same body as [`fn_80b0e970`] without the clip-end state switch.
+/// Same body as [`da_en_testman_execute_state_ready_st`] without the clip-end state switch.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0eab0` at `0x80B0EAB0` (104 bytes)
@@ -183,7 +183,7 @@ pub unsafe fn fn_80b0ea10(this: usize) {
 ///
 /// # Confidence
 /// high - every call and the guard are literal.
-pub unsafe fn fn_80b0eab0(this: usize) {
+pub unsafe fn da_en_testman_execute_state_ready(this: usize) {
     let holder = this + 0x544;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(
@@ -221,7 +221,7 @@ pub unsafe fn fn_80b0eab0(this: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every call are literal.
-pub unsafe fn fn_80b0e490() -> usize {
+pub unsafe fn da_en_testman_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0x5C0) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);

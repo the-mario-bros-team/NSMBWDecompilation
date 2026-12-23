@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the clip name, every constant and every store are literal.
-pub unsafe fn fn_80adc920(this: usize) {
+pub unsafe fn da_en_para_bomhei_initialize_state_fall(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0,
         (this + 0x760) as u32,
         crate::platform::rel(W111_PARA_DROP_CLIP) as u32,
@@ -91,7 +91,7 @@ pub unsafe fn fn_80adc920(this: usize) {
 /// medium - every store and the ground probe are literal; the `f64` argument of
 /// [`fn_80adc720`] is the `+0xAC` value left in `f1` by the store above it, as
 /// the export prints the call without an argument.
-pub unsafe fn fn_80adca00(this: usize) {
+pub unsafe fn da_en_para_bomhei_execute_state_fall(this: usize) {
     let holder_vtable = platform::read_u32(this + 0x764) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -146,7 +146,7 @@ pub unsafe fn fn_80adca00(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the flag and every store are literal.
-pub unsafe fn fn_80adcb00(this: usize) {
+pub unsafe fn da_en_para_bomhei_initialize_state_para_end(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0,
         (this + 0x760) as u32,
         crate::platform::rel(W111_PARA_RECEIVE_CLIP) as u32,
@@ -200,7 +200,7 @@ pub unsafe fn fn_80adcb00(this: usize) {
 ///
 /// # Confidence
 /// high - the four calls, the `+0xEC` store and both branches are literal.
-pub unsafe fn fn_80adcbc0(this: usize) {
+pub unsafe fn da_en_para_bomhei_execute_state_para_end(this: usize) {
     let holder_vtable = platform::read_u32(this + 0x764) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -246,7 +246,7 @@ pub unsafe fn fn_80adcbc0(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the weight and every store are literal.
-pub unsafe fn fn_80adcc80(this: usize) {
+pub unsafe fn da_en_para_bomhei_initialize_state_land_on(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0,
         (this + 0x760) as u32,
         crate::platform::rel(W111_PARA_WALK_CLIP) as u32,
@@ -305,7 +305,7 @@ pub unsafe fn fn_80adcc80(this: usize) {
 /// # Confidence
 /// high - the size, both vtables, both sub-object vtables and every store are
 /// literal.
-pub unsafe fn fn_80adc0f0() -> usize {
+pub unsafe fn da_en_para_bomhei_c_class_init() -> usize {
     let actor = call1(W95_FN_801628C0, 0x840) as usize;
     if actor != 0 {
         call1(W95_FN_80094E80, actor as u32);
@@ -567,7 +567,7 @@ pub unsafe fn fn_80adc5f0(this: usize) {
 ///
 /// # Arguments
 /// - `angle`: the value compared against the `1.0` band. At the only call site
-///   ([`fn_80adca00`]) the export prints the call without it, so it is the
+///   ([`da_en_para_bomhei_execute_state_fall`]) the export prints the call without it, so it is the
 ///   `f64` left in `f1` by the preceding `+0xAC` store.
 /// - `this`: the parachute actor.
 ///

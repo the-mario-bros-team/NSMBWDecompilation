@@ -10,7 +10,7 @@ use crate::game::enemies::*;
 
 /// Allocating constructor of the plain `0x4C30`-byte instance.
 ///
-/// The shared header is built exactly as in [`fn_80ad4f40`]; the only
+/// The shared header is built exactly as in [`da_en_op_c_class_init`]; the only
 /// difference is the final vtable `0x80B5D74C` and the absence of any extra
 /// array after the `+0x6F8` container.
 ///
@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, every offset and both vtable stores are literal.
-pub unsafe fn fn_80ad7ea0() -> usize {
+pub unsafe fn da_en_obj_pol_toride_c_class_init() -> usize {
     let actor = call1(EN80_FN_801628C0, 0x4C30) as usize;
     if actor != 0 {
         call1(EN80_FN_80094E80, actor as u32);

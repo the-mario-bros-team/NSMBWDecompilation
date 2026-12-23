@@ -24,7 +24,7 @@
 //!
 //! # Second band - Metrowerks runtime / CRT (`0x802D0000..0x802E0000`)
 //!
-//! Everything from [`fn_802dc69c`] down is a **runtime library** routine, not
+//! Everything from [`strlen`] down is a **runtime library** routine, not
 //! game logic. Read it as the support code that `printf`, `new`, `delete`,
 //! static constructors and the `str*`/`mem*` calls rely on:
 //!
@@ -51,12 +51,12 @@
 //! | `0x802D2730..0x802D2B60` | Wave 89: the AX engine setup chain and its six one-shot helpers |
 //! | `0x802D39B0..0x802D42D0` | Wave 89: the last three `+0x4C4` view loaders and the SDA compare hook |
 //! | `0x802D4830` | Wave 89: 0x6C-stride transform record initialiser |
-//! | `0x802D50B0..0x802D5DD0` | Wave 89: the eight per-mode effect builders behind [`fn_802d4cd0`] |
+//! | `0x802D50B0..0x802D5DD0` | Wave 89: the eight per-mode effect builders behind [`egg_audio_fx_create`] |
 //! | `0x802D7410..0x802D7570` | Wave 89: sound-record create/destroy and the record factory |
 //! | `0x802DB6B0`, `0x802DB710` | Wave 89: the `+0xBC` clear and its conditional release |
 //! | `0x802D0AE0` | Wave 92: two-panel layout table install and the draw record it feeds |
 //! | `0x802D32F0..0x802D3810` | Wave 92: widget attribute init, texture-node pop, the `+0x4C4` view constructor |
-//! | `0x802D5080`, `0x802D5090` | Wave 92: the two `fn_802d4cd0` tail-call wrappers |
+//! | `0x802D5080`, `0x802D5090` | Wave 92: the two `egg_audio_fx_create` tail-call wrappers |
 //! | `0x802D71F0` | Wave 92: the interactive console / keypad viewer loop |
 //! | `0x802D7680` | Wave 92: BRRES section-table constructor and its six setters |
 //! | `0x802DB6C0..0x802DB9EC` | Wave 92: the four `lyt` state helpers |
@@ -163,7 +163,7 @@
 //!
 //! Field roles that the export does not prove are marked `// inferred:` in the
 //! bodies: `+0x30` as an in-use flag and `+0x2C` as a block size in
-//! [`fn_802d35c0`], the per-slot mode numbering in [`fn_802d4cd0`], and the
+//! [`egg_texture_buffer_alloc`], the per-slot mode numbering in [`egg_audio_fx_create`], and the
 //! forwarded `(this, source)` argument pairs of the two base-class copy calls.
 //!
 //! # Wave 89 pass - AX setup, the last view loaders, the eight effect builders
@@ -187,7 +187,7 @@
 //! 3. `0x802D4830` - the initialiser for the 0x6C-stride transform record that
 //!    `0x802D48C0` fills and `0x802D46E0` allocates.
 //! 4. `0x802D50B0..0x802D5DD0` - the eight per-mode effect builders behind
-//!    [`fn_802d4cd0`]. All eight are 480 bytes and differ only in four
+//!    [`egg_audio_fx_create`]. All eight are 480 bytes and differ only in four
 //!    constants (engine object size, constructor, configure call and size
 //!    query), which is recorded in a small table in the body section.
 //! 5. `0x802D7410..0x802D7570` plus `0x802DB6B0`/`0x802DB710` - the sound-record
@@ -211,10 +211,10 @@
 //!    only function here with a 0x18-byte stride table and a `2^52` conversion
 //!    idiom.
 //! 2. `0x802D32F0` copies four SDA widget attribute bytes, `0x802D3700` pops a
-//!    texture node and hands its GX handle to [`fn_802d35c0`], and
+//!    texture node and hands its GX handle to [`egg_texture_buffer_alloc`], and
 //!    `0x802D3810` builds the `+0x4C4` child pair that the Wave 65/77/89 view
 //!    loaders drive.
-//! 3. `0x802D5080`/`0x802D5090` are the two remaining `fn_802d4cd0` tail
+//! 3. `0x802D5080`/`0x802D5090` are the two remaining `egg_audio_fx_create` tail
 //!    wrappers. The register trace shows `r5` is never written, so their own
 //!    third argument is the builder's resource word.
 //! 4. `0x802D71F0` is the interactive console/keypad loop: a key-sequence wait,
@@ -239,10 +239,10 @@
 //! Fourteen bodies, chosen as clusters rather than one address at a time:
 //!
 //! 1. `0x802D0D90..0x802D1900` - one self-contained draw-record chain.
-//!    [`fn_802d0d90`] builds the record from four floats, [`fn_802d0f40`] and
-//!    [`fn_802d1010`] push it into the draw state (the second one also decodes
-//!    it back into a caller buffer), [`fn_802d1850`] fills one axis of a parent
-//!    record, and [`fn_802d1900`] composes them on a stack frame and submits the
+//!    [`egg_screen_construct_0d90`] builds the record from four floats, [`egg_screen_set_projection_gx`] and
+//!    [`egg_screen_copy_to_g3_d`] push it into the draw state (the second one also decodes
+//!    it back into a caller buffer), [`egg_screen_calc_matrix_for_draw_quad`] fills one axis of a parent
+//!    record, and [`egg_screen_fill_buffer_gx`] composes them on a stack frame and submits the
 //!    result. All five share one field vocabulary (`+0x08/+0x0C` size,
 //!    `+0x34` flags, `+0x40/+0x44` scale, `+0x58` vector) and one `2^52`
 //!    integer-conversion idiom.
@@ -250,8 +250,8 @@
 //!    reuses the [`PANEL_MAX_X`] / [`WIDGET_ATTRIBUTES`] / [`AX_MIX_DESCRIPTOR`]
 //!    constants Wave 92 and Wave 89 introduced.
 //! 3. `0x802D48C0` - the view transform republish that Wave 89 listed as a
-//!    caller of [`fn_802d4830`]; it fills the 0x6C-stride block and hands the
-//!    optional record to [`fn_802d4fd0`].
+//!    caller of [`egg_exp_audio_mgr_exp_audio_mgr_arg_construct`]; it fills the 0x6C-stride block and hands the
+//!    optional record to [`egg_audio_fx_mgr_initialize_fx`].
 //! 4. `0x802D6F20` and `0x802D7070` - the equal-tempered playback ratio (the
 //!    twelve-entry `2^(n/12)` table at `0x802FD2A0` is read out of the image)
 //!    and the fade tick that consumes a position from `0x80260860`.
@@ -259,7 +259,7 @@
 //!    `+0x18` virtual slot.
 //! 6. Four four-byte entries: `0x802D2F10` and `0x802D3260` are `b` tail calls
 //!    into the GX helpers `0x801C76C0` / `0x801C9CD0`, `0x802DEBB4` is a `b`
-//!    back to [`fn_802deb0c`], and `0x802DB0E0` is a bare `blr`.
+//!    back to [`ftell`], and `0x802DB0E0` is a bare `blr`.
 //!
 //! `0x802DCD40..0x802DCDC0` was left untranslated by this pass: section 5.5 of
 //! `docs/QUALITY.md` identifies it as the Metrowerks `__savegprlr_N` /
@@ -300,13 +300,13 @@
 //!    area filled by the matching save routine at `0x802EA684`.
 //!
 //! These bodies call the already-translated callees instead of their raw
-//! addresses: [`fn_802dbfb0`], [`fn_802de370`] and [`fn_802dfa74`] live here,
-//! [`fn_80289070`](crate::render::gx_band::fn_80289070) in `render::gx_band`,
-//! [`fn_801c1160`](crate::runtime::dvd::fn_801c1160),
-//! [`fn_801c1470`](crate::runtime::dvd::fn_801c1470) and
-//! [`fn_801c07a0`](crate::runtime::dvd::fn_801c07a0) in `runtime::dvd`, and
-//! [`fn_802e46a0`](crate::engine::main_loop::fn_802e46a0) and
-//! [`fn_802e4c04`](crate::engine::main_loop::fn_802e4c04) in
+//! addresses: [`egg_ex_effect_param_get_vel_spec_dir`], [`num2dec`] and [`long2str_802dfa74`] live here,
+//! [`nw4r_ef_emitter_calc_global_mtx`](crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx) in `render::gx_band`,
+//! [`psmtx_mult_vec`](crate::runtime::dvd::psmtx_mult_vec),
+//! [`psvec_normalize`](crate::runtime::dvd::psvec_normalize) and
+//! [`psmtx_inverse`](crate::runtime::dvd::psmtx_inverse) in `runtime::dvd`, and
+//! [`ieee754_acos`](crate::engine::main_loop::ieee754_acos) and
+//! [`ieee754_atan2`](crate::engine::main_loop::ieee754_atan2) in
 //! `engine::main_loop`. `0x802382B0`, the matrix-from-translation builder, has
 //! no body yet and is called by raw address.
 //!
@@ -350,24 +350,24 @@
 //! this module are kept as raw addresses with a comment. Three exceptions are
 //! deliberate, because the body already exists elsewhere and duplicating it
 //! would fork the translation: the two-thunk pair in Wave 96 calls
-//! [`crate::runtime::dvd::fn_801c76c0`] and
-//! [`crate::runtime::dvd::fn_801c9cd0`], and the Wave 100 bodies call the
+//! [`crate::runtime::dvd::gx_invalidate_tex_all`] and
+//! [`crate::runtime::dvd::gx_get_scissor`], and the Wave 100 bodies call the
 //! matrix/vector kernels of `runtime::dvd`, [`crate::render::gx_band`] and the
 //! two MSL math routines of `engine::main_loop` by name.
 //!
 //! # Start here
 //!
-//! Read [`fn_80040540`] first: it is the smallest conditional release and shows
-//! the shape the second release helper reuses. Then read [`fn_80040720`], the
+//! Read [`s_f_state_id_destruct`] first: it is the smallest conditional release and shows
+//! the shape the second release helper reuses. Then read [`s_f_state_virtual_id_super_id`], the
 //! most interesting plumbing function, because the raw PowerPC returns a value
 //! that Ghidra's C does not reproduce; that discrepancy is documented on the
-//! function. [`fn_800483f0`] and [`fn_8004de30`] are the shortest entry points
+//! function. [`s_lib_calc_timer`] and [`da_pl_base_is_demo_mode`] are the shortest entry points
 //! if you only want the field-access style. For the runtime band, start at
-//! [`fn_802dc780`] (global destructors) and then [`fn_802dd860`] (`free`),
+//! [`register_global_object`] (global destructors) and then [`free`] (`free`),
 //! which is the densest piece of the allocator. For the floating-point print
-//! path read [`fn_802de20c`] first, then [`fn_802de370`]; for the C++ object
-//! vocabulary of the record built by [`fn_802dbb70`], read
-//! [`fn_802dc4f0`] and then the small accessors around it.
+//! path read [`num2dec_internal`] first, then [`num2dec`]; for the C++ object
+//! vocabulary of the record built by [`egg_ex_effect_param_construct`], read
+//! [`egg_ex_effect_param_reset`] and then the small accessors around it.
 //!
 //! # Glossary
 //!
@@ -390,7 +390,7 @@
 //!
 //! # Same shapes elsewhere in the range
 //!
-//! `0x800408F0` is the twin of [`fn_800408c0`] for the next class. The
+//! `0x800408F0` is the twin of [`s_f_state_id_execute_state_08c0`] for the next class. The
 //! destructor/walk/compare families at `0x80043430/90`, `0x80044E50/EB0` and
 //! `0x80046070/80046410` are near-identical copies whose vtable types are not
 //! confirmed, so they stay unclassified until a lane reads their vtables.
@@ -436,7 +436,7 @@ use crate::platform;
 /// high for control flow and both callees; medium for the role. The shape is
 /// the CodeWarrior deleting-destructor idiom, but `0x8015F800(object, 0)` is
 /// observed to do nothing, so this is more precisely a conditional release.
-pub unsafe fn fn_80040540(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn s_f_state_id_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         // observed 0x80040564/0x80040568: `li r4,0`; `bl 0x8015F800`.
         platform::call2(0x8015_F800, object as u32, 0);
@@ -454,7 +454,7 @@ pub unsafe fn fn_80040540(object: usize, delete_flag: i32) -> usize {
 // ---------------------------------------------------------------------------
 
 /// A second conditional-release helper with the same effect as
-/// [`fn_80040540`], but with an extra null test immediately before the shared
+/// [`s_f_state_id_destruct`], but with an extra null test immediately before the shared
 /// `0x8015F800` call.
 ///
 /// # Original
@@ -469,17 +469,17 @@ pub unsafe fn fn_80040540(object: usize, delete_flag: i32) -> usize {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80040540`]: the shared teardown thunk (a no-op when
+/// Same two calls as [`s_f_state_id_destruct`]: the shared teardown thunk (a no-op when
 /// its flag is 0), then the allocator release when requested.
 ///
 /// # Safety
-/// Same contract as [`fn_80040540`].
+/// Same contract as [`s_f_state_id_destruct`].
 ///
 /// # Confidence
 /// high - the instruction stream has the same body as `0x80040540` plus one
 /// additional `beq` at `0x800405C4`. Ghidra folds that duplicate null test
 /// away; the code below keeps it because it is an observable branch.
-pub unsafe fn fn_800405a0(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         // observed 0x800405C4: a second `beq` skips the base destructor.
         if object != 0 {
@@ -527,7 +527,7 @@ pub unsafe fn fn_800405a0(object: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// high - the five blocks return the parent saved in `r31`, and Ghidra's
 /// `return param_1` reproduces that exactly; the role is inferred.
-pub unsafe fn fn_80040720(first: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_super_id(first: usize) -> usize {
     // observed 0x80040734: the first call is on `*(first + 0x30)`.
     let mut node = platform::read_u32(first + 0x30) as usize;
     let mut parent = first;
@@ -549,7 +549,7 @@ pub unsafe fn fn_80040720(first: usize) -> usize {
         if level == 4 {
             // observed 0x800407D4/0x800407D8: reload `*(parent + 0x30)` -
             // that is the fifth node itself - and tail-call this function.
-            return platform::in_frame(0x8004_0720, || fn_80040720(node));
+            return platform::in_frame(0x8004_0720, || s_f_state_virtual_id_super_id(node));
         }
 
         parent = node;
@@ -594,7 +594,7 @@ pub unsafe fn fn_80040720(first: usize) -> usize {
 /// high for the call sequence. `0x802E1C40` is `strrchr` (it scans the whole
 /// string and keeps the last match) and `0x802E1AB4` is `strcmp`; both are
 /// observed in their own Ghidra bodies.
-pub unsafe fn fn_80040800(object: usize, name: *const u8) -> bool {
+pub unsafe fn s_f_state_id_is_same_name(object: usize, name: *const u8) -> bool {
     let mut rhs = name as usize;
 
     // observed 0x80040820/0x80040824: strrchr(name, ':').
@@ -645,14 +645,14 @@ pub unsafe fn fn_80040800(object: usize, name: *const u8) -> bool {
 /// # Confidence
 /// high - `or r5,r3` / `or r3,r4` / `addi r12,r5,24` / `bl 0x802DCBFC` at
 /// `0x800408C8..0x800408D8`; the descriptor is `a1 + 0x18` and the receiver is
-/// `a2`, which [`fn_802dcbfc`] takes as `(this, pmf)`.
+/// `a2`, which [`ptmf_scall`] takes as `(this, pmf)`.
 ///
 /// `0x800408F0` has the same Ghidra body and is the twin entry point for the
 /// next class; it is not translated here.
-pub unsafe fn fn_800408c0(a1: usize, a2: usize) {
+pub unsafe fn s_f_state_id_execute_state_08c0(a1: usize, a2: usize) {
     // observed 0x800408C8: r5 = a1; 0x800408CC: r3 = a2; 0x800408D4:
     // r12 = a1 + 0x18; 0x800408D8: tail call 0x802DCBFC with (this, pmf).
-    let _ = fn_802dcbfc(a2, Descriptor::new(a1 + 0x18));
+    let _ = ptmf_scall(a2, Descriptor::new(a1 + 0x18));
 }
 
 // ---------------------------------------------------------------------------
@@ -684,7 +684,7 @@ pub unsafe fn fn_800408c0(a1: usize, a2: usize) {
 /// # Ghidra disagreement
 /// Ghidra types the value as signed `char`. The instructions use `lbz`, so the
 /// value is unsigned; the code below returns `u8`.
-pub unsafe fn fn_800483f0(counter: usize) -> u8 {
+pub unsafe fn s_lib_calc_timer(counter: usize) -> u8 {
     let value = platform::read_u8(counter);
     if value != 0 {
         // observed 0x800483FC..0x80048400: `addi r0,r4,-1`; `stb r0,0(r3)`.
@@ -717,7 +717,7 @@ pub unsafe fn fn_800483f0(counter: usize) -> u8 {
 ///
 /// # Confidence
 /// high - the body is `lbz`, `neg`, `srwi 31`.
-pub unsafe fn fn_8004de30(object: usize) -> u32 {
+pub unsafe fn da_pl_base_is_demo_mode(object: usize) -> u32 {
     // observed 0x8004DE30..0x8004DE3C: `lbz`; `neg`; logical shift right 31.
     (0u32.wrapping_sub(platform::read_u8(object + 0x1460) as u32)) >> 31
 }
@@ -783,7 +783,7 @@ const POOL_INIT_FLAG: usize = 0x8042_AFE0;
 /// # Confidence
 /// high - `lbzu` / `addi` / `cmpwi` / `bne` loop, checked against the raw ELF
 /// at `0x802DC69C`.
-pub unsafe fn fn_802dc69c(text: usize) -> i32 {
+pub unsafe fn strlen(text: usize) -> i32 {
     let mut cursor = text.wrapping_sub(1);
     let mut length: i32 = -1;
     loop {
@@ -829,7 +829,7 @@ pub unsafe fn fn_802dc69c(text: usize) -> i32 {
 /// # Confidence
 /// high for the list surgery (register trace at `0x802DC780..0x802DC794`);
 /// medium for the name, which is the standard CodeWarrior registration idiom.
-pub unsafe fn fn_802dc780(object: usize, destructor: usize, node: usize) {
+pub unsafe fn register_global_object(object: usize, destructor: usize, node: usize) {
     let destructor_chain = DestructorChain::at(node);
     // observed: lwz r0,-0x46a8(r13); stw r0,0(r5); stw r4,4(r5); stw r3,8(r5);
     //           stw r5,-0x46a8(r13)
@@ -869,7 +869,7 @@ pub unsafe fn fn_802dc780(object: usize, destructor: usize, node: usize) {
 /// high - the loop head is reloaded from `0x8042AFD8` at the end of every
 /// iteration (`lwz r3,-0x46a8(r13)` at `0x802DC7C4`), so registrations made by
 /// a destructor are also drained.
-pub unsafe fn fn_802dc798() {
+pub unsafe fn destroy_global_chain() {
     loop {
         let node = platform::read_u32(GLOBAL_DTOR_HEAD) as usize;
         if node == 0 {
@@ -916,7 +916,7 @@ pub unsafe fn fn_802dc798() {
 /// # Confidence
 /// high - the multiply-then-subtract order is visible at `0x802DCA98` and is
 /// preserved here.
-pub unsafe fn fn_802dca98(base: usize, destructor: usize, stride: i32, count: i32) {
+pub unsafe fn destroy_arr(base: usize, destructor: usize, stride: i32, count: i32) {
     let mut element =
         (base as isize).wrapping_add((stride as isize).wrapping_mul(count as isize)) as usize;
     let mut remaining = count;
@@ -949,7 +949,7 @@ pub unsafe fn fn_802dca98(base: usize, destructor: usize, stride: i32, count: i3
 /// # Side effects
 /// Calls `destructor(element, -1)` for every element, highest address first,
 /// then releases the header with `0x802B9290(block - 0x10)` (the allocator
-/// entry that also appears in [`fn_80040540`] as `0x802B9280`'s sibling).
+/// entry that also appears in [`s_f_state_id_destruct`] as `0x802B9280`'s sibling).
 ///
 /// # Safety
 /// `block` must be null or a live `new[]` result whose header is intact;
@@ -958,13 +958,13 @@ pub unsafe fn fn_802dca98(base: usize, destructor: usize, stride: i32, count: i3
 /// # Confidence
 /// high for the loop and the free call; medium for the header field roles,
 /// which are inferred from the two reads at `block - 0x10` / `block - 0x0C`.
-pub unsafe fn fn_802dcb10(block: usize, destructor: usize) {
+pub unsafe fn destroy_new_array(block: usize, destructor: usize) {
     if block == 0 {
         return;
     }
     if destructor != 0 {
         // observed: stride at header+0, count at header+4, then the same
-        // multiply-then-descend shape as fn_802dca98.
+        // multiply-then-descend shape as destroy_arr.
         let stride = platform::read_i32(block - 0x10);
         let count = platform::read_u32(block - 0x0C);
         let mut element =
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_802dcb10(block: usize, destructor: usize) {
 /// # Confidence
 /// high - the compare/bias/subtract sequence is explicit and the three
 /// constants were read from the ELF (`0x41F0000000000000`, `0x41E0000000000000`).
-pub fn fn_802dcc4c(value: f64) -> i32 {
+pub fn cvt_fp2unsigned(value: f64) -> i32 {
     if value < 0.0 {
         return 0;
     }
@@ -1072,7 +1072,7 @@ pub fn fn_802dcc4c(value: f64) -> i32 {
 ///
 /// # Confidence
 /// high for the role and the result, the zero-divisor path included.
-pub fn fn_802dcdd8(dividend: u64, divisor: u64) -> u64 {
+pub fn div2u(dividend: u64, divisor: u64) -> u64 {
     if divisor == 0 {
         // observed 0x802DCE00..0x802DCEB4: a zero divisor counts as 64 leading
         // zeros, so the early-out at 0x802DCE08 is never taken; the loop runs
@@ -1112,7 +1112,7 @@ pub fn fn_802dcdd8(dividend: u64, divisor: u64) -> u64 {
 /// `i64::MIN`, the wrap-around value the hardware sequence produces.
 ///
 /// # Reconstruction note
-/// Same normalised shift-subtract loop as [`fn_802dcdd8`], with an
+/// Same normalised shift-subtract loop as [`div2u`], with an
 /// absolute-value prologue and a conditional negation epilogue. The two
 /// observable steps that are preserved in structure here are the sign
 /// capture/restore and the truncating division; the Rust operator provides the
@@ -1120,13 +1120,13 @@ pub fn fn_802dcdd8(dividend: u64, divisor: u64) -> u64 {
 ///
 /// # Confidence
 /// high for sign handling and result; medium for the same zero-divisor caveat
-/// as [`fn_802dcdd8`].
-pub fn fn_802dcec4(dividend: i64, divisor: i64) -> i64 {
+/// as [`div2u`].
+pub fn div2i(dividend: i64, divisor: i64) -> i64 {
     if divisor == 0 {
         // observed: the magnitude goes through the same loop as 0x802DCDD8
         // (see its zero-divisor result), then is negated when the dividend
         // was negative (0x802DCFD4: the signs differ).
-        let quotient = fn_802dcdd8(dividend.unsigned_abs(), 0) as i64;
+        let quotient = div2u(dividend.unsigned_abs(), 0) as i64;
         return if dividend < 0 { quotient.wrapping_neg() } else { quotient };
     }
     if dividend == i64::MIN && divisor == -1 {
@@ -1161,13 +1161,13 @@ pub fn fn_802dcec4(dividend: i64, divisor: i64) -> i64 {
 /// Pure arithmetic; a zero divisor gets the loop's own result (see the body).
 ///
 /// # Reconstruction note
-/// The loop is the same restoring-division kernel as [`fn_802dcdd8`]; only the
+/// The loop is the same restoring-division kernel as [`div2u`]; only the
 /// final quotient assembly differs (this one returns the remainder kept in
 /// `uVar5:uVar6`). Native `%` reproduces it for every normalisable divisor.
 ///
 /// # Confidence
 /// high for the role and result; medium on the zero-divisor path.
-pub fn fn_802dcffc(dividend: u64, divisor: u64) -> u64 {
+pub fn mod2u(dividend: u64, divisor: u64) -> u64 {
     if divisor == 0 {
         // observed 0x802DD070..0x802DD0D4: the loop shifts the whole dividend
         // into the remainder pair, except when its top bit is set: then the
@@ -1206,7 +1206,7 @@ pub fn fn_802dcffc(dividend: u64, divisor: u64) -> u64 {
 /// # Confidence
 /// high for the sign rule; medium on the zero-divisor path, as with the other
 /// three helpers.
-pub fn fn_802dd0e0(dividend: i64, divisor: i64) -> i64 {
+pub fn mod2i(dividend: i64, divisor: i64) -> i64 {
     if divisor == 0 {
         // observed: the magnitude goes through 0x802DCFFC's loop (top bit set
         // leaves 0, see there) and is negated back; only `i64::MIN`, whose
@@ -1248,7 +1248,7 @@ pub fn fn_802dd0e0(dividend: i64, divisor: i64) -> i64 {
 /// # Confidence
 /// high - the three-term expression is proven equivalent to a 64-bit shift for
 /// `n < 32` and `n >= 32`, and the body is only three instructions.
-pub fn fn_802dd1ec(value: u64, count: u32) -> u64 {
+pub fn shl2i(value: u64, count: u32) -> u64 {
     value.wrapping_shl(count)
 }
 
@@ -1282,7 +1282,7 @@ pub fn fn_802dd1ec(value: u64, count: u32) -> u64 {
 /// # Confidence
 /// high - the word formula is unambiguous and the function is four
 /// instructions long.
-pub fn fn_802dd210(value: u64, count: u32) -> u64 {
+pub fn shr2i(value: u64, count: u32) -> u64 {
     (value as i64).wrapping_shr(count) as u64
 }
 
@@ -1307,8 +1307,8 @@ pub fn fn_802dd210(value: u64, count: u32) -> u64 {
 /// # Side effects
 /// Writes `handler`, `argument` and `1` into the first free slot of the table
 /// at [`REGISTRY_TABLE`]. This is the registration primitive used by the
-/// lazy-exit machinery around [`fn_802dd2e0`]-style singletons (not translated
-/// here); the consumer is the twinned release function [`fn_802dd39c`].
+/// lazy-exit machinery around [`init_cpp_exceptions`]-style singletons (not translated
+/// here); the consumer is the twinned release function [`unregister_fragment`].
 ///
 /// # Safety
 /// The table is fixed at `0x80424CF8` and always writable in the target image.
@@ -1317,7 +1317,7 @@ pub fn fn_802dd210(value: u64, count: u32) -> u64 {
 /// high - 32 iterations of a 12-byte stride over `0x80424CF8`, verified in the
 /// raw instructions; the *purpose* of the registry is inferred from the
 /// allocate/release pair.
-pub unsafe fn fn_802dd350(handler: usize, argument: usize) -> i32 {
+pub unsafe fn register_fragment(handler: usize, argument: usize) -> i32 {
     let mut slot = REGISTRY_TABLE;
     let mut index: i32 = 0;
     let mut remaining = REGISTRY_SLOTS;
@@ -1342,7 +1342,7 @@ pub unsafe fn fn_802dd350(handler: usize, argument: usize) -> i32 {
 // 0x802DD39C - release a registry slot
 // ---------------------------------------------------------------------------
 
-/// Clears one slot of the registry described by [`fn_802dd350`].
+/// Clears one slot of the registry described by [`register_fragment`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802dd39c` at `0x802DD39C` (40 bytes)
@@ -1363,7 +1363,7 @@ pub unsafe fn fn_802dd350(handler: usize, argument: usize) -> i32 {
 ///
 /// # Confidence
 /// high - bounds test plus three zero stores, checked in the raw ELF.
-pub unsafe fn fn_802dd39c(index: u32) {
+pub unsafe fn unregister_fragment(index: u32) {
     if index > 0x1F {
         return;
     }
@@ -1411,14 +1411,14 @@ pub unsafe fn fn_802dd39c(index: u32) {
 /// medium-high for the control flow and the callees; medium for the roles.
 /// The role is inferred from the two diagnostic strings ("InitDefaultHeap",
 /// "runtime library initialization incomplete") and from the caller in
-/// [`fn_802dd860`], which is `free`.
+/// [`free`], which is `free`.
 ///
 /// # Ghidra disagreement
 /// Ghidra drops the argument of the first `0x801ABF10` call and gives the
 /// second one `size & ~31`. The raw instructions at `0x802DD430` and
 /// `0x802DD44C..0x802DD450` pass `r3 = arena` and `r3 = (arena + 31) & ~31`
 /// respectively; the reconstruction follows the register trace.
-pub unsafe fn fn_802dd3c4(block: usize) {
+pub unsafe fn sys_free(block: usize) {
     if platform::read_i32(DEFAULT_HEAP_ID) == -1 {
         // observed 0x802DD3EC..0x802DD408: two logger calls with the strings at
         // 0x802FD350 and 0x802FD386.
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_802dd3c4(block: usize) {
 // ---------------------------------------------------------------------------
 
 /// Marks a block free, links it at the head of its size bin, merges it with a
-/// free physical predecessor, and then asks [`fn_802dd5cc`] to merge the
+/// free physical predecessor, and then asks [`sub_block_merge_next`] to merge the
 /// successor.
 ///
 /// # Original
@@ -1482,7 +1482,7 @@ pub unsafe fn fn_802dd3c4(block: usize) {
 /// high for the list surgery (the block has 14 stores, all reproduced);
 /// medium for the bin-array offset, which is read through `pool + 0x0C`
 /// without a name.
-pub unsafe fn fn_802dd47c(pool: usize, block: usize) {
+pub unsafe fn block_link(pool: usize, block: usize) {
     let mem_block = MemBlock::at(block);
     let mem_pool = MemPool::at(pool);
     // observed 0x802DD47C..0x802DD49C: size, clear in-use bit, clear the next
@@ -1593,10 +1593,10 @@ pub unsafe fn fn_802dd47c(pool: usize, block: usize) {
 /// - Payload size is `(header[0] & ~7) - 8` for large blocks, or
 ///   `*(owner + 8)` for pool blocks (flag bit 0 of `header[1]` clear).
 /// - Payloads smaller than `0x45` bytes go to `0x802DD674(pool, pointer, size)`.
-/// - Larger ones are inserted with [`fn_802dd47c`] and, when the arena's whole
+/// - Larger ones are inserted with [`block_link`] and, when the arena's whole
 ///   free space collapsed into one block (`(arena[4] & ~7) == (arena[3] & ~7) -
 ///   0x18` and flag bit 1 of `arena[4]` clear), unlinked from the global arena
-///   list and handed to [`fn_802dd3c4`].
+///   list and handed to [`sys_free`].
 ///
 /// # Safety
 /// `pointer` must be null or a live block from this allocator; the header at
@@ -1612,7 +1612,7 @@ pub unsafe fn fn_802dd47c(pool: usize, block: usize) {
 /// arguments. The caller already has the size in `uVar4`, and the callee's
 /// first loop compares `param_3` against the class table at `0x802FD3C0`, so
 /// the size is passed explicitly here.
-pub unsafe fn fn_802dd860(pointer: usize) {
+pub unsafe fn free(pointer: usize) {
     if platform::read_u8(POOL_INIT_FLAG) == 0 {
         // observed 0x802DD870..0x802DD888: zero 0x34 bytes, then set the flag.
         platform::call3(0x8000_46B4, POOL_DESCRIPTOR as u32, 0, 0x34);
@@ -1705,7 +1705,7 @@ pub unsafe fn fn_802dd860(pointer: usize) {
 /// # Confidence
 /// high - the four register arguments at `0x802DE588..0x802DE5A4` match the
 /// decompiled call exactly.
-pub unsafe fn fn_802de55c(file: usize, out_count: usize) -> i32 {
+pub unsafe fn flush_buffer(file: usize, out_count: usize) -> i32 {
     let file_view = FILE::at(file);
     let pending = file_view.unk_24().wrapping_sub(file_view.unk_1c());
     let mut result: i32;
@@ -1763,7 +1763,7 @@ pub unsafe fn fn_802de55c(file: usize, out_count: usize) -> i32 {
 /// `0x802DE9D8(file)` (flush), then `file[+0x44](file[+0x00])` (the close
 /// callback, a raw address in this reconstruction), then clears `+0x00` and the
 /// three mode bits at `+0x04`. When bit 28 of `+0x08` is set it releases
-/// `file[+0x1C]` with [`fn_802dd860`].
+/// `file[+0x1C]` with [`free`].
 ///
 /// # Safety
 /// `file` must be null or a live stream whose callbacks are valid.
@@ -1771,7 +1771,7 @@ pub unsafe fn fn_802de55c(file: usize, out_count: usize) -> i32 {
 /// # Confidence
 /// high - the branch order, the callback offset and the buffer-ownership bit
 /// are all explicit in the instructions at `0x802DE948..0x802DE9A0`.
-pub unsafe fn fn_802de91c(file: usize) -> i32 {
+pub unsafe fn fclose(file: usize) -> i32 {
     let file_view = FILE::at(file);
     if file == 0 {
         return -1;
@@ -1825,7 +1825,7 @@ pub unsafe fn fn_802de91c(file: usize) -> i32 {
 /// # Confidence
 /// high for the arithmetic; medium for the text-mode newline adjustment, which
 /// is inferred from the `'\n'` compare at `0x802DEB64`.
-pub unsafe fn fn_802deb0c(file: usize) -> i32 {
+pub unsafe fn ftell(file: usize) -> i32 {
     let file_view = FILE::at(file);
     let flags = file_view.unk_4();
     // observed 0x802DEB14: `(((mode + 0xff) & 0xff) < 2)` accepts modes 1 and 2.
@@ -1886,7 +1886,7 @@ pub unsafe fn fn_802deb0c(file: usize) -> i32 {
 /// # Side effects
 /// - Flushes when the stream state is 1 and the flush fails (this also sets the
 ///   error byte at `+0x0A`).
-/// - For `whence == 1`, calls [`fn_802deb0c`] and adds its result to `offset`.
+/// - For `whence == 1`, calls [`ftell`] and adds its result to `offset`.
 /// - May set state 2 at `+0x08` (`0x40000000` in the top three bits) to mark
 ///   "buffer position known".
 /// - Calls the seek callback at `+0x38` as
@@ -1900,7 +1900,7 @@ pub unsafe fn fn_802deb0c(file: usize) -> i32 {
 /// high - every branch is a direct transcription of
 /// `0x802DEBB8..0x802DED7C`, including the bit positions; the errno value
 /// `0x28` is the only hard-coded constant.
-pub unsafe fn fn_802debb8(file: usize, offset: u32, whence: u32) -> i32 {
+pub unsafe fn fseek(file: usize, offset: u32, whence: u32) -> i32 {
     let file_view = FILE::at(file);
     let flags = file_view.unk_4();
     if (flags >> 22) & 7 != 1 || file_view.unk_a() != 0 {
@@ -1924,7 +1924,7 @@ pub unsafe fn fn_802debb8(file: usize, offset: u32, whence: u32) -> i32 {
 
     if mode == 1 {
         mode = 0;
-        position = position.wrapping_add(fn_802deb0c(file) as u32);
+        position = position.wrapping_add(ftell(file) as u32);
     }
 
     // observed 0x802DEC44..0x802DEC94: decide whether the requested position is
@@ -2005,7 +2005,7 @@ pub unsafe fn fn_802debb8(file: usize, offset: u32, whence: u32) -> i32 {
 /// high - the direction test is the classic
 /// `(dst << clz(dst ^ src)) < 0` sign trick (verified at `0x802DEF74..0x802DEFA0`);
 /// the four-way dispatch matches the callees named in the C.
-pub unsafe fn fn_802def74(dst: usize, src: usize, len: u32) -> usize {
+pub unsafe fn memmove(dst: usize, src: usize, len: u32) -> usize {
     // observed: `cntlzw(dst ^ src)` then shift `dst` left by it; the sign bit is
     // set exactly when dst > src. A self-copy leaves the register unchanged, so
     // pick the forward direction to keep the shift well defined.
@@ -2080,7 +2080,7 @@ pub unsafe fn fn_802def74(dst: usize, src: usize, len: u32) -> usize {
 /// # Confidence
 /// high - `lbzu` / `cmplw` / `beqlr` / `addic.` / `bne` at
 /// `0x802DF040..0x802DF068`.
-pub unsafe fn fn_802df040(base: usize, byte: u8, len: u32) -> usize {
+pub unsafe fn memchr(base: usize, byte: u8, len: u32) -> usize {
     let mut cursor = base.wrapping_sub(1);
     let mut remaining = len.wrapping_add(1);
     loop {
@@ -2120,9 +2120,9 @@ pub unsafe fn fn_802df040(base: usize, byte: u8, len: u32) -> usize {
 /// `base..base+len` must be readable.
 ///
 /// # Confidence
-/// high - mirror image of [`fn_802df040`]: `add r3,r3,r5`, then
+/// high - mirror image of [`memchr`]: `add r3,r3,r5`, then
 /// `lbzu r0,-1(r3)` at `0x802DF07C`.
-pub unsafe fn fn_802df06c(base: usize, byte: u8, len: u32) -> usize {
+pub unsafe fn memrchr(base: usize, byte: u8, len: u32) -> usize {
     let mut cursor = base.wrapping_add(len as usize);
     let mut remaining = len.wrapping_add(1);
     loop {
@@ -2166,7 +2166,7 @@ pub unsafe fn fn_802df06c(base: usize, byte: u8, len: u32) -> usize {
 /// # Confidence
 /// high - the mismatch epilogue at `0x802DF0B0..0x802DF0C4` is
 /// `if (right <= left) 1 else -1`.
-pub unsafe fn fn_802df098(left: usize, right: usize, len: u32) -> i32 {
+pub unsafe fn memcmp(left: usize, right: usize, len: u32) -> i32 {
     let mut remaining = len.wrapping_add(1);
     let mut a = left.wrapping_sub(1);
     let mut b = right.wrapping_sub(1);
@@ -2202,7 +2202,7 @@ pub unsafe fn fn_802df098(left: usize, right: usize, len: u32) -> i32 {
 /// - `len`: byte count.
 ///
 /// # Returns
-/// Nothing. Callers that need the destination use [`fn_802def74`].
+/// Nothing. Callers that need the destination use [`memmove`].
 ///
 /// # Side effects
 /// Writes `len` bytes, 8 words at a time, then single words, then bytes. The
@@ -2219,7 +2219,7 @@ pub unsafe fn fn_802df098(left: usize, right: usize, len: u32) -> i32 {
 /// # Confidence
 /// high - the prologue, the 8-word body and the `(len >> 2) & 7` word count are
 /// all visible at `0x802DF0E4..0x802DF19C`.
-pub unsafe fn fn_802df0e4(dst: usize, src: usize, len: u32) {
+pub unsafe fn copy_longs_aligned(dst: usize, src: usize, len: u32) {
     let mut destination = dst;
     let mut source = src;
     let mut remaining = len;
@@ -2294,16 +2294,16 @@ pub unsafe fn fn_802df0e4(dst: usize, src: usize, len: u32) {
 ///
 /// # Side effects
 /// Writes `len` bytes from the highest address down. This is the overlapping-
-/// safe direction used by [`fn_802def74`] when `dst > src`.
+/// safe direction used by [`memmove`] when `dst > src`.
 ///
 /// # Safety
 /// Both ranges must be readable/writable for `len` bytes. As with
-/// [`fn_802df0e4`], `len` must be at least `(dst + len) & 3`.
+/// [`copy_longs_aligned`], `len` must be at least `(dst + len) & 3`.
 ///
 /// # Confidence
 /// high - the prologue aligns `dst + len` (`0x802DF1A8..0x802DF1C4`) and the
 /// body copies eight words per iteration in descending order.
-pub unsafe fn fn_802df1a0(dst: usize, src: usize, len: u32) {
+pub unsafe fn copy_longs_rev_aligned(dst: usize, src: usize, len: u32) {
     let mut destination = dst.wrapping_add(len as usize);
     let mut source = src.wrapping_add(len as usize);
     let mut remaining = len;
@@ -2385,7 +2385,7 @@ pub unsafe fn fn_802df1a0(dst: usize, src: usize, len: u32) {
 /// high for the byte order; medium for the shift folding, which was rewritten
 /// as one helper expression per word instead of the decompiler's two-word
 /// software pipeline. Both forms read the same aligned words.
-pub unsafe fn fn_802df248(dst: usize, src: usize, len: u32) {
+pub unsafe fn copy_longs_unaligned(dst: usize, src: usize, len: u32) {
     let mut destination = dst;
     let mut source = src;
     let mut remaining = len;
@@ -2445,7 +2445,7 @@ pub unsafe fn fn_802df248(dst: usize, src: usize, len: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `len` bytes from the top down. As in [`fn_802df248`], every word is
+/// Writes `len` bytes from the top down. As in [`copy_longs_unaligned`], every word is
 /// assembled from two aligned source words with a bit shift.
 ///
 /// # Safety
@@ -2454,8 +2454,8 @@ pub unsafe fn fn_802df248(dst: usize, src: usize, len: u32) {
 ///
 /// # Confidence
 /// high for the byte order and the direction; medium for the same shift-folding
-/// rewrite as [`fn_802df248`].
-pub unsafe fn fn_802df308(dst: usize, src: usize, len: u32) {
+/// rewrite as [`copy_longs_unaligned`].
+pub unsafe fn copy_longs_rev_unaligned(dst: usize, src: usize, len: u32) {
     let mut destination = dst.wrapping_add(len as usize);
     let mut source = src.wrapping_add(len as usize);
     let mut remaining = len;
@@ -2523,7 +2523,7 @@ pub unsafe fn fn_802df308(dst: usize, src: usize, len: u32) {
 /// # Confidence
 /// high - the exponent compare, the sign-free mantissa test and the five return
 /// values are explicit at `0x802DF42C..0x802DF4A4`.
-pub fn fn_802df42c(value: f64) -> u32 {
+pub fn fpclassifyd(value: f64) -> u32 {
     let bits = value.to_bits();
     let exponent = (bits >> 52) & 0x7FF;
     let mantissa = bits & 0x000F_FFFF_FFFF_FFFF;
@@ -2556,7 +2556,7 @@ pub fn fn_802df42c(value: f64) -> u32 {
 ///
 /// # Confidence
 /// medium - `r2` is SDA2 base per architecture; absolute value not reconstructed.
-pub unsafe fn fn_802d0800() -> usize {
+pub unsafe fn egg_post_effect_mask_dof_get_near_color() -> usize {
     // observed 0x802D0800 `addi r3,r2,-15192` + `bclr`: an address computation
     // (the siblings 0x802D0810/0x802D0820 are the same shape).
     SDA2_BASE - 0x3B58
@@ -2580,7 +2580,7 @@ pub unsafe fn fn_802d0800() -> usize {
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d0830(param_1: usize) -> usize {
+pub unsafe fn egg_post_effect_simple_construct(param_1: usize) -> usize {
     let egg_post_effect_simple = EGGPostEffectSimple::at(param_1);
     // observed: FUN_802ce740(); read r2-0x3e3c, r2-0x3b18; set vtable/DAT_803504c0 at +0x28, store +0x2c,+0x30, zero +0x34, set +0x38=1
     // observed 0x802D0844 `bl 0x802ce740` with r3 still param_1 (the callee stores
@@ -2613,7 +2613,7 @@ pub unsafe fn fn_802d0830(param_1: usize) -> usize {
 ///
 /// # Confidence
 /// high - the listing's call registers, stack pair and stores are literal.
-pub unsafe fn fn_802d0cc0(param_1: usize) -> usize {
+pub unsafe fn egg_screen_construct(param_1: usize) -> usize {
     let egg_screen = EGGScreen::at(param_1);
     // observed: the selector at r13-0x4778 picks a UI_SCALE_TABLE record; its two
     // u16 sizes are widened (`fsubs` with the 2^52 bias) into the pair at r1+8
@@ -2644,7 +2644,7 @@ pub unsafe fn fn_802d0cc0(param_1: usize) -> usize {
     for off in [0x40, 0x44, 0x48, 0x4c, 0x50, 0x54].iter() {
         platform::write_f32(param_1 + *off, fill);
     }
-    fn_802d1250(param_1, 0);
+    egg_screen_set_parent(param_1, 0);
     param_1
 }
 
@@ -2660,7 +2660,7 @@ pub unsafe fn fn_802d0cc0(param_1: usize) -> usize {
 ///
 /// # Confidence
 /// high
-pub unsafe fn fn_802d1250(param_1: usize, param_2: i32) {
+pub unsafe fn egg_screen_set_parent(param_1: usize, param_2: i32) {
     let egg_screen = EGGScreen::at(param_1);
     let mut p2 = param_2;
     if p2 == 0 {
@@ -2687,7 +2687,7 @@ pub unsafe fn fn_802d1250(param_1: usize, param_2: i32) {
 ///
 /// # Confidence
 /// high - both branches, the call registers and the two `fadds` are literal.
-pub unsafe fn fn_802d19f0(param_1: usize, param_2: *mut f32, param_3: *mut f32) {
+pub unsafe fn egg_screen_get_global_pos(param_1: usize, param_2: *mut f32, param_3: *mut f32) {
     let egg_screen = EGGScreen::at(param_1);
     let i_var1 = egg_screen.unk_3c() as usize;
     if i_var1 == 0 {
@@ -2700,7 +2700,7 @@ pub unsafe fn fn_802d19f0(param_1: usize, param_2: *mut f32, param_3: *mut f32) 
         let mut local18 = crate::platform::GuestLocal::new(0.0f32);
         let out14 = local14.as_mut_ptr();
         let out18 = local18.as_mut_ptr();
-        platform::in_frame(0x802D_19F0, || fn_802d19f0(i_var1, out14, out18));
+        platform::in_frame(0x802D_19F0, || egg_screen_get_global_pos(i_var1, out14, out18));
         // observed: f1/f2 = this +0x40/+0x44, r3 = parent, r4/r5 = the outs.
         call_f32x2_u32x3(
             0x802C_6CE0,
@@ -2723,7 +2723,7 @@ pub unsafe fn fn_802d19f0(param_1: usize, param_2: *mut f32, param_3: *mut f32) 
 const SDA1_BASE: usize = 0x8042_F680;
 
 /// 12-byte records at `0x803504E0`: two `u16` sizes followed by a zero word.
-/// [`fn_802d1aa0`], [`fn_802d1b90`] and [`fn_802d2da0`] index it by
+/// [`egg_screen_set_tv_mode`], [`egg_screen_convert_to_efb`] and [`egg_state_gx_reset_pe`] index it by
 /// `selector * 12`.
 const UI_SCALE_TABLE: usize = 0x8035_04E0;
 
@@ -2748,7 +2748,7 @@ fn widen_u16(value: u16) -> f32 {
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the mixed register file of
-/// `0x801C8920` as called from [`fn_802d2da0`].
+/// `0x801C8920` as called from [`egg_state_gx_reset_pe`].
 ///
 /// # Safety
 /// `addr` must take exactly those arguments.
@@ -2785,7 +2785,7 @@ unsafe fn call_f32x4_u32x2(
 ///
 /// # Arguments
 /// - `selector`: record index in [`UI_SCALE_TABLE`]; also cached at
-///   `r13-0x4778` and reused by [`fn_802d1b90`].
+///   `r13-0x4778` and reused by [`egg_screen_convert_to_efb`].
 ///
 /// # Returns
 /// Nothing.
@@ -2801,7 +2801,7 @@ unsafe fn call_f32x4_u32x2(
 /// # Confidence
 /// high - every offset, both table reads and the `ctr` call are literal; the
 /// `2^52` bias at `0x8042F578` was read from the image.
-pub unsafe fn fn_802d1aa0(selector: u32) {
+pub unsafe fn egg_screen_set_tv_mode(selector: u32) {
     let object = platform::read_u32(SDA1_BASE - 0x4774) as usize;
     platform::write_u32(SDA1_BASE - 0x4778, selector);
 
@@ -2835,11 +2835,11 @@ pub unsafe fn fn_802d1aa0(selector: u32) {
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d1b50() {
+pub unsafe fn egg_screen_set_tv_mode_default() {
     let u_var1 = call0_ret(0x801D_D1D0) as u32;
     // observed 0x802D1B60..6C: `rlwinm 0,24,31` / `neg` / `or` / `rlwinm 1,31,31` is
     // the `(x | -x) != 0` fold over the low byte, not its sign bit.
-    platform::in_frame(0x802D_1AA0, || fn_802d1aa0(((u_var1 & 0xff) != 0) as u32));
+    platform::in_frame(0x802D_1AA0, || egg_screen_set_tv_mode(((u_var1 & 0xff) != 0) as u32));
 }
 
 // ---------------------------------------------------------------------------
@@ -2878,7 +2878,7 @@ pub unsafe fn fn_802d1b50() {
 /// high - the selector ladder (`& 0x20` -> 0, else `& 8` -> 2, else
 /// `r13-0x4778`), the `2^52` bias and the `fadds`/`fmuls`/`fdivs` chain are
 /// literal.
-pub unsafe fn fn_802d1b90(
+pub unsafe fn egg_screen_convert_to_efb(
     param_1: f64,
     param_2: f64,
     param_3: usize,
@@ -2888,7 +2888,7 @@ pub unsafe fn fn_802d1b90(
     let local_28 = param_1 as f32;
     let local_24 = param_2 as f32;
 
-    platform::in_frame(0x802D_19F0, || fn_802d19f0(param_3, param_4, param_5));
+    platform::in_frame(0x802D_19F0, || egg_screen_get_global_pos(param_3, param_4, param_5));
     call_f32x2_u32x3(
         0x802C_6CE0,
         local_28,
@@ -2920,7 +2920,7 @@ pub unsafe fn fn_802d1b90(
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the mixed register file of
-/// `0x802C6CE0` as called from [`fn_802d1b90`].
+/// `0x802C6CE0` as called from [`egg_screen_convert_to_efb`].
 ///
 /// # Safety
 /// `addr` must take exactly those arguments.
@@ -2945,7 +2945,7 @@ unsafe fn call_f32x2_u32x3(addr: usize, a: f32, b: f32, c: u32, d: u32, e: u32) 
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d1da0() {
+pub unsafe fn egg_state_efb_clean() {
     // observed 0x802D1DA0..0x802D1E14: clear low 2 bits of r13-0x5B00, write -1 to
     // r13-0x5AFC and 0 to r13-0x4750; zero four words of 0x80424820 and copy the
     // float at r2-0x3AE8 into its twelve `+0x30..+0x5C` slots.
@@ -2977,7 +2977,7 @@ pub unsafe fn fn_802d1da0() {
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d21f0(param_1: i32, param_2: i32) -> u32 {
+pub unsafe fn egg_state_efb_release_efb(param_1: i32, param_2: i32) -> u32 {
     let base = 0x8042_4820usize;
     // observed 0x802D2210 `mulli r29,r3,12` (32-bit product), 0x802D2214
     // `lwzx r3,r30,r29` and 0x802D2230 `bl 0x802D3370` with that node in r3.
@@ -2986,7 +2986,7 @@ pub unsafe fn fn_802d21f0(param_1: i32, param_2: i32) -> u32 {
     if platform::read_u32(entry) == 0 || platform::read_u32(entry + 4) != param_2 as u32 {
         return 0;
     }
-    platform::in_frame(0x802D_3370, || fn_802d3370(platform::read_u32(entry) as usize));
+    platform::in_frame(0x802D_3370, || egg_texture_buffer_free(platform::read_u32(entry) as usize));
     platform::write_u32(entry, 0);
     platform::write_u32(entry + 4, 0);
     platform::write_u32(entry + 8, 0);
@@ -3000,7 +3000,7 @@ pub unsafe fn fn_802d21f0(param_1: i32, param_2: i32) -> u32 {
 /// Switches the two-panel display mode.
 ///
 /// `param_1 == 0` leaves the split mode, releasing slot 0 through
-/// [`fn_802d21f0`] when it is still the single-panel mode, then installs panel
+/// [`egg_state_efb_release_efb`] when it is still the single-panel mode, then installs panel
 /// 1. `param_1 == 1` installs panel 0 when the split mode is active. The mode
 /// word lives at `r13-0x5AFC`; slot 0's token is `0x80424824`.
 ///
@@ -3010,7 +3010,7 @@ pub unsafe fn fn_802d21f0(param_1: i32, param_2: i32) -> u32 {
 ///
 /// # Arguments
 /// - `param_1`: requested mode (`0` or `1`; anything else is ignored).
-/// - `param_2`: token forwarded to [`fn_802d1e20`].
+/// - `param_2`: token forwarded to [`egg_state_efb_capture_efb`].
 ///
 /// # Returns
 /// Nothing.
@@ -3019,20 +3019,20 @@ pub unsafe fn fn_802d21f0(param_1: i32, param_2: i32) -> u32 {
 /// May release slot 0 and writes the mode word at `r13-0x5AFC`.
 ///
 /// # Safety
-/// The panel root and slot table must be live, as [`fn_802d1e20`] requires.
+/// The panel root and slot table must be live, as [`egg_state_efb_capture_efb`] requires.
 ///
 /// # Confidence
 /// high - the two guarded arms and the `0x80424824` token are literal.
-pub unsafe fn fn_802d2270(param_1: i32, param_2: u32) {
+pub unsafe fn egg_state_efb_push_work_buffer(param_1: i32, param_2: u32) {
     let mode = SDA1_BASE - 0x5AFC;
     if param_1 == 0 {
         if platform::read_u32(mode) == 1 {
-            platform::in_frame(0x802D_21F0, || fn_802d21f0(0, platform::read_u32(0x8042_4824) as i32));
+            platform::in_frame(0x802D_21F0, || egg_state_efb_release_efb(0, platform::read_u32(0x8042_4824) as i32));
         }
-        platform::in_frame(0x802D_1E20, || fn_802d1e20(1, 0, param_2));
+        platform::in_frame(0x802D_1E20, || egg_state_efb_capture_efb(1, 0, param_2));
         platform::write_u32(mode, 0);
     } else if param_1 == 1 && platform::read_u32(mode) != 0 {
-        platform::in_frame(0x802D_1E20, || fn_802d1e20(0, 0, param_2));
+        platform::in_frame(0x802D_1E20, || egg_state_efb_capture_efb(0, 0, param_2));
         platform::write_u32(mode, 1);
     }
 }
@@ -3049,7 +3049,7 @@ pub unsafe fn fn_802d2270(param_1: i32, param_2: u32) {
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d2c20() {
+pub unsafe fn egg_state_gx_reset_tev() {
     platform::call1(0x801C_88F0, 1);
     let mut u_var1: u32 = 0;
     while u_var1 < 0x10 {
@@ -3095,11 +3095,11 @@ pub unsafe fn fn_802d2c20() {
 ///
 /// # Confidence
 /// high
-pub unsafe fn fn_802d2e50() {
-    platform::in_frame(0x802D_2F20, || fn_802d2f20(1));
-    platform::in_frame(0x802D_2F80, || fn_802d2f80(1));
-    platform::in_frame(0x802D_2FE0, || fn_802d2fe0(1));
-    platform::in_frame(0x802D_3040, || fn_802d3040(0, 0));
+pub unsafe fn egg_state_gx_reset_gx_cache() {
+    platform::in_frame(0x802D_2F20, || egg_state_gx_gx_set_color_update(1));
+    platform::in_frame(0x802D_2F80, || egg_state_gx_gx_set_alpha_update(1));
+    platform::in_frame(0x802D_2FE0, || egg_state_gx_gx_set_dither(1));
+    platform::in_frame(0x802D_3040, || egg_state_gx_gx_set_dst_alpha(0, 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -3114,7 +3114,7 @@ pub unsafe fn fn_802d2e50() {
 ///
 /// # Confidence
 /// high
-pub unsafe fn fn_802d2f20(param_1: u8) -> u8 {
+pub unsafe fn egg_state_gx_gx_set_color_update(param_1: u8) -> u8 {
     // observed 0x802D2F48 `lbz r30,0xC(r31)` and 0x802D2F50 `stb r29,0xC(r31)`
     // with `r31 = 0x8042_48C0`: a guest data byte, so it is read and written
     // through the platform instead of being dereferenced as a host pointer.
@@ -3136,7 +3136,7 @@ pub unsafe fn fn_802d2f20(param_1: u8) -> u8 {
 ///
 /// # Confidence
 /// high
-pub unsafe fn fn_802d2f80(param_1: u8) -> u8 {
+pub unsafe fn egg_state_gx_gx_set_alpha_update(param_1: u8) -> u8 {
     // observed 0x802D2FA8 `lbz r30,0xD(r31)` / 0x802D2FB0 `stb r29,0xD(r31)`
     // with `r31 = 0x8042_48C0`: a guest data byte, so it goes through the platform.
     let u_var1 = platform::read_u8(0x8042_48CD);
@@ -3157,7 +3157,7 @@ pub unsafe fn fn_802d2f80(param_1: u8) -> u8 {
 ///
 /// # Confidence
 /// high
-pub unsafe fn fn_802d2fe0(param_1: u8) -> u8 {
+pub unsafe fn egg_state_gx_gx_set_dither(param_1: u8) -> u8 {
     // observed 0x802D3008 `lbz r30,0xE(r31)` / 0x802D3010 `stb r29,0xE(r31)`
     // with `r31 = 0x8042_48C0`: a guest data byte, so it goes through the platform.
     let u_var1 = platform::read_u8(0x8042_48CE);
@@ -3178,7 +3178,7 @@ pub unsafe fn fn_802d2fe0(param_1: u8) -> u8 {
 ///
 /// # Confidence
 /// high
-pub unsafe fn fn_802d3040(param_1: u8, param_2: u8) {
+pub unsafe fn egg_state_gx_gx_set_dst_alpha(param_1: u8, param_2: u8) {
     // observed 0x802D3060: `bl 0x801C8FC0` with r3 = param_1 (masked by the
     // `rlwinm r3,r3,0,24,31` at 0x802D305C) and r4 = param_2 still live -
     // 0x801C8FC0 inserts r4's low byte at word +0x224 (`rlwimi r7,r4,0,24,31`
@@ -3202,7 +3202,7 @@ pub unsafe fn fn_802d3040(param_1: u8, param_2: u8) {
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d3090(param_1: *const f32, param_2: *mut i32) {
+pub unsafe fn egg_state_gx_get_scissor_safe_param(param_1: *const f32, param_2: *mut i32) {
     // observed: `0x802DCC4C` converts the double in f1 to an unsigned word.
     // x and y are clamped below at `sdata2` 0x8042F5C4 (0.0, `fcmpo` + `cror`:
     // NaN clamps too). The width/height are replaced by `640 - x` / `528 - y`
@@ -3252,7 +3252,7 @@ pub unsafe fn fn_802d3090(param_1: *const f32, param_2: *mut i32) {
 ///
 /// # Confidence
 /// medium
-pub unsafe fn fn_802d32a0(param_1: *mut u32) -> *mut u32 {
+pub unsafe fn egg_texture_buffer_construct(param_1: *mut u32) -> *mut u32 {
     platform::call1(0x802C_0A30, param_1 as usize as u32);
     EGGTextureBuffer::at(param_1 as usize).set_unk_0(0x8035_0528);
     platform::write_u32(param_1 as usize + (0xb) * 4, 0);
@@ -3295,7 +3295,7 @@ pub unsafe fn fn_802d32a0(param_1: *mut u32) -> *mut u32 {
 /// # Confidence
 /// high - every offset and both merge arms are literal; the free-list cells
 /// `r13-0x4724`/`-0x4728` resolve to `0x8042AF5C`/`0x8042AF58`.
-pub unsafe fn fn_802d3370(node: usize) {
+pub unsafe fn egg_texture_buffer_free(node: usize) {
     let egg_texture_buffer = EGGTextureBuffer::at(node);
     egg_texture_buffer.set_unk_30(0);
     let size = egg_texture_buffer.unk_2c();
@@ -3357,9 +3357,9 @@ pub unsafe fn fn_802d3370(node: usize) {
 ///
 /// `0x802B9270` installs the arena (`0x20`-byte alignment), then a loop of 128
 /// iterations allocates a `0x3C`-byte node, constructs it through
-/// [`fn_802d32a0`], runs its virtual `+0xC` initialiser and pushes it onto the
+/// [`egg_texture_buffer_construct`], runs its virtual `+0xC` initialiser and pushes it onto the
 /// `r13-0x4724` list while filling the `0x804248F0` pointer bank. Finally
-/// [`fn_802d3590`] pops the head, the arena size is stored at `+0x2C` and
+/// [`egg_texture_buffer_get_not_join`] pops the head, the arena size is stored at `+0x2C` and
 /// `0x802C0B40` is told the whole extent.
 ///
 /// # Original
@@ -3384,7 +3384,7 @@ pub unsafe fn fn_802d3370(node: usize) {
 /// high - the `cmpwi r29,128`, `addi r3,sp,60`, the `+0xC` virtual slot and
 /// every link store are literal; the null-allocation arm is reproduced exactly
 /// as the original, which dereferences the null pointer.
-pub unsafe fn fn_802d3490(param_1: u32, param_2: u32) {
+pub unsafe fn egg_texture_buffer_initialize(param_1: u32, param_2: u32) {
     let base = if param_2 == 0 {
         platform::read_u32(SDA1_BASE - 0x4870)
     } else {
@@ -3404,7 +3404,7 @@ pub unsafe fn fn_802d3490(param_1: u32, param_2: u32) {
     while index < 0x80 {
         let raw = platform::call1(0x802B_9210, 0x3C) as usize;
         let node = if raw != 0 {
-            platform::in_frame(0x802D_32A0, || fn_802d32a0(raw as *mut u32)) as usize
+            platform::in_frame(0x802D_32A0, || egg_texture_buffer_construct(raw as *mut u32)) as usize
         } else {
             0
         };
@@ -3426,7 +3426,7 @@ pub unsafe fn fn_802d3490(param_1: u32, param_2: u32) {
         platform::write_u32(SDA1_BASE - 0x4724, node as u32);
     }
 
-    let head = fn_802d3590();
+    let head = egg_texture_buffer_get_not_join();
     platform::write_u32(SDA1_BASE - 0x4728, head as u32);
     EGGTextureBuffer::at(head).set_unk_30(0);
     EGGTextureBuffer::at(head).set_unk_2c(param_1);
@@ -3456,8 +3456,8 @@ pub unsafe fn fn_802d3490(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the export and the shipped words (`0x802D3590..0x802D35B4`) agree;
-/// the `+0x38`/`+0x34` links are the same pair [`fn_802d3370`] relinks.
-pub unsafe fn fn_802d3590() -> usize {
+/// the `+0x38`/`+0x34` links are the same pair [`egg_texture_buffer_free`] relinks.
+pub unsafe fn egg_texture_buffer_get_not_join() -> usize {
     let head = platform::read_u32(SDA1_BASE - 0x4724) as usize;
     let next = EGGTextureBuffer::at(head).unk_38() as usize;
     platform::write_u32(SDA1_BASE - 0x4724, next as u32);
@@ -3486,7 +3486,7 @@ pub unsafe fn fn_802d3590() -> usize {
 ///
 /// # Confidence
 /// high - `bl 0x801C9840`, `lhz`/`ori 1`/`sth` at `0x802D31B0..0x802D31B8`.
-pub unsafe fn fn_802d31a0() {
+pub unsafe fn egg_state_gx_gx_set_projection() {
     platform::call0(0x801C_9840);
     set_display_state_bit(1);
 }
@@ -3509,7 +3509,7 @@ pub unsafe fn fn_802d31a0() {
 ///
 /// # Confidence
 /// high - `bl 0x801C98B0`, `lhz`/`ori 1`/`sth` at `0x802D31E0..0x802D31E8`.
-pub unsafe fn fn_802d31d0() {
+pub unsafe fn egg_state_gx_gx_set_projectionv() {
     platform::call0(0x801C_98B0);
     set_display_state_bit(1);
 }
@@ -3532,7 +3532,7 @@ pub unsafe fn fn_802d31d0() {
 ///
 /// # Confidence
 /// high - `bl 0x801C9C10`, `lhz`/`ori 2`/`sth` at `0x802D3210..0x802D3218`.
-pub unsafe fn fn_802d3200(x: f32, y: f32, w: f32, h: f32, near: f32, far: f32) {
+pub unsafe fn egg_state_gx_gx_set_viewport(x: f32, y: f32, w: f32, h: f32, near: f32, far: f32) {
     // observed: `StateGX::GXSetViewport_(float x6)`; f1..f6 go through to
     // `GXSetViewport` untouched.
     crate::platform::guest_fn!(0x801C_9C10usize, fn(f32, f32, f32, f32, f32, f32))(
@@ -3559,7 +3559,7 @@ pub unsafe fn fn_802d3200(x: f32, y: f32, w: f32, h: f32, near: f32, far: f32) {
 ///
 /// # Confidence
 /// high - `bl 0x801C9C60`, `lhz`/`ori 4`/`sth` at `0x802D3240..0x802D3248`.
-pub unsafe fn fn_802d3230() {
+pub unsafe fn egg_state_gx_gx_set_scissor() {
     platform::call0(0x801C_9C60);
     set_display_state_bit(4);
 }
@@ -3582,7 +3582,7 @@ pub unsafe fn fn_802d3230() {
 ///
 /// # Confidence
 /// high - `bl 0x801C9D20`, `lhz`/`ori 8`/`sth` at `0x802D3280..0x802D3288`.
-pub unsafe fn fn_802d3270() {
+pub unsafe fn egg_state_gx_gx_set_scissor_box_offset() {
     platform::call0(0x801C_9D20);
     set_display_state_bit(8);
 }
@@ -3591,8 +3591,8 @@ pub unsafe fn fn_802d3270() {
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the `lhz`/`ori`/`sth` triple
-/// shared by [`fn_802d31a0`], [`fn_802d31d0`], [`fn_802d3200`],
-/// [`fn_802d3230`] and [`fn_802d3270`].
+/// shared by [`egg_state_gx_gx_set_projection`], [`egg_state_gx_gx_set_projectionv`], [`egg_state_gx_gx_set_viewport`],
+/// [`egg_state_gx_gx_set_scissor`] and [`egg_state_gx_gx_set_scissor_box_offset`].
 ///
 /// # Safety
 /// The halfword must be writable.
@@ -3634,7 +3634,7 @@ unsafe fn set_display_state_bit(bit: u16) {
 /// # Confidence
 /// high - the guard, the two byte loads (`0x804248CC`/`0x804248CD`) and the
 /// two cached stores are literal.
-pub unsafe fn fn_802d2e90(param_1: u32, param_2: u32) {
+pub unsafe fn egg_state_gx_set_pixel_format_gx(param_1: u32, param_2: u32) {
     if param_1 == platform::read_u32(SDA1_BASE - 0x473C)
         && param_2 == platform::read_u32(SDA1_BASE - 0x4738)
     {
@@ -3676,7 +3676,7 @@ pub unsafe fn fn_802d2e90(param_1: u32, param_2: u32) {
 /// high - the nine call argument lists and the four `lfs` loads are literal;
 /// Ghidra's `double` casts on `0x801C8920` are wrong for the `lfs` forms the
 /// image actually contains, so the helper takes `f32` arguments.
-pub unsafe fn fn_802d2da0() {
+pub unsafe fn egg_state_gx_reset_pe() {
     platform::call4(0x801C_8DC0, 1, 4, 5, 5);
     platform::call5(0x801C_86C0, 7, 0, 0, 7, 0);
     platform::call3(0x801C_8700, 0, 0x16, 0);
@@ -3745,7 +3745,7 @@ unsafe fn call0_ret(addr: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single tail call, both operands explicit.
-pub unsafe fn fn_802d74b0(value: u32) {
+pub unsafe fn egg_exception_set_pad_info(value: u32) {
     platform::call2(0x8023_56D0, 0x802D_71F0, value);
 }
 
@@ -3768,7 +3768,7 @@ pub unsafe fn fn_802d74b0(value: u32) {
 ///
 /// # Confidence
 /// high - one indexed store.
-pub unsafe fn fn_802d94d0(object: usize, value: u32, index: i32) {
+pub unsafe fn egg_effect_manager_set_creator(object: usize, value: u32, index: i32) {
     let array = EGGEffectManager::at(object).unk_2c() as usize;
     // observed 0x802D94D4 `rlwinm r0,r5,2,0,29` + 0x802D94D8 `stwx r4,r3,r0`: the
     // scale and the add are 32-bit, so the address must not be sign-extended.
@@ -3786,7 +3786,7 @@ pub unsafe fn fn_802d94d0(object: usize, value: u32, index: i32) {
 ///
 /// # Confidence
 /// high - both arguments are immediate.
-pub unsafe fn fn_802d6cb0() {
+pub unsafe fn egg_audio_utility_move_param_mgr_init() {
     platform::call2(0x8022_8DD0, 0x8042_4CD8, 0x28);
 }
 
@@ -3805,7 +3805,7 @@ pub unsafe fn fn_802d6cb0() {
 ///
 /// # Confidence
 /// high - the three SDA slots are fixed by the `r13 = 0x8042F680` baseline.
-pub unsafe fn fn_802d6cc0(a: u32, b: u32, c: u32) {
+pub unsafe fn egg_audio_utility_hbm_init(a: u32, b: u32, c: u32) {
     platform::write_u32(0x8042_AF94, a);
     platform::write_u32(0x8042_9BA0, c);
     platform::write_u32(0x8042_AF9C, b);
@@ -3822,7 +3822,7 @@ pub unsafe fn fn_802d6cc0(a: u32, b: u32, c: u32) {
 ///
 /// # Confidence
 /// high - the C is the canonical branchless `abs` idiom.
-pub unsafe fn fn_802de514(value: u32) -> i32 {
+pub unsafe fn abs(value: u32) -> i32 {
     let signed = value as i32;
     let sign = signed >> 31;
     (sign ^ signed).wrapping_sub(sign)
@@ -3830,7 +3830,7 @@ pub unsafe fn fn_802de514(value: u32) -> i32 {
 
 /// Returns the absolute value of a signed 32-bit integer.
 ///
-/// Byte-identical to [`fn_802de514`]; the CRT keeps both entry points.
+/// Byte-identical to [`abs`]; the CRT keeps both entry points.
 ///
 /// # Original
 /// - Ghidra: `FUN_802de524` at `0x802DE524` (16 bytes)
@@ -3841,8 +3841,8 @@ pub unsafe fn fn_802de514(value: u32) -> i32 {
 ///
 /// # Confidence
 /// high - byte-identical to `FUN_802de514`.
-pub unsafe fn fn_802de524(value: u32) -> i32 {
-    fn_802de514(value)
+pub unsafe fn labs(value: u32) -> i32 {
+    abs(value)
 }
 
 
@@ -3861,7 +3861,7 @@ pub unsafe fn fn_802de524(value: u32) -> i32 {
 ///
 /// # Confidence
 /// high - one indexed zero store.
-pub unsafe fn fn_802d94e0(object: usize, index: i32) {
+pub unsafe fn egg_effect_manager_reset_creator(object: usize, index: i32) {
     let array = EGGEffectManager::at(object).unk_2c() as usize;
     // observed 0x802D94E4 `rlwinm r0,r4,2,0,29` + 0x802D94E8 `stwx r4,r3,r0`: the
     // scale and the add are 32-bit, so the address must not be sign-extended.
@@ -3879,7 +3879,7 @@ pub unsafe fn fn_802d94e0(object: usize, index: i32) {
 ///
 /// # Confidence
 /// high - both arguments are immediate.
-pub unsafe fn fn_802da590() {
+pub unsafe fn egg_effect_resource_initialize() {
     platform::call2(0x8022_8DD0, 0x8042_4CE8, 0x18);
 }
 
@@ -3897,7 +3897,7 @@ pub unsafe fn fn_802da590() {
 ///
 /// # Confidence
 /// high - one indirect slot call; the receiver is the object at `+0xA0`.
-pub unsafe fn fn_802da960(object: usize) {
+pub unsafe fn egg_ex_effect_reset(object: usize) {
     // observed: `lwzu r12,0xa0(r3)`: the object is embedded at `+0xA0`.
     let target = object + 0xA0;
     let vtable = platform::read_u32(target) as usize;
@@ -3923,10 +3923,10 @@ pub unsafe fn fn_802da960(object: usize) {
 const STREAM_LIST_HEAD: usize = 0x8035_0A18;
 
 /// `r13 - 0x5AD8`: exit-registry slot for the runtime's stdio close handler,
-/// with `-2` meaning "not registered" (see [`fn_802dd2e0`]).
+/// with `-2` meaning "not registered" (see [`init_cpp_exceptions`]).
 const EXIT_REGISTRY_SLOT: usize = 0x8042_9BA8;
 
-/// `r13 - 0x4688`: function pointer installed by [`fn_802df4a8`] and invoked
+/// `r13 - 0x4688`: function pointer installed by [`stdio_atexit`] and invoked
 /// when every stream must be closed.
 const CLOSE_ALL_HOOK: usize = 0x8042_AFF8;
 
@@ -3966,7 +3966,7 @@ const LOCALE_TABLE: usize = 0x8035_0E68;
 ///
 /// # Confidence
 /// high - the four branch arms are explicit in the 18 bytes.
-pub unsafe fn fn_802dc5d0(object: usize, mask: u32, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_flag(object: usize, mask: u32, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     let first = egg_ex_effect_param.unk_4();
     if mode & 1 == 0 {
@@ -4016,7 +4016,7 @@ pub unsafe fn fn_802dc5d0(object: usize, mask: u32, mode: u32) {
 /// medium-high - the three class paths and both counters are explicit; the
 /// two-register case is inferred from the `+2` bias and the 8-byte stack
 /// stride.
-pub unsafe fn fn_802dc6b8(arguments: usize, kind: u32) -> usize {
+pub unsafe fn va_arg(arguments: usize, kind: u32) -> usize {
     let va_list = VaListS::at(arguments);
     let mut index = va_list.unk_0() as i8 as i32;
     let mut index_slot = arguments;
@@ -4109,7 +4109,7 @@ pub unsafe fn fn_802dc6b8(arguments: usize, kind: u32) -> usize {
 /// # Confidence
 /// high for the cookie layout and loop; the unwind arm is unreachable in
 /// ordinary control flow and is preserved because the original emits it.
-pub unsafe fn fn_802dc7e0(
+pub unsafe fn construct_new_array(
     header: usize,
     constructor: usize,
     destructor: usize,
@@ -4170,7 +4170,7 @@ pub unsafe fn fn_802dc7e0(
 ///
 /// # Confidence
 /// high - every offset and the descending loop come directly from the C.
-pub unsafe fn fn_802dc8e4(array: usize, delete_flag: i32) -> usize {
+pub unsafe fn partial_array_destructor_destruct(array: usize, delete_flag: i32) -> usize {
     let partial_array_destructor = PartialArrayDestructor::at(array);
     if array != 0 {
         let count = partial_array_destructor.unk_10();
@@ -4227,7 +4227,7 @@ pub unsafe fn fn_802dc8e4(array: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop and the reverse-unwind arm are explicit.
-pub unsafe fn fn_802dc9a0(
+pub unsafe fn construct_array(
     base: usize,
     constructor: usize,
     destructor: usize,
@@ -4277,7 +4277,7 @@ pub unsafe fn fn_802dc9a0(
 ///
 /// # Confidence
 /// high - three loads and the OR-tree result.
-pub unsafe fn fn_802dcb90(object: usize) -> i32 {
+pub unsafe fn ptmf_test(object: usize) -> i32 {
     let ptmf = Ptmf::at(object);
     if ptmf.unk_0() != 0
         || ptmf.unk_4() != 0
@@ -4318,7 +4318,7 @@ pub unsafe fn fn_802dcb90(object: usize) -> i32 {
 /// high - the exponent test, implicit mantissa bit and three shift ranges are
 /// all explicit in the C; the Rust form uses the equivalent IEEE-754 bit
 /// formula.
-pub fn fn_802dd238(value: f64) -> u64 {
+pub fn cvt_dbl_ull(value: f64) -> u64 {
     let bits = value.to_bits();
     let sign = bits >> 63;
     let exponent = ((bits >> 52) & 0x7FF) as i32;
@@ -4366,9 +4366,9 @@ pub fn fn_802dd238(value: f64) -> u64 {
 /// # Confidence
 /// high for the control flow; medium for the role because the registered value
 /// is the address of a handler word, not a code pointer.
-pub unsafe fn fn_802dd2e0() {
+pub unsafe fn init_cpp_exceptions() {
     if platform::read_i32(EXIT_REGISTRY_SLOT) == -2 {
-        let slot = fn_802dd350(0x8000_675C, 0x8043_3080);
+        let slot = register_fragment(0x8000_675C, 0x8043_3080);
         platform::write_u32(EXIT_REGISTRY_SLOT, slot as u32);
     }
 }
@@ -4377,7 +4377,7 @@ pub unsafe fn fn_802dd2e0() {
 // 0x802DD31C - release the exit slot
 // ---------------------------------------------------------------------------
 
-/// Releases the registry slot claimed by [`fn_802dd2e0`] and marks it gone.
+/// Releases the registry slot claimed by [`init_cpp_exceptions`] and marks it gone.
 ///
 /// # Original
 /// - Ghidra: `FUN_802dd31c` at `0x802DD31C` (52 bytes)
@@ -4390,19 +4390,19 @@ pub unsafe fn fn_802dd2e0() {
 /// Nothing.
 ///
 /// # Side effects
-/// When the saved slot is not `-2`, calls [`fn_802dd39c`] with the saved index
+/// When the saved slot is not `-2`, calls [`unregister_fragment`] with the saved index
 /// (the value is already in `r3` in the original) and stores `-2`.
 ///
 /// # Safety
-/// The saved index must be a slot previously returned by [`fn_802dd350`].
+/// The saved index must be a slot previously returned by [`register_fragment`].
 ///
 /// # Confidence
 /// high - raw instructions at `0x802DD32C..0x802DD348` show the load, compare,
 /// call and store.
-pub unsafe fn fn_802dd31c() {
+pub unsafe fn fini_cpp_exceptions() {
     let slot = platform::read_i32(EXIT_REGISTRY_SLOT);
     if slot != -2 {
-        fn_802dd39c(slot as u32);
+        unregister_fragment(slot as u32);
         platform::write_u32(EXIT_REGISTRY_SLOT, 0xFFFF_FFFE);
     }
 }
@@ -4438,7 +4438,7 @@ pub unsafe fn fn_802dd31c() {
 /// # Confidence
 /// high - the merge arithmetic, two `prev_size` writes and the ring unlink are
 /// all explicit.
-pub unsafe fn fn_802dd5cc(block: usize, bin: usize) {
+pub unsafe fn sub_block_merge_next(block: usize, bin: usize) {
     let mem_sub_block = MemSubBlock::at(block);
     let header = mem_sub_block.unk_0();
     let size = header & 0xFFFF_FFF8;
@@ -4510,7 +4510,7 @@ pub unsafe fn fn_802dd5cc(block: usize, bin: usize) {
 /// # Confidence
 /// high for the list surgery; medium for the exact meaning of the node's
 /// `+0xC`/`+0x10` fields (free head and reference count).
-pub unsafe fn fn_802dd674(pool: usize, pointer: usize, size: u32) {
+pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32) {
     // observed: the first limit at or above the size chooses the class.
     let mut class: u32 = 0;
     while platform::read_u32(SMALL_BLOCK_LIMITS + class as usize * 4) < size {
@@ -4585,7 +4585,7 @@ pub unsafe fn fn_802dd674(pool: usize, pointer: usize, size: u32) {
     let page = (platform::read_u32(node.wrapping_sub(4)) & 0xFFFF_FFFE) as usize;
     // observed 0x802DD7B8..0x802DD7C8: `addi r4,r4,-8`, `lwz r0,0x4(r4)`,
     // `rlwnm r30,r0,0,0,30`, `mr r3,r30`, `bl 0x802dd47c` - (arena, node-8).
-    platform::in_frame(0x802D_D47C, || fn_802dd47c(page, node.wrapping_sub(8)));
+    platform::in_frame(0x802D_D47C, || block_link(page, node.wrapping_sub(8)));
 
     let page_flags = platform::read_u32(page + 0x10);
     let empty = (page_flags & 2) == 0
@@ -4609,7 +4609,7 @@ pub unsafe fn fn_802dd674(pool: usize, pointer: usize, size: u32) {
     }
     platform::write_u32(page + 4, 0);
     platform::write_u32(page, 0);
-    platform::in_frame(0x802D_D3C4, || fn_802dd3c4(page));
+    platform::in_frame(0x802D_D3C4, || sys_free(page));
 }
 
 // ---------------------------------------------------------------------------
@@ -4631,10 +4631,10 @@ pub unsafe fn fn_802dd674(pool: usize, pointer: usize, size: u32) {
 ///
 /// # Side effects
 /// For each stream whose `+4` mode field is non-zero, calls
-/// [`fn_802de91c`] (the `fclose` core). Streams whose `+0xC` byte is zero get
+/// [`fclose`] (the `fclose` core). Streams whose `+0xC` byte is zero get
 /// their mode field forced to `0xC00000`; when the following stream is still
 /// open, the current stream's `+0x4C` link is cleared. Streams whose `+0xC`
-/// byte is non-zero are released with [`fn_802dd860`] (the allocator `free`).
+/// byte is non-zero are released with [`free`] (the allocator `free`).
 ///
 /// # Safety
 /// The list at [`STREAM_LIST_HEAD`] must contain only live `FILE` objects.
@@ -4642,12 +4642,12 @@ pub unsafe fn fn_802dd674(pool: usize, pointer: usize, size: u32) {
 /// # Confidence
 /// high - the raw `bl` targets at `0x802DD9BC` and `0x802DD9E4` are
 /// `0x802DE91C` and `0x802DD860`.
-pub unsafe fn fn_802dd990() {
+pub unsafe fn close_all() {
     let mut cursor = STREAM_LIST_HEAD;
     while cursor != 0 {
         let current = cursor;
         if (FILE::at(current).unk_4() >> 22) & 7 != 0 {
-            platform::in_frame(0x802D_E91C, || fn_802de91c(current));
+            platform::in_frame(0x802D_E91C, || fclose(current));
         }
         let next = FILE::at(current).unk_4c() as usize;
         if FILE::at(current).unk_c() == 0 {
@@ -4656,7 +4656,7 @@ pub unsafe fn fn_802dd990() {
                 FILE::at(current).set_unk_4c(0);
             }
         } else {
-            platform::in_frame(0x802D_D860, || fn_802dd860(current));
+            platform::in_frame(0x802D_D860, || free(current));
         }
         cursor = next;
     }
@@ -4680,18 +4680,18 @@ pub unsafe fn fn_802dd990() {
 /// failed.
 ///
 /// # Side effects
-/// Calls [`fn_802de9d8`] for every stream whose mode field is non-zero.
+/// Calls [`fflush`] for every stream whose mode field is non-zero.
 ///
 /// # Safety
 /// The list at [`STREAM_LIST_HEAD`] must contain live `FILE` objects.
 ///
 /// # Confidence
 /// high - one compare/accumulate loop over the list.
-pub unsafe fn fn_802dda34() -> i32 {
+pub unsafe fn flush_all() -> i32 {
     let mut result = 0i32;
     let mut cursor = STREAM_LIST_HEAD;
     while cursor != 0 {
-        if (FILE::at(cursor).unk_4() >> 22) & 7 != 0 && platform::in_frame(0x802D_E9D8, || fn_802de9d8(cursor)) != 0 {
+        if (FILE::at(cursor).unk_4() >> 22) & 7 != 0 && platform::in_frame(0x802D_E9D8, || fflush(cursor)) != 0 {
             result = -1;
         }
         cursor = FILE::at(cursor).unk_4c() as usize;
@@ -4729,7 +4729,7 @@ pub unsafe fn fn_802dda34() -> i32 {
 /// # Confidence
 /// high - the convolution loop, carry, exponent addition and rounding tail are
 /// all explicit in the C.
-pub unsafe fn fn_802ddb7c(result: usize, left: usize, right: usize) {
+pub unsafe fn timesdec(result: usize, left: usize, right: usize) {
     let decimal = Decimal::at(left);
     let decimal_view = Decimal::at(right);
     let decimal_view_result = Decimal::at(result);
@@ -4851,7 +4851,7 @@ pub unsafe fn fn_802ddb7c(result: usize, left: usize, right: usize) {
 /// # Confidence
 /// high - the copy bound, the half-even scan and the carry propagation are
 /// explicit.
-pub unsafe fn fn_802dde04(result: usize, mut text: usize, exponent: u16) {
+pub unsafe fn str2dec(result: usize, mut text: usize, exponent: u16) {
     let decimal = Decimal::at(result);
     decimal.set_unk_2(exponent);
     decimal.set_unk_0(0);
@@ -4923,7 +4923,7 @@ pub unsafe fn fn_802dde04(result: usize, mut text: usize, exponent: u16) {
 /// Nothing.
 ///
 /// # Side effects
-/// Recursively builds `2^(n/2)`, squares it with [`fn_802ddb7c`], and for an
+/// Recursively builds `2^(n/2)`, squares it with [`timesdec`], and for an
 /// odd `n` multiplies once more by `2` (positive) or `5 * 10^-1` (negative).
 /// The table cases use the digit strings at `0x802FD3D8..0x802FD48C`.
 ///
@@ -4933,34 +4933,34 @@ pub unsafe fn fn_802dde04(result: usize, mut text: usize, exponent: u16) {
 /// # Confidence
 /// high for the switch table and recursion; medium for the role name, which is
 /// inferred from the `2^n`/ten-power inputs.
-pub unsafe fn fn_802ddef0(result: usize, exponent: u32) {
+pub unsafe fn two_exp(result: usize, exponent: u32) {
     match exponent {
-        0 => fn_802dde04(result, 0x802F_D477, 0),
-        1 => fn_802dde04(result, 0x802F_D479, 0),
-        2 => fn_802dde04(result, 0x802F_D47B, 0),
-        3 => fn_802dde04(result, 0x802F_D47D, 0),
-        4 => fn_802dde04(result, 0x802F_D47F, 1),
-        5 => fn_802dde04(result, 0x802F_D482, 1),
-        6 => fn_802dde04(result, 0x802F_D485, 1),
-        7 => fn_802dde04(result, 0x802F_D488, 2),
-        8 => fn_802dde04(result, 0x802F_D48C, 2),
-        0xFFFF_FFC0 => fn_802dde04(result, 0x802F_D3D8, 0xFFEC),
-        0xFFFF_FFCB => fn_802dde04(result, 0x802F_D406, 0xFFF0),
-        0xFFFF_FFE0 => fn_802dde04(result, 0x802F_D42D, 0xFFF6),
-        0xFFFF_FFF0 => fn_802dde04(result, 0x802F_D445, 0xFFFB),
-        0xFFFF_FFF8 => fn_802dde04(result, 0x802F_D452, 0xFFFD),
-        0xFFFF_FFF9 => fn_802dde04(result, 0x802F_D459, 0xFFFD),
-        0xFFFF_FFFA => fn_802dde04(result, 0x802F_D45F, 0xFFFE),
-        0xFFFF_FFFB => fn_802dde04(result, 0x802F_D465, 0xFFFE),
-        0xFFFF_FFFC => fn_802dde04(result, 0x802F_D46A, 0xFFFE),
-        0xFFFF_FFFD => fn_802dde04(result, 0x802F_D46E, 0xFFFF),
-        0xFFFF_FFFE => fn_802dde04(result, 0x802F_D472, 0xFFFF),
-        0xFFFF_FFFF => fn_802dde04(result, 0x802F_D475, 0xFFFF),
+        0 => str2dec(result, 0x802F_D477, 0),
+        1 => str2dec(result, 0x802F_D479, 0),
+        2 => str2dec(result, 0x802F_D47B, 0),
+        3 => str2dec(result, 0x802F_D47D, 0),
+        4 => str2dec(result, 0x802F_D47F, 1),
+        5 => str2dec(result, 0x802F_D482, 1),
+        6 => str2dec(result, 0x802F_D485, 1),
+        7 => str2dec(result, 0x802F_D488, 2),
+        8 => str2dec(result, 0x802F_D48C, 2),
+        0xFFFF_FFC0 => str2dec(result, 0x802F_D3D8, 0xFFEC),
+        0xFFFF_FFCB => str2dec(result, 0x802F_D406, 0xFFF0),
+        0xFFFF_FFE0 => str2dec(result, 0x802F_D42D, 0xFFF6),
+        0xFFFF_FFF0 => str2dec(result, 0x802F_D445, 0xFFFB),
+        0xFFFF_FFF8 => str2dec(result, 0x802F_D452, 0xFFFD),
+        0xFFFF_FFF9 => str2dec(result, 0x802F_D459, 0xFFFD),
+        0xFFFF_FFFA => str2dec(result, 0x802F_D45F, 0xFFFE),
+        0xFFFF_FFFB => str2dec(result, 0x802F_D465, 0xFFFE),
+        0xFFFF_FFFC => str2dec(result, 0x802F_D46A, 0xFFFE),
+        0xFFFF_FFFD => str2dec(result, 0x802F_D46E, 0xFFFF),
+        0xFFFF_FFFE => str2dec(result, 0x802F_D472, 0xFFFF),
+        0xFFFF_FFFF => str2dec(result, 0x802F_D475, 0xFFFF),
         _ => {
             let mut square = crate::platform::GuestLocal::new( [0u8; 48]);
             let square_ptr = square.as_mut_ptr() as usize;
-            fn_802ddef0(square_ptr, ((exponent as i32) / 2) as u32);
-            fn_802ddb7c(result, square_ptr, square_ptr);
+            two_exp(square_ptr, ((exponent as i32) / 2) as u32);
+            timesdec(result, square_ptr, square_ptr);
             if exponent & 1 != 0 {
                 let mut saved = crate::platform::GuestLocal::new( [0u8; 48]);
                 let mut offset = 0usize;
@@ -4973,8 +4973,8 @@ pub unsafe fn fn_802ddef0(result: usize, exponent: u32) {
                 } else {
                     (0x802F_D479usize, 0u16)
                 };
-                fn_802dde04(square_ptr, text, exp);
-                fn_802ddb7c(result, saved.as_mut_ptr() as usize, square_ptr);
+                str2dec(square_ptr, text, exp);
+                timesdec(result, saved.as_mut_ptr() as usize, square_ptr);
             }
         }
     }
@@ -5007,7 +5007,7 @@ pub unsafe fn fn_802ddef0(result: usize, exponent: u32) {
 ///
 /// # Confidence
 /// high - three loads and three stores, no calls.
-pub unsafe fn fn_802de534(file: usize) {
+pub unsafe fn prep_buffer(file: usize) {
     let file_view = FILE::at(file);
     file_view.set_unk_24(file_view.unk_1c());
     file_view.set_unk_28(file_view.unk_20()
@@ -5031,15 +5031,15 @@ pub unsafe fn fn_802de534(file: usize) {
 /// - `buffer`: source bytes.
 /// - `element_size`: bytes per element.
 /// - `count`: element count.
-/// - `file`: stream object (same layout as [`fn_802de55c`]).
+/// - `file`: stream object (same layout as [`flush_buffer`]).
 ///
 /// # Returns
 /// Number of whole elements written. Partial trailing bytes are not reported.
 ///
 /// # Side effects
 /// Locks the stream with `0x802E44F8`, optionally seeks to the end for append
-/// mode, may call [`fn_802df4a8`], copies through the buffer with
-/// `0x80004364`, flushes with [`fn_802de55c`], updates `+0x18`, `+0x24`,
+/// mode, may call [`stdio_atexit`], copies through the buffer with
+/// `0x80004364`, flushes with [`flush_buffer`], updates `+0x18`, `+0x24`,
 /// `+0x28` and `+0x34`, and sets the error byte `+0x0A` when a write fails.
 ///
 /// # Safety
@@ -5051,7 +5051,7 @@ pub unsafe fn fn_802de534(file: usize) {
 /// the `memcpy` and `memrchr` calls, both restored here from the surrounding
 /// `local_28[0]` value, and the `+0x1C`/`+0x20` save/restore around the
 /// unbuffered path is reproduced.
-pub unsafe fn fn_802de614(
+pub unsafe fn fwrite(
     buffer: usize,
     element_size: u32,
     count: u32,
@@ -5069,7 +5069,7 @@ pub unsafe fn fn_802de614(
         return 0;
     }
     if mode == 2 {
-        fn_802df4a8();
+        stdio_atexit();
     }
     flags = file_view.unk_4();
 
@@ -5086,11 +5086,11 @@ pub unsafe fn fn_802de614(
 
     flags = file_view.unk_4();
     if file_view.unk_8() >> 29 == 0 && (flags >> 27) & 2 != 0 {
-        if (flags >> 27) & 4 != 0 && platform::in_frame(0x802D_EBB8, || fn_802debb8(file, 0, 2)) != 0 {
+        if (flags >> 27) & 4 != 0 && platform::in_frame(0x802D_EBB8, || fseek(file, 0, 2)) != 0 {
             return 0;
         }
         file_view.set_unk_8((file_view.unk_8() & 0x1FFF_FFFF) | 0x2000_0000);
-        fn_802de534(file);
+        prep_buffer(file);
     }
     if file_view.unk_8() >> 29 != 1 {
         file_view.set_unk_a(1);
@@ -5120,7 +5120,7 @@ pub unsafe fn fn_802de614(
                 if (flags >> 25) & 3 == 1 && amount != 0 {
                     // observed: line-buffered writes stop after the last
                     // newline in the candidate range.
-                    newline_end = fn_802df06c(source, b'\n', amount);
+                    newline_end = memrchr(source, b'\n', amount);
                     if newline_end != 0 {
                         amount = (newline_end + 1 - source) as u32;
                     }
@@ -5140,7 +5140,7 @@ pub unsafe fn fn_802de614(
                 let should_flush = file_view.unk_28() == 0
                     || newline_end != 0
                     || (flags >> 25) & 3 == 0;
-                if should_flush && platform::in_frame(0x802D_E55C, || fn_802de55c(file, 0)) != 0 {
+                if should_flush && platform::in_frame(0x802D_E55C, || flush_buffer(file, 0)) != 0 {
                     loop_error = true;
                     break;
                 }
@@ -5167,7 +5167,7 @@ pub unsafe fn fn_802de614(
         file_view.set_unk_20(remaining);
         file_view.set_unk_24(source.wrapping_add(remaining as usize) as u32);
         let mut flushed_count = crate::platform::GuestLocal::<u32>::new( 0);
-        let result = platform::in_frame(0x802D_E55C, || fn_802de55c(file, ((flushed_count.as_mut_ptr() as *mut u32)) as usize));
+        let result = platform::in_frame(0x802D_E55C, || flush_buffer(file, ((flushed_count.as_mut_ptr() as *mut u32)) as usize));
         if result == 0 {
             written = written.wrapping_add(*flushed_count);
         } else {
@@ -5176,7 +5176,7 @@ pub unsafe fn fn_802de614(
         }
         file_view.set_unk_1c(saved_start);
         file_view.set_unk_20(saved_size);
-        fn_802de534(file);
+        prep_buffer(file);
         file_view.set_unk_28(0);
     }
 
@@ -5198,26 +5198,26 @@ pub unsafe fn fn_802de614(
 /// - C file: `work/ghidra/main-gb/export/802de9d8_FUN_802de9d8.c`
 ///
 /// # Arguments
-/// - `file`: stream to flush, or `0` to call [`fn_802dda34`].
+/// - `file`: stream to flush, or `0` to call [`flush_all`].
 ///
 /// # Returns
 /// `0` on success, `-1` for a closed/errored stream or a failed flush.
 ///
 /// # Side effects
 /// May set the stream state to "no buffer" (`0x40000000` or cleared mode
-/// bits), call [`fn_802deb0c`] to obtain the logical position, call
-/// [`fn_802de55c`] to write the buffer, and set the error byte `+0x0A`.
+/// bits), call [`ftell`] to obtain the logical position, call
+/// [`flush_buffer`] to write the buffer, and set the error byte `+0x0A`.
 ///
 /// # Safety
 /// `file` must be null or a live stream.
 ///
 /// # Confidence
 /// high - every bit field and both state transitions are explicit; the
-/// `0x802DEBB4` thunk simply forwards to [`fn_802deb0c`].
-pub unsafe fn fn_802de9d8(file: usize) -> i32 {
+/// `0x802DEBB4` thunk simply forwards to [`ftell`].
+pub unsafe fn fflush(file: usize) -> i32 {
     let file_view = FILE::at(file);
     if file == 0 {
-        return platform::in_frame(0x802D_DA34, || fn_802dda34());
+        return platform::in_frame(0x802D_DA34, || flush_all());
     }
     let mut flags = file_view.unk_4();
     if file_view.unk_a() != 0 || (flags >> 22) & 7 == 0 {
@@ -5237,11 +5237,11 @@ pub unsafe fn fn_802de9d8(file: usize) -> i32 {
     }
     if state == 1 {
         let position = if (flags >> 22) & 7 == 1 {
-            fn_802deb0c(file) as u32
+            ftell(file) as u32
         } else {
             0
         };
-        let flush_result = platform::in_frame(0x802D_E55C, || fn_802de55c(file, 0));
+        let flush_result = platform::in_frame(0x802D_E55C, || flush_buffer(file, 0));
         if flush_result == 0 {
             file_view.set_unk_18(position);
             file_view.set_unk_8(file_view.unk_8() & 0x1FFF_FFFF);
@@ -5284,7 +5284,7 @@ pub unsafe fn fn_802de9d8(file: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the three guards and one store are explicit.
-pub unsafe fn fn_802ded94(out: usize, input: usize, length: i32) -> i32 {
+pub unsafe fn mbtowc_noconv_802ded94(out: usize, input: usize, length: i32) -> i32 {
     if input == 0 {
         return 0;
     }
@@ -5327,7 +5327,7 @@ pub unsafe fn fn_802ded94(out: usize, input: usize, length: i32) -> i32 {
 ///
 /// # Confidence
 /// high - the entire body is a null test and a store.
-pub unsafe fn fn_802dede0(out: usize, byte: u8) -> i32 {
+pub unsafe fn wctomb_noconv(out: usize, byte: u8) -> i32 {
     if out == 0 {
         return 0;
     }
@@ -5365,8 +5365,8 @@ pub unsafe fn fn_802dede0(out: usize, byte: u8) -> i32 {
 /// high - raw instructions show the extra indirection: the word at
 /// `0x80350E68` is loaded first, then slot `+0x20` is called with
 /// `(out, input, remaining)`.
-pub unsafe fn fn_802dedfc(out: usize, input: usize, limit: u32) -> i32 {
-    let mut remaining = fn_802dc69c(input);
+pub unsafe fn mbstowcs_802dedfc(out: usize, input: usize, limit: u32) -> i32 {
+    let mut remaining = strlen(input);
     if out == 0 {
         return 0;
     }
@@ -5428,7 +5428,7 @@ pub unsafe fn fn_802dedfc(out: usize, input: usize, limit: u32) -> i32 {
 /// # Confidence
 /// high - raw instructions confirm the callback arguments `(tmp, wchar,
 /// locale)` and the `+2` wide-source stride.
-pub unsafe fn fn_802deebc(out: usize, input: usize, limit: u32) -> u32 {
+pub unsafe fn wcstombs_802deebc(out: usize, input: usize, limit: u32) -> u32 {
     if out == 0 || input == 0 {
         return 0;
     }
@@ -5493,7 +5493,7 @@ pub unsafe fn fn_802deebc(out: usize, input: usize, limit: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the exponent/mantissa tests and the four constants are explicit.
-pub fn fn_802df3b4(value: f64) -> i32 {
+pub fn fpclassifyf(value: f64) -> i32 {
     let bits = (value as f32).to_bits();
     let exponent = bits & 0x7F80_0000;
     let mantissa = bits & 0x007F_FFFF;
@@ -5537,7 +5537,7 @@ pub fn fn_802df3b4(value: f64) -> i32 {
 /// # Confidence
 /// high - the stack store is only how the original moves `f1` to a GPR; the
 /// result is the high word masked with `0x80000000`.
-pub fn fn_802df414(value: f64) -> u32 {
+pub fn signbitd(value: f64) -> u32 {
     ((value.to_bits() >> 32) as u32) & 0x8000_0000
 }
 
@@ -5545,7 +5545,7 @@ pub fn fn_802df414(value: f64) -> u32 {
 // 0x802DF4A8 - install the close-all hook
 // ---------------------------------------------------------------------------
 
-/// Installs [`fn_802dd990`] as the runtime's close-all-streams hook.
+/// Installs [`close_all`] as the runtime's close-all-streams hook.
 ///
 /// # Original
 /// - Ghidra: `FUN_802df4a8` at `0x802DF4A8` (16 bytes)
@@ -5565,7 +5565,7 @@ pub fn fn_802df414(value: f64) -> u32 {
 ///
 /// # Confidence
 /// high - the address pair is two instructions.
-pub unsafe fn fn_802df4a8() {
+pub unsafe fn stdio_atexit() {
     platform::write_u32(CLOSE_ALL_HOOK, 0x802D_D990);
 }
 
@@ -5604,7 +5604,7 @@ pub unsafe fn fn_802df4a8() {
 /// # Confidence
 /// high - digit extraction, octal `#`, width padding and sign prefixes are
 /// explicit; only records with one of the five known conversions are valid.
-pub unsafe fn fn_802dfa74(value: u32, end: usize, spec: usize) -> usize {
+pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
     let print_format = PrintFormat::at(spec);
     let mut negative = false;
     platform::write_u8(end - 1, 0);
@@ -5641,7 +5641,7 @@ pub unsafe fn fn_802dfa74(value: u32, end: usize, spec: usize) -> usize {
         // loaded `r0` from `spec + 0xC`). The two callers that can get here
         // (0x802E0E38, 0x802E0F94) store that same `r0` to `spec + 0xC`
         // right before the `bl`; 0x802E018C always passes 'd'. The base is
-        // therefore taken as `spec + 0xC`, as in `fn_802e278c`.
+        // therefore taken as `spec + 0xC`, as in `long2str_802e278c`.
         base = platform::read_u32(spec + PrintFormat::OFFSET_UNK_C);
     }
 
@@ -5717,7 +5717,7 @@ pub unsafe fn fn_802dfa74(value: u32, end: usize, spec: usize) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Formats a 64-bit integer backwards from `end - 1` using the same conversion
-/// record as [`fn_802dfa74`].
+/// record as [`long2str_802dfa74`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802dfcb4` at `0x802DFCB4` (688 bytes)
@@ -5726,7 +5726,7 @@ pub unsafe fn fn_802dfa74(value: u32, end: usize, spec: usize) -> usize {
 /// # Arguments
 /// - `value`: 64-bit integer (`r3:r4`, high word first).
 /// - `end`: one byte past the caller's buffer.
-/// - `spec`: conversion record, same layout as [`fn_802dfa74`].
+/// - `spec`: conversion record, same layout as [`long2str_802dfa74`].
 ///
 /// # Returns
 /// Pointer to the first produced byte, or `0` when the width exceeds the
@@ -5745,7 +5745,7 @@ pub unsafe fn fn_802dfa74(value: u32, end: usize, spec: usize) -> usize {
 /// Ghidra models as 32-bit carry chains. The reconstruction uses native 64-bit
 /// `/` and `%`, which produce the same quotient and remainder as the shipped
 /// restoring-division loops.
-pub unsafe fn fn_802dfcb4(value: u64, end: usize, spec: usize) -> usize {
+pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usize {
     let print_format = PrintFormat::at(spec);
     let conversion = print_format.unk_5();
     platform::write_u8(end - 1, 0);
@@ -5894,7 +5894,7 @@ pub unsafe fn fn_802dfcb4(value: u64, end: usize, spec: usize) -> usize {
 /// high - the C and the raw instruction sequence at `0x802D9380` agree on the
 /// 32-byte rounding, the `size < aligned + 0x40` split threshold and every
 /// list update.
-pub unsafe fn fn_802d9380(pool: usize, size: u32) -> usize {
+pub unsafe fn memory_manager_alloc_heap(pool: usize, size: u32) -> usize {
     let memory_manager = MemoryManager::at(pool);
     let mut block = memory_manager.unk_30() as usize;
     let aligned = size.wrapping_add(0x1F) & !0x1F;
@@ -6009,7 +6009,7 @@ pub unsafe fn fn_802d9380(pool: usize, size: u32) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, both callees and their arguments are explicit.
-pub unsafe fn fn_802d9500(object: usize) {
+pub unsafe fn egg_effect_manager_stop_all_effect(object: usize) {
     let manager = call0_u32(0x8028_6630);
     let count = EGGEffectManager::at(object).unk_8();
     let mut index: u32 = 0;
@@ -6045,7 +6045,7 @@ pub unsafe fn fn_802d9500(object: usize) {
 ///
 /// # Confidence
 /// high - direct transcription of the shift loop.
-pub unsafe fn fn_802d9780(object: usize) -> i32 {
+pub unsafe fn egg_effect_manager_get_used_bit_num(object: usize) -> i32 {
     let mut remaining = EGGEffectManager::at(object).unk_4().wrapping_sub(1);
     let mut count = 0;
     while remaining != 0 {
@@ -6089,11 +6089,11 @@ pub unsafe fn fn_802d9780(object: usize) -> i32 {
 /// # Confidence
 /// high - the dropped allocator and constructor arguments were recovered from
 /// the raw sequence at `0x802D9864..0x802D9884`.
-pub unsafe fn fn_802d97b0(object: usize, width: u32, height: u32, heap: u32) -> usize {
+pub unsafe fn egg_effect_manager_construct(object: usize, width: u32, height: u32, heap: u32) -> usize {
     let egg_effect_manager = EGGEffectManager::at(object);
     egg_effect_manager.set_unk_0(width);
     egg_effect_manager.set_unk_4(height);
-    let shift = fn_802d9780(object) as u32;
+    let shift = egg_effect_manager_get_used_bit_num(object) as u32;
     // observed 0x802D97E0: `slw`; its 5-bit shift count matches Rust's
     // wrapping shift for a 32-bit value.
     egg_effect_manager.set_unk_8(width.wrapping_shl(shift));
@@ -6123,7 +6123,7 @@ pub unsafe fn fn_802d97b0(object: usize, width: u32, height: u32, heap: u32) -> 
     platform::write_u8(manager + 0xC064, 1);
     let allocated = platform::call3(0x802B_9240, 0x158, heap, 4);
     let child = if allocated != 0 {
-        platform::in_frame(0x802D_A970, || fn_802da970(allocated as usize)) as u32
+        platform::in_frame(0x802D_A970, || egg_ex_emitter_construct(allocated as usize)) as u32
     } else {
         0
     };
@@ -6160,7 +6160,7 @@ pub unsafe fn fn_802d97b0(object: usize, width: u32, height: u32, heap: u32) -> 
 ///
 /// # Confidence
 /// high - the four sibling variants differ only in the owner offset.
-pub unsafe fn fn_802d9b40(object: usize) -> usize {
+pub unsafe fn memory_manager_alloc_particle(object: usize) -> usize {
     let owner = MemoryManager::at(object).unk_20() as usize;
     if owner == 0 {
         return 0;
@@ -6190,14 +6190,14 @@ pub unsafe fn fn_802d9b40(object: usize) -> usize {
 /// The detached node, or `0`.
 ///
 /// # Side effects
-/// Same virtual release and unlink sequence as [`fn_802d9b40`].
+/// Same virtual release and unlink sequence as [`memory_manager_alloc_particle`].
 ///
 /// # Safety
-/// Same requirements as [`fn_802d9b40`].
+/// Same requirements as [`memory_manager_alloc_particle`].
 ///
 /// # Confidence
 /// high - byte-for-byte sibling of `0x802D9B40`, only the owner offset differs.
-pub unsafe fn fn_802d9cb0(object: usize) -> usize {
+pub unsafe fn memory_manager_alloc_particle_manager(object: usize) -> usize {
     let owner = MemoryManager::at(object).unk_18() as usize;
     if owner == 0 {
         return 0;
@@ -6227,14 +6227,14 @@ pub unsafe fn fn_802d9cb0(object: usize) -> usize {
 /// The detached node, or `0`.
 ///
 /// # Side effects
-/// Same virtual release and unlink sequence as [`fn_802d9b40`].
+/// Same virtual release and unlink sequence as [`memory_manager_alloc_particle`].
 ///
 /// # Safety
-/// Same requirements as [`fn_802d9b40`].
+/// Same requirements as [`memory_manager_alloc_particle`].
 ///
 /// # Confidence
 /// high - sibling of `0x802D9B40` with the owner at `+0x10`.
-pub unsafe fn fn_802d9e20(object: usize) -> usize {
+pub unsafe fn memory_manager_alloc_emitter(object: usize) -> usize {
     let owner = MemoryManager::at(object).unk_10() as usize;
     if owner == 0 {
         return 0;
@@ -6264,14 +6264,14 @@ pub unsafe fn fn_802d9e20(object: usize) -> usize {
 /// The detached node, or `0`.
 ///
 /// # Side effects
-/// Same virtual release and unlink sequence as [`fn_802d9b40`].
+/// Same virtual release and unlink sequence as [`memory_manager_alloc_particle`].
 ///
 /// # Safety
-/// Same requirements as [`fn_802d9b40`].
+/// Same requirements as [`memory_manager_alloc_particle`].
 ///
 /// # Confidence
 /// high - sibling of `0x802D9B40` with the owner at `+0x8`.
-pub unsafe fn fn_802d9f90(object: usize) -> usize {
+pub unsafe fn memory_manager_alloc_effect(object: usize) -> usize {
     let owner = MemoryManager::at(object).unk_8() as usize;
     if owner == 0 {
         return 0;
@@ -6319,7 +6319,7 @@ pub unsafe fn fn_802d9f90(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the dropped base-constructor argument is `r3` at `0x802DA334`.
-pub unsafe fn fn_802da310(object: usize, first: u32, second: u32) -> usize {
+pub unsafe fn egg_effect_resource_construct(object: usize, first: u32, second: u32) -> usize {
     let egg_effect_resource = EGGEffectResource::at(object);
     platform::call1(0x802B_A2D0, object as u32);
     egg_effect_resource.set_unk_10(0);
@@ -6361,7 +6361,7 @@ pub unsafe fn fn_802da310(object: usize, first: u32, second: u32) -> usize {
 ///
 /// # Confidence
 /// high - all four calls and the early-out condition are explicit.
-pub unsafe fn fn_802da470(object: usize, first: u32, second: u32) {
+pub unsafe fn egg_effect_resource_set_resource(object: usize, first: u32, second: u32) {
     let egg_effect_resource = EGGEffectResource::at(object);
     if egg_effect_resource.unk_10() == 0 && egg_effect_resource.unk_14() == 0 {
         let manager = call0_u32(0x8029_4B20);
@@ -6400,7 +6400,7 @@ pub unsafe fn fn_802da470(object: usize, first: u32, second: u32) {
 /// # Confidence
 /// high - the dropped `manager, handle` arguments were recovered from
 /// `0x802DA524..0x802DA554`.
-pub unsafe fn fn_802da500(object: usize) {
+pub unsafe fn egg_effect_resource_reset_resource(object: usize) {
     let egg_effect_resource = EGGEffectResource::at(object);
     let manager = call0_u32(0x8029_4B20);
 
@@ -6444,18 +6444,18 @@ pub unsafe fn fn_802da500(object: usize) {
 ///
 /// # Side effects
 /// Calls `0x80285810(object)`, writes `+0x1C`, calls
-/// [`fn_802dbb70`]`(object + 0xA0)` and then the vtable slot.
+/// [`egg_ex_effect_param_construct`]`(object + 0xA0)` and then the vtable slot.
 ///
 /// # Safety
 /// `object` must be writable storage large enough for the `+0xA0` member.
 ///
 /// # Confidence
 /// high - the base-constructor argument is `r3` at `0x802DA5B4`.
-pub unsafe fn fn_802da5a0(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_construct(object: usize) -> usize {
     let egg_ex_effect = EGGExEffect::at(object);
     platform::call1(0x8028_5810, object as u32);
     egg_ex_effect.set_unk_1c(0x8035_0940);
-    platform::in_frame(0x802D_BB70, || fn_802dbb70(object + 0xA0));
+    platform::in_frame(0x802D_BB70, || egg_ex_effect_param_construct(object + 0xA0));
     let vtable = egg_ex_effect.unk_1c() as usize;
     let finalise = platform::read_u32(vtable + 0x24) as usize;
     platform::call1(finalise, object as u32);
@@ -6477,7 +6477,7 @@ pub unsafe fn fn_802da5a0(object: usize) -> usize {
 /// `object`.
 ///
 /// # Side effects
-/// Calls [`fn_802dbc20`]`(object + 0xA0, -1)`, `0x80285880(object, 0)` and
+/// Calls [`egg_ex_effect_param_destruct`]`(object + 0xA0, -1)`, `0x80285880(object, 0)` and
 /// optionally `0x802B9280(object)`.
 ///
 /// # Safety
@@ -6486,9 +6486,9 @@ pub unsafe fn fn_802da5a0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the base destructor and the free call are explicit.
-pub unsafe fn fn_802da600(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_ex_effect_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
-        platform::in_frame(0x802D_BC20, || fn_802dbc20(object + 0xA0, -1));
+        platform::in_frame(0x802D_BC20, || egg_ex_effect_param_destruct(object + 0xA0, -1));
         platform::call2(0x8028_5880, object as u32, 0);
         if delete_flag > 0 {
             platform::call1(0x802B_9280, object as u32);
@@ -6523,7 +6523,7 @@ pub unsafe fn fn_802da600(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the dropped base-constructor argument is `r3` at `0x802DA984`.
-pub unsafe fn fn_802da970(object: usize) -> usize {
+pub unsafe fn egg_ex_emitter_construct(object: usize) -> usize {
     let egg_ex_emitter = EGGExEmitter::at(object);
     platform::call1(0x8028_7130, object as u32);
     egg_ex_emitter.set_unk_1c(0x8035_0968);
@@ -6554,7 +6554,7 @@ pub unsafe fn fn_802da970(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - only two calls and a signed comparison.
-pub unsafe fn fn_802da9c0(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_ex_emitter_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         platform::call2(0x8028_7190, object as u32, 0);
         if delete_flag > 0 {
@@ -6602,7 +6602,7 @@ pub unsafe fn fn_802da9c0(object: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// high - every mode and the `0xFDFFFFFF` mask are explicit in the C and the
 /// raw instructions at `0x802DAF10..0x802DAFC0`.
-pub unsafe fn fn_802daf10(object: usize, source: usize, clear_flag: i32) {
+pub unsafe fn egg_ex_emitter_set_emitter_size(object: usize, source: usize, clear_flag: i32) {
     let egg_ex_emitter = EGGExEmitter::at(object);
     let mode_word = egg_ex_emitter.unk_24();
     let mode = mode_word & 0xFF;
@@ -6663,7 +6663,7 @@ pub unsafe fn fn_802daf10(object: usize, source: usize, clear_flag: i32) {
 ///
 /// # Confidence
 /// high - the constructor argument and slot offset are explicit.
-pub unsafe fn fn_802db030(object: usize) -> usize {
+pub unsafe fn egg_ex_particle_construct(object: usize) -> usize {
     let egg_ex_particle = EGGExParticle::at(object);
     platform::call1(0x8029_19A0, object as u32);
     egg_ex_particle.set_unk_1c(0x8035_0998);
@@ -6694,7 +6694,7 @@ pub unsafe fn fn_802db030(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - direct transcription.
-pub unsafe fn fn_802db080(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_ex_particle_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         platform::call2(0x8029_19B0, object as u32, 0);
         if delete_flag > 0 {
@@ -6729,7 +6729,7 @@ pub unsafe fn fn_802db080(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - direct transcription.
-pub unsafe fn fn_802db0f0(object: usize) -> usize {
+pub unsafe fn egg_ex_particle_manager_construct(object: usize) -> usize {
     let egg_ex_particle_manager = EGGExParticleManager::at(object);
     platform::call1(0x8029_2810, object as u32);
     egg_ex_particle_manager.set_unk_1c(0x8035_09B8);
@@ -6760,7 +6760,7 @@ pub unsafe fn fn_802db0f0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - direct transcription.
-pub unsafe fn fn_802db140(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_ex_particle_manager_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         platform::call2(0x8029_2B20, object as u32, 0);
         if delete_flag > 0 {
@@ -6799,7 +6799,7 @@ pub unsafe fn fn_802db140(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the stores and the `lfs 0x8042F674` default are explicit.
-pub unsafe fn fn_802dbb20(object: usize) {
+pub unsafe fn egg_ex_one_emitter_reset(object: usize) {
     let egg_ex_one_emitter = EGGExOneEmitter::at(object);
     let default = platform::read_f32(0x8042_F674);
     egg_ex_one_emitter.set_unk_8(0);
@@ -6837,7 +6837,7 @@ pub unsafe fn fn_802dbb20(object: usize) {
 ///
 /// # Side effects
 /// Writes `+0x0 = 0x80350A08`, `+0x4 = 0`, `+0x8 = 0`, `+0x44 = -1`; calls
-/// [`fn_802dc9a0`]`(object + 0x48, 0x802AD910, 0x800075D0, 4, 4)`; calls the
+/// [`construct_array`]`(object + 0x48, 0x802AD910, 0x800075D0, 4, 4)`; calls the
 /// vtable slot with `object`.
 ///
 /// # Reconstruction note
@@ -6852,14 +6852,14 @@ pub unsafe fn fn_802dbb20(object: usize) {
 /// # Confidence
 /// high - the loop count, vtable and array-constructor arguments are all
 /// verified against the raw instructions.
-pub unsafe fn fn_802dbb70(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_construct(object: usize) -> usize {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     egg_ex_effect_param.set_unk_0(0x8035_0A08);
     egg_ex_effect_param.set_unk_4(0);
     // observed 0x802DBBA8..0x802DBBC4: `(0xF - 8) >> 2 == 1`, one zero word.
     egg_ex_effect_param.set_unk_8(0);
     platform::write_u32(object + EGGExEffectParam::OFFSET_UNK_44, 0xFFFF_FFFF);
-    platform::in_frame(0x802D_C9A0, || fn_802dc9a0(object + 0x48, 0x802A_D910, 0x8000_75D0, 4, 4));
+    platform::in_frame(0x802D_C9A0, || construct_array(object + 0x48, 0x802A_D910, 0x8000_75D0, 4, 4));
     let vtable = platform::read_u32(object) as usize;
     let initialise = platform::read_u32(vtable + 0x0C) as usize;
     platform::call1(initialise, object as u32);
@@ -6884,17 +6884,17 @@ pub unsafe fn fn_802dbb70(object: usize) -> usize {
 /// `object`.
 ///
 /// # Side effects
-/// Calls [`fn_802dca98`]`(object + 0x48, 0x800075D0, 4, 4)` and optionally
+/// Calls [`destroy_arr`]`(object + 0x48, 0x800075D0, 4, 4)` and optionally
 /// `0x802B9280(object)`.
 ///
 /// # Safety
 /// `object` must be null or live; freeing makes it dangling.
 ///
 /// # Confidence
-/// high - matches the reverse of [`fn_802dbb70`].
-pub unsafe fn fn_802dbc20(object: usize, delete_flag: i32) -> usize {
+/// high - matches the reverse of [`egg_ex_effect_param_construct`].
+pub unsafe fn egg_ex_effect_param_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
-        platform::in_frame(0x802D_CA98, || fn_802dca98(object + 0x48, 0x8000_75D0, 4, 4));
+        platform::in_frame(0x802D_CA98, || destroy_arr(object + 0x48, 0x8000_75D0, 4, 4));
         if delete_flag > 0 {
             platform::call1(0x802B_9280, object as u32);
         }
@@ -6916,7 +6916,7 @@ pub unsafe fn fn_802dbc20(object: usize, delete_flag: i32) -> usize {
 /// # Arguments
 /// - `object`: destination object.
 /// - `source`: four-byte source (for example an RGBA colour).
-/// - `mode`: forwarded to [`fn_802dc5d0`]'s set/clear selector. Ghidra omits
+/// - `mode`: forwarded to [`egg_ex_effect_param_set_flag`]'s set/clear selector. Ghidra omits
 ///   it from the signature, but the caller at `0x802D8140` passes it in `r5`
 ///   and this function forwards that register unchanged.
 ///
@@ -6924,7 +6924,7 @@ pub unsafe fn fn_802dbc20(object: usize, delete_flag: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x1000, mode)` and writes `+0x44..+0x47`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x1000, mode)` and writes `+0x44..+0x47`.
 ///
 /// # Safety
 /// `object + 0x44` and `source..source+4` must be accessible.
@@ -6932,9 +6932,9 @@ pub unsafe fn fn_802dbc20(object: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// medium - the body is exact, but the third argument is visible only from
 /// the caller and the raw `r5` pass-through.
-pub unsafe fn fn_802dc090(object: usize, source: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_color(object: usize, source: usize, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
-    fn_802dc5d0(object, 0x1000, mode);
+    egg_ex_effect_param_set_flag(object, 0x1000, mode);
     let b0 = platform::read_u8(source);
     let b1 = platform::read_u8(source + 1);
     let b2 = platform::read_u8(source + 2);
@@ -6973,7 +6973,7 @@ pub unsafe fn fn_802dc090(object: usize, source: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - all four branches are explicit.
-pub unsafe fn fn_802dc620(object: usize, mask: u32, value: i32, mode: u32) {
+pub unsafe fn egg_ex_effect_param_change_flag(object: usize, mask: u32, value: i32, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     let mut first = egg_ex_effect_param.unk_4();
     if mode & 1 == 0 {
@@ -7032,7 +7032,7 @@ pub unsafe fn fn_802dc620(object: usize, mask: u32, value: i32, mode: u32) {
 /// high - Ghidra's `CONCAT44(param_3,param_4)` and the raw 64-bit compare
 /// show that only the final two arguments form the value; the first integer
 /// argument is unused.
-pub unsafe fn fn_802ddaa0(out: usize, value: u64) {
+pub unsafe fn ull2dec(out: usize, value: u64) {
     let decimal = Decimal::at(out);
     decimal.set_unk_0(0);
     decimal.set_unk_4(0);
@@ -7041,10 +7041,10 @@ pub unsafe fn fn_802ddaa0(out: usize, value: u64) {
     let mut length: u8 = 0;
     while remaining != 0 {
         // observed 0x802DDAE4/0x802DDB0C: remainder then quotient by ten.
-        let digit = fn_802dcffc(remaining, 10) as u8;
+        let digit = mod2u(remaining, 10) as u8;
         platform::write_u8(out + Decimal::OFFSET_UNK_5 + length as usize, digit);
         length = length.wrapping_add(1);
-        remaining = fn_802dcdd8(remaining, 10);
+        remaining = div2u(remaining, 10);
     }
 
     let mut low = out + Decimal::OFFSET_UNK_5;
@@ -7091,8 +7091,8 @@ pub unsafe fn fn_802ddaa0(out: usize, value: u64) {
 ///
 /// # Confidence
 /// medium - the tail call is exact; the argument names are inherited from
-/// [`fn_802ded94`], which has the same ABI.
-pub unsafe fn fn_802ded7c(out: usize, input: usize, length: i32) -> i32 {
+/// [`mbtowc_noconv_802ded94`], which has the same ABI.
+pub unsafe fn mbtowc(out: usize, input: usize, length: i32) -> i32 {
     let locale = platform::read_u32(LOCALE_TABLE) as usize;
     let convert = platform::read_u32(locale + 0x20) as usize;
     platform::call3(convert, out as u32, input as u32, length as u32) as i32
@@ -7113,7 +7113,7 @@ pub unsafe fn fn_802ded7c(out: usize, input: usize, length: i32) -> i32 {
 /// - `format`: pointer to the byte **after** the `'%'` that introduced the
 ///   specification. The returned pointer is one byte past the conversion
 ///   character.
-/// - `arguments`: `va_list`-style descriptor passed to [`fn_802dc6b8`] when a
+/// - `arguments`: `va_list`-style descriptor passed to [`va_arg`] when a
 ///   `'*'` width or precision is present.
 /// - `spec`: four-word output record:
 ///   `[0]` flags (`+`/space/`#`/zero-pad markers and the "precision seen"
@@ -7137,8 +7137,8 @@ pub unsafe fn fn_802ded7c(out: usize, input: usize, length: i32) -> i32 {
 ///
 /// # Confidence
 /// high for the flag/width/precision/length flow; the digit-class stride and
-/// the one-word clear in [`fn_802dbb70`] were verified against the raw ELF.
-pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize {
+/// the one-word clear in [`egg_ex_effect_param_construct`] were verified against the raw ELF.
+pub unsafe fn parse_format_802df4b8(format: usize, arguments: usize, spec: usize) -> usize {
     let print_format = PrintFormat::at(spec);
     let mut flag_zero: u8 = 1; // '+', '-' or zero-pad marker byte at +0
     let mut flag_sign: u8 = 0; // plus / space selector byte at +1
@@ -7195,7 +7195,7 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
     }
 
     if ch == b'*' as u32 {
-        let value = fn_802dc6b8(arguments, 1) as usize;
+        let value = va_arg(arguments, 1) as usize;
         width = platform::read_u32(value) as i32;
         if width < 0 {
             width = width.wrapping_neg();
@@ -7230,7 +7230,7 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
         ch = platform::read_u8(scan) as u32;
 
         if ch == b'*' as u32 {
-            let value = fn_802dc6b8(arguments, 1) as usize;
+            let value = va_arg(arguments, 1) as usize;
             precision = platform::read_u32(value) as i32;
             if precision < 0 {
                 // observed 0x802DF6D8/0x802DF6DC: clear the precision-seen byte.
@@ -7400,7 +7400,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// Packs the four flag bytes of a `printf` conversion record.
 ///
 /// `// inferred:` this helper is not an original function; it exists only to
-/// make the three write sites in [`fn_802df4b8`] readable.
+/// make the three write sites in [`parse_format_802df4b8`] readable.
 fn pack_flags(zero: u8, sign: u8, precision: u8, alternate: u8) -> u32 {
     ((zero as u32) << 24) | ((sign as u32) << 16) | ((precision as u32) << 8) | alternate as u32
 }
@@ -7441,14 +7441,14 @@ unsafe fn is_decimal_digit(ch: u32) -> bool {
 ///
 /// # Returns
 /// The raw word at `+0x154`. `// inferred:` callers treat it as an opaque
-/// handle (it is cleared by [`fn_802dad10`] and passed to a table lookup).
+/// handle (it is cleared by [`egg_ex_emitter_reset`] and passed to a table lookup).
 ///
 /// # Safety
 /// `object + 0x154` must be readable.
 ///
 /// # Confidence
 /// high - one `lwz r3,0x154(r3)` and `blr`.
-pub unsafe fn fn_802dad00(object: usize) -> u32 {
+pub unsafe fn egg_ex_emitter_get_ex_effect_param(object: usize) -> u32 {
     // observed 0x802DAD00: `lwz r3,0x154(r3)`; `blr`.
     EGGExEmitter::at(object).unk_154()
 }
@@ -7477,7 +7477,7 @@ pub unsafe fn fn_802dad00(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `li r0,0`; `stw r0,0x154(r3)`; `blr`.
-pub unsafe fn fn_802dad10(object: usize) {
+pub unsafe fn egg_ex_emitter_reset(object: usize) {
     // observed 0x802DAD10: `li r0,0`; `stw r0,0x154(r3)`.
     EGGExEmitter::at(object).set_unk_154(0);
 }
@@ -7493,7 +7493,7 @@ pub unsafe fn fn_802dad10(object: usize) {
 /// - C file: `work/ghidra/main-gb/export/802dbd90_FUN_802dbd90.c`
 ///
 /// # Arguments
-/// - `object`: typed record (the record built by [`fn_802dbb70`]).
+/// - `object`: typed record (the record built by [`egg_ex_effect_param_construct`]).
 ///
 /// # Returns
 /// The 16-bit property value.
@@ -7503,7 +7503,7 @@ pub unsafe fn fn_802dad10(object: usize) {
 ///
 /// # Confidence
 /// high - one `lhz r3,0x16(r3)` followed by `blr`.
-pub unsafe fn fn_802dbd90(object: usize) -> u16 {
+pub unsafe fn egg_ex_effect_param_get_emit_emit_div(object: usize) -> u16 {
     // observed 0x802DBD90: `lhz r3,0x16(r3)`; `blr`.
     EGGExEffectParam::at(object).unk_16()
 }
@@ -7518,7 +7518,7 @@ pub unsafe fn fn_802dbd90(object: usize) -> u16 {
 /// # Arguments
 /// - `object`: typed record.
 /// - `value`: new 16-bit property value.
-/// - `mode`: selector forwarded to [`fn_802dc5d0`] (bit 0 controls `+0x4`,
+/// - `mode`: selector forwarded to [`egg_ex_effect_param_set_flag`] (bit 0 controls `+0x4`,
 ///   bit 1 controls `+0x8`). Ghidra omits it from the signature because this
 ///   body only forwards `r5`; the raw sequence leaves `r5` untouched.
 ///
@@ -7526,7 +7526,7 @@ pub unsafe fn fn_802dbd90(object: usize) -> u16 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x8, mode)`, then stores `value` at `+0x16`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x8, mode)`, then stores `value` at `+0x16`.
 ///
 /// # Safety
 /// `object + 0x16` must be writable.
@@ -7534,10 +7534,10 @@ pub unsafe fn fn_802dbd90(object: usize) -> u16 {
 /// # Confidence
 /// high for the store and mask; medium for `mode`, which is visible only from
 /// the raw register pass-through and the callee.
-pub unsafe fn fn_802dbda0(object: usize, value: u16, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_emit_emit_div(object: usize, value: u16, mode: u32) {
     // observed 0x802DBDA0: `mr r31,r4`; `li r4,8`; `bl 0x802DC5D0`;
     // `sth r31,0x16(r30)`.
-    fn_802dc5d0(object, 0x8, mode);
+    egg_ex_effect_param_set_flag(object, 0x8, mode);
     EGGExEffectParam::at(object).set_unk_16(value);
 }
 
@@ -7562,7 +7562,7 @@ pub unsafe fn fn_802dbda0(object: usize, value: u16, mode: u32) {
 ///
 /// # Confidence
 /// high - `lbz r0,0x18(r3)`; `extsb r3,r0`; `blr`.
-pub unsafe fn fn_802dbde0(object: usize) -> i32 {
+pub unsafe fn egg_ex_effect_param_get_vel_init_velocity_random(object: usize) -> i32 {
     // observed 0x802DBDE0: `lbz r0,0x18(r3)`; `extsb r3,r0`.
     EGGExEffectParam::at(object).unk_18() as i8 as i32
 }
@@ -7577,24 +7577,24 @@ pub unsafe fn fn_802dbde0(object: usize) -> i32 {
 /// # Arguments
 /// - `object`: typed record.
 /// - `value`: new byte value.
-/// - `mode`: forwarded selector for [`fn_802dc5d0`], as in
-///   [`fn_802dbda0`].
+/// - `mode`: forwarded selector for [`egg_ex_effect_param_set_flag`], as in
+///   [`egg_ex_effect_param_set_emit_emit_div`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x10, mode)`, then stores `value` at `+0x18`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x10, mode)`, then stores `value` at `+0x18`.
 ///
 /// # Safety
 /// `object + 0x18` must be writable.
 ///
 /// # Confidence
 /// high for the store and mask; medium for `mode`.
-pub unsafe fn fn_802dbdf0(object: usize, value: u8, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_init_velocity_random(object: usize, value: u8, mode: u32) {
     // observed 0x802DBDF0: `mr r31,r4`; `li r4,0x10`; `bl 0x802DC5D0`;
     // `stb r31,0x18(r30)`.
-    fn_802dc5d0(object, 0x10, mode);
+    egg_ex_effect_param_set_flag(object, 0x10, mode);
     EGGExEffectParam::at(object).set_unk_18(value);
 }
 
@@ -7620,7 +7620,7 @@ pub unsafe fn fn_802dbdf0(object: usize, value: u8, mode: u32) {
 ///
 /// # Confidence
 /// high - one `lfs` and `blr`; the return width is confirmed by the raw opcode.
-pub unsafe fn fn_802dbe30(object: usize) -> f32 {
+pub unsafe fn egg_ex_effect_param_get_vel_power_y_axis(object: usize) -> f32 {
     // observed 0x802DBE30: `lfs f1,0x1c(r3)`; `blr`.
     EGGExEffectParam::at(object).unk_1c()
 }
@@ -7635,14 +7635,14 @@ pub unsafe fn fn_802dbe30(object: usize) -> f32 {
 /// # Arguments
 /// - `value`: new `f32` value. The raw prologue receives it in `f1`.
 /// - `object`: typed record (Ghidra's second argument, `r3`).
-/// - `mode`: selector for [`fn_802dc5d0`]; the raw `mr r5,r4` moves this
+/// - `mode`: selector for [`egg_ex_effect_param_set_flag`]; the raw `mr r5,r4` moves this
 ///   register into the callee's third argument slot.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x20, mode)` and stores `value` at `+0x1C`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x20, mode)` and stores `value` at `+0x1C`.
 ///
 /// # Safety
 /// `object + 0x1C` must be writable.
@@ -7650,10 +7650,10 @@ pub unsafe fn fn_802dbe30(object: usize) -> f32 {
 /// # Confidence
 /// high for the store and mask; medium for `mode`, which is visible only as
 /// the raw `mr r5,r4` register move.
-pub unsafe fn fn_802dbe40(value: f64, object: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_y_axis(value: f64, object: usize, mode: u32) {
     // observed 0x802DBE40: `mr r5,r4`; `li r4,0x20`; `fmr f31,f1`;
     // `bl 0x802DC5D0`; `stfs f31,0x1c(r31)`.
-    fn_802dc5d0(object, 0x20, mode);
+    egg_ex_effect_param_set_flag(object, 0x20, mode);
     EGGExEffectParam::at(object).set_unk_1c(value as f32);
 }
 
@@ -7678,7 +7678,7 @@ pub unsafe fn fn_802dbe40(value: f64, object: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - one `lfs f1,0x20(r3)` and `blr`.
-pub unsafe fn fn_802dbe90(object: usize) -> f32 {
+pub unsafe fn egg_ex_effect_param_get_vel_power_radiation_dir(object: usize) -> f32 {
     // observed 0x802DBE90: `lfs f1,0x20(r3)`; `blr`.
     EGGExEffectParam::at(object).unk_20()
 }
@@ -7699,7 +7699,7 @@ pub unsafe fn fn_802dbe90(object: usize) -> f32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x40, mode)` and stores `value` at `+0x20`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x40, mode)` and stores `value` at `+0x20`.
 ///
 /// # Safety
 /// `object + 0x20` must be writable.
@@ -7707,10 +7707,10 @@ pub unsafe fn fn_802dbe90(object: usize) -> f32 {
 /// # Confidence
 /// high for the store and mask; medium for `mode`, recovered from the raw
 /// `mr r5,r4`.
-pub unsafe fn fn_802dbea0(value: f64, object: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_radiation_dir(value: f64, object: usize, mode: u32) {
     // observed 0x802DBEA0: `mr r5,r4`; `li r4,0x40`; `fmr f31,f1`;
     // `bl 0x802DC5D0`; `stfs f31,0x20(r31)`.
-    fn_802dc5d0(object, 0x40, mode);
+    egg_ex_effect_param_set_flag(object, 0x40, mode);
     EGGExEffectParam::at(object).set_unk_20(value as f32);
 }
 
@@ -7735,7 +7735,7 @@ pub unsafe fn fn_802dbea0(value: f64, object: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - one `lfs f1,0x24(r3)` and `blr`.
-pub unsafe fn fn_802dbef0(object: usize) -> f32 {
+pub unsafe fn egg_ex_effect_param_get_vel_power_spec_dir(object: usize) -> f32 {
     // observed 0x802DBEF0: `lfs f1,0x24(r3)`; `blr`.
     EGGExEffectParam::at(object).unk_24()
 }
@@ -7756,7 +7756,7 @@ pub unsafe fn fn_802dbef0(object: usize) -> f32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x80, mode)` and stores `value` at `+0x24`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x80, mode)` and stores `value` at `+0x24`.
 ///
 /// # Safety
 /// `object + 0x24` must be writable.
@@ -7764,10 +7764,10 @@ pub unsafe fn fn_802dbef0(object: usize) -> f32 {
 /// # Confidence
 /// high for the store and mask; medium for `mode`, recovered from the raw
 /// `mr r5,r4`.
-pub unsafe fn fn_802dbf00(value: f64, object: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_spec_dir(value: f64, object: usize, mode: u32) {
     // observed 0x802DBF00: `mr r5,r4`; `li r4,0x80`; `fmr f31,f1`;
     // `bl 0x802DC5D0`; `stfs f31,0x24(r31)`.
-    fn_802dc5d0(object, 0x80, mode);
+    egg_ex_effect_param_set_flag(object, 0x80, mode);
     EGGExEffectParam::at(object).set_unk_24(value as f32);
 }
 
@@ -7792,7 +7792,7 @@ pub unsafe fn fn_802dbf00(value: f64, object: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - one `lfs f1,0x28(r3)` and `blr`.
-pub unsafe fn fn_802dbf50(object: usize) -> f32 {
+pub unsafe fn egg_ex_effect_param_get_vel_power_spec_dir_add(object: usize) -> f32 {
     // observed 0x802DBF50: `lfs f1,0x28(r3)`; `blr`.
     EGGExEffectParam::at(object).unk_28()
 }
@@ -7813,7 +7813,7 @@ pub unsafe fn fn_802dbf50(object: usize) -> f32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x100, mode)` and stores `value` at `+0x28`.
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x100, mode)` and stores `value` at `+0x28`.
 ///
 /// # Safety
 /// `object + 0x28` must be writable.
@@ -7821,10 +7821,10 @@ pub unsafe fn fn_802dbf50(object: usize) -> f32 {
 /// # Confidence
 /// high for the store and mask; medium for `mode`, recovered from the raw
 /// `mr r5,r4`.
-pub unsafe fn fn_802dbf60(value: f64, object: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_spec_dir_add(value: f64, object: usize, mode: u32) {
     // observed 0x802DBF60: `mr r5,r4`; `li r4,0x100`; `fmr f31,f1`;
     // `bl 0x802DC5D0`; `stfs f31,0x28(r31)`.
-    fn_802dc5d0(object, 0x100, mode);
+    egg_ex_effect_param_set_flag(object, 0x100, mode);
     EGGExEffectParam::at(object).set_unk_28(value as f32);
 }
 
@@ -7849,7 +7849,7 @@ pub unsafe fn fn_802dbf60(value: f64, object: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x2c`; `blr`.
-pub unsafe fn fn_802dbfb0(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_vel_spec_dir(object: usize) -> usize {
     // observed 0x802DBFB0: `addi r3,r3,0x2c`; `blr`.
     object + 0x2C
 }
@@ -7868,13 +7868,13 @@ pub unsafe fn fn_802dbfb0(object: usize) -> usize {
 /// # Arguments
 /// - `object`: typed record.
 /// - `source`: address of three consecutive `f32` values.
-/// - `mode`: selector forwarded unchanged to [`fn_802dc5d0`].
+/// - `mode`: selector forwarded unchanged to [`egg_ex_effect_param_set_flag`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x200, mode)`; reads all three floats before
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x200, mode)`; reads all three floats before
 /// storing them to `+0x2C`, `+0x30` and `+0x34`.
 ///
 /// # Safety
@@ -7883,12 +7883,12 @@ pub unsafe fn fn_802dbfb0(object: usize) -> usize {
 /// # Confidence
 /// high for the three stores and mask `0x200`; medium for `mode`, which is the
 /// untouched incoming `r5`.
-pub unsafe fn fn_802dbfc0(object: usize, source: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_spec_dir(object: usize, source: usize, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     // observed 0x802DBFC0: `li r4,0x200`; `bl 0x802DC5D0`;
     // `lfs f2,0(r31)`; `lfs f1,4(r31)`; `lfs f0,8(r31)`;
     // `stfs f2,0x2c(r30)`; `stfs f1,0x30(r30)`; `stfs f0,0x34(r30)`.
-    fn_802dc5d0(object, 0x200, mode);
+    egg_ex_effect_param_set_flag(object, 0x200, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
@@ -7911,13 +7911,13 @@ pub unsafe fn fn_802dbfc0(object: usize, source: usize, mode: u32) {
 /// # Arguments
 /// - `object`: typed record.
 /// - `source`: address of three consecutive `f32` values.
-/// - `mode`: selector forwarded unchanged to [`fn_802dc5d0`].
+/// - `mode`: selector forwarded unchanged to [`egg_ex_effect_param_set_flag`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x400, mode)`; stores the three floats to
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x400, mode)`; stores the three floats to
 /// `+0x38`, `+0x3C` and `+0x40`.
 ///
 /// # Safety
@@ -7926,11 +7926,11 @@ pub unsafe fn fn_802dbfc0(object: usize, source: usize, mode: u32) {
 /// # Confidence
 /// high for the three stores and mask `0x400`; medium for `mode`, recovered
 /// from the callee's use of `r5`.
-pub unsafe fn fn_802dc020(object: usize, source: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_add(object: usize, source: usize, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     // observed 0x802DC020: `li r4,0x400`; `bl 0x802DC5D0`;
     // three `lfs` and `stfs` at 0x38/0x3c/0x40.
-    fn_802dc5d0(object, 0x400, mode);
+    egg_ex_effect_param_set_flag(object, 0x400, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
@@ -7953,14 +7953,14 @@ pub unsafe fn fn_802dc020(object: usize, source: usize, mode: u32) {
 /// - `object`: typed record.
 ///
 /// # Returns
-/// `object + 0x44`. The four bytes there are written by [`fn_802dc090`].
+/// `object + 0x44`. The four bytes there are written by [`egg_ex_effect_param_set_color`].
 ///
 /// # Safety
 /// The returned pointer is valid only while `object` is alive.
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x44`; `blr`.
-pub unsafe fn fn_802dc080(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_color(object: usize) -> usize {
     // observed 0x802DC080: `addi r3,r3,0x44`; `blr`.
     object + 0x44
 }
@@ -7990,7 +7990,7 @@ pub unsafe fn fn_802dc080(object: usize) -> usize {
 /// # Confidence
 /// high - the two shifts (`slwi ...,3` and `slwi ...,2`) and the two adds are
 /// explicit.
-pub unsafe fn fn_802dc0f0(object: usize, element: u32, group: u32) -> usize {
+pub unsafe fn egg_ex_effect_param_get_register_color(object: usize, element: u32, group: u32) -> usize {
     // observed 0x802DC0F0: `slwi r5,r5,3`; `slwi r0,r4,2`; two adds;
     // `addi r3,r3,0x48`.
     object + group as usize * 8 + element as usize * 4 + 0x48
@@ -8012,13 +8012,13 @@ pub unsafe fn fn_802dc0f0(object: usize, element: u32, group: u32) -> usize {
 /// - `first`: address of three source bytes; copied to `+0x48..+0x4A`.
 /// - `second`: address of three source bytes; copied to `+0x4C..+0x4E`.
 /// - `index`: row index, multiplied by 8.
-/// - `mode`: selector for [`fn_802dc5d0`], passed in `r7` and moved to `r5`.
+/// - `mode`: selector for [`egg_ex_effect_param_set_flag`], passed in `r7` and moved to `r5`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802dc5d0`]`(object, 0x2000 << index, mode)`. Byte `+0x4B` is
+/// Calls [`egg_ex_effect_param_set_flag`]`(object, 0x2000 << index, mode)`. Byte `+0x4B` is
 /// deliberately not written; the raw stores skip it. The load/store order is
 /// kept interleaved so an aliased source observes the same values as the
 /// original.
@@ -8030,7 +8030,7 @@ pub unsafe fn fn_802dc0f0(object: usize, element: u32, group: u32) -> usize {
 /// # Confidence
 /// high for the byte copies and mask; medium for `mode`, which is only visible
 /// from the raw `r7` to `r5` move.
-pub unsafe fn fn_802dc110(
+pub unsafe fn egg_ex_effect_param_set_register_color(
     object: usize,
     first: usize,
     second: usize,
@@ -8040,7 +8040,7 @@ pub unsafe fn fn_802dc110(
     // observed 0x802DC110: `li r0,0x2000`; `slw r4,r0,r6`; `mr r5,r7`;
     // `bl 0x802DC5D0`; then six `lbz`/`stb` pairs at +0x48..+0x4e.
     let mask = 0x2000u32.checked_shl(index).unwrap_or(0);
-    fn_802dc5d0(object, mask, mode);
+    egg_ex_effect_param_set_flag(object, mask, mode);
     let base = object + index as usize * 8;
 
     let b0 = platform::read_u8(first);
@@ -8079,9 +8079,9 @@ pub unsafe fn fn_802dc110(
 /// The computed address must be readable.
 ///
 /// # Confidence
-/// high - the index arithmetic matches [`fn_802dc0f0`] and the load is
+/// high - the index arithmetic matches [`egg_ex_effect_param_get_register_color`] and the load is
 /// `lbz r3,0x4b(r3)`.
-pub unsafe fn fn_802dc1b0(object: usize, element: u32, group: u32) -> u8 {
+pub unsafe fn egg_ex_effect_param_get_register_alpha(object: usize, element: u32, group: u32) -> u8 {
     // observed 0x802DC1B0: the same two shifts and adds as 0x802DC0F0,
     // then `lbz r3,0x4b(r3)`.
     platform::read_u8(object + group as usize * 8 + element as usize * 4 + EGGExEffectParam::OFFSET_UNK_4B)
@@ -8108,7 +8108,7 @@ pub unsafe fn fn_802dc1b0(object: usize, element: u32, group: u32) -> u8 {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x58`; `blr`.
-pub unsafe fn fn_802dc240(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_default_particle_size(object: usize) -> usize {
     // observed 0x802DC240: `addi r3,r3,0x58`; `blr`.
     object + 0x58
 }
@@ -8130,7 +8130,7 @@ pub unsafe fn fn_802dc240(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x60`; `blr`.
-pub unsafe fn fn_802dc2a0(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_particle_scale(object: usize) -> usize {
     // observed 0x802DC2A0: `addi r3,r3,0x60`; `blr`.
     object + 0x60
 }
@@ -8152,7 +8152,7 @@ pub unsafe fn fn_802dc2a0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x68`; `blr`.
-pub unsafe fn fn_802dc300(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_default_particle_rotate(object: usize) -> usize {
     // observed 0x802DC300: `addi r3,r3,0x68`; `blr`.
     object + 0x68
 }
@@ -8174,7 +8174,7 @@ pub unsafe fn fn_802dc300(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x74`; `blr`.
-pub unsafe fn fn_802dc370(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_particle_rotate(object: usize) -> usize {
     // observed 0x802DC370: `addi r3,r3,0x74`; `blr`.
     object + 0x74
 }
@@ -8196,7 +8196,7 @@ pub unsafe fn fn_802dc370(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x80`; `blr`.
-pub unsafe fn fn_802dc3e0(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_emitter_size(object: usize) -> usize {
     // observed 0x802DC3E0: `addi r3,r3,0x80`; `blr`.
     object + 0x80
 }
@@ -8218,7 +8218,7 @@ pub unsafe fn fn_802dc3e0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - `addi r3,r3,0x8c`; `blr`.
-pub unsafe fn fn_802dc480(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_param_get_local_scale(object: usize) -> usize {
     // observed 0x802DC480: `addi r3,r3,0x8c`; `blr`.
     object + 0x8C
 }
@@ -8254,7 +8254,7 @@ pub unsafe fn fn_802dc480(object: usize) -> usize {
 /// # Confidence
 /// high - every store offset is explicit in the C and confirmed by the raw
 /// `stfs`/`stw`/`sth`/`stb` sequence.
-pub unsafe fn fn_802dc4f0(object: usize) {
+pub unsafe fn egg_ex_effect_param_reset(object: usize) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     let default = platform::read_f32(0x8042_F678);
     egg_ex_effect_param.set_unk_10(default);
@@ -8324,9 +8324,9 @@ pub unsafe fn fn_802dc4f0(object: usize) {
 /// - infinity or NaN: sign, exponent 0, one digit `'I'` or `'N'`;
 /// - finite non-zero: normalises the magnitude with `0x802E81D4`, computes the
 ///   number of significant binary bits, builds the power-of-two record with
-///   [`fn_802ddef0`], scales with `0x802E825C`, truncates the result with
-///   [`fn_802dd238`], converts it with [`fn_802ddaa0`] and merges the digits
-///   with the exponent record through [`fn_802ddb7c`].
+///   [`two_exp`], scales with `0x802E825C`, truncates the result with
+///   [`cvt_dbl_ull`], converts it with [`ull2dec`] and merges the digits
+///   with the exponent record through [`timesdec`].
 ///
 /// # Safety
 /// `out` must point at a writable 41-byte record.
@@ -8335,11 +8335,11 @@ pub unsafe fn fn_802dc4f0(object: usize) {
 /// high for the branches and calls; the `f1`/`r3` split was recovered from the
 /// raw `stfd f31,0x88(r1)` / `mr r30,r3` prologue. The two callees in the next
 /// band (`0x802E81D4`, `0x802E825C`) are called by address.
-pub unsafe fn fn_802de20c(value: f64, out: usize) {
+pub unsafe fn num2dec_internal(value: f64, out: usize) {
     let decimal = Decimal::at(out);
     // observed 0x802DE230: `bl 0x802DF414` with the original `f1`; the result
     // is a sign mask (0 or 0x80000000).
-    let negative = fn_802df414(value) != 0;
+    let negative = signbitd(value) != 0;
 
     // observed 0x802DE234: compare against the f64 constant at 0x8042F680,
     // which is `0.0`. The comparison also matches -0.0.
@@ -8352,7 +8352,7 @@ pub unsafe fn fn_802de20c(value: f64, out: usize) {
     }
 
     // observed 0x802DE270: classification 1 = NaN, 2 = infinity, 3 = zero.
-    let class = fn_802df42c(value);
+    let class = fpclassifyd(value);
     if class < 3 {
         decimal.set_unk_0(negative as u8);
         decimal.set_unk_2(0);
@@ -8388,7 +8388,7 @@ pub unsafe fn fn_802de20c(value: f64, out: usize) {
 
     // observed 0x802DE308..0x802DE318: `r4 = exponent - (0x35 - bits)`.
     let mut exponent_record = crate::platform::GuestLocal::new( [0u8; 44]);
-    fn_802ddef0(
+    two_exp(
         exponent_record.as_mut_ptr() as usize,
         (*binary_exponent - scale) as u32,
     );
@@ -8396,11 +8396,11 @@ pub unsafe fn fn_802de20c(value: f64, out: usize) {
     // observed 0x802DE31C..0x802DE328: scale in `f1`/`r3`, then truncate the
     // scaled double to an integer.
     let scaled = call_f64_i32(0x802E_825C, mantissa, scale);
-    let integer = fn_802dd238(scaled);
+    let integer = cvt_dbl_ull(scaled);
 
     let mut digit_record = crate::platform::GuestLocal::new( [0u8; 56]);
-    platform::in_frame(0x802D_DAA0, || fn_802ddaa0(digit_record.as_mut_ptr() as usize, integer));
-    fn_802ddb7c(
+    platform::in_frame(0x802D_DAA0, || ull2dec(digit_record.as_mut_ptr() as usize, integer));
+    timesdec(
         out,
         digit_record.as_mut_ptr() as usize,
         exponent_record.as_mut_ptr() as usize,
@@ -8412,7 +8412,7 @@ pub unsafe fn fn_802de20c(value: f64, out: usize) {
 // 0x802DE370 - round a decimal record to a requested exponent
 // ---------------------------------------------------------------------------
 
-/// Rounds the decimal record produced by [`fn_802de20c`] to the precision
+/// Rounds the decimal record produced by [`num2dec_internal`] to the precision
 /// carried in the input record's exponent field.
 ///
 /// # Original
@@ -8422,14 +8422,14 @@ pub unsafe fn fn_802de20c(value: f64, out: usize) {
 /// # Arguments
 /// - `value`: the number to convert (arrives in `f1`).
 /// - `input`: record whose `+2` halfword is the requested digit count.
-/// - `output`: decimal record filled by [`fn_802de20c`] and then rounded in
+/// - `output`: decimal record filled by [`num2dec_internal`] and then rounded in
 ///   place.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// - Calls [`fn_802de20c`]`(value, output)` first.
+/// - Calls [`num2dec_internal`]`(value, output)` first.
 /// - If the first output digit is greater than 9 (infinity/NaN), returns.
 /// - Clamps the requested count to `0x24` (36 digits) and returns when it is
 ///   not in `1..count`.
@@ -8446,12 +8446,12 @@ pub unsafe fn fn_802de20c(value: f64, out: usize) {
 /// high - every comparison and store is present in the C; the raw
 /// `lha r31,2(r3)` / `mr r30,r4` prologue confirms that `f1` carries the value
 /// and `r3`/`r4` are the two records.
-pub unsafe fn fn_802de370(value: f64, input: usize, output: usize) {
+pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
     // observed 0x802DE380: `lha r31,2(r3)` reads the requested count before
     // the conversion (the records may alias).
     let mut exponent = Decimal::at(input).unk_2() as i16 as i32;
 
-    platform::in_frame(0x802D_E20C, || fn_802de20c(value, output));
+    platform::in_frame(0x802D_E20C, || num2dec_internal(value, output));
 
     // observed 0x802DE394: `lbz r0,5(r30)`; `cmpwi r0,9`; `bgt` skips.
     if platform::read_u8(output + 5) >= 10 {
@@ -8563,7 +8563,7 @@ pub unsafe fn fn_802de370(value: f64, input: usize, output: usize) {
 // ---------------------------------------------------------------------------
 
 /// Copies four bytes into the record at `object + 0x7C` by calling the
-/// existing setter [`fn_802dc090`].
+/// existing setter [`egg_ex_effect_param_set_color`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d8140` at `0x802D8140` (60 bytes)
@@ -8573,7 +8573,7 @@ pub unsafe fn fn_802de370(value: f64, input: usize, output: usize) {
 /// - `object`: owner record; the four bytes are stored in its child at
 ///   `+0x7C`.
 /// - `b0..b3`: the four colour bytes, passed in `r4..r7`.
-/// - `mode`: forwarded unchanged to [`fn_802dc090`] (in `r8`).
+/// - `mode`: forwarded unchanged to [`egg_ex_effect_param_set_color`] (in `r8`).
 ///
 /// # Side effects
 /// Calls `0x802DC090`, which sets the record's flag mask `0x1000` and writes
@@ -8585,7 +8585,7 @@ pub unsafe fn fn_802de370(value: f64, input: usize, output: usize) {
 /// # Confidence
 /// high - the four byte stores and the `r8` pass-through are explicit in the
 /// raw prologue at `0x802D8140`.
-pub unsafe fn fn_802d8140(
+pub unsafe fn egg_effect_set_color(
     object: usize,
     b0: u8,
     b1: u8,
@@ -8594,7 +8594,7 @@ pub unsafe fn fn_802d8140(
     mode: u32,
 ) {
     let mut bytes = crate::platform::GuestLocal::new( [b0, b1, b2, b3]);
-    platform::in_frame(0x802D_C090, || fn_802dc090(
+    platform::in_frame(0x802D_C090, || egg_ex_effect_param_set_color(
         object + 0x7C,
         bytes.as_mut_ptr() as usize,
         mode,
@@ -8621,7 +8621,7 @@ pub unsafe fn fn_802d8140(
 /// - `0x80296760(object + 0x74, 0x8042AFC8)` when the node is absent or in a
 ///   state other than 1/2.
 /// - `0x801C04D0` / `0x801C0500` load or copy the source matrix.
-/// - `0x80286430(node, matrix)` and [`fn_802da6f0`]`(node, object + 0x7C)`.
+/// - `0x80286430(node, matrix)` and [`egg_ex_effect_set_ex_effect_param`]`(node, object + 0x7C)`.
 ///
 /// # Matrix layout
 /// `// observed:` the raw code touches `r1+8`, `r1+0x18`, `r1+0x28` for the
@@ -8636,7 +8636,7 @@ pub unsafe fn fn_802d8140(
 /// # Confidence
 /// high - every store index is visible in the raw sequence
 /// `0x802D8624..0x802D8710`.
-pub unsafe fn fn_802d85c0(object: usize) {
+pub unsafe fn egg_effect_update(object: usize) {
     let egg_effect = EGGEffectObject::at(object);
     if platform::call1(0x8029_67B0, (object + 0x74) as u32) == 0 {
         return;
@@ -8689,7 +8689,7 @@ pub unsafe fn fn_802d85c0(object: usize) {
     }
 
     platform::call2(0x8028_6430, node as u32, matrix_ptr as u32);
-    platform::in_frame(0x802D_A6F0, || fn_802da6f0(node, object + 0x7C));
+    platform::in_frame(0x802D_A6F0, || egg_ex_effect_set_ex_effect_param(node, object + 0x7C));
 }
 
 // ---------------------------------------------------------------------------
@@ -8714,7 +8714,7 @@ pub unsafe fn fn_802d85c0(object: usize) {
 /// # Confidence
 /// high - the second `0x802967E0` call returns the value directly (raw
 /// `0x802D8790..0x802D8798`).
-pub unsafe fn fn_802d8740(object: usize) -> u32 {
+pub unsafe fn egg_effect_get_effect(object: usize) -> u32 {
     let node = platform::call1(0x8029_67E0, (object + 0x74) as u32) as usize;
     let state = if node == 0 {
         0
@@ -8751,7 +8751,7 @@ pub unsafe fn fn_802d8740(object: usize) -> u32 {
 /// medium - Ghidra prints `0x802862A0()` with no arguments; the raw
 /// `0x802D8810..0x802D8818` clears the argument only after resolving the node,
 /// so the node is forwarded in `r3`.
-pub unsafe fn fn_802d87c0(object: usize) -> u32 {
+pub unsafe fn egg_effect_get_root_emitter(object: usize) -> u32 {
     let node = platform::call1(0x8029_67E0, (object + 0x74) as u32) as usize;
     let state = if node == 0 {
         0
@@ -8794,7 +8794,7 @@ pub unsafe fn fn_802d87c0(object: usize) -> u32 {
 /// # Confidence
 /// high - the two `lfs` constants (`0x8042F640`, `0x8042F644`) and all stores
 /// are explicit in the raw prologue.
-pub unsafe fn fn_802d8840(object: usize) {
+pub unsafe fn egg_effect_reset(object: usize) {
     let egg_effect = EGGEffectObject::at(object);
     let first = platform::read_f32(0x8042_F640);
     let second = platform::read_f32(0x8042_F644);
@@ -8844,7 +8844,7 @@ pub unsafe fn fn_802d8840(object: usize) {
 /// # Confidence
 /// high - raw `0x802D88F0..0x802D892C` shows the base call, vtable store,
 /// shift and registration call.
-pub unsafe fn fn_802d88d0(object: usize, index: u32) -> usize {
+pub unsafe fn egg_effect_creator_construct(object: usize, index: u32) -> usize {
     let egg_effect_creator = EGGEffectCreator::at(object);
     platform::call1(0x802B_A2D0, object as u32);
     egg_effect_creator.set_unk_10(index);
@@ -8852,9 +8852,9 @@ pub unsafe fn fn_802d88d0(object: usize, index: u32) -> usize {
 
     let manager = platform::read_u32(0x8042_AFD0) as usize;
     if manager != 0 {
-        let shift = fn_802d9780(manager);
+        let shift = egg_effect_manager_get_used_bit_num(manager);
         egg_effect_creator.set_unk_14(index.wrapping_shl(shift as u32));
-        fn_802d94d0(manager, object as u32, egg_effect_creator.unk_10() as i32);
+        egg_effect_manager_set_creator(manager, object as u32, egg_effect_creator.unk_10() as i32);
     }
     object
 }
@@ -8878,13 +8878,13 @@ pub unsafe fn fn_802d88d0(object: usize, index: u32) -> usize {
 /// optionally frees.
 ///
 /// # Safety
-/// `object` must be a live entry from [`fn_802d88d0`] or `0`.
+/// `object` must be a live entry from [`egg_effect_creator_construct`] or `0`.
 ///
 /// # Confidence
 /// medium - Ghidra prints the virtual call with no arguments; the raw
 /// `0x802D896C..0x802D8988` leaves `r3`/`r4` untouched, so the entry and the
 /// delete flag are forwarded.
-pub unsafe fn fn_802d8950(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_effect_creator_destruct(object: usize, delete_flag: i32) -> usize {
     let egg_effect_creator = EGGEffectCreator::at(object);
     if object != 0 {
         egg_effect_creator.set_unk_0(0x8035_0858);
@@ -8894,7 +8894,7 @@ pub unsafe fn fn_802d8950(object: usize, delete_flag: i32) -> usize {
 
         let manager = platform::read_u32(0x8042_AFD0) as usize;
         if manager != 0 {
-            fn_802d94e0(manager, egg_effect_creator.unk_10() as i32);
+            egg_effect_manager_reset_creator(manager, egg_effect_creator.unk_10() as i32);
         }
         platform::call2(0x802B_A330, object as u32, 0);
         if delete_flag > 0 {
@@ -8923,7 +8923,7 @@ pub unsafe fn fn_802d8950(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - two `rlwinm` extracts and one add in the raw body.
-pub unsafe fn fn_802d89e0(_unused: u32, flags: u32) -> u32 {
+pub unsafe fn egg_effect_creator_get_group(_unused: u32, flags: u32) -> u32 {
     if flags & 0x8000 != 0 {
         (flags & 1) + 2
     } else {
@@ -8955,11 +8955,11 @@ pub unsafe fn fn_802d89e0(_unused: u32, flags: u32) -> u32 {
 /// # Confidence
 /// high - the loop bound and both calls are explicit in raw
 /// `0x802D8A14..0x802D8A64`.
-pub unsafe fn fn_802d8a00(manager: usize) {
+pub unsafe fn egg_effect_creator_stop_all_effect(manager: usize) {
     let platform_manager = call0_u32(0x8028_6630);
     let global = platform::read_u32(0x8042_AFD0) as usize;
     if global != 0 {
-        let count = fn_802d9770(global);
+        let count = egg_effect_manager_get_group_num(global);
         let base = EGGEffectCreator::at(manager).unk_14();
         let mut index: i32 = 0;
         while index < count {
@@ -8991,7 +8991,7 @@ pub unsafe fn fn_802d8a00(manager: usize) {
 ///
 /// # Side effects
 /// Calls `0x802DA590`, `0x802B9240(0x38, heap, 4)` and
-/// [`fn_802d97b0`], then stores the result in the global.
+/// [`egg_effect_manager_construct`], then stores the result in the global.
 ///
 /// # Safety
 /// The global at `0x8042AFD0` must be writable.
@@ -8999,17 +8999,17 @@ pub unsafe fn fn_802d8a00(manager: usize) {
 /// # Confidence
 /// high - the null test and fallback allocator are visible at
 /// `0x802D8E04..0x802D8E48`.
-pub unsafe fn fn_802d8de0(width: u32, height: u32, heap: u32) -> u32 {
+pub unsafe fn egg_effect_manager_create(width: u32, height: u32, heap: u32) -> u32 {
     let mut heap = heap;
     if platform::read_u32(0x8042_AFD0) == 0 {
-        fn_802da590();
+        egg_effect_resource_initialize();
         if heap == 0 {
             heap = platform::read_u32(0x8042_AE10);
         }
         let storage = platform::call3(0x802B_9240, 0x38, heap, 4) as usize;
         let mut value = 0;
         if storage != 0 {
-            value = platform::in_frame(0x802D_97B0, || fn_802d97b0(storage, width, height, heap)) as u32;
+            value = platform::in_frame(0x802D_97B0, || egg_effect_manager_construct(storage, width, height, heap)) as u32;
         }
         platform::write_u32(0x8042_AFD0, value);
     }
@@ -9049,7 +9049,7 @@ pub unsafe fn fn_802d8de0(width: u32, height: u32, heap: u32) -> u32 {
 /// explicit in the C and confirmed by the raw entry
 /// `0x802D8E84..0x802D8ECC`. The role names `manager`/`request` are
 /// `// inferred:` from the caller at `0x8016C400`.
-pub unsafe fn fn_802d8e70(manager: usize, request: usize) {
+pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: usize) {
     let egg_effect_manager = EGGEffectManager::at(manager);
     if platform::read_u32(request) == 0 {
         platform::write_u32(request, platform::read_u32(0x8042_AE10));
@@ -9169,7 +9169,7 @@ pub unsafe fn fn_802d8e70(manager: usize, request: usize) {
 /// # Confidence
 /// high - raw `0x802D9648..0x802D965C` shows exactly four arguments, with the
 /// object byte at `+0x34` as the fourth.
-pub unsafe fn fn_802d9630(object: usize, arg2: u32, index: usize, arg4: u32) {
+pub unsafe fn egg_effect_manager_draw(object: usize, arg2: u32, index: usize, arg4: u32) {
     let egg_effect_manager = EGGEffectManager::at(object);
     let table = egg_effect_manager.unk_2c() as usize;
     let entry = platform::read_u32(table + index.wrapping_mul(4)) as usize;
@@ -9206,7 +9206,7 @@ pub unsafe fn fn_802d9630(object: usize, arg2: u32, index: usize, arg4: u32) {
 /// # Confidence
 /// high - the raw tail at `0x802D96C0..0x802D9728` shows the loop and all four
 /// target stores.
-pub unsafe fn fn_802d9670(manager: usize, table: usize, descriptor: usize) {
+pub unsafe fn egg_effect_manager_change_texture(manager: usize, table: usize, descriptor: usize) {
     let owner = call0_u32(0x8029_4B20);
     let mut index: u32 = 0;
     let mut target_word: crate::platform::GuestLocal<u32> = crate::platform::GuestLocal::new(0);
@@ -9266,7 +9266,7 @@ pub unsafe fn fn_802d9670(manager: usize, table: usize, descriptor: usize) {
 /// # Partial
 /// The `r5` pass-through is missing; the callee's real argument count is not
 /// recoverable from the export.
-pub unsafe fn fn_802d9750(object: usize, arg4: u32, index: usize) {
+pub unsafe fn egg_effect_manager_create_effect(object: usize, arg4: u32, index: usize) {
     let table = EGGEffectManager::at(object).unk_2c() as usize;
     let entry = platform::read_u32(table + index.wrapping_mul(4)) as usize;
     let vtable = platform::read_u32(entry) as usize;
@@ -9291,7 +9291,7 @@ pub unsafe fn fn_802d9750(object: usize, arg4: u32, index: usize) {
 ///
 /// # Confidence
 /// high - one `lwz` plus `blr`.
-pub unsafe fn fn_802d9770(object: usize) -> i32 {
+pub unsafe fn egg_effect_manager_get_group_num(object: usize) -> i32 {
     EGGEffectManager::at(object).unk_4() as i32
 }
 
@@ -9324,7 +9324,7 @@ pub unsafe fn fn_802d9770(object: usize) -> i32 {
 /// # Confidence
 /// high - the list heads, node offsets and unlink calls are all explicit in
 /// the C; the raw prologue at `0x802DA054` confirms `r3` is the manager.
-pub unsafe fn fn_802da040(this: usize) {
+pub unsafe fn memory_manager_garbage_collection(this: usize) {
     let memory_manager = MemoryManager::at(this);
     let outer_list = memory_manager.unk_18() as usize;
     let outer_head = outer_list + 0x10;
@@ -9422,7 +9422,7 @@ pub unsafe fn fn_802da040(this: usize) {
 ///
 /// # Confidence
 /// high - one `addi` plus `blr`.
-pub unsafe fn fn_802da6e0(object: usize) -> usize {
+pub unsafe fn egg_ex_effect_get_ex_effect_param(object: usize) -> usize {
     object + 0xA0
 }
 
@@ -9448,7 +9448,7 @@ pub unsafe fn fn_802da6e0(object: usize) -> usize {
 /// # Confidence
 /// high - every offset is explicit in the C and the raw prologue
 /// (`0x802DA704..0x802DA724`) confirms `r3 = dest`, `r4 = source`.
-pub unsafe fn fn_802da6f0(dest: usize, source: usize) {
+pub unsafe fn egg_ex_effect_set_ex_effect_param(dest: usize, source: usize) {
     // observed 0x802DA724..0x802DA730: the leading byte block.
     platform::write_u8(dest + 0xF0, platform::read_u8(source + 0x50));
     platform::write_u8(dest + 0xF2, platform::read_u8(source + 0x52));
@@ -9536,14 +9536,14 @@ pub unsafe fn fn_802da6f0(dest: usize, source: usize) {
 /// medium - the float arguments are `lfs`-loaded and the two thunks take
 /// `double` parameters; the bytes and stores are exact, but the math routine
 /// names are not present in the image.
-pub unsafe fn fn_802dad20(object: usize) {
+pub unsafe fn egg_ex_emitter_set_vel_spec_dir(object: usize) {
     let egg_ex_emitter = EGGExEmitter::at(object);
     let child = egg_ex_emitter.unk_154() as usize;
-    let vector = fn_802dbfb0(child);
+    let vector = egg_ex_effect_param_get_vel_spec_dir(child);
 
     let mut frame = crate::platform::GuestLocal::new( [0.0f32; 12]);
     let frame_ptr = frame.as_mut_ptr() as usize;
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(object, frame_ptr));
+    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(object, frame_ptr));
 
     let zero = platform::read_f32(0x8042_F650);
     frame[3] = zero;
@@ -9587,7 +9587,7 @@ pub unsafe fn fn_802dad20(object: usize) {
 ///
 /// # Confidence
 /// high - one `lhz` plus `blr`.
-pub unsafe fn fn_802dbc90(object: usize) -> u16 {
+pub unsafe fn egg_ex_effect_param_get_life(object: usize) -> u16 {
     EGGExEffectParam::at(object).unk_c()
 }
 
@@ -9609,8 +9609,8 @@ pub unsafe fn fn_802dbc90(object: usize) -> u16 {
 ///
 /// # Confidence
 /// high - the raw body passes mask `1` and stores `sth r4,0x0C`.
-pub unsafe fn fn_802dbca0(object: usize, value: u16) {
-    fn_802dc5d0(object, 1, 0);
+pub unsafe fn egg_ex_effect_param_set_life(object: usize, value: u16) {
+    egg_ex_effect_param_set_flag(object, 1, 0);
     EGGExEffectParam::at(object).set_unk_c(value);
 }
 
@@ -9631,7 +9631,7 @@ pub unsafe fn fn_802dbca0(object: usize, value: u16) {
 ///
 /// # Confidence
 /// high - one `lfs` plus `blr`.
-pub unsafe fn fn_802dbce0(object: usize) -> f32 {
+pub unsafe fn egg_ex_effect_param_get_emit_ratio(object: usize) -> f32 {
     EGGExEffectParam::at(object).unk_10()
 }
 
@@ -9655,8 +9655,8 @@ pub unsafe fn fn_802dbce0(object: usize) -> f32 {
 /// # Confidence
 /// high - raw `0x802DBCF8..0x802DBD18` shows `mr r5,r4`, mask `2` and
 /// `stfs f31,0x10(r31)`.
-pub unsafe fn fn_802dbcf0(value: f32, object: usize, mode: u32) {
-    fn_802dc5d0(object, 2, mode);
+pub unsafe fn egg_ex_effect_param_set_emit_ratio(value: f32, object: usize, mode: u32) {
+    egg_ex_effect_param_set_flag(object, 2, mode);
     EGGExEffectParam::at(object).set_unk_10(value);
 }
 
@@ -9677,7 +9677,7 @@ pub unsafe fn fn_802dbcf0(value: f32, object: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - one `lhz` plus `blr`.
-pub unsafe fn fn_802dbd40(object: usize) -> u16 {
+pub unsafe fn egg_ex_effect_param_get_emit_interval(object: usize) -> u16 {
     EGGExEffectParam::at(object).unk_14()
 }
 
@@ -9700,8 +9700,8 @@ pub unsafe fn fn_802dbd40(object: usize) -> u16 {
 /// # Confidence
 /// high - raw `0x802DBD64..0x802DBD74` shows mask `4` and
 /// `sth r4,0x14(r30)`.
-pub unsafe fn fn_802dbd50(object: usize, value: u16) {
-    fn_802dc5d0(object, 4, 0);
+pub unsafe fn egg_ex_effect_param_set_emit_interval(object: usize, value: u16) {
+    egg_ex_effect_param_set_flag(object, 4, 0);
     EGGExEffectParam::at(object).set_unk_14(value);
 }
 
@@ -9710,7 +9710,7 @@ pub unsafe fn fn_802dbd50(object: usize, value: u16) {
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// Host-side helper for the four pools of `fn_802d8e70`
+// Host-side helper for the four pools of `egg_effect_manager_create_memory_manager`
 // ---------------------------------------------------------------------------
 
 /// Builds one element list exactly as the four inline blocks at
@@ -9740,7 +9740,7 @@ unsafe fn build_element_list(
             owner as u32,
             count.wrapping_mul(stride).wrapping_add(0x20),
         ) as usize;
-        first = platform::in_frame(0x802D_C7E0, || fn_802dc7e0(storage, construct, destroy, stride, count));
+        first = platform::in_frame(0x802D_C7E0, || construct_new_array(storage, construct, destroy, stride, count));
     }
 
     let list = platform::call2(allocate, owner as u32, 0x24) as usize;
@@ -9882,7 +9882,7 @@ const AX_GATE_ARG: usize = 0x8042_9BA0;
 /// # Confidence
 /// medium - the two tests and the publish call are literal; the `+0x10` /
 /// `+0x0C` roles are inferred from the indirect-call shape.
-pub unsafe fn fn_802d6110(output: usize, provider: usize, arg: u32) {
+pub unsafe fn egg_sound_heap_mgr_create_sound_heap(output: usize, provider: usize, arg: u32) {
     // observed: `*(output + 0x20) == 0` guards both the lookup and the store.
     if platform::read_u32(output + 0x20) != 0 {
         return;
@@ -9920,7 +9920,7 @@ pub unsafe fn fn_802d6110(output: usize, provider: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - single tail call with `+4` offset.
-pub unsafe fn fn_802d6180(object: usize) {
+pub unsafe fn egg_sound_heap_mgr_destroy_sound_heap(object: usize) {
     platform::call1(0x8027_A320, (object + 4) as u32);
 }
 
@@ -9948,7 +9948,7 @@ pub unsafe fn fn_802d6180(object: usize) {
 ///
 /// # Confidence
 /// high - seven literal stores; field roles remain unknown.
-pub unsafe fn fn_802d6190(object: usize) {
+pub unsafe fn egg_i_audio_mgr_arg_construct(object: usize) {
     let eggi_audio_mgr_arg = EGGIAudioMgrArg::at(object);
     // observed order: +0, +8, +12, +4, +16, +20, +24.
     eggi_audio_mgr_arg.set_unk_0(0);
@@ -9964,7 +9964,7 @@ pub unsafe fn fn_802d6190(object: usize) {
 // 0x802D61C0 - extend `0x802D6190` with two more stores
 // ---------------------------------------------------------------------------
 
-/// Initialises a 36-byte descriptor: [`fn_802d6190`] plus a large constant
+/// Initialises a 36-byte descriptor: [`egg_i_audio_mgr_arg_construct`] plus a large constant
 /// at `+0x1C` and `1` at `+0x20`.
 ///
 /// # Original
@@ -9978,7 +9978,7 @@ pub unsafe fn fn_802d6190(object: usize) {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Runs [`fn_802d6190`] on `object`, then two stores.
+/// Runs [`egg_i_audio_mgr_arg_construct`] on `object`, then two stores.
 ///
 /// # Safety
 /// `object..object + 36` must be writable.
@@ -9986,10 +9986,10 @@ pub unsafe fn fn_802d6190(object: usize) {
 /// # Confidence
 /// high - the callee takes `this` (Ghidra drops the argument), the two
 /// stores are literal.
-pub unsafe fn fn_802d61c0(object: usize) -> usize {
+pub unsafe fn egg_simple_audio_mgr_simple_audio_mgr_arg_construct(object: usize) -> usize {
     let egg_simple_audio_mgr_simple_audio_mgr_arg = EGGSimpleAudioMgrSimpleAudioMgrArg::at(object);
     // observed: `FUN_802d6190()` with `r3` still holding `this`.
-    fn_802d6190(object);
+    egg_i_audio_mgr_arg_construct(object);
     egg_simple_audio_mgr_simple_audio_mgr_arg.set_unk_1c(0x8CA000);
     egg_simple_audio_mgr_simple_audio_mgr_arg.set_unk_20(1);
     object
@@ -10014,7 +10014,7 @@ pub unsafe fn fn_802d61c0(object: usize) -> usize {
 ///
 /// # Side effects
 /// Writes vtables and calls `0x8027A250`, `0x801B2390` (x3),
-/// `0x802D3810`, `0x802776B0` and [`fn_802d7010`].
+/// `0x802D3810`, `0x802776B0` and [`egg_audio_system_construct`].
 ///
 /// # Safety
 /// `object` must be live writable storage for the whole object.
@@ -10022,7 +10022,7 @@ pub unsafe fn fn_802d61c0(object: usize) -> usize {
 /// # Confidence
 /// medium - offsets are word-indexed in Ghidra (`param_1[0x177]` = byte
 /// `+0x5DC`) and every call is literal; vtable roles are inferred.
-pub unsafe fn fn_802d6210(object: usize) -> usize {
+pub unsafe fn egg_simple_audio_mgr_construct(object: usize) -> usize {
     let egg_simple_audio_mgr = EGGSimpleAudioMgr::at(object);
     // Ghidra indexes `object` as words; byte offsets are index * 4.
     egg_simple_audio_mgr.set_unk_0(0x8035_0738);
@@ -10032,7 +10032,7 @@ pub unsafe fn fn_802d6210(object: usize) -> usize {
     platform::call3(0x801B_2390, (object + 0x98) as u32, (object + 0xB8) as u32, 4);
     platform::call3(0x801B_2390, (object + 0xC8) as u32, (object + 0xE8) as u32, 4);
     platform::call3(0x802D_3810, (object + EGGSimpleAudioMgr::OFFSET_UNK_F8) as u32, (object + 0x5DC) as u32, (object + 0x0C) as u32);
-    fn_802d7010(object + 0x5D0);
+    egg_audio_system_construct(object + 0x5D0);
     egg_simple_audio_mgr.set_unk_0(0x8035_0690);
     egg_simple_audio_mgr.set_unk_8(0x8035_06A0);
     egg_simple_audio_mgr.set_unk_f8(0x8035_06B4);
@@ -10071,7 +10071,7 @@ pub unsafe fn fn_802d6210(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - CodeWarrior deleting-destructor idiom with literal flag test.
-pub unsafe fn fn_802d62f0(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_sound_archive_player_egg_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         platform::call2(0x8027_79D0, object as u32, 0);
         if delete_flag > 0 {
@@ -10100,7 +10100,7 @@ pub unsafe fn fn_802d62f0(object: usize, delete_flag: i32) -> usize {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// `0x802779D0(+0x5DC,0)`, [`fn_802d7030`], `0x802D38A0`, [`fn_802d6180`],
+/// `0x802779D0(+0x5DC,0)`, [`egg_audio_system_destruct`], `0x802D38A0`, [`egg_sound_heap_mgr_destroy_sound_heap`],
 /// `0x8027A2A0` and optionally `0x802B9280`.
 ///
 /// # Safety
@@ -10109,17 +10109,17 @@ pub unsafe fn fn_802d62f0(object: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// medium - call order is literal; `param_1 + 0x5DC != 0` and
 /// `param_1 + 8 != 0` are vacuous guards kept for fidelity.
-pub unsafe fn fn_802d6350(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_simple_audio_mgr_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         if object.wrapping_add(0x5DC) != 0 {
             platform::call2(0x8027_79D0, (object + 0x5DC) as u32, 0);
         }
-        platform::in_frame(0x802D_7030, || fn_802d7030(object + 0x5D0, 0));
+        platform::in_frame(0x802D_7030, || egg_audio_system_destruct(object + 0x5D0, 0));
         platform::call2(0x802D_38A0, (object + 0xF8) as u32, 0);
         let inner = object + 8;
         if inner != 0 {
             platform::write_u32(inner, 0x8035_0778);
-            fn_802d6180(inner);
+            egg_sound_heap_mgr_destroy_sound_heap(inner);
             platform::call2(0x8027_A2A0, (object + 0x0C) as u32, 0xFFFF_FFFF);
         }
         if delete_flag > 0 {
@@ -10134,7 +10134,7 @@ pub unsafe fn fn_802d6350(object: usize, delete_flag: i32) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Copies a 32-byte descriptor, routes it through the ARC lookup, size
-/// handling and [`fn_802d6110`], and records the voice bytes.
+/// handling and [`egg_sound_heap_mgr_create_sound_heap`], and records the voice bytes.
 ///
 /// # Original
 /// - Ghidra: `FUN_802d6400` at `0x802D6400` (352 bytes)
@@ -10161,14 +10161,14 @@ pub unsafe fn fn_802d6350(object: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// medium - branch structure and the `0x4000` defaults are literal; the
 /// stack copy contents are unknown to the export.
-pub unsafe fn fn_802d6400(output: usize, desc: usize) {
+pub unsafe fn egg_simple_audio_mgr_initialize(output: usize, desc: usize) {
     platform::call1(0x8019_F1F0, 0);
     platform::call0(0x801A_0050);
     if platform::read_u32(desc + 0x1C) != 0 && platform::read_u32(desc) != 0 {
         let mut scratch = crate::platform::GuestLocal::new( [0u8; 44]);
         let scratch_addr = scratch.as_mut_ptr() as usize;
         platform::call3(0x802B_8A70, scratch_addr as u32, platform::read_u32(desc), 0x20);
-        platform::in_frame(0x802D_6110, || fn_802d6110(output + 8, scratch_addr, platform::read_u32(desc + 0x1C)));
+        platform::in_frame(0x802D_6110, || egg_sound_heap_mgr_create_sound_heap(output + 8, scratch_addr, platform::read_u32(desc + 0x1C)));
         platform::call2(0x802B_8AD0, scratch_addr as u32, 0xFFFF_FFFF);
     }
     if platform::read_u32(desc + 0x10) == 0 && platform::read_u32(desc + 0x14) == 0 {
@@ -10223,7 +10223,7 @@ pub unsafe fn fn_802d6400(output: usize, desc: usize) {
 ///
 /// # Confidence
 /// high - the state test and call order are literal.
-pub unsafe fn fn_802d6560(object: usize) {
+pub unsafe fn egg_simple_audio_mgr_calc(object: usize) {
     platform::call1(0x802D_7070, (object + 0x5D0) as u32);
     if EGGSimpleAudioMgr::at(object).unk_5d4() == 2 {
         platform::call1(0x802D_41F0, (object + 0xF8) as u32);
@@ -10255,7 +10255,7 @@ pub unsafe fn fn_802d6560(object: usize) {
 ///
 /// # Confidence
 /// high - single tail call with `+0xF8` offset.
-pub unsafe fn fn_802d65d0(object: usize) {
+pub unsafe fn egg_simple_audio_mgr_setup_memory_archive(object: usize) {
     platform::call1(0x802D_3CE0, (object + 0xF8) as u32);
 }
 
@@ -10283,7 +10283,7 @@ pub unsafe fn fn_802d65d0(object: usize) {
 ///
 /// # Confidence
 /// high - single tail call with `+0xF8` offset.
-pub unsafe fn fn_802d65e0(object: usize) {
+pub unsafe fn egg_simple_audio_mgr_close_archive(object: usize) {
     platform::call1(0x802D_3E00, (object + 0xF8) as u32);
 }
 
@@ -10318,7 +10318,7 @@ pub unsafe fn fn_802d65e0(object: usize) {
 /// medium - the branch and done-flag store are literal; the 12-byte slot
 /// layout (`arg` at `+4`, callback at `+8`) is inferred from the mixed
 /// `&DAT_80424BE8/...BEC/...BF0/...BE9` accesses.
-pub unsafe fn fn_802d66b0(pad: u32, mode: i32) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_setup_callback(pad: u32, mode: i32) {
     if mode == 0 {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
         let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as usize;
@@ -10329,7 +10329,7 @@ pub unsafe fn fn_802d66b0(pad: u32, mode: i32) {
     } else {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
         let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as u32;
-        platform::in_frame(0x802D_6A60, || fn_802d6a60(pad, callback as usize));
+        platform::in_frame(0x802D_6A60, || egg_audio_rmt_speaker_mgr_setup(pad, callback as usize));
     }
     let head = platform::read_u32(AX_TASK_HEAD) as usize;
     platform::write_u8(AX_TASK_TABLE + head * 12 + 1, 1);
@@ -10355,15 +10355,15 @@ pub unsafe fn fn_802d66b0(pad: u32, mode: i32) {
 ///
 /// # Side effects
 /// Indirect call or `0x802D6AC0`, plus done-flag store like
-/// [`fn_802d66b0`].
+/// [`egg_audio_rmt_speaker_mgr_setup_callback`].
 ///
 /// # Safety
-/// Same contract as [`fn_802d66b0`].
+/// Same contract as [`egg_audio_rmt_speaker_mgr_setup_callback`].
 ///
 /// # Confidence
 /// medium - unsigned test preserved literally; slot layout inferred as in
 /// `0x802D66B0`.
-pub unsafe fn fn_802d6740(pad: u32, state: i32) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_shutdown_callback(pad: u32, state: i32) {
     if (state as u32).wrapping_add(1) < 2 {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
         let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as usize;
@@ -10373,7 +10373,7 @@ pub unsafe fn fn_802d6740(pad: u32, state: i32) {
     } else {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
         let callback = platform::read_u32(AX_TASK_TABLE + head * 12 + 8) as u32;
-        platform::in_frame(0x802D_6AC0, || fn_802d6ac0(pad, callback as usize));
+        platform::in_frame(0x802D_6AC0, || egg_audio_rmt_speaker_mgr_shutdown(pad, callback as usize));
     }
     let head = platform::read_u32(AX_TASK_HEAD) as usize;
     platform::write_u8(AX_TASK_TABLE + head * 12 + 1, 1);
@@ -10394,7 +10394,7 @@ pub unsafe fn fn_802d6740(pad: u32, state: i32) {
 /// - `pad`: pad index stored at slot `+4`.
 /// - `callback`: function address stored at slot `+8`.
 /// - `flag`: byte stored at slot `+0` (selects `0x802D6740` vs `0x802D66B0`
-///   in [`fn_802d6930`]).
+///   in [`egg_audio_rmt_speaker_mgr_calc`]).
 ///
 /// # Returns
 /// Nothing.
@@ -10410,7 +10410,7 @@ pub unsafe fn fn_802d6740(pad: u32, state: i32) {
 /// # Confidence
 /// medium - wraparound (`0x13 < next`) and store offsets are literal; the
 /// byte fields are `// unknown:` in the export.
-pub unsafe fn fn_802d67d0(pad: u32, callback: usize, flag: u8) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_add_task(pad: u32, callback: usize, flag: u8) {
     // observed: the disable's result is still in r3 at the restore.
     let irq_mask = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let slot = platform::read_u32(AX_TASK_TAIL);
@@ -10446,7 +10446,7 @@ pub unsafe fn fn_802d67d0(pad: u32, callback: usize, flag: u8) {
 /// Nothing.
 ///
 /// # Side effects
-/// Three AX calls; on success of the first two, [`fn_802d67d0`] plus a
+/// Three AX calls; on success of the first two, [`egg_audio_rmt_speaker_mgr_add_task`] plus a
 /// done-flag write at the *new* tail.
 ///
 /// # Safety
@@ -10455,13 +10455,13 @@ pub unsafe fn fn_802d67d0(pad: u32, callback: usize, flag: u8) {
 /// # Confidence
 /// medium - call sequence and `== 0` branch are literal; AX table roles
 /// are inferred.
-pub unsafe fn fn_802d6860(pad: u32, callback: usize) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_do_setup(pad: u32, callback: usize) {
     // observed: zero-argument `0x80270AD0` ignores `r3`.
     let ctx = platform::call1(0x8027_0AD0, 0);
     let ctx = platform::call2(0x8027_0B70, ctx, pad);
     let found = platform::call2(0x8027_01A0, ctx, callback as u32);
     if found == 0 {
-        platform::in_frame(0x802D_67D0, || fn_802d67d0(pad, callback, 1));
+        platform::in_frame(0x802D_67D0, || egg_audio_rmt_speaker_mgr_add_task(pad, callback, 1));
         let tail = platform::read_u32(AX_TASK_TAIL) as usize;
         platform::write_u8(AX_TASK_TABLE + tail * 12 + 1, 1);
     }
@@ -10493,7 +10493,7 @@ pub unsafe fn fn_802d6860(pad: u32, callback: usize) {
 ///
 /// # Confidence
 /// medium - three literal calls; no queue traffic.
-pub unsafe fn fn_802d68e0(pad: u32, callback: usize) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_do_shutdown(pad: u32, callback: usize) {
     let ctx = platform::call1(0x8027_0AD0, 0);
     let ctx = platform::call2(0x8027_0B70, ctx, pad);
     platform::call2(0x8027_0260, ctx, callback as u32);
@@ -10517,7 +10517,7 @@ pub unsafe fn fn_802d68e0(pad: u32, callback: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802d68e0`] or [`fn_802d6860`] with `0x802D6740` /
+/// Calls [`egg_audio_rmt_speaker_mgr_do_shutdown`] or [`egg_audio_rmt_speaker_mgr_do_setup`] with `0x802D6740` /
 /// `0x802D66B0`, sets/clears `AX_TASK_BUSY`, advances `AX_TASK_HEAD`
 /// (wrapping past 19).
 ///
@@ -10527,16 +10527,16 @@ pub unsafe fn fn_802d68e0(pad: u32, callback: usize) {
 /// # Confidence
 /// medium - busy latch, flag test at slot `+0` and wraparound are literal;
 /// dispatch targets are inferred from the watched flag.
-pub unsafe fn fn_802d6930() {
+pub unsafe fn egg_audio_rmt_speaker_mgr_calc() {
     if platform::read_u8(AX_TASK_BUSY) == 0 {
         if platform::read_u32(AX_TASK_TAIL) != platform::read_u32(AX_TASK_HEAD) {
             let head = platform::read_u32(AX_TASK_HEAD) as usize;
             let offset = head * 12;
             let pad = platform::read_u32(AX_TASK_TABLE + offset + 4);
             if platform::read_u8(AX_TASK_TABLE + offset) == 0 {
-                platform::in_frame(0x802D_68E0, || fn_802d68e0(pad, 0x802D_6740));
+                platform::in_frame(0x802D_68E0, || egg_audio_rmt_speaker_mgr_do_shutdown(pad, 0x802D_6740));
             } else {
-                platform::in_frame(0x802D_6860, || fn_802d6860(pad, 0x802D_66B0));
+                platform::in_frame(0x802D_6860, || egg_audio_rmt_speaker_mgr_do_setup(pad, 0x802D_66B0));
             }
             platform::write_u8(AX_TASK_BUSY, 1);
         }
@@ -10555,7 +10555,7 @@ pub unsafe fn fn_802d6930() {
 // ---------------------------------------------------------------------------
 
 /// On `mode == 0` latches the current pad byte; otherwise re-registers
-/// itself through [`fn_802d6860`].
+/// itself through [`egg_audio_rmt_speaker_mgr_do_setup`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d6a00` at `0x802D6A00` (60 bytes)
@@ -10569,18 +10569,18 @@ pub unsafe fn fn_802d6930() {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `AX_PAD_PENDING` or enqueues via [`fn_802d6860`].
+/// Writes `AX_PAD_PENDING` or enqueues via [`egg_audio_rmt_speaker_mgr_do_setup`].
 ///
 /// # Safety
 /// `AX_PAD_PENDING` must be writable.
 ///
 /// # Confidence
 /// medium - branch is literal; pad-index widening is mechanical.
-pub unsafe fn fn_802d6a00(pad: u32, mode: i32) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_setup_callback_direct(pad: u32, mode: i32) {
     if mode == 0 {
         platform::write_u8(AX_PAD_PENDING, platform::call1(0x801E_3420, 0) as u8);
     } else {
-        platform::in_frame(0x802D_6860, || fn_802d6860(pad, 0x802D_6A00));
+        platform::in_frame(0x802D_6860, || egg_audio_rmt_speaker_mgr_do_setup(pad, 0x802D_6A00));
     }
 }
 
@@ -10603,7 +10603,7 @@ pub unsafe fn fn_802d6a00(pad: u32, mode: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Pad probe and possibly [`fn_802d67d0`].
+/// Pad probe and possibly [`egg_audio_rmt_speaker_mgr_add_task`].
 ///
 /// # Safety
 /// `AX_PAD_LOCK` must be readable; the 16-byte probe buffer is stack
@@ -10611,7 +10611,7 @@ pub unsafe fn fn_802d6a00(pad: u32, mode: i32) {
 ///
 /// # Confidence
 /// medium - guard and `-1` test are literal.
-pub unsafe fn fn_802d6a60(pad: u32, callback: usize) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_setup(pad: u32, callback: usize) {
     if platform::read_u8(AX_PAD_LOCK) != 0 {
         return;
     }
@@ -10619,7 +10619,7 @@ pub unsafe fn fn_802d6a60(pad: u32, callback: usize) {
     let probe_addr = probe.as_mut_ptr() as usize;
     let result = platform::call2(0x801E_0F40, pad, probe_addr as u32) as i32;
     if result != -1 {
-        platform::in_frame(0x802D_67D0, || fn_802d67d0(pad, callback, 1));
+        platform::in_frame(0x802D_67D0, || egg_audio_rmt_speaker_mgr_add_task(pad, callback, 1));
     }
 }
 
@@ -10642,14 +10642,14 @@ pub unsafe fn fn_802d6a60(pad: u32, callback: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Pad probe, gate probe, and [`fn_802d67d0`] unless the gate returns 0.
+/// Pad probe, gate probe, and [`egg_audio_rmt_speaker_mgr_add_task`] unless the gate returns 0.
 ///
 /// # Safety
-/// Same as [`fn_802d6a60`].
+/// Same as [`egg_audio_rmt_speaker_mgr_setup`].
 ///
 /// # Confidence
 /// medium - probe chain and early return are literal; gate roles inferred.
-pub unsafe fn fn_802d6ac0(pad: u32, callback: usize) {
+pub unsafe fn egg_audio_rmt_speaker_mgr_shutdown(pad: u32, callback: usize) {
     if platform::read_u8(AX_PAD_LOCK) != 0 {
         return;
     }
@@ -10665,7 +10665,7 @@ pub unsafe fn fn_802d6ac0(pad: u32, callback: usize) {
             return;
         }
     }
-    platform::in_frame(0x802D_67D0, || fn_802d67d0(pad, callback, 0));
+    platform::in_frame(0x802D_67D0, || egg_audio_rmt_speaker_mgr_add_task(pad, callback, 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -10673,7 +10673,7 @@ pub unsafe fn fn_802d6ac0(pad: u32, callback: usize) {
 // ---------------------------------------------------------------------------
 
 /// Clears the pad guard and registers each present pad 0..3 via
-/// [`fn_802d6860`] with callback `0x802D6A00`.
+/// [`egg_audio_rmt_speaker_mgr_do_setup`] with callback `0x802D6A00`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802d6b40` at `0x802D6B40` (104 bytes)
@@ -10693,7 +10693,7 @@ pub unsafe fn fn_802d6ac0(pad: u32, callback: usize) {
 ///
 /// # Confidence
 /// medium - loop bound (4) and `-1` test are literal; probe buffer opaque.
-pub unsafe fn fn_802d6b40() {
+pub unsafe fn egg_audio_rmt_speaker_mgr_connect_all_by_force() {
     platform::write_u8(AX_PAD_LOCK, 0);
     let mut pad: u32 = 0;
     loop {
@@ -10701,7 +10701,7 @@ pub unsafe fn fn_802d6b40() {
         let probe_addr = probe.as_mut_ptr() as usize;
         let result = platform::call2(0x801E_0F40, pad, probe_addr as u32) as i32;
         if result != -1 {
-            platform::in_frame(0x802D_6860, || fn_802d6860(pad, 0x802D_6A00));
+            platform::in_frame(0x802D_6860, || egg_audio_rmt_speaker_mgr_do_setup(pad, 0x802D_6A00));
         }
         pad = pad.wrapping_add(1);
         if pad >= 4 {
@@ -10728,7 +10728,7 @@ pub unsafe fn fn_802d6b40() {
 /// Nothing.
 ///
 /// # Side effects
-/// Four pad probes and gate resolves; [`fn_802d68e0`] for matches;
+/// Four pad probes and gate resolves; [`egg_audio_rmt_speaker_mgr_do_shutdown`] for matches;
 /// sets the pad guard.
 ///
 /// # Safety
@@ -10736,9 +10736,9 @@ pub unsafe fn fn_802d6b40() {
 ///
 /// # Confidence
 /// medium - the `== 4` test and loop are literal; `&LAB_802d6a40`
-/// (`0x802D6A40`, an alternate entry inside [`fn_802d6a00`]'s run) is
+/// (`0x802D6A40`, an alternate entry inside [`egg_audio_rmt_speaker_mgr_setup_callback_direct`]'s run) is
 /// `// unknown:`.
-pub unsafe fn fn_802d6bb0() {
+pub unsafe fn egg_audio_rmt_speaker_mgr_disconnect_all_by_force() {
     let mut pad: u32 = 0;
     loop {
         let mut probe = crate::platform::GuestLocal::new( [0u8; 16]);
@@ -10747,7 +10747,7 @@ pub unsafe fn fn_802d6bb0() {
         let ctx = platform::call1(0x8027_0AD0, 0);
         let ctx = platform::call2(0x8027_0B70, ctx, pad);
         if platform::read_u32(ctx as usize + 8) == 4 {
-            platform::in_frame(0x802D_68E0, || fn_802d68e0(pad, 0x802D_6A40));
+            platform::in_frame(0x802D_68E0, || egg_audio_rmt_speaker_mgr_do_shutdown(pad, 0x802D_6A40));
         }
         pad = pad.wrapping_add(1);
         if pad >= 4 {
@@ -10761,7 +10761,7 @@ pub unsafe fn fn_802d6bb0() {
 // 0x802D6C30 - enqueue callback 0 for all four pads
 // ---------------------------------------------------------------------------
 
-/// Calls [`fn_802d6a60`] for pads 0..3 with a null callback.
+/// Calls [`egg_audio_rmt_speaker_mgr_setup`] for pads 0..3 with a null callback.
 ///
 /// # Original
 /// - Ghidra: `FUN_802d6c30` at `0x802D6C30` (64 bytes)
@@ -10774,17 +10774,17 @@ pub unsafe fn fn_802d6bb0() {
 /// Nothing.
 ///
 /// # Side effects
-/// Four calls to [`fn_802d6a60`].
+/// Four calls to [`egg_audio_rmt_speaker_mgr_setup`].
 ///
 /// # Safety
 /// The task table must be writable via the callees.
 ///
 /// # Confidence
 /// high - do-while over exactly four pads is literal.
-pub unsafe fn fn_802d6c30() {
+pub unsafe fn egg_audio_rmt_speaker_mgr_connect_all() {
     let mut pad: u32 = 0;
     loop {
-        platform::in_frame(0x802D_6A60, || fn_802d6a60(pad, 0));
+        platform::in_frame(0x802D_6A60, || egg_audio_rmt_speaker_mgr_setup(pad, 0));
         pad = pad.wrapping_add(1);
         if pad >= 4 {
             return;
@@ -10816,7 +10816,7 @@ pub unsafe fn fn_802d6c30() {
 ///
 /// # Confidence
 /// high - single `r13`-relative byte load resolved to `0x80429B98`.
-pub unsafe fn fn_802d6c70() -> u8 {
+pub unsafe fn egg_audio_rmt_speaker_mgr_get_wpad_volume() -> u8 {
     platform::read_u8(AX_PAD_PENDING)
 }
 
@@ -10825,7 +10825,7 @@ pub unsafe fn fn_802d6c70() -> u8 {
 // ---------------------------------------------------------------------------
 
 /// Mutes every voice reachable from the two gate objects with flag 1 and
-/// then re-arms pads via [`fn_802d6bb0`].
+/// then re-arms pads via [`egg_audio_rmt_speaker_mgr_disconnect_all_by_force`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d6cd0` at `0x802D6CD0` (304 bytes)
@@ -10839,7 +10839,7 @@ pub unsafe fn fn_802d6c70() -> u8 {
 ///
 /// # Side effects
 /// Gate-hook calls, `0x80278780` / `0x8027A850(v, 1, arg)` per voice,
-/// `0x80260860` / `0x802614E0(v, 0..2, 0xFA)` and [`fn_802d6bb0`].
+/// `0x80260860` / `0x802614E0(v, 0..2, 0xFA)` and [`egg_audio_rmt_speaker_mgr_disconnect_all_by_force`].
 ///
 /// # Safety
 /// Gate objects and their voice arrays must be live; hooks must be valid
@@ -10848,7 +10848,7 @@ pub unsafe fn fn_802d6c70() -> u8 {
 /// # Confidence
 /// medium - both loops reload their base and count per iteration as in the
 /// export; `+0x5BC` / `+0x3C` / `+0x5C4` / `0x4D8` roles are inferred.
-pub unsafe fn fn_802d6cd0() {
+pub unsafe fn egg_audio_utility_hbm_enter() {
     let hook = platform::read_u32(AX_GATE_HOOK) as usize;
     if hook != 0 {
         platform::call2(hook, 0, 0);
@@ -10892,7 +10892,7 @@ pub unsafe fn fn_802d6cd0() {
     platform::call3(0x8026_14E0, handle, 1, 0xFA);
     let handle = platform::call1(0x8026_0860, 0);
     platform::call3(0x8026_14E0, handle, 2, 0xFA);
-    platform::in_frame(0x802D_6BB0, || fn_802d6bb0());
+    platform::in_frame(0x802D_6BB0, || egg_audio_rmt_speaker_mgr_disconnect_all_by_force());
 }
 
 // ---------------------------------------------------------------------------
@@ -10900,7 +10900,7 @@ pub unsafe fn fn_802d6cd0() {
 // ---------------------------------------------------------------------------
 
 /// Restores every voice reachable from the two gate objects with flag 0
-/// when `enable != 0`, then re-arms pads via [`fn_802d6b40`].
+/// when `enable != 0`, then re-arms pads via [`egg_audio_rmt_speaker_mgr_connect_all_by_force`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d6e00` at `0x802D6E00` (288 bytes)
@@ -10914,15 +10914,15 @@ pub unsafe fn fn_802d6cd0() {
 ///
 /// # Side effects
 /// Gate-hook calls, `0x80278780` / `0x8027A850(v, 0, arg)` per voice and
-/// [`fn_802d6b40`].
+/// [`egg_audio_rmt_speaker_mgr_connect_all_by_force`].
 ///
 /// # Safety
-/// Same contract as [`fn_802d6cd0`].
+/// Same contract as [`egg_audio_utility_hbm_enter`].
 ///
 /// # Confidence
-/// medium - mirror of [`fn_802d6cd0`] with `0` instead of `1`; same
+/// medium - mirror of [`egg_audio_utility_hbm_enter`] with `0` instead of `1`; same
 /// inferred offsets.
-pub unsafe fn fn_802d6e00(enable: i32) {
+pub unsafe fn egg_audio_utility_hbm_exit(enable: i32) {
     let hook = platform::read_u32(AX_GATE_HOOK) as usize;
     if hook != 0 {
         platform::call2(hook, 1, enable as u32);
@@ -10966,7 +10966,7 @@ pub unsafe fn fn_802d6e00(enable: i32) {
     if hook2 != 0 {
         platform::call0(hook2);
     }
-    platform::in_frame(0x802D_6B40, || fn_802d6b40());
+    platform::in_frame(0x802D_6B40, || egg_audio_rmt_speaker_mgr_connect_all_by_force());
 }
 
 // ---------------------------------------------------------------------------
@@ -10996,7 +10996,7 @@ pub unsafe fn fn_802d6e00(enable: i32) {
 /// # Confidence
 /// medium - store order (`+0`, then `+8`, then `+4`) is literal; the
 /// default cell (`r2 - 0x3A50` = `0x8042F630`) role is `// unknown:`.
-pub unsafe fn fn_802d7010(object: usize) {
+pub unsafe fn egg_audio_system_construct(object: usize) {
     let egg_audio_system = EGGAudioSystem::at(object);
     egg_audio_system.set_unk_0(platform::read_u32(0x8042_F630));
     egg_audio_system.set_unk_8(0);
@@ -11030,7 +11030,7 @@ pub unsafe fn fn_802d7010(object: usize) {
 /// # Confidence
 /// high - flag test is literal; Ghidra drops the argument but `r3` still
 /// holds `object`, as in the `0x802D62F0/6350` twins.
-pub unsafe fn fn_802d7030(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_audio_system_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 && delete_flag > 0 {
         platform::call1(0x802B_9280, object as u32);
     }
@@ -11048,11 +11048,11 @@ pub unsafe fn fn_802d7030(object: usize, delete_flag: i32) -> usize {
 // ===========================================================================
 
 /// Six 4-byte BRRES section tags at `0x802FD2D0`, indexed by
-/// [`fn_802d7910`] in the order `INF1`, `DAT1`, `STR1`, `MID1`, `FLW1`, `FLI1`.
+/// [`egg_msg_res_analyze_data_blk_kind`] in the order `INF1`, `DAT1`, `STR1`, `MID1`, `FLW1`, `FLI1`.
 const BRRES_TAG_TABLE: usize = 0x802F_D2D0;
 
 /// `r13 - 0x46B8` (`0x8042AFC8`): sentinel node used when resetting the child
-/// record at `+0x74` (same constant as [`fn_802d85c0`]).
+/// record at `+0x74` (same constant as [`egg_effect_update`]).
 const BRRES_CHILD_SENTINEL: usize = 0x8042_AFC8;
 
 // ---------------------------------------------------------------------------
@@ -11088,7 +11088,7 @@ const BRRES_CHILD_SENTINEL: usize = 0x8042_AFC8;
 /// # Confidence
 /// medium - guard, busy byte and call order are literal; field roles are
 /// `// inferred:` from the two twins and the neighbouring loops.
-pub unsafe fn fn_802d3f60(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_3f60(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(object);
     // observed: `*(int *)(param_1 + 0x4cc) - 2U < 2` -- states 2 and 3.
     if egg_arc_player.unk_4cc().wrapping_sub(2) < 2 {
@@ -11116,7 +11116,7 @@ pub unsafe fn fn_802d3f60(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 
 // 0x802D4030 - second entry point with the same body as 0x802D3F60
 // ---------------------------------------------------------------------------
 
-/// Submits a request through the view handle, identical to [`fn_802d3f60`]
+/// Submits a request through the view handle, identical to [`egg_arc_player_load_group_3f60`]
 /// (the archive exposes two adjacent entry points for the same operation).
 ///
 /// # Original
@@ -11131,18 +11131,18 @@ pub unsafe fn fn_802d3f60(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 
 /// - `arg3`: third forwarded argument.
 ///
 /// # Returns
-/// Same value as [`fn_802d3f60`].
+/// Same value as [`egg_arc_player_load_group_3f60`].
 ///
 /// # Side effects
 /// Sets the busy byte `+5` around the `0x80279B70` call.
 ///
 /// # Safety
-/// Same contract as [`fn_802d3f60`].
+/// Same contract as [`egg_arc_player_load_group_3f60`].
 ///
 /// # Confidence
 /// medium - the body matches `0x802D3F60` instruction for instruction; field
 /// roles are `// inferred:`.
-pub unsafe fn fn_802d4030(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_4030(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(object);
     if egg_arc_player.unk_4cc().wrapping_sub(2) < 2 {
         return 1;
@@ -11183,18 +11183,18 @@ pub unsafe fn fn_802d4030(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 
 /// - `arg3`: third forwarded argument.
 ///
 /// # Returns
-/// Same value as [`fn_802d3f60`].
+/// Same value as [`egg_arc_player_load_group_3f60`].
 ///
 /// # Side effects
 /// Sets the busy byte `+5` around the `0x80279CE0` call.
 ///
 /// # Safety
-/// Same contract as [`fn_802d3f60`].
+/// Same contract as [`egg_arc_player_load_group_3f60`].
 ///
 /// # Confidence
 /// medium - only the worker address differs from `0x802D3F60`; field roles
 /// are `// inferred:`.
-pub unsafe fn fn_802d4100(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_4100(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(object);
     if egg_arc_player.unk_4cc().wrapping_sub(2) < 2 {
         return 1;
@@ -11240,7 +11240,7 @@ pub unsafe fn fn_802d4100(object: usize, arg: u32, mode: i32, arg3: u32) -> u32 
 ///
 /// # Confidence
 /// high - one guard and one call are literal.
-pub unsafe fn fn_802d41d0(object: usize) {
+pub unsafe fn egg_arc_player_calc(object: usize) {
     let egg_arc_player = EGGArcPlayer::at(object);
     if egg_arc_player.unk_4() != 0 {
         return;
@@ -11274,7 +11274,7 @@ pub unsafe fn fn_802d41d0(object: usize) {
 /// # Confidence
 /// high - loop bound, lookup and store call are literal (count is re-read per
 /// iteration, matching the export).
-pub unsafe fn fn_802d41f0(object: usize) {
+pub unsafe fn egg_arc_player_stop_all_sound(object: usize) {
     let egg_arc_player = EGGArcPlayer::at(object);
     let mut index: u32 = 0;
     while index < platform::read_u32(egg_arc_player.unk_4c4() as usize + 0x3C) {
@@ -11308,8 +11308,8 @@ pub unsafe fn fn_802d41f0(object: usize) {
 /// `object` must be live and the handle's entry table readable for the count.
 ///
 /// # Confidence
-/// high - same loop as [`fn_802d41f0`], only the forwarded value differs.
-pub unsafe fn fn_802d4250(object: usize, state: u32) {
+/// high - same loop as [`egg_arc_player_stop_all_sound`], only the forwarded value differs.
+pub unsafe fn egg_arc_player_stop_all_sound_4250(object: usize, state: u32) {
     let egg_arc_player = EGGArcPlayer::at(object);
     let mut index: u32 = 0;
     while index < platform::read_u32(egg_arc_player.unk_4c4() as usize + 0x3C) {
@@ -11345,7 +11345,7 @@ pub unsafe fn fn_802d4250(object: usize, state: u32) {
 ///
 /// # Confidence
 /// high - the call and the `clz`-based boolean are both explicit.
-pub unsafe fn fn_802d43c0(object: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn egg_arc_player_hold_sound(object: usize, name: u32, mode: u32) -> u32 {
     let result = platform::call4(
         0x8027_B1C0,
         EGGArcPlayer::at(object).unk_4c4() + 0x0C,
@@ -11382,8 +11382,8 @@ pub unsafe fn fn_802d43c0(object: usize, name: u32, mode: u32) -> u32 {
 /// `object` and its handle must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_802d43c0`] with a different callee.
-pub unsafe fn fn_802d44b0(object: usize, name: u32, mode: u32) -> u32 {
+/// high - identical shape to [`egg_arc_player_hold_sound`] with a different callee.
+pub unsafe fn egg_arc_player_prepare_sound(object: usize, name: u32, mode: u32) -> u32 {
     let result = platform::call4(
         0x8027_B270,
         EGGArcPlayer::at(object).unk_4c4() + 0x0C,
@@ -11419,8 +11419,8 @@ pub unsafe fn fn_802d44b0(object: usize, name: u32, mode: u32) -> u32 {
 /// `object` and its handle must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_802d43c0`] with a different callee.
-pub unsafe fn fn_802d45a0(object: usize, name: u32, mode: u32) -> u32 {
+/// high - identical shape to [`egg_arc_player_hold_sound`] with a different callee.
+pub unsafe fn egg_arc_player_start_sound(object: usize, name: u32, mode: u32) -> u32 {
     let result = platform::call4(
         0x8027_B160,
         EGGArcPlayer::at(object).unk_4c4() + 0x0C,
@@ -11436,7 +11436,7 @@ pub unsafe fn fn_802d45a0(object: usize, name: u32, mode: u32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Frees an archive element with `0x802B9280` when the delete flag is
-/// positive; also used as the element destructor of [`fn_802d46e0`].
+/// positive; also used as the element destructor of [`egg_exp_audio_mgr_construct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d46a0` at `0x802D46A0` (64 bytes)
@@ -11457,7 +11457,7 @@ pub unsafe fn fn_802d45a0(object: usize, name: u32, mode: u32) -> u32 {
 ///
 /// # Confidence
 /// high - CodeWarrior deleting-destructor idiom with a literal flag test.
-pub unsafe fn fn_802d46a0(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn nw4r_snd_sound3_d_listener_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 && delete_flag > 0 {
         platform::call1(0x802B_9280, object as u32);
     }
@@ -11482,7 +11482,7 @@ pub unsafe fn fn_802d46a0(object: usize, delete_flag: i32) -> usize {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Calls [`fn_802d6210`], `0x802750F0`, [`fn_802dc9a0`]`(+0x6F4, 0x80275040,
+/// Calls [`egg_simple_audio_mgr_construct`], `0x802750F0`, [`construct_array`]`(+0x6F4, 0x80275040,
 /// 0x802D46A0, 0x6C, 4)` and `0x802D4F00(+0x8AC)`; writes the flags at
 /// `+0x8A4/+0x8A8` and vtables at `+0`, `+8`, `+0xF8`.
 ///
@@ -11494,13 +11494,13 @@ pub unsafe fn fn_802d46a0(object: usize, delete_flag: i32) -> usize {
 /// medium - the call order and offsets are literal; Ghidra drops the argument
 /// to `0x802D6210`, which is passed `object` as in its own translated body,
 /// and the three vtable identities are `// inferred:`.
-pub unsafe fn fn_802d46e0(object: usize) -> usize {
+pub unsafe fn egg_exp_audio_mgr_construct(object: usize) -> usize {
     let egg_exp_audio_mgr_sdk_fields = EGGExpAudioMgrSdkFieldsS::at(object);
     let egg_exp_audio_mgr = EGGExpAudioMgr::at(object);
     // observed: `FUN_802d6210()` with `r3` still holding `this`.
-    platform::in_frame(0x802D_6210, || fn_802d6210(object));
+    platform::in_frame(0x802D_6210, || egg_simple_audio_mgr_construct(object));
     platform::call1(0x8027_50F0, (object + 0x6C8) as u32);
-    platform::in_frame(0x802D_C9A0, || fn_802dc9a0(object + 0x6F4, 0x8027_5040, 0x802D_46A0, 0x6C, 4));
+    platform::in_frame(0x802D_C9A0, || construct_array(object + 0x6F4, 0x8027_5040, 0x802D_46A0, 0x6C, 4));
     // Ghidra indexes `param_1` as words; offsets are index * 4.
     egg_exp_audio_mgr_sdk_fields.set_unk_8a8(1);
     egg_exp_audio_mgr_sdk_fields.set_unk_8a4(0);
@@ -11531,8 +11531,8 @@ pub unsafe fn fn_802d46e0(object: usize) -> usize {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// `0x802D4F60(+0x8AC, 0)`, [`fn_802dca98`]`(+0x6F4, 0x802D46A0, 0x6C, 4)`,
-/// `0x80229030(+0x6D4, 0)`, [`fn_802d6350`]`(object, 0)` and optionally
+/// `0x802D4F60(+0x8AC, 0)`, [`destroy_arr`]`(+0x6F4, 0x802D46A0, 0x6C, 4)`,
+/// `0x80229030(+0x6D4, 0)`, [`egg_simple_audio_mgr_destruct`]`(object, 0)` and optionally
 /// `0x802B9280(object)`.
 ///
 /// # Safety
@@ -11542,17 +11542,17 @@ pub unsafe fn fn_802d46e0(object: usize) -> usize {
 /// medium - call order and offsets are literal; the two
 /// `param_1 != -0x6C8` tests are vacuous pointer guards kept for fidelity and
 /// the sub-object roles are `// inferred:`.
-pub unsafe fn fn_802d4780(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_exp_audio_mgr_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
         platform::call2(0x802D_4F60, (object + 0x8AC) as u32, 0);
         // observed: `param_1 != -0x6c8`, i.e. `param_1 + 0x6C8 != 0`.
         if object.wrapping_add(0x6C8) != 0 {
-            platform::in_frame(0x802D_CA98, || fn_802dca98(object + 0x6F4, 0x802D_46A0, 0x6C, 4));
+            platform::in_frame(0x802D_CA98, || destroy_arr(object + 0x6F4, 0x802D_46A0, 0x6C, 4));
             if object.wrapping_add(0x6C8) != 0 && object.wrapping_add(0x6D4) != 0 {
                 platform::call2(0x8022_9030, (object + 0x6D4) as u32, 0);
             }
         }
-        platform::in_frame(0x802D_6350, || fn_802d6350(object, 0));
+        platform::in_frame(0x802D_6350, || egg_simple_audio_mgr_destruct(object, 0));
         if delete_flag > 0 {
             platform::call1(0x802B_9280, object as u32);
         }
@@ -11587,7 +11587,7 @@ pub unsafe fn fn_802d4780(object: usize, delete_flag: i32) -> usize {
 /// medium - the flag test is literal; Ghidra prints the free call with no
 /// arguments, and `r3` still holding `object` is `// inferred:` from the
 /// neighbouring `0x802D7B20` twin.
-pub unsafe fn fn_802d77e0(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_msg_res_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 && delete_flag > 0 {
         platform::call1(0x802B_9280, object as u32);
     }
@@ -11623,7 +11623,7 @@ pub unsafe fn fn_802d77e0(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - masks, byte truncation and the branch are literal.
-pub unsafe fn fn_802d7820(
+pub unsafe fn egg_msg_res_analyze_tag(
     unused: usize,
     src: usize,
     out_type: usize,
@@ -11666,7 +11666,7 @@ pub unsafe fn fn_802d7820(
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d78a0(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_msg_header(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_0(value);
 }
 
@@ -11691,7 +11691,7 @@ pub unsafe fn fn_802d78a0(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d78b0(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_msg_info_data_blk(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_4(value);
 }
 
@@ -11716,7 +11716,7 @@ pub unsafe fn fn_802d78b0(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d78c0(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_msg_data_blk(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_8(value);
 }
 
@@ -11741,7 +11741,7 @@ pub unsafe fn fn_802d78c0(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d78d0(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_str_attr_data_blk(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_c(value);
 }
 
@@ -11766,7 +11766,7 @@ pub unsafe fn fn_802d78d0(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d78e0(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_msg_id_data_blk(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_10(value);
 }
 
@@ -11791,7 +11791,7 @@ pub unsafe fn fn_802d78e0(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d78f0(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_flow_chart_info_data_blk(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_14(value);
 }
 
@@ -11816,7 +11816,7 @@ pub unsafe fn fn_802d78f0(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802d7900(object: usize, value: u32) {
+pub unsafe fn egg_msg_res_extract_flow_label_info_data_blk(object: usize, value: u32) {
     EGGMsgRes::at(object).set_unk_18(value);
 }
 
@@ -11846,7 +11846,7 @@ pub unsafe fn fn_802d7900(object: usize, value: u32) {
 ///
 /// # Confidence
 /// high - six literal comparisons against the named table at `0x802FD2D0`.
-pub unsafe fn fn_802d7910(unused: usize, tag: u32) -> u32 {
+pub unsafe fn egg_msg_res_analyze_data_blk_kind(unused: usize, tag: u32) -> u32 {
     let _ = unused;
     if tag == platform::read_u32(BRRES_TAG_TABLE) {
         return 0;
@@ -11895,7 +11895,7 @@ pub unsafe fn fn_802d7910(unused: usize, tag: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the `& 0xFFFF` mask and scaled offset are literal.
-pub unsafe fn fn_802d7a80(object: usize, index: u32) -> u32 {
+pub unsafe fn egg_msg_res_get_msg_id(object: usize, index: u32) -> u32 {
     let table = EGGMsgRes::at(object).unk_10() as usize;
     platform::read_u32(table + (index & 0xFFFF) as usize * 4 + 0x10)
 }
@@ -11919,7 +11919,7 @@ pub unsafe fn fn_802d7a80(object: usize, index: u32) -> u32 {
 ///
 /// # Side effects
 /// Writes vtable `0x803507B8`, word `+0x28`, byte `+4`, word `+0x24`; calls
-/// `0x80296750(+0x74)`, [`fn_802dbb70`]`(+0x7C)` and vtable slot `+0x98`.
+/// `0x80296750(+0x74)`, [`egg_ex_effect_param_construct`]`(+0x7C)` and vtable slot `+0x98`.
 ///
 /// # Safety
 /// `object` must be live writable storage and its vtable installed before the
@@ -11928,13 +11928,13 @@ pub unsafe fn fn_802d7a80(object: usize, index: u32) -> u32 {
 /// # Confidence
 /// medium - the store order and offsets are literal; the `+0x98` slot role is
 /// `// inferred:` from the surrounding record accessors.
-pub unsafe fn fn_802d7aa0(object: usize) -> usize {
+pub unsafe fn egg_effect_construct(object: usize) -> usize {
     let egg_effect = EGGEffectObject::at(object);
     egg_effect.set_unk_0(0x8035_07B8);
     // Ghidra indexes `param_1` as words: `[10]` is `+0x28`, `[9]` is `+0x24`.
     egg_effect.set_unk_28(0);
     platform::call1(0x8029_6750, (object + 0x74) as u32);
-    platform::in_frame(0x802D_BB70, || fn_802dbb70(object + 0x7C));
+    platform::in_frame(0x802D_BB70, || egg_ex_effect_param_construct(object + 0x7C));
     egg_effect.set_unk_4(0);
     egg_effect.set_unk_24(0);
     let vtable = platform::read_u32(object) as usize;
@@ -11961,7 +11961,7 @@ pub unsafe fn fn_802d7aa0(object: usize) -> usize {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// [`fn_802dbc20`]`(+0x7C, -1)` always (comma operator), then `0x802B9280`
+/// [`egg_ex_effect_param_destruct`]`(+0x7C, -1)` always (comma operator), then `0x802B9280`
 /// when requested.
 ///
 /// # Safety
@@ -11969,9 +11969,9 @@ pub unsafe fn fn_802d7aa0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comma operator and flag test are literal.
-pub unsafe fn fn_802d7b20(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_effect_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
-        platform::in_frame(0x802D_BC20, || fn_802dbc20(object + 0x7C, -1));
+        platform::in_frame(0x802D_BC20, || egg_ex_effect_param_destruct(object + 0x7C, -1));
         if delete_flag > 0 {
             platform::call1(0x802B_9280, object as u32);
         }
@@ -12005,8 +12005,8 @@ pub unsafe fn fn_802d7b20(object: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the state test and call order are literal; the sentinel is the same
-/// constant used by [`fn_802d85c0`].
-pub unsafe fn fn_802d7c50(object: usize) {
+/// constant used by [`egg_effect_update`].
+pub unsafe fn egg_effect_fade(object: usize) {
     if platform::call1(0x8029_67B0, (object + 0x74) as u32) == 0 {
         return;
     }
@@ -12049,9 +12049,9 @@ pub unsafe fn fn_802d7c50(object: usize) {
 /// `object + 0x74` must name a live child record.
 ///
 /// # Confidence
-/// high - same shape as [`fn_802d7c50`] plus the second stop call, both
+/// high - same shape as [`egg_effect_fade`] plus the second stop call, both
 /// explicit in the export.
-pub unsafe fn fn_802d7d50(object: usize) {
+pub unsafe fn egg_effect_kill(object: usize) {
     if platform::call1(0x8029_67B0, (object + 0x74) as u32) == 0 {
         return;
     }
@@ -12082,7 +12082,7 @@ pub unsafe fn fn_802d7d50(object: usize) {
 const SDA2_BASE: usize = 0x8043_3080;
 
 /// Four consecutive `f32` words (`r13 - 0x4768`) that
-/// [`fn_802d1280`] copies out and the transform builders read back as a
+/// [`egg_screen_get_canvas_scale_offset`] copies out and the transform builders read back as a
 /// 4-component vector. `// inferred:` role from those read sites.
 const SDA_FLOAT_QUAD: usize = 0x8042_AF18;
 
@@ -12097,21 +12097,21 @@ const BLOCK_FREE_HEAD: usize = 0x8042_AF58;
 const BLOCK_RETIRED_HEAD: usize = 0x8042_AF5C;
 
 /// Two-word scratch pair (`r2 - 0x3B10`, `-0x3B0C`) that
-/// [`fn_802d17c0`] publishes into the object at `+0x68`/`+0x6C`.
+/// [`egg_screen_get_data_efb`] publishes into the object at `+0x68`/`+0x6C`.
 const SDA_TRANSFORM_SCRATCH: usize = 0x8042_F570;
 
 /// Feature-latch word (`r13 - 0x5B00`) whose bits 2 and 3 are exported by
-/// [`fn_802d25f0`] / [`fn_802d2600`]. `// inferred:` the two readers are the
+/// [`egg_state_efb_is_enable_dirty_buffer_mode`] / [`hash_9_a638_bd3_818_e9_afe`]. `// inferred:` the two readers are the
 /// only users of the cell in this band.
 const SDA_FEATURE_LATCH: usize = 0x8042_9B80;
 
-/// Three-slot effect table returned by [`fn_802d50a0`] (`0x80424AF0`); every
+/// Three-slot effect table returned by [`egg_audio_fx_mgr_get_default_fx_reverb_hi`] (`0x80424AF0`); every
 /// slot is 0x10 bytes and holds one loader record.
 const EFFECT_SLOT_TABLE: usize = 0x8042_4AF0;
 const EFFECT_SLOT_STRIDE: usize = 0x10;
 const EFFECT_SLOT_COUNT: usize = 3;
 
-/// `&LAB_802d4be0`: the per-slot constructor that [`fn_802d4f00`] installs for
+/// `&LAB_802d4be0`: the per-slot constructor that [`egg_audio_fx_mgr_construct`] installs for
 /// the three effect slots. Ghidra did not create a function entry for it (the
 /// address is not in `functions.tsv`), so it stays a raw address.
 const EFFECT_SLOT_CONSTRUCTOR: usize = 0x802D_4BE0;
@@ -12142,7 +12142,7 @@ const EFFECT_SLOT_CONSTRUCTOR: usize = 0x802D_4BE0;
 /// high - the export is a single `return unaff_r2 + -0x3b54;` and `r2` is the
 /// documented SDA2 base, so the arithmetic is exact. The *contents* at that
 /// address are not part of this function.
-pub unsafe fn fn_802d0810() -> usize {
+pub unsafe fn egg_post_effect_mask_dof_get_far_color() -> usize {
     // observed: `addi r3, r2, -0x3B54` -- an address computation, not a load.
     SDA2_BASE - 0x3B54
 }
@@ -12170,8 +12170,8 @@ pub unsafe fn fn_802d0810() -> usize {
 /// No memory is touched.
 ///
 /// # Confidence
-/// high - same single-`addi` shape as [`fn_802d0810`], different offset.
-pub unsafe fn fn_802d0820() -> usize {
+/// high - same single-`addi` shape as [`egg_post_effect_mask_dof_get_far_color`], different offset.
+pub unsafe fn egg_post_effect_mask_dof_get_center_color() -> usize {
     // observed: `return unaff_r2 + -0x3448;`
     SDA2_BASE - 0x3448
 }
@@ -12182,7 +12182,7 @@ pub unsafe fn fn_802d0820() -> usize {
 
 /// Base-class copy followed by a member-wise copy of the words at
 /// `source + 0x40 .. source + 0x84`, then the `+0x3C` slot through
-/// [`fn_802d1250`].
+/// [`egg_screen_set_parent`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d0e50` at `0x802D0E50` (228 bytes)
@@ -12208,7 +12208,7 @@ pub unsafe fn fn_802d0820() -> usize {
 /// medium - every store is literal; the base-class copy call is printed with
 /// no arguments and `(this, source)` is `// inferred:` from the member copy
 /// that follows it.
-pub unsafe fn fn_802d0e50(this: usize, source: usize) -> usize {
+pub unsafe fn egg_screen_construct_0e50(this: usize, source: usize) -> usize {
     // inferred: `FUN_802c6aa0()` in the export; the only two objects in scope
     // are `this` and `source`.
     platform::call2(0x802C_6AA0, this as u32, source as u32);
@@ -12225,7 +12225,7 @@ pub unsafe fn fn_802d0e50(this: usize, source: usize) -> usize {
         platform::write_u32(this + offset, low);
         offset += 8;
     }
-    fn_802d1250(this, platform::read_i32(source + 0x3C));
+    egg_screen_set_parent(this, platform::read_i32(source + 0x3C));
     this
 }
 
@@ -12248,7 +12248,7 @@ pub unsafe fn fn_802d0e50(this: usize, source: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x3C` and `+0x40..+0x84`. Unlike [`fn_802d0e50`] the vtable word at
+/// Writes `+0x3C` and `+0x40..+0x84`. Unlike [`egg_screen_construct_0e50`] the vtable word at
 /// `+0x38` is *not* rewritten, which is what makes this an assignment rather
 /// than a constructor.
 ///
@@ -12258,7 +12258,7 @@ pub unsafe fn fn_802d0e50(this: usize, source: usize) -> usize {
 /// # Confidence
 /// medium - the stores are literal; the argument list of the base-class call
 /// `FUN_802c6bf0` is `// inferred:` as `(this, source)`.
-pub unsafe fn fn_802d1140(this: usize, source: usize) {
+pub unsafe fn egg_screen_copy_from_another(this: usize, source: usize) {
     // inferred: `FUN_802c6bf0()` in the export -- base-class copy.
     platform::call2(0x802C_6BF0, this as u32, source as u32);
     // observed: six straight word copies at +0x40..+0x54.
@@ -12309,7 +12309,7 @@ pub unsafe fn fn_802d1140(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - four `*(param_N) = *(r13 + -0x476x)` pairs, one per argument.
-pub unsafe fn fn_802d1280(out_x: usize, out_y: usize, out_z: usize, out_w: usize) {
+pub unsafe fn egg_screen_get_canvas_scale_offset(out_x: usize, out_y: usize, out_z: usize, out_w: usize) {
     // observed: r13-0x4768 .. r13-0x475C, one word each.
     platform::write_u32(out_x, platform::read_u32(SDA_FLOAT_QUAD));
     platform::write_u32(out_y, platform::read_u32(SDA_FLOAT_QUAD + 4));
@@ -12343,8 +12343,8 @@ pub unsafe fn fn_802d1280(out_x: usize, out_y: usize, out_z: usize, out_w: usize
 /// # Confidence
 /// high - the guard and both stores are literal; `// inferred:` bit 0 means
 /// "geometry changed" and bit 3 "needs rebuild", from the read sites in
-/// [`fn_802d1820`].
-pub unsafe fn fn_802d12b0(this: usize) {
+/// [`egg_screen_is_change_efb`].
+pub unsafe fn egg_screen_on_direct_efb(this: usize) {
     let egg_screen = EGGScreen::at(this);
     let flags = egg_screen.unk_34();
     if flags & 8 == 0 {
@@ -12373,7 +12373,7 @@ pub unsafe fn fn_802d12b0(this: usize) {
 /// through pointer arithmetic.
 ///
 /// # Side effects
-/// When the walk in [`fn_802d1820`] reports a dirty node: re-runs the transform
+/// When the walk in [`egg_screen_is_change_efb`] reports a dirty node: re-runs the transform
 /// builder `0x802D12E0`, publishes the SDA scratch pair into `+0x68`/`+0x6C`
 /// and clears bit 0 of `+0x34`.
 ///
@@ -12384,10 +12384,10 @@ pub unsafe fn fn_802d12b0(this: usize) {
 /// medium - the stores, the mask and the returned offset are literal; the
 /// export prints `FUN_802d1820()` with no argument and `this` is
 /// `// inferred:` from the object the rest of the body operates on.
-pub unsafe fn fn_802d17c0(this: usize) -> usize {
+pub unsafe fn egg_screen_get_data_efb(this: usize) -> usize {
     let egg_screen = EGGScreen::at(this);
     // inferred: `FUN_802d1820()` -- the chain walk, given `this`.
-    if fn_802d1820(this) != 0 {
+    if egg_screen_is_change_efb(this) != 0 {
         // observed: rebuild call; the body lives in the untranslated
         // 1240-byte function at 0x802D12E0.
         platform::call1(0x802D_12E0, this as u32);
@@ -12427,7 +12427,7 @@ pub unsafe fn fn_802d17c0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the do/while, the bit test and the two return values are literal.
-pub unsafe fn fn_802d1820(this: usize) -> u32 {
+pub unsafe fn egg_screen_is_change_efb(this: usize) -> u32 {
     let mut node = this;
     while node != 0 {
         if platform::read_u16(node + 0x34) & 1 != 0 {
@@ -12465,7 +12465,7 @@ pub unsafe fn fn_802d1820(this: usize) -> u32 {
 /// high - both stores are literal; `// inferred:` the byte at `+0` is a
 /// discriminant because every reader in this band compares it with small
 /// constants.
-pub unsafe fn fn_802d1d70(this: usize) {
+pub unsafe fn egg_screen_effect_base_construct(this: usize) {
     let egg_screen_effect_base = EGGScreenEffectBase::at(this);
     // observed: `&DAT_80350518` -- the class vtable/data pointer.
     egg_screen_effect_base.set_unk_4(0x8035_0518);
@@ -12496,7 +12496,7 @@ pub unsafe fn fn_802d1d70(this: usize) {
 ///
 /// # Confidence
 /// high - the export is `return *(uint *)(r13 + -0x5B00) >> 2 & 1;`.
-pub unsafe fn fn_802d25f0() -> u32 {
+pub unsafe fn egg_state_efb_is_enable_dirty_buffer_mode() -> u32 {
     (platform::read_u32(SDA_FEATURE_LATCH) >> 2) & 1
 }
 
@@ -12523,8 +12523,8 @@ pub unsafe fn fn_802d25f0() -> u32 {
 /// The latch cell must be readable.
 ///
 /// # Confidence
-/// high - same body as [`fn_802d25f0`] with `>> 3`.
-pub unsafe fn fn_802d2600() -> u32 {
+/// high - same body as [`egg_state_efb_is_enable_dirty_buffer_mode`] with `>> 3`.
+pub unsafe fn hash_9_a638_bd3_818_e9_afe() -> u32 {
     (platform::read_u32(SDA_FEATURE_LATCH) >> 3) & 1
 }
 
@@ -12561,7 +12561,7 @@ pub unsafe fn fn_802d2600() -> u32 {
 /// medium - the arithmetic, both list walks and every link update are literal;
 /// the meaning of `+0x30` (in-use flag) and `+0x2C` (block size) is
 /// `// inferred:` from how the two values are used here.
-pub unsafe fn fn_802d35c0(this: usize, size: u32) {
+pub unsafe fn egg_texture_buffer_alloc(this: usize, size: u32) {
     let egg_texture_buffer = EGGTextureBuffer::at(this);
     // observed: `uVar1 = param_2 + 0x1fU & 0xffffffe0;`
     let wanted = size.wrapping_add(0x1F) & !0x1F;
@@ -12647,7 +12647,7 @@ pub unsafe fn fn_802d35c0(this: usize, size: u32) {
 /// # Confidence
 /// high - the null guard, the three calls with `0xFFFFFFFF` and the final free
 /// are literal.
-pub unsafe fn fn_802d38a0(this: usize, mode: i32) -> usize {
+pub unsafe fn egg_arc_player_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         platform::call2(0x8026_DDB0, (this + 0x374) as u32, 0xFFFF_FFFF);
         platform::call2(0x8026_F6E0, (this + 0x198) as u32, 0xFFFF_FFFF);
@@ -12684,7 +12684,7 @@ pub unsafe fn fn_802d38a0(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - guard, store and both return values are literal.
-pub unsafe fn fn_802d3920(this: usize, value: u32) -> u32 {
+pub unsafe fn egg_arc_player_set_steam_blocks(this: usize, value: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
     if egg_arc_player.unk_8() == 0 {
         egg_arc_player.set_unk_4d0(value);
@@ -12726,7 +12726,7 @@ pub unsafe fn fn_802d3920(this: usize, value: u32) -> u32 {
 /// export prints both indirect calls with no arguments, so forwarding
 /// `(argument, argument2)` is `// inferred:` from the fact that the function
 /// receives exactly those two words and uses them nowhere else.
-pub unsafe fn fn_802d3940(this: usize, argument: u32, argument2: u32, which: i32) -> u32 {
+pub unsafe fn egg_arc_player_open_archive(this: usize, argument: u32, argument2: u32, which: i32) -> u32 {
     let vtable = platform::read_u32(this) as usize;
     let mut result = 0;
     // observed: r3..r6 are passed through unchanged (this, argument,
@@ -12767,8 +12767,8 @@ pub unsafe fn fn_802d3940(this: usize, argument: u32, argument2: u32, which: i32
 ///
 /// # Confidence
 /// high - the four state arms, the handle call and the two clearing stores are
-/// literal; this is the shutdown twin of the [`fn_802d3f60`] family.
-pub unsafe fn fn_802d3e00(this: usize) {
+/// literal; this is the shutdown twin of the [`egg_arc_player_load_group_3f60`] family.
+pub unsafe fn egg_arc_player_close_archive(this: usize) {
     let egg_arc_player = EGGArcPlayer::at(this);
     if egg_arc_player.unk_8() == 0 {
         return;
@@ -12813,12 +12813,12 @@ pub unsafe fn fn_802d3e00(this: usize) {
 /// Raises then clears the busy byte `+5` around `0x80279B70`.
 ///
 /// # Safety
-/// Same requirements as [`fn_802d3f60`].
+/// Same requirements as [`egg_arc_player_load_group_3f60`].
 ///
 /// # Confidence
-/// high - the body is the same instruction sequence as [`fn_802d3f60`] with
+/// high - the body is the same instruction sequence as [`egg_arc_player_load_group_3f60`] with
 /// the ready-check inlined; every branch and store is literal.
-pub unsafe fn fn_802d3e90(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
     if egg_arc_player.unk_4cc().wrapping_sub(2) < 2 {
         return 1;
@@ -12860,7 +12860,7 @@ pub unsafe fn fn_802d3e90(this: usize, argument: u32, mode: i32, argument3: u32)
 /// `this`, so the destructor can chain.
 ///
 /// # Side effects
-/// [`fn_802d4da0`]`(this, 0)`, one indirect call through the loaded object's
+/// [`egg_audio_fx_destroy`]`(this, 0)`, one indirect call through the loaded object's
 /// vtable, and `0x802B9280(this)` for positive `mode`.
 ///
 /// # Safety
@@ -12872,9 +12872,9 @@ pub unsafe fn fn_802d3e90(this: usize, argument: u32, mode: i32, argument3: u32)
 /// release call is printed with no arguments, so passing the object at `+0x0C`
 /// as its implicit `this` is `// inferred:` from it being the only object in
 /// scope.
-pub unsafe fn fn_802d4c00(this: usize, mode: i32) -> usize {
+pub unsafe fn egg_audio_fx_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x802D_4DA0, || fn_802d4da0(this, 0));
+        platform::in_frame(0x802D_4DA0, || egg_audio_fx_destroy(this, 0));
         let loaded = EGGAudioFx::at(this).unk_c();
         let vtable = platform::read_u32(loaded as usize) as usize;
         // inferred: vtable slot +0x1C, called with the loaded object.
@@ -12916,7 +12916,7 @@ pub unsafe fn fn_802d4c00(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - guard, the loader call with all three arguments, and both stores are
 /// literal.
-pub unsafe fn fn_802d4c70(this: usize, id: u32, resource: u32, count: u32) {
+pub unsafe fn egg_audio_fx_init(this: usize, id: u32, resource: u32, count: u32) {
     let egg_audio_fx = EGGAudioFx::at(this);
     if count != 0 {
         let handle = platform::call3(0x802B_9360, resource, count, 0);
@@ -12947,7 +12947,7 @@ pub unsafe fn fn_802d4c70(this: usize, id: u32, resource: u32, count: u32) {
 /// # Side effects
 /// One call to `0x802D5DD0`, `0x802D5BF0`, `0x802D5A10`, `0x802D5830`,
 /// `0x802D5650`, `0x802D5470`, `0x802D5290` or `0x802D50B0` -- modes 1 to 8 in
-/// that order -- or [`fn_802d4da0`]`(this, 0)`.
+/// that order -- or [`egg_audio_fx_destroy`]`(this, 0)`.
 ///
 /// # Safety
 /// `this` must be a live slot and the selected builder must accept
@@ -12956,7 +12956,7 @@ pub unsafe fn fn_802d4c70(this: usize, id: u32, resource: u32, count: u32) {
 /// # Confidence
 /// high - the switch table and every case target are literal, and each case
 /// forwards exactly the four arguments the export shows.
-pub unsafe fn fn_802d4cd0(this: usize, mode: u32, argument: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create(this: usize, mode: u32, argument: u32) -> u32 {
     let slot = this as u32;
     match mode {
         1 => platform::call4(0x802D_5DD0, slot, 0, argument, mode),
@@ -12968,7 +12968,7 @@ pub unsafe fn fn_802d4cd0(this: usize, mode: u32, argument: u32) -> u32 {
         7 => platform::call4(0x802D_5290, slot, 0, argument, mode),
         8 => platform::call4(0x802D_50B0, slot, 0, argument, mode),
         _ => {
-            fn_802d4da0(this, 0);
+            egg_audio_fx_destroy(this, 0);
             0
         }
     }
@@ -13007,7 +13007,7 @@ pub unsafe fn fn_802d4cd0(this: usize, mode: u32, argument: u32) -> u32 {
 /// the two clearing stores are literal; the release call at `+0x20` is printed
 /// with no arguments, so the record's first word being its vtable object is
 /// `// inferred:` from the double indirection in the export.
-pub unsafe fn fn_802d4da0(this: usize, argument: u32) -> u32 {
+pub unsafe fn egg_audio_fx_destroy(this: usize, argument: u32) -> u32 {
     let egg_audio_fx = EGGAudioFx::at(this);
     // observed: `FUN_80260860()` reads no argument; the original leaves r3 =
     // `this` (`mr r29,r3` then `bl 0x80260860`), so pass it unchanged.
@@ -13054,7 +13054,7 @@ pub unsafe fn fn_802d4da0(this: usize, argument: u32) -> u32 {
 ///
 /// # Side effects
 /// `0x802DC9A0(this, constructor, destructor, 0x10, 3)` builds the three slots
-/// with [`EFFECT_SLOT_CONSTRUCTOR`] as the constructor and [`fn_802d4c00`] as
+/// with [`EFFECT_SLOT_CONSTRUCTOR`] as the constructor and [`egg_audio_fx_destruct`] as
 /// the unwinding destructor, then `0x8015F730(0x80429B90, 0x1328E23)` registers
 /// the table.
 ///
@@ -13065,11 +13065,11 @@ pub unsafe fn fn_802d4da0(this: usize, argument: u32) -> u32 {
 /// medium - the array-build arguments are literal; the registration call's
 /// first argument is an `r13 - 0x5AF0` SDA address resolved to `0x80429B90`,
 /// and what the registrar does with it is `// unknown:`.
-pub unsafe fn fn_802d4f00(this: usize) -> usize {
-    // observed: three slots, 0x10 bytes each, built by fn_802dc9a0 with
-    // `&LAB_802d4be0` as the constructor and `fn_802d4c00` as the unwinder.
-    let destructor: unsafe fn(usize, i32) -> usize = fn_802d4c00;
-    platform::in_frame(0x802D_C9A0, || fn_802dc9a0(
+pub unsafe fn egg_audio_fx_mgr_construct(this: usize) -> usize {
+    // observed: three slots, 0x10 bytes each, built by construct_array with
+    // `&LAB_802d4be0` as the constructor and `egg_audio_fx_destruct` as the unwinder.
+    let destructor: unsafe fn(usize, i32) -> usize = egg_audio_fx_destruct;
+    platform::in_frame(0x802D_C9A0, || construct_array(
         this,
         EFFECT_SLOT_CONSTRUCTOR,
         destructor as usize,
@@ -13100,19 +13100,19 @@ pub unsafe fn fn_802d4f00(this: usize) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// `0x802DCA98(this, fn_802d4c00, 0x10, 3)` releases the three slots from the
+/// `0x802DCA98(this, egg_audio_fx_destruct, 0x10, 3)` releases the three slots from the
 /// end backwards, then `0x802B9280(this)` for positive `mode`.
 ///
 /// # Safety
-/// `this` must be the table built by [`fn_802d4f00`].
+/// `this` must be the table built by [`egg_audio_fx_mgr_construct`].
 ///
 /// # Confidence
 /// high - the null guard, the four array-destructor arguments and the
 /// conditional free are literal.
-pub unsafe fn fn_802d4f60(this: usize, mode: i32) -> usize {
+pub unsafe fn egg_audio_fx_mgr_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        let destructor: unsafe fn(usize, i32) -> usize = fn_802d4c00;
-        platform::in_frame(0x802D_CA98, || fn_802dca98(
+        let destructor: unsafe fn(usize, i32) -> usize = egg_audio_fx_destruct;
+        platform::in_frame(0x802D_CA98, || destroy_arr(
             this,
             destructor as usize,
             EFFECT_SLOT_STRIDE as i32,
@@ -13145,7 +13145,7 @@ pub unsafe fn fn_802d4f60(this: usize, mode: i32) -> usize {
 ///
 /// # Side effects
 /// `0x8027A3A0(tag, resource, 0, 0x46582041 + index)` per present resource and
-/// [`fn_802d4c70`]`(slot, index, handle, resource)` on success.
+/// [`egg_audio_fx_init`]`(slot, index, handle, resource)` on success.
 ///
 /// # Safety
 /// `resources` must point to at least three readable words and the slots must
@@ -13155,7 +13155,7 @@ pub unsafe fn fn_802d4f60(this: usize, mode: i32) -> usize {
 /// high - the loop bound, the skip-on-zero guard and the early `return 0` are
 /// literal; the `0x46582041 + index` word is the ASCII tag `"FX A"` with the
 /// last byte bumped per slot.
-pub unsafe fn fn_802d4fd0(this: usize, tag: u32, resources: usize) -> u32 {
+pub unsafe fn egg_audio_fx_mgr_initialize_fx(this: usize, tag: u32, resources: usize) -> u32 {
     let mut index: u32 = 0;
     let mut slot = this;
     let mut cursor = resources;
@@ -13167,7 +13167,7 @@ pub unsafe fn fn_802d4fd0(this: usize, tag: u32, resources: usize) -> u32 {
             if handle == 0 {
                 return 0;
             }
-            platform::in_frame(0x802D_4C70, || fn_802d4c70(slot, index, handle, resource));
+            platform::in_frame(0x802D_4C70, || egg_audio_fx_init(slot, index, handle, resource));
         }
         index += 1;
         slot += EFFECT_SLOT_STRIDE;
@@ -13203,7 +13203,7 @@ pub unsafe fn fn_802d4fd0(this: usize, tag: u32, resources: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the export is `return &DAT_80424af0;` and nothing else.
-pub unsafe fn fn_802d50a0() -> usize {
+pub unsafe fn egg_audio_fx_mgr_get_default_fx_reverb_hi() -> usize {
     EFFECT_SLOT_TABLE
 }
 
@@ -13236,7 +13236,7 @@ pub unsafe fn fn_802d50a0() -> usize {
 /// high - the two reads, the divisor and the unsigned compare are literal;
 /// `0x800000F8` is the documented bus-clock word and the timebase runs at a
 /// quarter of it, so `bus / 4000` is ticks per millisecond.
-pub unsafe fn fn_802d7170(milliseconds: u32) {
+pub unsafe fn egg_exception_exception_wait_time(milliseconds: u32) {
     let ticks_per_ms = platform::read_u32(0x8000_00F8) / 4000;
     // inferred: `FUN_801b5fa0()` is printed with no argument.
     let start = platform::call1(0x801B_5FA0, 0);
@@ -13262,7 +13262,7 @@ pub unsafe fn fn_802d7170(milliseconds: u32) {
 // 3. `0x802D4830` - the initialiser for the 0x6C-stride transform record that
 //    `0x802D48C0` / `0x802D46E0` walk.
 // 4. `0x802D50B0..0x802D5DD0` - the eight per-mode builders that
-//    [`fn_802d4cd0`] dispatches to, one address per mode.
+//    [`egg_audio_fx_create`] dispatches to, one address per mode.
 // 5. `0x802D7410..0x802D7570` and `0x802DB6B0`/`0x802DB710` - the sound-record
 //    create/destroy pair and two small release helpers.
 
@@ -13329,7 +13329,7 @@ unsafe fn call0_word(addr: usize) -> u32 {
 
 /// Resets the AX voice state, copies the live engine's four mode bytes back into
 /// the SDA config block, then restarts the whole audio chain through
-/// [`fn_802d2800`].
+/// [`egg_state_gx_reset_gx`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d2730` at `0x802D2730` (208 bytes)
@@ -13349,7 +13349,7 @@ unsafe fn call0_word(addr: usize) -> u32 {
 ///   word at `+0x14` into the four mode bytes at [`AX_MODE_BYTES`] (byte 0 is
 ///   the high byte).
 /// - Calls `0x801C47C0`, `0x801C9A60(0)`, `0x801C58B0(0)`, `0x801C9D60(0)`,
-///   [`fn_802d2800`] and `0x8025EFA0` in that order, then re-runs
+///   [`egg_state_gx_reset_gx`] and `0x8025EFA0` in that order, then re-runs
 ///   `0x8024A1D0` with the saved up-flag when bit 4 of [`AX_INIT_LATCH`] is set.
 ///
 /// # Safety
@@ -13359,7 +13359,7 @@ unsafe fn call0_word(addr: usize) -> u32 {
 /// # Confidence
 /// medium - every call, offset and mask is literal; the roles of the two words
 /// and of the four mode bytes are `// inferred:` from the surrounding AX calls.
-pub unsafe fn fn_802d2730() {
+pub unsafe fn egg_state_gx_frame_init() {
     platform::write_u32(AX_STATE_WORD, 0);
     platform::call2(
         0x802D_2E90,
@@ -13387,7 +13387,7 @@ pub unsafe fn fn_802d2730() {
     platform::call1(0x801C_9A60, 0);
     platform::call1(0x801C_58B0, 0);
     platform::call1(0x801C_9D60, 0);
-    platform::in_frame(0x802D_2800, || fn_802d2800());
+    platform::in_frame(0x802D_2800, || egg_state_gx_reset_gx());
     platform::call0(0x8025_EFA0);
     if platform::read_u16(AX_INIT_LATCH) & 0x10 != 0 {
         platform::call1(0x8024_A1D0, platform::read_u32(AX_UP_FLAG));
@@ -13413,8 +13413,8 @@ pub unsafe fn fn_802d2730() {
 ///
 /// # Side effects
 /// When bit 0 of [`AX_INIT_LATCH`] is clear, calls
-/// [`fn_802d2850`], [`fn_802d2a50`], [`fn_802d2990`], [`fn_802d2ad0`],
-/// [`fn_802d2b60`], `0x802D2C20` and `0x802D2DA0` in that order. The flag is
+/// [`egg_state_gx_reset_vtx`], [`egg_state_gx_reset_indirect`], [`egg_state_gx_reset_color_channel`], [`egg_state_gx_reset_texture`],
+/// [`egg_state_gx_reset_tex_gen`], `0x802D2C20` and `0x802D2DA0` in that order. The flag is
 /// only *tested* here -- the routine that sets it lives outside this band.
 /// `0x802D2E50` runs unconditionally.
 ///
@@ -13424,17 +13424,17 @@ pub unsafe fn fn_802d2730() {
 ///
 /// # Confidence
 /// high - the guard and all eight calls are literal and in the export's order.
-pub unsafe fn fn_802d2800() {
+pub unsafe fn egg_state_gx_reset_gx() {
     if platform::read_u16(AX_INIT_LATCH) & 1 == 0 {
-        platform::in_frame(0x802D_2850, || fn_802d2850());
-        platform::in_frame(0x802D_2A50, || fn_802d2a50());
-        platform::in_frame(0x802D_2990, || fn_802d2990());
-        platform::in_frame(0x802D_2AD0, || fn_802d2ad0());
-        platform::in_frame(0x802D_2B60, || fn_802d2b60());
-        platform::in_frame(0x802D_2C20, || fn_802d2c20());
-        platform::in_frame(0x802D_2DA0, || fn_802d2da0());
+        platform::in_frame(0x802D_2850, || egg_state_gx_reset_vtx());
+        platform::in_frame(0x802D_2A50, || egg_state_gx_reset_indirect());
+        platform::in_frame(0x802D_2990, || egg_state_gx_reset_color_channel());
+        platform::in_frame(0x802D_2AD0, || egg_state_gx_reset_texture());
+        platform::in_frame(0x802D_2B60, || egg_state_gx_reset_tex_gen());
+        platform::in_frame(0x802D_2C20, || egg_state_gx_reset_tev());
+        platform::in_frame(0x802D_2DA0, || egg_state_gx_reset_pe());
     }
-    platform::in_frame(0x802D_2E50, || fn_802d2e50());
+    platform::in_frame(0x802D_2E50, || egg_state_gx_reset_gx_cache());
 }
 
 // ---------------------------------------------------------------------------
@@ -13464,7 +13464,7 @@ pub unsafe fn fn_802d2800() {
 ///
 /// # Confidence
 /// high - twelve literal calls with literal arguments.
-pub unsafe fn fn_802d2850() {
+pub unsafe fn egg_state_gx_reset_vtx() {
     platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
     platform::call5(0x801C_40B0, 0, 10, 0, 4, 0);
     platform::call5(0x801C_40B0, 0, 0xB, 1, 5, 0);
@@ -13507,7 +13507,7 @@ pub unsafe fn fn_802d2850() {
 /// # Confidence
 /// medium - the argument lists are literal, but the meaning of the shared
 /// default word and of the trailing `2, 2` pair is not proven by the export.
-pub unsafe fn fn_802d2990() {
+pub unsafe fn egg_state_gx_reset_color_channel() {
     platform::call1(0x801C_6AC0, 1);
     let default = platform::read_u32(SDA2_AUDIO_DEFAULT);
 
@@ -13551,7 +13551,7 @@ pub unsafe fn fn_802d2990() {
 ///
 /// # Confidence
 /// high - both loop bounds, the constant table and every argument are literal.
-pub unsafe fn fn_802d2a50() {
+pub unsafe fn egg_state_gx_reset_indirect() {
     const AX_OUTPUT_TABLE: usize = 0x802F_D288;
 
     platform::call1(0x801C_8110, 0);
@@ -13594,7 +13594,7 @@ pub unsafe fn fn_802d2a50() {
 ///
 /// # Confidence
 /// high - one loop, one callee, eight literal indices.
-pub unsafe fn fn_802d2ad0() {
+pub unsafe fn egg_state_gx_reset_texture() {
     let mut bus = 0u32;
     while bus < 8 {
         platform::call2(0x801C_74C0, AX_MIX_DESCRIPTOR as u32, bus);
@@ -13630,7 +13630,7 @@ pub unsafe fn fn_802d2ad0() {
 ///
 /// # Confidence
 /// high - both loops and all six/three/four argument lists are literal.
-pub unsafe fn fn_802d2b60() {
+pub unsafe fn egg_state_gx_reset_tex_gen() {
     const AX_WORKSPACE_TABLE: usize = 0x802F_D258;
 
     platform::call1(0x801C_4A20, 1);
@@ -13685,13 +13685,13 @@ pub unsafe fn fn_802d2b60() {
 /// # Safety
 /// `this` must be a live view and every tag load must return a valid handle; the
 /// child at `+0xC` is handed to the loader and later released by
-/// [`fn_802d3e00`].
+/// [`egg_arc_player_close_archive`].
 ///
 /// # Confidence
 /// medium - the control flow, every offset and the four tags are literal; the
 /// roles of `+0x128`/`+0x130` and of the `+0x4D0` factor are `// inferred:`
 /// from the way they feed the two size loads.
-pub unsafe fn fn_802d39b0(this: usize, argument: u32, archive: u32) -> u32 {
+pub unsafe fn egg_arc_player_open_dvd_archive(this: usize, argument: u32, archive: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
     const TAG_ARCH: u32 = 0x4152_4348; // "ARCH"
     const TAG_ARCL: u32 = 0x4152_434C; // "ARCL"
@@ -13762,7 +13762,7 @@ pub unsafe fn fn_802d39b0(this: usize, argument: u32, archive: u32) -> u32 {
 ///
 /// # Arguments
 /// - `this`: view object; `+0x198` is the second child, `+0x2B4` / `+0x2BC`
-///   its two sizes, the rest of the layout matches [`fn_802d39b0`].
+///   its two sizes, the rest of the layout matches [`egg_arc_player_open_dvd_archive`].
 /// - `argument`: second forwarded word; unused by this body.
 /// - `archive`: archive to read from; `0` selects `+0x4C8`.
 ///
@@ -13770,18 +13770,18 @@ pub unsafe fn fn_802d39b0(this: usize, argument: u32, archive: u32) -> u32 {
 /// The resource handle at `+0x4C4`, or `0` when a loader step fails.
 ///
 /// # Side effects
-/// Same shape as [`fn_802d39b0`], with `0x8026F770` / `0x8026FC50` /
+/// Same shape as [`egg_arc_player_open_dvd_archive`], with `0x8026F770` / `0x8026FC50` /
 /// `0x8026FD00` replacing the three archive-child calls and tag `0` on all four
 /// loads. On success the state word becomes `2`.
 ///
 /// # Safety
-/// Same contract as [`fn_802d39b0`]; the child at `+0x198` must be a live
+/// Same contract as [`egg_arc_player_open_dvd_archive`]; the child at `+0x198` must be a live
 /// sub-object.
 ///
 /// # Confidence
-/// medium - identical structure to [`fn_802d39b0`], which pins every offset;
+/// medium - identical structure to [`egg_arc_player_open_dvd_archive`], which pins every offset;
 /// only the callee identities are new.
-pub unsafe fn fn_802d3b50(this: usize, argument: u32, archive: u32) -> u32 {
+pub unsafe fn egg_arc_player_open_nand_archive(this: usize, argument: u32, archive: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
     let _ = argument;
     let archive = if archive == 0 {
@@ -13846,7 +13846,7 @@ pub unsafe fn fn_802d3b50(this: usize, argument: u32, archive: u32) -> u32 {
 ///
 /// # Arguments
 /// - `this`: view object; `+0x374` is the third child, the rest of the layout
-///   matches [`fn_802d39b0`].
+///   matches [`egg_arc_player_open_dvd_archive`].
 /// - `argument`: second forwarded word; unused by this body.
 /// - `archive`: archive to read from; `0` selects `+0x4C8`.
 ///
@@ -13855,18 +13855,18 @@ pub unsafe fn fn_802d3b50(this: usize, argument: u32, archive: u32) -> u32 {
 ///
 /// # Side effects
 /// `0x8026DE10` builds the child, then the `0x80277CF0` / `0x80277E40` /
-/// `0x80277AB0` size-and-data sequence of [`fn_802d39b0`] runs with tag `0`.
+/// `0x80277AB0` size-and-data sequence of [`egg_arc_player_open_dvd_archive`] runs with tag `0`.
 /// There is no second-archive branch and no `+0x4D4` store. On success the state
 /// word becomes `4`.
 ///
 /// # Safety
-/// Same contract as [`fn_802d39b0`]; the child at `+0x374` must be a live
+/// Same contract as [`egg_arc_player_open_dvd_archive`]; the child at `+0x374` must be a live
 /// sub-object.
 ///
 /// # Confidence
 /// medium - the shorter body is literal; the `+0x374` child identity comes from
-/// [`fn_802d38a0`] and [`fn_802d3e00`], which release the same offset.
-pub unsafe fn fn_802d3ce0(this: usize, argument: u32, archive: u32) -> u32 {
+/// [`egg_arc_player_destruct`] and [`egg_arc_player_close_archive`], which release the same offset.
+pub unsafe fn egg_arc_player_setup_memory_archive(this: usize, argument: u32, archive: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
     let _ = argument;
     let archive = if archive == 0 {
@@ -13931,7 +13931,7 @@ pub unsafe fn fn_802d3ce0(this: usize, argument: u32, archive: u32) -> u32 {
 /// # Side effects
 /// One indirect call `hook(item, context)`. The two words are the SDA cells
 /// [`VIEW_COMPARE_HOOK`] and [`VIEW_COMPARE_CONTEXT`], which
-/// [`fn_802d42d0`] fills immediately before its loop.
+/// [`egg_arc_player_for_each_sound`] fills immediately before its loop.
 ///
 /// # Safety
 /// [`VIEW_COMPARE_HOOK`] must hold a callable address taking
@@ -13940,8 +13940,8 @@ pub unsafe fn fn_802d3ce0(this: usize, argument: u32, archive: u32) -> u32 {
 /// # Confidence
 /// medium - the two loads and the indirect call are literal; that the two words
 /// are a hook/context pair is `// inferred:` from the writer in
-/// [`fn_802d42d0`], which stores its third and fourth arguments there.
-pub unsafe fn fn_802d42c0(item: usize) {
+/// [`egg_arc_player_for_each_sound`], which stores its third and fourth arguments there.
+pub unsafe fn egg_for_each_sound(item: usize) {
     let hook = platform::read_u32(VIEW_COMPARE_HOOK) as usize;
     let context = platform::read_u32(VIEW_COMPARE_CONTEXT);
     platform::call2(hook, item as u32, context);
@@ -13967,7 +13967,7 @@ pub unsafe fn fn_802d42c0(item: usize) {
 ///
 /// # Side effects
 /// Two SDA stores, then for every visited node `0x8027A160` materialises a
-/// handle from `node - 0xF8`, [`fn_802d42c0`] runs on it and `0x8027A200`
+/// handle from `node - 0xF8`, [`egg_for_each_sound`] runs on it and `0x8027A200`
 /// releases it.
 ///
 /// # Safety
@@ -13981,7 +13981,7 @@ pub unsafe fn fn_802d42c0(item: usize) {
 /// the image does. The reverse walk only advances when the hook reports a hit,
 /// so a zero-result hook spins in the original too; the host body reproduces
 /// that termination behaviour instead of inventing progress.
-pub unsafe fn fn_802d42d0(
+pub unsafe fn egg_arc_player_for_each_sound(
     this: usize,
     index: u32,
     hook: u32,
@@ -14010,7 +14010,7 @@ pub unsafe fn fn_802d42d0(
                 ((item.as_mut_ptr() as *mut u32)) as u32,
                 (node.wrapping_sub(0xF8)) as u32,
             );
-            fn_802d42c0(((item.as_mut_ptr() as *mut u32)) as usize);
+            egg_for_each_sound(((item.as_mut_ptr() as *mut u32)) as usize);
             platform::call1(0x8027_A200, ((item.as_mut_ptr() as *mut u32)) as u32);
             node = next;
         }
@@ -14024,7 +14024,7 @@ pub unsafe fn fn_802d42d0(
                 ((item.as_mut_ptr() as *mut u32)) as u32,
                 (platform::read_u32(node + 4) as usize).wrapping_sub(0xF8) as u32,
             );
-            fn_802d42c0(((item.as_mut_ptr() as *mut u32)) as usize);
+            egg_for_each_sound(((item.as_mut_ptr() as *mut u32)) as usize);
             if *item != 0 {
                 node = platform::read_u32(node + 4) as usize;
             }
@@ -14050,7 +14050,7 @@ pub unsafe fn fn_802d42d0(
 /// `this`.
 ///
 /// # Side effects
-/// - Runs the AX-style initialiser [`fn_802d61c0`]`(this)`, which sets `+0x1C`
+/// - Runs the AX-style initialiser [`egg_simple_audio_mgr_simple_audio_mgr_arg_construct`]`(this)`, which sets `+0x1C`
 ///   and `+0x20`.
 /// - Stores `0x20` at `+0x24`, the twelve words at `+0x28..+0x54` all get the
 ///   third word of the SDA2 triplet, `+0x58` gets the first and `+0x5C` the
@@ -14064,9 +14064,9 @@ pub unsafe fn fn_802d42d0(
 /// medium - every store, offset and source word is literal; the exporter prints
 /// `FUN_802d61c0()` without its argument, and `this` is `// inferred:` because
 /// the preceding and following stores in the same body all target `param_1`.
-pub unsafe fn fn_802d4830(this: usize) -> usize {
+pub unsafe fn egg_exp_audio_mgr_exp_audio_mgr_arg_construct(this: usize) -> usize {
     let egg_exp_audio_mgr_exp_audio_mgr_arg = EGGExpAudioMgrExpAudioMgrArg::at(this);
-    platform::in_frame(0x802D_61C0, || fn_802d61c0(this));
+    platform::in_frame(0x802D_61C0, || egg_simple_audio_mgr_simple_audio_mgr_arg_construct(this));
 
     let first = platform::read_u32(SDA2_TRIPLET);
     let second = platform::read_u32(SDA2_TRIPLET + 4);
@@ -14099,7 +14099,7 @@ pub unsafe fn fn_802d4830(this: usize) -> usize {
 // 0x802D50B0..0x802D5DD0 - the eight per-mode effect builders
 // ---------------------------------------------------------------------------
 //
-// One entry point per effect mode. `fn_802d4cd0(this, mode, argument)` calls
+// One entry point per effect mode. `egg_audio_fx_create(this, mode, argument)` calls
 // them as `(this, 0, argument, mode)`, which is where the `this` pointer the
 // export loses in `FUN_802dcd70()` comes from: `0x802DCD70` is a
 // `__savegprlr` alternate entry point, so Ghidra models its saved registers as
@@ -14126,9 +14126,9 @@ pub unsafe fn fn_802d4830(this: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/802d50b0_FUN_802d50b0.c`
 ///
 /// # Arguments
-/// - `this`: one effect slot from the table returned by [`fn_802d50a0`].
+/// - `this`: one effect slot from the table returned by [`egg_audio_fx_mgr_get_default_fx_reverb_hi`].
 ///   `+0` chain head, `+4` chain tail, `+8` slot id, `+0xC` record count.
-/// - `reserved`: always `0`; `fn_802d4cd0` passes it in `r4` and no path reads
+/// - `reserved`: always `0`; `egg_audio_fx_create` passes it in `r4` and no path reads
 ///   it.
 /// - `argument`: the resource/param word forwarded to `0x8026B900`.
 /// - `mode`: the slot mode, stored at node `+8`; `8` for this entry point.
@@ -14137,7 +14137,7 @@ pub unsafe fn fn_802d4830(this: usize) -> usize {
 /// `0x802612F0`'s result, or `0` on any allocation/configuration failure.
 ///
 /// # Side effects
-/// - [`fn_802d4da0`]`(this, 0)` releases the previous contents.
+/// - [`egg_audio_fx_destroy`]`(this, 0)` releases the previous contents.
 /// - `0x802B9240(0x10, count, 4)` allocates the chain node, `0x802B9240(0xE8,
 ///   count, 4)` the engine storage, `0x8026B640` constructs the engine and
 ///   `0x802B9270(size, count, 4)` the sample buffer.
@@ -14153,14 +14153,14 @@ pub unsafe fn fn_802d4830(this: usize) -> usize {
 ///
 /// # Confidence
 /// medium - every constant and offset is literal; `this` is recovered from the
-/// `fn_802d4cd0` call site and the two virtual slots are `// inferred:` from the
+/// `egg_audio_fx_create` call site and the two virtual slots are `// inferred:` from the
 /// `(engine, buffer, size)` argument shape.
-pub unsafe fn fn_802d50b0(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0xE8, 0x8026_B640, 0x8026_B900, 0x8026_B6D0)
 }
 
-/// Builds the mode-7 effect; same skeleton as [`fn_802d50b0`] with a 0x84-byte
+/// Builds the mode-7 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0x84-byte
 /// engine object.
 ///
 /// # Original
@@ -14168,26 +14168,26 @@ pub unsafe fn fn_802d50b0(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5290_FUN_802d5290.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `7` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `7` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026B160` / `0x8026B370` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026B160` / `0x8026B370` /
 /// `0x8026B1F0`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5290(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5290(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0x84, 0x8026_B160, 0x8026_B370, 0x8026_B1F0)
 }
 
-/// Builds the mode-6 effect; same skeleton as [`fn_802d50b0`] with a 0x184-byte
+/// Builds the mode-6 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0x184-byte
 /// engine object.
 ///
 /// # Original
@@ -14195,26 +14195,26 @@ pub unsafe fn fn_802d5290(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5470_FUN_802d5470.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `6` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `6` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026AB10` / `0x8026ADD0` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026AB10` / `0x8026ADD0` /
 /// `0x8026ABA0`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5470(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5470(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0x184, 0x8026_AB10, 0x8026_ADD0, 0x8026_ABA0)
 }
 
-/// Builds the mode-5 effect; same skeleton as [`fn_802d50b0`] with a 0xCC-byte
+/// Builds the mode-5 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0xCC-byte
 /// engine object.
 ///
 /// # Original
@@ -14222,26 +14222,26 @@ pub unsafe fn fn_802d5470(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5650_FUN_802d5650.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `5` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `5` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026A670` / `0x8026A880` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026A670` / `0x8026A880` /
 /// `0x8026A700`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5650(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5650(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0xCC, 0x8026_A670, 0x8026_A880, 0x8026_A700)
 }
 
-/// Builds the mode-4 effect; same skeleton as [`fn_802d50b0`] with a 0x230-byte
+/// Builds the mode-4 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0x230-byte
 /// engine object.
 ///
 /// # Original
@@ -14249,26 +14249,26 @@ pub unsafe fn fn_802d5650(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5830_FUN_802d5830.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `4` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `4` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026D0B0` / `0x8026D3B0` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026D0B0` / `0x8026D3B0` /
 /// `0x8026D180`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5830(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5830(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0x230, 0x8026_D0B0, 0x8026_D3B0, 0x8026_D180)
 }
 
-/// Builds the mode-3 effect; same skeleton as [`fn_802d50b0`] with a 0x128-byte
+/// Builds the mode-3 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0x128-byte
 /// engine object.
 ///
 /// # Original
@@ -14276,26 +14276,26 @@ pub unsafe fn fn_802d5830(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5a10_FUN_802d5a10.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `3` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `3` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026CAE0` / `0x8026CD30` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026CAE0` / `0x8026CD30` /
 /// `0x8026CBB0`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5a10(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5a10(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0x128, 0x8026_CAE0, 0x8026_CD30, 0x8026_CBB0)
 }
 
-/// Builds the mode-2 effect; same skeleton as [`fn_802d50b0`] with a 0x308-byte
+/// Builds the mode-2 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0x308-byte
 /// engine object.
 ///
 /// # Original
@@ -14303,26 +14303,26 @@ pub unsafe fn fn_802d5a10(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5bf0_FUN_802d5bf0.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `2` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `2` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026C2F0` / `0x8026C5F0` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026C2F0` / `0x8026C5F0` /
 /// `0x8026C3C0`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5bf0(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5bf0(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0x308, 0x8026_C2F0, 0x8026_C5F0, 0x8026_C3C0)
 }
 
-/// Builds the mode-1 effect; same skeleton as [`fn_802d50b0`] with a 0x18C-byte
+/// Builds the mode-1 effect; same skeleton as [`egg_audio_fx_create_fx_base`] with a 0x18C-byte
 /// engine object.
 ///
 /// # Original
@@ -14330,21 +14330,21 @@ pub unsafe fn fn_802d5bf0(this: usize, reserved: u32, argument: u32, mode: u32) 
 /// - Evidence: `work/ghidra/main-gb/export/802d5dd0_FUN_802d5dd0.c`
 ///
 /// # Arguments
-/// Same five as [`fn_802d50b0`]; `mode` is `1` for this entry point.
+/// Same five as [`egg_audio_fx_create_fx_base`]; `mode` is `1` for this entry point.
 ///
 /// # Returns
 /// `0x802612F0`'s result, or `0`.
 ///
 /// # Side effects
-/// Same as [`fn_802d50b0`], through `0x8026BCF0` / `0x8026BF40` /
+/// Same as [`egg_audio_fx_create_fx_base`], through `0x8026BCF0` / `0x8026BF40` /
 /// `0x8026BDC0`.
 ///
 /// # Safety
-/// Same as [`fn_802d50b0`].
+/// Same as [`egg_audio_fx_create_fx_base`].
 ///
 /// # Confidence
 /// medium - identical skeleton, different literals.
-pub unsafe fn fn_802d5dd0(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
+pub unsafe fn egg_audio_fx_create_fx_base_5dd0(this: usize, reserved: u32, argument: u32, mode: u32) -> u32 {
     let _ = reserved;
     build_effect_slot(this, argument, mode, 0x18C, 0x8026_BCF0, 0x8026_BF40, 0x8026_BDC0)
 }
@@ -14369,7 +14369,7 @@ pub unsafe fn fn_802d5dd0(this: usize, reserved: u32, argument: u32, mode: u32) 
 ///
 /// # Side effects
 /// See the individual functions; the sequence is
-/// [`fn_802d4da0`], node alloc, engine alloc + construct, configure, buffer
+/// [`egg_audio_fx_destroy`], node alloc, engine alloc + construct, configure, buffer
 /// alloc + zero, engine virtual `+0x1C`, `0x80260860`, `0x802612F0`.
 ///
 /// # Safety
@@ -14387,7 +14387,7 @@ unsafe fn build_effect_slot(
     configure: usize,
     size_query: usize,
 ) -> u32 {
-    platform::in_frame(0x802D_4DA0, || fn_802d4da0(this, 0));
+    platform::in_frame(0x802D_4DA0, || egg_audio_fx_destroy(this, 0));
 
     let count = platform::read_u32(this + 0xC);
     if count == 0 {
@@ -14485,7 +14485,7 @@ const SOUND_DEFAULT_HEAP: usize = 0x8042_AE10; // r13 - 0x4870
 /// - `count`: number of entries requested; the export loses it to
 ///   `FUN_802dcd74()`, a `__savegprlr` entry point.
 /// - `stride`: entry stride, lost to the same artefact.
-/// - `flags`: forwarded to [`fn_802d7570`].
+/// - `flags`: forwarded to [`egg_exception_construct`].
 /// - `heap`: allocator id; `0` selects [`SOUND_DEFAULT_HEAP`].
 /// - `table_count`: capacity of the auxiliary `0x14`-byte table.
 ///
@@ -14495,7 +14495,7 @@ const SOUND_DEFAULT_HEAP: usize = 0x8042_AE10; // r13 - 0x4870
 ///
 /// # Side effects
 /// On the first call runs `0x80234630` and `0x802331A0`, allocates four bytes
-/// with `0x802B9240(4, heap, 4)` and builds the record with [`fn_802d7570`].
+/// with `0x802B9240(4, heap, 4)` and builds the record with [`egg_exception_construct`].
 /// Later calls only return the stored pointer.
 ///
 /// # Safety
@@ -14504,8 +14504,8 @@ const SOUND_DEFAULT_HEAP: usize = 0x8042_AE10; // r13 - 0x4870
 /// # Confidence
 /// medium - the guard, the allocation and every store are literal; which of the
 /// two lost leading words is the count and which the stride is `// inferred:`
-/// from the positions they take in the [`fn_802d7570`] argument list.
-pub unsafe fn fn_802d7410(
+/// from the positions they take in the [`egg_exception_construct`] argument list.
+pub unsafe fn egg_exception_create(
     count: u32,
     stride: u32,
     flags: u32,
@@ -14524,7 +14524,7 @@ pub unsafe fn fn_802d7410(
         let mut record = 0u32;
         if storage != 0 {
             // observed: the record uses the four-byte block as its `this`.
-            record = platform::in_frame(0x802D_7570, || fn_802d7570(storage as usize, count, stride, flags, heap, table_count));
+            record = platform::in_frame(0x802D_7570, || egg_exception_construct(storage as usize, count, stride, flags, heap, table_count));
         }
         platform::write_u32(SOUND_RECORD, record);
     }
@@ -14557,7 +14557,7 @@ pub unsafe fn fn_802d7410(
 /// `0x803410E4`), writes the `0x1C`/`0x1E`/`0x22` voice header fields, stores
 /// [`SOUND_COUNT`] and [`SOUND_CURSOR`], allocates the `0x14`-byte table with
 /// `0x802B8CC0` into [`SOUND_TABLE`] and finally calls
-/// [`fn_802d74b0`]`(0)`.
+/// [`egg_exception_set_pad_info`]`(0)`.
 ///
 /// # Safety
 /// `storage` must be four writable bytes, and the allocator and the two
@@ -14567,7 +14567,7 @@ pub unsafe fn fn_802d7410(
 /// medium - every call and store is literal; the two leading words are
 /// `// inferred:` to be the count and the stride because the same two values
 /// size the entry block and are forwarded to `0x80233D10`.
-pub unsafe fn fn_802d7570(
+pub unsafe fn egg_exception_construct(
     storage: usize,
     count: u32,
     stride: u32,
@@ -14606,7 +14606,7 @@ pub unsafe fn fn_802d7570(
         platform::write_u32(SOUND_CURSOR, 0);
         let table = platform::call3(0x802B_8CC0, table_count.wrapping_mul(0x14), 4, heap);
         platform::write_u32(SOUND_TABLE, table);
-        fn_802d74b0(0);
+        egg_exception_set_pad_info(0);
     }
 
     storage as u32
@@ -14619,7 +14619,7 @@ pub unsafe fn fn_802d7570(
 /// - Evidence: `work/ghidra/main-gb/export/802d74c0_FUN_802d74c0.c`
 ///
 /// # Arguments
-/// - `record`: record created by [`fn_802d7570`]; may be null.
+/// - `record`: record created by [`egg_exception_construct`]; may be null.
 /// - `delete_flag`: `> 0` also frees `record` itself.
 ///
 /// # Returns
@@ -14632,13 +14632,13 @@ pub unsafe fn fn_802d7570(
 /// calls `0x802B9280(record)` when the delete flag is positive.
 ///
 /// # Safety
-/// `record` must be null or a record produced by [`fn_802d7570`]; releasing
+/// `record` must be null or a record produced by [`egg_exception_construct`]; releasing
 /// makes it dangling.
 ///
 /// # Confidence
 /// high - the null test, the three SDA releases and the delete-flag branch are
 /// literal.
-pub unsafe fn fn_802d74c0(record: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_exception_destruct(record: usize, delete_flag: i32) -> usize {
     if record != 0 {
         platform::write_u32(record, 0x8035_079C);
 
@@ -14688,7 +14688,7 @@ pub unsafe fn fn_802d74c0(record: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single store, printed as one `li`/`stw` pair.
-pub unsafe fn fn_802db6b0(this: usize) {
+pub unsafe fn egg_ex_particle_manager_reset(this: usize) {
     EGGExParticleManager::at(this).set_unk_bc(0);
 }
 
@@ -14717,7 +14717,7 @@ pub unsafe fn fn_802db6b0(this: usize) {
 /// # Confidence
 /// medium - the two guards and the return are literal; the freed pointer is
 /// inferred because the export drops the argument register.
-pub unsafe fn fn_802db710(object: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_ex_one_emitter_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 && delete_flag > 0 {
         platform::call1(0x802B_9280, object as u32);
     }
@@ -14795,7 +14795,7 @@ const TIME_THRESHOLD: usize = 0x8042_F670;
 /// medium - every store, ratio and address is literal. The SDA resolvers follow
 /// the values used by Waves 77/89; the panel/scale roles are `// inferred:`
 /// from the divide pattern and the 0x18-byte stride.
-pub unsafe fn fn_802d0ae0(primary: usize, secondary: usize, record: usize) {
+pub unsafe fn egg_screen_initialize(primary: usize, secondary: usize, record: usize) {
     // observed: `lhz`/`sth` pairs, dimensions first.
     let primary_width = platform::read_u16(primary);
     let primary_height = platform::read_u16(primary + 2);
@@ -14884,7 +14884,7 @@ pub unsafe fn fn_802d0ae0(primary: usize, secondary: usize, record: usize) {
 /// # Confidence
 /// high - the call, four SDA byte loads, six stores and the `ori 0x10` are
 /// literal at `0x802D32F0..0x802D3360`.
-pub unsafe fn fn_802d32f0(this: usize) {
+pub unsafe fn egg_texture_buffer_configure(this: usize) {
     let egg_texture_buffer = EGGTextureBuffer::at(this);
     // observed: `bl 0x802C0240` with r3 still holding `this`.
     platform::call1(0x802C_0240, this as u32);
@@ -14906,7 +14906,7 @@ pub unsafe fn fn_802d32f0(this: usize) {
 
 /// Pops one node from the free list at `0x802D3590`, fills in the size and mode
 /// fields, runs its virtual `+0x0C` slot, allocates the texture with
-/// `0x801C6BA0` and hands it to [`fn_802d35c0`].
+/// `0x801C6BA0` and hands it to [`egg_texture_buffer_alloc`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802d3700` at `0x802D3700` (164 bytes)
@@ -14924,7 +14924,7 @@ pub unsafe fn fn_802d32f0(this: usize) {
 /// # Side effects
 /// Pops the list head, writes `+4`, `+6`, `+9`, calls the node's virtual
 /// `+0x0C` slot, calls `0x801C6BA0(width, height, format, 0, 1)` and
-/// [`fn_802d35c0`]`(node, handle)`.
+/// [`egg_texture_buffer_alloc`]`(node, handle)`.
 ///
 /// # Safety
 /// The free list must be non-empty (the shipped pop does not check) and the
@@ -14933,9 +14933,9 @@ pub unsafe fn fn_802d32f0(this: usize) {
 /// # Confidence
 /// medium - the guards, field stores and five call arguments are literal; the
 /// node/vtable roles are `// inferred:` from the neighbouring allocator, and the
-/// local [`fn_802d3590`] stub is empty, so the shipped entry point is called
+/// local [`egg_texture_buffer_get_not_join`] stub is empty, so the shipped entry point is called
 /// directly.
-pub unsafe fn fn_802d3700(width: u16, height: u16, format: u8) -> usize {
+pub unsafe fn egg_texture_buffer_alloc_3700(width: u16, height: u16, format: u8) -> usize {
     if width == 0 || height == 0 {
         return 0;
     }
@@ -14953,7 +14953,7 @@ pub unsafe fn fn_802d3700(width: u16, height: u16, format: u8) -> usize {
         0,
         1,
     );
-    platform::in_frame(0x802D_35C0, || fn_802d35c0(node, texture));
+    platform::in_frame(0x802D_35C0, || egg_texture_buffer_alloc(node, texture));
     node
 }
 
@@ -14989,7 +14989,7 @@ pub unsafe fn fn_802d3700(width: u16, height: u16, format: u8) -> usize {
 /// high - the raw prologue shows `r3` is the object and the call site
 /// `0x802D6210` passes the three pointers; the `__savegprlr` return Ghidra uses
 /// for the object is a decompiler artefact, not a real argument.
-pub unsafe fn fn_802d3810(this: usize, child_a: u32, child_b: u32) {
+pub unsafe fn egg_arc_player_construct(this: usize, child_a: u32, child_b: u32) {
     let egg_arc_player = EGGArcPlayer::at(this);
     egg_arc_player.set_unk_0(0x8035_0538);
     egg_arc_player.set_unk_4(0);
@@ -15006,7 +15006,7 @@ pub unsafe fn fn_802d3810(this: usize, child_a: u32, child_b: u32) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x802D5080 / 0x802D5090 - two tail-call wrappers around fn_802d4cd0
+// 0x802D5080 / 0x802D5090 - two tail-call wrappers around egg_audio_fx_create
 // ---------------------------------------------------------------------------
 
 /// Rebuilds effect slot `this + index * 0x10` in mode 1.
@@ -15021,10 +15021,10 @@ pub unsafe fn fn_802d3810(this: usize, child_a: u32, child_b: u32) {
 /// - `argument`: resource word forwarded unchanged in `r5`.
 ///
 /// # Returns
-/// [`fn_802d4cd0`]'s result.
+/// [`egg_audio_fx_create`]'s result.
 ///
 /// # Side effects
-/// A tail branch to [`fn_802d4cd0`]`(slot, 1, argument)`.
+/// A tail branch to [`egg_audio_fx_create`]`(slot, 1, argument)`.
 ///
 /// # Safety
 /// `this + index * 0x10` must be a live slot.
@@ -15032,10 +15032,10 @@ pub unsafe fn fn_802d3810(this: usize, child_a: u32, child_b: u32) {
 /// # Confidence
 /// high - the three-instruction body is `slwi`/`add`/`b`: `r5` is never
 /// written, so the wrapper's own third argument is the callee's `argument`.
-pub unsafe fn fn_802d5080(this: usize, index: u32, argument: u32) -> u32 {
+pub unsafe fn egg_audio_fx_mgr_set_fx_reverb_hi(this: usize, index: u32, argument: u32) -> u32 {
     // observed: `rlwinm r0,r4,4,0,27`, i.e. `(index << 4) & 0x0FFFFFFF`.
     let slot = this.wrapping_add((index.wrapping_shl(4) & 0x0FFF_FFFF) as usize);
-    fn_802d4cd0(slot, 1, argument)
+    egg_audio_fx_create(slot, 1, argument)
 }
 
 /// Rebuilds effect slot `this + index * 0x10` in mode 7.
@@ -15045,23 +15045,23 @@ pub unsafe fn fn_802d5080(this: usize, index: u32, argument: u32) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/802d5090_FUN_802d5090.c`
 ///
 /// # Arguments
-/// Same three as [`fn_802d5080`]; the mode constant is `7`.
+/// Same three as [`egg_audio_fx_mgr_set_fx_reverb_hi`]; the mode constant is `7`.
 ///
 /// # Returns
-/// [`fn_802d4cd0`]'s result.
+/// [`egg_audio_fx_create`]'s result.
 ///
 /// # Side effects
-/// A tail branch to [`fn_802d4cd0`]`(slot, 7, argument)`.
+/// A tail branch to [`egg_audio_fx_create`]`(slot, 7, argument)`.
 ///
 /// # Safety
 /// `this + index * 0x10` must be a live slot.
 ///
 /// # Confidence
-/// high - identical body to [`fn_802d5080`] with the mode literal `7`.
-pub unsafe fn fn_802d5090(this: usize, index: u32, argument: u32) -> u32 {
-    // observed: same `rlwinm r0,r4,4,0,27` slot arithmetic as [`fn_802d5080`].
+/// high - identical body to [`egg_audio_fx_mgr_set_fx_reverb_hi`] with the mode literal `7`.
+pub unsafe fn egg_audio_fx_mgr_set_fx_delay(this: usize, index: u32, argument: u32) -> u32 {
+    // observed: same `rlwinm r0,r4,4,0,27` slot arithmetic as [`egg_audio_fx_mgr_set_fx_reverb_hi`].
     let slot = this.wrapping_add((index.wrapping_shl(4) & 0x0FFF_FFFF) as usize);
-    fn_802d4cd0(slot, 7, argument)
+    egg_audio_fx_create(slot, 7, argument)
 }
 
 // ---------------------------------------------------------------------------
@@ -15100,7 +15100,7 @@ pub unsafe fn fn_802d5090(this: usize, index: u32, argument: u32) -> u32 {
 /// medium - every call, mask and clamp is literal; the pad buffer layout
 /// (`buf[0]` buttons, `buf[1]` flags) and the console flag role are
 /// `// inferred:` from how the two words are tested.
-pub unsafe fn fn_802d71f0(view: usize, sequence: usize) -> u32 {
+pub unsafe fn egg_exception_exception_callback(view: usize, sequence: usize) -> u32 {
     if view == 0 {
         platform::call1(0x8015_F730, 0x8035_0790);
         return 0;
@@ -15111,7 +15111,7 @@ pub unsafe fn fn_802d71f0(view: usize, sequence: usize) -> u32 {
         let mut position: u32 = 0;
         while platform::read_u16(sequence + position as usize * 2) != 0 {
             platform::call3(0x801E_D3A0, 0, input.as_mut_ptr() as u32, 1);
-            platform::in_frame(0x802D_7170, || fn_802d7170(0x32));
+            platform::in_frame(0x802D_7170, || egg_exception_exception_wait_time(0x32));
             if input[1] != 0 {
                 let key = platform::read_u16(sequence + position as usize * 2) as u32;
                 let matched = input[1] & key;
@@ -15129,7 +15129,7 @@ pub unsafe fn fn_802d71f0(view: usize, sequence: usize) -> u32 {
     while cursor < last {
         platform::write_u32(view + 0x18, cursor as u32);
         platform::call1(0x8023_40A0, view as u32);
-        platform::in_frame(0x802D_7170, || fn_802d7170(0xFA));
+        platform::in_frame(0x802D_7170, || egg_exception_exception_wait_time(0xFA));
         cursor += 1;
     }
     platform::write_u32(view + 0x18, first as u32);
@@ -15138,7 +15138,7 @@ pub unsafe fn fn_802d71f0(view: usize, sequence: usize) -> u32 {
 
     loop {
         platform::call3(0x801E_D3A0, 0, input.as_mut_ptr() as u32, 1);
-        platform::in_frame(0x802D_7170, || fn_802d7170(100));
+        platform::in_frame(0x802D_7170, || egg_exception_exception_wait_time(100));
         if (input[1] & 0x8000) != 0 {
             // observed: countLeadingZeros(byte) >> 5 is `byte == 0`; the press
             // toggles the console flag.
@@ -15231,7 +15231,7 @@ pub unsafe fn fn_802d71f0(view: usize, sequence: usize) -> u32 {
 /// medium - the register trace at `0x802D76D0` proves `r3`/`r4` still hold
 /// `this`/`table`, so the export's empty argument list is a signature omission;
 /// the tag-class numbering is `// inferred:` from the six-way setter chain.
-pub unsafe fn fn_802d7680(this: usize, table: u32) -> usize {
+pub unsafe fn egg_msg_res_construct(this: usize, table: u32) -> usize {
     let egg_msg_res = EGGMsgRes::at(this);
     egg_msg_res.set_unk_1c(0x8035_07A8);
     egg_msg_res.set_unk_0(0);
@@ -15314,7 +15314,7 @@ pub unsafe fn fn_802d7680(this: usize, table: u32) -> usize {
 /// # Confidence
 /// high - the raw body shows `r3 = this`, `r4 = argument` at the `bctrl`, and
 /// the slot is loaded from the vtable word at `+0x24`.
-pub unsafe fn fn_802db6c0(this: usize, argument: u32) -> usize {
+pub unsafe fn egg_ex_one_emitter_construct(this: usize, argument: u32) -> usize {
     let egg_ex_one_emitter = EGGExOneEmitter::at(this);
     egg_ex_one_emitter.set_unk_4(argument);
     egg_ex_one_emitter.set_unk_0(0x8035_09E0);
@@ -15357,7 +15357,7 @@ pub unsafe fn fn_802db6c0(this: usize, argument: u32) -> usize {
 /// medium - every guard, store and the state test are literal. The float
 /// subtraction is the compiler's float-to-int truncation idiom, written here as
 /// `scaled - trunc(scaled)`; the offset roles are `// inferred:`.
-pub unsafe fn fn_802db750(this: usize, scaled: u32) -> u32 {
+pub unsafe fn egg_ex_one_emitter_create(this: usize, scaled: u32) -> u32 {
     let egg_ex_one_emitter = EGGExOneEmitter::at(this);
     if egg_ex_one_emitter.unk_8() == 0 {
         let object = egg_ex_one_emitter.unk_4() as usize;
@@ -15422,7 +15422,7 @@ pub unsafe fn fn_802db750(this: usize, scaled: u32) -> u32 {
 /// # Confidence
 /// high - the compare chain, the `bctr` tail branch and the three `lfs`/`stfs`
 /// pairs are literal at `0x802DB8C0..0x802DB900`.
-pub unsafe fn fn_802db8c0(this: usize, values: usize) {
+pub unsafe fn egg_ex_one_emitter_set_pos(this: usize, values: usize) {
     let egg_ex_one_emitter = EGGExOneEmitter::at(this);
     let phase = egg_ex_one_emitter.unk_8();
     if phase == 1 {
@@ -15473,7 +15473,7 @@ pub unsafe fn fn_802db8c0(this: usize, values: usize) {
 /// medium - every branch, float operation and the six-argument call are
 /// literal; the field semantics (time accumulator and delta) are `// inferred:`
 /// from the add/compare sequence.
-pub unsafe fn fn_802db970(this: usize) {
+pub unsafe fn egg_ex_one_emitter_update(this: usize) {
     let egg_ex_one_emitter = EGGExOneEmitter::at(this);
     let phase = egg_ex_one_emitter.unk_8();
     if phase == 1 {
@@ -15537,14 +15537,14 @@ pub unsafe fn fn_802db970(this: usize) {
 const SDA2_FLOAT_ZERO: usize = 0x8042_F574;
 
 /// `r2 - 0x3B00`, `r2 - 0x3AFC`: `10.0f` and `100000.0f`, the near/far pair
-/// handed to the `0x802C6A30` frustum initialiser by [`fn_802d0d90`].
+/// handed to the `0x802C6A30` frustum initialiser by [`egg_screen_construct_0d90`].
 const SDA2_CULL_RANGE: usize = 0x8042_F580;
 
 /// `r2 - 0x3ABC`: `0.0f`, the only modulate colour the AX mixer setup uses.
 const SDA2_MIX_LEVEL: usize = 0x8042_F5C4;
 
 /// `r2 - 0x3A68`: `1.0f`, the neutral playback ratio returned by
-/// [`fn_802d6f20`] for index `0` and for the empty-index guard.
+/// [`hash_9_f5_c44_ee_e6_a21_ea9`] for index `0` and for the empty-index guard.
 const SDA2_RATIO_ONE: usize = 0x8042_F618;
 
 /// `r2 - 0x3A60`: the `f64` value `2.0`, the base of the ratio exponent.
@@ -15559,16 +15559,16 @@ const SDA2_U32_BIAS: usize = 0x8042_F578;
 const SDA2_I32_BIAS: usize = 0x8042_F588;
 
 /// `r2 - 0x3A4C`: `0.0f`, the target value of the fade tick in
-/// [`fn_802d7070`].
+/// [`egg_audio_system_calc`].
 const SDA2_FADE_TARGET: usize = 0x8042_F634;
 
 /// `0x802FD2A0`, twelve `f32` factors. Read out of the image they are
 /// `1.0, 1.0595, 1.1225, ... 1.8877`, i.e. `2^(n/12)` for `n = 0..11`: one
-/// equal-tempered octave. [`fn_802d6f20`] indexes it by `abs(index) % 12`.
+/// equal-tempered octave. [`hash_9_f5_c44_ee_e6_a21_ea9`] indexes it by `abs(index) % 12`.
 const PITCH_RATIO_TABLE: usize = 0x802F_D2A0;
 
 /// `r13 - 0x4710`, `r13 - 0x470C`: the published transform block owner and
-/// its `+0x6C8` source, written by [`fn_802d48c0`]. `// inferred:` both are
+/// its `+0x6C8` source, written by [`egg_exp_audio_mgr_initialize`]. `// inferred:` both are
 /// only written here and read by the 0x6C-stride consumers.
 const VIEW_TRANSFORM_OWNER: usize = 0x8042_AF70;
 const VIEW_TRANSFORM_SOURCE: usize = 0x8042_AF74;
@@ -15597,11 +15597,11 @@ unsafe fn call_f32x4(target: usize, a: f32, b: f32, c: f32, d: f32) {
 ///
 /// # Arguments
 /// - `f0`, `f1`: the pair stored at `+0x40`/`+0x44`; every caller passes the
-///   owner's `+0x40`/`+0x44` (see [`fn_802d1900`]).
+///   owner's `+0x40`/`+0x44` (see [`egg_screen_fill_buffer_gx`]).
 /// - `f2`, `f3`: the pair copied into a two-float stack temporary and handed to
 ///   `0x802C6A30` as its fifth argument.
 /// - `this`: the record to build. Its `+0x38..+0x54` block is written here.
-/// - `arg6`: forwarded to [`fn_802d1250`] as its second argument.
+/// - `arg6`: forwarded to [`egg_screen_set_parent`] as its second argument.
 /// - `arg7`: sixth argument of `0x802C6A30`.
 ///
 /// # Returns
@@ -15611,7 +15611,7 @@ unsafe fn call_f32x4(target: usize, a: f32, b: f32, c: f32, d: f32) {
 /// - `0x802C6A30(10.0f, 100000.0f, this, 1, &pair, arg7)`.
 /// - Stores the vtable, `0` at `+0x3C`, the two scales at `+0x40`/`+0x44` and
 ///   `0.0f` at `+0x48..+0x54`.
-/// - Runs [`fn_802d1250`]`(this, arg6)`.
+/// - Runs [`egg_screen_set_parent`]`(this, arg6)`.
 ///
 /// # Safety
 /// `this..this+0x58` must be writable; the callee must accept the argument
@@ -15620,7 +15620,7 @@ unsafe fn call_f32x4(target: usize, a: f32, b: f32, c: f32, d: f32) {
 /// # Confidence
 /// high - the prologue at `0x802D0D9C` proves `r3 = this`, `r4 = arg6`,
 /// `r5 = arg7`; every store and both constants are literal.
-pub unsafe fn fn_802d0d90(
+pub unsafe fn egg_screen_construct_0d90(
     f0: f32,
     f1: f32,
     f2: f32,
@@ -15653,7 +15653,7 @@ pub unsafe fn fn_802d0d90(
     egg_screen.set_unk_50(clear);
     egg_screen.set_unk_54(clear);
 
-    fn_802d1250(this, arg6 as i32);
+    egg_screen_set_parent(this, arg6 as i32);
     this
 }
 
@@ -15671,7 +15671,7 @@ pub unsafe fn fn_802d0d90(
 ///
 /// # Arguments
 /// - `this`: layout record; `+0x34` is the flag word and `+0x58` the vector
-///   block that [`fn_802d17c0`] returns.
+///   block that [`egg_screen_get_data_efb`] returns.
 ///
 /// # Returns
 /// Nothing.
@@ -15681,7 +15681,7 @@ pub unsafe fn fn_802d0d90(
 ///   `0x802C6DF0`, installs [`SDA_FLOAT_QUAD`], runs `0x802C6D60(this)` and
 ///   writes the saved vector back with `0x802C6DD0`.
 /// - With the bit set only `0x802C6D60(this)` runs.
-/// - Then re-reads the record through [`fn_802d17c0`] and calls
+/// - Then re-reads the record through [`egg_screen_get_data_efb`] and calls
 ///   `0x802D3200` with six floats, `0x802D3230` with four words and
 ///   `0x802D3270` with two.
 ///
@@ -15693,7 +15693,7 @@ pub unsafe fn fn_802d0d90(
 /// high - the flag test, the two `0x802C6DD0` calls and all ten loads are
 /// literal at `0x802D0F54..0x802D0FF8`; the export's `(double)` casts are the
 /// usual FPR promotion of a single-precision argument.
-pub unsafe fn fn_802d0f40(this: usize) {
+pub unsafe fn egg_screen_set_projection_gx(this: usize) {
     let flags = EGGScreen::at(this).unk_34();
     if flags & 0x40 == 0 {
         let mut saved = crate::platform::GuestLocal::new( [0.0f32; 4]);
@@ -15720,7 +15720,7 @@ pub unsafe fn fn_802d0f40(this: usize) {
         platform::call1(0x802C_6D60, this as u32);
     }
 
-    let vector = platform::in_frame(0x802D_17C0, || fn_802d17c0(this));
+    let vector = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(this));
     let six = crate::platform::guest_fn!(0x802D_3200usize, fn(f32, f32, f32, f32, f32, f32));
     six(
         platform::read_f32(vector),
@@ -15748,7 +15748,7 @@ pub unsafe fn fn_802d0f40(this: usize) {
 // 0x802D1010 - apply the record and decode it into a caller buffer
 // ---------------------------------------------------------------------------
 
-/// Like [`fn_802d0f40`] but for the textured path: swaps the global vector
+/// Like [`egg_screen_set_projection_gx`] but for the textured path: swaps the global vector
 /// around `0x802C6D80`, then replays the record's twelve values through the
 /// `0x80253D*` rectangle writers into `out`.
 ///
@@ -15780,7 +15780,7 @@ pub unsafe fn fn_802d0f40(this: usize) {
 /// # Confidence
 /// high - every load, store and call is literal; the two branches differ only
 /// in whether the global vector is swapped.
-pub unsafe fn fn_802d1010(this: usize, out: usize) {
+pub unsafe fn egg_screen_copy_to_g3_d(this: usize, out: usize) {
     let flags = EGGScreen::at(this).unk_34();
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(out));
     if flags & 0x40 == 0 {
@@ -15814,7 +15814,7 @@ pub unsafe fn fn_802d1010(this: usize, out: usize) {
         );
     }
 
-    let vector = platform::in_frame(0x802D_17C0, || fn_802d17c0(this));
+    let vector = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(this));
     let write_quad = crate::platform::guest_fn!(0x8025_3D60usize, fn(f32, f32, f32, f32, usize));
     write_quad(
         platform::read_f32(vector),
@@ -15880,7 +15880,7 @@ pub unsafe fn fn_802d1010(this: usize, out: usize) {
 /// high - the prologue saves `f1..f4` and `r3`/`r4`, which fixes the six
 /// arguments; the branch and the three stores are literal. The export labels
 /// the third value `undefined8` only because it is one FPR argument.
-pub unsafe fn fn_802d1850(f0: f32, f1: f32, f2: f32, f3: f32, parent: usize, target: usize) {
+pub unsafe fn egg_screen_calc_matrix_for_draw_quad(f0: f32, f1: f32, f2: f32, f3: f32, parent: usize, target: usize) {
     let position = crate::platform::guest_fn!(0x801C_0C60usize, fn(f32, f32, f32, usize));
     position(
         f2,
@@ -15903,7 +15903,7 @@ pub unsafe fn fn_802d1850(f0: f32, f1: f32, f2: f32, f3: f32, parent: usize, tar
 // ---------------------------------------------------------------------------
 
 /// Builds the temporary parent record used by the draw pass: allocates it on
-/// the stack, fills it with [`fn_802d0d90`] and [`fn_802d1850`], then submits
+/// the stack, fills it with [`egg_screen_construct_0d90`] and [`egg_screen_calc_matrix_for_draw_quad`], then submits
 /// the caller's descriptor through `0x802C1D10`.
 ///
 /// # Original
@@ -15912,7 +15912,7 @@ pub unsafe fn fn_802d1850(f0: f32, f1: f32, f2: f32, f3: f32, parent: usize, tar
 ///
 /// # Arguments
 /// - `this`: source record; `+0x08`/`+0x0C` are the size pair, `+0x34` the flag
-///   word, `+0x3C` the argument forwarded to [`fn_802d0d90`], `+0x40`/`+0x44`
+///   word, `+0x3C` the argument forwarded to [`egg_screen_construct_0d90`], `+0x40`/`+0x44`
 ///   the scale pair.
 /// - `mode`: bit-mask; bit 0, 1 and 2 are passed as three separate flags. When
 ///   `mode == 0` the whole body is skipped.
@@ -15922,11 +15922,11 @@ pub unsafe fn fn_802d1850(f0: f32, f1: f32, f2: f32, f3: f32, parent: usize, tar
 /// Nothing.
 ///
 /// # Side effects
-/// - [`fn_802d0d90`] fills the record at frame `+0x38`.
+/// - [`egg_screen_construct_0d90`] fills the record at frame `+0x38`.
 /// - Bit 3 of `this[+0x34]` runs `0x802D12B0(record)`.
 /// - The record's `+0x18`/`+0x1C` are set to `0.0f`/`1.0f`, `+0x34` gains
-///   `0x40`, `+0` is cleared and [`fn_802d0f40`] runs.
-/// - [`fn_802d1850`]`(0.0f, 0.0f, this[+8], this[+0xC], record, frame)` fills
+///   `0x40`, `+0` is cleared and [`egg_screen_set_projection_gx`] runs.
+/// - [`egg_screen_calc_matrix_for_draw_quad`]`(0.0f, 0.0f, this[+8], this[+0xC], record, frame)` fills
 ///   the 0x30-byte submit block at frame `+0x08`.
 /// - `0x802C1D10(block, mode & 1, mode >> 1 & 1, mode >> 2 & 1, &descriptor, 1)`.
 ///
@@ -15939,19 +15939,19 @@ pub unsafe fn fn_802d1850(f0: f32, f1: f32, f2: f32, f3: f32, parent: usize, tar
 /// stack temporary whose two halves Ghidra models as separate locals
 /// (`local_a0` and `auStack_d0`); the single 0x90-byte buffer here is
 /// `// inferred:` from `local_d8` being the lowest address of the frame.
-pub unsafe fn fn_802d1900(this: usize, mode: u32, descriptor: usize) {
+pub unsafe fn egg_screen_fill_buffer_gx(this: usize, mode: u32, descriptor: usize) {
     let egg_screen = EGGScreen::at(this);
     if mode == 0 {
         return;
     }
     // One 0x90-byte scratch frame: submit block at +0x08, layout record at
     // +0x38, its +0x18/+0x1C floats and +0x34 flag word land at +0x50/+0x54
-    // and +0x6C, and fn_802d0d90 writes up to record + 0x54 = frame + 0x8C.
+    // and +0x6C, and egg_screen_construct_0d90 writes up to record + 0x54 = frame + 0x8C.
     let mut frame = crate::platform::GuestLocal::new( [0u32; 36]);
     let base = frame.as_mut_ptr() as usize;
     let record = base + 0x38;
 
-    platform::in_frame(0x802D_0D90, || fn_802d0d90(
+    platform::in_frame(0x802D_0D90, || egg_screen_construct_0d90(
         egg_screen.unk_40(),
         egg_screen.unk_44(),
         egg_screen.unk_8(),
@@ -15968,9 +15968,9 @@ pub unsafe fn fn_802d1900(this: usize, mode: u32, descriptor: usize) {
     platform::write_u16(base + 0x6C, platform::read_u16(base + 0x6C) | 0x40);
     TvModeSize::at(record).set_unk_0(0);
 
-    platform::in_frame(0x802D_0F40, || fn_802d0f40(record));
+    platform::in_frame(0x802D_0F40, || egg_screen_set_projection_gx(record));
 
-    platform::in_frame(0x802D_1850, || fn_802d1850(
+    platform::in_frame(0x802D_1850, || egg_screen_calc_matrix_for_draw_quad(
         platform::read_f32(SDA2_FLOAT_ZERO),
         platform::read_f32(SDA2_FLOAT_ZERO),
         egg_screen.unk_8(),
@@ -16019,7 +16019,7 @@ pub unsafe fn fn_802d1900(this: usize, mode: u32, descriptor: usize) {
 ///   at `+0x14`.
 /// - `0x801C6D90(AX_MIX_DESCRIPTOR, AX_MIX_DESCRIPTOR2, 4, 4, 3, 0, 0, 0)`.
 /// - `0x801C6FF0(0.0f, 0.0f, 0.0f, AX_MIX_DESCRIPTOR, 1, 1, 0, 0, 0)`.
-/// - [`fn_801c76c0`](crate::runtime::dvd::fn_801c76c0), [`fn_802d2730`] and
+/// - [`gx_invalidate_tex_all`](crate::runtime::dvd::gx_invalidate_tex_all), [`egg_state_gx_frame_init`] and
 ///   `0x8024A1D0(1)` run, then [`AX_UP_FLAG`] is set to `1`.
 ///
 /// # Safety
@@ -16030,8 +16030,8 @@ pub unsafe fn fn_802d1900(this: usize, mode: u32, descriptor: usize) {
 /// medium - every store, constant and call is literal at
 /// `0x802D2610..0x802D2728`; the `0x801C6FF0` argument list is read from the
 /// registers (`r3..r8` plus `f1..f3`), and the widget-field roles are
-/// `// inferred:` from [`fn_802d32f0`], which installs the same bytes.
-pub unsafe fn fn_802d2610(width: u16, height: u16, attributes: usize, widget_word: u32) {
+/// `// inferred:` from [`egg_texture_buffer_configure`], which installs the same bytes.
+pub unsafe fn egg_state_gx_initialize(width: u16, height: u16, attributes: usize, widget_word: u32) {
     platform::write_u16(PANEL_MAX_X, width);
     platform::write_u16(PANEL_MAX_Y, height);
     for index in 0..4 {
@@ -16068,8 +16068,8 @@ pub unsafe fn fn_802d2610(width: u16, height: u16, attributes: usize, widget_wor
         0,
     );
 
-    crate::runtime::dvd::fn_801c76c0();
-    platform::in_frame(0x802D_2730, || fn_802d2730());
+    crate::runtime::dvd::gx_invalidate_tex_all();
+    platform::in_frame(0x802D_2730, || egg_state_gx_frame_init());
     platform::write_u32(AX_UP_FLAG, 1);
     platform::call1(0x8024_A1D0, 1);
 }
@@ -16114,7 +16114,7 @@ pub unsafe fn fn_802d2610(width: u16, height: u16, attributes: usize, widget_wor
 /// (the prologue stores `r27 = r3`, `r28 = r4`); with that substitution every
 /// offset and call matches the instruction stream. The record's `+0x24` base is
 /// `// inferred:` from the `+9` word offset in the export.
-pub unsafe fn fn_802d48c0(owner: usize, record: usize) {
+pub unsafe fn egg_exp_audio_mgr_initialize(owner: usize, record: usize) {
     let egg_exp_audio_mgr_sdk_fields = EGGExpAudioMgrSdkFieldsS::at(owner);
     platform::call2(0x802D_6400, owner as u32, record as u32);
 
@@ -16142,7 +16142,7 @@ pub unsafe fn fn_802d48c0(owner: usize, record: usize) {
 
         if egg_exp_audio_mgr_sdk_fields.unk_28() != 0 {
             let variant = if record != 0 { record + 0x60 } else { record };
-            platform::in_frame(0x802D_4FD0, || fn_802d4fd0(owner + 0x8AC, (owner + 0x0C) as u32, variant));
+            platform::in_frame(0x802D_4FD0, || egg_audio_fx_mgr_initialize_fx(owner + 0x8AC, (owner + 0x0C) as u32, variant));
             platform::call1(0x8027_A410, (owner + 0x0C) as u32);
         }
     }
@@ -16177,13 +16177,13 @@ pub unsafe fn fn_802d48c0(owner: usize, record: usize) {
 /// [`PITCH_RATIO_TABLE`] (read out of the image: `2^(n/12)`) and the reciprocal
 /// branch are literal; the callee identity at `0x802E861C` is `// inferred:` as
 /// `pow(2, q)` from its `(2.0, q)` argument pair.
-pub fn fn_802d6f20(index: i32) -> f64 {
+pub fn hash_9_f5_c44_ee_e6_a21_ea9(index: i32) -> f64 {
     let neutral = unsafe { platform::read_f32(SDA2_RATIO_ONE) } as f64;
     if index == 0 {
         return neutral;
     }
     // observed: `bl 0x802de524` runs with the incoming r3, i.e. abs(index).
-    let magnitude = unsafe { fn_802de524(index as u32) };
+    let magnitude = unsafe { labs(index as u32) };
     let quotient = magnitude / 12;
     let remainder = magnitude - quotient * 12;
 
@@ -16236,7 +16236,7 @@ pub fn fn_802d6f20(index: i32) -> f64 {
 /// medium - the interpolation, both constants and the four compares are literal
 /// at `0x802D7090..0x802D7144`; the three helpers print without arguments, so
 /// `r3` carries the previous return value and is marked `// unknown:`.
-pub unsafe fn fn_802d7070(this: usize) {
+pub unsafe fn egg_audio_system_calc(this: usize) {
     let egg_audio_system = EGGAudioSystem::at(this);
     // observed: r3 still holds `this` at the first call, so it is passed
     // through even though the export prints an empty argument list.
@@ -16302,7 +16302,7 @@ pub unsafe fn fn_802d7070(this: usize) {
 /// arguments; the export's `piVar1`/`(int)uVar7` pair is the padded
 /// `__savegprlr` return `(r4, r3)`, and with `r3 = row`, `r4 = arg4` the offsets
 /// and the two call shapes match exactly.
-pub unsafe fn fn_802d9570(
+pub unsafe fn egg_effect_manager_calc_group(
     f0: f32,
     f1: f32,
     row: usize,
@@ -16342,7 +16342,7 @@ pub unsafe fn fn_802d9570(
 /// - Evidence: `work/ghidra/main-gb/export/802d2f10_thunk_FUN_801c76c0.c`
 ///
 /// # Arguments
-/// None, matching [`fn_801c76c0`](crate::runtime::dvd::fn_801c76c0).
+/// None, matching [`gx_invalidate_tex_all`](crate::runtime::dvd::gx_invalidate_tex_all).
 ///
 /// # Returns
 /// Nothing.
@@ -16356,8 +16356,8 @@ pub unsafe fn fn_802d9570(
 /// # Confidence
 /// high - the word at `0x802D2F10` is `0x4BEF47B0`, a plain branch to
 /// `0x801C76C0`.
-pub unsafe fn fn_802d2f10() {
-    crate::runtime::dvd::fn_801c76c0();
+pub unsafe fn egg_state_gx_invalidate_tex_all_gx() {
+    crate::runtime::dvd::gx_invalidate_tex_all();
 }
 
 /// Tail-calls the scissor decode at `0x801C9CD0`; the four bytes are
@@ -16369,7 +16369,7 @@ pub unsafe fn fn_802d2f10() {
 ///
 /// # Arguments
 /// The four output pointers of
-/// [`fn_801c9cd0`](crate::runtime::dvd::fn_801c9cd0).
+/// [`gx_get_scissor`](crate::runtime::dvd::gx_get_scissor).
 ///
 /// # Returns
 /// Nothing.
@@ -16383,8 +16383,8 @@ pub unsafe fn fn_802d2f10() {
 /// # Confidence
 /// high - the word at `0x802D3260` is a plain branch to `0x801C9CD0`, and the
 /// shared body in the export matches the four pointer stores there.
-pub unsafe fn fn_802d3260(x_out: usize, y_out: usize, width_out: usize, height_out: usize) {
-    crate::runtime::dvd::fn_801c9cd0(x_out, y_out, width_out, height_out);
+pub unsafe fn egg_state_gx_gx_get_scissor(x_out: usize, y_out: usize, width_out: usize, height_out: usize) {
+    crate::runtime::dvd::gx_get_scissor(x_out, y_out, width_out, height_out);
 }
 
 /// Tail-calls the `ftell` body at `0x802DEB0C`; the four bytes are
@@ -16395,13 +16395,13 @@ pub unsafe fn fn_802d3260(x_out: usize, y_out: usize, width_out: usize, height_o
 /// - Evidence: `work/ghidra/main-gb/export/802debb4_thunk_FUN_802deb0c.c`
 ///
 /// # Arguments
-/// - `file`: the stream record, as in [`fn_802deb0c`].
+/// - `file`: the stream record, as in [`ftell`].
 ///
 /// # Returns
 /// The current offset, or `-1`.
 ///
 /// # Side effects
-/// Those of [`fn_802deb0c`].
+/// Those of [`ftell`].
 ///
 /// # Safety
 /// `file` must be a live `FILE`-shaped record.
@@ -16409,8 +16409,8 @@ pub unsafe fn fn_802d3260(x_out: usize, y_out: usize, width_out: usize, height_o
 /// # Confidence
 /// high - the word at `0x802DEBB4` is `0x4BFFFF58`, a branch back to
 /// `0x802DEB0C`.
-pub unsafe fn fn_802debb4(file: usize) -> i32 {
-    fn_802deb0c(file)
+pub unsafe fn ftell_ebb4(file: usize) -> i32 {
+    ftell(file)
 }
 
 /// Does nothing: the four bytes at `0x802DB0E0` are a bare `blr`.
@@ -16427,7 +16427,7 @@ pub unsafe fn fn_802debb4(file: usize) -> i32 {
 ///
 /// # Side effects
 /// None. This is one of the empty placeholders the linker left between real
-/// routines; [`fn_802dcd18`] and [`fn_802dcd2c`] in the same band are the same
+/// routines; [`rest_fpr_23`] and [`rest_fpr_28`] in the same band are the same
 /// shape but sit inside the register-save run of `docs/QUALITY.md` section 5.5.
 ///
 /// # Safety
@@ -16435,7 +16435,7 @@ pub unsafe fn fn_802debb4(file: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the instruction is `0x4E800020` (`blr`).
-pub unsafe fn fn_802db0e0() {}
+pub unsafe fn egg_ex_particle_reset() {}
 
 // ---------------------------------------------------------------------------
 // Wave 99 - the console panel slot family (0x802D12E0..0x802D79A0)
@@ -16465,7 +16465,7 @@ const PANEL_AXIS_TABLE: usize = 0x8035_04E0;
 const SDA_AXIS_SELECT: usize = 0x8042_AF08;
 
 /// `r13 - 0x4748`, `r13 - 0x4746`: the render-target width and height in
-/// pixels, published by [`fn_802d2610`]. `u16` each.
+/// pixels, published by [`egg_state_gx_initialize`]. `u16` each.
 const SDA_RENDER_WIDTH: usize = 0x8042_AF38;
 const SDA_RENDER_HEIGHT: usize = 0x8042_AF3A;
 
@@ -16473,12 +16473,12 @@ const SDA_RENDER_HEIGHT: usize = 0x8042_AF3A;
 const PANEL_ROOT: usize = 0x8042_AED0;
 
 /// `0x80424850`/`0x80424854`: the published panel origin, and the six-float
-/// quad at `0x80424880` that [`fn_802d2550`] fills and submits.
+/// quad at `0x80424880` that [`egg_state_efb_shift_work_space_viewport_gx`] fills and submits.
 const PANEL_RECT: usize = 0x8042_4850;
 const PANEL_QUAD: usize = 0x8042_4880;
 
 /// `0x80424820`: three 12-byte slots. `+0` is the render-target handle, `+4`
-/// the token the commit path in [`fn_802d2310`] matches, `+8` an auxiliary
+/// the token the commit path in [`egg_state_efb_pop_work_buffer`] matches, `+8` an auxiliary
 /// flag word. `0x80424824` is the token of slot 0.
 const PANEL_SLOTS: usize = 0x8042_4820;
 const PANEL_SLOT_STRIDE: usize = 12;
@@ -16487,12 +16487,12 @@ const PANEL_SLOT_STRIDE: usize = 12;
 /// idle.
 const PENDING_PANEL_SLOT: usize = 0x8042_A084;
 
-/// `r13 - 0x4750`: the counter [`fn_802d2310`] bumps after a successful
+/// `r13 - 0x4750`: the counter [`egg_state_efb_pop_work_buffer`] bumps after a successful
 /// commit.
 const PANEL_COMMIT_COUNT: usize = 0x8042_AF30;
 
 /// `0x802FD2E8`: one shift count per archive section tag, used by
-/// [`fn_802d79a0`].
+/// [`egg_msg_res_get_msg_entry`].
 const SECTION_FIELD_TABLE: usize = 0x802F_D2E8;
 
 /// `0x802FD300`: two `u32` masks per archive section tag.
@@ -16526,7 +16526,7 @@ unsafe fn layout_axis(flags: u16) -> usize {
 /// truncated inner rectangle at `+0x78`/`+0x7C` and the two "carried" pixel
 /// counts at `+0x80`/`+0x84`.
 ///
-/// This is the per-frame work horse behind [`fn_802d17c0`], which returns
+/// This is the per-frame work horse behind [`egg_screen_get_data_efb`], which returns
 /// `this + 0x58` after calling it.
 ///
 /// # Original
@@ -16544,7 +16544,7 @@ unsafe fn layout_axis(flags: u16) -> usize {
 ///
 /// # Side effects
 /// - Writes `+0x58`, `+0x5C`, `+0x60`, `+0x64`, `+0x70..+0x84`.
-/// - Calls `0x802D1B90` (via the existing stub [`fn_802d1b90`]) with
+/// - Calls `0x802D1B90` (via the existing stub [`egg_screen_convert_to_efb`]) with
 ///   `(f1 = +0x40, f2 = +0x44, r3 = +0x3C, r4 = &+0x58, r5 = &+0x5C)` when the
 ///   mode is non-zero.
 ///
@@ -16560,7 +16560,7 @@ unsafe fn layout_axis(flags: u16) -> usize {
 /// verbatim. The export's `CONCAT44(0x43300000, x) - (2^52)` chains are the
 /// compiler's unsigned-to-double conversion; the Rust conversions spell the
 /// same value.
-pub unsafe fn fn_802d12e0(this: usize) {
+pub unsafe fn egg_screen_get_pos_size_in_efb(this: usize) {
     let egg_screen = EGGScreen::at(this);
     let flags = egg_screen.unk_34();
 
@@ -16590,8 +16590,8 @@ pub unsafe fn fn_802d12e0(this: usize) {
     let mut x = egg_screen.unk_58();
     let mut y = egg_screen.unk_5c();
 
-    egg_screen.set_unk_70(fn_802dcc4c((x + (egg_screen.unk_48() * width) / cell_width) as f64) as u32);
-    egg_screen.set_unk_74(fn_802dcc4c((y + (egg_screen.unk_4c() * height) / cell_height) as f64) as u32);
+    egg_screen.set_unk_70(cvt_fp2unsigned((x + (egg_screen.unk_48() * width) / cell_width) as f64) as u32);
+    egg_screen.set_unk_74(cvt_fp2unsigned((y + (egg_screen.unk_4c() * height) / cell_height) as f64) as u32);
 
     egg_screen.set_unk_84(0);
     egg_screen.set_unk_80(0);
@@ -16637,13 +16637,13 @@ pub unsafe fn fn_802d12e0(this: usize) {
     egg_screen.set_unk_60(content_width);
     egg_screen.set_unk_64(content_height);
 
-    egg_screen.set_unk_78(fn_802dcc4c(
+    egg_screen.set_unk_78(cvt_fp2unsigned(
             (content_width
                 - ((egg_screen.unk_48() + egg_screen.unk_50()) * width)
                     / cell_width) as f64,
         ) as u32,
     );
-    egg_screen.set_unk_7c(fn_802dcc4c(
+    egg_screen.set_unk_7c(cvt_fp2unsigned(
             (content_height
                 - ((egg_screen.unk_4c() + egg_screen.unk_54()) * height)
                     / cell_height) as f64,
@@ -16673,7 +16673,7 @@ pub unsafe fn fn_802d12e0(this: usize) {
 /// - Fills `0x80424880..0x80424897` with `(rect.x, rect.y, record+8,
 ///   record+0x0C, record+0x10, record+0x14)`.
 /// - Calls `0x802D3200` with those six floats, converts them through
-///   [`fn_802d3090`] into a four-word clip rectangle, then calls `0x802D3230`
+///   [`egg_state_gx_get_scissor_safe_param`] into a four-word clip rectangle, then calls `0x802D3230`
 ///   with the four words and `0x802D3270(0, 0)`.
 ///
 /// # Safety
@@ -16684,8 +16684,8 @@ pub unsafe fn fn_802d12e0(this: usize) {
 /// high - every load and store is literal at `0x802D2560..0x802D25A8`, and the
 /// six `lfs` immediately before the `0x802D3200` call fix that call's
 /// arguments even though the export prints them as "no arguments".
-pub unsafe fn fn_802d2550() -> usize {
-    let record = platform::in_frame(0x802D_17C0, || fn_802d17c0(platform::read_u32(PANEL_ROOT) as usize));
+pub unsafe fn egg_state_efb_shift_work_space_viewport_gx() -> usize {
+    let record = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize));
 
     platform::write_f32(PANEL_QUAD, platform::read_f32(PANEL_RECT));
     platform::write_f32(PANEL_QUAD + 4, platform::read_f32(PANEL_RECT + 4));
@@ -16695,7 +16695,7 @@ pub unsafe fn fn_802d2550() -> usize {
     platform::write_f32(PANEL_QUAD + 0x14, platform::read_f32(record + 0x14));
 
     // observed: f1..f6 are the six `lfs` above; the sink is the same one
-    // [`fn_802d0f40`] calls through a transmuted six-float signature.
+    // [`egg_screen_set_projection_gx`] calls through a transmuted six-float signature.
     let submit = crate::platform::guest_fn!(0x802D_3200usize, fn(f32, f32, f32, f32, f32, f32));
     submit(
         platform::read_f32(PANEL_QUAD),
@@ -16707,7 +16707,7 @@ pub unsafe fn fn_802d2550() -> usize {
     );
 
     let mut clip = crate::platform::GuestLocal::new( [0i32; 4]);
-    platform::in_frame(0x802D_3090, || fn_802d3090(PANEL_QUAD as *const f32, clip.as_mut_ptr()));
+    platform::in_frame(0x802D_3090, || egg_state_gx_get_scissor_safe_param(PANEL_QUAD as *const f32, clip.as_mut_ptr()));
     platform::call4(
         0x802D_3230,
         clip[0] as u32,
@@ -16759,7 +16759,7 @@ pub unsafe fn fn_802d2550() -> usize {
 /// two key registers, the `lwzx`/`lhzx` filters are literal at
 /// `0x802D79D8..0x802D7A20`, and the descriptor tables were read out of
 /// `.rodata`.
-pub unsafe fn fn_802d79a0(container: usize, key: u32, mask: u32) -> usize {
+pub unsafe fn egg_msg_res_get_msg_entry(container: usize, key: u32, mask: u32) -> usize {
     let section = platform::read_u32(container + 0x10) as usize;
     let tag = platform::read_u8(section + 0xB) as usize;
     let shift = 32 - platform::read_u32(SECTION_FIELD_TABLE + tag * 4);
@@ -16769,7 +16769,7 @@ pub unsafe fn fn_802d79a0(container: usize, key: u32, mask: u32) -> usize {
 
     let mut index = 0u16;
     while (index as u32) < (count as u32) {
-        let identifier = fn_802d7a80(container, index as u32);
+        let identifier = egg_msg_res_get_msg_id(container, index as u32);
         // observed: PPC `srw` counts modulo 64, so the tag-0 descriptor
         // (`shift == 32`) shifts every bit out. Widening to `u64` reproduces
         // that exactly, where a `u32` shift would wrap the count to zero.
@@ -16788,7 +16788,7 @@ pub unsafe fn fn_802d79a0(container: usize, key: u32, mask: u32) -> usize {
 // 0x802D7860 - entry address relative to a container
 // ---------------------------------------------------------------------------
 
-/// Returns the address of the entry [`fn_802d79a0`] finds, biased by the
+/// Returns the address of the entry [`egg_msg_res_get_msg_entry`] finds, biased by the
 /// container's `+8` field and eight bytes.
 ///
 /// # Original
@@ -16797,25 +16797,25 @@ pub unsafe fn fn_802d79a0(container: usize, key: u32, mask: u32) -> usize {
 ///
 /// # Arguments
 /// - `this`: the archive container. `+8` is added to the entry's first word.
-/// - `key`, `mask`: forwarded unchanged in `r4`/`r5` to [`fn_802d79a0`].
+/// - `key`, `mask`: forwarded unchanged in `r4`/`r5` to [`egg_msg_res_get_msg_entry`].
 ///
 /// # Returns
 /// `this[+8] + *entry + 8`.
 ///
 /// # Side effects
-/// None beyond the search in [`fn_802d79a0`].
+/// None beyond the search in [`egg_msg_res_get_msg_entry`].
 ///
 /// # Safety
-/// `this` must be the same live container [`fn_802d79a0`] expects, and the
+/// `this` must be the same live container [`egg_msg_res_get_msg_entry`] expects, and the
 /// entry it returns must be readable.
 ///
 /// # Confidence
 /// medium - the three arithmetic operations are literal, but no caller of this
 /// wrapper initialises `r4`/`r5`, so the two forwarded keys are only known to
 /// be "whatever the caller left there"; the entry layout itself is proven by
-/// [`fn_802d79a0`].
-pub unsafe fn fn_802d7860(this: usize, key: u32, mask: u32) -> usize {
-    let entry = platform::in_frame(0x802D_79A0, || fn_802d79a0(this, key, mask));
+/// [`egg_msg_res_get_msg_entry`].
+pub unsafe fn egg_msg_res_get_msg(this: usize, key: u32, mask: u32) -> usize {
+    let entry = platform::in_frame(0x802D_79A0, || egg_msg_res_get_msg_entry(this, key, mask));
     EGGMsgRes::at(this).unk_8() as usize + platform::read_u32(entry) as usize + 8
 }
 // ---------------------------------------------------------------------------
@@ -16903,7 +16903,7 @@ unsafe fn snap_even(value: f32) -> f32 {
 ///   scaled path, `2` the plain one, `3` the conditional one.
 /// - `active`: non-zero marks the new target as running (`+0x18 |= 2` and
 ///   `+0x19..+0x1C = 0`) and is what the commit path tests.
-/// - `token`: stored in the slot's `+4` word; [`fn_802d2310`] matches it.
+/// - `token`: stored in the slot's `+4` word; [`egg_state_efb_pop_work_buffer`] matches it.
 ///
 /// # Returns
 /// Nothing.
@@ -16921,10 +16921,10 @@ unsafe fn snap_even(value: f32) -> f32 {
 /// # Confidence
 /// medium - `mulli r29,r23,12`, the `r4`/`r5` saves at `0x802D1E58`/`0x802D1E60`
 /// and every store are literal, but the three argument *roles* above are
-/// inferred from how [`fn_802d2310`] consumes the same slot words, and the two
+/// inferred from how [`egg_state_efb_pop_work_buffer`] consumes the same slot words, and the two
 /// scale cells only exist at run time.
-pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
-    let panel = platform::in_frame(0x802D_17C0, || fn_802d17c0(platform::read_u32(PANEL_ROOT) as usize));
+pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) {
+    let panel = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize));
     let slot = PANEL_SLOTS + (index as usize) * PANEL_SLOT_STRIDE;
     if platform::read_u32(slot) != 0 {
         return;
@@ -17050,7 +17050,7 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
 // ---------------------------------------------------------------------------
 
 /// Commits the panel slot named by [`PENDING_PANEL_SLOT`] once the caller's
-/// token matches the one [`fn_802d1e20`] stored.
+/// token matches the one [`egg_state_efb_capture_efb`] stored.
 ///
 /// # Original
 /// - Ghidra: `FUN_802d2310` at `0x802D2310` (572 bytes)
@@ -17067,15 +17067,15 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
 ///
 /// # Side effects
 /// - Builds a 0x90-byte layout record on the stack through
-///   [`fn_802d0e50`], forces its flag word to `0x40` (and to `0x41`/mode `1`
+///   [`egg_screen_construct_0e50`], forces its flag word to `0x40` (and to `0x41`/mode `1`
 ///   when the inherited mode is not already `1`), and pushes it with
-///   [`fn_802d0f40`].
+///   [`egg_screen_set_projection_gx`].
 /// - Runs the GX sequence: `0x802D3200` (six floats), `0x802D3230` (four
 ///   words), `0x802D3270(0, 0)`, `0x801C0C60`, `0x802C17E0`, `0x802C3020`,
 ///   `0x802C0B60` and `0x802C2F70`.
 /// - Saves and restores the three predicate bytes through
-///   [`fn_802d2f20`]/[`fn_802d2f80`]/[`fn_802d2fe0`].
-/// - Runs [`fn_802d21f0`]`(index, token)`, clears the pending index and bumps
+///   [`egg_state_gx_gx_set_color_update`]/[`egg_state_gx_gx_set_alpha_update`]/[`egg_state_gx_gx_set_dither`].
+/// - Runs [`egg_state_efb_release_efb`]`(index, token)`, clears the pending index and bumps
 ///   [`PANEL_COMMIT_COUNT`].
 ///
 /// # Safety
@@ -17086,9 +17086,9 @@ pub unsafe fn fn_802d1e20(index: u32, active: u32, token: u32) {
 /// medium - every store, call and the `0x90`-byte record are literal at
 /// `0x802D2324..0x802D251C`, and the two arguments are the raw `r3`/`r4` uses
 /// at `0x802D2364`/`0x802D236C`; the argument *names* and the four panel
-/// globals are inferred from [`fn_802d1e20`] and from the `0x802D0F40`
+/// globals are inferred from [`egg_state_efb_capture_efb`] and from the `0x802D0F40`
 /// consumer.
-pub unsafe fn fn_802d2310(inactive: u32, token: u32) {
+pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
     let pending = platform::read_i32(PENDING_PANEL_SLOT);
     if pending == -1 {
         return;
@@ -17109,14 +17109,14 @@ pub unsafe fn fn_802d2310(inactive: u32, token: u32) {
     }
 
     if inactive == 0 {
-        let saved_a = platform::in_frame(0x802D_2F20, || fn_802d2f20(1));
-        let saved_b = platform::in_frame(0x802D_2F80, || fn_802d2f80(1));
-        let saved_c = platform::in_frame(0x802D_2FE0, || fn_802d2fe0(0));
+        let saved_a = platform::in_frame(0x802D_2F20, || egg_state_gx_gx_set_color_update(1));
+        let saved_b = platform::in_frame(0x802D_2F80, || egg_state_gx_gx_set_alpha_update(1));
+        let saved_c = platform::in_frame(0x802D_2FE0, || egg_state_gx_gx_set_dither(0));
 
         let root = platform::read_u32(PANEL_ROOT) as usize;
         let mut record = crate::platform::GuestLocal::new( [0u32; 0x24]);
         let base = record.as_mut_ptr() as usize;
-        platform::in_frame(0x802D_0E50, || fn_802d0e50(base, root));
+        platform::in_frame(0x802D_0E50, || egg_screen_construct_0e50(base, root));
 
         let inherited_mode = platform::read_u32(base + 4);
         let mut flags = platform::read_u16(base + 0x34) | 0x40;
@@ -17138,7 +17138,7 @@ pub unsafe fn fn_802d2310(inactive: u32, token: u32) {
         platform::write_f32(base + 0x2C, fill);
         platform::write_f32(base + 0x30, fill);
 
-        platform::in_frame(0x802D_0F40, || fn_802d0f40(base));
+        platform::in_frame(0x802D_0F40, || egg_screen_set_projection_gx(base));
 
         let six = crate::platform::guest_fn!(0x802D_3200usize, fn(f32, f32, f32, f32, f32, f32));
         six(
@@ -17151,10 +17151,10 @@ pub unsafe fn fn_802d2310(inactive: u32, token: u32) {
         );
         platform::call4(
             0x802D_3230,
-            fn_802dcc4c(platform::read_f32(PANEL_EDGES) as f64) as u32,
-            fn_802dcc4c(platform::read_f32(PANEL_EDGES + 4) as f64) as u32,
-            fn_802dcc4c(platform::read_f32(PANEL_EDGES + 8) as f64) as u32,
-            fn_802dcc4c(platform::read_f32(PANEL_EDGES + 0xC) as f64) as u32,
+            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES) as f64) as u32,
+            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES + 4) as f64) as u32,
+            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES + 8) as f64) as u32,
+            cvt_fp2unsigned(platform::read_f32(PANEL_EDGES + 0xC) as f64) as u32,
         );
         platform::call2(0x802D_3270, 0, 0);
 
@@ -17187,12 +17187,12 @@ pub unsafe fn fn_802d2310(inactive: u32, token: u32) {
             );
         }
 
-        platform::in_frame(0x802D_2FE0, || fn_802d2fe0(saved_c));
-        platform::in_frame(0x802D_2F80, || fn_802d2f80(saved_b));
-        platform::in_frame(0x802D_2F20, || fn_802d2f20(saved_a));
+        platform::in_frame(0x802D_2FE0, || egg_state_gx_gx_set_dither(saved_c));
+        platform::in_frame(0x802D_2F80, || egg_state_gx_gx_set_alpha_update(saved_b));
+        platform::in_frame(0x802D_2F20, || egg_state_gx_gx_set_color_update(saved_a));
     }
 
-    platform::in_frame(0x802D_21F0, || fn_802d21f0(index, platform::read_u32(slot + 4) as i32));
+    platform::in_frame(0x802D_21F0, || egg_state_efb_release_efb(index, platform::read_u32(slot + 4) as i32));
     platform::write_u32(PENDING_PANEL_SLOT, 0xFFFF_FFFF);
     platform::write_u32(
         PANEL_COMMIT_COUNT,
@@ -17254,7 +17254,7 @@ const GX_FIFO: usize = 0xCC00_8000;
 /// `fmuls` argument pairs and every FIFO store are literal at
 /// `0x802D005C..0x802D0168`; the export's `ldexpf`/`GQR0` noise is only the two
 /// `psq_st` spills of `f30`/`f31`.
-pub unsafe fn fn_802d0030(scale_x: f32, scale_y: f32, this: usize) {
+pub unsafe fn egg_post_effect_mask_dof_draw(scale_x: f32, scale_y: f32, this: usize) {
     let egg_post_effect_mask_dof = EGGPostEffectMaskDOF::at(this);
     let egg_post_effect_mask_dof_sdk_fields = EGGPostEffectMaskDOFSdkFieldsS::at(this);
     // observed: r12 = *(this+0x28), then r12 = *(r12+0x10), then `bctrl`.
@@ -17338,9 +17338,9 @@ const BUILD_TRANSLATION_MATRIX: usize = 0x8023_82B0;
 /// The descriptor and the receiver are both word-sized pointers that sit next
 /// to each other, and the dispatcher reads the descriptor *before* it adjusts
 /// the receiver. Wave 248 shipped exactly that transposition
-/// (`fn_802dcbfc(descriptor, object)`) and it compiled silently because both
+/// (`ptmf_scall(descriptor, object)`) and it compiled silently because both
 /// parameters were `usize`. Wrapping the descriptor in its own type makes the
-/// swap a compile error at every [`fn_802dcbfc`] / [`fn_802dcbfc_target`] call
+/// swap a compile error at every [`ptmf_scall`] / [`fn_802dcbfc_target`] call
 /// and at every `interface_call_desc*` helper in `game::bases`.
 #[derive(Clone, Copy)]
 #[repr(transparent)]
@@ -17398,13 +17398,13 @@ impl Descriptor {
 /// `blt`, the two `lwzx` hops at `0x802DCC14`/`0x802DCC18`, `mtctr`, `bctr`),
 /// and the descriptor field roles follow from the CodeWarrior
 /// pointer-to-member representation; no symbol names the descriptor.
-pub unsafe fn fn_802dcbfc(this: usize, pmf: Descriptor) -> u32 {
+pub unsafe fn ptmf_scall(this: usize, pmf: Descriptor) -> u32 {
     let (target, receiver) = fn_802dcbfc_target(this, pmf);
     let call = crate::platform::guest_fn!(target, fn(usize) -> u32);
     call(receiver)
 }
 
-/// Resolves the pointer-to-member descriptor that [`fn_802dcbfc`] dispatches,
+/// Resolves the pointer-to-member descriptor that [`ptmf_scall`] dispatches,
 /// without performing the call.
 ///
 /// This is the same three-word read and two-level lookup as the shipped
@@ -17415,7 +17415,7 @@ pub unsafe fn fn_802dcbfc(this: usize, pmf: Descriptor) -> u32 {
 ///
 /// # Original
 /// - Ghidra: none - host-side factoring of the descriptor resolution in
-///   [`fn_802dcbfc`], whose evidence block owns the shipped dispatcher.
+///   [`ptmf_scall`], whose evidence block owns the shipped dispatcher.
 ///   Observed: `lwz r0,0(r12)`, `lwz r11,4(r12)`, `lwz r12,8(r12)`,
 ///   `add r3,r3,r0`, `cmpwi r11,0`, the two `lwzx` hops, `mtctr`, `bctr`.
 /// - Evidence: `work/ghidra/main-gb/export/802dcbfc_FUN_802dcbfc.c`
@@ -17434,7 +17434,7 @@ pub unsafe fn fn_802dcbfc(this: usize, pmf: Descriptor) -> u32 {
 /// resolved slot must be a callable entry point.
 ///
 /// # Confidence
-/// high - identical arithmetic to [`fn_802dcbfc`], which this now owns.
+/// high - identical arithmetic to [`ptmf_scall`], which this now owns.
 pub unsafe fn fn_802dcbfc_target(this: usize, pmf: Descriptor) -> (usize, usize) {
     // observed: the descriptor is read before `r3` is adjusted.
     let pmf = pmf.address();
@@ -17488,9 +17488,9 @@ pub unsafe fn fn_802dcbfc_target(this: usize, pmf: Descriptor) -> (usize, usize)
 /// - Writes `this+0x84` (`acos` of the y component), `this+0x88` (`atan2` of the
 ///   x/z pair) and `this+0x8C` (the seed constant), all as `f32`.
 /// - Builds two 3x4 matrices and a 3-vector on the stack through
-///   [`fn_80289070`](crate::render::gx_band::fn_80289070), `0x802382B0`,
-///   [`fn_801c1160`](crate::runtime::dvd::fn_801c1160) and
-///   [`fn_801c1470`](crate::runtime::dvd::fn_801c1470).
+///   [`nw4r_ef_emitter_calc_global_mtx`](crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx), `0x802382B0`,
+///   [`psmtx_mult_vec`](crate::runtime::dvd::psmtx_mult_vec) and
+///   [`psvec_normalize`](crate::runtime::dvd::psvec_normalize).
 ///
 /// # Safety
 /// `this`, its `+0xB8` state and its `+0x154` sub-object must be live; the
@@ -17510,12 +17510,12 @@ pub unsafe fn fn_802dcbfc_target(this: usize, pmf: Descriptor) -> (usize, usize)
 /// addresses, exactly like the original's stack slots, which is why the body
 /// carries a scoped `unused_assignments` allowance.
 #[allow(unused_assignments)]
-pub unsafe fn fn_802dadd0(this: usize) {
+pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
     let egg_ex_emitter = EGGExEmitter::at(this);
     let state = egg_ex_emitter.unk_b8() as usize;
     // observed: 0x802DBFB0 is `addi r3,r3,0x2c`, so the vector is the
     // sub-object's `+0x2C`.
-    let source = fn_802dbfb0(egg_ex_emitter.unk_154() as usize);
+    let source = egg_ex_effect_param_get_vel_spec_dir(egg_ex_emitter.unk_154() as usize);
 
     // observed: `lfs` at `0x802DAE00..0x802DAE14` seeds (x, y, x) -- the local Y
     // axis under the two SDA cells.
@@ -17533,7 +17533,7 @@ pub unsafe fn fn_802dadd0(this: usize) {
     let inverse_ptr = inverse.as_mut_ptr() as usize;
     let aim_ptr = aim.as_mut_ptr() as usize;
 
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(this, object_ptr));
+    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(this, object_ptr));
     // observed: `stfs f1,0x2C/0x3C/0x4C(r1)` -- the translation column of the
     // object matrix (words 3, 7 and 11) is overwritten with the seed.
     object_matrix[3] = axis_x.to_bits();
@@ -17552,8 +17552,8 @@ pub unsafe fn fn_802dadd0(this: usize) {
     );
 
     // observed: basis first, then the object matrix; both write back into `aim`.
-    crate::runtime::dvd::fn_801c1160(basis_ptr, aim_ptr, aim_ptr);
-    crate::runtime::dvd::fn_801c1160(object_ptr, aim_ptr, aim_ptr);
+    crate::runtime::dvd::psmtx_mult_vec(basis_ptr, aim_ptr, aim_ptr);
+    crate::runtime::dvd::psmtx_mult_vec(object_ptr, aim_ptr, aim_ptr);
 
     // observed: the `ps_add` pair plus the two `W=1` single loads add the three
     // source components into the aim vector.
@@ -17561,17 +17561,17 @@ pub unsafe fn fn_802dadd0(this: usize) {
     aim[1] += platform::read_f32(source + 4);
     aim[2] += platform::read_f32(source + 8);
 
-    crate::runtime::dvd::fn_801c1470(aim_ptr, aim_ptr);
+    crate::runtime::dvd::psvec_normalize(aim_ptr, aim_ptr);
 
     // observed: a 12-byte scratch record at `r1+0x08`.
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
     let vector_ptr = vector.as_mut_ptr() as usize;
-    if crate::runtime::dvd::fn_801c07a0(object_ptr, inverse_ptr) != 0 {
-        crate::runtime::dvd::fn_801c1160(inverse_ptr, aim_ptr, vector_ptr);
+    if crate::runtime::dvd::psmtx_inverse(object_ptr, inverse_ptr) != 0 {
+        crate::runtime::dvd::psmtx_mult_vec(inverse_ptr, aim_ptr, vector_ptr);
         let acos =
-            crate::engine::main_loop::fn_802e46a0(platform::read_f32(vector_ptr + 4) as f64) as f32;
+            crate::engine::main_loop::ieee754_acos(platform::read_f32(vector_ptr + 4) as f64) as f32;
         egg_ex_emitter.set_unk_84(acos);
-        let atan2 = crate::engine::main_loop::fn_802e4c04(
+        let atan2 = crate::engine::main_loop::ieee754_atan2(
             platform::read_f32(vector_ptr) as f64,
             platform::read_f32(vector_ptr + 8) as f64,
         ) as f32;
@@ -17613,7 +17613,7 @@ pub unsafe fn fn_802dadd0(this: usize) {
 /// # Side effects
 /// Writes up to `precision + 8` bytes below `buf` and fills a 0x40-byte
 /// conversion record and a 16-byte exponent format on the stack; calls
-/// [`fn_802de370`] (the decimal conversion) and [`fn_802dfa74`] (the exponent
+/// [`num2dec`] (the decimal conversion) and [`long2str_802dfa74`] (the exponent
 /// formatter). The special-value texts go through a byte loop here in place of
 /// the libc `strcpy` at `0x802E1938`.
 ///
@@ -17628,7 +17628,7 @@ pub unsafe fn fn_802dadd0(this: usize) {
 /// export's `ldexpf` blocks are the `psq_st`/`psq_l` save/restore of `f31`
 /// (`0x802DFF78`/`0x802E0308`) and are not modelled; two bytes of the
 /// 16-byte exponent-format record are never initialised in the original.
-pub unsafe fn fn_802dff64(buf: usize, spec: usize, value: f64) -> usize {
+pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize {
     let print_format = PrintFormat::at(spec);
     // observed: `lwz r5,0x80350C80` then `lbz r31,0(r5)`.
     let decimal_point = platform::read_u8(platform::read_u32(DECIMAL_POINT_SLOT) as usize);
@@ -17648,7 +17648,7 @@ pub unsafe fn fn_802dff64(buf: usize, spec: usize, value: f64) -> usize {
     // `+0` sign, `+4` digit count and `+5` first digit (or 'I'/'N').
     let mut record = crate::platform::GuestLocal::new( [0u8; 0x40]);
     let record_ptr = record.as_mut_ptr() as usize;
-    platform::in_frame(0x802D_E370, || fn_802de370(value, format.as_mut_ptr() as usize, record_ptr));
+    platform::in_frame(0x802D_E370, || num2dec(value, format.as_mut_ptr() as usize, record_ptr));
 
     let sign = platform::read_u8(record_ptr) as i8;
     let kind = platform::read_u8(record_ptr + 5);
@@ -17697,7 +17697,7 @@ pub unsafe fn fn_802dff64(buf: usize, spec: usize, value: f64) -> usize {
     let bits = value.to_bits();
     let biased = ((bits >> 52) & 0x7FF) as i32;
     let exponent = if biased == 0 { 0 } else { biased - 0x3FF };
-    let mut cursor = fn_802dfa74(
+    let mut cursor = long2str_802dfa74(
         exponent as u32,
         buf,
         exponent_format.as_mut_ptr() as usize,
@@ -17893,7 +17893,7 @@ unsafe fn load_fpr_run(frame: usize, first_slot: usize, out: &mut [f64]) {
 /// medium - the nine `stfd f23,-0x48(r11)` .. `stfd f31,-8(r11)` instructions at
 /// `0x802DCCCC..0x802DCCEC` are literal (re-read from `work/dol/main.elf`); the
 /// array signature is the only Rust surface for a register-only effect.
-pub unsafe fn fn_802dcccc(frame: usize, regs: &[f64; 9]) {
+pub unsafe fn save_fpr_23(frame: usize, regs: &[f64; 9]) {
     save_fpr_run(frame, 0x48, regs);
 }
 
@@ -17928,7 +17928,7 @@ pub unsafe fn fn_802dcccc(frame: usize, regs: &[f64; 9]) {
 /// # Confidence
 /// medium - the four `stfd f28,-0x20(r11)` .. `stfd f31,-8(r11)` instructions and
 /// the `blr` at `0x802DCCF0` are literal (re-read from `work/dol/main.elf`).
-pub unsafe fn fn_802dcce0(frame: usize, regs: &[f64; 4]) {
+pub unsafe fn save_fpr_28(frame: usize, regs: &[f64; 4]) {
     save_fpr_run(frame, 0x20, regs);
 }
 
@@ -17965,7 +17965,7 @@ pub unsafe fn fn_802dcce0(frame: usize, regs: &[f64; 4]) {
 /// the `blr` at `0x802DCD3C` are literal (re-read from `work/dol/main.elf`); the
 /// exported C body is only `return;`, so the load targets come from the raw
 /// instructions.
-pub unsafe fn fn_802dcd18(frame: usize) -> [f64; 9] {
+pub unsafe fn rest_fpr_23(frame: usize) -> [f64; 9] {
     let mut regs = [0.0_f64; 9];
     load_fpr_run(frame, 0x48, &mut regs);
     regs
@@ -18000,7 +18000,7 @@ pub unsafe fn fn_802dcd18(frame: usize) -> [f64; 9] {
 /// # Confidence
 /// medium - the four `lfd f28,-0x20(r11)` .. `lfd f31,-8(r11)` instructions and
 /// the `blr` at `0x802DCD3C` are literal (re-read from `work/dol/main.elf`).
-pub unsafe fn fn_802dcd2c(frame: usize) -> [f64; 4] {
+pub unsafe fn rest_fpr_28(frame: usize) -> [f64; 4] {
     let mut regs = [0.0_f64; 4];
     load_fpr_run(frame, 0x20, &mut regs);
     regs
@@ -18038,7 +18038,7 @@ pub unsafe fn fn_802dcd2c(frame: usize) -> [f64; 4] {
 /// medium - the `stw r14,-0x48(r11)` .. `stw r31,-4(r11)` run and the `blr` at
 /// `0x802DCD88` are literal (re-read from `work/dol/main.elf`); the explicit
 /// register array is the only Rust surface for a register-only effect.
-pub unsafe fn fn_802dcd40(frame: usize, regs: &[u32; 18]) {
+pub unsafe fn save_gpr(frame: usize, regs: &[u32; 18]) {
     save_gpr_run(frame, 0x48, regs);
 }
 
@@ -18074,7 +18074,7 @@ pub unsafe fn fn_802dcd40(frame: usize, regs: &[u32; 18]) {
 /// medium - the `stw r15,-0x44(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd44(frame: usize, regs: &[u32; 17]) {
+pub unsafe fn save_gpr_15(frame: usize, regs: &[u32; 17]) {
     save_gpr_run(frame, 0x44, regs);
 }
 
@@ -18110,7 +18110,7 @@ pub unsafe fn fn_802dcd44(frame: usize, regs: &[u32; 17]) {
 /// medium - the `stw r16,-0x40(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd48(frame: usize, regs: &[u32; 16]) {
+pub unsafe fn save_gpr_16(frame: usize, regs: &[u32; 16]) {
     save_gpr_run(frame, 0x40, regs);
 }
 
@@ -18146,7 +18146,7 @@ pub unsafe fn fn_802dcd48(frame: usize, regs: &[u32; 16]) {
 /// medium - the `stw r17,-0x3C(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd4c(frame: usize, regs: &[u32; 15]) {
+pub unsafe fn save_gpr_17(frame: usize, regs: &[u32; 15]) {
     save_gpr_run(frame, 0x3C, regs);
 }
 
@@ -18182,7 +18182,7 @@ pub unsafe fn fn_802dcd4c(frame: usize, regs: &[u32; 15]) {
 /// medium - the `stw r18,-0x38(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd50(frame: usize, regs: &[u32; 14]) {
+pub unsafe fn save_gpr_18(frame: usize, regs: &[u32; 14]) {
     save_gpr_run(frame, 0x38, regs);
 }
 
@@ -18218,7 +18218,7 @@ pub unsafe fn fn_802dcd50(frame: usize, regs: &[u32; 14]) {
 /// medium - the `stw r19,-0x34(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd54(frame: usize, regs: &[u32; 13]) {
+pub unsafe fn save_gpr_19(frame: usize, regs: &[u32; 13]) {
     save_gpr_run(frame, 0x34, regs);
 }
 
@@ -18254,7 +18254,7 @@ pub unsafe fn fn_802dcd54(frame: usize, regs: &[u32; 13]) {
 /// medium - the `stw r20,-0x30(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd58(frame: usize, regs: &[u32; 12]) {
+pub unsafe fn save_gpr_20(frame: usize, regs: &[u32; 12]) {
     save_gpr_run(frame, 0x30, regs);
 }
 
@@ -18290,7 +18290,7 @@ pub unsafe fn fn_802dcd58(frame: usize, regs: &[u32; 12]) {
 /// medium - the `stw r21,-0x2C(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd5c(frame: usize, regs: &[u32; 11]) {
+pub unsafe fn save_gpr_21(frame: usize, regs: &[u32; 11]) {
     save_gpr_run(frame, 0x2C, regs);
 }
 
@@ -18326,7 +18326,7 @@ pub unsafe fn fn_802dcd5c(frame: usize, regs: &[u32; 11]) {
 /// medium - the `stw r22,-0x28(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd60(frame: usize, regs: &[u32; 10]) {
+pub unsafe fn save_gpr_22(frame: usize, regs: &[u32; 10]) {
     save_gpr_run(frame, 0x28, regs);
 }
 
@@ -18362,7 +18362,7 @@ pub unsafe fn fn_802dcd60(frame: usize, regs: &[u32; 10]) {
 /// medium - the `stw r23,-0x24(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd64(frame: usize, regs: &[u32; 9]) {
+pub unsafe fn save_gpr_23(frame: usize, regs: &[u32; 9]) {
     save_gpr_run(frame, 0x24, regs);
 }
 
@@ -18398,7 +18398,7 @@ pub unsafe fn fn_802dcd64(frame: usize, regs: &[u32; 9]) {
 /// medium - the `stw r24,-0x20(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd68(frame: usize, regs: &[u32; 8]) {
+pub unsafe fn save_gpr_24(frame: usize, regs: &[u32; 8]) {
     save_gpr_run(frame, 0x20, regs);
 }
 
@@ -18434,7 +18434,7 @@ pub unsafe fn fn_802dcd68(frame: usize, regs: &[u32; 8]) {
 /// medium - the `stw r25,-0x1C(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd6c(frame: usize, regs: &[u32; 7]) {
+pub unsafe fn save_gpr_25(frame: usize, regs: &[u32; 7]) {
     save_gpr_run(frame, 0x1C, regs);
 }
 
@@ -18470,7 +18470,7 @@ pub unsafe fn fn_802dcd6c(frame: usize, regs: &[u32; 7]) {
 /// medium - the `stw r26,-0x18(r11)` .. `stw r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the register array is the modelling
 /// surface.
-pub unsafe fn fn_802dcd70(frame: usize, regs: &[u32; 6]) {
+pub unsafe fn save_gpr_26(frame: usize, regs: &[u32; 6]) {
     save_gpr_run(frame, 0x18, regs);
 }
 
@@ -18506,7 +18506,7 @@ pub unsafe fn fn_802dcd70(frame: usize, regs: &[u32; 6]) {
 /// medium - the five `stw` instructions and the `blr` at `0x802DCD88` are
 /// literal (re-read from `work/dol/main.elf`); the register array is the
 /// modelling surface.
-pub unsafe fn fn_802dcd74(frame: usize, regs: &[u32; 5]) {
+pub unsafe fn save_gpr_27(frame: usize, regs: &[u32; 5]) {
     save_gpr_run(frame, 0x14, regs);
 }
 
@@ -18544,7 +18544,7 @@ pub unsafe fn fn_802dcd74(frame: usize, regs: &[u32; 5]) {
 /// medium - the `lwz r14,-0x48(r11)` .. `lwz r31,-4(r11)` run and the `blr` at
 /// `0x802DCDD4` are literal (re-read from `work/dol/main.elf`); the exported C
 /// body is only `return;`, so the load targets come from the raw instructions.
-pub unsafe fn fn_802dcd8c(frame: usize) -> [u32; 18] {
+pub unsafe fn restore_gpr(frame: usize) -> [u32; 18] {
     let mut regs = [0u32; 18];
     load_gpr_run(frame, 0x48, &mut regs);
     regs
@@ -18580,7 +18580,7 @@ pub unsafe fn fn_802dcd8c(frame: usize) -> [u32; 18] {
 /// # Confidence
 /// medium - the `lwz r15,-0x44(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcd90(frame: usize) -> [u32; 17] {
+pub unsafe fn rest_gpr_15(frame: usize) -> [u32; 17] {
     let mut regs = [0u32; 17];
     load_gpr_run(frame, 0x44, &mut regs);
     regs
@@ -18616,7 +18616,7 @@ pub unsafe fn fn_802dcd90(frame: usize) -> [u32; 17] {
 /// # Confidence
 /// medium - the `lwz r16,-0x40(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcd94(frame: usize) -> [u32; 16] {
+pub unsafe fn rest_gpr_16(frame: usize) -> [u32; 16] {
     let mut regs = [0u32; 16];
     load_gpr_run(frame, 0x40, &mut regs);
     regs
@@ -18652,7 +18652,7 @@ pub unsafe fn fn_802dcd94(frame: usize) -> [u32; 16] {
 /// # Confidence
 /// medium - the `lwz r17,-0x3C(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcd98(frame: usize) -> [u32; 15] {
+pub unsafe fn rest_gpr_17(frame: usize) -> [u32; 15] {
     let mut regs = [0u32; 15];
     load_gpr_run(frame, 0x3C, &mut regs);
     regs
@@ -18688,7 +18688,7 @@ pub unsafe fn fn_802dcd98(frame: usize) -> [u32; 15] {
 /// # Confidence
 /// medium - the `lwz r18,-0x38(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcd9c(frame: usize) -> [u32; 14] {
+pub unsafe fn rest_gpr_18(frame: usize) -> [u32; 14] {
     let mut regs = [0u32; 14];
     load_gpr_run(frame, 0x38, &mut regs);
     regs
@@ -18724,7 +18724,7 @@ pub unsafe fn fn_802dcd9c(frame: usize) -> [u32; 14] {
 /// # Confidence
 /// medium - the `lwz r19,-0x34(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcda0(frame: usize) -> [u32; 13] {
+pub unsafe fn rest_gpr_19(frame: usize) -> [u32; 13] {
     let mut regs = [0u32; 13];
     load_gpr_run(frame, 0x34, &mut regs);
     regs
@@ -18760,7 +18760,7 @@ pub unsafe fn fn_802dcda0(frame: usize) -> [u32; 13] {
 /// # Confidence
 /// medium - the `lwz r20,-0x30(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcda4(frame: usize) -> [u32; 12] {
+pub unsafe fn rest_gpr_20(frame: usize) -> [u32; 12] {
     let mut regs = [0u32; 12];
     load_gpr_run(frame, 0x30, &mut regs);
     regs
@@ -18796,7 +18796,7 @@ pub unsafe fn fn_802dcda4(frame: usize) -> [u32; 12] {
 /// # Confidence
 /// medium - the `lwz r21,-0x2C(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcda8(frame: usize) -> [u32; 11] {
+pub unsafe fn rest_gpr_21(frame: usize) -> [u32; 11] {
     let mut regs = [0u32; 11];
     load_gpr_run(frame, 0x2C, &mut regs);
     regs
@@ -18832,7 +18832,7 @@ pub unsafe fn fn_802dcda8(frame: usize) -> [u32; 11] {
 /// # Confidence
 /// medium - the `lwz r22,-0x28(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcdac(frame: usize) -> [u32; 10] {
+pub unsafe fn rest_gpr_22(frame: usize) -> [u32; 10] {
     let mut regs = [0u32; 10];
     load_gpr_run(frame, 0x28, &mut regs);
     regs
@@ -18868,7 +18868,7 @@ pub unsafe fn fn_802dcdac(frame: usize) -> [u32; 10] {
 /// # Confidence
 /// medium - the `lwz r23,-0x24(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcdb0(frame: usize) -> [u32; 9] {
+pub unsafe fn rest_gpr_23(frame: usize) -> [u32; 9] {
     let mut regs = [0u32; 9];
     load_gpr_run(frame, 0x24, &mut regs);
     regs
@@ -18904,7 +18904,7 @@ pub unsafe fn fn_802dcdb0(frame: usize) -> [u32; 9] {
 /// # Confidence
 /// medium - the `lwz r24,-0x20(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcdb4(frame: usize) -> [u32; 8] {
+pub unsafe fn rest_gpr_24(frame: usize) -> [u32; 8] {
     let mut regs = [0u32; 8];
     load_gpr_run(frame, 0x20, &mut regs);
     regs
@@ -18940,7 +18940,7 @@ pub unsafe fn fn_802dcdb4(frame: usize) -> [u32; 8] {
 /// # Confidence
 /// medium - the `lwz r25,-0x1C(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcdb8(frame: usize) -> [u32; 7] {
+pub unsafe fn rest_gpr_25(frame: usize) -> [u32; 7] {
     let mut regs = [0u32; 7];
     load_gpr_run(frame, 0x1C, &mut regs);
     regs
@@ -18976,7 +18976,7 @@ pub unsafe fn fn_802dcdb8(frame: usize) -> [u32; 7] {
 /// # Confidence
 /// medium - the `lwz r26,-0x18(r11)` .. `lwz r31,-4(r11)` run is literal
 /// (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcdbc(frame: usize) -> [u32; 6] {
+pub unsafe fn rest_gpr_26(frame: usize) -> [u32; 6] {
     let mut regs = [0u32; 6];
     load_gpr_run(frame, 0x18, &mut regs);
     regs
@@ -19013,7 +19013,7 @@ pub unsafe fn fn_802dcdbc(frame: usize) -> [u32; 6] {
 /// # Confidence
 /// medium - the five `lwz` instructions and the `blr` at `0x802DCDD4` are
 /// literal (re-read from `work/dol/main.elf`); the C export is only `return;`.
-pub unsafe fn fn_802dcdc0(frame: usize) -> [u32; 5] {
+pub unsafe fn rest_gpr_27(frame: usize) -> [u32; 5] {
     let mut regs = [0u32; 5];
     load_gpr_run(frame, 0x14, &mut regs);
     regs
@@ -19024,9 +19024,9 @@ pub unsafe fn fn_802dcdc0(frame: usize) -> [u32; 5] {
 // ===========================================================================
 //
 // These three bodies are the vector writers of the typed record already
-// described by [`fn_802dc4f0`] (initialiser) and the address getters
-// [`fn_802dc300`] (`+0x68`), [`fn_802dc370`] (`+0x74`) and [`fn_802dc480`]
-// (`+0x8C`). Each body marks the record through [`fn_802dc5d0`] with one mask
+// described by [`egg_ex_effect_param_reset`] (initialiser) and the address getters
+// [`egg_ex_effect_param_get_default_particle_rotate`] (`+0x68`), [`egg_ex_effect_param_get_particle_rotate`] (`+0x74`) and [`egg_ex_effect_param_get_local_scale`]
+// (`+0x8C`). Each body marks the record through [`egg_ex_effect_param_set_flag`] with one mask
 // and then copies three `f32` values, read from the caller's block *after* the
 // flag call, into the vector. The masks are single-bit, unlike the
 // `0x8000 << row` family used by the byte/row setters:
@@ -19065,7 +19065,7 @@ pub unsafe fn fn_802dcdc0(frame: usize) -> [u32; 5] {
 /// # Arguments
 /// - `object`: the typed record (`r3`).
 /// - `source`: address of three consecutive `f32` values (`r4`).
-/// - `mode`: flag selector forwarded unchanged to [`fn_802dc5d0`] (`r5`).
+/// - `mode`: flag selector forwarded unchanged to [`egg_ex_effect_param_set_flag`] (`r5`).
 ///
 /// # Returns
 /// Nothing; `r3` keeps the flag call's result and is not part of the contract.
@@ -19080,7 +19080,7 @@ pub unsafe fn fn_802dcdc0(frame: usize) -> [u32; 5] {
 /// # Confidence
 /// high - both immediates, the three loads and the three stores are literal.
 pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
-    crate::runtime::cpp::fn_802dc5d0(object, 0x0008_0000, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0008_0000, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
@@ -19109,7 +19109,7 @@ pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
 /// # Arguments
 /// - `object`: the typed record (`r3`).
 /// - `source`: address of three consecutive `f32` values (`r4`).
-/// - `mode`: flag selector forwarded unchanged to [`fn_802dc5d0`] (`r5`).
+/// - `mode`: flag selector forwarded unchanged to [`egg_ex_effect_param_set_flag`] (`r5`).
 ///
 /// # Returns
 /// Nothing.
@@ -19125,7 +19125,7 @@ pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
 /// high - identical shape to [`fn_802dc310`], only the mask and the offsets
 /// differ.
 pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
-    crate::runtime::cpp::fn_802dc5d0(object, 0x0010_0000, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0010_0000, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
@@ -19141,7 +19141,7 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x802DC490`.
 /// - Extent: `0x802DC490..0x802DC4E4` (84 bytes, 20 instructions), ending at
 ///   the `blr` at `0x802DC4E0`; three zero words fill `0x802DC4E4..0x802DC4EC`
-///   and the tabled initialiser [`fn_802dc4f0`] follows.
+///   and the tabled initialiser [`egg_ex_effect_param_reset`] follows.
 /// - Reach: the only reference is `b 0x802DC490` at `0x802D8224`, inside the
 ///   `+0x7C` adjusting thunk `0x802D8220` (word 30 of `0x803507B8`); no data
 ///   word holds its address.
@@ -19150,12 +19150,12 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 ///   `0x80329914`, `0x803299D0`, `0x80329A98`).
 /// - Observed: identical to [`fn_802dc310`] with `lis r4,0x4000`
 ///   (`mask = 0x40000000`) and the stores at `0x8C`/`0x90`/`0x94` (the block
-///   exposed by [`fn_802dc480`]).
+///   exposed by [`egg_ex_effect_param_get_local_scale`]).
 ///
 /// # Arguments
 /// - `object`: the typed record (`r3`).
 /// - `source`: address of three consecutive `f32` values (`r4`).
-/// - `mode`: flag selector forwarded unchanged to [`fn_802dc5d0`] (`r5`).
+/// - `mode`: flag selector forwarded unchanged to [`egg_ex_effect_param_set_flag`] (`r5`).
 ///
 /// # Returns
 /// Nothing.
@@ -19171,7 +19171,7 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 /// high - identical shape to [`fn_802dc310`], only the mask and the offsets
 /// differ.
 pub unsafe fn fn_802dc490(object: usize, source: usize, mode: u32) {
-    crate::runtime::cpp::fn_802dc5d0(object, 0x4000_0000, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x4000_0000, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);

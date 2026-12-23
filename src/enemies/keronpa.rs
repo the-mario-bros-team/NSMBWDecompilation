@@ -2,7 +2,7 @@
 //! The actor owns a model with a body holder, an animation holder and two material/texture holders, plus a 64-entry position trail and a 32-entry sample buffer.
 //! It spawns up to four child light objects (Wm_en_keronpalight) and aims them along its heading toward a nearby target.
 //! States: Move, AttackSt, AttackMd, AttackMdBoyon, Attack, Explode (registered in register_keronpa_states), and three death states DieFumi, DieFall, DieBigFall.
-//! Start with da_en_keronpa_post_draw (allocation) and fn_80aa49a0 (constructor), then the Move state functions da_en_keronpa_initialize_state_move and da_en_keronpa_execute_state_move.
+//! Start with da_en_keronpa_post_draw (allocation) and da_en_keronpa_da_en_keronpa_c (constructor), then the Move state functions da_en_keronpa_initialize_state_move and da_en_keronpa_execute_state_move.
 //! Other state functions: da_en_keronpa_initialize_state_attack_st to da_en_keronpa_execute_state_attack (attack states), da_en_keronpa_execute_state_explode (Explode); da_en_keronpa_execute and da_en_keronpa_draw_80aa44a0 are the per-frame execute and draw.
 
 #![allow(unused_imports)]
@@ -80,7 +80,7 @@ const F_16_3: usize = W152_F32_80B2F54C;
 /// # Confidence
 /// high - the size, the vtable words and the two array descriptors are all
 /// literal; the class name comes from `register_keronpa_states`.
-pub unsafe fn fn_80aa49a0(actor: usize) -> usize {
+pub unsafe fn da_en_keronpa_da_en_keronpa_c(actor: usize) -> usize {
     let keronpa = DaEnKeronpa::at(actor);
     call1(D_EN_CT, actor as u32);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, rel(0x80B5_33C0));
@@ -1798,7 +1798,7 @@ pub unsafe fn da_en_keronpa_pre_draw(param_1: u32, param_2: u32) {
 ///
 /// # Side effects
 /// The tail call into `0x80162D00` (the class-word lookup used by
-/// [`fn_80b19fa0`]); no store in this body.
+/// [`da_en_waki_jugem_execute_state_waki_move`]); no store in this body.
 ///
 /// # Safety
 /// The slot table must be readable and the selected slot must be a class word.

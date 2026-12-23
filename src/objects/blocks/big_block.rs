@@ -45,7 +45,7 @@ use crate::game::layouts::{DaEnBigBlockCurrent};
 /// medium - the tables and the packed mode word are literal and their contents
 /// were read from the REL image; what the `0x191`/`0x3C` effect ids draw is not
 /// established by the export.
-pub unsafe fn fn_80a16410(this: usize) {
+pub unsafe fn da_en_big_block_fun_809_b90_b0(this: usize) {
     let brick = DaEnBigBlock::at(this).brick_type();
     if platform::read_u32(crate::platform::rel(W68_TABLE_80B2B178) + brick as usize * 4) == 6 {
         return;
@@ -436,7 +436,7 @@ pub unsafe fn fn_80a160d0(this: usize) {
 /// `+0x81B` (the last byte that is not `0xFF` wins) for whichever of
 /// `+0x67F` (selection 1) or `+0x680 == 2` (selection 2) is set. Then:
 ///
-/// * `+0x816 == 0` (single brick): request position, run [`fn_80a16410`], play
+/// * `+0x816 == 0` (single brick): request position, run [`da_en_big_block_fun_809_b90_b0`], play
 ///   the `0x800B1100` effect and retire;
 /// * selection 1: switch to `0x80B6F354`;
 /// * selection 2: switch to `0x80B6F394`.
@@ -537,7 +537,7 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
             0,
             0xFFFF_FFFF,
         );
-        crate::platform::in_frame(crate::platform::rel(0x80A1_6410u32), || fn_80a16410(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A1_6410u32), || da_en_big_block_fun_809_b90_b0(this));
         call5_f64x2(
             FN_800B1100,
             DaEnBigBlock::at(this).spawn_x() as f64,

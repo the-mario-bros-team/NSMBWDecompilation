@@ -155,7 +155,7 @@
 //! | `0x80162D50` | 84 B | [`f_manager_search_base_by_prof_name`] | `u16` key -> payload |
 //! | `0x80162DB0` | 84 B | [`f_manager_search_base_by_group_type`] | `u8` sub-key -> payload |
 //! | `0x80162E10` | 192 B | [`f_manager_main_loop`] | free the bank lists by teardown mask |
-//! | `0x80162ED0` | 288 B | [`fn_80162ed0`] | reset the five lists and hash table |
+//! | `0x80162ED0` | 288 B | [`sinit_f_manager_cpp`] | reset the five lists and hash table |
 //! | `0x80163000` | 132 B | [`f_tr_mg_ba_fu_tree_list_proc`] | free one bank list |
 //! | `0x80163090` | 104 B | [`f_tr_mg_ba_search_node_by_prof_name`] | find by the `u16` payload key |
 //! | `0x80163100` | 104 B | [`f_tr_mg_ba_search_node_by_group_type`] | find by the `u8` payload sub-key |
@@ -526,7 +526,7 @@
 //!
 //! * [`crate::platform`] - big-endian loads/stores and absolute calls.
 //! * [`crate::resource::bres`] - the three already-translated helpers
-//!   `d_res_get_res_info`, `d_res_get_res_info_loaded`, `fn_802b76c0`, `fn_802b7760`, `fn_802b7770`.
+//!   `d_res_get_res_info`, `d_res_get_res_info_loaded`, `egg_archive_get_file`, `egg_archive_convert_path_to_entry_id`, `egg_archive_get_file_fast`.
 //! * [`crate::resource::archive`] - the EGG archive object and member-read
 //!   bodies that [`mount_execute`] drives.
 //! * [`crate::runtime::dvd`] - the translated
@@ -555,7 +555,7 @@
 //! absolute-address constants but the implementation is now in this file.
 //! The `0x802DCD44`/`0x802DCD90` pair that wave 40 also listed here is not a
 //! pair of lock helpers: both are fragments of the compiler's register-save
-//! table, and wave 291 removed them (`fn_80162ed0`).
+//! table, and wave 291 removed them (`sinit_f_manager_cpp`).
 //!
 //! `// inferred:` the class roles and field names are cross-checked against the
 //! vtable at `0x80319550` and the call sites of `0x800DF180`/`0x800DF3C0`; the
@@ -1870,7 +1870,7 @@ pub unsafe fn dres_sync_all_res(this: usize) -> u32 {
 
 /// Opens a member by path and returns its data pointer plus size.
 ///
-/// This is the logging accessor: [`bres::fn_802b76c0`] calls `arc_open`, which
+/// This is the logging accessor: [`bres::egg_archive_get_file`] calls `arc_open`, which
 /// emits the "file not found" warning on a miss. `size_out` is written even on
 /// failure (zero).
 ///
@@ -1913,7 +1913,7 @@ pub unsafe fn dres_get_res(
     if slot != 0 {
         let archive = slot_view.archive();
         if archive != 0 {
-            data = bres::fn_802b76c0(
+            data = bres::egg_archive_get_file(
                 archive as usize,
                 res_path,
                 info.as_mut_ptr() as usize,
@@ -1927,7 +1927,7 @@ pub unsafe fn dres_get_res(
 /// Opens a member, falling back to `<path>.LZ`, and returns size/compression.
 ///
 /// The uncompressed name is tried first through
-/// [`bres::fn_802b7760`]/[`bres::fn_802b7770`]. If it is absent, `snprintf`
+/// [`bres::egg_archive_convert_path_to_entry_id`]/[`bres::egg_archive_get_file_fast`]. If it is absent, `snprintf`
 /// appends `.LZ`, the lookup is retried, and on a hit the first byte's high
 /// nibble becomes the compression type while
 /// [`CX_GET_UNCOMPRESSED_SIZE`] supplies the size. This is the accessor used by
@@ -1973,7 +1973,7 @@ pub unsafe fn dres_get_res_compressed(
     if slot != 0 {
         let archive = slot_view.archive();
         if archive != 0 {
-            let mut entry = bres::fn_802b7760(archive as usize, res_path);
+            let mut entry = bres::egg_archive_convert_path_to_entry_id(archive as usize, res_path);
             if entry < 0 {
                 let mut compressed_path = crate::platform::GuestLocal::new( [0u8; 0x100]);
                 platform::call4(
@@ -1983,12 +1983,12 @@ pub unsafe fn dres_get_res_compressed(
                     LZ_SUFFIX_FORMAT as u32,
                     res_path as u32,
                 );
-                entry = bres::fn_802b7760(
+                entry = bres::egg_archive_convert_path_to_entry_id(
                     archive as usize,
                     compressed_path.as_ptr() as usize,
                 );
                 if entry >= 0 {
-                    data = bres::fn_802b7770(archive as usize, entry as u32, 0);
+                    data = bres::egg_archive_get_file_fast(archive as usize, entry as u32, 0);
                     if data != 0 {
                         if compression_out != 0 {
                             let kind = platform::read_u8(data as usize) & 0xf0;
@@ -2003,7 +2003,7 @@ pub unsafe fn dres_get_res_compressed(
                 }
             } else {
                 let mut info = crate::platform::GuestLocal::new( [0u32; 2]);
-                data = bres::fn_802b7770(
+                data = bres::egg_archive_get_file_fast(
                     archive as usize,
                     entry as u32,
                     info.as_mut_ptr() as usize,
@@ -2057,9 +2057,9 @@ pub unsafe fn dres_get_res_silently(
     if slot != 0 {
         let archive = slot_view.archive();
         if archive != 0 {
-            let entry = bres::fn_802b7760(archive as usize, res_path);
+            let entry = bres::egg_archive_convert_path_to_entry_id(archive as usize, res_path);
             if entry >= 0 {
-                data = bres::fn_802b7770(archive as usize, entry as u32, 0);
+                data = bres::egg_archive_get_file_fast(archive as usize, entry as u32, 0);
             }
         }
     }
@@ -2108,10 +2108,10 @@ pub unsafe fn dres_get_res_silently_size(
     if slot != 0 {
         let archive = slot_view.archive();
         if archive != 0 {
-            let entry = bres::fn_802b7760(archive as usize, res_path);
+            let entry = bres::egg_archive_convert_path_to_entry_id(archive as usize, res_path);
             if entry >= 0 {
                 let mut info = crate::platform::GuestLocal::new( [0u32; 2]);
-                data = bres::fn_802b7770(
+                data = bres::egg_archive_get_file_fast(
                     archive as usize,
                     entry as u32,
                     info.as_mut_ptr() as usize,
@@ -3880,7 +3880,7 @@ pub unsafe fn mount_mem_cmd_create(path: usize, flags: u32, heap: u32) -> u32 {
 /// Executes a queued "mount into memory" command.
 ///
 /// The worker resolves the recorded entry through `0x8016B2A0`, mounts the
-/// resulting bytes as a U8 archive through [`bres::fn_802b75b0`], stores the
+/// resulting bytes as a U8 archive through [`bres::egg_archive_mount`], stores the
 /// archive object at `+0x10`, frees the temporary buffer on failure, and marks
 /// the command done.
 ///
@@ -3941,7 +3941,7 @@ pub unsafe fn mount_mem_cmd_execute(this: usize) -> u32 {
         } else {
             0xFFFF_FFFC
         };
-        archive = bres::fn_802b75b0(loaded as usize, heap, flags);
+        archive = bres::egg_archive_mount(loaded as usize, heap, flags);
     }
 
     if archive == 0 {
@@ -5732,11 +5732,11 @@ const SB_HASH_BUCKETS: usize = 0x8037_7A70;
 /// `0x80377AB0`: the `NW4R` `ut::List` walked by [`m2d_draw`].
 const SB_SORTED_LIST: usize = 0x8037_7AB0;
 /// `0x80329460`: contiguous descriptor block copied into the five bank lists by
-/// [`fn_80162ed0`] (`0x3C` bytes, three header words per list).
+/// [`sinit_f_manager_cpp`] (`0x3C` bytes, three header words per list).
 const SB_LIST_DESCRIPTORS: usize = 0x8032_9460;
 /// `0x803294A0`: descriptor installed at `object + 0x34` by [`m2d_create`].
 const SB_OBJECT_DESCRIPTOR: usize = 0x8032_94A0;
-/// `0x80162FF0`: hash-table callback installed by [`fn_80162ed0`].
+/// `0x80162FF0`: hash-table callback installed by [`sinit_f_manager_cpp`].
 const FN_SB_HASH_CALLBACK: usize = 0x8016_2FF0;
 
 /// `0x800046B4` - `// inferred:` `memset(dst, value, len)`; the three-argument
@@ -6234,7 +6234,7 @@ pub unsafe fn f_manager_main_loop() {
 ///
 /// # Confidence
 /// high - every store and the hash initialiser are literal.
-pub unsafe fn fn_80162ed0() {
+pub unsafe fn sinit_f_manager_cpp() {
     platform::write_u32(SB_LIST_1, 0);
     platform::write_u32(SB_LIST_1 + 0x04, platform::read_u32(SB_LIST_DESCRIPTORS));
     platform::write_u32(SB_LIST_1 + 0x08, platform::read_u32(SB_LIST_DESCRIPTORS + 0x04));
@@ -18194,12 +18194,12 @@ const G_EXTENT_RECORD_80424798: usize = 0x8042_4798;
 /// Binds a render-target object to the context-derived transform block.
 ///
 /// The state id is resolved through [`m3d_get_camera`], wrapped in a one-word
-/// holder so [`crate::runtime::os::fn_802540b0`] can copy the node's 3x4
+/// holder so [`crate::runtime::os::nw4r_g3d_camera_get_camera_mtx`] can copy the node's 3x4
 /// matrix into the stack buffer. The render-state word is then set to `5`, the
 /// matrix is installed with [`crate::resource::archive::egg_global_draw_state_begin_draw_view`] (mode =
 /// the low half of `state`, render target = `object`), and `object` is
 /// copy-assigned into the static extent record with
-/// [`crate::runtime::cpp::fn_802d1140`].
+/// [`crate::runtime::cpp::egg_screen_copy_from_another`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80169220`.
@@ -18251,7 +18251,7 @@ pub unsafe fn fn_80169220(state: u32, object: usize) {
     let node = m3d_get_camera(state);
     let mut holder = crate::platform::GuestLocal::new( node);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    platform::in_frame(0x8025_40B0, || crate::runtime::os::fn_802540b0(
+    platform::in_frame(0x8025_40B0, || crate::runtime::os::nw4r_g3d_camera_get_camera_mtx(
         (holder.as_ptr() as *const u32) as usize,
         matrix.as_mut_ptr() as usize,
     ));
@@ -18261,7 +18261,7 @@ pub unsafe fn fn_80169220(state: u32, object: usize) {
         matrix.as_mut_ptr() as usize as u32,
         object as u32,
     ));
-    platform::in_frame(0x802D_1140, || crate::runtime::cpp::fn_802d1140(G_EXTENT_RECORD_80424798, object));
+    platform::in_frame(0x802D_1140, || crate::runtime::cpp::egg_screen_copy_from_another(G_EXTENT_RECORD_80424798, object));
 }
 
 /// Creates one texture and configures its draw block.
@@ -21412,7 +21412,7 @@ pub unsafe fn fn_801605a0() {}
 /// # Confidence
 /// high - every path, store, compare and retry bound is literal. The
 /// formatter's `r6`/`r7` varargs are passed through the reconstructed
-/// signature of [`crate::engine::main_loop::fn_802e16e8`].
+/// signature of [`crate::engine::main_loop::snprintf`].
 pub unsafe fn fn_80160300(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     if dynamic_module_control.unk_14() != 0 {
@@ -21431,7 +21431,7 @@ pub unsafe fn fn_80160300(this: usize) -> u32 {
             dynamic_module_control.set_unk_14(0);
         }
         let mut path = crate::platform::GuestLocal::new( [0u8; 64]);
-        platform::in_frame(0x802E_16E8, || crate::engine::main_loop::fn_802e16e8(
+        platform::in_frame(0x802E_16E8, || crate::engine::main_loop::snprintf(
             path.as_mut_ptr() as usize,
             64,
             W286_FMT_REL_80328AC0 as u32,
@@ -21733,7 +21733,7 @@ pub unsafe fn fn_801605b0(this: usize) -> u32 {
     );
 
     let mut path = crate::platform::GuestLocal::new( [0u8; 64]);
-    platform::in_frame(0x802E_16E8, || crate::engine::main_loop::fn_802e16e8(
+    platform::in_frame(0x802E_16E8, || crate::engine::main_loop::snprintf(
         path.as_mut_ptr() as usize,
         64,
         W286_FMT_MAP_80328ACC as u32,

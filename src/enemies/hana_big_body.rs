@@ -38,7 +38,7 @@ use crate::game::stage::*;
 /// high - both guards, the release call and the return are literal; the
 /// argument of `0x802B9280` is dropped by the export and recovered as `this`
 /// from the free in `0x800B9230`.
-pub unsafe fn fn_800b7b80(this: usize, count: i32) -> usize {
+pub unsafe fn d_hana_big_body_c_node_callback_destruct(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

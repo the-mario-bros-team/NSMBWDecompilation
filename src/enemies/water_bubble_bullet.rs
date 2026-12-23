@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the save/restore pairs and both latch branches are literal; the
 /// meaning of `0x80096E60`'s answer is `// inferred:` from the branch.
-pub unsafe fn fn_80b21df0(actor: usize) {
+pub unsafe fn da_en_water_bubble_bullet_execute_state_move(actor: usize) {
     let holder_vtable = platform::read_u32(actor + 0x544) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -88,7 +88,7 @@ pub unsafe fn fn_80b21df0(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every store are literal.
-pub unsafe fn fn_80b21660() -> usize {
+pub unsafe fn da_en_water_bubble_bullet_c_class_init() -> usize {
     let actor = call1(W94_FN_801628C0, 0x600) as usize;
     if actor != 0 {
         call1(W94_FN_80094E80, actor as u32);

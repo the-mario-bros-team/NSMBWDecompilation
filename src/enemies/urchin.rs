@@ -27,7 +27,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the single float round-trip and the two stores are literal.
-pub unsafe fn fn_80b177e0(this: usize) {
+pub unsafe fn da_en_unizoo_execute_state_udmove(this: usize) {
     // observed 0x80B177F0..0x80B177F8: r3 is still `this`.
     let floored = crate::platform::guest_fn!(crate::platform::rel(W131_FN_80B173B0), fn(u32, f64) -> f32)(
         this as u32,
@@ -56,9 +56,9 @@ pub unsafe fn fn_80b177e0(this: usize) {
 /// The two holders that [`fn_80b16ee0`] touches must be live.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80b177e0`] with `+0xAC`.
-pub unsafe fn fn_80b17860(this: usize) {
-    // observed: r3 is still `this`, as in [`fn_80b177e0`].
+/// high - byte-for-byte the same shape as [`da_en_unizoo_execute_state_udmove`] with `+0xAC`.
+pub unsafe fn da_en_unizoo_execute_state_lrmove(this: usize) {
+    // observed: r3 is still `this`, as in [`da_en_unizoo_execute_state_udmove`].
     let floored = crate::platform::guest_fn!(crate::platform::rel(W131_FN_80B173B0), fn(u32, f64) -> f32)(
         this as u32,
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
@@ -89,7 +89,7 @@ pub unsafe fn fn_80b17860(this: usize) {
 /// # Confidence
 /// medium - every store is exact; `0x800A16A0` prints no arguments in the
 /// export, so its `r3` is taken from the untouched incoming register.
-pub unsafe fn fn_80b17cb0(this: usize) {
+pub unsafe fn da_en_unizoo_initialize_state_die_fall(this: usize) {
     let yaw = crate::game::layouts::DBaseActor::at(this as usize).angle().y();
     call1(W131_FN_800A16A0, this as u32);
 
@@ -140,7 +140,7 @@ pub unsafe fn fn_80b17cb0(this: usize) {
 /// # Confidence
 /// high - every store and both clamp bounds are literal; the two draws use the
 /// same `0x800B2EE0(0x21)` shape as the neighbouring initialisers.
-pub unsafe fn fn_80b178b0(this: usize) {
+pub unsafe fn da_en_unizoo_initialize_state_ice_break_fall(this: usize) {
     let base = crate::platform::rel(W143_TABLE_80B32230);
     crate::game::layouts::DaEnUnizoo::at(this as usize).set_unk_640(0);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(base + 0xF8));
@@ -214,7 +214,7 @@ pub unsafe fn fn_80b178b0(this: usize) {
 /// # Confidence
 /// high - every branch, band value and immediate is literal; a band outside
 /// `1..4` is left at the zero default, which the original leaves undefined.
-pub unsafe fn fn_80b179d0(this: usize) {
+pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
     if (crate::game::layouts::DaEnUnizoo::at(this as usize).unk_644() as i32) != 0 {
         crate::game::layouts::DaEnUnizoo::at(this as usize).set_unk_644(((crate::game::layouts::DaEnUnizoo::at(this as usize).unk_644() as i32) - 1) as u32);
     }
@@ -868,7 +868,7 @@ pub unsafe fn fn_80b17340(this: usize) {
 /// # Confidence
 /// high - every vtable word and field is literal; `0x80094E80` takes `r3 =
 /// actor` (set once by the allocator's return).
-pub unsafe fn fn_80b15de0() -> usize {
+pub unsafe fn da_en_unizoo_c_class_init() -> usize {
     let actor = call1(W131_FN_801628C0, 0x670) as usize;
     if actor == 0 {
         return 0;

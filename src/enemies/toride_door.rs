@@ -40,7 +40,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - allocation size, both vtables and every sub-object offset are literal.
-pub unsafe fn fn_80b15330() -> usize {
+pub unsafe fn da_en_toride_door_c_class_init() -> usize {
     let base = call1(EN66_FN_801628C0, 0x5E0) as usize;
     if base != 0 {
         call1(EN66_FN_80094E80, base as u32);

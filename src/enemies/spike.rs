@@ -1,7 +1,7 @@
 //! daEnGabon_c: the Gabon rock enemy. The object is 0x668 bytes and derives from dEn_c (0x524 bytes); the model is loaded per variant in fn_80a5d590.
 //! The middle angle is stepped and clamped by a per-side table each frame (fn_80a5d950). When the turn limit is reached, fn_80a5d770 adds a sine delta from fn_80a5dbc0, built from the wave divisor and turn amplitude.
 //! States, registered by register_gabon_states: Appear (init da_en_gabon_initialize_state_appear, exec da_en_gabon_execute_state_appear), Move (init da_en_gabon_initialize_state_move, exec da_en_gabon_execute_state_move), MoveEd (exec da_en_gabon_execute_state_move_ed), Attack (init da_en_gabon_initialize_state_attack, exec da_en_gabon_execute_state_attack), DieFumi and DieFall (callbacks da_en_gabon_create_80a5f4b0 and descriptor words fn_80a5f510 and fn_80a5f520; no exec functions in this file).
-//! The dead clip is entered in fn_80a5ecc0. Attack throws an item that fn_80a5dca0 spawns and fn_80a5dd20 later re-states.
+//! The dead clip is entered in da_en_gabon_initialize_state_die_fumi. Attack throws an item that fn_80a5dca0 spawns and fn_80a5dd20 later re-states.
 //! Start at da_en_gabon_execute_state_move (Move exec) and da_en_gabon_execute_state_attack (Attack exec) for the logic, and at alloc_gabon_rock_actor and fn_80a5d590 for construction and model load.
 
 #![allow(unused_imports)]
@@ -501,7 +501,7 @@ pub unsafe fn da_en_gabon_initialize_state_attack(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name, blend time and retire call are explicit.
-pub unsafe fn fn_80a5ecc0(actor: usize) {
+pub unsafe fn da_en_gabon_initialize_state_die_fumi(actor: usize) {
     call4_f64(
         rel(FN_80A5E1A0),
         ro_f32(F_2) as f64,

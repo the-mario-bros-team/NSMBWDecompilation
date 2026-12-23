@@ -33,7 +33,7 @@ use crate::ui::hud::*;
 ///
 /// # Confidence
 /// high - the two compare/branch pairs and the release call are literal.
-pub unsafe fn fn_800282a0(this: usize, flag: i32) -> usize {
+pub unsafe fn da_en_dpakkun_base_c_node_callback_destruct(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FN_802B9280, p32(this));
     }
@@ -69,7 +69,7 @@ pub unsafe fn fn_800282a0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the four `-1` flags and the call order are literal.
-pub unsafe fn fn_800282e0(this: usize, flag: i32) -> usize {
+pub unsafe fn da_en_dpakkun_base_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8008C260, p32(this + 0x600), 0xFFFF_FFFF);
         // observed: the original tests the computed member address, so the
@@ -115,7 +115,7 @@ pub unsafe fn fn_800282e0(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// medium - all calls, operands and the slot index are literal; the buffer's
 /// role and the `DAT_80377C48` argument are unnamed.
-pub unsafe fn fn_8002cd10(this: usize) {
+pub unsafe fn da_en_dpakkun_base_allocate(this: usize) {
     platform::call5(
         FN_800690C0,
         p32(this + 0x524),
@@ -164,7 +164,7 @@ pub unsafe fn fn_8002cd10(this: usize) {
 /// medium - every load, offset, immediate and call is literal; the inline
 /// `.sdata` name `0x80427860` is passed by address (not a name-table pointer),
 /// and the `0x820` flag word is identified only from its call shape.
-pub unsafe fn fn_8002cd70(this: usize) {
+pub unsafe fn da_en_dpakkun_base_create_mdl(this: usize) {
     let archive = platform::call3(
         FN_800DF180,
         platform::read_u32(G_SDA_5648_D).wrapping_add(4),
@@ -220,7 +220,7 @@ pub unsafe fn fn_8002cd70(this: usize) {
 ///
 /// # Confidence
 /// high - the comparison, the guard and both calls are literal.
-pub unsafe fn fn_8002cf80(this: usize, phase: u32) {
+pub unsafe fn da_en_dpakkun_base_post_execute(this: usize, phase: u32) {
     if phase == 2 {
         platform::call1(FN_8008C2C0_D, p32(this + 0x600));
     }
@@ -257,7 +257,7 @@ pub unsafe fn fn_8002cf80(this: usize, phase: u32) {
 /// medium - the guards, slots and record address are literal; the meaning of
 /// the returned flag is inferred from the `clz` normalisation, and Ghidra's
 /// `FUN_800954a0()` prints no operand although `r3` still holds `this`.
-pub unsafe fn fn_8002cfd0(this: usize) -> u32 {
+pub unsafe fn da_en_dpakkun_base_pre_draw(this: usize) -> u32 {
     if platform::call1(FN_800954A0_D, p32(this)) == 0 {
         return 0;
     }
@@ -308,7 +308,7 @@ pub unsafe fn fn_8002cfd0(this: usize) -> u32 {
 /// medium - every load, store, matrix and call is literal, including the
 /// `16.0`/`8.0` selection; the NW4R helper roles and the meaning of the
 /// manager flag are inferred from their call shapes.
-pub unsafe fn fn_8002d0c0(this: usize) {
+pub unsafe fn da_en_dpakkun_base_calc_mdl(this: usize) {
     let mut position = crate::platform::GuestLocal::new([
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -448,7 +448,7 @@ pub unsafe fn fn_8002d0c0(this: usize) {
 /// vector built at `0x8002D4D0..0x8002D500` is written to the stack and never
 /// read again (dead stores kept as `_position`), and the roles of the manager
 /// words are inferred from their callees.
-pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
+pub unsafe fn da_en_dpakkun_base_hit_callback_fire(this: usize, _unused: u32, contact: usize) -> u32 {
     if crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_6ac() != 0 {
         return 1;
     }
@@ -516,7 +516,7 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
         0,
     );
 
-    platform::in_frame(0x8002_DB10u32, || fn_8002db10(this, player));
+    platform::in_frame(0x8002_DB10u32, || da_en_dpakkun_base_kill(this, player));
     1
 }
 
@@ -547,7 +547,7 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
 /// high - the loop bound, both `cmpi`/`beq` pairs and the two forwarded
 /// registers are literal; Ghidra prints `FUN_8004dd00()` with no operand
 /// although `r3` holds the first probe's answer.
-pub unsafe fn fn_8002dab0() -> u32 {
+pub unsafe fn da_en_dpakkun_base_is_player_demo() -> u32 {
     let mut slot = 0u32;
     loop {
         let first = platform::call1(FN_8005F900, slot);
@@ -597,7 +597,7 @@ pub unsafe fn fn_8002dab0() -> u32 {
 /// medium - every store, guard, id and call is literal; Ghidra prints
 /// `FUN_800cea20(global)` with one operand although `r4` still holds the class
 /// byte, which the callee reads as its slot index.
-pub unsafe fn fn_8002db10(this: usize, player: usize) {
+pub unsafe fn da_en_dpakkun_base_kill(this: usize, player: usize) {
     crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_6ac(1);
 
     let class_ptr = platform::call1(vtable_method(player, 0x60, 0x6C), p32(player)) as usize;
@@ -681,7 +681,7 @@ pub unsafe fn fn_8002db10(this: usize, player: usize) {
 /// corner coordinates are reconstructed as `!(x < left || right <= x ||
 /// bottom < y || y <= top)` so the short-circuit order and the NaN behaviour of
 /// the original survive.
-pub unsafe fn fn_8002dcb0(this: usize) -> u32 {
+pub unsafe fn da_en_dpakkun_base_check_quake_death(this: usize) -> u32 {
     if platform::read_u8(G_SDA_5A18_E) == 0 {
         let x_off = read_f32(F32_SDA2_12_E);
         let y_off = read_f32(F32_SDA2_20_E);
@@ -759,7 +759,7 @@ pub unsafe fn fn_8002dcb0(this: usize) -> u32 {
 /// high - the seven `lwz`s from `0x802EE538`, the four `lfs` conversions to
 /// floats, the `stw`/`stfs`/`stb` field order and `lbz r0,0x25(r1)` (byte 16..23
 /// of the word at `0x802EE554`) map one-to-one.
-pub unsafe fn fn_8002de80(this: usize) {
+pub unsafe fn da_en_dpakkun_base_set_death_info_vanish(this: usize) {
     crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_6ac(1);
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
 
@@ -803,7 +803,7 @@ pub unsafe fn fn_8002de80(this: usize) {
 /// first `bcctr`, `mr r3,r31` before the second), so each method receives
 /// `this`; Ghidra prints the first one with an empty parameter list. The two
 /// zero stores are `stw r0,0x274(r31)` and `sth r0,0x102(r31)`.
-pub unsafe fn fn_8002e250(this: usize) {
+pub unsafe fn da_en_dpakkun_base_initialize_state_die_vanish(this: usize) {
     platform::call1(vtable_method(this, 0x60, 0x2D8), p32(this));
     platform::call1(vtable_method(this, 0x60, 0x98), p32(this));
     crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(0);
@@ -843,7 +843,7 @@ pub unsafe fn fn_8002e250(this: usize) {
 /// instruction is `lfs r1, -0x7C74(r2)` (a single-precision `1.0f`), so the
 /// call is modelled with [`call_f32_2u`]. The second index is computed by
 /// `rlwinm r0,r5,1,23,30`, which equals `2 * u` for a `u8`.
-pub unsafe fn fn_8002e440(this: usize) {
+pub unsafe fn da_en_dpakkun_base_execute_state_die_ice_break(this: usize) {
     platform::call1(vtable_method(this, 0x544, 0x1C), p32(this + 0x544));
     platform::call1(FN_8006CDE0, p32(this));
     platform::call1(FN_800955F0, p32(this));
@@ -895,7 +895,7 @@ pub unsafe fn fn_8002e440(this: usize) {
 /// `cmpi cr0,31,r31,0` / `ble` / `bl 0x802b9280` / `mr r3,r30` reproduce the
 /// body. The second `beq cr0` at `0x8002EC34` re-tests the already-non-zero
 /// first comparison, so it is never taken and does not add a parameter.
-pub unsafe fn fn_8002ec10(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_base_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -937,7 +937,7 @@ pub unsafe fn fn_8002ec10(this: usize, flag: i32) -> usize {
 /// `lwz r3,0x30(r31)` / `bl 0x8002ed50` / `mr r31,r3`. The child is passed in
 /// `r3`, so the probe receives the child itself (Ghidra prints an empty
 /// parameter list).
-pub unsafe fn fn_8002ed50(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_base_super_id(this: usize) -> usize {
     let mut node = this;
     loop {
         let child = platform::read_u32(node + 0x30) as usize;
@@ -978,7 +978,7 @@ pub unsafe fn fn_8002ed50(this: usize) -> usize {
 /// When `0x802E1C40` finds no separator in the name the result is `0`, and the
 /// original still forms `0 + 1` as the comparison pointer; the reconstruction
 /// keeps that arithmetic rather than guarding it.
-pub unsafe fn fn_8002ee30(this: usize, key: u32) -> bool {
+pub unsafe fn s_f_state_id_da_en_dpakkun_base_is_same_name(this: usize, key: u32) -> bool {
     let hit = platform::call2(FN_802E1C40, key, 0x3A);
     let key_tail = if hit != 0 { hit.wrapping_add(1) } else { key };
 
@@ -1012,7 +1012,7 @@ pub unsafe fn fn_8002ee30(this: usize, key: u32) -> bool {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802dcbfc` /
 /// `ori r0,r0,0` (padding) map one-to-one. This is a byte-identical duplicate of
 /// [`s_f_state_id_da_en_dfpakkun_execute_state`], hence also of the `r12` selector convention used there.
-pub unsafe fn fn_8002eef0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_dpakkun_base_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -1037,9 +1037,9 @@ pub unsafe fn fn_8002eef0(a: u32, b: u32) {
 /// The callee dereferences `a + 0x24` as an interface table.
 ///
 /// # Confidence
-/// high - identical to [`fn_8002eef0`] with `addi r12,r5,0x24` instead of
+/// high - identical to [`s_f_state_id_da_en_dpakkun_base_execute_state`] with `addi r12,r5,0x24` instead of
 /// `0x18`; byte-identical duplicate of [`s_f_state_id_da_en_dfpakkun_finalize_state`].
-pub unsafe fn fn_8002ef20(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_dpakkun_base_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }
 
@@ -1061,7 +1061,7 @@ pub unsafe fn fn_8002ef20(a: u32, b: u32) {
 ///
 /// The five outputs `+0x5C4`, `+0x5D0`, `+0x5DC`, `+0x5E8`, `+0x5F4` are
 /// 12-byte neighbours, so they are five three-float records of one pose block.
-/// This is the tail of [`fn_8002d0c0`], which reaches it through
+/// This is the tail of [`da_en_dpakkun_base_calc_mdl`], which reaches it through
 /// `FN_8002D260_D` after binding `+0x544` to `+0x7C`/`+0xDC`.
 ///
 /// # Original
@@ -1096,9 +1096,9 @@ pub unsafe fn fn_8002ef20(a: u32, b: u32) {
 /// The `0x80168180`/`0x8016F130` roles (read one node's matrix into a scratch
 /// block / copy it to a 12-byte record) are the ones the sibling bodies
 /// `0x8002F730` and `0x80033650` already use, and `0x801C0BD0`/`0x801C0540`
-/// are the same translation/concat pair as in [`fn_8002d0c0`]. The meaning of
+/// are the same translation/concat pair as in [`da_en_dpakkun_base_calc_mdl`]. The meaning of
 /// the `48.0` shortening is not identified.
-pub unsafe fn fn_8002d260(this: usize) {
+pub unsafe fn da_en_dpakkun_base_calc_jnt(this: usize) {
     platform::call1(FN_80168400_D, p32(this + 0x544));
 
     let mut node = crate::platform::GuestLocal::new([0u32; 12]);

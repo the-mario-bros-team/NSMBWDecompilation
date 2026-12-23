@@ -65,7 +65,7 @@ pub unsafe fn fn_80b28310(this: usize) {
 ///
 /// # Confidence
 /// high - all three names and the controller install are literal.
-pub unsafe fn fn_80b27c10(this: usize) {
+pub unsafe fn da_en_wrturn_init_s(this: usize) {
     call5(
         W129_FN_800690C0,
         (this + 0x524) as u32,
@@ -131,7 +131,7 @@ pub unsafe fn fn_80b27c10(this: usize) {
 /// # Confidence
 /// medium - the loop bounds and the tile read are literal; the callee's grid
 /// semantics and the `+0x8AC` table roles are inferred from this cluster.
-pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
+pub unsafe fn da_en_wrturn_bg_update(this: usize, variation: i32) {
     let start_x = crate::game::layouts::DaEnWrturn::at(this as usize).unk_72c() as i32;
     let mut y = crate::game::layouts::DaEnWrturn::at(this as usize).unk_730() as i32;
     let variant = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() as usize;
@@ -297,7 +297,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
 ///
 /// # Side effects
 /// Clears `+0x8B4`, `+0x8B0` and the four `+0x8BC..+0x8BF` flags, calls
-/// [`fn_80b27ce0`]`(this, 1)`, then emits effect `0x2F2` (variant 1) or
+/// [`da_en_wrturn_bg_update`]`(this, 1)`, then emits effect `0x2F2` (variant 1) or
 /// `0x2F1` (variant 0) from the copied position.
 ///
 /// # Safety
@@ -306,10 +306,10 @@ pub unsafe fn fn_80b281c0(this: usize) {
 /// # Confidence
 /// medium - every store, both effect ids and the variant test are literal; the
 /// effect ids' semantics are inferred from the surrounding block.
-pub unsafe fn fn_80b283b0(this: usize) {
+pub unsafe fn da_en_wrturn_initialize_state_move(this: usize) {
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(0);
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(0);
-    platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 1));
+    platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || da_en_wrturn_bg_update(this, 1));
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bc(0);
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bd(0);
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8be(0);
@@ -364,7 +364,7 @@ pub unsafe fn fn_80b283b0(this: usize) {
 /// # Confidence
 /// medium - every offset, both delta tables and the reset path are literal; the
 /// `0x800212C0` mode values and the effect ids are inferred from this cluster.
-pub unsafe fn fn_80b28480(this: usize) {
+pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     // observed: the listing starts with the `+0x8AC` test; there is no
     // `+0x734`/`+0x73E`/0x800212C0 attach gate here (that gate is
     // 0x80B29450's, in `objects/blocks/wood_box.rs`).
@@ -444,7 +444,7 @@ pub unsafe fn fn_80b28480(this: usize) {
     if finished {
         crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(0x8000);
         crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(0);
-        platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 0));
+        platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || da_en_wrturn_bg_update(this, 0));
         let _ = call1(crate::platform::rel(W137_FN_80B28310), this as u32);
         let _ = call2(
             crate::platform::rel(W137_FN_80B28100),
@@ -781,7 +781,7 @@ pub unsafe fn register_wrturn_states() {
 ///
 /// # Confidence
 /// high - the size, the two pool descriptors and every store are literal.
-pub unsafe fn fn_80b27290() -> usize {
+pub unsafe fn da_en_wrturn_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x8D0) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);

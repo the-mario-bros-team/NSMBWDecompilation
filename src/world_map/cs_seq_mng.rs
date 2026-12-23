@@ -489,7 +489,7 @@ pub unsafe fn fn_807a7f10(owner: usize) {
 ///
 /// # Confidence
 /// high - the bit expression is reproduced literally.
-pub unsafe fn fn_807a7f80(this: u32) -> u32 {
+pub unsafe fn d_cs_seq_mng_fun_80915600(this: u32) -> u32 {
     let value = crate::platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, this);
     (value.wrapping_neg().wrapping_sub(1) | value.wrapping_add(1)) >> 31
 }

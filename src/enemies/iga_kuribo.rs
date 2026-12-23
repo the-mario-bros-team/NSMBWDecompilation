@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the two binds, the three zero stores and the release are literal.
-pub unsafe fn fn_80a808d0(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_die_fumi(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A8_0710u32), || fn_80a80710(read_f32(crate::platform::rel(W128_DAT_80B2E2F8)) as f64, actor, crate::platform::rel(W128_STR_DAMAGE), 1));
     platform::in_frame(crate::platform::rel(0x80A8_0780u32), || fn_80a80780(actor, crate::platform::rel(W128_STR_DAMAGE), 1));
 
@@ -59,7 +59,7 @@ pub unsafe fn fn_80a808d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls, the clamp and the guarded switch are literal.
-pub unsafe fn fn_80a809f0(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_kyoro_st(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(FN_80096E60, actor as u32);
@@ -93,7 +93,7 @@ pub unsafe fn fn_80a809f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the four binds and the sound request are literal.
-pub unsafe fn fn_80a80a60(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_kyoro(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A8_0710u32), || fn_80a80710(read_f32(crate::platform::rel(W128_DAT_80B2E2F8)) as f64, actor, crate::platform::rel(W128_STR_LOOK), 1));
     platform::in_frame(crate::platform::rel(0x80A8_0780u32), || fn_80a80780(actor, crate::platform::rel(W128_STR_LOOK), 1));
     platform::in_frame(crate::platform::rel(0x80A8_0860u32), || fn_80a80860(actor, crate::platform::rel(W128_STR_LOOK), 1));
@@ -131,7 +131,7 @@ pub unsafe fn fn_80a80a60(actor: usize) {
 ///
 /// # Confidence
 /// high - the four slot calls, the guard, the sound and the switch are literal.
-pub unsafe fn fn_80a80b10(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_kyoro(actor: usize) {
     let holder = actor + 0x5F4;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
@@ -191,7 +191,7 @@ pub unsafe fn fn_80a80b10(actor: usize) {
 /// high - the slot calls, the two bit tests and the stores are literal. The
 /// `stfd` pair at `0x80B2E304` also writes `5500.0` to `+0xF0`, which the body
 /// keeps.
-pub unsafe fn fn_80a80c60(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_iga_walk(actor: usize) {
     let holder = actor + 0x5BC;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
@@ -243,7 +243,7 @@ pub unsafe fn fn_80a80c60(actor: usize) {
 /// # Confidence
 /// high - the side table index, the mask and the guarded switch are literal;
 /// the `stfd` pair at `0x80B2E304` also writes `5500.0` to `+0xF0`.
-pub unsafe fn fn_80a80d60(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_iga_turn(actor: usize) {
     let holder = actor + 0x5BC;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
@@ -299,7 +299,7 @@ pub unsafe fn fn_80a80d60(actor: usize) {
 ///
 /// # Confidence
 /// high - every call, store and constant is literal.
-pub unsafe fn fn_80a81050(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_jump(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A8_0710u32), || fn_80a80710(read_f32(crate::platform::rel(W128_DAT_80B2E2F8)) as f64, actor, crate::platform::rel(W128_STR_WALK), 0));
     call2_f64(
         FN_801680E0,
@@ -358,7 +358,7 @@ pub unsafe fn fn_80a81050(actor: usize) {
 /// high - the mask, the squared-speed form `f * (-0.5 * f)`, the per-side turn
 /// table and the landing block are all literal; the pre-helper `+0xEC` value is
 /// kept exactly where the prologue saves `f31`.
-pub unsafe fn fn_80a81150(this: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_jump(this: usize) {
     // observed: `f31` is saved before the helpers overwrite `+0xEC`.
     let previous_speed = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
 
@@ -440,7 +440,7 @@ pub unsafe fn fn_80a81150(this: usize) {
 /// high - both ramp arms, the `qr3` widen (`GQR3 = 0x00050005`), the `fctiwz`
 /// truncation and the `+0xD4` dispatch are literal; `0x8006CDE0` receives
 /// `this` in `r3` in the raw stream even though Ghidra prints no argument.
-pub unsafe fn fn_80a80f40(this: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_sleep(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     call1(FN_80096E60, this as u32);
@@ -518,7 +518,7 @@ pub unsafe fn fn_80a80f40(this: usize) {
 /// `(f32)(u16)0xC000 / 256` and the `rand + 300` timer are literal;
 /// `0x800B2EE0` is used as value-returning exactly as the rest of this module
 /// already does.
-pub unsafe fn fn_80a80e50(this: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_sleep(this: usize) {
     platform::in_frame(crate::platform::rel(0x80A8_0710u32), || fn_80a80710(0.0, this, crate::platform::rel(W154_STR_80B4D760), 0));
     platform::in_frame(crate::platform::rel(0x80A8_0780u32), || fn_80a80780(this, crate::platform::rel(W154_STR_80B4D7A0), 1));
     call2_f64(FN_80168FE0, 0.0, (this + 0x5BC) as u32);

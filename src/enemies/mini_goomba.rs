@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the side test, the negation and the four stores are literal.
-pub unsafe fn fn_80a0e190(actor: usize) {
+pub unsafe fn da_en_beans_kuribo_initialize_state_walk(actor: usize) {
     if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
     } else {
@@ -69,7 +69,7 @@ pub unsafe fn fn_80a0e190(actor: usize) {
 ///
 /// # Confidence
 /// medium - the flow is literal; the state and side roles are inferred.
-pub unsafe fn fn_80a0e220(actor: usize) {
+pub unsafe fn da_en_beans_kuribo_execute_state_walk(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(EN112_FN_800955F0, actor as u32);
 
@@ -130,7 +130,7 @@ pub unsafe fn fn_80a0e220(actor: usize) {
 /// # Confidence
 /// medium - the calls are literal; the band test's two data words are not
 /// identified by the export.
-pub unsafe fn fn_80a0e3b0(actor: usize) {
+pub unsafe fn da_en_beans_kuribo_execute_state_turn(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(EN112_FN_800955F0, actor as u32);
     platform::in_frame(crate::platform::rel(0x80A0_E0F0u32), || fn_80a0e0f0(actor));
@@ -178,7 +178,7 @@ pub unsafe fn fn_80a0e3b0(actor: usize) {
 /// high - the two absolute differences, the smaller-of comparison, the pad
 /// query and the eight unconditional stores are literal; the dead stack copies
 /// of the position are not reproduced.
-pub unsafe fn fn_80a0e450(this: usize) {
+pub unsafe fn da_en_beans_kuribo_initialize_state_around(this: usize) {
     call1(W132_FN_8008C380, (this + 0x148) as u32);
 
     // observed: `lbz` + `extsb` of `+0x614`, then `0x8005F900(index)`.
@@ -259,7 +259,7 @@ pub unsafe fn fn_80a0e450(this: usize) {
 /// high - the hop ping-pong, the `0x400` orbit steps, the `8.0` radius, the
 /// three-band contact word and every call argument are literal in the export;
 /// the two `qr3` loads are the pinned u16 widening.
-pub unsafe fn fn_80a0e580(this: usize) {
+pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
     let owner = platform::read_u32(this);
     let slot = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8;
     let player = call1(FN_8005F900, slot as i32 as u32) as usize;
@@ -485,7 +485,7 @@ pub unsafe fn register_beans_kuribo_states() {
 ///
 /// # Confidence
 /// high - the allocation size, the class vtable and every store are literal.
-pub unsafe fn fn_80a0d350() -> usize {
+pub unsafe fn da_en_beans_kuribo_c_class_init() -> usize {
     let object = call1(EN83_FN_801628C0, 0x618) as usize;
     if object != 0 {
         call1(EN83_FN_80094E80, object as u32);
@@ -1144,7 +1144,7 @@ pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `actor` - the `0x618`-byte `kuriboMini` actor built by [`fn_80a0d350`].
+/// - `actor` - the `0x618`-byte `kuriboMini` actor built by [`da_en_beans_kuribo_c_class_init`].
 ///
 /// # Side effects
 /// Allocates and writes the model, node and clip handles.

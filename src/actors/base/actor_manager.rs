@@ -639,7 +639,7 @@ pub unsafe fn d_actor_mng_floor_entry_buffer_check(mut record: usize, point: usi
 /// 3. eligibility starts as: `+0x38C == 3` with both `+0x432` and `+0x390`
 ///    clear, or `+0x38C != 3` with `+0x390` clear;
 /// 4. bit `0x20` of `+0x120` clears it, and so does an out-of-rectangle
-///    position ([`fn_800669b0`]);
+///    position ([`hash_b4519_b49_edf65_aac`]);
 /// 5. finally the id must not be `0x153` and `mode` must be `1` or `2`.
 ///
 /// Each accepted actor advances both reward tables by one entry (entry
@@ -656,7 +656,7 @@ pub unsafe fn d_actor_mng_floor_entry_buffer_check(mut record: usize, point: usi
 ///   at `0x80066C58`; 540 bytes exact.
 ///
 /// # Arguments
-/// - `arg1`: only forwarded as the dead `r3` of [`fn_800669b0`]
+/// - `arg1`: only forwarded as the dead `r3` of [`hash_b4519_b49_edf65_aac`]
 ///   (`mr r3,r26` at `0x80066B44`); never read for a decision.
 /// - `mode`: compared with `2` (`cmpi cr0,27,r27,2` at `0x80066A94`) and with
 ///   `1`/`2` at the end (`addi r0,r27,-1` + `cmpli ... ,0x1`).
@@ -721,7 +721,7 @@ pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
         if DBaseActor::at(object).flags_120() & 0x20 != 0 {
             eligible = false;
         }
-        if fn_800669b0(arg1, object) != 0 {
+        if hash_b4519_b49_edf65_aac(arg1, object) != 0 {
             eligible = false;
         }
 

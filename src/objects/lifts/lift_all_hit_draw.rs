@@ -91,7 +91,7 @@ pub unsafe fn init_800be340(this: usize) {
 /// # Confidence
 /// medium - every store offset and stride is literal; the two `f64` parameters
 /// and the packed `(this, index)` pair follow the register-save convention used
-/// by [`fn_800b7b10`] and the other wave-100 lift helpers.
+/// by [`d_hana_body_init_dush_frame`] and the other wave-100 lift helpers.
 pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, mode: i32) {
     let neg_top = -top as f32;
     let step = read_f32(W104_F_6908);
@@ -278,7 +278,7 @@ pub unsafe fn texset(this: usize) {
 /// medium - the five matrix steps and all four strides are literal; the dead
 /// `GQR0` prologue block is not reproduced, and the rotation helper is called as
 /// `0x8016EEF0` exactly as the export shows.
-pub unsafe fn fn_800be390(this: usize, point: usize) {
+pub unsafe fn da_lift_all_hit_draw_move(this: usize, point: usize) {
     let px = read_f32(point) + DaLiftAllHitDraw::at(this).unk_9020();
     let py = DaLiftAllHitDrawPoint::at(point).unk_4() + DaLiftAllHitDraw::at(this).unk_9024();
     let pz = DaLiftAllHitDrawPoint::at(point).unk_8();

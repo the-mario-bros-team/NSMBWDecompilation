@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the allocation, all four container calls and the holder
 /// initialisation are explicit.
-pub unsafe fn fn_80a9a800() -> usize {
+pub unsafe fn da_en_kaiten_houdai_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0xC90) as usize;
     if object != 0 {
         // inferred: the base constructor takes the receiver in r3; Ghidra

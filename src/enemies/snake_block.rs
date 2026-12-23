@@ -2,8 +2,8 @@
 //! It follows a byte rail (rail pointer at +0x2B1C) with two head segments (+0x540, +0x6FC) and a chain of trailing segments from +0x8B8 (stride 0x1B8, count at +0x2B18).
 //! States: Wait, Move, Shake, Stop (StateID_* at 0x80B78498..0x80B78618). Move is executeState_Move (da_en_snake_block_execute_state_move); Shake and Stop are initialized by da_en_snake_block_initialize_state_shake and da_en_snake_block_initialize_state_stop, and Move is initialized by da_en_snake_block_initialize_state_move.
 //! The Collapse executors executeState_Collapse1/2/3 are da_en_snake_block_execute_state_collapse1, da_en_snake_block_execute_state_collapse2 and da_en_snake_block_execute_state_collapse3: per-frame integrators of the rail chain.
-//! Construction starts at fn_80b03b40, which builds the head pair and the trailing chain through fn_80b03bf0/fn_80b03cc0; the chain layout is fn_80b04a90.
-//! Start with fn_80b03b40, then the state functions above.
+//! Construction starts at da_en_snake_block_c_class_init, which builds the head pair and the trailing chain through fn_80b03bf0/fn_80b03cc0; the chain layout is fn_80b04a90.
+//! Start with da_en_snake_block_c_class_init, then the state functions above.
 
 #![allow(unused_imports)]
 
@@ -1200,7 +1200,7 @@ pub unsafe fn da_en_snake_block_execute(owner: usize) -> u32 {
 /// # Confidence
 /// high - the size, the vtable store, both container shapes and every cleared
 /// field are literal.
-pub unsafe fn fn_80b03b40() -> usize {
+pub unsafe fn da_en_snake_block_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x2B40) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);

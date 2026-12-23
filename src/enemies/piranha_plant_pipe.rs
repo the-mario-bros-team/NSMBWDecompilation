@@ -46,7 +46,7 @@ use crate::ui::hud::*;
 /// high - every operand is visible in the disassembly. Ghidra's `unaff_r2` /
 /// GQR `ldexpf` noise is the usual float-save artefact: the two constants are
 /// plain `lfs` loads from `r2 - 0x7C98` (`1.0`) and `r2 - 0x7C94` (`0.0`).
-pub unsafe fn fn_8002be60(this: usize, scale: f32) {
+pub unsafe fn da_en_dpakkun_set_attack_anm(this: usize, scale: f32) {
     // 0x8023A0B0(this + 0x540, "dokan_attack"), result copied to a stack word.
     let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_ATTACK_B)));
 
@@ -83,7 +83,7 @@ pub unsafe fn fn_8002be60(this: usize, scale: f32) {
 /// with flag `0`, then `+0x544` (animation record) and `+0x524` (layout
 /// buffer) with flag `-1`, then the shared base through `0x80095130(this, 0)`.
 /// A positive `flag` finally releases the object through `0x80162920`. This is
-/// the same sequence as [`fn_800282e0`], and the return value is `this`.
+/// the same sequence as [`da_en_dpakkun_base_destruct`], and the return value is `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002c370` at `0x8002C370` (148 bytes)
@@ -108,7 +108,7 @@ pub unsafe fn fn_8002be60(this: usize, scale: f32) {
 ///
 /// # Confidence
 /// high - the guard, the four flags and the call order are literal.
-pub unsafe fn fn_8002c370(this: usize, flag: i32) -> usize {
+pub unsafe fn da_en_dpakkun_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8008C260, p32(this + 0x600), 0xFFFF_FFFF);
         // observed: the original tests the computed member address, so the
@@ -152,7 +152,7 @@ pub unsafe fn fn_8002c370(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical opcode stream to `0x8002BCC0` up to the extra dead branch.
-pub unsafe fn fn_8002c7f0(this: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if free > 0 {
@@ -207,7 +207,7 @@ pub unsafe fn fn_8002c7f0(this: usize, free: i32) -> usize {
 /// The non-zero arm returns the *parent*, i.e. the predicate is evaluated on
 /// the child but the parent is kept. The five probe sites are `0x8002C984`,
 /// `0x8002C9A4`, `0x8002C9C4`, `0x8002C9E4` and `0x8002CA04`.
-pub unsafe fn fn_8002c970(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -221,7 +221,7 @@ pub unsafe fn fn_8002c970(node: usize) -> usize {
     // Recursion head: the child of the fifth node, matching `lwz r3,0x30(r31)`
     // at `0x8002CA24` followed by `bl 0x8002c970`.
     let child = platform::read_u32(current + 0x30) as usize;
-    platform::in_frame(0x8002_C970u32, || fn_8002c970(child))
+    platform::in_frame(0x8002_C970u32, || s_f_state_virtual_id_da_en_dpakkun_super_id(child))
 }
 
 /// Compares the tail of `name` after the first `':'` against this object's
@@ -257,7 +257,7 @@ pub unsafe fn fn_8002c970(node: usize) -> usize {
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_dfpakkun_is_same_name`] except for the three `bl`
 /// displacements (`fc.exe` reports exactly those three words differing).
-pub unsafe fn fn_8002ca50(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_dpakkun_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
     let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
     if hit != 0 {
@@ -301,13 +301,13 @@ pub unsafe fn fn_8002ca50(this: usize, name: usize) -> bool {
 /// # Note
 /// `interface_call` models the `r12` selector directly; the `+0x18` interface
 /// offset is the third argument.
-pub unsafe fn fn_8002cb10(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_dpakkun_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to `0x802DCBFC` with the interface at `a + 0x24`.
 ///
-/// Twin of [`fn_8002cb10`]; the only difference is `addi r12,r5,0x24`.
+/// Twin of [`s_f_state_id_da_en_dpakkun_execute_state`]; the only difference is `addi r12,r5,0x24`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002cb40` at `0x8002CB40` (48 bytes)
@@ -328,6 +328,6 @@ pub unsafe fn fn_8002cb10(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - byte-identical to [`s_f_state_id_da_en_dfpakkun_finalize_state`] apart from the `bl` displacement.
-pub unsafe fn fn_8002cb40(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_dpakkun_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

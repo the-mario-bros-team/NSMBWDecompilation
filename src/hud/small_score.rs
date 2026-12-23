@@ -355,7 +355,7 @@ pub unsafe fn small_score_create_layout(this: usize, arg: u32) -> u32 {
 ///
 /// # Confidence
 /// high - `state * 12 + 0x802EDDA0` is the `r12` descriptor, `0x802DCBFC` is
-/// the canonical [`crate::runtime::cpp::fn_802dcbfc`] dispatcher, the tick is
+/// the canonical [`crate::runtime::cpp::ptmf_scall`] dispatcher, the tick is
 /// [`crate::game::actor::small_score_position_set`], and the final `lwz r12,0xC(r31)` /
 /// `lwz r12,0x10(r12)` / `bcctrl` chain is [`vtable_method`].
 ///

@@ -36,7 +36,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the two tests, the node name and all four calls are literal; the
 /// meaning of a non-zero `+0x18` slot result is inferred as "name matches".
-pub unsafe fn fn_80b11bf0(this: usize) {
+pub unsafe fn da_en_toge_met_initialize_state_walk(this: usize) {
     let object = invoke_slot(this + 0x394, 0x28) as usize;
     if w96_slot2(object, 0x18, crate::platform::rel(W96_NAME_80B78B28) as u32) != 0 {
         let object = invoke_slot(this + 0x394, 0x28) as usize;
@@ -103,7 +103,7 @@ pub unsafe fn fn_80b11bf0(this: usize) {
 /// # Confidence
 /// medium - the branch order, both thresholds and every call are literal; the
 /// `+0x7EC` word is a speed only by its use.
-pub unsafe fn fn_80b11cf0(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_walk(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     let previous_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnTogeMet::at(this as usize).unk_6ec());
@@ -170,7 +170,7 @@ pub unsafe fn fn_80b11cf0(this: usize) {
 /// # Confidence
 /// medium - the index, the turn call and the state entry are literal; the
 /// table's signed entries are `main.dol` data whose values are not in this REL.
-pub unsafe fn fn_80b11ec0(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_turn(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     let index = (crate::game::layouts::DActor::at(this as usize).facing() ^ 1) as usize;
     let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
@@ -211,7 +211,7 @@ pub unsafe fn fn_80b11ec0(this: usize) {
 ///
 /// # Confidence
 /// high - the phase word, both indices and all three stores are literal.
-pub unsafe fn fn_80b11f80(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_wind_turn(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     let phase = crate::game::layouts::DActor::at(this as usize).action_state();
     if phase == 1 {
@@ -263,7 +263,7 @@ pub unsafe fn fn_80b11f80(this: usize) {
 ///
 /// # Confidence
 /// high - the eight stores in address order and the two-way select are literal.
-pub unsafe fn fn_80b123d0(this: usize) {
+pub unsafe fn da_en_toge_met_initialize_state_die_break(this: usize) {
     call1(W131_FN_8008C380, (this + 0x148) as u32);
 
     crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(0);
@@ -311,7 +311,7 @@ pub unsafe fn fn_80b123d0(this: usize) {
 /// are literal in the raw stream, but the `+0x459` role (side/state index) is
 /// inferred from its two uses; `0x8042C2DC` reads `0x0C00` and the table's two
 /// used entries are `0x0100`/`0xFF00`.
-pub unsafe fn fn_80b12470(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).facing() == crate::game::layouts::DEn::at(this as usize).unk_459() {
         let next = (crate::game::layouts::DaEnTogeMet::at(this as usize).unk_5cc() as i16).wrapping_add(read_i16(W143_I16_8042C2DC));
         crate::game::layouts::DaEnTogeMet::at(this as usize).set_unk_5cc(next as u16);
@@ -1621,7 +1621,7 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
 /// # Confidence
 /// high - the size, the vtable, the pool parameters and every call are
 /// literal.
-pub unsafe fn fn_80b0fd70() -> usize {
+pub unsafe fn da_en_toge_met_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0x7F8) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);

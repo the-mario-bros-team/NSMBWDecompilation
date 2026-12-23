@@ -60,7 +60,7 @@ use crate::ui::hud::*;
 /// "pointer non-null" tests emitted as a record-form add of zero; both are
 /// preserved literally even though the first is trivially true when `this` is
 /// non-null.
-pub unsafe fn fn_80038080(this: usize, flag: i32) -> usize {
+pub unsafe fn da_en_shell_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, p32(VT_TOGEZO_80305950_D));
 
@@ -173,7 +173,7 @@ pub unsafe fn fn_80038080(this: usize, flag: i32) -> usize {
 /// observed: the class-id test is `(u16)(*(u16 *)(this + 8) - 0x36) < 2`,
 /// emitted as `addis`/`addi -0x36`/`rlwinm`/`cmplwi 1`; it is written with a
 /// wrapping subtraction so the `0x36`/`0x37` pair is exact.
-pub unsafe fn fn_800381b0(
+pub unsafe fn da_en_shell_create_shell(
     this: usize,
     archive_name: u32,
     archive_path: u32,
@@ -313,7 +313,7 @@ pub unsafe fn fn_800381b0(
 /// built in four distinct stack blocks in the original; one scratch block is
 /// reused here because each is consumed by `0x801C0540` before the next is
 /// built.
-pub unsafe fn fn_80038360(this: usize) {
+pub unsafe fn da_en_shell_calc_shell_mdl(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -481,7 +481,7 @@ pub unsafe fn fn_80038360(this: usize) {
 ///
 /// # Confidence
 /// high - one virtual call, one literal `1`.
-pub unsafe fn fn_800387d0(this: usize) -> u32 {
+pub unsafe fn da_en_shell_draw_shell(this: usize) -> u32 {
     let slot = vtable_method(this, 0x548, 0x14);
     platform::call1(slot, p32(this + 0x548));
     1
@@ -522,7 +522,7 @@ pub unsafe fn fn_800387d0(this: usize) -> u32 {
 /// # Confidence
 /// high - operand order, offsets and the state value are literal; only the
 /// meaning of the `+0x504` slot value `4` is inferred.
-pub unsafe fn fn_800396a0(this: usize, param_2: usize, other: usize) {
+pub unsafe fn da_en_shell_set_kick_slide(this: usize, param_2: usize, other: usize) {
     let digit_slot = vtable_method(other, 0x60, 0x6C);
     let digit = platform::call1(digit_slot, p32(other)) as usize;
     crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u8(digit)) as i8);
@@ -602,7 +602,7 @@ pub unsafe fn fn_800396a0(this: usize, param_2: usize, other: usize) {
 /// medium - every offset, constant, comparison and call argument is literal;
 /// the semantics of `0x800757B0`/`0x800709C0`/`0x80075FD0` (the trio also used
 /// by `crate::game::bases`) and the role of `+0x1080` are inferred.
-pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
+pub unsafe fn da_en_shell_check_mugen_combo(this: usize, other: usize) -> u32 {
     if crate::game::layouts::FBase::at(this as usize).params() & 0x0010_0000 == 0 {
         return 0;
     }
@@ -736,7 +736,7 @@ pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the gate, the record indirection and all four slots are literal.
-pub unsafe fn fn_80039b40(this: usize, _param_2: u32, param_3: usize) -> u32 {
+pub unsafe fn da_en_shell_hit_callback_spin(this: usize, _param_2: u32, param_3: usize) -> u32 {
     let gate = vtable_method(this, 0x60, 0x2DC);
     if platform::call1(gate, p32(this)) != 0 {
         return 0;
@@ -788,7 +788,7 @@ pub unsafe fn fn_80039b40(this: usize, _param_2: u32, param_3: usize) -> u32 {
 /// # Confidence
 /// medium - the branch shape, the two constants and the state value are
 /// literal; the meaning of the `+0x3FC` place arguments is not identified.
-pub unsafe fn fn_80039d70(this: usize, param_2: usize, param_3: usize) -> u32 {
+pub unsafe fn da_en_shell_hit_callback_yoshi_hip_attk(this: usize, param_2: usize, param_3: usize) -> u32 {
     let partner = platform::read_u32(param_3 + 0x04) as usize;
     let gate = vtable_method(this, 0x60, 0x2DC);
     if platform::call1(gate, p32(this)) == 0 {
@@ -817,7 +817,7 @@ pub unsafe fn fn_80039d70(this: usize, param_2: usize, param_3: usize) -> u32 {
 /// Chooses between the gated hold and the fallback state each frame.
 ///
 /// In plain English: resolve the owner object and ask whether it currently
-/// names `0x80353A64`; when it does and [`fn_80039ef0`] reports the partner
+/// names `0x80353A64`; when it does and [`da_en_shell_cull_check_shell`] reports the partner
 /// inside the padded box, enter the `+0x390` state and report `1`. Otherwise
 /// hand over to `0x80064F50(this, 0)` and return its answer.
 ///
@@ -846,13 +846,13 @@ pub unsafe fn fn_80039d70(this: usize, param_2: usize, param_3: usize) -> u32 {
 /// # Confidence
 /// medium - the control flow and offsets are literal; the meaning of the
 /// `0x80353A64` descriptor and of `+0x390` are inferred.
-pub unsafe fn fn_80039e50(this: usize) -> u32 {
+pub unsafe fn da_en_shell_cull_check(this: usize) -> u32 {
     let owner_slot = vtable_method(this, 0x394, 0x28);
     let owner = platform::call1(owner_slot, p32(this + 0x394)) as usize;
     let test_slot = vtable_method(owner, 0, 0x14);
     let named = platform::call2(test_slot, p32(owner), p32(DAT_80353A64));
 
-    if named != 0 && platform::in_frame(0x8003_9EF0u32, || fn_80039ef0(this)) {
+    if named != 0 && platform::in_frame(0x8003_9EF0u32, || da_en_shell_cull_check_shell(this)) {
         platform::call2(
             FN_80064D10_E,
             p32(this),
@@ -902,7 +902,7 @@ pub unsafe fn fn_80039e50(this: usize) -> u32 {
 /// # Confidence
 /// medium - every offset, constant and comparison is literal; the roles of the
 /// box record and of the `0x261` id are inferred.
-pub unsafe fn fn_80039ef0(this: usize) -> bool {
+pub unsafe fn da_en_shell_cull_check_shell(this: usize) -> bool {
     let bounds = platform::read_u32(G_SDA_5880_E) as usize;
     let radius = read_f32(F32_SDA2_7A6C_E) * crate::game::layouts::DActor::at(this as usize).visible_size().x();
     let margin = read_f32(F32_SDA2_7A68_E);
@@ -979,7 +979,7 @@ pub unsafe fn fn_80039ef0(this: usize) -> bool {
 /// # Confidence
 /// medium - every offset, constant and call is literal; the roles of `+0x7C4`
 /// and of the `0x803539E4` descriptor are inferred.
-pub unsafe fn fn_8003a0c0(this: usize) {
+pub unsafe fn da_en_shell_block_hit_init(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DEn::at(this as usize).unk_458());
 
     let gate = vtable_method(this, 0x60, 0x2FC);
@@ -1070,7 +1070,7 @@ pub unsafe fn fn_8003a0c0(this: usize) {
 /// # Confidence
 /// high - the table index, the `0.35f` gain, the three store values and both
 /// `+0x150` guards are literal; only the field roles are named.
-pub unsafe fn fn_8003a240(this: usize, source: usize) {
+pub unsafe fn da_en_shell_set_slide_throw_speed(this: usize, source: usize) {
     let direction = crate::game::layouts::DActor::at(this as usize).facing();
     let source_speed = read_f32(source + 0xE8);
     let mut speed = read_f32(TABLE_SDA2_LANE_SPEED_F + direction as usize * 4);
@@ -1104,7 +1104,7 @@ pub unsafe fn fn_8003a240(this: usize, source: usize) {
 
 /// Recomputes only the lane speed, with the `0.5f` gain.
 ///
-/// Same first half as [`fn_8003a240`]: the lane speed for `+0x348` plus
+/// Same first half as [`da_en_shell_set_slide_throw_speed`]: the lane speed for `+0x348` plus
 /// `0.5f * (source + 0xE8)` when `+0x348` equals `(source + 0xE8) < 0.0f`,
 /// stored in `+0xE8`. No `+0x150` or `+0xEC`/`+0xF0` write.
 ///
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_8003a240(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the table index, the `0.5f` constant and the store are literal.
-pub unsafe fn fn_8003a360(this: usize, source: usize) {
+pub unsafe fn da_en_shell_set_slide_kick_speed(this: usize, source: usize) {
     let direction = crate::game::layouts::DActor::at(this as usize).facing();
     let source_speed = read_f32(source + 0xE8);
     let mut speed = read_f32(TABLE_SDA2_LANE_SPEED_F + direction as usize * 4);
@@ -1167,7 +1167,7 @@ pub unsafe fn fn_8003a360(this: usize, source: usize) {
 /// # Confidence
 /// high - the scale, the truncation, the `+0x348 == 1` negation and the
 /// wrapping halfword add are all literal.
-pub unsafe fn fn_8003a3a0(this: usize) {
+pub unsafe fn da_en_shell_slide_spin(this: usize) {
     let step = ((crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs() / read_f32(F32_SDA2_7A50_F)) * 3072.0) as i32;
     let step = if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
         -step
@@ -1209,7 +1209,7 @@ pub unsafe fn fn_8003a3a0(this: usize) {
 /// medium - the id, the branch bound, the `extsb` of `+0x38D` and all four
 /// call shapes are literal; the eight-byte record is modelled as two words,
 /// the width documented for `0x8006A4B0` elsewhere in this module.
-pub unsafe fn fn_8003a410(this: usize, kind: u32) {
+pub unsafe fn da_en_shell_kick_se(this: usize, kind: u32) {
     if kind < 4 {
         let mut position = crate::platform::GuestLocal::new([0f32; 3]);
         platform::call2(
@@ -1270,7 +1270,7 @@ pub unsafe fn fn_8003a410(this: usize, kind: u32) {
 /// high - the template address, the eleven stores and the virtual slot are
 /// literal; the record roles follow the shared `+0x414` layout documented at
 /// `da_en_lkuribo_base_set_death_info_hasami` in this module.
-pub unsafe fn fn_8003a490(this: usize, source: usize) {
+pub unsafe fn da_en_shell_set_death_info_carry_bg_in(this: usize, source: usize) {
     let direction = crate::game::layouts::DActor::at(this as usize).facing();
     let slot = vtable_method(source, 0x60, 0x6C);
     let source_byte = platform::read_u8(platform::call1(slot, p32(source)) as usize);
@@ -1316,7 +1316,7 @@ pub unsafe fn fn_8003a490(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - both calls and the copied byte are literal.
-pub unsafe fn fn_8003a570(this: usize, source: usize) {
+pub unsafe fn da_en_shell_set_eat_tongue(this: usize, source: usize) {
     platform::call1(FN_80097C40_F, p32(this));
     let slot = vtable_method(source, 0x60, 0x6C);
     let digit = platform::read_u8(platform::call1(slot, p32(source)) as usize);
@@ -1360,7 +1360,7 @@ pub unsafe fn fn_8003a570(this: usize, source: usize) {
 /// high - this body is the `main.dol` twin of `game::enemies::fn_80a26b30`
 /// (same constants, same call order, different source record `+0x7A0` instead
 /// of `+0x610`), so every value is corroborated twice.
-pub unsafe fn fn_8003a900(this: usize) {
+pub unsafe fn da_en_shell_adjust_carry_cc(this: usize) {
     let index = if ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0 {
         1usize
     } else {
@@ -1446,7 +1446,7 @@ pub unsafe fn fn_8003a900(this: usize) {
 /// # Confidence
 /// high - the three `0.0f` stores, the `extsb` pair and the descriptor address
 /// are literal.
-pub unsafe fn fn_8003ab80(this: usize, source: usize) {
+pub unsafe fn da_en_shell_set_spin_lift_up_actor(this: usize, source: usize) {
     let slot = vtable_method(source, 0x60, 0x6C);
     let digit = platform::read_u8(platform::call1(slot, p32(source)) as usize);
     crate::game::layouts::DaEnShell::at(this as usize).set_unk_7c8(digit as i8 as i32 as u32);
@@ -1487,7 +1487,7 @@ pub unsafe fn fn_8003ab80(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - every mask, every early return and the probe call are literal.
-pub unsafe fn fn_8003ac00(this: usize) -> u32 {
+pub unsafe fn da_en_shell_hasami_check(this: usize) -> u32 {
     let flags = crate::game::layouts::DActor::at(this as usize).unk_34a();
     if flags == 0 {
         return 0;
@@ -1557,7 +1557,7 @@ pub unsafe fn fn_8003ac00(this: usize) -> u32 {
 /// same side expression with the opposite polarity - this body follows the
 /// `cror` fields (`BT=2`, `BA=1`, `BB=2`), which merge `GT|EQ` and therefore
 /// yield `0` on the non-negative branch.
-pub unsafe fn fn_8003acd0(this: usize) {
+pub unsafe fn da_en_shell_set_death_info_hasami(this: usize) {
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let side = if (x - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x()) >= read_f32(F32_SDA2_7AD0_F) {
         0u32
@@ -1651,7 +1651,7 @@ pub unsafe fn fn_8003acd0(this: usize) {
 /// high - every offset, mask and table entry is literal, and the two SDA2
 /// floats that are not already named in this module were read out of the ELF
 /// (`5.0f` at `0x8042B66C`, `9.0f` at `0x8042B670`).
-pub unsafe fn fn_8003b020(this: usize) {
+pub unsafe fn da_en_shell_initialize_state_carry(this: usize) {
     let digit = crate::game::layouts::DaEnShell::at(this as usize).unk_7c8() as u8;
     crate::game::layouts::DActor::at(this as usize).set_owner_player((digit) as i8);
 
@@ -1748,7 +1748,7 @@ pub unsafe fn fn_8003b020(this: usize) {
 /// medium - all offsets, the allocation size `4`, the `0x80305C50` word and
 /// the controller call are literal, but the `+0x614`/`+0x630` masks are only
 /// coherent at the dataflow level (see the observed note).
-pub unsafe fn fn_8003b6f0(this: usize) {
+pub unsafe fn da_en_shell_finalize_state_slide(this: usize) {
     if crate::game::layouts::DaEnShell::at(this as usize).unk_7cc() == 0 {
         platform::call1(FN_80065CB0_A, p32(this));
     } else {
@@ -1825,7 +1825,7 @@ pub unsafe fn fn_8003b6f0(this: usize) {
 /// # Confidence
 /// high - both masks (`0x1`, `0x4`), the `0.0f` store and the descriptor
 /// `0x80353B24` are literal.
-pub unsafe fn fn_8003bbb0(this: usize) {
+pub unsafe fn da_en_shell_execute_state_wakeup(this: usize) {
     platform::call1(FN_8006CDE0, p32(this));
     platform::call1(FN_800955F0, p32(this));
 
@@ -1865,7 +1865,7 @@ pub unsafe fn fn_8003bbb0(this: usize) {
 ///
 /// # Confidence
 /// high - the two operands and the store offset are literal.
-pub unsafe fn fn_8003bc30(this: usize) {
+pub unsafe fn da_en_shell_initialize_state_wakeup_turn(this: usize) {
     let direction = platform::call2(FN_80096240_A, p32(this), p32(this + 0xAC));
     crate::game::layouts::DActor::at(this as usize).set_facing(direction as u8);
 }
@@ -1889,14 +1889,14 @@ pub unsafe fn fn_8003bc30(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_8003bbb0`] minus the state switch, plus the release pair.
+/// As [`da_en_shell_execute_state_wakeup`] minus the state switch, plus the release pair.
 ///
 /// # Safety
 /// `this + 0x60` must provide slots `+0x2E4` and `+0x2E0`.
 ///
 /// # Confidence
 /// high - the masks, the branch and both slots are literal.
-pub unsafe fn fn_8003bc80(this: usize) {
+pub unsafe fn da_en_shell_execute_state_wakeup_turn(this: usize) {
     platform::call1(FN_8006CDE0, p32(this));
     platform::call1(FN_800955F0, p32(this));
 
@@ -1940,7 +1940,7 @@ pub unsafe fn fn_8003bc80(this: usize) {
 ///
 /// # Confidence
 /// high - the slot, the guard and both stores are literal.
-pub unsafe fn fn_8003be00(this: usize) {
+pub unsafe fn da_en_shell_initialize_state_die_fall(this: usize) {
     let query = vtable_method(this, 0x60, 0x2F0);
     if platform::call1(query, p32(this)) != 0 {
         crate::game::layouts::DaEnShell::at(this as usize).set_unk_77c(0);
@@ -1988,7 +1988,7 @@ pub unsafe fn fn_8003be00(this: usize) {
 /// medium - every offset, the `3072` constant, the `{-1024, 1024}` table and
 /// the `0.5` scale are literal; the meaning of `+0x459` (direction latch) and
 /// `+0x45D` (half-step) is inferred from this body alone.
-pub unsafe fn fn_8003be80(this: usize) {
+pub unsafe fn da_en_shell_execute_state_die_fall(this: usize) {
     let direction = crate::game::layouts::DEn::at(this as usize).unk_459();
     let table = platform::read_u16(HALF_SDA2_79EC_A + direction as usize * 2) as i16;
 
@@ -2048,7 +2048,7 @@ pub unsafe fn fn_8003be80(this: usize) {
 ///
 /// # Confidence
 /// high - the guards, the `(ptr, 0)` operand and the free are literal.
-pub unsafe fn fn_8003c690(ptr: usize, size: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_shell_destruct(ptr: usize, size: i32) -> usize {
     if ptr != 0 {
         platform::call2(FN_8015F800, p32(ptr), 0);
         if size > 0 {
@@ -2101,7 +2101,7 @@ pub unsafe fn fn_8003c690(ptr: usize, size: i32) -> usize {
 /// and the `bl 0x8003C7F0` map one-to-one onto the loop below; the sequence is
 /// instruction-for-instruction the same as [`super_id`]. The meaning of the
 /// `+0x0C` predicate is *not* proven and stays unnamed.
-pub unsafe fn fn_8003c7f0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_shell_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let child = platform::read_u32(node + 0x30) as usize;
@@ -2111,7 +2111,7 @@ pub unsafe fn fn_8003c7f0(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(0x8003_C7F0u32, || fn_8003c7f0(node))
+    platform::in_frame(0x8003_C7F0u32, || s_f_state_virtual_id_da_en_shell_super_id(node))
 }
 
 // ---------------------------------------------------------------------------
@@ -2152,7 +2152,7 @@ pub unsafe fn fn_8003c7f0(this: usize) -> usize {
 /// high for the instruction sequence (byte-identical to [`s_f_state_id_da_boss_demo_is_same_name`]);
 /// medium for the role of `0x802E1C40`/`0x802E1AB4`, which are identified as
 /// string search/compare only from this call shape.
-pub unsafe fn fn_8003c8d0(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_shell_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
     let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
     if hit != 0 {
@@ -2194,7 +2194,7 @@ pub unsafe fn fn_8003c8d0(this: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the operand permutation is literal, the callee is unresolved. The
 /// body is byte-identical to [`s_f_state_id_da_boss_demo_execute_state`], whose `r12` also carries `+0x18`.
-pub unsafe fn fn_8003c990(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_shell_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -2205,7 +2205,7 @@ pub unsafe fn fn_8003c990(a: u32, b: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/8003c9c0_FUN_8003c9c0.c`
 /// - observed: `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` /
 ///   `bl 0x802DCBFC` / epilogue; `bclr` at `0x8003C9EC`, extent `0x30`
-///   (48 bytes), matching `functions.tsv`. As in [`fn_8003c990`] the `r12`
+///   (48 bytes), matching `functions.tsv`. As in [`s_f_state_id_da_en_shell_execute_state`] the `r12`
 ///   sub-object pointer is dead and is not reproduced.
 ///
 /// # Arguments
@@ -2224,6 +2224,6 @@ pub unsafe fn fn_8003c990(a: u32, b: u32) {
 /// # Confidence
 /// medium - byte-identical to [`s_f_state_id_da_boss_demo_finalize_state`], whose `r12` carries `+0x24`;
 /// the callee is unresolved.
-pub unsafe fn fn_8003c9c0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_shell_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

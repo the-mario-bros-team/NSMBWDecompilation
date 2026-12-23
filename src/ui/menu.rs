@@ -6308,7 +6308,7 @@ pub unsafe fn hbm_alloc_mem(size: u32) -> u32 {
 /// Refreshes the battery gauge of the live menu.
 ///
 /// The live menu is fetched first; the value stays in `r3` and is the argument
-/// of [`crate::ui::hud::fn_801788c0`], which Ghidra printed without an operand.
+/// of [`crate::ui::hud::homebutton_home_button_draw`], which Ghidra printed without an operand.
 ///
 /// # Original
 /// - Ghidra: `FUN_80174fa0` at `0x80174FA0` (36 bytes)
@@ -6326,7 +6326,7 @@ pub unsafe fn hbm_alloc_mem(size: u32) -> u32 {
 /// medium - both calls are literal; the forwarded operand is inferred.
 pub unsafe fn hbm_draw() {
     let menu = home_button_get_instance() as usize;
-    platform::in_frame(0x8017_88C0, || crate::ui::hud::fn_801788c0(menu));
+    platform::in_frame(0x8017_88C0, || crate::ui::hud::homebutton_home_button_draw(menu));
 }
 
 /// Starts the dialog dismiss transition of the live menu.

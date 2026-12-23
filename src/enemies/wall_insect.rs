@@ -26,7 +26,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - size, base constructor and vtable are literal.
-pub unsafe fn fn_80b1c6f0() -> usize {
+pub unsafe fn da_en_wall_insect_c_class_init() -> usize {
     let base = call1(EN66_FN_801628C0, 0x528) as usize;
     if base != 0 {
         call1(EN66_FN_80094E80, base as u32);

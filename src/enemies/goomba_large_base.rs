@@ -559,7 +559,7 @@ pub unsafe fn da_en_lkuribo_base_hit_callback_fire(this: usize, _unused: u32, co
 ///
 /// # Confidence
 /// high - the two calls, the sound id `0x1FE` and the four argument registers
-/// are literal; the shape is identical to the tail of `fn_8002fa50` above.
+/// are literal; the shape is identical to the tail of `da_en_jimen_pakkun_base_hit_callback_fire` above.
 pub unsafe fn da_en_lkuribo_base_hipsplit_se(this: usize) {
     let body = DBaseActor::at(this);
     let manager = platform::read_u32(G_SDA_5924_F);
@@ -622,7 +622,7 @@ pub unsafe fn da_en_lkuribo_base_hipsplit_se(this: usize) {
 /// the shipped sequence is `fcmpo cr0,f1,f0` / `cror 2,1,2` (EQ = EQ|GT) /
 /// `mfcr` / `rlwinm 3,31,31` / `cntlzw` / `rlwinm 27,24,31`, whose `cntlzw`
 /// only reaches 1 when the merged `GT|EQ` bit is clear - i.e. for `LT` and for
-/// `UN`. This matches `fn_8003acd0`; the earlier wording had the polarity
+/// `UN`. This matches `da_en_shell_set_death_info_hasami`; the earlier wording had the polarity
 /// inverted and was corrected in the final audit, and the Rust form was moved
 /// from `<` to `!(>=)` in wave 227 so the NaN case answers 1 like the console.
 pub unsafe fn da_en_lkuribo_base_set_death_info_hasami(this: usize) {
@@ -856,7 +856,7 @@ pub unsafe fn da_en_lkuribo_base_fire_boyo_proc(this: usize) {
 ///
 /// # Confidence
 /// high - four calls, the `f64` receiver and the `lfs` `1.0f` tail are literal;
-/// the shape is the twin of `fn_80030140` in the wave-205 block.
+/// the shape is the twin of `da_en_jimen_pakkun_base_set_anm` in the wave-205 block.
 pub unsafe fn da_en_lkuribo_base_set_anm(blend: f64, this: usize, clip: u32, flag: u32) {
     let lkuribo_base = DaEnLkuriboBase::at(this);
     let handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnLkuriboBase::OFFSET_UNK_540) as u32, clip));
@@ -1170,7 +1170,7 @@ pub unsafe fn da_en_lkuribo_base_initialize_state_hip_split(this: usize) {
 /// # Confidence
 /// high - `cmpi cr0,3,r3,0` / `beq` / `li r4,0` / `bl 0x8015f800` /
 /// `cmpi cr0,31,r31,0` / `ble` / `bl 0x802b9280` / `mr r3,r30` reproduce the
-/// body one-to-one, and it is byte-identical to [`fn_8002ec10`].
+/// body one-to-one, and it is byte-identical to [`s_f_state_virtual_id_da_en_dpakkun_base_destruct`].
 pub unsafe fn s_f_state_id_da_en_lkuribo_base_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(S_STATE_ID_DT, p32(this), 0);
@@ -1256,7 +1256,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_lkuribo_base_destruct(this: usize, flag
 /// high - `lwz r3,0x30(r3)` / `lwz r12,0x0(r3)` / `lwz r12,0xc(r12)` /
 /// `bcctr` / `cmpi` / `beq` / `lwz r31,0x30(r31)` repeat five times and end in
 /// `lwz r3,0x30(r31)` / `bl 0x800354d0` / `mr r31,r3`; byte-identical to
-/// [`fn_8002ed50`].
+/// [`s_f_state_virtual_id_da_en_dpakkun_base_super_id`].
 pub unsafe fn s_f_state_virtual_id_da_en_lkuribo_base_super_id(this: usize) -> usize {
     let mut node = this;
     loop {
@@ -1301,7 +1301,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_lkuribo_base_super_id(this: usize) -> u
 /// high - `li r4,58` / `bl 0x802e1c40` / `cmpi` / `addi r31,r3,1` /
 /// `lwz r12,0x20(r12)` / `mr r3,r30` / `bl 0x802e1c40` / `addi r3,r3,1` /
 /// `bl 0x802e1ab4` / `cmpi` map one-to-one; byte-identical to
-/// [`fn_8002ee30`], including the unguarded `name_tail + 1` when the name has
+/// [`s_f_state_id_da_en_dpakkun_base_is_same_name`], including the unguarded `name_tail + 1` when the name has
 /// no separator.
 pub unsafe fn s_f_state_id_da_en_lkuribo_base_is_same_name(this: usize, key: u32) -> bool {
     let hit = platform::call2(STRRCHR, key, 0x3A);

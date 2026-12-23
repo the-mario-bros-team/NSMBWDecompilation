@@ -39,7 +39,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the guard, both calls and the conditional free are literal.
-pub unsafe fn fn_800984b0(this: usize, size: i32) -> usize {
+pub unsafe fn snd_objct_emy_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call4(0x802D_CA98, (this + 0x74) as u32, 0x8004_6490, 8, 6);
         platform::call2(0x8019_7380, this as u32, 0);

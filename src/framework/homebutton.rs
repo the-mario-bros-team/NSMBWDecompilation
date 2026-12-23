@@ -44,7 +44,7 @@ use crate::ui::hud::*;
 /// medium - the integer control flow and the two table walks are exact; the
 /// float constants are read from `.sdata2` at run time and the paired-single
 /// rendering is not literal.
-pub unsafe fn fn_80176410(this: usize) {
+pub unsafe fn homebutton_home_button_init_volume(this: usize) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     // observed: `uVar3 = FUN_801e3420();` then `uVar3 & 0xff`.
     let level = (call0_r(FN_801E3420) & 0xFF) as f32;
@@ -115,7 +115,7 @@ pub unsafe fn fn_80176410(this: usize) {
 /// # Confidence
 /// high for the call sequence and the stores; medium for the callback's role
 /// (`// inferred:` a begin/end notification pair).
-pub unsafe fn fn_80176610(this: usize) {
+pub unsafe fn homebutton_home_button_init_sound(this: usize) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     let callback = platform::read_u32(homebutton_home_button.unk_4() as usize + 0x14) as usize;
     if callback != 0 {
@@ -186,7 +186,7 @@ pub unsafe fn fn_80176610(this: usize) {
 /// # Confidence
 /// medium - the loops and pane offsets are exact; the second argument is
 /// reconstructed from the register-save prologue.
-pub unsafe fn fn_80176740(this: usize, players: usize) {
+pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     for player in 0..4usize {
         let connected = platform::read_u32(players + player * 4) != 0;
@@ -279,7 +279,7 @@ pub unsafe fn fn_80176740(this: usize, players: usize) {
 /// # Confidence
 /// medium - every store is exact; the `0x15`/`0x11` state names and the
 /// battery-level meaning are inferred from the table shape.
-pub unsafe fn fn_801786b0(this: usize, player: u32) {
+pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     let state = this + player as usize * 0x18;
     let segments = platform::read_u8(state + 0x1C0);
@@ -351,7 +351,7 @@ pub unsafe fn fn_801786b0(this: usize, player: u32) {
 /// # Confidence
 /// medium - the arithmetic and call order are exact; the GX helper identities
 /// are inferred from their arguments (`// unknown:` exact GX entry points).
-pub unsafe fn fn_801788c0(this: usize) {
+pub unsafe fn homebutton_home_button_draw(this: usize) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     platform::call0(FN_80175170);
 

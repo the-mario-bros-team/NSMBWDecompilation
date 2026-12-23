@@ -585,7 +585,7 @@ pub unsafe fn d_nitro_draw_bg2_setup_anime_panel() {
     platform::call2(W103_FUN_80014380, 0x8037_49A0, 0x1FF);
     let render = call0_u32(W103_FUN_8024D5D0) as usize;
     let rows = GXRenderModeObj::at(render).efb_height() as u32;
-    crate::platform::in_frame(0x8010_A3E0, || fn_8010a3e0(1));
+    crate::platform::in_frame(0x8010_A3E0, || hash_2_f5_f4_d50_88_bc8_fb0(1));
     let bias = read_f64(W103_R2_5DA0);
     let scale = read_f32(W103_R2_5DB4) as f64;
     let edge = read_f32(W103_R2_5DB0) as f64;

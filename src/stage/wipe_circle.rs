@@ -323,7 +323,7 @@ pub unsafe fn d_wipe_circle_set_status(this: usize, mode: i32) {
 /// # Confidence
 /// medium - the guard chain, the block copies, the loop bounds and every store
 /// are literal. Ghidra renders the quantised `psq_l` loads of the follow table
-/// with `ldexpf`/`unaff_GQR0` noise (the same artefact as [`fn_80176410`]), so
+/// with `ldexpf`/`unaff_GQR0` noise (the same artefact as [`homebutton_home_button_init_volume`]), so
 /// the table entry is read as one `f32`; the entry type and the meaning of
 /// `SDA2_BASE - 0x7E8C` are inferred.
 pub unsafe fn d_wipe_circle_center_pos_set(this: usize) {

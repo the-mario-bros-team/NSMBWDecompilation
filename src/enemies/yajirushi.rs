@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, the vtable, the three field offsets and the four calls are
 /// literal.
-pub unsafe fn fn_80b29dd0() -> usize {
+pub unsafe fn da_en_yajirushi_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x0550) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

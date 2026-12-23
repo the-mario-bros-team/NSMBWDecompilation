@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - size, vtable/base-constructor pair and the null guard are explicit;
 /// only the class name is `// unknown:`.
-pub unsafe fn fn_8074d6a0() -> usize {
+pub unsafe fn da_waki_slip_penguin2_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A8) as usize;
     if object != 0 {
         // observed: no vtable store accompanies this base constructor, unlike

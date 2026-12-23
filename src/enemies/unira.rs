@@ -22,7 +22,7 @@ use crate::game::enemies::*;
 /// The new actor, or `0` when `0x801628C0` fails.
 ///
 /// # Side effects
-/// Byte-identical to [`fn_80b15de0`] except that the class vtable is replaced
+/// Byte-identical to [`da_en_unizoo_c_class_init`] except that the class vtable is replaced
 /// with `0x80B69EE8` as the last store.
 ///
 /// # Safety
@@ -30,9 +30,9 @@ use crate::game::enemies::*;
 /// available.
 ///
 /// # Confidence
-/// high - the body differs from [`fn_80b15de0`] in exactly one final store,
+/// high - the body differs from [`da_en_unizoo_c_class_init`] in exactly one final store,
 /// which is literal.
-pub unsafe fn fn_80b15ef0() -> usize {
+pub unsafe fn da_en_unira_c_class_init() -> usize {
     let actor = call1(W131_FN_801628C0, 0x670) as usize;
     if actor == 0 {
         return 0;

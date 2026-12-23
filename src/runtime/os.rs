@@ -3929,7 +3929,7 @@ const BOOT_INFO_POINTER: isize = -0x4ec8;
 ///
 /// # Safety
 /// The boot-info pointer must have been published by `0x801bb930`
-/// (`runtime::init::fn_801bb930`, outside this lane).
+/// (`runtime::init::db_init`, outside this lane).
 ///
 /// # Confidence
 /// high.
@@ -4479,7 +4479,7 @@ unsafe fn write_unidentified_spr(spr: u32, value: u32) {
 ///
 /// # Confidence
 /// high - loop bounds, stride and vtable slot are explicit in the C.
-pub unsafe fn fn_80243690(container: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_update_frame(container: usize) {
     let count = read_u32(container + 0x18);
     let array = read_u32(container + 0x1c) as usize;
     let mut index = 0u32;
@@ -4494,7 +4494,7 @@ pub unsafe fn fn_80243690(container: usize) {
     }
 }
 
-/// Byte-identical sibling of [`fn_80243690`].
+/// Byte-identical sibling of [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// The binary keeps two copies of the same container walk; the C bodies match
 /// instruction for instruction, so this delegates to the shared
@@ -4511,15 +4511,15 @@ pub unsafe fn fn_80243690(container: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80243690`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80243690`].
+/// Same requirements as [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Confidence
 /// high - the body is byte-identical to `FUN_80243690`.
-pub unsafe fn fn_80244e60(container: usize) {
-    fn_80243690(container);
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_node_update_frame(container: usize) {
+    nw4r_g3d_anm_obj_mat_clr_node_update_frame(container);
 }
 
 /// Releases a debug-console record through two virtual calls.
@@ -4547,7 +4547,7 @@ pub unsafe fn fn_80244e60(container: usize) {
 ///
 /// # Confidence
 /// high - both guarded calls and their arguments are explicit.
-pub unsafe fn fn_80249ac0(record: usize) {
+pub unsafe fn nw4r_g3d_g3d_obj_destroy(record: usize) {
     let owner = read_u32(record + 4) as usize;
     if owner != 0 {
         let vtable = read_u32(owner) as usize;
@@ -4561,7 +4561,7 @@ pub unsafe fn fn_80249ac0(record: usize) {
     }
 }
 
-/// Byte-identical sibling of [`fn_80243690`].
+/// Byte-identical sibling of [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80246460` at `0x80246460` (120 bytes)
@@ -4574,18 +4574,18 @@ pub unsafe fn fn_80249ac0(record: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80243690`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80243690`].
+/// Same requirements as [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Confidence
 /// high - the body is byte-identical to `FUN_80243690`.
-pub unsafe fn fn_80246460(container: usize) {
-    fn_80243690(container);
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_node_update_frame(container: usize) {
+    nw4r_g3d_anm_obj_mat_clr_node_update_frame(container);
 }
 
-/// Byte-identical sibling of [`fn_80243690`].
+/// Byte-identical sibling of [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80247ab0` at `0x80247ab0` (120 bytes)
@@ -4598,15 +4598,15 @@ pub unsafe fn fn_80246460(container: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80243690`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80243690`].
+/// Same requirements as [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`].
 ///
 /// # Confidence
 /// high - the body is byte-identical to `FUN_80243690`.
-pub unsafe fn fn_80247ab0(container: usize) {
-    fn_80243690(container);
+pub unsafe fn nw4r_g3d_anm_obj_chr_node_update_frame(container: usize) {
+    nw4r_g3d_anm_obj_mat_clr_node_update_frame(container);
 }
 
 // ===========================================================================
@@ -4627,8 +4627,8 @@ pub unsafe fn fn_80247ab0(container: usize) {
 //
 // **Layouts recovered by this wave.**
 //
-// Component block, used by [`fn_802418b0`], [`fn_80241a00`] and
-// [`fn_80241be0`]. Two triplets live side by side; the flag word selects which
+// Component block, used by [`nw4r_g3d_chr_anm_result_get_translate`], [`nw4r_g3d_chr_anm_result_set_scale`] and
+// [`nw4r_g3d_chr_anm_result_set_translate`]. Two triplets live side by side; the flag word selects which
 // one is live:
 //
 // | Offset | Type | Meaning |
@@ -4641,8 +4641,8 @@ pub unsafe fn fn_80247ab0(container: usize) {
 // | `+0x38` | `f32` | secondary y |
 // | `+0x48` | `f32` | secondary z |
 //
-// Record-table header, used by [`fn_802425e0`], [`fn_80242630`] and
-// [`fn_80242680`]. Each of the three families stores a `u16` count, a relative
+// Record-table header, used by [`nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number`], [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_by_ref_number`] and
+// [`nw4r_g3d_res_anm_scn_get_res_anm_light_by_ref_number`]. Each of the three families stores a `u16` count, a relative
 // byte offset to the table body and a fixed stride:
 //
 // | Family | Count | Body offset | Stride |
@@ -4740,7 +4740,7 @@ const TABLE_ENTRY_TAG: usize = 0x0c;
 ///
 /// # Confidence
 /// high - both branches and every offset are explicit in the C.
-pub unsafe fn fn_802418b0(object: usize, out: usize) {
+pub unsafe fn nw4r_g3d_chr_anm_result_get_translate(object: usize, out: usize) {
     if read_u32(object + COMPONENT_FLAGS) & COMPONENT_FLAG_UNIFORM != 0 {
         let value = read_u32(sda2(COMPONENT_NEUTRAL));
         write_u32(out, value);
@@ -4785,7 +4785,7 @@ pub unsafe fn fn_802418b0(object: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the bit masks and the re-read at the join label are explicit.
-pub unsafe fn fn_80241a00(object: usize, components: usize) {
+pub unsafe fn nw4r_g3d_chr_anm_result_set_scale(object: usize, components: usize) {
     let neutral = read_f32(sda2(COMPONENT_NEUTRAL_SCALAR));
     let x = read_f32(components);
     let y = read_f32(components + 4);
@@ -4830,11 +4830,11 @@ pub unsafe fn fn_80241a00(object: usize, components: usize) {
 /// Flag-word writes and a 12-byte copy into the secondary triplet.
 ///
 /// # Safety
-/// As [`fn_80241a00`]: the input buffer may alias the object.
+/// As [`nw4r_g3d_chr_anm_result_set_scale`]: the input buffer may alias the object.
 ///
 /// # Confidence
 /// high - the nested flag selection and the mask `0xFFFFFFB9` are explicit.
-pub unsafe fn fn_80241be0(object: usize, components: usize) {
+pub unsafe fn nw4r_g3d_chr_anm_result_set_translate(object: usize, components: usize) {
     let neutral = read_f32(sda2(COMPONENT_NEUTRAL));
     let x = read_f32(components);
     let y = read_f32(components + 4);
@@ -4888,7 +4888,7 @@ pub unsafe fn fn_80241be0(object: usize, components: usize) {
 ///
 /// # Confidence
 /// high - both bounds tests and the stride are explicit.
-pub unsafe fn fn_802425e0(holder: usize, index: u32) -> usize {
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number(holder: usize, index: u32) -> usize {
     let header = read_u32(holder) as usize;
     if read_u16(header + TABLE_A_COUNT) as u32 <= index {
         return 0;
@@ -4908,7 +4908,7 @@ pub unsafe fn fn_802425e0(holder: usize, index: u32) -> usize {
 
 /// Resolves entry `index` of record table B (`0x1C` stride) or returns 0.
 ///
-/// Same contract as [`fn_802425e0`], with the count at `+0x3E` and the relative
+/// Same contract as [`nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number`], with the count at `+0x3E` and the relative
 /// body offset at `+0x18`.
 ///
 /// # Original
@@ -4926,11 +4926,11 @@ pub unsafe fn fn_802425e0(holder: usize, index: u32) -> usize {
 /// None.
 ///
 /// # Safety
-/// Same requirements as [`fn_802425e0`].
+/// Same requirements as [`nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number`].
 ///
 /// # Confidence
 /// high - explicit bounds and stride.
-pub unsafe fn fn_80242630(holder: usize, index: u32) -> usize {
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_anm_amb_light_by_ref_number(holder: usize, index: u32) -> usize {
     let header = read_u32(holder) as usize;
     if read_u16(header + TABLE_B_COUNT) as u32 <= index {
         return 0;
@@ -4950,7 +4950,7 @@ pub unsafe fn fn_80242630(holder: usize, index: u32) -> usize {
 
 /// Resolves entry `index` of record table C (`0x5C` stride) or returns 0.
 ///
-/// Same contract as [`fn_802425e0`], with the count at `+0x40` and the relative
+/// Same contract as [`nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number`], with the count at `+0x40` and the relative
 /// body offset at `+0x1C`.
 ///
 /// # Original
@@ -4968,11 +4968,11 @@ pub unsafe fn fn_80242630(holder: usize, index: u32) -> usize {
 /// None.
 ///
 /// # Safety
-/// Same requirements as [`fn_802425e0`].
+/// Same requirements as [`nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number`].
 ///
 /// # Confidence
 /// high - explicit bounds and stride.
-pub unsafe fn fn_80242680(holder: usize, index: u32) -> usize {
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_anm_light_by_ref_number(holder: usize, index: u32) -> usize {
     let header = read_u32(holder) as usize;
     if read_u16(header + TABLE_C_COUNT) as u32 <= index {
         return 0;
@@ -5020,7 +5020,7 @@ pub unsafe fn fn_80242680(holder: usize, index: u32) -> usize {
 ///
 /// # Confidence
 /// high - the fill value, the re-reads and the flag call are explicit.
-pub unsafe fn fn_80242b50(container: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_vis_release(container: usize) {
     let mut offset = 0i32;
     let mut index = 0i32;
     while index < read_i32(container + 0x10) {
@@ -5054,7 +5054,7 @@ pub unsafe fn fn_80242b50(container: usize) {
 ///
 /// # Confidence
 /// high - single guarded call.
-pub unsafe fn fn_80242bf0(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_anm_obj_vis_dt(object: usize) -> usize {
     if object != 0 {
 // unknown: 0x80249A70 is a small destructor helper outside this pass.
         call2(0x8024_9a70, object as u32, 0);
@@ -5083,7 +5083,7 @@ pub unsafe fn fn_80242bf0(object: usize) -> usize {
 /// # Confidence
 /// high - the slot and the `+4` are explicit; the C drops the argument
 /// registers of the virtual call, but `r3` is still the object.
-pub unsafe fn fn_80243210(object: usize) -> i32 {
+pub unsafe fn nw4r_g3d_anm_obj_vis_res_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     // observed: `r3` is still the object at the `bctrl`.
@@ -5115,7 +5115,7 @@ pub unsafe fn fn_80243210(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the mask and the decompiled `countLeadingZeros` are explicit.
-pub unsafe fn fn_802432e0(object: usize, index: u32) -> u32 {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_test_existence(object: usize, index: u32) -> u32 {
     let table = read_u32(object + 0x14) as usize;
     let value = read_u16(table + index as usize * 2) & 0xc000;
     (value as u32).leading_zeros() >> 5
@@ -5144,7 +5144,7 @@ pub unsafe fn fn_802432e0(object: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - every step is explicit; the pointer at `0x8034E2FC` is a data symbol
 /// whose target role is unknown.
-pub unsafe fn fn_802433b0(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_dt(object: usize) -> usize {
     if object != 0 {
         write_u32(object, 0x8034_e2b8);
 // unknown: 0x8034E2FC holds a code pointer with no recovered name.
@@ -5181,7 +5181,7 @@ pub unsafe fn fn_802433b0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - loop bounds, slot and arguments are explicit.
-pub unsafe fn fn_80243630(container: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_detach_all(container: usize) {
     let mut index = 0i32;
     while index < read_i32(container + 0x18) {
         let vtable = read_u32(container) as usize;
@@ -5221,7 +5221,7 @@ pub unsafe fn fn_80243630(container: usize) {
 /// # Confidence
 /// high - six bases and the selection tree are explicit; the mode meaning is
 /// unknown.
-pub unsafe fn fn_8024a2d0(raw: u32, index: i32) -> usize {
+pub unsafe fn tex_region_callback(raw: u32, index: i32) -> usize {
     let mode = call0_ret(0x801c_7220) as i32;
     let alternate = call1(0x801c_7250, raw) as u8 != 0;
     let offset = (index as isize * 0x10) as usize;
@@ -5272,7 +5272,7 @@ pub unsafe fn fn_8024a2d0(raw: u32, index: i32) -> usize {
 ///
 /// # Confidence
 /// high - unroll factors and loop tails are explicit.
-pub unsafe fn fn_8024a530(dst: usize, src: usize, len: u32) {
+pub unsafe fn nw4r_g3d_detail_copy32_byte_blocks(dst: usize, src: usize, len: u32) {
     let mut units = len >> 5;
     if units == 0 {
         return;
@@ -5322,7 +5322,7 @@ pub unsafe fn fn_8024a530(dst: usize, src: usize, len: u32) {
 // Every function in this family starts with `object = *holder`. A zero holder
 // word or a zero object is a no-op. Field meanings are unknown; the offsets are
 // the record layout. The flag word at `+0x70` is the same one used by
-// `fn_80253c30` in `src/runtime/bt.rs`.
+// `nw4r_g3d_camera_set_perspective` in `src/runtime/bt.rs`.
 /// Copies three words from the object (`+0x74`, `+0x78`, `+0x7C`) to `out`.
 ///
 /// # Original
@@ -5344,7 +5344,7 @@ pub unsafe fn fn_8024a530(dst: usize, src: usize, len: u32) {
 ///
 /// # Confidence
 /// high - both guards and the offsets are explicit.
-pub unsafe fn fn_80253990(holder: usize, out: usize) {
+pub unsafe fn nw4r_g3d_camera_get_position(holder: usize, out: usize) {
     if out == 0 {
         return;
     }
@@ -5379,7 +5379,7 @@ pub unsafe fn fn_80253990(holder: usize, out: usize) {
 /// # Confidence
 /// medium - the call and the flag write are explicit, but `0x801C0500`'s role
 /// is not proven from this lane.
-pub unsafe fn fn_80253be0(holder: usize, source: u32) {
+pub unsafe fn nw4r_g3d_camera_set_camera_mtx_directly(holder: usize, source: u32) {
     let object = read_u32(holder) as usize;
     if object != 0 {
 // unknown: 0x801C0500 copies/installs a transform block; the object
@@ -5415,7 +5415,7 @@ pub unsafe fn fn_80253be0(holder: usize, source: u32) {
 /// # Confidence
 /// high - every offset and mask is explicit; the `double` ABI shape follows the
 /// Ghidra signature.
-pub unsafe fn fn_80253c70(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64, holder: usize,) {
+pub unsafe fn nw4r_g3d_camera_set_ortho(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64, holder: usize,) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -5451,7 +5451,7 @@ pub unsafe fn fn_80253c70(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64, holder
 ///
 /// # Confidence
 /// high - four stores, no branches beyond the null guard.
-pub unsafe fn fn_80253d00(a: f64, b: f64, c: f64, d: f64, holder: usize) {
+pub unsafe fn nw4r_g3d_camera_set_tex_mtx_param(a: f64, b: f64, c: f64, d: f64, holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -5483,7 +5483,7 @@ pub unsafe fn fn_80253d00(a: f64, b: f64, c: f64, d: f64, holder: usize) {
 ///
 /// # Confidence
 /// high - four stores and a null guard.
-pub unsafe fn fn_80253d20(a: u32, b: u32, c: u32, d: u32, holder: usize) {
+pub unsafe fn nw4r_g3d_camera_set_scissor(a: u32, b: u32, c: u32, d: u32, holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -5515,7 +5515,7 @@ pub unsafe fn fn_80253d20(a: u32, b: u32, c: u32, d: u32, holder: usize) {
 ///
 /// # Confidence
 /// high - two stores and a null guard.
-pub unsafe fn fn_80253d40(holder: usize, a: u32, b: u32) {
+pub unsafe fn nw4r_g3d_camera_set_scissor_box_offset(holder: usize, a: u32, b: u32) {
     // observed 0x80253D40: `lwz r3,0x0(r3)` loads the object through the
     // FIRST argument, then stores r4/r5 at +0x104/+0x108.
     let object = read_u32(holder) as usize;
@@ -5547,7 +5547,7 @@ pub unsafe fn fn_80253d40(holder: usize, a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - two stores and a null guard.
-pub unsafe fn fn_80253e00(a: f64, b: f64, holder: usize) {
+pub unsafe fn nw4r_g3d_camera_set_viewport_z_range(a: f64, b: f64, holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -5577,7 +5577,7 @@ pub unsafe fn fn_80253e00(a: f64, b: f64, holder: usize) {
 /// # Confidence
 /// medium - the load offsets and arity are explicit; the callee's role is not
 /// named in this lane.
-pub unsafe fn fn_802544a0(holder: usize) {
+pub unsafe fn nw4r_g3d_camera_gx_set_scissor(holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -5606,7 +5606,7 @@ pub unsafe fn fn_802544a0(holder: usize) {
 ///
 /// # Confidence
 /// medium - explicit loads and arity; callee role unknown.
-pub unsafe fn fn_802544d0(holder: usize) {
+pub unsafe fn nw4r_g3d_camera_gx_set_scissor_box_offset(holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -5639,7 +5639,7 @@ pub unsafe fn fn_802544d0(holder: usize) {
 ///
 /// # Confidence
 /// high - the call and the mask are explicit.
-pub unsafe fn fn_8025f470(state: usize, x: f32, y: f32, z: f32) {
+pub unsafe fn nw4r_g3d_light_obj_init_light_pos(state: usize, x: f32, y: f32, z: f32) {
     // observed: `LightObj::InitLightPos(float, float, float)`; f1..f3 go
     // through to `GXInitLightPos` untouched.
     crate::platform::guest_fn!(0x801c_66e0usize, fn(u32, f32, f32, f32))((state + 4) as u32, x, y, z);
@@ -5667,7 +5667,7 @@ pub unsafe fn fn_8025f470(state: usize, x: f32, y: f32, z: f32) {
 ///
 /// # Confidence
 /// medium - the arity and offsets are explicit; the callee's role is unknown.
-pub unsafe fn fn_8025f690(owner: usize, block: usize) {
+pub unsafe fn nw4r_g3d_light_obj_get_light_pos(owner: usize, block: usize) {
     if block == 0 {
         return;
     }
@@ -5801,7 +5801,7 @@ unsafe fn wave38_text_mode_ensure() -> u32 {
 ///
 /// # Confidence
 /// high - the sentinel test, clock select and decoder install are literal.
-pub unsafe fn fn_801b00a0() -> u32 {
+pub unsafe fn os_get_font_encode() -> u32 {
     wave38_text_mode_ensure()
 }
 
@@ -5825,7 +5825,7 @@ pub unsafe fn fn_801b00a0() -> u32 {
 ///
 /// # Confidence
 /// high - the `< 6` guard and `> 2` decoder switch are literal.
-pub unsafe fn fn_801b00f0(mode: u32) -> u32 {
+pub unsafe fn os_set_font_encode(mode: u32) -> u32 {
     let old = wave38_text_mode_ensure();
     if mode < 6 {
         write_u16(sda(WAVE38_TEXT_MODE), mode as u16);
@@ -5857,7 +5857,7 @@ pub unsafe fn fn_801b00f0(mode: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three mode branches and the two-step parse are literal.
-pub unsafe fn fn_801b0480(buf: usize, len: u32) -> i32 {
+pub unsafe fn os_load_font(buf: usize, len: u32) -> i32 {
     let mode = wave38_text_mode_ensure();
     if mode.wrapping_sub(3) < 3 {
         write_u32(sda(WAVE38_FONT_BASE0), buf as u32);
@@ -5901,7 +5901,7 @@ pub unsafe fn fn_801b0480(buf: usize, len: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the byte ranges `0x80..0xa0`/`0xdf..0xfd` and `0x3f..0xfd` are literal.
-pub unsafe fn fn_801b05a0(mode: u32, src: usize, out_base: usize, out_value: usize) -> usize {
+pub unsafe fn parse_string_s(mode: u32, src: usize, out_base: usize, out_value: usize) -> usize {
     let mut value: u32 = 0;
     let mut next = src;
     let mut base: u32;
@@ -5959,7 +5959,7 @@ pub unsafe fn fn_801b05a0(mode: u32, src: usize, out_base: usize, out_value: usi
 /// # Confidence
 /// high - the 2-bit and 4-bit tail loops are literal; the depth check is
 /// the only branch.
-pub unsafe fn fn_801b0af0(font: usize, src: usize, dst: usize) {
+pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
     let table = font + 0x2c;
     let depth = read_u16(font + 0x18);
     if depth == 0 {
@@ -6080,7 +6080,7 @@ pub unsafe fn fn_801b0af0(font: usize, src: usize, dst: usize) {
 /// `1` on success, `0` when a decode step fails.
 ///
 /// # Side effects
-/// Calls `0x801b0170` and `fn_801b0af0` and rounds the data offset up to 32.
+/// Calls `0x801b0170` and `expand_font_sheet` and rounds the data offset up to 32.
 ///
 /// # Safety
 /// `buf` must be large enough for the decoded font.
@@ -6088,7 +6088,7 @@ pub unsafe fn fn_801b0af0(font: usize, src: usize, dst: usize) {
 /// # Confidence
 /// high - the three mode offsets `0xf4020`/`0x1d120`/`0xd3f00` and the
 /// double-expand step are literal.
-pub unsafe fn fn_801b0d60(buf: usize) -> u32 {
+pub unsafe fn os_init_font(buf: usize) -> u32 {
     let mode = wave38_text_mode_ensure();
     if mode.wrapping_sub(3) < 3 {
         write_u32(sda(WAVE38_FONT_BASE0), buf as u32);
@@ -6100,7 +6100,7 @@ pub unsafe fn fn_801b0d60(buf: usize) -> u32 {
         let off = read_u32(base0 + 0x24);
         write_u32(base0 + 0x24, off.wrapping_add(0x1f) & 0xffffff_e0);
         let base0b = read_u32(sda(WAVE38_FONT_BASE0)) as usize;
-        fn_801b0af0(base0b, base0 + off as usize, base0b + read_u32(base0b + 0x24) as usize);
+        expand_font_sheet(base0b, base0 + off as usize, base0b + read_u32(base0b + 0x24) as usize);
         write_u32(sda(WAVE38_FONT_BASE1), read_u32(sda(WAVE38_FONT_BASE0)).wrapping_add(0x20120));
         let second = call3(0x801b_0170, (buf + 0xf4020) as u32, 1, 0) as i32;
         if second == 0 {
@@ -6110,7 +6110,7 @@ pub unsafe fn fn_801b0d60(buf: usize) -> u32 {
         let off1 = read_u32(base1 + 0x24);
         write_u32(base1 + 0x24, off1.wrapping_add(0x1f) & 0xffffff_e0);
         let base1b = read_u32(sda(WAVE38_FONT_BASE1)) as usize;
-        fn_801b0af0(base1b, base1 + off1 as usize, base1b + read_u32(base1b + 0x24) as usize);
+        expand_font_sheet(base1b, base1 + off1 as usize, base1b + read_u32(base1b + 0x24) as usize);
     } else if mode == 0 {
         write_u32(sda(WAVE38_FONT_BASE0), buf as u32);
         let first = call3(0x801b_0170, (buf + 0x1d120) as u32, 0, buf as u32) as i32;
@@ -6120,7 +6120,7 @@ pub unsafe fn fn_801b0d60(buf: usize) -> u32 {
         let base0 = read_u32(sda(WAVE38_FONT_BASE0)) as usize;
         let off = read_u32(base0 + 0x24);
         write_u32(base0 + 0x24, off.wrapping_add(0x1f) & 0xffffff_e0);
-        fn_801b0af0(base0, base0 + off as usize, base0 + read_u32(base0 + 0x24) as usize);
+        expand_font_sheet(base0, base0 + off as usize, base0 + read_u32(base0 + 0x24) as usize);
     } else if mode == 1 {
         write_u32(sda(WAVE38_FONT_BASE1), buf as u32);
         let first = call3(0x801b_0170, (buf + 0xd3f00) as u32, 1, buf as u32) as i32;
@@ -6130,7 +6130,7 @@ pub unsafe fn fn_801b0d60(buf: usize) -> u32 {
         let base1 = read_u32(sda(WAVE38_FONT_BASE1)) as usize;
         let off = read_u32(base1 + 0x24);
         write_u32(base1 + 0x24, off.wrapping_add(0x1f) & 0xffffff_e0);
-        fn_801b0af0(base1, base1 + off as usize, base1 + read_u32(base1 + 0x24) as usize);
+        expand_font_sheet(base1, base1 + off as usize, base1 + read_u32(base1 + 0x24) as usize);
     }
     1
 }
@@ -6159,7 +6159,7 @@ pub unsafe fn fn_801b0d60(buf: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two divisions by the stride fields are literal.
-pub unsafe fn fn_801b0f40(value: u32, out_addr: usize, out_x: usize, out_y: usize, out_pixel: usize) {
+pub unsafe fn os_get_font_texture(value: u32, out_addr: usize, out_x: usize, out_y: usize, out_pixel: usize) {
     let mode = wave38_text_mode_ensure();
     let decoder = read_u32(sda(WAVE38_DECODER_FN)) as usize;
     let (font, index) = decode_font_word(decoder, mode, value);
@@ -6201,7 +6201,7 @@ pub unsafe fn fn_801b0f40(value: u32, out_addr: usize, out_x: usize, out_y: usiz
 ///
 /// # Confidence
 /// high - the decoder call and the `+0x22` pixel fetch are literal.
-pub unsafe fn fn_801b1090(value: u32, out_pixel: usize) {
+pub unsafe fn os_get_font_width(value: u32, out_pixel: usize) {
     let mode = wave38_text_mode_ensure();
     let decoder = read_u32(sda(WAVE38_DECODER_FN)) as usize;
     let (font, index) = decode_font_word(decoder, mode, value);
@@ -6260,7 +6260,7 @@ unsafe fn decode_font_word(decoder: usize, mode: u32, value: u32) -> (u32, i32) 
 ///
 /// # Confidence
 /// high - the indexed load, store and return are literal.
-pub unsafe fn fn_801b11b0(index: u32, handler: u32) -> u32 {
+pub unsafe fn os_set_interrupt_handler(index: u32, handler: u32) -> u32 {
     let table = read_u32(sda(WAVE38_HANDLER_TABLE)) as usize;
     let addr = table + index as usize * 4;
     let old = read_u32(addr);
@@ -6285,7 +6285,7 @@ pub unsafe fn fn_801b11b0(index: u32, handler: u32) -> u32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b11d0(index: u32) -> u32 {
+pub unsafe fn os_get_interrupt_handler(index: u32) -> u32 {
     let table = read_u32(sda(WAVE38_HANDLER_TABLE)) as usize;
     read_u32(table + index as usize * 4)
 }
@@ -6311,7 +6311,7 @@ pub unsafe fn fn_801b11d0(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the zero-fill length, mask values and drain loop are literal.
-pub unsafe fn fn_801b11e0() {
+pub unsafe fn os_interrupt_init() {
     write_u32(sda(WAVE38_HANDLER_TABLE), WAVE38_DEFAULT_HANDLERS as u32);
     call3(0x8000_46b4, WAVE38_DEFAULT_HANDLERS as u32, 0, 0x80);
     write_u32(WAVE38_MASK0, 0);
@@ -6323,7 +6323,7 @@ pub unsafe fn fn_801b11e0() {
     let mut pending = !(read_u32(WAVE38_MASK0) | read_u32(WAVE38_MASK1)) & 0xffff_fff0;
     write_u32(WAVE38_MASK0, read_u32(WAVE38_MASK0) | 0xffff_fff0);
     while pending != 0 {
-        pending = fn_801b12b0(pending, combined);
+        pending = set_interrupt_mask(pending, combined);
     }
     restore_interrupts(was_enabled);
     call2(0x801a_b020, 4, 0x801b_18c0);
@@ -6352,7 +6352,7 @@ pub unsafe fn fn_801b11e0() {
 ///
 /// # Confidence
 /// high - every mask, bit constant and sub-register write is literal.
-pub unsafe fn fn_801b12b0(pending: u32, mask: u32) -> u32 {
+pub unsafe fn set_interrupt_mask(pending: u32, mask: u32) -> u32 {
     let clz = pending.leading_zeros() as i32;
     if 0xb < clz {
         if 0x10 < clz {
@@ -6500,7 +6500,7 @@ pub unsafe fn fn_801b12b0(pending: u32, mask: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the set, the `bits & ~old` drain and the restore are literal.
-pub unsafe fn fn_801b1510(bits: u32) -> u32 {
+pub unsafe fn os_mask_interrupts(bits: u32) -> u32 {
     let was_enabled = disable_interrupts();
     let old = read_u32(WAVE38_MASK0);
     let old_combined = read_u32(WAVE38_MASK0) | read_u32(WAVE38_MASK1);
@@ -6509,7 +6509,7 @@ pub unsafe fn fn_801b1510(bits: u32) -> u32 {
     let combined = next | read_u32(WAVE38_MASK1);
     let mut rest = bits & !old_combined;
     while rest != 0 {
-        rest = fn_801b12b0(rest, combined);
+        rest = set_interrupt_mask(rest, combined);
     }
     restore_interrupts(was_enabled);
     old
@@ -6531,11 +6531,11 @@ pub unsafe fn fn_801b1510(bits: u32) -> u32 {
 /// Updates `0x800000c4` and decodes the newly cleared bits.
 ///
 /// # Safety
-/// See [`fn_801b1510`].
+/// See [`os_mask_interrupts`].
 ///
 /// # Confidence
-/// high - mirrors [`fn_801b1510`] with `& ~bits`.
-pub unsafe fn fn_801b1590(bits: u32) -> u32 {
+/// high - mirrors [`os_mask_interrupts`] with `& ~bits`.
+pub unsafe fn os_unmask_interrupts(bits: u32) -> u32 {
     let was_enabled = disable_interrupts();
     let old = read_u32(WAVE38_MASK0);
     let old_combined = read_u32(WAVE38_MASK0) | read_u32(WAVE38_MASK1);
@@ -6544,7 +6544,7 @@ pub unsafe fn fn_801b1590(bits: u32) -> u32 {
     let combined = next | read_u32(WAVE38_MASK1);
     let mut rest = bits & old_combined;
     while rest != 0 {
-        rest = fn_801b12b0(rest, combined);
+        rest = set_interrupt_mask(rest, combined);
     }
     restore_interrupts(was_enabled);
     old
@@ -6573,7 +6573,7 @@ pub unsafe fn fn_801b1590(bits: u32) -> u32 {
 /// # Confidence
 /// medium - the mask rebuild and the table scan are literal; the context
 /// restore `0x801ace30` is dispatched by address.
-pub unsafe fn fn_801b1610(arg: u32, ctx: usize) {
+pub unsafe fn os_dispatch_interrupt(arg: u32, ctx: usize) {
     let _ = arg;
     let pending = read_u32(WAVE38_IOS_PENDING);
     if pending & 0xfffe_ffff != 0 && (pending & 0xfffe_ffff) & read_u32(WAVE38_MASK_HELPER) == 0 {
@@ -6719,7 +6719,7 @@ pub unsafe fn fn_801b1610(arg: u32, ctx: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b25a0() -> u32 {
+pub unsafe fn os_get_physical_mem1_size() -> u32 {
     read_u32(WAVE38_MAP_3100)
 }
 
@@ -6740,7 +6740,7 @@ pub unsafe fn fn_801b25a0() -> u32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b25b0() -> u32 {
+pub unsafe fn os_get_physical_mem2_size() -> u32 {
     read_u32(WAVE38_MAP_3118)
 }
 
@@ -6761,7 +6761,7 @@ pub unsafe fn fn_801b25b0() -> u32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b25c0() -> u32 {
+pub unsafe fn os_get_console_simulated_mem1_size() -> u32 {
     read_u32(WAVE38_MAP_3104)
 }
 
@@ -6782,7 +6782,7 @@ pub unsafe fn fn_801b25c0() -> u32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b25d0() -> u32 {
+pub unsafe fn os_get_console_simulated_mem2_size() -> u32 {
     read_u32(WAVE38_MAP_311C)
 }
 
@@ -6806,10 +6806,10 @@ pub unsafe fn fn_801b25d0() -> u32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b25e0(enable: u32) -> u32 {
+pub unsafe fn on_shutdown_801b25e0(enable: u32) -> u32 {
     if enable != 0 {
         write_u8(WAVE38_IOS_MODE, 0xff);
-        crate::platform::in_frame(0x801B_1510, || fn_801b1510(0xf000_0000));
+        crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0xf000_0000));
     }
     1
 }
@@ -6840,7 +6840,7 @@ pub unsafe fn fn_801b25e0(enable: u32) -> u32 {
 /// # Confidence
 /// medium - the flush, mask and field updates are literal; the identity
 /// of the index/base pair is unknown, so it is taken from the caller's registers.
-pub unsafe fn fn_801b2670(a: u32, b: u32, size: u32, mode: u32) {
+pub unsafe fn os_protect_range(a: u32, b: u32, size: u32, mode: u32) {
     let mapped = ((a as u64) << 32) | b as u64;
     let index = (mapped >> 32) as u32;
     let base = mapped as u32;
@@ -6848,7 +6848,7 @@ pub unsafe fn fn_801b2670(a: u32, b: u32, size: u32, mode: u32) {
         let end = base.wrapping_add(size).wrapping_add(0x3ff);
         dc_flush_range((base & 0xffff_fc00) as usize, (end & 0xffff_fc00).wrapping_sub(base & 0xffff_fc00));
         let was_enabled = disable_interrupts();
-        crate::platform::in_frame(0x801B_1510, || fn_801b1510(0x8000_0000 >> index));
+        crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0x8000_0000 >> index));
         // observed 0x801B26DC/0x801B26E8 `sth 0x4000(r4)` / `sth 0x4002(r4)`
         // with r4 = 0xCC000000 + 4*index.
         write_u16((index * 4 + 0xCC00_4000) as usize, (base >> 10) as u16);
@@ -6858,7 +6858,7 @@ pub unsafe fn fn_801b2670(a: u32, b: u32, size: u32, mode: u32) {
         let field = ((old & !(3u32 << shift)) | ((mode & 3) << shift)) as u8;
         write_u8(WAVE38_IOS_MODE, field);
         if mode & 3 != 3 {
-            crate::platform::in_frame(0x801B_1590, || fn_801b1590(0x8000_0000 >> index));
+            crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x8000_0000 >> index));
         }
         restore_interrupts(was_enabled);
     }
@@ -6886,7 +6886,7 @@ pub unsafe fn fn_801b2670(a: u32, b: u32, size: u32, mode: u32) {
 /// # Confidence
 /// medium - the mask `0xffffffcf` is literal; `returnFromInterrupt` is
 /// dispatched by address because it is an assembly leaf.
-pub unsafe fn fn_801b2bc0(target: u32) -> u32 {
+pub unsafe fn real_mode(target: u32) -> u32 {
     let msr = get_msr();
     let next = msr & 0xffff_ffcf;
     call2(0x801a_ce30, target, next);
@@ -6917,7 +6917,7 @@ pub unsafe fn fn_801b2bc0(target: u32) -> u32 {
 /// # Confidence
 /// medium - the memory-map branches and the spin value are literal; the
 /// stub labels are address constants.
-pub unsafe fn fn_801b2be0(spin: u32) {
+pub unsafe fn bat_config(spin: u32) {
     let v04 = read_u32(WAVE38_MAP_3104);
     if v04 < read_u32(WAVE38_MAP_3100) && v04 == 0x1800000 {
         dc_invalidate_range(0x8180_0000, 0x1800000);
@@ -6925,23 +6925,23 @@ pub unsafe fn fn_801b2be0(spin: u32) {
         write_u16(WAVE38_IOS_FLAG, 2);
     }
     if v04 < 0x1800001 {
-        fn_801b2bc0(0x801b_2740);
+        real_mode(0x801b_2740);
     }
     let v1c = read_u32(WAVE38_MAP_311C);
     let v20 = read_u32(WAVE38_MAP_3120);
     if v1c < 0x4000001 {
         if v20 < 0x9340_0001 {
-            fn_801b2bc0(0x801b_27c0);
+            real_mode(0x801b_27c0);
         } else if v20 < 0x9380_0001 {
-            fn_801b2bc0(0x801b_28a0);
+            real_mode(0x801b_28a0);
         } else {
-            fn_801b2bc0(0x801b_2980);
+            real_mode(0x801b_2980);
         }
     } else if v1c < 0x8000001 {
         if v20 < 0x9700_0001 {
-            fn_801b2bc0(0x801b_2a30);
+            real_mode(0x801b_2a30);
         } else {
-            fn_801b2bc0(0x801b_2b10);
+            real_mode(0x801b_2b10);
         }
     }
     while spin != 0xba2cf {
@@ -6961,15 +6961,15 @@ pub unsafe fn fn_801b2be0(spin: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `fn_801b2bc0` with `0x801b2740`, then spins.
+/// Calls `real_mode` with `0x801b2740`, then spins.
 ///
 /// # Safety
 /// Spins forever unless `spin` is `0xba2cf`.
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_801b2d00(spin: u32) {
-    fn_801b2bc0(0x801b_2740);
+pub unsafe fn os_restore_code_exec_on_mem1(spin: u32) {
+    real_mode(0x801b_2740);
     while spin != 0xba2cf {
     }
 }
@@ -6996,22 +6996,22 @@ pub unsafe fn fn_801b2d00(spin: u32) {
 ///
 /// # Confidence
 /// high - the five handler installs and the guard are literal.
-pub unsafe fn fn_801b2d50() {
+pub unsafe fn os_init_memory_protection() {
     if read_u32(sda(WAVE38_IOS_GUARD)) != 0 {
         return;
     }
     let was_enabled = disable_interrupts();
     write_u32(WAVE38_IOS_ZERO, 0);
     write_u8(WAVE38_IOS_MODE, 0xff);
-    crate::platform::in_frame(0x801B_1510, || fn_801b1510(0xf000_0000));
-    fn_801b11b0(0, 0x801b_2620);
-    fn_801b11b0(1, 0x801b_2620);
-    fn_801b11b0(2, 0x801b_2620);
-    fn_801b11b0(3, 0x801b_2620);
-    fn_801b11b0(4, 0x801b_2620);
+    crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0xf000_0000));
+    os_set_interrupt_handler(0, 0x801b_2620);
+    os_set_interrupt_handler(1, 0x801b_2620);
+    os_set_interrupt_handler(2, 0x801b_2620);
+    os_set_interrupt_handler(3, 0x801b_2620);
+    os_set_interrupt_handler(4, 0x801b_2620);
     insert_power_callback(0x8033_3ae8);
-    crate::platform::in_frame(0x801B_2BE0, || fn_801b2be0(0xba2cf));
-    crate::platform::in_frame(0x801B_1590, || fn_801b1590(0x8000000));
+    crate::platform::in_frame(0x801B_2BE0, || bat_config(0xba2cf));
+    crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x8000000));
     write_u32(sda(WAVE38_IOS_GUARD), 1);
     restore_interrupts(was_enabled);
 }
@@ -7031,14 +7031,14 @@ pub unsafe fn fn_801b2d50() {
 //    (a sub-block reset that raises flag `0x80`, and a four-float store that also
 //    publishes four fixed-point words).
 // 2. `0x8025BF60..0x8025BFA0` -- two pitch accessors that complete the
-//    `fn_8025bf30` family in `src/runtime/bt.rs`: three parallel block arrays
+//    `nw4r_g3d_scn_mdl_simple_get_view_pos_mtx_array` family in `src/runtime/bt.rs`: three parallel block arrays
 //    at `+0xF4`, `+0xF8` and `+0xFC`.
 // 3. `0x8025C420..0x8025C600` -- seven result-slot accessors over one small
 //    descriptor. Six of them lazily mark a bit in the owner's `+0x140` table;
 //    `0x8025C600` instead resolves an empty slot through `0x8023B860`.
 // 4. `0x8025EC30..0x8025F6B0` -- the state/slot wrappers built on the
-//    `0x801C64xx..0x801C67xx` callee family that `fn_8025f470` and
-//    `fn_8025f690` already use: object reset, install, teardown, virtual
+//    `0x801C64xx..0x801C67xx` callee family that `nw4r_g3d_light_obj_init_light_pos` and
+//    `nw4r_g3d_light_obj_get_light_pos` already use: object reset, install, teardown, virtual
 //    dispatch by slot number and six identical flag-then-call stubs.
 // 5. `0x8025FD50..0x8025FDC0` -- the two glyph-slot writers: bounds-check one
 //    byte against a count and write `0xFF` for the "no glyph" path.
@@ -7073,18 +7073,18 @@ const SLOT_OWNER: usize = 0x00;
 const SLOT_INDEX: usize = 0x04;
 /// Cluster 3: the owner's `+0x140` word is a table base of `u32` mark words.
 const SLOT_TABLE: usize = 0x140;
-/// `sda2(-0x48e8)`: the word `fn_8025f2c0` copies into four fields.
+/// `sda2(-0x48e8)`: the word `nw4r_g3d_fog_init` copies into four fields.
 ///
 /// `// unknown:` the value's meaning; only the read and the four stores are
 /// observed.
 const SDA2_STATE_FILL: isize = -0x48e8;
-/// `sda2(-0x48e0)`: first scale constant of `fn_8025f630`.
+/// `sda2(-0x48e0)`: first scale constant of `nw4r_g3d_light_obj_init_light_shininess`.
 ///
-/// `// unknown:` role; `fn_8025f630` passes it unchanged as three arguments.
+/// `// unknown:` role; `nw4r_g3d_light_obj_init_light_shininess` passes it unchanged as three arguments.
 const SDA2_MODEL_A: isize = -0x48e0;
-/// `sda2(-0x48d8)`: multiplier `fn_8025f630` applies to the incoming value.
+/// `sda2(-0x48d8)`: multiplier `nw4r_g3d_light_obj_init_light_shininess` applies to the incoming value.
 const SDA2_MODEL_B: isize = -0x48d8;
-/// `sda2(-0x48dc)`: range width `fn_8025f630` subtracts from the scaled value.
+/// `sda2(-0x48dc)`: range width `nw4r_g3d_light_obj_init_light_shininess` subtracts from the scaled value.
 const SDA2_MODEL_C: isize = -0x48dc;
 
 // ---------------------------------------------------------------------------
@@ -7114,7 +7114,7 @@ const SDA2_MODEL_C: isize = -0x48dc;
 /// # Confidence
 /// high - the guard, the single call and the flag update are literal; the
 /// callee's name is not recovered, so it stays an address.
-pub unsafe fn fn_80253cb0(holder: usize, enable: u32) {
+pub unsafe fn nw4r_g3d_camera_set_projection_mtx_directly(holder: usize, enable: u32) {
     if enable == 0 {
         return;
     }
@@ -7156,7 +7156,7 @@ pub unsafe fn fn_80253cb0(holder: usize, enable: u32) {
 /// medium - `0x802DCC4C` is a clamping double-to-integer converter and the three
 /// later calls carry their argument, so the first call's argument is restored by
 /// symmetry: Ghidra printed it as `FUN_802dcc4c()` because it lost `f1`.
-pub unsafe fn fn_80253d60(a: f64, b: f64, c: f64, d: f64, holder: usize) {
+pub unsafe fn nw4r_g3d_camera_set_viewport(a: f64, b: f64, c: f64, d: f64, holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -7207,7 +7207,7 @@ pub unsafe fn fn_80253d60(a: f64, b: f64, c: f64, d: f64, holder: usize) {
 /// high - the guard, the two multipliers and the rounding mask are literal.
 /// The stride `0x24` distinguishes this array from the `0x30`-stride pair at
 /// `+0xF4`/`+0xFC`; the record type itself is `// unknown:`.
-pub unsafe fn fn_8025bf60(object: usize) -> i32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_get_view_nrm_mtx_array(object: usize) -> i32 {
     let base = read_u32(object + 0xf8);
     if base == 0 {
         return 0;
@@ -7221,8 +7221,8 @@ pub unsafe fn fn_8025bf60(object: usize) -> i32 {
 
 /// Computes the end of the `0x30`-stride block array based at `+0xFC`.
 ///
-/// Same shape as [`fn_8025bf60`] with a different base field and pitch. The
-/// `+0xFC` base with stride `0x30` complements `fn_8025bf30`'s `+0xF4` base with
+/// Same shape as [`nw4r_g3d_scn_mdl_simple_get_view_nrm_mtx_array`] with a different base field and pitch. The
+/// `+0xFC` base with stride `0x30` complements `nw4r_g3d_scn_mdl_simple_get_view_pos_mtx_array`'s `+0xF4` base with
 /// the same stride, so the object carries three parallel block arrays.
 ///
 /// # Original
@@ -7245,7 +7245,7 @@ pub unsafe fn fn_8025bf60(object: usize) -> i32 {
 /// # Confidence
 /// high - the arithmetic is identical to `FUN_8025bf60` apart from the base and
 /// the `0x30` stride.
-pub unsafe fn fn_8025bfa0(object: usize) -> i32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_get_view_tex_mtx_array(object: usize) -> i32 {
     let base = read_u32(object + 0xfc);
     if base == 0 {
         return 0;
@@ -7284,7 +7284,7 @@ pub unsafe fn fn_8025bfa0(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the two guards, the index scaling and the bit are literal.
-pub unsafe fn fn_8025c420(holder: usize, mark: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj(holder: usize, mark: u32) -> u32 {
     let owner = read_u32(holder + SLOT_OWNER);
     if owner == 0 {
         return 0;
@@ -7319,11 +7319,11 @@ pub unsafe fn fn_8025c420(holder: usize, mark: u32) -> u32 {
 /// When `mark` is non-zero: read-modify-writes `owner[table][index] |= 0x04`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8025c420`].
+/// Same requirements as [`nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj`].
 ///
 /// # Confidence
 /// high - byte-identical to `FUN_8025c420` apart from the slot and the bit.
-pub unsafe fn fn_8025c470(holder: usize, mark: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_srt(holder: usize, mark: u32) -> u32 {
     let owner = read_u32(holder + SLOT_OWNER);
     if owner == 0 {
         return 0;
@@ -7358,11 +7358,11 @@ pub unsafe fn fn_8025c470(holder: usize, mark: u32) -> u32 {
 /// When `mark` is non-zero: read-modify-writes `owner[table][index] |= 0x10`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8025c420`].
+/// Same requirements as [`nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj`].
 ///
 /// # Confidence
 /// high - byte-identical to `FUN_8025c420` apart from the slot and the bit.
-pub unsafe fn fn_8025c4c0(holder: usize, mark: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_gen_mode(holder: usize, mark: u32) -> u32 {
     let owner = read_u32(holder + SLOT_OWNER);
     if owner == 0 {
         return 0;
@@ -7397,11 +7397,11 @@ pub unsafe fn fn_8025c4c0(holder: usize, mark: u32) -> u32 {
 /// When `mark` is non-zero: read-modify-writes `owner[table][index] |= 0x20`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8025c420`].
+/// Same requirements as [`nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj`].
 ///
 /// # Confidence
 /// high - byte-identical to `FUN_8025c420` apart from the slot and the bit.
-pub unsafe fn fn_8025c510(holder: usize, mark: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_mat_misc(holder: usize, mark: u32) -> u32 {
     let owner = read_u32(holder + SLOT_OWNER);
     if owner == 0 {
         return 0;
@@ -7436,11 +7436,11 @@ pub unsafe fn fn_8025c510(holder: usize, mark: u32) -> u32 {
 /// When `mark` is non-zero: read-modify-writes `owner[table][index] |= 0x100`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8025c420`].
+/// Same requirements as [`nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj`].
 ///
 /// # Confidence
 /// high - byte-identical to `FUN_8025c420` apart from the slot and the bit.
-pub unsafe fn fn_8025c560(holder: usize, mark: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_mat_tev_color(holder: usize, mark: u32) -> u32 {
     let owner = read_u32(holder + SLOT_OWNER);
     if owner == 0 {
         return 0;
@@ -7475,11 +7475,11 @@ pub unsafe fn fn_8025c560(holder: usize, mark: u32) -> u32 {
 /// When `mark` is non-zero: read-modify-writes `owner[table][index] |= 0x800`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8025c420`].
+/// Same requirements as [`nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj`].
 ///
 /// # Confidence
 /// high - byte-identical to `FUN_8025c420` apart from the slot and the bit.
-pub unsafe fn fn_8025c5b0(holder: usize, mark: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_tev(holder: usize, mark: u32) -> u32 {
     let owner = read_u32(holder + SLOT_OWNER);
     if owner == 0 {
         return 0;
@@ -7525,7 +7525,7 @@ pub unsafe fn fn_8025c5b0(holder: usize, mark: u32) -> u32 {
 /// # Confidence
 /// medium - the guards, the key word and the `+0x40` are explicit; the callee's
 /// role and the meaning of the bias are not proven.
-pub unsafe fn fn_8025c600(holder: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_get_res_tex_obj_ex(holder: usize) -> u32 {
     let owner = read_u32(holder);
     if owner == 0 {
         return 0;
@@ -7564,10 +7564,10 @@ pub unsafe fn fn_8025c600(holder: usize) -> u32 {
 /// The vtable and slot `+0x14` must be readable and callable.
 ///
 /// # Confidence
-/// medium - identical in shape to [`fn_80243210`]: the slot and the `+4` are
+/// medium - identical in shape to [`nw4r_g3d_anm_obj_vis_res_get_type_name`]: the slot and the `+4` are
 /// explicit, but the export drops the argument registers of the virtual call,
 /// so the Rust also passes no arguments.
-pub unsafe fn fn_8025ec30(object: usize) -> i32 {
+pub unsafe fn nw4r_g3d_scn_mdl_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     // observed: `r3` is still the object at the `bctrl`.
@@ -7611,7 +7611,7 @@ pub unsafe fn fn_8025ec30(object: usize) -> i32 {
 /// `1 << param_2 - 1`, which parses as `1 << (slot - 1)`, and slot `0` therefore
 /// shifts by 63 on the target. The Rust keeps that wrapping shift instead of
 /// relying on C undefined behaviour. The callee roles are not named.
-pub unsafe fn fn_8025f0c0(object: usize, slot: u32, arg: u32, dispatcher: usize) {
+pub unsafe fn nw4r_g3d_scn_proc_g3d_proc(object: usize, slot: u32, arg: u32, dispatcher: usize) {
     let _ = arg;
     let mut masked = false;
     if slot < 9 {
@@ -7679,7 +7679,7 @@ pub unsafe fn fn_8025f0c0(object: usize, slot: u32, arg: u32, dispatcher: usize)
 /// high - every offset and the number of stores are literal; the fill word's
 /// meaning is `// unknown:`, and the store order follows the export (descending
 /// bytes first, then ascending halfwords).
-pub unsafe fn fn_8025f2c0(holder: usize) {
+pub unsafe fn nw4r_g3d_fog_init(holder: usize) {
     let block = read_u32(holder) as usize;
     if block == 0 {
         return;
@@ -7732,7 +7732,7 @@ pub unsafe fn fn_8025f2c0(holder: usize) {
 /// # Confidence
 /// medium - the store, the destination and the call arity are explicit; the
 /// callee's role is not proven in this lane.
-pub unsafe fn fn_8025f390(holder: usize, source: u32, mode: u16, length: u32) {
+pub unsafe fn nw4r_g3d_fog_set_fog_range_adj_param(holder: usize, source: u32, mode: u16, length: u32) {
     let block = read_u32(holder) as usize;
     if block == 0 {
         return;
@@ -7771,7 +7771,7 @@ pub unsafe fn fn_8025f390(holder: usize, source: u32, mode: u16, length: u32) {
 /// medium - the loads, offsets and arities are explicit, but two callee roles are
 /// unknown and the second call mixes four `f64` arguments with two integer ones,
 /// so the Rust states that ABI explicitly.
-pub unsafe fn fn_8025f3b0(holder: usize) {
+pub unsafe fn nw4r_g3d_fog_set_gp(holder: usize) {
     let block = read_u32(holder) as usize;
     if block == 0 {
         return;
@@ -7831,7 +7831,7 @@ pub unsafe fn fn_8025f3b0(holder: usize) {
 /// # Confidence
 /// medium - the store and the two call arguments are explicit; the callee's role
 /// is not proven.
-pub unsafe fn fn_8025f420(state: usize) {
+pub unsafe fn nw4r_g3d_light_obj_clear(state: usize) {
     write_u32(state, 0);
 // unknown: 0x8024A610 resets a 0x40-byte region at state + 0x04.
     call2(0x8024_a610, (state + 4) as u32, 0x40);
@@ -7860,7 +7860,7 @@ pub unsafe fn fn_8025f420(state: usize) {
 /// # Confidence
 /// medium - the copy, the destination and the arity are explicit; the callee's
 /// role is unknown.
-pub unsafe fn fn_8025f440(owner: usize, source: usize) {
+pub unsafe fn nw4r_g3d_light_obj_init_light_color(owner: usize, source: usize) {
     let mut value = crate::platform::GuestLocal::new( [read_u32(source)]);
     call2(0x801c_6870, (owner + 4) as u32, value.as_mut_ptr() as u32);
 }
@@ -7885,7 +7885,7 @@ pub unsafe fn fn_8025f440(owner: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the call and both mask operations are literal.
-pub unsafe fn fn_8025f4b0(state: usize, x: f32, y: f32, z: f32) {
+pub unsafe fn nw4r_g3d_light_obj_init_light_dir(state: usize, x: f32, y: f32, z: f32) {
     // observed: `LightObj::InitLightDir(float, float, float)`; f1..f3 go
     // through to `GXInitLightDir` untouched.
     crate::platform::guest_fn!(0x801c_6710usize, fn(u32, f32, f32, f32))((state + 4) as u32, x, y, z);
@@ -7911,8 +7911,8 @@ pub unsafe fn fn_8025f4b0(state: usize, x: f32, y: f32, z: f32) {
 /// The slot at `+0x04` must be valid for `0x801C6470`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8025f4b0`] apart from the callee.
-pub unsafe fn fn_8025f4f0(state: usize, cutoff: f32, spot_fn: u32) {
+/// high - byte-identical to [`nw4r_g3d_light_obj_init_light_dir`] apart from the callee.
+pub unsafe fn nw4r_g3d_light_obj_init_light_spot(state: usize, cutoff: f32, spot_fn: u32) {
     // observed: `LightObj::InitLightSpot(float, _GXSpotFn)`; f1 and r4 go
     // through to `GXInitLightSpot` untouched.
     crate::platform::guest_fn!(0x801c_6470usize, fn(u32, f32, u32))((state + 4) as u32, cutoff, spot_fn);
@@ -7938,8 +7938,8 @@ pub unsafe fn fn_8025f4f0(state: usize, cutoff: f32, spot_fn: u32) {
 /// The slot at `+0x04` must be valid for `0x801C6450`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8025f4b0`] apart from the callee.
-pub unsafe fn fn_8025f530(state: usize, a0: f32, a1: f32, a2: f32) {
+/// high - byte-identical to [`nw4r_g3d_light_obj_init_light_dir`] apart from the callee.
+pub unsafe fn nw4r_g3d_light_obj_init_light_attn_a(state: usize, a0: f32, a1: f32, a2: f32) {
     // observed: `LightObj::InitLightAttnA(float, float, float)`; f1..f3 go
     // through to `GXInitLightAttnA` untouched.
     crate::platform::guest_fn!(0x801c_6450usize, fn(u32, f32, f32, f32))((state + 4) as u32, a0, a1, a2);
@@ -7965,8 +7965,8 @@ pub unsafe fn fn_8025f530(state: usize, a0: f32, a1: f32, a2: f32) {
 /// The slot at `+0x04` must be valid for `0x801C6610`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8025f4b0`] apart from the callee.
-pub unsafe fn fn_8025f570(state: usize, ref_dist: f32, ref_brite: f32, dist_fn: u32) {
+/// high - byte-identical to [`nw4r_g3d_light_obj_init_light_dir`] apart from the callee.
+pub unsafe fn nw4r_g3d_light_obj_init_light_dist_attn(state: usize, ref_dist: f32, ref_brite: f32, dist_fn: u32) {
     // observed: `LightObj::InitLightDistAttn(float, float, _GXDistAttnFn)`;
     // f1, f2 and r4 go through to `GXInitLightDistAttn` untouched.
     crate::platform::guest_fn!(0x801c_6610usize, fn(u32, f32, f32, u32))(
@@ -7997,8 +7997,8 @@ pub unsafe fn fn_8025f570(state: usize, ref_dist: f32, ref_brite: f32, dist_fn: 
 /// The slot at `+0x04` must be valid for `0x801C6460`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8025f4b0`] apart from the callee.
-pub unsafe fn fn_8025f5b0(state: usize, k0: f32, k1: f32, k2: f32) {
+/// high - byte-identical to [`nw4r_g3d_light_obj_init_light_dir`] apart from the callee.
+pub unsafe fn nw4r_g3d_light_obj_init_light_attn_k(state: usize, k0: f32, k1: f32, k2: f32) {
     // observed: `LightObj::InitLightAttnK(float, float, float)`; f1..f3 go
     // through to `GXInitLightAttnK` untouched.
     crate::platform::guest_fn!(0x801c_6460usize, fn(u32, f32, f32, f32))((state + 4) as u32, k0, k1, k2);
@@ -8030,7 +8030,7 @@ pub unsafe fn fn_8025f5b0(state: usize, k0: f32, k1: f32, k2: f32) {
 /// # Confidence
 /// high - the callee and both masks are literal; the literal `10` is kept as
 /// `0x0A` because the export prints decimal.
-pub unsafe fn fn_8025f5f0(state: usize, x: f32, y: f32, z: f32) {
+pub unsafe fn nw4r_g3d_light_obj_init_specular_dir(state: usize, x: f32, y: f32, z: f32) {
     // observed: `LightObj::InitSpecularDir(float, float, float)`; f1..f3 go
     // through to `0x801C6710` untouched.
     crate::platform::guest_fn!(0x801c_6710usize, fn(u32, f32, f32, f32))((state + 4) as u32, x, y, z);
@@ -8066,7 +8066,7 @@ pub unsafe fn fn_8025f5f0(state: usize, x: f32, y: f32, z: f32) {
 /// medium - the arithmetic and the target are literal, but the three constants
 /// have no recovered name and the mixed float/integer argument list is stated
 /// explicitly in the Rust because the export hides the register classes.
-pub unsafe fn fn_8025f630(value: f64, state: usize) {
+pub unsafe fn nw4r_g3d_light_obj_init_light_shininess(value: f64, state: usize) {
     let a = read_f32(sda2(SDA2_MODEL_A)) as f64;
     let b = read_f32(sda2(SDA2_MODEL_B));
     let c = read_f32(sda2(SDA2_MODEL_C)) as f64;
@@ -8099,7 +8099,7 @@ pub unsafe fn fn_8025f630(value: f64, state: usize) {
 /// # Confidence
 /// medium - the guard, the arity and the offsets are explicit; the callee's role
 /// is unknown.
-pub unsafe fn fn_8025f6b0(owner: usize, block: usize) {
+pub unsafe fn nw4r_g3d_light_obj_get_light_dir(owner: usize, block: usize) {
     if block == 0 {
         return;
     }
@@ -8141,7 +8141,7 @@ pub unsafe fn fn_8025f6b0(owner: usize, block: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the bound and both stores are literal.
-pub unsafe fn fn_8025fd50(row: usize, slot: u32, value: i32) -> u32 {
+pub unsafe fn nw4r_g3d_light_set_select_light_obj(row: usize, slot: u32, value: i32) -> u32 {
     let count = read_u32(row) as usize;
     let data = read_u32(row + 4) as usize;
     if count == 0 || data == 0 {
@@ -8164,7 +8164,7 @@ pub unsafe fn fn_8025fd50(row: usize, slot: u32, value: i32) -> u32 {
 
 /// Writes the ninth byte of a row, or `0xFF` for the "no glyph" marker.
 ///
-/// Same guards as [`fn_8025fd50`], but the destination is fixed at `data + 8`
+/// Same guards as [`nw4r_g3d_light_set_select_light_obj`], but the destination is fixed at `data + 8`
 /// and there is no `slot < 8` test.
 ///
 /// # Original
@@ -8188,7 +8188,7 @@ pub unsafe fn fn_8025fd50(row: usize, slot: u32, value: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the fixed offset and both stores are literal.
-pub unsafe fn fn_8025fdc0(row: usize, value: i32) -> u32 {
+pub unsafe fn nw4r_g3d_light_set_select_amb_light_obj(row: usize, value: i32) -> u32 {
     let count = read_u32(row) as usize;
     let data = read_u32(row + 4) as usize;
     if count == 0 || data == 0 {
@@ -8275,13 +8275,13 @@ unsafe fn call8(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f: u32, g: 
 // Section A: character-code converters at 0x801B64Dx
 
 // ---------------------------------------------------------------------------
-/// `0x80333DC0`: 32 halfword entries used by [`fn_801b6540`].
+/// `0x80333DC0`: 32 halfword entries used by [`osutf32to_ansi`].
 ///
 /// `// unknown:` the table's alphabet; the body only compares against its 32
 /// entries.
 const TEXT_SJIS_TABLE: usize = 0x8033_3dc0;
 /// `0x8033F800`: 256-word array of per-64-code page pointers used by
-/// [`fn_801b65c0`]. A zero entry means "this page has no mapping".
+/// [`osutf32to_sjis`]. A zero entry means "this page has no mapping".
 const TEXT_PAGE_TABLE: usize = 0x8033_f800;
 /// Reads one UTF-16 unit and, for a high surrogate, the following low
 /// surrogate, then stores the resulting code point.
@@ -8311,7 +8311,7 @@ const TEXT_PAGE_TABLE: usize = 0x8033_f800;
 ///
 /// # Confidence
 /// high - both surrogate guards, the pack and the `0x10000` bias are literal.
-pub unsafe fn fn_801b64d0(src: usize, out: usize) -> usize {
+pub unsafe fn osutf16to32(src: usize, out: usize) -> usize {
     let first = read_u16(src) as u32;
     let mut cursor = src;
     if first != 0 {
@@ -8361,7 +8361,7 @@ pub unsafe fn fn_801b64d0(src: usize, out: usize) -> usize {
 /// high - the three guards, the 32-iteration scan and the `+0x80` bias are
 /// literal. The export keeps a dead inner guard (`0x151 < code < 0x2123`) that
 /// can never hold inside the `0x80..0x9F` window; it is preserved verbatim.
-pub unsafe fn fn_801b6540(code: u32) -> u32 {
+pub unsafe fn osutf32to_ansi(code: u32) -> u32 {
     if code > 0xff {
         return 0;
     }
@@ -8413,7 +8413,7 @@ pub unsafe fn fn_801b6540(code: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the page selector, the null check and the final index are literal.
-pub unsafe fn fn_801b65c0(code: u32) -> u16 {
+pub unsafe fn osutf32to_sjis(code: u32) -> u16 {
     if code > 0xffff {
         return 0;
     }
@@ -8428,9 +8428,9 @@ pub unsafe fn fn_801b65c0(code: u32) -> u16 {
 // Section B: StateTM event hooks at 0x801B66xx..0x801B6BFx
 
 // ---------------------------------------------------------------------------
-/// `r13-0x4F4C`: hot-plug hook installed by [`fn_801b6640`].
+/// `r13-0x4F4C`: hot-plug hook installed by [`os_set_reset_callback`].
 const STM_HOOK_A: isize = -0x4f4c;
-/// `r13-0x4F50`: shutdown hook installed by [`fn_801b6730`].
+/// `r13-0x4F50`: shutdown hook installed by [`os_set_power_callback`].
 const STM_HOOK_B: isize = -0x4f50;
 /// `r13-0x4F54`: non-zero once the `0x5001` immediate-event ioctl was issued.
 const STM_IMMEDIATE_ARMED: isize = -0x4f54;
@@ -8449,7 +8449,7 @@ const STM_EVENT_CALLBACK: u32 = 0x801b_6bf0;
 /// `0x8038F340`: 32-byte request buffer of the event-hook ioctl.
 const STM_EVENT_HOOK_BUFFER: usize = 0x8038_f340;
 /// `0x8038F360`: 32-byte reply buffer of the event-hook ioctl; its first word
-/// is the event id that [`fn_801b6bf0`] dispatches on.
+/// is the event id that [`os_state_event_handler`] dispatches on.
 const STM_EVENT_BUFFER: usize = 0x8038_f360;
 /// `0x8038F380`: 32-byte request buffer of the `0x3002`/`0x2001`/`0x2003`
 /// shutdown ioctls.
@@ -8470,14 +8470,14 @@ const STM_IMMEDIATE_REPLY: usize = 0x8038_f3e0;
 /// None.
 ///
 /// # Returns
-/// The word at `r13-0x4F70`, which [`fn_801b6620`] fills from low memory.
+/// The word at `r13-0x4F70`, which [`os_init_ipc_buffer`] fills from low memory.
 ///
 /// # Safety
 /// None beyond the SDA read.
 ///
 /// # Confidence
 /// high - one load; the field's meaning is `// unknown:`.
-pub unsafe fn fn_801b6600() -> u32 {
+pub unsafe fn os_get_ipc_buffer_hi() -> u32 {
     read_u32(sda(-0x4f70))
 }
 
@@ -8491,14 +8491,14 @@ pub unsafe fn fn_801b6600() -> u32 {
 /// None.
 ///
 /// # Returns
-/// The word at `r13-0x6148`, which [`fn_801b6620`] fills from low memory.
+/// The word at `r13-0x6148`, which [`os_init_ipc_buffer`] fills from low memory.
 ///
 /// # Safety
 /// None beyond the SDA read.
 ///
 /// # Confidence
 /// high - one load; the field's meaning is `// unknown:`.
-pub unsafe fn fn_801b6610() -> u32 {
+pub unsafe fn os_get_ipc_buffer_lo() -> u32 {
     read_u32(sda(-0x6148))
 }
 
@@ -8525,7 +8525,7 @@ pub unsafe fn fn_801b6610() -> u32 {
 /// # Confidence
 /// high - two loads, two stores, offsets explicit. The words themselves are
 /// bootstrap values set by the DOL entry code (`// unknown:` which).
-pub unsafe fn fn_801b6620() {
+pub unsafe fn os_init_ipc_buffer() {
     write_u32(sda(-0x6148), read_u32(0x8000_3130));
     write_u32(sda(-0x4f70), read_u32(0x8000_3134));
 }
@@ -8556,7 +8556,7 @@ pub unsafe fn fn_801b6620() {
 ///
 /// # Confidence
 /// high - the swap, both guards and the eight-argument ioctl are literal.
-pub unsafe fn fn_801b6640(handler: u32) -> usize {
+pub unsafe fn os_set_reset_callback(handler: u32) -> usize {
     let was_enabled = disable_interrupts();
     let previous = read_u32(sda(STM_HOOK_A));
     if handler == 0 {
@@ -8583,7 +8583,7 @@ pub unsafe fn fn_801b6640(handler: u32) -> usize {
     }
 }
 
-/// Installs the shutdown hook; identical in shape to [`fn_801b6640`].
+/// Installs the shutdown hook; identical in shape to [`os_set_reset_callback`].
 ///
 /// # Original
 /// - Ghidra: `FUN_801b6730` at `0x801b6730` (236 bytes)
@@ -8597,7 +8597,7 @@ pub unsafe fn fn_801b6640(handler: u32) -> usize {
 ///
 /// # Side effects
 /// Writes [`STM_HOOK_B`]; arms the event channel exactly like
-/// [`fn_801b6640`] when it is not armed yet. The two bodies differ only in the
+/// [`os_set_reset_callback`] when it is not armed yet. The two bodies differ only in the
 /// SDA slot (`-0x4F50` vs `-0x4F4C`) and the default (`0x801B6BE0` vs
 /// `0x801B6BD0`).
 ///
@@ -8606,7 +8606,7 @@ pub unsafe fn fn_801b6640(handler: u32) -> usize {
 ///
 /// # Confidence
 /// high - literal twin of the hot-plug installer.
-pub unsafe fn fn_801b6730(handler: u32) -> usize {
+pub unsafe fn os_set_power_callback(handler: u32) -> usize {
     let was_enabled = disable_interrupts();
     let previous = read_u32(sda(STM_HOOK_B));
     if handler == 0 {
@@ -8644,7 +8644,7 @@ pub unsafe fn fn_801b6730(handler: u32) -> usize {
 /// - Ghidra: `FUN_801b6820` at `0x801b6820` (280 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801b6820_FUN_801b6820.c`: opens
 ///   `"/dev/stm/immediate"` and `"/dev/stm/eventhook"` through `0x80224C70`,
-///   then the same `0x1000` ioctl as [`fn_801b6640`].
+///   then the same `0x1000` ioctl as [`os_set_reset_callback`].
 ///
 /// # Arguments
 /// None.
@@ -8662,7 +8662,7 @@ pub unsafe fn fn_801b6730(handler: u32) -> usize {
 /// # Confidence
 /// high - both paths, all six stores and the ioctl are literal. The role of
 /// `0x80224C70` as `IOS_Open` is `// inferred:` from the two path strings.
-pub unsafe fn fn_801b6820() -> u32 {
+pub unsafe fn os_init_stm() -> u32 {
     write_u32(sda(STM_HOOK_B), STM_DEFAULT_HOOK_B);
     write_u32(sda(STM_HOOK_A), STM_DEFAULT_HOOK_A);
     write_u32(sda(STM_SHUTDOWN), 0);
@@ -8718,14 +8718,14 @@ pub unsafe fn fn_801b6820() -> u32 {
 /// 7 is zero.
 ///
 /// # Safety
-/// Requires [`fn_801b6820`] to have succeeded.
+/// Requires [`os_init_stm`] to have succeeded.
 ///
 /// # Confidence
 /// medium - the encode expression, the eight stores and the ioctl are literal,
 /// but Ghidra dropped the argument of both `0x801b1180` calls (printed as
 /// `FUN_801b1180()`), so the mask restored here is the one
 /// `0x801b1140` returned, by symmetry with sections B's other bodies.
-pub unsafe fn fn_801b6a40(a: i32, b: i32, c: u32) -> i32 {
+pub unsafe fn os_set_vi_force_dimming(a: i32, b: i32, c: u32) -> i32 {
     if read_u32(sda(STM_READY)) == 0 {
         return -10;
     }
@@ -8771,11 +8771,11 @@ pub unsafe fn fn_801b6a40(a: i32, b: i32, c: u32) -> i32 {
 /// Clears [`STM_EVENT_READY`] when the ioctl succeeds.
 ///
 /// # Safety
-/// Requires [`fn_801b6820`] to have succeeded.
+/// Requires [`os_init_stm`] to have succeeded.
 ///
 /// # Confidence
 /// high - the two guards, the ioctl and the clear are literal.
-pub unsafe fn fn_801b6b40() -> i32 {
+pub unsafe fn os_un_register_state_event() -> i32 {
     if read_u32(sda(STM_EVENT_READY)) == 0 {
         return 0;
     }
@@ -8820,7 +8820,7 @@ pub unsafe fn fn_801b6b40() -> i32 {
 /// # Confidence
 /// high - both event ids, the `0xCC003000` bit test and every call are literal.
 /// The hooks are invoked unconditionally (the original has no null check).
-pub unsafe fn fn_801b6bf0(error: i32) -> u32 {
+pub unsafe fn os_state_event_handler(error: i32) -> u32 {
     if error != 0 {
         call3(0x801a_d4e0, 0x8033_fc28, 0x334, 0x8033_fca4);
     }
@@ -8869,11 +8869,11 @@ const NWC24_RECORD_PATH: u32 = 0x8033_fd10;
 const NWC24_REQUEST_FD: isize = -0x6138;
 /// `r13-0x4F18`: "register request is in flight" flag.
 const NWC24_IN_FLIGHT: isize = -0x4f18;
-/// `r13-0x4F1C`: "request completed" flag set by [`fn_801b79b0`].
+/// `r13-0x4F1C`: "request completed" flag set by [`nwc24i_request_shutdown`].
 const NWC24_COMPLETE: isize = -0x4f1c;
 /// `r13-0x4F14`: completion result word written by the async callback.
 const NWC24_RESULT: isize = -0x4f14;
-/// `r13-0x4F20`: remaining retry count for [`fn_801b7a20`].
+/// `r13-0x4F20`: remaining retry count for [`nwc24_shutdown`].
 const NWC24_RETRIES: isize = -0x4f20;
 /// Writes the 32-byte NAND record and refreshes its checksum word.
 ///
@@ -8902,7 +8902,7 @@ const NWC24_RETRIES: isize = -0x4f20;
 /// medium - the checksum and the call order are literal; the roles of
 /// `0x80004364` (`memcpy`-shaped), `0x801D8AE0` (write) and `0x801D9850`
 /// (close) are `// inferred:` from the 32-byte sizes and the status compares.
-pub unsafe fn fn_801b7470(source: u32) -> u32 {
+pub unsafe fn os_write_state_flags(source: u32) -> u32 {
     call3(0x8000_4364, NWC24_RECORD as u32, source, 0x20);
     let mut checksum = 0u32;
     let mut offset = 4;
@@ -8950,8 +8950,8 @@ pub unsafe fn fn_801b7470(source: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the checksum comparison and the zero-fill paths are literal; the
-/// callee roles are `// inferred:` from their sizes, as in [`fn_801b7470`].
-pub unsafe fn fn_801b7560(destination: u32) -> u32 {
+/// callee roles are `// inferred:` from their sizes, as in [`os_write_state_flags`].
+pub unsafe fn os_read_state_flags(destination: u32) -> u32 {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 152]);
     let handle = call3(0x801d_95b0, NWC24_RECORD_PATH, buffer.as_mut_ptr() as u32, 1, ) as i32;
     if handle != 0 {
@@ -9009,7 +9009,7 @@ pub unsafe fn fn_801b7560(destination: u32) -> u32 {
 /// medium - the version guards and the three strings are literal; the identity
 /// of `0x801A9E70` (firmware-version read) is `// inferred:` from the string
 /// it fills and the byte the code tests.
-pub unsafe fn fn_801b7690() {
+pub unsafe fn os_init_net() {
     let mut info = crate::platform::GuestLocal::new( [0u8; 8]);
     call1(0x801a_9e70, info.as_mut_ptr() as u32);
     // observed 0x801B76B0 `lbz r0,0x9(r1)` with the fill base at r1+8: the
@@ -9064,7 +9064,7 @@ pub unsafe fn fn_801b7690() {
 /// medium - the error remapping, the `0x1` command and the reply read are
 /// literal; the "driver up" test `0x801B4B30` is `// inferred:` from the
 /// `== 0 -> -1` shape.
-pub unsafe fn fn_801b78b0() -> i32 {
+pub unsafe fn nwc24_suspend_scheduler() -> i32 {
     let mut status = if call0_ret(0x801b_4b30) == 0 {
         -1
     } else {
@@ -9129,7 +9129,7 @@ pub unsafe fn fn_801b78b0() -> i32 {
 /// # Confidence
 /// medium - the ioctl, the flag and the error code are literal; the callback's
 /// argument shape is taken from the eight-argument call site.
-pub unsafe fn fn_801b79b0(argument: u32, context: u32) -> u32 {
+pub unsafe fn nwc24i_request_shutdown(argument: u32, context: u32) -> u32 {
     write_u32(0x8038_f660, argument);
     let result = call8(0x8022_5500, read_u32(sda(NWC24_REQUEST_FD)), 0x28, 0x8038_f660, 0x20,
         0x8038_f680, 0x20, 0x801b_7c10, context, ) as i32;
@@ -9155,7 +9155,7 @@ pub unsafe fn fn_801b79b0(argument: u32, context: u32) -> u32 {
 ///
 /// # Arguments
 /// - `cancel`: non-zero to report "still pending" without advancing.
-/// - `context`: opaque value forwarded to [`fn_801b79b0`].
+/// - `context`: opaque value forwarded to [`nwc24i_request_shutdown`].
 ///
 /// # Returns
 /// `1` when the caller should treat the step as finished (or gave up), `0` to
@@ -9170,7 +9170,7 @@ pub unsafe fn fn_801b79b0(argument: u32, context: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every branch and all four SDA slots are literal.
-pub unsafe fn fn_801b7a20(cancel: i32, context: u32) -> u32 {
+pub unsafe fn nwc24_shutdown(cancel: i32, context: u32) -> u32 {
     if cancel != 0 {
         return 1;
     }
@@ -9238,7 +9238,7 @@ const SI_SAMPLING_RATE: isize = -0x4ed0;
 ///
 /// # Confidence
 /// high - the mask, both field inserts and both stores are literal.
-pub unsafe fn fn_801bb160(high: i32, low: i32) -> u32 {
+pub unsafe fn si_set_xy(high: i32, low: i32) -> u32 {
     let was_enabled = disable_interrupts();
     let value = (read_u32(SI_SAMPLING_SHADOW) & 0xfc00_00ff) | ((high as u32) << 16) | ((low as u32) << 8);
     write_u32(SI_SAMPLING_SHADOW, value);
@@ -9269,7 +9269,7 @@ pub unsafe fn fn_801bb160(high: i32, low: i32) -> u32 {
 ///
 /// # Side effects
 /// Writes [`SI_SAMPLING_RATE`] (clamped value) and calls
-/// [`fn_801bb160`] with `divisor * (1 + (VI_CONTROL & 1))` and the table's
+/// [`si_set_xy`] with `divisor * (1 + (VI_CONTROL & 1))` and the table's
 /// second field.
 ///
 /// # Safety
@@ -9278,7 +9278,7 @@ pub unsafe fn fn_801bb160(high: i32, low: i32) -> u32 {
 /// # Confidence
 /// high - the clamp, all four format cases, the `VI_CONTROL` parity term and the
 /// two table fields are literal.
-pub unsafe fn fn_801bb840(rate: u32) {
+pub unsafe fn si_set_sampling_rate(rate: u32) {
     let mut index = if rate > 0xb {
         0xb
     } else {
@@ -9300,7 +9300,7 @@ pub unsafe fn fn_801bb840(rate: u32) {
     let divisor = read_u16(entry) as u32;
     let field = read_u8(entry + 2) as u32;
     let parity = (read_u32(VI_CONTROL) & 1) + 1;
-    crate::platform::in_frame(0x801B_B160, || fn_801bb160((parity * divisor) as i32, field as i32));
+    crate::platform::in_frame(0x801B_B160, || si_set_xy((parity * divisor) as i32, field as i32));
     restore_interrupts(was_enabled);
 }
 
@@ -9317,24 +9317,24 @@ pub unsafe fn fn_801bb840(rate: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_801bb840`] with the cached [`SI_SAMPLING_RATE`].
+/// Calls [`si_set_sampling_rate`] with the cached [`SI_SAMPLING_RATE`].
 ///
 /// # Safety
-/// Same as [`fn_801bb840`].
+/// Same as [`si_set_sampling_rate`].
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_801bb920() {
-    fn_801bb840(read_u32(sda(SI_SAMPLING_RATE)));
+pub unsafe fn si_refresh_sampling_rate() {
+    si_set_sampling_rate(read_u32(sda(SI_SAMPLING_RATE)));
 }
 
 // ---------------------------------------------------------------------------
 // Section E: interrupt-masked global swap at 0x801BC3Ex..0x801BC43x
 
 // ---------------------------------------------------------------------------
-/// `r13-0x4E40`: word swapped by [`fn_801bc3e0`].
+/// `r13-0x4E40`: word swapped by [`vi_set_pre_retrace_callback`].
 const SWAP_WORD_A: isize = -0x4e40;
-/// `r13-0x4E44`: word swapped by [`fn_801bc430`].
+/// `r13-0x4E44`: word swapped by [`vi_set_post_retrace_callback`].
 const SWAP_WORD_B: isize = -0x4e44;
 /// Swaps the first global word under an interrupt mask and returns the old one.
 ///
@@ -9357,8 +9357,8 @@ const SWAP_WORD_B: isize = -0x4e44;
 /// # Confidence
 /// medium - the load, store and mask are explicit, but the export drops the
 /// argument of both `0x801b1140`/`0x801b1180` (printed without a value), so the
-/// saved mask is restored by symmetry with [`fn_801b6640`].
-pub unsafe fn fn_801bc3e0(value: u32) -> u32 {
+/// saved mask is restored by symmetry with [`os_set_reset_callback`].
+pub unsafe fn vi_set_pre_retrace_callback(value: u32) -> u32 {
     let previous = read_u32(sda(SWAP_WORD_A));
     let was_enabled = disable_interrupts();
     write_u32(sda(SWAP_WORD_A), value);
@@ -9367,7 +9367,7 @@ pub unsafe fn fn_801bc3e0(value: u32) -> u32 {
 }
 
 /// Swaps the second global word under an interrupt mask and returns the old
-/// one; the twin of [`fn_801bc3e0`] one SDA slot higher.
+/// one; the twin of [`vi_set_pre_retrace_callback`] one SDA slot higher.
 ///
 /// # Original
 /// - Ghidra: `FUN_801bc430` at `0x801bc430` (68 bytes)
@@ -9386,8 +9386,8 @@ pub unsafe fn fn_801bc3e0(value: u32) -> u32 {
 /// None; the pair is a plain global setter.
 ///
 /// # Confidence
-/// medium - same swept mask argument as [`fn_801bc3e0`].
-pub unsafe fn fn_801bc430(value: u32) -> u32 {
+/// medium - same swept mask argument as [`vi_set_pre_retrace_callback`].
+pub unsafe fn vi_set_post_retrace_callback(value: u32) -> u32 {
     let previous = read_u32(sda(SWAP_WORD_B));
     let was_enabled = disable_interrupts();
     write_u32(sda(SWAP_WORD_B), value);
@@ -9406,7 +9406,7 @@ const VI_LATCH_VALUE: usize = 0x8038_e524;
 /// `0xCC003024`: live vertical-timing counter, used in 8-line units.
 const VI_TIMING_COUNTER: usize = 0xcc00_3024;
 /// `0x8038E92C`: StateTM status/last-result word returned by
-/// [`fn_801b4300`] (`0x8038E928` + 4, the register lock's neighbour).
+/// [`os_sync_sram`] (`0x8038E928` + 4, the register lock's neighbour).
 const STM_STATUS_WORD: usize = 0x8038_e92c;
 /// Falls back to a full reset after a failed hot reset.
 ///
@@ -9436,9 +9436,9 @@ const STM_STATUS_WORD: usize = 0x8038_e92c;
 ///
 /// # Confidence
 /// high - the two flags, the three calls and the assert arguments are literal.
-pub unsafe fn fn_801b3c30() {
+pub unsafe fn os_hot_reset_for_error() {
     if read_u32(sda(-0x5044)) != 0 || read_u32(sda(-0x4fd4)) != 0 {
-        crate::platform::in_frame(0x801B_6820, || fn_801b6820());
+        crate::platform::in_frame(0x801B_6820, || os_init_stm());
     }
 // observed: 0x801B69C0 ends in an infinite loop, so it is dispatched by
 // address rather than through `stm_shutdown_normal_reset` to keep the
@@ -9469,7 +9469,7 @@ pub unsafe fn fn_801b3c30() {
 ///
 /// # Confidence
 /// high - both branches are one load plus one operation.
-pub unsafe fn fn_801b3c90() -> u32 {
+pub unsafe fn os_get_reset_code() -> u32 {
     if read_u32(VI_LATCH_VALID) != 0 {
         return read_u32(VI_LATCH_VALUE) | 0x8000_0000;
     }
@@ -9498,7 +9498,7 @@ pub unsafe fn fn_801b3c90() -> u32 {
 /// # Confidence
 /// high - one load; the word's exact meaning is `// unknown:` beyond the
 /// success-flag use at its call site.
-pub unsafe fn fn_801b4300() -> u32 {
+pub unsafe fn os_sync_sram() -> u32 {
     read_u32(STM_STATUS_WORD)
 }
 
@@ -9523,7 +9523,7 @@ pub unsafe fn fn_801b4300() -> u32 {
 /// # Confidence
 /// high - the two comparisons and the negate/shift idiom are literal; the state
 /// values themselves are `// unknown:`.
-pub unsafe fn fn_801b4b40(record: usize) -> u32 {
+pub unsafe fn os_is_thread_terminated(record: usize) -> u32 {
     let state = read_u16(record + 0x2c8);
     let flag: u32 = if state == 8 || state == 0 {
         1
@@ -9553,7 +9553,7 @@ pub unsafe fn fn_801b4b40(record: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_801b5f70(record: usize) -> u32 {
+pub unsafe fn os_get_thread_priority(record: usize) -> u32 {
     read_u32(record + 0x2d4)
 }
 
@@ -9579,7 +9579,7 @@ pub unsafe fn fn_801b5f70(record: usize) -> u32 {
 /// # Confidence
 /// high - the export body is empty, so the translation is the empty body; the
 /// function is preserved because call sites still target this address.
-pub unsafe fn fn_801b5fa0() {
+pub unsafe fn os_get_tick() {
 }
 
 // ===========================================================================
@@ -9624,16 +9624,16 @@ pub unsafe fn fn_801b5fa0() {
 // `0x801C04xx` matrix layer and to the `0x8024xxxx`/`0x8025xxxx` object layer,
 // which are other lanes' files.
 /// `0x8034E7F4`: vtable of the plain transform node. Written by
-/// [`fn_80257100`] and by the tail of [`fn_80258780`].
+/// [`nw4r_g3d_scn_obj_ct`] and by the tail of [`nw4r_g3d_scn_group_dt`].
 const NODE_VTABLE_BASE: u32 = 0x8034_e7f4;
 /// `0x8034E780`: vtable of the node that owns a child array. Written by
-/// [`fn_80258710`] on top of the base constructor's vtable.
+/// [`nw4r_g3d_scn_group_ct`] on top of the base constructor's vtable.
 const NODE_VTABLE_ARRAY: u32 = 0x8034_e780;
 /// `r2-0x4908`: word copied into the twelve matrix words at `+0x9C`.
 /// `// unknown:` the value; it is a float constant shared by the whole class.
 const SDA2_NODE_MATRIX_FILL: isize = -0x4908;
 /// `r2-0x4904`: float compared against the three scale words in
-/// [`fn_80257a00`]. It is the next word after [`SDA2_NODE_MATRIX_FILL`].
+/// [`nw4r_g3d_scn_leaf_get_scale_property`]. It is the next word after [`SDA2_NODE_MATRIX_FILL`].
 /// `// unknown:` the value, most likely `1.0f`.
 const SDA2_NODE_UNIT_SCALE: isize = -0x4904;
 /// The three 3x4 float matrices start at `+0x0C` and are `0x30` bytes apart,
@@ -9675,7 +9675,7 @@ const NODE_MATRIX_COUNT: u32 = 3;
 /// high - every offset, constant and call site is literal; `+0x34`, `+0x36`
 /// and the `+0xD0`/`+0xD8` bytes are word-typed in the export and resolved to
 /// their byte offsets (`0xD0`, `0xD8`).
-pub unsafe fn fn_80257100(this: usize, param: u32) -> usize {
+pub unsafe fn nw4r_g3d_scn_obj_ct(this: usize, param: u32) -> usize {
     write_u32(this + 0x04, 0);
     write_u32(this + 0x08, param);
     write_u32(this, NODE_VTABLE_BASE);
@@ -9725,9 +9725,9 @@ pub unsafe fn fn_80257100(this: usize, param: u32) -> usize {
 /// # Confidence
 /// medium - the guard, the two vtable writes and the argument shapes are
 /// literal; the callee roles (`+0x08` release, `0x8024_9a70` free) are inferred
-/// from the sibling destructor [`fn_80258780`] and its already-translated
+/// from the sibling destructor [`nw4r_g3d_scn_group_dt`] and its already-translated
 /// neighbour at `0x8024_9a70`.
-pub unsafe fn fn_802571f0(this: usize) -> usize {
+pub unsafe fn nw4r_g3d_scn_obj_dt(this: usize) -> usize {
     if this != 0 {
         let owner = read_u32(this + 0xd4) as usize;
         write_u32(this, NODE_VTABLE_BASE);
@@ -9770,7 +9770,7 @@ pub unsafe fn fn_802571f0(this: usize) -> usize {
 /// # Confidence
 /// high - the bounds test, both branches and the two kernel calls are literal;
 /// only the meaning of the `0x80000000` bit is inferred.
-pub unsafe fn fn_802574e0(this: usize, slot: u32, source: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_obj_set_mtx_802574e0(this: usize, slot: u32, source: usize) -> u32 {
     if slot >= NODE_MATRIX_COUNT {
         return 0;
     }
@@ -9813,7 +9813,7 @@ pub unsafe fn fn_802574e0(this: usize, slot: u32, source: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the bounds test, the bit clear and the copy call are literal.
-pub unsafe fn fn_80257570(this: usize, slot: u32, source: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_obj_set_mtx_80257570(this: usize, slot: u32, source: u32) -> u32 {
     if slot >= NODE_MATRIX_COUNT {
         return 0;
     }
@@ -9827,7 +9827,7 @@ pub unsafe fn fn_80257570(this: usize, slot: u32, source: u32) -> u32 {
 
 /// Copies matrix slot `slot` into a caller buffer.
 ///
-/// This is the reverse of [`fn_80257570`]: the destination is the caller's and
+/// This is the reverse of [`nw4r_g3d_scn_obj_set_mtx_80257570`]: the destination is the caller's and
 /// the slot is the source. The argument order is therefore *not* the same as
 /// the sibling body, and the export is followed exactly.
 ///
@@ -9851,7 +9851,7 @@ pub unsafe fn fn_80257570(this: usize, slot: u32, source: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards and the argument order are literal.
-pub unsafe fn fn_802575d0(this: usize, slot: u32, dst: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_obj_get_mtx(this: usize, slot: u32, dst: usize) -> u32 {
     if dst == 0 || slot >= NODE_MATRIX_COUNT {
         return 0;
     }
@@ -9882,7 +9882,7 @@ pub unsafe fn fn_802575d0(this: usize, slot: u32, dst: usize) -> u32 {
 /// # Confidence
 /// high - the two clamps and the store are literal; the field's role is
 /// `// unknown:` (the `0x80` seed suggests a fourth byte of a packed field).
-pub unsafe fn fn_80257640(this: usize, value: i32) {
+pub unsafe fn nw4r_g3d_scn_obj_set_priority_draw_opa(this: usize, value: i32) {
     let clamped = if value < 0 {
         0
     } else if value > 0xff {
@@ -9895,7 +9895,7 @@ pub unsafe fn fn_80257640(this: usize, value: i32) {
 
 /// Stores a clamped byte at `+0xD1`.
 ///
-/// Byte-for-byte identical to [`fn_80257640`], one byte further on.
+/// Byte-for-byte identical to [`nw4r_g3d_scn_obj_set_priority_draw_opa`], one byte further on.
 ///
 /// # Original
 /// - Ghidra: `FUN_80257670` at `0x80257670` (36 bytes)
@@ -9916,7 +9916,7 @@ pub unsafe fn fn_80257640(this: usize, value: i32) {
 ///
 /// # Confidence
 /// high - the two clamps and the store are literal.
-pub unsafe fn fn_80257670(this: usize, value: i32) {
+pub unsafe fn nw4r_g3d_scn_obj_set_priority_draw_xlu(this: usize, value: i32) {
     let clamped = if value < 0 {
         0
     } else if value > 0xff {
@@ -9953,7 +9953,7 @@ pub unsafe fn fn_80257670(this: usize, value: i32) {
 ///
 /// # Confidence
 /// high - all three branches and their masks are literal.
-pub unsafe fn fn_802576a0(this: usize, mask: u32) {
+pub unsafe fn nw4r_g3d_scn_obj_enable_scn_obj_callback_timing(this: usize, mask: u32) {
     if mask & 1 != 0 {
         write_u8(this + 0xd8, read_u8(this + 0xd8) | 1);
     }
@@ -9967,7 +9967,7 @@ pub unsafe fn fn_802576a0(this: usize, mask: u32) {
 
 /// Clears bits in the `+0xD8` flag byte.
 ///
-/// The counterpart of [`fn_802576a0`]: bit `0` clears `0xFE`, bit `1` clears
+/// The counterpart of [`nw4r_g3d_scn_obj_enable_scn_obj_callback_timing`]: bit `0` clears `0xFE`, bit `1` clears
 /// `0xFD`, bit `2` clears `0xFB`, each as its own store.
 ///
 /// # Original
@@ -9989,7 +9989,7 @@ pub unsafe fn fn_802576a0(this: usize, mask: u32) {
 ///
 /// # Confidence
 /// high - all three branches and their masks are literal.
-pub unsafe fn fn_802576e0(this: usize, mask: u32) {
+pub unsafe fn nw4r_g3d_scn_obj_disable_scn_obj_callback_timing(this: usize, mask: u32) {
     if mask & 1 != 0 {
         write_u8(this + 0xd8, read_u8(this + 0xd8) & 0xfe);
     }
@@ -10023,7 +10023,7 @@ pub unsafe fn fn_802576e0(this: usize, mask: u32) {
 /// # Confidence
 /// high - one OR and one store. Nothing in this window clears the field again,
 /// so its role is `// unknown:`.
-pub unsafe fn fn_80257720(this: usize, bits: u16) {
+pub unsafe fn nw4r_g3d_scn_obj_enable_scn_obj_callback_exec_op(this: usize, bits: u16) {
     write_u16(this + 0xda, read_u16(this + 0xda) | bits);
 }
 
@@ -10059,7 +10059,7 @@ pub unsafe fn fn_80257720(this: usize, bits: u16) {
 /// medium - the guard, the six stores and the call shape are literal, but
 /// Ghidra marks the vtable call `Too many branches` and the slot's role is
 /// inferred from the second argument (`9`) and the `0`/`1` selector.
-pub unsafe fn fn_80257740(this: usize, index: u32, source: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_obj_set_bounding_volume(this: usize, index: u32, source: usize) -> u32 {
     let vtable = read_u32(this) as usize;
     let notify = read_u32(vtable + 0x20) as usize;
     if source == 0 {
@@ -10079,7 +10079,7 @@ pub unsafe fn fn_80257740(this: usize, index: u32, source: usize) -> u32 {
 
 /// Copies one 6-word half of the `+0x9C` block into a caller buffer.
 ///
-/// The read direction of [`fn_80257740`], without the vtable notification.
+/// The read direction of [`nw4r_g3d_scn_obj_set_bounding_volume`], without the vtable notification.
 ///
 /// # Original
 /// - Ghidra: `FUN_802577d0` at `0x802577d0` (96 bytes)
@@ -10101,7 +10101,7 @@ pub unsafe fn fn_80257740(this: usize, index: u32, source: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards, the six loads and the six stores are literal.
-pub unsafe fn fn_802577d0(this: usize, index: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_obj_get_bounding_volume(this: usize, index: u32, out: usize) -> u32 {
     if out == 0 || index >= 2 {
         return 0;
     }
@@ -10141,7 +10141,7 @@ pub unsafe fn fn_802577d0(this: usize, index: u32, out: usize) -> u32 {
 /// # Confidence
 /// high - the call and the `clz(x-1)>>5` test are literal; the callback's role
 /// is `// unknown:`.
-pub unsafe fn fn_80257830(value: u32, callback: usize, arg: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_leaf_for_each(value: u32, callback: usize, arg: u32) -> u32 {
     let result = call2(callback, value, arg);
     result.wrapping_sub(1).leading_zeros() >> 5
 }
@@ -10173,7 +10173,7 @@ pub unsafe fn fn_80257830(value: u32, callback: usize, arg: u32) -> u32 {
 /// # Confidence
 /// high - the two compares, the constant compare and the three return values
 /// are literal; the constant's value is `// unknown:`.
-pub unsafe fn fn_80257a00(this: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_leaf_get_scale_property(this: usize) -> u32 {
     let first = read_f32(this + 0xdc);
     let second = read_f32(this + 0xe0);
     let third = read_f32(this + 0xe4);
@@ -10218,7 +10218,7 @@ pub unsafe fn fn_80257a00(this: usize) -> u32 {
 /// literal; the event id `0x10003` and the callee's role are not proven, and
 /// the export re-reads `+0xE4` on every loop test, which is folded here because
 /// nothing inside the loop writes it.
-pub unsafe fn fn_802585c0(owner: usize, index: u32) -> usize {
+pub unsafe fn nw4r_g3d_scn_group_remove_802585c0(owner: usize, index: u32) -> usize {
     let count = read_u32(owner + 0xe4);
     if index >= count {
         return 0;
@@ -10270,8 +10270,8 @@ pub unsafe fn fn_802585c0(owner: usize, index: u32) -> usize {
 /// # Confidence
 /// medium - the scan, the index computation and the `(-r | r) >> 31` fold are
 /// literal; the slot's role is inferred as "remove by index", matching
-/// [`fn_802585c0`] which is the body the slot most likely points at.
-pub unsafe fn fn_80258680(owner: usize, key: i32) -> u32 {
+/// [`nw4r_g3d_scn_group_remove_802585c0`] which is the body the slot most likely points at.
+pub unsafe fn nw4r_g3d_scn_group_remove_80258680(owner: usize, key: i32) -> u32 {
     let base = read_u32(owner + 0xdc) as usize;
     let count = read_u32(owner + 0xe4) as usize;
     let end = base + count * 4;
@@ -10320,7 +10320,7 @@ pub unsafe fn fn_80258680(owner: usize, key: i32) -> u32 {
 /// constructor call with no arguments at all. The two arguments are restored
 /// from `FUN_80257100`'s own prototype (`(this, param)`), which is the only
 /// function that can be at `0x80257100`.
-pub unsafe fn fn_80258710(this: usize, param: u32, array: u32, capacity: u32) -> usize {
+pub unsafe fn nw4r_g3d_scn_group_ct(this: usize, param: u32, array: u32, capacity: u32) -> usize {
 // inferred: 0x8025_7100 is FUN_80257100, whose second argument lands at +0x08.
     call2(0x8025_7100, this as u32, param);
     write_u32(this, NODE_VTABLE_ARRAY);
@@ -10336,8 +10336,8 @@ pub unsafe fn fn_80258710(this: usize, param: u32, array: u32, capacity: u32) ->
 ///
 /// The drain loop calls the holder's own vtable slot `+0x38` with
 /// `count - 1` until the count reaches `0`, so the same virtual body that
-/// [`fn_80258680`] dispatches to is used here for every element. The tail is
-/// identical to [`fn_802571f0`], which is the base-class destructor.
+/// [`nw4r_g3d_scn_group_remove_80258680`] dispatches to is used here for every element. The tail is
+/// identical to [`nw4r_g3d_scn_obj_dt`], which is the base-class destructor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80258780` at `0x80258780` (184 bytes)
@@ -10360,7 +10360,7 @@ pub unsafe fn fn_80258710(this: usize, param: u32, array: u32, capacity: u32) ->
 /// # Confidence
 /// high - the drain loop, the null guard, the owner guard and the two vtable
 /// constants are literal; only the callee roles are inferred.
-pub unsafe fn fn_80258780(this: usize) -> usize {
+pub unsafe fn nw4r_g3d_scn_group_dt(this: usize) -> usize {
     if this == 0 {
         return this;
     }
@@ -10383,7 +10383,7 @@ pub unsafe fn fn_80258780(this: usize) -> usize {
 
 /// Returns the object's virtual size plus four.
 ///
-/// Same shape as [`fn_8025ec30`]: the export prints the virtual call with no
+/// Same shape as [`nw4r_g3d_scn_mdl_get_type_name`]: the export prints the virtual call with no
 /// arguments, so the Rust also passes none.
 ///
 /// # Original
@@ -10406,7 +10406,7 @@ pub unsafe fn fn_80258780(this: usize) -> usize {
 /// # Confidence
 /// medium - the slot and the `+4` are literal; the export drops the argument
 /// registers of the virtual call and the slot's role is inferred.
-pub unsafe fn fn_802588d0(this: usize) -> i32 {
+pub unsafe fn nw4r_g3d_scn_leaf_get_type_name(this: usize) -> i32 {
     let vtable = read_u32(this) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     // observed: `r3` is still the object at the `bctrl`.
@@ -10436,7 +10436,7 @@ pub unsafe fn fn_802588d0(this: usize) -> i32 {
 /// medium - the two calls and the event id `1` are literal, but the export
 /// prints the refresh call with no arguments; `FUN_80258f10` takes one, and the
 /// node is the only candidate, so it is forwarded as `this`.
-pub unsafe fn fn_802590a0(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_calc_world(this: usize) {
 // inferred: 0x8025_8f10 is FUN_80258f10, which takes the node as its only word.
     call1(0x8025_8f10, this as u32);
     let vtable = read_u32(this) as usize;
@@ -10446,7 +10446,7 @@ pub unsafe fn fn_802590a0(this: usize) {
 
 /// Reports event `2` on the node's vtable.
 ///
-/// The counterpart of [`fn_802590a0`] without the refresh pass; it is a single
+/// The counterpart of [`nw4r_g3d_scn_root_calc_world`] without the refresh pass; it is a single
 /// tail call in the export.
 ///
 /// # Original
@@ -10468,7 +10468,7 @@ pub unsafe fn fn_802590a0(this: usize) {
 /// # Confidence
 /// high - one vtable lookup and one call, both literal; only the event id's
 /// meaning is `// unknown:`.
-pub unsafe fn fn_802590f0(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_calc_material(this: usize) {
     let vtable = read_u32(this) as usize;
     let notify = read_u32(vtable + 0x0c) as usize;
     call4(notify, this as u32, 2, 0, 0);
@@ -10502,7 +10502,7 @@ pub unsafe fn fn_802590f0(this: usize) {
 /// medium - the four field reads, the two ranges and the two comparator
 /// addresses are literal; `0x80259760`'s role is inferred from the identical
 /// body at `0x80259F60`, which passes named comparator functions.
-pub unsafe fn fn_80259680(holder: usize) {
+pub unsafe fn nw4r_g3d_scn_obj_gather_z_sort(holder: usize) {
     let first = read_u32(holder + 0x04) as usize;
     let first_count = read_u32(holder + 0x10) as usize;
     call3(0x8025_9760, first as u32, (first + first_count * 4) as u32, 0x8025_96e0, );
@@ -10514,7 +10514,7 @@ pub unsafe fn fn_80259680(holder: usize) {
 /// Sorts both word ranges of a two-range holder with the class's own
 /// comparators.
 ///
-/// Identical to [`fn_80259680`] except that the comparators are the real
+/// Identical to [`nw4r_g3d_scn_obj_gather_z_sort`] except that the comparators are the real
 /// functions `0x80259FC0` and `0x8025A050` instead of the two trampolines.
 ///
 /// # Original
@@ -10537,7 +10537,7 @@ pub unsafe fn fn_80259680(holder: usize) {
 /// # Confidence
 /// high - the field reads, the two ranges and both comparator addresses are
 /// literal.
-pub unsafe fn fn_80259f60(holder: usize) {
+pub unsafe fn nw4r_g3d_scn_obj_gather_sort_80259f60(holder: usize) {
     let first = read_u32(holder + 0x04) as usize;
     let first_count = read_u32(holder + 0x10) as usize;
     call3(0x8025_9760, first as u32, (first + first_count * 4) as u32, 0x8025_9fc0, );
@@ -10548,7 +10548,7 @@ pub unsafe fn fn_80259f60(holder: usize) {
 
 /// Sorts both word ranges of a two-range holder with caller comparators.
 ///
-/// The same helper as [`fn_80259f60`] with the two comparator addresses taken
+/// The same helper as [`nw4r_g3d_scn_obj_gather_sort_80259f60`] with the two comparator addresses taken
 /// from the caller, which is what makes the two fixed variants above readable as
 /// special cases.
 ///
@@ -10574,7 +10574,7 @@ pub unsafe fn fn_80259f60(holder: usize) {
 /// # Confidence
 /// medium - the field reads and the two forwarded arguments are literal; the
 /// callee's role is inferred from the fixed variants above.
-pub unsafe fn fn_8025a0e0(holder: usize, first_cmp: u32, second_cmp: u32) {
+pub unsafe fn nw4r_g3d_scn_obj_gather_sort_8025a0e0(holder: usize, first_cmp: u32, second_cmp: u32) {
     let first = read_u32(holder + 0x04) as usize;
     let first_count = read_u32(holder + 0x10) as usize;
     call3(0x8025_9760, first as u32, (first + first_count * 4) as u32, first_cmp, );
@@ -10611,7 +10611,7 @@ pub unsafe fn fn_8025a0e0(holder: usize, first_cmp: u32, second_cmp: u32) {
 /// # Confidence
 /// high - both masks, the `clz>>5` inversion and the four call arguments are
 /// literal; only the meaning of the two flags is `// unknown:`.
-pub unsafe fn fn_8025a780(object: usize, arg: u32, dispatcher: usize) {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_g3_dproc_gather_scnobj(object: usize, arg: u32, dispatcher: usize) {
     let _ = arg;
     let flags = read_u32(object + 0xcc);
     let first_clear = ((flags & 0x2000_0000).leading_zeros() >> 5) as u32;
@@ -10651,12 +10651,12 @@ pub unsafe fn fn_8025a780(object: usize, arg: u32, dispatcher: usize) {
 /// # Confidence
 /// medium - the store is literal; the return value is restored from the call
 /// sites (`*FUN_802537d0(...)`), because the export shows `void`.
-pub unsafe fn fn_802537d0(dst: usize, value: u32) -> usize {
+pub unsafe fn nw4r_g3d_camera_ct(dst: usize, value: u32) -> usize {
     write_u32(dst, value);
     dst
 }
 
-/// The same "store and return the pointer" leaf as [`fn_802537d0`], used by the
+/// The same "store and return the pointer" leaf as [`nw4r_g3d_camera_ct`], used by the
 /// `0x80258C80` getter.
 ///
 /// # Original
@@ -10679,7 +10679,7 @@ pub unsafe fn fn_802537d0(dst: usize, value: u32) -> usize {
 /// # Confidence
 /// medium - the store is literal; the return value is restored from the call
 /// site at `0x80258C80`, because the export shows `void`.
-pub unsafe fn fn_8025f2b0(dst: usize, value: u32) -> usize {
+pub unsafe fn nw4r_g3d_fog_ct(dst: usize, value: u32) -> usize {
     write_u32(dst, value);
     dst
 }
@@ -10705,7 +10705,7 @@ pub unsafe fn fn_8025f2b0(dst: usize, value: u32) -> usize {
 ///
 /// # Confidence
 /// high - one call, one constant. The callee's role is `// unknown:`.
-pub unsafe fn fn_8025efa0() {
+pub unsafe fn nw4r_g3d_g3d_reset() {
     call1(0x8024_d5e0, 0x7ff);
 }
 
@@ -10736,7 +10736,7 @@ pub unsafe fn fn_8025efa0() {
 /// medium - the three argument positions are literal; the destination is the
 /// third argument because `FUN_801c0540`'s own body stores all twelve results
 /// through its third parameter.
-pub unsafe fn fn_802570e0(this: usize, src: u32) {
+pub unsafe fn nw4r_g3d_scn_obj_calc_view_mtx(this: usize, src: u32) {
 // 0x801C0540(a, b, dst) multiplies a and b into dst.
     call3(0x801c_0540, src, (this + 0x3c) as u32, (this + 0x6c) as u32);
 }
@@ -10786,7 +10786,7 @@ pub unsafe fn fn_802570e0(this: usize, src: u32) {
 // A cell whose two top bits are clear is "in use"; the probe at `0x80244AB0`
 // reports exactly that. The three families differ only in the vtable they
 // install, so the vtable-independent bodies delegate to their family-A
-// counterpart, following the `fn_80244e60` -> `fn_80243690` precedent above.
+// counterpart, following the `nw4r_g3d_anm_obj_tex_pat_node_update_frame` -> `nw4r_g3d_anm_obj_mat_clr_node_update_frame` precedent above.
 //
 // The five original bodies of this band that were already translated
 // (`0x80244E60`, `0x80246460`, `0x80247AB0`, `0x80249AC0`, `0x80249C60`,
@@ -10815,7 +10815,7 @@ const WAVE83_KEY_E180: u32 = 0x8034_e180;
 /// # Original
 /// - Derived, not translated: the idiom ends `FUN_802422A0`, `FUN_80242300`,
 ///   `FUN_80242360`, `FUN_802424A0` and `FUN_80242530`, and also appears in the
-///   already-translated `fn_80258680`.
+///   already-translated `nw4r_g3d_scn_group_remove_80258680`.
 ///
 /// # Confidence
 /// high - `clz`-free sign test, spelled out in the C as `(-u | u) >> 0x1f`.
@@ -10879,7 +10879,7 @@ const WAVE83_KEY_E180: u32 = 0x8034_e180;
 /// medium - the frame, the two pointer arguments and the sign fold are literal;
 /// `0x80239CC0`'s role as "search `base` for `key`, return the relative hit" is
 /// read from its own export (`FUN_80239cc0`), not from this call site.
-pub unsafe fn fn_802422a0(object: usize) -> u32 {
+pub unsafe fn nw4r_g3d_res_anm_scn_has_res_anm_amb_light(object: usize) -> u32 {
     let mut base = crate::platform::GuestLocal::new( wave83_sub_table(object));
     let mut key = crate::platform::GuestLocal::new( WAVE83_KEY_E160);
     let found = call2(0x8023_9cc0, (base.as_mut_ptr() as *mut u32) as u32, (key.as_mut_ptr() as *mut u32) as u32,
@@ -10889,7 +10889,7 @@ pub unsafe fn fn_802422a0(object: usize) -> u32 {
 
 /// Reports whether the descriptor's `0x8034E180` sub-table exists.
 ///
-/// Byte-for-byte the same flow as [`fn_802422a0`] with the other key.
+/// Byte-for-byte the same flow as [`nw4r_g3d_res_anm_scn_has_res_anm_amb_light`] with the other key.
 ///
 /// # Original
 /// - Ghidra: `FUN_80242300` at `0x80242300` (96 bytes)
@@ -10905,12 +10905,12 @@ pub unsafe fn fn_802422a0(object: usize) -> u32 {
 /// None beyond the callee's own reads.
 ///
 /// # Safety
-/// Same requirements as [`fn_802422a0`].
+/// Same requirements as [`nw4r_g3d_res_anm_scn_has_res_anm_amb_light`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_802422a0`] except for the key literal; same
+/// medium - identical to [`nw4r_g3d_res_anm_scn_has_res_anm_amb_light`] except for the key literal; same
 /// inferred callee role.
-pub unsafe fn fn_80242300(object: usize) -> u32 {
+pub unsafe fn nw4r_g3d_res_anm_scn_has_res_anm_light(object: usize) -> u32 {
     let mut base = crate::platform::GuestLocal::new( wave83_sub_table(object));
     let mut key = crate::platform::GuestLocal::new( WAVE83_KEY_E180);
     let found = call2(0x8023_9cc0, (base.as_mut_ptr() as *mut u32) as u32, (key.as_mut_ptr() as *mut u32) as u32,
@@ -10944,7 +10944,7 @@ pub unsafe fn fn_80242300(object: usize) -> u32 {
 /// # Confidence
 /// medium - both calls, the reuse of the first result as the second base and
 /// the zero guard are literal; the callee's role is read from `FUN_80239cc0`.
-pub unsafe fn fn_80242360(object: usize, key: usize) -> u32 {
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_anm_amb_light_80242360(object: usize, key: usize) -> u32 {
     let mut base = crate::platform::GuestLocal::new( wave83_sub_table(object));
     let mut name = crate::platform::GuestLocal::new( WAVE83_KEY_E160);
     let mut table = crate::platform::GuestLocal::new( call2(0x8023_9cc0, (base.as_mut_ptr() as *mut u32) as u32, (name.as_mut_ptr() as *mut u32) as u32,
@@ -10986,7 +10986,7 @@ pub unsafe fn fn_80242360(object: usize, key: usize) -> u32 {
 /// medium - the offsets (the export prints `(param_2 + 1) * 0x10 + 0x14`, i.e.
 /// `0x24 + 0x10*index`) and the second relative-pointer fold are literal; the
 /// existence of an entry array at `+0x24` is inferred from that arithmetic.
-pub unsafe fn fn_802423f0(object: usize, index: i32) -> usize {
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_anm_amb_light_802423f0(object: usize, index: i32) -> usize {
     let mut base = crate::platform::GuestLocal::new( wave83_sub_table(object));
     let mut name = crate::platform::GuestLocal::new( WAVE83_KEY_E160);
     let table = call2(0x8023_9cc0, (base.as_mut_ptr() as *mut u32) as u32, (name.as_mut_ptr() as *mut u32) as u32,
@@ -11009,7 +11009,7 @@ pub unsafe fn fn_802423f0(object: usize, index: i32) -> usize {
 
 /// Chained two-level lookup for the `0x8034E180` key.
 ///
-/// Byte-for-byte the same flow as [`fn_80242360`] with the other key.
+/// Byte-for-byte the same flow as [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_80242360`] with the other key.
 ///
 /// # Original
 /// - Ghidra: `FUN_802424a0` at `0x802424a0` (136 bytes)
@@ -11026,11 +11026,11 @@ pub unsafe fn fn_802423f0(object: usize, index: i32) -> usize {
 /// None beyond the callee's own reads.
 ///
 /// # Safety
-/// Same requirements as [`fn_80242360`].
+/// Same requirements as [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_80242360`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_80242360`] except for the key literal.
-pub unsafe fn fn_802424a0(object: usize, key: usize) -> u32 {
+/// medium - identical to [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_80242360`] except for the key literal.
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_anm_light_802424a0(object: usize, key: usize) -> u32 {
     let mut base = crate::platform::GuestLocal::new( wave83_sub_table(object));
     let mut name = crate::platform::GuestLocal::new( WAVE83_KEY_E180);
     let mut table = crate::platform::GuestLocal::new( call2(0x8023_9cc0, (base.as_mut_ptr() as *mut u32) as u32, (name.as_mut_ptr() as *mut u32) as u32,
@@ -11044,7 +11044,7 @@ pub unsafe fn fn_802424a0(object: usize, key: usize) -> u32 {
 
 /// Returns sub-entry `index` of the descriptor's `0x8034E180` sub-table.
 ///
-/// Byte-for-byte the same flow as [`fn_802423f0`] with the other key.
+/// Byte-for-byte the same flow as [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_802423f0`] with the other key.
 ///
 /// # Original
 /// - Ghidra: `FUN_80242530` at `0x80242530` (172 bytes)
@@ -11061,11 +11061,11 @@ pub unsafe fn fn_802424a0(object: usize, key: usize) -> u32 {
 /// None beyond the callee's own reads.
 ///
 /// # Safety
-/// Same requirements as [`fn_802423f0`].
+/// Same requirements as [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_802423f0`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_802423f0`] except for the key literal.
-pub unsafe fn fn_80242530(object: usize, index: i32) -> usize {
+/// medium - identical to [`nw4r_g3d_res_anm_scn_get_res_anm_amb_light_802423f0`] except for the key literal.
+pub unsafe fn nw4r_g3d_res_anm_scn_get_res_anm_light_80242530(object: usize, index: i32) -> usize {
     let mut base = crate::platform::GuestLocal::new( wave83_sub_table(object));
     let mut name = crate::platform::GuestLocal::new( WAVE83_KEY_E180);
     let table = call2(0x8023_9cc0, (base.as_mut_ptr() as *mut u32) as u32, (name.as_mut_ptr() as *mut u32) as u32,
@@ -11103,7 +11103,7 @@ const WAVE83_CELL_VTABLE_C: u32 = 0x8034_e638;
 ///
 /// # Original
 /// - Ghidra: none - host-side factoring of the three family destructors; the
-///   family-A original is [`fn_80244b80`], whose evidence block owns the
+///   family-A original is [`nw4r_g3d_anm_obj_tex_pat_node_dt`], whose evidence block owns the
 ///   shipped export.
 ///
 /// # Arguments
@@ -11122,7 +11122,7 @@ const WAVE83_CELL_VTABLE_C: u32 = 0x8034_e638;
 /// medium - the vtable constant, the `+0x44` slot and the free are literal; the
 /// export prints the slot call with no arguments, so the receiver is restored
 /// as `object` from the destructor pattern shared with `0x80259xxx`'s
-/// [`fn_80258780`].
+/// [`nw4r_g3d_scn_group_dt`].
 unsafe fn wave83_destroy_cell_table(object: usize, vtable: u32) -> usize {
     if object != 0 {
         write_u32(object, vtable);
@@ -11146,7 +11146,7 @@ unsafe fn wave83_destroy_cell_table(object: usize, vtable: u32) -> usize {
 ///
 /// # Returns
 /// The vtable slot `+0x14` result plus four - the same "body size plus the
-/// vtable word" shape as [`fn_802588d0`].
+/// vtable word" shape as [`nw4r_g3d_scn_leaf_get_type_name`].
 ///
 /// # Side effects
 /// Whatever the virtual method does.
@@ -11157,8 +11157,8 @@ unsafe fn wave83_destroy_cell_table(object: usize, vtable: u32) -> usize {
 /// # Confidence
 /// medium - the slot and the `+4` are literal; the export drops the argument
 /// registers of the virtual call, so it is written with none, exactly like the
-/// already-translated `fn_802588d0`.
-pub unsafe fn fn_80244800(object: usize) -> i32 {
+/// already-translated `nw4r_g3d_scn_leaf_get_type_name`.
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     // observed: `r3` is still the object at the `bctrl`.
@@ -11190,7 +11190,7 @@ pub unsafe fn fn_80244800(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the mask, the scaling and the `clz >> 5` fold are literal.
-pub unsafe fn fn_80244ab0(object: usize, index: u32) -> u32 {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_test_existence(object: usize, index: u32) -> u32 {
     let array = read_u32(object + 0x14) as usize;
     let cell = read_u16(array + index as usize * 2) as u32;
     (cell & 0xc000).leading_zeros() >> 5
@@ -11218,7 +11218,7 @@ pub unsafe fn fn_80244ab0(object: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - the loop bounds, the fill value, the stride and the three call
 /// arguments are literal.
-pub unsafe fn fn_80244ad0(object: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_release(object: usize) {
     let count = read_u32(object + 0x10);
     let array = read_u32(object + 0x14) as usize;
     let mut offset = 0usize;
@@ -11228,7 +11228,7 @@ pub unsafe fn fn_80244ad0(object: usize) {
         offset += 2;
         index += 1;
     }
-// 0x80249C60 is fn_80249c60 in runtime::bt; called by address here so this
+// 0x80249C60 is nw4r_g3d_anm_obj_set_anm_flag in runtime::bt; called by address here so this
 // module keeps depending on crate::platform only.
     call3(0x8024_9c60, object as u32, 4, 0);
 }
@@ -11254,7 +11254,7 @@ pub unsafe fn fn_80244ad0(object: usize) {
 /// # Confidence
 /// medium - the vtable literal and the slot offset are exact; the receiver of
 /// the slot call is inferred (the export prints no arguments).
-pub unsafe fn fn_80244b80(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_node_dt(object: usize) -> usize {
     wave83_destroy_cell_table(object, WAVE83_CELL_VTABLE_A)
 }
 
@@ -11278,7 +11278,7 @@ pub unsafe fn fn_80244b80(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, the slot and both arguments are literal.
-pub unsafe fn fn_80244e00(object: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_node_detach_all(object: usize) {
     let count = read_u32(object + 0x18);
     let mut index = 0u32;
     while index < count {
@@ -11293,7 +11293,7 @@ pub unsafe fn fn_80244e00(object: usize) {
 // Cell-table family B (0x80245e00..0x80246400)
 
 // ---------------------------------------------------------------------------
-/// Family-B size probe, byte-identical to [`fn_80244800`].
+/// Family-B size probe, byte-identical to [`nw4r_g3d_anm_obj_mat_clr_res_get_type_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80245e00` at `0x80245e00` (48 bytes)
@@ -11306,19 +11306,19 @@ pub unsafe fn fn_80244e00(object: usize) {
 /// The vtable slot `+0x14` result plus four.
 ///
 /// # Side effects
-/// Same as [`fn_80244800`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_res_get_type_name`].
 ///
 /// # Safety
-/// Same as [`fn_80244800`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_res_get_type_name`].
 ///
 /// # Confidence
 /// medium - the body matches `FUN_80244800` literally; the virtual call's
 /// argument registers are dropped by the export.
-pub unsafe fn fn_80245e00(object: usize) -> i32 {
-    fn_80244800(object)
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_get_type_name(object: usize) -> i32 {
+    nw4r_g3d_anm_obj_mat_clr_res_get_type_name(object)
 }
 
-/// Family-B reserved-bit probe, byte-identical to [`fn_80244ab0`].
+/// Family-B reserved-bit probe, byte-identical to [`nw4r_g3d_anm_obj_tex_pat_test_existence`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802460b0` at `0x802460b0` (28 bytes)
@@ -11339,11 +11339,11 @@ pub unsafe fn fn_80245e00(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the body matches `FUN_80244AB0` literally.
-pub unsafe fn fn_802460b0(object: usize, index: u32) -> u32 {
-    fn_80244ab0(object, index)
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_test_existence(object: usize, index: u32) -> u32 {
+    nw4r_g3d_anm_obj_tex_pat_test_existence(object, index)
 }
 
-/// Family-B cell clear, byte-identical to [`fn_80244ad0`].
+/// Family-B cell clear, byte-identical to [`nw4r_g3d_anm_obj_tex_pat_release`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802460d0` at `0x802460d0` (60 bytes)
@@ -11359,12 +11359,12 @@ pub unsafe fn fn_802460b0(object: usize, index: u32) -> u32 {
 /// One halfword store per cell plus `0x80249C60(object, 4, 0)`.
 ///
 /// # Safety
-/// Same as [`fn_80244ad0`].
+/// Same as [`nw4r_g3d_anm_obj_tex_pat_release`].
 ///
 /// # Confidence
 /// high - the body matches `FUN_80244AD0` literally.
-pub unsafe fn fn_802460d0(object: usize) {
-    fn_80244ad0(object);
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_release(object: usize) {
+    nw4r_g3d_anm_obj_tex_pat_release(object);
 }
 
 /// Family-B destructor: see [`wave83_destroy_cell_table`].
@@ -11388,11 +11388,11 @@ pub unsafe fn fn_802460d0(object: usize) {
 /// # Confidence
 /// medium - the vtable literal, the `+0x44` slot and the free are exact; the
 /// slot receiver is inferred.
-pub unsafe fn fn_80246180(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_node_dt(object: usize) -> usize {
     wave83_destroy_cell_table(object, WAVE83_CELL_VTABLE_B)
 }
 
-/// Family-B child walk, byte-identical to [`fn_80244e00`].
+/// Family-B child walk, byte-identical to [`nw4r_g3d_anm_obj_tex_pat_node_detach_all`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80246400` at `0x80246400` (96 bytes)
@@ -11408,19 +11408,19 @@ pub unsafe fn fn_80246180(object: usize) -> usize {
 /// One vtable slot `+0x40` call per child.
 ///
 /// # Safety
-/// Same as [`fn_80244e00`].
+/// Same as [`nw4r_g3d_anm_obj_tex_pat_node_detach_all`].
 ///
 /// # Confidence
 /// high - the body matches `FUN_80244E00` literally.
-pub unsafe fn fn_80246400(object: usize) {
-    fn_80244e00(object);
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_node_detach_all(object: usize) {
+    nw4r_g3d_anm_obj_tex_pat_node_detach_all(object);
 }
 
 // ---------------------------------------------------------------------------
 // Cell-table family C (0x80247450..0x802477d0)
 
 // ---------------------------------------------------------------------------
-/// Family-C size probe, byte-identical to [`fn_80244800`].
+/// Family-C size probe, byte-identical to [`nw4r_g3d_anm_obj_mat_clr_res_get_type_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80247450` at `0x80247450` (48 bytes)
@@ -11433,19 +11433,19 @@ pub unsafe fn fn_80246400(object: usize) {
 /// The vtable slot `+0x14` result plus four.
 ///
 /// # Side effects
-/// Same as [`fn_80244800`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_res_get_type_name`].
 ///
 /// # Safety
-/// Same as [`fn_80244800`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_res_get_type_name`].
 ///
 /// # Confidence
 /// medium - the body matches `FUN_80244800` literally; the virtual call's
 /// argument registers are dropped by the export.
-pub unsafe fn fn_80247450(object: usize) -> i32 {
-    fn_80244800(object)
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_get_type_name(object: usize) -> i32 {
+    nw4r_g3d_anm_obj_mat_clr_res_get_type_name(object)
 }
 
-/// Family-C cell clear, byte-identical to [`fn_80244ad0`].
+/// Family-C cell clear, byte-identical to [`nw4r_g3d_anm_obj_tex_pat_release`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80247700` at `0x80247700` (60 bytes)
@@ -11461,12 +11461,12 @@ pub unsafe fn fn_80247450(object: usize) -> i32 {
 /// One halfword store per cell plus `0x80249C60(object, 4, 0)`.
 ///
 /// # Safety
-/// Same as [`fn_80244ad0`].
+/// Same as [`nw4r_g3d_anm_obj_tex_pat_release`].
 ///
 /// # Confidence
 /// high - the body matches `FUN_80244AD0` literally.
-pub unsafe fn fn_80247700(object: usize) {
-    fn_80244ad0(object);
+pub unsafe fn nw4r_g3d_anm_obj_chr_release(object: usize) {
+    nw4r_g3d_anm_obj_tex_pat_release(object);
 }
 
 /// Family-C destructor: see [`wave83_destroy_cell_table`].
@@ -11490,7 +11490,7 @@ pub unsafe fn fn_80247700(object: usize) {
 /// # Confidence
 /// medium - the vtable literal, the `+0x44` slot and the free are exact; the
 /// slot receiver is inferred.
-pub unsafe fn fn_802477d0(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_anm_obj_chr_node_dt(object: usize) -> usize {
     wave83_destroy_cell_table(object, WAVE83_CELL_VTABLE_C)
 }
 
@@ -11525,7 +11525,7 @@ pub unsafe fn fn_802477d0(object: usize) -> usize {
 /// # Confidence
 /// high - the three masks, the three offsets, the three ids and the branch
 /// order are literal; the callee's role is `// unknown:` beyond its own body.
-pub unsafe fn fn_8024b020(record: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_ind_tex_mtx_info_fifo_send(record: usize) {
     let flags = read_u32(record);
     if flags & 1 != 0 {
         call2(0x8024_9dd0, 0, (record + 0x04) as u32);
@@ -11560,7 +11560,7 @@ pub unsafe fn fn_8024b020(record: usize) {
 /// # Confidence
 /// medium - the guard and the returned pointer are literal; the export prints
 /// the callee with no arguments, so its parameter list is `// unknown:`.
-pub unsafe fn fn_8024b090(object: u32, count: i32) -> u32 {
+pub unsafe fn nw4r_g3d_light_obj_dt(object: u32, count: i32) -> u32 {
     if object != 0 && count > 0 {
         // observed 0x8024B0B4: `bl 0x802b9280` with r3 = object.
         call1(0x802b_9280, object);
@@ -11593,7 +11593,7 @@ pub unsafe fn fn_8024b090(object: u32, count: i32) -> u32 {
 /// high - each guard, id and size literal is explicit; the callee's role is
 /// `// unknown:` (it takes an id and a size, which suggests a table
 /// registration).
-pub unsafe fn fn_8024d0b0(first: u32, second: u32, third: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_set_view_pos_nrm_mtx_array(first: u32, second: u32, third: u32) {
     write_u32(0x803d_f170, first);
     write_u32(0x803d_f174, second);
     write_u32(0x803d_f178, third);
@@ -11628,7 +11628,7 @@ pub unsafe fn fn_8024d0b0(first: u32, second: u32, third: u32) {
 ///
 /// # Confidence
 /// high - one load through `r13`, and [`SDA_BASE`] makes the address concrete.
-pub unsafe fn fn_8024d210() -> u32 {
+pub unsafe fn nw4r_g3d_g3_d_state_get_ind_mtx_op() -> u32 {
     read_u32(sda(-0x5c6c))
 }
 
@@ -11654,7 +11654,7 @@ pub unsafe fn fn_8024d210() -> u32 {
 /// high - the fixed first argument, the forwarded second argument and the tail
 /// call are literal; the callee's own export lost its prototype, which is why
 /// its role is `// unknown:` here.
-pub unsafe fn fn_8024d380(value: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_set_light_setting(value: u32) {
     call2(0x8024_b0e0, 0x803d_ff88, value);
 }
 
@@ -11683,7 +11683,7 @@ pub unsafe fn fn_8024d380(value: u32) {
 /// # Confidence
 /// high - the seven-argument call is literal in this export and matches
 /// `FUN_8024B1E0`'s own seven-parameter prototype.
-pub unsafe fn fn_8024d3c0(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_light_set(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) {
     call7(0x8024_b1e0, 0x803d_ff88, a, b, c, d, e, f);
 }
 
@@ -11709,7 +11709,7 @@ pub unsafe fn fn_8024d3c0(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) {
 /// # Confidence
 /// high - the base, the halfword load, the `0x30` stride and the add are
 /// literal.
-pub unsafe fn fn_8024d4d0() -> usize {
+pub unsafe fn nw4r_g3d_g3_d_state_get_camera_mtx_ptr() -> usize {
     0x803e_29e8 + read_u16(0x803e_29b6) as usize * 0x30
 }
 
@@ -11733,7 +11733,7 @@ pub unsafe fn fn_8024d4d0() -> usize {
 ///
 /// # Confidence
 /// high - three instructions, a constant address and `blr`.
-pub unsafe fn fn_8024d5d0() -> usize {
+pub unsafe fn nw4r_g3d_g3_d_state_get_render_mode_obj() -> usize {
     0x803e_43e8
 }
 
@@ -11772,7 +11772,7 @@ pub unsafe fn fn_8024d5d0() -> usize {
 /// high - every mask, the continuation prefix test, the three overlong bounds
 /// and the surrogate test are literal. `// observed:` there is no upper bound
 /// test, so a four-byte form above `0x10FFFF` is accepted.
-pub unsafe fn fn_801b63b0(input: usize, out: usize) -> usize {
+pub unsafe fn osutf8to32(input: usize, out: usize) -> usize {
     let mut cursor = input;
     let lead = read_u8(cursor);
     let mut value = lead as u32;
@@ -11856,7 +11856,7 @@ pub unsafe fn fn_801b63b0(input: usize, out: usize) -> usize {
 /// medium - the branch tree, the `?` marker and the `-0xC`/`0x3F` constants are
 /// literal, but the three callees are identified only by their argument shapes
 /// and the path string.
-pub unsafe fn fn_801b7c30() -> u32 {
+pub unsafe fn os_create_nandboot_info() -> u32 {
     const PATH: usize = 0x8033_fea0;
 // "shared2/sys/NANDBOOTINFO"
     let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
@@ -11905,7 +11905,7 @@ pub unsafe fn fn_801b7c30() -> u32 {
 /// medium - the ioctl id, both buffer sizes, the globals and the error mapping
 /// are literal; the callee roles come from the device path and their own
 /// argument shapes.
-pub unsafe fn fn_801b7ae0(seconds: u32, fraction: u32) -> i32 {
+pub unsafe fn nwc24i_set_rtc_counter(seconds: u32, fraction: u32) -> i32 {
     if current_thread() == 0 {
         return -1;
     }
@@ -11960,7 +11960,7 @@ pub unsafe fn fn_801b7ae0(seconds: u32, fraction: u32) -> i32 {
 ///
 /// # Confidence
 /// high - two loads, one `or` and the boolean collapse are literal.
-pub unsafe fn fn_801b7e40() -> bool {
+pub unsafe fn os_play_time_is_limited() -> bool {
     read_u32(sda(-0x4efc)) != 0 || read_u32(sda(-0x4f00)) != 0
 }
 
@@ -11993,7 +11993,7 @@ pub unsafe fn fn_801b7e40() -> bool {
 /// medium - the sizes (`0x20`, `184`, the `-8` short-read code) and the call
 /// order are literal; the roles of `0x801D6230`/`0x801D66E0` are inferred from
 /// the surrounding ISFS sequence.
-pub unsafe fn fn_801b8020() -> bool {
+pub unsafe fn os_write_expired_flag() -> bool {
     const PATH: usize = 0x8033_fec0;
 // "shared2/expired"
     let mut record = crate::platform::GuestLocal::new( [0u8; 184]);
@@ -12039,19 +12039,19 @@ pub unsafe fn fn_801b8020() -> bool {
 /// None.
 ///
 /// # Returns
-/// The result of [`fn_801b8020`] when `sda(-0x4F0C)` is non-zero, else `0`.
+/// The result of [`os_write_expired_flag`] when `sda(-0x4F0C)` is non-zero, else `0`.
 ///
 /// # Side effects
-/// Same as [`fn_801b8020`] on the guarded path only.
+/// Same as [`os_write_expired_flag`] on the guarded path only.
 ///
 /// # Safety
-/// See [`fn_801b8020`].
+/// See [`os_write_expired_flag`].
 ///
 /// # Confidence
 /// high - one guard, one call and the zero default are literal.
-pub unsafe fn fn_801b8140() -> u32 {
+pub unsafe fn os_write_expired_flag_if_set() -> u32 {
     if read_u32(sda(-0x4f0c)) != 0 {
-        fn_801b8020() as u32
+        os_write_expired_flag() as u32
     } else {
         0
     }
@@ -12087,29 +12087,29 @@ pub unsafe fn fn_801b8140() -> u32 {
 /// medium - the three masks, both branch conditions and the two mask calls are
 /// literal; whether `0x801B1510` masks the source out or in is read from its own
 /// export ("sets mask bits"), and `block[0]`/`block[3]` are untyped words.
-pub unsafe fn fn_801b8a30(mode: u32, block: usize) {
+pub unsafe fn set_exi_interrupt_mask(mode: u32, block: usize) {
     match mode {
         0 => {
             let idle = read_u32(block) == 0 && read_u32(0x8038_f790) == 0;
             if idle || read_u32(block + 0x0c) & 0x10 != 0 {
-                crate::platform::in_frame(0x801B_1510, || fn_801b1510(0x0041_0000));
+                crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0x0041_0000));
             } else {
-                crate::platform::in_frame(0x801B_1590, || fn_801b1590(0x0041_0000));
+                crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x0041_0000));
             }
         }
         1 => {
             if read_u32(block) == 0 || read_u32(block + 0x0c) & 0x10 != 0 {
-                crate::platform::in_frame(0x801B_1510, || fn_801b1510(0x0008_0000));
+                crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0x0008_0000));
             } else {
-                crate::platform::in_frame(0x801B_1590, || fn_801b1590(0x0008_0000));
+                crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x0008_0000));
             }
         }
         2 => {
-            let handler = fn_801b11d0(0x19);
+            let handler = os_get_interrupt_handler(0x19);
             if handler == 0 || read_u32(block + 0x0c) & 0x10 != 0 {
-                crate::platform::in_frame(0x801B_1510, || fn_801b1510(0x0000_0040));
+                crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0x0000_0040));
             } else {
-                crate::platform::in_frame(0x801B_1590, || fn_801b1590(0x0000_0040));
+                crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x0000_0040));
             }
         }
         _ => {
@@ -12140,7 +12140,7 @@ pub unsafe fn fn_801b8a30(mode: u32, block: usize) {
 /// # Confidence
 /// medium - the call and both constants are literal, but the callee is unnamed
 /// and only one word of an eight-byte buffer is ever handed over.
-pub unsafe fn fn_801b9f50(param: u32) {
+pub unsafe fn unlocked_handler(param: u32) {
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 8]);
     call3(0x801b_9f80, param, 0, scratch.as_mut_ptr() as u32);
 }
@@ -12174,7 +12174,7 @@ pub unsafe fn fn_801b9f50(param: u32) {
 /// are literal; the base `0x8038F890` is inferred from the `0x7FC70770`
 /// displacement (its two's-complement address) and the entry layout is read off
 /// the stride.
-pub unsafe fn fn_801bb1c0(param: u32) {
+pub unsafe fn alarm_handler(param: u32) {
     const TABLE: usize = 0x8038_f7d0;
     let shifted = (param as i32).wrapping_add(0x7fc7_0770);
     let mut index = shifted / 0x30 + (shifted >> 31);
@@ -12213,7 +12213,7 @@ pub unsafe fn fn_801bb1c0(param: u32) {
 /// # Confidence
 /// high - the sampled word, the queue address and the do/while shape are
 /// literal; the callee is the already-translated `0x801B5C90`.
-pub unsafe fn fn_801bccf0() {
+pub unsafe fn vi_wait_for_retrace() {
     let was_enabled = disable_interrupts();
     let observed = read_u32(sda(-0x4e14));
     loop {
@@ -12250,13 +12250,13 @@ pub unsafe fn fn_801bccf0() {
 ///
 /// # Confidence
 /// high - one `r13`-relative load and `blr`.
-pub unsafe fn fn_801bde40() -> u32 {
+pub unsafe fn vi_get_current_frame_buffer() -> u32 {
     read_u32(sda(-0x4e58))
 }
 
 /// Returns the sequence word at `sda(-0x4E14)`.
 ///
-/// This is the same word [`fn_801bccf0`] samples while it sleeps, so the two are
+/// This is the same word [`vi_wait_for_retrace`] samples while it sleeps, so the two are
 /// a wait/release pair.
 ///
 /// # Original
@@ -12278,7 +12278,7 @@ pub unsafe fn fn_801bde40() -> u32 {
 /// # Confidence
 /// high - one `r13`-relative load and `blr`; the pairing with `0x801BCCF0` is
 /// `// inferred:` from the shared address.
-pub unsafe fn fn_801bded0() -> u32 {
+pub unsafe fn vi_get_retrace_count() -> u32 {
     read_u32(sda(-0x4e14))
 }
 
@@ -12308,7 +12308,7 @@ pub unsafe fn fn_801bded0() -> u32 {
 /// high - the switch arms and the fall-through default are literal. The export
 /// drops the argument of the closing `0x801B1180`, so the saved mask is passed
 /// back explicitly (`// inferred:` the register, not the value, is lost).
-pub unsafe fn fn_801be010() -> u32 {
+pub unsafe fn vi_get_tv_format() -> u32 {
     let was_enabled = disable_interrupts();
     let format = read_u32(sda(-0x4e50));
     let value = match format {
@@ -12340,7 +12340,7 @@ pub unsafe fn fn_801be010() -> u32 {
 /// medium - the address, the mask and the mask/restore pair are literal; the
 /// register itself is unnamed, so its role is `// unknown:` beyond "a bit in the
 /// drive-interface window at `0xCC002000`".
-pub unsafe fn fn_801be070() -> u16 {
+pub unsafe fn vi_get_dtv_status() -> u16 {
     let was_enabled = disable_interrupts();
     let value = read_u16(0xcc00_206e);
     restore_interrupts(was_enabled);
@@ -12373,7 +12373,7 @@ pub unsafe fn fn_801be070() -> u16 {
 /// # Confidence
 /// medium - the decimal displacement, the `1` special case and the store order
 /// are literal; `0x801DD3F0` is unnamed, so only its yes/no role is known.
-pub unsafe fn fn_801be2f0(value: u32) -> u32 {
+pub unsafe fn vi_enable_dimming(value: u32) -> u32 {
     let previous = read_u32(sda(-0x4e20));
     let mut next = value;
     if next == 1 && (call0_ret(0x801d_d3f0) & 0xff) == 0 {
@@ -12404,7 +12404,7 @@ pub unsafe fn fn_801be2f0(value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - a single store, a constant return and `blr`.
-pub unsafe fn fn_801be450() -> u32 {
+pub unsafe fn vi_reset_dimming_count() -> u32 {
     write_u32(0x8038_fb38, 0);
     1
 }
@@ -12429,7 +12429,7 @@ pub unsafe fn fn_801be450() -> u32 {
 ///
 /// # Confidence
 /// high - a single `r13`-relative store, a constant return and `blr`.
-pub unsafe fn fn_801be470() -> u32 {
+pub unsafe fn vi_reset_rf_idle() -> u32 {
     write_u32(sda(-0x4e2c), 0);
     1
 }
@@ -12501,7 +12501,7 @@ unsafe fn wave86_send_channel_request<const N: usize>(request: &[u8; N]) {
 /// # Confidence
 /// medium - the mapping table, the shift and the request bytes are literal;
 /// `0x800000CC` is unnamed, so it is described by its three values only.
-pub unsafe fn fn_801beda0(level: u8) {
+pub unsafe fn vi_set_yuvsel(level: u8) {
     let state = read_u32(0x8000_00cc);
     let mode = match state {
         1 | 5 => 2u32, 2 => 1, _ => 0,
@@ -12531,7 +12531,7 @@ pub unsafe fn fn_801beda0(level: u8) {
 ///
 /// # Confidence
 /// high - both bytes, the length and the two calls are literal.
-pub unsafe fn fn_801bee40(value: u8) {
+pub unsafe fn vi_set_filter4_eurgb60(value: u8) {
     let request = [0x6e, value];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
@@ -12560,7 +12560,7 @@ pub unsafe fn fn_801bee40(value: u8) {
 /// # Confidence
 /// high - the masks, the shift and the byte order are literal; the field names
 /// are `// inferred:` from the bit widths.
-pub unsafe fn fn_801bee80() {
+pub unsafe fn vi_set_cgms() {
     let request = [5, ((read_u8(sda(-0x60eb)) & 0x0f) << 2) | (read_u8(sda(-0x60ec)) & 0x03),
         read_u8(sda(-0x60ea)), ];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
@@ -12591,7 +12591,7 @@ pub unsafe fn fn_801bee80() {
 /// high - the masks, both shifts and the byte order are literal. `0x801BEEE0`
 /// prints `sda(-0x60E8)` as a signed byte, so it is read unsigned here and the
 /// truncation after the shift matches the C store.
-pub unsafe fn fn_801beee0() {
+pub unsafe fn vi_set_wss() {
     let request = [8, (read_u8(sda(-0x60e8)) << 4) | (read_u8(sda(-0x60e9)) & 0x0f), ((read_u8(sda(-0x60e6)) & 0x07) << 3) | (read_u8(sda(-0x60e7)) & 0x07),
         ];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
@@ -12617,7 +12617,7 @@ pub unsafe fn fn_801beee0() {
 ///
 /// # Confidence
 /// high - the command byte, the four masks and the length are literal.
-pub unsafe fn fn_801bef50() {
+pub unsafe fn vi_set_closed_caption() {
     let request = [0x7a, read_u8(sda(-0x60e5)) & 0x7f, read_u8(sda(-0x60e4)) & 0x7f, read_u8(sda(-0x60e3)) & 0x7f,
         read_u8(sda(-0x60e2)) & 0x7f, ];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
@@ -12644,7 +12644,7 @@ pub unsafe fn fn_801bef50() {
 /// # Confidence
 /// high - the constant and the single-argument call are literal; the callee is
 /// unnamed, so its role is `// unknown:`.
-pub unsafe fn fn_801bfea0() {
+pub unsafe fn vi_set_gamma1_0() {
     call1(0x801b_fd40, 0x8034_0714);
 }
 
@@ -12669,7 +12669,7 @@ pub unsafe fn fn_801bfea0() {
 /// # Confidence
 /// medium - the base, the `0x22` stride and the call are literal; the index word
 /// at `sda(-0x4DFC)` has no recovered meaning.
-pub unsafe fn fn_801bfeb0() {
+pub unsafe fn vi_set_gamma() {
     let index = read_i32(sda(-0x4dfc));
     let record = 0x8034_05c0usize.wrapping_add((index as isize as usize).wrapping_mul(0x22));
     call1(0x801b_fd40, record as u32);
@@ -12698,7 +12698,7 @@ pub unsafe fn fn_801bfeb0() {
 ///
 /// # Confidence
 /// high - the comparison, the inverted byte and the call are literal.
-pub unsafe fn fn_801bfed0() {
+pub unsafe fn vi_set_trap_filter() {
     let request = [3u8, (read_u8(sda(-0x60e1)) != 1) as u8];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
 }
@@ -12726,7 +12726,7 @@ pub unsafe fn fn_801bfed0() {
 ///
 /// # Confidence
 /// high - the mode test, the shift, the `| 1` and the zero branch are literal.
-pub unsafe fn fn_801bff30() {
+pub unsafe fn vi_set_rgb_over_drive() {
     let value = if read_i32(sda(-0x4df4)) == 3 {
         ((read_u32(sda(-0x4e00)) << 1) as u8) | 1
     } else {
@@ -12756,7 +12756,7 @@ pub unsafe fn fn_801bff30() {
 ///
 /// # Confidence
 /// high - the address, the `0x80` bit and the read-modify-write are literal.
-pub unsafe fn fn_801bffc0() {
+pub unsafe fn vi_set_rgb_mode_imm_801bffc0() {
     write_u32(sda(-0x4e08), read_u32(sda(-0x4e08)) | 0x80);
 }
 
@@ -12780,7 +12780,7 @@ pub unsafe fn fn_801bffc0() {
 ///
 /// # Confidence
 /// high - the stored `3`, both request bytes and the call are literal.
-pub unsafe fn fn_801bffd0() {
+pub unsafe fn vi_set_rgb_mode_imm_801bffd0() {
     write_u32(sda(-0x4df4), 3);
     let request = [1u8, 3];
     wave86_send_channel_request(&crate::platform::GuestLocal::new(request));
@@ -12838,13 +12838,13 @@ pub unsafe fn fn_801bffd0() {
 ///
 /// Written into `+0x74`, `+0x78`, `+0x80`, the `+0x88`..`+0xA4` block, `+0xBC`,
 /// `+0xDC`, `+0xE0` and `+0xEC`, and into the last-but-one matrix word by
-/// [`fn_802542c0`]. `// unknown:` the value; only "a constant shared by every
+/// [`nw4r_g3d_camera_get_environment_tex_mtx`]. `// unknown:` the value; only "a constant shared by every
 /// node" is proven.
 const SDA2_RENDER_A: isize = -0x4990;
 /// `r2-0x498C`: second data constant, written to `+0x7C` only.
 const SDA2_RENDER_B: isize = -0x498c;
 /// `r2-0x4988`: third data constant, written to `+0x84`, `+0xF0` and the last
-/// matrix word of [`fn_802542c0`].
+/// matrix word of [`nw4r_g3d_camera_get_environment_tex_mtx`].
 const SDA2_RENDER_C: isize = -0x4988;
 /// `r2-0x4984`: fourth data constant, written to `+0xAC`.
 const SDA2_RENDER_D: isize = -0x4984;
@@ -12857,12 +12857,12 @@ const SDA2_RENDER_G: isize = -0x4978;
 /// `r2-0x4974`: eighth data constant, written to `+0xCC`..`+0xD8`.
 const SDA2_RENDER_H: isize = -0x4974;
 /// `r2-0x4970`: the 8-byte constant subtracted from the `0x4330_0000`-biased
-/// doubles in [`fn_80253830`]. `0x4330000000000000` is `2^52`, so the idiom is
+/// doubles in [`nw4r_g3d_camera_init_80253830`]. `0x4330000000000000` is `2^52`, so the idiom is
 /// the standard "unsigned 32-bit to double" conversion. `// unknown:` the stored
 /// value; it is read, not assumed.
 const SDA2_RENDER_BIAS: isize = -0x4970;
 /// `r2-0x49A8`: the `f32` compared against the three equal arguments of
-/// [`fn_80250df0`]. `// unknown:` the value.
+/// [`nw4r_g3d_world_mtx_manip_set_scale`]. `// unknown:` the value.
 const SDA2_UNIFORM_SCALE: isize = -0x49a8;
 /// Models one `double, double, double, double, float*` matrix kernel.
 ///
@@ -12975,7 +12975,7 @@ const SDA2_UNIFORM_SCALE: isize = -0x49a8;
 ///
 /// # Original
 /// Not an original function: the `CONCAT44(0x43300000, value) - bias` shape that
-/// [`fn_80253830`] repeats four times.
+/// [`nw4r_g3d_camera_init_80253830`] repeats four times.
 ///
 /// # Arguments
 /// - `value`: the unsigned word to convert.
@@ -13025,7 +13025,7 @@ unsafe fn wave91_u32_to_f32(value: u32, bias: f64) -> f32 {
 /// their own exports take four, so the calls are issued with no modelled
 /// arguments and `param_3`/`param_4` are only named to keep the register shape
 /// visible (`// unknown:` the dropped arguments).
-pub unsafe fn fn_80250cb0(matrix: usize, flags: u32, param_3: u32, param_4: u32, mode: u32) {
+pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3: u32, param_4: u32, mode: u32) {
     let succeeded = match mode {
         // observed: r3-r6 are still this body's four arguments at each call.
         0 => call4(0x8025_56b0, matrix as u32, flags, param_3, param_4) != 0,
@@ -13040,7 +13040,7 @@ pub unsafe fn fn_80250cb0(matrix: usize, flags: u32, param_3: u32, param_4: u32,
 
 /// Identity-initialises a matrix when the `0x80254910` shape helper succeeds.
 ///
-/// Same guard as [`fn_80250cb0`], with one helper and no mode switch.
+/// Same guard as [`nw4r_g3d_calc_tex_mtx_80250cb0`], with one helper and no mode switch.
 ///
 /// # Original
 /// - Ghidra: `FUN_80250d40` at `0x80250d40` (84 bytes)
@@ -13063,7 +13063,7 @@ pub unsafe fn fn_80250cb0(matrix: usize, flags: u32, param_3: u32, param_4: u32,
 /// medium - the clz test and the guarded kernel call are literal; the export
 /// prints `0x80254910` with no argument list although its own export takes four
 /// (`// unknown:` the dropped arguments).
-pub unsafe fn fn_80250d40(matrix: usize, flags: u32) {
+pub unsafe fn nw4r_g3d_calc_tex_mtx_80250d40(matrix: usize, flags: u32) {
     if call0_ret(0x8025_4910) != 0 && flags != 0 {
         call1(0x801c_04d0, matrix as u32);
     }
@@ -13089,7 +13089,7 @@ pub unsafe fn fn_80250d40(matrix: usize, flags: u32) {
 ///
 /// # Confidence
 /// high - one `lis`/`ori` pair and `blr`.
-pub unsafe fn fn_80250da0() -> usize {
+pub unsafe fn nw4r_g3d_detail_workmem_get_scale_temporary() -> usize {
     0x803e_4500
 }
 
@@ -13113,13 +13113,13 @@ pub unsafe fn fn_80250da0() -> usize {
 ///
 /// # Confidence
 /// high - one `lis`/`ori` pair and `blr`.
-pub unsafe fn fn_80250db0() -> usize {
+pub unsafe fn nw4r_g3d_detail_workmem_get_mtx_id_temporary() -> usize {
     0x803e_a500
 }
 
 /// Returns the fixed data address `0x803E4500`.
 ///
-/// Byte-identical to [`fn_80250da0`]; the two addresses are separate vtable or
+/// Byte-identical to [`nw4r_g3d_detail_workmem_get_scale_temporary`]; the two addresses are separate vtable or
 /// factory slots that happen to share one data block.
 ///
 /// # Original
@@ -13140,13 +13140,13 @@ pub unsafe fn fn_80250db0() -> usize {
 ///
 /// # Confidence
 /// high - one `lis`/`ori` pair and `blr`.
-pub unsafe fn fn_80250dc0() -> usize {
+pub unsafe fn nw4r_g3d_detail_workmem_get_mdl_z_temporary() -> usize {
     0x803e_4500
 }
 
 /// Returns the fixed data address `0x803E4500`.
 ///
-/// Byte-identical to [`fn_80250da0`] and [`fn_80250dc0`].
+/// Byte-identical to [`nw4r_g3d_detail_workmem_get_scale_temporary`] and [`nw4r_g3d_detail_workmem_get_mdl_z_temporary`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80250dd0` at `0x80250dd0` (12 bytes)
@@ -13166,13 +13166,13 @@ pub unsafe fn fn_80250dc0() -> usize {
 ///
 /// # Confidence
 /// high - one `lis`/`ori` pair and `blr`.
-pub unsafe fn fn_80250dd0() -> usize {
+pub unsafe fn nw4r_g3d_detail_workmem_get_skinning_mtx_temporary() -> usize {
     0x803e_4500
 }
 
 /// Returns the fixed data address `0x803E4500`.
 ///
-/// Byte-identical to [`fn_80250da0`], [`fn_80250dc0`] and [`fn_80250dd0`].
+/// Byte-identical to [`nw4r_g3d_detail_workmem_get_scale_temporary`], [`nw4r_g3d_detail_workmem_get_mdl_z_temporary`] and [`nw4r_g3d_detail_workmem_get_skinning_mtx_temporary`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80250de0` at `0x80250de0` (12 bytes)
@@ -13192,7 +13192,7 @@ pub unsafe fn fn_80250dd0() -> usize {
 ///
 /// # Confidence
 /// high - one `lis`/`ori` pair and `blr`.
-pub unsafe fn fn_80250de0() -> usize {
+pub unsafe fn nw4r_g3d_detail_workmem_get_billboard_mtx_temporary() -> usize {
     0x803e_4500
 }
 
@@ -13227,7 +13227,7 @@ pub unsafe fn fn_80250de0() -> usize {
 /// # Confidence
 /// high - the three stores, the three flag patterns and the constant compare are
 /// literal; only the value of `sda2(-0x49A8)` is unknown.
-pub unsafe fn fn_80250df0(x: f64, y: f64, z: f64, params: usize) {
+pub unsafe fn nw4r_g3d_world_mtx_manip_set_scale(x: f64, y: f64, z: f64, params: usize) {
     let dst = read_u32(params + 4) as usize;
     write_f32(dst, x as f32);
     write_f32(dst + 4, y as f32);
@@ -13247,8 +13247,8 @@ pub unsafe fn fn_80250df0(x: f64, y: f64, z: f64, params: usize) {
 
 /// Resets one node to the default geometry held in the `0x803E43E8` record.
 ///
-/// The record comes from [`fn_8024d5d0`]; six halfwords are handed to
-/// [`fn_80253830`] as the six shape values, with `record+0x04` used twice.
+/// The record comes from [`nw4r_g3d_g3_d_state_get_render_mode_obj`]; six halfwords are handed to
+/// [`nw4r_g3d_camera_init_80253830`] as the six shape values, with `record+0x04` used twice.
 ///
 /// # Original
 /// - Ghidra: `FUN_802537e0` at `0x802537e0` (80 bytes)
@@ -13261,17 +13261,17 @@ pub unsafe fn fn_80250df0(x: f64, y: f64, z: f64, params: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Every store of [`fn_80253830`].
+/// Every store of [`nw4r_g3d_camera_init_80253830`].
 ///
 /// # Safety
-/// See [`fn_80253830`].
+/// See [`nw4r_g3d_camera_init_80253830`].
 ///
 /// # Confidence
 /// high - the record access and the seven-argument call are literal; the
-/// halfword roles are those of [`fn_80253830`].
-pub unsafe fn fn_802537e0(holder: usize) {
-    let record = fn_8024d5d0();
-    fn_80253830(holder, read_u16(record + 0x04) as u32, read_u16(record + 0x06) as u32, read_u16(record + 0x04) as u32,
+/// halfword roles are those of [`nw4r_g3d_camera_init_80253830`].
+pub unsafe fn nw4r_g3d_camera_init_802537e0(holder: usize) {
+    let record = nw4r_g3d_g3_d_state_get_render_mode_obj();
+    nw4r_g3d_camera_init_80253830(holder, read_u16(record + 0x04) as u32, read_u16(record + 0x06) as u32, read_u16(record + 0x04) as u32,
     read_u16(record + 0x08) as u32, read_u16(record + 0x0e) as u32, read_u16(record + 0x10) as u32,
         );
 }
@@ -13307,7 +13307,7 @@ pub unsafe fn fn_802537e0(holder: usize) {
 /// medium - every offset, constant slot and conversion is literal; the eight
 /// `sda2` constants and the `2^52` bias are read from the image rather than
 /// given values, so their meaning stays `// unknown:`.
-pub unsafe fn fn_80253830(holder: usize, p2: u32, p3: u32, p4: u32, p5: u32, p6: u32, p7: u32) {
+pub unsafe fn nw4r_g3d_camera_init_80253830(holder: usize, p2: u32, p3: u32, p4: u32, p5: u32, p6: u32, p7: u32) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -13383,7 +13383,7 @@ pub unsafe fn fn_80253830(holder: usize, p2: u32, p3: u32, p4: u32, p5: u32, p6:
 /// medium - the two guards, the `0x70` bit and both calls are literal; the
 /// refresh helper's role comes from the flag it clears and its argument list is
 /// not printed by the export (`// unknown:` the dropped arguments).
-pub unsafe fn fn_802540b0(holder: usize, out: usize) {
+pub unsafe fn nw4r_g3d_camera_get_camera_mtx(holder: usize, out: usize) {
     if out == 0 {
         return;
     }
@@ -13394,7 +13394,7 @@ pub unsafe fn fn_802540b0(holder: usize, out: usize) {
     if read_u32(object + 0x70) & 8 == 0 {
         // observed 0x802540E8 `bl 0x802544f0` with r3 still the holder (the callee
         // dereferences it at 0x80254508).
-        crate::platform::in_frame(0x8025_44F0, || fn_802544f0(holder));
+        crate::platform::in_frame(0x8025_44F0, || nw4r_g3d_camera_update_camera_mtx(holder));
     }
     call2(0x801c_0500, object as u32, out as u32);
 }
@@ -13426,7 +13426,7 @@ pub unsafe fn fn_802540b0(holder: usize, out: usize) {
 /// # Confidence
 /// high - the three-way flag tree, all six float reads and the final bit set are
 /// literal; the kernels' bodies are in the `0x801C0xxx` matrix layer.
-pub unsafe fn fn_80254110(holder: usize, out: usize) {
+pub unsafe fn nw4r_g3d_camera_get_projection_mtx(holder: usize, out: usize) {
     if out == 0 {
         return;
     }
@@ -13459,7 +13459,7 @@ pub unsafe fn fn_80254110(holder: usize, out: usize) {
 ///
 /// Bit `0x40` of `+0x70` picks the eight-float kernel `0x801C10D0`; otherwise
 /// bit `0x10` picks the eight-float `0x801C0F20` and the default is the
-/// six-float `0x801C0FD0`. Unlike [`fn_80254110`] this body never sets a flag.
+/// six-float `0x801C0FD0`. Unlike [`nw4r_g3d_camera_get_projection_mtx`] this body never sets a flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_802541f0` at `0x802541f0` (208 bytes)
@@ -13481,7 +13481,7 @@ pub unsafe fn fn_80254110(holder: usize, out: usize) {
 /// # Confidence
 /// high - all three flag tests, the eight float reads (including the two
 /// negations) and the destination pointer are literal.
-pub unsafe fn fn_802541f0(holder: usize, out: usize) {
+pub unsafe fn nw4r_g3d_camera_get_projection_tex_mtx(holder: usize, out: usize) {
     if out == 0 {
         return;
     }
@@ -13536,7 +13536,7 @@ pub unsafe fn fn_802541f0(holder: usize, out: usize) {
 /// medium - every index and store is literal; the two `sda2` constants and the
 /// rotation roles of `+0xCC..+0xD8` are `// unknown:`, and `param_2[5]` is the
 /// only store the export types as a float.
-pub unsafe fn fn_802542c0(holder: usize, out: usize) {
+pub unsafe fn nw4r_g3d_camera_get_environment_tex_mtx(holder: usize, out: usize) {
     if out == 0 {
         return;
     }
@@ -13556,7 +13556,7 @@ pub unsafe fn fn_802542c0(holder: usize, out: usize) {
 /// Applies the node's `+0xDC..+0xF0` six floats through the 2D transform layer.
 ///
 /// The switch is the byte at `+0x18` of the `0x803E43E8` record (see
-/// [`fn_8024d5d0`]): zero selects `0x801C9C10`, anything else selects
+/// [`nw4r_g3d_g3_d_state_get_render_mode_obj`]): zero selects `0x801C9C10`, anything else selects
 /// `0x801C9BD0` with bit 8 of the flag word as its last argument.
 ///
 /// # Original
@@ -13579,12 +13579,12 @@ pub unsafe fn fn_802542c0(holder: usize, out: usize) {
 /// medium - the record byte, the six floats and the flag shift are literal; the
 /// two kernels are unnamed, so their roles are `// inferred:` from the record
 /// byte they are selected by.
-pub unsafe fn fn_80254340(holder: usize) {
+pub unsafe fn nw4r_g3d_camera_gx_set_viewport(holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
     }
-    let record = fn_8024d5d0();
+    let record = nw4r_g3d_g3_d_state_get_render_mode_obj();
     if read_u8(record + 0x18) == 0 {
         wave91_matrix_f64x6(0x801c_9c10, read_f32(object + 0xdc) as f64, read_f32(object + 0xe0) as f64,
         read_f32(object + 0xe4) as f64, read_f32(object + 0xe8) as f64, read_f32(object + 0xec) as f64,
@@ -13598,7 +13598,7 @@ pub unsafe fn fn_80254340(holder: usize) {
 
 /// Builds and then commits the node's matrix.
 ///
-/// Same three-way flag tree as [`fn_80254110`], but the closing call is
+/// Same three-way flag tree as [`nw4r_g3d_camera_get_projection_mtx`], but the closing call is
 /// `0x801C9840(node + 0x30, +0xA8)`, i.e. the result is handed to the "commit"
 /// helper instead of the publisher.
 ///
@@ -13621,7 +13621,7 @@ pub unsafe fn fn_80254340(holder: usize) {
 /// # Confidence
 /// high - the flag tree, the six float reads, the bit set and both closing
 /// arguments are literal.
-pub unsafe fn fn_802543d0(holder: usize) {
+pub unsafe fn nw4r_g3d_camera_gx_set_projection(holder: usize) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -13684,14 +13684,14 @@ pub unsafe fn fn_802543d0(holder: usize) {
 /// # Confidence
 /// high - the two bounds, the stride, the base offset and the leaf call are
 /// literal.
-pub unsafe fn fn_80258bd0(base: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_root_get_camera(base: usize, index: i32) -> u32 {
     let mut cell = crate::platform::GuestLocal::<u32>::new( 0u32);
     if index < 0 || index > 0x1f {
-        let slot = fn_802537d0((cell.as_mut_ptr() as *mut u32) as usize, 0);
+        let slot = nw4r_g3d_camera_ct((cell.as_mut_ptr() as *mut u32) as usize, 0);
         read_u32(slot)
     } else {
         let address = base + index as usize * 0x10c + 0xf8;
-        let slot = fn_802537d0((cell.as_mut_ptr() as *mut u32) as usize, address as u32);
+        let slot = nw4r_g3d_camera_ct((cell.as_mut_ptr() as *mut u32) as usize, address as u32);
         read_u32(slot)
     }
 }
@@ -13718,16 +13718,16 @@ pub unsafe fn fn_80258bd0(base: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the byte load, the stride and the leaf call are literal.
-pub unsafe fn fn_80258c30(base: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_root_get_current_camera(base: usize) -> u32 {
     let mut cell = crate::platform::GuestLocal::<u32>::new( 0u32);
     let address = base + read_u8(base + 0xf4) as usize * 0x10c + 0xf8;
-    let slot = fn_802537d0((cell.as_mut_ptr() as *mut u32) as usize, address as u32);
+    let slot = nw4r_g3d_camera_ct((cell.as_mut_ptr() as *mut u32) as usize, address as u32);
     read_u32(slot)
 }
 
 /// Returns word 0 of record `index` of the node's `0x30`-strided array.
 ///
-/// Same shape as [`fn_80258bd0`] but over the second array (`+0x2278`, stride
+/// Same shape as [`nw4r_g3d_scn_root_get_camera`] but over the second array (`+0x2278`, stride
 /// `0x30`) and through the sibling leaf `0x8025F2B0`.
 ///
 /// # Original
@@ -13750,14 +13750,14 @@ pub unsafe fn fn_80258c30(base: usize) -> u32 {
 /// # Confidence
 /// high - the two bounds, the stride, the base offset and the leaf call are
 /// literal.
-pub unsafe fn fn_80258c80(base: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_root_get_fog(base: usize, index: i32) -> u32 {
     let mut cell = crate::platform::GuestLocal::<u32>::new( 0u32);
     if index < 0 || index > 0x1f {
-        let slot = fn_8025f2b0((cell.as_mut_ptr() as *mut u32) as usize, 0);
+        let slot = nw4r_g3d_fog_ct((cell.as_mut_ptr() as *mut u32) as usize, 0);
         read_u32(slot)
     } else {
         let address = base + index as usize * 0x30 + 0x2278;
-        let slot = fn_8025f2b0((cell.as_mut_ptr() as *mut u32) as usize, address as u32);
+        let slot = nw4r_g3d_fog_ct((cell.as_mut_ptr() as *mut u32) as usize, address as u32);
         read_u32(slot)
     }
 }
@@ -13790,16 +13790,16 @@ pub unsafe fn fn_80258c80(base: usize, index: i32) -> u32 {
 /// # Confidence
 /// medium - the slot arithmetic, the buffer size, the event code and the virtual
 /// call are literal; `0x801C47C0` is unnamed and its role is `// unknown:`.
-pub unsafe fn fn_80259110(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_calc_view(this: usize) {
     call0(0x801c_47c0);
     let index = read_u8(this + 0xf4) as usize;
     let mut cell = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let slot = fn_802537d0((cell.as_mut_ptr() as *mut u32) as usize, (this + index * 0x10c + 0xf8) as u32,
+    let slot = nw4r_g3d_camera_ct((cell.as_mut_ptr() as *mut u32) as usize, (this + index * 0x10c + 0xf8) as u32,
         );
     let object = read_u32(slot);
     let mut holder = crate::platform::GuestLocal::new( object);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    crate::platform::in_frame(0x8025_40B0, || fn_802540b0((holder.as_mut_ptr() as *mut u32) as usize, matrix.as_mut_ptr() as usize));
+    crate::platform::in_frame(0x8025_40B0, || nw4r_g3d_camera_get_camera_mtx((holder.as_mut_ptr() as *mut u32) as usize, matrix.as_mut_ptr() as usize));
     let vtable = read_u32(this) as usize;
     let report = read_u32(vtable + 0x0c) as usize;
     call4(report, this as u32, 4, 0, matrix.as_mut_ptr() as u32);
@@ -13828,7 +13828,7 @@ pub unsafe fn fn_80259110(this: usize) {
 /// medium - both slots, the event word and the argument list of the second call
 /// are literal; the first call prints no argument list, so its receiver is
 /// `// inferred:` as the slot object in `r3`.
-pub unsafe fn fn_80259280(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_z_sort(this: usize) {
     let slot = read_u32(this + 0xe8) as usize;
     let slot_vtable = read_u32(slot) as usize;
     let prepass = read_u32(slot_vtable + 0x14) as usize;
@@ -13866,7 +13866,7 @@ pub unsafe fn fn_80259280(this: usize) {
 /// medium - the flag test, both argument choices and the closing call are
 /// literal; the export prints `0x80258CE0` with no arguments, so the refresh is
 /// issued with none (`// unknown:` the dropped receiver).
-pub unsafe fn fn_802592e0(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_draw_opa(this: usize) {
     call0(0x8025_8ce0);
     let slot = read_u32(this + 0xe8) as usize;
     let vtable = read_u32(slot) as usize;
@@ -13907,7 +13907,7 @@ pub unsafe fn fn_802592e0(this: usize) {
 /// medium - the key offset, the two virtual slots and the shift/subtract trick
 /// are literal; the reader is typed as returning `f32` because the export casts
 /// its result to `double`, so the value is taken from the return bits.
-pub unsafe fn fn_80259fc0(a: usize, b: usize) -> u32 {
+pub unsafe fn nw4r_g3d_unnamed_g3d_scnroot_cpp_less_by_get_value_for_sort_opa(a: usize, b: usize) -> u32 {
     let b_key = read_u8(b + 0xd0);
     let a_key = read_u8(a + 0xd0);
     if a_key == b_key {
@@ -13927,7 +13927,7 @@ pub unsafe fn fn_80259fc0(a: usize, b: usize) -> u32 {
     }
 }
 
-/// Same comparator as [`fn_80259fc0`] over the byte at `+0xD1` and slot `+0x2C`.
+/// Same comparator as [`nw4r_g3d_unnamed_g3d_scnroot_cpp_less_by_get_value_for_sort_opa`] over the byte at `+0xD1` and slot `+0x2C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8025a050` at `0x8025a050` (144 bytes)
@@ -13943,12 +13943,12 @@ pub unsafe fn fn_80259fc0(a: usize, b: usize) -> u32 {
 /// Two virtual `+0x2C` reads on the equal-key path only.
 ///
 /// # Safety
-/// See [`fn_80259fc0`].
+/// See [`nw4r_g3d_unnamed_g3d_scnroot_cpp_less_by_get_value_for_sort_opa`].
 ///
 /// # Confidence
-/// medium - identical body to [`fn_80259fc0`] with the two offsets changed; the
+/// medium - identical body to [`nw4r_g3d_unnamed_g3d_scnroot_cpp_less_by_get_value_for_sort_opa`] with the two offsets changed; the
 /// float-return typing is inferred the same way.
-pub unsafe fn fn_8025a050(a: usize, b: usize) -> u32 {
+pub unsafe fn nw4r_g3d_unnamed_g3d_scnroot_cpp_less_by_get_value_for_sort_xlu(a: usize, b: usize) -> u32 {
     let b_key = read_u8(b + 0xd1);
     let a_key = read_u8(a + 0xd1);
     if a_key == b_key {
@@ -13992,7 +13992,7 @@ pub unsafe fn fn_8025a050(a: usize, b: usize) -> u32 {
 /// medium - the two guards and the return are literal; the export prints the
 /// release with no argument list, but its own export takes the block pointer,
 /// so `pointer` is passed (`// inferred:`).
-pub unsafe fn fn_8025a290(pointer: usize, size: i32) -> usize {
+pub unsafe fn nw4r_g3d_scn_obj_gather_dt(pointer: usize, size: i32) -> usize {
     if pointer != 0 && size > 0 {
         call1(0x802b_9280, pointer as u32);
     }
@@ -14020,7 +14020,7 @@ pub unsafe fn fn_8025a290(pointer: usize, size: i32) -> usize {
 /// # Confidence
 /// medium - the five offsets, the null guards and the slot are literal; each
 /// call prints no argument list, so the receiver is `// inferred:` as the child.
-pub unsafe fn fn_8025be30(this: usize) {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_update_frame(this: usize) {
     for offset in [0x124usize, 0x128, 0x12c, 0x130, 0x134] {
         let child = read_u32(this + offset) as usize;
         if child != 0 {
@@ -14058,7 +14058,7 @@ pub unsafe fn fn_8025be30(this: usize) {
 /// # Confidence
 /// high - the two null guards, both comparisons, the dirty bit and the return
 /// values are literal.
-pub unsafe fn fn_8025c8e0(holder: usize, enable: i32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_vis_access_set_visibility(holder: usize, enable: i32) -> u32 {
     let object = read_u32(holder) as usize;
     let state = read_u32(holder + 8) as usize;
     if object == 0 || state == 0 {
@@ -14104,7 +14104,7 @@ pub unsafe fn fn_8025c8e0(holder: usize, enable: i32) -> u32 {
 /// # Confidence
 /// medium - the cursor layout, the lookup and the `+0x148` base are literal; the
 /// second query word and the callee's role are `// unknown:`.
-pub unsafe fn fn_8025c960(out: usize, owner: usize, key: i32) -> usize {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_vis_access_ct(out: usize, owner: usize, key: i32) -> usize {
     let mut found = false;
     if owner != 0 {
         let mut query = crate::platform::GuestLocal::new( [read_u32(owner + 0xe8), 0u32]);
@@ -14133,7 +14133,7 @@ pub unsafe fn fn_8025c960(out: usize, owner: usize, key: i32) -> usize {
 /// Selects the per-TV-format resource table and hands it to the loader.
 ///
 /// The TV-format word is obtained through the already-translated
-/// [`fn_801be010`], whose result is `0`, `1`, `2`, `5` or the raw word. Formats
+/// [`vi_get_tv_format`], whose result is `0`, `1`, `2`, `5` or the raw word. Formats
 /// `0` and "anything else" select `0x803410A8`, `1` selects `0x8034115C`,
 /// `2` selects `0x80341120` and `5` selects `0x80341198`. Before that, the
 /// sda global at `-0x5C30` is flushed and the "Wii or GameCube" side is set
@@ -14163,7 +14163,7 @@ pub unsafe fn fn_8025c960(out: usize, owner: usize, key: i32) -> usize {
 /// of its own, so it is called with none here; `0x8024D4F0` takes none in its
 /// own export but is printed with the table address, which is passed as printed
 /// (`// unknown:` which of the two readings the linker actually used).
-pub unsafe fn fn_8025eeb0(mode: i32) {
+pub unsafe fn nw4r_g3d_g3d_init(mode: i32) {
     call1(0x801a_b1c0, read_u32(sda(-0x5c30)));
     if mode == 0 {
         call0(0x8022_b290);
@@ -14175,7 +14175,7 @@ pub unsafe fn fn_8025eeb0(mode: i32) {
 // (SPR 916..919). The port has no SPR file, so those six moves are the
 // platform boundary: they carry no guest memory state and nothing below reads
 // them back.
-    let format = crate::platform::in_frame(0x801B_E010, || fn_801be010());
+    let format = crate::platform::in_frame(0x801B_E010, || vi_get_tv_format());
     let table: u32 = match format {
         1 => 0x8034_115c, 2 => 0x8034_1120, 5 => 0x8034_1198, _ => 0x8034_10a8,
     };
@@ -14195,7 +14195,7 @@ pub unsafe fn fn_8025eeb0(mode: i32) {
 // command word) or maintains the record arrays that are replayed into it.
 //
 // The object family is the one the component section above already documents
-// ([`fn_802418b0`], [`fn_80241a00`], [`fn_80241be0`]): a component block whose
+// ([`nw4r_g3d_chr_anm_result_get_translate`], [`nw4r_g3d_chr_anm_result_set_scale`], [`nw4r_g3d_chr_anm_result_set_translate`]): a component block whose
 // flag word is at `+0x00`, whose primary triplet is at `+0x04`, whose secondary
 // triplet is at `+0x28`, and whose 3x3 orientation matrix starts at `+0x1C`
 // (rows at `+0x1C`, `+0x28`, `+0x34`, three words each, with `+0x44` used as a
@@ -14203,7 +14203,7 @@ pub unsafe fn fn_8025eeb0(mode: i32) {
 //
 // **Clusters.**
 // - **A (`0x802418F0`, `0x80241AA0`, `0x80241DE0`)** -- the three component
-//   stores that sit between the translated `fn_80241A00`/`fn_80241BE0`: the
+//   stores that sit between the translated `nw4r_g3d_chr_anm_result_set_scale`/`nw4r_g3d_chr_anm_result_set_translate`: the
 //   matrix fill, the "set the whole stream" writer and the clamped range probe.
 // - **B (`0x80249470`..`0x80249DD0`)** -- record and FIFO helpers: two vtable
 //   probes, two destructor forwards, the one-word FIFO writer, two
@@ -14219,7 +14219,7 @@ pub unsafe fn fn_8025eeb0(mode: i32) {
 // - **F (`0x8024D140`..`0x8024D5E0`)** -- two record-table accessors, the
 //   render-state block copier and the ten-bit reset switch.
 //
-// **Why it matters.** [`fn_8024b020`] (Wave 83) already promised that each of
+// **Why it matters.** [`nw4r_g3d_g3_d_state_ind_tex_mtx_info_fifo_send`] (Wave 83) already promised that each of
 // its three float triples "is handed to `0x80249DD0`, which writes the GX
 // FIFO"; the body below makes that concrete and pins the command layout:
 // command byte in bits 24..31, a 2-bit exponent in bits 22..23, and two 11-bit
@@ -14241,7 +14241,7 @@ pub unsafe fn fn_8025eeb0(mode: i32) {
 /// word. `// observed:` every writer below targets exactly this address.
 const WAVE92_GX_FIFO: usize = 0xcc00_8000;
 /// `0x803DEF40..0x803DEF44`: the five bytes of the packed render-state word
-/// that [`fn_8024bec0`], [`fn_8024bf70`], [`fn_8024c020`] and [`fn_8024c8d0`]
+/// that [`nw4r_g3d_g3_d_state_load_res_mat_pix`], [`nw4r_g3d_g3_d_state_load_res_mat_tev_color`], [`nw4r_g3d_g3_d_state_load_res_mat_ind_mtx_and_scale_8024c020`] and [`nw4r_g3d_g3_d_state_load_res_mat_tex_coord_gen`]
 /// push. Byte 0 goes to bits 0..3, byte 1 to bits 4..7, byte 2 minus one to
 /// bits 10..19, byte 3 to bits 16..23, and byte 4 selects a byte of
 /// [`WAVE92_RASTER_INDEX_TABLE`] for bits 14..21.
@@ -14252,10 +14252,10 @@ const WAVE92_STATE_FIELDS: usize = 0x803d_ef40;
 /// before pushing, then set bit 0 (or both bits).
 const WAVE92_STATE_LATCH: usize = 0x803d_ef48;
 /// `0x803DEF4C`: word immediately after the latch, cleared by
-/// [`fn_8024d5e0`]. `// inferred:` width; Ghidra prints a bare store.
+/// [`nw4r_g3d_g3_d_state_invalidate`]. `// inferred:` width; Ghidra prints a bare store.
 const WAVE92_STATE_AUX: usize = 0x803d_ef4c;
 /// `sda2(-0x4A1C)`: magnitude bound compared against all six texture-matrix
-/// components in [`fn_80249dd0`]. `// unknown:` the value.
+/// components in [`nw4r_g3d_fifo_gd_set_ind_tex_mtx`]. `// unknown:` the value.
 const WAVE92_MATRIX_LIMIT: isize = -0x4a1c;
 /// `sda2(-0x4A18)`: multiplier applied while a component is at or above
 /// [`WAVE92_MATRIX_LIMIT`], and the lower test bound of the shrink loop.
@@ -14267,7 +14267,7 @@ const WAVE92_MATRIX_STEP_DOWN: isize = -0x4a14;
 /// word. `// inferred:` 11-bit texture-size scale.
 const WAVE92_MATRIX_FIXED_SCALE: isize = -0x4a10;
 /// `sda2(-0x4A20)`: byte table indexed by the component selector in
-/// [`fn_80249d30`]. `// unknown:` the entries.
+/// [`nw4r_g3d_fifo_gd_set_cull_mode`]. `// unknown:` the entries.
 const WAVE92_SELECTOR_TABLE: isize = -0x4a20;
 /// `sda2(-0x4A00)`: byte table indexed by state byte 4 in
 /// [`wave92_state_word`]. `// unknown:` the entries; `// inferred:` a raster
@@ -14275,15 +14275,15 @@ const WAVE92_SELECTOR_TABLE: isize = -0x4a20;
 /// word.
 const WAVE92_RASTER_INDEX_TABLE: isize = -0x4a00;
 /// `sda2(-0x4A0C)`: the word written into slots 3, 7 and 11 of the twelve-word
-/// record that [`fn_8024a150`] builds. `// unknown:` the value.
+/// record that [`nw4r_g3d_fifo_gd_load_tex_mtx_imm3x3`] builds. `// unknown:` the value.
 const WAVE92_RECORD_FILL: isize = -0x4a0c;
 /// `sda2(-0x4AD8)`: scale multiplied into the three incoming components before
-/// the `0x802382B0` orientation kernel in [`fn_80241aa0`].
+/// the `0x802382B0` orientation kernel in [`nw4r_g3d_chr_anm_result_set_rotate_deg`].
 const WAVE92_COMPONENT_SCALE: isize = -0x4ad8;
-/// `sda2(-0x4AB8)`: lower bound of the clamped value in [`fn_80241de0`].
+/// `sda2(-0x4AB8)`: lower bound of the clamped value in [`nw4r_g3d_res_anm_amb_light_get_anm_result`].
 const WAVE92_RANGE_FLOOR: isize = -0x4ab8;
 /// `sda2(-0x4AB0)`: 8-byte bias subtracted from the `0x4330_0000`-biased
-/// `u16`-to-`double` conversion in [`fn_80241de0`].
+/// `u16`-to-`double` conversion in [`nw4r_g3d_res_anm_amb_light_get_anm_result`].
 const WAVE92_RANGE_BIAS: isize = -0x4ab0;
 /// Models the three-`double` orientation kernel `0x802382B0`.
 ///
@@ -14363,7 +14363,7 @@ const WAVE92_RANGE_BIAS: isize = -0x4ab0;
 ///
 /// # Confidence
 /// high - the four branches, the three offsets and both callees are literal.
-pub unsafe fn fn_802418f0(component: usize, out: usize) {
+pub unsafe fn nw4r_g3d_chr_anm_result_get_rot_trans(component: usize, out: usize) {
     let flags = read_u32(component);
     if flags & 0x20 == 0 {
         if flags & 0x40 == 0 {
@@ -14419,7 +14419,7 @@ pub unsafe fn fn_802418f0(component: usize, out: usize) {
 /// medium - every store, mask and the call shape are literal; the kernel's
 /// three `double` arguments are modelled through a trampoline because the
 /// platform `callN` helpers only move general-purpose registers.
-pub unsafe fn fn_80241aa0(component: usize, values: usize) {
+pub unsafe fn nw4r_g3d_chr_anm_result_set_rotate_deg(component: usize, values: usize) {
     let neutral = read_f32(sda2(COMPONENT_NEUTRAL));
     let x = read_f32(values);
     let y = read_f32(values + 4);
@@ -14499,7 +14499,7 @@ pub unsafe fn fn_80241aa0(component: usize, values: usize) {
 /// # Confidence
 /// medium - the clamp, the masks and both branches are literal; the first
 /// callee argument is a `double`, so it is reached through a trampoline.
-pub unsafe fn fn_80241de0(value: f64, holder: usize, out: usize) {
+pub unsafe fn nw4r_g3d_res_anm_amb_light_get_anm_result(value: f64, holder: usize, out: usize) {
     let object = read_u32(holder) as usize;
     let flags = read_u32(object + 0x14);
     let offset = read_u32(object + 0x04);
@@ -14556,7 +14556,7 @@ pub unsafe fn fn_80241de0(value: f64, holder: usize, out: usize) {
 /// medium - the slot offset and the `+ 4` are literal; the export prints the
 /// call with no argument list, so the receiver is passed by convention (the
 /// same reading the Wave 67 vtable bodies use) and marked `// unknown:` here.
-pub unsafe fn fn_80249470(object: usize) -> i32 {
+pub unsafe fn nw4r_g3d_anm_obj_chr_res_get_type_name(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let probe = crate::platform::guest_fn!(read_u32(vtable + 0x14) as usize, fn(u32) -> i32);
     probe(object as u32) + 4
@@ -14587,7 +14587,7 @@ pub unsafe fn fn_80249470(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - mask, shift and both loads are literal.
-pub unsafe fn fn_80249720(table: usize, index: u32) -> u32 {
+pub unsafe fn nw4r_g3d_anm_obj_shp_test_existence(table: usize, index: u32) -> u32 {
     let base = read_u32(table + 0x14) as usize;
     let word = (read_u16(base + index as usize * 2) & 0xc000) as u32;
     word.leading_zeros() >> 5
@@ -14614,7 +14614,7 @@ pub unsafe fn fn_80249720(table: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the vtable literal, the `+0x08` load and both arguments are literal.
-pub unsafe fn fn_80249a70(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_g3d_obj_dt(object: usize) -> usize {
     if object != 0 {
         write_u32(object, 0x8034_e6e8);
         call2(0x801d_5550, read_u32(object + 0x08), object as u32);
@@ -14646,7 +14646,7 @@ pub unsafe fn fn_80249a70(object: usize) -> usize {
 /// # Confidence
 /// medium - the slot, the event id and the three arguments are literal; the
 /// receiving parameter is inferred from the argument order.
-pub unsafe fn fn_80249b40(object: usize) -> usize {
+pub unsafe fn nw4r_g3d_g3d_obj_detach_from_parent(object: usize) -> usize {
     let child = read_u32(object + 0x04) as usize;
     if child != 0 {
         let vtable = read_u32(child) as usize;
@@ -14659,7 +14659,7 @@ pub unsafe fn fn_80249b40(object: usize) -> usize {
 /// Wraps `c` around the period `b - a`, with an `fsel` correction.
 ///
 /// The period is `(b - a)` rounded to single precision. A zero `c` goes
-/// straight through [`crate::engine::main_loop::fn_802e8614`] (`fmod`), while a
+/// straight through [`crate::engine::main_loop::fmod`] (`fmod`), while a
 /// non-zero `c` is first shifted by `+period`, reduced, and then corrected:
 /// `fsel` adds the period back when the reduced value is **non-negative**.
 /// Both results are rounded to single precision before they are returned.
@@ -14720,10 +14720,10 @@ pub unsafe fn fn_80249bf0(a: f64, b: f64, c: f64) -> f32 {
     let period = (b - a) as f32;
     // observed 0x80249C10 `cror 2,1,2` + `bc 4,2`: the shifted arm is the `c < 0` one.
     if c >= 0.0 {
-        crate::engine::main_loop::fn_802e8614(c, period as f64) as f32
+        crate::engine::main_loop::fmod(c, period as f64) as f32
     } else {
         let shifted = ((c + period as f64) as f32) as f64;
-        let reduced = crate::engine::main_loop::fn_802e8614(shifted, period as f64) as f32;
+        let reduced = crate::engine::main_loop::fmod(shifted, period as f64) as f32;
         // observed 0x80249C40 `fsel f0,f1,f0,f31`: `reduced >= 0 ? 0.0 : period`.
         let adjust = if reduced as f64 >= 0.0 { 0.0 } else { period };
         reduced + adjust
@@ -14750,10 +14750,10 @@ pub unsafe fn fn_80249bf0(a: f64, b: f64, c: f64) -> f32 {
 ///
 /// # Confidence
 /// high - the body is a single store, and the export's `_DAT_cc008000` is
-/// exactly the FIFO port. `// unknown:` [`fn_8024c8d0`] prints five arguments
+/// exactly the FIFO port. `// unknown:` [`nw4r_g3d_g3_d_state_load_res_mat_tex_coord_gen`] prints five arguments
 /// for this one-parameter callee; the single-word reading is kept here because
 /// it is this export's own signature.
-pub unsafe fn fn_80249cb0(word: u32) {
+pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(word: u32) {
     write_u32(WAVE92_GX_FIFO, word);
 }
 
@@ -14779,7 +14779,7 @@ pub unsafe fn fn_80249cb0(word: u32) {
 /// # Confidence
 /// medium - the table base, the shift and the store are literal; the table's
 /// meaning is `// unknown:`.
-pub unsafe fn fn_80249d30(selector: i32) {
+pub unsafe fn nw4r_g3d_fifo_gd_set_cull_mode(selector: i32) {
     let address = (sda2(WAVE92_SELECTOR_TABLE) as isize + selector as isize) as usize;
     write_u32(WAVE92_GX_FIFO, (read_u8(address) as u32) << 14);
 }
@@ -14813,7 +14813,7 @@ pub unsafe fn fn_80249d30(selector: i32) {
 /// low - the arithmetic is literal, but the export reads the three trailing
 /// operands from `r7`, `r8` and `r9` without typing them as parameters, so the
 /// argument names and their order are a reconstruction; `r4..r6` are not read.
-pub unsafe fn fn_80249d60(index: i32, span: u32, row: u32, column: u32, span2: u32, row2: u32, column2: u32) {
+pub unsafe fn nw4r_g3d_fifo_gd_set_tex_coord_scale2(index: i32, span: u32, row: u32, column: u32, span2: u32, row2: u32, column2: u32) {
 // observed 0x80249D60..0x80249DC8: two words, command bytes `index*2+0x30`
 // and `index*2+0x31`, each with its own span/row/column triple.
     let word = ((column & 0xff) << 17) | span.wrapping_sub(1) | ((row & 0xff) << 16) | ((index as u32 * 2 + 0x30) << 24);
@@ -14859,7 +14859,7 @@ pub unsafe fn fn_80249d60(index: i32, span: u32, row: u32, column: u32, span2: u
 /// medium - both loops, the four bounds, the six masks and the final shift
 /// layout are literal; the constant values and the exact BP register are
 /// `// unknown:`.
-pub unsafe fn fn_80249dd0(command: i32, matrix: usize) {
+pub unsafe fn nw4r_g3d_fifo_gd_set_ind_tex_mtx(command: i32, matrix: usize) {
     let mut component_00 = read_f32(matrix);
     let mut component_01 = read_f32(matrix + 0x04);
     let mut component_02 = read_f32(matrix + 0x08);
@@ -14960,7 +14960,7 @@ pub unsafe fn fn_80249dd0(command: i32, matrix: usize) {
 /// # Confidence
 /// high - one literal store; the export's `0xF3CF3C` fits in the low 24 bits,
 /// which is how it is written here.
-pub unsafe fn fn_8024a070() {
+pub unsafe fn nw4r_g3d_fifo_gd_reset_current_mtx() {
     write_u32(WAVE92_GX_FIFO, 0x00f3_cf3c);
 }
 
@@ -14984,7 +14984,7 @@ pub unsafe fn fn_8024a070() {
 ///
 /// # Confidence
 /// high - the four offsets, the three shifts and the store are literal.
-pub unsafe fn fn_8024a0d0(record: usize) {
+pub unsafe fn nw4r_g3d_fifo_gd_set_current_mtx(record: usize) {
     let word = (read_u32(record + 0x1c) << 18) | (read_u32(record + 0x18) << 12) | read_u32(record + 0x10) | (read_u32(record + 0x14) << 6);
     write_u32(WAVE92_GX_FIFO, word);
 }
@@ -15014,7 +15014,7 @@ pub unsafe fn fn_8024a0d0(record: usize) {
 ///
 /// # Confidence
 /// high - every slot assignment, the fill source and the call are literal.
-pub unsafe fn fn_8024a150(source: usize, arg: u32) {
+pub unsafe fn nw4r_g3d_fifo_gd_load_tex_mtx_imm3x3(source: usize, arg: u32) {
     let fill = read_u32(sda2(WAVE92_RECORD_FILL));
     let mut record = crate::platform::GuestLocal::new( [0u32; 12]);
     record[0] = read_u32(source);
@@ -15064,7 +15064,7 @@ pub unsafe fn fn_8024a150(source: usize, arg: u32) {
 /// high - the guards, ids, strides and stores are literal. The export prints
 /// the second `0x801C7710`/`0x801C7730` calls without arguments; the listing
 /// passes each the value the first returned.
-pub unsafe fn fn_8024a1d0(mode: u32) {
+pub unsafe fn nw4r_g3d_tmem_set_t_mem_layout(mode: u32) {
     if read_u32(sda(-0x49d8)) == 0 {
         // observed 0x8024A204..0x8024A220: each setter returns the previous
         // callback, which is stored and then passed straight back in (`r3`
@@ -15135,7 +15135,7 @@ pub unsafe fn fn_8024a1d0(mode: u32) {
 /// medium - every offset, stride and argument is literal; the meaning of the
 /// return value of `0x802DCD64` is `// unknown:`, only its use as a one-based
 /// table index is proven.
-pub unsafe fn fn_8024a3d0(index: i32) {
+pub unsafe fn set_tex_region(index: i32) {
     if index == 0 {
         call1(0x801c_7710, read_u32(sda(-0x49d8)));
     } else {
@@ -15196,7 +15196,7 @@ pub unsafe fn fn_8024a3d0(index: i32) {
 /// # Confidence
 /// medium - every offset and stride is literal; the allocator pair and the
 /// block size are inferred from the reach of the stores.
-pub unsafe fn fn_8024b610(base: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_unnamed_g3d_state_cpp_camera_mtx_state_ct(base: usize) {
     write_u16(base, 0);
     write_u16(base + 2, 0);
     call1(0x801c_04d0, (base + 0x04) as u32);
@@ -15242,7 +15242,7 @@ pub unsafe fn fn_8024b610(base: usize) {
 /// # Confidence
 /// medium - the comparison, the two sda slots and the forward are literal; the
 /// id's width is only proven by the `char` store, so it is treated as `u8`.
-pub unsafe fn fn_8024b6b0(record: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_misc(record: usize) {
     if read_u32(record) != 0 {
         // observed 0x8024B6C8: `bl 0x8023d100` with r3 still the entry record.
         let channel = call1(0x8023_d100, record as u32) as u8;
@@ -15282,7 +15282,7 @@ pub unsafe fn fn_8024b6b0(record: usize) {
 ///
 /// # Confidence
 /// high - the latch tests, the packed-word expression and the call are literal.
-pub unsafe fn fn_8024bec0(record: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_pix(record: usize) {
     if read_u32(record) == 0 {
         return;
     }
@@ -15298,7 +15298,7 @@ pub unsafe fn fn_8024bec0(record: usize) {
     call2(0x8023_cb00, record as u32, dirty as u32);
 }
 
-/// Same flush as [`fn_8024bec0`], forwarding to `0x8023CB30`.
+/// Same flush as [`nw4r_g3d_g3_d_state_load_res_mat_pix`], forwarding to `0x8023CB30`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8024bf70` at `0x8024bf70` (168 bytes)
@@ -15311,14 +15311,14 @@ pub unsafe fn fn_8024bec0(record: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_8024bec0`], with the final call replaced by `0x8023CB30`.
+/// As [`nw4r_g3d_g3_d_state_load_res_mat_pix`], with the final call replaced by `0x8023CB30`.
 ///
 /// # Safety
-/// As [`fn_8024bec0`].
+/// As [`nw4r_g3d_g3_d_state_load_res_mat_pix`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8024bec0`] apart from the callee address.
-pub unsafe fn fn_8024bf70(record: usize) {
+/// high - byte-identical to [`nw4r_g3d_g3_d_state_load_res_mat_pix`] apart from the callee address.
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_tev_color(record: usize) {
     if read_u32(record) == 0 {
         return;
     }
@@ -15334,7 +15334,7 @@ pub unsafe fn fn_8024bf70(record: usize) {
     call2(0x8023_cb30, record as u32, dirty as u32);
 }
 
-/// Same flush as [`fn_8024bec0`], forwarding to `0x8023D5B0`.
+/// Same flush as [`nw4r_g3d_g3_d_state_load_res_mat_pix`], forwarding to `0x8023D5B0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8024c020` at `0x8024c020` (180 bytes)
@@ -15347,16 +15347,16 @@ pub unsafe fn fn_8024bf70(record: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_8024bec0`], except that the final call also receives state byte 3:
+/// As [`nw4r_g3d_g3_d_state_load_res_mat_pix`], except that the final call also receives state byte 3:
 /// `0x8023D5B0(record, state_byte_3, dirty)`.
 ///
 /// # Safety
-/// As [`fn_8024bec0`].
+/// As [`nw4r_g3d_g3_d_state_load_res_mat_pix`].
 ///
 /// # Confidence
 /// high - the extra argument is the same `0x803DEF43` byte the packed word
 /// uses, and it is literal at the call site.
-pub unsafe fn fn_8024c020(record: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_ind_mtx_and_scale_8024c020(record: usize) {
     if read_u32(record) == 0 {
         return;
     }
@@ -15400,8 +15400,8 @@ pub unsafe fn fn_8024c020(record: usize) {
 /// medium - the guard, the dirty-byte handshake and the latch update are
 /// literal. The export prints five arguments for `0x80249CB0`, whose own
 /// signature takes one word, so the five-argument form is kept as printed and
-/// marked `// unknown:` (see [`fn_80249cb0`]).
-pub unsafe fn fn_8024c8d0(record: usize) {
+/// marked `// unknown:` (see [`nw4r_g3d_fifo_gd_set_gen_mode2`]).
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_tex_coord_gen(record: usize) {
     let field_0 = read_u8(WAVE92_STATE_FIELDS);
     if read_u32(record) != 0 {
         let dirty = read_u8(sda(-0x49d0));
@@ -15447,7 +15447,7 @@ pub unsafe fn fn_8024c8d0(record: usize) {
 /// # Confidence
 /// high - both strides, the two globals, the copy call and the returned
 /// address are literal.
-pub unsafe fn fn_8024d140(index: i32) -> usize {
+pub unsafe fn nw4r_g3d_g3_d_state_get_view_nrm_mtx_ptr(index: i32) -> usize {
     if read_u32(0x803d_f174) == 0 {
         if read_u8(sda(-0x49c0)) == 0 {
             write_u8(sda(-0x49c0), 1);
@@ -15493,7 +15493,7 @@ pub unsafe fn fn_8024d140(index: i32) -> usize {
 /// # Confidence
 /// medium - the bounds test, stride, compare and both offsets are literal; the
 /// reset call's receiver is a stack copy in the export, reproduced here.
-pub unsafe fn fn_8024d220(holder: usize, slot: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_set_fog(holder: usize, slot: u32) {
     let pointer = read_u32(holder);
     if slot >= 0x20 || pointer == 0 {
         return;
@@ -15539,7 +15539,7 @@ pub unsafe fn fn_8024d220(holder: usize, slot: u32) {
 /// # Confidence
 /// high - each source offset and each destination address is literal, and the
 /// two gaps are visible in the export.
-pub unsafe fn fn_8024d4f0(source: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_set_render_mode_obj(source: usize) {
     write_u32(0x803e_43e8, read_u32(source));
     write_u16(0x803e_43ec, read_u16(source + 0x04));
     write_u16(0x803e_43ee, read_u16(source + 0x06));
@@ -15593,7 +15593,7 @@ pub unsafe fn fn_8024d4f0(source: usize) {
 /// high - every bit, address and literal is explicit in the export. The width
 /// of the two standalone counters is the listing's: `stb` at `0x803DF0C0`,
 /// `sth` at `0x803DF140`.
-pub unsafe fn fn_8024d5e0(mask: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_invalidate(mask: u32) {
     if mask & 0x001 != 0 {
         write_u8(0x803d_f0c0, 0);
         write_u32(WAVE92_STATE_AUX, 0);
@@ -15819,7 +15819,7 @@ const SRAM_RESULT: usize = 0x8038_e92c;
 /// # Confidence
 /// medium - the call shape and the `| 0x80000000` are literal; the role of
 /// the two parameters is `// inferred:` from `0x801AEFA0`'s argument order.
-pub unsafe fn fn_801b3240(entry: u32, boot_arg: u32) {
+pub unsafe fn os_reboot(entry: u32, boot_arg: u32) {
     call0_ret(0x801b_1140);
     call1(0x801a_bf10, 0x8128_0000);
     call1(0x801a_bee0, 0x812f_0000);
@@ -15852,7 +15852,7 @@ pub unsafe fn fn_801b3240(entry: u32, boot_arg: u32) {
 /// medium - the two loads and the two stores are literal; the saved words
 /// themselves are never written in this address window, so their role is
 /// `// unknown:`.
-pub unsafe fn fn_801b32b0(first: usize, second: usize) {
+pub unsafe fn os_get_save_region(first: usize, second: usize) {
     write_u32(first, read_u32(sda(-0x4f98)));
     write_u32(second, read_u32(sda(-0x4f94)));
 }
@@ -15890,7 +15890,7 @@ pub unsafe fn fn_801b32b0(first: usize, second: usize) {
 /// medium - the list shape, the two phases and the thread offsets are literal;
 /// `0x801B4300` is unnamed, so "idle" is `// inferred:` from the `cntlzw`
 /// test that the loop repeats on.
-pub unsafe fn fn_801b3410(reason: u32) {
+pub unsafe fn os_shutdown_devices(reason: u32) {
     let keep_context = !(reason.wrapping_sub(5) < 2 || reason == 0);
     call0(0x801a_c350);
     let mut saved_context = 0u32;
@@ -15973,7 +15973,7 @@ pub unsafe fn fn_801b3410(reason: u32) {
 /// medium - every call and byte store is literal; the record's five leading
 /// bytes are written by `0x801B7560` and never read here, so their roles stay
 /// `// unknown:`.
-pub unsafe fn fn_801b3590() {
+pub unsafe fn os_reboot_system() {
     let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
     let mut sram_word = crate::platform::GuestLocal::new( [0u32; 2]);
     call0(0x801b_7280);
@@ -16033,7 +16033,7 @@ pub unsafe fn fn_801b3590() {
 /// # Confidence
 /// medium - the flow is literal; `0x801DD310` and `0x801DB8E0` are unnamed,
 /// so "drive status" is `// inferred:` from the byte buffer they share.
-pub unsafe fn fn_801b3670() {
+pub unsafe fn os_shutdown_system() {
     let mut status = crate::platform::GuestLocal::new( [0u8; 8]);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 8]);
     let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
@@ -16103,7 +16103,7 @@ pub unsafe fn fn_801b3670() {
 /// # Confidence
 /// medium - the two `i8` comparisons and both calls are literal; the meaning
 /// of the two reason codes is `// unknown:`.
-pub unsafe fn fn_801b3790(raw_0x0: u32) {
+pub unsafe fn os_restart(raw_0x0: u32) {
     let reason = call0_ret(0x801a_b260) as u8 as i8;
     call0(0x801b_7280);
     call0(0x801b_6b40);
@@ -16163,7 +16163,7 @@ pub unsafe fn fn_801b3790(raw_0x0: u32) {
 /// the two callback parameters of `0x801B9D70` (`0` and `0x801B3CE0`) are read
 /// from the export, but the "offset" meaning of `0x8038E920` is `// inferred:`
 /// from the `0x40 - offset` payload length.
-pub unsafe fn fn_801b3ce0() {
+pub unsafe fn write_sram_callback() {
     let offset = read_u32(SRAM_VALID);
     let remaining = 0x40u32.wrapping_sub(offset);
     let src = (SRAM_BLOCK + offset as usize) as u32;
@@ -16221,7 +16221,7 @@ pub unsafe fn fn_801b3ce0() {
 /// medium - the arithmetic and every store are literal; the
 /// `DAT_8038e8f2._1_1_` byte-lane assignment is reproduced as printed and
 /// marked `// unknown:`.
-pub unsafe fn fn_801b4020(commit: u32, length: u32) -> u32 {
+pub unsafe fn unlock_sram(commit: u32, length: u32) -> u32 {
     if commit != 0 {
         if length == 0 {
             // observed 0x801B4050 `lbz r3,0x13(r8)`, `rlwinm 0,30,31` (`& 3`),
@@ -16309,7 +16309,7 @@ pub unsafe fn fn_801b4020(commit: u32, length: u32) -> u32 {
 /// # Confidence
 /// medium - the folded `cntlzw` chain is literal; the payload argument order
 /// is `// inferred:` from the neighbouring SRAM bodies.
-pub unsafe fn fn_801b4310(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
+pub unsafe fn os_read_rom(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
     call0(0x801a_c440);
     if call3(0x801b_9d70, 0, 1, 0) == 0 {
         return 0;
@@ -16355,7 +16355,7 @@ pub unsafe fn fn_801b4310(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
 /// medium - both transfers, the command literal and the folded statuses are
 /// literal; "word read" is `// inferred:` from the direction bit differing
 /// between the two otherwise identical calls.
-pub unsafe fn fn_801b4560(out: usize) -> u32 {
+pub unsafe fn os_get_rtc_flags(out: usize) -> u32 {
     if call3(0x801b_9d70, 0, 1, 0) == 0 {
         return 0;
     }
@@ -16399,7 +16399,7 @@ pub unsafe fn fn_801b4560(out: usize) -> u32 {
 /// # Confidence
 /// medium - the command literal and both directions are explicit; the value
 /// read back is discarded in the export, so its role is `// unknown:`.
-pub unsafe fn fn_801b4680() -> u32 {
+pub unsafe fn os_clear_rtc_flags() -> u32 {
     if call3(0x801b_9d70, 0, 1, 0) == 0 {
         return 0;
     }
@@ -16441,7 +16441,7 @@ pub unsafe fn fn_801b4680() -> u32 {
 ///
 /// # Confidence
 /// high - the compare, the two stores and the mask round-trip are literal.
-pub unsafe fn fn_801b4820(handler: u32) -> u32 {
+pub unsafe fn os_set_switch_thread_callback(handler: u32) -> u32 {
     let mask = call0_ret(0x801b_1140);
     let previous = read_u32(sda(-0x6150));
     let installed = if handler == 0 {
@@ -16496,7 +16496,7 @@ pub unsafe fn fn_801b4820(handler: u32) -> u32 {
 /// medium - the register offsets and the `| 3` control word are literal; that
 /// the channel and buffer arrive through `0x802DCD6C` rather than through the
 /// first two arguments is `// unknown:` (Ghidra never reads them).
-pub unsafe fn fn_801b8e50(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32, raw_0xc: u32, raw_0x10: u32,
+pub unsafe fn exi_dma(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32, raw_0xc: u32, raw_0x10: u32,
     ) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
@@ -16553,7 +16553,7 @@ pub unsafe fn fn_801b8e50(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32, raw_0xc: u32
 /// # Confidence
 /// medium - the channel split and the two branches are literal; the callback
 /// role is `// inferred:` from the `+0x00` slot that `0x801B9BA0` installs.
-pub unsafe fn fn_801b91d0(_arg0: u32, _arg1: u32) -> u32 {
+pub unsafe fn exi_set_exi_callback(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let channel = (pair >> 32) as u32;
     let callback = pair as u32;
@@ -16599,7 +16599,7 @@ pub unsafe fn fn_801b91d0(_arg0: u32, _arg1: u32) -> u32 {
 /// # Confidence
 /// medium - every mask and register shift is literal; the "attached" role of
 /// bit `0x08` is `// inferred:` from the `0x801B9BA0` startup sequence.
-pub unsafe fn fn_801b9500(channel: u32) -> u32 {
+pub unsafe fn exi_detach(channel: u32) -> u32 {
     let flags = exi_control(channel, EXI_FLAGS);
     let mask = call0_ret(0x801b_1140);
     if read_u32(flags) & 8 == 0 {
@@ -16649,7 +16649,7 @@ pub unsafe fn fn_801b9500(channel: u32) -> u32 {
 /// # Confidence
 /// medium - the guard, the control expression and the two interrupt branches
 /// are literal; the unused leading parameters are `// unknown:`.
-pub unsafe fn fn_801b95c0(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
+pub unsafe fn exi_select(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let device = pair as u32;
@@ -16710,7 +16710,7 @@ pub unsafe fn fn_801b95c0(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
 /// # Confidence
 /// medium - the masks and the `(-x | x) >> 31` tail are literal; the status
 /// bit `0x80` is `// unknown:` beyond "needs the probe".
-pub unsafe fn fn_801b96f0(channel: u32) -> u32 {
+pub unsafe fn exi_deselect(channel: u32) -> u32 {
     let flags = exi_control(channel, EXI_FLAGS);
     let mask = call0_ret(0x801b_1140);
     if read_u32(flags) & 4 == 0 {
@@ -16764,7 +16764,7 @@ pub unsafe fn fn_801b96f0(channel: u32) -> u32 {
 /// medium - the id mapping and the status expression are literal; the
 /// callback slot's role is `// inferred:` from `0x801B9BA0`, which installs
 /// this very function in the `0x801B11B0` handler table.
-pub unsafe fn fn_801b97f0(raw_0x0: u32, raw_0x4: u32) {
+pub unsafe fn exi_intrrupt_handler(raw_0x0: u32, raw_0x4: u32) {
     let channel = ((raw_0x0 as i32 - 9) / 3) as u32;
     let csr = exi_reg(channel, EXI_CSR);
     write_u32(csr, (read_u32(csr) & 0x7f5) | 2);
@@ -16809,7 +16809,7 @@ pub unsafe fn fn_801b97f0(raw_0x0: u32, raw_0x4: u32) {
 /// medium - the id mapping and the flag stores are literal; the missing data
 /// copy is `// unknown:` (the export only reads `0xCD006810`, it never stores
 /// the word).
-pub unsafe fn fn_801b9ad0(raw_0x0: u32, raw_0x4: u32) {
+pub unsafe fn ext_intrrupt_handler(raw_0x0: u32, raw_0x4: u32) {
     let channel = ((raw_0x0 as i32 - 0x0b) / 3) as u32;
     call1(0x801b_1510, 0x0050_0000u32 >> (channel * 3));
     let flags = exi_control(channel, EXI_FLAGS);
@@ -16854,7 +16854,7 @@ pub unsafe fn fn_801b9ad0(raw_0x0: u32, raw_0x4: u32) {
 /// # Confidence
 /// medium - the queue arithmetic is literal; `0x802DEF74` is unnamed and is
 /// treated as the `memmove` its argument shape implies.
-pub unsafe fn fn_801b9e70(channel: u32) -> u32 {
+pub unsafe fn exi_unlock(channel: u32) -> u32 {
     let flags = exi_control(channel, EXI_FLAGS);
     let mask = call0_ret(0x801b_1140);
     if read_u32(flags) & 0x10 == 0 {
@@ -16909,7 +16909,7 @@ pub unsafe fn fn_801b9e70(channel: u32) -> u32 {
 /// medium - the register sequence, the handler table and the `0x07010000`
 /// probe word are literal; `0x801BA4B0` is unnamed, so "select the channel"
 /// is `// inferred:` from its `(channel, flag)` arguments.
-pub unsafe fn fn_801b9ba0() {
+pub unsafe fn exi_init() {
     while read_u32(exi_reg(0, EXI_CR)) & 1 == 1
         || read_u32(exi_reg(1, EXI_CR)) & 1 == 1
         || read_u32(exi_reg(2, EXI_CR)) & 1 == 1
@@ -16980,7 +16980,7 @@ pub unsafe fn fn_801b9ba0() {
 /// # Confidence
 /// medium - the guard, the seven addresses and the call are literal; the
 /// words' individual roles are `// unknown:` beyond "play-time state".
-pub unsafe fn fn_801b7220() {
+pub unsafe fn os_start_play_record() {
     if call0_ret(0x801d_a860) == 0 {
         write_u32(sda(-0x4f38), 0);
         write_u32(sda(-0x4f40), 0);
@@ -17020,7 +17020,7 @@ pub unsafe fn fn_801b7220() {
 /// medium - the seven-argument `0x801B5130` call and the thread walk are
 /// literal; `0x80003128` is treated as the stack top because the same word is
 /// both the base and the create call's fourth argument.
-pub unsafe fn fn_801b8250() {
+pub unsafe fn os_play_time_alarm_expired() {
     let mut thread = read_u32(0x8000_00dc) as usize;
     let hook = sda(-0x4f08);
     if read_u32(hook) == 0 {
@@ -17072,7 +17072,7 @@ pub unsafe fn fn_801b8250() {
 /// medium - the 64-bit tick product and the five arguments are literal; the
 /// record's internal layout belongs to `0x801B82F0` and stays `// unknown:`
 /// here.
-pub unsafe fn fn_801b84c0() {
+pub unsafe fn os_init_play_time() {
     write_u32(sda(-0x4efc), 0);
     write_u32(sda(-0x4f00), 0);
     write_u32(sda(-0x4f08), 0);
@@ -17129,7 +17129,7 @@ pub unsafe fn fn_801b84c0() {
 /// # Confidence
 /// high - the eight table steps, the `len & 3` tail and the final `~` are
 /// literal, and the table base is a literal address.
-pub unsafe fn fn_801b8620(data: usize, len: u32) -> u32 {
+pub unsafe fn os_calc_crc32(data: usize, len: u32) -> u32 {
     const TABLE: usize = 0x802f_6a90;
     let mut crc = 0xffff_ffffu32;
     if len == 0 {
@@ -17193,7 +17193,7 @@ pub unsafe fn fn_801b8620(data: usize, len: u32) -> u32 {
 /// # Confidence
 /// medium - every address and literal is explicit; the four `0x801BB680`
 /// calls are channel polls by `// inferred:` from their `0..3` arguments.
-pub unsafe fn fn_801baef0() {
+pub unsafe fn si_init() {
     if read_u32(sda(-0x4edc)) != 0 {
         return;
     }
@@ -17253,8 +17253,8 @@ pub unsafe fn fn_801baef0() {
 // **Dependencies.** `crate::platform` plus the local [`sda`]/[`sda2`] and the
 // Wave 92 constants [`WAVE92_GX_FIFO`], [`WAVE92_STATE_LATCH`] and
 // [`wave92_state_word`].
-/// `0x803DEF50`: two halfwords per channel, refreshed by [`fn_8024b720`] and
-/// replayed by [`fn_8024bcb0`]; `+0x00` holds the first word, `+0x02` the
+/// `0x803DEF50`: two halfwords per channel, refreshed by [`nw4r_g3d_g3_d_state_load_res_tex_obj`] and
+/// replayed by [`nw4r_g3d_g3_d_state_load_res_tev`]; `+0x00` holds the first word, `+0x02` the
 /// second. `// unknown:` which register pair they belong to.
 const WAVE96_PAIR_TABLE: usize = 0x803d_ef50;
 /// `0x803DEF70`: per-channel copy of that pair, pushed to the FIFO.
@@ -17271,10 +17271,10 @@ const WAVE96_CACHE_BIG_MASK: usize = 0x803d_f0c0;
 const WAVE96_CACHE_SMALL: usize = 0x803d_f0e0;
 /// `0x803DF140`: halfword bitmask for [`WAVE96_CACHE_SMALL`].
 const WAVE96_CACHE_SMALL_MASK: usize = 0x803d_f140;
-/// `0x803DF144`: three cached words compared by [`fn_8024cc10`].
+/// `0x803DF144`: three cached words compared by [`nw4r_g3d_g3_d_state_load_res_shp_pre_primitive`].
 const WAVE96_CACHE_WORDS: usize = 0x803d_f144;
 /// `0x803DF150`: eight per-channel mode words (`0` = blank, `1` = normal,
-/// `2` = floor), consumed by [`fn_8024c960`] and [`fn_8024cdc0`].
+/// `2` = floor), consumed by [`nw4r_g3d_g3_d_state_load_res_tex_srt`] and [`nw4r_g3d_g3_d_state_load_res_shp_primitive`].
 const WAVE96_CHANNEL_MODE: usize = 0x803d_f150;
 /// `0x803DF170`: `0x30`-strided matrix table address (`0` = not installed).
 const WAVE96_TABLE_SMALL: usize = 0x803d_f170;
@@ -17282,18 +17282,18 @@ const WAVE96_TABLE_SMALL: usize = 0x803d_f170;
 const WAVE96_TABLE_BIG: usize = 0x803d_f174;
 /// `0x803DF180`: eight entries of two words each: the channel kernel and the
 /// value it publishes. `// inferred:` from the call/branch pair in
-/// [`fn_8024c960`].
+/// [`nw4r_g3d_g3_d_state_load_res_tex_srt`].
 const WAVE96_CHANNEL_KERNEL: usize = 0x803d_f180;
 /// `0x803DF980`: slot-cache latch; bits 0 and 1 must both be set and the index
 /// must match before [`WAVE96_SLOT_CACHE`] is reused.
 const WAVE96_SLOT_LATCH: usize = 0x803d_f980;
 /// `0x803DF984`: slot index currently described by [`WAVE96_SLOT_CACHE`].
 const WAVE96_SLOT_INDEX: usize = 0x803d_f984;
-/// `0x803DF988`: `0x30`-strided matrix slots behind [`fn_8024d2c0`].
+/// `0x803DF988`: `0x30`-strided matrix slots behind [`nw4r_g3d_g3_d_state_load_fog`].
 const WAVE96_SLOT_CACHE: usize = 0x803d_f988;
 /// `0x803E29B4`: matrix-slot latch; bit 0 means "scratch matrix valid".
 const WAVE96_MATRIX_LATCH: usize = 0x803e_29b4;
-/// `0x803E29B6`: index of the matrix slot installed by [`fn_8024d420`].
+/// `0x803E29B6`: index of the matrix slot installed by [`nw4r_g3d_g3_d_state_set_camera_proj_mtx`].
 const WAVE96_MATRIX_INDEX: usize = 0x803e_29b6;
 /// `0x803E29B8`: scratch matrix the channel pass composes into.
 const WAVE96_MATRIX_SCRATCH: usize = 0x803e_29b8;
@@ -17308,9 +17308,9 @@ const WAVE96_MATRIX_SLOT_LAST: usize = 0x803e_3de8;
 /// `0x803E44C0`: `0x30`-byte scratch matrix used when no `0x24`-table is
 /// installed.
 const WAVE96_MATRIX_SCRATCH_B: usize = 0x803e_44c0;
-/// `sda(-0x49C4)`: last record passed to [`fn_8024bcb0`].
+/// `sda(-0x49C4)`: last record passed to [`nw4r_g3d_g3_d_state_load_res_tev`].
 const WAVE96_LAST_RECORD: isize = -0x49c4;
-/// `sda(-0x49C0)`: "matrix table in use" latch raised by [`fn_8024cdc0`].
+/// `sda(-0x49C0)`: "matrix table in use" latch raised by [`nw4r_g3d_g3_d_state_load_res_shp_primitive`].
 const WAVE96_MATRIX_IN_USE: isize = -0x49c0;
 /// `sda(-0x49C8)`: one bit per channel that survived the last squash.
 const WAVE96_VISIBLE: isize = -0x49c8;
@@ -17319,12 +17319,12 @@ const WAVE96_BLANKED: isize = -0x49cc;
 /// `sda(-0x49D0)`: the shared dirty byte (same slot as the Wave 92 pass).
 const WAVE96_DIRTY: isize = -0x49d0;
 /// `sda2(-0x4A3C)`: fill word of the second per-entry array built by
-/// [`fn_802481b0`]. `// unknown:` the value.
+/// [`nw4r_g3d_anm_obj_chr_blend_construct`]. `// unknown:` the value.
 const WAVE96_ENTRY_FILL: isize = -0x4a3c;
 /// `sda(-0x5C80)`: base of a word table indexed by a record's `+0x24` word.
 const WAVE96_RECORD_TABLE: isize = -0x5c80;
 /// `sda2(-0x49E0)`: the `2^52 + 2^31` bias of the `u32`-to-`double` idiom used
-/// while packing the four colour bytes in [`fn_8024c2b0`].
+/// while packing the four colour bytes in [`nw4r_g3d_g3_d_state_load_res_mat_chan`].
 const WAVE96_FIXED_BIAS: isize = -0x49e0;
 /// `sda2(-0x49E8)`: scale applied before a component is truncated to a byte.
 const WAVE96_COLOR_SCALE: isize = -0x49e8;
@@ -17336,7 +17336,7 @@ const WAVE96_NEUTRAL_ZERO: isize = -0x49fc;
 /// `sda2(-0x4AE8)`: float zero.
 const WAVE96_FLOAT_ZERO: isize = -0x4ae8;
 /// `sda2(-0x4AE4)`: float one, used by the unit-vector normalisation in
-/// [`fn_80241710`].
+/// [`nw4r_g3d_chr_anm_result_get_rotate_deg`].
 const WAVE96_FLOAT_UNIT: isize = -0x4ae4;
 /// `sda2(-0x4AC8)`: factor applied to both `0x80237D10` results.
 const WAVE96_ANGLE_SCALE: isize = -0x4ac8;
@@ -17357,7 +17357,7 @@ const WAVE96_ANGLE_NEG_90: isize = -0x4ac0;
     f(t, curve)
 }
 
-/// Reads one component of a curve-sampled slot for [`fn_80241020`].
+/// Reads one component of a curve-sampled slot for [`nw4r_g3d_unnamed_g3d_resanmchr_cpp_get_anm_translation`].
 ///
 /// `literal_bit` set means the source word is an already-resolved `f32`;
 /// otherwise the word is a signed offset from `record` to a curve record.
@@ -17402,7 +17402,7 @@ const WAVE96_ANGLE_NEG_90: isize = -0x4ac0;
 }
 
 /// Models `double f(double x)` - `0x80237BA0`, the square root used by
-/// [`fn_80241710`].
+/// [`nw4r_g3d_chr_anm_result_get_rotate_deg`].
 ///
 /// # Safety
 /// `0x80237BA0` must be the square-root entry point.
@@ -17412,7 +17412,7 @@ const WAVE96_ANGLE_NEG_90: isize = -0x4ac0;
 }
 
 /// Models `double f(double y, double x)` - `0x80237D10`, the two-argument angle
-/// used by [`fn_80241710`].
+/// used by [`nw4r_g3d_chr_anm_result_get_rotate_deg`].
 ///
 /// # Safety
 /// `0x80237D10` must be the angle entry point.
@@ -17468,7 +17468,7 @@ const WAVE96_ANGLE_NEG_90: isize = -0x4ac0;
 /// medium - the selector, the flag tests and both return values are literal;
 /// the first argument's type is inferred from the two explicit callee calls in
 /// the same branch.
-pub unsafe fn fn_80241020(t: f64, out: usize, record: usize, src: usize) -> usize {
+pub unsafe fn nw4r_g3d_unnamed_g3d_resanmchr_cpp_get_anm_translation(t: f64, out: usize, record: usize, src: usize) -> usize {
     let flags = read_u32(record + 4);
     let selector = flags & 0xc000_0000;
     let (x, y, z, next);
@@ -17536,7 +17536,7 @@ pub unsafe fn fn_80241020(t: f64, out: usize, record: usize, src: usize) -> usiz
 /// medium - the branch structure, the square root and the two angle calls are
 /// literal; the meaning of each half-turn constant (`+ÃƒÂÃ¢â€šÂ¬`/`ÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢ÃƒÂÃ¢â€šÂ¬`) is `// inferred:`
 /// from the sign test.
-pub unsafe fn fn_80241710(flags: usize, out: usize) -> u32 {
+pub unsafe fn nw4r_g3d_chr_anm_result_get_rotate_deg(flags: usize, out: usize) -> u32 {
     let word = read_u32(flags);
     let result;
     if word & 0x20 != 0 {
@@ -17628,7 +17628,7 @@ pub unsafe fn fn_80241710(flags: usize, out: usize) -> u32 {
 /// medium - every store and the two vtable literals are explicit; the vtable
 /// roles and the `0x8023B360` "point count" reading are `// inferred:` from the
 /// size arithmetic.
-pub unsafe fn fn_80242c30(heap: u32, size_out: usize, src: usize, curve: usize) -> usize {
+pub unsafe fn nw4r_g3d_anm_obj_vis_res_construct(heap: u32, size_out: usize, src: usize, curve: usize) -> usize {
     if read_u32(src) == 0 || read_u32(curve) == 0 {
         return 0;
     }
@@ -17697,7 +17697,7 @@ pub unsafe fn fn_80242c30(heap: u32, size_out: usize, src: usize, curve: usize) 
 /// # Confidence
 /// medium - the stride, the mask and the call shape are literal; the width role
 /// of `+0x18` is `// inferred:` from the neighbouring flush wrappers.
-pub unsafe fn fn_80243f10(frame: f32, record: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_set_frame(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
         read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
@@ -17718,7 +17718,7 @@ pub unsafe fn fn_80243f10(frame: f32, record: usize) {
     }
 }
 
-/// Same refresh as [`fn_80243f10`], for the stride-`0x44` entry type.
+/// Same refresh as [`nw4r_g3d_anm_obj_mat_clr_res_set_frame`], for the stride-`0x44` entry type.
 ///
 /// # Original
 /// - Ghidra: `FUN_802456f0` at `0x802456f0` (192 bytes)
@@ -17740,7 +17740,7 @@ pub unsafe fn fn_80243f10(frame: f32, record: usize) {
 /// # Confidence
 /// medium - identical to `0x80243F10` except for the stride and the callee, both
 /// literal.
-pub unsafe fn fn_802456f0(frame: f32, record: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_set_frame(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
         read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
@@ -17761,7 +17761,7 @@ pub unsafe fn fn_802456f0(frame: f32, record: usize) {
     }
 }
 
-/// Same refresh as [`fn_80243f10`], for the stride-`0xE8` entry type.
+/// Same refresh as [`nw4r_g3d_anm_obj_mat_clr_res_set_frame`], for the stride-`0xE8` entry type.
 ///
 /// # Original
 /// - Ghidra: `FUN_80246cf0` at `0x80246cf0` (192 bytes)
@@ -17783,7 +17783,7 @@ pub unsafe fn fn_802456f0(frame: f32, record: usize) {
 /// # Confidence
 /// medium - identical to `0x80243F10` except for the stride and the callee, both
 /// literal.
-pub unsafe fn fn_80246cf0(frame: f32, record: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_set_frame(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
         read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
@@ -17804,7 +17804,7 @@ pub unsafe fn fn_80246cf0(frame: f32, record: usize) {
     }
 }
 
-/// Same refresh as [`fn_80243f10`], for the stride-`0x4C` entry type whose
+/// Same refresh as [`nw4r_g3d_anm_obj_mat_clr_res_set_frame`], for the stride-`0x4C` entry type whose
 /// kernel is `0x80241690`.
 ///
 /// # Original
@@ -17827,7 +17827,7 @@ pub unsafe fn fn_80246cf0(frame: f32, record: usize) {
 /// # Confidence
 /// medium - identical to `0x80243F10` except for the stride and the callee, both
 /// literal.
-pub unsafe fn fn_80248b80(frame: f32, record: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_chr_res_set_frame(frame: f32, record: usize) {
     let width = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
         read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, width as f32);
@@ -17875,7 +17875,7 @@ pub unsafe fn fn_80248b80(frame: f32, record: usize) {
 /// # Confidence
 /// medium - the store, the call shape and the vtable offset are literal; the
 /// `8` argument is `// unknown:`.
-pub unsafe fn fn_80242d80(frame: f32, record: usize) {
+pub unsafe fn nw4r_g3d_anm_obj_vis_res_set_frame(frame: f32, record: usize) {
     let value = wave96_width_kernel(read_u32(record + 0x28) as usize, read_f32(record + 0x20),
         read_f32(record + 0x24), frame, record);
     write_f32(record + 0x18, value as f32);
@@ -17914,7 +17914,7 @@ pub unsafe fn fn_80242d80(frame: f32, record: usize) {
 /// # Confidence
 /// medium - the mask walk and the strides are literal; the fixed `param_2[2]`
 /// store is reproduced exactly as printed, so it may be a decompiler artefact.
-pub unsafe fn fn_80247140(slot: usize, src: usize) {
+pub unsafe fn nw4r_g3d_apply_tex_srt_anm_result_80247140(slot: usize, src: usize) {
     let dst = read_u32(slot) as usize;
     let mut src_mask = read_u32(src);
     let mut dst_mask = read_u32(dst);
@@ -17942,7 +17942,7 @@ pub unsafe fn fn_80247140(slot: usize, src: usize) {
 }
 
 /// `sda2(-0x4A40)`: first entry float, stored at `+0x18` and `+0x20` by
-/// [`fn_80248990`].
+/// [`nw4r_g3d_anm_obj_chr_res_construct`].
 const WAVE96_ENTRY_SCALE: isize = -0x4a40;
 /// `sda2(-0x4A3C)`: second entry float, stored at `+0x1C` and `+0x20`.
 const WAVE96_ENTRY_SCALE_B: isize = -0x4a3c;
@@ -17995,7 +17995,7 @@ const WAVE96_SLOT_MARKER: isize = -0x5c70;
 /// # Confidence
 /// medium - every offset and stride is literal; the `0x802DCD6C` halves are
 /// `// observed:` as printed, with the low half holding the size out-pointer.
-pub unsafe fn fn_802481b0(_param_1: u32, _param_2: u32, src: usize, count: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32, src: usize, count: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -18074,7 +18074,7 @@ pub unsafe fn fn_802481b0(_param_1: u32, _param_2: u32, src: usize, count: u32) 
 /// medium - every offset, the two vtable literals and the loop mask are literal;
 /// the class roles are `// unknown:` and the `flag` meaning is `// inferred:` from
 /// the `(-flag | flag) >> 31` mask.
-pub unsafe fn fn_80248990(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32,
+pub unsafe fn nw4r_g3d_anm_obj_chr_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32,
     ) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let heap = (pair >> 32) as u32;
@@ -18169,7 +18169,7 @@ pub unsafe fn fn_80248990(_param_1: u32, _param_2: u32, src: usize, curve: usize
 /// medium - the `0x20` guard, the two `0x30` strides and the latch bit are
 /// literal; the export's inner `(char)` re-test is redundant and reproduced as
 /// a comment only.
-pub unsafe fn fn_8024aac0(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_detail_scn_dependent_mtx_func_projection_mapping(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let matrix = (pair >> 32) as u32 as usize;
     let slot = (pair as u32) & 0xff;
@@ -18224,8 +18224,8 @@ pub unsafe fn fn_8024aac0(_arg0: u32, _arg1: u32) {
 /// # Confidence
 /// medium - the field offsets, the `0x44` stride and the bit-2 test are literal;
 /// the byte table at `+0x24` is `// inferred:` to be one channel id per cache
-/// bit, matching [`fn_8024b1e0`].
-pub unsafe fn fn_8024b0e0(_arg0: u32, _arg1: u32) {
+/// bit, matching [`nw4r_g3d_g3_d_state_unnamed_g3d_state_cpp_light_state_load_light_set`].
+pub unsafe fn nw4r_g3d_g3_d_state_unnamed_g3d_state_cpp_light_state_set_light_setting(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let record = (pair >> 32) as u32 as usize;
     let request = read_u16(pair as u32 as usize);
@@ -18299,7 +18299,7 @@ pub unsafe fn fn_8024b0e0(_arg0: u32, _arg1: u32) {
 /// # Confidence
 /// medium - the compare chain, the two stores and the latch update are literal;
 /// the `0x8023CCxx` pair is `// inferred:` to be "record exists"/"record fetch".
-pub unsafe fn fn_8024b720(handle: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_tex_obj(handle: usize) {
     let first = read_u32(handle);
     if first != 0 {
         let mut cursor = crate::platform::GuestLocal::new( [0u32; 10]);
@@ -18341,7 +18341,7 @@ pub unsafe fn fn_8024b720(handle: usize) {
 
 /// Caches up to eight three-word channel records and invalidates their bits.
 ///
-/// The mirror image of [`fn_8024b720`] for the smaller record type: the record
+/// The mirror image of [`nw4r_g3d_g3_d_state_load_res_tex_obj`] for the smaller record type: the record
 /// comes from `0x802DCD74`, the existence probe is `0x8023CDF0`, the fetch is
 /// `0x8023CD90`. A matching cached copy is skipped; otherwise the halfword mask
 /// `0x803DF140` gains the channel bit, the three words are copied to
@@ -18369,7 +18369,7 @@ pub unsafe fn fn_8024b720(handle: usize) {
 /// # Confidence
 /// medium - the compare, the two masks and the invalidation are literal; the
 /// probe/fetch pair is `// inferred:` from its position.
-pub unsafe fn fn_8024b990(handle: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_tlut_obj(handle: usize) {
     let first = read_u32(handle);
     if first != 0 {
         let mut cursor = crate::platform::GuestLocal::new( [0u32; 10]);
@@ -18436,7 +18436,7 @@ pub unsafe fn fn_8024b990(handle: usize) {
 /// even though the export widens that one compare to a word. Corrected
 /// 2026-12-01: the listing reads and stores it with `lwz`/`stw`, as do the
 /// latch at `0x803DEF48`, so both are words here.
-pub unsafe fn fn_8024bae0(slot: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_gen_mode(slot: usize) {
     let record = read_u32(slot) as usize;
     if record == 0 {
         return;
@@ -18510,7 +18510,7 @@ pub unsafe fn fn_8024bae0(slot: usize) {
 /// low - every offset, stride and bit test is literal, but the nested search
 /// that picks the cache bit is a heavily folded unrolled loop, so the exact
 /// eviction order is the least certain part of the body.
-pub unsafe fn fn_8024b1e0(_param_1: u32, _param_2: u32, mask_a: usize, mask_b: usize, mask_c: usize,
+pub unsafe fn nw4r_g3d_g3_d_state_unnamed_g3d_state_cpp_light_state_load_light_set(_param_1: u32, _param_2: u32, mask_a: usize, mask_b: usize, mask_c: usize,
     mask_d: usize, color: usize,) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let base = (pair >> 32) as u32 as usize;
@@ -18671,8 +18671,8 @@ pub unsafe fn fn_8024b1e0(_param_1: u32, _param_2: u32, mask_a: usize, mask_b: u
 /// # Confidence
 /// medium - every offset and the latch conditions are literal; the
 /// `0x803DEF50`/`0x803DEFB0` roles are `// inferred:` from the pair layout that
-/// [`fn_8024b720`] writes.
-pub unsafe fn fn_8024bcb0(slot: usize) {
+/// [`nw4r_g3d_g3_d_state_load_res_tex_obj`] writes.
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_tev(slot: usize) {
     let record = read_u32(slot) as usize;
     if record == 0 || record as u32 == read_u32(sda(WAVE96_LAST_RECORD)) {
         return;
@@ -18716,7 +18716,7 @@ pub unsafe fn fn_8024bcb0(slot: usize) {
 /// Emits the packed state word, then forwards the record with the three
 /// per-channel matrices.
 ///
-/// After the same packed state push as [`fn_8024bec0`], the body asks
+/// After the same packed state push as [`nw4r_g3d_g3_d_state_load_res_mat_pix`], the body asks
 /// `0x8023D5B0` to fill a local record (with the fourth state byte and the
 /// consumed dirty byte) and `0x8023D5F0` for the three matrices of channels `1`,
 /// `2` and `3`. The three successes form a bit mask that is handed to the sink's
@@ -18746,7 +18746,7 @@ pub unsafe fn fn_8024bcb0(slot: usize) {
 /// medium - the mask bits, the command offsets and the vtable offset are
 /// literal; the three stack frames are modelled as `u32` arrays because the
 /// export only shows their addresses and sizes.
-pub unsafe fn fn_8024c0e0(slot: usize, sink: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_ind_mtx_and_scale_8024c0e0(slot: usize, sink: usize) {
     let record = read_u32(slot) as usize;
     if record == 0 {
         return;
@@ -18828,7 +18828,7 @@ pub unsafe fn fn_8024c0e0(slot: usize, sink: usize) {
 /// medium - the gate bits, the two masks and the packed colour expression are
 /// literal; the three-way `flags & 1` / `flags & 2` branches are collapsed into
 /// their single observable write and marked as such.
-pub unsafe fn fn_8024c2b0(slot: usize, a: u32, b: u32, c: u32, d: u32, colors: usize, mode: u32,
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_chan(slot: usize, a: u32, b: u32, c: u32, d: u32, colors: usize, mode: u32,
     ) {
     let record = read_u32(slot) as usize;
     if record == 0 {
@@ -18934,7 +18934,7 @@ pub unsafe fn fn_8024c2b0(slot: usize, a: u32, b: u32, c: u32, d: u32, colors: u
 /// transpose block is printed as four named stack slots
 /// (`local_90`/`local_8C`/`local_80`/`local_7C`) whose offsets into the
 /// `auStack_98` record are inferred as words 2, 3, 6 and 7.
-pub unsafe fn fn_8024c960(handle: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_tex_srt(handle: usize) {
     let mut modes = 0usize;
     let mut record_off = 0usize;
     let mut block_off = 0usize;
@@ -19029,7 +19029,7 @@ pub unsafe fn fn_8024c960(handle: usize) {
 /// Replays the pair table, pushes the packed state word and forwards the record.
 ///
 /// The controller pointer comes from `0x802DCD74`. The body repeats the pair
-/// expansion of [`fn_8024bcb0`], pushes the state word when the latch allows it,
+/// expansion of [`nw4r_g3d_g3_d_state_load_res_tev`], pushes the state word when the latch allows it,
 /// compares the record's `+0x0C`/`+0x10`/`+0x14` words with the three cached
 /// words at `0x803DF144` (storing them on a change), consumes the dirty byte and
 /// forwards everything to `0x8023C610(record, dirty, unchanged)`.
@@ -19056,7 +19056,7 @@ pub unsafe fn fn_8024c960(handle: usize) {
 /// # Confidence
 /// medium - every compare and store is literal; the `unchanged` flag passed as
 /// the third `0x8023C610` argument is `// inferred:` from its `bVar4` origin.
-pub unsafe fn fn_8024cc10(handle: usize) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_shp_pre_primitive(handle: usize) {
     let channels = read_u8(WAVE92_STATE_FIELDS);
     if read_u32(handle) == 0 {
         return;
@@ -19132,7 +19132,7 @@ pub unsafe fn fn_8024cc10(handle: usize) {
 /// # Confidence
 /// medium - the selector tests, the stride pair and the mode table are literal;
 /// the `0x1E`/`0x3C` threshold values are `// unknown:` constants.
-pub unsafe fn fn_8024cdc0(_param_1: u32, _param_2: u32, fallback: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_res_shp_primitive(_param_1: u32, _param_2: u32, fallback: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let handle = (pair >> 32) as u32 as usize;
     let length = pair as u32;
@@ -19262,7 +19262,7 @@ pub unsafe fn fn_8024cdc0(_param_1: u32, _param_2: u32, fallback: u32) {
 /// # Confidence
 /// medium - the guard, the two latch stores and the two paths are literal; the
 /// clear-colour argument order is `// inferred:` from the four identical floats.
-pub unsafe fn fn_8024d2c0(slot: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_load_fog(slot: u32) {
     let latch = read_u32(WAVE96_SLOT_LATCH);
     if latch & 1 == 0 || latch & 2 == 0 || slot != read_u32(WAVE96_SLOT_INDEX) {
         if slot < 0x20 {
@@ -19345,7 +19345,7 @@ pub unsafe fn fn_8024d2c0(slot: u32) {
 /// medium - the four strides and the latch update are literal; the four callees
 /// are `// inferred:` to be the per-array copy entry points from their
 /// destination arguments.
-pub unsafe fn fn_8024d420(_param_1: u32, _param_2: u32, apply: u32) {
+pub unsafe fn nw4r_g3d_g3_d_state_set_camera_proj_mtx(_param_1: u32, _param_2: u32, apply: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let handle = (pair >> 32) as u32;
     let slot = pair as u32;
@@ -19402,55 +19402,55 @@ pub unsafe fn fn_8024d420(_param_1: u32, _param_2: u32, apply: u32) {
 //
 // **Dependencies.** `crate::platform` plus the local [`sda`]/[`sda2`] and the
 // three translated bodies this pass calls back into
-// ([`fn_80251e50`], [`fn_802593e0`], [`fn_8025f2b0`]).
-/// `sda2(-0x4958)`: angle-to-radians factor of [`fn_80254910`].
+// ([`nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap`], [`nw4r_g3d_scn_root_ct`], [`nw4r_g3d_fog_ct`]).
+/// `sda2(-0x4958)`: angle-to-radians factor of [`nw4r_g3d_detail_dcc_calc_tex_mtx_basic`].
 const WAVE97_ANGLE_SCALE_A: isize = -0x4958;
-/// `sda2(-0x4940)`: angle-to-radians factor of [`fn_80254ec0`].
+/// `sda2(-0x4940)`: angle-to-radians factor of [`nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt`].
 const WAVE97_ANGLE_SCALE_D: isize = -0x4940;
-/// `sda2(-0x4928)`: angle-to-radians factor of [`fn_80255aa0`] and
-/// [`fn_80255bc0`].
+/// `sda2(-0x4928)`: angle-to-radians factor of [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] and
+/// [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_srt`].
 const WAVE97_ANGLE_SCALE_B: isize = -0x4928;
-/// `sda2(-0x4914)`: angle-to-radians factor of [`fn_80256990`].
+/// `sda2(-0x4914)`: angle-to-radians factor of [`nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r`].
 const WAVE97_ANGLE_SCALE_C: isize = -0x4914;
 /// `sda2(-0x4954)`: the shared "0" element of the `0x30`-byte matrix written by
-/// [`fn_80254910`]. `// inferred:` elements 2, 6, 8, 9 and 11 of a 3x4 affine
+/// [`nw4r_g3d_detail_dcc_calc_tex_mtx_basic`]. `// inferred:` elements 2, 6, 8, 9 and 11 of a 3x4 affine
 /// matrix.
 const WAVE97_AFFINE_ZERO_A: isize = -0x4954;
 /// `sda2(-0x4950)`: the shared "1" element (index 10) of the same matrix.
 const WAVE97_AFFINE_ONE_A: isize = -0x4950;
-/// `sda2(-0x4930)`: "0" element used by [`fn_80255aa0`] and
-/// [`fn_802562b0`].
+/// `sda2(-0x4930)`: "0" element used by [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] and
+/// [`nw4r_g3d_detail_dcc_calc_tex_mtx_xsi`].
 const WAVE97_AFFINE_ZERO_B: isize = -0x4930;
 /// `sda2(-0x492C)`: "1" element used by the same two bodies. In
-/// [`fn_80255aa0`] it is also the base of the second translation component.
+/// [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] it is also the base of the second translation component.
 const WAVE97_AFFINE_ONE_B: isize = -0x492c;
-/// `sda2(-0x4920)`: "0" element used by [`fn_80256f90`].
+/// `sda2(-0x4920)`: "0" element used by [`nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax`].
 const WAVE97_AFFINE_ZERO_C: isize = -0x4920;
-/// `sda2(-0x4918)`: "1" element used by [`fn_80256f90`].
+/// `sda2(-0x4918)`: "1" element used by [`nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax`].
 const WAVE97_AFFINE_ONE_C: isize = -0x4918;
-/// `sda2(-0x4948)`: "0" element used by [`fn_802556b0`] and
-/// [`fn_80254ec0`].
+/// `sda2(-0x4948)`: "0" element used by [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`] and
+/// [`nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt`].
 const WAVE97_AFFINE_ZERO_D: isize = -0x4948;
-/// `sda2(-0x4944)`: "1" element used by [`fn_802556b0`], and the identity
+/// `sda2(-0x4944)`: "1" element used by [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`], and the identity
 /// vertex value written by the emitters `0x80255750`/`0x80254A70` when the
 /// per-vertex scale bit is set.
 const WAVE97_AFFINE_ONE_D: isize = -0x4944;
-/// `sda2(-0x4938)`: cosine gain of [`fn_80254ec0`].
+/// `sda2(-0x4938)`: cosine gain of [`nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt`].
 const WAVE97_SIN_GAIN: isize = -0x4938;
-/// `sda2(-0x493C)`: sine gain and bias of [`fn_80254ec0`]; the body multiplies
+/// `sda2(-0x493C)`: sine gain and bias of [`nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt`]; the body multiplies
 /// the sine by it and then subtracts it again.
 const WAVE97_SIN_BIAS: isize = -0x493c;
 /// `sda2(-0x491C)`: the constant the two translation entries of
-/// [`fn_80256990`] are pulled towards.
+/// [`nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r`] are pulled towards.
 const WAVE97_ROT_BIAS: isize = -0x491c;
 /// `sda2(-0x48F0)`: three-word default block stored at `+0xDC`..`+0xE4` of a
-/// new [`fn_8025efb0`] object. `// unknown:` the value.
+/// new [`nw4r_g3d_scn_proc_construct`] object. `// unknown:` the value.
 const WAVE97_NODE_DEFAULT: isize = -0x48f0;
 /// `sda(-0x49B0)`: "matrix currently installed" pointer consulted by
-/// [`fn_80257e60`] and [`fn_80259190`].
+/// [`nw4r_g3d_scn_group_scn_group_g3_dproc_gather_scnobj`] and [`nw4r_g3d_scn_root_gather_draw_scn_obj`].
 const WAVE97_MATRIX_CURSOR: isize = -0x49b0;
 /// `0x802F8EF0`: gather-format kernel table 0, selected when the second
-/// argument of [`fn_802556b0`] is non-zero.
+/// argument of [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`] is non-zero.
 const WAVE97_KERNEL_TABLE_A0: usize = 0x802f_8ef0;
 /// `0x802F8F0C`: the same seven kernels for the other branch.
 const WAVE97_KERNEL_TABLE_A1: usize = 0x802f_8f0c;
@@ -19463,16 +19463,16 @@ const WAVE97_KERNEL_TABLE_C0: usize = 0x802f_8f60;
 /// `0x802F8F7C`: table 2, other branch.
 const WAVE97_KERNEL_TABLE_C1: usize = 0x802f_8f7c;
 /// `0x8034E8A8`: vtable of the vertex-format object of
-/// [`fn_8025c030`]/[`fn_8025c250`].
+/// [`nw4r_g3d_scn_mdl_simple_ct`]/[`nw4r_g3d_scn_mdl_simple_dt`].
 const WAVE97_VERTEX_VTABLE: usize = 0x8034_e8a8;
-/// `0x8034E828`: header vtable installed by [`fn_802589e0`].
+/// `0x8034E828`: header vtable installed by [`nw4r_g3d_scn_root_construct`].
 const WAVE97_RENDER_HEADER_VTABLE: usize = 0x8034_e828;
-/// `0x8034E858`: vtable installed by [`fn_802593e0`].
+/// `0x8034E858`: vtable installed by [`nw4r_g3d_scn_root_ct`].
 const WAVE97_RENDER_OBJECT_VTABLE: usize = 0x8034_e858;
-/// `0x8034E7C0`: intermediate vtable of [`fn_8025efb0`], replaced two stores
+/// `0x8034E7C0`: intermediate vtable of [`nw4r_g3d_scn_proc_construct`], replaced two stores
 /// later by `0x8034E980`.
 const WAVE97_NODE_VTABLE_TEMP: usize = 0x8034_e7c0;
-/// `0x8034E980`: final vtable of [`fn_8025efb0`].
+/// `0x8034E980`: final vtable of [`nw4r_g3d_scn_proc_construct`].
 const WAVE97_NODE_VTABLE: usize = 0x8034_e980;
 
 /// Models `void f(double angle, float *sin_out, float *cos_out)` -
@@ -19514,7 +19514,7 @@ const WAVE97_NODE_VTABLE: usize = 0x8034_e980;
 
 /// Models `float f(const u32 *src, u32 slot, u32 stride, u32 index)` - the
 /// "base + index * stride, or zero" idiom repeated fourteen times by
-/// [`fn_80251e50`].
+/// [`nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap`].
 ///
 /// # Safety
 /// `src + slot * 4` must be readable.
@@ -19586,7 +19586,7 @@ const WAVE97_NODE_VTABLE: usize = 0x8034_e980;
 /// high - the whole body is the repeated guard/store idiom; the strides
 /// `0x104`, `0x64`, `0x248`, `0x28`, `0x08`, `0x0C`, `0x20`, `0x80`, `0x40`,
 /// `0xA0` and `0x200` are literal.
-pub unsafe fn fn_80251e50(out: usize, table: usize, index: u32) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap(out: usize, table: usize, index: u32) {
     write_u32(out, wave97_slot(table, 2, 0x104, index));
     write_u32(out + 4, wave97_slot(table, 3, 0x64, index));
     write_u32(out + 0x28, wave97_slot(table, 4, 0x248, index));
@@ -19644,7 +19644,7 @@ pub unsafe fn fn_80251e50(out: usize, table: usize, index: u32) {
 /// table-lookup roles (`0x8023B2A0` visibility, `0x8023B950` drawable,
 /// `0x8023B800` frame) are `// inferred:` from which field each result is read
 /// through.
-pub unsafe fn fn_80252020(context: u32, tags: u32, flags: u32) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020(context: u32, tags: u32, flags: u32) {
     let mut format = if flags & 8 != 0 {
         9
     } else {
@@ -19681,12 +19681,12 @@ pub unsafe fn fn_80252020(context: u32, tags: u32, flags: u32) {
     }
 }
 
-/// The same tag walk as [`fn_80252020`], driven by an explicit instance table.
+/// The same tag walk as [`nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020`], driven by an explicit instance table.
 ///
 /// The difference is the visibility test: when the table's `+0x04` word is
 /// non-zero it is a `u8` mask indexed by the drawable's `+0x0C` key, and any
 /// non-zero byte makes the entry visible. The fourteen-word instance block is
-/// rebuilt through [`fn_80251e50`] and passed to the emitter as its sixth
+/// rebuilt through [`nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap`] and passed to the emitter as its sixth
 /// argument instead of the literal `0`.
 ///
 /// # Original
@@ -19704,7 +19704,7 @@ pub unsafe fn fn_80252020(context: u32, tags: u32, flags: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// The same call set as [`fn_80252020`] plus [`fn_80251e50`].
+/// The same call set as [`nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020`] plus [`nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap`].
 ///
 /// # Safety
 /// The tag array returned by `0x802DCD58` must be terminated and `table`
@@ -19714,7 +19714,7 @@ pub unsafe fn fn_80252020(context: u32, tags: u32, flags: u32) {
 /// medium - the mask path (`-(u32)byte >> 31`) and the instance rebuild are
 /// literal; the mask's field meaning is `// inferred:` from its use as a
 /// visibility byte.
-pub unsafe fn fn_80252160(_param_1: u32, _param_2: u32, table: u32, flags: u32) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160(_param_1: u32, _param_2: u32, table: u32, flags: u32) {
     let (context, cursor_word) = (_param_1, _param_2);
     let mut format = if flags & 8 != 0 {
         9
@@ -19748,7 +19748,7 @@ pub unsafe fn fn_80252160(_param_1: u32, _param_2: u32, table: u32, flags: u32) 
         if visible != 0 && read_u32(drawable as usize + 0x34) & 2 == 0 {
             current = call2(0x8023_b800, context, read_u16(cursor + 1) as u32);
             let mut instance = crate::platform::GuestLocal::new( [0u32; 14]);
-            fn_80251e50(instance.as_mut_ptr() as usize, table as usize, read_u32(current as usize + 0x0c),
+            nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap(instance.as_mut_ptr() as usize, table as usize, read_u32(current as usize + 0x0c),
                 );
             let mut entry_flags = format;
             if current == previous {
@@ -19767,7 +19767,7 @@ pub unsafe fn fn_80252160(_param_1: u32, _param_2: u32, table: u32, flags: u32) 
 
 /// Emits a counted run of twelve-byte records with a fixed format.
 ///
-/// Identical to [`fn_80252020`] except that the records are twelve bytes wide
+/// Identical to [`nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020`] except that the records are twelve bytes wide
 /// (`+0x06`, `+0x08`, `+0x0A` instead of `+0x01`, `+0x03`, `+0x05`), the walk
 /// is bounded by `count`, and the visibility entry is not consulted at all.
 ///
@@ -19794,7 +19794,7 @@ pub unsafe fn fn_80252160(_param_1: u32, _param_2: u32, table: u32, flags: u32) 
 /// # Confidence
 /// medium - the record stride and the three field offsets are literal; the
 /// drawable test is the same `// inferred:` `+0x34` bit 1 as above.
-pub unsafe fn fn_80252330(_param_1: u32, _param_2: u32, count: u32, flags: u32) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252330(_param_1: u32, _param_2: u32, count: u32, flags: u32) {
     let (context, records_word) = (_param_1, _param_2);
     let mut format = if flags & 8 != 0 {
         9
@@ -19831,9 +19831,9 @@ pub unsafe fn fn_80252330(_param_1: u32, _param_2: u32, count: u32, flags: u32) 
 
 /// Emits a counted run of twelve-byte records through an instance table.
 ///
-/// The counted counterpart of [`fn_80252160`]: the fourteen-word block is
+/// The counted counterpart of [`nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160`]: the fourteen-word block is
 /// zeroed first (the export stores fourteen explicit zeros, which
-/// [`fn_80251e50`] immediately overwrites) and then handed to the emitter.
+/// [`nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap`] immediately overwrites) and then handed to the emitter.
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_18` prologue call (`0x802DCD50`) and the `_restgpr_18` epilogue call (`0x802DCD9C`).
@@ -19844,7 +19844,7 @@ pub unsafe fn fn_80252330(_param_1: u32, _param_2: u32, count: u32, flags: u32) 
 /// # Arguments
 /// - `_param_1`, `_param_2`: the incoming `r3`/`r4` handoff pair (`r3` first).
 /// - `count`: number of twelve-byte records.
-/// - `table`: instance table passed to [`fn_80251e50`].
+/// - `table`: instance table passed to [`nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap`].
 /// - `flags`: bit 3 selects format `9`, bit 2 adds `0x10`.
 ///
 /// # Returns
@@ -19860,7 +19860,7 @@ pub unsafe fn fn_80252330(_param_1: u32, _param_2: u32, count: u32, flags: u32) 
 /// # Confidence
 /// medium - the stride, the zero fill and the two callees are literal; the
 /// per-record field roles are `// inferred:`.
-pub unsafe fn fn_80252440(_param_1: u32, _param_2: u32, count: u32, table: u32, flags: u32) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252440(_param_1: u32, _param_2: u32, count: u32, table: u32, flags: u32) {
     let (context, records_word) = (_param_1, _param_2);
     let mut instance = crate::platform::GuestLocal::new( [0u32; 14]);
     let mut format = if flags & 8 != 0 {
@@ -19880,7 +19880,7 @@ pub unsafe fn fn_80252440(_param_1: u32, _param_2: u32, count: u32, table: u32, 
         if read_u32(drawable as usize + 0x34) & 2 == 0 {
             current = call2(0x8023_b800, context, read_u16(cursor + 8) as u32);
             let visibility = call2(0x8023_b2a0, context, read_u16(cursor + 6) as u32);
-            fn_80251e50(instance.as_mut_ptr() as usize, table as usize, read_u32(current as usize + 0x0c),
+            nw4r_g3d_unnamed_g3d_draw_cpp_setup_draw1_mat1_shp_swap(instance.as_mut_ptr() as usize, table as usize, read_u32(current as usize + 0x0c),
                 );
             let mut entry_flags = format;
             if current == previous {
@@ -19931,7 +19931,7 @@ pub unsafe fn fn_80252440(_param_1: u32, _param_2: u32, count: u32, table: u32, 
 /// high - the selector, the sine/cosine pair, the ten element positions and
 /// both branches are literal; only the constant *values* at
 /// `sda2(-0x4954)`/`sda2(-0x4950)` are named from their matrix positions.
-pub unsafe fn fn_80254910(dst: usize, mode: u32, src: usize, format: u32) -> u32 {
+pub unsafe fn nw4r_g3d_detail_dcc_calc_tex_mtx_basic(dst: usize, mode: u32, src: usize, format: u32) -> u32 {
     if (format >> 1) & 7 == 7 {
         return 0;
     }
@@ -20005,7 +20005,7 @@ pub unsafe fn fn_80254910(dst: usize, mode: u32, src: usize, format: u32) -> u32
 /// medium - the branch tree and every offset are literal; the matrix/vector
 /// kernel roles are `// inferred:` from the argument shapes of `0x801C0500`
 /// and `0x801C0540`, whose own bodies are unambiguous.
-pub unsafe fn fn_80254a70(_param_1: u32, _param_2: u32, src: u32, scale: u32, format: u32,
+pub unsafe fn nw4r_g3d_detail_dcc_calc_world_mtx_basic(_param_1: u32, _param_2: u32, src: u32, scale: u32, format: u32,
     record: u32,) -> u32 {
     let (matrix, vertex) = (_param_1, _param_2);
     let flags = read_u32(record as usize);
@@ -20087,7 +20087,7 @@ pub unsafe fn fn_80254a70(_param_1: u32, _param_2: u32, src: u32, scale: u32, fo
 /// high - every product and store is literal; the two gain constants keep
 /// their offsets in their names because the image is not available to read
 /// their values.
-pub unsafe fn fn_80254ec0(out: usize, src: usize) {
+pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt(out: usize, src: usize) {
     let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_D)) * read_f32(src + 8);
     let (sin, cos) = wave97_sincos(angle as f64);
     let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_D));
@@ -20136,7 +20136,7 @@ pub unsafe fn fn_80254ec0(out: usize, src: usize) {
 ///
 /// # Confidence
 /// high - the table bases, the selector and the four stores are literal.
-pub unsafe fn fn_802556b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 {
+pub unsafe fn nw4r_g3d_detail_dcc_calc_tex_mtx_maya(this: u32, direct: u32, arg: u32, format: u32) -> u32 {
     let selector = (format >> 1) & 7;
     if selector == 7 {
         return 0;
@@ -20157,14 +20157,14 @@ pub unsafe fn fn_802556b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 
     1
 }
 
-/// The `0x802F8F28`/`0x802F8F44` twin of [`fn_802556b0`].
+/// The `0x802F8F28`/`0x802F8F44` twin of [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802562b0` at `0x802562b0` (156 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802562b0_FUN_802562b0.c`
 ///
 /// # Arguments
-/// - `this`, `direct`, `arg`, `format`: as in [`fn_802556b0`].
+/// - `this`, `direct`, `arg`, `format`: as in [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`].
 ///
 /// # Returns
 /// `0` for selector 7, `1` otherwise.
@@ -20177,7 +20177,7 @@ pub unsafe fn fn_802556b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 
 ///
 /// # Confidence
 /// high - same body, different table and constants.
-pub unsafe fn fn_802562b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 {
+pub unsafe fn nw4r_g3d_detail_dcc_calc_tex_mtx_xsi(this: u32, direct: u32, arg: u32, format: u32) -> u32 {
     let selector = (format >> 1) & 7;
     if selector == 7 {
         return 0;
@@ -20198,7 +20198,7 @@ pub unsafe fn fn_802562b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 
     1
 }
 
-/// The `0x802F8F60`/`0x802F8F7C` twin of [`fn_802556b0`].
+/// The `0x802F8F60`/`0x802F8F7C` twin of [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`].
 ///
 /// Unlike the other two, both branches use a `PTR_LAB` table, i.e. the two
 /// tables are not distinguished by a code/data flag in the export.
@@ -20208,7 +20208,7 @@ pub unsafe fn fn_802562b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 
 /// - Evidence: `work/ghidra/main-gb/export/80256f90_FUN_80256f90.c`
 ///
 /// # Arguments
-/// - `this`, `direct`, `arg`, `format`: as in [`fn_802556b0`].
+/// - `this`, `direct`, `arg`, `format`: as in [`nw4r_g3d_detail_dcc_calc_tex_mtx_maya`].
 ///
 /// # Returns
 /// `0` for selector 7, `1` otherwise.
@@ -20221,7 +20221,7 @@ pub unsafe fn fn_802562b0(this: u32, direct: u32, arg: u32, format: u32) -> u32 
 ///
 /// # Confidence
 /// high - same body, different table and constants.
-pub unsafe fn fn_80256f90(this: u32, direct: u32, arg: u32, format: u32) -> u32 {
+pub unsafe fn nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax(this: u32, direct: u32, arg: u32, format: u32) -> u32 {
     let selector = (format >> 1) & 7;
     if selector == 7 {
         return 0;
@@ -20279,7 +20279,7 @@ pub unsafe fn fn_80256f90(this: u32, direct: u32, arg: u32, format: u32) -> u32 
 /// medium - the branch tree, the three scaled translation entries and the
 /// vertex stores are literal; the vector path's two forms read the same three
 /// words in the same order and differ only in the scale multiply.
-pub unsafe fn fn_80255750(_param_1: u32, _param_2: u32, src: u32, scale: u32, format: u32,
+pub unsafe fn nw4r_g3d_detail_dcc_calc_world_mtx_maya_ssc_apply(_param_1: u32, _param_2: u32, src: u32, scale: u32, format: u32,
     record: u32,) -> u32 {
     let (matrix, vertex) = (_param_1, _param_2);
     let flags = read_u32(record as usize);
@@ -20330,7 +20330,7 @@ pub unsafe fn fn_80255750(_param_1: u32, _param_2: u32, src: u32, scale: u32, fo
     }
 }
 
-/// The scaled-vertex twin of [`fn_80255750`].
+/// The scaled-vertex twin of [`nw4r_g3d_detail_dcc_calc_world_mtx_maya_ssc_apply`].
 ///
 /// Identical except that the `0x80000000` bit of the format word means "no
 /// scaling", and the three vertex words are the record's `+0x04`..`+0x0C`
@@ -20344,21 +20344,21 @@ pub unsafe fn fn_80255750(_param_1: u32, _param_2: u32, src: u32, scale: u32, fo
 ///
 /// # Arguments
 /// - `_param_1`, `_param_2`: the incoming `r3`/`r4` handoff pair (`r3` first).
-/// - `src`, `scale`, `format`, `record`: as in [`fn_80255750`].
+/// - `src`, `scale`, `format`, `record`: as in [`nw4r_g3d_detail_dcc_calc_world_mtx_maya_ssc_apply`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80255750`], plus three float multiplies for the vertex.
+/// Same as [`nw4r_g3d_detail_dcc_calc_world_mtx_maya_ssc_apply`], plus three float multiplies for the vertex.
 ///
 /// # Safety
-/// As [`fn_80255750`].
+/// As [`nw4r_g3d_detail_dcc_calc_world_mtx_maya_ssc_apply`].
 ///
 /// # Confidence
 /// medium - the bodies differ only in the flag bit and the vertex multiplies,
 /// both literal; the kernel roles are the same `// inferred:` ones.
-pub unsafe fn fn_80256350(_param_1: u32, _param_2: u32, src: u32, scale: u32, format: u32,
+pub unsafe fn nw4r_g3d_detail_dcc_calc_world_mtx_xsi(_param_1: u32, _param_2: u32, src: u32, scale: u32, format: u32,
     record: u32,) -> u32 {
     let (matrix, vertex) = (_param_1, _param_2);
     let flags = read_u32(record as usize);
@@ -20434,7 +20434,7 @@ pub unsafe fn fn_80256350(_param_1: u32, _param_2: u32, src: u32, scale: u32, fo
 /// # Confidence
 /// high - the rotation, the pairing (0,4), (1,5), (2,6), (3,7) and the
 /// interpolation of the last row are literal.
-pub unsafe fn fn_80256990(matrix: usize, src: usize) {
+pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(matrix: usize, src: usize) {
     let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_C)) * read_f32(src + 8);
     let (sin, cos) = wave97_sincos(angle as f64);
     let bias = read_f32(sda2(WAVE97_ROT_BIAS));
@@ -20457,7 +20457,7 @@ pub unsafe fn fn_80256990(matrix: usize, src: usize) {
     write_f32(matrix + 0x1c, bias + (-sin * (c3 - bias) + cos * (c7 - bias)), );
 }
 
-/// Builds the same two-column matrix as [`fn_80254ec0`] from a five-float
+/// Builds the same two-column matrix as [`nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt`] from a five-float
 /// source, without the gain constants.
 ///
 /// # Original
@@ -20481,7 +20481,7 @@ pub unsafe fn fn_80256990(matrix: usize, src: usize) {
 /// # Confidence
 /// high - every product is literal; `sda2(-0x4930)` and `sda2(-0x492C)` keep
 /// their offsets because their values cannot be read from the image.
-pub unsafe fn fn_80255aa0(out: usize, src: usize) {
+pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt(out: usize, src: usize) {
     let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B)) * read_f32(src + 8);
     let (sin, cos) = wave97_sincos(angle as f64);
     let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
@@ -20499,7 +20499,7 @@ pub unsafe fn fn_80255aa0(out: usize, src: usize) {
     write_f32(out + 0x1c, base + ((-cos - sin * a) + cos * b));
 }
 
-/// Pre-scales the two columns of [`fn_80255aa0`] by the source vector.
+/// Pre-scales the two columns of [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] by the source vector.
 ///
 /// The only difference: `src[0]` multiplies the sine/cosine pair before the
 /// matrix is assembled, and `src[1]` multiplies the second column.
@@ -20524,7 +20524,7 @@ pub unsafe fn fn_80255aa0(out: usize, src: usize) {
 ///
 /// # Confidence
 /// high - the products and the two constants are literal.
-pub unsafe fn fn_80255bc0(out: usize, src: usize) {
+pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_srt(out: usize, src: usize) {
     let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B)) * read_f32(src + 8);
     let (sin, cos) = wave97_sincos(angle as f64);
     let s = read_f32(src);
@@ -20581,7 +20581,7 @@ pub unsafe fn fn_80255bc0(out: usize, src: usize) {
 /// medium - the two `countLeadingZeros >> 5` tests, the child loop and the
 /// cursor save/restore are literal; the visitor's role is `// inferred:` from
 /// its three arguments.
-pub unsafe fn fn_80257e60(_param_1: u32, _param_2: u32, visitor: usize) {
+pub unsafe fn nw4r_g3d_scn_group_scn_group_g3_dproc_gather_scnobj(_param_1: u32, _param_2: u32, visitor: usize) {
     let (node, inner) = (_param_1, _param_2);
     let word = read_u32(node as usize + 0xcc);
     let bit_a = if word & 0x2000_0000 == 0 {
@@ -20659,7 +20659,7 @@ pub unsafe fn fn_80257e60(_param_1: u32, _param_2: u32, visitor: usize) {
 /// # Confidence
 /// high - the two offsets, the aligned layer stride and the return values are
 /// literal.
-pub unsafe fn fn_8025b420(this: usize, dst: u32, which: u32, key: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_get_scn_mtx_pos(this: usize, dst: u32, which: u32, key: u32) -> u32 {
     if dst == 0 {
         return 0;
     }
@@ -20710,7 +20710,7 @@ pub unsafe fn fn_8025b420(this: usize, dst: u32, which: u32, key: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the five offsets, the `0x10003` selector and the clear are literal.
-pub unsafe fn fn_8025bb10(this: usize, slot: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_remove_anm_obj_8025bb10(this: usize, slot: u32) -> u32 {
     if slot == 0 {
         return 0;
     }
@@ -20742,14 +20742,14 @@ pub unsafe fn fn_8025bb10(this: usize, slot: u32) -> u32 {
 ///
 /// # Side effects
 /// One `+0x38` virtual call with the slot value. The export passes two
-/// arguments there while [`fn_8025c250`] passes one to the same slot.
+/// arguments there while [`nw4r_g3d_scn_mdl_simple_dt`] passes one to the same slot.
 ///
 /// # Safety
 /// `this` must be a live object with a readable vtable.
 ///
 /// # Confidence
 /// high - the five-way ladder and the return value are literal.
-pub unsafe fn fn_8025bc90(this: usize, index: u32) -> i32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_remove_anm_obj_8025bc90(this: usize, index: u32) -> i32 {
     let mut value = 0u32;
     if index <= 4 {
         value = read_u32(this + 0x124 + index as usize * 4);
@@ -20785,7 +20785,7 @@ pub unsafe fn fn_8025bc90(this: usize, index: u32) -> i32 {
 /// # Confidence
 /// high - the vtable write, the `+0x121` guard, the five slot releases and the
 /// base destructor are literal.
-pub unsafe fn fn_8025c250(this: usize) -> usize {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_dt(this: usize) -> usize {
     if this == 0 {
         return 0;
     }
@@ -20814,7 +20814,7 @@ pub unsafe fn fn_8025c250(this: usize) -> usize {
 ///
 /// The size is `param_3 * 4 + 0x28A4 + param_4 * 8 + param_5 * 0x4C +
 /// param_6 * 0x0C`; the header publishes the `0x8034E828` vtable and the four
-/// array bases at `+0x2890`..`+0x28A0`, then [`fn_802593e0`] finishes the
+/// array bases at `+0x2890`..`+0x28A0`, then [`nw4r_g3d_scn_root_ct`] finishes the
 /// object.
 ///
 /// # Original
@@ -20835,7 +20835,7 @@ pub unsafe fn fn_8025c250(this: usize) -> usize {
 ///
 /// # Side effects
 /// One allocation through `0x801D5540`, six word stores, and the
-/// [`fn_802593e0`] call.
+/// [`nw4r_g3d_scn_root_ct`] call.
 ///
 /// # Safety
 /// The four counts must keep the total inside the heap's largest block.
@@ -20843,9 +20843,9 @@ pub unsafe fn fn_8025c250(this: usize) -> usize {
 /// # Confidence
 /// medium - the size arithmetic and the six stores are literal; the two
 /// non-header arrays are `// inferred:` from their strides.
-pub unsafe fn fn_802589e0(_param_1: u32, _param_2: u32, a: u32, b: u32, c: u32, d: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_root_construct(_param_1: u32, _param_2: u32, a: u32, b: u32, c: u32, d: u32) -> u32 {
     let (heap, size_out) = (_param_1, _param_2);
-    // observed 0x80258A40/0x80258AFC: returns the object [`fn_802593e0`]
+    // observed 0x80258A40/0x80258AFC: returns the object [`nw4r_g3d_scn_root_ct`]
     // returns, or 0 without a heap or memory.
     let mut object = 0u32;
     let table = a.wrapping_mul(4).wrapping_add(0x28a4);
@@ -20867,14 +20867,14 @@ pub unsafe fn fn_802589e0(_param_1: u32, _param_2: u32, a: u32, b: u32, c: u32, 
             write_u32(allocated as usize + 0x2898, b);
             write_u32(allocated as usize + 0x289c, 0);
             write_u32(allocated as usize + 0x28a0, 0);
-            object = crate::platform::in_frame(0x8025_93E0, || fn_802593e0(allocated, heap, header, allocated.wrapping_add(0x28a4), a, c, d, allocated.wrapping_add(rows),
+            object = crate::platform::in_frame(0x8025_93E0, || nw4r_g3d_scn_root_ct(allocated, heap, header, allocated.wrapping_add(0x28a4), a, c, d, allocated.wrapping_add(rows),
                 allocated.wrapping_add(entries), allocated.wrapping_add(words), ));
         }
     }
     object
 }
 
-/// Initialises the render object allocated by [`fn_802589e0`].
+/// Initialises the render object allocated by [`nw4r_g3d_scn_root_construct`].
 ///
 /// Publishes the `0x8034E858` vtable, fills the five-word state block at
 /// `+0xE8`, builds the sub-object at `+0x2878` through `0x8025F6D0`, then
@@ -20896,7 +20896,7 @@ pub unsafe fn fn_802589e0(_param_1: u32, _param_2: u32, a: u32, b: u32, c: u32, 
 ///   `(8, 9, 6, 10, 7)`.
 ///
 /// # Returns
-/// `this`. The export types the body `void`; the caller [`fn_802589e0`] uses
+/// `this`. The export types the body `void`; the caller [`nw4r_g3d_scn_root_construct`] uses
 /// the return value, so `r3` is returned here (`// inferred:`).
 ///
 /// # Side effects
@@ -20909,7 +20909,7 @@ pub unsafe fn fn_802589e0(_param_1: u32, _param_2: u32, a: u32, b: u32, c: u32, 
 /// # Confidence
 /// medium - every offset, stride and loop bound is literal; only the return
 /// value is `// inferred:` from the caller.
-pub unsafe fn fn_802593e0(this: u32, heap: u32, param_3: u32, param_4: u32, param_5: u32,
+pub unsafe fn nw4r_g3d_scn_root_ct(this: u32, heap: u32, param_3: u32, param_4: u32, param_5: u32,
     param_6: u32, param_7: u32, param_8: u32, param_9: u32, param_10: u32,) -> u32 {
     let (object, low) = (this, heap);
     call4(0x8025_8710, object, low, param_4, param_5);
@@ -20976,7 +20976,7 @@ pub unsafe fn fn_802593e0(this: u32, heap: u32, param_3: u32, param_4: u32, para
 /// medium - the size arithmetic, the clamp and the ten arguments are literal;
 /// the five array roles are `// inferred:` from the strides `0x140`, `0x30`,
 /// `0x24` and the vertex count.
-pub unsafe fn fn_8025a380(_param_1: u32, _param_2: u32, record: u32, instances: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_construct(_param_1: u32, _param_2: u32, record: u32, instances: u32) -> u32 {
     let (heap, size_out) = (_param_1, _param_2);
     let model = read_u32(record as usize);
     // observed 0x8025A3AC/0x8025A494/0x8025A4F8: every early exit returns 0;
@@ -21108,7 +21108,7 @@ pub unsafe fn fn_8025a380(_param_1: u32, _param_2: u32, record: u32, instances: 
 /// the six-angle arm passes `+0xBC`, `+0xC0`, `+0xC4`, `+0xC8` as `f1..f4` and
 /// `+0xB4`, `+0xB8` as `f5`, `f6`, and the four-angle arm passes
 /// `+0xAC`..`+0xB8`.
-pub unsafe fn fn_80259190(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_gather_draw_scn_obj(this: usize) {
     let child = read_u32(this + 0xe8);
     let child_vtable = read_u32(child as usize);
     call1(read_u32(child_vtable as usize + 0x10) as usize, (child as usize) as u32);
@@ -21172,7 +21172,7 @@ pub unsafe fn fn_80259190(this: usize) {
 /// medium - the size arithmetic, the payload pointer and the flag stores are
 /// literal; the `sda2(-0x48F0)` fill is `// unknown:`, and the constructor is
 /// called with the two arguments the export prints.
-pub unsafe fn fn_8025efb0(_param_1: u32, _param_2: u32, param_3: u32, param_4: u32, param_5: u32,
+pub unsafe fn nw4r_g3d_scn_proc_construct(_param_1: u32, _param_2: u32, param_3: u32, param_4: u32, param_5: u32,
     payload: u32,) -> u32 {
     let (heap, size_out) = (_param_1, _param_2);
     let aligned = payload.wrapping_add(3) & !3u32;
@@ -21378,7 +21378,7 @@ const W98_SI_COUNTER: usize = 0x8000_30c0;
 /// medium - the link updates and the `// observed:` successor read at `+0x10`
 /// are literal; the export prints `0x801B5D80()` without an argument, so the
 /// node is passed explicitly here because `r3` still holds it.
-pub unsafe fn fn_801b3010(this: usize) {
+pub unsafe fn os_unlock_all_mutex(this: usize) {
     loop {
         let node = read_u32(this + 0x2f4) as usize;
         if node == 0 {
@@ -21433,7 +21433,7 @@ pub unsafe fn fn_801b3010(this: usize) {
 /// literal; the 64-bit timeout compare is the standard `now - start < limit`
 /// pair the export prints as split high/low halves, and `0x802DCD70` is an
 /// inferred lock/unlock pair.
-pub unsafe fn fn_801b7280() {
+pub unsafe fn os_stop_play_record() {
     let mask = call0_ret(0x801b_1140);
     let state = read_i32(sda(-0x6140));
     write_u32(sda(-0x4f38), 1);
@@ -21532,7 +21532,7 @@ pub unsafe fn fn_801b7280() {
 /// medium - the error mapping and the stores are literal; the export's
 /// `unaff_r13 == 0x6138` test is a decompiler artifact (the SDA base is
 /// `0x8042F680`) and is recorded as `// unknown:` rather than reproduced.
-pub unsafe fn fn_801b7750() -> i32 {
+pub unsafe fn nwc24i_prepare_shutdown() -> i32 {
     write_u32(0x8038_f620, 0x801b_7a20);
     write_u32(0x8038_f624, 0x6e);
     // observed 0x801B7764: `r3` is the record just filled.
@@ -21589,8 +21589,8 @@ pub unsafe fn fn_801b7750() -> i32 {
 /// # Confidence
 /// medium - the checksum loops and the two return paths are literal; the
 /// NAND helper roles are `// inferred:` from the matching sequence in
-/// [`fn_801b84c0`] and the `shared2/sys/NANDBOOTINFO` string.
-pub unsafe fn fn_801b7ce0(record: usize) -> u32 {
+/// [`os_init_play_time`] and the `shared2/sys/NANDBOOTINFO` string.
+pub unsafe fn os_write_nandboot_info(record: usize) -> u32 {
     let mut checksum = 0u32;
     let mut cursor = record + 4;
     let mut block = 0x40;
@@ -21654,7 +21654,7 @@ pub unsafe fn fn_801b7ce0(record: usize) -> u32 {
 /// medium - the phase machine, the `0x240` stride and the store loop are
 /// literal; the two scale constants at `sda2(-0x4F60)`/`sda2(-0x4F68)` are
 /// read as `f64`/`f32` and their meaning stays `// unknown:`.
-pub unsafe fn fn_801b7e60() {
+pub unsafe fn os_play_time_fade_last_aid_callback() {
     let object = read_u32(sda(-0x4f10)) as usize;
     let callback = read_u32(object + 0x490) as usize;
     if callback != 0 {
@@ -21731,7 +21731,7 @@ pub unsafe fn fn_801b7e60() {
 /// # Confidence
 /// medium - the scan and both outputs are literal; `0x801D6780`'s role is
 /// `// inferred:` from the `record + 4`/`record + 8` key it receives.
-pub unsafe fn fn_801b82f0(record: usize, kind_out: usize, seconds_out: usize) {
+pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usize) {
     let mut source = record;
     let mut copy = crate::platform::GuestLocal::new( [0u8; 0xd8]);
     if record & 0x1f != 0 {
@@ -21803,7 +21803,7 @@ pub unsafe fn fn_801b82f0(record: usize, kind_out: usize, seconds_out: usize) {
 /// into an `align32(count * 0xD8)` buffer and copies `0xD8` bytes of it back.
 /// It then allocates the `0x2000`-byte worker arena, stores the boot key at
 /// `+0xFF8`, the console type at `+0xFEA`, the play timer at `+0xFEC`, starts
-/// `0x801B7C30`, verifies the arena with [`fn_801b7ce0`], publishes the boot
+/// `0x801B7C30`, verifies the arena with [`os_write_nandboot_info`], publishes the boot
 /// record through `0x801B7470` and finally parks the thread forever.
 ///
 /// # Original
@@ -21827,7 +21827,7 @@ pub unsafe fn fn_801b82f0(record: usize, kind_out: usize, seconds_out: usize) {
 /// medium - the call sequence, the offsets and the three failure branches are
 /// literal; the identity of the `0xE0`/`0xD8` blocks and the `0x801Dxxxx`
 /// helpers is `// inferred:` from the disc-status call that guards them.
-pub unsafe fn fn_801b8760(param_1: u32) {
+pub unsafe fn os_relaunch_title(param_1: u32) {
     call1(0x801a_bf10, 0x8128_0000);
     call1(0x801a_bee0, 0x812f_0000);
     if call0_ret(0x801d_6230) != 0 {
@@ -21861,7 +21861,7 @@ pub unsafe fn fn_801b8760(param_1: u32) {
         if call0_ret(0x801b_7e40) != 0 {
             let mut words = crate::platform::GuestLocal::new( [0u32; 2]);
             words[0] = 0xffff_ffff;
-            fn_801b82f0(block as usize, words.as_mut_ptr() as usize + 4, words.as_mut_ptr() as usize,
+            os_get_play_time(block as usize, words.as_mut_ptr() as usize + 4, words.as_mut_ptr() as usize,
                 );
             if words[0] == 0 {
                 call0(0x801b_8020);
@@ -21879,7 +21879,7 @@ pub unsafe fn fn_801b8760(param_1: u32) {
     write_u8(arena as usize + 0xfeb, 1);
     write_u32(arena as usize + 0xfec, param_1 | 0x8000_0000);
     call0(0x801b_7c30);
-    crate::platform::in_frame(0x801B_7CE0, || fn_801b7ce0(arena as usize + 0xfe0));
+    crate::platform::in_frame(0x801B_7CE0, || os_write_nandboot_info(arena as usize + 0xfe0));
     let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
     call1(0x801b_7560, record.as_mut_ptr() as u32);
 // observed 0x801B8934: `stb 3,0x65(r1)` with the record based at `r1 + 0x60`.
@@ -21929,7 +21929,7 @@ pub unsafe fn fn_801b8760(param_1: u32) {
 /// medium - the guard, the control word and the store order are literal; the
 /// exported pack loop is the compiler's rotate-and-merge idiom for a
 /// big-endian word, reconstructed here as such.
-pub unsafe fn fn_801b8b20(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32, callback: u32,
+pub unsafe fn exi_imm(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32, callback: u32,
     ) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
@@ -21976,8 +21976,8 @@ pub unsafe fn fn_801b8b20(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u3
 /// Writes `length` bytes to the active channel in four-byte chunks.
 ///
 /// The channel and buffer arrive in the `0x802DCD74` pair. Each chunk is
-/// queued with [`fn_801b8b20`] (direction `param_4`) and then flushed with
-/// [`fn_801b8f50`]; a failed chunk stops the loop. The count and the buffer
+/// queued with [`exi_imm`] (direction `param_4`) and then flushed with
+/// [`exi_sync`]; a failed chunk stops the loop. The count and the buffer
 /// cursor advance by the chunk size until the request is exhausted.
 ///
 /// # Original
@@ -21989,7 +21989,7 @@ pub unsafe fn fn_801b8b20(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u3
 /// # Arguments
 /// - `raw_0x0`, `raw_0x4`: the incoming `r3`/`r4` handoff pair (`r3` first).
 /// - `length`: byte count.
-/// - `direction`: passed to [`fn_801b8b20`] as its fourth argument.
+/// - `direction`: passed to [`exi_imm`] as its fourth argument.
 ///
 /// # Returns
 /// Nothing; `1` on completion and `0` on failure go to `0x802DCDC0`.
@@ -22002,7 +22002,7 @@ pub unsafe fn fn_801b8b20(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u3
 ///
 /// # Confidence
 /// high - the chunk clamp, the two calls and the two failure exits are literal.
-pub unsafe fn fn_801b8da0(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32) {
+pub unsafe fn exi_imm_ex(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32) {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let mut cursor = pair as u32;
@@ -22016,10 +22016,10 @@ pub unsafe fn fn_801b8da0(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u3
         } else {
             4
         };
-        if crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, cursor, chunk, direction, 0)) == 0 {
+        if crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, cursor, chunk, direction, 0)) == 0 {
             return;
         }
-        if crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel)) == 0 {
+        if crate::platform::in_frame(0x801B_8F50, || exi_sync(channel)) == 0 {
             return;
         }
         cursor = cursor.wrapping_add(chunk);
@@ -22058,7 +22058,7 @@ pub unsafe fn fn_801b8da0(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u3
 /// literal; the exported unpack loop is the big-endian word store idiom and
 /// only the first four bytes are modelled because every caller queues at most
 /// four.
-pub unsafe fn fn_801b8f50(channel: u32) -> u32 {
+pub unsafe fn exi_sync(channel: u32) -> u32 {
     let flags = exi_control(channel, EXI_FLAGS);
     loop {
         if read_u32(flags) & 4 == 0 {
@@ -22127,7 +22127,7 @@ pub unsafe fn fn_801b8f50(channel: u32) -> u32 {
 /// medium - the flag tests and the progress store are literal; the exported
 /// `extraout_r4` after the second divide is the low word of its quotient,
 /// which is what the elapsed-time compare uses.
-pub unsafe fn fn_801b9260(channel: u32) -> u32 {
+pub unsafe fn exi_probe(channel: u32) -> u32 {
     if channel == 2 {
         return 1;
     }
@@ -22172,7 +22172,7 @@ pub unsafe fn fn_801b9260(channel: u32) -> u32 {
 /// Starts the queued transfer for the active channel.
 ///
 /// The `0x802DCD74` pair supplies the channel and its buffer word. When the
-/// channel is still idle it calls [`fn_801b9f80`] with a null answer buffer to
+/// channel is still idle it calls [`exi_get_id`] with a null answer buffer to
 /// populate the pending block; if a transfer is queued, the control register
 /// becomes `0x2`, the buffer word goes to `+0x08` and the channel interrupt is
 /// enabled. The final boolean goes to `0x802DCDC0`.
@@ -22200,15 +22200,15 @@ pub unsafe fn fn_801b9260(channel: u32) -> u32 {
 /// medium - the two busy tests and the register writes are literal; the
 /// exported `FUN_801b9260()` call drops its channel argument, which is
 /// restored here from the pair.
-pub unsafe fn fn_801b93e0(_arg0: u32, _arg1: u32) -> u32 {
+pub unsafe fn exi_attach(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let channel = (pair >> 32) as u32;
     let buffer = pair as u32;
     let flags = exi_control(channel, EXI_FLAGS);
-    let ready = crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel));
+    let ready = crate::platform::in_frame(0x801B_9260, || exi_probe(channel));
     if ready != 0 && read_u32(exi_control(channel, EXI_BUSY)) == 0 {
         let mut answer = crate::platform::GuestLocal::new( [0u32; 1]);
-        crate::platform::in_frame(0x801B_9F80, || fn_801b9f80(channel, 0, answer.as_mut_ptr() as usize));
+        crate::platform::in_frame(0x801B_9F80, || exi_get_id(channel, 0, answer.as_mut_ptr() as usize));
     }
     let outer = call0_ret(0x801b_1140);
     let result;
@@ -22217,7 +22217,7 @@ pub unsafe fn fn_801b93e0(_arg0: u32, _arg1: u32) -> u32 {
         result = 0;
     } else {
         let inner = call0_ret(0x801b_1140);
-        if read_u32(flags) & 8 == 0 && crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel)) != 0 {
+        if read_u32(flags) & 8 == 0 && crate::platform::in_frame(0x801B_9260, || exi_probe(channel)) != 0 {
             let csr = exi_reg(channel, EXI_CSR);
             write_u32(csr, (read_u32(csr) & 0x7f5) | 2);
             write_u32(exi_control(channel, EXI_IMM_CB), buffer);
@@ -22267,7 +22267,7 @@ pub unsafe fn fn_801b93e0(_arg0: u32, _arg1: u32) -> u32 {
 /// second `0x801ACD40` argument is printed as the pair's low word where the
 /// first call receives the stack block, so the exact context word stays
 /// `// unknown:`.
-pub unsafe fn fn_801b98b0(_arg0: u32, _arg1: u32) {
+pub unsafe fn tc_intrrupt_handler(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let raw = pair as u32;
     let channel = (pair >> 32) as i32;
@@ -22336,7 +22336,7 @@ pub unsafe fn fn_801b98b0(_arg0: u32, _arg1: u32) {
 /// medium - the queue walk and the two stores are literal; the export prints
 /// `0x802DCD74` as the source of both the channel and the id, and the
 /// unused leading parameters are `// unknown:`.
-pub unsafe fn fn_801b9d70(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
+pub unsafe fn exi_lock(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let id = pair as u32;
@@ -22346,7 +22346,7 @@ pub unsafe fn fn_801b9d70(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
     if OSExiControl::at(record as usize).cr() & 0x10 == 0 {
         OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() | 0x10);
         OSExiControl::at(record as usize).set_device(id);
-        crate::platform::in_frame(0x801B_8A30, || fn_801b8a30(channel, record));
+        crate::platform::in_frame(0x801B_8A30, || set_exi_interrupt_mask(channel, record));
         call1(0x801b_1180, mask);
         result = 1;
     } else {
@@ -22377,8 +22377,8 @@ pub unsafe fn fn_801b9d70(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
 /// The `0x802DCD64` pair is the channel and its low word. The fast path
 /// returns the cached answer at `sda(-0x4EF8)` for pair `2`. For channel `0`
 /// the body selects the device, optionally starts a two-byte probe, then
-/// four-byte command/data rounds through [`fn_801b8b20`]/[`fn_801b8f50`] and
-/// finishes with [`fn_801b96f0`]. The reply is published to `answer` and the
+/// four-byte command/data rounds through [`exi_imm`]/[`exi_sync`] and
+/// finishes with [`exi_deselect`]. The reply is published to `answer` and the
 /// result to `0x802DCDB0`.
 ///
 /// # Original
@@ -22405,7 +22405,7 @@ pub unsafe fn fn_801b9d70(raw_0x0: u32, raw_0x4: u32, callback: u32) -> u32 {
 /// medium - every guard, call argument and pass/fail combine is literal; the
 /// `0x802DCD64` pair's two halves and the `// observed:` cached answer slot
 /// are the only inferred pieces.
-pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
+pub unsafe fn exi_get_id(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let low = pair as u32;
@@ -22417,7 +22417,7 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
     }
     let mut saved = 0u32;
     if pair < 0x2_0000_0000 && low == 0 {
-        if crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel)) == 0 {
+        if crate::platform::in_frame(0x801B_9260, || exi_probe(channel)) == 0 {
             return 0;
         }
         if OSExiControl::at(record as usize).busy() == read_u32(W98_SI_COUNTER + channel as usize * 4) {
@@ -22426,7 +22426,7 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
             return busy;
         }
         let mask = call0_ret(0x801b_1140);
-        let started = if OSExiControl::at(record as usize).cr() & 8 == 0 && crate::platform::in_frame(0x801B_9260, || fn_801b9260(channel)) != 0 {
+        let started = if OSExiControl::at(record as usize).cr() & 8 == 0 && crate::platform::in_frame(0x801B_9260, || exi_probe(channel)) != 0 {
             let csr = exi_reg(channel, EXI_CSR);
             write_u32(csr, (read_u32(csr) & 0x7f5) | 2);
             OSExiControl::at(record as usize).set_length(0);
@@ -22449,18 +22449,18 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
     } else {
         0
     };
-    let selected = crate::platform::in_frame(0x801B_9D70, || fn_801b9d70(channel, low, callback));
+    let selected = crate::platform::in_frame(0x801B_9D70, || exi_lock(channel, low, callback));
     let mut fail = selected == 0;
     if !fail {
-        let started = crate::platform::in_frame(0x801B_95C0, || fn_801b95c0(channel, low, 0));
+        let started = crate::platform::in_frame(0x801B_95C0, || exi_select(channel, low, 0));
         fail = started == 0;
         if !fail {
             let mut probe = crate::platform::GuestLocal::new( [0u32; 1]);
-            let a = crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, probe.as_mut_ptr() as u32, 2, 1, 0));
-            let b = crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel));
-            let c = crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, answer as u32, 4, 0, 0));
-            let d = crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel));
-            let e = crate::platform::in_frame(0x801B_96F0, || fn_801b96f0(channel));
+            let a = crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, probe.as_mut_ptr() as u32, 2, 1, 0));
+            let b = crate::platform::in_frame(0x801B_8F50, || exi_sync(channel));
+            let c = crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, answer as u32, 4, 0, 0));
+            let d = crate::platform::in_frame(0x801B_8F50, || exi_sync(channel));
+            let e = crate::platform::in_frame(0x801B_96F0, || exi_deselect(channel));
             fail = (count_leading_zeros(a) | count_leading_zeros(b) | count_leading_zeros(c) | count_leading_zeros(d) | count_leading_zeros(e)) >> 5 != 0;
         }
         let teardown = call0_ret(0x801b_1140);
@@ -22468,7 +22468,7 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
             call1(0x801b_1180, teardown);
         } else {
             OSExiControl::at(record as usize).set_cr(OSExiControl::at(record as usize).cr() & !0x10);
-            crate::platform::in_frame(0x801B_8A30, || fn_801b8a30(channel, record));
+            crate::platform::in_frame(0x801B_8A30, || set_exi_interrupt_mask(channel, record));
             let count = OSExiControl::at(record as usize).lock_count();
             if count > 0 {
                 let callback = OSExiControl::at(record as usize).unk_2c() as usize;
@@ -22549,25 +22549,25 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
 /// medium - the guard and the five combined pass/fail results are literal;
 /// the export's argument-less calls are given the channel named by the
 /// 0x802DCD74 pair, which is how they are reached in practice.
-pub unsafe fn fn_801ba330(channel: u32, device: u32, answer: usize) -> u32 {
-    if channel != 2 && device == 0 && crate::platform::in_frame(0x801B_93E0, || fn_801b93e0(channel, 0)) == 0 {
+pub unsafe fn probe_barnacle(channel: u32, device: u32, answer: usize) -> u32 {
+    if channel != 2 && device == 0 && crate::platform::in_frame(0x801B_93E0, || exi_attach(channel, 0)) == 0 {
         return 0;
     }
-    let selected = crate::platform::in_frame(0x801B_9D70, || fn_801b9d70(channel, device, 0));
+    let selected = crate::platform::in_frame(0x801B_9D70, || exi_lock(channel, device, 0));
     let mut fail = selected == 0;
     if !fail {
-        let started = crate::platform::in_frame(0x801B_95C0, || fn_801b95c0(channel, device, 0));
+        let started = crate::platform::in_frame(0x801B_95C0, || exi_select(channel, device, 0));
         fail = started == 0;
         if !fail {
             let command = crate::platform::GuestLocal::new( [0x2001_1300u32; 1]);
-            let a = crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, command.as_ptr() as u32, 4, 1, 0));
-            let b = crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel));
-            let c = crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, answer as u32, 4, 0, 0));
-            let d = crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel));
-            let e = crate::platform::in_frame(0x801B_96F0, || fn_801b96f0(channel));
+            let a = crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, command.as_ptr() as u32, 4, 1, 0));
+            let b = crate::platform::in_frame(0x801B_8F50, || exi_sync(channel));
+            let c = crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, answer as u32, 4, 0, 0));
+            let d = crate::platform::in_frame(0x801B_8F50, || exi_sync(channel));
+            let e = crate::platform::in_frame(0x801B_96F0, || exi_deselect(channel));
             fail = (count_leading_zeros(a) | count_leading_zeros(b) | count_leading_zeros(c) | count_leading_zeros(d) | count_leading_zeros(e)) >> 5 != 0;
         }
-        crate::platform::in_frame(0x801B_9E70, || fn_801b9e70(channel));
+        crate::platform::in_frame(0x801B_9E70, || exi_unlock(channel));
     }
     if channel != 2 && device == 0 {
         call1(0x801b_9500, channel);
@@ -22583,9 +22583,9 @@ pub unsafe fn fn_801ba330(channel: u32, device: u32, answer: usize) -> u32 {
 
 /// Probes a channel and starts the follow-up exchange for a known answer.
 ///
-/// The answer comes from [`fn_801b9f80`]. The long comparison chain is an
+/// The answer comes from [`exi_get_id`]. The long comparison chain is an
 /// early exit for every answer code the caller already understands; anything
-/// else is passed to [`fn_801ba330`], and success records the channel, device
+/// else is passed to [`probe_barnacle`], and success records the channel, device
 /// and the two `0xA5FF005A` markers in the `sda(-0x4EEC)`/`sda(-0x4EF0)`
 /// pair.
 ///
@@ -22609,9 +22609,9 @@ pub unsafe fn fn_801ba330(channel: u32, device: u32, answer: usize) -> u32 {
 /// # Confidence
 /// medium - the accepted answer set and the four stores are literal; the
 /// export's binary search is rewritten as a match over the same constants.
-pub unsafe fn fn_801ba4b0(channel: u32, device: u32) {
+pub unsafe fn os_enable_barnacle(channel: u32, device: u32) {
     let mut answer = crate::platform::GuestLocal::new( [0u32; 1]);
-    if crate::platform::in_frame(0x801B_9F80, || fn_801b9f80(channel, device, answer.as_mut_ptr() as usize)) == 0 {
+    if crate::platform::in_frame(0x801B_9F80, || exi_get_id(channel, device, answer.as_mut_ptr() as usize)) == 0 {
         return;
     }
 // observed: the outer guard excludes 0x01020000 before the answer set.
@@ -22622,7 +22622,7 @@ pub unsafe fn fn_801ba4b0(channel: u32, device: u32) {
         0x0000_0004 | 0x8000_0010 | 0x8000_0008 | 0x8000_0004 | 0xffff_ffff | 0x8000_0020 | 0x0000_0020 | 0x0000_0010 | 0x0000_0008 | 0x0101_0000 | 0x0404_0404 | 0x0402_0100 | 0x0301_0000 | 0x0202_0000 | 0x0402_0300 | 0x0402_0200 | 0x0413_0000 | 0x0412_0000 | 0x0406_0000 | 0x0422_0000 => return, _ => {
         }
     }
-    if crate::platform::in_frame(0x801B_A330, || fn_801ba330(channel, device, answer.as_mut_ptr() as usize)) != 0 {
+    if crate::platform::in_frame(0x801B_A330, || probe_barnacle(channel, device, answer.as_mut_ptr() as usize)) != 0 {
         write_u32(sda(-0x4ee4), channel);
         write_u32(sda(-0x4ee8), device);
         write_u32(sda(-0x4eec), 0xa5ff_005a);
@@ -22659,7 +22659,7 @@ pub unsafe fn fn_801ba4b0(channel: u32, device: u32) {
 /// # Confidence
 /// medium - the byte-swap cases and the pass/fail combines are literal; the
 /// channel is taken from the first argument exactly as the export prints.
-pub unsafe fn fn_801ba670(channel: u32, device: u32, command: u32, source: usize, width: u32,
+pub unsafe fn exi_write_reg(channel: u32, device: u32, command: u32, source: usize, width: u32,
     ) -> u32 {
     let value = crate::platform::GuestLocal::new( if width == 1 {
         (read_u8(source) as u32) << 24
@@ -22671,23 +22671,23 @@ pub unsafe fn fn_801ba670(channel: u32, device: u32, command: u32, source: usize
         (word << 24) | ((word & 0xff00) << 8) | (word >> 24) | ((word >> 8) & 0xff00)
     });
     let mut command_word = crate::platform::GuestLocal::new( command);
-    let selected = crate::platform::in_frame(0x801B_9D70, || fn_801b9d70(channel, device, 0));
+    let selected = crate::platform::in_frame(0x801B_9D70, || exi_lock(channel, device, 0));
     let mut fail = selected == 0;
     let mut result = 0u32;
     if !fail {
-        let started = crate::platform::in_frame(0x801B_95C0, || fn_801b95c0(channel, device, 4));
+        let started = crate::platform::in_frame(0x801B_95C0, || exi_select(channel, device, 4));
         fail = started == 0;
         if !fail {
-            let a = crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, (command_word.as_mut_ptr() as *mut u32) as usize as u32, 4, 1, 0, ));
-            let b = crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel));
-            let c = crate::platform::in_frame(0x801B_8B20, || fn_801b8b20(channel, (value.as_ptr() as *const u32) as usize as u32, 4, 1, 0, ));
-            let d = crate::platform::in_frame(0x801B_8F50, || fn_801b8f50(channel));
-            let e = crate::platform::in_frame(0x801B_96F0, || fn_801b96f0(channel));
-            let f = crate::platform::in_frame(0x801B_9E70, || fn_801b9e70(channel));
+            let a = crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, (command_word.as_mut_ptr() as *mut u32) as usize as u32, 4, 1, 0, ));
+            let b = crate::platform::in_frame(0x801B_8F50, || exi_sync(channel));
+            let c = crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, (value.as_ptr() as *const u32) as usize as u32, 4, 1, 0, ));
+            let d = crate::platform::in_frame(0x801B_8F50, || exi_sync(channel));
+            let e = crate::platform::in_frame(0x801B_96F0, || exi_deselect(channel));
+            let f = crate::platform::in_frame(0x801B_9E70, || exi_unlock(channel));
             let combined = count_leading_zeros(a) | count_leading_zeros(b) | count_leading_zeros(c) | count_leading_zeros(d) | count_leading_zeros(e) | count_leading_zeros(f);
             result = count_leading_zeros(combined >> 5) >> 5;
         } else {
-            crate::platform::in_frame(0x801B_9E70, || fn_801b9e70(channel));
+            crate::platform::in_frame(0x801B_9E70, || exi_unlock(channel));
         }
     }
     result
@@ -22722,7 +22722,7 @@ pub unsafe fn fn_801ba670(channel: u32, device: u32, command: u32, source: usize
 /// medium - the copy loops, the two status branches and the final `-1`
 /// store are literal; the tail's exported unrolled byte writes are the
 /// big-endian store idiom and are modelled as such.
-pub unsafe fn fn_801ba800() -> u32 {
+pub unsafe fn complete_transfer() -> u32 {
     let saved_out = read_u32(0xcd00_6438);
     let status = read_u32(0xcd00_6434);
     write_u32(0xcd00_6434, (status & !1) | 0x8000_0000);
@@ -22809,8 +22809,8 @@ pub unsafe fn fn_801ba800() -> u32 {
 /// # Confidence
 /// medium - the copy loop, the status expression and the busy guard are
 /// literal; the two length roles are `// inferred:` from the two clamped
-/// fields and the receive path in [`fn_801ba800`].
-#[allow(clippy::too_many_arguments)]pub unsafe fn fn_801bafb0(raw_0x0: u32, raw_0x4: u32,
+/// fields and the receive path in [`complete_transfer`].
+#[allow(clippy::too_many_arguments)]pub unsafe fn si_transfer_801bafb0(raw_0x0: u32, raw_0x4: u32,
     send_length: u32, buffer: u32, receive_length: u32, callback: u32,) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
@@ -22860,7 +22860,7 @@ pub unsafe fn fn_801ba800() -> u32 {
 /// and callback in the channel's descriptor, computes the deadline as the
 /// channel's start stamp plus `param_7:param_8`, and either arms the alarm at
 /// `0x8038F890 + channel * 0x30` with the remaining time or starts the
-/// transfer through [`fn_801bafb0`] immediately. The boolean goes to
+/// transfer through [`si_transfer_801bafb0`] immediately. The boolean goes to
 /// `0x802DCDBC`.
 ///
 /// # Original
@@ -22887,7 +22887,7 @@ pub unsafe fn fn_801ba800() -> u32 {
 /// # Confidence
 /// medium - the descriptor layout, the deadline addition and the signed
 /// comparison are literal; the two unused leading parameters are `// unknown:`.
-#[allow(clippy::too_many_arguments)]pub unsafe fn fn_801bb250(raw_0x0: u32, raw_0x4: u32,
+#[allow(clippy::too_many_arguments)]pub unsafe fn si_transfer_801bb250(raw_0x0: u32, raw_0x4: u32,
 command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_high: u32,
     deadline_low: u32,) {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
@@ -22907,7 +22907,7 @@ command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_h
             call5(0x801a_b540, (0x8038_f890 + channel as usize * 0x30) as u32, now as u32, (remaining >> 32) as u32,
                 remaining as u32, 0x801b_b1c0, );
         } else {
-            let started = crate::platform::in_frame(0x801B_AFB0, || fn_801bafb0(channel, device, command_length, buffer, receive_length, callback,
+            let started = crate::platform::in_frame(0x801B_AFB0, || si_transfer_801bafb0(channel, device, command_length, buffer, receive_length, callback,
                 ));
             if started != 0 {
                 call1(0x801b_1180, mask);
@@ -22932,7 +22932,7 @@ command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_h
 /// body folds the byte into the channel state, records the completion stamp,
 /// clears the channel's interrupt bit, and then either propagates a new device
 /// status word (four cases, each queuing a three-byte reply through
-/// [`fn_801bb250`]) or runs the four per-channel callbacks.
+/// [`si_transfer_801bb250`]) or runs the four per-channel callbacks.
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_26` prologue call (`0x802DCD70`) and the `_restgpr_26` epilogue call (`0x802DCDBC`).
@@ -22957,7 +22957,7 @@ command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_h
 /// medium - the four state cases and the callback loop are literal; the
 /// `0x801B4440` return value is treated as the device status byte by
 /// `// inference:` from the `<< 8` masks.
-pub unsafe fn fn_801bb3c0(_arg0: u32, _arg1: u32) {
+pub unsafe fn get_type_callback(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let channel = (pair >> 32) as u32;
     let raw = pair as u32;
@@ -23020,7 +23020,7 @@ pub unsafe fn fn_801bb3c0(_arg0: u32, _arg1: u32) {
 /// limits: `50 * (bus / 4000)` for the normal case and `75 * (bus / 4000)` for
 /// the timeout case. A channel that is still within the first limit only
 /// restores the mask; otherwise it forces the state to `0x80`, re-stamps the
-/// channel and re-arms the transfer through [`fn_801bb250`].
+/// channel and re-arms the transfer through [`si_transfer_801bb250`].
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the `_restgpr_27` epilogue call (`0x802DCDC0`).
@@ -23041,7 +23041,7 @@ pub unsafe fn fn_801bb3c0(_arg0: u32, _arg1: u32) {
 /// medium - the elapsed-time divides and the two limits are literal; the
 /// `0x802DCD74` pair's low half is the channel here, which is the half the
 /// export indexes with.
-pub unsafe fn fn_801bb680(_arg0: u32, _arg1: u32) {
+pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     // observed 0x801BB694 `mr r27,r3` - only r3 is kept, and every use indexes
     // with r27, so the channel is the first half of the pair.
@@ -23107,7 +23107,7 @@ pub unsafe fn fn_801bb680(_arg0: u32, _arg1: u32) {
 /// # Confidence
 /// medium - the channel split, the bit drain and the five SDA updates are
 /// literal; the `0x802DCD74` pair's high half is the channel here.
-pub unsafe fn fn_801bba30(_arg0: u32, _arg1: u32) {
+pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let channel = pair as u32;
     if (pair >> 32) != 0 {
@@ -23158,8 +23158,8 @@ pub unsafe fn fn_801bba30(_arg0: u32, _arg1: u32) {
 /// Handles one SI interrupt.
 ///
 /// When both high status bits are set the body closes the finished transfer
-/// via [`fn_801ba800`], searches the four descriptors for the next expired
-/// one, runs it through [`fn_801bafb0`] and cancels its alarm. It then clears
+/// via [`complete_transfer`], searches the four descriptors for the next expired
+/// one, runs it through [`si_transfer_801bafb0`] and cancels its alarm. It then clears
 /// the channel's byte in the SI output register and, while the channel state
 /// is `0x80` and the descriptor free, re-arms the periodic transfer. The
 /// second half (`0x1800_0000` set) stamps the four channel registers, raises
@@ -23189,13 +23189,13 @@ pub unsafe fn fn_801bba30(_arg0: u32, _arg1: u32) {
 /// medium - the descriptor search, the status masks and the callback gate are
 /// literal; the `(channel + 1) / 4` sequence is the compiler's modulo-4 idiom,
 /// reconstructed as `(channel + 1) & 3`.
-pub unsafe fn fn_801bab00(_arg0: u32, _arg1: u32) {
+pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let low = pair as u32;
     let status = read_u32(0xcd00_6434);
     let index = read_u32(W98_SI_INDEX);
     if status & 0xc000_0000 == 0xc000_0000 {
-        let received = crate::platform::in_frame(0x801B_A800, || fn_801ba800());
+        let received = crate::platform::in_frame(0x801B_A800, || complete_transfer());
         let callback = read_u32(W98_SI_CALLBACK_PTR) as usize;
         write_u32(W98_SI_CALLBACK_PTR, 0);
         let mut found = 0i32;
@@ -23206,7 +23206,7 @@ pub unsafe fn fn_801bab00(_arg0: u32, _arg1: u32) {
             if read_u32(descriptor) != 0xffff_ffff {
                 let deadline = read_u64(descriptor + 0x18);
                 if (get_time() as i64) >= (deadline as i64) {
-                    found = crate::platform::in_frame(0x801B_AFB0, || fn_801bafb0(read_u32(descriptor), read_u32(descriptor + 0x04), read_u32(descriptor + 0x08),
+                    found = crate::platform::in_frame(0x801B_AFB0, || si_transfer_801bafb0(read_u32(descriptor), read_u32(descriptor + 0x04), read_u32(descriptor + 0x08),
                         read_u32(descriptor + 0x0c), read_u32(descriptor + 0x10), read_u32(descriptor + 0x14), )) as i32;
                     if found != 0 {
                         call1(0x801a_b640, 0x8038_f890u32.wrapping_add(cursor.wrapping_mul(0x30)), );
@@ -23343,7 +23343,7 @@ const W100_DET_EPSILON: isize = -0x1098;
 /// inverses at `0x8024EA30`/`0x8024EAF0`. `// unknown:` the value.
 const W100_DET_EPSILON_SMALL: isize = -0x0fb0;
 /// `sda2(-0x49B4)`: magnitude below which an axis counts as degenerate in
-/// [`fn_8024ee30`]. `// inferred:` a separation limit, because a zero-length
+/// [`nw4r_g3d_unnamed_g3d_calcview_cpp_calc_billboard_persp_std`]. `// inferred:` a separation limit, because a zero-length
 /// axis makes the cross product tested right after it undefined.
 const W100_SEPARATION_LIMIT: isize = -0x49b4;
 /// `sda2(-0x49B8)`: the squared-length floor of the same body, and the value
@@ -23413,7 +23413,7 @@ const W100_LENGTH_FLOOR: isize = -0x49b8;
 /// low - every branch, offset and call is literal, but the handoff halves have
 /// no declared parameters in the export, so their roles are `// inferred:` from
 /// how the callees consume them.
-pub unsafe fn fn_80241c70(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_res_light_set_bind(_arg0: u32, _arg1: u32) {
     let (holder, context) = (_arg0, _arg1);
     let holder = holder as usize;
     let header = read_u32(holder) as usize;
@@ -23485,7 +23485,7 @@ pub unsafe fn fn_80241c70(_arg0: u32, _arg1: u32) {
 /// high - every read, cofactor product, the refined reciprocal and the nine
 /// store slots are literal in the export; the `GQR` arms are unreachable
 /// quantisation attempts and are dropped.
-pub unsafe fn fn_80242840(out: usize, matrix: usize) -> u32 {
+pub unsafe fn nw4r_g3d_detail_calc_view_nrm_mtx(out: usize, matrix: usize) -> u32 {
     let c0x = read_f32(matrix);
     let c0y = read_f32(matrix + 4);
     let c0z = read_f32(matrix + 8);
@@ -23536,7 +23536,7 @@ pub unsafe fn fn_80242840(out: usize, matrix: usize) -> u32 {
 
 /// Inverts the 3x3 part of a 3x4 matrix and zeroes the translation column.
 ///
-/// Same determinant expansion and refined reciprocal as [`fn_80242840`], but
+/// Same determinant expansion and refined reciprocal as [`nw4r_g3d_detail_calc_view_nrm_mtx`], but
 /// the output is the full twelve-float record: the nine cofactors over the
 /// determinant at `+0x00`..`+0x20` in the order `C00, C01, C02, C10, ...`,
 /// `C22`, and `0.0` at `+0x0C`, `+0x1C` and `+0x2C`. When `out` and `matrix`
@@ -23563,8 +23563,8 @@ pub unsafe fn fn_80242840(out: usize, matrix: usize) -> u32 {
 /// # Confidence
 /// high - the cofactor order, the three zero slots and the
 /// `param_1 != param_2` guard are literal; the `GQR` arms are dropped for the
-/// reason given in [`fn_80242840`].
-pub unsafe fn fn_80242930(out: usize, matrix: usize) -> u32 {
+/// reason given in [`nw4r_g3d_detail_calc_view_nrm_mtx`].
+pub unsafe fn nw4r_g3d_detail_calc_view_tex_mtx(out: usize, matrix: usize) -> u32 {
     let c0x = read_f32(matrix);
     let c0y = read_f32(matrix + 4);
     let c0z = read_f32(matrix + 8);
@@ -23651,8 +23651,8 @@ pub unsafe fn fn_80242930(out: usize, matrix: usize) -> u32 {
 /// # Confidence
 /// high - the determinant, the six cofactor sums, the refined reciprocal and
 /// every store slot are literal; the `GQR` arms are dropped as in
-/// [`fn_80242840`].
-pub unsafe fn fn_80242a40(out: usize, matrix: usize) -> u32 {
+/// [`nw4r_g3d_detail_calc_view_nrm_mtx`].
+pub unsafe fn nw4r_g3d_detail_calc_inv_world_mtx(out: usize, matrix: usize) -> u32 {
     let c0x = read_f32(matrix);
     let c0y = read_f32(matrix + 4);
     let c0z = read_f32(matrix + 8);
@@ -23746,7 +23746,7 @@ pub unsafe fn fn_80242a40(out: usize, matrix: usize) -> u32 {
 /// two handoff halves have no declared parameters, so which half is the table
 /// and which is the header holder is `// inferred:` from how the callees read
 /// them.
-pub unsafe fn fn_80243000(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_apply_vis_anm_result_80243000(_arg0: u32, _arg1: u32) {
     let (table_holder, owner) = (_arg0, _arg1);
     let table_holder = table_holder as usize;
     let owner = owner as usize;
@@ -23808,9 +23808,9 @@ pub unsafe fn fn_80243000(_arg0: u32, _arg1: u32) {
 
 /// Gathers the per-slot value of every readable slot into a byte array.
 ///
-/// Same slot table as [`fn_80243000`]: `table + 0x14` is the `u16` slot array,
+/// Same slot table as [`nw4r_g3d_apply_vis_anm_result_80243000`]: `table + 0x14` is the `u16` slot array,
 /// the `+0x38` vtable slot answers one value per readable slot, and the answer
-/// is stored as a single byte at `out + index`. Unlike [`fn_80243000`] the
+/// is stored as a single byte at `out + index`. Unlike [`nw4r_g3d_apply_vis_anm_result_80243000`] the
 /// count comes from the object the `0x802DCD74` handoff leaves in `r3`
 /// (`0x8023B360(r3)`), while the slot array and the vtable come from `table`.
 ///
@@ -23838,7 +23838,7 @@ pub unsafe fn fn_80243000(_arg0: u32, _arg1: u32) {
 /// low - the loop, the `0xC000` guard and the byte store are literal; the count
 /// object and the destination are the two undeclared halves of the handoff,
 /// marked `// inferred:` from how `0x8023B360` reads its argument.
-pub unsafe fn fn_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
+pub unsafe fn nw4r_g3d_apply_vis_anm_result_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
     let (destination, count_object) = (raw_0x0, raw_0x4);
     let mut out = destination as usize;
     let slots = read_u32(table + 0x14) as usize;
@@ -23905,7 +23905,7 @@ pub unsafe fn fn_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
 /// literal, but `0x801D5540` is carved as an indirect jump through its first
 /// argument, so the allocation size is passed by convention and the two
 /// handoff halves are `// inferred:` (out-size pointer and block size).
-pub unsafe fn fn_80243b30(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) {
     let (size, size_out) = (raw_0x0, raw_0x4);
     if read_u32(table) != 0 {
         let count = call1(0x8023_B8C0, table as u32);
@@ -23974,7 +23974,7 @@ pub unsafe fn fn_80243b30(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) 
 /// # Confidence
 /// low - the offsets, the relocation and the store are literal; `this` comes
 /// from the undeclared `r4` half of the handoff, marked `// inferred:`.
-pub unsafe fn fn_80244190(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) {
     let (this, context) = (_arg0, _arg1);
     let this = this as usize;
     let sub = read_u32(this + 0x2c) as usize;
@@ -24012,7 +24012,7 @@ pub unsafe fn fn_80244190(_arg0: u32, _arg1: u32) {
     call3(0x8024_9c60, this as u32, 4, 1);
 }
 
-/// Same sweep as [`fn_80244190`] against the `0x8023B250` lookup.
+/// Same sweep as [`nw4r_g3d_anm_obj_mat_clr_res_bind`] against the `0x8023B250` lookup.
 ///
 /// The only differences are the callee (`0x8023B250` instead of `0x8023B7B0`)
 /// and that the key record is always relocated, without the extra `+0x24`
@@ -24040,9 +24040,9 @@ pub unsafe fn fn_80244190(_arg0: u32, _arg1: u32) {
 /// `this`, its sub-object and the entry array must be readable.
 ///
 /// # Confidence
-/// low - the body is a byte-for-byte sibling of [`fn_80244190`] except for the
+/// low - the body is a byte-for-byte sibling of [`nw4r_g3d_anm_obj_mat_clr_res_bind`] except for the
 /// callee, and inherits the same undeclared-`r4` caveat.
-pub unsafe fn fn_80248e00(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_chr_res_bind(_arg0: u32, _arg1: u32) {
     let (this, context) = (_arg0, _arg1);
     let this = this as usize;
     let sub = read_u32(this + 0x2c) as usize;
@@ -24116,7 +24116,7 @@ pub unsafe fn fn_80248e00(_arg0: u32, _arg1: u32) {
 /// high - the selector bits, the OR-with-old-value form and all eleven call
 /// sites are literal. The export splits the four object stores into four byte
 /// stores each; a single big-endian word store is the same memory effect.
-pub unsafe fn fn_80244360(holder: usize, channel: u32, masks: usize) {
+pub unsafe fn nw4r_g3d_apply_clr_anm_result(holder: usize, channel: u32, masks: usize) {
     let mut mask = crate::platform::GuestLocal::<u32>::new( 0xffff_ffffu32);
     let selector = read_u32(masks);
     if selector & 0xf != 0 {
@@ -24227,7 +24227,7 @@ pub unsafe fn fn_80244360(holder: usize, channel: u32, masks: usize) {
 /// medium - the determinant and the two dot products are literal; the
 /// projection's third component is a hard zero in the export, so it is written
 /// as `0.0` rather than as a computed value.
-pub unsafe fn fn_8024ea30(out: usize, rows: usize, matrix: usize) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y2(out: usize, rows: usize, matrix: usize) {
     let c0x = read_f32(matrix);
     let c0y = read_f32(matrix + 4);
     let c0z = read_f32(matrix + 8);
@@ -24272,7 +24272,7 @@ pub unsafe fn fn_8024ea30(out: usize, rows: usize, matrix: usize) {
     }
 }
 
-/// Sibling of [`fn_8024ea30`] that projects through the second cofactor row.
+/// Sibling of [`nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y2`] that projects through the second cofactor row.
 ///
 /// The first two outputs are the same shape (a dot product of each caller
 /// record with the inverse of the matrix), and the third output is
@@ -24303,7 +24303,7 @@ pub unsafe fn fn_8024ea30(out: usize, rows: usize, matrix: usize) {
 /// high - re-derived lane by lane from the paired-single listing (2026-12-01):
 /// the third output is `r28*c12 + (r20*c12 + r24*e)` with `c12` the scaled
 /// cofactor and `e` the scaled second lane `(z0 - z2)`, as the registers give it.
-pub unsafe fn fn_8024eaf0(out: usize, rows: usize, matrix: usize) {
+pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_get_model_local_axis_y3(out: usize, rows: usize, matrix: usize) {
     let c0x = read_f32(matrix);
     let c0y = read_f32(matrix + 4);
     let c0z = read_f32(matrix + 8);
@@ -24400,7 +24400,7 @@ pub unsafe fn fn_8024eaf0(out: usize, rows: usize, matrix: usize) {
 /// medium - every guard, override index and call argument is literal; the four
 /// `0x8024D3C0` outputs and the `0x8024C2B0` seventh argument are forwarded
 /// without a proven role and are marked `// unknown:` in the body.
-pub unsafe fn fn_8024dce0(state: usize, mode: u32, overrides: usize, flag: usize, param_5: u32,
+pub unsafe fn nw4r_g3d_detail_load_material(state: usize, mode: u32, overrides: usize, flag: usize, param_5: u32,
     ) {
     if param_5 == 0 {
         let header = read_u32(state) as usize;
@@ -24559,7 +24559,7 @@ pub unsafe fn fn_8024dce0(state: usize, mode: u32, overrides: usize, flag: usize
 /// medium - the two guard tests, the cross/normalise order and the nine store
 /// slots are literal; `0x80238110` is treated as the filler its body shows,
 /// and the `GQR` arms are dropped as everywhere else in this section.
-pub unsafe fn fn_8024ee30(out: usize, matrices: usize, mode: u32, raw_0x0c: u32, raw_0x10: u32,
+pub unsafe fn nw4r_g3d_unnamed_g3d_calcview_cpp_calc_billboard_persp_std(out: usize, matrices: usize, mode: u32, raw_0x0c: u32, raw_0x10: u32,
     index: u32,) {
     let _ = (raw_0x0c, raw_0x10);
     let limit = read_f32(sda2(W100_SEPARATION_LIMIT));
@@ -24600,7 +24600,7 @@ pub unsafe fn fn_8024ee30(out: usize, matrices: usize, mode: u32, raw_0x0c: u32,
     }
 }
 
-/// Length of the column that starts at `entry`, as [`fn_8024ee30`] uses it.
+/// Length of the column that starts at `entry`, as [`nw4r_g3d_unnamed_g3d_calcview_cpp_calc_billboard_persp_std`] uses it.
 ///
 /// # Original
 /// Host-side helper for `0x8024EE30`; the export inlines this four times.
@@ -24643,7 +24643,7 @@ pub unsafe fn fn_8024ee30(out: usize, matrices: usize, mode: u32, raw_0x0c: u32,
 /// Resolves the `+0x3C` sub-block of the render-state header plus an offset.
 ///
 /// # Original
-/// Host-side helper for [`fn_8024dce0`]; the idiom is `header + *(header +
+/// Host-side helper for [`nw4r_g3d_detail_load_material`]; the idiom is `header + *(header +
 /// 0x3C) + offset`, taken four times by that body.
 ///
 /// # Returns
@@ -24811,7 +24811,7 @@ const W101_TWO52: isize = -0x4968;
 /// low - every offset, guard and store is literal; the two halves of the
 /// `0x802DCD60` handoff are not declared, so `context_slot`/`out` are
 /// `// inferred:` from how the caller consumes them.
-pub unsafe fn fn_802525a0(out: usize, context_slot: usize, table: usize, codes: usize, filter: usize,
+pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z(out: usize, context_slot: usize, table: usize, codes: usize, filter: usize,
     ) -> u32 {
     let context = read_u32(context_slot) as usize;
     let limit = read_u32(context + 0x68);
@@ -24867,7 +24867,7 @@ pub unsafe fn fn_802525a0(out: usize, context_slot: usize, table: usize, codes: 
 ///
 /// `param_5` and `param_6` are the two optional code lists; `param_8` carries
 /// the flag bits. Bit 4 suppresses the cache disable/enable pair. For each
-/// list, bit 0 selects the record path ([`fn_802525a0`] plus the
+/// list, bit 0 selects the record path ([`nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z`] plus the
 /// `0x802529F0` sort and `0x80252330`/`0x80252440` install) while the clear
 /// bit selects the direct tag walk (`0x80252020`/`0x80252160`).
 ///
@@ -24899,7 +24899,7 @@ pub unsafe fn fn_802525a0(out: usize, context_slot: usize, table: usize, codes: 
 /// # Confidence
 /// low - the branches, flag tests and call order are literal; the
 /// `0x802DCD70` halves are inferred as (context, instance-word pointer).
-pub unsafe fn fn_80252710(context: u32, instance_slot: u32, list_a: u32, list_b: u32,
+pub unsafe fn nw4r_g3d_draw_res_mdl_directly(context: u32, instance_slot: u32, list_a: u32, list_b: u32,
     tags_a: u32, tags_b: u32, selector: u32, flags: u32,) {
     call3(0x8024_d0b0, instance_slot, list_a, list_b);
     if flags & 0x10 == 0 {
@@ -24910,22 +24910,22 @@ pub unsafe fn fn_80252710(context: u32, instance_slot: u32, list_a: u32, list_b:
         if flags & 1 == 0 {
             let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2020, || fn_80252020(ctx.as_mut_ptr() as u32, tags_a, flags));
+                crate::platform::in_frame(0x8025_2020, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020(ctx.as_mut_ptr() as u32, tags_a, flags));
             } else {
-                crate::platform::in_frame(0x8025_2160, || fn_80252160(ctx.as_mut_ptr() as u32, tags_a, selector, flags));
+                crate::platform::in_frame(0x8025_2160, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160(ctx.as_mut_ptr() as u32, tags_a, selector, flags));
             }
         } else {
             let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
             // The callee reads `instance_slot` through its address: a guest copy.
             let slot = crate::platform::GuestLocal::new(read_u32(context as usize) as u32);
-            let base = crate::platform::in_frame(0x8025_25A0, || fn_802525a0(buffer.as_mut_ptr() as usize, slot.as_ptr() as usize,
+            let base = crate::platform::in_frame(0x8025_25A0, || nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z(buffer.as_mut_ptr() as usize, slot.as_ptr() as usize,
                 instance_slot as usize, tags_a as usize, selector as usize, ));
             call3(0x8025_29f0, base, base.wrapping_add(buffer[0].wrapping_mul(0xc)), 0x8025_2940, );
             let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2330, || fn_80252330(ctx.as_mut_ptr() as u32, base, buffer[0], flags));
+                crate::platform::in_frame(0x8025_2330, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252330(ctx.as_mut_ptr() as u32, base, buffer[0], flags));
             } else {
-                crate::platform::in_frame(0x8025_2440, || fn_80252440(ctx.as_mut_ptr() as u32, base, buffer[0], selector, flags));
+                crate::platform::in_frame(0x8025_2440, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252440(ctx.as_mut_ptr() as u32, base, buffer[0], selector, flags));
             }
         }
     }
@@ -24933,22 +24933,22 @@ pub unsafe fn fn_80252710(context: u32, instance_slot: u32, list_a: u32, list_b:
         if flags & 2 == 0 {
             let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2020, || fn_80252020(ctx.as_mut_ptr() as u32, tags_b, flags));
+                crate::platform::in_frame(0x8025_2020, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020(ctx.as_mut_ptr() as u32, tags_b, flags));
             } else {
-                crate::platform::in_frame(0x8025_2160, || fn_80252160(ctx.as_mut_ptr() as u32, tags_b, selector, flags));
+                crate::platform::in_frame(0x8025_2160, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160(ctx.as_mut_ptr() as u32, tags_b, selector, flags));
             }
         } else {
             let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
             // The callee reads `instance_slot` through its address: a guest copy.
             let slot = crate::platform::GuestLocal::new(read_u32(context as usize) as u32);
-            let base = crate::platform::in_frame(0x8025_25A0, || fn_802525a0(buffer.as_mut_ptr() as usize, slot.as_ptr() as usize,
+            let base = crate::platform::in_frame(0x8025_25A0, || nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z(buffer.as_mut_ptr() as usize, slot.as_ptr() as usize,
                 instance_slot as usize, tags_b as usize, selector as usize, ));
             call3(0x8025_29f0, base, base.wrapping_add(buffer[0].wrapping_mul(0xc)), 0x8025_2980, );
             let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2330, || fn_80252330(ctx.as_mut_ptr() as u32, base, buffer[0], flags));
+                crate::platform::in_frame(0x8025_2330, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252330(ctx.as_mut_ptr() as u32, base, buffer[0], flags));
             } else {
-                crate::platform::in_frame(0x8025_2440, || fn_80252440(ctx.as_mut_ptr() as u32, base, buffer[0], selector, flags));
+                crate::platform::in_frame(0x8025_2440, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252440(ctx.as_mut_ptr() as u32, base, buffer[0], selector, flags));
             }
         }
     }
@@ -24959,7 +24959,7 @@ pub unsafe fn fn_80252710(context: u32, instance_slot: u32, list_a: u32, list_b:
 ///
 /// The comparator is `(*cmp_slot)(left, right)`; a zero result means "greater
 /// or equal" in this kernel. The body performs the same compare-and-swap
-/// ladder as [`fn_80259e60`] but exchanges whole three-word records.
+/// ladder as [`void_std_sort132_bool_80259e60`] but exchanges whole three-word records.
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the `_restgpr_27` epilogue call (`0x802DCDC0`).
@@ -24985,7 +24985,7 @@ pub unsafe fn fn_80252710(context: u32, instance_slot: u32, list_a: u32, list_b:
 /// # Confidence
 /// medium - the compare ladder and the three swaps are literal; the handoff
 /// halves are inferred as the two records.
-pub unsafe fn fn_80253570(_param_1: u32, _param_2: u32, record: usize, cmp_slot: usize) {
+pub unsafe fn void_std_sort132_bool_80253570(_param_1: u32, _param_2: u32, record: usize, cmp_slot: usize) {
     let (low, high) = (_param_1, _param_2);
     // observed 0x80253584..0x802535C0: `cmp(record, low)` then
     // `cmp(high, record)`, each reduced by `cntlzw` + `rlwinm 27,5,31` to
@@ -24996,7 +24996,7 @@ pub unsafe fn fn_80253570(_param_1: u32, _param_2: u32, record: usize, cmp_slot:
         return;
     }
     // observed 0x802535EC: both compare results zero swaps the two ends
-    // and stops (same cntlzw/bc12 idiom as fn_80259e60).
+    // and stops (same cntlzw/bc12 idiom as void_std_sort132_bool_80259e60).
     if !first_zero && !second_zero {
         wave101_swap12(low as usize, high as usize);
         return;
@@ -25014,7 +25014,7 @@ pub unsafe fn fn_80253570(_param_1: u32, _param_2: u32, record: usize, cmp_slot:
 
 /// Orders two words through a caller-supplied comparator.
 ///
-/// The four-byte twin of [`fn_80253570`]: the same compare ladder, one word
+/// The four-byte twin of [`void_std_sort132_bool_80253570`]: the same compare ladder, one word
 /// per element.
 ///
 /// # Original
@@ -25041,7 +25041,7 @@ pub unsafe fn fn_80253570(_param_1: u32, _param_2: u32, record: usize, cmp_slot:
 /// # Confidence
 /// medium - the ladder is literal; the handoff halves are inferred as the two
 /// words being ordered.
-pub unsafe fn fn_80259e60(_param_1: u32, _param_2: u32, record: usize, cmp_slot: usize) {
+pub unsafe fn void_std_sort132_bool_80259e60(_param_1: u32, _param_2: u32, record: usize, cmp_slot: usize) {
     let (low, high) = (_param_1, _param_2);
     // observed 0x80259E74..0x80259EB0: `cmp(*record, *low)` then
     // `cmp(*high, *record)`, each reduced by `cntlzw` + `rlwinm 27,5,31` to
@@ -25107,7 +25107,7 @@ pub unsafe fn fn_80259e60(_param_1: u32, _param_2: u32, record: usize, cmp_slot:
 ///
 /// # Confidence
 /// high - every table offset, stride and the zero fallback are literal.
-pub unsafe fn fn_8025c660(record: usize, instance: usize, index: u32) -> usize {
+pub unsafe fn nw4r_g3d_scn_mdl_copied_mat_access_ct(record: usize, instance: usize, index: u32) -> usize {
     let mut slot = 2usize;
     while slot < 0x0d {
         write_u32(record + slot * 4, 0);
@@ -25169,7 +25169,7 @@ pub unsafe fn fn_8025c660(record: usize, instance: usize, index: u32) -> usize {
 /// # Confidence
 /// medium - every guard, offset and call is literal; the three array roles
 /// (`0x178`/`0x17C`/`0x180`) are `// inferred:` from their parallel lookups.
-pub unsafe fn fn_8025e8b0(this: usize, node: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_remove_anm_obj(this: usize, node: usize) -> u32 {
     if node == 0 {
         return 0;
     }
@@ -25240,7 +25240,7 @@ pub unsafe fn fn_8025e8b0(this: usize, node: usize) -> u32 {
 /// # Confidence
 /// medium - the count guards, the bit-2 merge and the three copies are
 /// literal; the handoff halves are inferred as (source, destination).
-pub unsafe fn fn_8025fad0(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_light_setting_import(_arg0: u32, _arg1: u32) {
     // observed 0x8025FAE8/FAF0: r27 = param 1 (written), r28 = param 2 (read);
     // the size guard and every copy run source -> destination.
     let (destination, source) = (_arg0, _arg1);
@@ -25321,7 +25321,7 @@ pub unsafe fn fn_8025fad0(_arg0: u32, _arg1: u32) {
 /// medium - the counter, the guards and the three draw calls are literal; the
 /// `+0xF8`/`+0xFC` buffers are `// inferred:` as the `0x24`/`0x30` records
 /// whose strides the export computes.
-pub unsafe fn fn_8025a7c0(this: usize, _param_2: u32, event: u32) {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_g3_dproc_calc_view(this: usize, _param_2: u32, event: u32) {
     // observed: `lbz`/`addi` (a 32-bit 256 after 255) then `divw`/`mullw`/
     // `subf`; `divw` by a zero limit leaves the sum as the remainder.
     let limit = read_u8(this + 0x100) as u32;
@@ -25430,7 +25430,7 @@ pub unsafe fn fn_8025a7c0(this: usize, _param_2: u32, event: u32) {
 /// medium - every guard, vtable slot and the `0x10003`/`0x10002` stores are
 /// literal; the `+0xD8` bit roles are `// inferred:` from the slot each
 /// callback uses.
-pub unsafe fn fn_80257a40(this: usize, kind: u32, data: u32, arg: u32) {
+pub unsafe fn nw4r_g3d_scn_leaf_def_g3d_proc_scn_leaf(this: usize, kind: u32, data: u32, arg: u32) {
     let mut local = crate::platform::GuestLocal::new( data);
     if kind == 1 {
         let child = read_u32(this + 0xd4) as usize;
@@ -25520,11 +25520,11 @@ pub unsafe fn fn_80257a40(this: usize, kind: u32, data: u32, arg: u32) {
 /// # Confidence
 /// medium - the ladder, the child loop and the flag tests are literal; the
 /// handoff halves are inferred as (event, node).
-pub unsafe fn fn_80257fc0(_param_1: u32, _param_2: u32, data: u32, arg: u32) {
+pub unsafe fn nw4r_g3d_scn_group_def_g3d_proc_scn_group(_param_1: u32, _param_2: u32, data: u32, arg: u32) {
     let (this, event) = (_param_1, _param_2);
     let this = this as usize;
     if event == 5 {
-        crate::platform::in_frame(0x8025_7E60, || fn_80257e60(this as u32, data, arg as usize));
+        crate::platform::in_frame(0x8025_7E60, || nw4r_g3d_scn_group_scn_group_g3_dproc_gather_scnobj(this as u32, data, arg as usize));
         return;
     }
     if event < 5 {
@@ -25673,7 +25673,7 @@ pub unsafe fn fn_80257fc0(_param_1: u32, _param_2: u32, data: u32, arg: u32) {
 /// medium - the dispatch ladder, the buffer switch and the two emitters are
 /// literal; the `+0x49`/`+0x47` records are `// inferred:` from their use as
 /// the emitter's optional instance words.
-pub unsafe fn fn_8025a520(_param_1: u32, _param_2: u32, event: u32) {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_calc_posture(_param_1: u32, _param_2: u32, event: u32) {
     // r3 is the node (`mr r30,r3`, `lwz r5,0xd4(r3)`) and r4 the word
     // stored at `r1+8` (0x8025A534).
     let (this_word, low) = (_param_1, _param_2);
@@ -25777,7 +25777,7 @@ pub unsafe fn fn_8025a520(_param_1: u32, _param_2: u32, event: u32) {
 /// # Confidence
 /// medium - every field, flag and buffer size is literal; `0x802DCD60`'s low
 /// half is inferred as the node because `0x80257100` then initialises it.
-pub unsafe fn fn_8025c030(this: usize, heap: u32, list: usize, p4: u32, p5: u32, p6: u32, p7: u32,
+pub unsafe fn nw4r_g3d_scn_mdl_simple_ct(this: usize, heap: u32, list: usize, p4: u32, p5: u32, p6: u32, p7: u32,
     p8: u32, p9: u32, p10: u32,) -> usize {
     let this_word = this as u32;
     let this = this_word as usize;
@@ -25878,7 +25878,7 @@ pub unsafe fn fn_8025c030(this: usize, heap: u32, list: usize, p4: u32, p5: u32,
 /// medium - every bit, table offset, stride and latch call is literal; the
 /// single-argument `0x8023B860` call is reconstructed with the explicit index
 /// the surrounding call site implies.
-pub unsafe fn fn_8025e400(this: usize, index: u32, flags: u32) {
+pub unsafe fn nw4r_g3d_scn_mdl_clean_mat_buffer(this: usize, index: u32, flags: u32) {
     let mut key = crate::platform::GuestLocal::at_frame(0x48, read_u32(this + 0xe8));
     let entry = call2(0x8023_b860, (key.as_mut_ptr() as *mut u32) as u32, index) as usize;
     if flags & 1 != 0 && read_u32(this + 0x14c) != 0 {
@@ -25961,7 +25961,7 @@ pub unsafe fn fn_8025e400(this: usize, index: u32, flags: u32) {
 /// of activation entries, `0x8023B360` the number of source entries. The
 /// `+0x148` byte array is filled with one visibility byte per source entry,
 /// then every activation record is copied and every selected table republished
-/// through the same eleven wrappers [`fn_8025e400`] uses.
+/// through the same eleven wrappers [`nw4r_g3d_scn_mdl_clean_mat_buffer`] uses.
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_16` prologue call (`0x802DCD48`) and the `_restgpr_16` epilogue call (`0x802DCD94`).
@@ -25987,7 +25987,7 @@ pub unsafe fn fn_8025e400(this: usize, index: u32, flags: u32) {
 /// medium - the two counts, the visibility byte and the eleven table calls are
 /// literal; the per-entry `+0x14` bit 8 is `// inferred:` as visibility from
 /// its destination.
-pub unsafe fn fn_8025e060(this: usize) {
+pub unsafe fn nw4r_g3d_scn_mdl_init_buffer(this: usize) {
     let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
     let active = call1(0x8023_b8c0, (key.as_mut_ptr() as *mut u32) as u32);
     let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
@@ -26089,7 +26089,7 @@ pub unsafe fn fn_8025e060(this: usize) {
 /// # Confidence
 /// medium - the three predicates, the record offsets and the latch calls are
 /// literal; the `0x802DCD5C` halves are inferred as (owner, list).
-pub unsafe fn fn_8025ec70(key_ptr: usize, instance: usize, second: usize, third: usize) {
+pub unsafe fn nw4r_g3d_calc_material_directly(key_ptr: usize, instance: usize, second: usize, third: usize) {
     let count = call1(0x8023_b8c0, key_ptr as u32);
     let mut index = 0u32;
     while index < count {
@@ -26171,7 +26171,7 @@ pub unsafe fn fn_8025ec70(key_ptr: usize, instance: usize, second: usize, third:
 /// medium - the descriptor order, slots and the five-way ladder are literal;
 /// the descriptor pointers are `// inferred:` as class records from their use
 /// with `vtable+0x08`.
-pub unsafe fn fn_8025b500(this: usize, node: usize, kind: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_simple_set_anm_obj(this: usize, node: usize, kind: u32) -> u32 {
     if node == 0 || read_u32(node + 4) != 0 {
         return 0;
     }
@@ -26239,7 +26239,7 @@ pub unsafe fn fn_8025b500(this: usize, node: usize, kind: u32) -> u32 {
 /// # Confidence
 /// medium - the vtable slots, clamps and strides are literal; the `0x5C58`
 /// and `0x5C54` globals are inferred as upper bounds from their use.
-pub unsafe fn fn_80258f10(this: usize) {
+pub unsafe fn nw4r_g3d_scn_root_calc_anm_scn(this: usize) {
     let child = read_u32(this + 0x2888) as usize;
     if child == 0 {
         return;
@@ -26388,7 +26388,7 @@ pub unsafe fn fn_80258f10(this: usize) {
 /// dot products round as the original's (`platform::fmuls`/`fadds`/`fsubs`/
 /// `fmadds`), the vectors handed to the callees sit at the original's stack
 /// slots, and the calls are the original's, in its order.
-pub unsafe fn fn_802544f0(holder: usize) {
+pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
     use crate::platform::{fadds, fmadds, fmuls, fsubs};
     let m = |a: f32, c: f32| fmuls(a as f64, c as f64);
     let add = |a: f32, b: f32| fadds(a as f64, b as f64);
@@ -26517,7 +26517,7 @@ pub unsafe fn fn_802544f0(holder: usize) {
 /// medium - the two loops, the bit-3 test and the `0x8025F390` call are
 /// literal; the `GQR` arms are dropped and the two keys are the float halves
 /// the export truncates to `u16`.
-pub unsafe fn fn_80258ce0(context: usize) {
+pub unsafe fn nw4r_g3d_scn_root_set_glb_settings(context: usize) {
     let mut record = crate::platform::GuestLocal::<u32>::new( 0u32);
     call2(0x8025_37d0, (record.as_mut_ptr() as *mut u32) as u32, (context as u32) .wrapping_add(read_u8(context + 0xf4) as u32 * 0x10c) .wrapping_add(0xf8),
         );
@@ -26567,7 +26567,7 @@ pub unsafe fn fn_80258ce0(context: usize) {
                 call2(0x8025_4110, (record.as_mut_ptr() as *mut u32) as u32, (out.as_mut_ptr() as *mut u32) as u32, );
                 let mut a = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                 let mut b = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                crate::runtime::bt::fn_80253e60((record.as_ptr() as *const u32) as usize, (a.as_mut_ptr() as *mut f32) as usize,
+                crate::runtime::bt::nw4r_g3d_camera_get_viewport((record.as_ptr() as *const u32) as usize, (a.as_mut_ptr() as *mut f32) as usize,
                     0, (b.as_mut_ptr() as *mut f32) as usize, 0, 0, 0, );
                 // observed: `lfs f0,0x20(r1)` (the `b` out) then
                 // `psq_st ..,1,3` + `lhz`: GQR3 truncates and saturates to u16;
@@ -26596,7 +26596,7 @@ pub unsafe fn fn_80258ce0(context: usize) {
 ///
 /// The `0x140` word of each activation is tested bit by bit in the order
 /// `1, 2, 0x200, 4, 8, 0x100, 0x10, 0x20, 0x80, 0x400, 0x800`; each set bit
-/// runs [`fn_8025e400`]. Three optional tables (`+0x130`, `+0x134`, `+0x12C`)
+/// runs [`nw4r_g3d_scn_mdl_clean_mat_buffer`]. Three optional tables (`+0x130`, `+0x134`, `+0x12C`)
 /// then rebuild their records through `0x80245B40`, `0x802471E0` and
 /// `0x80244360`, after which the served bits are added back.
 ///
@@ -26622,7 +26622,7 @@ pub unsafe fn fn_80258ce0(context: usize) {
 /// # Confidence
 /// medium - the bit order, table offsets and three rebuild calls are literal;
 /// the `0x802DCD48` halves are inferred as (event word, owner).
-pub unsafe fn fn_8025d5b0(_param_1: u32, _param_2: u32, param_3: u32) {
+pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2: u32, param_3: u32) {
     // observed 0x8025D5C4: `lwz r6,0xd4(r3)` - param 1 is `this`, param 2 the low half.
     let (this_word, low) = (_param_1, _param_2);
     let this = this_word as usize;
@@ -26641,7 +26641,7 @@ pub unsafe fn fn_8025d5b0(_param_1: u32, _param_2: u32, param_3: u32) {
         let flags = read_u32(this + 0x140 + index as usize * 4);
         for bit in BITS {
             if flags & bit != 0 {
-                crate::platform::in_frame(0x8025_E400, || fn_8025e400(this, index, bit));
+                crate::platform::in_frame(0x8025_E400, || nw4r_g3d_scn_mdl_clean_mat_buffer(this, index, bit));
             }
         }
         // 0x8025D8D4/0x8025D9B4/0x8025DA98: each block re-reads the word before ORing.
@@ -26758,7 +26758,7 @@ pub unsafe fn fn_8025d5b0(_param_1: u32, _param_2: u32, param_3: u32) {
 /// medium - the flag ladder, the six output pointers and the biased-double
 /// conversion are literal; the `+0xAC`/`+0xB4` angle pairs are `// inferred:`
 /// from the arms each builder takes.
-pub unsafe fn fn_80253ed0(holder: usize, out: usize, direction: usize) {
+pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usize) {
     if out == 0 {
         return;
     }
@@ -26769,7 +26769,7 @@ pub unsafe fn fn_80253ed0(holder: usize, out: usize, direction: usize) {
     let mut staging = crate::platform::GuestLocal::new( [0.0f32; 0x14]);
     if object != 0 {
         if read_u32(object + 0x70) & 8 == 0 {
-            crate::platform::in_frame(0x8025_44F0, || fn_802544f0(holder));
+            crate::platform::in_frame(0x8025_44F0, || nw4r_g3d_camera_update_camera_mtx(holder));
         }
         call2(0x801c_0500, object as u32, matrix.as_mut_ptr() as u32);
     }
@@ -26816,7 +26816,7 @@ pub unsafe fn fn_80253ed0(holder: usize, out: usize, direction: usize) {
     let mut d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut e = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut f = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    crate::runtime::bt::fn_80253e60(holder, (a.as_mut_ptr() as *mut f32) as usize, (b.as_mut_ptr() as *mut f32) as usize,
+    crate::runtime::bt::nw4r_g3d_camera_get_viewport(holder, (a.as_mut_ptr() as *mut f32) as usize, (b.as_mut_ptr() as *mut f32) as usize,
     (c.as_mut_ptr() as *mut f32) as usize, (d.as_mut_ptr() as *mut f32) as usize, (e.as_mut_ptr() as *mut f32) as usize, (f.as_mut_ptr() as *mut f32) as usize,
         );
     wave101_call_f3p6(0x801c_9660, read_f32(direction) as f64, read_f32(direction + 4) as f64,
@@ -26853,7 +26853,7 @@ pub unsafe fn fn_80253ed0(holder: usize, out: usize, direction: usize) {
 /// # Confidence
 /// medium - the guard, the stride and the five transform calls are literal;
 /// the `0x802DCD74` halves are inferred as (matrix, record list).
-pub unsafe fn fn_8025fc30(_param_1: u32, _param_2: u32, count: u32) {
+pub unsafe fn nw4r_g3d_light_setting_apply_view_mtx(_param_1: u32, _param_2: u32, count: u32) {
     // observed 0x8025FC48 `mr r28,r4` (param 2 is the matrix) and
     // 0x8025FC54 `lhz r0,0x0(r3)` (param 1 is the count/base descriptor).
     let (matrix, list_word) = (_param_2, _param_1);
@@ -26946,7 +26946,7 @@ pub unsafe fn fn_8025fc30(_param_1: u32, _param_2: u32, count: u32) {
 /// # Confidence
 /// medium - the descriptor fields, the record copies and the five GX calls are
 /// literal; the `GQR` arms are dropped as in Wave 100.
-pub unsafe fn fn_8025f6d0(_param_1: u32, _param_2: u32, table: usize, count: u16, records: usize,
+pub unsafe fn nw4r_g3d_light_setting_ct(_param_1: u32, _param_2: u32, table: usize, count: u16, records: usize,
     columns: u16,) -> u32 {
     // observed 0x8025F6E4..0x8025F704: `r3` is the descriptor (it gets the
     // halfwords and the three pointers) and `r4` the destination array; the
@@ -27090,7 +27090,7 @@ pub unsafe fn fn_8025f6d0(_param_1: u32, _param_2: u32, table: usize, count: u16
 /// low - the chunk sizes, ring rotation and callback order are literal, but
 /// the two halves of the `0x802DCD40` handoff are not declared and are
 /// inferred as the primary/secondary rings from the sizes allocated to them.
-pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usize, count: u32,
+pub unsafe fn nw4r_g3d_calc_view_lc(_param_1: u32, _param_2: u32, table: usize, list: usize, count: u32,
     vertex: usize, scene: usize, extra: usize,) {
     let (primary_base, secondary_base) = (_param_1, _param_2);
     if count == 0 {
@@ -27180,7 +27180,7 @@ pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usiz
                     if relocation != 0 {
                         let mut inverse = crate::platform::GuestLocal::new( [0u32; 0x10]);
                         let source = table + entry_index as usize * 0x30;
-                        if fn_80242a40(inverse.as_mut_ptr() as usize, source) == 1 {
+                        if nw4r_g3d_detail_calc_inv_world_mtx(inverse.as_mut_ptr() as usize, source) == 1 {
                             call3(0x801c_0540, ring_cursor, inverse.as_mut_ptr() as u32, (matrices + entry_index as usize * 0x30) as u32,
                                 );
                         } else {
@@ -27208,9 +27208,9 @@ pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usiz
             while index < chunk {
                 if read_u32(entries + index as usize * 4) & 0x2000_0000 == 0 {
                     if extra == 0 {
-                        fn_80242840(inverse_cursor as usize, matrix_cursor as usize);
+                        nw4r_g3d_detail_calc_view_nrm_mtx(inverse_cursor as usize, matrix_cursor as usize);
                     } else {
-                        fn_80242930(ring_cursor_b as usize, matrix_cursor as usize);
+                        nw4r_g3d_detail_calc_view_tex_mtx(ring_cursor_b as usize, matrix_cursor as usize);
                         call2(0x8023_80d0, inverse_cursor, ring_copy_b);
                     }
                 } else {
@@ -27252,7 +27252,7 @@ pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usiz
     }
 }
 
-/// The cached-ring variant of [`fn_80250230`].
+/// The cached-ring variant of [`nw4r_g3d_calc_view_lc`].
 ///
 /// The same `0x28`-entry chunk walk, but the chunks are primed into the
 /// uncached mirror `0xE0002000` with `0x801AC710`, the next chunk is primed
@@ -27266,7 +27266,7 @@ pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usiz
 /// - Evidence: `work/ghidra/main-gb/export/80250710_FUN_80250710.c`
 ///
 /// # Arguments
-/// The same eight words as [`fn_80250230`].
+/// The same eight words as [`nw4r_g3d_calc_view_lc`].
 ///
 /// # Returns
 /// Nothing.
@@ -27282,8 +27282,8 @@ pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usiz
 /// # Confidence
 /// low - the chunking, priming and ring rotation are literal; the
 /// `0x802DCD40` halves keep the same inferred primary/secondary roles as
-/// [`fn_80250230`].
-pub unsafe fn fn_80250710(_param_1: u32, _param_2: u32, table: usize, list: usize, count: u32,
+/// [`nw4r_g3d_calc_view_lc`].
+pub unsafe fn nw4r_g3d_calc_view_lc_dma_model_mtx(_param_1: u32, _param_2: u32, table: usize, list: usize, count: u32,
     vertex: usize, scene: usize, extra: usize,) {
     let (primary_base, secondary_base) = (_param_1, _param_2);
     if count == 0 {
@@ -27396,7 +27396,7 @@ pub unsafe fn fn_80250710(_param_1: u32, _param_2: u32, table: usize, list: usiz
                     if relocation != 0 {
                         let mut inverse = crate::platform::GuestLocal::new( [0u32; 0x10]);
                         let source = table + entry_index as usize * 0x30;
-                        if fn_80242a40(inverse.as_mut_ptr() as usize, source) == 1 {
+                        if nw4r_g3d_detail_calc_inv_world_mtx(inverse.as_mut_ptr() as usize, source) == 1 {
                             call3(0x801c_0540, ring_cursor, inverse.as_mut_ptr() as u32, (matrices + entry_index as usize * 0x30) as u32,
                                 );
                         } else {
@@ -27424,9 +27424,9 @@ pub unsafe fn fn_80250710(_param_1: u32, _param_2: u32, table: usize, list: usiz
             while index < chunk {
                 if read_u32(entries + index as usize * 4) & 0x2000_0000 == 0 {
                     if extra == 0 {
-                        fn_80242840(inverse_cursor as usize, matrix_cursor as usize);
+                        nw4r_g3d_detail_calc_view_nrm_mtx(inverse_cursor as usize, matrix_cursor as usize);
                     } else {
-                        fn_80242930(ring_cursor_b as usize, matrix_cursor as usize);
+                        nw4r_g3d_detail_calc_view_tex_mtx(ring_cursor_b as usize, matrix_cursor as usize);
                         call2(0x8023_80d0, inverse_cursor, ring_copy_b);
                     }
                 } else {
@@ -27576,7 +27576,7 @@ const W102_BOOT_FORMAT: usize = 0x8000_00cc;
 ///
 /// # Confidence
 /// high - the export body is the two zero stores of the branch target.
-pub unsafe fn fn_801b3140(queue: usize) {
+pub unsafe fn os_init_cond(queue: usize) {
     init_thread_queue(queue);
 }
 
@@ -27603,7 +27603,7 @@ pub unsafe fn fn_801b3140(queue: usize) {
 ///
 /// # Confidence
 /// high - the export body is the branch target's loop.
-pub unsafe fn fn_801b3230(queue: usize) {
+pub unsafe fn os_signal_cond(queue: usize) {
     wake_all(queue);
 }
 
@@ -27644,7 +27644,7 @@ pub unsafe fn fn_801b3230(queue: usize) {
 /// are literal. `// inferred:` `mode` is also the allocator's encoding
 /// argument, because the export reuses the same register (`iVar7`) for both
 /// and only overwrites it with `1` inside the remap branch.
-pub unsafe fn fn_801b06a0(mode: u32, text: usize, out_font: usize, out_glyph: usize) {
+pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph: usize) {
     let mut code = crate::platform::GuestLocal::new( [0u32; 1]);
     let mut cursor = text;
     let mut font = 0u32;
@@ -27745,7 +27745,7 @@ pub unsafe fn fn_801b06a0(mode: u32, text: usize, out_font: usize, out_glyph: us
 /// medium - the call ladder, the kind test and the three debug strings are
 /// literal. `// unknown:` the meaning of bytes `0`..`4` of the record (filled
 /// by `0x801B7560`) and of `flag`.
-pub unsafe fn fn_801b3870(flag: u8) {
+pub unsafe fn os_return_to_menu(flag: u8) {
     // "OSReset.c" - the source name the three failure reports print.
     const OS_RESET_C: u32 = 0x8033_3af8;
     // "OSHotReset: Falied to reset s..."
@@ -27820,7 +27820,7 @@ pub unsafe fn fn_801b3870(flag: u8) {
     call3(0x801a_d4e0, OS_RESET_C, 0x40a, HOT_RESET_FAILED);
 }
 
-/// Shared tail of the three power-down blocks in [`fn_801b3870`].
+/// Shared tail of the three power-down blocks in [`os_return_to_menu`].
 ///
 /// # Original
 /// - Not an original function: the nine calls that every `OSHotReset` attempt
@@ -27867,7 +27867,7 @@ unsafe fn wave102_power_down(source: u32, hot_reset: u32, menu: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/801bc480_FUN_801bc480.c`
 ///
 /// # Arguments
-/// - `mode`: index, normally `TV-format * 4 + field` from [`fn_801bc7a0`].
+/// - `mode`: index, normally `TV-format * 4 + field` from [`vi_init_801bc7a0`].
 ///
 /// # Returns
 /// The record address, or `0` for an unknown mode.
@@ -27880,7 +27880,7 @@ unsafe fn wave102_power_down(source: u32, hot_reset: u32, menu: u32) {
 ///
 /// # Confidence
 /// high - the whole body is the exported switch, case for case.
-pub unsafe fn fn_801bc480(mode: u32) -> usize {
+pub unsafe fn get_timing(mode: u32) -> usize {
     match mode {
         0 | 0x14 => 0x8034_00b0, 1 | 0x15 => 0x8034_00d6, 2 | 10 | 0x16 => 0x8034_0194, 3 => 0x8034_01ba, 4 | 0x10 => 0x8034_00fc, 5 | 0x11 => 0x8034_0122, 6 => 0x8034_022c, 8 => 0x8034_0148, 9 => 0x8034_016e, 0x18 => 0x8034_01e0, 0x1a => 0x8034_0206, 0x1c | 0x1d | 0x1e | 0x22 => read_u32(sda(-0x4e6c)) as usize, _ => 0,
     }
@@ -27890,7 +27890,7 @@ pub unsafe fn fn_801bc480(mode: u32) -> usize {
 ///
 /// Splits the mode word into the field selector (`mode & 3`) and the TV format
 /// (`mode >> 2`), stores the format into the boot word at `0x800000CC`, selects
-/// the record with [`fn_801bc480`] and copies its timing fields into the VI
+/// the record with [`get_timing`] and copies its timing fields into the VI
 /// registers: vertical/horizontal blanking (`0x2000`/`0x2002`/`0x2004`..
 /// `0x200A`), the `XFB` window (`0x200C`..`0x201A`), the burst/blanking words
 /// (`0x2046`..`0x204E`) and the `0x2072`/`0x2074` clock pair when
@@ -27919,11 +27919,11 @@ pub unsafe fn fn_801bc480(mode: u32) -> usize {
 /// medium - every register, mask and shift is literal; the record field names
 /// are `// inferred:` from the VI manual offsets. `// unknown:` why the record
 /// needs the settle loop.
-pub unsafe fn fn_801bc5a0(mode: u32) {
+pub unsafe fn vi_init_801bc5a0(mode: u32) {
     let field = mode & 3;
     let format = mode >> 2;
     write_u32(W102_BOOT_FORMAT, format);
-    let record = fn_801bc480(mode) as usize;
+    let record = get_timing(mode) as usize;
     write_u16(W102_VI_BASE + 0x02, 2);
     let mut settle = 0u32;
     while settle < 1000 {
@@ -27980,7 +27980,7 @@ pub unsafe fn fn_801bc5a0(mode: u32) {
 ///
 /// Runs once: it records the current VI control word, clears the scan-out
 /// pending masks, loads the two field-timing tables at `0x80340254`.. and
-/// `0x80340266`.., selects the TV-format record with [`fn_801bc480`], fills the
+/// `0x80340266`.., selects the TV-format record with [`get_timing`], fills the
 /// whole `0x8038FAE0`..`0x8038FB34` scan window (visible origin, size, the two
 /// aspect ratios from `sda(-0x4E94)`/`sda(-0x4E92)`, the `31`-entry scale
 /// table), resets the video thread queue, installs `0x801BBBD0` as the retrace
@@ -28012,14 +28012,14 @@ pub unsafe fn fn_801bc5a0(mode: u32) {
 /// window (origin, width, height, and the two aspect scales) because
 /// `0x801BD950` rewrites exactly those. `// unknown:` the two ID
 /// classifications at `0x801DD230`/`0x801DD3F0`.
-pub unsafe fn fn_801bc7a0() {
+pub unsafe fn vi_init_801bc7a0() {
     if read_u32(sda(-0x4ec0)) != 0 {
         return;
     }
     call1(0x801a_b1c0, read_u32(sda(-0x6118)));
     write_u32(sda(-0x4ec0), 1);
     if read_u16(W102_VI_BASE + 0x02) & 1 == 0 {
-        crate::platform::in_frame(0x801B_C5A0, || fn_801bc5a0(0));
+        crate::platform::in_frame(0x801B_C5A0, || vi_init_801bc5a0(0));
     }
     write_u32(sda(-0x4e14), 0);
 // The two field-timing tables. `0x80340254` is the `HSY` word, then one
@@ -28088,7 +28088,7 @@ pub unsafe fn fn_801bc7a0() {
         format
     }
     * 4 + field;
-    let record = fn_801bc480(index) as usize;
+    let record = get_timing(index) as usize;
     write_u16(0x8038_fa6a, control);
     let two_lines = (read_u16(sda(-0x4e94)) as i32 + 0x28) as u16;
     write_u16(0x8038_fae8, 0x50);
@@ -28195,7 +28195,7 @@ pub unsafe fn fn_801bc7a0() {
 /// touches the two pending words: a read/write of `sda(-0x4E84)` (the export's
 /// barrier between two stores) and an OR of one bit into `sda(-0x4E88)`. The
 /// bit is the field's index counted from the top of the high word, which is
-/// exactly what the `count_leading_zeros` drain in [`fn_801bdcb0`] walks.
+/// exactly what the `count_leading_zeros` drain in [`vi_flush`] walks.
 ///
 /// # Original
 /// - Not an original function: the repeated three-instruction publish sequence
@@ -28279,8 +28279,8 @@ pub unsafe fn fn_801bc7a0() {
 ///
 /// # Confidence
 /// medium - the arithmetic, the swap and the `>>5` rule are literal; the field
-/// names are `// inferred:` from how [`fn_801bdcb0`] uploads them.
-pub unsafe fn fn_801bcd50(window: usize, top_left: usize, bottom_left: usize, top_right: usize,
+/// names are `// inferred:` from how [`vi_flush`] uploads them.
+pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, top_right: usize,
     bottom_right: usize,) {
     let stride = read_u8(window + 0x2c) as u32 * 0x20;
     let second_field = read_u32(window + 0x20);
@@ -28359,7 +28359,7 @@ pub unsafe fn fn_801bcd50(window: usize, top_left: usize, bottom_left: usize, to
 /// - Evidence: `work/ghidra/main-gb/export/801bd000_FUN_801bd000.c`
 ///
 /// # Arguments
-/// - `record`: the TV-format record from [`fn_801bc480`].
+/// - `record`: the TV-format record from [`get_timing`].
 /// - `origin`: the current visible origin (`0x8038FAE8`).
 /// - `height`: the visible height; `// unknown:` the only caller passes two
 ///   arguments, so this arrives in the still-live `r5`.
@@ -28377,7 +28377,7 @@ pub unsafe fn fn_801bcd50(window: usize, top_left: usize, bottom_left: usize, to
 /// low - the two branches and the four stores are literal, but the third
 /// argument is never set by `0x801BD280`, so `0x2D0 - height` cannot be
 /// verified.
-pub unsafe fn fn_801bd000(record: usize, origin: u32, height: u32) {
+pub unsafe fn set_horizontal_regs(record: usize, origin: u32, height: u32) {
     let format = read_u32(0x8038_fb08);
     write_u16(0x8038_fa6e, read_u16(record + 0x1a));
     wave102_publish(0x1000_0000);
@@ -28433,7 +28433,7 @@ pub unsafe fn fn_801bd000(record: usize, origin: u32, height: u32) {
 /// # Confidence
 /// medium - the sign ladder, the `i16` truncation and the five pending bits are
 /// literal; `// inferred:` the corner role names from the record layout.
-pub unsafe fn fn_801bd0e0(phase: u32, origin: i32, format: u16, top: i16, right: i16, bottom: i16,
+pub unsafe fn set_vertical_regs(phase: u32, origin: i32, format: u16, top: i16, right: i16, bottom: i16,
     left: i16, alternate: i16, mirror: i32,) {
     let (multiplier, sign) = if read_u32(0x8038_fb04).wrapping_sub(2) < 2 {
         (1i16, 2i16)
@@ -28474,12 +28474,12 @@ pub unsafe fn fn_801bd0e0(phase: u32, origin: i32, format: u16, top: i16, right:
 
 /// Reconfigures the video interface for a new TV format record.
 ///
-/// The function is the non-first-time counterpart of [`fn_801bc7a0`]: it takes
+/// The function is the non-first-time counterpart of [`vi_init_801bc7a0`]: it takes
 /// a `0x26`-byte TV-format record, re-derives every field of the `0x8038FAE0`
 /// scan window, refuses a format change that would move between the 50 Hz and
 /// 60 Hz families (reporting `"VIConfigure: Tried to change m..."` at
 /// `"VI.c":0xA5B`), recomputes the two aspect scales, and re-runs
-/// [`fn_801bcd50`] and [`fn_801bd0e0`] to republish the addresses and corners.
+/// [`set_fbb_regs`] and [`set_vertical_regs`] to republish the addresses and corners.
 /// A record whose format word is `4` prints the `DEBUG PAL` warning banner
 /// once (`sda(-0x4E5C)`), and the field flag `0x8038FB04` is rebuilt from the
 /// record's low two bits.
@@ -28503,14 +28503,14 @@ pub unsafe fn fn_801bd0e0(phase: u32, origin: i32, format: u16, top: i16, right:
 ///
 /// # Safety
 /// `record` must be readable for `0x26` bytes and `0x8038FAE0` must already
-/// hold a valid window (see [`fn_801bc7a0`]).
+/// hold a valid window (see [`vi_init_801bc7a0`]).
 ///
 /// # Confidence
 /// medium - every field, mask and shift is literal. `// observed:` the
 /// `& (int)x >> 31` pairs are the compiler's `MAX(x, 0)` idiom and are written
 /// as `.max(0)`; `// inferred:` the aspect scales divide by the clamped
 /// differences.
-pub unsafe fn fn_801bd280(record: usize) {
+pub unsafe fn vi_configure(record: usize) {
     let mask = call0_ret(0x801b_1140);
     let mut format = read_u32(record);
     if read_u32(0x8038_fb04) != format & 3 {
@@ -28560,7 +28560,7 @@ pub unsafe fn fn_801bd280(record: usize) {
     write_u32(0x8038_fb24, count_leading_zeros(field.wrapping_sub(3)) >> 5);
     write_u16(0x8038_fafa, read_u16(0x8038_faf2));
     write_u16(0x8038_fafc, read_u16(0x8038_faf4));
-    let record_ptr = fn_801bc480(tv_format * 4 + field) as usize;
+    let record_ptr = get_timing(tv_format * 4 + field) as usize;
     let limit = 0x2d0u32.wrapping_sub(read_u16(0x8038_fae4) as u32);
     let wanted = (read_u16(0x8038_fae0) as i16 as i32 + read_u16(sda(-0x4e94)) as i16 as i32) as u32;
     let visible = if wanted as i32 <= limit as i32 {
@@ -28632,7 +28632,7 @@ pub unsafe fn fn_801bd280(record: usize) {
         write_u16(0x8038_fab2, 0x100);
         write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
     }
-    fn_801bd000(record_ptr, read_u16(0x8038_fae8) as u32, 0);
+    set_horizontal_regs(record_ptr, read_u16(0x8038_fae8) as u32, 0);
     let horizontal = read_u16(record_ptr + 0x10) as i16 as i32;
     write_u16(0x8038_fa7e, read_u8(record_ptr + 0x0c) as u16 | ((horizontal << 5) as u16), );
     let visible_width = read_u16(0x8038_faf2) as u32;
@@ -28663,7 +28663,7 @@ pub unsafe fn fn_801bd280(record: usize) {
     write_u8(0x8038_fb1c, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
     write_u8(0x8038_fb0e, clock as u8);
     if read_u32(sda(-0x4e70)) != 0 {
-        fn_801bcd50(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
+        set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
     }
     // observed: `lhz` (zero-extended) for r4 and `lbz` for the record's first field (r5).
     wave102_call9(0x801b_d0e0, read_u16(0x8038_faea) as u32, read_u16(0x8038_faec) as u32,
@@ -28675,7 +28675,7 @@ pub unsafe fn fn_801bd280(record: usize) {
 
 /// Resizes the scan window to a new visible width and height.
 ///
-/// The same window arithmetic as [`fn_801bd280`], but driven by the four
+/// The same window arithmetic as [`vi_configure`], but driven by the four
 /// arguments instead of a record: `height` becomes the frame height (doubled
 /// unless the field pair or `0x8038FB00` says otherwise), `width` the visible
 /// width, and the origin pair comes from the two `0x801BD950(0, 0, 0x280,
@@ -28712,7 +28712,7 @@ pub unsafe fn fn_801bd280(record: usize) {
 /// the leftover `r4` the export prints as `extraout_r4` (`DAT_8038FAF8`,
 /// `0x8038FAEE`); both are written from the same argument because the only
 /// caller passes `0`.
-pub unsafe fn fn_801bd950(origin_x: u32, origin_y: u32, width: u16, height: u32) {
+pub unsafe fn vi_configure_pan(origin_x: u32, origin_y: u32, width: u16, height: u32) {
     let mask = call0_ret(0x801b_1140);
     let record = read_u32(0x8038_fb34) as usize;
     write_u16(0x8038_fafc, height as u16);
@@ -28783,7 +28783,7 @@ pub unsafe fn fn_801bd950(origin_x: u32, origin_y: u32, width: u16, height: u32)
     write_u8(0x8038_fb1c, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
     write_u8(0x8038_fb0e, clock as u8);
     if read_u32(sda(-0x4e70)) != 0 {
-        fn_801bcd50(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
+        set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
     }
     // observed: `lhz` (zero-extended) for r4 and `lbz` for the record's first field (r5).
     wave102_call9(0x801b_d0e0, read_u16(0x8038_faea) as u32, read_u16(0x8038_fae6) as u32,
@@ -28825,7 +28825,7 @@ pub unsafe fn fn_801bd950(origin_x: u32, origin_y: u32, width: u16, height: u32)
 /// # Confidence
 /// high - the drain is the same loop Wave 98 translated from `0x801BBA30`, and
 /// every mask, table and shift is literal here.
-pub unsafe fn fn_801bdcb0() {
+pub unsafe fn vi_flush() {
     let mask = call0_ret(0x801b_1140);
     write_u32(sda(-0x4e80), read_u32(sda(-0x4e80)) | read_u32(sda(-0x4e90)), );
     write_u32(sda(-0x4e90), 0);
@@ -28859,7 +28859,7 @@ pub unsafe fn fn_801bdcb0() {
 /// Publishes the frame counter and recomputes the two `XFB` address pairs.
 ///
 /// Stores one word at `0x8038FB10` (the frame counter), marks the scan window
-/// valid (`sda(-0x4E70)`) and immediately re-runs [`fn_801bcd50`] on the
+/// valid (`sda(-0x4E70)`) and immediately re-runs [`set_fbb_regs`] on the
 /// `0x8038FAE0` window so the two address pairs match the new field.
 ///
 /// # Original
@@ -28883,17 +28883,17 @@ pub unsafe fn fn_801bdcb0() {
 /// # Confidence
 /// high - the mask round-trip, the two stores and the five-argument call are
 /// literal.
-pub unsafe fn fn_801bddd0(counter: u32) {
+pub unsafe fn vi_set_next_frame_buffer(counter: u32) {
     let mask = call0_ret(0x801b_1140);
     write_u32(0x8038_fb10, counter);
     write_u32(sda(-0x4e70), 1);
-    fn_801bcd50(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
+    set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
     call1(0x801b_1180, mask);
 }
 
 /// Sets the field flag and repositions the four scan-out corners.
 ///
-/// Stores `alternate` at `0x8038FB20` and re-runs [`fn_801bd0e0`] with the two
+/// Stores `alternate` at `0x8038FB20` and re-runs [`set_vertical_regs`] with the two
 /// current window words `0x8038FAEA`/`0x8038FAE6` and the six record words
 /// `0x8038FB34 + 0`..`+0x0A`.
 ///
@@ -28903,7 +28903,7 @@ pub unsafe fn fn_801bddd0(counter: u32) {
 ///
 /// # Arguments
 /// - `alternate`: non-zero to shift the quad by two lines (see
-///   [`fn_801bd0e0`]).
+///   [`set_vertical_regs`]).
 ///
 /// # Returns
 /// Nothing.
@@ -28916,7 +28916,7 @@ pub unsafe fn fn_801bddd0(counter: u32) {
 ///
 /// # Confidence
 /// high - the store and the nine-argument call are literal.
-pub unsafe fn fn_801bde50(alternate: u32) {
+pub unsafe fn vi_set_black(alternate: u32) {
     let mask = call0_ret(0x801b_1140);
     write_u32(0x8038_fb20, alternate);
     let record = read_u32(0x8038_fb34) as usize;
@@ -28955,7 +28955,7 @@ pub unsafe fn fn_801bde50(alternate: u32) {
 /// medium - the settle loop, the `0x7FF` masks and the wrap subtraction are
 /// literal; the interrupt restore is called with the saved mask, which the
 /// export prints as a zero-argument call.
-pub unsafe fn fn_801bdf80() -> u32 {
+pub unsafe fn vi_get_current_line() -> u32 {
     let record = read_u32(sda(-0x4e4c)) as usize;
     let mask = call0_ret(0x801b_1140);
     let mut vertical = read_u16(W102_VI_BASE + 0x2c) & 0x7ff;
@@ -29009,7 +29009,7 @@ pub unsafe fn fn_801bdf80() -> u32 {
 /// # Confidence
 /// medium - all three field arms and the four `0xFFFE` masks are literal; the
 /// mask's meaning (which line of the interleaved field) is `// inferred:`.
-pub unsafe fn fn_801be0b0(x: u32, y: i32, line_out: usize, mask_out: usize) {
+pub unsafe fn vi_display_position_to_xy(x: u32, y: i32, line_out: usize, mask_out: usize) {
     let record = read_u32(sda(-0x4e4c)) as usize;
     let mut line = (y as u32) .wrapping_sub(1) .wrapping_mul(2) .wrapping_add(x.wrapping_sub(1) / read_u16(record + 0x1a) as u32);
     let field = read_u32(0x8038_fb04);
@@ -29104,7 +29104,7 @@ pub unsafe fn fn_801be0b0(x: u32, y: i32, line_out: usize, mask_out: usize) {
 /// # Confidence
 /// high - the `* 8`, the `0x1E6` divisor and the low-word comparison are
 /// literal; the loop exit condition is `remainder >= threshold`.
-pub unsafe fn fn_801be480(threshold: u32) {
+pub unsafe fn wait_micro_time(threshold: u32) {
     let start = call_u64(0x801b_5fb0);
     loop {
         let now = call_u64(0x801b_5fb0);
@@ -29121,7 +29121,7 @@ pub unsafe fn fn_801be480(threshold: u32) {
 /// Clears `GPIO_DIR` bit `0x4000` (the clock is an output), drives the power
 /// line to the `sda(-0x60F8)`-selected polarity, and shifts the eight bits of
 /// `value` out of `GPIO_OUT` bit `0x8000` with bit `0x4000` as the clock. Each
-/// bit costs three [`fn_801be480`] waits. Afterwards the port is left with the
+/// bit costs three [`wait_micro_time`] waits. Afterwards the port is left with the
 /// clock high, the input bit is sampled, and the result reports whether the
 /// device answered: `0` when `sda(-0x60F8)` is `1` and `GPIO_IN` bit `0x8000`
 /// is set, `1` otherwise.
@@ -29150,14 +29150,14 @@ pub unsafe fn fn_801be480(threshold: u32) {
 /// medium - the bit ladder, the two polarity arms and the final sample are
 /// literal; `// inferred:` bit `0x8000` is the data line and `0x4000` the clock,
 /// from the direction word the body programs at the end.
-pub unsafe fn fn_801be510(value: u32) {
+pub unsafe fn send_slave_addr(value: u32) {
     let power_low = read_u32(sda(-0x60f8)) != 0;
     if power_low {
         write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff, );
     } else {
         write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
     }
-    fn_801be480(2);
+    wait_micro_time(2);
     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_bfff);
     let mut bits = value;
     let mut index = 0u32;
@@ -29169,17 +29169,17 @@ pub unsafe fn fn_801be510(value: u32) {
         } else {
             write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
         }
-        fn_801be480(2);
+        wait_micro_time(2);
         write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
-        fn_801be480(2);
+        wait_micro_time(2);
         index += 1;
         bits = (bits & 0x7f) << 1;
         write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_bfff);
     }
     write_u32(W102_GPIO_DIR, (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0x4000, );
-    fn_801be480(2);
+    wait_micro_time(2);
     write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
-    fn_801be480(2);
+    wait_micro_time(2);
     if !(read_u32(sda(-0x60f8)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0) {
         if read_u32(sda(-0x60f8)) != 0 {
             write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff, );
@@ -29217,7 +29217,7 @@ pub unsafe fn fn_801be510(value: u32) {
 /// # Confidence
 /// high - thirteen branches, thirteen table bases and the `0x1B` length are
 /// literal; the body is a `2 + 2 + 9`-case switch over the two SDA words.
-pub unsafe fn fn_801befc0() {
+pub unsafe fn vi_set_macrovision() {
     let mode = read_u32(sda(W102_TV_FORMAT));
     if mode == 1 {
         wave102_send_record(0x8038_fb60);
@@ -29302,7 +29302,7 @@ unsafe fn wave102_send_record(table: usize) {
 /// # Confidence
 /// high - every byte of the request, the `0xC0` mask and the `0x22` length are
 /// literal.
-pub unsafe fn fn_801bfd40(record: usize) {
+pub unsafe fn vi_set_gamma_imm(record: usize) {
     let mut request = crate::platform::GuestLocal::new( [0u8; 0x22]);
     request[0] = 0x10;
     let mut index = 0;
@@ -29363,7 +29363,7 @@ pub unsafe fn fn_801bfd40(record: usize) {
 /// medium - the call ladder, the `0x7C00`/`0xC0` tests and the folded counts
 /// are literal. `// inferred:` the region at `+0x14` of `0x8038E8F4` is the
 /// TV-format word, because the two masks are its PAL selection fields.
-pub unsafe fn fn_801b3e20() {
+pub unsafe fn os_init_sram() {
     write_u32(0x8038_e924, 0);
     write_u32(0x8038_e928, 0);
     call2(0x801a_c440, 0x8038_e8e0, 0x40);
@@ -29440,7 +29440,7 @@ pub unsafe fn fn_801b3e20() {
 /// medium - the poll ladder, the modulo divisor and the `-flag | flag`
 /// sign-bit test are literal; `// inferred:` `0x801DD4B0` is the stamp the
 /// remainder is measured against, because the export subtracts it directly.
-pub unsafe fn fn_801b7810(flag: u32) {
+pub unsafe fn nwc24i_synchronize_rtc_counter(flag: u32) {
     let mut status;
     loop {
         let value = call0_ret(0x801d_b8e0) as i32;
@@ -29510,7 +29510,7 @@ pub unsafe fn fn_801b7810(flag: u32) {
 /// sum are literal. `// unknown:` the second argument of the two `0x801AB540`
 /// calls: the export prints a stale register (`extraout_r4`) there while the
 /// sibling call passes `0`, so `0` is used for both.
-pub unsafe fn fn_801b6d60(event: i32) {
+pub unsafe fn play_record_callback(event: i32) {
     const RECORD: u32 = 0x8038_f4b0;
     const ALARM: u32 = 0x8038_f480;
     const TICK_HIGH: usize = 0x8038_f460;
@@ -29758,7 +29758,7 @@ unsafe fn wave102_arm_play_alarm(seconds: u32) {
 /// `0x801ACF80` of the saved context, so it is given the same pointer.
 /// `// unknown:` the meaning of the `sda(-0x4E60)`/`sda(-0x4E64)` flags, which
 /// are only ever cleared through `0x801B6A40`.
-pub unsafe fn fn_801bbbd0(interrupted_context: u32) {
+pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
     let mut context = crate::platform::GuestLocal::new( [0u8; 0x2e0]);
 // The four VI interrupt words: bit `0x8000` is "asserted". The two field
 // bits are sampled before they are acknowledged because the export branches
@@ -29777,7 +29777,7 @@ pub unsafe fn fn_801bbbd0(interrupted_context: u32) {
         if read_u32(sda(-0x4e98)) != 0 {
             let mut line = crate::platform::GuestLocal::new( [0i16; 1]);
             let mut mask = crate::platform::GuestLocal::new( [0i16; 1]);
-            fn_801be0b0((read_u16(W102_VI_BASE + 0x2e) & 0x7ff) as u32, (read_u16(W102_VI_BASE + 0x2c) & 0x7ff) as i32,
+            vi_display_position_to_xy((read_u16(W102_VI_BASE + 0x2e) & 0x7ff) as u32, (read_u16(W102_VI_BASE + 0x2c) & 0x7ff) as i32,
                 line.as_mut_ptr() as usize, mask.as_mut_ptr() as usize, );
             let callback = crate::platform::guest_fn!(read_u32(sda(-0x4e98)) as usize, fn(u32, u32));
             callback(line[0] as u32, mask[0] as u32);
@@ -30024,7 +30024,7 @@ pub unsafe fn fn_801bbbd0(interrupted_context: u32) {
 /// `0x803DFFB4`: first of the `0x44`-byte colour/animation records handled by
 /// the two basis builders.
 const W104_COLOR_RECORD: usize = 0x803d_ffb4;
-/// `sda2(-0x4A08)`: the constant `fn_8024a610` fills its area with.
+/// `sda2(-0x4A08)`: the constant `nw4r_g3d_detail_zero_memory32_byte_blocks` fills its area with.
 /// `// unknown:` the value.
 const W104_FILL_VALUE: isize = -0x4a08;
 /// `sda2(-0x49F0)`: one of the two unit axis constants of the basis builders.
@@ -30035,9 +30035,9 @@ const W104_AXIS_B: isize = -0x49f8;
 /// `sda2(-0x49F4)`: the epsilon below which an axis component is treated as
 /// zero by the basis builders.
 const W104_AXIS_EPS: isize = -0x49f4;
-/// `sda2(-0x4AA8)`: lower clamp of the sample time in [`fn_80241eb0`].
+/// `sda2(-0x4AA8)`: lower clamp of the sample time in [`nw4r_g3d_res_anm_light_get_anm_result`].
 const W104_TIME_MIN: isize = -0x4aa8;
-/// `0x802F8E90`: the constant basis multiplied in by [`fn_8024a6e0`].
+/// `0x802F8E90`: the constant basis multiplied in by [`nw4r_g3d_detail_scn_dependent_mtx_func_environment_mapping`].
 const W104_ANGLE_BASIS: usize = 0x802f_8e90;
 
 /// Models `double f(double t, const void *track)` - the key sampler
@@ -30145,7 +30145,7 @@ unsafe fn w104_eval_curve5(t: f64, out: usize, count: usize, record: usize, src:
 /// high - the element walk, the kind mask and the eight-arm table dispatch are
 /// literal; the fourth argument is still marked above because the only visible
 /// caller passes three.
-pub unsafe fn fn_80241690(t: f64, record: usize, slot: usize, entry_index: usize) {
+pub unsafe fn nw4r_g3d_res_anm_chr_get_anm_result(t: f64, record: usize, slot: usize, entry_index: usize) {
     let root = read_u32(record) as usize;
     let section_offset = read_u32(root + 0x10) as usize;
     let section = if section_offset == 0 {
@@ -30185,7 +30185,7 @@ pub unsafe fn fn_80241690(t: f64, record: usize, slot: usize, entry_index: usize
 // 0x802F8510 - the eight table arms of the animation-record evaluator
 // ---------------------------------------------------------------------------
 //
-// `fn_80241690` builds the `0x4C`-byte slot from one element of a record and
+// `nw4r_g3d_res_anm_chr_get_anm_result` builds the `0x4C`-byte slot from one element of a record and
 // then **tail-dispatches through the eight-word table at `0x802F8510`**:
 //
 // ```text
@@ -30607,7 +30607,7 @@ pub unsafe fn fn_802415d0_w228b(t: f64, slot: usize, table: usize, element: usiz
 /// # Confidence
 /// medium - every flag bit, offset and store is literal; the context field
 /// roles are `// inferred:` from the sibling reader `0x80241020`.
-pub unsafe fn fn_80241eb0(t: f64, _arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_res_anm_light_get_anm_result(t: f64, _arg0: u32, _arg1: u32) {
     let out = _arg1 as usize;
     let context = read_u32(_arg0 as usize) as usize;
     let flags = read_u32(context + 0x1c);
@@ -30667,7 +30667,7 @@ pub unsafe fn fn_80241eb0(t: f64, _arg0: u32, _arg1: u32) {
     }
 }
 
-/// Reads one float track of [`fn_80241eb0`].
+/// Reads one float track of [`nw4r_g3d_res_anm_light_get_anm_result`].
 ///
 /// `bit` set means the field is a literal float; otherwise the field is a
 /// signed self-relative offset to the `0x8023F000` key table.
@@ -30684,7 +30684,7 @@ unsafe fn w104_track(flags: u32, bit: u32, context: usize, field: usize, t: f64)
     }
 }
 
-/// Reads one colour track of [`fn_80241eb0`]; `0x8023F140` does the lerp.
+/// Reads one colour track of [`nw4r_g3d_res_anm_light_get_anm_result`]; `0x8023F140` does the lerp.
 ///
 /// # Safety
 /// Same as [`w104_track`]; `table` must hold `u32` colour entries.
@@ -30700,7 +30700,7 @@ unsafe fn w104_colour(flags: u32, bit: u32, context: usize, field: usize, fracti
 
 /// Creates one `0x5C`-stride animation entry block.
 ///
-/// Byte-for-byte the same shape as [`fn_80248990`] with the `0x5C` stride: the
+/// Byte-for-byte the same shape as [`nw4r_g3d_anm_obj_chr_res_construct`] with the `0x5C` stride: the
 /// entry count comes from `0x8023B8C0(curve)`, the block size is
 /// `selected * 0x5C + count * 2 + 0x34` (where `selected` is the record's
 /// `+0x22` halfword when `flag` is set), the index array starts at `+0x34` and
@@ -30735,7 +30735,7 @@ unsafe fn w104_colour(flags: u32, bit: u32, context: usize, field: usize, fracti
 /// # Confidence
 /// medium - every offset, stride and vtable literal is literal in the export;
 /// the class roles are `// unknown:`.
-pub unsafe fn fn_80243d20(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -30793,7 +30793,7 @@ pub unsafe fn fn_80243d20(_param_1: u32, _param_2: u32, src: usize, curve: usize
 
 /// Creates one `0x44`-stride animation entry block.
 ///
-/// Identical to [`fn_80243d20`] with the `0x44` stride, the record's `+0x32`
+/// Identical to [`nw4r_g3d_anm_obj_mat_clr_res_construct`] with the `0x44` stride, the record's `+0x32`
 /// sub-array count, its `+0x30` sample count and `+0x38` table index, the
 /// `0x8034E420`/`0x8034E348` vtables and the `0x8023F5A0` fill kernel.
 ///
@@ -30819,12 +30819,12 @@ pub unsafe fn fn_80243d20(_param_1: u32, _param_2: u32, src: usize, curve: usize
 /// call per visible entry.
 ///
 /// # Safety
-/// Same as [`fn_80243d20`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_res_construct`].
 ///
 /// # Confidence
 /// medium - every offset and vtable literal is literal; the class roles are
 /// `// unknown:`.
-pub unsafe fn fn_80245500(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -30882,7 +30882,7 @@ pub unsafe fn fn_80245500(_param_1: u32, _param_2: u32, src: usize, curve: usize
 
 /// Creates one `0xE8`-stride animation entry block.
 ///
-/// Identical to [`fn_80243d20`] with the `0xE8` stride, the record's `+0x22`
+/// Identical to [`nw4r_g3d_anm_obj_mat_clr_res_construct`] with the `0xE8` stride, the record's `+0x22`
 /// sub-array count, its `+0x20` sample count and `+0x28` table index, the
 /// `0x8034E540`/`0x8034E468` vtables and the `0x8023FA30` fill kernel.
 ///
@@ -30908,12 +30908,12 @@ pub unsafe fn fn_80245500(_param_1: u32, _param_2: u32, src: usize, curve: usize
 /// call per visible entry.
 ///
 /// # Safety
-/// Same as [`fn_80243d20`].
+/// Same as [`nw4r_g3d_anm_obj_mat_clr_res_construct`].
 ///
 /// # Confidence
 /// medium - every offset and vtable literal is literal; the class roles are
 /// `// unknown:`.
-pub unsafe fn fn_80246b00(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_construct(_param_1: u32, _param_2: u32, src: usize, curve: usize, flag: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -31001,7 +31001,7 @@ pub unsafe fn fn_80246b00(_param_1: u32, _param_2: u32, src: usize, curve: usize
 /// # Confidence
 /// medium - every offset, stride and vtable literal is literal; the class roles
 /// are `// unknown:`.
-pub unsafe fn fn_80245300(_param_1: u32, _param_2: u32, src: usize, entries: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_2: u32, src: usize, entries: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -31036,7 +31036,7 @@ pub unsafe fn fn_80245300(_param_1: u32, _param_2: u32, src: usize, entries: u32
     }
 }
 
-/// Same table holder as [`fn_80245300`], for the second vtable family.
+/// Same table holder as [`nw4r_g3d_anm_obj_tex_pat_override_construct`], for the second vtable family.
 ///
 /// Only the three vtable literals differ: `0x8034E540` first, the base
 /// constructor at `0x8034E574`, `0x8034E4F8` while the array is zeroed and
@@ -31060,12 +31060,12 @@ pub unsafe fn fn_80245300(_param_1: u32, _param_2: u32, src: usize, entries: u32
 /// One allocation, seven field stores and three vtable stores.
 ///
 /// # Safety
-/// Same as [`fn_80245300`].
+/// Same as [`nw4r_g3d_anm_obj_tex_pat_override_construct`].
 ///
 /// # Confidence
 /// medium - the body is the same as `0x80245300` with four literal addresses
 /// changed.
-pub unsafe fn fn_80246900(_param_1: u32, _param_2: u32, src: usize, entries: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_override_construct(_param_1: u32, _param_2: u32, src: usize, entries: u32) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let size_out = pair as u32 as usize;
     let heap = (pair >> 32) as u32;
@@ -31133,7 +31133,7 @@ pub unsafe fn fn_80246900(_param_1: u32, _param_2: u32, src: usize, entries: u32
 /// medium - the loop, the offsets and both callees are literal; the "entry
 /// offset word" role is `// inferred:` from the identical pattern in
 /// `0x80241690`.
-pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) -> u32 {
+pub unsafe fn nw4r_g3d_anm_obj_tex_pat_res_bind(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let model = pair as u32 as usize;
     let context = (pair >> 32) as u32 as usize;
@@ -31169,7 +31169,7 @@ pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) -> u32 {
     resolved
 }
 
-/// Same entry-index pass as [`fn_80245970`], for the `0x22`-entry records.
+/// Same entry-index pass as [`nw4r_g3d_anm_obj_tex_pat_res_bind`], for the `0x22`-entry records.
 ///
 /// The only difference is the entry count field: `record+0x22` instead of
 /// `record+0x32`. Everything else, including the notify call, is identical.
@@ -31190,12 +31190,12 @@ pub unsafe fn fn_80245970(_arg0: u32, _arg1: u32) -> u32 {
 /// One `u16` store per resolved entry and one notify call.
 ///
 /// # Safety
-/// Same as [`fn_80245970`].
+/// Same as [`nw4r_g3d_anm_obj_tex_pat_res_bind`].
 ///
 /// # Confidence
 /// medium - identical to `0x80245970` except for the count offset, which is
 /// literal.
-pub unsafe fn fn_80246f70(_arg0: u32, _arg1: u32) -> u32 {
+pub unsafe fn nw4r_g3d_anm_obj_tex_srt_res_bind(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let model = pair as u32 as usize;
     let context = (pair >> 32) as u32 as usize;
@@ -31267,7 +31267,7 @@ pub unsafe fn fn_80246f70(_arg0: u32, _arg1: u32) -> u32 {
 /// medium - both mask walks, the shared descriptor slots and every callee are
 /// literal; the `context` half of `0x802DCD60` is `// inferred:` to be the
 /// model because it is passed to the resource accessors.
-pub unsafe fn fn_80245b40(_param_1: u32, _param_2: u32, record: usize) {
+pub unsafe fn nw4r_g3d_apply_tex_pat_anm_result(_param_1: u32, _param_2: u32, record: usize) {
     let pair = ((_param_1 as u64) << 32) | _param_2 as u64;
     let model = pair as u32;
     let context = (pair >> 32) as u32 as usize;
@@ -31405,7 +31405,7 @@ pub unsafe fn fn_80245b40(_param_1: u32, _param_2: u32, record: usize) {
 /// medium - the three `min` clamps, the `0x44` stride and the `& ~4` clear are
 /// literal; the arities of the virtual slots that Ghidra prints without
 /// arguments are `// inferred:` to pass `this` in `r3`.
-pub unsafe fn fn_80249740(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_anm_scn_get_light_setting(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let info = pair as u32 as usize;
     let this = (pair >> 32) as u32 as usize;
@@ -31502,7 +31502,7 @@ pub unsafe fn fn_80249740(_arg0: u32, _arg1: u32) {
 /// medium - the two loop counts are literal; collapsing the three GQR store
 /// arms to one float store assumes the float element type, which is what every
 /// other body in this layer stores.
-pub unsafe fn fn_8024a610(dst: usize, size: u32) {
+pub unsafe fn nw4r_g3d_detail_zero_memory32_byte_blocks(dst: usize, size: u32) {
     let units = size >> 5;
     if units == 0 {
         return;
@@ -31561,7 +31561,7 @@ pub unsafe fn fn_8024a610(dst: usize, size: u32) {
 /// medium - the two selectors, the four kernel calls and the axis arithmetic
 /// are literal; the two unit-axis constants and the `0x802F8E90` matrix are
 /// `// unknown:` values.
-pub unsafe fn fn_8024a6e0(out: usize, angle: u8, code: u8) {
+pub unsafe fn nw4r_g3d_detail_scn_dependent_mtx_func_environment_mapping(out: usize, angle: u8, code: u8) {
     if out == 0 {
         return;
     }
@@ -31650,7 +31650,7 @@ pub unsafe fn fn_8024a6e0(out: usize, angle: u8, code: u8) {
 
 /// Builds a 3x4 basis from an angle slot or a colour record into `out`.
 ///
-/// The sibling of [`fn_8024a6e0`]. Here the angle path reads the slot's
+/// The sibling of [`nw4r_g3d_detail_scn_dependent_mtx_func_environment_mapping`]. Here the angle path reads the slot's
 /// `+0x10..+0x18` as the second axis and the negated `+0x20..+0x28` as the
 /// source for `0x801C1570`; the colour path differs from `0x8024A6E0` in that
 /// bit 1 of the record selects "use the record axis as-is" and the final
@@ -31673,12 +31673,12 @@ pub unsafe fn fn_8024a6e0(out: usize, angle: u8, code: u8) {
 /// stores.
 ///
 /// # Safety
-/// Same as [`fn_8024a6e0`].
+/// Same as [`nw4r_g3d_detail_scn_dependent_mtx_func_environment_mapping`].
 ///
 /// # Confidence
 /// medium - the branch structure, offsets and kernels are literal; the axis
 /// constants and the identity of the `0x803E3DE8` slot are `// unknown:`.
-pub unsafe fn fn_8024abd0(out: usize, angle: u8, code: u8) {
+pub unsafe fn nw4r_g3d_detail_scn_dependent_mtx_func_environment_specular_mapping(out: usize, angle: u8, code: u8) {
     if out == 0 {
         return;
     }
@@ -31813,8 +31813,8 @@ pub unsafe fn fn_8024abd0(out: usize, angle: u8, code: u8) {
 // `0x80259680`/`0x80259F60` print `(begin, end)` at the call site. The halves
 // are only a copy of `r3`/`r4`, so the bodies below take the arguments directly
 // and each doc block names the half its address used. The close entries that
-// carry the constructed object (`0x802DCDAC` in [`fn_80251930`], `0x802DCD8C` in
-// [`fn_8025ca20`]) are still called with it, because `0x8016A3A0` reads the new
+// carry the constructed object (`0x802DCDAC` in [`nw4r_g3d_detail_get_ind_mtx_op`], `0x802DCD8C` in
+// [`nw4r_g3d_scn_mdl_construct`]) are still called with it, because `0x8016A3A0` reads the new
 // object back out of that handoff.
 //
 // **Why the sorts are only two bodies for four addresses.** `0x80259760` and
@@ -31833,10 +31833,10 @@ pub unsafe fn fn_8024abd0(out: usize, angle: u8, code: u8) {
 // `docs/COVERAGE_WAVE116_OS.md`.
 //
 // **Dependencies.** `crate::platform`, the local [`sda`]/[`sda2`] helpers, and
-// the already translated bodies this pass calls back into ([`fn_80259ae0`],
-// [`fn_80253570`], [`fn_80259e60`], [`fn_8025c030`], [`fn_8025e060`], the three
+// the already translated bodies this pass calls back into ([`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`],
+// [`void_std_sort132_bool_80253570`], [`void_std_sort132_bool_80259e60`], [`nw4r_g3d_scn_mdl_simple_ct`], [`nw4r_g3d_scn_mdl_init_buffer`], the three
 // vertex-format kernels `0x80254A70`/`0x80255750`/`0x80256350` and the two
-// index tables [`fn_80250da0`]/[`fn_80250db0`]).
+// index tables [`nw4r_g3d_detail_workmem_get_scale_temporary`]/[`nw4r_g3d_detail_workmem_get_mtx_id_temporary`]).
 /// `sda(-0x5C50)`: the rotating counter the four-byte sort uses to pick the
 /// elements it shuffles before partitioning. `// inferred:` a small shared
 /// pseudo-random state, five values wide (`-4..0`), so successive partitions do
@@ -31855,17 +31855,17 @@ const W107_NO_VECTOR: isize = -0x49a8;
 /// `sda2(-0x49A4)`: the zero the matrix blender's twelve accumulators start at.
 const W107_BLEND_ZERO: isize = -0x49a4;
 /// `sda2(-0x49A0)`: the zero written into the nine empty matrix elements of
-/// [`fn_80251930`].
+/// [`nw4r_g3d_detail_get_ind_mtx_op`].
 const W107_EMIT_ZERO: isize = -0x49a0;
 /// `sda2(-0x499C)`: the gain applied to the third matrix row by
-/// [`fn_80251930`]. `// unknown:` the value.
+/// [`nw4r_g3d_detail_get_ind_mtx_op`]. `// unknown:` the value.
 const W107_EMIT_GAIN: isize = -0x499c;
-/// `sda2(-0x4998)`: the bias added to the third row by [`fn_80251930`].
+/// `sda2(-0x4998)`: the bias added to the third row by [`nw4r_g3d_detail_get_ind_mtx_op`].
 /// `// unknown:` the value.
 const W107_EMIT_BIAS: isize = -0x4998;
-/// `0x8034E720`: the `"NodeTree"` name [`fn_80250e70`] looks the tree up by.
+/// `0x8034E720`: the `"NodeTree"` name [`nw4r_g3d_calc_world`] looks the tree up by.
 const W107_NODE_TREE_NAME: usize = 0x8034_e720;
-/// `0x8034E8F0`: vtable installed on the object [`fn_8025ca20`] allocates.
+/// `0x8034E8F0`: vtable installed on the object [`nw4r_g3d_scn_mdl_construct`] allocates.
 const W107_LAYOUT_VTABLE: usize = 0x8034_e8f0;
 /// Byte stride of one node matrix (`0x30` = twelve floats).
 const W107_MATRIX_STRIDE: usize = 0x30;
@@ -31907,7 +31907,7 @@ unsafe fn wave107_swap_words(left: usize, right: usize) {
 /// # Side effects
 /// Reorders `[begin, end)` in place, calls the comparator `O(n log n)` times and
 /// advances its own pivot counter at `sda(-0x5C4C)` ([`W107_PIVOT_WORDS`] is
-/// the [`fn_80259760`] twin's).
+/// the [`void_std_sort_nw4r_g3d_scn_obj_bool_80259760`] twin's).
 ///
 /// # Safety
 /// `begin..end` must be a word-aligned, writable run of whole elements and the
@@ -31916,18 +31916,18 @@ unsafe fn wave107_swap_words(left: usize, right: usize) {
 /// # Confidence
 /// high - every branch, the shuffle positions and the recursion order are
 /// literal; only the counter's meaning is `// inferred:`.
-pub unsafe fn fn_80259ae0(begin: usize, end: usize, cmp_slot: usize) {
+pub unsafe fn void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(begin: usize, end: usize, cmp_slot: usize) {
     // observed 0x80259B9C: this body's counter is `sda(-0x5C4C)`; the
-    // [`fn_80259760`] twin keeps its own at `sda(-0x5C50)`.
+    // [`void_std_sort_nw4r_g3d_scn_obj_bool_80259760`] twin keeps its own at `sda(-0x5C50)`.
     w107_sort_words(begin, end, cmp_slot, sda(-0x5c4c));
 }
 
-/// Shared body of [`fn_80259ae0`] and [`fn_80259760`]: the two listings are the
+/// Shared body of [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`] and [`void_std_sort_nw4r_g3d_scn_obj_bool_80259760`]: the two listings are the
 /// same code apart from the pivot counter word `counter` (both recurse into
 /// `0x80259AE0`).
 ///
 /// # Safety
-/// As [`fn_80259ae0`].
+/// As [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`].
 unsafe fn w107_sort_words(begin: usize, end: usize, cmp_slot: usize, counter: usize) {
     let comparator = read_u32(cmp_slot) as usize;
     let mut lo = begin;
@@ -32048,10 +32048,10 @@ unsafe fn w107_sort_words(begin: usize, end: usize, cmp_slot: usize, counter: us
             let left = (i - lo) / 4;
             let right = (hi - i) / 4;
             if left < right {
-                crate::platform::in_frame(0x8025_9AE0, || fn_80259ae0(lo, i, cmp_slot));
+                crate::platform::in_frame(0x8025_9AE0, || void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(lo, i, cmp_slot));
                 lo = i;
             } else {
-                crate::platform::in_frame(0x8025_9AE0, || fn_80259ae0(i, hi, cmp_slot));
+                crate::platform::in_frame(0x8025_9AE0, || void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(i, hi, cmp_slot));
                 hi = i;
             }
         }
@@ -32060,10 +32060,10 @@ unsafe fn w107_sort_words(begin: usize, end: usize, cmp_slot: usize, counter: us
 
 /// Sorts a `[begin, end)` range of four-byte elements with a direct comparator.
 ///
-/// The same loop as [`fn_80259ae0`]; the only difference is that the comparator
+/// The same loop as [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`]; the only difference is that the comparator
 /// address arrives as an argument and is stored in the stack word the export
 /// calls `local_28[0]`, which is then passed to `0x80259E60` and to every
-/// recursive call. Since [`fn_80259ae0`] takes a *pointer* to the comparator
+/// recursive call. Since [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`] takes a *pointer* to the comparator
 /// word, this body keeps that local word and forwards.
 ///
 /// # Original
@@ -32083,26 +32083,26 @@ unsafe fn w107_sort_words(begin: usize, end: usize, cmp_slot: usize, counter: us
 /// Reorders `[begin, end)` in place and advances [`W107_PIVOT_WORDS`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80259ae0`].
+/// Same requirements as [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`].
 ///
 /// # Confidence
-/// high - the export's body is the [`fn_80259ae0`] loop with the comparator in
+/// high - the export's body is the [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`] loop with the comparator in
 /// `local_28[0]`; the call sites in `0x80259680`/`0x80259F60`/`0x8025A0E0` pass
 /// exactly `(begin, end, comparator)`.
-pub unsafe fn fn_80259760(begin: usize, end: usize, comparator: usize) {
+pub unsafe fn void_std_sort_nw4r_g3d_scn_obj_bool_80259760(begin: usize, end: usize, comparator: usize) {
     let mut slot = crate::platform::GuestLocal::new( comparator as u32);
     // observed 0x8025981C: this copy's pivot counter is `sda(-0x5C50)`, not
-    // [`fn_80259ae0`]'s; it recurses into `0x80259AE0` like the twin.
+    // [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`]'s; it recurses into `0x80259AE0` like the twin.
     w107_sort_words(begin, end, (slot.as_mut_ptr() as *mut u32) as usize, sda(W107_PIVOT_WORDS));
 }
 
 /// Sorts a `[begin, end)` range of twelve-byte records.
 ///
-/// The 12-byte twin of [`fn_80259ae0`]: insertion sort below 21 records, a
+/// The 12-byte twin of [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`]: insertion sort below 21 records, a
 /// two-record shuffle picked by [`W107_PIVOT_RECORDS`], a Hoare partition
 /// around the last record and the smaller-half recursion. The comparator here
 /// takes the two record *addresses*; the shuffle and the exchanges go through
-/// [`fn_80253570`] and [`wave101_swap12`].
+/// [`void_std_sort132_bool_80253570`] and [`wave101_swap12`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80252fb0` at `0x80252FB0` (1,468 bytes)
@@ -32121,25 +32121,25 @@ pub unsafe fn fn_80259760(begin: usize, end: usize, comparator: usize) {
 /// # Side effects
 /// Reorders `[begin, end)` in place, calls the comparator `O(n log n)` times and
 /// advances its own pivot counter at `sda(-0x5C5C)` ([`W107_PIVOT_RECORDS`] is
-/// the [`fn_802529f0`] twin's).
+/// the [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0`] twin's).
 ///
 /// # Safety
 /// `begin..end` must be a writable run of whole 12-byte records.
 ///
 /// # Confidence
 /// high - the loop, the shuffle positions and the recursion order are literal.
-pub unsafe fn fn_80252fb0(begin: usize, end: usize, cmp_slot: usize) {
+pub unsafe fn void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(begin: usize, end: usize, cmp_slot: usize) {
     // observed 0x802530D4: this body's counter is `sda(-0x5C5C)`; the
-    // [`fn_802529f0`] twin keeps its own at `sda(-0x5C60)`.
+    // [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0`] twin keeps its own at `sda(-0x5C60)`.
     w107_sort12(begin, end, cmp_slot, sda(-0x5c5c));
 }
 
-/// Shared body of [`fn_80252fb0`] and [`fn_802529f0`]: the two listings are the
+/// Shared body of [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`] and [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0`]: the two listings are the
 /// same code apart from the pivot counter word `counter` (both recurse into
 /// `0x80252FB0`).
 ///
 /// # Safety
-/// As [`fn_80252fb0`].
+/// As [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`].
 unsafe fn w107_sort12(begin: usize, end: usize, cmp_slot: usize, counter: usize) {
     let comparator = read_u32(cmp_slot) as usize;
     let mut lo = begin;
@@ -32260,10 +32260,10 @@ unsafe fn w107_sort12(begin: usize, end: usize, cmp_slot: usize, counter: usize)
             let left = (i - lo) / W107_RECORD_STRIDE;
             let right = (hi - i) / W107_RECORD_STRIDE;
             if left < right {
-                crate::platform::in_frame(0x8025_2FB0, || fn_80252fb0(lo, i, cmp_slot));
+                crate::platform::in_frame(0x8025_2FB0, || void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(lo, i, cmp_slot));
                 lo = i;
             } else {
-                crate::platform::in_frame(0x8025_2FB0, || fn_80252fb0(i, hi, cmp_slot));
+                crate::platform::in_frame(0x8025_2FB0, || void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(i, hi, cmp_slot));
                 hi = i;
             }
         }
@@ -32272,7 +32272,7 @@ unsafe fn w107_sort12(begin: usize, end: usize, cmp_slot: usize, counter: usize)
 
 /// Sorts a `[begin, end)` range of twelve-byte records with a direct comparator.
 ///
-/// The 12-byte counterpart of [`fn_80259760`]: the export keeps the comparator
+/// The 12-byte counterpart of [`void_std_sort_nw4r_g3d_scn_obj_bool_80259760`]: the export keeps the comparator
 /// in the stack word `local_78` and passes that word to `0x80253570` and to the
 /// `0x80252FB0` recursions, so this body keeps the local word and forwards.
 ///
@@ -32292,15 +32292,15 @@ unsafe fn w107_sort12(begin: usize, end: usize, cmp_slot: usize, counter: usize)
 /// Reorders `[begin, end)` in place and advances [`W107_PIVOT_RECORDS`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80252fb0`].
+/// Same requirements as [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`].
 ///
 /// # Confidence
 /// high - the call site in `0x80252710` passes exactly `(begin, end,
-/// comparator)` and the export's loop is the [`fn_80252fb0`] loop.
-pub unsafe fn fn_802529f0(begin: usize, end: usize, comparator: usize) {
+/// comparator)` and the export's loop is the [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`] loop.
+pub unsafe fn void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_802529f0(begin: usize, end: usize, comparator: usize) {
     let mut slot = crate::platform::GuestLocal::new( comparator as u32);
     // observed 0x80252B14: this copy's pivot counter is `sda(-0x5C60)`, not
-    // [`fn_80252fb0`]'s; it recurses into `0x80252FB0` like the twin.
+    // [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`]'s; it recurses into `0x80252FB0` like the twin.
     w107_sort12(begin, end, (slot.as_mut_ptr() as *mut u32) as usize, sda(W107_PIVOT_RECORDS));
 }
 
@@ -32368,7 +32368,7 @@ unsafe fn wave107_copy19(dst: usize, src: usize) {
 /// medium - the command walk, the three kernels, the clz test and the three
 /// hook slots are literal; the field roles of the `+0x0C`/`+0x10`/`+0x18`
 /// node-record words are `// inferred:` from their use.
-pub unsafe fn fn_80250e70(matrices: u32, state_words: u32, commands: usize,
+pub unsafe fn nw4r_g3d_calc_world(matrices: u32, state_words: u32, commands: usize,
     matrix_out: u32, root: usize, owner: usize, hooks: usize, flags: u32,) {
     let matrix_base = matrices as usize;
     let words = state_words as usize;
@@ -32384,13 +32384,13 @@ pub unsafe fn fn_80250e70(matrices: u32, state_words: u32, commands: usize,
     // observed: the export tests `countLeadingZeros(word - 1) >> 5`, which is
     // one exactly when the count word is 1.
     let single = read_u32(read_u32(root) as usize + 0x54) == 1;
-    let vectors = fn_80250da0();
+    let vectors = nw4r_g3d_detail_workmem_get_scale_temporary();
     let no_vector = read_u32(sda2(W107_NO_VECTOR));
     write_u32(vectors, no_vector);
     write_u32(vectors + 4, no_vector);
     write_u32(vectors + 8, no_vector);
     call2(0x801c_0500, matrix_out, matrix_base as u32);
-    let indices = fn_80250db0();
+    let indices = nw4r_g3d_detail_workmem_get_mtx_id_temporary();
     write_u32(words, flags);
     let mut count = 0usize;
     let mut index_cursor = 0usize;
@@ -32508,7 +32508,7 @@ pub unsafe fn fn_80250e70(matrices: u32, state_words: u32, commands: usize,
 
 /// Blends one node-tree command list into the per-node matrix array.
 ///
-/// The matrix twin of [`fn_80250e70`]. Commands are `0x04`/`0x05`/`0x0C` bytes
+/// The matrix twin of [`nw4r_g3d_calc_world`]. Commands are `0x04`/`0x05`/`0x0C` bytes
 /// wide:
 /// - `0x01` ends the list.
 /// - `0x03` blends: byte `+3` is a weight count, bytes `+1`/`+2` the destination
@@ -32552,7 +32552,7 @@ pub unsafe fn fn_80250e70(matrices: u32, state_words: u32, commands: usize,
 /// literal; the `psq_l`/`psq_st` element-type arms are collapsed to `f32`
 /// accesses (the same choice as the Wave 97/101 bodies in this file), and the
 /// mode-word range semantics are `// inferred:`.
-pub unsafe fn fn_80251440(matrices: u32, state_words: u32, root: usize, commands: usize) {
+pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usize, commands: usize) {
     let current = matrices as usize;
     let words = state_words as usize;
     let mut commands = commands;
@@ -32562,7 +32562,7 @@ pub unsafe fn fn_80251440(matrices: u32, state_words: u32, root: usize, commands
     if commands == 0 {
         return;
     }
-    let sources = fn_80250dd0();
+    let sources = nw4r_g3d_detail_workmem_get_skinning_mtx_temporary();
     while read_u8(commands) != 1 {
         if read_u8(commands) == 3 {
             let zero = read_f32(sda2(W107_BLEND_ZERO));
@@ -32707,7 +32707,7 @@ pub unsafe fn fn_80251440(matrices: u32, state_words: u32, root: usize, commands
 /// `0x8024D4D0`, `0x8024D140` and `0x8024D390` are printed without arguments
 /// (`Type propagation algorithm not settling`), so their roles are
 /// `// inferred:` from the values they return.
-pub unsafe fn fn_80251930(instance: u32, secondary: u32, context: usize) {
+pub unsafe fn nw4r_g3d_detail_get_ind_mtx_op(instance: u32, secondary: u32, context: usize) {
     let root = read_u32(instance as usize) as usize;
     if root == 0 || read_u32(context) == 0 {
         return;
@@ -32846,7 +32846,7 @@ pub unsafe fn fn_80251930(instance: u32, secondary: u32, context: usize) {
 }
 
 /// Rounds `value` up to the next multiple of 32, the alignment every block in
-/// [`fn_8025ca20`] uses.
+/// [`nw4r_g3d_scn_mdl_construct`] uses.
 #[inline]
 fn wave107_align32(value: usize) -> usize {
     (value + 0x1f) & !0x1f
@@ -32900,7 +32900,7 @@ fn wave107_align32(value: usize) -> usize {
 /// `flags`/`copies` are the fourth and fifth register arguments the export drops
 /// (`Type propagation algorithm not settling`), and the size argument of
 /// `0x801D5540` is likewise absent from the export.
-pub unsafe fn fn_8025ca20(heap: u32, size_out: u32, context: usize, flags: u32, copies: u32) {
+pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usize, flags: u32, copies: u32) {
     let root = read_u32(context) as usize;
     if root == 0 {
         return;
@@ -33200,7 +33200,7 @@ pub unsafe fn fn_8025ca20(heap: u32, size_out: u32, context: usize, flags: u32, 
 // the reading used below; it is recorded as `// inferred:` wherever it matters.
 //
 // `0x80240100` is also a byte-for-byte twin of `0x8023F000`, already translated
-// as `resource::bres::fn_8023f000`, which pins its key layout and Hermite
+// as `resource::bres::nw4r_g3d_detail_get_res_key_frame_anm_result`, which pins its key layout and Hermite
 // expression without any guesswork.
 // ===========================================================================
 
@@ -33212,10 +33212,10 @@ const W108_SPLINE_TWO: isize = -0x4ae0;
 /// `sda2(-0x4ADC)`: the constant `3.0` of the Hermite basis.
 const W108_SPLINE_THREE: isize = -0x4adc;
 /// `sda2(-0x49B8)`: the `w` element written into every row of a normalised
-/// matrix by [`fn_8024fef0`]. `// inferred:` `1.0`, because the same word is the
+/// matrix by [`nw4r_g3d_calc_view`]. `// inferred:` `1.0`, because the same word is the
 /// fourth element of a 3x4 row.
 const W108_NORMAL_W: isize = -0x49b8;
-/// `0x802F8ED0`: the per-flag handler table dispatched by [`fn_8024fef0`].
+/// `0x802F8ED0`: the per-flag handler table dispatched by [`nw4r_g3d_calc_view`].
 const W108_ELEMENT_HANDLERS: usize = 0x802f_8ed0;
 
 /// Samples one 32-bit Hermite key track.
@@ -33253,7 +33253,7 @@ const W108_ELEMENT_HANDLERS: usize = 0x802f_8ed0;
 /// medium - the twin `0x8023F000` fixes the layout, the search and the Hermite
 /// expression; the `psq_l` index hint is modelled with the zero-fraction
 /// 16-bit GQR arm (`// inferred:` from `0x801AB150` clearing the GQRs).
-pub unsafe fn fn_80240100(time: f64, track: usize) -> f64 {
+pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs96_data(time: f64, track: usize) -> f64 {
     let count = read_u16(track) as u32;
     let start = read_f32(track + 8) as f64;
     let last_key = track + count.wrapping_sub(1) as usize * 12 + 8;
@@ -33353,7 +33353,7 @@ pub unsafe fn fn_80240100(time: f64, track: usize) -> f64 {
 /// (0x80240240..0x802403B8); the fused ops are an exact single product in
 /// `f64` plus one rounding, and `fres` is the exact reciprocal rounded to
 /// single, as the emulator computes them.
-pub unsafe fn fn_80240240(time: f64, track: usize) -> f64 {
+pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs48_data(time: f64, track: usize) -> f64 {
     // GQR6 = s16 scaled 2^-5, GQR3 = u16, GQR7 = s16 scaled 2^-8.
     let key_time = |key: usize| read_u16(key) as i16 as f32 / 32.0;
     let tangent = |key: usize| read_u16(key + 4) as i16 as f32 / 256.0;
@@ -33484,7 +33484,7 @@ pub unsafe fn fn_80240240(time: f64, track: usize) -> f64 {
 /// arguments of `0x8023B300` are supplied as the table key (`// inferred:`),
 /// and the `0x802DCD40` pair is the incoming `r3`/`r4` because that entry is a
 /// callee-saved-register save thunk.
-pub unsafe fn fn_8024fef0(composed: usize, normals: usize, matrices: usize, flags: usize,
+pub unsafe fn nw4r_g3d_calc_view(composed: usize, normals: usize, matrices: usize, flags: usize,
     count: u32, base: usize, node: usize, out: usize,) {
     if count == 0 {
         return;
@@ -33496,7 +33496,7 @@ pub unsafe fn fn_8024fef0(composed: usize, normals: usize, matrices: usize, flag
     } else {
         call4(0x801c_0610, base as u32, matrices as u32, composed as u32, count);
     }
-    let scratch = fn_80250de0();
+    let scratch = nw4r_g3d_detail_workmem_get_billboard_mtx_temporary();
     let root = read_u32(node) as usize;
     let table = root.wrapping_add(read_u32(root + 0x70) as usize);
     for index in 0..count as usize {
@@ -33530,7 +33530,7 @@ pub unsafe fn fn_8024fef0(composed: usize, normals: usize, matrices: usize, flag
             }
             if probe != 0 {
                 let mut inverse = crate::platform::GuestLocal::new( [0.0f32; 12]);
-                if fn_80242a40(inverse.as_mut_ptr() as usize, matrices + cursor) == 1 {
+                if nw4r_g3d_detail_calc_inv_world_mtx(inverse.as_mut_ptr() as usize, matrices + cursor) == 1 {
                     call3(0x801c_0540, (composed + cursor) as u32, inverse.as_ptr() as u32,
                         (scratch + cursor) as u32, );
                 } else {
@@ -33551,9 +33551,9 @@ pub unsafe fn fn_8024fef0(composed: usize, normals: usize, matrices: usize, flag
             let output = out + index * 0x30;
             if flag & 0x2000_0000 == 0 {
                 if out == 0 {
-                    fn_80242840(normal, source);
+                    nw4r_g3d_detail_calc_view_nrm_mtx(normal, source);
                 } else {
-                    fn_80242930(output, source);
+                    nw4r_g3d_detail_calc_view_tex_mtx(output, source);
                     call2(0x8023_80d0, normal as u32, output as u32);
                 }
             } else {
@@ -33688,7 +33688,7 @@ unsafe fn w108_lookup(time: f64, table: usize, count: u32, width: u32) -> f32 {
 /// kernel call are literal; the time argument and the GQR index conversion are
 /// inferred, and the exported `r3` at the epilogue is not provably a return
 /// value.
-pub unsafe fn fn_802405b0(time: f64, out: usize, matrix: usize, curves: usize, record: usize,
+pub unsafe fn nw4r_g3d_unnamed_g3d_resanmchr_cpp_get_anm_rotation(time: f64, out: usize, matrix: usize, curves: usize, record: usize,
     values: usize,) -> usize {
     let flags = read_u32(record + 4);
     let mode = flags & 0x3800_0000;
@@ -33911,7 +33911,7 @@ fn w110_font_index(block_stride: i32, x: i32, y: i32) -> i32 {
 /// medium - the chunking, the retry, the magic test, the decoder call and the
 /// pixel arithmetic are literal. The font field roles and the meaning of the
 /// patched glyph are `// inferred:` from the neighbouring glyph readers.
-pub unsafe fn fn_801b0170(source: usize, mode: u32, font: usize) {
+pub unsafe fn read_font(source: usize, mode: u32, font: usize) {
     let mut remaining = if mode == 1 { 0x0004_d000u32 } else { 0x0000_3000u32 };
     let mut device = if mode == 1 { 0x001a_ff00u32 } else { 0x001f_cf00u32 };
     let mut cursor = source;
@@ -34020,7 +34020,7 @@ pub unsafe fn fn_801b0170(source: usize, mode: u32, font: usize) {
 /// medium - the block swizzle, the palette lookup, the nibble masks and the
 /// decoder dispatch are literal; the font field roles are `// inferred:` from
 /// the Wave 38 glyph readers and `0x801B0170`.
-pub unsafe fn fn_801b0860(source: usize, dest: usize, x_base: u32, dest_stride: u32,
+pub unsafe fn os_get_font_texel(source: usize, dest: usize, x_base: u32, dest_stride: u32,
     width_out: usize,) {
     let mode = wave38_text_mode_ensure();
     let decoder = read_u32(sda(WAVE38_DECODER_FN)) as usize;
@@ -34135,7 +34135,7 @@ pub unsafe fn fn_801b0860(source: usize, dest: usize, x_base: u32, dest_stride: 
 /// medium - every divide, remainder, constant and branch is literal; the
 /// field order is the SDK calendar layout and is `// inferred:` from the
 /// year/month/day arithmetic.
-pub unsafe fn fn_801b6080(time: i64, cal: usize) {
+pub unsafe fn os_ticks_to_calendar_time(time: i64, cal: usize) {
     let ticks_per_second = (read_u32(W98_BUS_CLOCK) >> 2) as i64;
     let mut fraction = w110_mod64(time, ticks_per_second);
     if fraction < 0 {
@@ -34227,10 +34227,10 @@ pub unsafe fn fn_801b6080(time: i64, cal: usize) {
 
 /// Clocks a buffer of bytes out of the front-panel GPIO port.
 ///
-/// The twin of [`fn_801be510`], which clocks a single byte: the first byte
+/// The twin of [`send_slave_addr`], which clocks a single byte: the first byte
 /// `first` is sent through that routine, and if it reports success the body
 /// shifts `count` bytes from `buffer` out of `GPIO_OUT` bit `0x8000` with bit
-/// `0x4000` as the clock. Each bit costs three [`fn_801be480`] waits (one
+/// `0x4000` as the clock. Each bit costs three [`wait_micro_time`] waits (one
 /// before the data edge, one for the clock edge and one after it), and every
 /// byte is followed by the two clock pulses that close a transfer.
 ///
@@ -34265,7 +34265,7 @@ pub unsafe fn fn_801b6080(time: i64, cal: usize) {
 /// # Confidence
 /// medium - the bit ladder, the polarity arms and the abort test are literal
 /// and match `0x801BE510`; the argument roles come from the handoff fold.
-pub unsafe fn fn_801be860(first: u32, buffer: usize, count: u32) {
+pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
     let mut cursor = buffer;
     let mut remaining = count;
     if read_u32(sda(-0x4e10)) == 0 {
@@ -34293,10 +34293,10 @@ pub unsafe fn fn_801be860(first: u32, buffer: usize, count: u32) {
                 } else {
                     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                 }
-                fn_801be480(2);
+                wait_micro_time(2);
                 write_u32(W102_GPIO_OUT,
                     (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
-                fn_801be480(2);
+                wait_micro_time(2);
                 if read_u32(sda(-0x60f8)) == 0 {
                     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                 } else {
@@ -34324,18 +34324,18 @@ pub unsafe fn fn_801be860(first: u32, buffer: usize, count: u32) {
                     write_u32(W102_GPIO_OUT,
                         (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
                 }
-                fn_801be480(2);
+                wait_micro_time(2);
                 write_u32(W102_GPIO_OUT,
                     (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
-                fn_801be480(2);
+                wait_micro_time(2);
                 index += 1;
                 bits = (bits & 0x7f) << 1;
                 write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_bfff);
             }
             write_u32(W102_GPIO_DIR, (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0x4000);
-            fn_801be480(2);
+            wait_micro_time(2);
             write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000);
-            fn_801be480(2);
+            wait_micro_time(2);
             if read_u32(sda(-0x60f8)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0 {
                 restore_interrupts(was_enabled);
                 break;
@@ -34376,7 +34376,7 @@ pub unsafe fn fn_801be860(first: u32, buffer: usize, count: u32) {
 // ===========================================================================
 
 /// `sda2(-0x4A50)`: seed of the absolute-maximum reduction in
-/// [`fn_802471e0`]. The linked image holds `0x219392EF` there, a float of about
+/// [`nw4r_g3d_apply_tex_srt_anm_result_802471e0`]. The linked image holds `0x219392EF` there, a float of about
 /// `1.0e-18`, i.e. a "smallest magnitude" rather than zero.
 const W111_MIN_MAGNITUDE: isize = -0x4a50;
 
@@ -34384,7 +34384,7 @@ const W111_MIN_MAGNITUDE: isize = -0x4a50;
 ///
 /// # Original
 /// Host-side trampoline for the shared MSL `ldexp` body; `src/engine/main_loop.rs`
-/// translates the callee itself as `fn_802e825c`.
+/// translates the callee itself as `ldexp`.
 ///
 /// # Safety
 /// `0x802E825C` must be the `ldexp` entry point.
@@ -34411,7 +34411,7 @@ unsafe fn w111_ldexp(mantissa: f64, exponent: i32) -> f64 {
 /// - bits 0..11 - a **signed** 12-bit **tangent** (`rlwinm ...,20,0,11` then
 ///   `srawi ...,20`), stored with `sth` and read through GQR6 (`s16 / 32`).
 ///
-/// The sample walk is the one [`fn_80240240`] uses: an index hint
+/// The sample walk is the one [`float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs48_data`] uses: an index hint
 /// `rate * (t - first_time) * count` from the fixed-point store, a one-step
 /// neighbour search on the time bytes, and then the same Hermite expression
 /// `v0 + u^2 (3u - 2) (v0 - v1) + (t - t0) (u-1) ((u-1) m0 + u m1)`.
@@ -34435,8 +34435,8 @@ unsafe fn w111_ldexp(mantissa: f64, exponent: i32) -> f64 {
 ///
 /// # Confidence
 /// medium - every load, GQR, branch and fused operation follows the listing
-/// (0x802403C0..0x802405A8); the tail is the one of [`fn_80240240`].
-pub unsafe fn fn_802403c0(time: f64, track: usize) -> f64 {
+/// (0x802403C0..0x802405A8); the tail is the one of [`float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs48_data`].
+pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs32_data(time: f64, track: usize) -> f64 {
     let fused = |a: f32, c: f32, b: f32| ((a as f64) * (c as f64) + b as f64) as f32;
     let scale = read_f32(track + 8);
     let bias = read_f32(track + 12);
@@ -34515,7 +34515,7 @@ pub unsafe fn fn_802403c0(time: f64, track: usize) -> f64 {
 /// each to the packed-stage encoder.
 ///
 /// `0x802DCD74` returns a pair: the low half points at the word whose value is
-/// the record copied through [`fn_80247140`], the high half is the structure
+/// the record copied through [`nw4r_g3d_apply_tex_srt_anm_result_80247140`], the high half is the structure
 /// that holds the nibble mask at `+0x04` and the slot array at `+0xAC`. Each
 /// set nibble of the mask selects one `0x14`-strided slot. A selected slot is
 /// identity-initialised through `0x80250D40`, then the six magnitudes at
@@ -34551,14 +34551,14 @@ pub unsafe fn fn_802403c0(time: f64, track: usize) -> f64 {
 /// medium - the loop, the mask walk, the six store slots, the exponent rebase
 /// and the two calls are literal; the purpose of the `+0x08`/`+0x18` overwrite
 /// and the meaning of the `0x8023DAA0` stage number are `// unknown:`.
-pub unsafe fn fn_802471e0(_arg0: u32, _arg1: u32, _arg2: u32) {
+pub unsafe fn nw4r_g3d_apply_tex_srt_anm_result_802471e0(_arg0: u32, _arg1: u32, _arg2: u32) {
     // observed 0x802471FC `lwz r0,0x0(r3)` (record from param 1),
     // 0x80247200 `mr r28,r5` (mask/slot base from param 3) and
     // 0x80247304 `mr r3,r27` (param 2 is the drawable selector).
     let selector = _arg1 as usize;
     let base = _arg2 as usize;
     let mut record = crate::platform::GuestLocal::new( read_u32(_arg0 as usize));
-    fn_80247140((record.as_mut_ptr() as *mut u32) as usize, base);
+    nw4r_g3d_apply_tex_srt_anm_result_80247140((record.as_mut_ptr() as *mut u32) as usize, base);
     let mut mask = read_u32(base + 4);
     let mut slot = base + 0xac;
     let mut stage = 8u32;
@@ -34566,7 +34566,7 @@ pub unsafe fn fn_802471e0(_arg0: u32, _arg1: u32, _arg2: u32) {
     let seed = read_f32(sda2(W111_MIN_MAGNITUDE));
     while mask != 0 {
         if mask & 1 != 0 {
-// `fn_80250d40` is the translated body of `0x8025_0D40`; the export also
+// `nw4r_g3d_calc_tex_mtx_80250d40` is the translated body of `0x8025_0D40`; the export also
 // passes `slot` and `stage` as its third and fourth arguments, which that
 // body does not read, so the call goes through the address to keep the
 // argument shape visible.
@@ -34600,7 +34600,7 @@ pub unsafe fn fn_802471e0(_arg0: u32, _arg1: u32, _arg2: u32) {
 //
 // **What lives here.** The last open entry of the `0x80240000` bucket and the
 // final consumer of the model-instance key built in Wave 97. The eight call
-// sites (`fn_80252020`, `fn_80252160`, `fn_80252330`, `fn_80252440`, ...) pass
+// sites (`nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020`, `nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160`, `nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252330`, `nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252440`, ...) pass
 // seven integer words: drawable, visibility, two parameters forwarded to the
 // `0x8024CDC0` close, a format word, an optional pose table and the sequence
 // word returned by `0x80251930`.
@@ -34683,7 +34683,7 @@ const W115_UV_SCALE: isize = -0x49c8;
 /// in the instruction stream. The frame aliasing is literal too, but the roles
 /// of the pose record (`+0x0C`/`+0x10` exponents), the `0x8023D460` quad and
 /// the `0x8023D8B0` matrix are `// inferred:` from the way they are consumed.
-pub unsafe fn fn_8024e180(_param_1: u32, _param_2: u32, param_3: u32, param_4: u32,
+pub unsafe fn nw4r_g3d_draw1_mat1_shp_directly(_param_1: u32, _param_2: u32, param_3: u32, param_4: u32,
     flags: u32, param_6: u32, param_7: u32, ) {
     // Literal 0x260-byte frame. Keep the offsets because the original aliases
     // the arrays described in the section header.
@@ -35040,7 +35040,7 @@ pub unsafe fn fn_8024e180(_param_1: u32, _param_2: u32, param_3: u32, param_4: u
 // The body passes it as the callee's documented second argument.
 //
 // **Dependencies.** `crate::platform`, [`sda2`] and the already translated
-// [`fn_80249720`]; `0x8023B460`, `0x8023E700`, `0x8023E7E0`, `0x8023E8C0` and
+// [`nw4r_g3d_anm_obj_shp_test_existence`]; `0x8023B460`, `0x8023E700`, `0x8023E7E0`, `0x8023E8C0` and
 // `0x801AC4A0` are called by address.
 // ===========================================================================
 
@@ -35157,7 +35157,7 @@ unsafe fn w116_blend_bytes4(dst: usize, count: usize, sources: &mut [(usize, f32
 /// Blends the morph/skin sources of every visible instance into its meshes.
 ///
 /// For each of the `0x8023B460(slot)` instances the body tests the `+0x14`
-/// halfword visibility table through [`fn_80249720`], asks the tree's vtable
+/// halfword visibility table through [`nw4r_g3d_anm_obj_shp_test_existence`], asks the tree's vtable
 /// slot `+0x38` for the instance record, and then runs up to three weighted
 /// passes over that record:
 /// - flag bit 1: twelve-byte positions into `meshes[index]`;
@@ -35216,7 +35216,7 @@ unsafe fn w116_blend_bytes4(dst: usize, count: usize, sources: &mut [(usize, f32
 /// instruction stream; the roles of the records as morph/skin sources and of
 /// `W116_BLEND_STATE` are `// inferred:` from the blend arithmetic and the
 /// caller's `+0xE8`/`+0x138`/`+0x178` fields.
-pub unsafe fn fn_8025fe30(slot: usize, tree: usize, meshes: usize, mesh_table_1: usize,
+pub unsafe fn nw4r_g3d_calc_vtx(slot: usize, tree: usize, meshes: usize, mesh_table_1: usize,
     mesh_table_2: usize,) {
     let count = call1(0x8023_b460, slot as u32);
     let blend = read_f32(sda2(W116_BLEND_STATE));
@@ -35233,7 +35233,7 @@ pub unsafe fn fn_8025fe30(slot: usize, tree: usize, meshes: usize, mesh_table_1:
     let mut mesh_cursor = meshes;
     let mut index = 0u32;
     while index < count {
-        if fn_80249720(tree, index) != 0 {
+        if nw4r_g3d_anm_obj_shp_test_existence(tree, index) != 0 {
             let area = record_area.as_mut_ptr() as usize;
             let mut clear = area + 0x28;
             while clear < area + 0x218 {
@@ -35347,7 +35347,7 @@ pub unsafe fn fn_8025fe30(slot: usize, tree: usize, meshes: usize, mesh_table_1:
 // **What lives here.** All eighteen previously untranslated methods of the
 // 20-slot NW4R G3D data-block vtable `0x8034E5E8` (header `0x8034E5E0`, the
 // most-derived table of the `0x8034E690` -> `0x8034E638` -> `0x8034E5E0`
-// constructor chain in [`fn_802481b0`]) are translated: ten in wave 273 and
+// constructor chain in [`nw4r_g3d_anm_obj_chr_blend_construct`]) are translated: ten in wave 273 and
 // the remaining eight - slots 0, 1, 3, 6, 9, 16, 17 and 19 - in wave 274, so
 // the table is complete. The class is `nw4r::g3d::AnmObjChrBlend`: the 5
 // type-name records its slot 0 tests (`0x802F86B4`, `0x802F86A0`, `0x802F8690`,
@@ -36522,7 +36522,7 @@ pub unsafe fn fn_80247fe0(object: usize, info: usize, arg3: u32, arg4: u32) {
 // `= 0, 0`; methods `0x8034E278..0x8034E2B4`; the next header `0x8034E2B8`
 // `= 0, 0` belongs to the sibling table at `0x8034E2C0`). Ten of its fourteen
 // untranslated methods are translated below; the two already-covered slots are
-// 7 (`0x80243690`, [`fn_80243690`]) and 15 (`0x80243630`, [`fn_80243630`]).
+// 7 (`0x80243690`, [`nw4r_g3d_anm_obj_mat_clr_node_update_frame`]) and 15 (`0x80243630`, [`nw4r_g3d_anm_obj_mat_clr_node_detach_all`]).
 //
 // **Identity.** Slot 0 (`fn_80244890`) tests five length-prefixed NW4R RTTI
 // name records: `0x802F8588` `AnmObjMatClrOverride`, `0x802F8570`
@@ -37226,8 +37226,8 @@ pub unsafe fn fn_80243890(object: usize) -> f32 {
 // translated in wave 275 and this lane closes the four remaining leaves (slots
 // 1, 3, 6 and 9), so **all 16 slot words now name a definition in the tree**
 // (`work/wave276/a_scan_e398_after.txt`: `covered=16 uncovered=0`). The two
-// independently-covered slots are 7 (`0x80244E60`, [`fn_80244e60`]) and 15
-// (`0x80244E00`, [`fn_80244e00`]).
+// independently-covered slots are 7 (`0x80244E60`, [`nw4r_g3d_anm_obj_tex_pat_node_update_frame`]) and 15
+// (`0x80244E00`, [`nw4r_g3d_anm_obj_tex_pat_node_detach_all`]).
 //
 // **Span.** The lowest slot target is `0x80244BF0` (slot 13) and the highest
 // extent ends at `0x80245F0C` (slot 0), so the body band is
@@ -37941,8 +37941,8 @@ pub unsafe fn fn_80245060(object: usize) -> f32 {
 // `= 0, 0`; methods `0x8034E4B8..0x8034E4F4`; the next header `0x8034E4F8`
 // `= 0, 0` opens the sibling table at `0x8034E500`). Ten of its fourteen
 // untranslated methods were translated in wave 276; the two already-covered
-// slots are 7 (`0x80246460`, [`fn_80246460`]) and 15 (`0x80246400`,
-// [`fn_80246400`]). Wave 277 closed the four remaining leaves: 1 (`0x80246880`,
+// slots are 7 (`0x80246460`, [`nw4r_g3d_anm_obj_tex_srt_node_update_frame`]) and 15 (`0x80246400`,
+// [`nw4r_g3d_anm_obj_tex_srt_node_detach_all`]). Wave 277 closed the four remaining leaves: 1 (`0x80246880`,
 // the `G3dProc` switch), 3 (`0x80247600`, returns the RTTI record), 6
 // (`0x80246570`) and 9 (`0x80246660`) (the two first-live-child float
 // forwarders), so the table is 16/16.
@@ -38412,7 +38412,7 @@ pub unsafe fn fn_802461f0(object: usize, index: u32, child: usize) -> usize {
 /// - Ghidra: none - no `functions.tsv` row for `0x802462E0`.
 /// - Extent: `0x802462E0..0x802463FC` (284 bytes), frame `-0x20`, `bclr` at
 ///   `0x802463F8`; one zero word follows and the next body starts at
-///   `0x80246400` ([`fn_80246400`]).
+///   `0x80246400` ([`nw4r_g3d_anm_obj_tex_srt_node_detach_all`]).
 /// - Table: slot 14 (`0x8034E4F0`).
 /// - Evidence: `work/wave276/a_dis_e4b8.txt`
 ///
@@ -38652,7 +38652,7 @@ pub unsafe fn fn_80246660(object: usize) -> f32 {
 // **What lives here.** The 14-slot vtable `0x8034E860` (header `0x8034E858`
 // `= 0, 0`; method array `0x8034E860..0x8034E894`; the ASCII label `"NodeTree"`
 // starts at `0x8034E898`). Slots 12 and 13 were already in the tree
-// ([`fn_802585c0`], [`fn_80258680`]); wave 277 translated the six
+// ([`nw4r_g3d_scn_group_remove_802585c0`], [`nw4r_g3d_scn_group_remove_80258680`]); wave 277 translated the six
 // prologue-shaped targets (slots 1, 2, 4, 5, 10, 11) plus the slot-0
 // `IsDerivedFrom` and slot-3 type-record pair, and wave 278 (`_A278`) closed
 // the last four (slots 6, 7, 8, 9) below. The table is now **14/14**.
@@ -38663,10 +38663,10 @@ pub unsafe fn fn_80246660(object: usize) -> f32 {
 // (9), `0x802F8F98` = `ScnObj` (7) and `0x802F86F0` = `G3dObj` (7) - the exact
 // inheritance list. The concrete class is therefore `nw4r::g3d::ScnRoot`. The
 // `"NodeTree"` literal at `0x8034E898` is the tree-lookup name
-// [`fn_80250e70`] passes (`W107_NODE_TREE_NAME`), not this table's RTTI name;
+// [`nw4r_g3d_calc_world`] passes (`W107_NODE_TREE_NAME`), not this table's RTTI name;
 // the same literal also precedes the `ScnMdlSimple` table at `0x8034E8B0`. The
 // tree already calls the installed pointer `WAVE97_RENDER_OBJECT_VTABLE`
-// ([`fn_802593e0`]).
+// ([`nw4r_g3d_scn_root_ct`]).
 //
 // **Span.** The lowest slot target is `0x80257030` (slot 10) and the highest
 // measured extent ends at `0x8025A37C` (slot 3), so the body band is
@@ -38680,7 +38680,7 @@ pub unsafe fn fn_80246660(object: usize) -> f32 {
 // by no pointer word in the image (`work/wave277/a_decode_e860.mjs`):
 // `lis r3,0x8035` at `0x8025941C` + `addi r3,r3,-6056` at `0x80259424`, stored
 // at `0x8025942C`, inside the constructor `0x802593E0..0x802594DC`
-// ([`fn_802593e0`]); and the same pair at `0x80259500`/`0x80259504`, stored at
+// ([`nw4r_g3d_scn_root_ct`]); and the same pair at `0x80259500`/`0x80259504`, stored at
 // `0x80259508`, inside the destructor `0x802594E0` below. That is a class
 // vtable reached through its constructor, not a dispatch table.
 //
@@ -38699,7 +38699,7 @@ const W277_SCN_OBJ_TYPE: usize = 0x802f_8f98;
 /// `0x802F86F0`: 32-bit length `7` + `"G3dObj\0"`, the G3D root record.
 const W277_G3D_OBJ_TYPE: usize = 0x802f_86f0;
 /// `0x8034E858`: header of the 14-slot `ScnRoot` table translated here,
-/// installed by [`fn_802593e0`] and restored by [`fn_802594e0`].
+/// installed by [`nw4r_g3d_scn_root_ct`] and restored by [`fn_802594e0`].
 const W277_SCN_ROOT_VTABLE: usize = 0x8034_e858;
 
 /// Tests one type word against the `ScnRoot` inheritance list.
@@ -38810,7 +38810,7 @@ pub unsafe fn fn_80258b20(object: usize, task: u32, _unused: u32, child: usize) 
 /// Destructor of the `ScnRoot` vtable.
 ///
 /// Reinstalls `0x8034E858`, notifies and drops the subtree at `+0x2888`, then
-/// runs the base destructor [`fn_80258780`] (drain children, restore the node
+/// runs the base destructor [`nw4r_g3d_scn_group_dt`] (drain children, restore the node
 /// vtable, free) and returns the receiver.
 ///
 /// # Original (untabled)
@@ -38848,7 +38848,7 @@ pub unsafe fn fn_802594e0(object: usize) -> usize {
         let method = read_u32(read_u32(pending) as usize + 0x0c) as usize;
         call4(method, pending as u32, 0x0001_0003, 0, object as u32);
     }
-    let _ = crate::platform::in_frame(0x8025_8780, || fn_80258780(object));
+    let _ = crate::platform::in_frame(0x8025_8780, || nw4r_g3d_scn_group_dt(object));
     object
 }
 
@@ -39054,7 +39054,7 @@ pub unsafe fn fn_80257030(object: usize, source: usize, flags: usize) {
 /// - Ghidra: none - no `functions.tsv` row for `0x80258430`.
 /// - Extent: `0x80258430..0x802585BC` (396 bytes), frame `-0x10`, `bclr` at
 ///   `0x802585B8`; one zero word follows and the next body starts at
-///   `0x802585C0` ([`fn_802585c0`]).
+///   `0x802585C0` ([`nw4r_g3d_scn_group_remove_802585c0`]).
 /// - Table: slot 11 (`0x8034E88C`).
 /// - Constants: count `+0xE4`, capacity `+0xE0`, array `+0xDC`; notify id
 ///   `lis 0x1` + `addi 2` = `0x10002`; the unrolled moves use `add`
@@ -39305,7 +39305,7 @@ pub unsafe fn fn_80257630(object: usize) -> f32 {
 // by no pointer word in the image (`work/wave278/a_matsites2.mjs`):
 // `lis r3,0x8035` at `0x80248AB0` + `addi r3,r3,-6776` at `0x80248AC8`, stored
 // at `0x80248AFC` (`stw r3,0(r31)`) inside the constructor `0x80248990`
-// ([`fn_80248990`]). That constructor also fills `+0x18` with `0.0f`, `+0x1C`
+// ([`nw4r_g3d_anm_obj_chr_res_construct`]). That constructor also fills `+0x18` with `0.0f`, `+0x1C`
 // with `1.0f`, `+0x20` with `0.0f`, `+0x24` with the bias-derived
 // `2^52 - 1.0f`, `+0x28` with the record's width kernel, `+0x2C` with the
 // `0x4C`-entry record and `+0x30` with the entry array.
@@ -39316,7 +39316,7 @@ pub unsafe fn fn_80257630(object: usize) -> f32 {
 // `AnmObjChr` (10), `0x802F8700` = `AnmObj` (7) and `0x802F86F0` = `G3dObj`
 // (7) - the exact inheritance list. The concrete class is therefore
 // **`nw4r::g3d::AnmObjChrRes`**, the `0x4C`-stride animation-entry object
-// built by [`fn_80248990`]. Its neighbour `0x802F86B4` = `AnmObjChrBlend` (15)
+// built by [`nw4r_g3d_anm_obj_chr_res_construct`]. Its neighbour `0x802F86B4` = `AnmObjChrBlend` (15)
 // names the following table at `0x8034E5E8`. Slots 18 and 19 resolve MDL0 node
 // names through `0x8023B300`/`0x8023B360` and the dictionary index
 // `0x80239DC0`, consistent with the G3D animation family.
@@ -39331,7 +39331,7 @@ pub unsafe fn fn_80257630(object: usize) -> f32 {
 ///
 /// # Original
 /// - `lis r3,0x8035` at `0x80248AB0` + `addi r3,r3,-6776` at `0x80248AC8`,
-///   stored at `0x80248AFC` by [`fn_80248990`].
+///   stored at `0x80248AFC` by [`nw4r_g3d_anm_obj_chr_res_construct`].
 const W278_ENTRY_VTABLE: usize = 0x8034_e588;
 /// `0x802F86C8`: this table's RTTI record (slot 3), 32-bit length `13` +
 /// `"AnmObjChrRes\0"`.
@@ -39393,7 +39393,7 @@ unsafe fn wave278_refresh_entries(object: usize, array: usize, width: f32) {
         let cell = read_u16(table + index as usize * 2);
         if cell & 0x8000 == 0 {
             let entry = (cell & 0x3fff) as usize;
-            fn_80241690(width as f64, object + 0x2c, array + entry * W278_ENTRY_STRIDE, entry);
+            nw4r_g3d_res_anm_chr_get_anm_result(width as f64, object + 0x2c, array + entry * W278_ENTRY_STRIDE, entry);
         }
         index += 1;
     }
@@ -39544,7 +39544,7 @@ pub unsafe fn fn_80248c50(object: usize, value: f32) {
 /// - Ghidra: none - no `functions.tsv` row for `0x80248D20`.
 /// - Extent: `0x80248D20..0x80248E00` (224 bytes), frame `-0x30`, `bclr` at
 ///   `0x80248DFC`; the next body starts immediately at `0x80248E00`
-///   ([`fn_80248e00`]).
+///   ([`nw4r_g3d_anm_obj_chr_res_bind`]).
 /// - Table: slot 7 (`0x8034E5AC`).
 /// - Constants: neutral `sda2(-0x4A40)` = `0.0f`; third-argument multiplier
 ///   `lfs f1,0xFFFFA388(r13)` = `sda(-0x5C78)` = `0x80429A08` = `0x3F800000`
@@ -39763,7 +39763,7 @@ pub unsafe fn fn_802492e0(object: usize, out: usize, index: u32) -> usize {
         return array + (cell & 0x3fff) as usize * W278_ENTRY_STRIDE;
     }
     let entry = (cell & 0x3fff) as usize;
-    fn_80241690(read_f32(object + 0x18) as f64, object + 0x2c, out, entry);
+    nw4r_g3d_res_anm_chr_get_anm_result(read_f32(object + 0x18) as f64, object + 0x2c, out, entry);
     out
 }
 
@@ -39879,7 +39879,7 @@ pub unsafe fn fn_802494b0(object: usize) -> usize {
 // getters 6 and 9, and the five stubs 13..17. With them the table is complete:
 // 20 distinct slot words, 20 bodies.
 //
-// **Vtable base.** The pointer installed by [`fn_80248990`] is `0x8034E588`,
+// **Vtable base.** The pointer installed by [`nw4r_g3d_anm_obj_chr_res_construct`] is `0x8034E588`,
 // not `0x8034E590`, which the existing waves already rely on: slot 4
 // (`0x80249470`) loads `vtable + 0x14` and gets slot 3's RTTI record, and the
 // slot-1 tail call below loads `vtable + 0x24`, which is `0x8034E5AC` - slot 7,
@@ -40150,13 +40150,13 @@ pub unsafe fn fn_80247770() -> f32 {
 // and by no pointer word in the image (`work/wave285/b_refs.txt`):
 // `lis r4,0x8035` at `0x8025D4DC` + `addi r4,r4,-0x1710` at `0x8025D4E4`,
 // stored at `0x8025D4E8` over the `0x8034E8A8` object built by
-// [`fn_8025c030`]; and the same pair at `0x8025EB60`/`0x8025EB64`, stored at
+// [`nw4r_g3d_scn_mdl_simple_ct`]; and the same pair at `0x8025EB60`/`0x8025EB64`, stored at
 // `0x8025EB68` in the destructor [`fn_8025eb40`].
 //
 // Covered slots forward to existing bodies: slot 4 `0x8025EC30`
-// ([`fn_8025ec30`]), slot 5 `0x80257830` ([`fn_80257830`]), slot 8
+// ([`nw4r_g3d_scn_mdl_get_type_name`]), slot 5 `0x80257830` ([`nw4r_g3d_scn_leaf_for_each`]), slot 8
 // `0x80257620`, slot 9 `0x80257630` and slot 12 `0x8025E8B0`
-// ([`fn_8025e8b0`]). Census before this pass
+// ([`nw4r_g3d_scn_mdl_remove_anm_obj`]). Census before this pass
 // (`work/wave285/b_scan.txt`): `slots=16 covered=5 uncovered=11
 // prologueAmongUncovered=5 prologueAll=5 distinct=16`; this pass closes the
 // eleven below.
@@ -40234,7 +40234,7 @@ pub unsafe fn fn_8025ebb0(_this: usize, other: usize) -> u32 {
 /// Destroys one `ScnMdl`-derived activation object.
 ///
 /// Reinstalls the table header, detaches the current child through virtual
-/// `+0x38` when `+0x138` is live, then chains to [`fn_8025c250`] with a zero
+/// `+0x38` when `+0x138` is live, then chains to [`nw4r_g3d_scn_mdl_simple_dt`] with a zero
 /// argument.
 ///
 /// # Original (untabled)
@@ -40255,7 +40255,7 @@ pub unsafe fn fn_8025ebb0(_this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, the header store, the `+0x38` virtual call and the
-/// `fn_8025c250(this,0)` tail are literal.
+/// `nw4r_g3d_scn_mdl_simple_dt(this,0)` tail are literal.
 pub unsafe fn fn_8025eb40(this: usize) -> usize {
     if this == 0 {
         return this;
@@ -40265,7 +40265,7 @@ pub unsafe fn fn_8025eb40(this: usize) -> usize {
     if child != 0 {
         call2(w285_vtable(this, 0, 0x38), this as u32, child as u32);
     }
-    crate::platform::in_frame(0x8025_C250, || fn_8025c250(this));
+    crate::platform::in_frame(0x8025_C250, || nw4r_g3d_scn_mdl_simple_dt(this));
     this
 }
 
@@ -40447,7 +40447,7 @@ pub unsafe fn fn_8025e740(this: usize, node: usize, kind: u32) -> u32 {
         return 0;
     }
     if kind.wrapping_sub(5) > 1 {
-        return crate::platform::in_frame(0x8025_B500, || fn_8025b500(this, node, kind));
+        return crate::platform::in_frame(0x8025_B500, || nw4r_g3d_scn_mdl_simple_set_anm_obj(this, node, kind));
     }
     let mut accepted = 0u32;
     let mut type_word = crate::platform::GuestLocal::new( W285_ANM_SHP_TYPE as u32);
@@ -40457,7 +40457,7 @@ pub unsafe fn fn_8025e740(this: usize, node: usize, kind: u32) -> u32 {
     }
     let child = if accepted != 0 { node } else { 0 };
     if child == 0 {
-        return if kind == 6 { crate::platform::in_frame(0x8025_B500, || fn_8025b500(this, node, kind)) } else { 0 };
+        return if kind == 6 { crate::platform::in_frame(0x8025_B500, || nw4r_g3d_scn_mdl_simple_set_anm_obj(this, node, kind)) } else { 0 };
     }
     if call2(0x8024_9c90, child as u32, 4) == 0 {
         return 0;
@@ -40499,7 +40499,7 @@ pub unsafe fn fn_8025eab0(this: usize, kind: u32) -> u32 {
         call2(w285_vtable(this, 0, 0x38), this as u32, child as u32);
         child as u32
     } else {
-        crate::platform::in_frame(0x8025_BC90, || fn_8025bc90(this, kind)) as u32
+        crate::platform::in_frame(0x8025_BC90, || nw4r_g3d_scn_mdl_simple_remove_anm_obj_8025bc90(this, kind)) as u32
     }
 }
 
@@ -40601,7 +40601,7 @@ pub unsafe fn fn_8025db30(this: usize, kind: u32, data1: u32, data2: u32) -> u32
     }
     match kind {
         1 => {
-            crate::platform::in_frame(0x8025_A520, || fn_8025a520(this as u32, data1, data2));
+            crate::platform::in_frame(0x8025_A520, || nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_calc_posture(this as u32, data1, data2));
             let flags = read_u32(this + 0x13c);
             if flags & 2 == 0 && flags & 1 != 0 {
                 let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
@@ -40649,24 +40649,24 @@ pub unsafe fn fn_8025db30(this: usize, kind: u32, data1: u32, data2: u32) -> u32
             0
         }
         2 => {
-            crate::platform::in_frame(0x8025_D5B0, || fn_8025d5b0(this as u32, data1, data2));
+            crate::platform::in_frame(0x8025_D5B0, || nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(this as u32, data1, data2));
             0
         }
         3 => {
             let node = read_u32(this + 0x138) as usize;
             if node != 0 {
                 let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
-                crate::platform::in_frame(0x8025_FE30, || fn_8025fe30((key.as_mut_ptr() as *mut u32) as usize, node, read_u32(this + 0x178) as usize,
+                crate::platform::in_frame(0x8025_FE30, || nw4r_g3d_calc_vtx((key.as_mut_ptr() as *mut u32) as usize, node, read_u32(this + 0x178) as usize,
                     read_u32(this + 0x17c) as usize, read_u32(this + 0x180) as usize, ));
             }
             0
         }
         4 => {
-            crate::platform::in_frame(0x8025_A7C0, || fn_8025a7c0(this, data1, data2));
+            crate::platform::in_frame(0x8025_A7C0, || nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_g3_dproc_calc_view(this, data1, data2));
             0
         }
         5 => {
-            fn_8025a780(this, data1, data2 as usize);
+            nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_g3_dproc_gather_scnobj(this, data1, data2 as usize);
             0
         }
         6 | 7 => {
@@ -40681,9 +40681,9 @@ pub unsafe fn fn_8025db30(this: usize, kind: u32, data1: u32, data2: u32) -> u32
             }
             let extra = if data2 != 0 { read_u32(data2 as usize) } else { read_u32(this + 0x118) };
             let mut key = crate::platform::GuestLocal::new( read_u32(this + 0xe8));
-            let first = fn_8025bfa0(this);
-            let second = fn_8025bf60(this);
-            let lower = crate::runtime::bt::fn_8025bf30(this);
+            let first = nw4r_g3d_scn_mdl_simple_get_view_tex_mtx_array(this);
+            let second = nw4r_g3d_scn_mdl_simple_get_view_nrm_mtx_array(this);
+            let lower = crate::runtime::bt::nw4r_g3d_scn_mdl_simple_get_view_pos_mtx_array(this);
             // 0x8025DDBC/0x8025DEB0: kind 6 passes the `+0x110` word as r7, kind 7
             // passes the `+0x114` word as r8.
             let (seventh, eighth) = if kind == 6 {
@@ -40703,7 +40703,7 @@ pub unsafe fn fn_8025db30(this: usize, kind: u32, data1: u32, data2: u32) -> u32
             0
         }
         8 => {
-            crate::platform::in_frame(0x8025_BE30, || fn_8025be30(this));
+            crate::platform::in_frame(0x8025_BE30, || nw4r_g3d_scn_mdl_simple_update_frame(this));
             let node = read_u32(this + 0x138) as usize;
             if node != 0 {
                 call1(w285_vtable(node, 0, 0x24), node as u32);
@@ -41964,7 +41964,7 @@ pub unsafe fn fn_80246130() {
 /// Refreshes the slot object, reports event 4 through its `+0x24` virtual, and
 /// flushes mask `4`.
 ///
-/// The body is the `+0x24` twin of [`fn_802592e0`] (which uses `+0x20`):
+/// The body is the `+0x24` twin of [`nw4r_g3d_scn_root_draw_opa`] (which uses `+0x20`):
 /// `0x80258CE0` runs first, then vtable slot `+0x24` of the object at `+0xE8`
 /// is called with `0`, or with `this + 0xEC` when bit 0 of `+0xF0` is set.
 /// `0x8024D5E0(4)` closes the body.

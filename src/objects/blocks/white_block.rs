@@ -560,7 +560,7 @@ pub unsafe fn fn_80b265a0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the four compares and the four stores are literal.
-pub unsafe fn fn_80b265c0(this: usize) {
+pub unsafe fn da_en_white_block_fun_80_ac9260(this: usize) {
     if DaEnWhiteBlock::at(this).flatten_timer() != 1 {
         return;
     }

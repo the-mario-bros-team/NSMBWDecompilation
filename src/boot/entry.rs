@@ -8,12 +8,12 @@
 //!
 //! | Address  | Item | Role |
 //! |----------|------|------|
-//! | `0x80004000` | [`fn_80004000`] | conditional call to the obsolete `OSResetSystem` path |
-//! | `0x80004030` | [`fn_80004030`] | set the boot flag byte at `r13 - 0x4F48` |
-//! | `0x80004040` | [`fn_80004040`] | read that boot flag byte |
+//! | `0x80004000` | [`check_pad3`] | conditional call to the obsolete `OSResetSystem` path |
+//! | `0x80004030` | [`set_debug_bba`] | set the boot flag byte at `r13 - 0x4F48` |
+//! | `0x80004040` | [`get_debug_bba`] | read that boot flag byte |
 //! | `0x80004050` | [`entry`] | DOL entry point (`__start`; `// inferred:` SDK role) |
 //! | `0x800041C0` | [`init_registers`] | zero the GPRs, install r1 / r2 / r13 |
-//! | `0x80004300` | [`fn_80004300`] | enable `MSR[FP]`, then call three init routines |
+//! | `0x80004300` | [`init_hardware`] | enable `MSR[FP]`, then call three init routines |
 //!
 //! The table copy/clear pass that `entry` runs is in
 //! [`crate::boot::init_tables`]; the primitives it uses are in
@@ -80,7 +80,7 @@ pub const SDA2_BASE: usize = 0x8043_3080;
 /// instruction stream, not from a symbol table.
 pub const SDA1_BASE: usize = 0x8042_F680;
 
-/// Byte flag addressed as `r13 - 0x4F48` by [`fn_80004030`] / [`fn_80004040`].
+/// Byte flag addressed as `r13 - 0x4F48` by [`set_debug_bba`] / [`get_debug_bba`].
 ///
 /// `0x4F48` is the magnitude of the signed 16-bit displacement `0xB0B8`
 /// (`stb r0,-0x4F48(r13)` encodes `0xB0B8`). With [`SDA1_BASE`] this is
@@ -117,7 +117,7 @@ const G_BOOT_TYPE: usize = 0x8000_30E8;
 /// bits (`& 0x7FFF`) are tested separately in the original.
 const G_BOOT_FLAGS_16: usize = 0x8000_30E6;
 
-/// 16-bit platform/debug flags tested against `0x0EEF` by [`fn_80004000`].
+/// 16-bit platform/debug flags tested against `0x0EEF` by [`check_pad3`].
 const G_PLATFORM_FLAGS_16: usize = 0x8000_30E4;
 
 // ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ const FN_801B_8970: usize = 0x801B_8970;
 const FN_801B_89E0: usize = 0x801B_89E0;
 
 /// MetroTRK boot paths, translated in [`crate::engine::main_loop`] as
-/// `fn_802e9300(hardware_id)` / `fn_802e9398()`. Called here by address to
+/// `init_metro_trk(hardware_id)` / `init_metro_trk_bba()`. Called here by address to
 /// keep this lane free of cross-module ordering assumptions.
 const FN_802E_9300: usize = 0x802E_9300;
 const FN_802E_9398: usize = 0x802E_9398;
@@ -169,7 +169,7 @@ const FN_800C_9F90: usize = 0x800C_9F90;
 ///
 /// # Side effects
 /// * [`init_registers`] sets the CRT register bases (documented, not executed).
-/// * [`fn_80004300`] enables the FPU and runs three init routines.
+/// * [`init_hardware`] enables the FPU and runs three init routines.
 /// * [`init_tables::init_tables`] copies the linker tables at `0x80006618` and
 ///   zeroes the BSS pairs at `0x8000669C`.
 /// * clears `0x80000044`, may write `0x80000034` / `0x80003110` (module table).
@@ -187,7 +187,7 @@ const FN_800C_9F90: usize = 0x800C_9F90;
 /// dead `r3`/`r4` arguments of the MetroTRK tail call (see [`trace_boot`]).
 pub unsafe fn entry() {
     init_registers();
-    fn_80004300();
+    init_hardware();
 
     // observed: 0x80004058 `li r0,-1`, 0x8000405C `stwu r1,-8(r1)`,
     // 0x80004060 `stw r0,4(r1)`, 0x80004064 `stw r0,0(r1)`.
@@ -224,7 +224,7 @@ pub unsafe fn entry() {
             3 => trace_boot(1),
             // observed: 0x800040D0 `cmpwi r7,4`; `li r5,2`; `bl 0x80004030`.
             // The callee ignores its arguments and only sets the boot flag byte.
-            4 => fn_80004030(),
+            4 => set_debug_bba(),
             _ => {}
         }
     }
@@ -273,12 +273,12 @@ pub unsafe fn entry() {
     // halfword as a 32-bit DAT; the load is 16-bit.
     let boot_flags = platform::read_u16(G_BOOT_FLAGS_16) as u32;
     if (boot_flags & 0x8000) == 0 || (boot_flags & 0x7FFF) == 1 {
-        fn_80004000();
+        check_pad3();
     }
 
     // observed: 0x80004198 `bl 0x80004040`; `cmpwi r3,1`; conditional
     // `bl 0x802E9398` (MetroTRK, hardware id 2).
-    if fn_80004040() == 1 {
+    if get_debug_bba() == 1 {
         platform::call0(FN_802E_9398);
     }
 
@@ -383,7 +383,7 @@ pub unsafe fn init_registers() {
 ///
 /// # Confidence
 /// high for the translation; the three callees are outside this lane.
-pub unsafe fn fn_80004300() {
+pub unsafe fn init_hardware() {
     enable_fpu();
     platform::call0(0x801A_B150);
     platform::call0(0x801A_9D40);
@@ -457,7 +457,7 @@ unsafe fn enable_fpu() {
 /// `_DAT_800030e4` as 32-bit; the mask is `0x0EEF`.
 /// `// unknown:` what the four `0x0EEF` flag bits stand for; only the "all set"
 /// comparison is visible here.
-pub unsafe fn fn_80004000() {
+pub unsafe fn check_pad3() {
     let platform_flags = platform::read_u16(G_PLATFORM_FLAGS_16) as u32;
     if (platform_flags & 0x0EEF) != 0x0EEF {
         return;
@@ -487,7 +487,7 @@ pub unsafe fn fn_80004000() {
 ///
 /// # Confidence
 /// high for the store; medium for the flag's meaning (`// unknown:`).
-pub unsafe fn fn_80004030() {
+pub unsafe fn set_debug_bba() {
     platform::write_u8(G_BOOT_FLAG, 1);
 }
 
@@ -507,10 +507,10 @@ pub unsafe fn fn_80004030() {
 /// None.
 ///
 /// # Safety
-/// Same r13 requirement as [`fn_80004030`].
+/// Same r13 requirement as [`set_debug_bba`].
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80004040() -> u8 {
+pub unsafe fn get_debug_bba() -> u8 {
     platform::read_u8(G_BOOT_FLAG)
 }

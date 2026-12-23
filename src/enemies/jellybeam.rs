@@ -548,7 +548,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_wait(actor: usize) {
 /// # Confidence
 /// high - every store is explicit; the three copied globals are kept by
 /// address.
-pub unsafe fn fn_80a8d580(actor: usize) {
+pub unsafe fn da_en_jelly_fish_initialize_state_die_fall(actor: usize) {
     let speed = DBaseActor::at(actor).speed();
     let jelly = DaEnJellyFish::at(actor);
     let mut clip = call2(FN_8023A0B0, jelly.res_file_addr(), rel(CLIP_SWIM_UP_START) as u32);

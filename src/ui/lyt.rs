@@ -171,9 +171,9 @@
 //!   "attach a prepared child" wrappers around the virtual `+0x8C`/`+0x94`
 //!   slots; [`one_emitter_create_effect`] builds a transform first and also runs a 48-byte
 //!   scoped helper object around the attach.
-//! * **Pane-tree walks** - [`fn_8016d090`] visits every node of the tree rooted
+//! * **Pane-tree walks** - [`hash_46_ab23_aa_a30_d06_d0`] visits every node of the tree rooted
 //!   at `object + 0x38` through the visitor callback at `visitor + 0x0C`;
-//!   [`fn_8016d3c0`] is the same walk through the callback at
+//!   [`hash_7247546_d_a9_adf075`] is the same walk through the callback at
 //!   `visitor + 0x120`. [`effect_cb_callback`] and [`level_effect_update`] register those two
 //!   visitors with `0x802862C0`.
 //! * **Animation state** - [`m_fader_base_ct`] constructs the five-word state
@@ -2372,7 +2372,7 @@ pub unsafe fn effect_follow(object: usize, data: u32) -> bool {
 ///
 /// # Confidence
 /// high - the iteration shape and both offsets are observed.
-pub unsafe fn fn_8016d090(object: usize, visitor: usize) {
+pub unsafe fn hash_46_ab23_aa_a30_d06_d0(object: usize, visitor: usize) {
     // observed: `iVar1 = FUN_80228ff0(param_1 + 0x38,0)` then a for loop whose
     // update expression runs after the callback.
     let mut node = platform::call2(FN_80228FF0, p32(object + 0x38), 0);
@@ -2386,11 +2386,11 @@ pub unsafe fn fn_8016d090(object: usize, visitor: usize) {
     }
 }
 
-/// Registers [`fn_8016d090`] as the `+0x0C` pane visitor of `object`.
+/// Registers [`hash_46_ab23_aa_a30_d06_d0`] as the `+0x0C` pane visitor of `object`.
 ///
 /// Guarded twice: the resource handle at `+0x14` must be valid and the word at
 /// `+0x0C` must be non-zero. The handle's payload is obtained with
-/// `0x802967E0` and passed to `0x802862C0(handle, fn_8016d090, object, 1)`.
+/// `0x802967E0` and passed to `0x802862C0(handle, hash_46_ab23_aa_a30_d06_d0, object, 1)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8016d120` at `0x8016D120` (96 bytes)
@@ -2457,7 +2457,7 @@ pub unsafe fn level_effect_create_effect_8016d330(object: usize, _a2: u32, _a3: 
 
 /// Visits every node of a pane tree, calling the visitor's `+0x120` slot.
 ///
-/// Same traversal as [`fn_8016d090`], but the callback pair is read from
+/// Same traversal as [`hash_46_ab23_aa_a30_d06_d0`], but the callback pair is read from
 /// `visitor + 0x120` (code) and `visitor + 0x124` (context).
 ///
 /// # Original
@@ -2479,19 +2479,19 @@ pub unsafe fn level_effect_create_effect_8016d330(object: usize, _a2: u32, _a3: 
 ///
 /// # Confidence
 /// high - the traversal and both offsets are observed.
-pub unsafe fn fn_8016d3c0(object: usize, visitor: usize) {
+pub unsafe fn hash_7247546_d_a9_adf075(object: usize, visitor: usize) {
     let mut node = platform::call2(FN_80228FF0, p32(object + 0x38), 0);
     while node != 0 {
         let callback = read_u32(visitor + 0x120) as usize;
         let context = read_u32(visitor + 0x124);
         platform::call2(callback, node, context);
         // observed: for-loop update after the callback (same shape as
-        // [`fn_8016d090`]).
+        // [`hash_46_ab23_aa_a30_d06_d0`]).
         node = platform::call2(FN_80228FF0, p32(object + 0x38), node);
     }
 }
 
-/// Registers [`fn_8016d3c0`] as the `+0x120` pane visitor, then tears down.
+/// Registers [`hash_7247546_d_a9_adf075`] as the `+0x120` pane visitor, then tears down.
 ///
 /// The guard and registration mirror [`effect_cb_callback`] with the handle at
 /// `+0x74` and the callback word at `+0x120`; afterwards `0x802D85C0` is
@@ -15241,7 +15241,7 @@ unsafe fn next_text_char(font: usize, cursor: &mut usize) -> u16 {
         reader_2.unk_c(),
     ]);
     let base = reader.as_mut_ptr() as usize;
-    let ch = crate::runtime::cpp::fn_802dcbfc(
+    let ch = crate::runtime::cpp::ptmf_scall(
         base,
         crate::runtime::cpp::Descriptor::new(base + 4),
     ) as u16;
@@ -15859,43 +15859,43 @@ pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
     let mut scale = crate::platform::GuestLocal::new( [0f32; 12]);
     let mut rotation = crate::platform::GuestLocal::new( [0f32; 12]);
     let mut composed = crate::platform::GuestLocal::new( [0f32; 12]);
-    crate::runtime::dvd::fn_801c0c60(
+    crate::runtime::dvd::psmtx_scale(
         scale_xy[0],
         scale_xy[1],
         F32_W270_ONE,
         scale.as_mut_ptr() as usize,
     );
-    platform::in_frame(0x801C_0970, || crate::runtime::dvd::fn_801c0970(
+    platform::in_frame(0x801C_0970, || crate::runtime::dvd::psmtx_rot_rad(
         (F32_W270_DEG2RAD * pane_view.unk_38()) as f64,
         rotation.as_mut_ptr() as usize,
         0x78,
     ));
-    crate::runtime::dvd::fn_801c0540(
+    crate::runtime::dvd::psmtx_concat(
         rotation.as_ptr() as usize,
         scale.as_ptr() as usize,
         composed.as_mut_ptr() as usize,
     );
-    platform::in_frame(0x801C_0970, || crate::runtime::dvd::fn_801c0970(
+    platform::in_frame(0x801C_0970, || crate::runtime::dvd::psmtx_rot_rad(
         (F32_W270_DEG2RAD * pane_view.unk_3c()) as f64,
         rotation.as_mut_ptr() as usize,
         0x79,
     ));
-    crate::runtime::dvd::fn_801c0540(
+    crate::runtime::dvd::psmtx_concat(
         rotation.as_ptr() as usize,
         composed.as_ptr() as usize,
         scale.as_mut_ptr() as usize,
     );
-    platform::in_frame(0x801C_0970, || crate::runtime::dvd::fn_801c0970(
+    platform::in_frame(0x801C_0970, || crate::runtime::dvd::psmtx_rot_rad(
         (F32_W270_DEG2RAD * pane_view.unk_40()) as f64,
         rotation.as_mut_ptr() as usize,
         0x7A,
     ));
-    crate::runtime::dvd::fn_801c0540(
+    crate::runtime::dvd::psmtx_concat(
         rotation.as_ptr() as usize,
         scale.as_ptr() as usize,
         composed.as_mut_ptr() as usize,
     );
-    crate::runtime::dvd::fn_801c0c10(
+    crate::runtime::dvd::psmtx_trans_apply(
         LytPane::at(pane as usize).translate().x(),
         LytPane::at(pane as usize).translate().y(),
         LytPane::at(pane as usize).translate().z(),
@@ -15904,7 +15904,7 @@ pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
     );
 
     if pane_view.unk_c() != 0 {
-        crate::runtime::dvd::fn_801c0540(
+        crate::runtime::dvd::psmtx_concat(
             pane_view.unk_c() as usize + 0x84,
             pane + 0x54,
             pane + 0x84,
@@ -15916,7 +15916,7 @@ pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
             offset += 4;
         }
     } else {
-        crate::runtime::dvd::fn_801c0540(draw_info + 4, pane + 0x54, pane + 0x84);
+        crate::runtime::dvd::psmtx_concat(draw_info + 4, pane + 0x54, pane + 0x84);
     }
 
     if (draw_flags & 0x40) != 0 && pane_view.unk_c() != 0 {
@@ -16354,7 +16354,7 @@ pub unsafe fn fn_80184490(window: usize, record: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     let negative = matrix_record.unk_40() - matrix_record.unk_38() < 0.0;
     let pointer = if (read_u8(record + 0x50) & 0x80) == 0 {
-        crate::runtime::dvd::fn_801c0540(
+        crate::runtime::dvd::psmtx_concat(
             record + 4,
             window + 0x84,
             matrix.as_mut_ptr() as usize,
@@ -16366,7 +16366,7 @@ pub unsafe fn fn_80184490(window: usize, record: usize) {
         }
         matrix.as_ptr() as usize
     } else if negative {
-        crate::runtime::dvd::fn_801c0500(window + 0x84, matrix.as_mut_ptr() as usize);
+        crate::runtime::dvd::psmtx_copy(window + 0x84, matrix.as_mut_ptr() as usize);
         matrix[1] = -matrix[1];
         matrix[5] = -matrix[5];
         matrix[9] = -matrix[9];
@@ -16374,8 +16374,8 @@ pub unsafe fn fn_80184490(window: usize, record: usize) {
     } else {
         window + 0x84
     };
-    crate::runtime::dvd::fn_801c9940(pointer, 0);
-    crate::runtime::dvd::fn_801c9a60(0);
+    crate::runtime::dvd::gx_load_pos_mtx_imm(pointer, 0);
+    crate::runtime::dvd::gx_set_current_mtx(0);
 }
 
 /// Draws the three-cell window frame used for the single-glyph layout.
@@ -17681,10 +17681,10 @@ const FN_80275730_D273: usize = 0x8027_5730;
 /// This is method 21 of [`VT_WINDOW_MANAGER_F8`] (word `0x8032DF70`) and the
 /// target of the `-0xF8` slot-0 thunk `0x801972F0` (`0x8032DF1C`). The body
 /// reinstalls the three manager tables, releases the `+0x94C` cue object
-/// through [`crate::audio::ax::fn_80194df0`], unlinks the seven list nodes at
+/// through [`crate::audio::ax::snd_audio_mgr_exit`], unlinks the seven list nodes at
 /// `+0x8F8..+0x910`, destroys the `+0x8DC` child through [`t_disposer_dt`], runs
 /// the inherited 0x8AC-byte base destructor
-/// [`crate::runtime::cpp::fn_802d4780`] with flag `0` and finally frees the
+/// [`crate::runtime::cpp::egg_exp_audio_mgr_destruct`] with flag `0` and finally frees the
 /// complete object when the delete flag is positive.
 ///
 /// # Original (untabled)
@@ -17709,7 +17709,7 @@ const FN_80275730_D273: usize = 0x8027_5730;
 ///   receives the `+0xF8` sub-object and restores the complete object.
 /// - verified: `bc 4,1` is `ble`, so the free happens only for `flag > 0`; the
 ///   `addic.` guards test the computed member address and can never be zero.
-/// - observed: [`crate::runtime::cpp::fn_802d4780`] is the inherited base
+/// - observed: [`crate::runtime::cpp::egg_exp_audio_mgr_destruct`] is the inherited base
 ///   destructor of the 0x8AC-byte object, called with `delete_flag = 0` so the
 ///   derived destructor owns the single free.
 ///
@@ -17739,14 +17739,14 @@ pub unsafe fn fn_80194ab0(manager: usize, delete_flag: i32) -> usize {
     write_u32(manager, VT_WINDOW_MANAGER as u32);
     window_manager.set_unk_8(VT_WINDOW_MANAGER_08 as u32);
     window_manager.set_unk_f8(VT_WINDOW_MANAGER_F8 as u32);
-    platform::in_frame(0x8019_4DF0, || crate::audio::ax::fn_80194df0(manager as u32));
+    platform::in_frame(0x8019_4DF0, || crate::audio::ax::snd_audio_mgr_exit(manager as u32));
     // observed: `addic. r3,r30,OFF` is the vacuous member-address guard of the
     // emitted member destructors; the calls are unconditional.
     for offset in [0x910usize, 0x90C, 0x908, 0x904, 0x900, 0x8FC, 0x8F8] {
-        crate::audio::seq::fn_8027a200(manager + offset);
+        crate::audio::seq::nw4r_snd_sound_handle_detach_sound(manager + offset);
     }
     platform::in_frame(0x8019_48D0, || t_disposer_dt(manager + 0x8DC, -1));
-    platform::in_frame(0x802D_4780, || crate::runtime::cpp::fn_802d4780(manager, 0));
+    platform::in_frame(0x802D_4780, || crate::runtime::cpp::egg_exp_audio_mgr_destruct(manager, 0));
     if delete_flag > 0 {
         platform::call1(FN_802B9280, manager as u32);
     }
@@ -17775,7 +17775,7 @@ pub unsafe fn fn_80194ab0(manager: usize, delete_flag: i32) -> usize {
 ///   the `0x80194EB0` sibling.
 /// - table evidence: word `0x8032DFA4`, slot 34. Slot 13 (`0x8032DF50`) is
 ///   `0x80197220`, `addi r3,r3,-248; b 0x80194E70`.
-/// - observed: instruction-identical to [`crate::audio::ax::fn_80194e30`]
+/// - observed: instruction-identical to [`crate::audio::ax::snd_audio_mgr_start_sound`]
 ///   except that its Ghidra row exists; the body differs only in address.
 ///
 /// # Arguments
@@ -17864,7 +17864,7 @@ pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
 /// Reports whether the `0x8027B1C0` group lookup returned no entry.
 ///
 /// Same body as [`fn_80194e70`] with the alternate lookup callee, mirroring
-/// the wave-25 [`crate::audio::ax::fn_80194f20`] pair.
+/// the wave-25 [`crate::audio::ax::snd_audio_mgr_hold_sound`] pair.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80194F60`.
@@ -17876,7 +17876,7 @@ pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
 ///   the `0x80194FA0` sibling.
 /// - table evidence: word `0x8032DFB0`, slot 37; slot 19 (`0x8032DF68`) is
 ///   `0x801971C0`, `addi r3,r3,-248; b 0x80194F60`.
-/// - observed: instruction-identical to [`crate::audio::ax::fn_80194f20`].
+/// - observed: instruction-identical to [`crate::audio::ax::snd_audio_mgr_hold_sound`].
 ///
 /// # Arguments
 /// - `manager`: window manager; `+0x5BC` is the group-table handle.

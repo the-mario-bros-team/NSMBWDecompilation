@@ -575,7 +575,7 @@
 //!
 //! * [`crate::platform`] - big-endian volatile loads/stores and indirect calls.
 //! * [`crate::resource::bres`] - the translated U8 directory walker
-//!   `fn_802b7a40`, used by the two enumeration wrappers.
+//!   `egg_archive_search_inside`, used by the two enumeration wrappers.
 //! * [`crate::engine::startup::SDA_BASE`] - `r13`, needed for the lazy-init byte
 //!   and header-size global in the sound reader.
 //! * Local helper `call0_u32` - [`crate::platform::call0`] discards the return
@@ -756,7 +756,7 @@ const ARCHIVE_LOAD_HEADER: usize = 0x8026_FB90;
 // U8 / EGG archive-object callees (`0x8019FE70..0x802B7E50`).
 // ---------------------------------------------------------------------------
 
-/// `0x802B7810` - callback handed to [`crate::resource::bres::fn_802b7a40`] by
+/// `0x802B7810` - callback handed to [`crate::resource::bres::egg_archive_search_inside`] by
 /// [`arc_count_files`].
 ///
 /// `// unknown:` the label is not a Ghidra export; its body is not translated
@@ -765,7 +765,7 @@ const ARCHIVE_LOAD_HEADER: usize = 0x8026_FB90;
 const ARC_COUNT_CALLBACK: usize = 0x802B_7810;
 
 /// `0x802B7870` - callback handed to
-/// [`crate::resource::bres::fn_802b7a40`] by [`arc_get_file_array`].
+/// [`crate::resource::bres::egg_archive_search_inside`] by [`arc_get_file_array`].
 ///
 /// `// unknown:` not a Ghidra export. The wrapper's context is
 /// `{files, capacity, &count}`, so the callback stores member pointers and bumps
@@ -1329,7 +1329,7 @@ pub unsafe fn nw4r_snd_nand_sound_archive_nand_file_stream_read(reader: usize, d
 ///
 /// `0x8019F9B0` fills a 12-byte record per member: the owning handle at `+0`,
 /// the member offset at `+0x04` and the member size at `+0x08`. This getter is
-/// the one used by `fn_802b76c0` when it reports the loaded member's offset.
+/// the one used by `egg_archive_get_file` when it reports the loaded member's offset.
 ///
 /// # Original
 /// - Ghidra: `FUN_8019fe70` at `0x8019FE70` (8 bytes)
@@ -1347,7 +1347,7 @@ pub unsafe fn nw4r_snd_nand_sound_archive_nand_file_stream_read(reader: usize, d
 /// `info` must be readable for 12 bytes.
 ///
 /// # Confidence
-/// high - one load; the field meaning is confirmed by `fn_802b76c0`'s
+/// high - one load; the field meaning is confirmed by `egg_archive_get_file`'s
 /// offset/size pair.
 pub unsafe fn arc_file_info_offset(info: usize) -> u32 {
     ArcUnk80089e00Info::at(info).unk_4()
@@ -1355,7 +1355,7 @@ pub unsafe fn arc_file_info_offset(info: usize) -> u32 {
 
 /// Reads the member-size word from a U8 file-info block.
 ///
-/// This is the companion of [`arc_file_info_offset`]; `fn_802b76c0` stores this
+/// This is the companion of [`arc_file_info_offset`]; `egg_archive_get_file` stores this
 /// word at `size_out + 4`.
 ///
 /// # Original
@@ -1411,7 +1411,7 @@ pub unsafe fn arc_close_file_stub() -> u32 {
 /// Counts the members reachable from an archive's member walk.
 ///
 /// The body is the count-accumulator arm of
-/// [`crate::resource::bres::fn_802b7a40`]: a zeroed `u32` is passed as the
+/// [`crate::resource::bres::egg_archive_search_inside`]: a zeroed `u32` is passed as the
 /// user word to the fixed callback `0x802B7810`, and the callback's accumulated
 /// value is returned.
 ///
@@ -1445,7 +1445,7 @@ pub unsafe fn arc_close_file_stub() -> u32 {
 /// only caller, `0x800DEDB0`).
 pub unsafe fn arc_count_files(archive: usize) -> u32 {
     let mut count = crate::platform::GuestLocal::<u32>::new( 0u32);
-    bres::fn_802b7a40(
+    bres::egg_archive_search_inside(
         archive,
         ARC_COUNT_CALLBACK,
         (count.as_mut_ptr() as *mut u32) as u32,
@@ -1495,7 +1495,7 @@ pub unsafe fn arc_get_file_array(archive: usize, files: usize, capacity: u32) ->
         capacity,
         count.as_mut_ptr() as u32,
     ]);
-    bres::fn_802b7a40(
+    bres::egg_archive_search_inside(
         archive,
         ARC_FILL_CALLBACK,
         context.as_mut_ptr() as u32,
@@ -1881,7 +1881,7 @@ pub unsafe fn nw4r_snd_detail_mml_seq_track_ctor(this: usize) -> usize {
 /// Deleting destructor of the small sound object (`0x8034EEE0` slot 0).
 ///
 /// When `this` is non-null the body tears the track object down through
-/// [`crate::audio::seq::fn_80272e30`] (with a zero destroy flag) and then
+/// [`crate::audio::seq::nw4r_snd_seq_track_dtor`] (with a zero destroy flag) and then
 /// releases `this` through `0x802B9280` when its own delete flag is positive.
 /// The return value is `this`, the usual slot-0 shape.
 ///
@@ -1917,14 +1917,14 @@ pub unsafe fn nw4r_snd_detail_mml_seq_track_ctor(this: usize) -> usize {
 ///
 /// # Safety
 /// `this` must be a live `0x8034EEE0` object; its node list must satisfy
-/// [`crate::audio::seq::fn_80272e30`]'s contract.
+/// [`crate::audio::seq::nw4r_snd_seq_track_dtor`]'s contract.
 ///
 /// # Confidence
 /// high - the null guard, the `> 0` test and both callees are explicit; the
 /// slot-0 identity comes from the vtable word [`nw4r_snd_detail_mml_seq_track_ctor`] writes.
 pub unsafe fn fn_8026f4e0(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x8027_2E30, || crate::audio::seq::fn_80272e30(this, 0));
+        platform::in_frame(0x8027_2E30, || crate::audio::seq::nw4r_snd_seq_track_dtor(this, 0));
         if delete_flag > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -37585,7 +37585,7 @@ pub unsafe fn egg_frustum_copy_to_g3_d_orthographic(owner: usize, holder: u32) {
         base.add(2) as u32,
         base.add(3) as u32,
     );
-    crate::runtime::os::fn_80253c70(
+    crate::runtime::os::nw4r_g3d_camera_set_ortho(
         corners[0] as f64,
         corners[1] as f64,
         corners[2] as f64,
@@ -37762,7 +37762,7 @@ pub unsafe fn egg_g3_d_utility_set_up_light_set(table: usize, holder: usize, sta
             row[1] = (EGGG3DUtilityTable::at(table).unk_c() as usize + offset) as u32;
         }
 
-        let record = crate::runtime::os::fn_802425e0(holder, index as u32);
+        let record = crate::runtime::os::nw4r_g3d_res_anm_scn_get_res_light_set_by_ref_number(holder, index as u32);
         if row[0] == 0 || row[1] == 0 {
             return 0;
         }
@@ -37776,16 +37776,16 @@ pub unsafe fn egg_g3_d_utility_set_up_light_set(table: usize, holder: usize, sta
             while low < glyphs {
                 let code = EGGG3DUtilitySource::at(source as usize).unk_3c();
                 if code == 0xffff {
-                    crate::runtime::os::fn_8025fd50(row.as_mut_ptr() as usize, low, -1);
+                    crate::runtime::os::nw4r_g3d_light_set_select_light_obj(row.as_mut_ptr() as usize, low, -1);
                 } else {
-                    let entry = platform::in_frame(0x8024_2530, || crate::runtime::os::fn_80242530(holder, code as i32));
-                    crate::runtime::os::fn_8025fd50(
+                    let entry = platform::in_frame(0x8024_2530, || crate::runtime::os::nw4r_g3d_res_anm_scn_get_res_anm_light_80242530(holder, code as i32));
+                    crate::runtime::os::nw4r_g3d_light_set_select_light_obj(
                         row.as_mut_ptr() as usize,
                         low,
                         platform::read_u32(entry + 0x10) as i32,
                     );
                     if (platform::read_u32(entry + 0x1c) & 8) != 0 {
-                        crate::runtime::os::fn_8025fd50(
+                        crate::runtime::os::nw4r_g3d_light_set_select_light_obj(
                             row.as_mut_ptr() as usize,
                             high,
                             platform::read_u32(entry + 0x14) as i32,
@@ -37799,18 +37799,18 @@ pub unsafe fn egg_g3_d_utility_set_up_light_set(table: usize, holder: usize, sta
 
             let mut fill = glyphs;
             while fill <= high {
-                crate::runtime::os::fn_8025fd50(row.as_mut_ptr() as usize, fill, -1);
+                crate::runtime::os::nw4r_g3d_light_set_select_light_obj(row.as_mut_ptr() as usize, fill, -1);
                 fill += 1;
             }
 
             if EGGG3DUtilityRecord::at(record as usize).unk_14() == 0 {
-                crate::runtime::os::fn_8025fdc0(row.as_mut_ptr() as usize, -1);
+                crate::runtime::os::nw4r_g3d_light_set_select_amb_light_obj(row.as_mut_ptr() as usize, -1);
             } else {
-                let entry = platform::in_frame(0x8024_23F0, || crate::runtime::os::fn_802423f0(
+                let entry = platform::in_frame(0x8024_23F0, || crate::runtime::os::nw4r_g3d_res_anm_scn_get_res_anm_amb_light_802423f0(
                     holder,
                     EGGG3DUtilityRecord::at(record as usize).unk_18() as i32,
                 ));
-                crate::runtime::os::fn_8025fdc0(
+                crate::runtime::os::nw4r_g3d_light_set_select_amb_light_obj(
                     row.as_mut_ptr() as usize,
                     platform::read_u32(entry + 0x10) as i32,
                 );
@@ -43516,7 +43516,7 @@ const FN_801C1160_221E: usize = 0x801C_1160;
 /// `0x801C_1470` - `(dst, src)`: normalises a three-float vector in place.
 const FN_801C1470_221E: usize = 0x801C_1470;
 /// `0x801C_1570` - `(a, b, out)`: unit normal built from two three-float
-/// vectors (`runtime::dvd::fn_801c1570`).
+/// vectors (`runtime::dvd::c_vec_half_angle`).
 const FN_801C1570_221E: usize = 0x801C_1570;
 /// `0x801C_14C0` - `(vector) -> f32`: length of a three-float vector.
 const FN_801C14C0_221E: usize = 0x801C_14C0;
@@ -44350,7 +44350,7 @@ pub unsafe fn egg_model_ex_replace_texture(
 // `0x802BB000`; the exports prove only the offsets and the callees.
 
 /// `0x801C66E0` - stores three `f32` at `this + 0x28` (see
-/// `runtime::dvd::fn_801c66e0`).
+/// `runtime::dvd::gx_init_light_pos`).
 const FN_801C66E0_F: usize = 0x801C_66E0;
 /// `0x801C6710` - stores the negated three `f32` at `this + 0x34`.
 const FN_801C6710_F: usize = 0x801C_6710;
@@ -46058,7 +46058,7 @@ const G_EFFECT_OFFSET_READY_4787_C222: usize = SDA_BASE - 0x4787;
 ///
 /// `// observed:` the callee writes its first result (the sine, negated for a
 /// negative angle) through `param_2` and its second (the cosine) through
-/// `param_3`; `src/resource/bres.rs::fn_80237ca0` documents the table walk.
+/// `param_3`; `src/resource/bres.rs::nw4r_math_sin_cos_fidx` documents the table walk.
 /// The two `GQR` words the callee reads are live hardware state at the call,
 /// exactly as in the original, so they are not arguments here.
 const FN_80237CA0_C222: usize = 0x8023_7CA0;
@@ -48271,13 +48271,13 @@ pub unsafe fn fn_802c3cb0(this: usize, mode: u32) {
 
     match mode {
         1 => {
-            platform::in_frame(0x802D_2310, || crate::runtime::cpp::fn_802d2310(0, this as u32));
-            platform::in_frame(0x802D_21F0, || crate::runtime::cpp::fn_802d21f0(3, this as i32));
+            platform::in_frame(0x802D_2310, || crate::runtime::cpp::egg_state_efb_pop_work_buffer(0, this as u32));
+            platform::in_frame(0x802D_21F0, || crate::runtime::cpp::egg_state_efb_release_efb(3, this as i32));
         }
         2 => {
             let pane = ArcUnk802c3980::at(this).unk_88() as usize;
             if pane != 0 {
-                platform::in_frame(0x802D_3370, || crate::runtime::cpp::fn_802d3370(pane));
+                platform::in_frame(0x802D_3370, || crate::runtime::cpp::egg_texture_buffer_free(pane));
                 ArcUnk802c3980::at(this).set_unk_88(0);
             }
         }
@@ -52122,7 +52122,7 @@ unsafe fn call_draw_slot_u32_f245(this: usize, slot: usize, arg: u32) {
 /// `// observed:` the words are `0, 0, 0x802C38A0, 0x802D0030, 0x802D01B0,
 /// 0x802CE8F0, 0x802CE860`; `+0x08` and `+0x10` are the two release/draw slots
 /// this lane adds and `+0x0C` is the tabled quad draw
-/// [`crate::runtime::cpp::fn_802d0030`], which itself dispatches `+0x10`.
+/// [`crate::runtime::cpp::egg_post_effect_mask_dof_draw`], which itself dispatches `+0x10`.
 const VTABLE_803504A0_F246: usize = 0x8035_04A0;
 /// `0x803504C0` - the sibling draw-record table.
 ///
@@ -52191,7 +52191,7 @@ const FN_8027B160_F246: usize = 0x8027_B160;
 const FN_8027B270_F246: usize = 0x8027_B270;
 /// `0x80275730` - `(wrapper, value)`: forwards `wrapper->+0x04`, that target's
 /// `+0x34` and `value` to `0x80276E00` (see
-/// [`crate::audio::seq::fn_80275730`]).
+/// [`crate::audio::seq::nw4r_snd_sound_archive_convert_label_string_to_sound_id`]).
 const FN_80275730_F246: usize = 0x8027_5730;
 
 // ---------------------------------------------------------------------------
@@ -52770,7 +52770,7 @@ pub unsafe fn fn_802d4690(this: usize) -> u32 {
 ///   `0x80350574`, directly above the already translated `0x802D45A0`
 ///   (`+0x38`, word `0x80350570`).
 /// - observed: this is the instruction-identical sibling of
-///   [`crate::runtime::cpp::fn_802d45a0`]; only the vtable slot differs.
+///   [`crate::runtime::cpp::egg_arc_player_start_sound`]; only the vtable slot differs.
 /// - verified: `rlwinm r3,r0,27,5,31` is `clz(result) >> 5`, i.e. `1` exactly
 ///   when the lookup returned zero.
 ///
@@ -52822,7 +52822,7 @@ pub unsafe fn fn_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
 ///   `0x80350578`, between [`fn_802d45e0`] (`+0x3C`) and the thunk
 ///   [`fn_802d4690`] (`+0x1C` is the same table's earlier forwarder).
 /// - observed: `+0x08` is the view's busy pointer, the same word
-///   `0x802D3810` clears and `fn_802d3920` guards.
+///   `0x802D3810` clears and `egg_arc_player_set_steam_blocks` guards.
 ///
 /// # Arguments
 /// - `this`: view object; `+0x08` is the target and `+0x4C4` the archive handle.
@@ -52873,7 +52873,7 @@ pub unsafe fn fn_802d4620(this: usize, name: u32, value: u32) -> u32 {
 ///   `0x80350580`, below the already translated `0x802D44B0`
 ///   (`+0x44`, word `0x8035057C`).
 /// - observed: this is the instruction-identical sibling of
-///   [`crate::runtime::cpp::fn_802d44b0`]; only the vtable slot differs.
+///   [`crate::runtime::cpp::egg_arc_player_prepare_sound`]; only the vtable slot differs.
 ///
 /// # Arguments
 /// - `this`: view object whose handle is at `+0x4C4`.
@@ -52919,12 +52919,12 @@ pub unsafe fn fn_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
 //
 // The first three words close the `0x4D4`-byte view table wave 246 was filling:
 // `+0x4C`/`+0x54`/`+0x58` are the third member of each lookup triple, next to
-// the already translated `+0x50` (`crate::runtime::cpp::fn_802d43c0`, direct via
+// the already translated `+0x50` (`crate::runtime::cpp::egg_arc_player_hold_sound`, direct via
 // `0x8027B1C0`), `+0x48` ([`fn_802d44f0`], direct via `0x8027B270`), `+0x40`
 // ([`fn_802d4620`], target via `0x8027B160`) and `+0x3C` ([`fn_802d45e0`]).
 //
 // The other seven words belong to the `0x8AC`-byte sound/voice archive object
-// [`crate::runtime::cpp::fn_802d46e0`] builds. That constructor installs three
+// [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] builds. That constructor installs three
 // tables: `0x80350598` at `+0x00` (`0, 0, 0x802D48C0, 0x802D6560`), the
 // `+0x08` sub-object table `0x803505A8` (`0, 0, 0x801971A0, 0x80197140,
 // 0x80197060`) and the `+0xF8` sub-object table `0x803505BC`. The `-8`/`-0xF8`
@@ -52939,14 +52939,14 @@ pub unsafe fn fn_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
 /// `0x803505A8` - the `+0x08` sub-object table of the `0x8AC`-byte archive
 /// object.
 ///
-/// `// observed:` [`crate::runtime::cpp::fn_802d46e0`] stores this address at
+/// `// observed:` [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] stores this address at
 /// `+0x08`; the words are `0, 0, 0x801971A0, 0x80197140, 0x80197060`, and the
 /// first two are the `(offset-to-top, RTTI)` header used by every table in this
 /// family. The two thunks/methods are the three words this lane adds.
 const VTABLE_803505A8_F247: usize = 0x8035_05A8;
 /// `0x803505BC` - the `+0xF8` sub-object table of the same archive object.
 ///
-/// `// observed:` [`crate::runtime::cpp::fn_802d46e0`] stores this address at
+/// `// observed:` [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] stores this address at
 /// `+0xF8`; the words start `0, 0, 0x802D4BD0, 0x801972E0, 0x801972D0,
 /// 0x801972C0, ...`. Every entry adjusts `this` by `-0xF8`, i.e. from the
 /// `+0xF8` sub-object back to the complete object.
@@ -52954,7 +52954,7 @@ const VTABLE_803505BC_F247: usize = 0x8035_05BC;
 
 /// `0x8027B1C0` - `(map, key, value, mode)`: the "reuse the cached entry, else
 /// create one" lookup. Translated as
-/// [`crate::audio::seq::fn_8027b1c0`].
+/// [`crate::audio::seq::nw4r_snd_sound_startable_detail_hold_sound`].
 const FN_8027B1C0_F247: usize = 0x8027_B1C0;
 /// `0x802D49B0` - `(this, argument, argument2, which)`: loads the embedded
 /// `+0xF8` view through `0x802D3940` and registers an `S3DM` record.
@@ -53058,7 +53058,7 @@ pub unsafe fn fn_802d4530(this: usize, name: u32, value: u32) -> u32 {
 /// - table evidence: the `+0x54` slot of `0x80350538`, word `0x8035058C`,
 ///   between `0x802D43C0` (`+0x50`) and [`fn_802d4440`] (`+0x58`).
 /// - observed: instruction-identical to
-///   [`crate::runtime::cpp::fn_802d43c0`], which occupies the `+0x50` slot; only
+///   [`crate::runtime::cpp::egg_arc_player_hold_sound`], which occupies the `+0x50` slot; only
 ///   the vtable word differs.
 ///
 /// # Arguments
@@ -53150,7 +53150,7 @@ pub unsafe fn fn_802d4440(this: usize, name: u32, value: u32) -> u32 {
 /// - table evidence: the `+0x08` slot of [`VTABLE_803505A8_F247`], word
 ///   `0x803505B0`, immediately behind the table's two-word header. The `-8`
 ///   adjustment matches the `+0x08` install offset of
-///   [`crate::runtime::cpp::fn_802d46e0`].
+///   [`crate::runtime::cpp::egg_exp_audio_mgr_construct`].
 /// - the branch is a `b`, not a `bl`, so the callee's `bclr 20,0` returns to
 ///   the caller that dispatched this slot and `r3` is the callee's result.
 ///
@@ -53234,7 +53234,7 @@ pub unsafe fn fn_80197140(this: usize) -> i32 {
 /// * `+0x60` - dispatches virtual slot `+0x08` of the sub-object's own table
 ///   with the message as `r4` and sends the result;
 /// * `+0x90` - appends one zeroed record through
-///   [`crate::audio::seq::fn_8027a410`] on `this + 0x04` and sends its index;
+///   [`crate::audio::seq::nw4r_snd_sound_heap_save_state`] on `this + 0x04` and sends its index;
 /// * `+0x30` - dispatches virtual slot `+0x0C` of the same table with no extra
 ///   argument and sends the result.
 ///
@@ -53304,7 +53304,7 @@ pub unsafe fn fn_80197060(this: usize) {
         0,
     ) != 0
     {
-        let record = platform::in_frame(0x8027_A410, || crate::audio::seq::fn_8027a410(this + 0x04));
+        let record = platform::in_frame(0x8027_A410, || crate::audio::seq::nw4r_snd_sound_heap_save_state(this + 0x04));
         platform::call3(OS_SEND_MESSAGE_F247, (this + 0xC0) as u32, record, 0);
     }
 
@@ -53328,7 +53328,7 @@ pub unsafe fn fn_80197060(this: usize) {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting deleting-destructor thunk: `this - 0xF8` ->
-/// [`crate::runtime::cpp::fn_802d4780`].
+/// [`crate::runtime::cpp::egg_exp_audio_mgr_destruct`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D4BD0`.
@@ -53340,7 +53340,7 @@ pub unsafe fn fn_80197060(this: usize) {
 ///   `0x803505C4`, behind that table's two-word header. The constructor stores
 ///   the table at `+0xF8`, so the adjustment lands on the complete object.
 /// - observed: `0x802D4780` is the translated teardown of the same `0x8AC`-byte
-///   object that [`crate::runtime::cpp::fn_802d46e0`] builds.
+///   object that [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] builds.
 ///
 /// # Arguments
 /// - `this`: pointer to the `+0xF8` sub-object (`r3`).
@@ -53350,7 +53350,7 @@ pub unsafe fn fn_80197060(this: usize) {
 /// The adjusted `this`.
 ///
 /// # Side effects
-/// All of [`crate::runtime::cpp::fn_802d4780`]: map and array teardown, the
+/// All of [`crate::runtime::cpp::egg_exp_audio_mgr_destruct`]: map and array teardown, the
 /// voice teardown and a heap free when `deleting > 0`.
 ///
 /// # Safety
@@ -53359,7 +53359,7 @@ pub unsafe fn fn_80197060(this: usize) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d4bd0(this: usize, deleting: i32) -> usize {
-    crate::runtime::cpp::fn_802d4780(this.wrapping_sub(0xF8), deleting)
+    crate::runtime::cpp::egg_exp_audio_mgr_destruct(this.wrapping_sub(0xF8), deleting)
 }
 
 // ---------------------------------------------------------------------------
@@ -53418,7 +53418,7 @@ pub unsafe fn fn_801972e0(this: usize, argument: u32, argument2: u32, which: i32
 ///
 /// `0x802D65B0` itself is `this + 0xF8; b 0x802D39B0`, so the two adjustments
 /// cancel and the `0x80350538` view at `this` reaches
-/// [`crate::runtime::cpp::fn_802d39b0`] unchanged.
+/// [`crate::runtime::cpp::egg_arc_player_open_dvd_archive`] unchanged.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x801972D0`.
@@ -53437,7 +53437,7 @@ pub unsafe fn fn_801972e0(this: usize, argument: u32, argument2: u32, which: i32
 /// - `archive`: archive word (`r5`); `0` selects the view's `+0x4C8` default.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d39b0`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_open_dvd_archive`]'s result.
 ///
 /// # Side effects
 /// All of the `ARCH` loader: three archive-region loads, four tag loads and the
@@ -53484,7 +53484,7 @@ pub unsafe fn fn_801972d0(this: usize, argument: u32, archive: u32) -> u32 {
 /// - `archive`: archive word (`r5`); `0` selects the view's `+0x4C8` default.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3b50`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_open_nand_archive`]'s result.
 ///
 /// # Side effects
 /// All of the second-child loader: three child loads, four tag loads and the
@@ -53556,7 +53556,7 @@ pub unsafe fn fn_801972c0(this: usize, argument: u32, archive: u32) -> u32 {
 /// - table evidence: the `+0x18` slot of [`VTABLE_803505BC_F247`], word
 ///   `0x803505D4`, directly behind the `+0x14` slot [`fn_801972c0`]. The `-0xF8`
 ///   adjustment matches the table's install offset at `+0xF8` of the archive
-///   object built by [`crate::runtime::cpp::fn_802d46e0`].
+///   object built by [`crate::runtime::cpp::egg_exp_audio_mgr_construct`].
 /// - observed: the branch is a `b`, so the forwarder's result is returned to
 ///   whoever dispatched the slot.
 ///
@@ -53647,7 +53647,7 @@ pub unsafe fn fn_801972b0(this: usize, argument: u32, argument2: u32) -> u32 {
 /// - table evidence: the `+0x20` slot of [`VTABLE_803505BC_F247`], word
 ///   `0x803505DC`, between [`fn_801972b0`] and [`fn_80197250`].
 /// - observed: the `-0xF8` produces the complete object, matching the
-///   `+0xF8` install offset of [`crate::runtime::cpp::fn_802d46e0`].
+///   `+0xF8` install offset of [`crate::runtime::cpp::egg_exp_audio_mgr_construct`].
 ///
 /// # Arguments
 /// - `this`: pointer to the `+0xF8` sub-object (`r3`); no other register is
@@ -53678,7 +53678,7 @@ pub unsafe fn fn_80197290(this: usize) {
 ///
 /// `0x802D65F0` itself is `this + 0xF8; b 0x802D3E90`, so the two adjustments
 /// cancel and the view at `this` reaches
-/// [`crate::runtime::cpp::fn_802d3e90`] unchanged.
+/// [`crate::runtime::cpp::egg_arc_player_load_group`] unchanged.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x80197250`.
@@ -53699,7 +53699,7 @@ pub unsafe fn fn_80197290(this: usize) {
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3e90`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D3E90` shutdown path on the view.
@@ -53710,7 +53710,7 @@ pub unsafe fn fn_80197290(this: usize) {
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
 pub unsafe fn fn_80197250(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d3e90(this, argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group(this, argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -53741,7 +53741,7 @@ pub unsafe fn fn_80197250(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3f60`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_3f60`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D3F60` submit path on the view.
@@ -53752,7 +53752,7 @@ pub unsafe fn fn_80197250(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
 pub unsafe fn fn_80197260(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d3f60(this, argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group_3f60(this, argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -53783,7 +53783,7 @@ pub unsafe fn fn_80197260(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d4030`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_4030`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D4030` submit path on the view.
@@ -53794,7 +53794,7 @@ pub unsafe fn fn_80197260(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
 pub unsafe fn fn_80197270(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d4030(this, argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group_4030(this, argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -53825,7 +53825,7 @@ pub unsafe fn fn_80197270(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d4100`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_4100`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D4100` submit path on the view.
@@ -53836,7 +53836,7 @@ pub unsafe fn fn_80197270(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
 pub unsafe fn fn_80197280(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d4100(this, argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group_4100(this, argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -53844,7 +53844,7 @@ pub unsafe fn fn_80197280(this: usize, argument: u32, mode: i32, argument3: u32)
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting thunk: `this - 0xF8` ->
-/// [`crate::runtime::cpp::fn_802d6560`].
+/// [`crate::runtime::cpp::egg_simple_audio_mgr_calc`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D4BC0`.
@@ -53865,7 +53865,7 @@ pub unsafe fn fn_80197280(this: usize, argument: u32, mode: i32, argument3: u32)
 /// Nothing.
 ///
 /// # Side effects
-/// All of [`crate::runtime::cpp::fn_802d6560`]: one sub-record flush and two
+/// All of [`crate::runtime::cpp::egg_simple_audio_mgr_calc`]: one sub-record flush and two
 /// conditional/unconditional view teardown calls.
 ///
 /// # Safety
@@ -53874,7 +53874,7 @@ pub unsafe fn fn_80197280(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d4bc0(this: usize) {
-    crate::runtime::cpp::fn_802d6560(this.wrapping_sub(0xF8));
+    crate::runtime::cpp::egg_simple_audio_mgr_calc(this.wrapping_sub(0xF8));
 }
 
 // ---------------------------------------------------------------------------
@@ -53882,7 +53882,7 @@ pub unsafe fn fn_802d4bc0(this: usize) {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting forwarder: `this + 0xF8` -> the `ARCH` loader
-/// [`crate::runtime::cpp::fn_802d39b0`].
+/// [`crate::runtime::cpp::egg_arc_player_open_dvd_archive`].
 ///
 /// Wave 247's [`fn_801972d0`] reaches this body after subtracting `0xF8`, so the
 /// two adjustments cancel there; entered directly through `+0x60` it simply
@@ -53906,7 +53906,7 @@ pub unsafe fn fn_802d4bc0(this: usize) {
 /// - `archive`: archive word (`r5`); `0` selects the view's `+0x4C8` default.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d39b0`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_open_dvd_archive`]'s result.
 ///
 /// # Side effects
 /// All of the `ARCH` loader: three archive-region loads, four tag loads and the
@@ -53919,7 +53919,7 @@ pub unsafe fn fn_802d4bc0(this: usize) {
 /// high - both instructions are literal and the final target is already
 /// translated.
 pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
-    crate::runtime::cpp::fn_802d39b0(this.wrapping_add(0xF8), argument, archive)
+    crate::runtime::cpp::egg_arc_player_open_dvd_archive(this.wrapping_add(0xF8), argument, archive)
 }
 
 // ---------------------------------------------------------------------------
@@ -53927,7 +53927,7 @@ pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting forwarder: `this + 0xF8` -> the second-child loader
-/// [`crate::runtime::cpp::fn_802d3b50`].
+/// [`crate::runtime::cpp::egg_arc_player_open_nand_archive`].
 ///
 /// Wave 247's [`fn_801972c0`] reaches this body after subtracting `0xF8`, so the
 /// net argument is the view at `this`, exactly as in [`fn_802d65b0`].
@@ -53949,7 +53949,7 @@ pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
 /// - `archive`: archive word (`r5`); `0` selects the view's `+0x4C8` default.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3b50`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_open_nand_archive`]'s result.
 ///
 /// # Side effects
 /// All of the second-child loader: three child loads, four tag loads and the
@@ -53962,7 +53962,7 @@ pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
 /// high - both instructions are literal and the final target is already
 /// translated.
 pub unsafe fn fn_802d65c0(this: usize, argument: u32, archive: u32) -> u32 {
-    crate::runtime::cpp::fn_802d3b50(this.wrapping_add(0xF8), argument, archive)
+    crate::runtime::cpp::egg_arc_player_open_nand_archive(this.wrapping_add(0xF8), argument, archive)
 }
 
 // ===========================================================================
@@ -53984,7 +53984,7 @@ pub unsafe fn fn_802d65c0(this: usize, argument: u32, archive: u32) -> u32 {
 //   `0x802D4D7C`  0x80350648  (`0x802D4CD0` switch entry 0, default arm)
 //   `0x802D4CFC`  0x8035064C  (the same switch table entry 1, mode-1 arm)
 //
-// **One contiguous method array.** [`crate::runtime::cpp::fn_802d46e0`] writes
+// **One contiguous method array.** [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] writes
 // three different table pointers into the same `0x8AC`-byte object: `0x80350598`
 // at `+0x00`, `0x803505A8` at `+0x08` and `0x803505BC` at `+0xF8`. A word dump
 // of `0x80350598..0x80350644` shows one method array viewed from those three
@@ -54078,7 +54078,7 @@ pub unsafe fn fn_802d65c0(this: usize, argument: u32, archive: u32) -> u32 {
 ///
 /// # Side effects
 /// One `0x80277A90` handle test, one third-child load through
-/// `crate::runtime::cpp::fn_802d3ce0`, a store at `+0x8A4`, one archive
+/// `crate::runtime::cpp::egg_arc_player_setup_memory_archive`, a store at `+0x8A4`, one archive
 /// size query (`0x80275150`) and one `S3DM` record registration
 /// (`0x8027A3A0` / `0x802751B0`).
 ///
@@ -54091,11 +54091,11 @@ pub unsafe fn fn_802d65c0(this: usize, argument: u32, archive: u32) -> u32 {
 /// registration callees are already translated.
 pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_5bc();
-    if crate::audio::seq::fn_80277a90(handle as usize) != 0 {
+    if crate::audio::seq::nw4r_snd_sound_archive_player_is_available(handle as usize) != 0 {
         return handle;
     }
 
-    let result = crate::runtime::cpp::fn_802d3ce0(this.wrapping_add(0xF8), argument, archive);
+    let result = crate::runtime::cpp::egg_arc_player_setup_memory_archive(this.wrapping_add(0xF8), argument, archive);
     if result == 0 {
         return 0;
     }
@@ -54106,9 +54106,9 @@ pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
         return result;
     }
 
-    let size = platform::in_frame(0x8027_5150, || crate::audio::seq::fn_80275150((this + 0x6C8) as u32, record as usize)) as u32;
-    let entry = platform::in_frame(0x8027_A3A0, || crate::audio::seq::fn_8027a3a0(this + 0x0C, size, 0, 0x5333_444D));
-    platform::in_frame(0x8027_51B0, || crate::audio::seq::fn_802751b0(this + 0x6C8, record, entry, size));
+    let size = platform::in_frame(0x8027_5150, || crate::audio::seq::nw4r_snd_sound3_d_manager_get_required_mem_size((this + 0x6C8) as u32, record as usize)) as u32;
+    let entry = platform::in_frame(0x8027_A3A0, || crate::audio::seq::nw4r_snd_sound_heap_alloc(this + 0x0C, size, 0, 0x5333_444D));
+    platform::in_frame(0x8027_51B0, || crate::audio::seq::nw4r_snd_sound3_d_manager_setup(this + 0x6C8, record, entry, size));
     result
 }
 
@@ -54144,7 +54144,7 @@ pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// All of [`crate::runtime::cpp::fn_802d65e0`] on `this + 0xF8` and one zero
+/// All of [`crate::runtime::cpp::egg_simple_audio_mgr_close_archive`] on `this + 0xF8` and one zero
 /// store at `this + 0x8A4`.
 ///
 /// # Safety
@@ -54153,7 +54153,7 @@ pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
 /// # Confidence
 /// high - the frame, the single call and the zero store are literal.
 pub unsafe fn fn_802d4b60(this: usize) {
-    crate::runtime::cpp::fn_802d65e0(this);
+    crate::runtime::cpp::egg_simple_audio_mgr_close_archive(this);
     ArcUnk802d01b0::at(this).set_unk_8a4(0);
 }
 
@@ -54162,7 +54162,7 @@ pub unsafe fn fn_802d4b60(this: usize) {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting forwarder: `this + 0xF8` -> the view shutdown
-/// [`crate::runtime::cpp::fn_802d3e90`].
+/// [`crate::runtime::cpp::egg_arc_player_load_group`].
 ///
 /// Wave 248's [`fn_80197250`] reaches this body after subtracting `0xF8`, so
 /// the two adjustments cancel there; entered directly it supplies the view
@@ -54186,7 +54186,7 @@ pub unsafe fn fn_802d4b60(this: usize) {
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3e90`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D3E90` shutdown path on the view.
@@ -54197,7 +54197,7 @@ pub unsafe fn fn_802d4b60(this: usize) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d3e90(this.wrapping_add(0xF8), argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -54205,7 +54205,7 @@ pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32)
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting forwarder: `this + 0xF8` -> the view submit
-/// [`crate::runtime::cpp::fn_802d3f60`].
+/// [`crate::runtime::cpp::egg_arc_player_load_group_3f60`].
 ///
 /// The `+0xF8`-relative twin of [`fn_802d65f0`]; wave 248's [`fn_80197260`]
 /// enters it after subtracting `0xF8`.
@@ -54228,7 +54228,7 @@ pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3f60`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_3f60`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D3F60` submit path on the view.
@@ -54239,7 +54239,7 @@ pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d3f60(this.wrapping_add(0xF8), argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group_3f60(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -54247,7 +54247,7 @@ pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32)
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting forwarder: `this + 0xF8` -> the view submit
-/// [`crate::runtime::cpp::fn_802d4030`].
+/// [`crate::runtime::cpp::egg_arc_player_load_group_4030`].
 ///
 /// Third member of the relay family; wave 248's [`fn_80197270`] enters it
 /// after subtracting `0xF8`.
@@ -54269,7 +54269,7 @@ pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d4030`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_4030`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D4030` submit path on the view.
@@ -54280,7 +54280,7 @@ pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d6610(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d4030(this.wrapping_add(0xF8), argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group_4030(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -54288,7 +54288,7 @@ pub unsafe fn fn_802d6610(this: usize, argument: u32, mode: i32, argument3: u32)
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting forwarder: `this + 0xF8` -> the view submit
-/// [`crate::runtime::cpp::fn_802d4100`], closing the four-member relay family.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_4100`], closing the four-member relay family.
 ///
 /// Wave 248's [`fn_80197280`] enters it after subtracting `0xF8`.
 ///
@@ -54311,7 +54311,7 @@ pub unsafe fn fn_802d6610(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - `argument3`: fourth forwarded word (`r6`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d4100`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_load_group_4100`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D4100` submit path on the view.
@@ -54322,7 +54322,7 @@ pub unsafe fn fn_802d6610(this: usize, argument: u32, mode: i32, argument3: u32)
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d6620(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
-    crate::runtime::cpp::fn_802d4100(this.wrapping_add(0xF8), argument, mode, argument3)
+    crate::runtime::cpp::egg_arc_player_load_group_4100(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
 // ---------------------------------------------------------------------------
@@ -54388,7 +54388,7 @@ pub unsafe fn fn_80196f30(this: usize, argument: u32, argument2: u32) -> u32 {
 /// its record container at `+0x28`; [`nw4r_snd_detail_frame_heap_get_current_level`] supplies
 /// `container[+0x04] - 1`, the highest accepted index. Out-of-range requests
 /// return `0` without touching the pool; the accepted request runs the
-/// translated truncation [`crate::audio::seq::fn_8027a470`] and returns `1`.
+/// translated truncation [`crate::audio::seq::nw4r_snd_sound_heap_load_state`] and returns `1`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x80196F40`.
@@ -54408,7 +54408,7 @@ pub unsafe fn fn_80196f30(this: usize, argument: u32, argument2: u32) -> u32 {
 /// - verified: `bc 4,1` is `ble` and `bc 12,0` is `blt`, so both guards use the
 ///   signed comparisons the `cmp`/`cmpi` instructions set up.
 /// - `// inferred:` the `+0x10` mutex plus the `+0x28` container are exactly
-///   `pool + 0x04` / `pool + 0x1C` of the [`crate::audio::seq::fn_8027a470`]
+///   `pool + 0x04` / `pool + 0x1C` of the [`crate::audio::seq::nw4r_snd_sound_heap_load_state`]
 ///   contract, with `pool = this + 0x0C`; wave 247's "removes that list entry"
 ///   guess is corrected to a clamped truncation by this body.
 ///
@@ -54422,7 +54422,7 @@ pub unsafe fn fn_80196f30(this: usize, argument: u32, argument2: u32) -> u32 {
 ///
 /// # Side effects
 /// One mutex lock/unlock pair around the count read and, on success, the
-/// [`crate::audio::seq::fn_8027a470`] truncation (which takes the same mutex
+/// [`crate::audio::seq::nw4r_snd_sound_heap_load_state`] truncation (which takes the same mutex
 /// again and the sequence manager's `+0x354` mutex).
 ///
 /// # Safety
@@ -54432,7 +54432,7 @@ pub unsafe fn fn_80196f30(this: usize, argument: u32, argument2: u32) -> u32 {
 /// # Confidence
 /// high - the guards, the lock pair, the count call and the truncation call
 /// are literal, and the pool layout matches the already translated
-/// [`crate::audio::seq::fn_8027a470`].
+/// [`crate::audio::seq::nw4r_snd_sound_heap_load_state`].
 pub unsafe fn fn_80196f40(this: usize, index: u32) -> u32 {
     platform::call1(OS_MUTEX_LOCK, (this + 0x10) as u32);
     let last = nw4r_snd_detail_frame_heap_get_current_level(this + 0x28);
@@ -54442,7 +54442,7 @@ pub unsafe fn fn_80196f40(this: usize, index: u32) -> u32 {
         return 0;
     }
 
-    platform::in_frame(0x8027_A470, || crate::audio::seq::fn_8027a470(this + 0x0C, index));
+    platform::in_frame(0x8027_A470, || crate::audio::seq::nw4r_snd_sound_heap_load_state(this + 0x0C, index));
     1
 }
 
@@ -54450,13 +54450,13 @@ pub unsafe fn fn_80196f40(this: usize, index: u32) -> u32 {
 // `0x802D4D7C` - `0x802D4CD0` switch entry 0, default/shutdown arm
 // ---------------------------------------------------------------------------
 
-/// Default arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: shuts
+/// Default arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: shuts
 /// the effect slot down and reports `0`.
 ///
 /// Entry 0 of the nine-word switch table at `0x80350648` is also the target of
 /// the dispatcher's `bgt` for every mode above `8`, so this body is the
 /// out-of-range path of the same `match` already spelled out in
-/// [`crate::runtime::cpp::fn_802d4cd0`]. It is translated as a standalone
+/// [`crate::runtime::cpp::egg_audio_fx_create`]. It is translated as a standalone
 /// body so the table word itself has an owner.
 ///
 /// # Original (untabled)
@@ -54479,7 +54479,7 @@ pub unsafe fn fn_80196f40(this: usize, index: u32) -> u32 {
 /// `0`.
 ///
 /// # Side effects
-/// All of [`crate::runtime::cpp::fn_802d4da0`]`(this, 0)`: unhook, release the
+/// All of [`crate::runtime::cpp::egg_audio_fx_destroy`]`(this, 0)`: unhook, release the
 /// chain records and clear the slot.
 ///
 /// # Safety
@@ -54488,7 +54488,7 @@ pub unsafe fn fn_80196f40(this: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - the two moves, the single call and the zero return are literal.
 pub unsafe fn fn_802d4d7c(this: usize) -> u32 {
-    platform::in_frame(0x802D_4DA0, || crate::runtime::cpp::fn_802d4da0(this, 0));
+    platform::in_frame(0x802D_4DA0, || crate::runtime::cpp::egg_audio_fx_destroy(this, 0));
     0
 }
 
@@ -54496,7 +54496,7 @@ pub unsafe fn fn_802d4d7c(this: usize) -> u32 {
 // `0x802D4CFC` - `0x802D4CD0` switch entry 1, mode-1 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-1 arm of the [`crate::runtime::cpp::fn_802d4cd0`] switch: runs the
+/// Mode-1 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] switch: runs the
 /// `0x802D5DD0` effect-slot builder with `(this, 0, argument, 1)`.
 ///
 /// Entry 1 of the switch table at `0x80350648`. The case body first moves its
@@ -54523,7 +54523,7 @@ pub unsafe fn fn_802d4d7c(this: usize) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5dd0`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5dd0`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D5DD0` mode-1 effect-slot build.
@@ -54535,7 +54535,7 @@ pub unsafe fn fn_802d4d7c(this: usize) -> u32 {
 /// high - the three moves and the single call are literal, and the target
 /// builder is already translated.
 pub unsafe fn fn_802d4cfc(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5DD0, || crate::runtime::cpp::fn_802d5dd0(this, 0, argument, mode))
+    platform::in_frame(0x802D_5DD0, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5dd0(this, 0, argument, mode))
 }
 
 // ===========================================================================
@@ -54558,7 +54558,7 @@ pub unsafe fn fn_802d4cfc(this: usize, mode: u32, argument: u32) -> u32 {
 //   `0x802D4E14`  0x80350674  (`0x802D4DA0` table entry 2, release arm)
 //
 // The first seven words are the remainder of the nine-entry switch table at
-// `0x80350648` that [`crate::runtime::cpp::fn_802d4cd0`] indexes. Every arm has
+// `0x80350648` that [`crate::runtime::cpp::egg_audio_fx_create`] indexes. Every arm has
 // the same three-move shape as wave 249's entry 1 ([`fn_802d4cfc`]) - the mode
 // is moved into `r6`, `r4` is zeroed and the matching effect builder is called
 // with `(this, 0, argument, mode)` - so the only per-arm difference is the
@@ -54590,7 +54590,7 @@ pub unsafe fn fn_802d4cfc(this: usize, mode: u32, argument: u32) -> u32 {
 // `0x802D4D0C` - `0x802D4CD0` switch entry 2, mode-2 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-2 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-2 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D5BF0` effect builder with `(this, 0, argument, 2)`.
 ///
 /// # Original (untabled)
@@ -54600,7 +54600,7 @@ pub unsafe fn fn_802d4cfc(this: usize, mode: u32, argument: u32) -> u32 {
 ///   epilogue at `0x802D4D88`).
 /// - extent: 16 bytes; the next arm starts immediately at `0x802D4D1C`.
 /// - table evidence: word `0x80350650`, entry 2 of the nine-word switch table
-///   at `0x80350648` indexed by [`crate::runtime::cpp::fn_802d4cd0`].
+///   at `0x80350648` indexed by [`crate::runtime::cpp::egg_audio_fx_create`].
 /// - observed: same shape as [`fn_802d4cfc`]; the builder's mode number equals
 ///   the table index.
 ///
@@ -54610,7 +54610,7 @@ pub unsafe fn fn_802d4cfc(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5bf0`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5bf0`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54618,14 +54618,14 @@ pub unsafe fn fn_802d4cfc(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves, the single call and the shared epilogue are literal.
 pub unsafe fn fn_802d4d0c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5BF0, || crate::runtime::cpp::fn_802d5bf0(this, 0, argument, mode))
+    platform::in_frame(0x802D_5BF0, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5bf0(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D4D1C` - `0x802D4CD0` switch entry 3, mode-3 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-3 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-3 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D5A10` effect builder with `(this, 0, argument, 3)`.
 ///
 /// # Original (untabled)
@@ -54642,7 +54642,7 @@ pub unsafe fn fn_802d4d0c(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5a10`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5a10`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54650,14 +54650,14 @@ pub unsafe fn fn_802d4d0c(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves and the single call are literal.
 pub unsafe fn fn_802d4d1c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5A10, || crate::runtime::cpp::fn_802d5a10(this, 0, argument, mode))
+    platform::in_frame(0x802D_5A10, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5a10(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D4D2C` - `0x802D4CD0` switch entry 4, mode-4 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-4 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-4 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D5830` effect builder with `(this, 0, argument, 4)`.
 ///
 /// # Original (untabled)
@@ -54674,7 +54674,7 @@ pub unsafe fn fn_802d4d1c(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5830`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5830`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54682,14 +54682,14 @@ pub unsafe fn fn_802d4d1c(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves and the single call are literal.
 pub unsafe fn fn_802d4d2c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5830, || crate::runtime::cpp::fn_802d5830(this, 0, argument, mode))
+    platform::in_frame(0x802D_5830, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5830(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D4D3C` - `0x802D4CD0` switch entry 5, mode-5 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-5 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-5 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D5650` effect builder with `(this, 0, argument, 5)`.
 ///
 /// # Original (untabled)
@@ -54706,7 +54706,7 @@ pub unsafe fn fn_802d4d2c(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5650`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5650`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54714,14 +54714,14 @@ pub unsafe fn fn_802d4d2c(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves and the single call are literal.
 pub unsafe fn fn_802d4d3c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5650, || crate::runtime::cpp::fn_802d5650(this, 0, argument, mode))
+    platform::in_frame(0x802D_5650, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5650(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D4D4C` - `0x802D4CD0` switch entry 6, mode-6 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-6 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-6 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D5470` effect builder with `(this, 0, argument, 6)`.
 ///
 /// # Original (untabled)
@@ -54738,7 +54738,7 @@ pub unsafe fn fn_802d4d3c(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5470`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5470`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54746,14 +54746,14 @@ pub unsafe fn fn_802d4d3c(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves and the single call are literal.
 pub unsafe fn fn_802d4d4c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5470, || crate::runtime::cpp::fn_802d5470(this, 0, argument, mode))
+    platform::in_frame(0x802D_5470, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5470(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D4D5C` - `0x802D4CD0` switch entry 7, mode-7 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-7 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-7 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D5290` effect builder with `(this, 0, argument, 7)`.
 ///
 /// # Original (untabled)
@@ -54770,7 +54770,7 @@ pub unsafe fn fn_802d4d4c(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d5290`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base_5290`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54778,14 +54778,14 @@ pub unsafe fn fn_802d4d4c(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves and the single call are literal.
 pub unsafe fn fn_802d4d5c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_5290, || crate::runtime::cpp::fn_802d5290(this, 0, argument, mode))
+    platform::in_frame(0x802D_5290, || crate::runtime::cpp::egg_audio_fx_create_fx_base_5290(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D4D6C` - `0x802D4CD0` switch entry 8, mode-8 arm
 // ---------------------------------------------------------------------------
 
-/// Mode-8 arm of the [`crate::runtime::cpp::fn_802d4cd0`] mode switch: runs the
+/// Mode-8 arm of the [`crate::runtime::cpp::egg_audio_fx_create`] mode switch: runs the
 /// `0x802D50B0` effect builder with `(this, 0, argument, 8)`.
 ///
 /// This is the last table entry, so its `b 0x802D4D88` lands directly on the
@@ -54807,7 +54807,7 @@ pub unsafe fn fn_802d4d5c(this: usize, mode: u32, argument: u32) -> u32 {
 /// - `argument`: builder argument (`r5`), forwarded unchanged.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d50b0`]'s result.
+/// [`crate::runtime::cpp::egg_audio_fx_create_fx_base`]'s result.
 ///
 /// # Safety
 /// `this` must be a live effect slot and `argument` acceptable to the builder.
@@ -54815,7 +54815,7 @@ pub unsafe fn fn_802d4d5c(this: usize, mode: u32, argument: u32) -> u32 {
 /// # Confidence
 /// high - the three moves and the single call are literal.
 pub unsafe fn fn_802d4d6c(this: usize, mode: u32, argument: u32) -> u32 {
-    platform::in_frame(0x802D_50B0, || crate::runtime::cpp::fn_802d50b0(this, 0, argument, mode))
+    platform::in_frame(0x802D_50B0, || crate::runtime::cpp::egg_audio_fx_create_fx_base(this, 0, argument, mode))
 }
 
 // ---------------------------------------------------------------------------
@@ -55023,7 +55023,7 @@ pub unsafe fn fn_802d4e14(this: usize, record: usize) -> u32 {
 // 250's private [`release_chain_record`] plus [`fn_802d4eb8`].
 //
 // The remaining four words live in the two vtables that
-// [`crate::runtime::cpp::fn_802d6210`] installs on the same archive object:
+// [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] installs on the same archive object:
 // `object + 0x08 <- 0x803506A0` and `object + 0xF8 <- 0x803506B4`. The `+0x08`
 // table's first virtual is the pool clamp [`fn_80196fd0`]; the `+0xF8` table
 // binds the deleting destructor [`fn_802d66a0`] (`+0x08`) and the two voice
@@ -55307,7 +55307,7 @@ pub unsafe fn fn_802d4ea4(this: usize, record: usize) -> u32 {
 /// and the pool itself at `+0x04`, i.e. exactly [`fn_80196f40`]`(this - 8, ...)`
 /// with the eight subtracted ahead of time. [`nw4r_snd_detail_frame_heap_get_current_level`] supplies the
 /// container count under the mutex and the accepted request runs
-/// [`crate::audio::seq::fn_8027a470`] on `this + 0x04`, which re-takes the same
+/// [`crate::audio::seq::nw4r_snd_sound_heap_load_state`] on `this + 0x04`, which re-takes the same
 /// mutex and clamps the pool.
 ///
 /// # Original (untabled)
@@ -55323,7 +55323,7 @@ pub unsafe fn fn_802d4ea4(this: usize, record: usize) -> u32 {
 /// - extent: 140 bytes, `0x80196FD0..0x8019705C`; one zero word pads up to
 ///   [`fn_80197060`] at `0x80197060`.
 /// - table evidence: word `0x803506A8`, the `+0x08` slot of the table at
-///   `0x803506A0` that [`crate::runtime::cpp::fn_802d6210`] stores at object
+///   `0x803506A0` that [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] stores at object
 ///   `+0x08`; it follows the two zero words `0x803506A0`/`0x803506A4` and
 ///   precedes [`fn_80197140`]'s `0x803506AC`.
 /// - verified: `bc 4,1` is `ble`, so a non-positive index returns `0`, and
@@ -55343,7 +55343,7 @@ pub unsafe fn fn_802d4ea4(this: usize, record: usize) -> u32 {
 ///
 /// # Side effects
 /// One mutex lock/unlock pair around the count read and, on success, the
-/// [`crate::audio::seq::fn_8027a470`] truncation of the pool at `this + 0x04`.
+/// [`crate::audio::seq::nw4r_snd_sound_heap_load_state`] truncation of the pool at `this + 0x04`.
 ///
 /// # Safety
 /// `this + 0x08` must be an initialised mutex, `this + 0x20` a live counted
@@ -55361,7 +55361,7 @@ pub unsafe fn fn_80196fd0(this: usize, index: u32) -> u32 {
         return 0;
     }
 
-    platform::in_frame(0x8027_A470, || crate::audio::seq::fn_8027a470(this + 0x04, index));
+    platform::in_frame(0x8027_A470, || crate::audio::seq::nw4r_snd_sound_heap_load_state(this + 0x04, index));
     1
 }
 
@@ -55369,7 +55369,7 @@ pub unsafe fn fn_80196fd0(this: usize, index: u32) -> u32 {
 // `0x802D66A0` - `+0xF8` deleting-destructor adjustor
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this - 0xF8` -> [`crate::runtime::cpp::fn_802d6350`].
+/// `this`-adjusting thunk: `this - 0xF8` -> [`crate::runtime::cpp::egg_simple_audio_mgr_destruct`].
 ///
 /// The `+0xF8` view's first virtual (`+0x08`), so the view pointer loses `0xF8`
 /// before the complete object's teardown and optional free can run.
@@ -55379,22 +55379,22 @@ pub unsafe fn fn_80196fd0(this: usize, index: u32) -> u32 {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D66A0..0x802D66A7`:
 ///   `addi r3,r3,-248`; `b 0x802D6350`.
 /// - extent: 8 bytes; the two zero words at `0x802D66A8`/`0x802D66AC` pad up to
-///   [`crate::runtime::cpp::fn_802d66b0`] at `0x802D66B0`.
+///   [`crate::runtime::cpp::egg_audio_rmt_speaker_mgr_setup_callback`] at `0x802D66B0`.
 /// - table evidence: word `0x803506BC`, the `+0x08` slot of the `0x803506B4`
 ///   table installed at object `+0xF8`, between the two zero words
 ///   `0x803506B4`/`0x803506B8` and `0x802D3940` (`0x803506C0`).
 /// - observed: `r4` (the delete flag) is forwarded untouched, exactly as the
-///   deleting destructor [`crate::runtime::cpp::fn_802d6350`] expects.
+///   deleting destructor [`crate::runtime::cpp::egg_simple_audio_mgr_destruct`] expects.
 ///
 /// # Arguments
 /// - `this`: pointer to the `+0xF8` view (`r3`).
 /// - `delete_flag`: delete flag (`r4`); `> 0` also frees the complete object.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d6350`]'s result, the complete object pointer.
+/// [`crate::runtime::cpp::egg_simple_audio_mgr_destruct`]'s result, the complete object pointer.
 ///
 /// # Side effects
-/// The whole [`crate::runtime::cpp::fn_802d6350`] teardown of `this - 0xF8`.
+/// The whole [`crate::runtime::cpp::egg_simple_audio_mgr_destruct`] teardown of `this - 0xF8`.
 ///
 /// # Safety
 /// `this` must be the `+0xF8` view of a live, fully constructed archive object.
@@ -55402,7 +55402,7 @@ pub unsafe fn fn_80196fd0(this: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
-    crate::runtime::cpp::fn_802d6350(this.wrapping_sub(0xF8), delete_flag)
+    crate::runtime::cpp::egg_simple_audio_mgr_destruct(this.wrapping_sub(0xF8), delete_flag)
 }
 
 // ---------------------------------------------------------------------------
@@ -55413,7 +55413,7 @@ pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
 ///
 /// `0x802D65D0` itself is `this + 0xF8; b 0x802D3CE0`, so the two adjustments
 /// cancel and the view at `this` reaches
-/// [`crate::runtime::cpp::fn_802d3ce0`] unchanged - the same relay wave 248
+/// [`crate::runtime::cpp::egg_arc_player_setup_memory_archive`] unchanged - the same relay wave 248
 /// documented for [`fn_80197250`].
 ///
 /// # Original (untabled)
@@ -55426,7 +55426,7 @@ pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
 /// - table evidence: word `0x803506CC`, the `+0x18` slot of the `0x803506B4`
 ///   table installed at object `+0xF8`, between `0x801972C0` (`0x803506C8`)
 ///   and `0x802D4690` (`0x803506D0`).
-/// - observed: [`crate::runtime::cpp::fn_802d3ce0`] is already translated and
+/// - observed: [`crate::runtime::cpp::egg_arc_player_setup_memory_archive`] is already translated and
 ///   takes `(this, argument, archive)`, so `r4`/`r5` are simply forwarded.
 ///
 /// # Arguments
@@ -55435,7 +55435,7 @@ pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
 /// - `archive`: second forwarded word (`r5`).
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d3ce0`]'s result.
+/// [`crate::runtime::cpp::egg_arc_player_setup_memory_archive`]'s result.
 ///
 /// # Side effects
 /// All of the `0x802D3CE0` path on the view.
@@ -55446,7 +55446,7 @@ pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
 pub unsafe fn fn_802d4bb0(this: usize, argument: u32, archive: u32) -> u32 {
-    crate::runtime::cpp::fn_802d3ce0(this, argument, archive)
+    crate::runtime::cpp::egg_arc_player_setup_memory_archive(this, argument, archive)
 }
 
 // ---------------------------------------------------------------------------
@@ -55469,7 +55469,7 @@ pub unsafe fn fn_802d4bb0(this: usize, argument: u32, archive: u32) -> u32 {
 /// - table evidence: word `0x803506D4`, the `+0x20` slot of the `0x803506B4`
 ///   table installed at object `+0xF8`, between `0x802D4690` (`0x803506D0`)
 ///   and `0x80197250` (`0x803506D8`).
-/// - observed: [`crate::runtime::cpp::fn_802d3e00`] takes only `this`, so the
+/// - observed: [`crate::runtime::cpp::egg_arc_player_close_archive`] takes only `this`, so the
 ///   caller's `r4`/`r5` are irrelevant to this slot.
 ///
 /// # Arguments
@@ -55487,7 +55487,7 @@ pub unsafe fn fn_802d4bb0(this: usize, argument: u32, archive: u32) -> u32 {
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
 pub unsafe fn fn_802d4ba0(this: usize) {
-    crate::runtime::cpp::fn_802d3e00(this)
+    crate::runtime::cpp::egg_arc_player_close_archive(this)
 }
 
 // ===========================================================================
@@ -55513,7 +55513,7 @@ pub unsafe fn fn_802d4ba0(this: usize) {
 // ## Table layout
 //
 // `0x80350738`/`0x8035073C` is the zero header of the construction vtable that
-// [`crate::runtime::cpp::fn_802d6210`] stores at object `+0x00` before
+// [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] stores at object `+0x00` before
 // replacing it with `0x80350690`. Its address point is `0x80350740`, and the
 // fourteen words `0x80350740..0x80350774` read:
 //
@@ -55538,15 +55538,15 @@ pub unsafe fn fn_802d4ba0(this: usize) {
 // `0x80350748`/`4C`, one virtual at `0x80350750`) is stored on the
 // `object + 0x5E4` sub-object and `0x8035075C` (header `0x8035075C`/`60`, five
 // virtuals at `0x80350764..0x80350774`) on `object + 0x5E8`; both stores are
-// literal in [`crate::runtime::cpp::fn_802d6210`]. The two zero words at
+// literal in [`crate::runtime::cpp::egg_simple_audio_mgr_construct`]. The two zero words at
 // `0x8035075C`/`0x80350760` are therefore both null slots of the outer array
 // and the nested header, which is why slots 9..13 are shared.
 //
 // `0x80350778` is the next table (header `0x80350778`/`7C`, three slots
 // `0x80350780..0x80350788`, all covered) and is the second temporary vtable
-// that [`crate::runtime::cpp::fn_802d6210`] installs at `object + 0x08`.
+// that [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] installs at `object + 0x08`.
 // `0x803507B8` is the vtable installed by
-// [`crate::runtime::cpp::fn_802d7aa0`] (slot 0 `0x803507C0` = `0x802D7B20`).
+// [`crate::runtime::cpp::egg_effect_construct`] (slot 0 `0x803507C0` = `0x802D7B20`).
 // Its slots 1 (`0x803507C4` = `0x802D7B80`) and 3 (`0x803507CC` = `0x802D7CE0`)
 // are already translated by wave-252 lane D, which claims the same two bodies
 // as words 3 and 5 of the derived `0x80329958` table, so this lane skips them
@@ -55616,7 +55616,7 @@ unsafe fn clear_range_field(base: usize, low: u32, high: u32, field: usize) {
 
 /// Empty virtual hook, slot 0 of the `0x80350738` construction vtable.
 ///
-/// The table is the one [`crate::runtime::cpp::fn_802d6210`] installs at
+/// The table is the one [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] installs at
 /// object `+0x00` and then replaces with `0x80350690`; this slot is never
 /// reached after construction.
 ///
@@ -55745,7 +55745,7 @@ pub unsafe fn fn_80279e50(this: usize, low: u32, high: u32) {
 // `0x802D6690` - `-0xC` adjustor to `0x802D62F0`
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this - 0x0C` -> [`crate::runtime::cpp::fn_802d62f0`].
+/// `this`-adjusting thunk: `this - 0x0C` -> [`crate::runtime::cpp::egg_sound_archive_player_egg_destruct`].
 ///
 /// Slot 0 of the nested address point `0x8035075C` (the `object + 0x5E8`
 /// sub-object), so the secondary-base pointer loses `0x0C` before the complete
@@ -55766,10 +55766,10 @@ pub unsafe fn fn_80279e50(this: usize, low: u32, high: u32) {
 /// - `delete_flag`: delete flag (`r4`); `> 0` also frees the complete object.
 ///
 /// # Returns
-/// [`crate::runtime::cpp::fn_802d62f0`]'s result, the complete object pointer.
+/// [`crate::runtime::cpp::egg_sound_archive_player_egg_destruct`]'s result, the complete object pointer.
 ///
 /// # Side effects
-/// The whole [`crate::runtime::cpp::fn_802d62f0`] release of `this - 0x0C`.
+/// The whole [`crate::runtime::cpp::egg_sound_archive_player_egg_destruct`] release of `this - 0x0C`.
 ///
 /// # Safety
 /// `this` must be the `+0x5E8` view of a live object of this family.
@@ -55777,7 +55777,7 @@ pub unsafe fn fn_80279e50(this: usize, low: u32, high: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d6690(this: usize, delete_flag: i32) -> usize {
-    crate::runtime::cpp::fn_802d62f0(this.wrapping_sub(0x0C), delete_flag)
+    crate::runtime::cpp::egg_sound_archive_player_egg_destruct(this.wrapping_sub(0x0C), delete_flag)
 }
 
 // ---------------------------------------------------------------------------
@@ -55876,7 +55876,7 @@ pub unsafe fn fn_8027a130(this: usize, value: u32) {
 // ---------------------------------------------------------------------------
 
 /// Loads the wrapper at `this + 0x10` and tail-calls
-/// [`crate::audio::seq::fn_80275730`] on it.
+/// [`crate::audio::seq::nw4r_snd_sound_archive_convert_label_string_to_sound_id`] on it.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x80275630`.
@@ -55887,7 +55887,7 @@ pub unsafe fn fn_8027a130(this: usize, value: u32) {
 /// - table evidence: word `0x80350770`, slot 12 of the `0x80350738`
 ///   construction vtable and slot 3 of the `0x8035075C` address point; the same
 ///   body is also slot 12 of the `0x8034F0E8` vtable (`0x8034F120`).
-/// - observed: [`crate::audio::seq::fn_80275730`] re-reads the wrapper's
+/// - observed: [`crate::audio::seq::nw4r_snd_sound_archive_convert_label_string_to_sound_id`] re-reads the wrapper's
 ///   `+0x04` target and its `+0x34` word before entering `0x80276E00`, so only
 ///   the `+0x10` hop is added here.
 ///
@@ -55900,13 +55900,13 @@ pub unsafe fn fn_8027a130(this: usize, value: u32) {
 ///
 /// # Safety
 /// `this + 0x10` must hold a live wrapper whose `+0x04` target is readable at
-/// `+0x34`, as [`crate::audio::seq::fn_80275730`] requires.
+/// `+0x34`, as [`crate::audio::seq::nw4r_snd_sound_archive_convert_label_string_to_sound_id`] requires.
 ///
 /// # Confidence
 /// high - the single load and tail call are literal.
 pub unsafe fn fn_80275630(this: usize, value: u32) {
     let wrapper = ArcUnk80275630::at(this).unk_10() as usize;
-    crate::audio::seq::fn_80275730(wrapper, value);
+    crate::audio::seq::nw4r_snd_sound_archive_convert_label_string_to_sound_id(wrapper, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -55987,10 +55987,10 @@ pub unsafe fn fn_802d6640(
 // `0x802D8030` - `+0x7C` halfword property setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dbda0`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_emit_emit_div`].
 ///
 /// Slot 11 of the `0x803507B8` vtable installed by
-/// [`crate::runtime::cpp::fn_802d7aa0`]; the same body is also word 13 of the
+/// [`crate::runtime::cpp::egg_effect_construct`]; the same body is also word 13 of the
 /// derived `0x80329958` table (`0x8032998C`) and appears in the six other
 /// derived sound vtables listed in `work/wave252/c/wordrefs.txt`.
 ///
@@ -56003,7 +56003,7 @@ pub unsafe fn fn_802d6640(
 /// - table evidence: word `0x803507EC`, slot 11 of `0x803507B8`; also
 ///   `0x80308AB4`, `0x80310F0C`, `0x8032982C`, `0x803298D0`, `0x8032998C`,
 ///   `0x80329A54`.
-/// - observed: [`crate::runtime::cpp::fn_802dbda0`] stores the low half of `r4`
+/// - observed: [`crate::runtime::cpp::egg_ex_effect_param_set_emit_emit_div`] stores the low half of `r4`
 ///   at `record + 0x16` after updating flags with mask `0x8`, so the forwarded
 ///   value is a halfword.
 ///
@@ -56013,7 +56013,7 @@ pub unsafe fn fn_802d6640(
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r5`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbda0`] flag update and halfword store.
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_emit_emit_div`] flag update and halfword store.
 ///
 /// # Safety
 /// `this + 0x7C + 0x16` must be writable.
@@ -56021,7 +56021,7 @@ pub unsafe fn fn_802d6640(
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d8030(this: usize, value: u16, mode: u32) {
-    crate::runtime::cpp::fn_802dbda0(this.wrapping_add(0x7C), value, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_emit_emit_div(this.wrapping_add(0x7C), value, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -56029,7 +56029,7 @@ pub unsafe fn fn_802d8030(this: usize, value: u16, mode: u32) {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting thunk: `extsb r4,r4`, `this + 0x7C` ->
-/// [`crate::runtime::cpp::fn_802dbdf0`].
+/// [`crate::runtime::cpp::egg_ex_effect_param_set_vel_init_velocity_random`].
 ///
 /// Slot 12 of the `0x803507B8` vtable; the same body is word 14 of the derived
 /// `0x80329958` table (`0x80329990`).
@@ -56043,7 +56043,7 @@ pub unsafe fn fn_802d8030(this: usize, value: u16, mode: u32) {
 ///   `0x80308AB8`, `0x80310F10`, `0x80329830`, `0x803298D4`, `0x80329990`,
 ///   `0x80329A58`.
 /// - observed: the `extsb` sign-extends the caller's byte before the store;
-///   [`crate::runtime::cpp::fn_802dbdf0`] keeps only the low byte, so the
+///   [`crate::runtime::cpp::egg_ex_effect_param_set_vel_init_velocity_random`] keeps only the low byte, so the
 ///   visible result is the same `i8` value widened to `u8`.
 ///
 /// # Arguments
@@ -56052,7 +56052,7 @@ pub unsafe fn fn_802d8030(this: usize, value: u16, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r5`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbdf0`] flag update and byte store.
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_init_velocity_random`] flag update and byte store.
 ///
 /// # Safety
 /// `this + 0x7C + 0x18` must be writable.
@@ -56061,7 +56061,7 @@ pub unsafe fn fn_802d8030(this: usize, value: u16, mode: u32) {
 /// high - all three instructions are literal and the target is already
 /// translated.
 pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
-    crate::runtime::cpp::fn_802dbdf0(this.wrapping_add(0x7C), value, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_init_velocity_random(this.wrapping_add(0x7C), value, mode);
 }
 
 // ===========================================================================
@@ -56089,7 +56089,7 @@ pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
 //   `0x802D81D0`  0x8035081C  word 25  `+0x58` pair relay
 //
 // Word 22 (`0x80350810`, `0x802D8140`) is skipped: it is already translated
-// in `crate::runtime::cpp::fn_802d8140`.
+// in `crate::runtime::cpp::egg_effect_set_color`.
 //
 // **Shared sibling lattice.** Every one of the ten bodies also appears in six
 // sibling vtables of the same family, at a fixed offset relative to its
@@ -56117,7 +56117,7 @@ pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
 // `0x802D8050` - `+0x7C` relay to the `+0x1C` float setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dbe40`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_y_axis`].
 ///
 /// The callee stores a single-precision property at `+0x1C` and flags the
 /// record through mask `0x20`. The incoming `f1` and `r4` pass through
@@ -56141,7 +56141,7 @@ pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r4`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbe40`] mask update and `f32` store.
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_y_axis`] mask update and `f32` store.
 ///
 /// # Safety
 /// `this + 0x7C` must name a live record; `this + 0x7C + 0x1C` must be
@@ -56150,14 +56150,14 @@ pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d8050(this: usize, value: f64, mode: u32) {
-    crate::runtime::cpp::fn_802dbe40(value, this.wrapping_add(0x7C), mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_power_y_axis(value, this.wrapping_add(0x7C), mode);
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D8060` - `+0x7C` relay to the `+0x20` float setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dbea0`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_radiation_dir`].
 ///
 /// The callee stores a single-precision property at `+0x20` and flags the
 /// record through mask `0x40`.
@@ -56180,7 +56180,7 @@ pub unsafe fn fn_802d8050(this: usize, value: f64, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r4`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbea0`] mask update and `f32` store.
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_radiation_dir`] mask update and `f32` store.
 ///
 /// # Safety
 /// `this + 0x7C` must name a live record; `this + 0x7C + 0x20` must be
@@ -56189,14 +56189,14 @@ pub unsafe fn fn_802d8050(this: usize, value: f64, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d8060(this: usize, value: f64, mode: u32) {
-    crate::runtime::cpp::fn_802dbea0(value, this.wrapping_add(0x7C), mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_power_radiation_dir(value, this.wrapping_add(0x7C), mode);
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D8070` - `+0x7C` relay to the `+0x24` float setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dbf00`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir`].
 ///
 /// The callee stores a single-precision property at `+0x24` and flags the
 /// record through mask `0x80`.
@@ -56218,7 +56218,7 @@ pub unsafe fn fn_802d8060(this: usize, value: f64, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r4`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbf00`] mask update and `f32` store.
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir`] mask update and `f32` store.
 ///
 /// # Safety
 /// `this + 0x7C` must name a live record; `this + 0x7C + 0x24` must be
@@ -56227,14 +56227,14 @@ pub unsafe fn fn_802d8060(this: usize, value: f64, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d8070(this: usize, value: f64, mode: u32) {
-    crate::runtime::cpp::fn_802dbf00(value, this.wrapping_add(0x7C), mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir(value, this.wrapping_add(0x7C), mode);
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D8080` - `+0x7C` relay to the `+0x28` float setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dbf60`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir_add`].
 ///
 /// The callee stores a single-precision property at `+0x28` and flags the
 /// record through mask `0x100`.
@@ -56257,7 +56257,7 @@ pub unsafe fn fn_802d8070(this: usize, value: f64, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r4`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbf60`] mask update and `f32` store.
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir_add`] mask update and `f32` store.
 ///
 /// # Safety
 /// `this + 0x7C` must name a live record; `this + 0x7C + 0x28` must be
@@ -56266,14 +56266,14 @@ pub unsafe fn fn_802d8070(this: usize, value: f64, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
-    crate::runtime::cpp::fn_802dbf60(value, this.wrapping_add(0x7C), mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir_add(value, this.wrapping_add(0x7C), mode);
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D8090` - `+0x7C` relay to the `+0x2C` vector setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dbfc0`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir`].
 ///
 /// The callee copies three floats from `source` into `+0x2C..+0x34` and flags
 /// the record through mask `0x200`.
@@ -56288,7 +56288,7 @@ pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
 ///   `0x803507B8`; also `0x80308ACC`, `0x80310F24`, `0x80329844`,
 ///   `0x803298E8`, `0x803299A4` and `0x80329A6C`.
 /// - observed: the three-float vector at `+0x2C` is the block
-///   [`crate::runtime::cpp::fn_802dbfb0`] returns; the incoming `r4` (source)
+///   [`crate::runtime::cpp::egg_ex_effect_param_get_vel_spec_dir`] returns; the incoming `r4` (source)
 ///   and `r5` (mode) pass through unchanged.
 ///
 /// # Arguments
@@ -56297,7 +56297,7 @@ pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r5`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dbfc0`] mask update and three `f32`
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir`] mask update and three `f32`
 /// stores.
 ///
 /// # Safety
@@ -56306,14 +56306,14 @@ pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
-    crate::runtime::cpp::fn_802dbfc0(this.wrapping_add(0x7C), source, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir(this.wrapping_add(0x7C), source, mode);
 }
 
 // ---------------------------------------------------------------------------
 // `0x802D80A0` - `+0x7C` relay to the `+0x38` vector setter
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::fn_802dc020`].
+/// `this`-adjusting thunk: `this + 0x7C` -> [`crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir_add`].
 ///
 /// The callee copies three floats from `source` into `+0x38..+0x40` and flags
 /// the record through mask `0x400`.
@@ -56336,7 +56336,7 @@ pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
 /// - `mode`: flag selector forwarded to `0x802DC5D0` (`r5`).
 ///
 /// # Side effects
-/// The [`crate::runtime::cpp::fn_802dc020`] mask update and three `f32`
+/// The [`crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir_add`] mask update and three `f32`
 /// stores.
 ///
 /// # Safety
@@ -56345,7 +56345,7 @@ pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
 pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
-    crate::runtime::cpp::fn_802dc020(this.wrapping_add(0x7C), source, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir_add(this.wrapping_add(0x7C), source, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -56357,7 +56357,7 @@ pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
 /// `+0x84`, `+0x88` and `+0x8C`.
 ///
 /// The child is queried twice, exactly as the shipped code does: a first
-/// [`crate::render::gx_band::fn_802967e0`] call classifies the pair, and only
+/// [`crate::render::gx_band::nw4r_ef_handle_base_get_ptr`] call classifies the pair, and only
 /// after the gate the body re-queries the pair and uses that fresh node for
 /// the three stores.
 ///
@@ -56382,7 +56382,7 @@ pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
 /// - observed: the second `0x802967E0` result is used without a null test
 ///   because the first query already proved the pair non-empty; the three
 ///   stores land inside the six-float block that
-///   [`crate::runtime::cpp::fn_802dc3e0`] exposes at `+0x80`.
+///   [`crate::runtime::cpp::egg_ex_effect_param_get_emitter_size`] exposes at `+0x80`.
 ///
 /// # Arguments
 /// - `this`: object holding the `+0x74` interval pair (`r3`).
@@ -56392,7 +56392,7 @@ pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
 /// Nothing. The early return leaves the child untouched.
 ///
 /// # Side effects
-/// Two [`crate::render::gx_band::fn_802967e0`] queries and three `f32` stores
+/// Two [`crate::render::gx_band::nw4r_ef_handle_base_get_ptr`] queries and three `f32` stores
 /// into the live child at `+0x84..+0x8C`.
 ///
 /// # Safety
@@ -56402,7 +56402,7 @@ pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
 /// # Confidence
 /// high - the gate, the re-query and all three loads/stores are literal.
 pub unsafe fn fn_802d80b0(this: usize, source: usize) {
-    let node = crate::render::gx_band::fn_802967e0(this.wrapping_add(0x74));
+    let node = crate::render::gx_band::nw4r_ef_handle_base_get_ptr(this.wrapping_add(0x74));
     let kind = if node == 0 {
         0
     } else {
@@ -56412,7 +56412,7 @@ pub unsafe fn fn_802d80b0(this: usize, source: usize) {
         return;
     }
 
-    let live = crate::render::gx_band::fn_802967e0(this.wrapping_add(0x74)) as usize;
+    let live = crate::render::gx_band::nw4r_ef_handle_base_get_ptr(this.wrapping_add(0x74)) as usize;
     let x = ArcUnk802d01b0Source::at(source).unk_0();
     let y = ArcUnk802d01b0Source::at(source).unk_4();
     let z = ArcUnk802d01b0Source::at(source).unk_8();
@@ -56426,7 +56426,7 @@ pub unsafe fn fn_802d80b0(this: usize, source: usize) {
 // ---------------------------------------------------------------------------
 
 /// Builds the two three-byte sources expected by
-/// [`crate::runtime::cpp::fn_802dc110`] from the words pointed to by `first`
+/// [`crate::runtime::cpp::egg_ex_effect_param_set_register_color`] from the words pointed to by `first`
 /// and `second`, forwarding `this + 0x7C` as the record.
 ///
 /// Each incoming pointer is dereferenced once; the word is spilled to the
@@ -56457,7 +56457,7 @@ pub unsafe fn fn_802d80b0(this: usize, source: usize) {
 /// - `mode`: flag selector forwarded to `0x802DC110` (`r7`).
 ///
 /// # Side effects
-/// Two word loads and the [`crate::runtime::cpp::fn_802dc110`] mask update
+/// Two word loads and the [`crate::runtime::cpp::egg_ex_effect_param_set_register_color`] mask update
 /// and six byte stores.
 ///
 /// # Safety
@@ -56470,7 +56470,7 @@ pub unsafe fn fn_802d80b0(this: usize, source: usize) {
 pub unsafe fn fn_802d8180(this: usize, first: usize, second: usize, index: u32, mode: u32) {
     let first_word = crate::platform::GuestLocal::new( ArcUnk802d01b0First::at(first).unk_0().to_be_bytes());
     let second_word = crate::platform::GuestLocal::new( ArcUnk802d01b0Second::at(second).unk_0().to_be_bytes());
-    platform::in_frame(0x802D_C110, || crate::runtime::cpp::fn_802dc110(
+    platform::in_frame(0x802D_C110, || crate::runtime::cpp::egg_ex_effect_param_set_register_color(
         this.wrapping_add(0x7C),
         first_word.as_ptr() as usize,
         second_word.as_ptr() as usize,
@@ -56523,7 +56523,7 @@ pub unsafe fn fn_802d8180(this: usize, first: usize, second: usize, index: u32, 
 /// # Confidence
 /// high for the relay and for the two store offsets; medium for the flag
 /// shift, which is literal (`0x8000 << index`) but does not line up with the
-/// `0x2000 << index` masks of [`crate::runtime::cpp::fn_802dc110`], so the
+/// `0x2000 << index` masks of [`crate::runtime::cpp::egg_ex_effect_param_set_register_color`], so the
 /// two byte lanes may belong to a different record view.
 pub unsafe fn fn_802d81c0(
     this: usize,
@@ -56795,7 +56795,7 @@ pub unsafe fn fn_802d8200(this: usize, source: usize, mode: u32) {
 /// arguments. It first applies `0x802DC5D0(record, 0x10000000, mode)`, then
 /// `0x802DC620(record, 0x20000000, value, mode)`, then copies three floats
 /// from `source` into `record + 0x80`, `+0x84` and `+0x88` (the six-float
-/// block exposed by [`crate::runtime::cpp::fn_802dc3e0`]).
+/// block exposed by [`crate::runtime::cpp::egg_ex_effect_param_get_emitter_size`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D8210`.
@@ -56844,7 +56844,7 @@ pub unsafe fn fn_802d8210(this: usize, source: usize, value: u32, mode: u32) {
 ///
 /// The target sets bit `0x40000000` and copies three floats from `source`
 /// into `record + 0x8C`, `+0x90` and `+0x94` (the block exposed by
-/// [`crate::runtime::cpp::fn_802dc480`]).
+/// [`crate::runtime::cpp::egg_ex_effect_param_get_local_scale`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D8220`.
@@ -57113,7 +57113,7 @@ pub unsafe fn fn_802d8380(this: usize, source: usize) {
 /// The body rotates the incoming registers before the tail call:
 /// `mr r5,r3` keeps `this` in `r5`, `mr r3,r4` makes the caller pointer the
 /// source, and `addi r4,r5,68` makes `this + 0x44` the destination. The
-/// translated [`crate::runtime::dvd::fn_801c0500`] takes `(src, dst)` and
+/// translated [`crate::runtime::dvd::psmtx_copy`] takes `(src, dst)` and
 /// ignores the leftover `r5`.
 ///
 /// # Original (untabled)
@@ -57136,7 +57136,7 @@ pub unsafe fn fn_802d8380(this: usize, source: usize) {
 /// - `source`: address of twelve consecutive `f32` values (`r4`).
 ///
 /// # Side effects
-/// One flag update and the [`crate::runtime::dvd::fn_801c0500`] copy of 48
+/// One flag update and the [`crate::runtime::dvd::psmtx_copy`] copy of 48
 /// bytes into `this + 0x44`.
 ///
 /// # Safety
@@ -57149,7 +57149,7 @@ pub unsafe fn fn_802d8380(this: usize, source: usize) {
 pub unsafe fn fn_802d83b0(this: usize, source: usize) {
     let flags = ArcUnk802d01b0::at(this).unk_28().to_bits();
     ArcUnk802d01b0::at(this).set_unk_28(f32::from_bits(flags | 0x02));
-    crate::runtime::dvd::fn_801c0500(source, this + 0x44);
+    crate::runtime::dvd::psmtx_copy(source, this + 0x44);
 }
 
 const FN_802DC2B0_D254: usize = 0x802D_C2B0;
@@ -57180,7 +57180,7 @@ const FN_802DC490_D254: usize = 0x802D_C490;
 // nor a code pointer (the `0x804250B0` records that follow are data).
 //
 // The cluster's first table is the nine-word vtable `0x80350858`, installed by
-// [`crate::runtime::cpp::fn_802d8950`]:
+// [`crate::runtime::cpp::egg_effect_creator_destruct`]:
 //
 //   +0x00 `0`             +0x04 `0`
 //   +0x08 `0x802D8950`    +0x0C `0x802D89E0`
@@ -57230,9 +57230,9 @@ const FN_802DC490_D254: usize = 0x802D_C490;
 /// Sends one message to every bucket of the global resource manager.
 ///
 /// The count comes from the global manager at `0x8042AFD0` (`r13 - 0x46B0`)
-/// through [`crate::runtime::cpp::fn_802d9770`]. For each index below that
+/// through [`crate::runtime::cpp::egg_effect_manager_get_group_num`]. For each index below that
 /// count the body calls the effect table
-/// [`crate::render::gx_band::fn_80286b70`] with `*(this + 0x14) | index` and
+/// [`crate::render::gx_band::nw4r_ef_effect_system_calc`] with `*(this + 0x14) | index` and
 /// the message. That helper walks the `manager + 0xC018` bucket, forwards the
 /// message to every node's virtual `+0x18`, then calls virtual `+0x0C` on the
 /// manager's first word.
@@ -57252,7 +57252,7 @@ const FN_802DC490_D254: usize = 0x802D_C490;
 /// - table evidence: word `0x8035086C`, slot `+0x14` of `0x80350858`; also
 ///   `0x80311B90` in the sibling table.
 /// - constants: `r13 = 0x8042F680`, so `r13 - 0x46B0` is `0x8042AFD0`, the
-///   manager already used by [`crate::runtime::cpp::fn_802d8a00`].
+///   manager already used by [`crate::runtime::cpp::egg_effect_creator_stop_all_effect`].
 ///
 /// # Arguments
 /// - `this`: object whose `+0x14` word supplies the index base bits (`r3`).
@@ -57269,17 +57269,17 @@ const FN_802DC490_D254: usize = 0x802D_C490;
 /// high - the loop bound, the OR, both calls and the two register-helper calls
 /// are literal. medium for the meaning of the `+0x14` base bits.
 pub unsafe fn fn_802d8a90(this: usize, message: u32) {
-    let effect_table = crate::render::gx_band::fn_80286630();
+    let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let manager = platform::read_u32(0x8042_AFD0) as usize;
     if manager == 0 {
         return;
     }
-    let count = crate::runtime::cpp::fn_802d9770(manager);
+    let count = crate::runtime::cpp::egg_effect_manager_get_group_num(manager);
     let mut index: i32 = 0;
     while index < count {
         // observed 0x802D8AD4: the base word is reloaded on every pass.
         let bucket = ArcUnk802d01b0::at(this).unk_14() | index as u32;
-        platform::in_frame(0x8028_6B70, || crate::render::gx_band::fn_80286b70(effect_table, bucket, message));
+        platform::in_frame(0x8028_6B70, || crate::render::gx_band::nw4r_ef_effect_system_calc(effect_table, bucket, message));
         index += 1;
     }
 }
@@ -57293,7 +57293,7 @@ pub unsafe fn fn_802d8a90(this: usize, message: u32) {
 /// Both arguments are OR-ed with the object's `+0x14` base bits before the
 /// call: the bucket index is `*(this + 0x14) | index` and the payload is
 /// `*(this + 0x14) | message`. The body makes a single
-/// [`crate::render::gx_band::fn_80286b70`] call, the same helper the
+/// [`crate::render::gx_band::nw4r_ef_effect_system_calc`] call, the same helper the
 /// [`fn_802d8a90`] sweep drives.
 ///
 /// # Original (untabled)
@@ -57324,9 +57324,9 @@ pub unsafe fn fn_802d8a90(this: usize, message: u32) {
 /// high - the two ORs, the base load and the single call are literal; medium
 /// for the `+0x14` base role.
 pub unsafe fn fn_802d8b10(this: usize, index: u32, message: u32) {
-    let effect_table = crate::render::gx_band::fn_80286630();
+    let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let base = ArcUnk802d01b0::at(this).unk_14();
-    platform::in_frame(0x8028_6B70, || crate::render::gx_band::fn_80286b70(effect_table, base | index, base | message));
+    platform::in_frame(0x8028_6B70, || crate::render::gx_band::nw4r_ef_effect_system_calc(effect_table, base | index, base | message));
 }
 
 // ---------------------------------------------------------------------------
@@ -57338,10 +57338,10 @@ pub unsafe fn fn_802d8b10(this: usize, index: u32, message: u32) {
 ///
 /// When `install` is non-zero the body copies the shipped field run of
 /// `source` into the shared block at `0x80417028` - the block
-/// [`crate::render::gx_band::fn_80287000`] initialises - and re-sorts the
+/// [`crate::render::gx_band::sinit_ef_effectsystem_cpp`] initialises - and re-sorts the
 /// bucket with the untranslated comparator `0x80286F00` through
-/// [`crate::render::gx_band::fn_80286d80`]. It then always calls
-/// [`crate::render::gx_band::fn_80286c10`] with `source` and the bucket index,
+/// [`crate::render::gx_band::nw4r_ef_effect_system_sort_effect`]. It then always calls
+/// [`crate::render::gx_band::nw4r_ef_effect_system_draw`] with `source` and the bucket index,
 /// which forwards `source` to each node's virtual `+0x1C`.
 ///
 /// The copied fields are words `+0x00..+0x5C`, the byte `+0x60`, the words
@@ -57388,7 +57388,7 @@ pub unsafe fn fn_802d8b10(this: usize, index: u32, message: u32) {
 pub unsafe fn fn_802d8b70(this: usize, source: usize, index: u32, install: u32) {
     const BLOCK: usize = 0x8041_7028;
 
-    let effect_table = crate::render::gx_band::fn_80286630();
+    let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let bucket = ArcUnk802d01b0::at(this).unk_14() | index;
 
     if install != 0 {
@@ -57414,10 +57414,10 @@ pub unsafe fn fn_802d8b70(this: usize, source: usize, index: u32, install: u32) 
         platform::write_u32(BLOCK + 0x98, ArcUnk802d01b0Source::at(source).unk_98());
         platform::write_u32(BLOCK + 0x9C, ArcUnk802d01b0Source::at(source).unk_9c());
 
-        platform::in_frame(0x8028_6D80, || crate::render::gx_band::fn_80286d80(effect_table, FN_80286F00_D255, bucket));
+        platform::in_frame(0x8028_6D80, || crate::render::gx_band::nw4r_ef_effect_system_sort_effect(effect_table, FN_80286F00_D255, bucket));
     }
 
-    platform::in_frame(0x8028_6C10, || crate::render::gx_band::fn_80286c10(effect_table, source as u32, bucket));
+    platform::in_frame(0x8028_6C10, || crate::render::gx_band::nw4r_ef_effect_system_draw(effect_table, source as u32, bucket));
 }
 
 // ---------------------------------------------------------------------------
@@ -57427,10 +57427,10 @@ pub unsafe fn fn_802d8b70(this: usize, source: usize, index: u32, install: u32) 
 /// Resolves a material record by name and registers a node for it.
 ///
 /// The name is looked up in the global material list `0x80423170` with
-/// [`crate::render::gx_band::fn_80294fd0`]. On a miss the body returns `0`. On
+/// [`crate::render::gx_band::nw4r_ef_resource_find_emitter`]. On a miss the body returns `0`. On
 /// a hit it builds a `u16` id from the entry bytes at `+0x96` (high) and
 /// `+0x97` (low), calls virtual slot `+0x0C` of `this` with that id, and then
-/// calls [`crate::render::gx_band::fn_80286810`] with the effect table, the
+/// calls [`crate::render::gx_band::nw4r_ef_effect_system_create_effect`] with the effect table, the
 /// entry and `*(this + 0x14) | result`, returning that call's node pointer.
 ///
 /// # Original (untabled)
@@ -57469,9 +57469,9 @@ pub unsafe fn fn_802d8b70(this: usize, source: usize, index: u32, install: u32) 
 /// high - the lookup, the byte pair, the `+0x0C` slot and the final call are
 /// literal; medium for the entry id's meaning.
 pub unsafe fn fn_802d8d30(this: usize, name: usize) -> usize {
-    let list = crate::render::gx_band::fn_80294b20();
+    let list = crate::render::gx_band::nw4r_ef_resource_get_instance();
     let mut entry = crate::platform::GuestLocal::<u32>::new( 0u32);
-    platform::in_frame(0x8029_4FD0, || crate::render::gx_band::fn_80294fd0(
+    platform::in_frame(0x8029_4FD0, || crate::render::gx_band::nw4r_ef_resource_find_emitter(
         (entry.as_mut_ptr() as *mut u32) as usize,
         list,
         name,
@@ -57482,14 +57482,14 @@ pub unsafe fn fn_802d8d30(this: usize, name: usize) -> usize {
         return 0;
     }
 
-    let effect_table = crate::render::gx_band::fn_80286630();
+    let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let id = (platform::read_u8(entry + 0x96) as u32) << 8
         | platform::read_u8(entry + 0x97) as u32;
     let vtable = platform::read_u32(this) as usize;
     let method = platform::read_u32(vtable + 0x0C) as usize;
     let result = platform::call2(method, this as u32, id);
     let bucket = ArcUnk802d01b0::at(this).unk_14() | result;
-    platform::in_frame(0x8028_6810, || crate::render::gx_band::fn_80286810(effect_table, entry, bucket, 0))
+    platform::in_frame(0x8028_6810, || crate::render::gx_band::nw4r_ef_effect_system_create_effect(effect_table, entry, bucket, 0))
 }
 
 // ---------------------------------------------------------------------------
@@ -57499,7 +57499,7 @@ pub unsafe fn fn_802d8d30(this: usize, name: usize) -> usize {
 /// Releases an object when it exists and the positive-count guard passes, then
 /// returns it.
 ///
-/// The body is the `bl` twin of [`crate::runtime::bt::fn_80229370`]: the object
+/// The body is the `bl` twin of [`crate::runtime::bt::nw4r_ut_tag_processor_base_char_destruct`]: the object
 /// is only handed to the shared deallocator `0x802B9280` when it is non-null
 /// and `release` is greater than zero. The pointer comes back in `r3` whether
 /// or not the release ran.
@@ -57513,7 +57513,7 @@ pub unsafe fn fn_802d8d30(this: usize, name: usize) -> usize {
 ///   the `r31`/`lr`/`r1` epilogue and `blr`.
 /// - extent: 64 bytes, `0x802DA2D0..0x802DA310`; the next word `0x802DA310` is
 ///   the already translated constructor
-///   [`crate::runtime::cpp::fn_802da310`].
+///   [`crate::runtime::cpp::egg_effect_resource_construct`].
 /// - table evidence: word `0x80350898`, slot `+0x00` of the 24-slot table.
 /// - observed: only the call opcode differs from `0x80229370`, which reaches
 ///   `0x802B9280` through `b`; this body uses `bl` and then reloads `r31`.
@@ -57549,8 +57549,8 @@ pub unsafe fn fn_802da2d0(this: usize, release: i32) -> usize {
 ///
 /// The owner record is `*(this + 0x08)`. When it is non-null the body unlinks
 /// `node` from the intrusive list rooted at `owner + 0x10`
-/// ([`crate::runtime::bt::fn_80228f80`]) and appends it to the list rooted at
-/// `owner + 0x04` ([`crate::runtime::bt::fn_80228df0`]).
+/// ([`crate::runtime::bt::nw4r_ut_list_remove`]) and appends it to the list rooted at
+/// `owner + 0x04` ([`crate::runtime::bt::nw4r_ut_list_append`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D9F40`.
@@ -57561,7 +57561,7 @@ pub unsafe fn fn_802da2d0(this: usize, release: i32) -> usize {
 ///   epilogue.
 /// - extent: 80 bytes, `0x802D9F40..0x802D9F90`; the next word `0x802D9F90` is
 ///   the already translated list detacher
-///   [`crate::runtime::cpp::fn_802d9f90`].
+///   [`crate::runtime::cpp::memory_manager_alloc_effect`].
 /// - table evidence: word `0x803508A4`, slot `+0x0C` of `0x80350898`.
 ///
 /// # Arguments
@@ -57582,8 +57582,8 @@ pub unsafe fn fn_802d9f40(this: usize, node: usize) {
     if owner == 0 {
         return;
     }
-    crate::runtime::bt::fn_80228f80(owner + 0x10, node);
-    crate::runtime::bt::fn_80228df0(owner + 0x04, node);
+    crate::runtime::bt::nw4r_ut_list_remove(owner + 0x10, node);
+    crate::runtime::bt::nw4r_ut_list_append(owner + 0x04, node);
 }
 
 // ---------------------------------------------------------------------------
@@ -57707,7 +57707,7 @@ pub unsafe fn fn_802d9ed0(this: usize) -> u32 {
     platform::read_u16(child + ArcUnk802d01b0Child::OFFSET_UNK_C) as u32
 }
 
-/// Bucket comparator passed to [`crate::render::gx_band::fn_80286d80`] by
+/// Bucket comparator passed to [`crate::render::gx_band::nw4r_ef_effect_system_sort_effect`] by
 /// [`fn_802d8b70`]. `0x80286F00` has no `functions.tsv` row and no translation.
 const FN_80286F00_D255: usize = 0x8028_6F00;
 
@@ -57733,10 +57733,10 @@ const FN_80286F00_D255: usize = 0x8028_6F00;
 // and `+0x20`, and the vtable repeats one five-method cluster per owner, at
 // `+0x08`, `+0x1C`, `+0x30` and `+0x44`:
 //
-//   detach one node  [`crate::runtime::cpp::fn_802d9f90`] (owner `+0x08`),
-//                    [`crate::runtime::cpp::fn_802d9e20`] (`+0x10`),
-//                    [`crate::runtime::cpp::fn_802d9cb0`] (`+0x18`),
-//                    [`crate::runtime::cpp::fn_802d9b40`] (`+0x20`) - all tabled
+//   detach one node  [`crate::runtime::cpp::memory_manager_alloc_effect`] (owner `+0x08`),
+//                    [`crate::runtime::cpp::memory_manager_alloc_emitter`] (`+0x10`),
+//                    [`crate::runtime::cpp::memory_manager_alloc_particle_manager`] (`+0x18`),
+//                    [`crate::runtime::cpp::memory_manager_alloc_particle`] (`+0x20`) - all tabled
 //   move a node      `0x802D9F40` (lane D255) / [`fn_802d9dd0`] /
 //                    [`fn_802d9c60`] / [`fn_802d9af0`]
 //   counter sum      `0x802D9F10` (lane D255) / [`fn_802d9da0`] /
@@ -57773,8 +57773,8 @@ const FN_80286F00_D255: usize = 0x8028_6F00;
 ///
 /// The owner is `*(this + 0x10)`. When it is non-null the body unlinks `node`
 /// from the intrusive list rooted at `owner + 0x10`
-/// ([`crate::runtime::bt::fn_80228f80`]) and appends it to the list rooted at
-/// `owner + 0x04` ([`crate::runtime::bt::fn_80228df0`]).
+/// ([`crate::runtime::bt::nw4r_ut_list_remove`]) and appends it to the list rooted at
+/// `owner + 0x04` ([`crate::runtime::bt::nw4r_ut_list_append`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D9DD0`.
@@ -57784,7 +57784,7 @@ const FN_80286F00_D255: usize = 0x8028_6F00;
 ///   `bl 0x80228F80`; `mr r4,r30`; `addi r3,r31,4`; `bl 0x80228DF0`;
 ///   epilogue.
 /// - extent: 80 bytes, `0x802D9DD0..0x802D9E20`; the next word `0x802D9E20` is
-///   the already translated detacher [`crate::runtime::cpp::fn_802d9e20`].
+///   the already translated detacher [`crate::runtime::cpp::memory_manager_alloc_emitter`].
 /// - table evidence: word `0x803508B8`, slot `+0x20` of `0x80350898`.
 /// - observed: byte-for-byte sibling of
 ///   [`fn_802d9f40`], [`fn_802d9c60`] and [`fn_802d9af0`]; only the source
@@ -57808,8 +57808,8 @@ pub unsafe fn fn_802d9dd0(this: usize, node: usize) {
     if owner == 0 {
         return;
     }
-    crate::runtime::bt::fn_80228f80(owner + 0x10, node);
-    crate::runtime::bt::fn_80228df0(owner + 0x04, node);
+    crate::runtime::bt::nw4r_ut_list_remove(owner + 0x10, node);
+    crate::runtime::bt::nw4r_ut_list_append(owner + 0x04, node);
 }
 
 // ---------------------------------------------------------------------------
@@ -57945,8 +57945,8 @@ pub unsafe fn fn_802d9d60(this: usize) -> u32 {
 ///
 /// The owner is `*(this + 0x18)`. When it is non-null the body unlinks `node`
 /// from the list rooted at `owner + 0x10`
-/// ([`crate::runtime::bt::fn_80228f80`]) and appends it to the list rooted at
-/// `owner + 0x04` ([`crate::runtime::bt::fn_80228df0`]).
+/// ([`crate::runtime::bt::nw4r_ut_list_remove`]) and appends it to the list rooted at
+/// `owner + 0x04` ([`crate::runtime::bt::nw4r_ut_list_append`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D9C60`.
@@ -57957,7 +57957,7 @@ pub unsafe fn fn_802d9d60(this: usize) -> u32 {
 ///   epilogue.
 /// - extent: 80 bytes, `0x802D9C60..0x802D9CB0`; the next word `0x802D9CB0` is
 ///   the already translated `+0x18` detacher
-///   [`crate::runtime::cpp::fn_802d9cb0`].
+///   [`crate::runtime::cpp::memory_manager_alloc_particle_manager`].
 /// - table evidence: word `0x803508CC`, slot `+0x34` of `0x80350898`.
 /// - observed: sibling of [`fn_802d9dd0`] with the owner at `+0x18`.
 ///
@@ -57979,8 +57979,8 @@ pub unsafe fn fn_802d9c60(this: usize, node: usize) {
     if owner == 0 {
         return;
     }
-    crate::runtime::bt::fn_80228f80(owner + 0x10, node);
-    crate::runtime::bt::fn_80228df0(owner + 0x04, node);
+    crate::runtime::bt::nw4r_ut_list_remove(owner + 0x10, node);
+    crate::runtime::bt::nw4r_ut_list_append(owner + 0x04, node);
 }
 
 // ---------------------------------------------------------------------------
@@ -58113,8 +58113,8 @@ pub unsafe fn fn_802d9bf0(this: usize) -> u32 {
 ///
 /// The owner is `*(this + 0x20)`. When it is non-null the body unlinks `node`
 /// from the list rooted at `owner + 0x10`
-/// ([`crate::runtime::bt::fn_80228f80`]) and appends it to the list rooted at
-/// `owner + 0x04` ([`crate::runtime::bt::fn_80228df0`]).
+/// ([`crate::runtime::bt::nw4r_ut_list_remove`]) and appends it to the list rooted at
+/// `owner + 0x04` ([`crate::runtime::bt::nw4r_ut_list_append`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D9AF0`.
@@ -58125,7 +58125,7 @@ pub unsafe fn fn_802d9bf0(this: usize) -> u32 {
 ///   epilogue.
 /// - extent: 80 bytes, `0x802D9AF0..0x802D9B40`; the next word `0x802D9B40` is
 ///   the already translated `+0x20` detacher
-///   [`crate::runtime::cpp::fn_802d9b40`].
+///   [`crate::runtime::cpp::memory_manager_alloc_particle`].
 /// - table evidence: word `0x803508E0`, slot `+0x48` of `0x80350898`.
 /// - observed: sibling of [`fn_802d9dd0`] with the owner at `+0x20`.
 ///
@@ -58147,8 +58147,8 @@ pub unsafe fn fn_802d9af0(this: usize, node: usize) {
     if owner == 0 {
         return;
     }
-    crate::runtime::bt::fn_80228f80(owner + 0x10, node);
-    crate::runtime::bt::fn_80228df0(owner + 0x04, node);
+    crate::runtime::bt::nw4r_ut_list_remove(owner + 0x10, node);
+    crate::runtime::bt::nw4r_ut_list_append(owner + 0x04, node);
 }
 
 // ---------------------------------------------------------------------------
@@ -58212,14 +58212,14 @@ pub unsafe fn fn_802d9ac0(this: usize) -> u32 {
 //   `0x80350948` -> `0x80285A20`         `0x8035094C` -> `0x80285A30`
 //
 // **The pool object.** Its last two vtable slots are the block allocator
-// [`crate::runtime::cpp::fn_802d9380`] (`+0x58`, first-fit over a 32-byte
+// [`crate::runtime::cpp::memory_manager_alloc_heap`] (`+0x58`, first-fit over a 32-byte
 // aligned free list) and this lane's `0x802D98B0` (`+0x5C`, the matching
 // release). Both read the same control block, so the object is a pool:
 //
 //   | offset | meaning |
 //   |---|---|
 //   | `+0x08` / `+0x10` / `+0x18` / `+0x20` | the four owner words the rest of the vtable reads |
-//   | `+0x2C` | in-use block-list head (written by [`crate::runtime::cpp::fn_802d9380`]) |
+//   | `+0x2C` | in-use block-list head (written by [`crate::runtime::cpp::memory_manager_alloc_heap`]) |
 //   | `+0x30` | free block-list head |
 //
 // The block header sits `0x20` bytes before the payload the allocator returns:
@@ -58231,7 +58231,7 @@ pub unsafe fn fn_802d9ac0(this: usize) -> u32 {
 //   | `+0x10` | block size in bytes |
 //   | `+0x14` | in-use byte (`1` used, `0` free) |
 //
-// `// observed:` the split path of [`crate::runtime::cpp::fn_802d9380`] writes
+// `// observed:` the split path of [`crate::runtime::cpp::memory_manager_alloc_heap`] writes
 // `remainder + 0x08 = block` and repairs `child + 0x08 = remainder`, which
 // proves `+0x08`/`+0x0C` are the physical-neighbour links rather than the
 // "child/owner" role guessed by the earlier note.
@@ -58243,8 +58243,8 @@ pub unsafe fn fn_802d9ac0(this: usize) -> u32 {
 // vtable is five words
 // `{0, 0, 0x802DA3B0, 0x802DA470, 0x802DA500}` - null slots at `+0x00`/`+0x04`,
 // the deleting destructor at `+0x08`, then the acquire/release pair
-// [`crate::runtime::cpp::fn_802da470`] / [`crate::runtime::cpp::fn_802da500`]
-// that the constructor [`crate::runtime::cpp::fn_802da310`] installs. The
+// [`crate::runtime::cpp::egg_effect_resource_set_resource`] / [`crate::runtime::cpp::egg_effect_resource_reset_resource`]
+// that the constructor [`crate::runtime::cpp::egg_effect_resource_construct`] installs. The
 // `0x80350940` vtable follows one zero word of padding; its `+0x00`/`+0x04`
 // slots are null and this lane supplies `+0x08`/`+0x0C`, the same two methods
 // as the sibling vtable `0x8034F348`.
@@ -58263,14 +58263,14 @@ pub unsafe fn fn_802d9ac0(this: usize) -> u32 {
 
 /// `0x80424CE8` - global list of live records of the `0x80350928` class.
 ///
-/// The constructor [`crate::runtime::cpp::fn_802da310`] appends to it and
+/// The constructor [`crate::runtime::cpp::egg_effect_resource_construct`] appends to it and
 /// [`fn_802da3b0`] removes from it.
 const G_RECORD_LIST_E257: usize = 0x8042_4CE8;
 
 /// `0x80350928` - five-word vtable reinstalled by the deleting destructor
 /// [`fn_802da3b0`]: null `+0x00`/`+0x04`, destructor `+0x08`, acquire
-/// `+0x0C` ([`crate::runtime::cpp::fn_802da470`]) and release `+0x10`
-/// ([`crate::runtime::cpp::fn_802da500`]).
+/// `+0x0C` ([`crate::runtime::cpp::egg_effect_resource_set_resource`]) and release `+0x10`
+/// ([`crate::runtime::cpp::egg_effect_resource_reset_resource`]).
 const RECORD_VTABLE_E257: usize = 0x8035_0928;
 
 // ---------------------------------------------------------------------------
@@ -58363,7 +58363,7 @@ pub unsafe fn fn_802d9a80(this: usize) -> u32 {
 /// Returns a payload block to the pool's free list, merging it with adjacent
 /// free blocks.
 ///
-/// `payload` is the pointer [`crate::runtime::cpp::fn_802d9380`] handed out, so
+/// `payload` is the pointer [`crate::runtime::cpp::memory_manager_alloc_heap`] handed out, so
 /// the block header is `payload - 0x20`. The body always starts by unlinking
 /// the block from the in-use list: the list head at `pool + 0x2C` is rewritten
 /// when the block had no predecessor, and the successor's back link is repaired
@@ -58403,7 +58403,7 @@ pub unsafe fn fn_802d9a80(this: usize) -> u32 {
 /// - extent: 452 bytes, `0x802D98B0..0x802D9A74`; the three zero words
 ///   `0x802D9A74..0x802D9A7F` pad up to [`fn_802d9a80`].
 /// - table evidence: word `0x803508F4`, slot `+0x5C` of `0x80350898`, directly
-///   after the allocator [`crate::runtime::cpp::fn_802d9380`] at slot `+0x58`.
+///   after the allocator [`crate::runtime::cpp::memory_manager_alloc_heap`] at slot `+0x58`.
 /// - constants: `0x20` is the header size the allocator returns past
 ///   (`block + 0x20`) and `0x40` is two headers, matching the split threshold
 ///   `aligned + 0x40` of that allocator.
@@ -58662,7 +58662,7 @@ pub unsafe fn fn_802d9ec0(_this: usize, record: usize) -> u32 {
 ///   `lwz r3,r4+0x8`; `addis r0,r3,0x1`; `stw r0,r4+0x8`; `blr`.
 /// - extent: 16 bytes, `0x802DA030..0x802DA040`; the next word `0x802DA040` is
 ///   the already translated manager sweep
-///   [`crate::runtime::cpp::fn_802da040`].
+///   [`crate::runtime::cpp::memory_manager_garbage_collection`].
 /// - table evidence: word `0x80350924`, fourth descriptor of the data run.
 /// - observed: `r3` unused; the record arrives in `r4`.
 ///
@@ -58696,9 +58696,9 @@ pub unsafe fn fn_802da030(_this: usize, record: usize) -> u32 {
 ///
 /// A null `record` is returned unchanged. Otherwise the body reinstalls the
 /// class vtable [`RECORD_VTABLE_E257`], calls virtual `+0x10` (the handle
-/// release [`crate::runtime::cpp::fn_802da500`]) when both handle words
+/// release [`crate::runtime::cpp::egg_effect_resource_reset_resource`]) when both handle words
 /// `+0x10` and `+0x14` are non-null, removes the record from the global list
-/// [`G_RECORD_LIST_E257`] with [`crate::runtime::bt::fn_80228f80`], runs the
+/// [`G_RECORD_LIST_E257`] with [`crate::runtime::bt::nw4r_ut_list_remove`], runs the
 /// mount-stream base destructor `0x802BA330(record, 0)` and, only when
 /// `release > 0`, returns the storage through `0x802B9280`.
 ///
@@ -58714,10 +58714,10 @@ pub unsafe fn fn_802da030(_this: usize, record: usize) -> u32 {
 ///   `bl 0x802B9280`; epilogue.
 /// - extent: 180 bytes, `0x802DA3B0..0x802DA464`; the three zero words
 ///   `0x802DA464..0x802DA46F` pad up to the already translated acquire pair
-///   [`crate::runtime::cpp::fn_802da470`].
+///   [`crate::runtime::cpp::egg_effect_resource_set_resource`].
 /// - table evidence: word `0x80350930`, slot `+0x08` of the five-word vtable
 ///   `0x80350928`, which the constructor
-///   [`crate::runtime::cpp::fn_802da310`] installs.
+///   [`crate::runtime::cpp::egg_effect_resource_construct`] installs.
 /// - observed: the guard needs *both* handles non-null before the virtual
 ///   release runs, even though that release tolerates either being null.
 ///
@@ -58747,7 +58747,7 @@ pub unsafe fn fn_802da3b0(record: usize, release: i32) -> usize {
             let release_handles = platform::read_u32(vtable + 0x10) as usize;
             platform::call1(release_handles, record as u32);
         }
-        crate::runtime::bt::fn_80228f80(G_RECORD_LIST_E257, record);
+        crate::runtime::bt::nw4r_ut_list_remove(G_RECORD_LIST_E257, record);
         platform::call2(FN_802BA330, record as u32, 0);
         if release > 0 {
             platform::call1(FN_802B9280, record as u32);
@@ -58853,12 +58853,12 @@ pub unsafe fn fn_80285a20(this: usize) -> u32 {
 /// # Confidence
 /// high - the bucket arithmetic, both list calls, the state store and the
 /// return value are literal; the list layout comes from
-/// [`crate::runtime::bt::fn_80228df0`] and [`crate::runtime::bt::fn_80228f80`].
+/// [`crate::runtime::bt::nw4r_ut_list_append`] and [`crate::runtime::bt::nw4r_ut_list_remove`].
 pub unsafe fn fn_802867a0(pool: usize, node: usize) -> u32 {
     let table = ArcUnk80275630Pool::at(pool).unk_c018() as usize;
     let bucket = table + ArcUnk80275630Node::at(node).unk_40() as usize * 0x1C;
-    crate::runtime::bt::fn_80228f80(bucket, node);
-    crate::runtime::bt::fn_80228df0(bucket + 0x0C, node);
+    crate::runtime::bt::nw4r_ut_list_remove(bucket, node);
+    crate::runtime::bt::nw4r_ut_list_append(bucket + 0x0C, node);
     ArcUnk80275630Node::at(node).set_unk_c(3);
     1
 }
@@ -58867,7 +58867,7 @@ pub unsafe fn fn_802867a0(pool: usize, node: usize) -> u32 {
 // `0x80285A30` - jump thunk to the state-1 node drain
 // ---------------------------------------------------------------------------
 
-/// Alias of [`crate::render::gx_band::fn_80285ce0`].
+/// Alias of [`crate::render::gx_band::nw4r_ef_effect_retire_emitter_all`].
 ///
 /// The whole body is `b 0x80285CE0`; the image keeps a second entry point so
 /// that the vtable slot `0x8035094C` (and `0x8034F354` in the sibling table)
@@ -58883,7 +58883,7 @@ pub unsafe fn fn_802867a0(pool: usize, node: usize) -> u32 {
 /// - table evidence: word `0x8035094C`, slot `+0x0C` of the vtable based at
 ///   `0x80350940`; also word `0x8034F354` (`+0x0C` of the sibling table).
 /// - observed: the target is the translated
-///   [`crate::render::gx_band::fn_80285ce0`], which drains the state-1 nodes of
+///   [`crate::render::gx_band::nw4r_ef_effect_retire_emitter_all`], which drains the state-1 nodes of
 ///   the list at `manager + 0x24` and returns how many it released.
 ///
 /// # Arguments
@@ -58891,20 +58891,20 @@ pub unsafe fn fn_802867a0(pool: usize, node: usize) -> u32 {
 ///   (`r3`).
 ///
 /// # Returns
-/// The count returned by [`crate::render::gx_band::fn_80285ce0`].
+/// The count returned by [`crate::render::gx_band::nw4r_ef_effect_retire_emitter_all`].
 ///
 /// # Side effects
 /// Those of the target drain.
 ///
 /// # Safety
-/// Same as [`crate::render::gx_band::fn_80285ce0`]: the manager must be
+/// Same as [`crate::render::gx_band::nw4r_ef_effect_retire_emitter_all`]: the manager must be
 /// readable/writable through `+0x3C` and every drained node must have a valid
 /// `+0x1C` vtable.
 ///
 /// # Confidence
 /// high - the body is a single unconditional branch to a translated body.
 pub unsafe fn fn_80285a30(manager: usize) -> u32 {
-    crate::render::gx_band::fn_80285ce0(manager)
+    crate::render::gx_band::nw4r_ef_effect_retire_emitter_all(manager)
 }
 
 // ===========================================================================
@@ -58982,21 +58982,21 @@ unsafe fn vcall_node_d258(node: usize, slot: usize) {
 
 /// Runs the shared tail of the two settle passes of [`fn_80285e40`]: releases
 /// the node's `+0xC0` child chain through
-/// [`crate::render::gx_band::fn_80294590`] and copies the three translation
+/// [`crate::render::gx_band::nw4r_ef_particle_manager_end_calc`] and copies the three translation
 /// floats of the node matrix into `+0x108`/`+0x10C`/`+0x110`.
 unsafe fn settle_node_d258(node: usize) {
     let mut child = 0usize;
     loop {
-        let next = crate::runtime::bt::fn_80228ff0(node + 0xc0, child as u32) as usize;
+        let next = crate::runtime::bt::nw4r_ut_list_get_next(node + 0xc0, child as u32) as usize;
         if next == 0 {
             break;
         }
         child = next;
-        crate::render::gx_band::fn_80294590(child);
+        crate::render::gx_band::nw4r_ef_particle_manager_end_calc(child);
     }
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(node, matrix.as_mut_ptr() as usize));
+    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(node, matrix.as_mut_ptr() as usize));
     let base = matrix.as_ptr() as usize;
     ArcUnkSettleNodeD258Node::at(node).set_unk_108(platform::read_f32(base + 0x0c));
     ArcUnkSettleNodeD258Node::at(node).set_unk_10c(platform::read_f32(base + 0x1c));
@@ -59011,7 +59011,7 @@ unsafe fn settle_node_d258(node: usize) {
 ///
 /// The receiver is `*(this + 0x1C)`, whose virtual `+0x24` is invoked with
 /// `this`. Afterwards the four incoming register arguments are forwarded
-/// unchanged to [`crate::render::gx_band::fn_802858e0`], and that call's result
+/// unchanged to [`crate::render::gx_band::nw4r_ef_effect_initialize`], and that call's result
 /// is returned. `0x802DA670` is the `+0x18` override of the table based at
 /// `0x80350938`; the sibling table `0x8034F340` uses `0x802858E0` directly in
 /// the same slot, so the extra notification is the only difference.
@@ -59025,7 +59025,7 @@ unsafe fn settle_node_d258(node: usize) {
 ///   `mr r6,r31`; `bl 0x802858E0`; the `r28..r31`/`lr`/`r1` epilogue and
 ///   `blr`.
 /// - extent: 112 bytes, `0x802DA670..0x802DA6E0`; the next word `0x802DA6E0` is
-///   the already translated [`crate::runtime::cpp::fn_802da6e0`].
+///   the already translated [`crate::runtime::cpp::egg_ex_effect_get_ex_effect_param`].
 /// - table evidence: word `0x80350950`, slot `+0x18` of `0x80350938`; the
 ///   sibling word `0x8034F358` in `0x8034F340` holds `0x802858E0` instead.
 ///
@@ -59037,7 +59037,7 @@ unsafe fn settle_node_d258(node: usize) {
 /// - `credit`: forwarded signed halfword credit (`r6`).
 ///
 /// # Returns
-/// The value returned by [`crate::render::gx_band::fn_802858e0`].
+/// The value returned by [`crate::render::gx_band::nw4r_ef_effect_initialize`].
 ///
 /// # Side effects
 /// One virtual notification plus the record copy, reference accounting and
@@ -59045,7 +59045,7 @@ unsafe fn settle_node_d258(node: usize) {
 ///
 /// # Safety
 /// `this` and its `+0x1C` vtable must be live; the base attach has the
-/// requirements of [`crate::render::gx_band::fn_802858e0`].
+/// requirements of [`crate::render::gx_band::nw4r_ef_effect_initialize`].
 ///
 /// # Confidence
 /// high - the two loads, the virtual call, the argument reload and the tail
@@ -59054,7 +59054,7 @@ pub unsafe fn fn_802da670(this: usize, owner: usize, param_3: u32, credit: i16) 
     let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
     let notify = platform::read_u32(vtable + 0x24) as usize;
     platform::call1(notify, this as u32);
-    platform::in_frame(0x8028_58E0, || crate::render::gx_band::fn_802858e0(this, owner, param_3, credit))
+    platform::in_frame(0x8028_58E0, || crate::render::gx_band::nw4r_ef_effect_initialize(this, owner, param_3, credit))
 }
 
 // ---------------------------------------------------------------------------
@@ -59072,14 +59072,14 @@ pub unsafe fn fn_802da670(this: usize, owner: usize, param_3: u32, credit: i16) 
 ///    When `flags & 2` is clear it first clears the `+0xB4 == 1` marker of
 ///    every `1`/`2` node, saves the `+0x108..+0x110` float triple into
 ///    `+0x114..+0x11C` and drains each node's `+0xC0` children through
-///    [`crate::render::gx_band::fn_80294520`].
+///    [`crate::render::gx_band::nw4r_ef_particle_manager_begin_calc`].
 /// 3. It then sets bit `0x10000` in `+0x50` and loops while that bit is set.
 ///    Each pass clears the bit and performs five list sweeps over `+0x24`:
 ///    virtual `+0x18` on the collected node array, virtual `+0x24` on the
 ///    matching nodes, virtual `+0x1C` around a `+0xE4` reference bump,
 ///    virtual `+0x20` on a fresh array, and virtual `+0x1C` again. The pass
 ///    then drives `*(manager + 0x20) + 0x10` through
-///    [`crate::render::gx_band::fn_802970d0`] while that word is non-zero.
+///    [`crate::render::gx_band::nw4r_ef_creation_queue_execute`] while that word is non-zero.
 ///
 /// When the bit is re-set during a pass, a settle pass normalises `+0xB4 == 3`
 /// to `1` for exact state `1`; the final drain after the loop does the same for
@@ -59120,7 +59120,7 @@ pub unsafe fn fn_802da670(this: usize, owner: usize, param_3: u32, credit: i16) 
 /// # Safety
 /// `this`, its lists, the collected nodes, every `+0x1C` vtable and the driver
 /// chain must be live; the array bound `u16[this+0x2C]` must not exceed 1030 or
-/// [`crate::render::gx_band::fn_802957d0`] would overrun the local array.
+/// [`crate::render::gx_band::nw4r_ef_utlist_to_array`] would overrun the local array.
 ///
 /// # Confidence
 /// high - all five sweeps, both settle passes, the flag bits and the driver
@@ -59129,7 +59129,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
     if flags & 1 != 0 {
         let mut node = 0usize;
         loop {
-            let next = crate::runtime::bt::fn_80228ff0(this + 0x24, node as u32) as usize;
+            let next = crate::runtime::bt::nw4r_ut_list_get_next(this + 0x24, node as u32) as usize;
             if next == 0 {
                 return;
             }
@@ -59150,7 +59150,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
     if flags & 2 == 0 {
         let mut node = 0usize;
         loop {
-            let next = crate::runtime::bt::fn_80228ff0(this + 0x24, node as u32) as usize;
+            let next = crate::runtime::bt::nw4r_ut_list_get_next(this + 0x24, node as u32) as usize;
             if next == 0 {
                 break;
             }
@@ -59167,12 +59167,12 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             let mut child = 0usize;
             loop {
                 let next_child =
-                    crate::runtime::bt::fn_80228ff0(node + 0xc0, child as u32) as usize;
+                    crate::runtime::bt::nw4r_ut_list_get_next(node + 0xc0, child as u32) as usize;
                 if next_child == 0 {
                     break;
                 }
                 child = next_child;
-                crate::render::gx_band::fn_80294520(child, 0);
+                crate::render::gx_band::nw4r_ef_particle_manager_begin_calc(child, 0);
             }
         }
     }
@@ -59188,7 +59188,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
 
         loop {
             // observed 0x80285F80: virtual +0x18 over the collected array.
-            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
+            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
                 ArcUnk80275630::at(this).unk_2c() as i32,
@@ -59202,7 +59202,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             // observed 0x80285FC4: virtual +0x24 on the matching list nodes.
             let mut node = 0usize;
             loop {
-                let next = crate::runtime::bt::fn_80228ff0(this + 0x24, node as u32) as usize;
+                let next = crate::runtime::bt::nw4r_ut_list_get_next(this + 0x24, node as u32) as usize;
                 if next == 0 {
                     break;
                 }
@@ -59216,7 +59216,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             }
 
             // observed 0x8028601C: virtual +0x1C between the +0xE4 bump pair.
-            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
+            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
                 ArcUnk80275630::at(this).unk_2c() as i32,
@@ -59237,7 +59237,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             }
 
             // observed 0x80286094: virtual +0x20 over the collected array.
-            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
+            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
                 ArcUnk80275630::at(this).unk_2c() as i32,
@@ -59249,7 +59249,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             }
 
             // observed 0x802860D8: a second virtual +0x1C sweep.
-            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
+            let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
                 ArcUnk80275630::at(this).unk_2c() as i32,
@@ -59265,13 +59265,13 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             if ArcUnk80275630Driver::at(driver).unk_10() == 0 {
                 break;
             }
-            platform::in_frame(0x8029_70D0, || crate::render::gx_band::fn_802970d0(driver + 0x10));
+            platform::in_frame(0x8029_70D0, || crate::render::gx_band::nw4r_ef_creation_queue_execute(driver + 0x10));
         }
 
         if ArcUnk80275630::at(this).unk_50() & 0x0001_0000 != 0 {
             let mut node = 0usize;
             loop {
-                let next = crate::runtime::bt::fn_80228ff0(this + 0x24, node as u32) as usize;
+                let next = crate::runtime::bt::nw4r_ut_list_get_next(this + 0x24, node as u32) as usize;
                 if next == 0 {
                     return;
                 }
@@ -59286,7 +59286,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
 
     let mut node = 0usize;
     loop {
-        let next = crate::runtime::bt::fn_80228ff0(this + 0x24, node as u32) as usize;
+        let next = crate::runtime::bt::nw4r_ut_list_get_next(this + 0x24, node as u32) as usize;
         if next == 0 {
             return;
         }
@@ -59406,12 +59406,12 @@ pub unsafe fn fn_80287260(this: usize) -> u32 {
 /// Runs the per-frame update of a draw-state node.
 ///
 /// The body clears `+0xF0` when set. If bit `0x1` of `+0x20` is set it first
-/// applies [`crate::render::gx_band::fn_802871d0`] to the node, then always
-/// applies [`crate::render::gx_band::fn_80287410`]. On the flagged path it
+/// applies [`crate::render::gx_band::nw4r_ef_emitter_retire_particle_all`] to the node, then always
+/// applies [`crate::render::gx_band::nw4r_ef_emitter_retire_particle_manager_all`]. On the flagged path it
 /// collects the manager `*(this + 0xBC)` list `+0x24` and, for every collected
 /// node whose `+0xF4` parent chain contains `this`, runs
-/// [`crate::render::gx_band::fn_802871d0`] on that node and, when its state is
-/// `1`, [`crate::render::gx_band::fn_80285c50`] with the manager.
+/// [`crate::render::gx_band::nw4r_ef_emitter_retire_particle_all`] on that node and, when its state is
+/// `1`, [`crate::render::gx_band::nw4r_ef_effect_retire_emitter`] with the manager.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x80287270`.
@@ -59455,9 +59455,9 @@ pub unsafe fn fn_80287270(this: usize) {
 
     let flagged = ArcUnk80275630::at(this).unk_20() & 1 != 0;
     if flagged {
-        platform::in_frame(0x8028_71D0, || crate::render::gx_band::fn_802871d0(this));
+        platform::in_frame(0x8028_71D0, || crate::render::gx_band::nw4r_ef_emitter_retire_particle_all(this));
     }
-    platform::in_frame(0x8028_7410, || crate::render::gx_band::fn_80287410(this));
+    platform::in_frame(0x8028_7410, || crate::render::gx_band::nw4r_ef_emitter_retire_particle_manager_all(this));
 
     if !flagged {
         return;
@@ -59465,7 +59465,7 @@ pub unsafe fn fn_80287270(this: usize) {
 
     let manager = ArcUnk80275630::at(this).unk_bc() as usize;
     let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
-    let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
+    let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
         manager + 0x24,
         entries.as_mut_ptr() as usize,
         ArcUnk80275630Manager::at(manager).unk_2c() as i32,
@@ -59477,9 +59477,9 @@ pub unsafe fn fn_80287270(this: usize) {
         let mut cursor = ArcUnk80275630Node::at(node).unk_f4() as usize;
         while cursor != 0 {
             if cursor == this {
-                platform::in_frame(0x8028_71D0, || crate::render::gx_band::fn_802871d0(node));
+                platform::in_frame(0x8028_71D0, || crate::render::gx_band::nw4r_ef_emitter_retire_particle_all(node));
                 if ArcUnk80275630Node::at(node).unk_c() == 1 {
-                    platform::in_frame(0x8028_5C50, || crate::render::gx_band::fn_80285c50(manager, node));
+                    platform::in_frame(0x8028_5C50, || crate::render::gx_band::nw4r_ef_effect_retire_emitter(manager, node));
                 }
                 break;
             }
@@ -59497,9 +59497,9 @@ pub unsafe fn fn_80287270(this: usize) {
 ///
 /// The receiver is `*(this + 0x1C)`; its virtual `+0x2C` is called with `this`.
 /// The body then stores `resource + 0xA0`
-/// ([`crate::runtime::cpp::fn_802da6e0`]) at `this + 0x154` and forwards
+/// ([`crate::runtime::cpp::egg_ex_effect_get_ex_effect_param`]) at `this + 0x154` and forwards
 /// `(this, resource, param_3, param_4)` to the base create
-/// [`crate::render::gx_band::fn_802877c0`], returning its result. It is the
+/// [`crate::render::gx_band::nw4r_ef_emitter_initialize`], returning its result. It is the
 /// `+0x08` override of `0x80350970`; the sibling table `0x8034F3B8` calls the
 /// base create directly.
 ///
@@ -59528,12 +59528,12 @@ pub unsafe fn fn_80287270(this: usize) {
 ///
 /// # Side effects
 /// One virtual notification, one `+0x154` store, and the node initialisation,
-/// insert and reference count of [`crate::render::gx_band::fn_802877c0`].
+/// insert and reference count of [`crate::render::gx_band::nw4r_ef_emitter_initialize`].
 ///
 /// # Safety
 /// `this` and its `+0x1C` vtable must be live; `resource` must be readable for
 /// `0xA0` bytes; the base create has the requirements of
-/// [`crate::render::gx_band::fn_802877c0`].
+/// [`crate::render::gx_band::nw4r_ef_emitter_initialize`].
 ///
 /// # Confidence
 /// high - the slot, the child pointer store and the forwarded argument set are
@@ -59543,9 +59543,9 @@ pub unsafe fn fn_802daa20(this: usize, resource: usize, param_3: usize, param_4:
     let notify = platform::read_u32(vtable + 0x2c) as usize;
     platform::call1(notify, this as u32);
 
-    let child = crate::runtime::cpp::fn_802da6e0(resource);
+    let child = crate::runtime::cpp::egg_ex_effect_get_ex_effect_param(resource);
     ArcUnk802d01b0::at(this).set_unk_154(child as u32);
-    platform::in_frame(0x8028_77C0, || crate::render::gx_band::fn_802877c0(this, resource, param_3, param_4))
+    platform::in_frame(0x8028_77C0, || crate::render::gx_band::nw4r_ef_emitter_initialize(this, resource, param_3, param_4))
 }
 
 // ---------------------------------------------------------------------------
@@ -59559,7 +59559,7 @@ pub unsafe fn fn_802daa20(this: usize, resource: usize, param_3: usize, param_4:
 /// is non-zero (the same `0 or 4` byte offset used by [`fn_802daae0`]) and
 /// rejects the attach when the selected descriptor's `+0x04` word has its most
 /// significant bit set. Otherwise it tail-calls
-/// [`crate::render::gx_band::fn_80287930`] with all six incoming arguments.
+/// [`crate::render::gx_band::nw4r_ef_emitter_create_emitter`] with all six incoming arguments.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DAAA0`.
@@ -59589,12 +59589,12 @@ pub unsafe fn fn_802daa20(this: usize, resource: usize, param_3: usize, param_4:
 /// as `0`.
 ///
 /// # Side effects
-/// Those of [`crate::render::gx_band::fn_80287930`].
+/// Those of [`crate::render::gx_band::nw4r_ef_emitter_create_emitter`].
 ///
 /// # Safety
 /// `this + 0x154` and `this + 0xF4` must be readable; the selected descriptor
 /// must be readable at `+0x04`; the attach has the requirements of
-/// [`crate::render::gx_band::fn_80287930`].
+/// [`crate::render::gx_band::nw4r_ef_emitter_create_emitter`].
 ///
 /// # Confidence
 /// high for the two guards and the descriptor selection; medium for the return
@@ -59621,7 +59621,7 @@ pub unsafe fn fn_802daaa0(
         return 0;
     }
 
-    crate::render::gx_band::fn_80287930(this, descriptor, track, param_4, credit, param_6);
+    crate::render::gx_band::nw4r_ef_emitter_create_emitter(this, descriptor, track, param_4, credit, param_6);
     0
 }
 
@@ -59634,7 +59634,7 @@ pub unsafe fn fn_802daaa0(
 /// The cached child `*(this + 0x154)` must exist and one of its two descriptors
 /// (`child + 0x00` or `child + 0x04`, selected by `*(this + 0xF4)`) must have a
 /// non-zero flag word at `+0x04`, otherwise the body only runs
-/// [`crate::render::gx_band::fn_802888e0`] and returns. The selected descriptor
+/// [`crate::render::gx_band::nw4r_ef_emitter_calc_emitter`] and returns. The selected descriptor
 /// flag word then drives a fixed sequence of accessors, each guarded by one
 /// bit:
 ///
@@ -59655,7 +59655,7 @@ pub unsafe fn fn_802daaa0(
 ///
 /// Every guard re-reads the descriptor flag word, so a callee that rewrites it
 /// changes the remaining decisions. The body ends with
-/// [`crate::render::gx_band::fn_802888e0`] on every path.
+/// [`crate::render::gx_band::nw4r_ef_emitter_calc_emitter`] on every path.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DAAE0`.
@@ -59697,7 +59697,7 @@ pub unsafe fn fn_802daae0(this: usize) {
     if child == 0
         || (ArcUnk802d01b0Child::at(child).unk_4() == 0 && ArcUnk802d01b0Child::at(child).unk_8() == 0)
     {
-        platform::in_frame(0x8028_88E0, || crate::render::gx_band::fn_802888e0(this));
+        platform::in_frame(0x8028_88E0, || crate::render::gx_band::nw4r_ef_emitter_calc_emitter(this));
         return;
     }
 
@@ -59708,51 +59708,51 @@ pub unsafe fn fn_802daae0(this: usize) {
     };
 
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0002 != 0 {
-        ArcUnk802d01b0::at(this).set_unk_28(crate::runtime::cpp::fn_802dbce0(child));
+        ArcUnk802d01b0::at(this).set_unk_28(crate::runtime::cpp::egg_ex_effect_param_get_emit_ratio(child));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0004 != 0 {
-        platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_30, crate::runtime::cpp::fn_802dbd40(child));
+        platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_30, crate::runtime::cpp::egg_ex_effect_param_get_emit_interval(child));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0008 != 0 {
-        platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_30 + 0x2, crate::runtime::cpp::fn_802dbd90(child));
+        platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_30 + 0x2, crate::runtime::cpp::egg_ex_effect_param_get_emit_emit_div(child));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0010 != 0 {
-        platform::write_u8(this + ArcUnk802d01b0::OFFSET_UNK_64 + 0x2, crate::runtime::cpp::fn_802dbde0(child) as u8);
+        platform::write_u8(this + ArcUnk802d01b0::OFFSET_UNK_64 + 0x2, crate::runtime::cpp::egg_ex_effect_param_get_vel_init_velocity_random(child) as u8);
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0020 != 0 {
-        ArcUnk802d01b0::at(this).set_unk_6c(crate::runtime::cpp::fn_802dbe30(child));
+        ArcUnk802d01b0::at(this).set_unk_6c(crate::runtime::cpp::egg_ex_effect_param_get_vel_power_y_axis(child));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0040 != 0 {
-        ArcUnk802d01b0::at(this).set_unk_68(crate::runtime::cpp::fn_802dbe90(child));
+        ArcUnk802d01b0::at(this).set_unk_68(crate::runtime::cpp::egg_ex_effect_param_get_vel_power_radiation_dir(child));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0080 != 0 {
-        ArcUnk802d01b0::at(this).set_unk_7c(crate::runtime::cpp::fn_802dbef0(child));
+        ArcUnk802d01b0::at(this).set_unk_7c(crate::runtime::cpp::egg_ex_effect_param_get_vel_power_spec_dir(child));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0100 != 0 {
         let context = ArcUnk802d01b0::at(this).unk_b8() as usize;
-        let delta = crate::runtime::cpp::fn_802dbf50(child);
+        let delta = crate::runtime::cpp::egg_ex_effect_param_get_vel_power_spec_dir_add(child);
         ArcUnk802d01b0::at(this).set_unk_7c(ArcUnk802d01b0Context::at(context).unk_54() + delta);
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0200 != 0 {
-        platform::in_frame(0x802D_AD20, || crate::runtime::cpp::fn_802dad20(this));
+        platform::in_frame(0x802D_AD20, || crate::runtime::cpp::egg_ex_emitter_set_vel_spec_dir(this));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x0000_0400 != 0 {
-        platform::in_frame(0x802D_ADD0, || crate::runtime::cpp::fn_802dadd0(this));
+        platform::in_frame(0x802D_ADD0, || crate::runtime::cpp::egg_ex_emitter_set_vel_spec_dir_add(this));
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x1000_0000 != 0 {
-        let source = crate::runtime::cpp::fn_802dc3e0(child);
+        let source = crate::runtime::cpp::egg_ex_effect_param_get_emitter_size(child);
         let clear = ((ArcUnk802d01b0Record::at(record as usize).unk_4() >> 2) & 1) as i32;
-        crate::runtime::cpp::fn_802daf10(this, source, clear);
+        crate::runtime::cpp::egg_ex_emitter_set_emitter_size(this, source, clear);
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x4000_0000 != 0 {
-        let source = crate::runtime::cpp::fn_802dc480(child);
+        let source = crate::runtime::cpp::egg_ex_effect_param_get_local_scale(child);
         ArcUnk802d01b0::at(this).set_unk_9c(ArcUnk802d01b0Source::at(source as usize).unk_0());
         ArcUnk802d01b0::at(this).set_unk_a0(ArcUnk802d01b0Source::at(source as usize).unk_4());
         ArcUnk802d01b0::at(this).set_unk_a4(ArcUnk802d01b0Source::at(source as usize).unk_8());
-        platform::in_frame(0x8028_91C0, || crate::render::gx_band::fn_802891c0(this));
+        platform::in_frame(0x8028_91C0, || crate::render::gx_band::nw4r_ef_emitter_set_mtx_dirty(this));
     }
 
-    platform::in_frame(0x8028_88E0, || crate::render::gx_band::fn_802888e0(this));
+    platform::in_frame(0x8028_88E0, || crate::render::gx_band::nw4r_ef_emitter_calc_emitter(this));
 }
 
 // ---------------------------------------------------------------------------
@@ -59763,7 +59763,7 @@ pub unsafe fn fn_802daae0(this: usize) {
 ///
 /// The sweep is skipped entirely when bit `0x200` of `+0x20` is set. Otherwise
 /// the body collects at most `u16[this + 0xC8]` nodes from `this + 0xC0`
-/// through [`crate::render::gx_band::fn_802957d0`] and calls each node's
+/// through [`crate::render::gx_band::nw4r_ef_utlist_to_array`] and calls each node's
 /// virtual `+0x18` (vtable at `node + 0x1C`) with the node as receiver.
 ///
 /// # Original (untabled)
@@ -59802,7 +59802,7 @@ pub unsafe fn fn_80288aa0(this: usize) {
     }
 
     let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
-    let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
+    let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
         this + 0xc0,
         entries.as_mut_ptr() as usize,
         platform::read_u16(this + ArcUnk80275630::OFFSET_UNK_C8) as i32,
@@ -59825,11 +59825,11 @@ pub unsafe fn fn_80288aa0(this: usize) {
 /// is already non-zero. It sets `+0xB4 = 1` and, when the `+0xE8` halfword is
 /// non-zero, raises bit `0x10000` on the parent's `+0x50` flags. For state `1`
 /// it then builds the node's matrix: the first `+0xC0` child goes through
-/// [`crate::render::gx_band::fn_80294440`] and
-/// [`crate::runtime::dvd::fn_801c07a0`], the node matrix comes from
-/// [`crate::render::gx_band::fn_80289070`] and the two are combined by
-/// [`crate::runtime::dvd::fn_801c0540`]. When the `+0xDE` delay has not expired
-/// it is decremented; otherwise [`crate::render::gx_band::fn_80288490`] is
+/// [`crate::render::gx_band::nw4r_ef_particle_manager_calc_global_mtx`] and
+/// [`crate::runtime::dvd::psmtx_inverse`], the node matrix comes from
+/// [`crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx`] and the two are combined by
+/// [`crate::runtime::dvd::psmtx_concat`]. When the `+0xDE` delay has not expired
+/// it is decremented; otherwise [`crate::render::gx_band::nw4r_ef_emitter_emission`] is
 /// called with the first child and the combined matrix and `+0xE4` is bumped.
 /// For any other state the body only maintains the `+0xDE` counter or bumps
 /// `+0xE4`.
@@ -59885,18 +59885,18 @@ pub unsafe fn fn_80288b30(this: usize) {
     }
 
     if ArcUnk80275630::at(this).unk_c() == 1 {
-        let first = crate::runtime::bt::fn_80228ff0(this + 0xc0, 0) as usize;
+        let first = crate::runtime::bt::nw4r_ut_list_get_next(this + 0xc0, 0) as usize;
 
         let mut source = crate::platform::GuestLocal::new( [0u32; 12]);
-        platform::in_frame(0x8029_4440, || crate::render::gx_band::fn_80294440(first, source.as_mut_ptr() as usize));
-        crate::runtime::dvd::fn_801c07a0(
+        platform::in_frame(0x8029_4440, || crate::render::gx_band::nw4r_ef_particle_manager_calc_global_mtx(first, source.as_mut_ptr() as usize));
+        crate::runtime::dvd::psmtx_inverse(
             source.as_mut_ptr() as usize,
             source.as_mut_ptr() as usize,
         );
 
         let mut local = crate::platform::GuestLocal::new( [0u32; 12]);
-        platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(this, local.as_mut_ptr() as usize));
-        crate::runtime::dvd::fn_801c0540(
+        platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(this, local.as_mut_ptr() as usize));
+        crate::runtime::dvd::psmtx_concat(
             source.as_mut_ptr() as usize,
             local.as_mut_ptr() as usize,
             local.as_mut_ptr() as usize,
@@ -59906,7 +59906,7 @@ pub unsafe fn fn_80288b30(this: usize) {
             let value = ArcUnk80275630::at(this).unk_de() - 1;
             ArcUnk80275630::at(this).set_unk_de(value);
         } else {
-            platform::in_frame(0x8028_8490, || crate::render::gx_band::fn_80288490(
+            platform::in_frame(0x8028_8490, || crate::render::gx_band::nw4r_ef_emitter_emission(
                 this,
                 first as u32,
                 local.as_mut_ptr() as usize,
@@ -60006,7 +60006,7 @@ const SDA_8042EC8C_D259: usize = 0x8042_EC8C;
 const SDA_8042EC90_D259: usize = 0x8042_EC90;
 
 /// `0x802E7E44` - the float-to-integer quantiser shared with
-/// [`crate::render::gx_band::fn_80291a10`]; called with the `f1 -> f1` shape
+/// [`crate::render::gx_band::nw4r_ef_particle_parameter_initialize`]; called with the `f1 -> f1` shape
 /// used by that body.
 const FN_802E7E44_D259: usize = 0x802E_7E44;
 
@@ -60021,7 +60021,7 @@ const FN_80228F80_D259: usize = 0x8022_8F80;
 const FN_80228DF0_D259: usize = 0x8022_8DF0;
 
 /// Calls `0x802E7E44` with the single-precision ABI shape used by
-/// [`crate::render::gx_band::fn_80291a10`].
+/// [`crate::render::gx_band::nw4r_ef_particle_parameter_initialize`].
 #[inline]
 unsafe fn call_f32_ret_d259(addr: usize, f1: f32) -> f32 {
     let func = crate::platform::guest_fn!(addr, fn(f32) -> f32);
@@ -60103,7 +60103,7 @@ unsafe fn clear_matrix_w_d259(matrix: usize) {
 /// its `+0x24` mask has bit `0x10000` or `0x8000`. It then clears `+0xA8`,
 /// `+0xAC`, `+0xB0` and sets the dirty byte `+0x120`.
 ///
-/// 1. [`crate::render::gx_band::fn_80289070`] builds the node matrix. The
+/// 1. [`crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx`] builds the node matrix. The
 ///    context matrix at `*(*(this + 0xBC) + 0x20) + 0xC02C` is concatenated
 ///    with it into the local block.
 /// 2. The three column lengths of the result become its diagonal; all
@@ -60111,12 +60111,12 @@ unsafe fn clear_matrix_w_d259(matrix: usize) {
 /// 3. When the mask bit `0x8000` is set, a 90-degree rotation is concatenated
 ///    on the right.
 /// 4. The local composed matrix is inverted,
-///    [`crate::render::gx_band::fn_80296640`] applies the reciprocals of
-///    `+0xA8..+0xB0`, [`crate::render::gx_band::fn_802965b0`] applies the
+///    [`crate::render::gx_band::nw4r_ef_mtx34_scale_inv`] applies the reciprocals of
+///    `+0xA8..+0xB0`, [`crate::render::gx_band::nw4r_ef_mtx34_scale_non_zero_802965b0`] applies the
 ///    row scales at `+0x9C`, and
-///    [`crate::render::gx_band::fn_80295a90`] extracts the Euler angles back
+///    [`crate::render::gx_band::nw4r_ef_mtx_get_rotation`] extracts the Euler angles back
 ///    into `+0xA8..+0xB0`.
-/// 5. [`crate::render::gx_band::fn_802891c0`] marks the node's children dirty.
+/// 5. [`crate::render::gx_band::nw4r_ef_emitter_set_mtx_dirty`] marks the node's children dirty.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x80288C50`.
@@ -60172,11 +60172,11 @@ pub unsafe fn fn_80288c50(this: usize) {
     ArcUnk80275630::at(this).set_unk_120(1);
 
     let mut node_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(this, node_matrix.as_mut_ptr() as usize));
+    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(this, node_matrix.as_mut_ptr() as usize));
 
     let context = ArcUnk80275630UnkBc::at(ArcUnk80275630::at(this).unk_bc() as usize).unk_20() as usize;
     let mut local = crate::platform::GuestLocal::new( [0u32; 12]);
-    crate::runtime::dvd::fn_801c0540(
+    crate::runtime::dvd::psmtx_concat(
         context + 0xC02C,
         node_matrix.as_mut_ptr() as usize,
         local.as_mut_ptr() as usize,
@@ -60187,7 +60187,7 @@ pub unsafe fn fn_80288c50(this: usize) {
 
     let mut column = 0u32;
     while column < 3 {
-        let length = crate::render::gx_band::fn_802966f0(scale.as_ptr() as usize, column);
+        let length = crate::render::gx_band::nw4r_ef_mtx_col_len(scale.as_ptr() as usize, column);
         let base = scale.as_mut_ptr() as usize;
         let mut row = 0usize;
         while row < 3 {
@@ -60202,38 +60202,38 @@ pub unsafe fn fn_80288c50(this: usize) {
 
     if mask & 0x0000_8000 != 0 {
         let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
-        crate::render::gx_band::fn_802963b0(
+        crate::render::gx_band::nw4r_ef_psmtx34_rot_xyz_rad(
             platform::read_f32(SDA_8042EBE0_D259),
             0.0,
             0.0,
             rotation.as_mut_ptr() as usize,
         );
-        crate::runtime::dvd::fn_801c0540(
+        crate::runtime::dvd::psmtx_concat(
             scale.as_mut_ptr() as usize,
             rotation.as_ptr() as usize,
             scale.as_mut_ptr() as usize,
         );
     }
 
-    crate::runtime::dvd::fn_801c07a0(local.as_mut_ptr() as usize, local.as_mut_ptr() as usize);
-    crate::runtime::dvd::fn_801c0540(
+    crate::runtime::dvd::psmtx_inverse(local.as_mut_ptr() as usize, local.as_mut_ptr() as usize);
+    crate::runtime::dvd::psmtx_concat(
         local.as_ptr() as usize,
         scale.as_ptr() as usize,
         local.as_mut_ptr() as usize,
     );
 
-    platform::in_frame(0x8029_6640, || crate::render::gx_band::fn_80296640(
+    platform::in_frame(0x8029_6640, || crate::render::gx_band::nw4r_ef_mtx34_scale_inv(
         local.as_mut_ptr() as usize as u32,
         local.as_mut_ptr() as usize as u32,
         this + 0xa8,
     ));
-    crate::render::gx_band::fn_802965b0(
+    crate::render::gx_band::nw4r_ef_mtx34_scale_non_zero_802965b0(
         local.as_mut_ptr() as usize,
         this + 0x9c,
         local.as_ptr() as usize,
     );
-    platform::in_frame(0x8029_5A90, || crate::render::gx_band::fn_80295a90(local.as_ptr() as usize, this + 0xa8));
-    platform::in_frame(0x8028_91C0, || crate::render::gx_band::fn_802891c0(this));
+    platform::in_frame(0x8029_5A90, || crate::render::gx_band::nw4r_ef_mtx_get_rotation(local.as_ptr() as usize, this + 0xa8));
+    platform::in_frame(0x8028_91C0, || crate::render::gx_band::nw4r_ef_emitter_set_mtx_dirty(this));
 }
 
 // ---------------------------------------------------------------------------
@@ -60289,7 +60289,7 @@ pub unsafe fn fn_802919f0(this: usize) -> u32 {
 /// - Ghidra: no export and no `functions.tsv` row for `0x80291A00`.
 /// - Evidence: `work/dol/main.elf`, `0x80291A00` is the single word
 ///   `4E800020` (`blr`); `0x80291A04..0x80291A0F` is zero padding before the
-///   translated [`crate::render::gx_band::fn_80291a10`] at `0x80291A10`.
+///   translated [`crate::render::gx_band::nw4r_ef_particle_parameter_initialize`] at `0x80291A10`.
 /// - extent: 4 bytes, `0x80291A00..0x80291A04`.
 /// - table evidence: word `0x803509A4`, slot `+0x04` of `0x803509A0`; also
 ///   word `0x8034F5E4` in the sibling table.
@@ -60315,9 +60315,9 @@ pub unsafe fn fn_80291a00() {}
 ///
 /// 1. The state and user count are initialised (`+0x10 = 0`, `+0x0C = 1`), the
 ///    owner at `+0xC8` is retained and its `+0x10` count bumped, and
-///    [`crate::render::gx_band::fn_80294b20`] is called.
+///    [`crate::render::gx_band::nw4r_ef_resource_get_instance`] is called.
 /// 2. The text-run copy-constructor
-///    [`crate::render::gx_band::fn_80291a10`] fills the `+0x20` block from
+///    [`crate::render::gx_band::nw4r_ef_particle_parameter_initialize`] fills the `+0x20` block from
 ///    `*(owner + 0x24)`'s `+0x04`-relative payload, and `+0xC4` receives the
 ///    incoming float.
 /// 3. Two LCG steps of the owner's `*(+0x20)+0xEC` word seed `+0xDE` (the high
@@ -60338,7 +60338,7 @@ pub unsafe fn fn_80291a00() {}
 ///      multipliers, selected by the `0x6000` mode bits of the record context;
 ///    - when `u8[descriptor + 3]` is set, blends the two byte pairs at
 ///      `+0x23/+0x27` and `+0x2B/+0x2F` using the all-ones near/far colours,
-///      the ramp of [`crate::render::gx_band::fn_802925d0`] and the byte at
+///      the ramp of [`crate::render::gx_band::nw4r_ef_particle_get_alpha_flick`] and the byte at
 ///      `descriptor + 3` as a percentage;
 ///    - when `u8[descriptor + 4]` is set, scales the four RGB triples at
 ///      `+0x20`, `+0x24`, `+0x28` and `+0x2C` by that byte over `100`;
@@ -60420,11 +60420,11 @@ pub unsafe fn fn_80291d30(
     ArcUnk80275630::at(this).set_unk_d8(0);
     ArcUnk80275630::at(this).set_unk_e2(0);
 
-    crate::render::gx_band::fn_80294b20();
+    crate::render::gx_band::nw4r_ef_resource_get_instance();
 
     let record = ArcUnk80275630Owner::at(owner).unk_24() as usize;
     let payload = record + ArcUnk80275630Record::at(record).unk_4() as usize + 0x0c;
-    platform::in_frame(0x8029_1A10, || crate::render::gx_band::fn_80291a10(this + 0x20, payload, owner));
+    platform::in_frame(0x8029_1A10, || crate::render::gx_band::nw4r_ef_particle_parameter_initialize(this + 0x20, payload, owner));
 
     ArcUnk80275630::at(this).set_unk_c4(value);
 
@@ -60462,15 +60462,15 @@ pub unsafe fn fn_80291d30(
         || ArcUnk80275630ContextObject::at(context_object).unk_8c() != 0.0
     {
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-        platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(this, matrix.as_mut_ptr() as usize));
-        crate::runtime::dvd::fn_801c07a0(
+        platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(this, matrix.as_mut_ptr() as usize));
+        crate::runtime::dvd::psmtx_inverse(
             matrix.as_mut_ptr() as usize,
             matrix.as_mut_ptr() as usize,
         );
         clear_matrix_w_d259(matrix.as_mut_ptr() as usize);
 
         let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
-        crate::runtime::dvd::fn_801c1160(
+        crate::runtime::dvd::psmtx_mult_vec(
             matrix.as_ptr() as usize,
             context_object + 0x84,
             offset.as_mut_ptr() as usize,
@@ -60486,12 +60486,12 @@ pub unsafe fn fn_80291d30(
     }
 
     if transform != 0 {
-        crate::runtime::dvd::fn_801c1160(transform, this + 0xac, this + 0xac);
+        crate::runtime::dvd::psmtx_mult_vec(transform, this + 0xac, this + 0xac);
 
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
         copy_matrix_d259(transform, matrix.as_mut_ptr() as usize);
         clear_matrix_w_d259(matrix.as_mut_ptr() as usize);
-        crate::runtime::dvd::fn_801c1160(
+        crate::runtime::dvd::psmtx_mult_vec(
             matrix.as_ptr() as usize,
             this + 0xa0,
             this + 0xa0,
@@ -60510,24 +60510,24 @@ pub unsafe fn fn_80291d30(
     if flags != 0 {
         let record = ArcUnk80275630Source::at(source).unk_c8() as usize;
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-        platform::in_frame(0x8029_4440, || crate::render::gx_band::fn_80294440(record, matrix.as_mut_ptr() as usize));
+        platform::in_frame(0x8029_4440, || crate::render::gx_band::nw4r_ef_particle_manager_calc_global_mtx(record, matrix.as_mut_ptr() as usize));
         clear_matrix_w_d259(matrix.as_mut_ptr() as usize);
 
         let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
-        crate::runtime::dvd::fn_801c1160(
+        crate::runtime::dvd::psmtx_mult_vec(
             matrix.as_ptr() as usize,
             source + 0xa0,
             offset.as_mut_ptr() as usize,
         );
 
         let record = ArcUnk80275630::at(this).unk_c8() as usize;
-        platform::in_frame(0x8029_4440, || crate::render::gx_band::fn_80294440(record, matrix.as_mut_ptr() as usize));
+        platform::in_frame(0x8029_4440, || crate::render::gx_band::nw4r_ef_particle_manager_calc_global_mtx(record, matrix.as_mut_ptr() as usize));
         clear_matrix_w_d259(matrix.as_mut_ptr() as usize);
-        crate::runtime::dvd::fn_801c07a0(
+        crate::runtime::dvd::psmtx_inverse(
             matrix.as_mut_ptr() as usize,
             matrix.as_mut_ptr() as usize,
         );
-        crate::runtime::dvd::fn_801c1160(
+        crate::runtime::dvd::psmtx_mult_vec(
             matrix.as_ptr() as usize,
             offset.as_ptr() as usize,
             offset.as_mut_ptr() as usize,
@@ -60582,7 +60582,7 @@ pub unsafe fn fn_80291d30(
         let record = ArcUnk80275630Source::at(source).unk_c8() as usize;
         let mut near = crate::platform::GuestLocal::new( [0xffff_ffffu32; 1]);
         let mut far = crate::platform::GuestLocal::new( [0xffff_ffffu32; 1]);
-        platform::in_frame(0x8029_46F0, || crate::render::gx_band::fn_802946f0(
+        platform::in_frame(0x8029_46F0, || crate::render::gx_band::nw4r_ef_particle_manager_draw_modify_color(
             record,
             source,
             near.as_mut_ptr() as usize,
@@ -60605,7 +60605,7 @@ pub unsafe fn fn_80291d30(
                     alpha = (alpha * ArcUnk80275630SrcSlot::at(src_slot as usize).unk_27() as u32 + 255) >> 8;
                 }
                 if first & 4 != 0 {
-                    let ramp = platform::in_frame(0x8029_25D0, || crate::render::gx_band::fn_802925d0(source)) & 0xff;
+                    let ramp = platform::in_frame(0x8029_25D0, || crate::render::gx_band::nw4r_ef_particle_get_alpha_flick(source)) & 0xff;
                     alpha = (((alpha * ramp + 255) * platform::read_u8(far.as_ptr() as usize + 3) as u32)
                         + 255)
                         >> 16;
@@ -60625,7 +60625,7 @@ pub unsafe fn fn_80291d30(
                     alpha = (alpha * ArcUnk80275630SrcSlot::at(src_slot as usize).unk_27() as u32 + 255) >> 8;
                 }
                 if second & 4 != 0 {
-                    let ramp = platform::in_frame(0x8029_25D0, || crate::render::gx_band::fn_802925d0(source)) & 0xff;
+                    let ramp = platform::in_frame(0x8029_25D0, || crate::render::gx_band::nw4r_ef_particle_get_alpha_flick(source)) & 0xff;
                     alpha = (((alpha * ramp + 255) * platform::read_u8(far.as_ptr() as usize + 3) as u32)
                         + 255)
                         >> 16;
@@ -60760,9 +60760,9 @@ pub unsafe fn fn_80292880() {}
 ///
 /// The body first calls virtual `+0x24` on `this` with the incoming three
 /// arguments, then creates the child through
-/// [`crate::runtime::cpp::fn_802dad00`] and caches it at `+0xBC`, and finally
+/// [`crate::runtime::cpp::egg_ex_emitter_get_ex_effect_param`] and caches it at `+0xBC`, and finally
 /// hands the same arguments to the base constructor
-/// [`crate::render::gx_band::fn_802929d0`]. The base constructor's result is
+/// [`crate::render::gx_band::nw4r_ef_particle_manager_initialize`]. The base constructor's result is
 /// returned.
 ///
 /// # Original (untabled)
@@ -60783,7 +60783,7 @@ pub unsafe fn fn_80292880() {}
 /// - `param_3`: forwarded second argument (`r5`).
 ///
 /// # Returns
-/// The value returned by [`crate::render::gx_band::fn_802929d0`].
+/// The value returned by [`crate::render::gx_band::nw4r_ef_particle_manager_initialize`].
 ///
 /// # Side effects
 /// One virtual notification, one child allocation cached at `+0xBC`, and the
@@ -60801,10 +60801,10 @@ pub unsafe fn fn_802db1a0(this: usize, param_2: usize, param_3: usize) -> u32 {
     let method = platform::read_u32(vtable + 0x24) as usize;
     platform::call3(method, this as u32, param_2 as u32, param_3 as u32);
 
-    let child = crate::runtime::cpp::fn_802dad00(param_2);
+    let child = crate::runtime::cpp::egg_ex_emitter_get_ex_effect_param(param_2);
     ArcUnk802d01b0::at(this).set_unk_bc(child);
 
-    platform::in_frame(0x8029_29D0, || crate::render::gx_band::fn_802929d0(this, param_2, param_3))
+    platform::in_frame(0x8029_29D0, || crate::render::gx_band::nw4r_ef_particle_manager_initialize(this, param_2, param_3))
 }
 
 // ---------------------------------------------------------------------------
@@ -60814,7 +60814,7 @@ pub unsafe fn fn_802db1a0(this: usize, param_2: usize, param_3: usize) -> u32 {
 /// Runs the derived attach hook and fills the descriptor-derived node fields.
 ///
 /// The body copies the two three-word blocks into locals, calls the base attach
-/// [`crate::render::gx_band::fn_80292b60`] with the original float/word
+/// [`crate::render::gx_band::nw4r_ef_particle_manager_create_particle`] with the original float/word
 /// arguments, and then treats the returned node as follows:
 ///
 /// 1. If the node, the `+0xBC` manager or both manager words `+0x04`/`+0x08`
@@ -60824,12 +60824,12 @@ pub unsafe fn fn_802db1a0(this: usize, param_2: usize, param_3: usize) -> u32 {
 ///    choosing the `+0x08` half of the manager's two descriptor records.
 /// 3. Each set descriptor bit copies one field family into the node:
 ///    - `0x00002000` / `0x00004000`: two three-byte colour triples to
-///      `+0x20..+0x26` / `+0x28..+0x2E` (`fn_802dc0f0`);
+///      `+0x20..+0x26` / `+0x28..+0x2E` (`egg_ex_effect_param_get_register_color`);
 ///    - `0x00008000` / `0x00010000`: two bytes each to `+0x23/+0x27` and
-///      `+0x2B/+0x2F` (`fn_802dc1b0`);
-///    - `0x00020000`: two floats to `+0x30`/`+0x34` (`fn_802dc240`);
-///    - `0x00080000`: three floats to `+0x40..+0x48` (`fn_802dc300`);
-///    - `0x00000001`: the halfword at `+0xE0` (`fn_802dbc90`).
+///      `+0x2B/+0x2F` (`egg_ex_effect_param_get_register_alpha`);
+///    - `0x00020000`: two floats to `+0x30`/`+0x34` (`egg_ex_effect_param_get_default_particle_size`);
+///    - `0x00080000`: three floats to `+0x40..+0x48` (`egg_ex_effect_param_get_default_particle_rotate`);
+///    - `0x00000001`: the halfword at `+0xE0` (`egg_ex_effect_param_get_life`).
 /// 4. The node is returned.
 ///
 /// # Original (untabled)
@@ -60891,7 +60891,7 @@ pub unsafe fn fn_802db210(
         i += 1;
     }
 
-    let node = platform::in_frame(0x8029_2B60, || crate::render::gx_band::fn_80292b60(
+    let node = platform::in_frame(0x8029_2B60, || crate::render::gx_band::nw4r_ef_particle_manager_create_particle(
         f1,
         this,
         forwarded,
@@ -60926,12 +60926,12 @@ pub unsafe fn fn_802db210(
     let flags = ArcUnk802d01b0Base::at(base as usize).unk_4();
 
     if flags & 0x0000_0001 != 0 {
-        platform::write_u16(node + 0xe0, crate::runtime::cpp::fn_802dbc90(manager));
+        platform::write_u16(node + 0xe0, crate::runtime::cpp::egg_ex_effect_param_get_life(manager));
     }
 
     if flags & 0x0000_2000 != 0 {
-        let first_pair = crate::runtime::cpp::fn_802dc0f0(manager, 0, 0) as usize;
-        let second_pair = crate::runtime::cpp::fn_802dc0f0(manager, 1, 0) as usize;
+        let first_pair = crate::runtime::cpp::egg_ex_effect_param_get_register_color(manager, 0, 0) as usize;
+        let second_pair = crate::runtime::cpp::egg_ex_effect_param_get_register_color(manager, 1, 0) as usize;
         i = 0;
         while i < 3 {
             platform::write_u8(node + 0x20 + i, platform::read_u8(first_pair + i));
@@ -60941,8 +60941,8 @@ pub unsafe fn fn_802db210(
     }
 
     if flags & 0x0000_4000 != 0 {
-        let first_pair = crate::runtime::cpp::fn_802dc0f0(manager, 0, 1) as usize;
-        let second_pair = crate::runtime::cpp::fn_802dc0f0(manager, 1, 1) as usize;
+        let first_pair = crate::runtime::cpp::egg_ex_effect_param_get_register_color(manager, 0, 1) as usize;
+        let second_pair = crate::runtime::cpp::egg_ex_effect_param_get_register_color(manager, 1, 1) as usize;
         i = 0;
         while i < 3 {
             platform::write_u8(node + 0x28 + i, platform::read_u8(first_pair + i));
@@ -60952,23 +60952,23 @@ pub unsafe fn fn_802db210(
     }
 
     if flags & 0x0000_8000 != 0 {
-        platform::write_u8(node + 0x23, crate::runtime::cpp::fn_802dc1b0(manager, 0, 0));
-        platform::write_u8(node + 0x27, crate::runtime::cpp::fn_802dc1b0(manager, 1, 0));
+        platform::write_u8(node + 0x23, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 0, 0));
+        platform::write_u8(node + 0x27, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 1, 0));
     }
 
     if flags & 0x0001_0000 != 0 {
-        platform::write_u8(node + 0x2b, crate::runtime::cpp::fn_802dc1b0(manager, 0, 1));
-        platform::write_u8(node + 0x2f, crate::runtime::cpp::fn_802dc1b0(manager, 1, 1));
+        platform::write_u8(node + 0x2b, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 0, 1));
+        platform::write_u8(node + 0x2f, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 1, 1));
     }
 
     if flags & 0x0002_0000 != 0 {
-        let source = crate::runtime::cpp::fn_802dc240(manager) as usize;
+        let source = crate::runtime::cpp::egg_ex_effect_param_get_default_particle_size(manager) as usize;
         platform::write_f32(node + 0x30, ArcUnk802d01b0Source::at(source).unk_0());
         platform::write_f32(node + 0x34, ArcUnk802d01b0Source::at(source).unk_4());
     }
 
     if flags & 0x0008_0000 != 0 {
-        let source = crate::runtime::cpp::fn_802dc300(manager) as usize;
+        let source = crate::runtime::cpp::egg_ex_effect_param_get_default_particle_rotate(manager) as usize;
         platform::write_f32(node + 0x40, ArcUnk802d01b0Source::at(source).unk_0());
         platform::write_f32(node + 0x44, ArcUnk802d01b0Source::at(source).unk_4());
         platform::write_f32(node + 0x48, ArcUnk802d01b0Source::at(source).unk_8());
@@ -60985,9 +60985,9 @@ pub unsafe fn fn_802db210(
 ///
 /// When the `+0xBC` manager exists, has either `+0x04` or `+0x08` set, and the
 /// selected descriptor word has bit `0x1000`, the body marks `+0x6C` and copies
-/// the four bytes returned by [`crate::runtime::cpp::fn_802dc080`] into
+/// the four bytes returned by [`crate::runtime::cpp::egg_ex_effect_param_get_color`] into
 /// `+0x6D..+0x70`. It then always runs the base update
-/// [`crate::render::gx_band::fn_80292c90`].
+/// [`crate::render::gx_band::nw4r_ef_particle_manager_calc`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DB4B0`.
@@ -61029,7 +61029,7 @@ pub unsafe fn fn_802db4b0(this: usize) {
         let base = manager + if derived != 0 { 0x08 } else { 0 };
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0000_1000 != 0 {
             platform::write_u8(this + ArcUnk802d01b0::OFFSET_UNK_6C, 1);
-            let source = crate::runtime::cpp::fn_802dc080(manager) as usize;
+            let source = crate::runtime::cpp::egg_ex_effect_param_get_color(manager) as usize;
             let mut i = 0usize;
             while i < 4 {
                 platform::write_u8(this + 0x6d + i, platform::read_u8(source + i));
@@ -61038,7 +61038,7 @@ pub unsafe fn fn_802db4b0(this: usize) {
         }
     }
 
-    platform::in_frame(0x8029_2C90, || crate::render::gx_band::fn_80292c90(this));
+    platform::in_frame(0x8029_2C90, || crate::render::gx_band::nw4r_ef_particle_manager_calc(this));
 }
 
 // ---------------------------------------------------------------------------
@@ -61049,11 +61049,11 @@ pub unsafe fn fn_802db4b0(this: usize) {
 ///
 /// When the `+0xBC` manager exists, has either `+0x04` or `+0x08` set, and the
 /// selected descriptor word has bit `0x00040000`, the two words returned by
-/// [`crate::runtime::cpp::fn_802dc2a0`] are stored as floats at
+/// [`crate::runtime::cpp::egg_ex_effect_param_get_particle_scale`] are stored as floats at
 /// `+0x58`/`+0x5C`. When it has bit `0x00100000`, the three floats returned by
-/// [`crate::runtime::cpp::fn_802dc370`] are stored at `+0x60..+0x68`. The body
+/// [`crate::runtime::cpp::egg_ex_effect_param_get_particle_rotate`] are stored at `+0x60..+0x68`. The body
 /// then always runs the base draw
-/// [`crate::render::gx_band::fn_802941f0`].
+/// [`crate::render::gx_band::nw4r_ef_particle_manager_draw`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DB590`.
@@ -61098,20 +61098,20 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
         let base = manager + if derived != 0 { 0x08 } else { 0 };
 
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0004_0000 != 0 {
-            let values = crate::runtime::cpp::fn_802dc2a0(manager) as usize;
+            let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_scale(manager) as usize;
             ArcUnk802d01b0::at(this).set_unk_58(platform::read_f32(values));
             ArcUnk802d01b0::at(this).set_unk_5c(platform::read_f32(values + 0x04));
         }
 
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0010_0000 != 0 {
-            let values = crate::runtime::cpp::fn_802dc370(manager) as usize;
+            let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_rotate(manager) as usize;
             ArcUnk802d01b0::at(this).set_unk_60(platform::read_f32(values));
             ArcUnk802d01b0::at(this).set_unk_64(platform::read_f32(values + 0x04));
             ArcUnk802d01b0::at(this).set_unk_68(platform::read_f32(values + 0x08));
         }
     }
 
-    platform::in_frame(0x8029_41F0, || crate::render::gx_band::fn_802941f0(this, source));
+    platform::in_frame(0x8029_41F0, || crate::render::gx_band::nw4r_ef_particle_manager_draw(this, source));
 }
 
 // ===========================================================================
@@ -61126,7 +61126,7 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
 //   0x80350A00 -> `0x802DBA60`
 //
 // **The table.** All three are slots of the ten-word method table based at
-// `0x803509E0`, the vtable that [`crate::runtime::cpp::fn_802db6c0`] installs
+// `0x803509E0`, the vtable that [`crate::runtime::cpp::egg_ex_one_emitter_construct`] installs
 // on the small `lyt` record:
 //
 //   +0x00 `0x00000000`                 +0x04 `0x00000000`
@@ -61139,7 +61139,7 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
 // the table extent is fixed by the constructor itself. The two leading zero
 // words are the `0x803509E0`/`0x803509E4` header; the band's next data pair
 // `0x80350A08`/`0x80350A0C` opens the separate vtable installed by
-// [`crate::runtime::cpp::fn_802dbb70`].
+// [`crate::runtime::cpp::egg_ex_effect_param_construct`].
 //
 // **Reachability.** `work/wave260/c/c_branch.txt`: no `b`/`bl`/`bc` in any text
 // segment targets the three starts. `work/wave260/c/c_refs.txt`: each target
@@ -61174,7 +61174,7 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
 ///   `lwz r12,r3+0x0`; `lwz r12,r12+0x10`; `mtspr CTR`; `bcctr 20,0l`;
 ///   reset path `li r0,0`; `stw r0,r31+0x8`; epilogue.
 /// - extent: 80 bytes, `0x802DB870..0x802DB8C0`; the next word `0x802DB8C0`
-///   is [`crate::runtime::cpp::fn_802db8c0`].
+///   is [`crate::runtime::cpp::egg_ex_one_emitter_set_pos`].
 /// - table evidence: word `0x803509F0`, slot `+0x10` of `0x803509E0`.
 ///
 /// # Arguments
@@ -61207,7 +61207,7 @@ pub unsafe fn fn_802db870(this: usize) {
 /// The body returns immediately unless the phase word at `+0x08` is `2`. It then
 /// reads a signed halfword and eight bytes from `values` and stores them at
 /// `+0x20`, `+0x22..+0x29`. That is the same block that
-/// [`crate::runtime::cpp::fn_802dbb20`] initialises (`+0x20` halfword, bytes
+/// [`crate::runtime::cpp::egg_ex_one_emitter_reset`] initialises (`+0x20` halfword, bytes
 /// `+0x22..+0x25`, byte `+0x26` untouched, bytes `+0x27..+0x29`).
 ///
 /// # Original (untabled)
@@ -61257,7 +61257,7 @@ pub unsafe fn fn_802db910(this: usize, values: usize) {
 /// `+0x14` through the object's virtual `+0x88` slot, and runs the object's
 /// virtual `+0x94` slot; a zero answer sets phase `2` and makes no object call.
 /// Either way it then resolves the child at `object + 0x74` through
-/// [`crate::render::gx_band::fn_802967e0`] and returns whether that child's
+/// [`crate::render::gx_band::nw4r_ef_handle_base_get_ptr`] and returns whether that child's
 /// `+0x0C` state is `1` or `2`.
 ///
 /// # Original (untabled)
@@ -61272,7 +61272,7 @@ pub unsafe fn fn_802db910(this: usize, values: usize) {
 ///   shared tail `addi r3,r3,0x74`; `bl 0x802967E0`; the null/state test;
 ///   epilogue returning `0` or `1`.
 /// - extent: 188 bytes, `0x802DBA60..0x802DBB1C`; the next word `0x802DBB20`
-///   is [`crate::runtime::cpp::fn_802dbb20`].
+///   is [`crate::runtime::cpp::egg_ex_one_emitter_reset`].
 /// - table evidence: word `0x80350A00`, slot `+0x20` of `0x803509E0`.
 ///
 /// # Arguments
@@ -61314,7 +61314,7 @@ pub unsafe fn fn_802dba60(this: usize) -> u32 {
     }
 
     let pair = ArcUnk802d01b0::at(this).unk_4().wrapping_add(0x74) as usize;
-    let child = crate::render::gx_band::fn_802967e0(pair) as usize;
+    let child = crate::render::gx_band::nw4r_ef_handle_base_get_ptr(pair) as usize;
     let state = if child == 0 {
         0
     } else {
@@ -61346,12 +61346,12 @@ pub unsafe fn fn_802dba60(this: usize) -> u32 {
 //
 // The three-word code block is identical in all three records:
 //
-//   +0x00 `0x802EC014` (translated: `crate::engine::main_loop::fn_802ec014`)
-//   +0x04 `0x802E4570` (translated: `crate::engine::main_loop::fn_802e4570`)
+//   +0x00 `0x802EC014` (translated: `crate::engine::main_loop::read_console`)
+//   +0x04 `0x802E4570` (translated: `crate::engine::main_loop::write_console`)
 //   +0x08 `0x802E4640` (this lane)
 //
 // **The run.** `0x80350B58` is the switch jump table of the already translated
-// decimal formatter `crate::runtime::cpp::fn_802ddef0` (796 bytes,
+// decimal formatter `crate::runtime::cpp::two_exp` (796 bytes,
 // `0x802DDEF0..0x802DE20C`). Its prologue adds `64` to the exponent and sends
 // `> 72` to the default label; otherwise it indexes `0x80350B58 + 4*(e+64)`
 // and `bcctr`s through the word:
@@ -61366,7 +61366,7 @@ pub unsafe fn fn_802dba60(this: usize) -> u32 {
 //   all other 52 -> `0x802DE124`  the default arm (this lane)
 //
 // So the run has 73 slots but only 22 distinct targets: 21 case labels and the
-// default. Every target is an interior label of `fn_802ddef0`; no new function
+// default. Every target is an interior label of `two_exp`; no new function
 // starts inside the run. The shape is a compiler jump table, not a vtable.
 //
 // **Coverage.** Start-based census before this lane
@@ -61377,7 +61377,7 @@ pub unsafe fn fn_802dba60(this: usize) -> u32 {
 // Six words are function starts (`0x802EC014` x3 and `0x802E4570` x3, all
 // translated). Of the 76 uncovered, 73 are the run's interior labels and 3 are
 // `0x802E4640` (the third method of each record). The 73 labels are already
-// implemented inside `crate::runtime::cpp::fn_802ddef0`, but they have no
+// implemented inside `crate::runtime::cpp::two_exp`, but they have no
 // `fn_<addr>` body of their own, which is what the start-based census counts.
 //
 // **This lane** therefore takes the first ten uncovered slot words in census
@@ -61401,8 +61401,8 @@ pub unsafe fn fn_802dba60(this: usize) -> u32 {
 /// This is the third code word of each of the three 0x50-byte records at
 /// `0x80350A18`, `0x80350A68` and `0x80350AB8`. The first two words are the
 /// translated TRK/cache entry points
-/// [`crate::engine::main_loop::fn_802ec014`] and
-/// [`crate::engine::main_loop::fn_802e4570`]; this slot is the no-op arm.
+/// [`crate::engine::main_loop::read_console`] and
+/// [`crate::engine::main_loop::write_console`]; this slot is the no-op arm.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802E4640`; the next
@@ -61433,13 +61433,13 @@ pub unsafe fn fn_802e4640() -> u32 {
     0
 }
 
-/// Case `-64` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-64` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// The body loads the ten-power text at `0x802FD3D8`
 /// (`542101086242752217003726400434970855712890625`) with exponent `-20` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. That is the same arm as the `0xFFFF_FFC0`
-/// match arm of the existing `fn_802ddef0`, now available at its own address.
+/// match arm of the existing `two_exp`, now available at its own address.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDF30`; it is an
@@ -61460,7 +61460,7 @@ pub unsafe fn fn_802e4640() -> u32 {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61468,18 +61468,18 @@ pub unsafe fn fn_802e4640() -> u32 {
 /// # Confidence
 /// high - the two constants, the call and the shared epilogue are literal.
 pub unsafe fn fn_802ddf30(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D3D8, 0xFFEC);
+    crate::runtime::cpp::str2dec(result, 0x802F_D3D8, 0xFFEC);
 }
 
-/// Default arm of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Default arm of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Reached for every exponent outside `-64..=8` and for the 52 table slots that
 /// repeat this label. The shipped label divides `exponent` by `2` (truncating
 /// signed divide, `rlwinm`/`add`/`srawi`) and recurses into a 52-byte square
 /// record, multiplies the two records with
-/// [`crate::runtime::cpp::fn_802ddb7c`], and for an odd exponent multiplies one
+/// [`crate::runtime::cpp::timesdec`], and for an odd exponent multiplies one
 /// more time by `5 * 10^-1` (exponent `<= 0`) or by `2` (positive exponent),
-/// exactly the `_` arm of the existing `fn_802ddef0`.
+/// exactly the `_` arm of the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE124`; it is the
@@ -61514,15 +61514,15 @@ pub unsafe fn fn_802ddf30(result: usize) {
 ///
 /// # Confidence
 /// high - the truncating signed divide, both multiply paths and the
-/// odd-exponent text selection are literal. The existing `fn_802ddef0` `_` arm
+/// odd-exponent text selection are literal. The existing `two_exp` `_` arm
 /// implements the same `/ 2`. The body reproduces the image's truncating signed divide (Rust `/ 2`), so
 /// for negative odd exponents (`-63 >> 1 = -32` against the image's
 /// `-63` yields `-31` rather than the `-32` an arithmetic shift would give.
 pub unsafe fn fn_802de124(result: usize, exponent: u32) {
     let mut square = crate::platform::GuestLocal::new( [0u8; 52]);
     let square_ptr = square.as_mut_ptr() as usize;
-    crate::runtime::cpp::fn_802ddef0(square_ptr, ((exponent as i32) / 2) as u32);
-    crate::runtime::cpp::fn_802ddb7c(result, square_ptr, square_ptr);
+    crate::runtime::cpp::two_exp(square_ptr, ((exponent as i32) / 2) as u32);
+    crate::runtime::cpp::timesdec(result, square_ptr, square_ptr);
 
     if exponent & 1 == 0 {
         return;
@@ -61540,8 +61540,8 @@ pub unsafe fn fn_802de124(result: usize, exponent: u32) {
     } else {
         (0x802F_D479usize, 0u16)
     };
-    crate::runtime::cpp::fn_802dde04(square_ptr, text, text_exponent);
-    crate::runtime::cpp::fn_802ddb7c(result, saved.as_mut_ptr() as usize, square_ptr);
+    crate::runtime::cpp::str2dec(square_ptr, text, text_exponent);
+    crate::runtime::cpp::timesdec(result, saved.as_mut_ptr() as usize, square_ptr);
 }
 
 // ===========================================================================
@@ -61562,7 +61562,7 @@ pub unsafe fn fn_802de124(result: usize, exponent: u32) {
 //   `bl 0x802DDE04`; `b 0x802DE1F4`
 //
 // so all twenty load one of the ten-power digit strings in
-// `0x802FD3D8..0x802FD48C`, pass it to `crate::runtime::cpp::fn_802dde04`
+// `0x802FD3D8..0x802FD48C`, pass it to `crate::runtime::cpp::str2dec`
 // together with the stored exponent, and branch to the shared epilogue
 // `0x802DE1F4..0x802DE20C`. They are interior labels of `FUN_802ddef0`
 // (`0x802DDEF0`, 796 bytes) only in the Ghidra sense - no `functions.tsv` row
@@ -61588,13 +61588,13 @@ pub unsafe fn fn_802de124(result: usize, exponent: u32) {
 // After: 82 of 82 (`work/wave261/e_scan_after.txt`).
 // ===========================================================================
 
-/// Case `-53` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-53` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 38-digit ten-power text at `0x802FD406`
 /// (`11102230246251565404236316680908203125`) with stored exponent `-16` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the
-/// `0xFFFF_FFCB` arm of the existing `fn_802ddef0`.
+/// `0xFFFF_FFCB` arm of the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDF44`; it is a
@@ -61615,7 +61615,7 @@ pub unsafe fn fn_802de124(result: usize, exponent: u32) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61624,16 +61624,16 @@ pub unsafe fn fn_802de124(result: usize, exponent: u32) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddf44(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D406, 0xFFF0);
+    crate::runtime::cpp::str2dec(result, 0x802F_D406, 0xFFF0);
 }
 
-/// Case `-32` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-32` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 23-digit ten-power text at `0x802FD42D`
 /// (`23283064365386962890625`) with stored exponent `-10` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFE0` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDF5C`; it is a
@@ -61652,7 +61652,7 @@ pub unsafe fn fn_802ddf44(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61661,16 +61661,16 @@ pub unsafe fn fn_802ddf44(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddf5c(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D42D, 0xFFF6);
+    crate::runtime::cpp::str2dec(result, 0x802F_D42D, 0xFFF6);
 }
 
-/// Case `-16` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-16` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 12-digit ten-power text at `0x802FD445` (`152587890625`) with
 /// stored exponent `-5` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFF0` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDF74`; it is a
@@ -61688,7 +61688,7 @@ pub unsafe fn fn_802ddf5c(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61697,16 +61697,16 @@ pub unsafe fn fn_802ddf5c(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddf74(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D445, 0xFFFB);
+    crate::runtime::cpp::str2dec(result, 0x802F_D445, 0xFFFB);
 }
 
-/// Case `-8` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-8` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 6-digit ten-power text at `0x802FD452` (`390625`) with stored
 /// exponent `-3` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFF8` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDF8C`; it is a
@@ -61725,7 +61725,7 @@ pub unsafe fn fn_802ddf74(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61734,16 +61734,16 @@ pub unsafe fn fn_802ddf74(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddf8c(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D452, 0xFFFD);
+    crate::runtime::cpp::str2dec(result, 0x802F_D452, 0xFFFD);
 }
 
-/// Case `-7` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-7` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 5-digit ten-power text at `0x802FD459` (`78125`) with stored
 /// exponent `-3` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFF9` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDFA4`; it is a
@@ -61762,7 +61762,7 @@ pub unsafe fn fn_802ddf8c(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61771,16 +61771,16 @@ pub unsafe fn fn_802ddf8c(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddfa4(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D459, 0xFFFD);
+    crate::runtime::cpp::str2dec(result, 0x802F_D459, 0xFFFD);
 }
 
-/// Case `-6` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-6` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 5-digit ten-power text at `0x802FD45F` (`15625`) with stored
 /// exponent `-2` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFFA` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDFBC`; it is a
@@ -61799,7 +61799,7 @@ pub unsafe fn fn_802ddfa4(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61808,16 +61808,16 @@ pub unsafe fn fn_802ddfa4(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddfbc(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D45F, 0xFFFE);
+    crate::runtime::cpp::str2dec(result, 0x802F_D45F, 0xFFFE);
 }
 
-/// Case `-5` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-5` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 4-digit ten-power text at `0x802FD465` (`3125`) with stored
 /// exponent `-2` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFFB` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDFD4`; it is a
@@ -61836,7 +61836,7 @@ pub unsafe fn fn_802ddfbc(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61845,16 +61845,16 @@ pub unsafe fn fn_802ddfbc(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddfd4(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D465, 0xFFFE);
+    crate::runtime::cpp::str2dec(result, 0x802F_D465, 0xFFFE);
 }
 
-/// Case `-4` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-4` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 3-digit ten-power text at `0x802FD46A` (`625`) with stored
 /// exponent `-2` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFFC` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DDFEC`; it is a
@@ -61873,7 +61873,7 @@ pub unsafe fn fn_802ddfd4(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61882,16 +61882,16 @@ pub unsafe fn fn_802ddfd4(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802ddfec(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D46A, 0xFFFE);
+    crate::runtime::cpp::str2dec(result, 0x802F_D46A, 0xFFFE);
 }
 
-/// Case `-3` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-3` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 3-digit ten-power text at `0x802FD46E` (`125`) with stored
 /// exponent `-1` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFFD` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE004`; it is a
@@ -61910,7 +61910,7 @@ pub unsafe fn fn_802ddfec(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61919,16 +61919,16 @@ pub unsafe fn fn_802ddfec(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de004(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D46E, 0xFFFF);
+    crate::runtime::cpp::str2dec(result, 0x802F_D46E, 0xFFFF);
 }
 
-/// Case `-2` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-2` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 2-digit ten-power text at `0x802FD472` (`25`) with stored
 /// exponent `-1` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFFE` arm of the
-/// existing `fn_802ddef0`.
+/// existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE01C`; it is a
@@ -61947,7 +61947,7 @@ pub unsafe fn fn_802de004(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61956,16 +61956,16 @@ pub unsafe fn fn_802de004(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de01c(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D472, 0xFFFF);
+    crate::runtime::cpp::str2dec(result, 0x802F_D472, 0xFFFF);
 }
 
-/// Case `-1` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `-1` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the one-digit ten-power text at `0x802FD475` (`5`) with stored
 /// exponent `-1` and forwards both to
-/// [`crate::runtime::cpp::fn_802dde04`], then branches to the shared epilogue
+/// [`crate::runtime::cpp::str2dec`], then branches to the shared epilogue
 /// at `0x802DE1F4`. Same text and exponent as the `0xFFFF_FFFF` arm of the
-/// existing `fn_802ddef0`, and the same text the default arm reuses for its odd
+/// existing `two_exp`, and the same text the default arm reuses for its odd
 /// negative exponent.
 ///
 /// # Original (untabled)
@@ -61984,7 +61984,7 @@ pub unsafe fn fn_802de01c(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -61993,15 +61993,15 @@ pub unsafe fn fn_802de01c(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de034(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D475, 0xFFFF);
+    crate::runtime::cpp::str2dec(result, 0x802F_D475, 0xFFFF);
 }
 
-/// Case `0` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `0` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the one-digit text at `0x802FD477` (`1`) with stored exponent `0` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `0` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE04C`; it is a
@@ -62019,7 +62019,7 @@ pub unsafe fn fn_802de034(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62028,15 +62028,15 @@ pub unsafe fn fn_802de034(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de04c(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D477, 0x0000);
+    crate::runtime::cpp::str2dec(result, 0x802F_D477, 0x0000);
 }
 
-/// Case `1` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `1` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the one-digit text at `0x802FD479` (`2`) with stored exponent `0` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `1` arm of
-/// the existing `fn_802ddef0`, and the same text the default arm reuses for its
+/// the existing `two_exp`, and the same text the default arm reuses for its
 /// odd positive exponent.
 ///
 /// # Original (untabled)
@@ -62055,7 +62055,7 @@ pub unsafe fn fn_802de04c(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62064,15 +62064,15 @@ pub unsafe fn fn_802de04c(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de064(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D479, 0x0000);
+    crate::runtime::cpp::str2dec(result, 0x802F_D479, 0x0000);
 }
 
-/// Case `2` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `2` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the one-digit text at `0x802FD47B` (`4`) with stored exponent `0` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `2` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE07C`; it is a
@@ -62090,7 +62090,7 @@ pub unsafe fn fn_802de064(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62099,15 +62099,15 @@ pub unsafe fn fn_802de064(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de07c(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D47B, 0x0000);
+    crate::runtime::cpp::str2dec(result, 0x802F_D47B, 0x0000);
 }
 
-/// Case `3` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `3` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the one-digit text at `0x802FD47D` (`8`) with stored exponent `0` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `3` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE094`; it is a
@@ -62125,7 +62125,7 @@ pub unsafe fn fn_802de07c(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62134,15 +62134,15 @@ pub unsafe fn fn_802de07c(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de094(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D47D, 0x0000);
+    crate::runtime::cpp::str2dec(result, 0x802F_D47D, 0x0000);
 }
 
-/// Case `4` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `4` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 2-digit text at `0x802FD47F` (`16`) with stored exponent `1` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `4` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE0AC`; it is a
@@ -62160,7 +62160,7 @@ pub unsafe fn fn_802de094(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62169,15 +62169,15 @@ pub unsafe fn fn_802de094(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de0ac(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D47F, 0x0001);
+    crate::runtime::cpp::str2dec(result, 0x802F_D47F, 0x0001);
 }
 
-/// Case `5` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `5` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 2-digit text at `0x802FD482` (`32`) with stored exponent `1` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `5` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE0C4`; it is a
@@ -62195,7 +62195,7 @@ pub unsafe fn fn_802de0ac(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62204,15 +62204,15 @@ pub unsafe fn fn_802de0ac(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de0c4(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D482, 0x0001);
+    crate::runtime::cpp::str2dec(result, 0x802F_D482, 0x0001);
 }
 
-/// Case `6` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `6` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 2-digit text at `0x802FD485` (`64`) with stored exponent `1` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `6` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE0DC`; it is a
@@ -62230,7 +62230,7 @@ pub unsafe fn fn_802de0c4(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62239,15 +62239,15 @@ pub unsafe fn fn_802de0c4(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de0dc(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D485, 0x0001);
+    crate::runtime::cpp::str2dec(result, 0x802F_D485, 0x0001);
 }
 
-/// Case `7` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `7` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 3-digit text at `0x802FD488` (`128`) with stored exponent `2` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `7` arm of
-/// the existing `fn_802ddef0`.
+/// the existing `two_exp`.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802DE0F4`; it is a
@@ -62265,7 +62265,7 @@ pub unsafe fn fn_802de0dc(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62274,15 +62274,15 @@ pub unsafe fn fn_802de0dc(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de0f4(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D488, 0x0002);
+    crate::runtime::cpp::str2dec(result, 0x802F_D488, 0x0002);
 }
 
-/// Case `8` of the [`crate::runtime::cpp::fn_802ddef0`] jump table.
+/// Case `8` of the [`crate::runtime::cpp::two_exp`] jump table.
 ///
 /// Loads the 3-digit text at `0x802FD48C` (`256`) with stored exponent `2` and
-/// forwards both to [`crate::runtime::cpp::fn_802dde04`], then branches to the
+/// forwards both to [`crate::runtime::cpp::str2dec`], then branches to the
 /// shared epilogue at `0x802DE1F4`. Same text and exponent as the `8` arm of
-/// the existing `fn_802ddef0`. This is the last arm before the `0x802DE124`
+/// the existing `two_exp`. This is the last arm before the `0x802DE124`
 /// default label and the last covered slot of the band.
 ///
 /// # Original (untabled)
@@ -62302,7 +62302,7 @@ pub unsafe fn fn_802de0f4(result: usize) {
 /// - `result`: decimal record receiving the power (`r3`).
 ///
 /// # Side effects
-/// One [`crate::runtime::cpp::fn_802dde04`] call writing up to 41 bytes.
+/// One [`crate::runtime::cpp::str2dec`] call writing up to 41 bytes.
 ///
 /// # Safety
 /// `result` must have room for a full decimal record (41 bytes).
@@ -62311,7 +62311,7 @@ pub unsafe fn fn_802de0f4(result: usize) {
 /// high - the four constant instructions, the call and the epilogue branch are
 /// literal.
 pub unsafe fn fn_802de10c(result: usize) {
-    crate::runtime::cpp::fn_802dde04(result, 0x802F_D48C, 0x0002);
+    crate::runtime::cpp::str2dec(result, 0x802F_D48C, 0x0002);
 }
 
 // ===========================================================================
@@ -62780,7 +62780,7 @@ unsafe fn w270_rlyt_facet(
 // Slot 1 is the `wnd1` vtable's second word. The adjacent body `0x802B1C80`
 // (not a table word) stores the address `0x8042ADC0` into the same SDA word,
 // so `0x8042ADE0` is a link-time list anchor initialised by a `.ctors`
-// entry; `render::geometry::fn_80007470` also uses it as a list sentinel.
+// entry; `render::geometry::d2d_multi_c_find_window_by_name` also uses it as a list sentinel.
 // Slot 23 reads the child-count byte at `+0x104`, the same byte the
 // destructor and the `+0x100` child walks use.
 //
@@ -62788,7 +62788,7 @@ unsafe fn w270_rlyt_facet(
 
 /// `r13 - 0x48A0 = 0x8042ADE0`: the static list anchor returned by
 /// [`fn_802b1c70`]. The adjacent `.ctors` body `0x802B1C80` points it at
-/// `0x8042ADC0`, and `render::geometry::fn_80007470` compares list nodes
+/// `0x8042ADC0`, and `render::geometry::d2d_multi_c_find_window_by_name` compares list nodes
 /// against it.
 const D271_SDA_8042ADE0: usize = 0x8042_ADE0;
 
@@ -63050,7 +63050,7 @@ pub unsafe fn fn_802b1c30(window: usize, index: u32) -> u32 {
 // `b` at `0x802D7008`.
 
 /// `0x802D6CB0(this)`: second-stage constructor, translated as
-/// [`crate::runtime::cpp::fn_802d6cb0`]. That body ignores its incoming `r3`
+/// [`crate::runtime::cpp::egg_audio_utility_move_param_mgr_init`]. That body ignores its incoming `r3`
 /// and calls `0x80228DD0(0x80424CD8, 40)`.
 const W272_FN_802D6CB0: usize = 0x802D_6CB0;
 
@@ -63193,11 +63193,11 @@ const FN_80194C50_D273: usize = 0x8019_4C50;
 /// callees are translated.
 pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_5bc();
-    if crate::audio::seq::fn_80277a90(handle as usize) != 0 {
+    if crate::audio::seq::nw4r_snd_sound_archive_player_is_available(handle as usize) != 0 {
         return handle;
     }
 
-    let result = platform::in_frame(0x802D_3940, || crate::runtime::cpp::fn_802d3940(
+    let result = platform::in_frame(0x802D_3940, || crate::runtime::cpp::egg_arc_player_open_archive(
         this.wrapping_add(0xF8),
         argument,
         argument2,
@@ -63213,9 +63213,9 @@ pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32
         return result;
     }
 
-    let size = platform::in_frame(0x8027_5150, || crate::audio::seq::fn_80275150((this + 0x6C8) as u32, record as usize)) as u32;
-    let entry = platform::in_frame(0x8027_A3A0, || crate::audio::seq::fn_8027a3a0(this + 0x0C, size, 0, 0x5333_444D));
-    platform::in_frame(0x8027_51B0, || crate::audio::seq::fn_802751b0(this + 0x6C8, record, entry, size));
+    let size = platform::in_frame(0x8027_5150, || crate::audio::seq::nw4r_snd_sound3_d_manager_get_required_mem_size((this + 0x6C8) as u32, record as usize)) as u32;
+    let entry = platform::in_frame(0x8027_A3A0, || crate::audio::seq::nw4r_snd_sound_heap_alloc(this + 0x0C, size, 0, 0x5333_444D));
+    platform::in_frame(0x8027_51B0, || crate::audio::seq::nw4r_snd_sound3_d_manager_setup(this + 0x6C8, record, entry, size));
     result
 }
 
@@ -63297,7 +63297,7 @@ pub unsafe fn fn_80197240(this: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting thunk: `this - 0xF8` ->
-/// [`crate::audio::ax::fn_80194e30`].
+/// [`crate::audio::ax::snd_audio_mgr_start_sound`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80197210`.
@@ -63325,7 +63325,7 @@ pub unsafe fn fn_80197240(this: usize) -> u32 {
 /// # Confidence
 /// high - both instructions are literal and the target is translated.
 pub unsafe fn fn_80197210(this: usize, first: u32, second: u32) -> u32 {
-    crate::audio::ax::fn_80194e30(this.wrapping_sub(0xF8) as u32, first, second)
+    crate::audio::ax::snd_audio_mgr_start_sound(this.wrapping_sub(0xF8) as u32, first, second)
 }
 
 // ---------------------------------------------------------------------------
@@ -63508,7 +63508,7 @@ pub unsafe fn fn_80197200(this: usize, first: u32, second: u32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting thunk: `this - 0xF8` ->
-/// [`crate::audio::ax::fn_80194f20`].
+/// [`crate::audio::ax::snd_audio_mgr_hold_sound`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x801971B0`.
@@ -63536,7 +63536,7 @@ pub unsafe fn fn_80197200(this: usize, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - both instructions are literal and the target is translated.
 pub unsafe fn fn_801971b0(this: usize, first: u32, second: u32) -> u32 {
-    crate::audio::ax::fn_80194f20(this.wrapping_sub(0xF8) as u32, first, second)
+    crate::audio::ax::snd_audio_mgr_hold_sound(this.wrapping_sub(0xF8) as u32, first, second)
 }
 
 // ---------------------------------------------------------------------------
@@ -63722,7 +63722,7 @@ pub unsafe fn fn_802be0c0(this: usize, size: i32) -> usize {
 
 /// Sets the `0x00040000` flag and copies two floats into `+0x60`/`+0x64`.
 ///
-/// The flag update goes through [`crate::runtime::cpp::fn_802dc5d0`] with mask
+/// The flag update goes through [`crate::runtime::cpp::egg_ex_effect_param_set_flag`] with mask
 /// `0x0004_0000` and the caller's `mode` (bit 0 sets or clears `record + 4`,
 /// bit 1 does the same for `record + 8`). The two `f32` words at `source` and
 /// `source + 4` are then stored at `record + 0x60` and `record + 0x64`. This is
@@ -63763,7 +63763,7 @@ pub unsafe fn fn_802be0c0(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - the mask, the call, both loads and both stores are literal.
 pub unsafe fn fn_802dc2b0(this: usize, source: usize, mode: u32) {
-    crate::runtime::cpp::fn_802dc5d0(this, 0x0004_0000, mode);
+    crate::runtime::cpp::egg_ex_effect_param_set_flag(this, 0x0004_0000, mode);
     ArcUnk802d01b0::at(this).set_unk_60(ArcUnk802d01b0Source::at(source).unk_0());
     ArcUnk802d01b0::at(this).set_unk_64(ArcUnk802d01b0Source::at(source).unk_4());
 }
@@ -64624,7 +64624,7 @@ const W283_WINDOW_LEN: usize = 0x74;
 pub unsafe fn fn_80269600(this: usize, release: i32) -> usize {
     if this != 0 {
         // observed: `FUN_8022a6b0(param_1, 0);`
-        platform::in_frame(0x8022_A6B0, || crate::runtime::bt::fn_8022a6b0(this, 0));
+        platform::in_frame(0x8022_A6B0, || crate::runtime::bt::nw4r_ut_dvd_locked_file_stream_destruct(this, 0));
         if release > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -64753,7 +64753,7 @@ pub unsafe fn fn_802695c0(this: usize) -> u32 {
 /// # Confidence
 /// high - all three arms, both signed clamps and the two-field tail call are
 /// literal. `0x8022A440` is a thunk that adds `0x14` to `r3` and branches to
-/// [`crate::runtime::bt::fn_80229e20`], so the tail is expressed as that call
+/// [`crate::runtime::bt::nw4r_ut_file_stream_file_position_seek`], so the tail is expressed as that call
 /// with the same `(this + 0x14, position, 0)` arguments.
 pub unsafe fn fn_80269540(this: usize, offset: i32, origin: u32) {
     let base = ArcUnk80269270::at(this).unk_70() as i32;
@@ -64773,7 +64773,7 @@ pub unsafe fn fn_80269540(this: usize, offset: i32, origin: u32) {
             position = end;
         }
     }
-    crate::runtime::bt::fn_80229e20(this + 0x14, position as u32, 0);
+    crate::runtime::bt::nw4r_ut_file_stream_file_position_seek(this + 0x14, position as u32, 0);
 }
 
 /// Returns the cursor relative to the window base (slot 20).
@@ -65010,13 +65010,13 @@ pub unsafe fn fn_80269270(this: usize, object: usize, size: u32, base: u32, len:
     }
     if object != 0 {
         // observed: `FUN_8022A620(object, container + 0x14c, 0);`
-        platform::in_frame(0x8022_A620, || crate::runtime::bt::fn_8022a620(object, this + ARCHIVE_FILE, 0));
+        platform::in_frame(0x8022_A620, || crate::runtime::bt::nw4r_ut_dvd_locked_file_stream_construct_8022a620(object, this + ARCHIVE_FILE, 0));
         ArcUnk80269270Object::at(object).set_unk_70(base);
         ArcUnk80269270Object::at(object).set_unk_0(B284_WINDOW_VTABLE as u32);
         ArcUnk80269270Object::at(object).set_unk_74(len);
         // observed: `FUN_8022A440(object, base, 0);` - the thunk adds 0x14 and
         // tails into the range seek.
-        crate::runtime::bt::fn_80229e20(object + 0x14, base, 0);
+        crate::runtime::bt::nw4r_ut_file_stream_file_position_seek(object + 0x14, base, 0);
     }
     object
 }
@@ -65089,12 +65089,12 @@ pub unsafe fn fn_80269320(
     }
     if object != 0 {
         // observed: `FUN_8022A590(object, entry);`
-        platform::in_frame(0x8022_A590, || crate::runtime::bt::fn_8022a590(object, entry as u32));
+        platform::in_frame(0x8022_A590, || crate::runtime::bt::nw4r_ut_dvd_locked_file_stream_construct_8022a590(object, entry as u32));
         ArcUnk80269270Object::at(object).set_unk_70(base);
         ArcUnk80269270Object::at(object).set_unk_0(B284_WINDOW_VTABLE as u32);
         ArcUnk80269270Object::at(object).set_unk_74(len);
         // observed: `FUN_8022A440(object, base, 0);`
-        crate::runtime::bt::fn_80229e20(object + 0x14, base, 0);
+        crate::runtime::bt::nw4r_ut_file_stream_file_position_seek(object + 0x14, base, 0);
     }
     object
 }
@@ -65289,7 +65289,7 @@ pub unsafe fn fn_802c6c70(this: usize, angle: f32) {
 // ===========================================================================
 
 /// `0x801D4430` - release/destroy a MEM expanded-heap head (release path shared
-/// with `fn_801d3b80`); called with the head at `this + 0x10`.
+/// with `me_mi_finalize_heap`); called with the head at `this + 0x10`.
 const FN_801D4430: usize = 0x801D_4430;
 /// `0x801D4460` - allocate `(heap, size, align)` from an expanded heap.
 const FN_801D4460: usize = 0x801D_4460;

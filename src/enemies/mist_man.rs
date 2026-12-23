@@ -26,7 +26,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the name word, the rate and the timer value are literal.
-pub unsafe fn fn_80ac9380(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_wait(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B305F4)) as f64,
         this,
@@ -61,7 +61,7 @@ pub unsafe fn fn_80ac9380(this: usize) {
 /// # Confidence
 /// medium - every call, vector and store is literal; the two effect vectors
 /// mix two captured coordinates with the `5500.0` default z.
-pub unsafe fn fn_80ac93e0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     let holder = this + 0x544;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(holder_vtable + 0x1C) as usize, holder as u32);
@@ -147,7 +147,7 @@ pub unsafe fn fn_80ac93e0(this: usize) {
 /// # Confidence
 /// high - every call and store is literal; only the wrapper's `f64` rate is
 /// restored from the `0.0` constant the sibling entries use.
-pub unsafe fn fn_80ac9540(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_mist_st(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_9230u32), || fn_80ac9230(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this));
     let zero = read_f32(crate::platform::rel(W102_DAT_80B30544));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -189,7 +189,7 @@ pub unsafe fn fn_80ac9540(this: usize) {
 /// # Confidence
 /// high - every store is literal; only the wrapper's `f64` rate is restored
 /// from the `0.0` constant.
-pub unsafe fn fn_80ac97f0(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_mist(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_92A0u32), || fn_80ac92a0(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this));
     let zero = read_f32(crate::platform::rel(W102_DAT_80B30544));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -219,7 +219,7 @@ pub unsafe fn fn_80ac97f0(this: usize) {
 /// # Confidence
 /// high - every store is literal; only the wrapper's `f64` rate is restored
 /// from the `0.0` constant.
-pub unsafe fn fn_80ac9a40(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_mist_ed(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_9310u32), || fn_80ac9310(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this));
     let zero = read_f32(crate::platform::rel(W102_DAT_80B30544));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -250,7 +250,7 @@ pub unsafe fn fn_80ac9a40(this: usize) {
 ///
 /// # Confidence
 /// high - every call, store and the two constants are literal.
-pub unsafe fn fn_80ac9c20(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_fumi_dmg(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64,
         this,
@@ -311,7 +311,7 @@ pub unsafe fn fn_80ac9c20(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable slot, the play test and the guarded call are literal.
-pub unsafe fn fn_80ac9d00(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_fumi_dmg(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -350,7 +350,7 @@ pub unsafe fn fn_80ac9d00(this: usize) {
 /// medium - every store and call is literal; the two floating-point arguments
 /// of `0x800E20A0` are read as `f32` globals cast to `f64`, which is what the
 /// export's `(double)` casts show.
-pub unsafe fn fn_80ac9d60(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_vanish(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64,
         this,
@@ -449,7 +449,7 @@ pub unsafe fn fn_80ac9d60(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable slots, the angle call and the guarded retire are literal.
-pub unsafe fn fn_80ac9f10(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_vanish(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -512,7 +512,7 @@ pub unsafe fn fn_80ac9f10(this: usize) {
 /// # Confidence
 /// medium - the conversion, both rate calls and the effect are literal; the
 /// integer source word's role is inferred from the conversion idiom.
-pub unsafe fn fn_80ac9ff0(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_ice_break(this: usize) {
     // observed 0x80ACA03C..0x80ACA080: both conversions pass the `li r29,0` zero
     // against the 0x43300000_80000000 bias at 0x80B30608, so the rate is 0.0.
     let rate = 0.0f64;
@@ -607,7 +607,7 @@ pub unsafe fn fn_80ac9ff0(this: usize) {
 ///
 /// # Confidence
 /// high - both vtable slots, the angle call and the teardown are literal.
-pub unsafe fn fn_80aca1d0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_ice_break(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -655,7 +655,7 @@ pub unsafe fn fn_80aca1d0(this: usize) {
 /// high - all four strings, the `s16` pair and every call are literal. The
 /// branch at `0x80AC978C` tests the `mullw.` product of the yaw before and
 /// after the angle write (`r29` latched at `0x80AC96DC`), not the new sign.
-pub unsafe fn fn_80ac95d0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     // 0x80AC9600: the model holder's per-frame slot.
     let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_544() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x544) as u32);
@@ -782,7 +782,7 @@ pub unsafe fn fn_80ac95d0(this: usize) {
 /// # Confidence
 /// medium - every call, token and record word is literal; the emitter and
 /// position roles are inferred from the call shapes.
-pub unsafe fn fn_80ac9aa0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_mist_ed(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     call1(W131_FN_8006CDE0, this as u32);
     call1(W131_FN_800955F0, this as u32);
@@ -866,7 +866,7 @@ pub unsafe fn fn_80ac9aa0(this: usize) {
 /// medium - every offset, argument and table address is literal, but the three
 /// `0x80B59Dxx` objects are effect name strings; the
 /// `+0xA0` slot contract is not established anywhere in the module.
-pub unsafe fn fn_80ac9870(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -993,7 +993,7 @@ pub unsafe fn fn_80ac9870(this: usize) {
 /// matrix and spawns one effect.
 ///
 /// # Safety
-/// `this` must be the object returned by [`fn_80ac7fd0`] and the effect and
+/// `this` must be the object returned by [`da_en_mist_man_c_class_init`] and the effect and
 /// archive managers must be live.
 ///
 /// # Confidence
@@ -1094,7 +1094,7 @@ pub unsafe fn fn_80ac8140(this: usize) -> u32 {
 /// Loads the BRRES, binds the model and three clips and starts two of them.
 ///
 /// # Safety
-/// `this` must be the object returned by [`fn_80ac7fd0`] and the archive
+/// `this` must be the object returned by [`da_en_mist_man_c_class_init`] and the archive
 /// manager must be initialised.
 ///
 /// # Confidence
@@ -1693,7 +1693,7 @@ pub unsafe fn fn_80ac9310(rate: f64, this: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every store are literal.
-pub unsafe fn fn_80ac7fd0() -> usize {
+pub unsafe fn da_en_mist_man_c_class_init() -> usize {
     // observed: 0x802DCD74/0x802DCDC0 are the section prologue/epilogue
     // fragments, not functions; they only save and restore the frame.
     let object = call1(FN_801628C0, 0xBE0) as usize;

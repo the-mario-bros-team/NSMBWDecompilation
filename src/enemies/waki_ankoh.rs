@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// medium - the gate arithmetic, the event pointer and the virtual call are
 /// literal; Ghidra prints [`fn_80746510`] without arguments, and the receiver
 /// is restored from that function's own export.
-pub unsafe fn fn_80747260(actor: usize) {
+pub unsafe fn da_waki_ankoh_execute_state_waki(actor: usize) {
     let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);
     let reference = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8);
     if platform::read_f32(crate::platform::rel(0x807C_E47C)) <= camera_y - reference && fn_80746510(actor) {
@@ -76,7 +76,7 @@ pub unsafe fn fn_80747260(actor: usize) {
 /// # Confidence
 /// medium - the three branches and the event pointer are literal; the
 /// watched-actor lookup `0x80162D00` is identified only by its argument shape.
-pub unsafe fn fn_80747310(actor: usize) {
+pub unsafe fn da_waki_ankoh_execute_state_wait(actor: usize) {
     let interface = platform::read_u32(actor + 0x394) as usize;
     let signal = platform::read_u32(interface + 0x18) as usize;
     let watched = platform::read_i32(actor + 0x3DC);

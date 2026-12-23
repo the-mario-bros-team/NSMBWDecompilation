@@ -462,7 +462,7 @@ pub unsafe fn da_rot_objs_base_create(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null test, the unsigned-free comparison and the two calls are the
-/// whole body; this is the same shape as `fn_8003c690` in `crate::ui::hud`.
+/// whole body; this is the same shape as `s_f_state_virtual_id_da_en_shell_destruct` in `crate::ui::hud`.
 pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_dt(this: u32, count: i32) -> u32 {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this, 0);
@@ -591,15 +591,15 @@ pub unsafe fn s_f_state_virtual_id_c_da_rot_objs_base_c_super_id(this: usize) ->
 /// [`crate::engine::main_loop`].
 pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_is_same_name(object: usize, path: u32) -> bool {
     let mut other = path as usize;
-    let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
+    let colon = crate::engine::main_loop::strrchr(other, 0x3A);
     if colon != 0 {
         other = colon + 1;
     }
     let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let name = platform::call1(method, object as u32) as usize;
-    let name_colon = crate::engine::main_loop::fn_802e1c40(name, 0x3A);
-    crate::engine::main_loop::fn_802e1ab4(name_colon + 1, other) == 0
+    let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
+    crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0
 }
 
 // ---------------------------------------------------------------------------

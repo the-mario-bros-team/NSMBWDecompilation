@@ -20,8 +20,8 @@ use crate::ui::hud::*;
 ///    `+0x694`;
 /// 2. `(*vtable[0x10])()` of the member object at `+0x394` (its vptr is at
 ///    `+0x394`, so the receiver is `this + 0x394`);
-/// 3. [`fn_8003cf40`];
-/// 4. [`fn_8003ce20`];
+/// 3. [`da_en_super_big_pile_rolling`];
+/// 4. [`da_en_super_big_pile_calc_mdl`];
 /// 5. `(*vtable[0x2CC])()` with `this` in `r3`.
 ///
 /// # Original
@@ -50,15 +50,15 @@ use crate::ui::hud::*;
 /// high - the three `lwz r12,0x60(r31)` + `lwz r12,<slot>(r12)` + `bcctr`
 /// groups, the `addi r3,r31,916` receiver of the `+0x394` call, the two `bl`
 /// to the neighbouring bodies and the literal `li r3,1` are all explicit.
-pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
+pub unsafe fn da_en_super_big_pile_execute(this: usize) -> u32 {
     let query = vtable_method(this, 0x60, 0x2E0);
     crate::game::layouts::DaEnSuperBigPile::at(this as usize).set_unk_694(platform::call1(query, p32(this)));
 
     let reset = vtable_method(this + 0x394, 0x00, 0x10);
     platform::call1(reset, p32(this + 0x394));
 
-    platform::in_frame(0x8003_CF40u32, || fn_8003cf40(this));
-    platform::in_frame(0x8003_CE20u32, || fn_8003ce20(this));
+    platform::in_frame(0x8003_CF40u32, || da_en_super_big_pile_rolling(this));
+    platform::in_frame(0x8003_CE20u32, || da_en_super_big_pile_calc_mdl(this));
 
     let dispatch = vtable_method(this, 0x60, 0x2CC);
     platform::call1(dispatch, p32(this));
@@ -110,7 +110,7 @@ pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
 /// `lhz` read-back of `0x18`/`0x16`/`0x14` after `0x80064AF0`). The roles of
 /// the two virtual slots are `// inferred:` from the `f32 x3` output shape and
 /// from the twin sequence in [`da_en_big_pile_calc_mdl`].
-pub unsafe fn fn_8003ce20(this: usize) {
+pub unsafe fn da_en_super_big_pile_calc_mdl(this: usize) {
     platform::call1(vtable_method(this, 0x60, 0x2C0), p32(this));
 
     let mut position = crate::platform::GuestLocal::new([0f32; 3]);
@@ -208,7 +208,7 @@ pub unsafe fn fn_8003ce20(this: usize) {
 /// `add` / `sth 0x102` are all literal. The only modelled detail is `fctiwz`
 /// versus Rust's saturating `as i32`, which can differ only for products
 /// outside the `i32` range.
-pub unsafe fn fn_8003cf40(this: usize) {
+pub unsafe fn da_en_super_big_pile_rolling(this: usize) {
     let query = crate::platform::guest_fn!(vtable_method(this, 0x60, 0x2C8), fn(u32) -> f32);
     let rate = query(p32(this));
 
@@ -258,7 +258,7 @@ pub unsafe fn fn_8003cf40(this: usize) {
 /// high - the `cmpi`/`beq` null guard, the `li r4,0` release call, the
 /// `cmpi cr7,r31,0` + `bng` signed test and the `mr r3,r30` return are literal;
 /// the body is instruction-identical to [`state_id_destroy_80037d20`].
-pub unsafe fn fn_8003d890(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -274,7 +274,7 @@ pub unsafe fn fn_8003d890(this: usize, flag: i32) -> usize {
 /// Each level calls `(*vtable_of(*(node + 0x30))[0x0C])(*(node + 0x30))`; the
 /// **parent** of the level that answers non-zero is returned. When all five
 /// levels answer zero the walk recurses with the next child
-/// (`fn_8003d9d0(*(node + 0x30))`), so the whole thing is a bounded
+/// (`s_f_state_virtual_id_da_en_super_big_pile_super_id(*(node + 0x30))`), so the whole thing is a bounded
 /// tree-descent that prefers the deepest matching ancestor chain.
 ///
 /// # Original
@@ -303,7 +303,7 @@ pub unsafe fn fn_8003d890(this: usize, flag: i32) -> usize {
 /// `0x8003DA00`/`0x8003DA20`/`0x8003DA40`/`0x8003DA60` and the final
 /// `bl 0x8003D9D0` at `0x8003DA88` are explicit. The meaning of the `+0x0C`
 /// predicate is *not* proven and stays unnamed.
-pub unsafe fn fn_8003d9d0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let child = platform::read_u32(node + 0x30) as usize;
@@ -313,7 +313,7 @@ pub unsafe fn fn_8003d9d0(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(0x8003_D9D0u32, || fn_8003d9d0(node))
+    platform::in_frame(0x8003_D9D0u32, || s_f_state_virtual_id_da_en_super_big_pile_super_id(node))
 }
 
 /// Compares the `':'`-tail of a name with the `':'`-tail of the object's own
@@ -321,7 +321,7 @@ pub unsafe fn fn_8003d9d0(this: usize) -> usize {
 ///
 /// Both strings are searched for `0x3A` (`':'`) with `0x802E1C40`; when the
 /// search hits, the compared pointer advances past it. The object's name comes
-/// from virtual slot `+0x20` (receiver `this` in `r3`). As in [`fn_8003c8d0`],
+/// from virtual slot `+0x20` (receiver `this` in `r3`). As in [`s_f_state_id_da_en_shell_is_same_name`],
 /// the *object* side always advances by one byte even when the search returned
 /// null, which is how the original behaves. The compare itself is
 /// `0x802E1AB4`.
@@ -348,10 +348,10 @@ pub unsafe fn fn_8003d9d0(this: usize) -> usize {
 /// `name` and the name returned by slot `+0x20` must be readable C strings.
 ///
 /// # Confidence
-/// high for the instruction sequence (byte-identical to [`fn_8003c8d0`]);
+/// high for the instruction sequence (byte-identical to [`s_f_state_id_da_en_shell_is_same_name`]);
 /// medium for the string roles of `0x802E1C40`/`0x802E1AB4`, which are
 /// identified only from this call shape.
-pub unsafe fn fn_8003dab0(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
     let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
     if hit != 0 {
@@ -400,13 +400,13 @@ pub unsafe fn fn_8003dab0(this: usize, name: usize) -> bool {
 /// descriptor offset are literal; the callee has no recovered control flow and
 /// `platform` has no helper that can load `r12`, so the descriptor is documented
 /// rather than expressed.
-pub unsafe fn fn_8003db70(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to `0x802DCBFC` with the descriptor `a + 0x24`.
 ///
-/// Byte-identical to [`fn_8003db70`] except for `addi r12,r5,36` at
+/// Byte-identical to [`s_f_state_id_da_en_super_big_pile_execute_state`] except for `addi r12,r5,36` at
 /// `0x8003DBB4`.
 ///
 /// # Original
@@ -426,11 +426,11 @@ pub unsafe fn fn_8003db70(a: u32, b: u32) {
 /// Whatever the dispatched slot does.
 ///
 /// # Safety
-/// Same caveat as [`fn_8003db70`] with the `+0x24` descriptor.
+/// Same caveat as [`s_f_state_id_da_en_super_big_pile_execute_state`] with the `+0x24` descriptor.
 ///
 /// # Confidence
 /// medium - literal operand shuffle and `+0x24` offset; `interface_call` models
 /// the `r12` descriptor.
-pub unsafe fn fn_8003dba0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

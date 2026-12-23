@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, the vtable and all eleven stores are literal.
-pub unsafe fn fn_80b08730() -> usize {
+pub unsafe fn da_en_super_big_pile_left_c_class_init() -> usize {
     let object = call1(EN82_FN_801628C0, 0x6A8) as usize;
     if object != 0 {
         call1(EN82_FN_80094E80, object as u32);

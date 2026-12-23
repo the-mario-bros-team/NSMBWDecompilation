@@ -419,7 +419,7 @@ pub unsafe fn d_iggy_wan_kusari_piece_calc_for_demo(this: usize) {
 /// # Confidence
 /// medium - the arithmetic and stores are literal; the first `0x801611C0`
 /// call is printed without arguments, so its result is taken from `r3` the way
-/// [`fn_800b6930`] already does for the same helper.
+/// [`d_hana_body_base_calc_pos_angle`] already does for the same helper.
 pub unsafe fn d_iggy_wan_kusari_piece_calc_pos_angle(this: usize) {
     let dz = DIggyWanKusariPiece::at(this).end_z() - DIggyWanKusariPiece::at(this).start_z();
     let end_y = DIggyWanKusariPiece::at(this).end_y();

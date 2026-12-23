@@ -26,7 +26,7 @@ use crate::game::worldmap::*;
 ///
 /// # Arguments
 /// * `this` - message-manager record. `+0x00` is passed to
-///   [`fn_80106f80`], `+0x04` is the "draw" byte read by `0x80107850`, `+0x08`
+///   [`hash_a7_c33_ff9_119556_cb`], `+0x04` is the "draw" byte read by `0x80107850`, `+0x08`
 ///   is the message record handed to [`d_dvd_error_wide_msg_get`], and `+0x1B0`/`+0x1B4`
 ///   are the raw and latched column selectors.
 ///
@@ -121,7 +121,7 @@ pub unsafe fn d_dvd_err_draw(this: usize) {
     let format = d_dvd_error_wide_msg_get(err.message().addr() as usize, column);
 
     crate::platform::in_frame(0x8010_6EE0, || text_writer_construct(text_ptr));
-    fn_80106f80(text_ptr, err.unk_00());
+    hash_a7_c33_ff9_119556_cb(text_ptr, err.unk_00());
     wm_transform_scene_apply(text_ptr);
     // White text colour at `+0x00..+0x03`.
     let mut index = 0;

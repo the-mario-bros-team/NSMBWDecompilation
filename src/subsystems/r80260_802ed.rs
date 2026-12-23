@@ -24,11 +24,11 @@
 //! * `resource::archive` - read `nw4r_snd_nand_sound_archive_open` first (the reader layout and the
 //!   path normaliser), then `nw4r_snd_nand_sound_archive_load_header`, `nw4r_snd_nand_sound_archive_nand_file_stream_read`, `nw4r_snd_nand_sound_archive_close` and
 //!   `nw4r_snd_detail_mml_parser_read_arg`.
-//! * `game::player` - read `fn_80270000` first (the pool header), then
-//!   `fn_80270120` ΓåÆ `fn_802701a0` ΓåÆ `fn_80270330` ΓåÆ `fn_80270410`, and
-//!   `fn_80270b70` + `fn_80270720` for the completion path.
-//! * `audio::seq` - read `fn_80270d20` (the `RSEQ` magic/version test) then
-//!   `fn_80270da0` (the name-table walk).
+//! * `game::player` - read `nw4r_snd_detail_player_heap_create` first (the pool header), then
+//!   `nw4r_snd_remote_speaker_ctor` ΓåÆ `nw4r_snd_remote_speaker_setup` ΓåÆ `nw4r_snd_remote_speaker_update` ΓåÆ `nw4r_snd_remote_speaker_update_stream_data`, and
+//!   `nw4r_snd_detail_remote_speaker_manager_get_remote_speaker` + `nw4r_snd_remote_speaker_speaker_on_callback` for the completion path.
+//! * `audio::seq` - read `nw4r_snd_seq_file_reader_ctor` (the `RSEQ` magic/version test) then
+//!   `nw4r_snd_seq_file_reader_read_offset_by_label` (the name-table walk).
 //!
 //! # What remains staged
 //!
@@ -3711,7 +3711,7 @@ const FUN_80271E30: usize = 0x8027_1E30;
 const FUN_80273560: usize = 0x8027_3560;
 
 /// `r2 - 0x468C` -> `0x8042E9F4`: the small-data clock base that
-/// [`fn_80271e30`] calls `base`; [`fn_80271d20`] compares the control
+/// [`nw4r_snd_seq_player_update_tick`] calls `base`; [`fn_80271d20`] compares the control
 /// object's `+0xE0` play clock against it.
 const SDA2_CLOCK_BASE: usize = 0x8042_E9F4;
 
@@ -3828,7 +3828,7 @@ pub unsafe fn fn_80270400() {}
 /// - Ghidra: none - no `functions.tsv` row for `0x80271D20`.
 /// - Address: `0x80271D20`, extent `268` bytes, ending at the `bclr 20,0` at
 ///   `0x80271E28`; one zero word follows and the next body starts at
-///   `0x80271E30` ([`crate::audio::seq::fn_80271e30`]).
+///   `0x80271E30` ([`crate::audio::seq::nw4r_snd_seq_player_update_tick`]).
 /// - Table: none - no data word in `main.dol` names it (`unreferenced`,
 ///   `refslices/r21.tsv`); its only direct reference is the four-byte tail
 ///   thunk at `0x8026E200` (`b 0x80271D20`).
@@ -3856,7 +3856,7 @@ pub unsafe fn fn_80270400() {}
 /// # Confidence
 /// medium - every branch, offset, call and mutex pair is literal; the
 /// small-data clock base is read at run time, and the field roles are the ones
-/// `fn_80271820`, `fn_80271640` and `fn_80271e30` already established for
+/// `nw4r_snd_seq_player_skip`, `nw4r_snd_seq_player_stop` and `nw4r_snd_seq_player_update_tick` already established for
 /// the same object.
 pub unsafe fn fn_80271d20(this: usize) {
     let obj80271d20 = Obj80271d20::at(this);
@@ -3904,11 +3904,11 @@ pub unsafe fn fn_80271d20(this: usize) {
 /// - Address: `0x802DDEEC`, extent `4` bytes, the single word `blr` at
 ///   `0x802DDEEC`; the preceding word is `b 0x802DDEA8` at `0x802DDEE8` and
 ///   the following word is the `stwu r1,-0x70(r1)` prologue of the tabled
-///   `fn_802ddef0` at `0x802DDEF0`.
+///   `two_exp` at `0x802DDEF0`.
 /// - Table: none - no data word names this address; it is an unreferenced
 ///   `.text` start from `scan-text.mjs` slice r24.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
-///   argument register. The preceding `b` loops back inside `fn_802dde04`
+///   argument register. The preceding `b` loops back inside `str2dec`
 ///   (`0x802DDE04..0x802DDEEC`), so this is the unreachable slot immediately
 ///   before the next tabled function; it is still the only word at this
 ///   address and no branch or data word targets it.
@@ -3935,8 +3935,8 @@ pub unsafe fn fn_802ddeec() {}
 /// - Ghidra: none - no `functions.tsv` row for `0x802E9394`.
 /// - Address: `0x802E9394`, extent `4` bytes, the single word `blr` at
 ///   `0x802E9394`; the preceding word is the tail branch `b 0x802E8E54` at
-///   `0x802E9390` (inside `fn_802e9300`) and the following word is
-///   `addi r1,r1,-4` at `0x802E9398`, the tabled `fn_802e9398`.
+///   `0x802E9390` (inside `init_metro_trk`) and the following word is
+///   `addi r1,r1,-4` at `0x802E9398`, the tabled `init_metro_trk_bba`.
 /// - Table: none - no data word names this address; it is an unreferenced
 ///   `.text` start from `scan-text.mjs` slice r24.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
@@ -3965,8 +3965,8 @@ pub unsafe fn fn_802e9394() {}
 /// - Ghidra: none - no `functions.tsv` row for `0x802E9428`.
 /// - Address: `0x802E9428`, extent `4` bytes, the single word `blr` at
 ///   `0x802E9428`; the preceding word is the tail branch `b 0x802E8E54` at
-///   `0x802E9424` (inside `fn_802e9398`) and the following word is
-///   `b 0x802E9874` at `0x802E942C`, the tabled `fn_802e942c`.
+///   `0x802E9424` (inside `init_metro_trk_bba`) and the following word is
+///   `b 0x802E9874` at `0x802E942C`, the tabled `enable_metro_trkinterrupts`.
 /// - Table: none - no data word names this address; it is an unreferenced
 ///   `.text` start from `scan-text.mjs` slice r24.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
@@ -3994,8 +3994,8 @@ pub unsafe fn fn_802e9428() {}
 /// - Ghidra: none - no `functions.tsv` row for `0x802EA9B0`.
 /// - Address: `0x802EA9B0`, extent `4` bytes, the single word `blr` at
 ///   `0x802EA9B0`; the preceding word is the tail branch `b 0x802E90B8` at
-///   `0x802EA9AC` (inside `fn_802ea98c`) and the following word is
-///   `cmpli cr0,4,r4,0x880` at `0x802EA9B4`, the tabled `fn_802ea9b4`.
+///   `0x802EA9AC` (inside `trkreset_buffer`) and the following word is
+///   `cmpli cr0,4,r4,0x880` at `0x802EA9B4`, the tabled `trk_set_buffer_position`.
 /// - Table: none - no data word names this address; it is an unreferenced
 ///   `.text` start from `scan-text.mjs` slice r24.
 /// - Observed: the whole body is `blr` (`0x4E800020`); no instruction reads an
@@ -4941,7 +4941,7 @@ pub unsafe fn fn_802d6a5c() {}
 /// - Address: `0x8027F1A0`, extent `208` bytes, ending at the `bclr 20,0` at
 ///   `0x8027F26C`.
 /// - Table: slot `1` of `0x8034F1F0` (word at `0x8034F1F4`), a voice-entry
-///   destructor, role inferred from the neighbouring `fn_8027f270`.
+///   destructor, role inferred from the neighbouring `nw4r_snd_strm_player_strm_data_load_task_cancel`.
 /// - Observed: `stwu r1,-0x20`; `call7 0x8027D960(owner, +0x14, +0x1C,
 ///   +0x18, +0x20, +0x24, byte +0x28)`; on a zero result `stb 1,0x104(owner)`;
 ///   `bl 0x801B1140`; `0x80229190(owner+0x174, this+0x2C)`; when `this != 0`
@@ -4956,7 +4956,7 @@ pub unsafe fn fn_802d6a5c() {}
 ///
 /// # Confidence
 /// medium - every call, store and the counter decrement are literal; the role
-/// of the `0x8027D960` result comes from the `fn_8027f270` twin.
+/// of the `0x8027D960` result comes from the `nw4r_snd_strm_player_strm_data_load_task_cancel` twin.
 pub unsafe fn fn_8027f1a0(this: u32) {
     let obj8027f1a0 = Obj8027f1a0::at(this as usize);
     let owner = obj8027f1a0.unk_10();
@@ -5151,7 +5151,7 @@ pub unsafe fn fn_80284000(this: u32, deleting: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the clamp idiom, every list offset and both lock calls are
-/// literal; the ordering role matches `fn_8027f270`/`reinsert_by_priority` in
+/// literal; the ordering role matches `nw4r_snd_strm_player_strm_data_load_task_cancel`/`reinsert_by_priority` in
 /// `src/audio/seq.rs`.
 pub unsafe fn fn_80284060(this: u32) {
     let obj80284060 = Obj80284060::at(this as usize);
@@ -5301,7 +5301,7 @@ pub unsafe fn fn_8029b0f0(index: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - every call and the mode mask are literal; the setter identities
-/// match the already-transcribed `fn_802a16d0` and `fn_8029f900` twins.
+/// match the already-transcribed `nw4r_ef_draw_directional_strategy_init_graphics` and `nw4r_ef_draw_directional_strategy_draw_directional` twins.
 pub unsafe fn fn_8029f7e0(this: u32, param_2: u32, descriptor: u32) {
     let descriptor_view = Obj8029f7e0Descriptor::at(descriptor as usize);
     let obj8029f7e0 = Obj8029f7e0::at(this as usize);
@@ -5358,7 +5358,7 @@ pub unsafe fn fn_8029f7e0(this: u32, param_2: u32, descriptor: u32) {
 ///
 /// # Confidence
 /// medium - the vtable, the unlink/free loop and both guards are literal; that
-/// `+0x0C` is an intrusive list header follows the `fn_802ac720` twin.
+/// `+0x0C` is an intrusive list header follows the `nw4r_lyt_group_container_dtor` twin.
 pub unsafe fn fn_802ac670(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         let sentinel = this.wrapping_add(0x10);
@@ -5509,7 +5509,7 @@ pub unsafe fn fn_802adda0(this: u32) {
         0
     };
     let extra = obj802ada70.unk_ec();
-    // Inlined `0x802AC340` (the tabled `fn_802ac340` twin): it returns the two
+    // Inlined `0x802AC340` (the tabled `nw4r_lyt_pane_get_vtx_pos` twin): it returns the two
     // float words in `r3`/`r4`, which `call1` cannot capture without the
     // guest-memory feature.
     let mode_byte = obj802ada70.layout();
@@ -16939,7 +16939,7 @@ pub unsafe fn fn_802bff20() -> u32 {
     1
 }
 
-use crate::audio::seq::{ fn_802756b0, fn_8027a200, fn_80275780, fn_8027aec0, fn_80275770, fn_802723a0, fn_8027f450, fn_8027abb0, fn_8027b010, fn_80275790, fn_80279510, fn_802757a0, fn_80279880, fn_802757b0, fn_80279a30, fn_8027a1b0 };
+use crate::audio::seq::{ nw4r_snd_sound_archive_is_available, nw4r_snd_sound_handle_detach_sound, nw4r_snd_sound_archive_read_sound_info, nw4r_snd_sound_player_detail_can_play_sound, nw4r_snd_sound_archive_get_sound_type, nw4r_snd_seq_sound_ctor, nw4r_snd_strm_sound_ctor, nw4r_snd_sound_player_detail_append_sound, nw4r_snd_sound_player_detail_alloc_player_heap, nw4r_snd_sound_archive_read_seq_sound_info, nw4r_snd_sound_archive_player_prepare_seq_impl, nw4r_snd_sound_archive_detail_read_strm_sound_info, nw4r_snd_sound_archive_player_prepare_strm_impl, nw4r_snd_sound_archive_detail_read_wave_sound_info, nw4r_snd_sound_archive_player_prepare_wave_sound_impl, nw4r_snd_sound_handle_detail_attach_sound };
 
 /// Reads the live sequence manager (`0x8027B5F0`) - local stand-in for the
 /// private `audio::seq` helper so this untabled dispatcher can live in the
@@ -17147,7 +17147,7 @@ pub unsafe fn fn_80278ad0(
 
     // 0x80278AE4..0x80278B28: the wrapper's loaded flag decides 7.
     let loaded = if archive != 0 {
-        fn_802756b0(archive as usize)
+        nw4r_snd_sound_archive_is_available(archive as usize)
     } else {
         0
     };
@@ -17157,14 +17157,14 @@ pub unsafe fn fn_80278ad0(
 
     // 0x80278B2C: drop the holder from whatever node still names it.
     if platform::read_u32(holder) != 0 {
-        fn_8027a200(holder);
+        nw4r_snd_sound_handle_detach_sound(holder);
     }
 
     // 0x80278B40..0x80278B5C: the eight-word entry block at r1+0x40; it is
     // also the request block the start routes receive.
     let info = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u32; 8]);
     let info_base = info.as_ptr() as usize;
-    if fn_80275780(archive as usize, id, info_base) == 0 {
+    if nw4r_snd_sound_archive_read_sound_info(archive as usize, id, info_base) == 0 {
         return 3;
     }
 
@@ -17234,7 +17234,7 @@ pub unsafe fn fn_80278ad0(
     // array base is the pointer at `+0x40`, and the slots are 0x64 bytes each.
     let bank_slot =
         obj80278ad0.bank_table() as usize + bank_index as usize * 0x64;
-    if fn_8027aec0(bank_slot, limit as i32) == 0 {
+    if nw4r_snd_sound_player_detail_can_play_sound(bank_slot, limit as i32) == 0 {
         p13_seq_unlock();
         return 1;
     }
@@ -17249,7 +17249,7 @@ pub unsafe fn fn_80278ad0(
     // below alias that single slot.
     let mut node: usize = 0;
 
-    match fn_80275770(archive as usize, id) {
+    match nw4r_snd_sound_archive_get_sound_type(archive as usize, id) {
         // ------------------------------------------------------------------
         // 0x80278D0C - kind 1: pool +0x44, live list +0x48/+0x4C, mutex +0x54,
         // constructor 0x802723A0, link cell r1+0x14.
@@ -17291,7 +17291,7 @@ pub unsafe fn fn_80278ad0(
                             continue;
                         }
                         // 0x80278D50: construct the outer sequence player.
-                        candidate = fn_802723a0(
+                        candidate = nw4r_snd_seq_sound_ctor(
                             candidate,
                             (this + 0x44) as u32,
                             step,
@@ -17385,7 +17385,7 @@ pub unsafe fn fn_80278ad0(
                             continue;
                         }
                         // 0x80278EF4: construct the large element player.
-                        candidate = fn_8027f450(
+                        candidate = nw4r_snd_strm_sound_ctor(
                             candidate,
                             (this + 0x6c) as u32,
                             step,
@@ -17532,7 +17532,7 @@ pub unsafe fn fn_80278ad0(
 
     // 0x80279214: insert the node into the bank slot's ordering. Every rejected
     // node is released through its `+0x10` slot before the unlock.
-    if fn_8027abb0(bank_slot, node) == 0 {
+    if nw4r_snd_sound_player_detail_append_sound(bank_slot, node) == 0 {
         let vtable = platform::read_u32(node) as usize;
         platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
         p13_seq_unlock();
@@ -17540,22 +17540,22 @@ pub unsafe fn fn_80278ad0(
     }
 
     // 0x80279250: the second kind query picks the start route.
-    match fn_80275770(archive as usize, id) {
+    match nw4r_snd_sound_archive_get_sound_type(archive as usize, id) {
         // 0x80279278: type 1 - drop the stale JAS sequence of the slot, resolve
         // the four-word record at r1+0x2C and start by file/name or bank id.
         1 => {
-            fn_8027b010(bank_slot, node as u32);
+            nw4r_snd_sound_player_detail_alloc_player_heap(bank_slot, node as u32);
 
             let start_record = crate::platform::GuestLocal::at_frame_unwritten(0x2c, [0u32; 5]);
             let record_base = start_record.as_ptr() as usize;
-            if fn_80275790(archive as usize, id, record_base) == 0 {
+            if nw4r_snd_sound_archive_read_seq_sound_info(archive as usize, id, record_base) == 0 {
                 let vtable = platform::read_u32(node) as usize;
                 platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
                 p13_seq_unlock();
                 return 3;
             }
 
-            let status = fn_80279510(
+            let status = nw4r_snd_sound_archive_player_prepare_seq_impl(
                 this,
                 node,
                 info_base,
@@ -17577,14 +17577,14 @@ pub unsafe fn fn_80278ad0(
         2 => {
             let start_record = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
             let record_base = start_record.as_ptr() as usize;
-            if fn_802757a0(archive as usize, id, record_base) == 0 {
+            if nw4r_snd_sound_archive_detail_read_strm_sound_info(archive as usize, id, record_base) == 0 {
                 let vtable = platform::read_u32(node) as usize;
                 platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
                 p13_seq_unlock();
                 return 3;
             }
 
-            let status = fn_80279880(this, node, info_base, record_base, mode as i32, delta);
+            let status = nw4r_snd_sound_archive_player_prepare_strm_impl(this, node, info_base, record_base, mode as i32, delta);
             if status != 0 {
                 let vtable = platform::read_u32(node) as usize;
                 platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
@@ -17597,14 +17597,14 @@ pub unsafe fn fn_80278ad0(
         3 => {
             let start_record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 3]);
             let record_base = start_record.as_ptr() as usize;
-            if fn_802757b0(archive as usize, id, record_base) == 0 {
+            if nw4r_snd_sound_archive_detail_read_wave_sound_info(archive as usize, id, record_base) == 0 {
                 let vtable = platform::read_u32(node) as usize;
                 platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
                 p13_seq_unlock();
                 return 3;
             }
 
-            let status = fn_80279a30(this, node, info_base, record_base, mode as i32, delta);
+            let status = nw4r_snd_sound_archive_player_prepare_wave_sound_impl(this, node, info_base, record_base, mode as i32, delta);
             if status != 0 {
                 let vtable = platform::read_u32(node) as usize;
                 platform::call1(platform::read_u32(vtable + 0x10) as usize, node as u32);
@@ -17640,7 +17640,7 @@ pub unsafe fn fn_80278ad0(
         // shipped body passes the whole `r29` word, so it is passed here too.
         platform::call2(0x8026_7390, node as u32, base_cost);
     }
-    fn_8027a1b0(holder, node as u32);
+    nw4r_snd_sound_handle_detail_attach_sound(holder, node as u32);
 
     p13_seq_unlock();
     0

@@ -44,7 +44,7 @@ mod from_player {
 ///
 /// # Confidence
 /// high - every operation is a plain store/compare.
-pub unsafe fn fn_80270000(pool: usize, base: u32, size: u32) -> u32 {
+pub unsafe fn nw4r_snd_detail_player_heap_create(pool: usize, base: u32, size: u32) -> u32 {
     let aligned = base.wrapping_add(0x1F) & 0xFFFF_FFE0;
     if size.wrapping_add(base) < aligned {
         return 0;
@@ -84,7 +84,7 @@ pub unsafe fn fn_80270000(pool: usize, base: u32, size: u32) -> u32 {
 /// # Confidence
 /// medium - the two calls and their arguments are explicit, but the roles of
 /// `0x80268D90`/`0x80268EC0` are inferred from their identical shape.
-pub unsafe fn fn_80270060(pool: usize) {
+pub unsafe fn nw4r_snd_detail_player_heap_clear(pool: usize) {
     let manager = call0_u32(MANAGER);
     // observed: the manager keeps its mutex at +0x354 (same offset used for the
     // unlock below).
@@ -135,7 +135,7 @@ pub unsafe fn fn_80270060(pool: usize) {
 /// high - the field writes and both alarm initialisations are explicit; the
 /// `OSAlarm` identification comes from the standard 0x30-byte layout and the
 /// set/get/cancel pattern in the sibling functions.
-pub unsafe fn fn_80270120(slot: usize) -> usize {
+pub unsafe fn nw4r_snd_remote_speaker_ctor(slot: usize) -> usize {
     for offset in 0..6 {
         platform::write_u8(slot + offset, 0);
     }
@@ -180,12 +180,12 @@ pub unsafe fn fn_80270120(slot: usize) -> usize {
 ///
 /// # Safety
 /// `slot` must be a constructed slot; `completion`, when non-zero, must be a
-/// function with the `(u32, i32)` signature used by [`fn_80270720`].
+/// function with the `(u32, i32)` signature used by [`nw4r_snd_remote_speaker_speaker_on_callback`].
 ///
 /// # Confidence
 /// high - every store is explicit; state numbering is inferred from
-/// [`fn_80270330`], the only consumer of `+0x0C`.
-pub unsafe fn fn_802701a0(slot: usize, completion: u32) -> u32 {
+/// [`nw4r_snd_remote_speaker_update`], the only consumer of `+0x0C`.
+pub unsafe fn nw4r_snd_remote_speaker_setup(slot: usize, completion: u32) -> u32 {
     let token = call0_u32(IRQ_DISABLE);
 
     platform::write_u8(slot + SLOT_RUNNING, 0);
@@ -219,7 +219,7 @@ pub unsafe fn fn_802701a0(slot: usize, completion: u32) -> u32 {
 /// Stops a player slot: cancels both alarms, notifies the completion callback,
 /// and requests state 3.
 ///
-/// Same lock/notify shape as [`fn_802701a0`], except that the slot is marked
+/// Same lock/notify shape as [`nw4r_snd_remote_speaker_setup`], except that the slot is marked
 /// stopped (`+0x00 = 0`) and the new state request is `3` instead of `1`.
 ///
 /// # Original
@@ -238,11 +238,11 @@ pub unsafe fn fn_802701a0(slot: usize, completion: u32) -> u32 {
 /// - writes `+0x0C = 3`, `+0x38 = completion`, `+0x00 = 0`.
 ///
 /// # Safety
-/// As [`fn_802701a0`].
+/// As [`nw4r_snd_remote_speaker_setup`].
 ///
 /// # Confidence
-/// high - identical structure to [`fn_802701a0`] with three different constants.
-pub unsafe fn fn_80270260(slot: usize, completion: u32) {
+/// high - identical structure to [`nw4r_snd_remote_speaker_setup`] with three different constants.
+pub unsafe fn nw4r_snd_remote_speaker_shutdown(slot: usize, completion: u32) {
     let token = call0_u32(IRQ_DISABLE);
 
     platform::write_u8(slot + SLOT_RUNNING, 0);
@@ -302,7 +302,7 @@ pub unsafe fn fn_80270260(slot: usize, completion: u32) {
 ///
 /// # Confidence
 /// high - the three arms are explicit. The meaning of "mode" 1/4/0 is unknown.
-pub unsafe fn fn_80270330(slot: usize) {
+pub unsafe fn nw4r_snd_remote_speaker_update(slot: usize) {
     if platform::read_u8(slot + SLOT_BUSY) != 0 {
         return;
     }
@@ -397,7 +397,7 @@ pub unsafe fn fn_80270330(slot: usize) {
 /// `0x80270530` repeats with `r6 += 0x28`, so the shipped loop covers
 /// `params+0x00..+0x4F` (0x50 bytes); the caller's 0x28-byte fill is what the
 /// scan over-reads, and the body reproduces that faithfully.
-pub unsafe fn fn_80270410(slot: usize, params: usize) {
+pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: usize) {
     // observed: `bl 0x802DCD6C` - outlined save of r25..r31; no data effect.
     if platform::read_u32(slot + SLOT_STATE) != 4 {
         return;
@@ -518,7 +518,7 @@ pub unsafe fn fn_80270410(slot: usize, params: usize) {
 ///
 /// The callback receives the slot **index** (the `r3` value handed to
 /// `0x801E1E20`), so it first resolves `slot = table + index * 0xA8 + 0x38`
-/// with [`fn_80270b70`]. Then:
+/// with [`nw4r_snd_detail_remote_speaker_manager_get_remote_speaker`]. Then:
 ///
 /// * `result == 0`: success - set `+0x03 = 1`, clear the 0x20-byte parameter
 ///   block at `+0x14`, set state `+0x08 = 2` and `+0x10 = 2`;
@@ -552,9 +552,9 @@ pub unsafe fn fn_80270410(slot: usize, params: usize) {
 /// # Confidence
 /// high - all branches and stores are explicit; the `result` code meanings are
 /// inferred from the branches.
-pub unsafe fn fn_80270720(index: u32, result: i32) {
+pub unsafe fn nw4r_snd_remote_speaker_speaker_on_callback(index: u32, result: i32) {
     let table = call0_u32(PLAYER_TABLE_GET);
-    let slot = fn_80270b70(table, index) as usize;
+    let slot = nw4r_snd_detail_remote_speaker_manager_get_remote_speaker(table, index) as usize;
 
     if result == 0 {
         platform::write_u8(slot + SLOT_PENDING, 1);
@@ -581,7 +581,7 @@ pub unsafe fn fn_80270720(index: u32, result: i32) {
 
 /// Completion handler B: applies the result of the "mode 4" request.
 ///
-/// Same shape as [`fn_80270720`] but with the state values of the second async
+/// Same shape as [`nw4r_snd_remote_speaker_speaker_on_callback`] but with the state values of the second async
 /// arm: success stores `+0x08 = 4`, `-2` stores `+0x10 = 2`, and every other
 /// code stores `+0x08 = 0`. The completion callback fires for every result
 /// except `-2`.
@@ -598,16 +598,16 @@ pub unsafe fn fn_80270720(index: u32, result: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_80270720`], with different constants; also clears `+0x05`.
+/// As [`nw4r_snd_remote_speaker_speaker_on_callback`], with different constants; also clears `+0x05`.
 ///
 /// # Safety
-/// As [`fn_80270720`].
+/// As [`nw4r_snd_remote_speaker_speaker_on_callback`].
 ///
 /// # Confidence
 /// high - the branch table is explicit.
-pub unsafe fn fn_80270830(index: u32, result: i32) {
+pub unsafe fn nw4r_snd_remote_speaker_speaker_play_callback(index: u32, result: i32) {
     let table = call0_u32(PLAYER_TABLE_GET);
-    let slot = fn_80270b70(table, index) as usize;
+    let slot = nw4r_snd_detail_remote_speaker_manager_get_remote_speaker(table, index) as usize;
 
     if result == 0 {
         platform::write_u32(slot + SLOT_STATE, 4);
@@ -655,7 +655,7 @@ pub unsafe fn fn_80270830(index: u32, result: i32) {
 /// # Confidence
 /// medium - the two calls are explicit, but the purpose of the discarded read
 /// is unknown; it may be a debug build leftover.
-pub unsafe fn fn_80270a10(alarm: u32) {
+pub unsafe fn nw4r_snd_remote_speaker_continue_alarm_handler(alarm: u32) {
     let token = call0_u32(IRQ_DISABLE);
     platform::call1(ALARM_GET_USER, alarm);
     platform::call1(IRQ_RESTORE, token);
@@ -687,8 +687,8 @@ pub unsafe fn fn_80270a10(alarm: u32) {
 ///
 /// # Confidence
 /// high - every branch and store is explicit; the handler/flag pairing comes
-/// from [`fn_80270410`].
-pub unsafe fn fn_80270a60(alarm: u32) {
+/// from [`nw4r_snd_remote_speaker_update_stream_data`].
+pub unsafe fn nw4r_snd_remote_speaker_interval_alarm_handler(alarm: u32) {
     let token = call0_u32(IRQ_DISABLE);
     let slot = platform::call1(ALARM_GET_USER, alarm) as usize;
 
@@ -727,7 +727,7 @@ pub unsafe fn fn_80270a60(alarm: u32) {
 /// # Confidence
 /// high - a single `mulli`/`add` sequence, and the caller passes
 /// `0x803FC9C8 = 0x803FC990 + 0x38` as the loop start.
-pub unsafe fn fn_80270b70(table: u32, index: u32) -> u32 {
+pub unsafe fn nw4r_snd_detail_remote_speaker_manager_get_remote_speaker(table: u32, index: u32) -> u32 {
     table
         .wrapping_add(index.wrapping_mul(SLOT_STRIDE as u32))
         .wrapping_add(SLOT_FIRST as u32)
@@ -776,7 +776,7 @@ pub unsafe fn fn_80270b70(table: u32, index: u32) -> u32 {
 /// medium - the arithmetic is cross-checked against the machine code, but the
 /// semantic meaning of the two scaling constants (`500000`, `0x65B9AB`,
 /// `8000`) is unknown.
-pub unsafe fn fn_80270b80(timer: usize) {
+pub unsafe fn nw4r_snd_detail_remote_speaker_manager_setup(timer: usize) {
     if platform::read_u8(timer) != 0 {
         return;
     }
@@ -838,7 +838,7 @@ mod from_path {
 /// # Confidence
 /// high - the two loads, the `ctr` branch and the `+4` adjustment are exact;
 /// only the returned object's type is unknown.
-pub unsafe fn fn_8000f800(this: usize) -> u32 {
+pub unsafe fn nw4r_g3d_scn_group_get_type_name(this: usize) -> u32 {
     // observed 0x8000F80C..0x8000F818: `lwz r12,0(r3); lwz r12,0x14(r12);
     // bcctr` with r3 still holding `this`.
     let result = vslot_call0(this as u32, 0x14);

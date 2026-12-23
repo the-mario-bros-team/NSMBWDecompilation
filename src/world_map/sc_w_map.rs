@@ -1284,7 +1284,7 @@ pub unsafe fn fn_807baf50() {
 /// high - every call, argument and guard is literal; the only inferred part is
 /// the role of the two global objects, taken from the sibling bodies that use
 /// the same `0x8016xxxx` sequence.
-pub unsafe fn fn_807b90f0() {
+pub unsafe fn world_map_draw_func() {
     let layer = call0_ret(0x8016_4B40);
     abi_call2!(
         0x8016_9220,

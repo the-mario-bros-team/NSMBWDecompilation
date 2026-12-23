@@ -473,7 +473,7 @@ pub unsafe fn fn_80a67b40(actor: usize) {
 ///
 /// # Confidence
 /// high - every move, compare and store is literal.
-pub unsafe fn fn_80a67d50(actor: usize) -> i32 {
+pub unsafe fn da_en_glpole_fun_80_a0_a9_f0(actor: usize) -> i32 {
     for _pass in 0..4 {
         for slot in 0..3usize {
             let left = actor + crate::game::layouts::DaEnGlpole::OFFSET_UNK_A38 + slot * 0x10;
@@ -576,7 +576,7 @@ pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
 /// this player but no slot yet, and `10` when [`fn_80a68460`] reports that the
 /// target is already attached, which suppresses the insert). A successful
 /// insert stores key/tag/owner/claim in the next slot, sorts the table with
-/// [`fn_80a67d50`], and spawns the per-bucket item (`0x80B2D640`) with its
+/// [`da_en_glpole_fun_80_a0_a9_f0`], and spawns the per-bucket item (`0x80B2D640`) with its
 /// magnitude (`0x80B2D660`).
 ///
 /// # Original
@@ -654,7 +654,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
         if slot == 0 {
             platform::write_u8(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A45, 1);
         } else {
-            platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || fn_80a67d50(actor));
+            platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || da_en_glpole_fun_80_a0_a9_f0(actor));
         }
         x -= read_f32(crate::platform::rel(F32_80B2D628));
         let y = goal.spawn_base_y() + read_f32(crate::platform::rel(TBL_80B2D618) + slot * 4);

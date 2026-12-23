@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - every branch and call is literal; the `0x80162D00` lookup returns
 /// the rider object (inferred from the `+0x390` "gone" byte).
-pub unsafe fn fn_8073bb50(actor: usize) {
+pub unsafe fn da_spana_execute_state_wait(actor: usize) {
     if (platform::read_u32(actor + 4) >> 4) & 1 == 1 {
         let rider = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x444)) as usize;
         if rider == 0 || platform::read_u8(rider + 0x390) != 0 {
@@ -74,7 +74,7 @@ pub unsafe fn fn_8073bb50(actor: usize) {
 /// # Confidence
 /// medium - the stores and constants are literal; `0x80068BC0` is inferred to
 /// return the camera-derived height from its single `0x80429D48` argument.
-pub unsafe fn fn_8073bc00(actor: usize) {
+pub unsafe fn da_spana_initialize_state_move(actor: usize) {
     let height = call_f32_1(0x8006_8BC0, platform::read_u32(0x8042_9D48));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(height);
     platform::write_f32(actor + 0x448, crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
@@ -123,7 +123,7 @@ pub unsafe fn fn_8073bc00(actor: usize) {
 /// # Confidence
 /// medium - every constant, offset and branch is literal; the sound context
 /// `0x80429D5C` and the `+0x458` latch role are inferred.
-pub unsafe fn fn_8073bcc0(actor: usize) {
+pub unsafe fn da_spana_execute_state_move(actor: usize) {
     // observed: the export drops the receiver of 0x8006CD40; the object is r3.
     abi_call1!(0x8006_CD40, actor);
 
@@ -207,7 +207,7 @@ pub unsafe fn fn_8073bcc0(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the class identity is not visible
 /// in the REL, so it is described by the two vtables only.
-pub unsafe fn fn_8073b5c0() -> usize {
+pub unsafe fn da_spana_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x468) as usize;
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.

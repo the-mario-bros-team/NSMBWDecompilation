@@ -514,7 +514,7 @@ pub unsafe fn d3d_set_node_visibility(this: usize, param_2: u32, param_3: i32) {
 }
 
 /// Initialises a follower object that walks the polyline in
-/// [`fn_8000df60`] using speed stored at `+0xC30`.
+/// [`hash_98_e6_b2_b6_36644_dac`] using speed stored at `+0xC30`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000DE70` at `0x8000DE70` (232 bytes)

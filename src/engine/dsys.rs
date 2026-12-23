@@ -1767,7 +1767,7 @@ const G_DISPLAY_INFO: usize = SDA_BASE - 0x5200; // 0x8042A480
 
 /// `r2 - 0x633C` = `0x8042CD44`: image word `0x3F800000`, `f32 1.0`.
 ///
-/// Used as the "inside the range" result of [`fn_800e7cb0`].
+/// Used as the "inside the range" result of [`hash_10_f7_d37_b_1_c2_a8_d79`].
 const F_ONE: usize = R2_BASE - 0x633C; // 0x8042CD44
 
 /// `r2 - 0x6308` = `0x8042CD78`: image word `0x43CC5A1D`, `f32 408.70401`;
@@ -2459,7 +2459,7 @@ pub unsafe fn util_d_disp_destroy(param_1: u32, param_2: i32) -> u32 {
 ///
 /// # Confidence
 /// high - every comparison and both boundary constants are literal.
-pub unsafe fn fn_800e7cb0(param_1: usize, param_2: usize, param_3: usize) -> f64 {
+pub unsafe fn hash_10_f7_d37_b_1_c2_a8_d79(param_1: usize, param_2: usize, param_3: usize) -> f64 {
     let low = read_f32(param_2);
     let high = read_f32(param_3);
     let zero = read_f32(F_STATE_ZERO);
@@ -2514,7 +2514,7 @@ pub unsafe fn fn_800e7cb0(param_1: usize, param_2: usize, param_3: usize) -> f64
 ///
 /// # Confidence
 /// high - both branches and the `f32` rounding are literal.
-pub unsafe fn fn_800e7d50(param_1: f64, param_2: usize, param_3: usize) -> f64 {
+pub unsafe fn hash_b045_bd34_74_bd8_f24(param_1: f64, param_2: usize, param_3: usize) -> f64 {
     let low = read_f32(param_2) as f64;
     let high = read_f32(param_3) as f64;
     if low == high {
@@ -2561,7 +2561,7 @@ pub unsafe fn fn_800e7d50(param_1: f64, param_2: usize, param_3: usize) -> f64 {
 /// medium - the store is literal; the widget field's role is inferred.
 pub unsafe fn util_d_disp_set_size_y(param_1: f64, param_2: usize) {
     let value = crate::platform::GuestLocal::new( param_1 as f32);
-    let ratio = fn_800e7cb0((value.as_ptr() as *const f32) as usize, param_2 + 4, param_2 + 8);
+    let ratio = hash_10_f7_d37_b_1_c2_a8_d79((value.as_ptr() as *const f32) as usize, param_2 + 4, param_2 + 8);
     // `lwz r3,0xffffa750(r13)` is `r13 - 0x58B0` (0x80429DD0, `G_WIDGET_MODE`),
     // not the widget slot at `r13 - 0x5880` (0x80429E00) that the rest of this
     // file uses.
@@ -3628,7 +3628,7 @@ pub unsafe fn tag_processor_get_easy_pairing(this: usize, value: u32, text: usiz
 ///
 /// # Confidence
 /// high - the handle offset and the encoder arguments are literal.
-pub unsafe fn fn_800e7060(this: usize) {
+pub unsafe fn hash_9_e994207_b38240_c7(this: usize) {
     let handle = platform::read_u32(text_context() + 0x3C4);
     platform::call5(FN_800CDDB0, handle, (this + 4) as u32, 0x10, 1, 0);
     platform::call1(FN_802E441C, (this + 4) as u32);
@@ -4848,7 +4848,7 @@ pub unsafe fn d_score_mng_score_set(param_1: u32, param_2: u32, param_3: u32, pa
 ///
 /// # Confidence
 /// high - one multiply, one `f32` narrowing and one constant read.
-pub unsafe fn fn_800e2db0(param_1: f64) -> f64 {
+pub unsafe fn hash_dd58431_c_a5_a63_b0_e(param_1: f64) -> f64 {
     let squared = (param_1 * param_1) as f32;
     (squared * read_f32(F_QUAD_SCALE)) as f64
 }
@@ -4875,7 +4875,7 @@ pub unsafe fn fn_800e2db0(param_1: f64) -> f64 {
 ///
 /// # Confidence
 /// high - three multiplies, two adds and the `f32` rounding are literal.
-pub unsafe fn fn_800e2dc0(a1: f64, a2: f64, a3: f64, b1: f64, b2: f64, b3: f64) -> f64 {
+pub unsafe fn hash_96009_e75_2524_ecdd(a1: f64, a2: f64, a3: f64, b1: f64, b2: f64, b3: f64) -> f64 {
     (((a1 * b1) as f32) + ((a2 * b2) as f32) + ((a3 * b3) as f32)) as f64
 }
 
@@ -5459,7 +5459,7 @@ pub unsafe fn s_f_state_id_initialize_state_800ea030(param_1: u32, param_2: u32)
 /// # Confidence
 /// high - the six blocks are the same instruction sequence with two address
 /// increments, and the word permutation is literal in every one of them.
-pub unsafe fn fn_800ea060() {
+pub unsafe fn sinit_d_wan_kusari_cpp() {
     let ratio = read_f32(F_RATIO_DIVIDEND_62D0)
         / (read_f32(F_RATIO_FACTOR_62CC) * read_f32(F_RATIO_SCALE_62C8));
     platform::write_u16(G_STATE_SHORT_5588, ratio as i32 as u16);
@@ -9092,7 +9092,7 @@ pub unsafe fn d_screen_get_screen_capture_size_800e28a0() -> u64 {
 /// Decodes one three-float strip into the destination block.
 ///
 /// Walks the incoming pointer pair (`r3:r4`) in strides of six floats and
-/// calls [`fn_800e3040`] for each step, then finishes the strip according to
+/// calls [`hash_f77475_c4_140327_f2`] for each step, then finishes the strip according to
 /// `mode`: `1` writes the scaled sum of the two last vertices, `0` appends two
 /// further transformed vertices and copies the original destination point.
 ///
@@ -9108,7 +9108,7 @@ pub unsafe fn d_screen_get_screen_capture_size_800e28a0() -> u64 {
 ///   between them.
 /// - `dst`: first destination float; the body advances its own cursor.
 /// - `mode`: `0` or `1` selects the finishing branch.
-/// - `count`: number of vertices handed to each [`fn_800e3040`] call.
+/// - `count`: number of vertices handed to each [`hash_f77475_c4_140327_f2`] call.
 /// - `step`: parametric increment, printed as the leftover `f1` value.
 ///
 /// # Returns
@@ -9124,7 +9124,7 @@ pub unsafe fn d_screen_get_screen_capture_size_800e28a0() -> u64 {
 /// # Confidence
 /// medium - the loop, bounds and branch bodies are literal; `step` is the
 /// `extraout_f1` the export threads through unchanged.
-pub unsafe fn fn_800e2de0(
+pub unsafe fn hash_dcf0_a2_a4_c4293603(
     start: u32,
     end: u32,
     dst: usize,
@@ -9142,7 +9142,7 @@ pub unsafe fn fn_800e2de0(
     let mut previous = start + 12;
     let mut cursor = start + 24;
     while cursor < end {
-        out = platform::in_frame(0x800E_3040, || fn_800e3040(
+        out = platform::in_frame(0x800E_3040, || hash_f77475_c4_140327_f2(
             next_start as u32,
             previous as u32,
             cursor,
@@ -9164,7 +9164,7 @@ pub unsafe fn fn_800e2de0(
         );
         out += 12;
     } else if mode == 0 {
-        let first = platform::in_frame(0x800E_3040, || fn_800e3040(
+        let first = platform::in_frame(0x800E_3040, || hash_f77475_c4_140327_f2(
             next_start as u32,
             previous as u32,
             start,
@@ -9172,7 +9172,7 @@ pub unsafe fn fn_800e2de0(
             count,
             step,
         )) as usize;
-        out = platform::in_frame(0x800E_3040, || fn_800e3040(
+        out = platform::in_frame(0x800E_3040, || hash_f77475_c4_140327_f2(
             previous as u32,
             start as u32,
             start + 12,
@@ -9188,8 +9188,8 @@ pub unsafe fn fn_800e2de0(
 
 /// Decodes one two-float strip into the destination block.
 ///
-/// The two-float twin of [`fn_800e2de0`]: it walks the incoming pair (`r3:r4`)
-/// in strides of four floats, calls [`fn_800e3160`], and finishes with the same
+/// The two-float twin of [`hash_dcf0_a2_a4_c4293603`]: it walks the incoming pair (`r3:r4`)
+/// in strides of four floats, calls [`hash_18_e0_b1_a4_3_f87_a4_f2`], and finishes with the same
 /// `mode` branches two floats wide.
 ///
 /// # Original
@@ -9200,7 +9200,7 @@ pub unsafe fn fn_800e2de0(
 ///   only), so the bounds are the incoming `r3:r4`.
 ///
 /// # Arguments
-/// As [`fn_800e2de0`].
+/// As [`hash_dcf0_a2_a4_c4293603`].
 ///
 /// # Returns
 /// Nothing; the finished cursor is an internal value.
@@ -9209,12 +9209,12 @@ pub unsafe fn fn_800e2de0(
 /// `count * 2` float stores per strip step plus the finishing branch.
 ///
 /// # Safety
-/// As [`fn_800e2de0`], two floats per vertex.
+/// As [`hash_dcf0_a2_a4_c4293603`], two floats per vertex.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_800e2de0`]; only the stride and the callee
+/// medium - same shape as [`hash_dcf0_a2_a4_c4293603`]; only the stride and the callee
 /// differ.
-pub unsafe fn fn_800e2f10(
+pub unsafe fn hash_21012_ac5_66958982(
     start: u32,
     end: u32,
     dst: usize,
@@ -9231,7 +9231,7 @@ pub unsafe fn fn_800e2f10(
     let mut previous = start + 8;
     let mut cursor = start + 16;
     while cursor < end {
-        out = platform::in_frame(0x800E_3160, || fn_800e3160(
+        out = platform::in_frame(0x800E_3160, || hash_18_e0_b1_a4_3_f87_a4_f2(
             next_start as u32,
             previous as u32,
             cursor,
@@ -9253,7 +9253,7 @@ pub unsafe fn fn_800e2f10(
         );
         out += 8;
     } else if mode == 0 {
-        let first = platform::in_frame(0x800E_3160, || fn_800e3160(
+        let first = platform::in_frame(0x800E_3160, || hash_18_e0_b1_a4_3_f87_a4_f2(
             next_start as u32,
             previous as u32,
             start,
@@ -9261,7 +9261,7 @@ pub unsafe fn fn_800e2f10(
             count,
             step,
         )) as usize;
-        out = platform::in_frame(0x800E_3160, || fn_800e3160(
+        out = platform::in_frame(0x800E_3160, || hash_18_e0_b1_a4_3_f87_a4_f2(
             previous as u32,
             start as u32,
             start + 8,
@@ -9312,7 +9312,7 @@ pub unsafe fn fn_800e2f10(
 /// medium - the arithmetic, stores and stride are literal; the `f1` step
 /// follows from the six-value call site, whose first printed value is the
 /// floating-point register.
-pub unsafe fn fn_800e3040(
+pub unsafe fn hash_f77475_c4_140327_f2(
     scale: u32,
     origin: u32,
     src: usize,
@@ -9330,8 +9330,8 @@ pub unsafe fn fn_800e3040(
         let at = parameter as f64;
         let weight_a = call_f64_arg_ret(FN_800E2D70, at);
         let weight_b = call_f64_arg_ret(FN_800E2D90, at);
-        let weight_c = fn_800e2db0(at);
-        let x = fn_800e2dc0(
+        let weight_c = hash_dd58431_c_a5_a63_b0_e(at);
+        let x = hash_96009_e75_2524_ecdd(
             read_f32(scale) as f64,
             read_f32(origin) as f64,
             read_f32(src) as f64,
@@ -9340,7 +9340,7 @@ pub unsafe fn fn_800e3040(
             weight_c,
         );
         platform::write_f32(out, x as f32);
-        let y = fn_800e2dc0(
+        let y = hash_96009_e75_2524_ecdd(
             read_f32(scale + 4) as f64,
             read_f32(origin + 4) as f64,
             read_f32(src + 4) as f64,
@@ -9360,7 +9360,7 @@ pub unsafe fn fn_800e3040(
 
 /// Writes one transformed two-float vertex range.
 ///
-/// The two-float twin of [`fn_800e3040`]: two floats per entry, the destination
+/// The two-float twin of [`hash_f77475_c4_140327_f2`]: two floats per entry, the destination
 /// advances by two and the same three quadratic weights are used.
 ///
 /// # Original
@@ -9371,7 +9371,7 @@ pub unsafe fn fn_800e3040(
 ///   only), so the two scale pointers are the incoming `r3`/`r4`.
 ///
 /// # Arguments
-/// As [`fn_800e3040`], with two floats per entry.
+/// As [`hash_f77475_c4_140327_f2`], with two floats per entry.
 ///
 /// # Returns
 /// The advanced destination pointer.
@@ -9380,11 +9380,11 @@ pub unsafe fn fn_800e3040(
 /// Two float stores per entry.
 ///
 /// # Safety
-/// As [`fn_800e3040`], with a stride of eight bytes.
+/// As [`hash_f77475_c4_140327_f2`], with a stride of eight bytes.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_800e3040`]; only the stride and bounds differ.
-pub unsafe fn fn_800e3160(
+/// medium - same shape as [`hash_f77475_c4_140327_f2`]; only the stride and bounds differ.
+pub unsafe fn hash_18_e0_b1_a4_3_f87_a4_f2(
     scale: u32,
     origin: u32,
     src: usize,
@@ -9402,8 +9402,8 @@ pub unsafe fn fn_800e3160(
         let at = parameter as f64;
         let weight_a = call_f64_arg_ret(FN_800E2D70, at);
         let weight_b = call_f64_arg_ret(FN_800E2D90, at);
-        let weight_c = fn_800e2db0(at);
-        let x = fn_800e2dc0(
+        let weight_c = hash_dd58431_c_a5_a63_b0_e(at);
+        let x = hash_96009_e75_2524_ecdd(
             read_f32(scale) as f64,
             read_f32(origin) as f64,
             read_f32(src) as f64,
@@ -9412,7 +9412,7 @@ pub unsafe fn fn_800e3160(
             weight_c,
         );
         platform::write_f32(out, x as f32);
-        let y = fn_800e2dc0(
+        let y = hash_96009_e75_2524_ecdd(
             read_f32(scale + 4) as f64,
             read_f32(origin + 4) as f64,
             read_f32(src + 4) as f64,
@@ -13687,7 +13687,7 @@ pub unsafe fn d_wm_map_model_delete_all_debug_material(object: u32) {
 const FN_802E19F8_D: usize = 0x802E_19F8;
 
 /// `0x802DCA98(base, destructor, stride, count)` - run one destructor over an
-/// array (already translated as [`crate::runtime::cpp::fn_802dca98`]).
+/// array (already translated as [`crate::runtime::cpp::destroy_arr`]).
 const FN_802DCA98_D: usize = 0x802D_CA98;
 
 /// `0x800F1C60(context, root, arg)` - build the 0x94-byte child object of a
@@ -13717,7 +13717,7 @@ const FN_800F1920_D: usize = 0x800F_1920;
 /// The guest chain must call the *guest* address, so it is kept numeric here.
 const FN_80014200_D: usize = 0x8001_4200;
 
-/// `0x8031BA48`: static 0x24-byte record initialised by [`fn_800f18b0`].
+/// `0x8031BA48`: static 0x24-byte record initialised by [`sinit_d_wm_map_model_cpp`].
 ///
 /// `+0x0C` word (`0x17` in the image), `+0x18`/`+0x1C`/`+0x20` floats
 /// (`2160.0`, `-30.0`, `-478.0` in the image). `// inferred:` a screen/
@@ -13725,7 +13725,7 @@ const FN_80014200_D: usize = 0x8001_4200;
 const REC_8031BA48_D: usize = 0x8031_BA48;
 
 /// `0x80373C80`: the 0x24-byte global-destructor node registered by
-/// [`fn_800f18b0`] (`0x802DC780` writes its three words).
+/// [`sinit_d_wm_map_model_cpp`] (`0x802DC780` writes its three words).
 const NODE_80373C80_D: usize = 0x8037_3C80;
 
 /// `r2 - 0x6188` = `0x8042CEF8`: first float of the metric triple.
@@ -13749,7 +13749,7 @@ const F_METRIC_C_D: usize = 0x8042_CF00;
 /// same word is copied into REL globals elsewhere (`game::bases`).
 const W_METRIC_MODE_D: usize = 0x8042_CF6C;
 
-/// `r2 - 0x60FC` = `0x8042CF84`: word copied into SDA by [`fn_800f18b0`].
+/// `r2 - 0x60FC` = `0x8042CF84`: word copied into SDA by [`sinit_d_wm_map_model_cpp`].
 ///
 /// `// observed:` image word `0x00000026` (`38`).
 const W_METRIC_STATE_D: usize = 0x8042_CF84;
@@ -13811,7 +13811,7 @@ const NODE_SIZE_D: u32 = 0x14;
 /// # Confidence
 /// medium - every store, address and the registration call are literal; the
 /// record's role (a metric block) is inferred from the values alone.
-pub unsafe fn fn_800f18b0() {
+pub unsafe fn sinit_d_wm_map_model_cpp() {
     // observed: `lfs f2,-0x6188(r2)` / `lfs f1,-0x6184(r2)` /
     // `lfs f0,-0x6180(r2)` and `lwz r0,-0x6114(r2)`.
     let metric_a = read_f32(F_METRIC_A_D);
@@ -13840,11 +13840,11 @@ pub unsafe fn fn_800f18b0() {
     platform::write_u32(G_METRIC_STATE_D, platform::read_u32(W_METRIC_STATE_D));
 }
 
-/// Destructor registered by [`fn_800f18b0`] for the `0x8031BA48` record.
+/// Destructor registered by [`sinit_d_wm_map_model_cpp`] for the `0x8031BA48` record.
 ///
 /// This function has no `functions.tsv` row (Ghidra labels it `LAB_800f1920`
 /// inside the `0x800F18B0` export); it lies at `0x800F1920..0x800F1940` and is
-/// therefore outside the 112-byte extent of [`fn_800f18b0`].
+/// therefore outside the 112-byte extent of [`sinit_d_wm_map_model_cpp`].
 ///
 /// # Original
 /// - Ghidra: `LAB_800f1920` at `0x800F1920` (0x20 bytes, untabled)
@@ -15065,7 +15065,7 @@ const FN_80162920_F: usize = 0x8016_2920;
 /// export does not say whether it counts bytes or selects a copy mode.
 const FN_802E19F8_F: usize = 0x802E_19F8;
 
-/// `0x800F26F0` - registration callback installed by [`fn_800f2680`].
+/// `0x800F26F0` - registration callback installed by [`sinit_d_wm_shadow_volume_cpp`].
 ///
 /// The address is a `LAB_` in the export because it is only reached through the
 /// registration record; it sits directly above `0x800F2680`.
@@ -15074,11 +15074,11 @@ const FN_800F26F0_F: usize = 0x800F_26F0;
 /// `r13 - 0x6DC0` = `0x804288C0`: archive handle compared by `0x802E1BD0`.
 const G_ARCHIVE_6DC0_F: usize = SDA_BASE - 0x6DC0; // 0x804288C0
 
-/// `r13 - 0x5560` = `0x8042A120`: id written by [`fn_800f2680`].
+/// `r13 - 0x5560` = `0x8042A120`: id written by [`sinit_d_wm_shadow_volume_cpp`].
 const G_ID_5560_F: usize = SDA_BASE - 0x5560; // 0x8042A120
 
 /// `0x8031BBFC`, `0x8031BC08`, `0x8031BC0C`, `0x8031BC10`: the static
-/// descriptor installed by [`fn_800f2680`].
+/// descriptor installed by [`sinit_d_wm_shadow_volume_cpp`].
 const G_DESC_8031BBFC_F: usize = 0x8031_BBFC;
 const G_DESC_8031BC08_F: usize = 0x8031_BC08;
 const G_DESC_8031BC0C_F: usize = 0x8031_BC0C;
@@ -15362,7 +15362,7 @@ pub unsafe fn d_wm_sv_mdl_create(param_1: u32, param_2: u32, param_3: u32) -> bo
 /// # Confidence
 /// medium - every store and the registration call are literal; the meaning of
 /// the descriptor fields and of the `23`/`38` words is `// unknown:`.
-pub unsafe fn fn_800f2680() {
+pub unsafe fn sinit_d_wm_shadow_volume_cpp() {
     platform::write_f32(G_DESC_8031BC08_F, read_f32(F_2680_X_F));
     platform::write_f32(G_DESC_8031BC0C_F, read_f32(F_2680_Y_F));
     platform::write_f32(G_DESC_8031BC10_F, read_f32(F_2680_Z_F));
@@ -15677,27 +15677,27 @@ pub unsafe fn d_wm_connect_set_info(param_1: u32, param_2: u32, param_3: u32) {
 // arguments explicitly and omit the register save/restore pairs, which have no
 // observable effect outside the stack frame.
 
-/// `r13 - 0x5540` = `0x8042A140`: recursion counter of [`fn_800f5c10`].
+/// `r13 - 0x5540` = `0x8042A140`: recursion counter of [`hash_c0028_a3_f_ac6_fb940`].
 ///
 /// `0x800F5C10` increments it on entry, publishes it as the "depth" of a match
 /// in `result + 0x14`, and decrements it again on every exit path.
 const G_RECURSION_DEPTH_A: usize = SDA_BASE - 0x5540; // 0x8042A140
 
-/// `r13 - 0x5550` = `0x8042A130`: word published by [`fn_800f33d0`] from
+/// `r13 - 0x5550` = `0x8042A130`: word published by [`sinit_d_wm_connect_cpp`] from
 /// `0x8042CF84` (image word `38`).
 const G_PUBLISHED_5550_A: usize = SDA_BASE - 0x5550; // 0x8042A130
 
 /// `r2 - 0x6114` = `0x8042CF6C`: image word `23`, copied to `0x8031BCC0 + 0xC`
-/// by [`fn_800f33d0`].
+/// by [`sinit_d_wm_connect_cpp`].
 const G_WORD_CF6C_A: usize = R2_BASE - 0x6114; // 0x8042CF6C
 
 /// `r2 - 0x60FC` = `0x8042CF84`: image word `38`, copied to
-/// [`G_PUBLISHED_5550_A`] by [`fn_800f33d0`].
+/// [`G_PUBLISHED_5550_A`] by [`sinit_d_wm_connect_cpp`].
 const G_WORD_CF84_A: usize = R2_BASE - 0x60FC; // 0x8042CF84
 
 /// `r2 - 0x6130` / `r2 - 0x612C` / `r2 - 0x6128` = `0x8042CF50` / `0x8042CF54` /
 /// `0x8042CF58`: the three stage limits (`2160.0f`, `-30.0f`, `-478.0f`) that
-/// [`fn_800f33d0`] stores at `0x8031BCC0 + 0x18..+0x20`.
+/// [`sinit_d_wm_connect_cpp`] stores at `0x8031BCC0 + 0x18..+0x20`.
 const F_LIMIT_CF50_A: usize = R2_BASE - 0x6130; // 0x8042CF50
 const F_LIMIT_CF54_A: usize = R2_BASE - 0x612C; // 0x8042CF54
 const F_LIMIT_CF58_A: usize = R2_BASE - 0x6128; // 0x8042CF58
@@ -15712,14 +15712,14 @@ const D_U32_MAGIC_CFA0_A: usize = R2_BASE - 0x60E0; // 0x8042CFA0
 const F_ZERO_CFB4_A: usize = R2_BASE - 0x60CC; // 0x8042CFB4
 
 /// `0x8031BCC0`: static 0x24-byte stage-limits block written by
-/// [`fn_800f33d0`] (`+0xC` word `23`, `+0x18..+0x20` the three limits).
+/// [`sinit_d_wm_connect_cpp`] (`+0xC` word `23`, `+0x18..+0x20` the three limits).
 const D_STAGE_LIMITS_8031BCC0_A: usize = 0x8031_BCC0;
 
 /// `0x80373CC0`: the 0xC-byte exit-chain node registered by
-/// [`fn_800f33d0`] through `0x802DC780`.
+/// [`sinit_d_wm_connect_cpp`] through `0x802DC780`.
 const D_EXIT_NODE_80373CC0_A: usize = 0x8037_3CC0;
 
-/// `0x800F3440`: cleanup callback registered by [`fn_800f33d0`]. It tail-calls
+/// `0x800F3440`: cleanup callback registered by [`sinit_d_wm_connect_cpp`]. It tail-calls
 /// `0x802DCA98(0x8031BCC0, 0x80014200, 0x24, 1)`.
 const FN_800F3440_A: usize = 0x800F_3440;
 
@@ -15735,11 +15735,11 @@ const FN_802B9290_A: usize = 0x802B_9290;
 const FN_802E2108_A: usize = 0x802E_2108;
 
 /// `0x800F9270(record, out48)` - copies the first name of one 0x18-byte record
-/// into a 0x30-byte buffer ([`fn_800f5c10`]).
+/// into a 0x30-byte buffer ([`hash_c0028_a3_f_ac6_fb940`]).
 const FN_800F9270_A: usize = 0x800F_9270;
 
 /// `0x800F92C0(record, out8)` - copies the second name of one 0x18-byte record
-/// into an 8-byte buffer ([`fn_800f5c10`]).
+/// into an 8-byte buffer ([`hash_c0028_a3_f_ac6_fb940`]).
 const FN_800F92C0_A: usize = 0x800F_92C0;
 
 /// `0x800F6320(object, float3, count)` - installs the three-float vector on the
@@ -16045,7 +16045,7 @@ pub unsafe fn d_wm_connect_get_point_no(obj: u32, name: u32) -> i32 {
 /// high - every store and the single call are explicit. The three floats are
 /// only named "limits" by position; the observed values are `2160.0f`,
 /// `-30.0f` and `-478.0f`.
-pub unsafe fn fn_800f33d0() {
+pub unsafe fn sinit_d_wm_connect_cpp() {
     // observed: `lfs`/`stfs` triples. The original also spills the same three
     // floats to its own stack frame (`0x800F340C..0x800F3414`); those copies
     // are never read and are omitted.
@@ -16340,7 +16340,7 @@ pub unsafe fn d_csv_data_destroy_route_struct(object: u32) -> u32 {
 /// # Confidence
 /// high - every branch, the counter handling on all three exits and the buffer
 /// shapes are explicit.
-pub unsafe fn fn_800f5c10(
+pub unsafe fn hash_c0028_a3_f_ac6_fb940(
     ctx: u32,
     key: u32,
     key2: u32,
@@ -16379,7 +16379,7 @@ pub unsafe fn fn_800f5c10(
                 }
                 // observed: the recursion passes reset = 0 and drops the
                 // first-name buffer.
-                platform::in_frame(0x800F_5C10, || fn_800f5c10(ctx, second_ptr, key2, result, limit, 0));
+                platform::in_frame(0x800F_5C10, || hash_c0028_a3_f_ac6_fb940(ctx, second_ptr, key2, result, limit, 0));
             }
             record = record.wrapping_add(0x18);
             index += 1;
@@ -16712,7 +16712,7 @@ pub unsafe fn d_wm_en_path_get_next_point_idx(object: u32) -> u32 {
 //   Metrowerks outlined register save/restore stubs (`stw r20..r31,-0x30..-4
 //   (r11)` + `bclr` and the matching `lwz`). They take no arguments and leave
 //   `r3` untouched, so the body's `li r3,1` before the restore stub is the
-//   function's return value, which is why `fn_800f7060` returns `1` even
+//   function's return value, which is why `hash_5_bdb4_f7_f_86918_dd4` returns `1` even
 //   though the Ghidra export types it `void`.
 // * `0x800F6910` is a three-instruction tail thunk (`fmr f4,f2`, `lfs f3`,
 //   `b 0x800F6810`), so it has no `bclr` of its own; `functions.tsv` already
@@ -17447,7 +17447,7 @@ pub unsafe fn d_wm_demo_actor_calc_shadow_800f6910(object: usize, a: f64, b: f64
 /// # Confidence
 /// high - the `mtctr`/`bdnz` loop, the `ble` guard and the single compare are
 /// literal.
-pub unsafe fn fn_800f6d60(param_1: u32, param_2: usize, param_3: i32) -> u32 {
+pub unsafe fn hash_0_bba0_d02_e2_db304_b(param_1: u32, param_2: usize, param_3: i32) -> u32 {
     let _ = param_1;
     let id = platform::call1(FN_801015E0_B, platform::read_u32(G_COUNTER_54D4_B));
     let mut entry = param_2;
@@ -17520,7 +17520,7 @@ pub unsafe fn fn_800f6d60(param_1: u32, param_2: usize, param_3: i32) -> u32 {
 /// opposed to the `+0x10`/`+0x14` links) are `// inferred:` from how
 /// [`d_wm_en_path_get_path_point_no`] and
 /// `0x800F7270` consume the same record.
-pub unsafe fn fn_800f7060(
+pub unsafe fn hash_5_bdb4_f7_f_86918_dd4(
     param_1: usize,
     param_2: usize,
     param_3: i32,
@@ -17664,7 +17664,7 @@ pub unsafe fn d_wm_en_path_get_path_point_no(param_1: usize, param_2: u32) -> i3
 /// One cursor store.
 ///
 /// # Safety
-/// The ring must have been built by [`fn_800f7060`].
+/// The ring must have been built by [`hash_5_bdb4_f7_f_86918_dd4`].
 ///
 /// # Confidence
 /// high - the single call with `r4 = 1` and the `+0x504` store are literal.
@@ -20061,7 +20061,7 @@ pub unsafe fn d_csv_data_get_index_from_point_name(object: u32, name: u32) -> i3
 /// # Confidence
 /// high - a leaf of four instructions; the `and` writes `r3` (`0x800F57CC`,
 /// `and r3, r5, r0`), which the disassembler prints with the destination first.
-pub unsafe fn fn_800f57c0(object: u32, index: u32, mask: u32) -> u32 {
+pub unsafe fn hash_66_c303_ee_8_a9_ef76_b(object: u32, index: u32, mask: u32) -> u32 {
     mask & platform::read_u32(
         object as usize + index as usize * 0x1C0 + 0x1D0,
     )
@@ -20578,7 +20578,7 @@ pub unsafe fn d_csv_data_get_open_point_name(param_1: u32, param_2: u32, param_3
 ///
 /// # Confidence
 /// high - the export is a single `mulli`/`add`/`lwz`/`and` sequence.
-pub unsafe fn fn_800f57a0(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn hash_245_bd43_f_4_e26_d63_a(param_1: u32, param_2: u32, param_3: u32) -> u32 {
     let entry = param_1.wrapping_add(param_2.wrapping_mul(0x1C0));
     let entry_view = DCsvRoute::at(entry as usize);
     param_3 & entry_view.unk_1c8()
@@ -20919,7 +20919,7 @@ const FN_800F8770_G: usize = 0x800F_8770;
 const F_ZERO_60A8_G: usize = R2_BASE - 0x60A8; // 0x8042CFD8
 
 /// `r2 - 0x60A4` = `0x8042CFDC`: `1.0f`, the float argument of the
-/// `+0xB8` calls in [`d_wm_enemy_do_walk`] and [`fn_800f8230`].
+/// `+0xB8` calls in [`d_wm_enemy_do_walk`] and [`hash_c9475735_6_f10_dd92`].
 ///
 /// `// observed:` the image word is `0x3F800000`.
 const F_ONE_60A4_G: usize = R2_BASE - 0x60A4; // 0x8042CFDC
@@ -21523,7 +21523,7 @@ pub unsafe fn d_wm_enemy_init_shape_angle(param_1: u32) {
 /// # Confidence
 /// medium - every id comparison, threshold, call and store is literal; the id
 /// meanings and the player-object comparison are `// inferred:`.
-pub unsafe fn fn_800f8230(param_1: u32, param_2: i32, param_3: u32) -> u32 {
+pub unsafe fn hash_c9475735_6_f10_dd92(param_1: u32, param_2: i32, param_3: u32) -> u32 {
     // observed: the image loads both SDA words before it tests `param_2 == -1`.
     let current = platform::read_u32(
         platform::read_u32(G_COUNTER_54D4_B) as usize + 0x1AC,
@@ -21754,7 +21754,7 @@ const G_SESSION_54E0_B: usize = SDA_BASE - 0x54E0; // 0x8042A1A0
 /// before the elapsed time of `0x800F8E90` is compared against it.
 const F_TIMEOUT_609C_B: usize = R2_BASE - 0x609C; // 0x8042CFE4
 
-/// `0x802F3408`: five-entry table handed to [`fn_800f6d60`] by
+/// `0x802F3408`: five-entry table handed to [`hash_0_bba0_d02_e2_db304_b`] by
 /// [`d_wm_enemy_is_exec_enable`].
 const TBL_802F3408_B: usize = 0x802F_3408;
 
@@ -22060,7 +22060,7 @@ pub unsafe fn d_wm_enemy_delete_sound(param_1: u32) {
 // 0x800F8B70 - five-entry table tail call
 // ---------------------------------------------------------------------------
 
-/// Tail-calls [`fn_800f6d60`] with the `0x802F3408` table and a count of five.
+/// Tail-calls [`hash_0_bba0_d02_e2_db304_b`] with the `0x802F3408` table and a count of five.
 ///
 /// # Original
 /// - Ghidra: `FUN_800f8b70` at `0x800F8B70` (16 bytes)
@@ -22075,7 +22075,7 @@ pub unsafe fn d_wm_enemy_delete_sound(param_1: u32) {
 /// Nothing; the tail call's result is not used by the export.
 ///
 /// # Side effects
-/// Whatever [`fn_800f6d60`] does with the five table entries.
+/// Whatever [`hash_0_bba0_d02_e2_db304_b`] does with the five table entries.
 ///
 /// # Safety
 /// `0x802F3408` must hold five readable entries.
@@ -22083,7 +22083,7 @@ pub unsafe fn d_wm_enemy_delete_sound(param_1: u32) {
 /// # Confidence
 /// high - one table address, one constant and one tail branch.
 pub unsafe fn d_wm_enemy_is_exec_enable(param_1: u32) {
-    fn_800f6d60(param_1, TBL_802F3408_B, 5);
+    hash_0_bba0_d02_e2_db304_b(param_1, TBL_802F3408_B, 5);
 }
 
 // ---------------------------------------------------------------------------
@@ -23649,7 +23649,7 @@ pub unsafe fn d_wm_lib_get_normalized_project_screen_pos(param_1: u32, param_2: 
 ///
 /// # Confidence
 /// high - the two scales `0.25`/`0.75` and all four writes are literal.
-pub unsafe fn fn_800f9f10(param_1: u32, param_2: u32) {
+pub unsafe fn hash_ebe11615_96_e70_de8(param_1: u32, param_2: u32) {
     let bias = read_f64(D_2P52_D);
     let quarter = read_f32(F_QUARTER_D);
     let three_quarters = read_f32(F_THREE_QUARTER_D);
@@ -23715,7 +23715,7 @@ pub unsafe fn fn_800f9f10(param_1: u32, param_2: u32) {
 pub unsafe fn fn_800fa070(param_1: u32) -> u32 {
     let mut quarter = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut three_quarters = crate::platform::GuestLocal::new( [0u32; 4]);
-    fn_800f9f10(
+    hash_ebe11615_96_e70_de8(
         quarter.as_mut_ptr() as u32,
         three_quarters.as_mut_ptr() as u32,
     );
@@ -23765,7 +23765,7 @@ pub unsafe fn fn_800fa070(param_1: u32) -> u32 {
 pub unsafe fn d_wm_lib_check_half_area_y(param_1: u32) -> u32 {
     let mut quarter = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut three_quarters = crate::platform::GuestLocal::new( [0u32; 4]);
-    fn_800f9f10(
+    hash_ebe11615_96_e70_de8(
         quarter.as_mut_ptr() as u32,
         three_quarters.as_mut_ptr() as u32,
     );
@@ -23856,7 +23856,7 @@ pub unsafe fn d_wm_lib_check_on_center_line_x(param_1: u32) -> bool {
 /// # Confidence
 /// high - the three offsets, the two loops and the recursion argument are
 /// literal; the field names are `// inferred:`.
-pub unsafe fn fn_800fa250(param_1: u32, param_2: u32) {
+pub unsafe fn hash_93_ad302_a_f7_d696_cb(param_1: u32, param_2: u32) {
     let this = platform::read_u32(param_1 as usize);
     let obj800fa250 = Obj800fa250::at(this as usize);
     let offset = obj800fa250.unk_60();
@@ -23874,7 +23874,7 @@ pub unsafe fn fn_800fa250(param_1: u32, param_2: u32) {
     }
 
     loop {
-        platform::in_frame(0x800F_A250, || fn_800fa250((slot.as_mut_ptr() as *mut u32) as u32, param_2));
+        platform::in_frame(0x800F_A250, || hash_93_ad302_a_f7_d696_cb((slot.as_mut_ptr() as *mut u32) as u32, param_2));
         if *slot != 0 {
             let flags = platform::read_u32(*slot as usize + 0x14);
             if param_2 == 0 {
@@ -27290,7 +27290,7 @@ pub unsafe fn d_wm_lib_is_single_entry() -> u32 {
 ///
 /// # Confidence
 /// high - one call and one `cntlzw` fold.
-pub unsafe fn fn_800fca20(param_1: u32) -> u32 {
+pub unsafe fn hash_5_e25_c256_93_a58_d46(param_1: u32) -> u32 {
     let state = platform::in_frame(0x800F_AE40, || d_wm_lib_is_course_clear(param_1, 0x26));
     state.leading_zeros() >> 5
 }
@@ -27302,7 +27302,7 @@ pub unsafe fn fn_800fca20(param_1: u32) -> u32 {
 /// Returns `1` only when all four shell queries agree.
 ///
 /// The four tests are, in call order: `d_wm_lib_is_course_clear(0, 2) != 0`,
-/// `fn_800fca20(shell) == 0`, `d_wm_lib_is_single_entry() != 0` and `d_wm_lib_is_kinopio_open_course_clear() != 0`.
+/// `hash_5_e25_c256_93_a58_d46(shell) == 0`, `d_wm_lib_is_single_entry() != 0` and `d_wm_lib_is_kinopio_open_course_clear() != 0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800fca50` at `0x800FCA50` (136 bytes)
@@ -27331,7 +27331,7 @@ pub unsafe fn fn_800fca20(param_1: u32) -> u32 {
 pub unsafe fn d_wm_lib_is_kinopio_help_start() -> u32 {
     let base_state = platform::in_frame(0x800F_AE40, || d_wm_lib_is_course_clear(0, 2));
     let shell = platform::read_u8(G_SHELL_BYTE_5433_C) as u32;
-    let outside_state = platform::in_frame(0x800F_CA20, || fn_800fca20(shell));
+    let outside_state = platform::in_frame(0x800F_CA20, || hash_5_e25_c256_93_a58_d46(shell));
     let two_pads = platform::in_frame(0x800F_C9C0, || d_wm_lib_is_single_entry());
     let variant_ok = platform::in_frame(0x800F_CAF0, || d_wm_lib_is_kinopio_open_course_clear());
 
@@ -29533,7 +29533,7 @@ pub unsafe fn d_yoshi_mdl_get_tongue_tip_mtx(param_1: u32, param_2: u32) {
 // ## Callees
 //
 // `0x80238130` is a twelve-lane *addition* (`dst = a + b`), not a multiply:
-// `src/resource/bres.rs` translates it as `fn_80238130`. `0x801C0BD0` builds a
+// `src/resource/bres.rs` translates it as `nw4r_math_mtx34_add`. `0x801C0BD0` builds a
 // translation transform, `0x801C0C60` a transform from three diagonal values,
 // and `0x801C0540` is the 3x4 product; the module already carries the three
 // addresses. `0x800D5790(object, out, mode)` is the actor position query; the
@@ -30337,7 +30337,7 @@ pub unsafe fn fn_800fc370() -> u32 {
 // Both bodies are words of the 32-slot function table at `0x803280E0`
 // (see the slot map in `src/game/boot_scene.rs`, wave 228): the table is copied
 // into the SDA block `r13 - 0x5328` by `0x8015F600` from
-// `engine::display::fn_8015ddd0` and walked once per frame by `0x8015F620`,
+// `engine::display::sinit_d_s_boot_cpp` and walked once per frame by `0x8015F620`,
 // which calls `table[cursor](boot)` and advances while a task returns `1`.
 //
 // They live here, and not with the other seventeen entries, because they are
@@ -33762,7 +33762,7 @@ pub unsafe fn fn_800f77a0(this: usize) -> u32 {
     );
 
     // `0x800F8B70` is the thin `0x800F6D60` wrapper; its result is live here.
-    let matched = fn_800f6d60(this as u32, TBL_802F3408_B, 5);
+    let matched = hash_0_bba0_d02_e2_db304_b(this as u32, TBL_802F3408_B, 5);
     if matched != 0 || platform::call1(FN_801015E0_B, queue) == 87 {
         w273_descriptor_call(W273_TBL_802F33CC, d_wm_enemy.unk_6c4(), this);
     }
@@ -34178,7 +34178,7 @@ pub unsafe fn fn_800f8db0(this: usize) -> u32 {
         }
 
         if aligned {
-            let distance2 = crate::runtime::dvd::fn_801c1650(this + 0xAC, session + 0xAC);
+            let distance2 = crate::runtime::dvd::psvec_square_distance(this + 0xAC, session + 0xAC);
             let distance = platform::in_frame(0x802B_E470, || crate::resource::archive::egg_math_float_sqrt(distance2 as f64)) as f32;
             let limit = w273_call_f32_u32(vt_slot_g(this as u32, 0x78), this as u32);
             if distance < limit {
@@ -34551,7 +34551,7 @@ pub unsafe fn fn_800f91a0() -> u32 {
 
 /// Conditional setter for the `+0x139` byte, slot 22.
 ///
-/// The same flag is raised by [`fn_800f8230`] when event id `4` arrives and
+/// The same flag is raised by [`hash_c9475735_6_f10_dd92`] when event id `4` arrives and
 /// the object's `+0x6B7` byte is clear, so this slot is the direct vtable form
 /// of that arm.
 ///
@@ -36289,9 +36289,9 @@ pub unsafe fn fn_800fdc80(this: usize) {
 // by the second, store it back through the matching setter, and answer whether
 // the moved value reached the limit. Only the helper/setter trio differs.
 //
-// Existing helpers are reused: [`fn_800e7d50`], [`util_d_disp_get_base_x`],
+// Existing helpers are reused: [`hash_b045_bd34_74_bd8_f24`], [`util_d_disp_get_base_x`],
 // [`util_d_disp_set_base_x`], [`util_d_disp_set_ofs_x`], [`util_d_disp_get_ofs_x`], [`util_d_disp_set_base_y`],
-// [`util_d_disp_get_base_y`], [`d_wm_map_model_check_link_node`], [`d_wm_map_model_get_node_pos_800f0ec0`], [`fn_800f6d60`],
+// [`util_d_disp_get_base_y`], [`d_wm_map_model_check_link_node`], [`d_wm_map_model_get_node_pos_800f0ec0`], [`hash_0_bba0_d02_e2_db304_b`],
 // [`d_wm_enemy_init_bgm_dance`], [`d_wm_enemy_init_wait_walk`], [`d_wm_enemy_is_need_chase_player`], [`d_wm_lib_project_screen_pos`],
 // [`TABLE_8031BAA4_C`], [`TBL_802F3408_B`], [`D_2P52_D`], [`F_HALF_D`] and
 // [`F_CENTER_EDGE_D`].
@@ -36348,7 +36348,7 @@ pub unsafe fn fn_800fdc80(this: usize) {
 pub unsafe fn fn_800e7e50(_this: usize, limit: f32, step: f32) -> bool {
     let mut target = crate::platform::GuestLocal::new( [limit]);
     let mut value = crate::platform::GuestLocal::new( [platform::in_frame(0x800E_7EE0, || util_d_disp_get_base_x())]);
-    let moved = fn_800e7d50(
+    let moved = hash_b045_bd34_74_bd8_f24(
         step as f64,
         value.as_mut_ptr() as usize,
         target.as_mut_ptr() as usize,
@@ -36399,7 +36399,7 @@ pub unsafe fn fn_800e7e50(_this: usize, limit: f32, step: f32) -> bool {
 pub unsafe fn fn_800e7f90(_this: usize, limit: f32, step: f32) -> bool {
     let mut target = crate::platform::GuestLocal::new( [limit]);
     let mut value = crate::platform::GuestLocal::new( [util_d_disp_get_ofs_x() as f32]);
-    let moved = fn_800e7d50(
+    let moved = hash_b045_bd34_74_bd8_f24(
         step as f64,
         value.as_mut_ptr() as usize,
         target.as_mut_ptr() as usize,
@@ -36450,7 +36450,7 @@ pub unsafe fn fn_800e7f90(_this: usize, limit: f32, step: f32) -> bool {
 pub unsafe fn fn_800e8030(_this: usize, limit: f32, step: f32) -> bool {
     let mut target = crate::platform::GuestLocal::new( [limit]);
     let mut value = crate::platform::GuestLocal::new( [platform::in_frame(0x800E_80D0, || util_d_disp_get_base_y()) as f32]);
-    let moved = fn_800e7d50(
+    let moved = hash_b045_bd34_74_bd8_f24(
         step as f64,
         value.as_mut_ptr() as usize,
         target.as_mut_ptr() as usize,
@@ -36553,7 +36553,7 @@ pub unsafe fn fn_800f10d0(object: u32, index: i32, value: u32) -> u32 {
 ///   zero `+0x6D8`, a zero `+0xD` or a zero fallback answer all **skip** the
 ///   guarded call. The final `b` exits after the state-2 arm.
 /// - Decoder note: `0x800F8B70` is a 16-byte tail call to
-///   `fn_800f6d60(this, 0x802F3408, 5)`; the Rust calls the same translated
+///   `hash_0_bba0_d02_e2_db304_b(this, 0x802F3408, 5)`; the Rust calls the same translated
 ///   callee directly so the scan's `r3` result stays available.
 ///
 /// # Arguments
@@ -36575,7 +36575,7 @@ pub unsafe fn fn_800f10d0(object: u32, index: i32, value: u32) -> u32 {
 /// `0x800F79C0`.
 pub unsafe fn fn_800f78f0(this: u32) {
     let d_wm_enemy = DWmEnemy::at(this as usize);
-    let present = fn_800f6d60(this, TBL_802F3408_B, 5) != 0;
+    let present = hash_0_bba0_d02_e2_db304_b(this, TBL_802F3408_B, 5) != 0;
     if present
         && d_wm_enemy.unk_6d8() != 0
         && platform::read_u8(d_wm_enemy.unk_6d0() as usize + 0xD) != 0

@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the gate, the clear and both slots are literal; the manager
 /// identity behind `0x80429D40` is unknown.
-pub unsafe fn fn_806b07e0(actor: usize) {
+pub unsafe fn da_kazan_mgr_execute_state_ready(actor: usize) {
     if platform::in_frame(crate::platform::rel(0x806B_05A0u32), || fn_806b05a0(actor)) != 0 {
         let manager = platform::read_u32(platform::read_u32(0x8042_9D40) as usize + 0x1C) as usize;
         if manager != 0 && platform::read_i32(manager + 0x3E8) != 0 {
@@ -72,7 +72,7 @@ pub unsafe fn fn_806b07e0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and the reduced constant are literal; the accessor's
 /// return type is printed as `int *` and its meaning is inferred.
-pub unsafe fn fn_806b0870(actor: usize) {
+pub unsafe fn da_kazan_mgr_initialize_state_wait(actor: usize) {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let pick = abi_call1!(0x800B_2EE0, 4) as i32;
     platform::write_i32(actor + 0x3D0, pick * 0x20 + 0x1A4);
@@ -116,7 +116,7 @@ pub unsafe fn fn_806b0870(actor: usize) {
 /// # Confidence
 /// medium - the branch tree, the states and the decrement are literal; only the
 /// meaning of the two state descriptors is inferred.
-pub unsafe fn fn_806b0900(actor: usize) {
+pub unsafe fn da_kazan_mgr_execute_state_wait(actor: usize) {
     if platform::in_frame(crate::platform::rel(0x806B_05A0u32), || fn_806b05a0(actor)) == 0 {
         set_actor_state(actor, crate::platform::rel(0x8082_BF08));
         actor_state_leave(actor);
@@ -156,7 +156,7 @@ pub unsafe fn fn_806b0900(actor: usize) {
 ///
 /// # Confidence
 /// high - the random bound, the row stride and the table base are literal.
-pub unsafe fn fn_806b0a60(actor: usize) {
+pub unsafe fn da_kazan_mgr_initialize_state_make(actor: usize) {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let row = abi_call1!(0x800B_2EE0, 3) as i32;
     platform::write_u32(actor + 0x3D8, 0);
@@ -195,7 +195,7 @@ pub unsafe fn fn_806b0a60(actor: usize) {
 /// medium - the strides, the ten-entry bound and the state are literal; the C
 /// folds the table base into a negative constant (`-0x7F835968`), which is
 /// written here as `0x807CA698`.
-pub unsafe fn fn_806b0ad0(actor: usize) {
+pub unsafe fn da_kazan_mgr_execute_state_make(actor: usize) {
     let timer = platform::read_i32(actor + 0x3DC) - 1;
     platform::write_i32(actor + 0x3DC, timer);
     if timer >= 1 {
@@ -244,13 +244,13 @@ pub unsafe fn fn_806b0ad0(actor: usize) {
 ///
 /// # Confidence
 /// high - a single literal store.
-pub unsafe fn fn_806b0b90(actor: usize) {
+pub unsafe fn da_kazan_mgr_initialize_state_usual_wait(actor: usize) {
     platform::write_u32(actor + 0x3D0, 0x1E);
 }
 
 /// Decrements the spawner wait counter and leaves the state at zero.
 ///
-/// The `+0x3E8` guard re-arms the counter through [`fn_806b0b90`] the first
+/// The `+0x3E8` guard re-arms the counter through [`da_kazan_mgr_initialize_state_usual_wait`] the first
 /// time the frame body runs. When the counter drops below one the interface at
 /// `+0x394` is switched to `0x8082C088`.
 ///
@@ -273,9 +273,9 @@ pub unsafe fn fn_806b0b90(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the decrement and the state change are literal.
-pub unsafe fn fn_806b0bb0(actor: usize) {
+pub unsafe fn da_kazan_mgr_execute_state_usual_wait(actor: usize) {
     if platform::read_i32(actor + 0x3E8) == 0 {
-        fn_806b0b90(actor);
+        da_kazan_mgr_initialize_state_usual_wait(actor);
     }
 
     let timer = platform::read_i32(actor + 0x3D0) - 1;
@@ -311,8 +311,8 @@ pub unsafe fn fn_806b0bb0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the draws, the bounds and the store order are literal; that the two
-/// pairs form two rings is inferred from their use in [`fn_806b0c90`].
-pub unsafe fn fn_806b0c20(actor: usize) {
+/// pairs form two rings is inferred from their use in [`da_kazan_mgr_execute_state_usual_make`].
+pub unsafe fn da_kazan_mgr_initialize_state_usual_make(actor: usize) {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     platform::write_u32(actor + 0x3D4, abi_call1!(0x800B_2EE0, 1));
     platform::write_u32(actor + 0x3D8, 0);
@@ -351,7 +351,7 @@ pub unsafe fn fn_806b0c20(actor: usize) {
 /// medium - the table, the strides and the sixteen-entry bound are literal; the
 /// modulo expression is Ghidra's signed `% 16` sequence and is kept verbatim,
 /// and the record roles are inferred from [`fn_806b04e0`].
-pub unsafe fn fn_806b0c90(actor: usize) {
+pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
     if platform::read_i32(actor + 0x3E8) == 0 {
         set_actor_state(actor, crate::platform::rel(0x8082_C048));
         return;

@@ -99,7 +99,7 @@ pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
 // 0x800C8A90
 // ---------------------------------------------------------------------------
 
-/// Tail-branch thunk for [`crate::render::geometry::fn_80007320`].
+/// Tail-branch thunk for [`crate::render::geometry::d2d_multi_c_find_text_box_by_name`].
 ///
 /// The four-byte body is a single unconditional branch to `0x80007320`, the
 /// `r13-0x48A8` collection lookup that lives in the render-geometry lane.
@@ -114,7 +114,7 @@ pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
 ///   `work/dol/main.elf` is `0x4BF3E890`, i.e. `b 0x80007320` (opcode 18,
 ///   `LI = -0xC1770`). The export prints the target body, which is the
 ///   `FUN_80007300` lookup plus the `+0x0C` list walk already translated as
-///   [`crate::render::geometry::fn_80007320`].
+///   [`crate::render::geometry::d2d_multi_c_find_text_box_by_name`].
 ///
 /// # Arguments
 /// - `this`: owner object, forwarded unchanged in `r3`.
@@ -129,14 +129,14 @@ pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
 /// linked-list walk.
 ///
 /// # Safety
-/// Same contract as [`crate::render::geometry::fn_80007320`]: the collection
+/// Same contract as [`crate::render::geometry::d2d_multi_c_find_text_box_by_name`]: the collection
 /// object's `+0x0C` slot must return a valid node chain.
 ///
 /// # Confidence
 /// high - the 4-byte `b 0x80007320` is verified in the ELF (displacement
 /// `-0xC1770`) and the export is the target body verbatim.
 pub unsafe fn lyt_base_find_text_box(this: usize, arg: u32) -> usize {
-    crate::render::geometry::fn_80007320(this, arg)
+    crate::render::geometry::d2d_multi_c_find_text_box_by_name(this, arg)
 }
 
 // ---------------------------------------------------------------------------

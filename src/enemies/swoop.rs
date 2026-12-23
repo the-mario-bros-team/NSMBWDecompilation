@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the bind sequence is literal; the two virtual slots (`+0x2C`,
 /// `+0x14`) and the state word are identified by shape only.
-pub unsafe fn fn_80a0b910(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_wait(this: usize) {
     let sub = this + 0x394;
     let vtable = platform::read_u32(sub) as usize;
     let current = call1(platform::read_u32(vtable + 0x2C) as usize, sub as u32) as usize;
@@ -137,7 +137,7 @@ pub unsafe fn fn_80a0b910(this: usize) {
 /// # Confidence
 /// medium - the gate, the radius pair and the state change are literal; the
 /// meaning of the two `0x80064740` floats is inferred from the sign test.
-pub unsafe fn fn_80a0ba80(this: usize) {
+pub unsafe fn da_en_basa_execute_state_wait(this: usize) {
     let gate = call5_f64x2(
         W98_FN_800709C0,
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
@@ -179,7 +179,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
     }
 }
 
-/// Unconditional twin of [`fn_80a0b910`] that also arms state word
+/// Unconditional twin of [`da_en_basa_initialize_state_wait`] that also arms state word
 /// `+0x360 = 1`.
 ///
 /// # Original
@@ -199,7 +199,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
 /// # Confidence
 /// medium - the bind sequence is literal; the `+0x360` word's meaning is not
 /// established.
-pub unsafe fn fn_80a0bbe0(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_group_wait(this: usize) {
     let clip = call2(W98_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W98_STR_CLIP_WAIT) as u32);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call4(
@@ -296,7 +296,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
 /// # Confidence
 /// medium - the clip name, the sound id and the two stores are literal; the
 /// `-2.0` word is quoted as raw data, its unit is not established.
-pub unsafe fn fn_80a0bef0(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_drop(this: usize) {
     if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         let clip = call2(W98_FN_8023A0B0, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_FALL) as u32);
         let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
@@ -374,7 +374,7 @@ pub unsafe fn fn_80a0bef0(this: usize) {
 /// # Confidence
 /// medium - every branch and the table read are literal; the dropped argument
 /// of `0x8005F900` is inferred from [`fn_80a0b770`].
-pub unsafe fn fn_80a0bfe0(this: usize) {
+pub unsafe fn da_en_basa_execute_state_drop(this: usize) {
     if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         invoke_slot(this + 0x69C, 0x1C);
         invoke_slot(this + 0x718, 0x14);
@@ -441,7 +441,7 @@ pub unsafe fn fn_80a0bfe0(this: usize) {
 /// # Confidence
 /// medium - every store and the table indices are literal; the two side tables
 /// are reproduced through their addresses, not as invented values.
-pub unsafe fn fn_80a0c160(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_fly(this: usize) {
     let clip = call2(W98_FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W98_STR_CLIP_FLY) as u32);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call4(
@@ -542,7 +542,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
 /// medium - the clamp, the random pick and the comparison are literal; the
 /// `+0x100` halfword is described as an angle because the same field feeds the
 /// matrix builders, not because a name survives.
-pub unsafe fn fn_80a0c2d0(this: usize) {
+pub unsafe fn da_en_basa_execute_state_fly(this: usize) {
     invoke_slot(this + 0x58C, 0x1C);
     if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         invoke_slot(this + 0x69C, 0x1C);
@@ -612,7 +612,7 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
 /// # Confidence
 /// medium - the call order and the single-argument shapes are literal; the two
 /// base helpers are identified by address only.
-pub unsafe fn fn_80a0c470(this: usize) {
+pub unsafe fn da_en_basa_execute_state_escape(this: usize) {
     call1(W98_FN_8006CE70, this as u32);
     call1(W98_FN_8006CD40, this as u32);
     invoke_slot(this + 0x58C, 0x1C);
@@ -643,7 +643,7 @@ pub unsafe fn fn_80a0c470(this: usize) {
 /// medium - the control flow and every offset are exact, but the indexed
 /// direction byte comes from the `main.dol` table at `0x8042BB18`, so the
 /// probe argument is only as exact as that table.
-pub unsafe fn fn_80a0bd20(this: usize) {
+pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
     let direction = platform::read_u8(
         W130_DAT_EXT_8042BB18 + platform::read_u8(this + 0x391) as usize,
     );
@@ -1002,7 +1002,7 @@ pub unsafe fn fn_80a0d320(first: u32, second: u32) {
 /// # Confidence
 /// high - the size, the class vtable and all three initialiser groups are
 /// literal.
-pub unsafe fn fn_80a0a3c0() -> usize {
+pub unsafe fn da_en_basa_c_class_init() -> usize {
     let object = call1(W98_FN_801628C0, 0x8A8) as usize;
     if object != 0 {
         call1(W98_FN_80094E80, object as u32);
@@ -1907,7 +1907,7 @@ pub unsafe fn fn_80a0b690(this: usize) {
 ///
 /// # Confidence
 /// medium - the comparison and the `clz` are literal; the naming of the side
-/// as left/right follows [`fn_80a0c160`], which stores `1.0`/`-1.0` from the
+/// as left/right follows [`da_en_basa_initialize_state_fly`], which stores `1.0`/`-1.0` from the
 /// same index.
 pub unsafe fn fn_80a0b770(this: usize) -> u32 {
     let slot = crate::game::layouts::DaEnBasa::at(this as usize).unk_74c() as i8;

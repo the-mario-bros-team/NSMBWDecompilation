@@ -166,7 +166,7 @@ pub unsafe fn create_80062f00(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call, count, stride and string address is literal; the roles
 /// of the `0x20` model flag and of the two name tables are `// inferred:` from
-/// the `obj_dokan` string set and the twin builder `fn_80041d40`. Mode `3`
+/// the `obj_dokan` string set and the twin builder `da_fly_dokan_create_mdl`. Mode `3`
 /// would read one entry past each table and is not special-cased, exactly as in
 /// the original.
 pub unsafe fn create_mdl_800630b0(this: usize) {

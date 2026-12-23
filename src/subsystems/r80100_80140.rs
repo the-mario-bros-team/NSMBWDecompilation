@@ -39,7 +39,7 @@
 //! promoted; they remain future targets in the coverage doc.
 
 use crate::platform::{self, read_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_u32, write_f32, call0, call1, call2, call3, call4, call5, call6};
-use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
+use crate::runtime::cpp::{ptmf_scall, Descriptor};
 
 // ---------------------------------------------------------------------------
 // 0x80114A30 - forward through the member dispatcher at object + 0x0C
@@ -68,7 +68,7 @@ use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_80114a30(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -144,7 +144,7 @@ pub unsafe fn fn_80115970(this: u32, path: u32) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_80115a00(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -388,7 +388,7 @@ pub unsafe fn fn_8011b220(this: u32) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_8011b470(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -418,7 +418,7 @@ pub unsafe fn fn_8011b470(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_80123220(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -448,7 +448,7 @@ pub unsafe fn fn_80123220(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_80124b70(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -1130,7 +1130,7 @@ pub unsafe fn fn_8010fe90(this: u32) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_801100e0(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 /// Calls a guest target with one `u32` argument and returns its `f1`.
@@ -5537,7 +5537,7 @@ pub unsafe fn fn_8011e720(ap_this: u32, ap_other: u32) {
 ///   pool. Slots 1..5 of the same run are the shared forwarders
 ///   `0x802755D0`/`0x80275610`/`0x80275590`/`0x802755B0`/`0x80197570`
 ///   documented in `audio::seq`/`audio::ax`; slot 12 is
-///   [`crate::audio::ax::fn_8019a490`] and slot 13 is its sibling
+///   [`crate::audio::ax::snd_objct_ply_start_sound`] and slot 13 is its sibling
 ///   [`crate::audio::ax::fn_8019a580`].
 /// - Observed: `7CA50734 extsh r5,r5`; `480942BC b 0x8019A1F0`
 ///   (`0x80105F34 + 0x942BC`). The decoder note: the first word is opcode-31

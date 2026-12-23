@@ -27,7 +27,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the clip name and the three identical stores are explicit.
-pub unsafe fn fn_80a6f8f0(actor: usize) {
+pub unsafe fn da_en_hammer_bros_initialize_state_jump_st(actor: usize) {
     call4_f64(FN_80024E80, read_f32(crate::platform::rel(DAT_80B2DAB0)) as f64, actor as u32, crate::platform::rel(STR_JUMP_ST) as u32, 1);
     let neutral = platform::read_u32(crate::platform::rel(DAT_80B2DA80));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(neutral));
@@ -68,7 +68,7 @@ pub unsafe fn fn_80a6f8f0(actor: usize) {
 /// # Confidence
 /// high - every slot number, offset, constant and the `-0x1D00` clamp are
 /// literal; the `stfd f31`/`psq_st f31,...,qr0,0` pair is the f31 spill.
-pub unsafe fn fn_80a6fbc0(this: usize) {
+pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
     let holder = platform::read_u32(this + 0x544) as usize;
     call1(
         platform::read_u32(holder + 0x1C) as usize,
@@ -193,7 +193,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
 /// # Confidence
 /// high - size, vtable stores and every field initialiser are explicit; the
 /// class label is `// inferred:` from the shared chain layout.
-pub unsafe fn fn_80a6ee90() -> usize {
+pub unsafe fn da_en_hammer_bros_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x868) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

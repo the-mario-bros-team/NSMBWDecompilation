@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the index, the clip name and the slot offsets are literal; the
 /// `0x80162590` manager identity is not established.
-pub unsafe fn fn_80af7330(this: usize) {
+pub unsafe fn da_en_rotarion_ghost_execute_state_rotetion_move(this: usize) {
     let manager = call0_ret_u32(FN_80162590);
     if manager != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);

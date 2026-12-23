@@ -2250,7 +2250,7 @@ pub unsafe fn da_py_mng_stop_star_bgm() {
 /// Nothing.
 ///
 /// # Side effects
-/// One vtable call and, on a match, one [`crate::audio::ax::fn_8019c330`]
+/// One vtable call and, on a match, one [`crate::audio::ax::snd_scene_mgr_start_miss`]
 /// cue request.
 ///
 /// # Safety
@@ -2271,7 +2271,7 @@ pub unsafe fn da_py_mng_start_miss_bgm(index: usize) {
     if DAcPy::at(actor).unk_1554() == 0 {
         return;
     }
-    crate::audio::ax::fn_8019c330(platform::read_u32(W74_SOUND_8042A4A8));
+    crate::audio::ax::snd_scene_mgr_start_miss(platform::read_u32(W74_SOUND_8042A4A8));
 }
 
 // ---------------------------------------------------------------------------
@@ -2584,7 +2584,7 @@ pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
         platform::write_u8(W210_ROWS_SEEDED_80429CF0_B, 1);
     }
     if (others - 1) < 3 {
-        crate::audio::ax::fn_80195370(
+        crate::audio::ax::snd_audio_mgr_start_system_se(
             platform::read_u32(W18_UI_8042A488),
             platform::read_u32(W210_EFFECT_ROWS_80355CB0_B + (others as usize - 1) * 4),
             1,
@@ -2635,7 +2635,7 @@ pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
 /// compiler's `_savegpr_25` / `_restgpr_25` register-save stubs, not calls (the
 /// export's `GQR0`/`f31` noise comes from those spill slots).
 pub unsafe fn da_py_mng_set_hip_attack_special_effect() {
-    crate::audio::ax::fn_8019c4e0(platform::read_u32(W74_SOUND_8042A4A8));
+    crate::audio::ax::snd_scene_mgr_on_power_impact(platform::read_u32(W74_SOUND_8042A4A8));
     let height = read_f32(W210_EFFECT_HEIGHT_8042BA9C_B);
     let mut slot = 0usize;
     while slot < 4 {

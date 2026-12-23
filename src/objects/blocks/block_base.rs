@@ -6,7 +6,7 @@
 //! hitting from below) and **W** (wall: someone hitting from a side). They
 //! record *which players* hit in per-player arrays on the block; the block's
 //! update then reads them in [`obj_bg_hit_check`] (`ObjBgHitCheck`), moves the
-//! block and creates its item ([`fn_80022810`]). Start at [`call_back_f_80020bf0`].
+//! block and creates its item ([`da_en_block_main_fun_80022810`]). Start at [`call_back_f_80020bf0`].
 //!
 //! Layout view: `crate::game::layouts::DaEnBlockMain`
 //! (`layouts/objects/daEnBlockMain_c.json`). The actor that touched the block
@@ -631,7 +631,7 @@ unsafe fn for_each_player_on_top(this: usize, push: impl Fn(u8)) {
 /// - Evidence: `work/ghidra/main-gb/export/800214f0_FUN_800214f0.c`
 ///
 /// # Side effects
-/// [`fn_80021470`] for each player on top.
+/// [`hash_414_ea225_c5_ca88_d6`] for each player on top.
 ///
 /// # Safety
 /// `this` must be a live block.
@@ -640,7 +640,7 @@ unsafe fn for_each_player_on_top(this: usize, push: impl Fn(u8)) {
 /// high - the gate and the loop are literal.
 pub unsafe fn obj_bg_pon_check(this: usize) {
     for_each_player_on_top(this, |player_no| {
-        crate::platform::in_frame(0x8002_1470, || fn_80021470(this, player_no));
+        crate::platform::in_frame(0x8002_1470, || hash_414_ea225_c5_ca88_d6(this, player_no));
     });
 }
 
@@ -651,7 +651,7 @@ pub unsafe fn obj_bg_pon_check(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80021600_FUN_80021600.c`
 ///
 /// # Side effects
-/// [`fn_80021580`] for each player on top.
+/// [`hash_4575_ca38_5_a92_e34_b`] for each player on top.
 ///
 /// # Safety
 /// `this` must be a live block.
@@ -660,7 +660,7 @@ pub unsafe fn obj_bg_pon_check(this: usize) {
 /// high - the gate and the loop are literal.
 pub unsafe fn obj_bg_pon_check_jump(this: usize) {
     for_each_player_on_top(this, |player_no| {
-        crate::platform::in_frame(0x8002_1580, || fn_80021580(this, player_no));
+        crate::platform::in_frame(0x8002_1580, || hash_4575_ca38_5_a92_e34_b(this, player_no));
     });
 }
 
@@ -1373,7 +1373,7 @@ pub unsafe fn item_sound_set(
 /// # Confidence
 /// medium - transcribed from the listing; not re-checked line by line in this
 /// pass.
-pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
+pub unsafe fn da_en_block_main_fun_80022810(this: usize, request: usize, force: u32) {
     let block = DaEnBlockMain::at(this);
     if block.item_created() != 0 {
         return;

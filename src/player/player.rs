@@ -12237,7 +12237,7 @@ pub unsafe fn d_ac_py_set_balloon_in_damage(this: usize) -> u32 {
         return 0;
     }
     platform::call3(FUN_8004E290, this as u32, G_8035476C as u32, 0);
-    fn_80141580(this, 0);
+    hash_41_af0_d15_b6263789(this, 0);
     let record = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(record, 0x10, W93_DATA_80376570 as u32) == 0 {
         let _ = vcall60_2(this, 0x294, W93_DATA_80376570 as u32, 0);
@@ -13279,7 +13279,7 @@ pub unsafe fn d_ac_py_manage_propel_fukidashi(param_1: usize) {
                 crate::game::layouts::DAcPy::at(param_1 as usize).set_unk_2a58(1);
                 crate::game::layouts::DAcPy::at(param_1 as usize).set_unk_2a5c(0x1E0);
             }
-        } else if crate::game::layouts::DAcPy::at(param_1 as usize).unk_2a5c() == 0 && fn_80147680() == 0 {
+        } else if crate::game::layouts::DAcPy::at(param_1 as usize).unk_2a5c() == 0 && hash_9_b640_b6_c_7736_ff3_e() == 0 {
             platform::call3(
                 FUN_800B3750,
                 (crate::game::layouts::DActor::at(param_1 as usize).owner_player() as u8) as i8 as i32 as u32,
@@ -14718,7 +14718,7 @@ pub unsafe fn d_ac_py_finalize_state_lift_up(object: usize) {
 /// step is zero it dispatches the `0x448` slot, otherwise it adds the step to
 /// `+0x102`. After [`d_ac_py_set_cc_at_spin`] and `0x8004C480`, it runs `0x8004C450` and
 /// either clears `+0x110` (before frame `0x13`) or resolves the
-/// `+0x1094`/`+0x10B4` transform pair through [`fn_80142f20`] and
+/// `+0x1094`/`+0x10B4` transform pair through [`hash_9_f038_c8_a_aeac8976`] and
 /// `0x801430E0` and raises action `0x48`.
 ///
 /// # Original
@@ -14793,7 +14793,7 @@ pub unsafe fn d_ac_py_execute_state_lift_up(object: usize) {
             second[1] = crate::game::layouts::DaPlBase::at(object as usize).unk_1098();
             second[2] = crate::game::layouts::DaPlBase::at(object as usize).unk_109c();
             second[3] = crate::game::layouts::DaPlBase::at(object as usize).unk_10a0();
-            fn_80142f20(
+            hash_9_f038_c8_a_aeac8976(
                 object,
                 0,
                 first.as_mut_ptr() as usize,
@@ -16669,7 +16669,7 @@ pub unsafe fn d_ac_py_set_press_bg_damage(object: usize, arg2: u32, arg3: u32) -
 ///   the object, and the trailing `bl` at `+0x3D4` is the epilogue.
 ///
 /// # Arguments
-/// * `this` - storage allocated by [`fn_80144280`], the incoming `r3`.
+/// * `this` - storage allocated by [`d_ac_py_c_class_init`], the incoming `r3`.
 ///
 /// # Returns
 /// Nothing.
@@ -16760,7 +16760,7 @@ pub unsafe fn d_ac_py_ctor(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801446e0_FUN_801446e0.c`
 ///
 /// # Arguments
-/// * `object` - object returned by [`fn_80144280`]; `0` is accepted.
+/// * `object` - object returned by [`d_ac_py_c_class_init`]; `0` is accepted.
 /// * `free_object` - when positive, the storage is released through
 ///   `0x80162920`.
 ///
@@ -17251,7 +17251,7 @@ pub unsafe fn d_ac_py_get_jump_speed(object: usize) -> f64 {
 /// clamps the falling speed by `|0x802F58F8 * +0xEC|` through `0x8015F480`,
 /// and the final gate posts `0x80375CEC`/`0x80375D2C`, clears `+0x100`, and
 /// either rewrites `+0x10C`, runs `0x8004CE00` and the stream table, or calls
-/// [`fn_80128190`].
+/// [`hash_e2383350_326_d0003`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80127B30` at `0x80127B30` (992 bytes)
@@ -17385,7 +17385,7 @@ pub unsafe fn d_ac_py_jump_exec_air(object: usize) {
                 }
                 vcall60_2(object, 0x294, W102_DAT_80375CEC as u32, 0);
             } else {
-                fn_80128190(object, 0);
+                hash_e2383350_326_d0003(object, 0);
             }
         } else {
             vcall60_2(object, 0x294, W102_DAT_80375D2C as u32, 2);

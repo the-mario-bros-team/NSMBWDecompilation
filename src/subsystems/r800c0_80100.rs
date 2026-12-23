@@ -1041,7 +1041,7 @@ pub unsafe fn fn_800ee2b0(this: u32, deleting: i32) -> u32 {
 /// literal; the descriptor role is inferred from `0x802DCBFC`'s documented
 /// representation.
 pub unsafe fn fn_800e9fd0(holder: u32, this: u32) -> u32 {
-    crate::runtime::cpp::fn_802dcbfc(
+    crate::runtime::cpp::ptmf_scall(
         this as usize,
         crate::runtime::cpp::Descriptor::new(holder.wrapping_add(0x24) as usize),
     )
@@ -2628,7 +2628,7 @@ pub unsafe fn fn_800dcc90() {}
 /// are literal; the descriptor role is inferred from `0x802DCBFC`'s documented
 /// representation.
 pub unsafe fn fn_800c7520(holder: u32, object: u32) -> u32 {
-    crate::runtime::cpp::fn_802dcbfc(
+    crate::runtime::cpp::ptmf_scall(
         object as usize,
         crate::runtime::cpp::Descriptor::new(holder.wrapping_add(0x24) as usize),
     )
@@ -3147,7 +3147,7 @@ pub unsafe fn fn_800dcf90(this: u32, object: u32) -> u32 {
 /// are literal; the descriptor role is inferred from `0x802DCBFC`'s documented
 /// representation.
 pub unsafe fn fn_800dd190(holder: u32, object: u32) -> u32 {
-    crate::runtime::cpp::fn_802dcbfc(
+    crate::runtime::cpp::ptmf_scall(
         object as usize,
         crate::runtime::cpp::Descriptor::new(holder.wrapping_add(0x24) as usize),
     )
@@ -4637,7 +4637,7 @@ pub unsafe fn fn_800d0a70(this: u32) {
     ];
     if words.iter().all(|&word| word != 0) {
         let descriptor = platform::GuestLocal::at_frame(0x08, words);
-        let _ = crate::runtime::cpp::fn_802dcbfc(
+        let _ = crate::runtime::cpp::ptmf_scall(
             this as usize,
             crate::runtime::cpp::Descriptor::new(descriptor.as_ptr() as usize),
         );

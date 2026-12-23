@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size and every store are literal; only the three `0x802FD328`
 /// words have unknown roles.
-pub unsafe fn fn_80b24b60() -> usize {
+pub unsafe fn da_en_water_stream_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x678) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);

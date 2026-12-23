@@ -87,7 +87,7 @@ pub unsafe fn d_dvd_error_wide_msg_construct(this: usize) -> usize {
 ///
 /// # Side effects
 /// Copies fourteen words from the source to `owner + 0xA8`, calls
-/// [`fn_801079e0`] for each of the three columns, then installs the mode record
+/// [`hash_39103005_6_b6_bb680`] for each of the three columns, then installs the mode record
 /// through [`lang_loc_initialize`].
 ///
 /// # Safety
@@ -107,7 +107,7 @@ pub unsafe fn d_dvd_error_wide_msg_initialize(param_1: u32, param_2: u32) {
         msg.set_title(i, value);
         let mut column = 0u32;
         while column < 3 {
-            crate::platform::in_frame(0x8010_79E0, || fn_801079e0(owner, i as u32, column));
+            crate::platform::in_frame(0x8010_79E0, || hash_39103005_6_b6_bb680(owner, i as u32, column));
             column += 1;
         }
         i += 1;

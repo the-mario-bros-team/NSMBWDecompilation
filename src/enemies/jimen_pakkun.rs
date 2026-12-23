@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, vtable and every call are explicit.
-pub unsafe fn fn_80a90b40() -> usize {
+pub unsafe fn da_en_jimen_pakkun_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x778) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);

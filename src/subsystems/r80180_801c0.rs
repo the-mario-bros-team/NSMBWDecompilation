@@ -3884,7 +3884,7 @@ pub unsafe fn fn_8018fd10(buffer: u32, size: u32) -> u32 {
 ///
 /// # Confidence
 /// high for the body (one store, one return). medium for the role: the object
-/// is identified as the sound system by `src/audio/ax.rs::fn_8019b220`, which
+/// is identified as the sound system by `src/audio/ax.rs::snd_speaker_mgr_set_remote_send`, which
 /// reads the same `+0x964` byte and, when it is set, zeroes the first pan
 /// field of a stream record.
 pub unsafe fn fn_80196e90(manager: usize, value: u32) {
