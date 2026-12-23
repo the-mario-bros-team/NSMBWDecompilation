@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaEnLkuriboBase, DaEnMiddleKuribo, FBase};
@@ -213,7 +214,7 @@ pub unsafe fn da_en_middle_kuribo_execute_state_born(this: usize) {
                 let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call1(platform::read_u32(vtable + 0x2CC) as usize, this as u32);
                 call2(
-                    platform::read_u32(vtable + 0xD4) as usize,
+                    platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                     this as u32,
                     STATE_8035362C,
                 );

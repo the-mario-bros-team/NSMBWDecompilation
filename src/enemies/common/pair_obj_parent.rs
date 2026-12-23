@@ -45,7 +45,7 @@ pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
     if (word >> 4) & 0xF == 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76B28),
         );
@@ -61,7 +61,7 @@ pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
     crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         crate::platform::rel(W95_NAME_80B76BE8),
     );

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_DE58`.
@@ -179,7 +180,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_wait(actor: usize) {
 
     let holder_vtable = platform::read_u32(crate::game::layouts::DaEnIbaramushi::at(actor as usize).node_holder_addr() as usize) as usize;
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
+        platform::read_u32(holder_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         ibara.node_holder_addr(),
     );
     call2_f64(
@@ -249,7 +250,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_wait(actor: usize) {
         if call1(FANM_IS_STOP, ibara.walk_clip_addr()) == 0 {
             let holder_vtable = platform::read_u32(crate::game::layouts::DaEnIbaramushi::at(actor as usize).node_holder_addr() as usize) as usize;
             call1(
-                platform::read_u32(holder_vtable + 0x1C) as usize,
+                platform::read_u32(holder_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
                 ibara.node_holder_addr(),
             );
             platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(actor));
@@ -892,7 +893,7 @@ pub unsafe fn ibaramushi_set_damage_clip_by_index_80a79cc0(actor: usize, index: 
     );
 
     let vtable = platform::read_u32(ibara.node_holder_addr() as usize) as usize;
-    let update = platform::read_u32(vtable + 0x18) as usize;
+    let update = platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize;
     call2(update, ibara.node_holder_addr(), ibara.damage_clip_a_addr());
 
     let mut second = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + DaEnIbaramushi::OFFSET_MODEL) as u32, name));
@@ -906,7 +907,7 @@ pub unsafe fn ibaramushi_set_damage_clip_by_index_80a79cc0(actor: usize, index: 
     );
 
     let vtable = platform::read_u32(ibara.node_holder_addr() as usize) as usize;
-    let update = platform::read_u32(vtable + 0x18) as usize;
+    let update = platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize;
     call2(update, ibara.node_holder_addr(), ibara.damage_clip_b_addr());
 }
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Rec806a4410Target, Rec806a44a0Sub, Rec806a44a0Target, Rec806a5ee0Object, RecDaJrClownForPlayerPlayerEnterOther, RecDaJrClownForPlayerRider, RecJrClownForPlayerSlot3b4};
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaJrClownForPlayer};
 use crate::bosses::boss::actor_method;
@@ -335,7 +336,7 @@ pub unsafe fn da_jr_clown_for_player_player_enter(this: usize, other: usize) -> 
     }
 
     DaJrClownForPlayer::at(this).set_rider(other as u32);
-    let attach = ptr_at((RecDaJrClownForPlayerPlayerEnterOther::at(other).unk_60() as usize) + 0x3B0);
+    let attach = ptr_at((RecDaJrClownForPlayerPlayerEnterOther::at(other).unk_60() as usize) + vslot::DA_PL_BASE_SET_RIDE_JR_CROWN);
     abi_call2!(attach, other, this);
     let rider = DaJrClownForPlayer::at(this).rider() as usize;
     DaJrClownForPlayer::at(this).set_unk_d4a(RecDaJrClownForPlayerRider::at(rider).unk_102());
@@ -893,10 +894,10 @@ pub unsafe fn advance_mounted_state_806a4410(this: usize) {
     let state = Rec806a4410Target::at(target).unk_154() as i32;
 
     if state == 0x9F {
-        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + vslot::DA_PL_BASE_SET_RIDE_JR_CROWN_ANM);
         abi_call2!(set_state, rider, 0x15);
     } else if state == 0x15 && abi_call1!(0x8016_9020, target + Rec806a4410Target::OFFSET_UNK_28) != 0 {
-        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + vslot::DA_PL_BASE_SET_RIDE_JR_CROWN_ANM);
         abi_call2!(set_state, rider, 0x14);
     }
 }
@@ -934,7 +935,7 @@ pub unsafe fn cycle_rider_motion_ids_806a44a0(this: usize) {
     let state = Rec806a44a0Target::at(target).unk_154() as i32;
 
     if state == 0x14 {
-        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + vslot::DA_PL_BASE_SET_RIDE_JR_CROWN_ANM);
         abi_call2!(set_state, rider, 0x15);
 
         let sub = platform::read_u32(holder + 4) as usize;
@@ -947,7 +948,7 @@ pub unsafe fn cycle_rider_motion_ids_806a44a0(this: usize) {
     } else if state == 0x15
         && abi_call1!(0x8016_9020, platform::read_u32(holder + 4) as usize + 0x28) != 0
     {
-        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + vslot::DA_PL_BASE_SET_RIDE_JR_CROWN_ANM);
         abi_call2!(set_state, rider, 0x9F);
     }
 }
@@ -1108,7 +1109,7 @@ pub unsafe fn da_jr_clown_for_player_execute_state_end_demo(this: usize) {
                     ((tag.as_mut_ptr() as *mut u16)) as u32
                 );
                 let body = DaJrClownForPlayer::at(this).rider() as usize;
-                let method = ptr_at((RecDaJrClownForPlayerRider::at(body).unk_60() as usize) + 0x3B8);
+                let method = ptr_at((RecDaJrClownForPlayerRider::at(body).unk_60() as usize) + vslot::DA_PL_BASE_SET_RIDE_JR_CROWN_MTX);
                 abi_call2!(method, body, (this + DaJrClownForPlayer::OFFSET_CROSS_X) as u32);
             }
 

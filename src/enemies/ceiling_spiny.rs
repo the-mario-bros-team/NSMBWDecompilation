@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnSakasaTogezo, FBase, SakasaManager};
@@ -346,7 +347,7 @@ pub unsafe fn da_en_sakasa_togezo_c_class_init() -> usize {
         saka.set_unk_9c0(0);
         platform::write_u32(saka.helper_addr() as usize, WORD_8032989C as u32);
         let helper_vtable = platform::read_u32(saka.helper_addr() as usize) as usize;
-        let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
+        let helper_init = platform::read_u32(helper_vtable + vslot::EGG_EFFECT_RESET) as usize;
         call1(helper_init, saka.helper_addr());
         platform::write_u32(this + VPTR, crate::platform::rel(SAKA_VTABLE) as u32);
     }

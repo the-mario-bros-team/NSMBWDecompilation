@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DaEnNetNoko, DaEnNetNokoUD};
@@ -86,7 +87,7 @@ pub unsafe fn da_en_net_noko_ud_execute_state_turn_st(this: usize) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     let holder = net_noko_u_d.unk_548_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, holder as u32);
     if call1(FANM_IS_STOP, (this + DaEnNetNokoUD::OFFSET_UNK_588) as u32) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
@@ -352,7 +353,7 @@ pub unsafe fn da_en_net_noko_ud_execute_state_turn_ed(this: usize) {
     let sup = DaEnNetNoko::at(this);
     let holder = net_noko_u_d.unk_548_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, holder as u32);
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let slot = platform::read_u8(this + DActor::OFFSET_UNK_391) as usize;

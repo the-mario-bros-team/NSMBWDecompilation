@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_C858`.
@@ -1089,7 +1090,7 @@ pub unsafe fn crasher_bind_model_and_anims_80a48390(actor: usize) {
     );
 
     let vtable = platform::read_u32(crasher.anim_holder_addr() as usize) as usize;
-    let update = platform::read_u32(vtable + 0x18) as usize;
+    let update = platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize;
     call2(update, crasher.anim_holder_addr(), crasher.owner_pair_addr());
 
     call3(ANM_MAT_CLR_SET_PLAY_MODE, crasher.owner_pair_addr(), 1, 0);

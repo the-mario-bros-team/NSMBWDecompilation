@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DAcPy, DActor, DBaseActor, DEn, DaEnAkoya, DaEnAkoyaContent};
@@ -320,7 +321,7 @@ pub unsafe fn da_en_akoya_execute_state_close_before(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_CLOSE));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, akoya.body_addr());
 }
 
 /// Resets the shell's rocking state and plays its open sound.
@@ -438,7 +439,7 @@ pub unsafe fn da_en_akoya_execute_state_close(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, akoya.body_addr());
 }
 
 /// Arms the `+0x900` timer with the second shell duration and clears the flag.
@@ -678,7 +679,7 @@ pub unsafe fn da_en_akoya_execute_state_open(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_OPEN_WAIT));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, akoya.body_addr());
 }
 
 /// Resets the shell to its rideable state.

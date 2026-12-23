@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, CliffKoopaSound, DActor, DBaseActor, DEn, DaEnGakeNoko};
@@ -147,7 +148,7 @@ pub unsafe fn da_en_gake_noko_execute_state_fool_move(actor: usize) {
 
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -181,7 +182,7 @@ pub unsafe fn da_en_gake_noko_execute_state_fool_move(actor: usize) {
 /// high - the loop and switch are explicit.
 pub unsafe fn da_en_gake_noko_execute_state_air(actor: usize) {
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
 
     let timer = (crate::game::layouts::DaEnGakeNoko::at(actor as usize).timer() as i32) - 1;
     crate::game::layouts::DaEnGakeNoko::at(actor as usize).set_timer(timer as u32);
@@ -248,7 +249,7 @@ pub unsafe fn da_en_gake_noko_execute_state_awake(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
     let phase = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
@@ -335,7 +336,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_fall(actor: usize) {
 pub unsafe fn da_en_gake_noko_execute_state_fall(actor: usize) {
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 
@@ -420,7 +421,7 @@ pub unsafe fn da_en_gake_noko_execute_state_fall2(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
 

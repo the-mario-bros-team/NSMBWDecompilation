@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{RecDEnJrClownBaseInitializeStateFireOwner, RecSFStateVirtualIdDEnJrClownBaseSuperIdParent};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DEnJrClownBase};
@@ -189,7 +190,7 @@ pub unsafe fn d_en_jr_clown_base_create_model(this: usize) {
     );
     let vtable = DEnJrClownBase::at(this as usize).model() as usize;
     platform::call2(
-        read_u32(vtable + 0x18) as usize,
+        read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         (this + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
     );
@@ -222,7 +223,7 @@ pub unsafe fn d_en_jr_clown_base_create_model(this: usize) {
     );
     let vtable2 = DEnJrClownBase::at(this as usize).model() as usize;
     platform::call2(
-        read_u32(vtable2 + 0x18) as usize,
+        read_u32(vtable2 + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         (this + DEnJrClownBase::OFFSET_ANIM) as u32,
     );
@@ -247,7 +248,7 @@ pub unsafe fn d_en_jr_clown_base_create_model(this: usize) {
     );
     let vtable3 = DEnJrClownBase::at(this as usize).model() as usize;
     platform::call2(
-        read_u32(vtable3 + 0x18) as usize,
+        read_u32(vtable3 + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         (this + DEnJrClownBase::OFFSET_MODEL) as u32,
         (this + DEnJrClownBase::OFFSET_MAT_CLR_ANIM) as u32,
     );
@@ -1046,7 +1047,7 @@ pub unsafe fn d_en_jr_clown_base_create_spin_effect(this: usize) {
     position[2] = DBaseActor::at(this as usize).pos().z().to_bits();
 
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let scale_of = crate::platform::guest_fn!(read_u32(vtable + 0x3ac) as usize, fn(u32) -> f64);
+    let scale_of = crate::platform::guest_fn!(read_u32(vtable + vslot::D_EN_JR_CLOWN_BASE_GET_W255B_F_1_0) as usize, fn(u32) -> f64);
     let scale = scale_of(this as u32) as f32;
     let mut scales = crate::platform::GuestLocal::new( [scale; 3]);
 
@@ -1181,7 +1182,7 @@ pub unsafe fn d_en_jr_clown_base_initialize_state_die_fall(this: usize) {
     DBaseActor::at(this as usize).speed_target().set_y(read_f32(SDA2_BASE - 0x6CD0));
 
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let value_of = crate::platform::guest_fn!(read_u32(vtable + 0x384) as usize, fn(u32) -> f64);
+    let value_of = crate::platform::guest_fn!(read_u32(vtable + vslot::D_EN_JR_CLOWN_BASE_GET_W259A_TBL_F_8) as usize, fn(u32) -> f64);
     DEnJrClownBase::at(this as usize).set_cockpit_offset(value_of(this as u32) as f32);
 
     let below = DEnJrClownBase::at(this as usize).init_x() <= DBaseActor::at(this as usize).pos().x();
@@ -1440,12 +1441,12 @@ pub unsafe fn d_en_jr_clown_base_calc_prop_effect_only_follow(this: usize) {
         DBaseActor::at(this as usize).pos().z(),
     ]);
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let first_scale = vtable_f32_e(read_u32(vtable + 0x2fc) as usize, this as u32);
+    let first_scale = vtable_f32_e(read_u32(vtable + vslot::D_EN_JR_CLOWN_BASE_GET_W256B_TBL_RATE_20) as usize, this as u32);
     position[0] += -vector[0] * first_scale;
     position[1] += -vector[1] * first_scale;
     position[2] += -vector[2] * first_scale;
 
-    let uniform = vtable_f32_e(read_u32(vtable + 0x300) as usize, this as u32);
+    let uniform = vtable_f32_e(read_u32(vtable + vslot::D_EN_JR_CLOWN_BASE_GET_W256B_TBL_FACTOR_0_6) as usize, this as u32);
     let mut scale = crate::platform::GuestLocal::new( [uniform; 3]);
 
     let mut sub = this + DEnJrClownBase::OFFSET_UNK_9C0;
@@ -1507,7 +1508,7 @@ pub unsafe fn d_en_jr_clown_base_follow_spin_effect(this: usize) {
         DBaseActor::at(this as usize).pos().z(),
     ]);
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let uniform = vtable_f32_e(read_u32(vtable + 0x3ac) as usize, this as u32);
+    let uniform = vtable_f32_e(read_u32(vtable + vslot::D_EN_JR_CLOWN_BASE_GET_W255B_F_1_0) as usize, this as u32);
     let mut scale = crate::platform::GuestLocal::new( [uniform; 3]);
 
     let mut descriptor = crate::platform::GuestLocal::new( [0u16; 3]);

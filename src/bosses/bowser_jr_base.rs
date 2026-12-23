@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{RecDEnBossKoopaJrBasePartner, RecSFStateVirtualIdDEnBossKoopaJrBaseSuperIdNode};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnBossKoopaJrBase};
@@ -579,7 +580,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_create_damage_spin_effect(this: usize) {
     point[1] = (DBaseActor::at(this as usize).pos().y() + read_f32(W92_W_SPIN_RISE)).to_bits();
     let vtable = DEnBossKoopaJrBase::at(this).damage_spin_a() as usize;
     platform::call6(
-        read_u32(vtable + 0xA0) as usize,
+        read_u32(vtable + vslot::D_EF_FOLLOW_EFFECT_CREATE_EFFECT) as usize,
         (this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_A) as u32,
         W92_S_DAMAGESPIN01 as u32,
         0,
@@ -638,7 +639,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_follow_damage_spin_effect(this: usize) {
     point[1] = (DBaseActor::at(this as usize).pos().y() + read_f32(W92_W_SPIN_RISE)).to_bits();
     let vtable = DEnBossKoopaJrBase::at(this).damage_spin_a() as usize;
     platform::call4(
-        read_u32(vtable + 0xB0) as usize,
+        read_u32(vtable + vslot::D_EF_FOLLOW_EFFECT_FOLLOW) as usize,
         (this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_A) as u32,
         point.as_ptr() as u32,
         0,
@@ -728,7 +729,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_jump_root_effect(this: usize) {
     point[2] = (DBaseActor::at(this as usize).pos().z() - read_f32(W92_F_JUMP_OFFSET)).to_bits();
     let vtable = DEnBossKoopaJrBase::at(this).root_effect() as usize;
     platform::call6(
-        read_u32(vtable + 0xA0) as usize,
+        read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + DEnBossKoopaJrBase::OFFSET_ROOT_EFFECT) as u32,
         W92_S_JUMPSTART as u32,
         0,
@@ -776,7 +777,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_down_fall_effect(this: usize) {
     point[2] = (DBaseActor::at(this as usize).pos().z() - read_f32(W92_F_JUMP_OFFSET)).to_bits();
     let vtable = DEnBossKoopaJrBase::at(this).root_effect() as usize;
     platform::call6(
-        read_u32(vtable + 0xA0) as usize,
+        read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + DEnBossKoopaJrBase::OFFSET_ROOT_EFFECT) as u32,
         W92_S_BREAKSMOKE as u32,
         0,
@@ -1412,7 +1413,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_create_model(this: usize) {
     );
     let node_vtable = DEnBossKoopaJrBase::at(this).model_604() as usize;
     platform::call2(
-        read_u32(node_vtable + 0x18) as usize,
+        read_u32(node_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         (this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C) as u32,
     );
@@ -1476,7 +1477,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_create_model(this: usize) {
             }
             let node_vtable = DEnBossKoopaJrBase::at(this).model_6c0() as usize;
             platform::call2(
-                read_u32(node_vtable + 0x18) as usize,
+                read_u32(node_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
                 (this + DEnBossKoopaJrBase::OFFSET_MODEL_6C0) as u32,
                 (this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_72C) as u32,
             );
@@ -1516,7 +1517,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_create_model(this: usize) {
             }
             let node_vtable = DEnBossKoopaJrBase::at(this).model_6c0() as usize;
             platform::call2(
-                read_u32(node_vtable + 0x18) as usize,
+                read_u32(node_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
                 (this + DEnBossKoopaJrBase::OFFSET_MODEL_6C0) as u32,
                 (this + DEnBossKoopaJrBase::OFFSET_TEX_SRT_ANIM) as u32,
             );

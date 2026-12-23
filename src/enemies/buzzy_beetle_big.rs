@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DBaseActor, DaEnBigMet};
@@ -52,7 +53,7 @@ pub unsafe fn da_en_big_met_execute_state_move(this: usize) {
 
     let holder = big_met.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, holder as u32);
 }
 
 /// Per-frame wall test of the unnamed `g3d/met` actor.
@@ -111,7 +112,7 @@ pub unsafe fn da_en_big_met_execute_state_turn(this: usize) {
 
     let holder = big_met.unk_544_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, holder as u32);
 }
 
 
