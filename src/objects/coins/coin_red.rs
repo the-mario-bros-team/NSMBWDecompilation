@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
 use crate::game::layouts::{DaEnRedcoin};
+use crate::game::layouts::{DBgParameter, DaPlBase, FBase};
 
 
 /// Scans the four players and selects the red-coin item they should receive.
@@ -64,15 +65,15 @@ pub unsafe fn fn_80af15b0(owner: usize) {
         }
 
         platform::write_u32(owner + 0x67C + index * 4, 1);
-        let stage = platform::read_u32(player as usize + 0x1090);
+        let stage = DaPlBase::at(player as usize).powerup();
         let item = if stage.wrapping_sub(2) < 5 {
             7
         } else {
             platform::read_u32(
-                crate::platform::rel(0x80B3_1328) + platform::read_u32(owner + 0x66C) as usize * 4,
+                crate::platform::rel(0x80B3_1328) + DaEnRedcoin::at(owner).unk_66c() as usize * 4,
             )
         };
-        platform::write_u32(owner + 0x68C + index * 4, item);
+        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_68C + index * 4, item);
     }
 }
 
@@ -281,7 +282,7 @@ pub unsafe fn fn_80af16a0(this: usize) {
         let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 6]);
         record[0] = DBaseActor::at(player).pos().x();
         // observed: `fadds f3,f30,f3` - a single-precision add.
-        record[1] = lift + read_f32(scene + 0x3C);
+        record[1] = lift + DBgParameter::at(scene).y();
         record[2] = zero;
         record[3] = DBaseActor::at(player).pos().x();
         record[4] = DBaseActor::at(player).pos().y();
@@ -397,7 +398,7 @@ pub unsafe fn fn_80af0cf0() -> usize {
         call1(FN_80094E80, object as u32);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_27A8)); // class vtable
         call1(FN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
+        DaEnRedcoin::at(object).set_unk_540(0);
         call1(FN_80169CD0, (object + 0x544) as u32);
         call1(FN_8007F7A0, (object + 0x584) as u32);
     }
@@ -551,10 +552,10 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
                 break;
             }
             let candidate = cursor as usize;
-            if platform::read_u8(candidate + 0x355) == platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) {
+            if platform::read_u8(candidate + DActor::OFFSET_UNK_354 + 1) == platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) {
                 platform::write_u32(
                     actor + DaEnRedcoin::OFFSET_UNK_66C,
-                    (platform::read_u32(candidate + 4) >> 4) & 3,
+                    (FBase::at(candidate).params() >> 4) & 3,
                 );
                 break;
             }
