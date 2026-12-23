@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DScResult, DScene};
+use crate::game::layouts::{GXRenderModeObj};
 
 
 /// Constructs a `dScResult_c` screen in place.
@@ -268,8 +269,8 @@ pub unsafe fn fn_807aeea0(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = platform::read_u16(screen + 6) as f32;
-    let mut height = platform::read_u16(screen + 4) as f32;
+    let width = GXRenderModeObj::at(screen).height() as f32;
+    let mut height = GXRenderModeObj::at(screen).width() as f32;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         height = call_f32_i32(
             0x802D_CC4C,
