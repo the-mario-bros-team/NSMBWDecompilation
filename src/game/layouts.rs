@@ -21280,6 +21280,8 @@ impl DaEnWaterPaipo {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_484: usize = 0x484;
+    #[inline] pub fn unk_484_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_484 as u32 }
     pub const OFFSET_UNK_524: usize = 0x524;
     #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
     pub const OFFSET_UNK_540: usize = 0x540;
@@ -125194,6 +125196,7 @@ mod tests {
     #[test]
     fn da_en_water_paipo_c_layout() {
         assert_eq!(DaEnWaterPaipo::SIZE, 0x558);
+        assert_eq!(DaEnWaterPaipo::OFFSET_UNK_484, 0x484);
         assert_eq!(DaEnWaterPaipo::OFFSET_UNK_524, 0x524);
         assert_eq!(DaEnWaterPaipo::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnWaterPaipo::OFFSET_UNK_544, 0x544);
