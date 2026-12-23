@@ -1,0 +1,12 @@
+{
+  "name": "nw4rLytResPane",
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24_x4",
+      "stride": 4
+    }
+  ]
+}

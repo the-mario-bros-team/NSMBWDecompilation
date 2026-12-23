@@ -1,0 +1,11 @@
+{
+  "name": "nw4rSndDetailStrmPlayerElem38",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4_u8"
+    }
+  ]
+}

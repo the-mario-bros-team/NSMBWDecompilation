@@ -1,0 +1,44 @@
+{
+  "name": "nw4rEfParticle",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "stride": 1
+    },
+    {
+      "offset": 154,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9a"
+    },
+    {
+      "offset": 154,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9a_x1",
+      "stride": 1
+    },
+    {
+      "offset": 155,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9b"
+    },
+    {
+      "offset": 156,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9c"
+    }
+  ]
+}

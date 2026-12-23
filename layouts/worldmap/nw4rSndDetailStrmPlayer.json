@@ -1,0 +1,47 @@
+{
+  "name": "nw4rSndDetailStrmPlayer",
+  "fields": [
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_818_x34",
+      "stride": 52
+    },
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_818_x1",
+      "stride": 1
+    },
+    {
+      "offset": 2112,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_840",
+      "stride": 1
+    },
+    {
+      "offset": 2114,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_842",
+      "stride": 1
+    },
+    {
+      "offset": 2952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b88_x38",
+      "stride": 56
+    },
+    {
+      "offset": 2956,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8c_x38",
+      "stride": 56
+    }
+  ]
+}

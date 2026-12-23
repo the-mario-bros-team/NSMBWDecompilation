@@ -1,0 +1,44 @@
+{
+  "name": "nw4rEfEmitter",
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c_x4",
+      "stride": 4
+    },
+    {
+      "offset": 252,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_fc_u16"
+    },
+    {
+      "offset": 254,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_fe",
+      "stride": 1
+    },
+    {
+      "offset": 254,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_fe_u8"
+    },
+    {
+      "offset": 255,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ff"
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_124_x4",
+      "stride": 4
+    }
+  ]
+}

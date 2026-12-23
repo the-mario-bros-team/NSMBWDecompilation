@@ -1,0 +1,11 @@
+{
+  "name": "RecNw4rEfDrawDirectionalStrategyDrawDirectionalAttribute",
+  "fields": [
+    {
+      "offset": 156,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9c"
+    }
+  ]
+}

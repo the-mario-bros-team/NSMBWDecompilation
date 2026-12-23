@@ -1,0 +1,12 @@
+{
+  "name": "nw4rEfEmitterResource",
+  "fields": [
+    {
+      "offset": 275,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_113_x1",
+      "stride": 1
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "RecNw4rSndVoiceSetupMatrix",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40"
+    }
+  ]
+}

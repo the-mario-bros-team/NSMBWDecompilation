@@ -784,6 +784,116 @@
 //! None is a stub.
 
 use crate::game::layouts::{AXPB, AXPBADDR, AxfxChorusExpLfo, GXRenderModeObj, NMSndObject, NMSndObjectHandleEntry, NMSndObjectVtable, Nw4rSndDetailBasicSound, OSAlarm, OSContext, OSExecBootBlock, OSExecImageHeader, OSExecParams, OSFontHeader, PlUnk8006b330Row, Yay0Header};
+use crate::game::layouts::GlobJasListHeads;
+use crate::game::layouts::GlobJasListTails;
+use crate::game::layouts::GlobJasTimingA;
+use crate::game::layouts::GlobSda92MachineBuffer;
+use crate::game::layouts::GlobSdaDspDirtyA;
+use crate::game::layouts::GlobSdaDspDirtyB;
+use crate::game::layouts::GlobSdaDspDirtyC;
+use crate::game::layouts::GlobSdaJasParamAcc;
+use crate::game::layouts::GlobSoundTableC;
+use crate::game::layouts::GlobSoundTableD;
+use crate::game::layouts::RecAxAcquireVoiceHead;
+use crate::game::layouts::RecAxAcquireVoiceTail;
+use crate::game::layouts::RecAxNextFrameParam3;
+use crate::game::layouts::RecAxOutNewFrameTrace;
+use crate::game::layouts::RecAxPushCallbackStackNode;
+use crate::game::layouts::RecAxServiceVpbClear;
+use crate::game::layouts::RecAxSetVoicePriorityOldHead;
+use crate::game::layouts::RecAxfxChorusExpCallbackAuxOut;
+use crate::game::layouts::RecAxfxChorusExpCallbackCoefficient;
+use crate::game::layouts::RecAxfxChorusExpCallbackDpl2AuxOut;
+use crate::game::layouts::RecAxfxChorusExpCallbackDpl2Coefficient;
+use crate::game::layouts::RecAxfxChorusExpCallbackDpl2ExtraIn;
+use crate::game::layouts::RecAxfxChorusExpCallbackDpl2History;
+use crate::game::layouts::RecAxfxChorusExpCallbackDpl2Inputs;
+use crate::game::layouts::RecAxfxChorusExpCallbackExtraIn;
+use crate::game::layouts::RecAxfxChorusExpCallbackHistory;
+use crate::game::layouts::RecAxfxChorusExpCallbackInputs;
+use crate::game::layouts::RecAxfxDelayExpCallbackDpl2Base;
+use crate::game::layouts::RecAxfxDelayExpCallbackDpl2Inputs;
+use crate::game::layouts::RecAxfxDelayExpCallbackInput;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackBase;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDelayPlane0;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDelayPlane1;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDelayPlane2;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2Base;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2DelayPlane0;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2DelayPlane1;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2DelayPlane2;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2ExtraIn;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2ExtraOut;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2FilterPlane0;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2FilterPlane1;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2Plane;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackDpl2Planes;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackExtraIn;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackExtraOut;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackFilterPlane0;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackFilterPlane1;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackPlane;
+use crate::game::layouts::RecAxfxReverbHiExpCallbackPlanes;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackAuxOut;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2AuxOut;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2ExtraIn;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2Filter1;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2Filter2;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2Filter3;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2Filter4;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2Inputs;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2Plane;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackDpl2SidePlane;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackExtraIn;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackFilter1;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackFilter2;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackFilter3;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackFilter4;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackInputs;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackPlane;
+use crate::game::layouts::RecAxfxReverbStdExpCallbackSidePlane;
+use crate::game::layouts::RecDlInsertB;
+use crate::game::layouts::RecDlInsertCurrent;
+use crate::game::layouts::RecDlInsertPrevious;
+use crate::game::layouts::RecExecChunkSizeProbe;
+use crate::game::layouts::RecFreeDelayLine801a72f0P;
+use crate::game::layouts::RecFreeDelayLineP;
+use crate::game::layouts::RecOsBootDolArgs;
+use crate::game::layouts::RecOsBootDolBlock;
+use crate::game::layouts::RecOsBootDolSimpleParam7;
+use crate::game::layouts::RecOsCreateAlarmRecord;
+use crate::game::layouts::RecOsCreateHeapBlock;
+use crate::game::layouts::RecOsCreateHeapNode;
+use crate::game::layouts::RecOsFreeToHeapPrevious;
+use crate::game::layouts::RecOsFreeToHeapRecord;
+use crate::game::layouts::RecOsGetAppGamenameSource;
+use crate::game::layouts::RecOsInitAllocNode;
+use crate::game::layouts::RecOsLaunchNextFirmwareCursor;
+use crate::game::layouts::RecOsLaunchNextFirmwareEntry;
+use crate::game::layouts::RecOsLaunchNextFirmwareSmall;
+use crate::game::layouts::RecOsLaunchNextFirmwareTable;
+use crate::game::layouts::RecPackArgsArgv;
+use crate::game::layouts::RecPackArgsBase;
+use crate::game::layouts::RecPackArgsBlock;
+use crate::game::layouts::RecPackInstallerArgsArgv;
+use crate::game::layouts::RecPackInstallerArgsBase;
+use crate::game::layouts::RecPackInstallerArgsBlock;
+use crate::game::layouts::RecReadF64Addr;
+use crate::game::layouts::RecReadU64Addr;
+use crate::game::layouts::RecScreenReportColour;
+use crate::game::layouts::RecSnd2DCalcCalcVolumeAndPriorityParam4;
+use crate::game::layouts::RecSnd2DCalcFn8019ee20Param2;
+use crate::game::layouts::RecSndAudioMgrIsSndPlayingContextPtr;
+use crate::game::layouts::RecSndBgmMgrGetGameBgmIdTable;
+use crate::game::layouts::RecSndBgmMgrGetGameControlBgmIdTable;
+use crate::game::layouts::RecSndObjctPlyStartFootSoundName;
+use crate::game::layouts::RecSndObjctPlyStartFootSoundSlot;
+use crate::game::layouts::RecWave101BumpState;
+use crate::game::layouts::RecWave90ClearWordsBase;
+use crate::game::layouts::RecWave90ReadF64Addr;
+use crate::game::layouts::RecWave99ForEachGroupArchive;
+use crate::game::layouts::RecWave99ForEachGroupManager;
+use crate::game::layouts::RecWriteU64Addr;
 use crate::game::layouts::{AXFXDelayExpDpl2Unk50, AXFXDelayExpDpl2Unk54, AXFXDelayExpUnk48, AXFXDelayExpUnk4c, AXVPBUnk0, AXVPBUnk4, GlobalJasVoiceDspTableElem168, GlobalJasVoiceParamTableElem140, GlobalSdaJasPendingHead, GlobalSdaOsAppInfo, GlobalSdaOsExceptionPool, GlobalSdaSoundObject, GlobalSdaSoundSeqHandle, GlobalSdaSoundSystem, GlobalSdaSoundSystemUnk0, GlobalSdaSoundSystemUnk5bc, GlobalSdaSoundSystemUnk90c, GlobalSdaSoundSystemUnk910, NMSndObjectBaseCountPlayingSndPrioUnk8, NMSndObjectBaseElem8, NMSndObjectBaseElem8Unk74, Nw4rSndSoundHandleUnk0, SndAudioMgrUnk0, SndAudioMgrUnk90c, SndAudioMgrUnk910, SndAudioMgrUnk910Unk0};
 use crate::game::layouts::{AXFXChorusExp, AXFXChorusExpDpl2, AXFXDelayExp, AXFXDelayExpDpl2, AXFXReverbHi, AXFXReverbHiExp, AXFXReverbHiExpDpl2, AXFXReverbStdExp, AXFXReverbStdExpDpl2, AXVPB};
 use crate::game::layouts::{Nw4rMathVEC2};
@@ -1148,7 +1258,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 #[inline]
 unsafe fn write_u64(addr: usize, value: u64) {
     write_u32(addr, (value >> 32) as u32);
-    write_u32(addr + 4, value as u32);
+    RecWriteU64Addr::at(addr).set_unk_4(value as u32);
 }
 
 /// 8-byte-aligned storage for one PowerPC `OSContext` (724 bytes).
@@ -1165,7 +1275,7 @@ struct AlignedContext(crate::platform::GuestLocal<[u8; 0x2D4]>);
 /// `addr..addr+8` must be readable.
 #[inline]
 unsafe fn read_u64(addr: usize) -> u64 {
-    ((read_u32(addr) as u64) << 32) | read_u32(addr + 4) as u64
+    ((read_u32(addr) as u64) << 32) | RecReadU64Addr::at(addr).unk_4() as u64
 }
 
 /// Evaluates `a >= b` on 64-bit values the way the original compiler does.
@@ -1866,7 +1976,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     let trace = call0_u32(FN_801A3370) as usize;
     if trace != 0 {
         for i in 0..0x40 {
-            write_u8(trace + i, read_u8(JAS_TIMING_A + i));
+            RecAxOutNewFrameTrace::at(trace).set_unk_0(i, GlobJasTimingA::at(JAS_TIMING_A).unk_0(i));
         }
     }
 
@@ -2426,7 +2536,7 @@ pub unsafe fn ax_push_free_stack(node: u32) {
 /// # Confidence
 /// high - two stores are observed.
 pub unsafe fn ax_push_callback_stack(node: u32) {
-    write_u32(node as usize + 8, read_u32(SDA_JAS_PENDING_HEAD));
+    RecAxPushCallbackStackNode::at(node as usize).set_unk_8(read_u32(SDA_JAS_PENDING_HEAD));
     write_u32(SDA_JAS_PENDING_HEAD, node);
 }
 
@@ -2565,7 +2675,7 @@ pub unsafe fn ax_set_voice_priority(node: u32, pool: u32) {
         write_u32(head, node);
         write_u32(tail, node);
     } else {
-        write_u32(old_head as usize + 4, node);
+        RecAxSetVoicePriorityOldHead::at(old_head as usize).set_unk_4(node);
         write_u32(head, node);
     }
 
@@ -3061,7 +3171,7 @@ pub unsafe fn ax_print_studio() {
 /// high - 20 explicit stores are observed.
 pub unsafe fn axspb_init() {
     for index in 0..20 {
-        write_u32(SDA_JAS_PARAM_ACC + index * 4, 0);
+        GlobSdaJasParamAcc::at(SDA_JAS_PARAM_ACC).set_unk_0(index, 0);
     }
 }
 
@@ -3682,7 +3792,7 @@ pub unsafe fn ax_set_voice_addr(voice: u32, param: u32) {
     AXVPB::at(v).set_unk_9e(AXPBADDR::at(p).unk_8());
     AXVPB::at(v).set_unk_a2(AXPBADDR::at(p).unk_c());
 
-    let tag = read_u16(p + AXPBADDR::OFFSET_UNK_0 + 0x2);
+    let tag = AXPBADDR::at(p).unk_2();
     if tag == 10 || tag == 0x19 {
         for offset in [0xA6usize, 0xAA, 0xAE, 0xB2, 0xB6, 0xBA, 0xBE, 0xC2] {
             write_u32(v + offset, 0);
@@ -3905,12 +4015,12 @@ pub unsafe fn bzero_delay_lines(ctx: u32) -> u32 {
     let p = ctx as usize;
 
     for slot in 0..3usize {
-        let main = read_u32(p + slot * 4);
+        let main = AXFXReverbHiExp::at(p).unk_0(slot);
         if main != 0 {
             platform::call3(FN_800046B4, main, 0, AXFXReverbHiExp::at(p).delay_length() << 2);
         }
 
-        let second = read_u32(p + slot * 4 + 0x2C);
+        let second = AXFXReverbHiExp::at(p).unk_2c_x4(slot);
         if second != 0 {
             platform::call3(FN_800046B4, second, 0, AXFXReverbHiExp::at(p).pre_delay_length() << 2);
         }
@@ -3922,7 +4032,7 @@ pub unsafe fn bzero_delay_lines(ctx: u32) -> u32 {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbHiExp::OFFSET_UNK_80 + tap * 4) << 2,
+                    AXFXReverbHiExp::at(p).unk_80_x4(tap) << 2,
                 );
             }
         }
@@ -3934,14 +4044,14 @@ pub unsafe fn bzero_delay_lines(ctx: u32) -> u32 {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbHiExp::OFFSET_UNK_C0 + history * 4) << 2,
+                    AXFXReverbHiExp::at(p).unk_c0_x4(history) << 2,
                 );
             }
         }
 
-        let extra = read_u32(p + slot * 4 + 0xC8);
+        let extra = AXFXReverbHiExp::at(p).unk_c8_x4(slot);
         if extra != 0 {
-            platform::call3(FN_800046B4, extra, 0, read_u32(p + slot * 4 + 0xEC) << 2);
+            platform::call3(FN_800046B4, extra, 0, AXFXReverbHiExp::at(p).unk_ec_x4(slot) << 2);
         }
     }
 
@@ -3979,16 +4089,16 @@ pub unsafe fn free_delay_line(ctx: u32) {
     let p = ctx as usize;
 
     for slot in 0..3usize {
-        let main = read_u32(p + slot * 4);
+        let main = RecFreeDelayLineP::at(p).unk_0(slot);
         if main != 0 {
             wave5_free(main);
-            write_u32(p + slot * 4, 0);
+            RecFreeDelayLineP::at(p).set_unk_0(slot, 0);
         }
 
-        let second = read_u32(p + slot * 4 + 0x2C);
+        let second = RecFreeDelayLineP::at(p).unk_2c(slot);
         if second != 0 {
             wave5_free(second);
-            write_u32(p + slot * 4 + 0x2C, 0);
+            RecFreeDelayLineP::at(p).set_unk_2c(slot, 0);
         }
 
         for tap in 0..3usize {
@@ -4333,7 +4443,7 @@ pub unsafe fn axfx_delay_exp_init_dpl2(ctx: u32) -> u32 {
             let mut ok = true;
             for slot in 0..4usize {
                 let buffer = wave5_alloc((words as u32) << 2);
-                write_u32(v + slot * 4, buffer);
+                AXFXDelayExpDpl2::at(v).set_unk_0(slot, buffer);
                 if buffer == 0 {
                     ok = false;
                     break;
@@ -4555,7 +4665,7 @@ pub unsafe fn init_params_801a67a0(ctx: u32) -> u32 {
     AXFXDelayExpDpl2::at(v).set_unk_30(wave5_f32_to_i32(gain * ramp) as u32);
 
     for slot in 0..4usize {
-        let buffer = read_u32(v + slot * 4);
+        let buffer = AXFXDelayExpDpl2::at(v).unk_0(slot);
         platform::call3(FN_800046B4, buffer, 0, AXFXDelayExpDpl2::at(v).unk_18() << 2);
         write_u32(v + (slot + 8) * 4, 0);
     }
@@ -4716,24 +4826,24 @@ pub unsafe fn alloc_delay_line_801a70a0(ctx: u32) -> u32 {
 
     for slot in 0..3usize {
         let main = wave5_alloc(AXFXReverbStdExp::at(p).unk_14() << 2);
-        write_u32(p + slot * 4, main);
+        AXFXReverbStdExp::at(p).set_unk_0(slot, main);
         if main == 0 {
             return 0;
         }
 
         let second_length = AXFXReverbStdExp::at(p).unk_30();
         if second_length == 0 {
-            write_u32(p + AXFXReverbStdExp::OFFSET_UNK_1C + slot * 4, 0);
+            AXFXReverbStdExp::at(p).set_unk_1c_x4(slot, 0);
         } else {
             let second = wave5_alloc(second_length << 2);
-            write_u32(p + AXFXReverbStdExp::OFFSET_UNK_1C + slot * 4, second);
+            AXFXReverbStdExp::at(p).set_unk_1c_x4(slot, second);
             if second == 0 {
                 return 0;
             }
         }
 
         for tap in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbStdExp::OFFSET_UNK_5C + tap * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbStdExp::at(p).unk_5c_x4(tap) << 2);
             write_u32(p + (slot * 2 + tap + 0x0D) * 4, buffer);
             if buffer == 0 {
                 return 0;
@@ -4741,7 +4851,7 @@ pub unsafe fn alloc_delay_line_801a70a0(ctx: u32) -> u32 {
         }
 
         for history in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbStdExp::OFFSET_UNK_94 + history * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbStdExp::at(p).unk_94_x4(history) << 2);
             write_u32(p + (slot * 2 + history + 0x1B) * 4, buffer);
             if buffer == 0 {
                 return 0;
@@ -4777,12 +4887,12 @@ pub unsafe fn bzero_delay_lines_801a71f0(ctx: u32) {
     let p = ctx as usize;
 
     for slot in 0..3usize {
-        let main = read_u32(p + slot * 4);
+        let main = AXFXReverbStdExp::at(p).unk_0(slot);
         if main != 0 {
             platform::call3(FN_800046B4, main, 0, AXFXReverbStdExp::at(p).unk_14() << 2);
         }
 
-        let second = read_u32(p + AXFXReverbStdExp::OFFSET_UNK_1C + slot * 4);
+        let second = AXFXReverbStdExp::at(p).unk_1c_x4(slot);
         if second != 0 {
             platform::call3(FN_800046B4, second, 0, AXFXReverbStdExp::at(p).unk_30() << 2);
         }
@@ -4795,7 +4905,7 @@ pub unsafe fn bzero_delay_lines_801a71f0(ctx: u32) {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbStdExp::OFFSET_UNK_5C + tap * 4) << 2,
+                    AXFXReverbStdExp::at(p).unk_5c_x4(tap) << 2,
                 );
             }
         }
@@ -4808,7 +4918,7 @@ pub unsafe fn bzero_delay_lines_801a71f0(ctx: u32) {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbStdExp::OFFSET_UNK_94 + history * 4) << 2,
+                    AXFXReverbStdExp::at(p).unk_94_x4(history) << 2,
                 );
             }
         }
@@ -4841,10 +4951,10 @@ pub unsafe fn free_delay_line_801a72f0(ctx: u32) {
     let p = ctx as usize;
 
     for slot in 0..3usize {
-        let main = read_u32(p + slot * 4);
+        let main = RecFreeDelayLine801a72f0P::at(p).unk_0(slot);
         if main != 0 {
             wave5_free(main);
-            write_u32(p + slot * 4, 0);
+            RecFreeDelayLine801a72f0P::at(p).set_unk_0(slot, 0);
         }
 
         let second_offset = p + AXFXReverbStdExp::OFFSET_UNK_1C + slot * 4;
@@ -5008,22 +5118,19 @@ pub unsafe fn dl_insert(head: u32, block: u32) -> u32 {
 
     while current != 0 && current < block {
         previous = current;
-        current = read_u32(current as usize + 4);
+        current = RecDlInsertCurrent::at(current as usize).unk_4();
     }
 
-    write_u32(b + 4, current);
+    RecDlInsertB::at(b).set_unk_4(current);
     write_u32(b, previous);
 
     if current != 0 {
         write_u32(current as usize, block);
 
-        if block.wrapping_add(read_u32(b + 8)) == current {
-            write_u32(
-                b + 8,
-                read_u32(b + 8).wrapping_add(read_u32(current as usize + 8)),
-            );
-            current = read_u32(current as usize + 4);
-            write_u32(b + 4, current);
+        if block.wrapping_add(RecDlInsertB::at(b).unk_8()) == current {
+            RecDlInsertB::at(b).set_unk_8(RecDlInsertB::at(b).unk_8().wrapping_add(RecDlInsertCurrent::at(current as usize).unk_8()));
+            current = RecDlInsertCurrent::at(current as usize).unk_4();
+            RecDlInsertB::at(b).set_unk_4(current);
             if current != 0 {
                 write_u32(current as usize, block);
             }
@@ -5034,16 +5141,13 @@ pub unsafe fn dl_insert(head: u32, block: u32) -> u32 {
         return block;
     }
 
-    write_u32(previous as usize + 4, block);
-    if previous.wrapping_add(read_u32(previous as usize + 8)) != block {
+    RecDlInsertPrevious::at(previous as usize).set_unk_4(block);
+    if previous.wrapping_add(RecDlInsertPrevious::at(previous as usize).unk_8()) != block {
         return head;
     }
 
-    write_u32(
-        previous as usize + 8,
-        read_u32(previous as usize + 8).wrapping_add(read_u32(b + 8)),
-    );
-    write_u32(previous as usize + 4, current);
+    RecDlInsertPrevious::at(previous as usize).set_unk_8(RecDlInsertPrevious::at(previous as usize).unk_8().wrapping_add(RecDlInsertB::at(b).unk_8()));
+    RecDlInsertPrevious::at(previous as usize).set_unk_4(current);
     if current == 0 {
         return head;
     }
@@ -5605,17 +5709,17 @@ pub unsafe fn alloc_delay_line_801a4eb0(ctx: u32) -> u32 {
 
     'voices: for voice in 0..4usize {
         let main = wave5_alloc(AXFXReverbHiExpDpl2::at(p).unk_20() << 2);
-        write_u32(p + voice * 4, main);
+        AXFXReverbHiExpDpl2::at(p).set_unk_0(voice, main);
         if main == 0 {
             ok = 0;
             break 'voices;
         }
 
         if AXFXReverbHiExpDpl2::at(p).unk_48() == 0 {
-            write_u32(p + voice * 4 + 0x30, 0);
+            AXFXReverbHiExpDpl2::at(p).set_unk_30_x4(voice, 0);
         } else {
             let second = wave5_alloc(AXFXReverbHiExpDpl2::at(p).unk_48() << 2);
-            write_u32(p + voice * 4 + 0x30, second);
+            AXFXReverbHiExpDpl2::at(p).set_unk_30_x4(voice, second);
             if second == 0 {
                 ok = 0;
                 break 'voices;
@@ -5623,7 +5727,7 @@ pub unsafe fn alloc_delay_line_801a4eb0(ctx: u32) -> u32 {
         }
 
         for tap in 0..3usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbHiExpDpl2::OFFSET_UNK_94 + tap * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbHiExpDpl2::at(p).unk_94_x4(tap) << 2);
             write_u32(p + (voice * 3 + tap) * 4 + 0x4C, buffer);
             if buffer == 0 {
                 ok = 0;
@@ -5632,7 +5736,7 @@ pub unsafe fn alloc_delay_line_801a4eb0(ctx: u32) -> u32 {
         }
 
         for history in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbHiExpDpl2::OFFSET_UNK_DC + history * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbHiExpDpl2::at(p).unk_dc_x4(history) << 2);
             write_u32(p + (voice * 2 + history) * 4 + 0xAC, buffer);
             if buffer == 0 {
                 ok = 0;
@@ -5640,8 +5744,8 @@ pub unsafe fn alloc_delay_line_801a4eb0(ctx: u32) -> u32 {
             }
         }
 
-        let extra = wave5_alloc(read_u32(p + AXFXReverbHiExpDpl2::OFFSET_UNK_114 + voice * 4) << 2);
-        write_u32(p + voice * 4 + 0xE4, extra);
+        let extra = wave5_alloc(AXFXReverbHiExpDpl2::at(p).unk_114_x4(voice) << 2);
+        AXFXReverbHiExpDpl2::at(p).set_unk_e4_x4(voice, extra);
         if extra == 0 {
             ok = 0;
             break 'voices;
@@ -5681,12 +5785,12 @@ pub unsafe fn bzero_delay_lines_801a5030(ctx: u32) {
     let p = ctx as usize;
 
     for voice in 0..4usize {
-        let main = read_u32(p + voice * 4);
+        let main = AXFXReverbHiExpDpl2::at(p).unk_0(voice);
         if main != 0 {
             platform::call3(FN_800046B4, main, 0, AXFXReverbHiExpDpl2::at(p).unk_20() << 2);
         }
 
-        let second = read_u32(p + voice * 4 + 0x30);
+        let second = AXFXReverbHiExpDpl2::at(p).unk_30_x4(voice);
         if second != 0 {
             platform::call3(FN_800046B4, second, 0, AXFXReverbHiExpDpl2::at(p).unk_48() << 2);
         }
@@ -5698,7 +5802,7 @@ pub unsafe fn bzero_delay_lines_801a5030(ctx: u32) {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbHiExpDpl2::OFFSET_UNK_94 + tap * 4) << 2,
+                    AXFXReverbHiExpDpl2::at(p).unk_94_x4(tap) << 2,
                 );
             }
         }
@@ -5710,18 +5814,18 @@ pub unsafe fn bzero_delay_lines_801a5030(ctx: u32) {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbHiExpDpl2::OFFSET_UNK_DC + history * 4) << 2,
+                    AXFXReverbHiExpDpl2::at(p).unk_dc_x4(history) << 2,
                 );
             }
         }
 
-        let extra = read_u32(p + voice * 4 + 0xE4);
+        let extra = AXFXReverbHiExpDpl2::at(p).unk_e4_x4(voice);
         if extra != 0 {
             platform::call3(
                 FN_800046B4,
                 extra,
                 0,
-                read_u32(p + AXFXReverbHiExpDpl2::OFFSET_UNK_114 + voice * 4) << 2,
+                AXFXReverbHiExpDpl2::at(p).unk_114_x4(voice) << 2,
             );
         }
     }
@@ -6179,17 +6283,17 @@ pub unsafe fn alloc_delay_line_801a7e10(ctx: u32) -> u32 {
 
     'voices: for voice in 0..4usize {
         let main = wave5_alloc(AXFXReverbStdExpDpl2::at(p).unk_18() << 2);
-        write_u32(p + voice * 4, main);
+        AXFXReverbStdExpDpl2::at(p).set_unk_0(voice, main);
         if main == 0 {
             ok = 0;
             break 'voices;
         }
 
         if AXFXReverbStdExpDpl2::at(p).unk_38() == 0 {
-            write_u32(p + voice * 4 + 0x20, 0);
+            AXFXReverbStdExpDpl2::at(p).set_unk_20_x4(voice, 0);
         } else {
             let second = wave5_alloc(AXFXReverbStdExpDpl2::at(p).unk_38() << 2);
-            write_u32(p + voice * 4 + 0x20, second);
+            AXFXReverbStdExpDpl2::at(p).set_unk_20_x4(voice, second);
             if second == 0 {
                 ok = 0;
                 break 'voices;
@@ -6197,7 +6301,7 @@ pub unsafe fn alloc_delay_line_801a7e10(ctx: u32) -> u32 {
         }
 
         for tap in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbStdExpDpl2::OFFSET_UNK_6C + tap * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbStdExpDpl2::at(p).unk_6c_x4(tap) << 2);
             write_u32(p + voice * 8 + tap * 4 + 0x3C, buffer);
             if buffer == 0 {
                 ok = 0;
@@ -6206,7 +6310,7 @@ pub unsafe fn alloc_delay_line_801a7e10(ctx: u32) -> u32 {
         }
 
         for history in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbStdExpDpl2::OFFSET_UNK_AC + history * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbStdExpDpl2::at(p).unk_ac_x4(history) << 2);
             write_u32(p + voice * 8 + history * 4 + 0x7C, buffer);
             if buffer == 0 {
                 ok = 0;
@@ -6248,12 +6352,12 @@ pub unsafe fn bzero_delay_lines_801a7f60(ctx: u32) {
     let p = ctx as usize;
 
     for voice in 0..4usize {
-        let main = read_u32(p + voice * 4);
+        let main = AXFXReverbStdExpDpl2::at(p).unk_0(voice);
         if main != 0 {
             platform::call3(FN_800046B4, main, 0, AXFXReverbStdExpDpl2::at(p).unk_18() << 2);
         }
 
-        let second = read_u32(p + voice * 4 + 0x20);
+        let second = AXFXReverbStdExpDpl2::at(p).unk_20_x4(voice);
         if second != 0 {
             platform::call3(FN_800046B4, second, 0, AXFXReverbStdExpDpl2::at(p).unk_38() << 2);
         }
@@ -6265,7 +6369,7 @@ pub unsafe fn bzero_delay_lines_801a7f60(ctx: u32) {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbStdExpDpl2::OFFSET_UNK_6C + tap * 4) << 2,
+                    AXFXReverbStdExpDpl2::at(p).unk_6c_x4(tap) << 2,
                 );
             }
         }
@@ -6277,7 +6381,7 @@ pub unsafe fn bzero_delay_lines_801a7f60(ctx: u32) {
                     FN_800046B4,
                     buffer,
                     0,
-                    read_u32(p + AXFXReverbStdExpDpl2::OFFSET_UNK_AC + history * 4) << 2,
+                    AXFXReverbStdExpDpl2::at(p).unk_ac_x4(history) << 2,
                 );
             }
         }
@@ -6529,7 +6633,7 @@ unsafe fn sequence4_release(v: usize, outer: u32) -> u32 {
 /// # Confidence
 /// high - single indexed load.
 pub unsafe fn ax_get_stack_head(pool: u32) -> u32 {
-    read_u32(JAS_LIST_HEADS + pool as usize * 4)
+    GlobJasListHeads::at(JAS_LIST_HEADS).unk_0(pool as usize)
 }
 
 /// Reads the SDA word at `r13 - 0x511C`.
@@ -6617,7 +6721,7 @@ pub unsafe fn ax_acquire_voice(pool: u32, callback: u32, owner: u32) -> u32 {
                         write_u32(head_slot, 0);
                         node = head;
                     } else if tail != 0 {
-                        let previous = read_u32(tail as usize + 4);
+                        let previous = RecAxAcquireVoiceTail::at(tail as usize).unk_4();
                         write_u32(tail_slot, previous);
                         write_u32(previous as usize, 0);
                         node = tail;
@@ -6648,16 +6752,16 @@ pub unsafe fn ax_acquire_voice(pool: u32, callback: u32, owner: u32) -> u32 {
     }
 
     if node != 0 {
-        let head = read_u32(JAS_LIST_HEADS + pool as usize * 4);
+        let head = GlobJasListHeads::at(JAS_LIST_HEADS).unk_0(pool as usize);
         AXVPB::at(node as usize).set_next(head);
         AXVPB::at(node as usize).set_unk_4(0);
 
         if head == 0 {
-            write_u32(JAS_LIST_HEADS + pool as usize * 4, node);
-            write_u32(JAS_LIST_TAILS + pool as usize * 4, node);
+            GlobJasListHeads::at(JAS_LIST_HEADS).set_unk_0(pool as usize, node);
+            GlobJasListTails::at(JAS_LIST_TAILS).set_unk_0(pool as usize, node);
         } else {
-            write_u32(head as usize + 4, node);
-            write_u32(JAS_LIST_HEADS + pool as usize * 4, node);
+            RecAxAcquireVoiceHead::at(head as usize).set_unk_4(node);
+            GlobJasListHeads::at(JAS_LIST_HEADS).set_unk_0(pool as usize, node);
         }
 
         write_u64(node as usize + AXVPB::OFFSET_PRIORITY, packed);
@@ -6711,8 +6815,8 @@ pub unsafe fn ax_service_vpb(param: u32) {
     if flags == 0 {
         AXVPB::at(p).set_state(AXPB::at(d).state());
         AXVPB::at(p).set_unk_92(AXPB::at(d).unk_6a());
-        write_u16(p + AXVPB::OFFSET_UNK_A2, read_u16(d + AXPB::OFFSET_UNK_7A));
-        AXVPB::at(p).set_unk_a4(read_u16(d + AXPB::OFFSET_UNK_7A + 0x2));
+        AXVPB::at(p).set_unk_a2_u16(AXPB::at(d).unk_7a_u16());
+        AXVPB::at(p).set_unk_a4(AXPB::at(d).unk_7c());
         return;
     }
 
@@ -6752,7 +6856,7 @@ pub unsafe fn ax_service_vpb(param: u32) {
 
             let clear = AXVPB::at(p).unk_24() as usize;
             for word in 0..16 {
-                write_u32(clear + word * 4, 0);
+                RecAxServiceVpbClear::at(clear).set_unk_0(word, 0);
             }
         }
     } else {
@@ -6776,8 +6880,8 @@ pub unsafe fn ax_service_vpb(param: u32) {
 
     if flags & 0x7800 == 0 {
         if flags & 0x400 == 0 {
-            write_u16(p + AXVPB::OFFSET_UNK_A2, read_u16(d + AXPB::OFFSET_UNK_7A));
-            AXVPB::at(p).set_unk_a4(read_u16(d + AXPB::OFFSET_UNK_7A + 0x2));
+            AXVPB::at(p).set_unk_a2_u16(AXPB::at(d).unk_7a_u16());
+            AXVPB::at(p).set_unk_a4(AXPB::at(d).unk_7c());
         } else {
             AXPB::at(d).set_unk_6e(AXVPB::at(p).unk_96());
             AXPB::at(d).set_unk_72(AXVPB::at(p).unk_9a());
@@ -6786,7 +6890,7 @@ pub unsafe fn ax_service_vpb(param: u32) {
         }
     } else {
         if flags & 0x800 != 0 {
-            write_u16(d + AXPB::OFFSET_UNK_6E, read_u16(p + AXVPB::OFFSET_UNK_96));
+            AXPB::at(d).set_unk_6e_u16(AXVPB::at(p).unk_96_u16());
         }
         if flags & 0x1000 != 0 {
             AXPB::at(d).set_unk_72(AXVPB::at(p).unk_9a());
@@ -6803,14 +6907,14 @@ pub unsafe fn ax_service_vpb(param: u32) {
 
     if flags & 0x8000 != 0 {
         for index in 0..10 {
-            write_u32(d + AXPB::OFFSET_UNK_7E + index * 4, read_u32(p + AXVPB::OFFSET_UNK_A6 + index * 4));
+            AXPB::at(d).set_unk_7e_x4(index, AXVPB::at(p).unk_a6_x4(index));
         }
     }
 
     if flags & 0x20000 == 0 {
         if flags & 0x10000 != 0 {
             for index in 0..7 {
-                write_u16(d + AXPB::OFFSET_UNK_A6 + index * 2, read_u16(p + AXVPB::OFFSET_SRC_RATIO + index * 2));
+                AXPB::at(d).set_unk_a6_x2(index, AXVPB::at(p).unk_ce(index));
             }
         }
     } else {
@@ -6827,7 +6931,7 @@ pub unsafe fn ax_service_vpb(param: u32) {
     if flags & 0x100000 == 0 {
         if flags & 0x80000 != 0 {
             for index in 0..4 {
-                write_u16(d + AXPB::OFFSET_UNK_BA + index * 2, read_u16(p + AXVPB::OFFSET_UNK_E2 + index * 2));
+                AXPB::at(d).set_unk_ba_x2(index, AXVPB::at(p).unk_e2_x2(index));
             }
         }
     } else {
@@ -6838,12 +6942,12 @@ pub unsafe fn ax_service_vpb(param: u32) {
     if flags & 0x400000 == 0 {
         if flags & 0x200000 != 0 {
             for index in 0..10 {
-                write_u16(d + AXPB::OFFSET_UNK_C2 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_EA + index * 2));
+                AXPB::at(d).set_unk_c2_x2(index, AXVPB::at(p).unk_ea_x2(index));
             }
         }
     } else {
         for index in 0..5 {
-            write_u16(d + AXPB::OFFSET_UNK_CC + index * 2, read_u16(p + AXVPB::OFFSET_UNK_F4 + index * 2));
+            AXPB::at(d).set_unk_cc_x2(index, AXVPB::at(p).unk_f4_x2(index));
         }
     }
 
@@ -6867,12 +6971,12 @@ pub unsafe fn ax_service_vpb(param: u32) {
         if flags & 0x40000000 == 0 {
             if flags & 0x10000000 != 0 {
                 for index in 0..10 {
-                    write_u16(d + AXPB::OFFSET_UNK_114 + index * 2, read_u16(p + AXVPB::OFFSET_UNK_13C + index * 2));
+                    AXPB::at(d).set_unk_114_x2(index, AXVPB::at(p).unk_13c_x2(index));
                 }
             }
         } else {
             for index in 0..5 {
-                write_u16(d + AXPB::OFFSET_UNK_11E + index * 2, read_u16(p + AXVPB::OFFSET_UNK_146 + index * 2));
+                AXPB::at(d).set_unk_11e_x2(index, AXVPB::at(p).unk_146_x2(index));
             }
         }
     } else {
@@ -6962,7 +7066,7 @@ pub unsafe fn ax_sync_p_bs(voice_base: u32) -> u32 {
 
                 // observed 0x801A2C20: `rlwinm r3,r0,16,16,31` keeps only the low
                 // 16 bits of the shifted rate.
-                let rate = (read_u32(n + AXVPB::OFFSET_SRC_RATIO).wrapping_mul(0x200).wrapping_add(0x8000) >> 16)
+                let rate = (AXVPB::at(n).unk_ce_u32().wrapping_mul(0x200).wrapping_add(0x8000) >> 16)
                     & 0xFFFF;
                 let sample_cost = if AXVPB::at(n).unk_30() == 0 {
                     rate.wrapping_add(0x619)
@@ -7107,23 +7211,23 @@ pub unsafe fn alloc_delay_line(ctx: u32) -> u32 {
 
     for voice in 0..3usize {
         let main = wave5_alloc(AXFXReverbHiExp::at(p).delay_length() << 2);
-        write_u32(p + voice * 4, main);
+        AXFXReverbHiExp::at(p).set_unk_0(voice, main);
         if main == 0 {
             return 0;
         }
 
         if AXFXReverbHiExp::at(p).pre_delay_length() == 0 {
-            write_u32(p + voice * 4 + 0x2C, 0);
+            AXFXReverbHiExp::at(p).set_unk_2c_x4(voice, 0);
         } else {
             let second = wave5_alloc(AXFXReverbHiExp::at(p).pre_delay_length() << 2);
-            write_u32(p + voice * 4 + 0x2C, second);
+            AXFXReverbHiExp::at(p).set_unk_2c_x4(voice, second);
             if second == 0 {
                 return 0;
             }
         }
 
         for tap in 0..3usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbHiExp::OFFSET_UNK_80 + tap * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbHiExp::at(p).unk_80_x4(tap) << 2);
             write_u32(p + voice * 12 + tap * 4 + 0x44, buffer);
             if buffer == 0 {
                 return 0;
@@ -7131,15 +7235,15 @@ pub unsafe fn alloc_delay_line(ctx: u32) -> u32 {
         }
 
         for history in 0..2usize {
-            let buffer = wave5_alloc(read_u32(p + AXFXReverbHiExp::OFFSET_UNK_C0 + history * 4) << 2);
+            let buffer = wave5_alloc(AXFXReverbHiExp::at(p).unk_c0_x4(history) << 2);
             write_u32(p + voice * 8 + history * 4 + 0x98, buffer);
             if buffer == 0 {
                 return 0;
             }
         }
 
-        let extra = wave5_alloc(read_u32(p + AXFXReverbHiExp::OFFSET_UNK_EC + voice * 4) << 2);
-        write_u32(p + voice * 4 + 0xC8, extra);
+        let extra = wave5_alloc(AXFXReverbHiExp::at(p).unk_ec_x4(voice) << 2);
+        AXFXReverbHiExp::at(p).set_unk_c8_x4(voice, extra);
         if extra == 0 {
             return 0;
         }
@@ -7266,7 +7370,7 @@ pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
 
     for index in 0..3usize {
         let buffer = wave5_alloc((AXFXChorusExp::at(v).unk_1c() as u32) << 2);
-        write_u32(v + index * 4, buffer);
+        AXFXChorusExp::at(v).set_unk_0_x4(index, buffer);
         if buffer == 0 {
             ok = false;
             break;
@@ -7275,7 +7379,7 @@ pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
 
     if ok {
         for index in 0..3usize {
-            let buffer = read_u32(v + index * 4);
+            let buffer = AXFXChorusExp::at(v).unk_0_x4(index);
             if buffer == 0 {
                 ok = false;
                 break;
@@ -7336,7 +7440,7 @@ pub unsafe fn axfx_chorus_exp_settings_update(voice: u32) -> u32 {
 
     let mut ok = true;
     for index in 0..3usize {
-        let buffer = read_u32(v + index * 4);
+        let buffer = AXFXChorusExp::at(v).unk_0_x4(index);
         if buffer == 0 {
             ok = false;
             break;
@@ -7644,7 +7748,7 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
 
     for index in 0..4usize {
         let buffer = wave5_alloc((AXFXChorusExpDpl2::at(v).unk_20() as u32) << 2);
-        write_u32(v + index * 4, buffer);
+        AXFXChorusExpDpl2::at(v).set_unk_0_x4(index, buffer);
         if buffer == 0 {
             ok = false;
             break;
@@ -7653,7 +7757,7 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
 
     if ok {
         for index in 0..4usize {
-            let buffer = read_u32(v + index * 4);
+            let buffer = AXFXChorusExpDpl2::at(v).unk_0_x4(index);
             if buffer == 0 {
                 ok = false;
                 break;
@@ -7714,7 +7818,7 @@ pub unsafe fn axfx_chorus_exp_settings_update_dpl2(voice: u32) -> u32 {
 
     let mut ok = true;
     for index in 0..4usize {
-        let buffer = read_u32(v + index * 4);
+        let buffer = AXFXChorusExpDpl2::at(v).unk_0_x4(index);
         if buffer == 0 {
             ok = false;
             break;
@@ -7935,8 +8039,8 @@ pub unsafe fn os_init_alloc(base: u32, limit: u32, count: u32) -> u32 {
     for index in 0..count {
         let node = base.wrapping_add(index.wrapping_mul(0x0C)) as usize;
         write_u32(node, 0xFFFF_FFFF);
-        write_u32(node + 8, 0);
-        write_u32(node + 4, 0);
+        RecOsInitAllocNode::at(node).set_unk_8(0);
+        RecOsInitAllocNode::at(node).set_unk_4(0);
     }
 
     let start = base
@@ -7988,10 +8092,10 @@ pub unsafe fn os_create_heap(addr: u32, limit: u32) -> i32 {
                 let size = (limit & 0xFFFF_FFE0).wrapping_sub(block as u32);
                 write_u32(node, size);
                 write_u32(block, 0);
-                write_u32(block + 4, 0);
-                write_u32(block + 8, size);
-                write_u32(node + 4, block as u32);
-                write_u32(node + 8, 0);
+                RecOsCreateHeapBlock::at(block).set_unk_4(0);
+                RecOsCreateHeapBlock::at(block).set_unk_8(size);
+                RecOsCreateHeapNode::at(node).set_unk_4(block as u32);
+                RecOsCreateHeapNode::at(node).set_unk_8(0);
                 return index;
             }
         }
@@ -9915,7 +10019,7 @@ pub unsafe fn snd_bgm_mgr_get_game_bgm_id(_this: u32, index: u32) -> u32 {
     } else {
         SOUND_TABLE_A_LOW
     };
-    read_u32(table + index as usize * 8)
+    RecSndBgmMgrGetGameBgmIdTable::at(table).unk_0(index as usize)
 }
 
 /// Reads the first word of a cue-table entry (table pair B).
@@ -9952,7 +10056,7 @@ pub unsafe fn snd_bgm_mgr_get_game_control_bgm_id(_this: u32, index: u32) -> u32
     } else {
         SOUND_TABLE_B_LOW
     };
-    read_u32(table + index as usize * 8)
+    RecSndBgmMgrGetGameControlBgmIdTable::at(table).unk_0(index as usize)
 }
 
 /// Stores the sequence fade parameters.
@@ -10339,7 +10443,7 @@ pub unsafe fn snd_bgm_mgr_get_bgm_id(_this: u32, index: u32) -> u32 {
     if index > 0x1B {
         return 0;
     }
-    read_u32(SOUND_TABLE_C + index as usize * 8)
+    GlobSoundTableC::at(SOUND_TABLE_C).unk_0(index as usize)
 }
 
 /// Reads the first word of an entry in cue table D.
@@ -10369,7 +10473,7 @@ pub unsafe fn snd_bgm_mgr_get_control_bgm_id(_this: u32, index: u32) -> u32 {
     if index > 0x1B {
         return 0;
     }
-    read_u32(SOUND_TABLE_D + index as usize * 8)
+    GlobSoundTableD::at(SOUND_TABLE_D).unk_0(index as usize)
 }
 
 /// Releases an object when it is non-null and the positive-count guard passes.
@@ -12951,7 +13055,7 @@ pub unsafe fn os_init_alarm() {
 /// high - two explicit zero stores.
 pub unsafe fn os_create_alarm(record: u32) {
     write_u32(record as usize, 0);
-    write_u32(record as usize + 4, 0);
+    RecOsCreateAlarmRecord::at(record as usize).set_unk_4(0);
 }
 
 /// Stores the callback word of a JAI timer record.
@@ -13149,7 +13253,7 @@ const FN_802E8620: usize = 0x802E_8620;
 /// high - mechanical wrapper matching `write_u64`.
 #[inline]
 unsafe fn wave90_read_f64(addr: usize) -> f64 {
-    let bits = ((read_u32(addr) as u64) << 32) | read_u32(addr + 4) as u64;
+    let bits = ((read_u32(addr) as u64) << 32) | RecWave90ReadF64Addr::at(addr).unk_4() as u64;
     f64::from_bits(bits)
 }
 
@@ -13168,7 +13272,7 @@ unsafe fn wave90_read_f64(addr: usize) -> f64 {
 #[inline]
 unsafe fn wave90_clear_words(base: usize, words: u32) {
     for index in 0..words as usize {
-        write_u32(base + index * 4, 0);
+        RecWave90ClearWordsBase::at(base).set_unk_0(index, 0);
     }
 }
 
@@ -13280,11 +13384,11 @@ pub unsafe fn ax_process_aux() {
     // Block A.
     let callback = read_u32(SDA_DSP_CALLBACK_A) as usize;
     if callback == 0 {
-        if read_u8(SDA_DSP_DIRTY_A + fill_bank) != 0 {
+        if GlobSdaDspDirtyA::at(SDA_DSP_DIRTY_A).unk_0(fill_bank) != 0 {
             let block = (JAS_DSP_BLOCK_A + fill_bank * 0x600) as u32;
             platform::call3(FN_800046B4, block, 0, 0x600);
             platform::call2(FN_801AC470, block, 0x600);
-            write_u8(SDA_DSP_DIRTY_A + fill_bank, 0);
+            GlobSdaDspDirtyA::at(SDA_DSP_DIRTY_A).set_unk_0(fill_bank, 0);
         }
     } else if mode == 2 {
         let base = JAS_DSP_BLOCK_A + fill_bank * 0x600;
@@ -13320,11 +13424,11 @@ pub unsafe fn ax_process_aux() {
     // Block B.
     let callback = read_u32(SDA_DSP_CALLBACK_B) as usize;
     if callback == 0 {
-        if read_u8(SDA_DSP_DIRTY_B + fill_bank) != 0 {
+        if GlobSdaDspDirtyB::at(SDA_DSP_DIRTY_B).unk_0(fill_bank) != 0 {
             let block = (JAS_DSP_BLOCK_B + fill_bank * 0x600) as u32;
             platform::call3(FN_800046B4, block, 0, 0x600);
             platform::call2(FN_801AC470, block, 0x600);
-            write_u8(SDA_DSP_DIRTY_B + fill_bank, 0);
+            GlobSdaDspDirtyB::at(SDA_DSP_DIRTY_B).set_unk_0(fill_bank, 0);
         }
     } else if mode == 2 {
         let base = JAS_DSP_BLOCK_B + fill_bank * 0x600;
@@ -13360,11 +13464,11 @@ pub unsafe fn ax_process_aux() {
     // Block C.
     let callback = read_u32(SDA_DSP_CALLBACK_C) as usize;
     if callback == 0 || mode == 2 {
-        if callback == 0 && read_u8(SDA_DSP_DIRTY_C + fill_bank) != 0 {
+        if callback == 0 && GlobSdaDspDirtyC::at(SDA_DSP_DIRTY_C).unk_0(fill_bank) != 0 {
             let block = (JAS_DSP_BLOCK_C + fill_bank * 0x480) as u32;
             platform::call3(FN_800046B4, block, 0, 0x480);
             platform::call2(FN_801AC470, block, 0x480);
-            write_u8(SDA_DSP_DIRTY_C + fill_bank, 0);
+            GlobSdaDspDirtyC::at(SDA_DSP_DIRTY_C).set_unk_0(fill_bank, 0);
         }
     } else {
         let base = JAS_DSP_BLOCK_C + fill_bank * 0x480;
@@ -13604,7 +13708,7 @@ pub unsafe fn ax_next_frame(param_1: u32, param_2: u32, param_3: u32) {
     // Command 13: the four-word parameter record.
     push(13);
     for index in 0..4 {
-        let word = read_u32(param_3 as usize + index * 4);
+        let word = RecAxNextFrameParam3::at(param_3 as usize).unk_0(index);
         push((word >> 16) as u16);
         push(word as u16);
     }
@@ -13712,7 +13816,7 @@ pub unsafe fn axvpb_init() {
             write_u16(block, 0);
             GlobalJasVoiceParamTableElem140::at(block).set_unk_2(0);
             GlobalJasVoiceDspTableElem168::at(dsp).set_unk_2a(0);
-            write_u16(dsp + GlobalJasVoiceDspTableElem168::OFFSET_UNK_28, 0);
+            GlobalJasVoiceDspTableElem168::at(dsp).set_unk_28_u16(0);
         } else {
             GlobalJasVoiceDspTableElem168::at(dsp).set_unk_28((block + GlobalJasVoiceParamTableElem140::OFFSET_UNK_140) as u32);
             GlobalJasVoiceParamTableElem140::at(block).set_unk_0((block + GlobalJasVoiceParamTableElem140::OFFSET_UNK_140) as u32);
@@ -13858,8 +13962,8 @@ pub unsafe fn axfx_delay_exp_callback(
     // never read.
     let mut cursor = [
         read_u32(input as usize),
-        read_u32(input as usize + 4),
-        read_u32(input as usize + 8),
+        RecAxfxDelayExpCallbackInput::at(input as usize).unk_4(),
+        RecAxfxDelayExpCallbackInput::at(input as usize).unk_8(),
     ];
     let extra_in = AXFXDelayExp::at(s).unk_48();
     let mut extra_cursor = [0u32; 3];
@@ -13923,7 +14027,7 @@ pub unsafe fn axfx_delay_exp_callback(
         // observed: `mullw` then `srawi` - a 32-bit product shifted as signed.
         for channel in 0..3 {
             let gained = sample[channel].wrapping_mul(AXFXDelayExp::at(s).unk_18() as i32) >> 7;
-            let at = read_u32(s + channel * 4).wrapping_add(AXFXDelayExp::at(s).unk_c() << 2);
+            let at = AXFXDelayExp::at(s).unk_0_x4(channel).wrapping_add(AXFXDelayExp::at(s).unk_c() << 2);
             write_u32(at as usize, mixed[channel].wrapping_add(gained) as u32);
         }
 
@@ -14005,9 +14109,9 @@ pub unsafe fn axfx_delay_exp_callback_dpl2(inputs: u32, state: u32) {
 
     let mut input_cursor = [
         read_u32(inputs as usize) as usize,
-        read_u32(inputs as usize + 4) as usize,
-        read_u32(inputs as usize + 8) as usize,
-        read_u32(inputs as usize + 12) as usize,
+        RecAxfxDelayExpCallbackDpl2Inputs::at(inputs as usize).unk_4() as usize,
+        RecAxfxDelayExpCallbackDpl2Inputs::at(inputs as usize).unk_8() as usize,
+        RecAxfxDelayExpCallbackDpl2Inputs::at(inputs as usize).unk_c() as usize,
     ];
     let mut extra_cursor = if extra_in != 0 {
         [
@@ -14033,18 +14137,18 @@ pub unsafe fn axfx_delay_exp_callback_dpl2(inputs: u32, state: u32) {
     let mut index = AXFXDelayExpDpl2::at(s).unk_10() as usize;
     for _ in 0..0x60 {
         for channel in 0..4 {
-            let base = read_u32(s + channel * 4) as usize;
-            let sample = read_i32(base + index * 4);
+            let base = AXFXDelayExpDpl2::at(s).unk_0(channel) as usize;
+            let sample = RecAxfxDelayExpCallbackDpl2Base::at(base).unk_0(index);
 
             let mixed = if extra_in == 0 {
                 other
                     .wrapping_mul(read_i32(input_cursor[channel]) as u32)
-                    .wrapping_add(blend.wrapping_mul(read_u32(s + AXFXDelayExpDpl2::OFFSET_UNK_20 + channel * 4)))
+                    .wrapping_add(blend.wrapping_mul(AXFXDelayExpDpl2::at(s).unk_20_x4(channel)))
             } else {
                 let extra = read_i32(extra_cursor[channel]);
                 extra_cursor[channel] += 4;
                 blend
-                    .wrapping_mul(read_u32(s + AXFXDelayExpDpl2::OFFSET_UNK_20 + channel * 4))
+                    .wrapping_mul(AXFXDelayExpDpl2::at(s).unk_20_x4(channel))
                     .wrapping_add(other.wrapping_mul(
                         (read_i32(input_cursor[channel]) as u32).wrapping_add(extra as u32),
                     ))
@@ -14053,11 +14157,8 @@ pub unsafe fn axfx_delay_exp_callback_dpl2(inputs: u32, state: u32) {
             // observed: `srawi` after 32-bit `mullw`s - signed shifts of
             // wrapped products.
             let mixed = ((mixed as i32) >> 7) as u32;
-            write_u32(s + AXFXDelayExpDpl2::OFFSET_UNK_20 + channel * 4, mixed);
-            write_u32(
-                base + index * 4,
-                mixed.wrapping_add((sample.wrapping_mul(gain) >> 7) as u32),
-            );
+            AXFXDelayExpDpl2::at(s).set_unk_20_x4(channel, mixed);
+            RecAxfxDelayExpCallbackDpl2Base::at(base).set_unk_0(index, (mixed.wrapping_add((sample.wrapping_mul(gain) >> 7) as u32)) as i32);
 
             let forwarded = (sample.wrapping_mul(input_gain) >> 7) as u32;
             write_u32(input_cursor[channel], forwarded);
@@ -14229,17 +14330,17 @@ pub unsafe fn init_params_801a73e0(voice: u32) -> u32 {
                         let selector = AXFXReverbStdExp::at(v).table_select() as usize;
 
                         for tap in 0..2usize {
-                            write_u32(v + AXFXReverbStdExp::OFFSET_UNK_4C + tap * 4, 0);
+                            AXFXReverbStdExp::at(v).set_unk_4c_x4(tap, 0);
                             let index =
                                 read_u32(JAS_MIX2_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
-                            write_u32(v + AXFXReverbStdExp::OFFSET_UNK_54 + tap * 4, index);
+                            AXFXReverbStdExp::at(v).set_unk_54_x4(tap, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + AXFXReverbStdExp::OFFSET_UNK_64 + tap * 4, ramp as f32);
+                            AXFXReverbStdExp::at(v).set_unk_64_x4(tap, ramp as f32);
                         }
 
                         AXFXReverbStdExp::at(v).set_unk_84(0);
@@ -14257,7 +14358,7 @@ pub unsafe fn init_params_801a73e0(voice: u32) -> u32 {
                         }
 
                         let default = read_u32(SDA2_MIX2_LOW);
-                        write_u32(v + AXFXReverbStdExp::OFFSET_UNK_A0, default);
+                        AXFXReverbStdExp::at(v).set_unk_a0_u32(default);
                         AXFXReverbStdExp::at(v).set_unk_a4(default);
                         AXFXReverbStdExp::at(v).set_unk_a8(default);
                         result = 1;
@@ -14341,17 +14442,17 @@ pub unsafe fn init_params_801a8150(voice: u32) -> u32 {
                         // observed: the loop runs twice, so this builder fills
                         // two ramp taps; the other half is written by its pair.
                         for tap in 0..2usize {
-                            write_u32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_5C + tap * 4, 0);
+                            AXFXReverbStdExpDpl2::at(v).set_unk_5c_x4(tap, 0);
                             let index =
                                 read_u32(JAS_MIX4_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
-                            write_u32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_64 + tap * 4, index);
+                            AXFXReverbStdExpDpl2::at(v).set_unk_64_x4(tap, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_74 + tap * 4, ramp as f32);
+                            AXFXReverbStdExpDpl2::at(v).set_unk_74_x4(tap, ramp as f32);
                         }
 
                         AXFXReverbStdExpDpl2::at(v).set_unk_9c(0);
@@ -14369,7 +14470,7 @@ pub unsafe fn init_params_801a8150(voice: u32) -> u32 {
                         }
 
                         let default = read_u32(SDA2_MIX4_LOW);
-                        write_u32(v + AXFXReverbStdExpDpl2::OFFSET_UNK_B8, default);
+                        AXFXReverbStdExpDpl2::at(v).set_unk_b8_u32(default);
                         AXFXReverbStdExpDpl2::at(v).set_unk_bc(default);
                         AXFXReverbStdExpDpl2::at(v).set_unk_c0(default);
                         AXFXReverbStdExpDpl2::at(v).set_unk_c4(default);
@@ -14438,21 +14539,21 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
 
     let mut main_in = [
         read_u32(inputs as usize) as usize,
-        read_u32(inputs as usize + 4) as usize,
-        read_u32(inputs as usize + 8) as usize,
+        RecAxfxChorusExpCallbackInputs::at(inputs as usize).unk_4() as usize,
+        RecAxfxChorusExpCallbackInputs::at(inputs as usize).unk_8() as usize,
     ];
     let extra_in = AXFXChorusExp::at(s).unk_90();
     let mut extra = [0usize; 3];
     if extra_in != 0 {
         for channel in 0..3 {
-            extra[channel] = read_u32(extra_in as usize + channel * 4) as usize;
+            extra[channel] = RecAxfxChorusExpCallbackExtraIn::at(extra_in as usize).unk_0(channel) as usize;
         }
     }
     let aux_out = AXFXChorusExp::at(s).unk_94();
     let mut aux = [0usize; 3];
     if aux_out != 0 {
         for channel in 0..3 {
-            aux[channel] = read_u32(aux_out as usize + channel * 4) as usize;
+            aux[channel] = RecAxfxChorusExpCallbackAuxOut::at(aux_out as usize).unk_0(channel) as usize;
         }
     }
 
@@ -14489,19 +14590,13 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
         let taps = back >> 16;
         for _ in 0..taps {
             let byte = index.wrapping_mul(4) as usize;
-            write_u32(s + AXFXChorusExp::OFFSET_UNK_48 + cursor * 4, read_u32(AXFXChorusExp::at(s).unk_0() as usize + byte));
+            AXFXChorusExp::at(s).set_unk_48_x4(cursor, read_u32(AXFXChorusExp::at(s).unk_0() as usize + byte));
             index = index.wrapping_add(1);
             if (AXFXChorusExp::at(s).unk_1c() as u32) <= index {
                 index = 0;
             }
-            write_u32(
-                s + AXFXChorusExp::OFFSET_UNK_58 + cursor * 4,
-                read_u32(AXFXChorusExp::at(s).unk_4() as usize + byte),
-            );
-            write_u32(
-                s + AXFXChorusExp::OFFSET_UNK_68 + cursor * 4,
-                read_u32(AXFXChorusExp::at(s).unk_8() as usize + byte),
-            );
+            AXFXChorusExp::at(s).set_unk_58_x4(cursor, read_u32(AXFXChorusExp::at(s).unk_4() as usize + byte));
+            AXFXChorusExp::at(s).set_unk_68_x4(cursor, read_u32(AXFXChorusExp::at(s).unk_8() as usize + byte));
             cursor = (cursor + 1) & 3;
         }
 
@@ -14517,10 +14612,10 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
             // back to the entry value, so the stored cursor is unchanged.
             let history = s + AXFXChorusExp::OFFSET_UNK_48 + channel * 0x10;
             let fir = bias
-                + read_f32(coefficient) * read_f32(history + cursor * 4)
-                + read_f32(coefficient + 4) * read_f32(history + next * 4)
-                + read_f32(coefficient + 8) * read_f32(history + second * 4)
-                + read_f32(coefficient + 12) * read_f32(history + third * 4);
+                + read_f32(coefficient) * RecAxfxChorusExpCallbackHistory::at(history).unk_0(cursor)
+                + RecAxfxChorusExpCallbackCoefficient::at(coefficient).unk_4() * read_f32(history + next * 4)
+                + RecAxfxChorusExpCallbackCoefficient::at(coefficient).unk_8() * read_f32(history + second * 4)
+                + RecAxfxChorusExpCallbackCoefficient::at(coefficient).unk_c() * read_f32(history + third * 4);
 
             let raw = if extra_in == 0 {
                 read_i32(main_in[channel]) as u32 ^ 0x8000_0000
@@ -14532,7 +14627,7 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
             // 2^52 + 2^31 double: the signed sample.
             let input = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset;
 
-            let out_base = read_u32(s + channel * 4) as usize;
+            let out_base = AXFXChorusExp::at(s).unk_0_x4(channel) as usize;
             write_f32(out_base + out_index as usize * 4, input as f32 + fir * env);
 
             write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
@@ -14604,22 +14699,22 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
 
     let mut main_in = [
         read_u32(inputs as usize) as usize,
-        read_u32(inputs as usize + 4) as usize,
-        read_u32(inputs as usize + 8) as usize,
-        read_u32(inputs as usize + 12) as usize,
+        RecAxfxChorusExpCallbackDpl2Inputs::at(inputs as usize).unk_4() as usize,
+        RecAxfxChorusExpCallbackDpl2Inputs::at(inputs as usize).unk_8() as usize,
+        RecAxfxChorusExpCallbackDpl2Inputs::at(inputs as usize).unk_c() as usize,
     ];
     let extra_in = AXFXChorusExpDpl2::at(s).unk_a4();
     let mut extra = [0usize; 4];
     if extra_in != 0 {
         for channel in 0..4 {
-            extra[channel] = read_u32(extra_in as usize + channel * 4) as usize;
+            extra[channel] = RecAxfxChorusExpCallbackDpl2ExtraIn::at(extra_in as usize).unk_0(channel) as usize;
         }
     }
     let aux_out = AXFXChorusExpDpl2::at(s).unk_a8();
     let mut aux = [0usize; 4];
     if aux_out != 0 {
         for channel in 0..4 {
-            aux[channel] = read_u32(aux_out as usize + channel * 4) as usize;
+            aux[channel] = RecAxfxChorusExpCallbackDpl2AuxOut::at(aux_out as usize).unk_0(channel) as usize;
         }
     }
 
@@ -14655,23 +14750,14 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
         let taps = back >> 16;
         for _ in 0..taps {
             let byte = index.wrapping_mul(4) as usize;
-            write_u32(s + AXFXChorusExpDpl2::OFFSET_UNK_4C + cursor * 4, read_u32(AXFXChorusExpDpl2::at(s).unk_0() as usize + byte));
+            AXFXChorusExpDpl2::at(s).set_unk_4c_x4(cursor, read_u32(AXFXChorusExpDpl2::at(s).unk_0() as usize + byte));
             index = index.wrapping_add(1);
             if (AXFXChorusExpDpl2::at(s).unk_20() as u32) <= index {
                 index = 0;
             }
-            write_u32(
-                s + AXFXChorusExpDpl2::OFFSET_UNK_5C + cursor * 4,
-                read_u32(AXFXChorusExpDpl2::at(s).unk_4() as usize + byte),
-            );
-            write_u32(
-                s + AXFXChorusExpDpl2::OFFSET_UNK_6C + cursor * 4,
-                read_u32(AXFXChorusExpDpl2::at(s).unk_8() as usize + byte),
-            );
-            write_u32(
-                s + AXFXChorusExpDpl2::OFFSET_UNK_7C + cursor * 4,
-                read_u32(AXFXChorusExpDpl2::at(s).unk_c() as usize + byte),
-            );
+            AXFXChorusExpDpl2::at(s).set_unk_5c_x4(cursor, read_u32(AXFXChorusExpDpl2::at(s).unk_4() as usize + byte));
+            AXFXChorusExpDpl2::at(s).set_unk_6c_x4(cursor, read_u32(AXFXChorusExpDpl2::at(s).unk_8() as usize + byte));
+            AXFXChorusExpDpl2::at(s).set_unk_7c_x4(cursor, read_u32(AXFXChorusExpDpl2::at(s).unk_c() as usize + byte));
             cursor = (cursor + 1) & 3;
         }
 
@@ -14687,10 +14773,10 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
             // back to the entry value, so the stored cursor is unchanged.
             let history = s + AXFXChorusExpDpl2::OFFSET_UNK_4C + channel * 0x10;
             let fir = bias
-                + read_f32(coefficient) * read_f32(history + cursor * 4)
-                + read_f32(coefficient + 4) * read_f32(history + next * 4)
-                + read_f32(coefficient + 8) * read_f32(history + second * 4)
-                + read_f32(coefficient + 12) * read_f32(history + third * 4);
+                + read_f32(coefficient) * RecAxfxChorusExpCallbackDpl2History::at(history).unk_0(cursor)
+                + RecAxfxChorusExpCallbackDpl2Coefficient::at(coefficient).unk_4() * read_f32(history + next * 4)
+                + RecAxfxChorusExpCallbackDpl2Coefficient::at(coefficient).unk_8() * read_f32(history + second * 4)
+                + RecAxfxChorusExpCallbackDpl2Coefficient::at(coefficient).unk_c() * read_f32(history + third * 4);
 
             let raw = if extra_in == 0 {
                 read_i32(main_in[channel]) as u32 ^ 0x8000_0000
@@ -14702,7 +14788,7 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
             // 2^52 + 2^31 double: the signed sample.
             let input = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset;
 
-            let out_base = read_u32(s + channel * 4) as usize;
+            let out_base = AXFXChorusExpDpl2::at(s).unk_0_x4(channel) as usize;
             write_f32(out_base + out_index as usize * 4, input as f32 + fir * env);
 
             write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
@@ -14797,19 +14883,19 @@ pub unsafe fn axfx_reverb_std_exp_callback(inputs: u32, voice: u32) {
 
     let mut input = [
         read_u32(inputs as usize) as usize,
-        read_u32(inputs as usize + 4) as usize,
-        read_u32(inputs as usize + 8) as usize,
+        RecAxfxReverbStdExpCallbackInputs::at(inputs as usize).unk_4() as usize,
+        RecAxfxReverbStdExpCallbackInputs::at(inputs as usize).unk_8() as usize,
     ];
     let mut extra = [0usize; 3];
     let mut aux = [0usize; 3];
     if extra_in != 0 {
         for channel in 0..3 {
-            extra[channel] = read_u32(extra_in as usize + channel * 4) as usize;
+            extra[channel] = RecAxfxReverbStdExpCallbackExtraIn::at(extra_in as usize).unk_0(channel) as usize;
         }
     }
     if aux_out != 0 {
         for channel in 0..3 {
-            aux[channel] = read_u32(aux_out as usize + channel * 4) as usize;
+            aux[channel] = RecAxfxReverbStdExpCallbackAuxOut::at(aux_out as usize).unk_0(channel) as usize;
         }
     }
 
@@ -14843,38 +14929,38 @@ pub unsafe fn axfx_reverb_std_exp_callback(inputs: u32, voice: u32) {
             // 2^52 + 2^31 double: the signed sample.
             let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset) as f32;
 
-            let plane = read_u32(s + channel * 4) as usize;
-            let direct = read_f32(plane + index * 4);
-            write_f32(plane + index * 4, sample + direct * coef0);
+            let plane = AXFXReverbStdExp::at(s).unk_0(channel) as usize;
+            let direct = RecAxfxReverbStdExpCallbackPlane::at(plane).unk_0(index);
+            RecAxfxReverbStdExpCallbackPlane::at(plane).set_unk_0(index, sample + direct * coef0);
 
             if AXFXReverbStdExp::at(s).unk_2c() != 0 {
-                let side_plane = read_u32(s + AXFXReverbStdExp::OFFSET_UNK_1C + channel * 4) as usize;
-                let previous = read_f32(side_plane + side_index * 4);
-                write_f32(side_plane + side_index * 4, sample);
+                let side_plane = AXFXReverbStdExp::at(s).unk_1c_x4(channel) as usize;
+                let previous = RecAxfxReverbStdExpCallbackSidePlane::at(side_plane).unk_0(side_index);
+                RecAxfxReverbStdExpCallbackSidePlane::at(side_plane).set_unk_0(side_index, sample);
                 sample = previous;
             }
 
-            let filter1 = read_u32(s + AXFXReverbStdExp::OFFSET_UNK_34 + channel * 8) as usize;
-            let filter2 = read_u32(s + AXFXReverbStdExp::OFFSET_UNK_38 + channel * 8) as usize;
-            let filter3 = read_u32(s + AXFXReverbStdExp::OFFSET_UNK_6C + channel * 8) as usize;
-            let filter4 = read_u32(s + AXFXReverbStdExp::OFFSET_UNK_70 + channel * 8) as usize;
+            let filter1 = AXFXReverbStdExp::at(s).unk_34_x8(channel) as usize;
+            let filter2 = AXFXReverbStdExp::at(s).unk_38_x8(channel) as usize;
+            let filter3 = AXFXReverbStdExp::at(s).unk_6c_x8(channel) as usize;
+            let filter4 = AXFXReverbStdExp::at(s).unk_70_x8(channel) as usize;
 
-            let previous1 = read_f32(filter1 + tap1 * 4);
-            write_f32(filter1 + tap1 * 4, sample + previous1 * coef1);
-            let previous2 = read_f32(filter2 + tap2 * 4);
-            write_f32(filter2 + tap2 * 4, sample + previous2 * coef2);
+            let previous1 = RecAxfxReverbStdExpCallbackFilter1::at(filter1).unk_0(tap1);
+            RecAxfxReverbStdExpCallbackFilter1::at(filter1).set_unk_0(tap1, sample + previous1 * coef1);
+            let previous2 = RecAxfxReverbStdExpCallbackFilter2::at(filter2).unk_0(tap2);
+            RecAxfxReverbStdExpCallbackFilter2::at(filter2).set_unk_0(tap2, sample + previous2 * coef2);
 
-            let previous3 = read_f32(filter3 + tap3 * 4);
+            let previous3 = RecAxfxReverbStdExpCallbackFilter3::at(filter3).unk_0(tap3);
             let mut sum = previous1 + previous2 + previous3 * coef3;
-            write_f32(filter3 + tap3 * 4, sum);
+            RecAxfxReverbStdExpCallbackFilter3::at(filter3).set_unk_0(tap3, sum);
 
-            let envelope = read_f32(s + AXFXReverbStdExp::OFFSET_UNK_A0 + channel * 4);
+            let envelope = AXFXReverbStdExp::at(s).unk_a0_x4(channel);
             sum = (a - blend) * (previous3 - sum * coef3) + blend * envelope;
-            write_f32(s + AXFXReverbStdExp::OFFSET_UNK_A0 + channel * 4, sum);
+            AXFXReverbStdExp::at(s).set_unk_a0_x4(channel, sum);
 
-            let previous4 = read_f32(filter4 + tap4 * 4);
+            let previous4 = RecAxfxReverbStdExpCallbackFilter4::at(filter4).unk_0(tap4);
             sum += previous4 * coef3;
-            write_f32(filter4 + tap4 * 4, sum);
+            RecAxfxReverbStdExpCallbackFilter4::at(filter4).set_unk_0(tap4, sum);
 
             // observed: `b * gain` is formed once before the loop (f6/f7).
             let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
@@ -14974,20 +15060,20 @@ pub unsafe fn axfx_reverb_std_exp_callback_dpl2(inputs: u32, voice: u32) {
 
     let mut input = [
         read_u32(inputs as usize) as usize,
-        read_u32(inputs as usize + 4) as usize,
-        read_u32(inputs as usize + 8) as usize,
-        read_u32(inputs as usize + 12) as usize,
+        RecAxfxReverbStdExpCallbackDpl2Inputs::at(inputs as usize).unk_4() as usize,
+        RecAxfxReverbStdExpCallbackDpl2Inputs::at(inputs as usize).unk_8() as usize,
+        RecAxfxReverbStdExpCallbackDpl2Inputs::at(inputs as usize).unk_c() as usize,
     ];
     let mut extra = [0usize; 4];
     let mut aux = [0usize; 4];
     if extra_in != 0 {
         for channel in 0..4 {
-            extra[channel] = read_u32(extra_in as usize + channel * 4) as usize;
+            extra[channel] = RecAxfxReverbStdExpCallbackDpl2ExtraIn::at(extra_in as usize).unk_0(channel) as usize;
         }
     }
     if aux_out != 0 {
         for channel in 0..4 {
-            aux[channel] = read_u32(aux_out as usize + channel * 4) as usize;
+            aux[channel] = RecAxfxReverbStdExpCallbackDpl2AuxOut::at(aux_out as usize).unk_0(channel) as usize;
         }
     }
 
@@ -15021,38 +15107,38 @@ pub unsafe fn axfx_reverb_std_exp_callback_dpl2(inputs: u32, voice: u32) {
             // 2^52 + 2^31 double: the signed sample.
             let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset) as f32;
 
-            let plane = read_u32(s + channel * 4) as usize;
-            let direct = read_f32(plane + index * 4);
-            write_f32(plane + index * 4, sample + direct * coef0);
+            let plane = AXFXReverbStdExpDpl2::at(s).unk_0(channel) as usize;
+            let direct = RecAxfxReverbStdExpCallbackDpl2Plane::at(plane).unk_0(index);
+            RecAxfxReverbStdExpCallbackDpl2Plane::at(plane).set_unk_0(index, sample + direct * coef0);
 
             if AXFXReverbStdExpDpl2::at(s).unk_34() != 0 {
-                let side_plane = read_u32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_20 + channel * 4) as usize;
-                let previous = read_f32(side_plane + side_index * 4);
-                write_f32(side_plane + side_index * 4, sample);
+                let side_plane = AXFXReverbStdExpDpl2::at(s).unk_20_x4(channel) as usize;
+                let previous = RecAxfxReverbStdExpCallbackDpl2SidePlane::at(side_plane).unk_0(side_index);
+                RecAxfxReverbStdExpCallbackDpl2SidePlane::at(side_plane).set_unk_0(side_index, sample);
                 sample = previous;
             }
 
-            let filter1 = read_u32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_3C + channel * 8) as usize;
-            let filter2 = read_u32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_40 + channel * 8) as usize;
-            let filter3 = read_u32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_7C + channel * 8) as usize;
-            let filter4 = read_u32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_80 + channel * 8) as usize;
+            let filter1 = AXFXReverbStdExpDpl2::at(s).unk_3c_x8(channel) as usize;
+            let filter2 = AXFXReverbStdExpDpl2::at(s).unk_40_x8(channel) as usize;
+            let filter3 = AXFXReverbStdExpDpl2::at(s).unk_7c_x8(channel) as usize;
+            let filter4 = AXFXReverbStdExpDpl2::at(s).unk_80_x8(channel) as usize;
 
-            let previous1 = read_f32(filter1 + tap1 * 4);
-            write_f32(filter1 + tap1 * 4, sample + previous1 * coef1);
-            let previous2 = read_f32(filter2 + tap2 * 4);
-            write_f32(filter2 + tap2 * 4, sample + previous2 * coef2);
+            let previous1 = RecAxfxReverbStdExpCallbackDpl2Filter1::at(filter1).unk_0(tap1);
+            RecAxfxReverbStdExpCallbackDpl2Filter1::at(filter1).set_unk_0(tap1, sample + previous1 * coef1);
+            let previous2 = RecAxfxReverbStdExpCallbackDpl2Filter2::at(filter2).unk_0(tap2);
+            RecAxfxReverbStdExpCallbackDpl2Filter2::at(filter2).set_unk_0(tap2, sample + previous2 * coef2);
 
-            let previous3 = read_f32(filter3 + tap3 * 4);
+            let previous3 = RecAxfxReverbStdExpCallbackDpl2Filter3::at(filter3).unk_0(tap3);
             let mut sum = previous1 + previous2 + previous3 * coef3;
-            write_f32(filter3 + tap3 * 4, sum);
+            RecAxfxReverbStdExpCallbackDpl2Filter3::at(filter3).set_unk_0(tap3, sum);
 
-            let envelope = read_f32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_B8 + channel * 4);
+            let envelope = AXFXReverbStdExpDpl2::at(s).unk_b8_x4(channel);
             sum = (a - blend) * (previous3 - sum * coef3) + blend * envelope;
-            write_f32(s + AXFXReverbStdExpDpl2::OFFSET_UNK_B8 + channel * 4, sum);
+            AXFXReverbStdExpDpl2::at(s).set_unk_b8_x4(channel, sum);
 
-            let previous4 = read_f32(filter4 + tap4 * 4);
+            let previous4 = RecAxfxReverbStdExpCallbackDpl2Filter4::at(filter4).unk_0(tap4);
             sum += previous4 * coef3;
-            write_f32(filter4 + tap4 * 4, sum);
+            RecAxfxReverbStdExpCallbackDpl2Filter4::at(filter4).set_unk_0(tap4, sum);
 
             // observed: `b * gain` is formed once before the loop (f6/f7).
             let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
@@ -15241,17 +15327,17 @@ pub unsafe fn init_params(voice: u32) -> u32 {
                         let selector_offset = selector * 0x20;
 
                         for tap in 0..3usize {
-                            write_u32(v + AXFXReverbHiExp::OFFSET_UNK_68 + tap * 4, 0);
+                            AXFXReverbHiExp::at(v).set_unk_68_x4(tap, 0);
                             let index =
                                 read_u32(JAS_TAP3_RAMP + selector_offset + tap * 4) as u32;
-                            write_u32(v + AXFXReverbHiExp::OFFSET_UNK_74 + tap * 4, index);
+                            AXFXReverbHiExp::at(v).set_unk_74_x4(tap, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + AXFXReverbHiExp::OFFSET_UNK_8C + tap * 4, ramp as f32);
+                            AXFXReverbHiExp::at(v).set_unk_8c_x4(tap, ramp as f32);
                         }
 
                         AXFXReverbHiExp::at(v).set_unk_b0(0);
@@ -15261,8 +15347,8 @@ pub unsafe fn init_params(voice: u32) -> u32 {
                         AXFXReverbHiExp::at(v).set_unk_b8(read_u32(JAS_TAP3_WORDS + selector_offset));
                         AXFXReverbHiExp::at(v).set_unk_b4(0);
                         AXFXReverbHiExp::at(v).set_unk_bc(read_u32(JAS_TAP3_WORDS + selector_offset + 4));
-                        write_u32(v + AXFXReverbHiExp::OFFSET_UNK_D4, 0);
-                        write_u32(v + AXFXReverbHiExp::OFFSET_UNK_E0, read_u32(JAS_TAP3_WORDS + selector_offset + 8));
+                        AXFXReverbHiExp::at(v).set_unk_d4_u32(0);
+                        AXFXReverbHiExp::at(v).set_unk_e0_u32(read_u32(JAS_TAP3_WORDS + selector_offset + 8));
                         AXFXReverbHiExp::at(v).set_unk_d8(0);
                         AXFXReverbHiExp::at(v).set_unk_e4(read_u32(JAS_TAP3_WORDS + selector_offset + 0xC));
                         AXFXReverbHiExp::at(v).set_unk_dc(0);
@@ -15273,7 +15359,7 @@ pub unsafe fn init_params(voice: u32) -> u32 {
                             AXFXReverbHiExp::at(v).set_unk_108(cap);
                         }
                         let default = read_u32(SDA2_TAP3_LOW);
-                        write_u32(v + AXFXReverbHiExp::OFFSET_UNK_FC, default);
+                        AXFXReverbHiExp::at(v).set_unk_fc_u32(default);
                         AXFXReverbHiExp::at(v).set_unk_100(default);
                         AXFXReverbHiExp::at(v).set_unk_104(default);
                         result = 1;
@@ -15359,17 +15445,17 @@ pub unsafe fn init_params_801a5280(voice: u32) -> u32 {
                         let selector_offset = selector * 0x24;
 
                         for tap in 0..3usize {
-                            write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_7C + tap * 4, 0);
+                            AXFXReverbHiExpDpl2::at(v).set_unk_7c_x4(tap, 0);
                             let index =
                                 read_u32(JAS_TAP4_RAMP + selector_offset + tap * 4) as u32;
-                            write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_88 + tap * 4, index);
+                            AXFXReverbHiExpDpl2::at(v).set_unk_88_x4(tap, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
                                 * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
-                            write_f32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_A0 + tap * 4, ramp as f32);
+                            AXFXReverbHiExpDpl2::at(v).set_unk_a0_x4(tap, ramp as f32);
                         }
 
                         AXFXReverbHiExpDpl2::at(v).set_unk_cc(0);
@@ -15379,8 +15465,8 @@ pub unsafe fn init_params_801a5280(voice: u32) -> u32 {
                         AXFXReverbHiExpDpl2::at(v).set_unk_d4(read_u32(JAS_TAP4_WORDS + selector_offset));
                         AXFXReverbHiExpDpl2::at(v).set_unk_d0(0);
                         AXFXReverbHiExpDpl2::at(v).set_unk_d8(read_u32(JAS_TAP4_WORDS + selector_offset + 4));
-                        write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_F4, 0);
-                        write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_104, read_u32(JAS_TAP4_WORDS + selector_offset + 8));
+                        AXFXReverbHiExpDpl2::at(v).set_unk_f4_u32(0);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_104_u32(read_u32(JAS_TAP4_WORDS + selector_offset + 8));
                         AXFXReverbHiExpDpl2::at(v).set_unk_f8(0);
                         AXFXReverbHiExpDpl2::at(v).set_unk_108(read_u32(JAS_TAP4_WORDS + selector_offset + 0xC));
                         AXFXReverbHiExpDpl2::at(v).set_unk_fc(0);
@@ -15393,7 +15479,7 @@ pub unsafe fn init_params_801a5280(voice: u32) -> u32 {
                             AXFXReverbHiExpDpl2::at(v).set_unk_138(cap);
                         }
                         let default = read_u32(SDA2_TAP4_LOW);
-                        write_u32(v + AXFXReverbHiExpDpl2::OFFSET_UNK_128, default);
+                        AXFXReverbHiExpDpl2::at(v).set_unk_128_u32(default);
                         AXFXReverbHiExpDpl2::at(v).set_unk_12c(default);
                         AXFXReverbHiExpDpl2::at(v).set_unk_130(default);
                         AXFXReverbHiExpDpl2::at(v).set_unk_134(default);
@@ -15663,9 +15749,9 @@ pub unsafe fn os_get_app_gamename() -> u32 {
     }
 
     for offset in 0..4usize {
-        write_u8(SDA92_MACHINE_BUFFER + offset, read_u8(source + offset));
+        GlobSda92MachineBuffer::at(SDA92_MACHINE_BUFFER).set_unk_0(offset, RecOsGetAppGamenameSource::at(source).unk_0(offset));
     }
-    write_u8(SDA92_MACHINE_BUFFER + 4, 0);
+    GlobSda92MachineBuffer::at(SDA92_MACHINE_BUFFER).set_unk_4(0);
 
     SDA92_MACHINE_BUFFER as u32
 }
@@ -15734,7 +15820,7 @@ pub unsafe fn os_free_to_heap(index: u32, data: usize) {
     let record = table + index as usize * 0x0C;
     let header = data - 0x20;
 
-    let mut head = read_u32(record + 8);
+    let mut head = RecOsFreeToHeapRecord::at(record).unk_8();
     let next = read_u32(data - 0x1C) as usize;
     if next != 0 {
         // observed: next->previous = previous.
@@ -15746,12 +15832,12 @@ pub unsafe fn os_free_to_heap(index: u32, data: usize) {
         head = read_u32(data - 0x1C);
     } else {
         // observed: previous->next = next.
-        write_u32(previous as usize + 4, read_u32(data - 0x1C));
+        RecOsFreeToHeapPrevious::at(previous as usize).set_unk_4(read_u32(data - 0x1C));
     }
-    write_u32(record + 8, head);
+    RecOsFreeToHeapRecord::at(record).set_unk_8(head);
 
-    let free_head = dl_insert(read_u32(record + 4), header as u32);
-    write_u32(record + 4, free_head);
+    let free_head = dl_insert(RecOsFreeToHeapRecord::at(record).unk_4(), header as u32);
+    RecOsFreeToHeapRecord::at(record).set_unk_4(free_head);
 }
 
 /// Exchanges the SDA word at `r13 - 0x6188`.
@@ -18587,7 +18673,7 @@ const HW_CONTROL_REG: usize = 0xCD80_01D0;
 /// # Confidence
 /// high - mechanical wrapper over [`read_u32`].
 unsafe fn read_f64(addr: usize) -> f64 {
-    f64::from_bits(((read_u32(addr) as u64) << 32) | read_u32(addr + 4) as u64)
+    f64::from_bits(((read_u32(addr) as u64) << 32) | RecReadF64Addr::at(addr).unk_4() as u64)
 }
 
 /// Calls a function that takes one `f64` and returns a word.
@@ -18763,7 +18849,7 @@ pub unsafe fn os_dump_context(context: usize) {
 
     let mut i = 0usize;
     while i < 0x10 {
-        let left = read_u32(context + i * 4);
+        let left = OSContext::at(context).unk_0(i);
         let right = read_u32(context + (i + 0x10) * 4);
         platform::call7(
             STR_REPORT,
@@ -18798,9 +18884,9 @@ pub unsafe fn os_dump_context(context: usize) {
             STR_REPORT,
             STR_CONTEXT_GQR_LINE as u32,
             i as u32,
-            read_u32(context + OSContext::OFFSET_UNK_1A4 + i * 4),
+            OSContext::at(context).unk_1a4_x4(i),
             (i + 4) as u32,
-            read_u32(context + OSContext::OFFSET_GQR4 + i * 4),
+            OSContext::at(context).unk_1b4(i),
         );
         i += 1;
     }
@@ -18926,7 +19012,7 @@ const FN_801B25C0: usize = 0x801B_25C0;
 pub unsafe fn pack_args(base: u32, count: u32, argv: u32) -> u32 {
     platform::call3(FN_800046B4, base, 0, 0x2000);
     if count == 0 {
-        write_u32(base as usize + 8, 0);
+        RecPackArgsBase::at(base as usize).set_unk_8(0);
     } else {
         let mut cursor = base.wrapping_add(0x2000);
         let mut index = count;
@@ -18949,15 +19035,12 @@ pub unsafe fn pack_args(base: u32, count: u32, argv: u32) -> u32 {
             .wrapping_sub(items.wrapping_mul(4));
         let mut k = 0u32;
         while k < items {
-            let source = read_u32(argv as usize + k as usize * 4);
-            write_u32(block as usize + k as usize * 4, source);
+            let source = RecPackArgsArgv::at(argv as usize).unk_0(k as usize);
+            RecPackArgsBlock::at(block as usize).set_unk_0(k as usize, source);
             k += 1;
         }
         write_u32(block as usize - 4, count);
-        write_u32(
-            base as usize + 8,
-            block.wrapping_sub(4).wrapping_sub(base),
-        );
+        RecPackArgsBase::at(base as usize).set_unk_8(block.wrapping_sub(4).wrapping_sub(base));
     }
     1
 }
@@ -18998,7 +19081,7 @@ pub unsafe fn pack_args(base: u32, count: u32, argv: u32) -> u32 {
 pub unsafe fn pack_installer_args(base: u32, count: u32, argv: u32) -> u32 {
     platform::call3(FN_800046B4, base, 0, 0x2000);
     if count == 0 {
-        write_u32(base as usize + 8, 0);
+        RecPackInstallerArgsBase::at(base as usize).set_unk_8(0);
     } else {
         let mut cursor = base.wrapping_add(0x2000);
         let mut index = count;
@@ -19027,15 +19110,12 @@ pub unsafe fn pack_installer_args(base: u32, count: u32, argv: u32) -> u32 {
             .wrapping_sub(items.wrapping_mul(4));
         let mut k = 0u32;
         while k < items {
-            let source = read_u32(argv as usize + k as usize * 4);
-            write_u32(block as usize + k as usize * 4, source);
+            let source = RecPackInstallerArgsArgv::at(argv as usize).unk_0(k as usize);
+            RecPackInstallerArgsBlock::at(block as usize).set_unk_0(k as usize, source);
             k += 1;
         }
         write_u32(block as usize - 4, count);
-        write_u32(
-            base as usize + 8,
-            block.wrapping_sub(4).wrapping_sub(base),
-        );
+        RecPackInstallerArgsBase::at(base as usize).set_unk_8(block.wrapping_sub(4).wrapping_sub(base));
     }
     1
 }
@@ -19088,7 +19168,7 @@ pub unsafe fn os_boot_dol(first: u32, second: u32, args: u32) {
 
     let mut count = 0u32;
     if args != 0 {
-        while read_u32(args as usize + count as usize * 4) != 0 {
+        while RecOsBootDolArgs::at(args as usize).unk_0(count as usize) != 0 {
             count += 1;
         }
     }
@@ -19097,8 +19177,8 @@ pub unsafe fn os_boot_dol(first: u32, second: u32, args: u32) {
     write_u32(block as usize, text.as_ptr() as u32);
     let mut k = 0u32;
     while k < count {
-        let source = read_u32(args as usize + k as usize * 4);
-        write_u32(block as usize + 4 + k as usize * 4, source);
+        let source = RecOsBootDolArgs::at(args as usize).unk_0(k as usize);
+        RecOsBootDolBlock::at(block as usize).set_unk_4(k as usize, source);
         k += 1;
     }
 
@@ -20463,8 +20543,8 @@ pub unsafe fn snd_scene_mgr_switch_result_state(param_1: u32, param_2: u32, para
 /// # Safety
 /// The manager's `+0x5BC` archive table must be live.
 unsafe fn wave99_for_each_group<F: Fn(u32) -> bool>(manager: u32, allowed: F) {
-    let archive = read_u32(manager as usize + 0x5BC);
-    let count = read_u32(archive as usize + 0x3C);
+    let archive = RecWave99ForEachGroupManager::at(manager as usize).unk_5bc();
+    let count = RecWave99ForEachGroupArchive::at(archive as usize).unk_3c();
     let mut index = 0u32;
     while index < count {
         if allowed(index) {
@@ -21117,7 +21197,7 @@ pub unsafe fn snd2_d_calc_fn_8019ee20(param_1: u32, param_2: *mut f32, param_3: 
             write_f32(param_2 as usize, *first);
         }
         if flags & 8 != 0 {
-            write_f32(param_2 as usize + 4, f32::from_bits(*second));
+            RecSnd2DCalcFn8019ee20Param2::at(param_2 as usize).set_unk_4(f32::from_bits(*second));
         }
     }
 
@@ -21246,11 +21326,11 @@ const FN_801AF7C0: usize = 0x801A_F7C0;
 /// Both words must be readable and the index word writable.
 #[inline]
 unsafe fn wave101_bump(state: usize, index_off: usize, len_off: usize) {
-    let next = read_u32(state + index_off).wrapping_add(1);
-    if read_u32(state + len_off) <= next {
-        write_u32(state + index_off, 0);
+    let next = RecWave101BumpState::at(state).unk_0(index_off).wrapping_add(1);
+    if RecWave101BumpState::at(state).unk_0(len_off) <= next {
+        RecWave101BumpState::at(state).set_unk_0(index_off, 0);
     } else {
-        write_u32(state + index_off, next);
+        RecWave101BumpState::at(state).set_unk_0(index_off, next);
     }
 }
 
@@ -21315,19 +21395,19 @@ pub unsafe fn axfx_reverb_hi_exp_callback(planes: u32, state: u32) {
 
     let mut input = [
         read_u32(planes as usize) as usize,
-        read_u32(planes as usize + 4) as usize,
-        read_u32(planes as usize + 8) as usize,
+        RecAxfxReverbHiExpCallbackPlanes::at(planes as usize).unk_4() as usize,
+        RecAxfxReverbHiExpCallbackPlanes::at(planes as usize).unk_8() as usize,
     ];
     let mut extra = [0usize; 3];
     let mut aux = [0usize; 3];
     if extra_in != 0 {
         for channel in 0..3 {
-            extra[channel] = read_u32(extra_in as usize + channel * 4) as usize;
+            extra[channel] = RecAxfxReverbHiExpCallbackExtraIn::at(extra_in as usize).unk_0(channel) as usize;
         }
     }
     if extra_out != 0 {
         for channel in 0..3 {
-            aux[channel] = read_u32(extra_out as usize + channel * 4) as usize;
+            aux[channel] = RecAxfxReverbHiExpCallbackExtraOut::at(extra_out as usize).unk_0(channel) as usize;
         }
     }
 
@@ -21355,78 +21435,69 @@ pub unsafe fn axfx_reverb_hi_exp_callback(planes: u32, state: u32) {
             // 2^52 + 2^31 double: the signed sample.
             let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | ((raw as u32) ^ 0x8000_0000) as u64) - offset) as f32;
 
-            let base = read_u32(s + channel * 4) as usize;
+            let base = AXFXReverbHiExp::at(s).unk_0(channel) as usize;
             let tap_index_0 = AXFXReverbHiExp::at(s).unk_c() as usize;
             let tap_index_1 = AXFXReverbHiExp::at(s).unk_10() as usize;
             let tap_index_2 = AXFXReverbHiExp::at(s).unk_14() as usize;
             let gain_0 = AXFXReverbHiExp::at(s).unk_20();
-            let tap_0 = read_f32(base + tap_index_0 * 4);
+            let tap_0 = RecAxfxReverbHiExpCallbackBase::at(base).unk_0(tap_index_0);
             let gain_1 = AXFXReverbHiExp::at(s).unk_24();
-            let tap_1 = read_f32(base + tap_index_1 * 4);
+            let tap_1 = RecAxfxReverbHiExpCallbackBase::at(base).unk_0(tap_index_1);
             let gain_2 = AXFXReverbHiExp::at(s).unk_28();
-            let tap_2 = read_f32(base + tap_index_2 * 4);
-            write_f32(base + tap_index_2 * 4, sample);
+            let tap_2 = RecAxfxReverbHiExpCallbackBase::at(base).unk_0(tap_index_2);
+            RecAxfxReverbHiExpCallbackBase::at(base).set_unk_0(tap_index_2, sample);
 
             if AXFXReverbHiExp::at(s).unk_3c() != 0 {
-                let plane = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_2C + channel * 4) as usize;
+                let plane = AXFXReverbHiExp::at(s).unk_2c_x4(channel) as usize;
                 let index = AXFXReverbHiExp::at(s).unk_38() as usize;
-                let previous = read_f32(plane + index * 4);
-                write_f32(plane + index * 4, sample);
+                let previous = RecAxfxReverbHiExpCallbackPlane::at(plane).unk_0(index);
+                RecAxfxReverbHiExpCallbackPlane::at(plane).set_unk_0(index, sample);
                 sample = previous;
             }
             let value = sample;
 
-            let delay_plane_0 = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_44 + channel * 12) as usize;
+            let delay_plane_0 = AXFXReverbHiExp::at(s).unk_44_xc(channel) as usize;
             let delay_index_0 = AXFXReverbHiExp::at(s).unk_68() as usize;
-            let delay_0 = read_f32(delay_plane_0 + delay_index_0 * 4);
-            write_f32(
-                delay_plane_0 + delay_index_0 * 4,
-                value + delay_0 * AXFXReverbHiExp::at(s).unk_8c(),
-            );
+            let delay_0 = RecAxfxReverbHiExpCallbackDelayPlane0::at(delay_plane_0).unk_0(delay_index_0);
+            RecAxfxReverbHiExpCallbackDelayPlane0::at(delay_plane_0).set_unk_0(delay_index_0, value + delay_0 * AXFXReverbHiExp::at(s).unk_8c());
 
-            let delay_plane_1 = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_48 + channel * 12) as usize;
+            let delay_plane_1 = AXFXReverbHiExp::at(s).unk_48_xc(channel) as usize;
             let delay_index_1 = AXFXReverbHiExp::at(s).unk_6c() as usize;
-            let delay_1 = read_f32(delay_plane_1 + delay_index_1 * 4);
-            write_f32(
-                delay_plane_1 + delay_index_1 * 4,
-                value + delay_1 * AXFXReverbHiExp::at(s).unk_90(),
-            );
+            let delay_1 = RecAxfxReverbHiExpCallbackDelayPlane1::at(delay_plane_1).unk_0(delay_index_1);
+            RecAxfxReverbHiExpCallbackDelayPlane1::at(delay_plane_1).set_unk_0(delay_index_1, value + delay_1 * AXFXReverbHiExp::at(s).unk_90());
 
-            let delay_plane_2 = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_4C + channel * 12) as usize;
+            let delay_plane_2 = AXFXReverbHiExp::at(s).unk_4c_xc(channel) as usize;
             let delay_index_2 = AXFXReverbHiExp::at(s).unk_70() as usize;
-            let delay_2 = read_f32(delay_plane_2 + delay_index_2 * 4);
-            write_f32(
-                delay_plane_2 + delay_index_2 * 4,
-                value + delay_2 * AXFXReverbHiExp::at(s).unk_94(),
-            );
+            let delay_2 = RecAxfxReverbHiExpCallbackDelayPlane2::at(delay_plane_2).unk_0(delay_index_2);
+            RecAxfxReverbHiExpCallbackDelayPlane2::at(delay_plane_2).set_unk_0(delay_index_2, value + delay_2 * AXFXReverbHiExp::at(s).unk_94());
 
-            let filter_plane_0 = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_98 + channel * 8) as usize;
+            let filter_plane_0 = AXFXReverbHiExp::at(s).unk_98_x8(channel) as usize;
             let filter_index_0 = AXFXReverbHiExp::at(s).unk_b0() as usize;
-            let filter_0 = read_f32(filter_plane_0 + filter_index_0 * 4);
+            let filter_0 = RecAxfxReverbHiExpCallbackFilterPlane0::at(filter_plane_0).unk_0(filter_index_0);
             let sum = delay_bias + delay_0 + delay_1 + delay_2 + filter_0 * feedback;
-            write_f32(filter_plane_0 + filter_index_0 * 4, sum);
+            RecAxfxReverbHiExpCallbackFilterPlane0::at(filter_plane_0).set_unk_0(filter_index_0, sum);
 
-            let filter_plane_1 = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_9C + channel * 8) as usize;
+            let filter_plane_1 = AXFXReverbHiExp::at(s).unk_9c_x8(channel) as usize;
             let filter_index_1 = AXFXReverbHiExp::at(s).unk_b4() as usize;
-            let filter_1 = read_f32(filter_plane_1 + filter_index_1 * 4);
+            let filter_1 = RecAxfxReverbHiExpCallbackFilterPlane1::at(filter_plane_1).unk_0(filter_index_1);
             let filtered = (filter_0 - sum * feedback) + filter_1 * feedback;
-            write_f32(filter_plane_1 + filter_index_1 * 4, filtered);
+            RecAxfxReverbHiExpCallbackFilterPlane1::at(filter_plane_1).set_unk_0(filter_index_1, filtered);
 
             let envelope = (limit - blend) * (filter_1 - filtered * feedback)
-                + blend * read_f32(s + AXFXReverbHiExp::OFFSET_UNK_FC + channel * 4);
-            write_f32(s + AXFXReverbHiExp::OFFSET_UNK_FC + channel * 4, envelope);
+                + blend * AXFXReverbHiExp::at(s).unk_fc_x4(channel);
+            AXFXReverbHiExp::at(s).set_unk_fc_x4(channel, envelope);
 
-            let out_plane = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_C8 + channel * 4) as usize;
-            let out_index = read_u32(s + AXFXReverbHiExp::OFFSET_UNK_D4 + channel * 4) as usize;
+            let out_plane = AXFXReverbHiExp::at(s).unk_c8_x4(channel) as usize;
+            let out_index = AXFXReverbHiExp::at(s).unk_d4_x4(channel) as usize;
             let out_previous = read_f32(out_plane + out_index * 4);
             let out_value = envelope + out_previous * feedback;
             write_f32(out_plane + out_index * 4, out_value);
 
             let next = out_index.wrapping_add(1);
-            if read_u32(s + AXFXReverbHiExp::OFFSET_UNK_E0 + channel * 4) as usize <= next {
-                write_u32(s + AXFXReverbHiExp::OFFSET_UNK_D4 + channel * 4, 0);
+            if AXFXReverbHiExp::at(s).unk_e0_x4(channel) as usize <= next {
+                AXFXReverbHiExp::at(s).set_unk_d4_x4(channel, 0);
             } else {
-                write_u32(s + AXFXReverbHiExp::OFFSET_UNK_D4 + channel * 4, next as u32);
+                AXFXReverbHiExp::at(s).set_unk_d4_x4(channel, next as u32);
             }
 
             // observed: the exported sum order is tap2, tap0, tap1, then the
@@ -21527,20 +21598,20 @@ pub unsafe fn axfx_reverb_hi_exp_callback_dpl2(planes: u32, state: u32) {
 
     let mut input = [
         read_u32(planes as usize) as usize,
-        read_u32(planes as usize + 4) as usize,
-        read_u32(planes as usize + 8) as usize,
-        read_u32(planes as usize + 12) as usize,
+        RecAxfxReverbHiExpCallbackDpl2Planes::at(planes as usize).unk_4() as usize,
+        RecAxfxReverbHiExpCallbackDpl2Planes::at(planes as usize).unk_8() as usize,
+        RecAxfxReverbHiExpCallbackDpl2Planes::at(planes as usize).unk_c() as usize,
     ];
     let mut extra = [0usize; 4];
     let mut aux = [0usize; 4];
     if extra_in != 0 {
         for channel in 0..4 {
-            extra[channel] = read_u32(extra_in as usize + channel * 4) as usize;
+            extra[channel] = RecAxfxReverbHiExpCallbackDpl2ExtraIn::at(extra_in as usize).unk_0(channel) as usize;
         }
     }
     if extra_out != 0 {
         for channel in 0..4 {
-            aux[channel] = read_u32(extra_out as usize + channel * 4) as usize;
+            aux[channel] = RecAxfxReverbHiExpCallbackDpl2ExtraOut::at(extra_out as usize).unk_0(channel) as usize;
         }
     }
 
@@ -21568,78 +21639,69 @@ pub unsafe fn axfx_reverb_hi_exp_callback_dpl2(planes: u32, state: u32) {
             // 2^52 + 2^31 double: the signed sample.
             let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | ((raw as u32) ^ 0x8000_0000) as u64) - offset) as f32;
 
-            let base = read_u32(s + channel * 4) as usize;
+            let base = AXFXReverbHiExpDpl2::at(s).unk_0(channel) as usize;
             let tap_index_0 = AXFXReverbHiExpDpl2::at(s).unk_10() as usize;
             let tap_index_1 = AXFXReverbHiExpDpl2::at(s).unk_14() as usize;
             let tap_index_2 = AXFXReverbHiExpDpl2::at(s).unk_18() as usize;
             let gain_0 = AXFXReverbHiExpDpl2::at(s).unk_24();
-            let tap_0 = read_f32(base + tap_index_0 * 4);
+            let tap_0 = RecAxfxReverbHiExpCallbackDpl2Base::at(base).unk_0(tap_index_0);
             let gain_1 = AXFXReverbHiExpDpl2::at(s).unk_28();
-            let tap_1 = read_f32(base + tap_index_1 * 4);
+            let tap_1 = RecAxfxReverbHiExpCallbackDpl2Base::at(base).unk_0(tap_index_1);
             let gain_2 = AXFXReverbHiExpDpl2::at(s).unk_2c();
-            let tap_2 = read_f32(base + tap_index_2 * 4);
-            write_f32(base + tap_index_2 * 4, sample);
+            let tap_2 = RecAxfxReverbHiExpCallbackDpl2Base::at(base).unk_0(tap_index_2);
+            RecAxfxReverbHiExpCallbackDpl2Base::at(base).set_unk_0(tap_index_2, sample);
 
             if AXFXReverbHiExpDpl2::at(s).unk_44() != 0 {
-                let plane = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_30 + channel * 4) as usize;
+                let plane = AXFXReverbHiExpDpl2::at(s).unk_30_x4(channel) as usize;
                 let index = AXFXReverbHiExpDpl2::at(s).unk_40() as usize;
-                let previous = read_f32(plane + index * 4);
-                write_f32(plane + index * 4, sample);
+                let previous = RecAxfxReverbHiExpCallbackDpl2Plane::at(plane).unk_0(index);
+                RecAxfxReverbHiExpCallbackDpl2Plane::at(plane).set_unk_0(index, sample);
                 sample = previous;
             }
             let value = sample;
 
-            let delay_plane_0 = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_4C + channel * 12) as usize;
+            let delay_plane_0 = AXFXReverbHiExpDpl2::at(s).unk_4c_xc(channel) as usize;
             let delay_index_0 = AXFXReverbHiExpDpl2::at(s).unk_7c() as usize;
-            let delay_0 = read_f32(delay_plane_0 + delay_index_0 * 4);
-            write_f32(
-                delay_plane_0 + delay_index_0 * 4,
-                value + delay_0 * AXFXReverbHiExpDpl2::at(s).unk_a0(),
-            );
+            let delay_0 = RecAxfxReverbHiExpCallbackDpl2DelayPlane0::at(delay_plane_0).unk_0(delay_index_0);
+            RecAxfxReverbHiExpCallbackDpl2DelayPlane0::at(delay_plane_0).set_unk_0(delay_index_0, value + delay_0 * AXFXReverbHiExpDpl2::at(s).unk_a0());
 
-            let delay_plane_1 = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_50 + channel * 12) as usize;
+            let delay_plane_1 = AXFXReverbHiExpDpl2::at(s).unk_50_xc(channel) as usize;
             let delay_index_1 = AXFXReverbHiExpDpl2::at(s).unk_80() as usize;
-            let delay_1 = read_f32(delay_plane_1 + delay_index_1 * 4);
-            write_f32(
-                delay_plane_1 + delay_index_1 * 4,
-                value + delay_1 * AXFXReverbHiExpDpl2::at(s).unk_a4(),
-            );
+            let delay_1 = RecAxfxReverbHiExpCallbackDpl2DelayPlane1::at(delay_plane_1).unk_0(delay_index_1);
+            RecAxfxReverbHiExpCallbackDpl2DelayPlane1::at(delay_plane_1).set_unk_0(delay_index_1, value + delay_1 * AXFXReverbHiExpDpl2::at(s).unk_a4());
 
-            let delay_plane_2 = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_54 + channel * 12) as usize;
+            let delay_plane_2 = AXFXReverbHiExpDpl2::at(s).unk_54_xc(channel) as usize;
             let delay_index_2 = AXFXReverbHiExpDpl2::at(s).unk_84() as usize;
-            let delay_2 = read_f32(delay_plane_2 + delay_index_2 * 4);
-            write_f32(
-                delay_plane_2 + delay_index_2 * 4,
-                value + delay_2 * AXFXReverbHiExpDpl2::at(s).unk_a8(),
-            );
+            let delay_2 = RecAxfxReverbHiExpCallbackDpl2DelayPlane2::at(delay_plane_2).unk_0(delay_index_2);
+            RecAxfxReverbHiExpCallbackDpl2DelayPlane2::at(delay_plane_2).set_unk_0(delay_index_2, value + delay_2 * AXFXReverbHiExpDpl2::at(s).unk_a8());
 
-            let filter_plane_0 = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_AC + channel * 8) as usize;
+            let filter_plane_0 = AXFXReverbHiExpDpl2::at(s).unk_ac_x8(channel) as usize;
             let filter_index_0 = AXFXReverbHiExpDpl2::at(s).unk_cc() as usize;
-            let filter_0 = read_f32(filter_plane_0 + filter_index_0 * 4);
+            let filter_0 = RecAxfxReverbHiExpCallbackDpl2FilterPlane0::at(filter_plane_0).unk_0(filter_index_0);
             let sum = delay_bias + delay_0 + delay_1 + delay_2 + filter_0 * feedback;
-            write_f32(filter_plane_0 + filter_index_0 * 4, sum);
+            RecAxfxReverbHiExpCallbackDpl2FilterPlane0::at(filter_plane_0).set_unk_0(filter_index_0, sum);
 
-            let filter_plane_1 = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_B0 + channel * 8) as usize;
+            let filter_plane_1 = AXFXReverbHiExpDpl2::at(s).unk_b0_x8(channel) as usize;
             let filter_index_1 = AXFXReverbHiExpDpl2::at(s).unk_d0() as usize;
-            let filter_1 = read_f32(filter_plane_1 + filter_index_1 * 4);
+            let filter_1 = RecAxfxReverbHiExpCallbackDpl2FilterPlane1::at(filter_plane_1).unk_0(filter_index_1);
             let filtered = (filter_0 - sum * feedback) + filter_1 * feedback;
-            write_f32(filter_plane_1 + filter_index_1 * 4, filtered);
+            RecAxfxReverbHiExpCallbackDpl2FilterPlane1::at(filter_plane_1).set_unk_0(filter_index_1, filtered);
 
             let envelope = (limit - blend) * (filter_1 - filtered * feedback)
-                + blend * read_f32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_128 + channel * 4);
-            write_f32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_128 + channel * 4, envelope);
+                + blend * AXFXReverbHiExpDpl2::at(s).unk_128_x4(channel);
+            AXFXReverbHiExpDpl2::at(s).set_unk_128_x4(channel, envelope);
 
-            let out_plane = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_E4 + channel * 4) as usize;
-            let out_index = read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_F4 + channel * 4) as usize;
+            let out_plane = AXFXReverbHiExpDpl2::at(s).unk_e4_x4(channel) as usize;
+            let out_index = AXFXReverbHiExpDpl2::at(s).unk_f4_x4(channel) as usize;
             let out_previous = read_f32(out_plane + out_index * 4);
             let out_value = envelope + out_previous * feedback;
             write_f32(out_plane + out_index * 4, out_value);
 
             let next = out_index.wrapping_add(1);
-            if read_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_104 + channel * 4) as usize <= next {
-                write_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_F4 + channel * 4, 0);
+            if AXFXReverbHiExpDpl2::at(s).unk_104_x4(channel) as usize <= next {
+                AXFXReverbHiExpDpl2::at(s).set_unk_f4_x4(channel, 0);
             } else {
-                write_u32(s + AXFXReverbHiExpDpl2::OFFSET_UNK_F4 + channel * 4, next as u32);
+                AXFXReverbHiExpDpl2::at(s).set_unk_f4_x4(channel, next as u32);
             }
 
             acc[channel] = gain_2 * tap_2 + (gain_0 * tap_0 + gain_1 * tap_1)
@@ -22941,7 +23003,7 @@ pub unsafe fn snd_audio_mgr_is_snd_playing(param_1: u32, param_2: u32) -> u8 {
         param_2,
         status.as_mut_ptr() as u32,
     );
-    write_u8(context_ptr + 4, 0);
+    RecSndAudioMgrIsSndPlayingContextPtr::at(context_ptr).set_unk_4(0);
     platform::call5(
         FN_802D42D0,
         param_1.wrapping_add(0xF8),
@@ -22951,7 +23013,7 @@ pub unsafe fn snd_audio_mgr_is_snd_playing(param_1: u32, param_2: u32) -> u8 {
         0,
     );
     // observed: the callback stores its match byte at context + 4 (`r1+0xC`).
-    read_u8(context_ptr + 4)
+    RecSndAudioMgrIsSndPlayingContextPtr::at(context_ptr).unk_4()
 }
 
 /// Converts a signed millisecond count to a signed tick count.
@@ -23498,10 +23560,10 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
             0,
         );
     }
-    if read_u8(name as usize + 7) == b'F'
-        && read_u8(name as usize + 8) == b'O'
-        && read_u8(name as usize + 9) == b'O'
-        && read_u8(name as usize + 10) == b'T'
+    if RecSndObjctPlyStartFootSoundName::at(name as usize).unk_7() == b'F'
+        && RecSndObjctPlyStartFootSoundName::at(name as usize).unk_8() == b'O'
+        && RecSndObjctPlyStartFootSoundName::at(name as usize).unk_9() == b'O'
+        && RecSndObjctPlyStartFootSoundName::at(name as usize).unk_a() == b'T'
     {
         if NMSndObject::at(table).cue_bank() == 4 {
             id = 0xE3;
@@ -23572,7 +23634,7 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
             let slot = table + which as usize * 8;
             if NMSndObjectBaseElem8::at(row).handle() != 0 && (row + NMSndObjectBaseElem8::OFFSET_HANDLE) as u32 == row_ptr {
                 let value = (NMSndObject::at(table).unk_64() * first as f32) as f64;
-                write_f32(slot + 0x78, first as f32);
+                RecSndObjctPlyStartFootSoundSlot::at(slot).set_unk_78(first as f32);
                 if read_u32(row_ptr as usize) != 0 {
                     call_f32_2(FN_80267420, value as f32, handle, 0);
                 }
@@ -24253,7 +24315,7 @@ pub unsafe fn snd2_d_calc_calc_volume_and_priority(
     param_3: *mut i32,
     param_4: *mut f32,
 ) {
-    let pan = platform::read_f32(param_4 as usize + (1) * 4) as f64;
+    let pan = RecSnd2DCalcCalcVolumeAndPriorityParam4::at(param_4 as usize).unk_0(1) as f64;
     let level = (platform::read_f32(param_4 as usize)).abs() as f64;
     let mut attenuated = pan.abs();
     let state = read_u32(read_u32(SDA_SOUND_OBJECT) as usize + 0x14);
@@ -24941,7 +25003,7 @@ unsafe fn exec_chunk_size() -> u32 {
         } else {
             let probe = os_alloc_from_mem1_arena_lo(0x40, 0x20);
             dvd_transfer(probe, 0x40, reported >> 2);
-            chunk = reported.wrapping_add(read_u32(probe as usize + 0x38)) >> 2;
+            chunk = reported.wrapping_add(RecExecChunkSizeProbe::at(probe as usize).unk_38()) >> 2;
             write_u32(OS_EXEC_CHUNK, chunk);
         }
     }
@@ -25485,7 +25547,7 @@ pub unsafe fn os_launch_next_firmware() {
 
     let mut entry: usize = 0;
     if status == 0 {
-        write_u32(table + 4, read_u32(OS_EXEC_ID_A));
+        RecOsLaunchNextFirmwareTable::at(table).set_unk_4(read_u32(OS_EXEC_ID_A));
         write_u32(table, read_u32(OS_EXEC_ID_B));
         entry = table;
     } else {
@@ -25506,7 +25568,7 @@ pub unsafe fn os_launch_next_firmware() {
             FN_801D2130,
             table as u32,
             0x800,
-            read_u32(small + 4),
+            RecOsLaunchNextFirmwareSmall::at(small).unk_4(),
             EXEC_DVD_CALLBACK,
         );
         exec_wait(OS_EXEC_STATE, 0x3AE);
@@ -25515,7 +25577,7 @@ pub unsafe fn os_launch_next_firmware() {
         let mut cursor = table;
         let mut i = 0u32;
         while (i & 0xFF) < read_u32(small) {
-            if read_u32(cursor + 4) == read_u32(OS_EXEC_MODE) {
+            if RecOsLaunchNextFirmwareCursor::at(cursor).unk_4() == read_u32(OS_EXEC_MODE) {
                 entry = cursor;
             }
             cursor += 8;
@@ -25524,8 +25586,8 @@ pub unsafe fn os_launch_next_firmware() {
         if entry == 0 {
             cursor = table + 0x20;
             i = 0;
-            while (i & 0xFF) < read_u32(small + 8) {
-                if read_u32(cursor + 4) == read_u32(OS_EXEC_MODE) {
+            while (i & 0xFF) < RecOsLaunchNextFirmwareSmall::at(small).unk_8() {
+                if RecOsLaunchNextFirmwareCursor::at(cursor).unk_4() == read_u32(OS_EXEC_MODE) {
                     entry = cursor;
                 }
                 cursor += 8;
@@ -25537,7 +25599,7 @@ pub unsafe fn os_launch_next_firmware() {
             platform::call0(FN_801B3B80);
         }
 
-        write_u32(OS_EXEC_ID_A, read_u32(entry + 4));
+        write_u32(OS_EXEC_ID_A, RecOsLaunchNextFirmwareEntry::at(entry).unk_4());
         write_u32(OS_EXEC_ID_B, read_u32(entry));
         write_u32(OS_EXEC_STATE, 0);
         if read_u8(OS_EXEC_DEVICE) == 0x80 {
@@ -25771,7 +25833,7 @@ pub unsafe fn os_boot_dol_simple(
             // the preceding call left (nothing sets it), so the model passes 0.
             platform::call6(
                 FN_802E16E8,
-                OSExecParams::at(record).argv().wrapping_add(read_u32(param_7 as usize + 4)),
+                OSExecParams::at(record).argv().wrapping_add(RecOsBootDolSimpleParam7::at(param_7 as usize).unk_4()),
                 0x11,
                 OS_EXEC_BANNER_BUF as u32,
                 0,
@@ -25968,11 +26030,11 @@ pub unsafe fn screen_report(
                             + 0x10;
                         write_u8(pixel as usize, luma);
                         if cursor.wrapping_add(cell_col) & 1 == 0 {
-                            write_u8(pixel.wrapping_sub(1) as usize, read_u8(colour as usize + 2));
-                            write_u8(pixel.wrapping_add(1) as usize, read_u8(colour as usize + 1));
+                            write_u8(pixel.wrapping_sub(1) as usize, RecScreenReportColour::at(colour as usize).unk_2());
+                            write_u8(pixel.wrapping_add(1) as usize, RecScreenReportColour::at(colour as usize).unk_1());
                         } else {
-                            write_u8(pixel.wrapping_sub(1) as usize, read_u8(colour as usize + 1));
-                            write_u8(pixel.wrapping_add(1) as usize, read_u8(colour as usize + 2));
+                            write_u8(pixel.wrapping_sub(1) as usize, RecScreenReportColour::at(colour as usize).unk_1());
+                            write_u8(pixel.wrapping_add(1) as usize, RecScreenReportColour::at(colour as usize).unk_2());
                         }
                     }
                     cell_col += 1;

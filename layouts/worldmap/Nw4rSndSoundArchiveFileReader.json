@@ -1,0 +1,12 @@
+{
+  "name": "Nw4rSndSoundArchiveFileReader",
+  "fields": [
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "stride": 4
+    }
+  ]
+}

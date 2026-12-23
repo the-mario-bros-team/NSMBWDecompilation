@@ -1,0 +1,25 @@
+{
+  "name": "RecNw4rEfDrawStripeStrategyDrawStripeTubeBase",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "stride": 8
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4_x8",
+      "stride": 8
+    }
+  ]
+}

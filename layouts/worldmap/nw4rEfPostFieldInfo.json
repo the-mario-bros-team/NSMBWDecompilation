@@ -1,0 +1,12 @@
+{
+  "name": "nw4rEfPostFieldInfo",
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30_x4",
+      "stride": 4
+    }
+  ]
+}

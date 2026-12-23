@@ -8,10 +8,22 @@
       "name": "unk_4"
     },
     {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4_f32"
+    },
+    {
       "offset": 8,
       "size": 4,
       "type": "u32",
       "name": "unk_8"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8_f32"
     }
   ]
 }

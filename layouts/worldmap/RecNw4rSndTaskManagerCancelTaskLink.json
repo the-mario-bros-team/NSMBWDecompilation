@@ -1,0 +1,11 @@
+{
+  "name": "RecNw4rSndTaskManagerCancelTaskLink",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8"
+    }
+  ]
+}

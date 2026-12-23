@@ -1,0 +1,12 @@
+{
+  "name": "nw4rEfEmitterInheritSetting",
+  "fields": [
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2_x1",
+      "stride": 1
+    }
+  ]
+}

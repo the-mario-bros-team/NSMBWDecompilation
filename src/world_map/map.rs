@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::GlobDefaultVec;
+use crate::game::layouts::GlobWmPopTiming;
+use crate::game::layouts::RecGetFirstValidLink80775080Links;
+use crate::game::layouts::RecSpawnWorldStartNodeActor80774750Record;
 use crate::game::layouts::RecDaWmMapCreateEnemyActorsCellPtr;
 use crate::game::layouts::RecDaWmMapCreateEnemyActorsFirstAsPtr;
 use crate::game::layouts::RecDaWmMapCreateMapActorsName;
@@ -614,9 +618,9 @@ pub unsafe fn write_route_end_position_80773ca0(out: usize, this: usize) {
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);
     } else if flags & 2 == 0 && flags & 4 == 0 && flags & 8 == 0 {
-        platform::write_u32(out + 4, platform::read_u32(DEFAULT_VEC + 4));
+        platform::write_u32(out + 4, GlobDefaultVec::at(DEFAULT_VEC).unk_4());
         platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
-        platform::write_u32(out + 8, platform::read_u32(DEFAULT_VEC + 8));
+        platform::write_u32(out + 8, GlobDefaultVec::at(DEFAULT_VEC).unk_8());
     } else {
         abi_call2!(crate::platform::rel(0x8077_5540), out, this);
     }
@@ -668,9 +672,9 @@ pub unsafe fn write_route_start_position_80773bb0(out: usize, this: usize) {
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);
     } else if flags & 2 == 0 && flags & 4 == 0 && flags & 8 == 0 {
-        platform::write_u32(out + 4, platform::read_u32(DEFAULT_VEC + 4));
+        platform::write_u32(out + 4, GlobDefaultVec::at(DEFAULT_VEC).unk_4());
         platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
-        platform::write_u32(out + 8, platform::read_u32(DEFAULT_VEC + 8));
+        platform::write_u32(out + 8, GlobDefaultVec::at(DEFAULT_VEC).unk_8());
     } else {
         let player = DBaseActor::at(platform::read_u32(G_WM_PLAYER) as usize).pos().addr as usize;
         platform::write_u32(out, platform::read_u32(player));
@@ -838,13 +842,13 @@ pub unsafe fn spawn_world_start_node_actor_80774750(this: usize) {
     );
     let flag = if zone != 0 { 0x100u32 } else { 0 };
     let name_id = if record != 0 {
-        platform::read_u32(record + NODE_ID)
+        RecSpawnWorldStartNodeActor80774750Record::at(record).unk_c()
     } else {
         0
     };
     abi_call3!(DA_WM_MAP_GET_NODE_POS_BY_INDEX, this, name_id, position.as_mut_ptr() as u32);
     // observed: this read has no null guard; the record is assumed valid.
-    let offset = platform::read_u32(record + NODE_NAME);
+    let offset = RecSpawnWorldStartNodeActor80774750Record::at(record).unk_8();
     let string = if offset != 0 {
         record + offset as usize
     } else {
@@ -859,16 +863,13 @@ pub unsafe fn spawn_world_start_node_actor_80774750(this: usize) {
         0
     ) as usize;
     let owner = if record != 0 {
-        platform::read_u32(record + NODE_ID)
+        RecSpawnWorldStartNodeActor80774750Record::at(record).unk_c()
     } else {
         0
     };
     WmSpawnedActor::at(spawn).set_unk_184(owner);
     if record != 0 {
-        platform::write_u32(
-            record + NODE_FLAGS,
-            platform::read_u32(record + NODE_FLAGS) & !NODE_FLAG_PENDING,
-        );
+        RecSpawnWorldStartNodeActor80774750Record::at(record).set_unk_14(RecSpawnWorldStartNodeActor80774750Record::at(record).unk_14() & !NODE_FLAG_PENDING);
     }
 }
 
@@ -1932,8 +1933,8 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         // `addi r5,r1,0x10`: 0x800F29F0 keeps this slot's address in `0x80429D98`.
         let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
         position[0] = platform::read_u32(DEFAULT_VEC);
-        position[1] = platform::read_u32(DEFAULT_VEC + 4);
-        position[2] = platform::read_u32(DEFAULT_VEC + 8);
+        position[1] = GlobDefaultVec::at(DEFAULT_VEC).unk_4();
+        position[2] = GlobDefaultVec::at(DEFAULT_VEC).unk_8();
         let spawn = abi_call4!(0x800F_29F0, 0x2A7, 0x30000, position.as_ptr() as u32, 0);
         WmSpawnedActor::at(spawn as usize).set_unk_184(0);
     }
@@ -2509,9 +2510,9 @@ pub unsafe fn write_cursor_node_position_80775540(out: usize, this: usize) {
         || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot, id) != 0
         || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot, id) != 0;
     if !matched {
-        platform::write_u32(out + 4, platform::read_u32(DEFAULT_VEC + 4));
+        platform::write_u32(out + 4, GlobDefaultVec::at(DEFAULT_VEC).unk_4());
         platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
-        platform::write_u32(out + 8, platform::read_u32(DEFAULT_VEC + 8));
+        platform::write_u32(out + 8, GlobDefaultVec::at(DEFAULT_VEC).unk_8());
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call3!(D_WM_MAP_MODEL_GET_NODE_POS, slot, id, position.as_mut_ptr() as u32);
@@ -2812,7 +2813,7 @@ pub unsafe fn advance_pop_in_blend_80775d00(this: usize) -> u32 {
         map.unk_6c4fc().set_y(k);
         map.unk_6c4fc().set_z(k);
         // `lha` of the timing table's `+0x54` short (380).
-        map.set_unk_6c44c(platform::read_u16(WM_POP_TIMING + 0x54) as i16 as i32);
+        map.set_unk_6c44c(GlobWmPopTiming::at(WM_POP_TIMING).unk_54() as i16 as i32);
         map.set_unk_6c508(1);
     } else if state == 1 {
         let timer = map.unk_6c44c();
@@ -2830,7 +2831,7 @@ pub unsafe fn advance_pop_in_blend_80775d00(this: usize) -> u32 {
                 (p.as_ptr() as *const [f32; 3]) as usize,
                 1
             );
-            map.set_unk_6c44c(platform::read_u16(WM_POP_TIMING + 0x56) as i16 as i32);
+            map.set_unk_6c44c(GlobWmPopTiming::at(WM_POP_TIMING).unk_56() as i16 as i32);
             map.set_unk_6c508(2);
         }
     } else if state == 2 {
@@ -2839,14 +2840,14 @@ pub unsafe fn advance_pop_in_blend_80775d00(this: usize) -> u32 {
             map.set_unk_6c44c(timer - 1);
             // 1.0 / (short)20 - the short is converted through the u32->f64
             // magic pair at `0x807CF468`.
-            let step = platform::read_f32(WM_POP_TIMING + 0x5C)
-                / (platform::read_u16(WM_POP_TIMING + 0x56) as i16 as f32);
+            let step = GlobWmPopTiming::at(WM_POP_TIMING).unk_5c()
+                / (GlobWmPopTiming::at(WM_POP_TIMING).unk_56() as i16 as f32);
             let v = map.unk_6c4fc().x() + step;
             map.unk_6c4fc().set_x(v);
             map.unk_6c4fc().set_z(v);
             map.unk_6c4fc().set_y(v);
         } else {
-            map.set_unk_6c44c(platform::read_u16(WM_POP_TIMING + 0x58) as i16 as i32);
+            map.set_unk_6c44c(GlobWmPopTiming::at(WM_POP_TIMING).unk_58() as i16 as i32);
             map.set_unk_6c508(3);
         }
     } else if state == 3 {
@@ -2854,9 +2855,9 @@ pub unsafe fn advance_pop_in_blend_80775d00(this: usize) -> u32 {
         if timer > 0 {
             map.set_unk_6c44c(timer - 1);
             // Both numerators are 1.0, so `d` is 0.0 on the shipped table.
-            let d = (platform::read_f32(WM_POP_TIMING + 0x5C)
-                - platform::read_f32(WM_POP_TIMING + 0x60))
-                / (platform::read_u16(WM_POP_TIMING + 0x58) as i16 as f32);
+            let d = (GlobWmPopTiming::at(WM_POP_TIMING).unk_5c()
+                - GlobWmPopTiming::at(WM_POP_TIMING).unk_60())
+                / (GlobWmPopTiming::at(WM_POP_TIMING).unk_58() as i16 as f32);
             let v = map.unk_6c4fc().x() - d;
             map.unk_6c4fc().set_x(v);
             map.unk_6c4fc().set_z(v);
@@ -3117,7 +3118,7 @@ pub unsafe fn get_first_valid_link_80775080(this: usize, node: u32) -> i32 {
     let mut value = platform::read_i32(links);
     for slot in 1..6 {
         if value == -1 {
-            value = platform::read_i32(links + slot * 4);
+            value = RecGetFirstValidLink80775080Links::at(links).unk_0(slot);
         }
     }
     value

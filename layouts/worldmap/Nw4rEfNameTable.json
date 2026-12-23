@@ -1,0 +1,19 @@
+{
+  "name": "Nw4rEfNameTable",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "stride": 1
+    }
+  ]
+}

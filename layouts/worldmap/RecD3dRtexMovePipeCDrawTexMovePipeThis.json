@@ -1,0 +1,35 @@
+{
+  "name": "RecD3dRtexMovePipeCDrawTexMovePipeThis",
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38"
+    }
+  ]
+}
