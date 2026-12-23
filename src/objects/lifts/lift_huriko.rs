@@ -79,7 +79,7 @@ pub unsafe fn class_init_806ca9a0() -> usize {
 /// # Confidence
 /// medium - every call and store is explicit, but the meaning of the
 /// `0x8025C4xx`/`0x8023Cxxx` rendering chain is `// unknown:`.
-pub unsafe fn rotate_lift_huriko_node_806caad0(actor: usize) {
+pub unsafe fn scale_lift_huriko_texture_806caad0(actor: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = FBase::at(actor).params() as usize;
     let accepted =

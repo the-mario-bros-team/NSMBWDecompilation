@@ -53400,7 +53400,7 @@ unsafe fn n_806caad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::lifts::lift_huriko::rotate_lift_huriko_node_806caad0(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_huriko::scale_lift_huriko_texture_806caad0(gprs[3] as usize);
         0
     })
 }
@@ -80019,7 +80019,7 @@ unsafe fn n_8076fe40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::world_map::koopa_ship::check_route_has_three_points_8076fe40() as u32
+        nsmbw::world_map::koopa_ship::check_route_manager_past_third_state_8076fe40() as u32
     })
 }
 
@@ -87125,7 +87125,7 @@ unsafe fn n_8079f320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::world_map::player::check_position_reached_8079f320(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::world_map::player::check_collision_allowed_at_position_8079f320(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -92133,7 +92133,7 @@ unsafe fn n_807c1190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::bases::interpolate_view_height_from_depth_807c1190(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::game::bases::interpolate_aim_float_from_frame_807c1190(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }

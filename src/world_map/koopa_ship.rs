@@ -763,7 +763,7 @@ pub unsafe fn da_wm_koopa_ship_setup() {
 /// # Confidence
 /// high - the zero test, the `+8` load and the signed `3` comparison are the
 /// whole body.
-pub unsafe fn check_route_has_three_points_8076fe40() -> u32 {
+pub unsafe fn check_route_manager_past_third_state_8076fe40() -> u32 {
     let manager = platform::read_u32(crate::platform::rel(0x8083_27E0)) as usize;
     let manager_obj = Obj808327E0::at(manager);
     if manager == 0 {
@@ -1901,7 +1901,7 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
             koopa_ship.set_unk_388(ship_obj.unk_b0() + offset_y);
             koopa_ship.set_unk_38c(ship_obj.unk_b4() + offset_z);
 
-            if check_route_has_three_points_8076fe40() == 0 {
+            if check_route_manager_past_third_state_8076fe40() == 0 {
                 body.pos().set_x(offset_x);
                 body.pos().set_y(offset_y);
                 body.pos().set_z(offset_z);
@@ -1980,7 +1980,7 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
             let count = abi_call1!(0x8010_1630, context) as i32;
             let matched = if count > 0 { crate::platform::in_frame(crate::platform::rel(0x8077_0840u32), || run_arrival_warp_machine_80770840(this)) } else { 0 };
             if (count > 0 && matched != 0) || abi_call1!(0x8010_1630, context) == 0 {
-                if check_route_has_three_points_8076fe40() == 0 {
+                if check_route_manager_past_third_state_8076fe40() == 0 {
                     platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
                     abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                 } else {
@@ -2038,7 +2038,7 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
                 }
             }
 
-            if check_route_has_three_points_8076fe40() != 0 {
+            if check_route_manager_past_third_state_8076fe40() != 0 {
                 return;
             }
             let dx = koopa_ship.unk_384() - body.pos().x();
@@ -2059,7 +2059,7 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
         }
         0x2B => match koopa_ship.unk_398() {
             0 => {
-                if check_route_has_three_points_8076fe40() == 0 {
+                if check_route_manager_past_third_state_8076fe40() == 0 {
                     abi_call5!(
                         S_LIB_ADD_CALC_ANGLE,
                         this + 0x102,
@@ -2077,7 +2077,7 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
                 }
             }
             1 => {
-                if check_route_has_three_points_8076fe40() == 0 {
+                if check_route_manager_past_third_state_8076fe40() == 0 {
                     platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
                     abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                     let _ = call_f32x4_u32(

@@ -16875,7 +16875,7 @@ unsafe fn scene_band_init_9(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let arg_b = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::subsystems::r80005_80014::init_five_tex_objs_8000a0c0(
+        nsmbw::subsystems::r80005_80014::init_five_scene_sub_objects_8000a0c0(
             gprs[3] as usize,
             gprs[4] as usize,
             gprs[5] as usize,

@@ -5636,7 +5636,7 @@ pub unsafe fn run_update_and_wait_802bad00(this: u32) {
 /// medium - the period compare, the complement, the toggle and both time
 /// stores are literal; the record's role is inferred from the `0x8042AE48`
 /// manager.
-pub unsafe fn flip_framebuffer_after_period_802badf0(this: u32) {
+pub unsafe fn toggle_video_black_after_period_802badf0(this: u32) {
     let obj802badf0 = Obj802badf0::at(this as usize);
     obj802badf0.set_timestamp(call0_u32(0x801B_5FA0));
 

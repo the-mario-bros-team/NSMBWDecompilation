@@ -2261,7 +2261,7 @@ pub unsafe fn check_course_special_state_807c0b20(unused: u32, id: u32) -> u32 {
 /// `m1 = (+0x4C0 - +0x4B4) / (+0x4C4 - +0x4B8)` along the travel axis and
 /// `m2 = (+0x668 - +0x65C) / (+0x66C - +0x660)` along the aim axis, with
 /// intercept `c1 = +0x4C0 - m1 * +0x4C4`. The aim frame is sampled twice
-/// through [`interpolate_view_height_from_depth_807c1190`] (frame `0`), the previous x is copied to `+0x710`,
+/// through [`interpolate_aim_float_from_frame_807c1190`] (frame `0`), the previous x is copied to `+0x710`,
 /// and the crossing `z` is stored in `+0x718` with `c1 + m1 * z` in `+0x714`.
 /// The return value is `z - +0x4B8`, or `0.0` when `+0x66C == +0x660`.
 ///
@@ -2283,7 +2283,7 @@ pub unsafe fn check_course_special_state_807c0b20(unused: u32, id: u32) -> u32 {
 /// `z - +0x4B8` in `f1`, or `0.0` when `+0x66C == +0x660`.
 ///
 /// # Side effects
-/// Two [`interpolate_view_height_from_depth_807c1190`] samples and three stores.
+/// Two [`interpolate_aim_float_from_frame_807c1190`] samples and three stores.
 ///
 /// # Safety
 /// `this` must expose the floats and `+0x66C != +0x660` must imply
@@ -2307,8 +2307,8 @@ pub unsafe fn solve_aim_line_crossing_807c0c10(this: usize) -> f32 {
     let m2 = (camera.unk_668() - camera.unk_65c()) / (top - bottom);
     let c1 = camera.unk_4c0() - m1 * camera.unk_4c4();
 
-    interpolate_view_height_from_depth_807c1190(this, 0);
-    let lift = interpolate_view_height_from_depth_807c1190(this, 0);
+    interpolate_aim_float_from_frame_807c1190(this, 0);
+    let lift = interpolate_aim_float_from_frame_807c1190(this, 0);
 
     camera.set_unk_710(camera.unk_4b0());
     let z =
@@ -2406,7 +2406,7 @@ pub unsafe fn start_map_view_mode_807c0d30(this: usize) {
 /// Runs `0x8015F140(+0x6F8, 0.4, 100.0, 0.5, &+0x6FC)`. When `+0x6FC` equals
 /// `+0x6F8` it first pokes the world object through `0x807C3B10` (only when
 /// `0x808215E4` is clear), then either completes the ride (byte `+0x700` set):
-/// snap `+0x6AC` to `+0x6B8`, `+0x6A8 = interpolate_view_height_from_depth_807c1190(this, trunc(+0x6B8))`,
+/// snap `+0x6AC` to `+0x6B8`, `+0x6A8 = interpolate_aim_float_from_frame_807c1190(this, trunc(+0x6B8))`,
 /// `+0x6FC = 0.0`, `+0x604 = 9` and `[0x80834470]+0x4FC = 0x0F`, returning `1`;
 /// or (byte clear) copy `+0x4B0` into `+0x710` through `0x801C1650`, add the
 /// `0x802BE470` length to `+0x6F8`, set `+0x700` and re-arm the world object.
@@ -2462,7 +2462,7 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
             camera.set_unk_6ac(camera.unk_6b8());
             // observed: `fctiwz` rounds toward zero into the integer frame.
             let frame = camera.unk_6b8() as i32;
-            camera.set_unk_6a8(interpolate_view_height_from_depth_807c1190(this, frame as u32));
+            camera.set_unk_6a8(interpolate_aim_float_from_frame_807c1190(this, frame as u32));
             camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
             camera.set_unk_604((9) as i32);
             // observed: `li r0,15` stored into the display byte.
@@ -2607,7 +2607,7 @@ pub unsafe fn step_aim_parameter_until_settled_807c10a0(this: usize) -> u32 {
 /// * `this` - player; frame position `+0x6AC`.
 ///
 /// # Returns
-/// The [`interpolate_view_height_from_depth_807c1190`] interpolation for `trunc(this + 0x6AC)` in `f1`, or `0.0`
+/// The [`interpolate_aim_float_from_frame_807c1190`] interpolation for `trunc(this + 0x6AC)` in `f1`, or `0.0`
 /// (`0x807D0A6C`) when the display mode is not `1`, `2` or `4`.
 ///
 /// # Side effects
@@ -2616,7 +2616,7 @@ pub unsafe fn step_aim_parameter_until_settled_807c10a0(this: usize) -> u32 {
 ///
 /// # Safety
 /// `[0x8042A1A0]` and its `+0x29C` display object must be live; `this` must
-/// expose the `0x65C..0x66C` floats used by [`interpolate_view_height_from_depth_807c1190`].
+/// expose the `0x65C..0x66C` floats used by [`interpolate_aim_float_from_frame_807c1190`].
 ///
 /// # Confidence
 /// high - the mode chain, the `blt`/`bng`/`bne` combination
@@ -2631,7 +2631,7 @@ pub unsafe fn recompute_aim_offset_from_mode_807c1130(this: usize) -> f32 {
     if (1..=2).contains(&kind) || kind == 4 {
         // observed: `fctiwz` - round toward zero into the 32-bit GPR.
         let frame = camera.unk_6ac() as i32;
-        return interpolate_view_height_from_depth_807c1190(this, frame as u32);
+        return interpolate_aim_float_from_frame_807c1190(this, frame as u32);
     }
     0.0 // observed: 0x807D0A6C
 }
@@ -2663,7 +2663,7 @@ pub unsafe fn recompute_aim_offset_from_mode_807c1130(this: usize) -> f32 {
 /// `fsubs`/`fdivs`/`fmuls`/`fadds` sequence in instruction order are literal.
 /// The export types the result `double`; the arithmetic is single precision and
 /// `f1` is the return register.
-pub unsafe fn interpolate_view_height_from_depth_807c1190(this: usize, frame: u32) -> f32 {
+pub unsafe fn interpolate_aim_float_from_frame_807c1190(this: usize, frame: u32) -> f32 {
     let camera = DWCamera::at(this);
     let start = camera.unk_660();
     let span = camera.unk_66c() - start;

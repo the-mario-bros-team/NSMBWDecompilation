@@ -42330,7 +42330,7 @@ pub unsafe fn return_50_800aa730() -> u32 {
 /// high - the guard, the reload, the `1`/`2` store and both dispatcher sites are
 /// literal; the meaning of the `+0x798` answer comes from [`step_action_state_800ac560`],
 /// which tests it against `1` (medium on that semantic).
-pub unsafe fn set_field_798_from_hit_counter_800aa540(this: usize) {
+pub unsafe fn set_field_798_from_state_queries_800aa540(this: usize) {
     let state = DEn::at(this).unk_5f8() as usize;
     let vtable = DEnTorideKokoopaCUnk5f8::at(state).unk_0() as usize;
     let mut ready = call1(

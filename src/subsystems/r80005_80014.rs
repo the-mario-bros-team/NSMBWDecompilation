@@ -1311,7 +1311,7 @@ pub unsafe fn set_point_and_pose_800077a0(
 /// medium - the extent, loop count and array tiling (`0x78`/`0x140`/`0x460`/
 /// `0x780` tile exactly to `0x10E0`) are literal; the pointer roles are
 /// inferred from the sibling `init_150_node_array` body.
-pub unsafe fn init_textures_and_nodes_80007bc0(
+pub unsafe fn init_nodes_and_scene_sub_objects_80007bc0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1418,7 +1418,7 @@ pub unsafe fn init_textures_and_nodes_80007bc0(
 /// # Confidence
 /// medium - every store, loop bound and the colour word are literal; the
 /// pointer roles are inferred from the `d3d` node-array siblings.
-pub unsafe fn init_textures_and_nodes_80008a70(
+pub unsafe fn init_nodes_and_colour_arrays_80008a70(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1512,7 +1512,7 @@ pub unsafe fn init_textures_and_nodes_80008a70(
 ///   `0x800093F8`.
 /// - Table: none - no data word points at `0x80009220` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: same descriptor/pose prologue as [`init_textures_and_nodes_80008a70`], then a
+/// - Observed: same descriptor/pose prologue as [`init_nodes_and_colour_arrays_80008a70`], then a
 ///   75-pass loop clearing two `Vec3` arrays (`+0x9CC`, `+0xD50`), two `f32`
 ///   arrays (`+0x774`, `+0x8A0`), two `u32` arrays (`+0x648`, `+0x2C4`), a
 ///   `u16` pair (`+0x10D4`, `+0x116A`) and an interleaved `f32` pair
@@ -1536,8 +1536,8 @@ pub unsafe fn init_textures_and_nodes_80008a70(
 ///
 /// # Confidence
 /// medium - the loop bound and every offset are literal; the pointer roles
-/// are inferred from [`init_textures_and_nodes_80008a70`].
-pub unsafe fn init_textures_and_nodes_80009220(
+/// are inferred from [`init_nodes_and_colour_arrays_80008a70`].
+pub unsafe fn init_nodes_and_colour_arrays_80009220(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1654,7 +1654,7 @@ pub unsafe fn init_textures_and_nodes_80009220(
 /// # Confidence
 /// medium - the 12 + 4 unrolling, every offset and the stack argument slot
 /// are literal; the pointer roles follow the `d3d` siblings.
-pub unsafe fn init_five_tex_objs_8000a0c0(
+pub unsafe fn init_five_scene_sub_objects_8000a0c0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1808,7 +1808,7 @@ pub unsafe fn copy_record_bytes_8000d500(out: usize, source: u32, name: u32, key
 /// # Confidence
 /// medium - every call, literal and FIFO word is observed; the GX state names
 /// and the visual meaning of the quads are not.
-pub unsafe fn draw_textured_quad_8000ab50(this: usize) {
+pub unsafe fn draw_four_textured_quads_8000ab50(this: usize) {
     let obj8000ab50_this = Obj8000ab50This::at(this);
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
@@ -2327,7 +2327,7 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 /// # Confidence
 /// medium - every call, stride, offset and literal is observed; the visual
 /// meaning of the band and the roles of the attribute words are inferred from
-/// the sibling `init_textures_and_nodes_80008a70`/`init_textures_and_nodes_80009220` bodies.
+/// the sibling `init_nodes_and_colour_arrays_80008a70`/`init_nodes_and_colour_arrays_80009220` bodies.
 pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     let g = platform::call1(0x802D_CD40, this as u32) as usize;
     let g_view = Obj80008c50G::at(g);
@@ -2499,7 +2499,7 @@ unsafe fn p70_gx_state_block(blend: u32) {
 ///
 /// # Confidence
 /// medium - every call, stride and offset is observed; the 75-entry bound comes
-/// from the sibling `init_textures_and_nodes_80009220` and is read from `g+8` here.
+/// from the sibling `init_nodes_and_colour_arrays_80009220` and is read from `g+8` here.
 pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     // `0x802DCD40` is `_savegpr_14`, not a getter: it preserves `r3`.
     let g = this;

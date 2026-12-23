@@ -28270,7 +28270,7 @@ pub unsafe fn forward_8019ad20(this: u32, id: u32, control: u32, override_value:
 ///
 /// # Confidence
 /// high - semantically identical twin.
-pub unsafe fn forward_publish_link_by_id_8019ae40(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_hold_sound_by_id_8019ae40(this: u32, id: u32, value: u32) -> u32 {
     // canonical: hold_sound_on_link_by_id_8006abb0 owns this address's shared body (dead-arm register allocation differs).
     hold_sound_on_link_by_id_8006abb0(this, id, value)
 }

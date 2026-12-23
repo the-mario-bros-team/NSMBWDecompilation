@@ -1736,7 +1736,7 @@ pub unsafe fn da_wm_player_proc_demo_lose(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two mode guards and the float comparison are literal.
-pub unsafe fn check_position_reached_8079f320(this: usize, position: usize) -> u32 {
+pub unsafe fn check_collision_allowed_at_position_8079f320(this: usize, position: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     let mut result = abi_call3!(
@@ -6734,7 +6734,7 @@ pub unsafe fn advance_ride_anchor_807985c0(this: usize) {
         set_player_animation_80799960(this, 5, 0xFFFF_FFFF);
     }
 
-    if crate::platform::in_frame(crate::platform::rel(0x8079_F320u32), || check_position_reached_8079f320(this, point.as_ptr() as usize)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8079_F320u32), || check_collision_allowed_at_position_8079f320(this, point.as_ptr() as usize)) != 0 {
         let zero = platform::read_f32(crate::platform::rel(0x807D_0160));
         crate::platform::in_frame(crate::platform::rel(0x8079_80F0u32), || place_course_actor_807980f0(
             this,
@@ -8603,7 +8603,7 @@ pub unsafe fn handle_player_cut_command_8079d3c0(this: usize, state: u32) {
                     this + 0x1FC,
                     player.unk_23c() as u32,
                 ));
-                if crate::platform::in_frame(crate::platform::rel(0x8079_F320u32), || check_position_reached_8079f320(this, this + 0x1FC)) != 0 {
+                if crate::platform::in_frame(crate::platform::rel(0x8079_F320u32), || check_collision_allowed_at_position_8079f320(this, this + 0x1FC)) != 0 {
                     abi_call1!(0x800F_DC80, this);
                     set_player_animation_80799960(this, 0, 0xFFFF_FFFF);
                     platform::write_u32(platform::read_u32(0x8042_9F7C) as usize + 0x370, 0);

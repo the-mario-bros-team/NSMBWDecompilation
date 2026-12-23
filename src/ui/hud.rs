@@ -12339,7 +12339,7 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
 /// # Confidence
 /// high - the vtable offset, receiver adjustment and constant return are
 /// literal.
-pub unsafe fn execute_state_and_check_collision_800240b0(this: usize, arg: u32) -> u32 {
+pub unsafe fn release_owner_and_check_screen_out_800240b0(this: usize, arg: u32) -> u32 {
     platform::call2(vtable_method(this, 0x394, 0x10), p32(this + 0x394), arg);
     platform::call2(FN_80064F50_E, p32(this), 0);
     1

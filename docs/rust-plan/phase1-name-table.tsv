@@ -4273,7 +4273,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4273	d_basesNP	0x806ca9a0	0x80838020	src/objects/lifts/lift_huriko.rs	class_init_806ca9a0	daLiftHuriko_c_classInit	daLiftHuriko_c_classInit()		free	daLiftHuriko_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_huriko.h#L10 | reviewedE1:34605
 4274	d_basesNP	0x806caa40	0x808380c0	src/objects/lifts/lift_huriko.rs	forward_to_m3d_mdl_construct_806caa40				free		noName			
 4275	d_basesNP	0x806caa70	0x808380f0	src/objects/lifts/lift_huriko.rs	destroy_lift_huriko_part_806caa70				free		noName			
-4276	d_basesNP	0x806caad0	0x80838150	src/objects/lifts/lift_huriko.rs	rotate_lift_huriko_node_806caad0				free		noName			
+4276	d_basesNP	0x806caad0	0x80838150	src/objects/lifts/lift_huriko.rs	scale_lift_huriko_texture_806caad0				free		noName			
 4277	d_basesNP	0x806cabd0	0x80838250	src/objects/lifts/lift_huriko.rs	load_lift_huriko_chain_part_806cabd0				free		noName			
 4278	d_basesNP	0x806cac40	0x808382c0	src/objects/lifts/lift_huriko.rs	write_lift_huriko_motion_806cac40				free		noName			
 4279	d_basesNP	0x806cad10	0x80838390	src/objects/lifts/lift_huriko.rs	rotate_lift_huriko_position_806cad10				free		noName			
@@ -6393,7 +6393,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6393	d_basesNP	0x8076fba0	0x808dd220	src/world_map/koopa_ship.rs	start_spin_rise_at_source_8076fba0				free		noName			
 6394	d_basesNP	0x8076fc60	0x808dd2e0	src/world_map/koopa_ship.rs	build_ship_route_controller_8076fc60				free		noName			
 6395	d_basesNP	0x8076fda0	0x808dd420	src/world_map/koopa_ship.rs	append_route_records_to_stops_8076fda0				free		noName			
-6396	d_basesNP	0x8076fe40	0x808dd4c0	src/world_map/koopa_ship.rs	check_route_has_three_points_8076fe40				free		noName			
+6396	d_basesNP	0x8076fe40	0x808dd4c0	src/world_map/koopa_ship.rs	check_route_manager_past_third_state_8076fe40				free		noName			
 6397	d_basesNP	0x8076fe70	0x808dd4f0	src/world_map/koopa_ship.rs	seed_ship_route_fields_8076fe70				free		noName			
 6398	d_basesNP	0x8076fef0	0x808dd570	src/world_map/koopa_ship.rs	query_actor_node_position_8076fef0				free		noName			
 6399	d_basesNP	0x8076ff10	0x808dd590	src/world_map/koopa_ship.rs	resolve_ship_route_entry_8076ff10				free		noName			
@@ -6956,7 +6956,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 6956	d_basesNP	0x8079f040	0x8090c6c0	src/world_map/player.rs	run_arrival_state_machine_8079f040				free		noName			
 6957	d_basesNP	0x8079f260	0x8090c8e0	src/world_map/player.rs	da_wm_player_vt_0x78	daWmPlayer_c::VT_0x78	daWmPlayer_c::VT_0x78()	daWmPlayer_c	class	VT_0x78	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_wm_actors\d_a_wm_player.cpp | reviewedE1:36055
 6958	d_basesNP	0x8079f2c0	0x8090c940	src/world_map/player.rs	da_wm_player_proc_demo_lose	daWmPlayer_c::procDemoLose	daWmPlayer_c::procDemoLose()	daWmPlayer_c	class	procDemoLose	singleSource	community-explicit-address-declaration	single:reviewedE1	nsmbw-project\source\wiimj2d\d_bases\d_wm_actors\d_a_wm_player.cpp | reviewedE1:36056
-6959	d_basesNP	0x8079f320	0x8090c9a0	src/world_map/player.rs	check_position_reached_8079f320				free		noName			
+6959	d_basesNP	0x8079f320	0x8090c9a0	src/world_map/player.rs	check_collision_allowed_at_position_8079f320				free		noName			
 6960	d_basesNP	0x8079f390	0x8090ca10	src/world_map/player.rs	start_course_from_node_8079f390				free		noName			
 6961	d_basesNP	0x8079f4b0	0x8090cb30	src/world_map/player.rs	set_save_mode_and_reselect_world_8079f4b0				free		noName			
 6962	d_basesNP	0x8079f500	0x8090cb80	src/world_map/player.rs	start_map_enemy_course_8079f500				free		noName			
@@ -7354,7 +7354,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 7354	d_basesNP	0x807c0fd0	0x8092e650	src/world_map/w_camera.rs	reset_course_select_view_state_807c0fd0				free		noName			
 7355	d_basesNP	0x807c10a0	0x8092e720	src/world_map/w_camera.rs	step_aim_parameter_until_settled_807c10a0				free		noName			
 7356	d_basesNP	0x807c1130	0x8092e7b0	src/world_map/w_camera.rs	recompute_aim_offset_from_mode_807c1130				free		noName			
-7357	d_basesNP	0x807c1190	0x8092e810	src/world_map/w_camera.rs	interpolate_view_height_from_depth_807c1190				free		noName			
+7357	d_basesNP	0x807c1190	0x8092e810	src/world_map/w_camera.rs	interpolate_aim_float_from_frame_807c1190				free		noName			
 7358	d_basesNP	0x807c1200	0x8092e880	src/world_map/w_camera.rs	init_camera_shake_fields_807c1200				free		noName			
 7359	d_basesNP	0x807c1220	0x8092e8a0	src/world_map/w_camera.rs	update_camera_shake_807c1220				free		noName			
 7360	d_basesNP	0x807c1330	0x8092e9b0	src/world_map/w_camera.rs	set_unk_72c_and_unk_728_807c1330				free		noName			
