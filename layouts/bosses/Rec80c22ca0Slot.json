@@ -1,0 +1,9 @@
+{
+  "name": "Rec80c22ca0Slot",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3992,"size":4,"type":"i32","name":"unk_f98"}
+  ]
+}

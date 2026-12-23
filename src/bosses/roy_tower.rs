@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c47340Base, Rec80c47340Slot, Rec80c473f0Slot, Rec80c4a670Current, RecDaEnBossRoyUnk760};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossRoy};
 use crate::game::bosses::*;
 
@@ -140,8 +141,8 @@ pub unsafe fn da_en_boss_roy_initialize_state_demo_awake(actor: usize) {
 /// argument.
 pub unsafe fn da_en_boss_roy_initialize_state_demo_ikaku_wait(actor: usize) {
     let table = DaEnBossRoy::at(actor).unk_760() as usize;
-    if platform::read_u32(table + 0x10) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table + 0x10))]);
+    if RecDaEnBossRoyUnk760::at(table).unk_10() != 0 {
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, RecDaEnBossRoyUnk760::at(table).unk_10())]);
         platform::call4(
             0x8016_51F0,
             (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
@@ -511,7 +512,7 @@ pub unsafe fn init_roy_actor_80c46970(actor: usize) -> u32 {
     platform::call0(0x800B_30C0);
 
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT, platform::read_u32(crate::platform::rel(0x80C5_8D44)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, platform::read_u32(crate::platform::rel(0x80C5_8D48)));
+    DBaseActor::at(actor).set_unk_844(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8D48))));
     DaEnBossRoy::at(actor).set_unk_750(crate::platform::rel(0x80C6_9528)); // &PTR_DAT_80c69528
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C6_9558)); // &PTR_s_jump_st_80c69558
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C6_95CC)); // &PTR_s_throw_st_80c695cc
@@ -524,10 +525,10 @@ pub unsafe fn init_roy_actor_80c46970(actor: usize) -> u32 {
         actor as u32,
         crate::platform::rel(0x80C5_8CBC),
     );
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x1c, platform::read_u32(crate::platform::rel(0x80C6_991C)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x20, platform::read_u32(crate::platform::rel(0x80C6_9920)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x24, platform::read_u32(crate::platform::rel(0x80C6_9924)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x28, platform::read_u32(crate::platform::rel(0x80C6_9928)));
+    DBaseActor::at(actor).set_unk_164(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_991C))));
+    DBaseActor::at(actor).set_unk_168(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_9920))));
+    DBaseActor::at(actor).set_unk_16c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_9924))));
+    DActor::at(actor).set_unk_170_u32(platform::read_u32(crate::platform::rel(0x80C6_9928)));
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
 
     platform::call5(
@@ -636,15 +637,15 @@ pub unsafe fn da_en_boss_roy_c_class_init() -> usize {
 pub unsafe fn flag_grounded_players_80c47340(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
-        platform::write_u32(slot + 0xE98, 0);
+        Rec80c47340Slot::at(slot).set_unk_e98(0);
         let player = platform::call1(0x8005_F900, index) as usize;
         if player != 0
             && platform::call1(0x8007_0CB0, (player + DActor::OFFSET_BC) as u32) != 0
-            && DActor::at(player).unk_349() == platform::read_u8(base + 0x349)
+            && DActor::at(player).unk_349() == Rec80c47340Base::at(base).unk_349()
         {
             platform::call2(0x8013_7510, player as u32, 1);
-            platform::write_i32(base + 0xE94, read_i16(crate::platform::rel(0x80C6_98EC)) as i32);
-            platform::write_u32(slot + 0xE98, 1);
+            Rec80c47340Base::at(base).set_unk_e94(read_i16(crate::platform::rel(0x80C6_98EC)) as i32);
+            Rec80c47340Slot::at(slot).set_unk_e98(1);
         }
     }
 }
@@ -676,7 +677,7 @@ pub unsafe fn release_flagged_players_80c473f0(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
         let player = platform::call1(0x8005_F900, index) as usize;
-        if player != 0 && platform::read_i32(slot + 0xE98) != 0 {
+        if player != 0 && Rec80c473f0Slot::at(slot).unk_e98() != 0 {
             // The export drops the argument, but r3 still holds `player`.
             platform::call1(0x8013_7650, player as u32);
         }
@@ -917,13 +918,13 @@ pub unsafe fn find_pending_chain_node_80c4a670(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c4a670Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_A670u32), || find_pending_chain_node_80c4a670(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_A670u32), || find_pending_chain_node_80c4a670(Rec80c4a670Current::at(current).unk_30() as usize))
     }
 }
 

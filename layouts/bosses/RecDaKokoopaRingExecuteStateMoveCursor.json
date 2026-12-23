@@ -1,0 +1,9 @@
+{
+  "name": "RecDaKokoopaRingExecuteStateMoveCursor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3264,"size":4,"type":"u32","name":"unk_cc0"}
+  ]
+}

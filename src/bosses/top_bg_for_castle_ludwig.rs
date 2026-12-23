@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80742ec0Interface, Rec807433a0Node};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DaTopBGForCastleLudwig};
 use crate::game::bases::*;
@@ -205,7 +206,7 @@ pub unsafe fn load_bg_model_80742b90(actor: usize) {
 /// return are literal.
 pub unsafe fn update_state_and_bg_collisions_80742ec0(actor: usize) -> u32 {
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let release = platform::read_u32(interface + 0x10) as usize;
+    let release = Rec80742ec0Interface::at(interface).unk_10() as usize;
     abi_call1!(release, actor + DActorMultiState::OFFSET_STATE_MGR);
 
     let stop = actor_method(actor, 0x294);
@@ -365,7 +366,7 @@ pub unsafe fn compare_object_name_80743480(object: usize, name: usize) -> bool {
 pub unsafe fn find_chain_node_807433a0(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = Rec807433a0Node::at(node).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return node;
         }

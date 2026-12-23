@@ -1,0 +1,12 @@
+{
+  "name": "RecDaEnBossCastleLudwigRig0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":96,"size":null,"type":"object","name":"unk_60"},
+    {"offset":172,"size":4,"type":"f32","name":"unk_ac"},
+    {"offset":1868,"size":4,"type":"u32","name":"unk_74c"},
+    {"offset":1872,"size":4,"type":"u32","name":"unk_750"}
+  ]
+}

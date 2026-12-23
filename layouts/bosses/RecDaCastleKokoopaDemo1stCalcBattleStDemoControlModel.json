@@ -1,0 +1,9 @@
+{
+  "name": "RecDaCastleKokoopaDemo1stCalcBattleStDemoControlModel",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":108,"size":4,"type":"u32","name":"unk_6c"}
+  ]
+}

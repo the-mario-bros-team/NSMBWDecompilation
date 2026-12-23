@@ -1,0 +1,15 @@
+{
+  "name": "RecResultOf80162db0BossKoopaDemo",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":2,"type":"u16","name":"unk_8"},
+    {"offset":492,"size":null,"type":"object","name":"unk_1ec"},
+    {"offset":916,"size":null,"type":"object","name":"unk_394"},
+    {"offset":980,"size":4,"type":"u32","name":"unk_3d4"},
+    {"offset":1032,"size":4,"type":"u32","name":"unk_408"},
+    {"offset":1548,"size":4,"type":"u32","name":"unk_60c"},
+    {"offset":1564,"size":4,"type":"u32","name":"unk_61c"}
+  ]
+}

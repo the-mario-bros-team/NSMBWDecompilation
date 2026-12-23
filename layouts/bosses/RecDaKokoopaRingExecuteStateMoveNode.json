@@ -1,0 +1,12 @@
+{
+  "name": "RecDaKokoopaRingExecuteStateMoveNode",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3312,"size":4,"type":"f32","name":"unk_cf0"},
+    {"offset":3316,"size":4,"type":"f32","name":"unk_cf4"},
+    {"offset":3320,"size":4,"type":"f32","name":"unk_cf8"},
+    {"offset":3324,"size":4,"type":"f32","name":"unk_cfc"}
+  ]
+}

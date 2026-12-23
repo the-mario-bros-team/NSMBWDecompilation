@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8070b550Descriptor};
 use crate::game::layouts::{DActor, DBaseActor, DaObjIggyWanwan};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -2090,10 +2091,7 @@ pub unsafe fn derive_lateral_offset_8070c720(owner: usize) {
     // observed: the C copies element 0 of each of the three 4-word columns.
     let mut column = crate::platform::GuestLocal::new( [transform[0], transform[4], transform[8]]);
     abi_call1!(0x8017_0980, column.as_mut_ptr() as u32);
-    platform::write_f32(
-        owner + DActor::OFFSET_CC + 0x1c,
-        f32::from_bits(column[0]) * platform::read_f32(crate::platform::rel(0x807C_C998)),
-    );
+    DBaseActor::at(owner).set_unk_164(f32::from_bits(column[0]) * platform::read_f32(crate::platform::rel(0x807C_C998)));
 }
 
 /// Binds the sled's secondary model and its two scales.
@@ -2650,8 +2648,8 @@ pub unsafe fn build_vertex_block_8070b550(this: usize) {
     // observed: 0x8080565C is real REL data (segment 4), not BSS; the two radius
     // words at +8/+0xC are overwritten in place.
     let descriptor = crate::platform::rel(0x8080_565Cusize);
-    platform::write_f32(descriptor + 8, 12.15);
-    platform::write_f32(descriptor + 0xC, 12.15);
+    Rec8070b550Descriptor::at(descriptor).set_unk_8(12.15);
+    Rec8070b550Descriptor::at(descriptor).set_unk_c(12.15);
     abi_call3!(0x8008_C3E0, this + DActor::OFFSET_CC, this, descriptor);
     DActor::at(this as usize).cc().set_unk_9e(1);
     abi_call1!(0x8008_C330, this + DActor::OFFSET_CC);

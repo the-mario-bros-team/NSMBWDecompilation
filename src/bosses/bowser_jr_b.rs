@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c30560Guard, Rec80c30940Slot, Rec80c32150Current};
 use crate::game::layouts::{DActor, DBaseActor, DEn, DEnBoss, DEnBossKoopaJrBase, DaEnBossKoopaJrB};
 use crate::game::bosses::*;
 
@@ -753,7 +754,7 @@ pub unsafe fn spawn_partner_and_actor_row_80c30560(actor: usize) {
         0,
     ) as usize;
     DEnBossKoopaJrBase::at(actor).set_partner(guard as u32);
-    platform::write_u32(guard + 0x738, actor as u32);
+    Rec80c30560Guard::at(guard).set_unk_738(actor as u32);
 
     let holder = vcall1(actor + DaEnBossKoopaJrB::OFFSET_VPTR, 0x3F0, actor as u32) as usize;
     // observed: the `+0x314` slot gets its object in r3 (here and below).
@@ -787,15 +788,12 @@ pub unsafe fn spawn_partner_and_actor_row_80c30560(actor: usize) {
         let delta = (step as f64 * offset as f64) as f32;
         DBaseActor::at(effect).pos().set_x((base as f64 + delta as f64) as f32);
 
-        let height = vcall_f32_arg1(effect + 0x60, 0x314, effect as u32);
+        let height = vcall_f32_arg1(effect + DBaseActor::OFFSET_UNK_60, 0x314, effect as u32);
         DBaseActor::at(effect).pos().set_y(DaEnBossKoopaJrB::at(actor).unk_7a0()
                 + (height as f64 * platform::read_f32(crate::platform::rel(0x80C5_80A4)) as f64) as f32);
-        let height = vcall_f32_arg1(effect + 0x60, 0x314, effect as u32);
-        platform::write_f32(
-            effect + 0xEA4,
-            DaEnBossKoopaJrB::at(actor).unk_7a0()
-                + (height as f64 * platform::read_f32(crate::platform::rel(0x80C5_80A4)) as f64) as f32,
-        );
+        let height = vcall_f32_arg1(effect + DBaseActor::OFFSET_UNK_60, 0x314, effect as u32);
+        DBaseActor::at(effect).set_unk_ea4(DaEnBossKoopaJrB::at(actor).unk_7a0()
+                + (height as f64 * platform::read_f32(crate::platform::rel(0x80C5_80A4)) as f64) as f32);
         index += 1;
     }
 }
@@ -898,7 +896,7 @@ pub unsafe fn notify_seven_spawned_actors_80c30940(manager: usize) {
     loop {
         platform::call3(
             crate::platform::rel(0x8068_3870),
-            platform::read_u32(slot + 0xD54),
+            Rec80c30940Slot::at(slot).unk_d54(),
             progress,
             parity,
         );
@@ -1007,13 +1005,13 @@ pub unsafe fn resolve_chain_probe_80c32150(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c32150Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_2150u32), || resolve_chain_probe_80c32150(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C3_2150u32), || resolve_chain_probe_80c32150(Rec80c32150Current::at(current).unk_30() as usize))
     }
 }
 

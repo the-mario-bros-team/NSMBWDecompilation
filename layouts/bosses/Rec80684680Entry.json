@@ -1,0 +1,9 @@
+{
+  "name": "Rec80684680Entry",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":176,"size":4,"type":"f32","name":"unk_b0"}
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c38230Owner, Rec80c38230Param1, Rec80c3d3a0Current};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLemmy};
 use crate::game::bosses::*;
@@ -428,7 +429,7 @@ pub unsafe fn init_lemmy_actor_80c37df0(actor: usize) -> u32 {
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C6_5FD4)); // &PTR_s_throw_st...
     DEnTorideKokoopa::at(actor).set_unk_75c(crate::platform::rel(0x80C6_6038)); // &PTR_s_damage...
     DaEnBossLemmy::at(actor).set_clip_table(crate::platform::rel(0x80C6_60D0)); // &PTR_DAT_80c660d0
-    platform::write_f32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, -scaled as f32);
+    DBaseActor::at(actor).set_unk_844(-scaled as f32);
 
     platform::call3(
         0x8008_C3E0,
@@ -436,10 +437,10 @@ pub unsafe fn init_lemmy_actor_80c37df0(actor: usize) -> u32 {
         actor as u32,
         crate::platform::rel(0x80C5_851C),
     );
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x1c, platform::read_u32(crate::platform::rel(0x80C6_632C)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x20, platform::read_u32(crate::platform::rel(0x80C6_6330)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x24, platform::read_u32(crate::platform::rel(0x80C6_6334)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x28, platform::read_u32(crate::platform::rel(0x80C6_6338)));
+    DBaseActor::at(actor).set_unk_164(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_632C))));
+    DBaseActor::at(actor).set_unk_168(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_6330))));
+    DBaseActor::at(actor).set_unk_16c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_6334))));
+    DActor::at(actor).set_unk_170_u32(platform::read_u32(crate::platform::rel(0x80C6_6338)));
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
 
     platform::call5(
@@ -699,7 +700,7 @@ pub unsafe fn da_en_boss_lemmy_is_quake_damage(actor: usize) -> u32 {
     if first != 0 {
         return 0;
     }
-    if platform::read_u8(actor + DActor::OFFSET_CC + 0xa2) == 0 {
+    if DActorMultiState::at(actor).unk_1ea_u8() == 0 {
         return 0;
     }
     if (DaEnBossLemmy::at(actor).unk_794() & 2) != 0 {
@@ -986,13 +987,13 @@ pub unsafe fn find_pending_chain_node_80c3d3a0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c3d3a0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_D3A0u32), || find_pending_chain_node_80c3d3a0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C3_D3A0u32), || find_pending_chain_node_80c3d3a0(Rec80c3d3a0Current::at(current).unk_30() as usize))
     }
 }
 
@@ -1793,11 +1794,11 @@ pub unsafe fn return_data_80377a04_80c37de0() -> u32 {
 /// argument list is not printed by the export, so the receiver is inferred.
 pub unsafe fn dispatch_owner_slot_80c38230(param_1: usize) -> u32 {
     // observed: `(**(code **)(*(int *)(param_1 + 0x394) + 0x10))();`
-    let owner = platform::read_u32(param_1 + 0x394) as usize;
-    let slot = platform::read_u32(owner + 0x10) as usize;
+    let owner = Rec80c38230Param1::at(param_1).unk_394() as usize;
+    let slot = Rec80c38230Owner::at(owner).unk_10() as usize;
     // observed: `lwzu r12,0x394(r3)` leaves r3 = param_1 + 0x394 (the object
     // whose vtable `owner` is) for the call.
-    platform::call1(slot, (param_1 + 0x394) as u32);
+    platform::call1(slot, (param_1 + Rec80c38230Param1::OFFSET_UNK_394) as u32);
     // observed: `return 1;`
     1
 }
@@ -1838,10 +1839,10 @@ pub unsafe fn dispatch_owner_slot_80c38230(param_1: usize) -> u32 {
 pub unsafe fn copy_floats_and_bind_80c389b0(this: usize) {
     // observed: r8 = 0x80C662B0; lfs 0x7C/0x80/0x84/0x88(r8), then four stfs
     // to this+0x164/+0x168/+0x16C/+0x170.
-    platform::write_f32(this + DActor::OFFSET_CC + 0x1c, platform::read_f32(crate::platform::rel(0x80C6_632C)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x20, platform::read_f32(crate::platform::rel(0x80C6_6330)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x24, platform::read_f32(crate::platform::rel(0x80C6_6334)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x28, platform::read_f32(crate::platform::rel(0x80C6_6338)));
+    DBaseActor::at(this).set_unk_164(platform::read_f32(crate::platform::rel(0x80C6_632C)));
+    DBaseActor::at(this).set_unk_168(platform::read_f32(crate::platform::rel(0x80C6_6330)));
+    DBaseActor::at(this).set_unk_16c(platform::read_f32(crate::platform::rel(0x80C6_6334)));
+    DActor::at(this).set_unk_170_u32(platform::read_f32(crate::platform::rel(0x80C6_6338)).to_bits());
 
     // observed: addi r3,r3,0x1EC; b 0x8006D090 with r4 = this and
     // r5/r6/r7 = 0x80C584D0/0x80C584C0/0x80C584E8 (r7 base 0x80C584C0).
@@ -1884,10 +1885,10 @@ pub unsafe fn copy_floats_and_bind_80c389b0(this: usize) {
 /// different `lfs` offsets and descriptor addresses, all decoded literally.
 pub unsafe fn copy_floats_and_bind_80c38a00(this: usize) {
     // observed: r8 = 0x80C662B0; lfs 0x8C/0x90/0x94/0x98(r8).
-    platform::write_f32(this + DActor::OFFSET_CC + 0x1c, platform::read_f32(crate::platform::rel(0x80C6_633C)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x20, platform::read_f32(crate::platform::rel(0x80C6_6340)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x24, platform::read_f32(crate::platform::rel(0x80C6_6344)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x28, platform::read_f32(crate::platform::rel(0x80C6_6348)));
+    DBaseActor::at(this).set_unk_164(platform::read_f32(crate::platform::rel(0x80C6_633C)));
+    DBaseActor::at(this).set_unk_168(platform::read_f32(crate::platform::rel(0x80C6_6340)));
+    DBaseActor::at(this).set_unk_16c(platform::read_f32(crate::platform::rel(0x80C6_6344)));
+    DActor::at(this).set_unk_170_u32(platform::read_f32(crate::platform::rel(0x80C6_6348)).to_bits());
 
     // observed: r7 base 0x80C584C0 (0x80C60000 - 0x7B40);
     // r5 = base+0x40, r6 = base+0x34, r7 = base+0x50.

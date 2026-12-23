@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c2e290Current};
 use crate::game::layouts::{DaEnBossKoopaDemoPeach};
 use crate::game::bosses::*;
 
@@ -241,13 +242,13 @@ pub unsafe fn resolve_chain_probe_80c2e290(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c2e290Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_E290u32), || resolve_chain_probe_80c2e290(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_E290u32), || resolve_chain_probe_80c2e290(Rec80c2e290Current::at(current).unk_30() as usize))
     }
 }
 

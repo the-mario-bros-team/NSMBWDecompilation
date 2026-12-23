@@ -1,0 +1,10 @@
+{
+  "name": "Rec806b7890Data",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":5292,"size":4,"type":"f32","name":"unk_14ac"},
+    {"offset":5296,"size":4,"type":"f32","name":"unk_14b0"}
+  ]
+}

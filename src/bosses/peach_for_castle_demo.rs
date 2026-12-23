@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80723a30Object, RecResultOf80162d50PeachForCastleDemo};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaPeachForCastleDemo};
 use crate::game::bases::*;
@@ -158,7 +159,7 @@ pub unsafe fn copy_matrix_from_actor_1b_80722de0(actor: usize) {
     while offset < 12 {
         platform::write_u32(
             actor + DBaseActor::OFFSET_MATRIX + offset * 4,
-            platform::read_u32(player + 0x8E0 + offset * 4),
+            platform::read_u32(player + RecResultOf80162d50PeachForCastleDemo::OFFSET_UNK_8E0 + offset * 4),
         );
         offset += 1;
     }
@@ -462,7 +463,7 @@ pub unsafe fn compare_object_name_80723b10(object: usize, name: usize) -> bool {
 pub unsafe fn find_chain_node_80723a30(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec80723a30Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

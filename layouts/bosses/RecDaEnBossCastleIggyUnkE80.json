@@ -1,0 +1,11 @@
+{
+  "name": "RecDaEnBossCastleIggyUnkE80",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1764,"size":4,"type":"u32","name":"unk_6e4"},
+    {"offset":1768,"size":4,"type":"f32","name":"unk_6e8"},
+    {"offset":1784,"size":1,"type":"u8","name":"unk_6f8"}
+  ]
+}

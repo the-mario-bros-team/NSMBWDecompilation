@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c4b0e0Current, Rec80c4f1a0Current, RecDaEnBossWendyInitializeStateDemoFallEdCamera, RecGlobal80429d40};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossWendy};
 use crate::game::bosses::*;
@@ -201,9 +202,9 @@ pub unsafe fn da_en_boss_wendy_initialize_state_demo_fall_ed(actor: usize) {
     );
 
     let manager = platform::read_u32(0x8042_9D40) as usize;
-    let camera = platform::read_u32(manager + 0x18) as usize;
+    let camera = RecGlobal80429d40::at(manager).unk_18() as usize;
     if camera != 0 {
-        platform::write_u32(camera + 0x3D4, 1);
+        RecDaEnBossWendyInitializeStateDemoFallEdCamera::at(camera).set_unk_3d4(1);
     }
 
     let class_fn = actor_method(actor, 0x59C);
@@ -527,7 +528,7 @@ pub unsafe fn init_wendy_actor_80c4a940(actor: usize) -> u32 {
     DBaseActor::at(actor).angle().set_y(platform::read_u16(0x8042_C1A4 + facing as usize * 2) as i16);
 
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT, platform::read_u32(crate::platform::rel(0x80C5_8F84)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, platform::read_u32(crate::platform::rel(0x80C5_8F88)));
+    DBaseActor::at(actor).set_unk_844(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8F88))));
     DBaseActor::at(actor).center_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8F78))));
     DBaseActor::at(actor).center_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8F8C))));
     DBaseActor::at(actor).center_offset().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8F78))));
@@ -546,10 +547,10 @@ pub unsafe fn init_wendy_actor_80c4a940(actor: usize) -> u32 {
         actor as u32,
         crate::platform::rel(0x80C5_8F04),
     );
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x1c, platform::read_u32(crate::platform::rel(0x80C6_AB00)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x20, platform::read_u32(crate::platform::rel(0x80C6_AB04)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x24, platform::read_u32(crate::platform::rel(0x80C6_AB08)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x28, platform::read_u32(crate::platform::rel(0x80C6_AB0C)));
+    DBaseActor::at(actor).set_unk_164(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_AB00))));
+    DBaseActor::at(actor).set_unk_168(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_AB04))));
+    DBaseActor::at(actor).set_unk_16c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_AB08))));
+    DActor::at(actor).set_unk_170_u32(platform::read_u32(crate::platform::rel(0x80C6_AB0C)));
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
 
     platform::call5(
@@ -674,7 +675,7 @@ pub unsafe fn find_lowest_0x107_object_80c4b0e0() -> usize {
             break;
         }
         seen += 1;
-        let value = platform::read_u32(current as usize + 0x534);
+        let value = Rec80c4b0e0Current::at(current as usize).unk_534();
         if value < best_value {
             best_value = value;
             best = current as usize;
@@ -1176,13 +1177,13 @@ pub unsafe fn find_pending_chain_node_80c4f1a0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c4f1a0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_F1A0u32), || find_pending_chain_node_80c4f1a0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_F1A0u32), || find_pending_chain_node_80c4f1a0(Rec80c4f1a0Current::at(current).unk_30() as usize))
     }
 }
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80659260Object};
 use crate::game::layouts::{FBase};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaBombJrC};
@@ -1268,7 +1269,7 @@ pub unsafe fn return_data_80357bf4_80659170() -> u32 {
 pub unsafe fn follow_links_until_slot_c_80659260(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec80659260Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }
@@ -1377,11 +1378,11 @@ pub unsafe fn push_actors_apart_80656d20(this: usize, event: usize) {
         return;
     }
     let actor = platform::read_u32(this + 4) as usize;
-    if platform::read_u8(actor + 0x5F9) == 0 {
+    if DBaseActor::at(actor).unk_5f9() == 0 {
         dispatch_actor_slot_d4_80657390(actor);
         return;
     }
-    let collider = vmethod0(actor + 0x394, 0x28) as usize;
+    let collider = vmethod0(actor + DBaseActor::OFFSET_UNK_394, 0x28) as usize;
     if vmethod1(collider, 0x18, crate::platform::rel(0x8082_89A0)) == 0 {
         return;
     }

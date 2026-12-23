@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8071d1a0Param1, RecGlobal80429e00, RecResultOf8023b760ObjWendy};
 use crate::game::layouts::{DBaseActor, DaObjWendy};
 use crate::game::bases::*;
 
@@ -81,8 +82,8 @@ pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
             } else {
                 let reference = platform::read_u32(0x8042_9E00) as usize;
                 let vec = [
-                    platform::read_f32(reference + 0x48),
-                    platform::read_f32(reference + 0x3C),
+                    RecGlobal80429e00::at(reference).unk_48(),
+                    RecGlobal80429e00::at(reference).unk_3c(),
                     -7500.0,
                 ];
                 worldmap_create(this + DaObjWendy::OFFSET_UNK_1A5A0, crate::platform::rel(0x8080_95D0), &vec); // "Wm_we_watersign"
@@ -139,7 +140,7 @@ pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
             let reference = platform::read_u32(0x8042_9E00) as usize;
             let vec = [
                 call_f32_0(0x800B_30C0),
-                platform::read_f32(reference + 0x3C) - platform::read_f32(reference + 0x44),
+                RecGlobal80429e00::at(reference).unk_3c() - RecGlobal80429e00::at(reference).unk_44(),
                 5500.0,
             ];
             worldmap_create(this + DaObjWendy::OFFSET_UNK_1A918, crate::platform::rel(0x8080_95EC), &vec); // "Wm_we_waterupsign"
@@ -155,7 +156,7 @@ pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
             let reference = platform::read_u32(0x8042_9E00) as usize;
             let vec = [
                 call_f32_0(0x800B_30C0),
-                platform::read_f32(reference + 0x3C) - platform::read_f32(reference + 0x44),
+                RecGlobal80429e00::at(reference).unk_3c() - RecGlobal80429e00::at(reference).unk_44(),
                 5500.0,
             ];
             worldmap_create(this + DaObjWendy::OFFSET_UNK_1A918, crate::platform::rel(0x8080_95EC), &vec); // "Wm_we_waterupsign"
@@ -181,8 +182,8 @@ pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
             } else {
                 let reference = platform::read_u32(0x8042_9E00) as usize;
                 let vec = [
-                    platform::read_f32(reference + 0x48),
-                    platform::read_f32(reference + 0x3C) - platform::read_f32(reference + 0x44),
+                    RecGlobal80429e00::at(reference).unk_48(),
+                    RecGlobal80429e00::at(reference).unk_3c() - RecGlobal80429e00::at(reference).unk_44(),
                     5500.0,
                 ];
                 worldmap_create(this + DaObjWendy::OFFSET_UNK_1A7F0, crate::platform::rel(0x8080_9600), &vec); // "Wm_we_waterup"
@@ -293,7 +294,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
                 (target.as_ptr() as *const f32) as usize,
             ));
         let cam = platform::read_u32(0x8042_9E00) as usize;
-        let floor = platform::read_f32(cam + 0x3C) - platform::read_f32(cam + 0x44);
+        let floor = RecGlobal80429e00::at(cam).unk_3c() - RecGlobal80429e00::at(cam).unk_44();
         if platform::read_f32(crate::platform::rel(0x8080_9634)) + DBaseActor::at(this as usize).pos().y() < floor
             && DaObjWendy::at(this).unk_1a488() >= *next
         {
@@ -318,7 +319,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
                 (target.as_ptr() as *const f32) as usize,
             ));
         let cam = platform::read_u32(0x8042_9E00) as usize;
-        let floor = platform::read_f32(cam + 0x3C) - platform::read_f32(cam + 0x44);
+        let floor = RecGlobal80429e00::at(cam).unk_3c() - RecGlobal80429e00::at(cam).unk_44();
         if platform::read_f32(crate::platform::rel(0x8080_9634)) + DBaseActor::at(this as usize).pos().y() < floor
             && lo + platform::read_i32(crate::platform::rel(0x8080_9640)) <= DaObjWendy::at(this).unk_1a488()
         {
@@ -375,8 +376,8 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
     let phase = DaObjWendy::at(this).unk_1a59c() as u32;
     if phase == 0 {
         let camera = platform::read_u32(0x8042_9E00) as usize;
-        let cam_y = platform::read_f32(camera + 0x38);
-        let cam_x = platform::read_f32(camera + 0x40);
+        let cam_y = RecGlobal80429e00::at(camera).unk_38();
+        let cam_x = RecGlobal80429e00::at(camera).unk_40();
 
         let timer = DaObjWendy::at(this).unk_1a488() as u32;
         // observed: `divw r0,r4,r3` / `mullw` / `subf` - a signed remainder;
@@ -494,8 +495,8 @@ pub unsafe fn da_obj_wendy_initialize_state_rise(this: usize) {
     DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
 
     let state = platform::read_u32(0x8042_9E00) as usize;
-    let base = platform::read_f32(state + 0x38);
-    let spread = platform::read_f32(state + 0x40);
+    let base = RecGlobal80429e00::at(state).unk_38();
+    let spread = RecGlobal80429e00::at(state).unk_40();
     for _ in 0..5 {
         let draw = call_f32_0(0x800B_2EF0);
         call_f32x2_u32x2(
@@ -788,7 +789,7 @@ pub unsafe fn load_water_screen_models_8071cc00(actor: usize) {
 
     let mut plate_slot = crate::platform::GuestLocal::new( [plate]);
     let entry = abi_call2!(0x8023_B760, plate_slot.as_mut_ptr() as u32, crate::platform::rel(0x8080_95A0u32));
-    DaObjWendy::at(actor).set_unk_1a599(platform::read_u32(entry as usize + 0xC) as u8);
+    DaObjWendy::at(actor).set_unk_1a599(RecResultOf8023b760ObjWendy::at(entry as usize).unk_c() as u8);
     abi_call1!(0x8006_90E0, actor + DaObjWendy::OFFSET_ALLOCATOR);
 }
 
@@ -828,11 +829,11 @@ pub unsafe fn load_water_screen_models_8071cc00(actor: usize) {
 /// `0x80809692` byte patch on the `0x8000D500` word and the `0x80803F04`
 /// no-op are literal; the `GQR0` guards in the export are compiler noise.
 pub unsafe fn rebuild_part_transforms_8071d1a0(param_1: usize) {
-    if platform::read_u8(param_1 + 0x1A59A) != 0 {
+    if Rec8071d1a0Param1::at(param_1).unk_1a59a() != 0 {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_f32(param_1 + 0x1A48C),
-            platform::read_f32(param_1 + 0x1A490),
-            platform::read_f32(param_1 + 0x1A494),
+            Rec8071d1a0Param1::at(param_1).unk_1a48c(),
+            Rec8071d1a0Param1::at(param_1).unk_1a490(),
+            Rec8071d1a0Param1::at(param_1).unk_1a494(),
         ]);
         // the second argument (angle output) is a null pointer at this site.
         abi_call3!(
@@ -846,18 +847,18 @@ pub unsafe fn rebuild_part_transforms_8071d1a0(param_1: usize) {
             position[0],
             position[1],
             position[2],
-            (param_1 + 0x7C) as u32,
+            (param_1 + Rec8071d1a0Param1::OFFSET_UNK_7C) as u32,
         );
-        abi_call2!(0x8016_A170, param_1 + 0x1A4C0, param_1 + 0x7C);
-        call_f32x3_u32(0x8016_A130, 1.0f32, 2.0f32, 1.0f32, (param_1 + 0x1A4C0) as u32);
-        abi_call2!(0x8016_A1A0, param_1 + 0x1A4C0, 0);
+        abi_call2!(0x8016_A170, param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A4C0, param_1 + Rec8071d1a0Param1::OFFSET_UNK_7C);
+        call_f32x3_u32(0x8016_A130, 1.0f32, 2.0f32, 1.0f32, (param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A4C0) as u32);
+        abi_call2!(0x8016_A1A0, param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A4C0, 0);
     }
 
-    if platform::read_u8(param_1 + 0x1A59B) != 0 {
-        let mode = platform::read_u8(param_1 + 0x1A599);
+    if Rec8071d1a0Param1::at(param_1).unk_1a59b() != 0 {
+        let mode = Rec8071d1a0Param1::at(param_1).unk_1a599();
         let mut position = crate::platform::GuestLocal::new( [
             call0_f32(0x800B_30C0),
-            platform::read_f32(param_1 + 0xB0),
+            Rec8071d1a0Param1::at(param_1).unk_b0(),
             -7000.0f32,
         ]);
         abi_call3!(
@@ -871,17 +872,17 @@ pub unsafe fn rebuild_part_transforms_8071d1a0(param_1: usize) {
             position[0],
             position[1],
             position[2],
-            (param_1 + 0x7C) as u32,
+            (param_1 + Rec8071d1a0Param1::OFFSET_UNK_7C) as u32,
         );
-        abi_call2!(0x8016_A170, param_1 + 0x1A500, param_1 + 0x7C);
-        call_f32x3_u32(0x8016_A130, 1.0f32, 1.0f32, 1.0f32, (param_1 + 0x1A500) as u32);
-        abi_call2!(0x8016_A1A0, param_1 + 0x1A500, 0);
+        abi_call2!(0x8016_A170, param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A500, param_1 + Rec8071d1a0Param1::OFFSET_UNK_7C);
+        call_f32x3_u32(0x8016_A130, 1.0f32, 1.0f32, 1.0f32, (param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A500) as u32);
+        abi_call2!(0x8016_A1A0, param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A500, 0);
 
         let mut packed = crate::platform::GuestLocal::<u32>::new( 0u32);
         abi_call4!(
             0x8000_D500,
             (packed.as_mut_ptr() as *mut u32) as u32,
-            param_1 + 0x1A500,
+            param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A500,
             mode as u32,
             1
         );
@@ -889,7 +890,7 @@ pub unsafe fn rebuild_part_transforms_8071d1a0(param_1: usize) {
         let word = crate::platform::GuestLocal::new( (*packed & 0xFFFF_FF00u32) | platform::read_u8(crate::platform::rel(0x8080_9692)) as u32);
         abi_call5!(
             0x8016_85E0,
-            param_1 + 0x1A500,
+            param_1 + Rec8071d1a0Param1::OFFSET_UNK_1A500,
             mode as u32,
             1,
             (word.as_ptr() as *const u32) as u32,

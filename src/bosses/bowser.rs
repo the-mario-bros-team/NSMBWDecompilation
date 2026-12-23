@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase, Rec80c21bc0Child, Rec80c21fe0Sub, Rec80c22ca0Entry, Rec80c22ca0Slot, Rec80c293c0Current, RecGlobal80429e00, RecGlobal8042a070};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DaEnBossKoopa};
 use crate::game::bosses::*;
 
@@ -87,8 +88,8 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
     let mut index = 0;
     while index < count {
         let entry = table + (index as usize) * 0x0C;
-        if platform::read_i32(entry + 0x42C) <= platform::read_i32(slot + 0xF98) {
-            let anim = platform::read_u32(entry + 0x424);
+        if Rec80c22ca0Entry::at(entry).unk_42c() <= Rec80c22ca0Slot::at(slot).unk_f98() {
+            let anim = Rec80c22ca0Entry::at(entry).unk_424();
             let mut origin = crate::platform::GuestLocal::new( [0f32; 3]);
             platform::call4(
                 0x800E_7880,
@@ -99,7 +100,7 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
             );
             // inferred: the second table word is a float radius multiplier.
             let radius = DBaseActor::at(actor).scale().x()
-                * f32::from_bits(platform::read_u32(entry + 0x428));
+                * f32::from_bits(Rec80c22ca0Entry::at(entry).unk_428());
             let radius64 = radius as f64;
 
             let list = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, a + 0x394) as usize;
@@ -188,7 +189,7 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                 // observed: as above, `bl 0x802E8868` on `dx*dx + dy*dy`.
                 let dist = call_f64_ret(0x802E_8868, (dx * dx + dy * dy) as f64);
                 if (dist as f32) as f64 <= radius64 {
-                    let kind = read_i16(other + 0x08);
+                    let kind = (FBase::at(other).profile_name() as i16);
                     // observed 0x80C2300C/0x80C23058/0x80C23080/0x80C230CC/
                     // 0x80C230F4/0x80C23140/0x80C23168: every slot-0x14/0x18
                     // argument is `addi r4,r28|r29|r30|r31,0` on a register the
@@ -196,21 +197,21 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                     // i.e. a null tag, not a data pointer.
                     if kind == 0x113 {
                         if table_scalar as f64 == DBaseActor::at(other).pos().z() as f64 {
-                            vcall2(other + 0x394, 0x18, (other + 0x394) as u32, 0);
+                            vcall2(other + DBaseActor::OFFSET_UNK_394, 0x18, (other + DBaseActor::OFFSET_UNK_394) as u32, 0);
                         }
                     } else if kind == 0x105 {
                         if DBaseActor::at(other).pos().x()
                             < DBaseActor::at(actor).pos().x()
                                 + platform::read_f32(crate::platform::rel(0x80C6_1478))
                         {
-                            let list = vcall1(other + 0x394, 0x28, (other + 0x394) as u32)
+                            let list = vcall1(other + DBaseActor::OFFSET_UNK_394, 0x28, (other + DBaseActor::OFFSET_UNK_394) as u32)
                                 as usize;
                             let tag = vcall2(list, 0x14, list as u32, 0);
                             if tag == 0 {
                                 vcall2(
-                                    other + 0x394,
+                                    other + DBaseActor::OFFSET_UNK_394,
                                     0x18,
-                                    (other + 0x394) as u32,
+                                    (other + DBaseActor::OFFSET_UNK_394) as u32,
                                     0,
                                 );
                             }
@@ -220,14 +221,14 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                             < DBaseActor::at(actor).pos().x()
                                 + platform::read_f32(crate::platform::rel(0x80C6_1474))
                         {
-                            let list = vcall1(other + 0x394, 0x28, (other + 0x394) as u32)
+                            let list = vcall1(other + DBaseActor::OFFSET_UNK_394, 0x28, (other + DBaseActor::OFFSET_UNK_394) as u32)
                                 as usize;
                             let tag = vcall2(list, 0x14, list as u32, 0);
                             if tag == 0 {
                                 vcall2(
-                                    other + 0x394,
+                                    other + DBaseActor::OFFSET_UNK_394,
                                     0x18,
-                                    (other + 0x394) as u32,
+                                    (other + DBaseActor::OFFSET_UNK_394) as u32,
                                     0,
                                 );
                             }
@@ -238,17 +239,17 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                                 + platform::read_f32(crate::platform::rel(0x80C6_1474))
                     {
                         let list =
-                            vcall1(other + 0x394, 0x28, (other + 0x394) as u32) as usize;
+                            vcall1(other + DBaseActor::OFFSET_UNK_394, 0x28, (other + DBaseActor::OFFSET_UNK_394) as u32) as usize;
                         let tag = vcall2(list, 0x14, list as u32, 0);
                         if tag == 0 {
-                            vcall2(other + 0x394, 0x18, (other + 0x394) as u32, 0);
+                            vcall2(other + DBaseActor::OFFSET_UNK_394, 0x18, (other + DBaseActor::OFFSET_UNK_394) as u32, 0);
                         }
                     }
                 }
                 other = platform::call2(0x8016_2DB0, 2, other as u32) as usize;
             }
 
-            platform::write_u32(slot + 0xF98, 0);
+            Rec80c22ca0Slot::at(slot).set_unk_f98(0);
         }
         slot += 4;
         index += 1;
@@ -1250,8 +1251,8 @@ pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
         platform::call1(0x8009_55F0, actor as u32);
 
         let scene = platform::read_u32(0x8042_9E00) as usize;
-        let floor = platform::read_f32(scene + 0x3C) as f64;
-        let margin = platform::read_f32(scene + 0x44) as f64;
+        let floor = RecGlobal80429e00::at(scene).unk_3c() as f64;
+        let margin = RecGlobal80429e00::at(scene).unk_44() as f64;
 
         if platform::call2(0x8006_4F50, actor as u32, 2) != 0
             || DBaseActor::at(actor).pos().y() + DActor::at(actor).visible_size().y()
@@ -1278,7 +1279,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
             let scene = platform::read_u32(0x8042_9E00) as usize;
             let position = crate::platform::GuestLocal::new( [
                 DBaseActor::at(actor).pos().x(),
-                platform::read_f32(scene + 0x3C) - platform::read_f32(scene + 0x40),
+                RecGlobal80429e00::at(scene).unk_3c() - RecGlobal80429e00::at(scene).unk_40(),
                 platform::read_f32(crate::platform::rel(0x80C5_7D54)),
             ]);
             platform::call5(
@@ -1352,8 +1353,8 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
             );
 
             let sub = DaEnBossKoopa::at(actor).sub_object_array() as usize + offset;
-            platform::write_f32(sub + 0x1C, position[0] - DBaseActor::at(actor).pos().x());
-            platform::write_f32(sub + 0x20, position[1] - DBaseActor::at(actor).pos().y());
+            Rec80c21fe0Sub::at(sub).set_unk_1c(position[0] - DBaseActor::at(actor).pos().x());
+            Rec80c21fe0Sub::at(sub).set_unk_20(position[1] - DBaseActor::at(actor).pos().y());
 
             index += 1;
             offset += 0xA4;
@@ -1672,10 +1673,10 @@ pub unsafe fn init_controller_element_80c21770(this: usize) -> usize {
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(0));
     DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(0));
     platform::write_u8(this + DBaseActor::OFFSET_ACCEL, 0);
-    platform::write_u8(this + DBaseActor::OFFSET_ACCEL + 0x1, 0);
+    DBaseActor::at(this).set_unk_11d_u8(0);
     DBaseActor::at(this as usize).set_flags_120(0);
     platform::write_u32(this + DBaseActor::OFFSET_DRAW_ENABLED, 0);
-    platform::write_u32(this, 0x8031_0ED8);
+    FBase::at(this).set_id(0x8031_0ED8);
     this
 }
 
@@ -1705,14 +1706,14 @@ pub unsafe fn init_controller_element_80c21770(this: usize) -> usize {
 /// # Confidence
 /// high - the helper argument and every store are literal.
 pub unsafe fn construct_controller_element_80c217d0(this: usize) -> usize {
-    platform::call1(0x802D_7AA0, (this + 0x18) as u32);
+    platform::call1(0x802D_7AA0, (this + FBase::OFFSET_MANAGER + 0x8) as u32);
     DActor::at(this as usize).set_unk_12c(0);
     platform::write_u32(this + DActor::OFFSET_UNK_130, 0);
     platform::write_u8(this + DActor::OFFSET_UNK_134, 0);
-    platform::write_u8(this + DActor::OFFSET_UNK_134 + 0x1, 0);
+    DActor::at(this).set_unk_135_u8(0);
     DActor::at(this as usize).set_unk_138(0);
     DActor::at(this as usize).set_unk_13c(0);
-    platform::write_u32(this + 0x18, 0x8031_0ED8);
+    DActor::at(this).set_unk_18_u32(0x8031_0ED8);
     this
 }
 
@@ -2069,15 +2070,15 @@ pub unsafe fn construct_boss_actor_80c21bc0(this: usize) -> u32 {
         let array = DaEnBossKoopa::at(this).sub_object_array() as usize;
         let child = array + offset;
         platform::call3(0x8008_C3E0, child as u32, this as u32, crate::platform::rel(0x80C6_10F4));
-        platform::write_u8(child + 0x9E, 1);
-        platform::write_u8(child + 0xA0, DActor::at(this as usize).layer());
-        platform::write_f32(child + 0x1C, base);
-        platform::write_f32(child + 0x20, base);
+        Rec80c21bc0Child::at(child).set_unk_9e(1);
+        Rec80c21bc0Child::at(child).set_unk_a0(DActor::at(this as usize).layer());
+        Rec80c21bc0Child::at(child).set_unk_1c(base);
+        Rec80c21bc0Child::at(child).set_unk_20(base);
 
         let child_scale = platform::read_f32(entry + 4);
         let scaled = (child_scale as f64 * scale as f64) as f32;
-        platform::write_f32(child + 0x24, scaled);
-        platform::write_f32(child + 0x28, scaled);
+        Rec80c21bc0Child::at(child).set_unk_24(scaled);
+        Rec80c21bc0Child::at(child).set_unk_28(scaled);
         platform::call1(0x8008_C330, child as u32);
 
         entry += 0x0C;
@@ -2715,7 +2716,7 @@ pub unsafe fn da_en_boss_koopa_initialize_state_defeat(actor: usize) {
     DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_1C08))));
 
     let global = platform::read_u32(0x8042_A070) as usize;
-    platform::write_u8(global + 0xC, 1);
+    RecGlobal8042a070::at(global).set_unk_c(1);
 
     DaEnBossKoopa::at(actor).set_frame_timer(0xFFFF_FFFFu32 as i32);
     DaEnBossKoopa::at(actor).set_death_state_778(0);
@@ -2761,8 +2762,8 @@ pub unsafe fn da_en_boss_koopa_execute_state_defeat(actor: usize) {
         platform::call1(0x8009_55F0, actor as u32);
 
         let scene = platform::read_u32(0x8042_9E00) as usize;
-        let floor = platform::read_f32(scene + 0x3C) as f64;
-        let margin = platform::read_f32(scene + 0x44) as f64;
+        let floor = RecGlobal80429e00::at(scene).unk_3c() as f64;
+        let margin = RecGlobal80429e00::at(scene).unk_44() as f64;
 
         if platform::call2(0x8006_4F50, actor as u32, 2) != 0
             || platform::read_f32(crate::platform::rel(0x80C5_7D64)) + DBaseActor::at(actor).pos().y()
@@ -2790,7 +2791,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_defeat(actor: usize) {
             let scene = platform::read_u32(0x8042_9E00) as usize;
             let position = crate::platform::GuestLocal::new( [
                 DBaseActor::at(actor).pos().x(),
-                platform::read_f32(scene + 0x3C) - platform::read_f32(scene + 0x40),
+                RecGlobal80429e00::at(scene).unk_3c() - RecGlobal80429e00::at(scene).unk_40(),
                 platform::read_f32(crate::platform::rel(0x80C5_7D54)),
             ]);
             platform::call5(
@@ -2928,13 +2929,13 @@ pub unsafe fn resolve_chain_probe_80c293c0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c293c0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_93C0u32), || resolve_chain_probe_80c293c0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_93C0u32), || resolve_chain_probe_80c293c0(Rec80c293c0Current::at(current).unk_30() as usize))
     }
 }
 

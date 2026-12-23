@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8066b0f0Sub};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DaCastleBossDoor};
 use crate::game::bases::*;
@@ -289,7 +290,7 @@ pub unsafe fn run_fixed_virtual_methods_8066b0f0(this: usize) -> u32 {
 
     // observed: the fourth call uses the sub-object's vtable, not `+0x60`.
     let sub = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    abi_call1!(platform::read_u32(sub + 0x1C) as usize, this + DActorMultiState::OFFSET_STATE_MGR);
+    abi_call1!(Rec8066b0f0Sub::at(sub).unk_1c() as usize, this + DActorMultiState::OFFSET_STATE_MGR);
     1
 }
 

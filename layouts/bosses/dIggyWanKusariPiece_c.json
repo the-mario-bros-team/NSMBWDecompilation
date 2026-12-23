@@ -8,6 +8,7 @@
     {"offset":4,"size":12,"type":"object","name":"model","note":"Model sub-object; fn_800bacd0 sets its matrix and scale."},
     {"offset":16,"size":4,"type":"u32","name":"chain_res","note":"Result of the magic_chain_AB resource lookup."},
     {"offset":20,"size":40,"type":"object","name":"anim","note":"Animation sub-object created and bound to the model by fn_800babb0."},
+    {"offset":20,"size":4,"type":"u32","name":"unk_14_u32"},
     {"offset":64,"size":1,"type":"u8","name":"alpha","note":"Byte written into the colour passed to 0x80168880."},
     {"offset":68,"size":4,"type":"f32","name":"pos_x","note":"Position fn_800bacd0 builds the model matrix at."},
     {"offset":72,"size":4,"type":"f32","name":"pos_y","note":"Position fn_800bacd0 builds the model matrix at."},

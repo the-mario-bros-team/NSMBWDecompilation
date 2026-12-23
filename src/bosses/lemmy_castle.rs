@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c09ed0Current, RecDaEnBossCastleLemmyExecuteStateChaseLstPhase, RecDaEnBossCastleLemmyExecuteStateDemoAwakeEndSub, RecDaEnBossCastleLemmyExecuteStateFillAirOther, RecDaEnBossCastleLemmyExecuteStateFillAirPhase, RecDaEnBossCastleLemmyFinalizeStateDemoAwakeEndChild};
 use crate::game::layouts::{DActor, DBaseActor, DEn, DEnTorideKokoopa, DaEnBossCastleLemmy};
 use crate::game::bosses::*;
 
@@ -89,18 +90,18 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_demo_awake_end(actor: usize)
     if state == 1 {
         platform::call1(crate::platform::rel(0x80C0_7870), actor as u32);
         let sub = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-        if sub != 0 && platform::read_f32(sub + 0x8A0) == platform::read_f32(crate::platform::rel(0x80C5_73BC))
+        if sub != 0 && RecDaEnBossCastleLemmyExecuteStateDemoAwakeEndSub::at(sub).unk_8a0() == platform::read_f32(crate::platform::rel(0x80C5_73BC))
         {
             DActor::at(actor).set_action_state((state as u32) + 1);
         }
     } else if state == 2 {
         let sub = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-        let current = platform::read_u8(sub + 0x89D) as u32;
+        let current = RecDaEnBossCastleLemmyExecuteStateDemoAwakeEndSub::at(sub).unk_89d() as u32;
         // observed: no `xoris` and the bias at 0x80C573D8 is 0x4330000000000000,
         // so the byte converts unsigned.
         let lifted = u32_to_f64(current, crate::platform::rel(0x80C5_73D8)) as f32;
         let scaled = platform::read_f32(crate::platform::rel(0x80C5_73D4)) * lifted;
-        platform::write_u8(sub + 0x89D, scaled as i32 as i8 as u8);
+        RecDaEnBossCastleLemmyExecuteStateDemoAwakeEndSub::at(sub).set_unk_89d(scaled as i32 as i8 as u8);
     }
 }
 
@@ -192,13 +193,13 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_fill_air(actor: usize) {
     let phase = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     if phase != 0 {
         if DEn::at(actor).timer_0() == 0 {
-            platform::write_f32(phase + 0x8A4, platform::read_f32(crate::platform::rel(0x80C5_73BC)));
+            RecDaEnBossCastleLemmyExecuteStateFillAirPhase::at(phase).set_unk_8a4(platform::read_f32(crate::platform::rel(0x80C5_73BC)));
         }
         // observed: tested as `+0x8A0 < 1.0` (taken to 0x80C07870), so a NaN
         // takes this branch.
-        if !(platform::read_f32(phase + 0x8A0) < platform::read_f32(crate::platform::rel(0x80C5_73BC))) {
+        if !(RecDaEnBossCastleLemmyExecuteStateFillAirPhase::at(phase).unk_8a0() < platform::read_f32(crate::platform::rel(0x80C5_73BC))) {
             let other = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-            if platform::read_u8(other + 0x89D) == 0 {
+            if RecDaEnBossCastleLemmyExecuteStateFillAirOther::at(other).unk_89d() == 0 {
                 platform::call2(crate::platform::rel(0x806B_4ED0), phase as u32, 1);
                 vcall2(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_FAF4));
             }
@@ -315,8 +316,8 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_chase_lst(actor: usize) {
 
         let phase = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
         if phase != 0 {
-            vcall2(phase + 0x60, 0xD4, phase as u32, crate::platform::rel(0x8082_9C70));
-            platform::write_u16(phase + 0x8A8, 0);
+            vcall2(phase + RecDaEnBossCastleLemmyExecuteStateChaseLstPhase::OFFSET_UNK_60, 0xD4, phase as u32, crate::platform::rel(0x8082_9C70));
+            RecDaEnBossCastleLemmyExecuteStateChaseLstPhase::at(phase).set_unk_8a8(0);
         }
     }
 
@@ -328,7 +329,7 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_chase_lst(actor: usize) {
     );
 
     let phase = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-    if phase != 0 && platform::read_u8(phase + 0x8B4) != 0 {
+    if phase != 0 && RecDaEnBossCastleLemmyExecuteStateChaseLstPhase::at(phase).unk_8b4() != 0 {
         platform::call1(crate::platform::rel(0x8067_0FA0), phase as u32);
         let clip = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_AD80));
         let mut args = crate::platform::GuestLocal::new( [clip]);
@@ -379,7 +380,7 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_chase_lst(actor: usize) {
 /// virtual call with no arguments, so the receiver is supplied from the ABI.
 pub unsafe fn da_en_boss_castle_lemmy_finalize_state_demo_awake_end(this: usize) {
     let child = vcall1(this + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, this as u32) as usize;
-    platform::write_u8(child + 0x89D, 0);
+    RecDaEnBossCastleLemmyFinalizeStateDemoAwakeEndChild::at(child).set_unk_89d(0);
 }
 
 
@@ -760,13 +761,13 @@ pub unsafe fn find_pending_chain_node_80c09ed0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c09ed0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C0_9ED0u32), || find_pending_chain_node_80c09ed0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C0_9ED0u32), || find_pending_chain_node_80c09ed0(Rec80c09ed0Current::at(current).unk_30() as usize))
     }
 }
 

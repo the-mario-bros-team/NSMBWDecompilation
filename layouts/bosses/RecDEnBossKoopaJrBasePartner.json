@@ -1,0 +1,10 @@
+{
+  "name": "RecDEnBossKoopaJrBasePartner",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":258,"size":2,"type":"u16","name":"unk_102"},
+    {"offset":260,"size":2,"type":"u16","name":"unk_104"}
+  ]
+}

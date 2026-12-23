@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806990b0Object, RecJuniorClownCarASlot2dc};
 use crate::game::layouts::{DActor, DBaseActor, DEnJrClownBase, DaJrClownA};
 use crate::game::bases::*;
 
@@ -439,7 +440,7 @@ pub unsafe fn update_target_x_and_facing_80697c30(this: usize) {
         DaJrClownA::at(this).set_unk_768(low);
     } else {
         let index = DActor::at(this).facing() as usize;
-        DaJrClownA::at(this).set_unk_768(platform::read_f32(this + index * 4 + 0x778));
+        DaJrClownA::at(this).set_unk_768(DaJrClownA::at(this).unk_778_list(index));
         DEnJrClownBase::at(this).set_target_y(DEnJrClownBase::at(this).init_y());
     }
 
@@ -454,7 +455,7 @@ pub unsafe fn update_target_x_and_facing_80697c30(this: usize) {
     DActor::at(this).set_facing(flag as u8);
 
     let companion = actor_method0(this, 0x2DC) as usize;
-    platform::write_u8(companion + 0x348, flag as u8);
+    RecJuniorClownCarASlot2dc::at(companion).set_unk_348(flag as u8);
 }
 
 /// Rescales the `+0xE8`/`+0xEC` velocity pair by the actor's virtual scale and
@@ -499,9 +500,9 @@ pub unsafe fn rescale_velocity_rearm_80698090(this: usize, target: usize) {
 
     let owner = actor_method0(this, 0x2DC) as usize;
     let mut active = true;
-    let interface = platform::read_u32(owner + 0x5F8) as usize;
+    let interface = RecJuniorClownCarASlot2dc::at(owner).unk_5f8() as usize;
     if vmethod0(interface, 0xC) == 0
-        && vmethod0(platform::read_u32(owner + 0x5F8) as usize, 0x10) == 0
+        && vmethod0(RecJuniorClownCarASlot2dc::at(owner).unk_5f8() as usize, 0x10) == 0
     {
         active = false;
     }
@@ -545,7 +546,7 @@ pub unsafe fn rescale_velocity_rearm_80698090(this: usize, target: usize) {
 pub unsafe fn find_ancestor_with_child_806990b0(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec806990b0Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

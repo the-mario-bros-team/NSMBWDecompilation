@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8065bf50Element, Rec8065c370NodePointer, Rec8065c740NodePointer, Rec8065da00Gate, Rec806627f0Current, RecDaBossKoopaDemoExecuteStateFallBest, RecDaBossKoopaDemoExecuteStateFallObject, RecResultOf80162d50BossKoopaDemo, RecResultOf80162db0BossKoopaDemo, RecResultOf80164b70BossKoopaDemo};
 use crate::game::layouts::{DaPlBase, FBase};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor};
@@ -140,7 +141,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
             let p102 = abi_call2!(0x8016_2D50, 0x102, 0) as usize;
             let p101 = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
 
-            if platform::read_f32(p102 + 0x778) > 0.0 {
+            if DBaseActor::at(p102).unk_778() > 0.0 {
                 let emitter = this + DaBossKoopaDemo::OFFSET_UNK_9AF8;
                 let pos = crate::platform::GuestLocal::new( [
                     platform::read_f32(crate::platform::rel(0x807E_7324)) + DBaseActor::at(this as usize).pos().x(),
@@ -184,9 +185,9 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
             }
 
             let controller =
-                abi_call1!(ptr_at(ptr_at(p102 + 0x394) + 0x28), p102 + 0x394) as usize;
+                abi_call1!(ptr_at((DBaseActor::at(p102).unk_394() as usize) + 0x28), p102 + DBaseActor::OFFSET_UNK_394) as usize;
             let action = abi_call2!(ptr_at(ptr_at(controller) + 0x14), controller, crate::platform::rel(0x80C6_F11Cu32));
-            let done = action != 0 && platform::read_i32(p102 + 0x540) == 0xE;
+            let done = action != 0 && DBaseActor::at(p102).unk_540() == 0xE;
 
             if done || skip {
                 abi_call2!(0x8019_BC50, input, 1);
@@ -196,26 +197,11 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                 DBaseActor::at(p101).pos().set_y(DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7330)));
                 DBaseActor::at(p101).pos().set_z(DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807E_7334)));
                 // observed: the five `0x101` rectangle words, x then y.
-                platform::write_f32(
-                    p101 + 0x758,
-                    platform::read_f32(crate::platform::rel(0x807E_7378)) + DBaseActor::at(this as usize).pos().x(),
-                );
-                platform::write_f32(
-                    p101 + 0x75C,
-                    platform::read_f32(crate::platform::rel(0x807E_7384)) + DBaseActor::at(this as usize).pos().x(),
-                );
-                platform::write_f32(
-                    p101 + 0x760,
-                    platform::read_f32(crate::platform::rel(0x807E_7380)) + DBaseActor::at(this as usize).pos().x(),
-                );
-                platform::write_f32(
-                    p101 + 0x764,
-                    platform::read_f32(crate::platform::rel(0x807E_7330)) + DBaseActor::at(this as usize).pos().y(),
-                );
-                platform::write_f32(
-                    p101 + 0x768,
-                    platform::read_f32(crate::platform::rel(0x807E_737C)) + DBaseActor::at(this as usize).pos().y(),
-                );
+                DBaseActor::at(p101).set_unk_758(platform::read_f32(crate::platform::rel(0x807E_7378)) + DBaseActor::at(this as usize).pos().x());
+                DBaseActor::at(p101).set_unk_75c(platform::read_f32(crate::platform::rel(0x807E_7384)) + DBaseActor::at(this as usize).pos().x());
+                DBaseActor::at(p101).set_unk_760(platform::read_f32(crate::platform::rel(0x807E_7380)) + DBaseActor::at(this as usize).pos().x());
+                DBaseActor::at(p101).set_unk_764(platform::read_f32(crate::platform::rel(0x807E_7330)) + DBaseActor::at(this as usize).pos().y());
+                DBaseActor::at(p101).set_unk_768(platform::read_f32(crate::platform::rel(0x807E_737C)) + DBaseActor::at(this as usize).pos().y());
 
                 let f = actor_method(p101, 0xD4);
                 abi_call2!(f, p101, crate::platform::rel(0x80C6_EE4Cu32));
@@ -273,10 +259,10 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
             let mut active_low = false;
             if !below {
                 let controller =
-                    abi_call1!(ptr_at(ptr_at(p101 + 0x394) + 0x28), p101 + 0x394) as usize;
+                    abi_call1!(ptr_at((DBaseActor::at(p101).unk_394() as usize) + 0x28), p101 + DBaseActor::OFFSET_UNK_394) as usize;
                 let action =
                     abi_call2!(ptr_at(ptr_at(controller) + 0x14), controller, crate::platform::rel(0x80C6_EE4Cu32));
-                active_low = action != 0 && platform::read_i32(p101 + 0x778) < 1;
+                active_low = action != 0 && (DBaseActor::at(p101).unk_778().to_bits() as i32) < 1;
             }
             // observed: `hold` keeps the state alive; the trailing byte forces
             // the teardown, which is the `skip` arm of both paths.
@@ -635,7 +621,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
     // observed: message 795 to the `0x80439D64` singleton, value truncated to
     // the low halfword (`fctiwz` + `extsh`).
     let top = abi_call2!(0x8016_2D50, 0x21, 0) as usize;
-    let offset = (call0_f32(0x800B_30C0) - platform::read_f32(top + 0xAC)) as i32 as i16;
+    let offset = (call0_f32(0x800B_30C0) - RecResultOf80162d50BossKoopaDemo::at(top).unk_ac()) as i32 as i16;
     let singleton = platform::read_u32(0x8042_9D64) as usize;
     let slot = object_method(singleton, 0x2C);
     abi_call4!(slot, singleton, 795, offset as i32 as u32, 0);
@@ -708,14 +694,14 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
             while outer < count {
                 let left = platform::call1(
                     0x8005_F900,
-                    platform::read_u32(this + outer as usize * 4 + 0x9CD4),
+                    DaBossKoopaDemo::at(this).unk_9cd4_list(outer as usize),
                 ) as usize;
                 let left_height = DBaseActor::at(left).pos().x();
                 let mut inner = outer + 1;
                 while inner < count {
                     let right = platform::call1(
                         0x8005_F900,
-                        platform::read_u32(this + inner as usize * 4 + 0x9CD4),
+                        DaBossKoopaDemo::at(this).unk_9cd4_list(inner as usize),
                     ) as usize;
                     if left_height < DBaseActor::at(right).pos().x() {
                         swap_words_8065e440(
@@ -740,22 +726,22 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
     } else if state == 1 {
         let mut object = abi_call2!(0x8016_2DB0, 2, 0) as usize;
         while object != 0 {
-            let kind = platform::read_u16(object + 8);
+            let kind = RecResultOf80162db0BossKoopaDemo::at(object).unk_8();
             if kind == 0x69 {
                 // observed: `iVar6 != -0x1ec` is the `addic. r3,r20,0x1ec` test.
-                if platform::read_u32(object + 0x408) == 0
+                if RecResultOf80162db0BossKoopaDemo::at(object).unk_408() == 0
                     && object != 0xFFFF_FE14
-                    && platform::call1(0x8007_0CB0, (object + 0x1EC) as u32) != 0 // observed: r3 = r20 + 0x1EC
+                    && platform::call1(0x8007_0CB0, (object + RecResultOf80162db0BossKoopaDemo::OFFSET_UNK_1EC) as u32) != 0 // observed: r3 = r20 + 0x1EC
                 {
                     abi_call1!(0x8004_0EC0, object);
                 }
             } else if kind == 0x68
-                && platform::read_u32(object + 0x3D4) == 0
+                && RecResultOf80162db0BossKoopaDemo::at(object).unk_3d4() == 0
                 && object != 0xFFFF_FE14
-                && platform::call1(0x8007_0CB0, (object + 0x1EC) as u32) != 0
+                && platform::call1(0x8007_0CB0, (object + RecResultOf80162db0BossKoopaDemo::OFFSET_UNK_1EC) as u32) != 0
             {
                 abi_call1!(0x8012_3A00, object);
-                platform::write_u32(object + 0x3D4, 1);
+                RecResultOf80162db0BossKoopaDemo::at(object).set_unk_3d4(1);
             }
             object = abi_call2!(0x8016_2DB0, 2, object) as usize;
         }
@@ -782,7 +768,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
         while index < count {
             let actor = platform::call1(
                 0x8005_F900,
-                platform::read_u32(this + index * 4 + 0x9CD4),
+                DaBossKoopaDemo::at(this).unk_9cd4_list(index),
             ) as usize;
             if DaPlBase::at(actor).flags_10d4() & 1 != 0 {
                 let target = top - step * (index as f32 + 1.0);
@@ -792,7 +778,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
                 if index > 0 {
                     let previous = platform::call1(
                         0x8005_F900,
-                        platform::read_u32(this + index * 4 + 0x9CD0),
+                        DaBossKoopaDemo::at(this).unk_9cd0_list(index),
                     ) as usize;
                     let delta =
                         DBaseActor::at(previous).pos().x() - DBaseActor::at(actor).pos().x();
@@ -887,8 +873,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
     /// `actor + 0x394` must hold a vtable whose `+0x28` entry returns a live
     /// secondary table with a callable `+0x14` entry.
     unsafe fn iface_query(actor: usize, id: u32) -> u32 {
-        let slot = object_method(actor + 0x394, 0x28);
-        let holder = abi_call1!(slot, actor + 0x394) as usize;
+        let slot = object_method(actor + DBaseActor::OFFSET_UNK_394, 0x28);
+        let holder = abi_call1!(slot, actor + DBaseActor::OFFSET_UNK_394) as usize;
         let value_slot = object_method(holder, 0x14);
         abi_call2!(value_slot, holder, id)
     }
@@ -909,8 +895,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
     while index < 4 {
         if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
             let actor = platform::call1(0x8005_F900, index) as usize;
-            if platform::read_u32(actor + 0x10D4) & 1 != 0
-                && platform::read_u32(actor + 0x10D8) & 2 == 0
+            if DBaseActor::at(actor).unk_10d4() & 1 != 0
+                && DBaseActor::at(actor).unk_10d8() & 2 == 0
             {
                 if abi_call2!(0x8004_DB40, actor, 4) == 0 {
                     abi_call1!(0x8005_1E70, actor);
@@ -960,7 +946,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
             let object = cursor as usize;
             if iface_query(object, crate::platform::rel(0x8082_917C)) == 0
                 && (best == 0
-                    || platform::read_f32(best + 0xAC) < platform::read_f32(object + 0xAC))
+                    || RecDaBossKoopaDemoExecuteStateFallBest::at(best).unk_ac() < RecDaBossKoopaDemoExecuteStateFallObject::at(object).unk_ac())
             {
                 best = object;
             }
@@ -970,7 +956,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
             // observed: `DAT_807e72e8 = 30`
             if DaBossKoopaDemo::at(this).unk_3d0() >= 30 {
                 let actor = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
-                let position = platform::read_i32(actor + 0x778);
+                let position = (DBaseActor::at(actor).unk_778().to_bits() as i32);
                 let mut leave = iface_query(actor, crate::platform::rel(0x80C6_EDCC)) != 0 && position < 1;
                 if !leave {
                     let mut branch_b = true;
@@ -1014,13 +1000,13 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
             }
         } else if DaBossKoopaDemo::at(this).unk_3d0() >= 7 {
             // observed: `DAT_807e72e4 = 7`
-            let slot = object_method(best + 0x394, 0x18);
-            abi_call2!(slot, best + 0x394, crate::platform::rel(0x8082_917Cu32));
+            let slot = object_method(best + RecDaBossKoopaDemoExecuteStateFallBest::OFFSET_UNK_394, 0x18);
+            abi_call2!(slot, best + RecDaBossKoopaDemoExecuteStateFallBest::OFFSET_UNK_394, crate::platform::rel(0x8082_917Cu32));
             DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
         }
     } else if state == 1 {
         let actor = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
-        let position = platform::read_i32(actor + 0x778);
+        let position = (DBaseActor::at(actor).unk_778().to_bits() as i32);
         let mut branch_b = true;
         let mut branch_c = true;
         let mut decided = iface_query(actor, crate::platform::rel(0x80C6_EE0C)) != 0 && position >= 4;
@@ -1107,8 +1093,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
     /// `actor + 0x394` must hold a vtable whose `+0x28` entry returns a live
     /// secondary table with a callable `+0x14` entry.
     unsafe fn iface_query(actor: usize, id: u32) -> u32 {
-        let slot = object_method(actor + 0x394, 0x28);
-        let holder = abi_call1!(slot, actor + 0x394) as usize;
+        let slot = object_method(actor + DBaseActor::OFFSET_UNK_394, 0x28);
+        let holder = abi_call1!(slot, actor + DBaseActor::OFFSET_UNK_394) as usize;
         let value_slot = object_method(holder, 0x14);
         abi_call2!(value_slot, holder, id)
     }
@@ -1172,8 +1158,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
             while index < 4 {
                 if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                     let actor = platform::call1(0x8005_F900, index) as usize;
-                    if platform::read_u32(actor + 0x10D4) & 1 != 0
-                        && platform::read_u32(actor + 0x10D8) & 2 == 0
+                    if DBaseActor::at(actor).unk_10d4() & 1 != 0
+                        && DBaseActor::at(actor).unk_10d8() & 2 == 0
                     {
                         if abi_call2!(0x8004_DB40, actor, 4) == 0 {
                             abi_call1!(0x8005_1E70, actor);
@@ -1211,7 +1197,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
             abi_call2!(0x8006_A3F0, record.as_mut_ptr(), pair.as_ptr());
 
             let flagged = iface_query(actor, crate::platform::rel(0x80C6_EF0C)) != 0
-                && platform::read_i32(actor + 0x778) < 4;
+                && (DBaseActor::at(actor).unk_778().to_bits() as i32) < 4;
             abi_call6!(
                 0x8019_95A0,
                 platform::read_u32(0x8042_9D60),
@@ -1223,7 +1209,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
             );
 
             let committed = iface_query(actor, crate::platform::rel(0x80C6_EF0C)) != 0
-                && platform::read_i32(actor + 0x778) > 3;
+                && (DBaseActor::at(actor).unk_778().to_bits() as i32) > 3;
             if committed {
                 let flags = DBaseActor::at(actor).flags_120();
                 DBaseActor::at(actor).set_flags_120(flags & 0xFFFF_FFF7);
@@ -1389,7 +1375,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
         11 => {
             let actor = abi_call2!(0x8016_2D50, 0x103, 0) as usize;
             let done = iface_query(actor, crate::platform::rel(0x80C6_F270)) != 0
-                && platform::read_i32(actor + 0x540) < 1;
+                && DBaseActor::at(actor).unk_540() < 1;
             if !done {
                 DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
                 DaBossKoopaDemo::at(this).set_unk_3e0(5);
@@ -1443,7 +1429,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
             }
             if holding {
                 let done = iface_query(actor, crate::platform::rel(0x80C6_F230)) != 0
-                    && platform::read_i32(actor + 0x540) < 1;
+                    && DBaseActor::at(actor).unk_540() < 1;
                 if !done {
                     DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
                     DaBossKoopaDemo::at(this).set_unk_3e0(10);
@@ -1462,7 +1448,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
         15 => {
             let actor = abi_call2!(0x8016_2D50, 0x103, 0) as usize;
             let done = iface_query(actor, crate::platform::rel(0x80C6_F2B0)) != 0
-                && platform::read_i32(actor + 0x540) < 3;
+                && DBaseActor::at(actor).unk_540() < 3;
             if !done {
                 set_clip(actor, crate::platform::rel(0x80C6_F2F0));
                 let flags = DBaseActor::at(actor).flags_120();
@@ -1474,7 +1460,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
         16 => {
             let actor = abi_call2!(0x8016_2D50, 0x103, 0) as usize;
             let done = iface_query(actor, crate::platform::rel(0x80C6_F2F0)) != 0
-                && platform::read_i32(actor + 0x540) < 7;
+                && DBaseActor::at(actor).unk_540() < 7;
             if !done {
                 let mut index = 0u32;
                 while index < 4 {
@@ -1613,13 +1599,13 @@ pub unsafe fn init_inline_array_element_8065bf50(element: usize) -> usize {
     // observed: `func_0x802d7aa0()` prints no argument; the sibling element
     // constructors pass the element in `r3`.
     abi_call1!(0x802D_7AA0, element);
-    platform::write_u32(element + 0x114, 0);
-    platform::write_u32(element + 0x118, 0);
-    platform::write_u8(element + 0x11C, 0);
-    platform::write_u8(element + 0x11D, 0);
-    platform::write_u32(element + 0x120, 0);
-    platform::write_u32(element + 0x124, 0);
-    platform::write_u32(element, 0x8031_0ED8);
+    Rec8065bf50Element::at(element).set_unk_114(0);
+    Rec8065bf50Element::at(element).set_unk_118(0);
+    Rec8065bf50Element::at(element).set_unk_11c(0);
+    Rec8065bf50Element::at(element).set_unk_11d(0);
+    Rec8065bf50Element::at(element).set_unk_120(0);
+    Rec8065bf50Element::at(element).set_unk_124(0);
+    Rec8065bf50Element::at(element).set_unk_0(0x8031_0ED8);
     element
 }
 
@@ -1815,7 +1801,7 @@ pub unsafe fn copy_anim_values_8065c370(this: usize) {
     let count = platform::read_i32(crate::platform::rel(0x807E_6EF8));
     for index in 0..count.max(0) as usize {
         // observed: the track pointer is re-read on every iteration.
-        let track = platform::read_u32(resource + 0x0C) as usize;
+        let track = RecResultOf80164b70BossKoopaDemo::at(resource).unk_c() as usize;
         let slot = platform::read_u32(crate::platform::rel(0x807E_6EFC) + index * 8) as usize;
         let word = platform::read_u32(track + slot * 12);
         platform::write_u32(this + DaBossKoopaDemo::OFFSET_UNK_9C54 + index * 4, word);
@@ -1824,12 +1810,12 @@ pub unsafe fn copy_anim_values_8065c370(this: usize) {
     // observed: five node values, 12-byte records at 0x807E6F40.
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
-        let nodes = object_method(resource + 0x14, 8);
+        let nodes = object_method(resource + RecResultOf80164b70BossKoopaDemo::OFFSET_UNK_14, 8);
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
-        let values = platform::read_u32(node_pointer + 0x44) as usize;
+        let values = Rec8065c370NodePointer::at(node_pointer).unk_44() as usize;
         platform::write_f32(
             this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4,
             platform::read_f32(values + frame * 4),
@@ -1906,12 +1892,12 @@ pub unsafe fn collect_category2_objects_8065da00(
         // greater, so an unordered result falls through; `!(d > radius)` keeps
         // that behaviour.
         if !(d > radius) {
-            let ty = platform::read_u16(node + 8);
+            let ty = RecResultOf80162db0BossKoopaDemo::at(node).unk_8();
             if ty == 0x200 {
                 abi_call1!(0x8016_2510, node);
                 // observed: (*(node+0x394) + 0x28)(node+0x394) then
                 // (*(iface) + 0x14)(iface, 0x80B76630).
-                let iface = vmethod0(node + 0x394, 0x28) as usize;
+                let iface = vmethod0(node + RecResultOf80162db0BossKoopaDemo::OFFSET_UNK_394, 0x28) as usize;
                 let hit = vmethod1(iface, 0x14, crate::platform::rel(0x80B7_6630));
                 // observed: `neg`/`or`/`rlwinm ...,1,31,31` is a sign test, so a
                 // zero result selects the `0x402` effect id.
@@ -1936,15 +1922,15 @@ pub unsafe fn collect_category2_objects_8065da00(
                 count += 1;
             } else if ty == 0x19B {
                 // observed: the call happens only on the "gate missing" path.
-                if platform::read_u32(node + 0x60C) == 0 {
-                    let gate = platform::read_u32(node + 0x61C) as usize;
-                    let ok = gate != 0 && platform::read_u32(gate + 0x18) != 0;
+                if RecResultOf80162db0BossKoopaDemo::at(node).unk_60c() == 0 {
+                    let gate = RecResultOf80162db0BossKoopaDemo::at(node).unk_61c() as usize;
+                    let ok = gate != 0 && Rec8065da00Gate::at(gate).unk_18() != 0;
                     if !ok {
                         abi_call1!(0x8011_EBB0, node);
                     }
                 }
             } else if ty == 0x33 {
-                let iface = vmethod0(node + 0x394, 0x28) as usize;
+                let iface = vmethod0(node + RecResultOf80162db0BossKoopaDemo::OFFSET_UNK_394, 0x28) as usize;
                 let hit = vmethod1(iface, 0x14, 0x8035_8004);
                 if hit == 0 {
                     abi_call3!(0x800A_0B30, node, owner, 0);
@@ -1953,7 +1939,7 @@ pub unsafe fn collect_category2_objects_8065da00(
                 abi_call1!(0x8004_0EC0, node);
             } else if ty == 0x68 {
                 abi_call1!(0x8012_3A00, node);
-                platform::write_u32(node + 0x3D4, 1);
+                RecResultOf80162db0BossKoopaDemo::at(node).set_unk_3d4(1);
             }
         }
         node = abi_call2!(0x8016_2DB0, 2, node) as usize;
@@ -2327,7 +2313,7 @@ pub unsafe fn find_ancestor_with_child_806627f0(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806627f0Current::at(current).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }
@@ -2400,7 +2386,7 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
             (crate::platform::rel(0x807E_6EFC) + index * 8 + 4) as u32,
         );
         let slot = platform::read_u32(crate::platform::rel(0x807E_6EFC) + index * 8) as usize;
-        let track = platform::read_u32(resource + 0x0C) as usize;
+        let track = RecResultOf80164b70BossKoopaDemo::at(resource).unk_c() as usize;
         // observed: `stwbrx` - identical bytes to a big-endian word store.
         platform::write_u32(track + slot * 12, packed[0]);
     }
@@ -2409,12 +2395,12 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
-        let nodes = object_method(resource + 0x14, 8);
+        let nodes = object_method(resource + RecResultOf80164b70BossKoopaDemo::OFFSET_UNK_14, 8);
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
         let value = clamp_and_lerp_floats_8065c210(clamp, this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4, record + 8);
-        let values = platform::read_u32(node_pointer + 0x44) as usize;
+        let values = Rec8065c740NodePointer::at(node_pointer).unk_44() as usize;
         platform::write_f32(values + frame * 4, value);
     }
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDaKoopaShipForAirshipDemoUnk394};
 use crate::game::layouts::{DActor, DBaseActor, DaKoopaShipForAirshipDemo};
 use crate::game::bases::*;
 
@@ -231,7 +232,7 @@ pub unsafe fn call_virtuals_and_change_state_806beeb0(actor: usize) -> u32 {
     );
     let interface = DaKoopaShipForAirshipDemo::at(actor).unk_394() as usize;
     abi_call1!(
-        platform::read_u32(interface + 0x1C) as usize,
+        RecDaKoopaShipForAirshipDemoUnk394::at(interface).unk_1c() as usize,
         actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_394
     );
     1

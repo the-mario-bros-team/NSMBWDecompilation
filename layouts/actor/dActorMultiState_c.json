@@ -4,11 +4,7 @@
   "size": 1044,
   "vptr": 96,
   "fields": [
-    {
-      "offset": 916,
-      "size": 128,
-      "type": "sFStateStateMgr_c<dActorMultiState_c, sStateMethodUsr_FI_c, sStateMethodUsr_FI_c>",
-      "name": "state_mgr"
-    }
+    {"offset":490,"size":1,"type":"u8","name":"unk_1ea_u8"},
+    {"offset":916,"size":128,"type":"sFStateStateMgr_c<dActorMultiState_c, sStateMethodUsr_FI_c, sStateMethodUsr_FI_c>","name":"state_mgr"}
   ]
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8065b320Current};
 use crate::game::layouts::{DaBossKameckDemo};
 use crate::game::bases::*;
 
@@ -188,7 +189,7 @@ pub unsafe fn return_data_803526b0_8065b230() -> u32 {
 pub unsafe fn find_ancestor_with_child_8065b320(object: usize) -> usize {
     let mut current = object;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec8065b320Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }

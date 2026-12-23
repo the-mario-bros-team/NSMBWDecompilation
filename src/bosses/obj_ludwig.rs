@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDaObjLudwigCurvePtr, RecDaObjLudwigUnk5ec, RecDaObjLudwigUnk5f4, RecDaObjLudwigUnk6c0, RecDaObjLudwigUnk6c8};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaObjLudwig};
 use crate::game::bases::*;
 
@@ -329,8 +330,8 @@ pub unsafe fn fold_curve_value_80714c90(actor: usize) -> f32 {
     let upper = DaObjLudwig::at(actor).upper_limit();
     let lower = DaObjLudwig::at(actor).lower_limit();
     let curve = DaObjLudwig::at(actor).curve_ptr() as usize;
-    let mut value = platform::read_f32(curve)
-        + DaObjLudwig::at(actor).curve_weight() * platform::read_f32(curve + 0x0C);
+    let mut value = RecDaObjLudwigCurvePtr::at(curve).unk_0()
+        + DaObjLudwig::at(actor).curve_weight() * RecDaObjLudwigCurvePtr::at(curve).unk_c();
     if upper <= value {
         value = upper - (value - upper);
     }
@@ -618,8 +619,8 @@ pub unsafe fn da_obj_ludwig_initialize_state_battle_ready(actor: usize) {
     call_f32x3_u32x2(
         0x800E_81B0,
         rate,
-        platform::read_f32(vertical_first + 0x24),
-        platform::read_f32(vertical_second + 0x24),
+        RecDaObjLudwigUnk5ec::at(vertical_first).unk_24(),
+        RecDaObjLudwigUnk5f4::at(vertical_second).unk_24(),
         (actor + DaObjLudwig::OFFSET_UNK_6A0) as u32,
         2,
     );
@@ -628,8 +629,8 @@ pub unsafe fn da_obj_ludwig_initialize_state_battle_ready(actor: usize) {
     call_f32x3_u32x2(
         0x800E_81B0,
         rate,
-        platform::read_f32(lateral_first + 0x14),
-        platform::read_f32(lateral_second + 0x14),
+        RecDaObjLudwigUnk6c0::at(lateral_first).unk_14(),
+        RecDaObjLudwigUnk6c8::at(lateral_second).unk_14(),
         (actor + DaObjLudwig::OFFSET_UNK_734) as u32,
         1,
     );
