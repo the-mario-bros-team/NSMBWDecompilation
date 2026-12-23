@@ -1,0 +1,17 @@
+{
+  "name": "RecDAcPySetRideJrCrownAnmDescriptor",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    }
+  ]
+}

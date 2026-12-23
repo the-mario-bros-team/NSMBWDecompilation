@@ -991,7 +991,7 @@ pub(crate) use crate::engine::globals::SDA_BASE;
 use crate::game::layouts::WmWordCell;
 pub(crate) use crate::game::bases::{interface_call2, interface_call3};
 pub(crate) use crate::platform;
-use crate::game::layouts::{DAcCursor, DAcPy, DActor, DBaseActor, DBgGm, DLogoScreen, DSmallScoreManager, DWarningManager, DWmRouteManager, DaEnHatenaBalloon, DaFarBG, DaFireBallPlayer, DaIce, DaMask, DaPlBase, DaYoshi, FBase, Rec80065cc0Emit, Rec80065ec0Emit, Rec80101110Manager, Rec80101110Record, Rec80108770This, Rec801087f0This, Rec8010c200Node, Rec8010c200Record, Rec8010c200This, Rec8010c380Record, Rec8010cb40Record, Rec8010f3f0Object, Rec8010f4e0Record, Rec8010f4e0This, Rec8010f730Selected, Rec8010f860Object, Rec8010f8d0This, Rec801105e0Manager, Rec80110de0Event, Rec80110ec0Actor, Rec80110ec0Event, Rec80111370Event, Rec80111370Target, Rec80111660Event, Rec80111660Other, Rec80111660Target, Rec80111780Event, Rec8011a570This, Rec8011a5f0This, Rec8011bb30State, Rec8011bfb0Candidate, Rec80123330This, Rec801235e0This, Rec801236d0This, Rec80124e80This, Rec80124f80This, Rec80125000This, Rec8014c570This, Rec8014c780This, Rec8014cc30Controller, Rec8014cc30Record, Rec8014d4a0Record, Rec8014de00Controller, Rec8014e370This, Rec8014e570This, Rec8014e570Values, Rec801508a0This, Rec801508a0World, Rec80150e10Target, Rec80151270Target, Rec80151470Target, Rec80152c20Target, Rec80152fb0Interface, Rec80152fb0Model, Rec80152fb0Target, Rec80153240This, Rec801532b0This, Rec801532d0This, Rec801532f0This, Rec801546c0Object, Rec80154d50Record, Rec80154f60Active, Rec80154f60Camera, Rec80154f60Gate, Rec80154f60Info, Rec80154f60Masks, Rec80154f60Mode, Rec80154f60ModeObject, Rec80154f60Object, Rec80154f60Player, Rec80154f60Record, Rec80154f60RecordBase, Rec80154f60Scene, RecDLastActorCClassInitObject, RecDaEnHatenaBalloonCClassInitObject, RecDaEnemyIceCClassInitObject, RecDaIceBallCClassInitActor, RecDaIceCClassInitObject, RecHash038Ec158938F9420This, RecHash2Ea784C5Ab00278FModel, RecHash2Ea784C5Ab00278FObject, RecHash3D248Ee66804765AEntry, RecHash3D248Ee66804765ALayout, RecHash3D248Ee66804765AShared, RecHash58221C0B6C1B8B4FObject, RecHash62041090F2Deebf6Param1, RecHash638Bd13CC2136420Object, RecHash638Bd13CC2136420Partner, RecHash7Dfba83EB0F5976CCell, RecHash9055A3813A83830CCamera, RecHash9055A3813A83830CScene, RecHash97593259A61C276FParam3, RecHash9B640B6C7736Ff3EPlayer, RecHash9F038C8AAeac8976Entry, RecHash9F038C8AAeac8976Layout, RecHash9F038C8AAeac8976Player, RecHashA7C33Ff9119556CbParam1, RecHashA8370Fb07Fb6C71FActor, RecHashAf02617AB8086D1EObject, RecHashB3515D0F72C66CcfPlayer, RecHashB9B1D4012EbfdcfdFirst, RecHashB9B1D4012EbfdcfdOwner, RecHashB9B1D4012EbfdcfdPartner, RecHashB9B1D4012EbfdcfdPatch, RecHashB9B1D4012EbfdcfdRecord, RecHashB9B1D4012EbfdcfdSecond, RecUnnamedDHbmCppCaptureCaptureBufferObject, RecUnnamedDHbmCppDrawCaptureBuffer80108f70Object, RecWmEffectPoolAllocAEntry, RecWmEffectPoolAllocBEntry, RecWmEffectSlotAllocRecord, RecWmMapObjectInitObject, RecWmPlayerDestroyThis, RecWmPlayerEnterThis, RecWmSetControllerSlotWm};
+use crate::game::layouts::{DAcCursor, DAcPy, DActor, DBaseActor, DBgGm, DLogoScreen, DSmallScoreManager, DWarningManager, DWmRouteManager, DaEnHatenaBalloon, DaFarBG, DaFireBallPlayer, DaIce, DaMask, DaPlBase, DaYoshi, FBase, Rec80065cc0Emit, Rec80065ec0Emit, Rec80101110Manager, Rec80101110Record, Rec80108770This, Rec801087f0This, Rec8010c200Node, Rec8010c200Record, Rec8010c200This, Rec8010c380Record, Rec8010cb40Record, Rec8010f3f0Object, Rec8010f4e0Record, Rec8010f4e0This, Rec8010f730Selected, Rec8010f860Object, Rec8010f8d0This, Rec801105e0Manager, Rec80110de0Event, Rec80110ec0Actor, Rec80110ec0Event, Rec80111370Event, Rec80111370Target, Rec80111660Event, Rec80111660Other, Rec80111660Target, Rec80111780Event, Rec8011a570This, Rec8011a5f0This, Rec8011bb30State, Rec8011bfb0Candidate, Rec80123330This, Rec801235e0This, Rec801236d0This, Rec80124e80This, Rec80124f80This, Rec80125000This, Rec801267b0This, Rec801467b0Holder, Rec801467b0This, Rec8014c570This, Rec8014c780This, Rec8014cc30Controller, Rec8014cc30Record, Rec8014d4a0Record, Rec8014de00Controller, Rec8014e370This, Rec8014e570This, Rec8014e570Values, Rec801508a0This, Rec801508a0World, Rec80150e10Target, Rec80151270Target, Rec80151470Target, Rec80152c20Target, Rec80152fb0Interface, Rec80152fb0Model, Rec80152fb0Target, Rec80153240This, Rec801532b0This, Rec801532d0This, Rec801532f0This, Rec801546c0Object, Rec80154d50Record, Rec80154f60Active, Rec80154f60Camera, Rec80154f60Gate, Rec80154f60Info, Rec80154f60Masks, Rec80154f60Mode, Rec80154f60ModeObject, Rec80154f60Object, Rec80154f60Player, Rec80154f60Record, Rec80154f60RecordBase, Rec80154f60Scene, RecDAcPyCreatePlayer, RecDAcPyEatMoveOther, RecDAcPyExecuteStateCrouchModel, RecDAcPyExecuteStateDemoDownAnchor, RecDAcPyExecuteStateDemoDownConfig, RecDAcPyExecuteStateSitJumpScene, RecDAcPyExecuteStateTurnBlock, RecDAcPyFinalizeStateWalkManager, RecDAcPyGetStandHeadBgPointYDescriptor, RecDAcPyInitDemoGoalBaseLinked, RecDAcPyInitializeStateSwimEntry, RecDAcPyPostBgCrossModel, RecDAcPyPostExecuteLinked, RecDAcPySetDamage2Target, RecDAcPySetEatSpitOutOther, RecDAcPySetRideJrCrownAnmDescriptor, RecDAcPySetWaitActionAnmDescriptor, RecDAcPySetWaitActionAnmObject, RecDBgGmExecuteRecord, RecDLastActorCClassInitObject, RecDaEnHatenaBalloonCClassInitObject, RecDaEnemyIceCClassInitObject, RecDaIceBallCClassInitActor, RecDaIceCClassInitObject, RecDaPlBaseExecuteChild, RecDaPlBaseExecuteStateDemoInWaterTankInterface, RecDaPlBaseExecuteStateDemoNextGotoBlockConfig, RecDaPlBaseExecuteStateDemoOutDokanRollCircle, RecDaPlBaseExecuteStateDemoOutWaterTankInterface, RecDaPlBaseExecuteStateDemoRailDokanNode, RecDaPlBaseExecuteStateDemoRailDokanRecord, RecDaPlBaseExecuteSystem, RecDaPlBaseInitializeStateDemoInWaterTankInterface, RecDaPlBaseInitializeStateDemoRailDokanNode, RecDaPlBaseInitializeStateDemoRailDokanRecord, RecHash038Ec158938F9420This, RecHash2Ea784C5Ab00278FModel, RecHash2Ea784C5Ab00278FObject, RecHash3D248Ee66804765AEntry, RecHash3D248Ee66804765ALayout, RecHash3D248Ee66804765AShared, RecHash58221C0B6C1B8B4FObject, RecHash62041090F2Deebf6Param1, RecHash638Bd13CC2136420Object, RecHash638Bd13CC2136420Partner, RecHash7Dfba83EB0F5976CCell, RecHash9055A3813A83830CCamera, RecHash9055A3813A83830CScene, RecHash97593259A61C276FParam3, RecHash9B640B6C7736Ff3EPlayer, RecHash9F038C8AAeac8976Entry, RecHash9F038C8AAeac8976Layout, RecHash9F038C8AAeac8976Player, RecHashA7C33Ff9119556CbParam1, RecHashA8370Fb07Fb6C71FActor, RecHashAf02617AB8086D1EObject, RecHashB3515D0F72C66CcfPlayer, RecHashB9B1D4012EbfdcfdFirst, RecHashB9B1D4012EbfdcfdOwner, RecHashB9B1D4012EbfdcfdPartner, RecHashB9B1D4012EbfdcfdPatch, RecHashB9B1D4012EbfdcfdRecord, RecHashB9B1D4012EbfdcfdSecond, RecUnnamedDHbmCppCaptureCaptureBufferObject, RecUnnamedDHbmCppDrawCaptureBuffer80108f70Object, RecWmEffectPoolAllocAEntry, RecWmEffectPoolAllocBEntry, RecWmEffectSlotAllocRecord, RecWmMapObjectInitObject, RecWmPlayerDestroyThis, RecWmPlayerEnterThis, RecWmSetControllerSlotWm};
 // ---------------------------------------------------------------------------
 // Actor field offsets and table addresses
 // ---------------------------------------------------------------------------
@@ -12674,7 +12674,7 @@ pub unsafe fn d_ac_py_create(this: usize) -> u32 {
 
     if platform::read_u32(E230_SDA_5460_GATE) == 0 {
         let player = platform::read_u32(E230_SDA_54B8_PLAYER) as usize;
-        if platform::read_u8(player + 0x120D) != 0x28 {
+        if RecDAcPyCreatePlayer::at(player).unk_120d() != 0x28 {
             // observed: `lbz` + `extsb` of the per-player slot byte.
             let index = (act.owner_player()) as u32;
             let slot = platform::read_u32(E230_TBL_80354E60 + index as usize * 4);
@@ -12863,7 +12863,7 @@ pub unsafe fn da_pl_base_execute(this: usize) -> u32 {
     // status bit is clear. Every word is re-read where the original re-reads it.
     let id_of = |child: usize| -> u32 {
         if child != 0 {
-            platform::read_u32(child + 0x9C)
+            RecDaPlBaseExecuteChild::at(child).unk_9c()
         } else {
             u32::MAX
         }
@@ -12887,9 +12887,9 @@ pub unsafe fn da_pl_base_execute(this: usize) -> u32 {
                 }
             } else {
                 let system = platform::read_u32(SDA_51D8_PTR) as usize;
-                let mode = platform::read_u32(system + 0x14);
+                let mode = RecDaPlBaseExecuteSystem::at(system).unk_14();
                 let fire = mode == 3
-                    || (mode == 2 && platform::read_u32(system + 0x10) == 3);
+                    || (mode == 2 && RecDaPlBaseExecuteSystem::at(system).unk_10() == 3);
                 let child = platform::read_u32(record) as usize;
                 if fire && child != 0 {
                     crate::resource::archive::nw4r_snd_detail_basic_sound_set_volume(
@@ -12993,7 +12993,7 @@ pub unsafe fn d_ac_py_post_execute(this: usize, mode: u32) {
     let y = body.pos().y();
     let linked = d_ac_py_get_ride_player(this) as usize;
     if linked != 0 {
-        x = read_f32(linked + 0xAC);
+        x = RecDAcPyPostExecuteLinked::at(linked).unk_ac();
     }
 
     if py.unk_153c() != 3 {
@@ -15872,12 +15872,12 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
         0,
         0,
     );
-    act.set_facing(platform::read_u8(other + 0x348));
+    act.set_facing(RecDAcPySetEatSpitOutOther::at(other).unk_348());
     body.angle().set_y((vcall60_0(this, 0x444)) as i16);
 
     let row = act.facing() as usize;
     let scale = read_f32(C233_TABLE_8042B840 + row * 4);
-    let other_speed = read_f32(other + 0x10C);
+    let other_speed = RecDAcPySetEatSpitOutOther::at(other).unk_10c();
 
     if py.unk_2770() == 1 {
         body.speed().set_y(read_f32(C233_DAT_80325340 + 0x58)); // 3.0
@@ -15922,7 +15922,7 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
 
     body.pos().set_x(transform[3]);
     body.pos().set_y(transform[7]);
-    let floor = read_f32(R2_5914_FOUR) + read_f32(other + 0xB0);
+    let floor = read_f32(R2_5914_FOUR) + RecDAcPySetEatSpitOutOther::at(other).unk_b0();
     if body.pos().y() < floor {
         body.pos().set_y(floor);
     }
@@ -15931,7 +15931,7 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
 
     // virtual `+0xF0`: descriptor whose `+0xC` word is the horizontal offset.
     let mut near = crate::platform::GuestLocal::new( [0f32; 3]);
-    near[0] = read_f32(other + 0xAC);
+    near[0] = RecDAcPySetEatSpitOutOther::at(other).unk_ac();
     near[1] = body.pos().y();
     near[2] = body.pos().z();
     let descriptor = vcall60_1(this, 0xF0, near.as_mut_ptr() as u32) as usize;
@@ -15966,7 +15966,7 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
 
     let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
     probe[0] = body.pos().x();
-    probe[1] = read_f32(other + 0xB0) + step;
+    probe[1] = RecDAcPySetEatSpitOutOther::at(other).unk_b0() + step;
     probe[2] = body.pos().z();
     let mut ground = crate::platform::GuestLocal::new( [0f32; 3]);
     if platform::call4(
@@ -16057,8 +16057,8 @@ pub unsafe fn d_ac_py_eat_move(this: usize, other: usize) {
     let yaw = read_i16(other + 0x102) as u16 as f64;
     let phase = (read_f32(C233_R2_5820_INV256) as f64 * yaw) as f32 as f64;
     let cosine = call_f64_f64(C233_FUN_80237BD0, phase) as f32;
-    body.pos().set_x(read_f32(other + 0xAC) + py.unk_2774() * cosine);
-    body.pos().set_y(read_f32(other + 0xB0) + py.unk_2778());
+    body.pos().set_x(RecDAcPyEatMoveOther::at(other).unk_ac() + py.unk_2774() * cosine);
+    body.pos().set_y(RecDAcPyEatMoveOther::at(other).unk_b0() + py.unk_2778());
 }
 
 // ---------------------------------------------------------------------------
@@ -16552,42 +16552,42 @@ pub unsafe fn d_ac_py_is_item_kinopio(this: usize) -> u32 {
 /// "mode transition" reading is `// inferred:` from the saved/restored
 /// `+0x1090`/`+0x14DC` pair.
 pub unsafe fn fn_801467b0(this: usize, mode: u32) {
-    let previous = platform::read_u32(this + 0x1090);
-    platform::write_u32(this + 0x14DC, previous);
-    platform::write_u32(this + 0x1090, mode);
+    let previous = Rec801467b0This::at(this).unk_1090();
+    Rec801467b0This::at(this).set_unk_14dc(previous);
+    Rec801467b0This::at(this).set_unk_1090(mode);
 
-    let controller = platform::read_u32(this + 0x2A64) as usize;
+    let controller = Rec801467b0This::at(this).unk_2a64() as usize;
     vcall0(controller, 0x30);
     platform::call1(C233_FUN_801466D0, this as u32);
     platform::call1(C233_FUN_801465D0, this as u32);
     platform::call1(C233_FUN_80146700, this as u32);
 
     let holder = platform::call1(C233_FUN_80057650, this as u32) as usize;
-    write_f32(this + 0x11C, read_f32(holder + 0x20));
+    Rec801467b0This::at(this).set_unk_11c(Rec801467b0Holder::at(holder).unk_20());
     platform::call1(C233_FUN_80146740, this as u32);
     platform::call2(C233_FUN_80056CB0, this as u32, 173);
 
-    let mode_now = platform::read_u32(this + 0x1090);
+    let mode_now = Rec801467b0This::at(this).unk_1090();
     if mode_now == 4 {
         if vcall60_0(this, 0xE0) == 0 {
             if platform::call1(C233_FUN_80147680, this as u32) != 0 {
                 platform::call2(
                     C233_FUN_800B37B0,
-                    platform::read_u8(this + 0x38D) as i8 as i32 as u32,
+                    Rec801467b0This::at(this).unk_38d() as i8 as i32 as u32,
                     1,
                 );
             }
-            platform::write_u32(this + 0x2A58, 0);
+            Rec801467b0This::at(this).set_unk_2a58(0);
         }
         platform::call1(C233_FUN_8013C380, this as u32);
     } else if mode_now == 5 {
         platform::call2(C233_FUN_80056C70, this as u32, 173);
     }
 
-    let masked = platform::read_u8(this + 0x2A8) & 0xF7;
-    platform::write_u8(this + 0x2A8, masked);
-    if platform::read_u32(this + 0x1090) == 3 {
-        platform::write_u8(this + 0x2A8, masked | 0x08);
+    let masked = Rec801467b0This::at(this).unk_2a8() & 0xF7;
+    Rec801467b0This::at(this).set_unk_2a8(masked);
+    if Rec801467b0This::at(this).unk_1090() == 3 {
+        Rec801467b0This::at(this).set_unk_2a8(masked | 0x08);
     }
     platform::call1(C233_FUN_8004D5A0, this as u32);
 }
@@ -16857,7 +16857,7 @@ pub unsafe fn d_ac_py_get_stand_head_bg_point_y(this: usize) -> f32 {
         sub.powerup(),
         0,
     ) as usize;
-    let fixed = platform::read_u32(descriptor + 0x1C);
+    let fixed = RecDAcPyGetStandHeadBgPointYDescriptor::at(descriptor).unk_1c();
     ((unsigned_to_double(fixed) - read_f64(R2_58E0_BIAS)) as f32) / read_f32(R2_58E8_4096)
 }
 
@@ -17107,7 +17107,7 @@ pub unsafe fn d_ac_py_post_bg_cross(this: usize) {
                 let holder = act.bc().unk_60() as usize;
                 if holder != 0 {
                     let model = platform::read_u32(holder) as usize;
-                    let mut limit = read_f32(model + 0xAC) - read_f32(model + 0xB8);
+                    let mut limit = RecDAcPyPostBgCrossModel::at(model).unk_ac() - RecDAcPyPostBgCrossModel::at(model).unk_b8();
                     if limit > 1.0 {
                         limit = 1.0;
                     }
@@ -20169,7 +20169,7 @@ pub unsafe fn da_pl_base_execute_state_demo_out_dokan_roll(this: usize) {
             pl.set_unk_1458(1);
         }
         1 => {
-            let curve = platform::read_u32(circle + 0xBC) as usize;
+            let curve = RecDaPlBaseExecuteStateDemoOutDokanRollCircle::at(circle).unk_bc() as usize;
             let facing = platform::read_u16(curve) as i16;
             let target = if act.facing() == 1 {
                 facing.wrapping_neg()
@@ -20327,7 +20327,7 @@ pub unsafe fn da_pl_base_initialize_state_demo_in_water_tank(this: usize) {
     act.set_facing(mode as u8);
 
     let interface = pl.model_mng() as usize;
-    let object = platform::read_u32(interface + 4) as usize;
+    let object = RecDaPlBaseInitializeStateDemoInWaterTankInterface::at(interface).unk_4() as usize;
     let f1 = read_f32(W93_DATA_80370DA0 + 0x650);
     let f2 = read_f32(W93_DATA_80370DA0 + 0x654);
     vcall_f64_f64_f64_u32(object, 0x5C, f1 as f64, f2 as f64, 0.0, 0x83);
@@ -20421,7 +20421,7 @@ pub unsafe fn da_pl_base_execute_state_demo_in_water_tank(this: usize) {
 
             if pl.flags_10d4() & 0x4000 != 0 {
                 let interface = pl.model_mng() as usize;
-                let object = platform::read_u32(interface + 4) as usize;
+                let object = RecDaPlBaseExecuteStateDemoInWaterTankInterface::at(interface).unk_4() as usize;
                 let f1 = read_f32(W93_DATA_80370DA0 + 0x65C);
                 let f2 = read_f32(W93_DATA_80370DA0 + 0x660);
                 vcall_f64_f64_f64_u32(object, 0x5C, f1 as f64, f2 as f64, 0.0, 0x84);
@@ -20886,7 +20886,7 @@ pub unsafe fn da_pl_base_execute_state_demo_out_water_tank(this: usize) {
                 return;
             }
             let interface = pl.model_mng() as usize;
-            let object = platform::read_u32(interface + 4) as usize;
+            let object = RecDaPlBaseExecuteStateDemoOutWaterTankInterface::at(interface).unk_4() as usize;
             c237_emit_effect(
                 object,
                 130,
@@ -20900,7 +20900,7 @@ pub unsafe fn da_pl_base_execute_state_demo_out_water_tank(this: usize) {
         }
         1 => {
             let interface = pl.model_mng() as usize;
-            let object = platform::read_u32(interface + 4) as usize;
+            let object = RecDaPlBaseExecuteStateDemoOutWaterTankInterface::at(interface).unk_4() as usize;
             if platform::call1(C237_FUN_80169020, (object + 0x28) as u32) != 0 {
                 c237_emit_effect(
                     object,
@@ -21056,14 +21056,14 @@ pub unsafe fn da_pl_base_initialize_state_demo_rail_dokan(this: usize) {
     crate::game::player::da_pl_base_on_status(this, 187);
     let base = c237_scene_table();
     let record = c237_find_record(base, pl.unk_3f8() & 0xFF);
-    let node = c237_lookup_node(platform::read_u8(record + 0xF) as u32);
+    let node = c237_lookup_node(RecDaPlBaseInitializeStateDemoRailDokanRecord::at(record).unk_f() as u32);
     let table = c237_scene_table();
     let nodes = platform::read_u32(table + 0x3C) as usize;
-    let index = platform::read_u16(node + 2) as i32;
+    let index = RecDaPlBaseInitializeStateDemoRailDokanNode::at(node).unk_2() as i32;
     let offset = ((index.wrapping_add(read_i16(this + 0x42C) as i32)) as u32).wrapping_shl(4) & !0xF;
     let entry = nodes + offset as usize;
-    if platform::read_u16(record + 0x10) & 1 != 0 {
-        let next = platform::read_u16(node + 4).wrapping_sub(2);
+    if RecDaPlBaseInitializeStateDemoRailDokanRecord::at(record).unk_10() & 1 != 0 {
+        let next = RecDaPlBaseInitializeStateDemoRailDokanNode::at(node).unk_4().wrapping_sub(2);
         write_i16(this + 0x42C, next as i16);
     } else {
         write_i16(this + 0x42C, 1);
@@ -21142,10 +21142,10 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     }
     let base = c237_scene_table();
     let record = c237_find_record(base, pl.unk_3f8() & 0xFF);
-    let node = c237_lookup_node(platform::read_u8(record + 0xF) as u32);
+    let node = c237_lookup_node(RecDaPlBaseExecuteStateDemoRailDokanRecord::at(record).unk_f() as u32);
     let table = c237_scene_table();
     let nodes = platform::read_u32(table + 0x3C) as usize;
-    let node_offset = platform::read_u16(node + 2) as i32;
+    let node_offset = RecDaPlBaseExecuteStateDemoRailDokanNode::at(node).unk_2() as i32;
     let index = read_i16(this + 0x42C) as i32;
     let offset = ((node_offset.wrapping_add(index)) as u32).wrapping_shl(4) & !0xF;
     let entry = nodes + offset as usize;
@@ -21153,7 +21153,7 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     body.pos().set_y(signed_to_double(-(read_i16(entry + 2) as i32), E236_R2_77C8_BIAS) as f32);
     let mut finished = false;
     let next_index;
-    if platform::read_u16(record + 0x10) & 1 != 0 {
+    if RecDaPlBaseExecuteStateDemoRailDokanRecord::at(record).unk_10() & 1 != 0 {
         let value = index.wrapping_sub(1);
         write_i16(this + 0x42C, value as i16);
         next_index = value as i16 as i32;
@@ -21164,7 +21164,7 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
         let value = index.wrapping_add(1);
         write_i16(this + 0x42C, value as i16);
         next_index = value as i16 as i32;
-        if next_index >= platform::read_u16(node + 4) as i32 {
+        if next_index >= RecDaPlBaseExecuteStateDemoRailDokanNode::at(node).unk_4() as i32 {
             finished = true;
         }
     }
@@ -21405,7 +21405,7 @@ pub unsafe fn d_ac_py_execute_state_demo_down(this: usize) {
                 sub.set_unk_1458(1);
                 platform::call1(C237_FUN_8013D4E0, this as u32);
                 let config = platform::read_u32(C237_GLOBAL_80429DD0) as usize + 0x90000;
-                if platform::read_u8(config + 0x79) == 3 {
+                if RecDAcPyExecuteStateDemoDownConfig::at(config).unk_79() == 3 {
                     body.set_fall_speed_limit(read_f32(C237_R2_7814_NEG8_5));
                 }
                 if sub.unk_1454() == 1 {
@@ -21426,8 +21426,8 @@ pub unsafe fn d_ac_py_execute_state_demo_down(this: usize) {
             } else {
                 let anchor = platform::read_u32(C237_GLOBAL_80429E00) as usize;
                 let config = platform::read_u32(C237_GLOBAL_80429DD0) as usize + 0x90000;
-                let level = platform::read_u8(config + 0x79);
-                let band = read_f32(anchor + 0x3C) - read_f32(anchor + 0x44);
+                let level = RecDAcPyExecuteStateDemoDownConfig::at(config).unk_79();
+                let band = RecDAcPyExecuteStateDemoDownAnchor::at(anchor).unk_3c() - RecDAcPyExecuteStateDemoDownAnchor::at(anchor).unk_44();
                 let height =
                     body.pos().y() + act.visible_offset().y() + act.visible_size().y();
                 let limit = if level == 3 {
@@ -21441,7 +21441,7 @@ pub unsafe fn d_ac_py_execute_state_demo_down(this: usize) {
                 } else if level == 3 {
                     let probe = body.pos().y() + act.visible_offset().y()
                         - act.visible_size().y();
-                    let ceiling = read_f32(C237_R2_5764_64) + read_f32(anchor + 0x3C);
+                    let ceiling = read_f32(C237_R2_5764_64) + RecDAcPyExecuteStateDemoDownAnchor::at(anchor).unk_3c();
                     if probe > ceiling {
                         platform::call1(C237_FUN_8013D670, this as u32);
                         sub.set_unk_1458(2);
@@ -21551,7 +21551,7 @@ pub unsafe fn da_pl_base_execute_state_demo_next_goto_block(this: usize) {
     platform::call4(
         W98_FUN_800CFCA0,
         platform::read_u32(C237_GLOBAL_80429FC0),
-        platform::read_u8(config + 0x120E) as u32,
+        RecDaPlBaseExecuteStateDemoNextGotoBlockConfig::at(config).unk_120e() as u32,
         low,
         kind,
     );
@@ -23751,7 +23751,7 @@ pub unsafe fn d_ac_py_init_demo_goal_base(this: usize) {
     let linked =
         crate::resource::registry::f_manager_search_base_by_id(py.unk_2a78()) as usize;
     if linked != 0 {
-        write_f32(linked + 0xAC, body.pos().x());
+        RecDAcPyInitDemoGoalBaseLinked::at(linked).set_unk_ac(body.pos().x());
     }
     d_ac_py_release_carry_actor(this);
     crate::game::player::da_pl_base_init_demo_goal_base(this);
@@ -24114,10 +24114,10 @@ pub unsafe fn d_ac_py_finalize_state_walk(this: usize) {
     }
     sub.set_unk_484(0);
     let manager = py.model() as usize;
-    if platform::read_u32(manager + 0x17C) & 0x40 != 0 {
+    if RecDAcPyFinalizeStateWalkManager::at(manager).unk_17c() & 0x40 != 0 {
         let manager = py.model() as usize;
-        let bits = platform::read_u32(manager + 0x17C);
-        platform::write_u32(manager + 0x17C, bits & !0x40);
+        let bits = RecDAcPyFinalizeStateWalkManager::at(manager).unk_17c();
+        RecDAcPyFinalizeStateWalkManager::at(manager).set_unk_17c(bits & !0x40);
         let manager = py.model() as usize;
         let _ = vcall_f64(manager, 0x68, 0.0);
     }
@@ -29076,8 +29076,8 @@ pub unsafe fn d_ac_py_execute_state_sit_jump(this: usize) {
     crate::game::player::da_pl_base_air_power_set(this);
     crate::game::player::da_pl_base_on_status(this, 0x0A);
     let scene = platform::read_u32(SDA_54B8_OBJECT) as usize;
-    if platform::read_u8(scene + 0x120C) == 4
-        && platform::read_u8(scene + 0x120D) == 0x14
+    if RecDAcPyExecuteStateSitJumpScene::at(scene).unk_120c() == 4
+        && RecDAcPyExecuteStateSitJumpScene::at(scene).unk_120d() == 0x14
         && (sub.flags_10d8() & 0x0200_0000) != 0
         && (sub.unk_10e0() & 1) != 0
     {
@@ -29446,7 +29446,7 @@ pub unsafe fn d_ac_py_execute_state_crouch(this: usize) {
         crate::runtime::cpp::Descriptor::new(descriptor),
     );
     let model = py.model() as usize;
-    let kind = platform::read_u32(model + 0x154);
+    let kind = RecDAcPyExecuteStateCrouchModel::at(model).unk_154();
     if (kind == 21 || kind == 120)
         && crate::resource::registry::m3d_fanm_is_stop(model + 0x28)
     {
@@ -29876,7 +29876,7 @@ pub unsafe fn d_ac_py_execute_state_turn(this: usize) {
         {
             let component = if crate::game::player::d_ac_py_key_button_dush(this + 0xEA4) != 0 {
                 let block = crate::game::player::da_pl_base_get_speed_data(this) as usize;
-                read_f32(block + 0x08)
+                RecDAcPyExecuteStateTurnBlock::at(block).unk_8()
             } else {
                 let block = crate::game::player::da_pl_base_get_speed_data(this) as usize;
                 read_f32(block)
@@ -30099,7 +30099,7 @@ pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
                 let entry =
                     wm_anim_table_entry(this, sub.powerup(), 1);
                 // observed 0x8013021C: `xoris r3,r3,0x8000` + the 4330 bias = signed int -> float.
-    let speed = (platform::read_u32(entry + 0x1C) as i32) as f32;
+    let speed = (RecDAcPyInitializeStateSwimEntry::at(entry).unk_1c() as i32) as f32;
                 let top = (body.pos().y() + rise)
                     + speed / read_f32(D242_R2_58D8_NEG0_75);
                 if top > *floor {
@@ -31041,7 +31041,7 @@ pub unsafe fn d_ac_py_set_wait_action_anm(this: usize, arg: u32) {
         }
     }
     let second = if arg == 1 {
-        read_f32(descriptor + 0x30)
+        RecDAcPySetWaitActionAnmDescriptor::at(descriptor).unk_30()
     } else {
         read_f32(R2_5928_ZERO)
     };
@@ -31050,16 +31050,13 @@ pub unsafe fn d_ac_py_set_wait_action_anm(this: usize, arg: u32) {
         object,
         0x5C,
         event,
-        read_f32(descriptor + 0x2C),
+        RecDAcPySetWaitActionAnmDescriptor::at(descriptor).unk_2c(),
         second,
         pitch,
     );
     if nonzero {
         let object = py.model() as usize;
-        platform::write_u32(
-            object + 0x17C,
-            platform::read_u32(object + 0x17C) | 0x40,
-        );
+        RecDAcPySetWaitActionAnmObject::at(object).set_unk_17c(RecDAcPySetWaitActionAnmObject::at(object).unk_17c() | 0x40);
         py.set_unk_1558(1);
     }
 }
@@ -31778,8 +31775,8 @@ pub unsafe fn d_ac_py_set_ride_jr_crown_anm(this: usize, arg: u32) {
         0x5C,
         arg,
         descriptor as u32,
-        read_f32(descriptor + 0x2C),
-        read_f32(descriptor + 0x30),
+        RecDAcPySetRideJrCrownAnmDescriptor::at(descriptor).unk_2c(),
+        RecDAcPySetRideJrCrownAnmDescriptor::at(descriptor).unk_30(),
         read_f32(R2_5928_ZERO),
     );
 }
@@ -31888,7 +31885,7 @@ pub unsafe fn d_ac_py_get_head_top_pos_p(this: usize) -> u32 {
 /// high - `+0x2A78` is the documented link handle and the branchless test is
 /// canonical.
 pub unsafe fn fn_801267b0(this: usize) -> u32 {
-    (platform::read_u32(this + 0x2A78) != 0) as u32
+    (Rec801267b0This::at(this).unk_2a78() != 0) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -32996,7 +32993,7 @@ pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u
     if message == 0
         && crate::game::player::da_pl_base_is_status(this, 0x3C) != 0
         && target != 0
-        && (platform::read_u32(target + 0x120) & 0x400) != 0
+        && (RecDAcPySetDamage2Target::at(target).unk_120() & 0x400) != 0
     {
         if platform::in_frame(0x8013_7C10, || d_ac_py_set_fly_damage_action(this, 3, target)) == 0 {
             return 0;
@@ -40770,7 +40767,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                     let record =
                         platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
                     if record != 0 {
-                        let slot = (platform::read_u8(record + 0x12) as u32).wrapping_sub(1);
+                        let slot = (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
                         let query = crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
                         let mask = query(0, 1, slot);
                         // observed: `0x8042A078` (`r13 - 0x5608`) holds a pointer
@@ -40781,10 +40778,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             != 0
                         {
                             bg_gm.set_unk_90020(index as u8);
-                            bg_gm.set_unk_90101(platform::read_u8(record + 0x0C));
-                            bg_gm.set_unk_900fe(platform::read_u8(record + 0x0D));
-                            bg_gm.set_unk_900ff(platform::read_u8(record + 0x0E));
-                            bg_gm.set_unk_90100(platform::read_u8(record + 0x0F));
+                            bg_gm.set_unk_90101(RecDBgGmExecuteRecord::at(record).unk_c());
+                            bg_gm.set_unk_900fe(RecDBgGmExecuteRecord::at(record).unk_d());
+                            bg_gm.set_unk_900ff(RecDBgGmExecuteRecord::at(record).unk_e());
+                            bg_gm.set_unk_90100(RecDBgGmExecuteRecord::at(record).unk_f());
                             break;
                         }
                     }
@@ -40812,7 +40809,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                         let record =
                             platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
                         if record != 0 {
-                            let slot = (platform::read_u8(record + 0x12) as u32).wrapping_sub(1);
+                            let slot = (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
                             let query = crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
                             let mask = query(0, 1, slot);
                             // observed 0x801557E0..0x80155840: `r24 = *(r13 - 0x5608)`;
@@ -40831,10 +40828,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                                 Rec80154f60Masks::at(masks).set_unk_4(word1b & !(selected as u32));
                                 platform::write_u32(masks, word0b & !((selected >> 32) as u32));
                                 bg_gm.set_unk_90020(index as u8);
-                                bg_gm.set_unk_90101(platform::read_u8(record + 0x0C));
-                                bg_gm.set_unk_900fe(platform::read_u8(record + 0x0D));
-                                bg_gm.set_unk_900ff(platform::read_u8(record + 0x0E));
-                                bg_gm.set_unk_90100(platform::read_u8(record + 0x0F));
+                                bg_gm.set_unk_90101(RecDBgGmExecuteRecord::at(record).unk_c());
+                                bg_gm.set_unk_900fe(RecDBgGmExecuteRecord::at(record).unk_d());
+                                bg_gm.set_unk_900ff(RecDBgGmExecuteRecord::at(record).unk_e());
+                                bg_gm.set_unk_90100(RecDBgGmExecuteRecord::at(record).unk_f());
                                 switch_to = index;
                                 break;
                             }
@@ -40928,7 +40925,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     while index < 20 {
         let record = row_base + index as usize * 20;
         if platform::call2(W287_FUN_80156C30, this as u32, record as u32) == 1 {
-            bg_gm.set_unk_90114(platform::read_u8(record + 0x11).wrapping_add(1));
+            bg_gm.set_unk_90114(RecDBgGmExecuteRecord::at(record).unk_11().wrapping_add(1));
             changed = 1;
             break;
         }
@@ -40943,7 +40940,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         && platform::read_u32(W287_SDA_5478) == 1
     {
         let record = Rec80154f60RecordBase::at(record_base).unk_c() as usize;
-        if Rec80154f60Info::at(info).unk_1211() == platform::read_u8(record + 0x10) {
+        if Rec80154f60Info::at(info).unk_1211() == RecDBgGmExecuteRecord::at(record).unk_10() {
             let state = bg_gm.unk_90114();
             let not_ten = state.wrapping_sub(10) >= 5;
             let not_seventeen = state.wrapping_sub(17) >= 6;
