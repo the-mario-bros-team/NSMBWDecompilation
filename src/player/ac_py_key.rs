@@ -985,13 +985,13 @@ pub unsafe fn fn_8005e980(object: usize) {
 /// high - the latch clear, both guards and the two truncated copies are
 /// literal.
 pub unsafe fn fn_8005e2b0(this: usize) {
-    platform::write_u8(this + W88_LATCHED, 0);
+    DAcPyKey::at(this).set_unk_19(0);
 
     let slot = platform::read_i32(this);
     if slot == -1 {
         return;
     }
-    if platform::read_u16(this + W88_MOVE_MASK) & 0x80 != 0 {
+    if DAcPyKey::at(this).unk_12() & 0x80 != 0 {
         return;
     }
 
@@ -1035,18 +1035,18 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 pub unsafe fn fn_8005e300(this: usize) -> u32 {
     DAcPyKey::at(this).set_unk_15(1);
 
-    if platform::read_u8(this + W88_ARC_FLAG) == 0 {
+    if DAcPyKey::at(this).unk_16() == 0 {
         // Starting an arc: the `+0x06` bit 1 must be set before latching.
         if fn_8005e540(this) != 0 {
-            platform::write_u8(this + W88_ARC_FLAG, 1);
-            platform::write_u8(this + W88_STEP_COUNT, 0);
+            DAcPyKey::at(this).set_unk_16(1);
+            DAcPyKey::at(this).set_unk_14(0);
         }
     } else if fn_8005e500(this) == 0 {
         // The `+0x04` bit 1 dropped: leave the arc without touching the count.
-        platform::write_u8(this + W88_ARC_FLAG, 0);
+        DAcPyKey::at(this).set_unk_16(0);
     } else if platform::call1(W88_ARC_STEP_8005E840, this as u32) != 0 {
-        let step = platform::read_u8(this + W88_STEP_COUNT).wrapping_add(1);
-        platform::write_u8(this + W88_STEP_COUNT, step);
+        let step = DAcPyKey::at(this).unk_14().wrapping_add(1);
+        DAcPyKey::at(this).set_unk_14(step);
         if step > 3 {
             return 1;
         }
@@ -1102,10 +1102,7 @@ pub unsafe fn fn_8005e3b0(this: usize, mode: i32) {
     }
 
     let bit = 1u32.wrapping_shl(mode_u & 0x1F) as u16;
-    platform::write_u16(
-        this + W88_MOVE_MASK,
-        platform::read_u16(this + W88_MOVE_MASK) | bit,
-    );
+    DAcPyKey::at(this).set_unk_12(DAcPyKey::at(this).unk_12() | bit);
 }
 
 // ---------------------------------------------------------------------------
@@ -1248,7 +1245,7 @@ pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
 pub unsafe fn fn_8005e630(this: usize) -> u32 {
     let present = fn_8005e590(this);
     if present != 0 {
-        platform::write_u8(this + W88_LATCHED, 1);
+        DAcPyKey::at(this).set_unk_19(1);
     }
     (present != 0) as u32
 }
@@ -1283,7 +1280,7 @@ pub unsafe fn fn_8005e630(this: usize) -> u32 {
 pub unsafe fn fn_8005e690(this: usize) -> u32 {
     let present = fn_8005e590(this);
     if present != 0 {
-        platform::write_u8(this + W88_LATCHED, 1);
+        DAcPyKey::at(this).set_unk_19(1);
     }
     (present != 0) as u32
 }

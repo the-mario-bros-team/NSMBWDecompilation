@@ -15,7 +15,9 @@ use crate::game::stage::*;
 // ---------------------------------------------------------------------------
 
 /// `setHeadID`: selects the head model (`+0x86C`); head 1 also sets bit 0 of
-/// `+0x17C`. While the global at `0x80429CE8` is set, character 0 is forced to
+/// `+0x17C`.
+///
+/// While the global at `0x80429CE8` is set, character 0 is forced to
 /// head 1 with that bit clear.
 ///
 /// # Original

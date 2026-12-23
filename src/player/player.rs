@@ -9,6 +9,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{JmpInf, PlUnk1508Member28, PlUnk388};
+use crate::game::layouts::{SFStateVirtualID};
 use crate::game::layouts::{PlUnk100c, PlUnk1508};
 use crate::game::layouts::{DBgCtr, DCc};
 use crate::game::layouts::{DaYoshi, PlUnk80429fc0};
@@ -169,7 +171,9 @@ pub unsafe fn wm_stop_anim(wm: usize) {
 
 // ===========================================================================
 // Held-item state
-//// The player can carry another actor. `+0x244` holds a holder whose
+//// The player can carry another actor.
+///
+/// `+0x244` holds a holder whose
 // first word is the carried actor; this helper clears the "action" flags and
 // re-derives whether the carried object still counts as active.
 // ===========================================================================
@@ -706,14 +710,14 @@ pub unsafe fn wm_map_child_chain(node: usize) -> usize {
     let mut current = node;
     let mut checked = 0;
     while checked < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = SFStateVirtualID::at(current as usize).unk_30() as usize;
         if vcall0(child, 0x0C) != 0 {
             return current;
         }
         current = child;
         checked += 1;
     }
-    wm_map_child_chain(platform::read_u32(current + 0x30) as usize)
+    wm_map_child_chain(SFStateVirtualID::at(current as usize).unk_30() as usize)
 }
 
 /// Compares a map object's name with a supplied name after the last `:`.
@@ -5805,7 +5809,7 @@ pub unsafe fn fn_80136000(actor: usize) -> u32 {
             return 1;
         }
         let inner = PlUnk1508::at(object).unk_28() as usize;
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + crate::game::layouts::DBaseActor::at(actor as usize).center_offset().y() < read_f32(inner + 4) {
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + crate::game::layouts::DBaseActor::at(actor as usize).center_offset().y() < PlUnk1508Member28::at(inner).unk_4() {
             vcall60_2(actor, 0x294, G_803764F0 as u32, 1);
             return 1;
         }
@@ -6939,8 +6943,8 @@ pub unsafe fn fn_80139a10(actor: usize) {
 /// # Confidence
 /// high - the two comparisons are the whole body.
 pub unsafe fn fn_8013a150(a: usize, b: usize) -> u32 {
-    if DAcPy::at(a).unk_2a78() == platform::read_u32(b)
-        && DaPlBase::at(b).unk_1008() == platform::read_u32(a)
+    if DAcPy::at(a).unk_2a78() == FBase::at(b).id()
+        && DaPlBase::at(b).unk_1008() == FBase::at(a).id()
     {
         1
     } else {
@@ -7413,9 +7417,9 @@ pub unsafe fn fn_8013ce00(actor: usize) {
                 } else {
                     5
                 };
-                platform::write_u32(record + 8, state);
+                PlUnk388::at(record).set_unk_8(state);
             } else {
-                platform::write_u32(record + 8, 3);
+                PlUnk388::at(record).set_unk_8(3);
             }
         } else {
             fn_8013cf70(actor);
@@ -7431,13 +7435,13 @@ pub unsafe fn fn_8013ce00(actor: usize) {
     platform::call2(FUN_800D82A0, record, buffer.as_ptr() as u32);
     let state = platform::call2(FUN_800D84F0, record, 3);
     if state == 0 && platform::call2(FUN_80056CF0, actor as u32, 0x2A) == 0 {
-        let angle = read_i16(record as usize + 0xC) as i32 as u32;
+        let angle = (PlUnk388::at(record as usize).unk_c()) as i16 as i32 as u32;
         let _ = vcall1(controller, 0x94, angle);
     } else {
         let _ = vcall1(controller, 0x94, 0);
         let _ = vcall1(controller, 0x9C, 0);
     }
-    let _ = vcall_f64(controller, 0xA4, read_f32(record as usize + 0x10) as f64);
+    let _ = vcall_f64(controller, 0xA4, PlUnk388::at(record as usize).unk_10() as f64);
 }
 
 /// Selects the animation state word for the current spin phase.
@@ -7483,12 +7487,12 @@ pub unsafe fn fn_8013cf70(actor: usize) {
     let other = platform::call1(FUN_8012DC60, actor as u32) as usize;
     if other == 0 {
         let record = crate::game::layouts::DActor::at(actor as usize).unk_388() as usize;
-        platform::write_u32(record + 8, state);
+        PlUnk388::at(record).set_unk_8(state);
     } else {
         let record = crate::game::layouts::DActor::at(actor as usize).unk_388() as usize;
-        platform::write_u32(record + 8, 3);
+        PlUnk388::at(record).set_unk_8(3);
         let other_record = DActor::at(other).unk_388() as usize;
-        platform::write_u32(other_record + 8, state);
+        PlUnk388::at(other_record).set_unk_8(state);
     }
 }
 
@@ -8324,7 +8328,7 @@ pub unsafe fn fn_8012e140(object: usize, target: usize) {
     let distance = (crate::game::layouts::DBaseActor::at(object as usize).pos().x() as f64 - other_x) as f32;
     let distance = distance.abs();
     if distance < crate::game::layouts::DAcPy::at(object as usize).unk_27d8() {
-        crate::game::layouts::DAcPy::at(object as usize).set_unk_27d4(platform::read_u32(source));
+        crate::game::layouts::DAcPy::at(object as usize).set_unk_27d4(FBase::at(source).id());
         crate::game::layouts::DAcPy::at(object as usize).set_unk_27d8(distance);
     }
 }
@@ -13551,7 +13555,7 @@ pub unsafe fn fn_80127fc0(object: usize, record: usize) {
     }
     let mut mode = 1u32;
     if record != 0 {
-        mode = platform::read_u32(record + 8);
+        mode = JmpInf::at(record).unk_8();
     }
     if platform::call2(FUN_80056CF0, object as u32, 0xC0) != 0 {
         mode = 0;
@@ -13571,13 +13575,13 @@ pub unsafe fn fn_80127fc0(object: usize, record: usize) {
     }
     if record == 0 {
         platform::call1(FUN_801275B0, object as u32);
-    } else if read_f32(record + 4) == read_f32(R2_5928_ZERO) {
+    } else if JmpInf::at(record).unk_4() == read_f32(R2_5928_ZERO) {
         platform::call1(FUN_801275B0, object as u32);
     } else {
-        crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(read_f32(record + 4));
+        crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(JmpInf::at(record).unk_4());
     }
     let extra = if record != 0 {
-        platform::read_u32(record + 0x0C)
+        JmpInf::at(record).unk_c()
     } else {
         1
     };
@@ -14315,7 +14319,7 @@ pub unsafe fn fn_8012e1f0(object: usize) {
         let candidate =
             platform::call1(FUN_80162D00, crate::game::layouts::DAcPy::at(object as usize).unk_27d4()) as usize;
         if candidate != 0 && wm_actor_vcall0(candidate, 0x74) != 0 {
-            crate::game::layouts::DAcPy::at(object as usize).set_unk_2a78(platform::read_u32(candidate));
+            crate::game::layouts::DAcPy::at(object as usize).set_unk_2a78(FBase::at(candidate as usize).id());
             crate::game::layouts::DAcPy::at(object as usize).set_unk_27e0(0);
             let model = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
             DPyMdlBase::at(model).set_unk_17c(DPyMdlBase::at(model).unk_17c() | 4);
@@ -16340,7 +16344,7 @@ pub unsafe fn fn_8013f1c0(this: usize, param_2: usize) -> u32 {
         *entry & 0xFF,
         5,
     );
-    crate::game::layouts::DaPlBase::at(this as usize).set_unk_100c(platform::read_u32(param_2));
+    crate::game::layouts::DaPlBase::at(this as usize).set_unk_100c(FBase::at(param_2).id());
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_3fc(contact_x);
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_400(snapped);
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_404(f32::from_bits(contact_z));
@@ -20255,7 +20259,7 @@ pub unsafe fn fn_8013e850(object: usize) -> u32 {
             break;
         }
     }
-    crate::game::layouts::DaPlBase::at(object as usize).set_unk_100c(platform::read_u32(candidate));
+    crate::game::layouts::DaPlBase::at(object as usize).set_unk_100c(FBase::at(candidate as usize).id());
     1
 }
 

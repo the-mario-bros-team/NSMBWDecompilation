@@ -9,6 +9,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk8008e3d0};
+use crate::game::layouts::{MVec3, SFStateVirtualID};
 use crate::game::layouts::{DaTagWind, PlUnk80429fc0, PlUnk8042a070};
 use crate::game::layouts::{DCc, FBase};
 use crate::game::layouts::{DBg, DBgCtr, DBgParameter, DPyMdlBase, DPyMdlMng, DScStage, DaPyDemoMng};
@@ -5724,7 +5726,7 @@ pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
 
     // observed 0x8004F4D8: the default mode is `1`.
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_414(1);
-    let entry_flags = platform::read_u16(entry + 0x10);
+    let entry_flags = PlUnk8008e3d0::at(entry).unk_10();
     if entry_flags & 0x0008 != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_414(2);
     } else if entry_flags & 0x0004 != 0 {
@@ -5746,18 +5748,18 @@ pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
             return 0;
         }
         platform::call4(0x800C_FCA0, resource, slot, id & 0xFF, 5);
-        if read_i8(entry + 0xB) == 0x16 {
+        if (PlUnk8008e3d0::at(entry).unk_b()) as i8 == 0x16 {
             fn_8004e290(player, W18_IFACE_80354AAC, 0);
         } else {
             fn_8004e290(player, interface, 0);
         }
         1
     } else if mode == 2 {
-        platform::call1(0x800D_90C0, platform::read_u8(entry + 0xF) as u32);
+        platform::call1(0x800D_90C0, PlUnk8008e3d0::at(entry).unk_f() as u32);
         fn_8004e290(player, interface, 0);
         1
     } else if mode == 3 {
-        if read_i8(entry + 0xB) == 0x16 {
+        if (PlUnk8008e3d0::at(entry).unk_b()) as i8 == 0x16 {
             fn_8004e290(player, W18_IFACE_80354AAC, selector);
         } else {
             fn_8004e290(player, interface, 0);
@@ -5916,9 +5918,9 @@ pub unsafe fn fn_80050a00(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).unk_3f8() & 0xFF,
     ) as usize;
 
-    crate::game::layouts::DActor::at(player as usize).set_layer(platform::read_u8(entry + 0xE));
+    crate::game::layouts::DActor::at(player as usize).set_layer(PlUnk8008e3d0::at(entry).unk_e());
 
-    match platform::read_u8(entry + 0xB) {
+    match PlUnk8008e3d0::at(entry).unk_b() {
         3 | 4 => fn_8004e290(player, W18_IFACE_8035482C, 1),
         5 => fn_8004e290(player, W18_IFACE_803548AC, 1),
         6 => fn_8004e290(player, W18_IFACE_803548EC, 1),
@@ -10343,7 +10345,7 @@ pub unsafe fn fn_8005b230(this: usize) -> usize {
     let mut probe = 0;
     // observed: four unrolled probes, each advancing to the child it tested.
     while probe < 4 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
@@ -10354,7 +10356,7 @@ pub unsafe fn fn_8005b230(this: usize) -> usize {
     }
     // observed: the fifth probe decides between returning `node` and recursing
     // on the child it just tested.
-    let child = platform::read_u32(node + 0x30) as usize;
+    let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
     let vtable = platform::read_u32(child) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     if platform::call1(method, child as u32) != 0 {
@@ -13588,9 +13590,9 @@ pub unsafe fn fn_80056e40(player: usize) {
 pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
     let facing = crate::game::layouts::DActor::at(player as usize).facing() as usize;
     let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
-    let v0 = read_f32(v);
-    let v1 = read_f32(v + 4);
-    let v2 = read_f32(v + 8);
+    let v0 = MVec3::at(v).x();
+    let v1 = MVec3::at(v).y();
+    let v2 = MVec3::at(v).z();
 
     let mut side = W87_ZERO_8042B878;
     let mut forward = v1;
@@ -13676,7 +13678,7 @@ pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
 /// the slope, and the GQR conversions are reduced to `angle * 1/256`.
 pub unsafe fn fn_800573f0(player: usize, v: usize) {
     let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
-    let speed = read_f32(v);
+    let speed = MVec3::at(v).x();
     if (speed > W87_ZERO_8042B878 && state & 0x40 != 0)
         || (speed < W87_ZERO_8042B878 && state & 0x20 != 0)
     {
@@ -13687,11 +13689,11 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
             } else {
                 W103_TWO_POINT_FIVE_8042B8CC
             };
-            write_f32(v, capped);
+            MVec3::at(v).set_x(capped);
         }
     }
 
-    let falling = read_f32(v) < W87_ZERO_8042B878;
+    let falling = MVec3::at(v).x() < W87_ZERO_8042B878;
     let mut angle = platform::call2(
         W103_SLOPE_80070920,
         (player + 0x1EC) as u32,
@@ -13713,8 +13715,8 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
         let slope_angle = angle as u16 as i16;
         // observed: each angle reaches SinFIdx/CosFIdx through `psq_l ...,1,3`; GQR3 is 0x00050005
         // (u16), so a negative angle is read as 65536 - |a| (same in fn_800571c0 and fn_80055900).
-        let magnitude = read_f32(v).abs();
-        let forward = read_f32(v + 4);
+        let magnitude = MVec3::at(v).x().abs();
+        let forward = MVec3::at(v).y();
 
         let cos_slope = w103_sin_cos(
             W103_COS_80237C40,
@@ -13736,7 +13738,7 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
         let out = crate::platform::GuestLocal::new( [
             magnitude * cos_slope - forward * sin_extra,
             magnitude * sin_slope + forward * cos_extra.abs(),
-            read_f32(v + 8),
+            MVec3::at(v).z(),
         ]);
         platform::call2(
             W103_SET_VELOCITY_8006CD00,
@@ -15724,8 +15726,8 @@ pub unsafe fn fn_8004fbb0(this: usize) {
 pub unsafe fn fn_80050d40(this: usize, obj: usize, pos: usize, arg: u32) -> u32 {
     DaPlBase::at(this).set_unk_41c(obj as u32);
     let z = DBaseActor::at(this as usize).pos().z();
-    let y = crate::platform::read_f32(pos + 4);
-    let x = crate::platform::read_f32(pos);
+    let y = MVec3::at(pos).y();
+    let x = MVec3::at(pos).x();
     DaPlBase::at(this as usize).set_unk_3fc(x);
     DaPlBase::at(this as usize).set_unk_400(y);
     DaPlBase::at(this as usize).set_unk_404(z);
