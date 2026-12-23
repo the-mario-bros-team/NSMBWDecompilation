@@ -217,7 +217,7 @@ pub unsafe fn fn_800b9530(this: usize) {
     let mut node = DIggyWanKusari::at(this).head_piece() as usize;
     let mut index = 0i32;
     while index < count {
-        DIggyWanKusariPiece::at(node).set_angle_y(read_u16(source + 0x102));
+        DIggyWanKusariPiece::at(node).set_angle_y(read_u16(source + 0x102) as i16);
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;
         index += 1;
     }

@@ -123,8 +123,8 @@ pub unsafe fn fn_800baf50(this: usize) -> u32 {
     let margin = read_f32(W88_F_699C);
     DIggyWanKusariPiece::at(this).set_pos_y(y);
     DIggyWanKusariPiece::at(this).set_pos_z(DIggyWanKusariPiece::at(this).pos_z() + DIggyWanKusariPiece::at(this).speed_z());
-    DIggyWanKusariPiece::at(this).set_angle_x(DIggyWanKusariPiece::at(this).angle_x().wrapping_add(0x800));
-    DIggyWanKusariPiece::at(this).set_angle_z(DIggyWanKusariPiece::at(this).angle_z().wrapping_add(0x400));
+    DIggyWanKusariPiece::at(this).set_angle_x(((DIggyWanKusariPiece::at(this).angle_x() as u16).wrapping_add(0x800)) as i16);
+    DIggyWanKusariPiece::at(this).set_angle_z(((DIggyWanKusariPiece::at(this).angle_z() as u16).wrapping_add(0x400)) as i16);
     let scene = read_u32(G_BG_SCENE) as usize;
     let bottom = (read_f32(scene + 0x3c) - read_f32(scene + 0x44)) - margin;
     if y < bottom {
@@ -313,9 +313,9 @@ pub unsafe fn fn_800bacd0(this: usize) {
     point[1] = read_u32(this + DIggyWanKusariPiece::OFFSET_POS_Y);
     point[2] = read_u32(this + DIggyWanKusariPiece::OFFSET_POS_Z);
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = DIggyWanKusariPiece::at(this).angle_x();
-    angles[1] = DIggyWanKusariPiece::at(this).angle_y();
-    angles[2] = DIggyWanKusariPiece::at(this).angle_z();
+    angles[0] = DIggyWanKusariPiece::at(this).angle_x() as u16;
+    angles[1] = DIggyWanKusariPiece::at(this).angle_y() as u16;
+    angles[2] = DIggyWanKusariPiece::at(this).angle_z() as u16;
 
     platform::call3(
         0x8006_4AF0,
@@ -428,7 +428,7 @@ pub unsafe fn fn_800bae60(this: usize) {
     // observed: f1 = dx (`+0x74 - +0x68`), f2 = dz (`+0x7C - +0x70`).
     let angle = crate::platform::guest_fn!(W100_ANGLE_CONV, fn(f32, f32) -> u32);
     let heading = angle(dx, dz) as u16;
-    DIggyWanKusariPiece::at(this).set_angle_y(heading);
+    DIggyWanKusariPiece::at(this).set_angle_y(heading as i16);
     let square = dz * dz + dx * dx;
     let mut length = read_f32(W88_W_69B0);
     if length < square {
@@ -438,7 +438,7 @@ pub unsafe fn fn_800bae60(this: usize) {
     let bearing = call2_f64_i16(W100_ANGLE_CONV, -(end_y - start_y) as f64, length as f64);
     let scale = read_f32(SDA2_BASE - 0x69AC);
     let tail = read_u32(SDA2_BASE - 0x69A8);
-    DIggyWanKusariPiece::at(this).set_angle_x(bearing as u16);
+    DIggyWanKusariPiece::at(this).set_angle_x(bearing as i16);
     DIggyWanKusariPiece::at(this).set_angle_z(0);
     DIggyWanKusariPiece::at(this).set_pos_x(scale * (DIggyWanKusariPiece::at(this).start_x() + DIggyWanKusariPiece::at(this).end_x()));
     DIggyWanKusariPiece::at(this).set_pos_y(scale * (DIggyWanKusariPiece::at(this).start_y() + DIggyWanKusariPiece::at(this).end_y()));

@@ -8203,14 +8203,14 @@ impl DIggyWanKusariPiece {
     #[inline] pub unsafe fn speed_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_Z) }
     #[inline] pub unsafe fn set_speed_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_Z, v) }
     pub const OFFSET_ANGLE_X: usize = 0x5c;
-    #[inline] pub unsafe fn angle_x(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ANGLE_X) }
-    #[inline] pub unsafe fn set_angle_x(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ANGLE_X, v) }
+    #[inline] pub unsafe fn angle_x(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_ANGLE_X) as i16 }
+    #[inline] pub unsafe fn set_angle_x(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ANGLE_X, v as u16) }
     pub const OFFSET_ANGLE_Y: usize = 0x5e;
-    #[inline] pub unsafe fn angle_y(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ANGLE_Y) }
-    #[inline] pub unsafe fn set_angle_y(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ANGLE_Y, v) }
+    #[inline] pub unsafe fn angle_y(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_ANGLE_Y) as i16 }
+    #[inline] pub unsafe fn set_angle_y(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ANGLE_Y, v as u16) }
     pub const OFFSET_ANGLE_Z: usize = 0x60;
-    #[inline] pub unsafe fn angle_z(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ANGLE_Z) }
-    #[inline] pub unsafe fn set_angle_z(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ANGLE_Z, v) }
+    #[inline] pub unsafe fn angle_z(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_ANGLE_Z) as i16 }
+    #[inline] pub unsafe fn set_angle_z(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ANGLE_Z, v as u16) }
     pub const OFFSET_INDEX: usize = 0x64;
     #[inline] pub unsafe fn index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_INDEX) }
     #[inline] pub unsafe fn set_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_INDEX, v) }
