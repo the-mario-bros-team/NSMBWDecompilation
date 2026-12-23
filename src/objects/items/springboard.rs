@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnJumpdai};
 use crate::game::layouts::{FBase};
 use crate::game::layouts::{DaEnJumpdaiArrays, DaEnJumpdaiBase, DaEnJumpdaiCurrent, DaEnJumpdaiFlags, DaPlBase};
+use crate::game::layouts::{DaEnJumpdaiExtent, DaEnJumpdaiOther, DaEnJumpdaiRecA, DaEnJumpdaiRecB};
 
 
 /// Constructs the `0x670`-byte `jump_step` platform in place.
@@ -317,7 +318,7 @@ pub unsafe fn fn_80a96500(actor: usize, other: usize, player: usize) -> u32 {
     let x = DBaseActor::at(player).pos().x().to_bits();
 
     if DBaseActor::at(player).speed().y() < read_f32(crate::platform::rel(DAT_80B2ECD4)) {
-        let tolerance = read_f32(crate::platform::rel(DAT_80B2ED44)) * read_f32(other + 0x28)
+        let tolerance = read_f32(crate::platform::rel(DAT_80B2ED44)) * DaEnJumpdaiOther::at(other).unk_28()
             - (DBaseActor::at(player).pos().y() - crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
         if tolerance < read_f32(crate::platform::rel(DAT_80B2ED48))
             && call1(FN_80049A40, player as u32) != 0
@@ -1281,7 +1282,7 @@ pub unsafe fn fn_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
     }
 
     let half_x = read_f32(extent);
-    let half_y = read_f32(extent + 4);
+    let half_y = DaEnJumpdaiExtent::at(extent).unk_4();
     let z = DBaseActor::at(actor).pos().z();
     let mut minimum = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x() - half_x,
@@ -1438,14 +1439,14 @@ pub unsafe fn fn_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
 /// the two callback-record types are not established by this module (the body
 /// has no `bl` caller, only the data word at `0x80B2ED30`).
 pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
-    let this = platform::read_u32(rec_a + 4) as usize;
-    let player = platform::read_u32(rec_b + 4) as usize;
+    let this = DaEnJumpdaiRecA::at(rec_a).unk_4() as usize;
+    let player = DaEnJumpdaiRecB::at(rec_b).unk_4() as usize;
     let kind = DActor::at(player).kind();
 
     if kind != 1 && kind != 2 {
         return;
     }
-    if kind == 2 && platform::read_u8(rec_b + 0x2D) == 0x0F {
+    if kind == 2 && DaEnJumpdaiRecB::at(rec_b).unk_2d() == 0x0F {
         return;
     }
     // observed: `li r27,1` with the `li r27,2` arm taken only for kind 2.
