@@ -1,0 +1,43 @@
+{
+  "name": "daEnRedRing_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 853,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_355"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_62c"
+    },
+    {
+      "offset": 1748,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6d4"
+    }
+  ]
+}
