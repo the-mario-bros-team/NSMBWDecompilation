@@ -14596,6 +14596,45 @@ impl DaEnBigMet {
     #[inline] pub unsafe fn set_unk_790(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_790, v) }
 }
 
+/// `daEnBigPileLeft_c` : `daEnBigPile_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBigPileLeft { pub addr: u32 }
+impl DaEnBigPileLeft {
+    pub const SIZE: usize = 0x6d0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_big_pile(&self) -> DaEnBigPile { DaEnBigPile { addr: self.addr } }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
+    pub const OFFSET_UNK_590: usize = 0x590;
+    #[inline] pub unsafe fn unk_590(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_590) }
+    #[inline] pub unsafe fn set_unk_590(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_590, v) }
+    pub const OFFSET_UNK_594: usize = 0x594;
+    #[inline] pub fn unk_594_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_594 as u32 }
+    pub const OFFSET_UNK_5B0: usize = 0x5b0;
+    #[inline] pub unsafe fn unk_5b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5B0) }
+    #[inline] pub unsafe fn set_unk_5b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5B0, v) }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub fn unk_5c4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C4 as u32 }
+    pub const OFFSET_UNK_5E0: usize = 0x5e0;
+    #[inline] pub unsafe fn unk_5e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E0) }
+    #[inline] pub unsafe fn set_unk_5e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E0, v) }
+    pub const OFFSET_RECORD_LIST: usize = 0x608;
+    #[inline] pub fn record_list_addr(&self) -> u32 { self.addr + Self::OFFSET_RECORD_LIST as u32 }
+    pub const OFFSET_BLOCK_TYPE: usize = 0x6a6;
+    #[inline] pub unsafe fn block_type(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BLOCK_TYPE) }
+    #[inline] pub unsafe fn set_block_type(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BLOCK_TYPE, v) }
+}
+
 /// `daEnBigPile_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnBigPile { pub addr: u32 }
@@ -52673,6 +52712,21 @@ mod tests {
         assert_eq!(DaEnBigMet::OFFSET_UNK_6D0, 0x6d0);
         assert_eq!(DaEnBigMet::OFFSET_UNK_72C, 0x72c);
         assert_eq!(DaEnBigMet::OFFSET_UNK_790, 0x790);
+    }
+
+    #[test]
+    fn da_en_big_pile_left_c_layout() {
+        assert_eq!(DaEnBigPileLeft::SIZE, 0x6d0);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_58C, 0x58c);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_594, 0x594);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnBigPileLeft::OFFSET_UNK_5E0, 0x5e0);
+        assert_eq!(DaEnBigPileLeft::OFFSET_RECORD_LIST, 0x608);
+        assert_eq!(DaEnBigPileLeft::OFFSET_BLOCK_TYPE, 0x6a6);
     }
 
     #[test]
