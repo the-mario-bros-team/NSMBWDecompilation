@@ -1,0 +1,50 @@
+{
+  "name": "BtaDmSecMsg",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6"
+    },
+    {
+      "offset": 37,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_25"
+    },
+    {
+      "offset": 38,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26"
+    },
+    {
+      "offset": 254,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_fe"
+    },
+    {
+      "offset": 255,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ff"
+    },
+    {
+      "offset": 256,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_100"
+    },
+    {
+      "offset": 271,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_10f"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}

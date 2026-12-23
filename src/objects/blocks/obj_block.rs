@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{BlockContactRecord, BlockItemRequest};
 use crate::game::layouts::{ActUnk80ad3c10};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
@@ -237,7 +238,7 @@ pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
             let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
             let base = record.as_mut_ptr() as usize;
             write_f32(base, DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W129_DAT_80B30920)));
-            write_f32(base + 4, DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W129_DAT_80B30920)));
+            BlockContactRecord::at(base).set_unk_4(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W129_DAT_80B30920)));
             platform::write_u8(base + 8, DaEnBlockMain::at(this).move_dir());
             platform::write_u8(base + 9, 1);
             platform::write_u8(base + 10, 1);
@@ -308,19 +309,16 @@ pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
     write_f32(base, DBaseActor::at(this).pos().x());
-    write_f32(base + 4, DBaseActor::at(this).pos().y());
-    write_f32(base + 8, DBaseActor::at(this).pos().z());
-    platform::write_u8(base + 0x0C, DaEnBlockMain::at(this).hit_player());
-    platform::write_u32(base + 0x10, DaEnObjBlock::at(this).sub_state());
-    platform::write_u8(base + 0x14, 0);
+    BlockContactRecord::at(base).set_unk_4(DBaseActor::at(this).pos().y());
+    BlockContactRecord::at(base).set_unk_8(DBaseActor::at(this).pos().z());
+    BlockContactRecord::at(base).set_unk_c(DaEnBlockMain::at(this).hit_player());
+    BlockContactRecord::at(base).set_unk_10(DaEnObjBlock::at(this).sub_state());
+    BlockContactRecord::at(base).set_unk_14(0);
     let flag = DaEnObjBlock::at(this).raised_flag() != 0 && DaEnBlockMain::at(this).unk_689() == 0;
-    platform::write_u8(base + 0x15, flag as u8);
-    platform::write_u8(base + 0x16, 0);
+    BlockContactRecord::at(base).set_unk_15(flag as u8);
+    BlockContactRecord::at(base).set_unk_16(0);
     if DaEnObjBlock::at(this).record_selector() != 0 {
-        platform::write_u8(
-            base + 0x16,
-            (DaEnObjBlock::at(this).link_count() as u8).wrapping_add(1),
-        );
+        BlockContactRecord::at(base).set_unk_16((DaEnObjBlock::at(this).link_count() as u8).wrapping_add(1));
     }
     call2(W129_FN_80022600, this as u32, base as u32);
 }
@@ -518,27 +516,27 @@ pub unsafe fn create_block_item_80ad42e0(this: usize) {
     let base = record.as_mut_ptr() as usize;
     platform::write_u32(base, DBaseActor::at(this).pos().x().to_bits());
     let y = DBaseActor::at(this).pos().y();
-    platform::write_u32(base + 8, DBaseActor::at(this).pos().z().to_bits());
-    platform::write_u8(base + 0x0C, DaEnBlockMain::at(this).hit_player());
+    BlockItemRequest::at(base).set_unk_8(DBaseActor::at(this).pos().z().to_bits());
+    BlockItemRequest::at(base).set_unk_c(DaEnBlockMain::at(this).hit_player());
     // observed 0x80AD4348: the record's `+0x10` word is the pad state at
     // `+0x854` (re-read after `0x80022390`), not the `+0x858` gate word.
-    platform::write_u32(base + 0x10, DaEnObjBlock::at(this).sub_state());
-    platform::write_u8(base + 0x14, 0);
+    BlockItemRequest::at(base).set_unk_10(DaEnObjBlock::at(this).sub_state());
+    BlockItemRequest::at(base).set_unk_14(0);
 
     let mut reported_y = y;
     if raised_state != 0 && DaEnBlockMain::at(this).unk_689() == 0 {
-        platform::write_u8(base + 0x15, 1);
+        BlockItemRequest::at(base).set_unk_15(1);
         reported_y += read_f32(crate::platform::rel(W132_DAT_80B3094C));
         flag = false;
     } else {
-        platform::write_u8(base + 0x15, 0);
+        BlockItemRequest::at(base).set_unk_15(0);
     }
-    platform::write_u32(base + 4, reported_y.to_bits());
+    BlockItemRequest::at(base).set_unk_4(reported_y.to_bits());
 
-    platform::write_u8(base + 0x16, 0);
+    BlockItemRequest::at(base).set_unk_16(0);
     if DaEnObjBlock::at(this).record_selector() != 0 {
         let count = DaEnObjBlock::at(this).link_count() as u8;
-        platform::write_u8(base + 0x16, count.wrapping_add(1));
+        BlockItemRequest::at(base).set_unk_16(count.wrapping_add(1));
     }
 
     if DaEnObjBlock::at(this).contact_mode() == 1 || pad != 0 {
@@ -734,22 +732,16 @@ pub unsafe fn enter_popped(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
     platform::write_u32(base, DBaseActor::at(this).pos().x().to_bits());
-    platform::write_u32(base + 4, DBaseActor::at(this).pos().y().to_bits());
-    platform::write_u32(base + 8, DBaseActor::at(this).pos().z().to_bits());
-    platform::write_u8(base + 0x0C, DaEnBlockMain::at(this).hit_player());
-    platform::write_u32(base + 0x10, DaEnObjBlock::at(this).sub_state());
-    platform::write_u8(base + 0x14, 0);
-    platform::write_u8(
-        base + 0x15,
-        (DaEnObjBlock::at(this).raised_flag() != 0) as u8,
-    );
+    BlockItemRequest::at(base).set_unk_4(DBaseActor::at(this).pos().y().to_bits());
+    BlockItemRequest::at(base).set_unk_8(DBaseActor::at(this).pos().z().to_bits());
+    BlockItemRequest::at(base).set_unk_c(DaEnBlockMain::at(this).hit_player());
+    BlockItemRequest::at(base).set_unk_10(DaEnObjBlock::at(this).sub_state());
+    BlockItemRequest::at(base).set_unk_14(0);
+    BlockItemRequest::at(base).set_unk_15((DaEnObjBlock::at(this).raised_flag() != 0) as u8);
     if DaEnObjBlock::at(this).record_selector() != 0 {
-        platform::write_u8(
-            base + 0x16,
-            (DaEnObjBlock::at(this).link_count().wrapping_add(1)) as u8,
-        );
+        BlockItemRequest::at(base).set_unk_16((DaEnObjBlock::at(this).link_count().wrapping_add(1)) as u8);
     } else {
-        platform::write_u8(base + 0x16, 0);
+        BlockItemRequest::at(base).set_unk_16(0);
     }
     call2(0x8002_2600, this as u32, base as u32);
 

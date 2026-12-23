@@ -58,6 +58,12 @@
       "name": "unk_1c"
     },
     {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
       "offset": 60,
       "size": 4,
       "type": "u32",
@@ -248,6 +254,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_1c4"
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_200"
     },
     {
       "offset": 544,

@@ -1,0 +1,14 @@
+{
+  "name": "PlayerRecord80429e98",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/items/item_ivy.rs."
+}

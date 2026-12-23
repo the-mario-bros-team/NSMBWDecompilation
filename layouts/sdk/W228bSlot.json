@@ -1,0 +1,44 @@
+{
+  "name": "W228bSlot",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

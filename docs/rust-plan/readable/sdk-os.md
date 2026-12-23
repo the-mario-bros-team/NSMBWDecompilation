@@ -15,26 +15,23 @@ Not finished. Batches 1 to 4 are done.
 
 ## What is still raw
 
-Base plus offset with no named `OFFSET_` constant:
+"Variable + offset" accesses left in `os.rs`, `dvd.rs`, `input.rs`,
+`src/objects` and `bases.rs`: 118.
 
-| File | Accesses |
-|---|---|
-| `os.rs` | 1502 |
-| `input.rs` | 886 |
-| `dvd.rs` | 885 |
+- Hardware registers reached through a pointer (GX CP, PE, PI and VI blocks in
+  `dvd.rs`, `read_stm_register`).
+- Wire-format report bytes (`parse_vs_data` and the report decoders in
+  `input.rs`) and varargs save areas.
+- Static float tables indexed by row (`obj_spin_child`, `obj_spin_ashiba`,
+  `cheep_cheep_team`, `GX_TEXCOORD_TABLE`).
+- Three odd cases: a read through a null base in `draw1_mat1_shp_directly`, an
+  integer used as a base in `gx_set_tex_coord_gen2`, and a matrix entry in the
+  billboard calculation.
 
-These are plain arrays and byte buffers (matrices, packet payloads, strings),
-static tables reached through a named constant or an index, stack buffers, and
-a few record accesses whose width overlaps another field.
-
-Static and hardware addresses in `os.rs` and `dvd.rs` accesses are named
-constants at the top of each file. Names ending in an address or `_SDA_<hex>`
-(`OS_DATA_800030C0`) mean the contents are not known. The other names, and the
-record names, are analysis results and have not been reviewed one by one;
-the NW4R ones in `os.rs` are the least certain. Record fields are `unk_<offset>`.
-
-Left: constants for the static addresses in `input.rs`, and field and record
-names.
+Elsewhere, "base plus offset" still also covers byte arrays, computed strides
+and a few record accesses whose width overlaps a field. Record and constant
+names are analysis results and have not been reviewed; most fields are
+`unk_<offset>`. Matrices, vectors and quaternions use the SDK field names.
 
 ## Without a Rust body (hand-written assembly)
 

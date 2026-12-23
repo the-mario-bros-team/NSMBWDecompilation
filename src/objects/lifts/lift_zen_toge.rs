@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{LiftZenTogeEntry};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
@@ -597,21 +598,21 @@ pub unsafe fn init_lift_zen_toge_spawn_80abb950(owner: usize) -> u32 {
     DaEnLiftZenToge::at(owner).set_unk_318(read_f32(crate::platform::rel(0x80B2_FFC0)) + read_f32(crate::platform::rel(0x80B2_FFC4)) * count);
 
     let record = crate::platform::rel(0x80B5_7060) + index as usize * 0x40;
-    DaEnLiftZenToge::at(owner).set_unk_d0(platform::read_u32(record + 0x34));
-    DaEnLiftZenToge::at(owner).set_unk_d4(platform::read_u32(record + 0x38));
+    DaEnLiftZenToge::at(owner).set_unk_d0(LiftZenTogeEntry::at(record as usize).unk_34());
+    DaEnLiftZenToge::at(owner).set_unk_d4(LiftZenTogeEntry::at(record as usize).unk_38());
     DaEnLiftZenToge::at(owner).set_unk_d8(platform::read_u32(crate::platform::rel(0x80B2_FFB0))); // 0.0
 
-    platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || bind_lift_zen_toge_model_80abb7d0(owner, platform::read_u32(record + 0x3C)));
+    platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || bind_lift_zen_toge_model_80abb7d0(owner, LiftZenTogeEntry::at(record as usize).unk_3c()));
     call3(FN_8008C3E0, (owner + DActor::OFFSET_CC) as u32, owner as u32, record as u32);
     call1(FN_8008C330, (owner + DActor::OFFSET_CC) as u32);
 
     let mut corner_a = crate::platform::GuestLocal::new( [
-        platform::read_u32(record + 0x24),
-        platform::read_u32(record + 0x28),
+        LiftZenTogeEntry::at(record as usize).unk_24(),
+        LiftZenTogeEntry::at(record as usize).unk_28(),
     ]);
     let mut corner_b = crate::platform::GuestLocal::new( [
-        platform::read_u32(record + 0x2C),
-        platform::read_u32(record + 0x30),
+        LiftZenTogeEntry::at(record as usize).unk_2c(),
+        LiftZenTogeEntry::at(record as usize).unk_30(),
     ]);
     call10(
         W72_FN_8007FAD0,
