@@ -1,0 +1,13 @@
+{
+  "name": "daEnBossCastleRoy_c",
+  "base": "dEnTorideKokoopa_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":3732,"size":4,"type":"i32","name":"unk_e94"},
+    {"offset":3752,"size":null,"type":"object","name":"unk_ea8"},
+    {"offset":4028,"size":null,"type":"object","name":"unk_fbc"},
+    {"offset":4332,"size":4,"type":"f32","name":"unk_10ec"},
+    {"offset":4364,"size":4,"type":"i32","name":"unk_110c"}
+  ]
+}

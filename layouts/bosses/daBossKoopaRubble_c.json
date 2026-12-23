@@ -1,0 +1,11 @@
+{
+  "name": "daBossKoopaRubble_c",
+  "base": "dActorState_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":976,"size":null,"type":"object","name":"unk_3d0"},
+    {"offset":1004,"size":4,"type":"u32","name":"unk_3ec"},
+    {"offset":1008,"size":null,"type":"object","name":"unk_3f0"}
+  ]
+}

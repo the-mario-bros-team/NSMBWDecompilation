@@ -1,0 +1,14 @@
+{
+  "name": "daLemmyFootholdMain_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1316,"size":null,"type":"object","name":"unk_524"},
+    {"offset":1344,"size":4,"type":"u32","name":"unk_540"},
+    {"offset":1348,"size":null,"type":"object","name":"unk_544"},
+    {"offset":1412,"size":4,"type":"u32","name":"unk_584"},
+    {"offset":1416,"size":null,"type":"object","name":"unk_588"},
+    {"offset":1460,"size":null,"type":"object","name":"unk_5b4"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "daJrClownC_c",
+  "base": "dEnJrClownBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1864,"size":4,"type":"u32","name":"unk_748"},
+    {"offset":1896,"size":4,"type":"f32","name":"unk_768"},
+    {"offset":1912,"size":null,"type":"object","name":"unk_778"},
+    {"offset":1916,"size":null,"type":"object","name":"unk_77c"},
+    {"offset":3440,"size":4,"type":"u32","name":"unk_d70"},
+    {"offset":3444,"size":4,"type":"u32","name":"unk_d74"},
+    {"offset":3452,"size":4,"type":"i32","name":"unk_d7c"},
+    {"offset":3462,"size":2,"type":"u16","name":"unk_d86"},
+    {"offset":3464,"size":4,"type":"u32","name":"unk_d88"},
+    {"offset":3468,"size":4,"type":"u32","name":"unk_d8c"},
+    {"offset":3476,"size":4,"type":"i32","name":"unk_d94"},
+    {"offset":3480,"size":4,"type":"u32","name":"unk_d98"}
+  ]
+}

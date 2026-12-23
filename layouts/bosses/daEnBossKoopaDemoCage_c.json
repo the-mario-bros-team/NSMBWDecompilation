@@ -1,0 +1,10 @@
+{
+  "name": "daEnBossKoopaDemoCage_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1348,"size":4,"type":"u32","name":"unk_544"},
+    {"offset":1352,"size":null,"type":"object","name":"unk_548"}
+  ]
+}

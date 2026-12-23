@@ -1,0 +1,14 @@
+{
+  "name": "daCastleKokoopaDemo2nd_c",
+  "base": "dActorState_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":976,"size":4,"type":"i32","name":"unk_3d0"},
+    {"offset":1020,"size":4,"type":"f32","name":"unk_3fc"},
+    {"offset":1024,"size":null,"type":"object","name":"unk_400"},
+    {"offset":1040,"size":null,"type":"object","name":"unk_410"},
+    {"offset":1056,"size":null,"type":"object","name":"unk_420"},
+    {"offset":1072,"size":4,"type":"u32","name":"unk_430"}
+  ]
+}
