@@ -1,0 +1,420 @@
+{
+  "name": "daEnHatenaBalloon_c",
+  "base": "dEn_c",
+  "size": 2208,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_518",
+      "note": "inherited field, not yet in the base layout. fn_801102d0 writes the word 4 here (write_u32(object+0x518, 4)). dEn_c.json has no field in 0x50C..0x527 (timers end at 0x50A), so this offset is not in the base layouts."
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "archive",
+      "note": "fn_80111850 stores the archive returned by 0x800DF180(loader+4, Fg3d_balloon) here; fn_80111850 and fn_80111d80 pass it as the handle to 0x8023A0B0, 0x8023A200 and 0x8023A270."
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "sub",
+      "name": "model_front",
+      "note": "Sub-object address (object+0x544) passed to 0x80169D90, 0x8016A2A0, 0x801651F0 and 0x80167800 in fn_80111850 and fn_80111d80; vcall1 slot 0x18 receiver with the quad at 0x634."
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "sub",
+      "name": "model_back",
+      "note": "Sub-object address (object+0x584) for the balloon_back model set; passed to 0x80169D90, 0x801651F0 and vcall1 slot 0x18 in fn_80111850 and fn_80111d80."
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "sub",
+      "name": "layout_front",
+      "note": "Sub-object address (object+0x5C4) passed to 0x801650D0 and 0x801651F0 and to the 0x80169F80 commit in fn_80111850 and fn_80111d80."
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "sub",
+      "name": "layout_back",
+      "note": "Sub-object address (object+0x5FC) for the float_back layout; passed to 0x801650D0, 0x801651F0 and 0x80169F80 in fn_80111850 and fn_80111d80."
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "sub",
+      "name": "quad_front",
+      "note": "Sub-object address (object+0x634) passed to 0x80166830, 0x80166BD0, 0x80166EF0 and 0x80166F10 in fn_80111850 (quad record of the balloon/float pair)."
+    },
+    {
+      "offset": 1632,
+      "size": 4,
+      "type": "sub",
+      "name": "quad_back",
+      "note": "Sub-object address (object+0x660) passed to 0x80166830, 0x80166BD0, 0x80166EF0 and 0x80166F10 in fn_80111850 (quad record of the balloon_back/float_back pair)."
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "sub",
+      "name": "layout_record",
+      "note": "Sub-object address (object+0x68C) passed to 0x80167420 and 0x80167800 in fn_80111850 (layout record of the balloon model, bound with the 0x544 model)."
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "sub",
+      "name": "kinoko_model",
+      "note": "Sub-object address (object+0x6B8) for the I_kinoko model set (only when entry class 0x7EC is 1); passed to 0x80169D90 and 0x80064C10 in fn_80111850 and to the record commit in fn_80111c70."
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "sub",
+      "name": "kinoko_layout",
+      "note": "Sub-object address (object+0x6F8) for the I_kinoko wait layout; passed to 0x801650D0, 0x801651F0 and 0x80169F80 in fn_80111850."
+    },
+    {
+      "offset": 1884,
+      "size": 48,
+      "type": "u32[12]",
+      "name": "collision_boxes",
+      "note": "Three 4-word collision boxes at 0x75C, 0x76C and 0x77C: fn_801102d0 writes the 12 words (each box opened with 0x80000001) and passes the three box addresses to 0x8006D090; fn_801121b0 saves them, rewrites 0x760..0x788 for each probe and restores all 12 words."
+    },
+    {
+      "offset": 1932,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "burst_position",
+      "note": "Sub-object address (actor+0x78C) passed as the position argument of the burst effect spawn 0x8016C890 in wm_balloon_burst_effect; never written in this class."
+    },
+    {
+      "offset": 1944,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "checkpoint_pos",
+      "note": "fn_80113790 stores the position x, y, z (as float bits) here at the checkpoint reset, the three words 0x798/0x79C/0x7A0."
+    },
+    {
+      "offset": 1956,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "layout_offset",
+      "note": "Three float offsets 0x7A4/0x7A8/0x7AC read by fn_80111c70 to build the layout rotation; written as 1.0 by fn_801102d0 when the entry class is 1."
+    },
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "f32",
+      "name": "target_x",
+      "note": "Target vector x for the hit test: fn_80113260 reads it through 0x80160D10; fn_80110ca0 writes it from the record returned by fn_801117a0, and fn_80114050 copies it to 0x828."
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "u32",
+      "name": "target_y",
+      "note": "Target vector y (raw float bits): read by fn_80113260 and fn_80114050; written by fn_80110ca0 from the fn_801117a0 record."
+    },
+    {
+      "offset": 1976,
+      "size": 4,
+      "type": "u32",
+      "name": "target_z",
+      "note": "Target vector z (raw bits): written by fn_80110ca0, copied to 0x830 by fn_80114050."
+    },
+    {
+      "offset": 1988,
+      "size": 4,
+      "type": "f32",
+      "name": "blink_value",
+      "note": "fn_80111e50 writes 0.0 bits here when the blink timer at 0x81D reaches zero, otherwise negates the float."
+    },
+    {
+      "offset": 1992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c8",
+      "note": "Cleared to 0 by fn_80111f90 each call; no reads in this class."
+    },
+    {
+      "offset": 1996,
+      "size": 4,
+      "type": "f32",
+      "name": "ease_value",
+      "note": "Written by fn_80112810 (seeded to plus or minus 0.4 from a roll); eased toward 0 with step 0.02 through 0x8015F480 in fn_80113cc0 and fn_80113e40, which read it."
+    },
+    {
+      "offset": 2004,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_dx",
+      "note": "Probe half-width X, set from the variant table by fn_801102d0; read through the export's signed-char truncation as dx by fn_80114050 for fn_801121b0."
+    },
+    {
+      "offset": 2008,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_dz",
+      "note": "Probe half-width Z, set from the variant table by fn_801102d0; read truncated as dz by fn_80114050."
+    },
+    {
+      "offset": 2012,
+      "size": 4,
+      "type": "f32",
+      "name": "probe_height",
+      "note": "Probe height offset set from the variant table by fn_801102d0; added to pos.y by fn_80114050 to form the contact probe position."
+    },
+    {
+      "offset": 2016,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_timer",
+      "note": "fn_801133b0 counts it down while non-zero and arms it to 0x1E when the entry class is not 1 and the 0x8005E780 contact test succeeds."
+    },
+    {
+      "offset": 2020,
+      "size": 4,
+      "type": "i32",
+      "name": "blink_counter",
+      "note": "fn_80111f90 counts it down and calls fn_80111d80 when it reaches 1; fn_801133b0 arms it to 0x1F."
+    },
+    {
+      "offset": 2024,
+      "size": 4,
+      "type": "i32",
+      "name": "resource_index",
+      "note": "fn_80111d80 stores the record index it selected from the two resource arrays here."
+    },
+    {
+      "offset": 2028,
+      "size": 4,
+      "type": "i32",
+      "name": "entry_class",
+      "note": "fn_801102d0 stores (word >> 8) & 0xF here; read as i32 in fn_80112080, fn_80113320, fn_801133b0, fn_80113500, fn_80111850 and wm_balloon_burst_effect (class 1 is the second path)."
+    },
+    {
+      "offset": 2032,
+      "size": 4,
+      "type": "u32",
+      "name": "lane_index",
+      "note": "fn_80113790 stores the course manager lane (0..3) here; fn_80113600 reads it as a signed index into the float table 0x802F4BA8."
+    },
+    {
+      "offset": 2036,
+      "size": 4,
+      "type": "u32",
+      "name": "landing_armed",
+      "note": "fn_80113e40 sets it to 1 when fn_80112DB0 fails (balloon off the landing box) and the 0xD4 notify posts 0x80375108; fn_80113790 reads it as the not-yet-armed test."
+    },
+    {
+      "offset": 2040,
+      "size": 4,
+      "type": "i32",
+      "name": "retry_count",
+      "note": "fn_801132c0 increments it, posts retry cue 0x14 once it passes 2 and pins it at 3."
+    },
+    {
+      "offset": 2044,
+      "size": 4,
+      "type": "u32",
+      "name": "record_clear_flag",
+      "note": "fn_801102d0 writes 0x28 when class 0 and kind 2 hold; fn_80113470 reads it as i32 and clears the +0x148 record when it equals 1."
+    },
+    {
+      "offset": 2048,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_gate",
+      "note": "Zeroed by fn_801102d0; fn_80110ca0 reads the same word on the other balloon and returns when it is non-zero."
+    },
+    {
+      "offset": 2052,
+      "size": 4,
+      "type": "u32",
+      "name": "idle_frames",
+      "note": "fn_80114050 increments it while the move delta is below 0.02 and resets it to 0 after more than four idle frames, when it re-posts the contact record."
+    },
+    {
+      "offset": 2060,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_80c"
+    },
+    {
+      "offset": 2064,
+      "size": 4,
+      "type": "u32",
+      "name": "player_index",
+      "note": "fn_801102d0 stores word & 0xF here; read by fn_80112080, fn_801132c0, fn_801133b0, fn_80113320 as the player id for 0x8005F900 and 0x800B3720."
+    },
+    {
+      "offset": 2068,
+      "size": 4,
+      "type": "u32",
+      "name": "entry_kind",
+      "note": "fn_801102d0 stores (word >> 4) & 0xF; compared against 2 in fn_80113500, fn_80113950, fn_80113e40 and against 0 in fn_80113790."
+    },
+    {
+      "offset": 2077,
+      "size": 1,
+      "type": "u8",
+      "name": "blink_timer",
+      "note": "fn_80111e50 decrements it while non-zero and clears the blink value when it reaches zero."
+    },
+    {
+      "offset": 2078,
+      "size": 1,
+      "type": "u8",
+      "name": "side_toggle",
+      "note": "fn_80112810 toggles it between 0 and 1 and picks the timer 0x96 or 100 from it."
+    },
+    {
+      "offset": 2079,
+      "size": 1,
+      "type": "u8",
+      "name": "player_byte",
+      "note": "Written by fn_801117a0 as the player index (-1 = none); read as i8 by fn_801126a0 and fn_80112080 before being passed to 0x8005F900 and 0x80138510."
+    },
+    {
+      "offset": 2080,
+      "size": 1,
+      "type": "u8",
+      "name": "flip_flag",
+      "note": "Set to 1 by fn_80112810 when its flip test passes; no other access."
+    },
+    {
+      "offset": 2081,
+      "size": 1,
+      "type": "u8",
+      "name": "contact_side",
+      "note": "fn_801102d0 sets it to 1 or 2 from the player; fn_80110b60 copies it into cc.unk_9f (0x1E7); fn_80110ca0 reads it on the other balloon for the side test."
+    },
+    {
+      "offset": 2082,
+      "size": 1,
+      "type": "u8",
+      "name": "exit_armed",
+      "note": "fn_801102d0 sets 1; fn_80112120, fn_80113320 and fn_80114050 clear it after the exit (burst) runs."
+    },
+    {
+      "offset": 2088,
+      "size": 4,
+      "type": "u32",
+      "name": "record_out_x",
+      "note": "fn_80114050 copies target_x bits here before posting the contact record 0x80375188."
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "u32",
+      "name": "record_out_y",
+      "note": "fn_80114050 copies target_y here before posting the contact record."
+    },
+    {
+      "offset": 2096,
+      "size": 4,
+      "type": "u32",
+      "name": "record_out_z",
+      "note": "fn_80114050 copies target_z here before posting the contact record."
+    },
+    {
+      "offset": 2156,
+      "size": 1,
+      "type": "u8",
+      "name": "contact_valid",
+      "note": "fn_801111b0 and fn_80111580 set it to 1 when they store a contact position; fn_80110fa0 and fn_80114050 clear it."
+    },
+    {
+      "offset": 2160,
+      "size": 4,
+      "type": "f32",
+      "name": "contact_x",
+      "note": "Contact position x written by fn_801111b0 and fn_80111580 from 0x8006CED0; read by fn_80114050 as the reference for the contact test."
+    },
+    {
+      "offset": 2164,
+      "size": 4,
+      "type": "f32",
+      "name": "contact_y",
+      "note": "Contact position y written by fn_801111b0 and fn_80111580; read by fn_80114050."
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_z",
+      "note": "Contact position z (raw bits) written by fn_801111b0 and fn_80111580."
+    },
+    {
+      "offset": 2172,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_arm_timer",
+      "note": "fn_801102d0 clears it; fn_80114050 arms it to 0x1E on commit and after posting; fn_801111b0 and fn_80111580 read it as i32 and only store a contact when it is below 1."
+    },
+    {
+      "offset": 2176,
+      "size": 1,
+      "type": "u8",
+      "name": "contact_latched",
+      "note": "fn_801102d0 clears it; fn_80114050 sets it to 1 on a committed contact; fn_801111b0 and fn_80111580 require it to be zero."
+    },
+    {
+      "offset": 2177,
+      "size": 1,
+      "type": "u8",
+      "name": "snapshot_taken",
+      "note": "fn_801102d0 clears it; fn_80114050 takes the position snapshot when it is zero and then sets it to 1."
+    },
+    {
+      "offset": 2180,
+      "size": 4,
+      "type": "f32",
+      "name": "snapshot_x",
+      "note": "Position x cached by fn_80114050 on the first frame of the snapshot."
+    },
+    {
+      "offset": 2184,
+      "size": 4,
+      "type": "f32",
+      "name": "snapshot_y",
+      "note": "Position y cached by fn_80114050 on the first frame of the snapshot."
+    },
+    {
+      "offset": 2188,
+      "size": 4,
+      "type": "u32",
+      "name": "snapshot_z",
+      "note": "Position z (raw bits) cached by fn_80114050 on the first frame of the snapshot."
+    },
+    {
+      "offset": 2192,
+      "size": 4,
+      "type": "f32",
+      "name": "snapshot_dx",
+      "note": "fn_80114050 stores pos.x minus snapshot_x here, but only on the first frame (inside the block that runs while snapshot_taken is 0)."
+    },
+    {
+      "offset": 2196,
+      "size": 4,
+      "type": "f32",
+      "name": "snapshot_dy",
+      "note": "fn_80114050 stores pos.y minus snapshot_y here."
+    },
+    {
+      "offset": 2200,
+      "size": 4,
+      "type": "f32",
+      "name": "snapshot_dz",
+      "note": "fn_80114050 stores 0.0 here when it arms the snapshot."
+    }
+  ]
+}
