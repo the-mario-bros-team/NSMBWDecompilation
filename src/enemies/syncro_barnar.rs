@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DaEnSyncroBarnar};
+use crate::game::layouts::{AgOwnerChainNode, DaEnSyncroBarnar, SyncroBarnarFound, SyncroBarnarSource};
 
 /// Table of 12-byte records indexed by the byte at +0x348 for the destructor forwarder.
 const DISPATCH_TABLE: usize = 0x80B3_1D50;
@@ -426,10 +426,11 @@ pub unsafe fn fn_80b0a8d0(this: u32) {
 /// medium - the conversion, both divisors and the scale are literal; the role
 /// of the source word is inferred from the three timers it feeds.
 pub unsafe fn fn_80b0abf0(this: usize, source: usize) {
+    let source_obj = SyncroBarnarSource::at(source);
     let syncro = DaEnSyncroBarnar::at(this);
     // observed: the 0x4330 word-to-double conversion of the +0x39C word.
     let biased = f64::from_bits(
-        (0x4330_0000u64 << 32) | (platform::read_u32(source + 0x39C) ^ 0x8000_0000) as u64,
+        (0x4330_0000u64 << 32) | (source_obj.unk_39c() ^ 0x8000_0000) as u64,
     );
     let frames = read_f32(crate::platform::rel(TIMER_SCALE)) * (biased - read_f64(crate::platform::rel(TIMER_BIAS))) as f32;
     syncro.set_timer_frames(frames);
@@ -468,9 +469,10 @@ pub unsafe fn fn_80b0ac50(this: usize, start: usize) -> usize {
     // observed: `li r3,0x99` with `r4` (where the search starts) passed
     // through; the recursion resumes from the object just found (`mr r4,r3`).
     let found = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x99, start as u32) as usize;
+    let found_obj = SyncroBarnarFound::at(found as usize);
     if found == 0 {
         0
-    } else if syncro.match_id() != platform::read_u32(found + 0x398) {
+    } else if syncro.match_id() != found_obj.unk_398() {
         platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, found))
     } else {
         found

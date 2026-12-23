@@ -23384,6 +23384,30 @@ impl SwoopObject {
     #[inline] pub unsafe fn set_unk_8a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8A0, v) }
 }
 
+/// `syncroBarnarFound_c`
+#[derive(Clone, Copy)]
+pub struct SyncroBarnarFound { pub addr: u32 }
+impl SyncroBarnarFound {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+}
+
+/// `syncroBarnarSource_c`
+#[derive(Clone, Copy)]
+pub struct SyncroBarnarSource { pub addr: u32 }
+impl SyncroBarnarSource {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+}
+
 /// `teresaCarrier_c`
 #[derive(Clone, Copy)]
 pub struct TeresaCarrier { pub addr: u32 }
@@ -125850,6 +125874,16 @@ mod tests {
         assert_eq!(SwoopObject::OFFSET_UNK_899, 0x899);
         assert_eq!(SwoopObject::OFFSET_UNK_89C, 0x89c);
         assert_eq!(SwoopObject::OFFSET_UNK_8A0, 0x8a0);
+    }
+
+    #[test]
+    fn syncro_barnar_found_c_layout() {
+        assert_eq!(SyncroBarnarFound::OFFSET_UNK_398, 0x398);
+    }
+
+    #[test]
+    fn syncro_barnar_source_c_layout() {
+        assert_eq!(SyncroBarnarSource::OFFSET_UNK_39C, 0x39c);
     }
 
     #[test]
