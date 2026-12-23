@@ -165,11 +165,11 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                         // `bl 0x802E8868` (sqrt, `f64`) and `frsp`; not 0x801C14C0.
                         let dist = call_f64_ret(0x802E_8868, (dx * dx + dy * dy) as f64);
                         if (dist as f32) as f64 <= radius64 {
-                            let state = vcall1(other + 0x60, 0x3D4, other as u32);
+                            let state = vcall1(other + DActor::OFFSET_VPTR, 0x3D4, other as u32);
                             if state == 0 {
-                                vcall3(other + 0x60, 0x3F4, other as u32, a, 1);
+                                vcall3(other + DActor::OFFSET_VPTR, 0x3F4, other as u32, a, 1);
                             } else {
-                                vcall3(other + 0x60, 0x3F8, other as u32, a, 3);
+                                vcall3(other + DActor::OFFSET_VPTR, 0x3F8, other as u32, a, 3);
                             }
                         }
                     }
@@ -195,11 +195,11 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                     // prologue cleared with `lis rX,0` (0x80C22D48..0x80C22D54),
                     // i.e. a null tag, not a data pointer.
                     if kind == 0x113 {
-                        if table_scalar as f64 == platform::read_f32(other + 0xB4) as f64 {
+                        if table_scalar as f64 == DBaseActor::at(other).pos().z() as f64 {
                             vcall2(other + 0x394, 0x18, (other + 0x394) as u32, 0);
                         }
                     } else if kind == 0x105 {
-                        if platform::read_f32(other + 0xAC)
+                        if DBaseActor::at(other).pos().x()
                             < platform::read_f32(manager + 0xAC)
                                 + platform::read_f32(crate::platform::rel(0x80C6_1478))
                         {
@@ -216,7 +216,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                             }
                         }
                     } else if kind == 0x1C9 {
-                        if platform::read_f32(other + 0xAC)
+                        if DBaseActor::at(other).pos().x()
                             < platform::read_f32(manager + 0xAC)
                                 + platform::read_f32(crate::platform::rel(0x80C6_1474))
                         {
@@ -233,7 +233,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                             }
                         }
                     } else if kind == 0x1B0
-                        && platform::read_f32(other + 0xAC)
+                        && DBaseActor::at(other).pos().x()
                             < platform::read_f32(manager + 0xAC)
                                 + platform::read_f32(crate::platform::rel(0x80C6_1474))
                     {
@@ -532,8 +532,8 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
 
         let target = platform::call1(crate::platform::rel(0x80C2_3B60), actor as u32) as usize;
         if target != 0 {
-            if DBaseActor::at(actor as usize).pos().x() <= platform::read_f32(target + 0xAC) {
-                if DBaseActor::at(actor as usize).pos().x() <= platform::read_f32(target + 0xAC) {
+            if DBaseActor::at(actor as usize).pos().x() <= DBaseActor::at(target).pos().x() {
+                if DBaseActor::at(actor as usize).pos().x() <= DBaseActor::at(target).pos().x() {
                     direction = 0;
                 }
             } else {
@@ -984,7 +984,7 @@ pub unsafe fn fn_80c23b60(manager: usize) -> u32 {
     while (port as i32) < 4 {
         if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
             let other = platform::call1(0x8005_F900, port) as usize;
-            let delta = (platform::read_f32(other + 0xAC)
+            let delta = (DBaseActor::at(other).pos().x()
                 - platform::read_f32(manager + 0xAC)) as f64;
             if platform::read_i32(manager + 0x76C) == 0 {
                 // observed 0x80C23C18..0x80C23C34: f29/f30 are `fmr` copies of f28
@@ -1369,7 +1369,7 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
         if target != 0 {
             let slot = DaEnBossKoopa::at(actor).unk_770() as usize * 4;
             let mut limit = platform::read_f32(actor + slot + 0x758);
-            let target_x = platform::read_f32(target + 0xAC);
+            let target_x = DBaseActor::at(target).pos().x();
             let candidate = target_x + platform::read_f32(crate::platform::rel(0x80C6_1C2C) + slot);
             if candidate <= limit {
                 limit = candidate;
@@ -1922,7 +1922,7 @@ pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
         if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((index & 0xFF) & 63)) as u32) != 0 {
             let player = platform::call1(0x8005_F900, index) as usize;
             let offset =
-                (platform::read_f32(player + 0xAC) - DBaseActor::at(actor as usize).pos().x()) as f64;
+                (DBaseActor::at(player).pos().x() - DBaseActor::at(actor as usize).pos().x()) as f64;
             if threshold <= offset && (best == 0 || best_offset <= offset) {
                 best = player;
                 best_offset = offset;
@@ -2845,34 +2845,34 @@ pub unsafe fn fn_80c215c0() -> usize {
         // The export prints no argument, but the callee `0x800983C0` takes the
         // actor in r3 and `r3` still holds it here.
         platform::call1(0x8009_83C0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_1DF0));
-        platform::write_u32(this + 0x600, 0);
-        platform::call1(0x8016_9CD0, (this + 0x604) as u32);
-        platform::call1(0x8016_8D10, (this + 0x644) as u32);
-        platform::write_u32(this + 0x644, crate::platform::rel(0x80C6_0960));
-        platform::write_u32(this + 0x67C, 0x8032_95D8);
-        platform::write_u32(this + 0x680, 0);
-        platform::write_u32(this + 0x684, 0);
-        platform::call1(0x8016_A5E0, (this + 0x688) as u32);
-        platform::write_u32(this + 0x67C, 0x8032_9518);
-        platform::write_u32(this + 0x6A4, 0);
-        platform::write_u32(this + 0x6A8, 0x8032_95D8);
-        platform::write_u32(this + 0x6AC, 0);
-        platform::write_u32(this + 0x6B0, 0);
-        platform::call1(0x8016_A5E0, (this + 0x6B4) as u32);
-        platform::write_u32(this + 0x6A8, 0x8032_9548);
-        platform::write_u32(this + 0x6D0, 0);
-        platform::write_u32(this + 0x6D4, 0x8032_95D8);
-        platform::write_u32(this + 0x6D8, 0);
-        platform::write_u32(this + 0x6DC, 0);
-        platform::call1(0x8016_A5E0, (this + 0x6E0) as u32);
-        platform::write_u32(this + 0x6D4, 0x8032_9578);
-        platform::write_u32(this + 0x6FC, 0);
-        platform::write_u32(this + 0x704, crate::platform::rel(0x80C6_2248));
-        platform::write_u32(this + 0x708, this as u32);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_VPTR, crate::platform::rel(0x80C6_1DF0));
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_600, 0);
+        platform::call1(0x8016_9CD0, (this + DaEnBossKoopa::OFFSET_UNK_604) as u32);
+        platform::call1(0x8016_8D10, (this + DaEnBossKoopa::OFFSET_UNK_644) as u32);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_644, crate::platform::rel(0x80C6_0960));
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_67C, 0x8032_95D8);
+        DaEnBossKoopa::at(this).set_unk_680(0);
+        DaEnBossKoopa::at(this).set_unk_684(0);
+        platform::call1(0x8016_A5E0, (this + DaEnBossKoopa::OFFSET_UNK_688) as u32);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_67C, 0x8032_9518);
+        DaEnBossKoopa::at(this).set_unk_6a4(0);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_6A8, 0x8032_95D8);
+        DaEnBossKoopa::at(this).set_unk_6ac(0);
+        DaEnBossKoopa::at(this).set_unk_6b0(0);
+        platform::call1(0x8016_A5E0, (this + DaEnBossKoopa::OFFSET_UNK_6B4) as u32);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_6A8, 0x8032_9548);
+        DaEnBossKoopa::at(this).set_unk_6d0(0);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_6D4, 0x8032_95D8);
+        DaEnBossKoopa::at(this).set_unk_6d8(0);
+        DaEnBossKoopa::at(this).set_unk_6dc(0);
+        platform::call1(0x8016_A5E0, (this + DaEnBossKoopa::OFFSET_UNK_6E0) as u32);
+        platform::write_u32(this + DaEnBossKoopa::OFFSET_UNK_6D4, 0x8032_9578);
+        DaEnBossKoopa::at(this).set_unk_6fc(0);
+        DaEnBossKoopa::at(this).set_unk_704(crate::platform::rel(0x80C6_2248));
+        DaEnBossKoopa::at(this).set_unk_708(this as u32);
         platform::call5(
             0x802D_C9A0,
-            (this + 0x790) as u32,
+            (this + DaEnBossKoopa::OFFSET_UNK_790) as u32,
             crate::platform::rel(0x80C2_1770usize) as u32,
             crate::platform::rel(0x80C0_0630), // untranslated element destructor
             0x128,
@@ -2880,7 +2880,7 @@ pub unsafe fn fn_80c215c0() -> usize {
         );
         platform::call5(
             0x802D_C9A0,
-            (this + 0xE80) as u32,
+            (this + DaEnBossKoopa::OFFSET_UNK_E80) as u32,
             crate::platform::rel(0x80C0_4C80usize) as u32,
             crate::platform::rel(0x80C0_4CC0usize) as u32,
             0x114,
@@ -2888,7 +2888,7 @@ pub unsafe fn fn_80c215c0() -> usize {
         );
         platform::call5(
             0x802D_C9A0,
-            (this + 0x10C0) as u32,
+            (this + DaEnBossKoopa::OFFSET_UNK_10C0) as u32,
             crate::platform::rel(0x80C2_17D0usize) as u32,
             crate::platform::rel(0x80C2_1840usize) as u32,
             0x140,
