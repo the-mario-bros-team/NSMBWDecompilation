@@ -1,0 +1,56 @@
+{
+  "name": "SdkEfEffect",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 78,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e",
+      "evidence": "accessed as u16 in cpp.rs"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}

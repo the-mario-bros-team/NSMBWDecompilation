@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DaWaterBubbleCannon, FBase, FBaseStageFieldsS};
+use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DaWaterBubbleCannon, FBase, FBaseStageFieldsS, SFStateMgrRef};
 use crate::game::bases::*;
 
 
@@ -246,7 +246,7 @@ pub unsafe fn da_water_bubble_cannon_c_class_init() -> usize {
 /// 4-byte helper has no recoverable body and is called by address.
 pub unsafe fn water_bubble_cannon_advance_and_release(actor: usize) -> u32 {
     let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
-    let slot = platform::read_u32(state as usize + 0x10);
+    let slot = SFStateMgrRef::at(state as usize).unk_10();
     abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
     abi_call1!(crate::platform::rel(0x8075_0DA0), actor);
     abi_call2!(0x8006_4F50, actor, 0);

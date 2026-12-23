@@ -1,0 +1,28 @@
+{
+  "name": "SdkEfEmitterResource",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}

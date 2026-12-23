@@ -659,7 +659,7 @@
 //! blocks as unreachable, which is why waves 108 and 113 skipped it. The four
 //! transfer helpers still call the address, as they did before.
 
-use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmInqInfo, BteBtmSco, BteBtmSecServRec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cLcb, BteL2cRcb, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileStream, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkIosIpcCompletion, SdkIosIpcReq, SdkLockedDvdFileStream, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkRomFont, SdkTextWriterBase, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor};
+use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteBtmSecServRec, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -12336,16 +12336,16 @@ pub unsafe fn gap_init() {
 pub unsafe fn gap_conn_init() {
     let table = 0x803D_43C4usize;
     // observed: DAT_803d43c4 = FUN_8020bb44, and so on down the table.
-    platform::write_u32(table + 0x00, 0x8020_BB44);
-    platform::write_u32(table + 0x04, 0x8020_BCD0);
-    platform::write_u32(table + 0x08, 0); // observed: DAT_803d43cc = 0
-    platform::write_u32(table + 0x0C, 0x8020_BEAC);
-    platform::write_u32(table + 0x10, 0x8020_BFE8);
-    platform::write_u32(table + 0x14, 0x8020_C1D4);
-    platform::write_u32(table + 0x18, 0); // observed: DAT_803d43dc = 0
-    platform::write_u32(table + 0x1C, 0); // observed: DAT_803d43e0 = 0
-    platform::write_u32(table + 0x20, 0x8020_C3CC);
-    platform::write_u32(table + 0x24, 0x8020_C4DC);
+    BteL2capApplInfo::at(table).set_unk_0(0x8020_BB44);
+    BteL2capApplInfo::at(table).set_unk_4(0x8020_BCD0);
+    BteL2capApplInfo::at(table).set_unk_8(0); // observed: DAT_803d43cc = 0
+    BteL2capApplInfo::at(table).set_unk_c(0x8020_BEAC);
+    BteL2capApplInfo::at(table).set_unk_10(0x8020_BFE8);
+    BteL2capApplInfo::at(table).set_unk_14(0x8020_C1D4);
+    BteL2capApplInfo::at(table).set_unk_18(0); // observed: DAT_803d43dc = 0
+    BteL2capApplInfo::at(table).set_unk_1c(0); // observed: DAT_803d43e0 = 0
+    BteL2capApplInfo::at(table).set_unk_20(0x8020_C3CC);
+    BteL2capApplInfo::at(table).set_unk_24(0x8020_C4DC);
 }
 
 /// Clears the 0x144-byte repage block and arms its callback.
@@ -26334,7 +26334,7 @@ pub unsafe fn isfs_func_cb(status: i32, block: usize) -> i32 {
                 let destination = sdk_ios_ipc_completion.unk_10c() as usize;
                 // observed: `*(undefined4 *)((param_2 + 0x3f & 0xfffffffe0) + 0x40)`
                 let source = (block + 0x3F) & !0x1F;
-                platform::write_u32(destination, platform::read_u32(source + 0x40));
+                platform::write_u32(destination, SdkIsfsReply::at(source).unk_40());
             }
         } else if mode == 3 {
             if succeeded {
@@ -26345,20 +26345,20 @@ pub unsafe fn isfs_func_cb(status: i32, block: usize) -> i32 {
                 let out3 = sdk_ios_ipc_completion.unk_118() as usize;
                 let out4 = sdk_ios_ipc_completion.unk_11c() as usize;
                 let out5 = sdk_ios_ipc_completion.unk_120() as usize;
-                platform::write_u32(out0, platform::read_u32(source));
-                platform::write_u16(out1, platform::read_u16(source + 4));
-                platform::write_u32(out2, platform::read_u8(source + 0x49) as u32);
-                platform::write_u32(out3, platform::read_u8(source + 0x46) as u32);
-                platform::write_u32(out4, platform::read_u8(source + 0x47) as u32);
-                platform::write_u32(out5, platform::read_u8(source + 0x48) as u32);
+                platform::write_u32(out0, SdkIsfsReply::at(source).unk_0());
+                platform::write_u16(out1, SdkIsfsReply::at(source).unk_4());
+                platform::write_u32(out2, SdkIsfsReply::at(source).unk_49() as u32);
+                platform::write_u32(out3, SdkIsfsReply::at(source).unk_46() as u32);
+                platform::write_u32(out4, SdkIsfsReply::at(source).unk_47() as u32);
+                platform::write_u32(out5, SdkIsfsReply::at(source).unk_48() as u32);
             }
         } else if mode == 4 {
             if succeeded {
                 let source = (block + 0x3F) & !0x1F;
                 let out0 = sdk_ios_ipc_completion.unk_10c() as usize;
                 let out1 = sdk_ios_ipc_completion.unk_110() as usize;
-                platform::write_u32(out0, platform::read_u32(source + 0x40));
-                platform::write_u32(out1, platform::read_u32(source + 0x60));
+                platform::write_u32(out0, SdkIsfsReply::at(source).unk_40());
+                platform::write_u32(out1, SdkIsfsReply::at(source).unk_60());
             }
         } else if mode == 5 && succeeded {
             let destination = sdk_ios_ipc_completion.unk_10c();
@@ -27698,6 +27698,7 @@ pub unsafe fn btm_initiate_rem_name(
     timeout: u32,
     value: u32,
 ) -> u32 {
+    let bte_btm_inq_results = BteBtmInqResults::at(params as usize);
     if btm_is_device_up() == 0 {
         return 6;
     }
@@ -27739,9 +27740,9 @@ pub unsafe fn btm_initiate_rem_name(
         } else {
             platform::in_frame(0x8020_D700, || btsnd_hcic_rmt_name_req(
                 bd_addr as usize,
-                platform::read_u8(params as usize + 0x0B),
-                platform::read_u8(params as usize + 0x0D),
-                platform::read_u16(params as usize) | 0x8000,
+                bte_btm_inq_results.unk_b(),
+                bte_btm_inq_results.unk_d(),
+                bte_btm_inq_results.unk_0() | 0x8000,
             ))
         };
     }
@@ -29892,14 +29893,15 @@ const S_RFC_MX_CONF_IND: u32 = 0x8034_C034;
 /// high - the guards, the lookup/allocation pair and the ten copies are
 /// literal.
 pub unsafe fn l2_ca_register(psm: u32, table: usize) -> u32 {
+    let bte_l2cap_appl_info = BteL2capApplInfo::at(table);
     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
         platform::call3(LOG_2, 0x0008_0002, S_HID_L2CAP_REG, psm);
     }
 
-    if platform::read_u32(table + 0x10) == 0
-        || platform::read_u32(table + 0x0C) == 0
-        || platform::read_u32(table + 0x20) == 0
-        || platform::read_u32(table + 0x14) == 0
+    if bte_l2cap_appl_info.unk_10() == 0
+        || bte_l2cap_appl_info.unk_c() == 0
+        || bte_l2cap_appl_info.unk_20() == 0
+        || bte_l2cap_appl_info.unk_14() == 0
     {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
             platform::call3(LOG_2, 0x0008_0000, S_HID_L2CAP_NO_CB, psm);
@@ -31644,11 +31646,12 @@ pub unsafe fn dbexi_write_ram(address: u32, src: usize, length: i32) -> u32 {
 /// medium - all three formats and the midpoint arithmetic are literal; the
 /// meaning of the resolved value is not proven.
 pub unsafe fn nw4r_ut_detail_res_font_base_find_glyph_index(_unused: u32, table: usize, index: u32) -> u32 {
-    let format = platform::read_u16(table + 4);
+    let sdk_font_code_map_block = SdkFontCodeMapBlock::at(table);
+    let format = sdk_font_code_map_block.unk_4();
 
     if format == 0 {
-        let base = platform::read_u16(table) as u32;
-        let value = platform::read_u16(table + 0x0C) as u32;
+        let base = sdk_font_code_map_block.unk_0() as u32;
+        let value = sdk_font_code_map_block.unk_c() as u32;
         return value.wrapping_add(index.wrapping_sub(base)) & 0xFFFF;
     }
 
@@ -31656,12 +31659,12 @@ pub unsafe fn nw4r_ut_detail_res_font_base_find_glyph_index(_unused: u32, table:
         if format != 1 {
             return 0xFFFF;
         }
-        let base = platform::read_u16(table) as u32;
+        let base = sdk_font_code_map_block.unk_0() as u32;
         let delta = index.wrapping_sub(base) as usize;
-        return platform::read_u16(table + 0x0C + delta * 2) as u32;
+        return platform::read_u16(table + SdkFontCodeMapBlock::OFFSET_UNK_C + delta * 2) as u32;
     }
 
-    let count = platform::read_u16(table + 0x0C) as i32;
+    let count = sdk_font_code_map_block.unk_c() as i32;
     let mut low = table + 0x0E;
     let mut high = (table + 0x0E) as isize + ((count - 1) * 4) as isize;
 
@@ -31728,11 +31731,12 @@ pub unsafe fn nw4r_ut_detail_res_font_base_find_glyph_index(_unused: u32, table:
 /// medium - every offset and the range-table walk are literal; the field roles
 /// are named from their use only.
 pub unsafe fn nw4r_ut_detail_res_font_base_get_glyph_from_index(model: usize, cell: usize, index: u32) {
-    let image = platform::read_u32(model + 0x14) as usize;
-    let sheet = platform::read_u32(image + 8) as usize;
+    let sdk_glyph = SdkGlyph::at(cell);
+    let image = SdkResFont::at(model).b289_model() as usize;
+    let sheet = SdkFontGlyphInfo::at(image).unk_8() as usize;
 
-    let sheet_width = platform::read_u16(sheet + 0x0C) as u32;
-    let sheet_height = platform::read_u16(sheet + 0x0E) as u32;
+    let sheet_width = SdkFontTextureGlyph::at(sheet).unk_c() as u32;
+    let sheet_height = SdkFontTextureGlyph::at(sheet).unk_e() as u32;
     let per_cell = sheet_width.wrapping_mul(sheet_height);
 
     // `divwu` by zero gives 0 (no trap).
@@ -31740,44 +31744,41 @@ pub unsafe fn nw4r_ut_detail_res_font_base_get_glyph_from_index(model: usize, ce
     let within = index.wrapping_sub(cell_index.wrapping_mul(per_cell));
     let row = within.checked_div(sheet_width).unwrap_or(0) as u16 as i16 as i32;
 
-    let base = platform::read_u32(sheet + 0x14);
-    let stride = platform::read_u32(sheet + 4);
-    platform::write_u32(
-        cell,
-        base.wrapping_add(cell_index.wrapping_mul(stride)),
-    );
+    let base = SdkFontTextureGlyph::at(sheet).unk_14();
+    let stride = SdkFontTextureGlyph::at(sheet).unk_4();
+    sdk_glyph.set_unk_0(base.wrapping_add(cell_index.wrapping_mul(stride)));
 
-    let mut node = platform::read_u32(image + 0x0C) as usize;
+    let mut node = SdkFontGlyphInfo::at(image).unk_c() as usize;
     loop {
         if node == 0 {
             let source = image + 4;
-            platform::write_u8(cell + 4, platform::read_u8(source));
-            platform::write_u8(cell + 5, platform::read_u8(source + 1));
-            platform::write_u8(cell + 6, platform::read_u8(source + 2));
+            sdk_glyph.set_unk_4(platform::read_u8(source));
+            sdk_glyph.set_unk_5(platform::read_u8(source + 1));
+            sdk_glyph.set_unk_6(platform::read_u8(source + 2));
             break;
         }
         let low = platform::read_u16(node) as u32;
         let high = platform::read_u16(node + 2) as u32;
         if low <= index && index <= high {
             let source = node + ((index - low) * 3) as usize + 8;
-            platform::write_u8(cell + 4, platform::read_u8(source));
-            platform::write_u8(cell + 5, platform::read_u8(source + 1));
-            platform::write_u8(cell + 6, platform::read_u8(source + 2));
+            sdk_glyph.set_unk_4(platform::read_u8(source));
+            sdk_glyph.set_unk_5(platform::read_u8(source + 1));
+            sdk_glyph.set_unk_6(platform::read_u8(source + 2));
             break;
         }
         node = platform::read_u32(node + 4) as usize;
     }
 
-    platform::write_u8(cell + 7, platform::read_u8(sheet + 1));
-    platform::write_u32(cell + 8, platform::read_u16(sheet + 0x0A) as u32);
-    platform::write_u16(cell + 0x0C, platform::read_u16(sheet + 0x10));
-    platform::write_u16(cell + 0x0E, platform::read_u16(sheet + 0x12));
+    sdk_glyph.set_unk_7(SdkFontTextureGlyph::at(sheet).unk_1());
+    sdk_glyph.set_unk_8(SdkFontTextureGlyph::at(sheet).unk_a() as u32);
+    sdk_glyph.set_unk_c(SdkFontTextureGlyph::at(sheet).unk_10());
+    sdk_glyph.set_unk_e(SdkFontTextureGlyph::at(sheet).unk_12());
 
     let x = within as i32 - row * sheet_width as i32;
-    let x_step = platform::read_u8(sheet) as i32 + 1;
-    let y_step = platform::read_u8(sheet + 1) as i32 + 1;
-    platform::write_u16(cell + 0x10, (x * x_step + 1) as u16);
-    platform::write_u16(cell + 0x12, (row * y_step + 1) as u16);
+    let x_step = SdkFontTextureGlyph::at(sheet).unk_0() as i32 + 1;
+    let y_step = SdkFontTextureGlyph::at(sheet).unk_1() as i32 + 1;
+    sdk_glyph.set_unk_10((x * x_step + 1) as u16);
+    sdk_glyph.set_unk_12((row * y_step + 1) as u16);
 }
 
 // ===========================================================================
@@ -32093,17 +32094,17 @@ pub unsafe fn isfs_read_dir(name: usize, buffer: u32, count: usize) -> i32 {
                 platform::call3(MEMCPY, aligned as u32, name as u32, (len + 1) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_0(aligned as u32);
                 SdkIosIpcCompletion::at(block).set_unk_4(0x40);
-                SdkIosIpcCompletion::at(block).set_unk_8((aligned + 0x40) as u32);
+                SdkIosIpcCompletion::at(block).set_unk_8((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_c(4);
 
                 let (entry_count, extra) = if buffer == 0 {
                     (1u32, 1u32)
                 } else {
                     let n = platform::read_i32(count) as u32;
-                    platform::write_u32(aligned + 0x40, n);
+                    SdkIsfsReply::at(aligned).set_unk_40(n);
                     SdkIosIpcCompletion::at(block).set_unk_10(buffer);
                     SdkIosIpcCompletion::at(block).set_unk_14(n.wrapping_mul(0xD));
-                    SdkIosIpcCompletion::at(block).set_unk_18((aligned + 0x40) as u32);
+                    SdkIosIpcCompletion::at(block).set_unk_18((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
                     SdkIosIpcCompletion::at(block).set_unk_1c(4);
                     (2u32, 2u32)
                 };
@@ -32116,7 +32117,7 @@ pub unsafe fn isfs_read_dir(name: usize, buffer: u32, count: usize) -> i32 {
                     block as u32,
                 ));
                 if status == 0 {
-                    platform::write_u32(count, platform::read_u32(aligned + 0x40));
+                    platform::write_u32(count, SdkIsfsReply::at(aligned).unk_40());
                 }
             }
         }
@@ -32191,17 +32192,17 @@ pub unsafe fn isfs_read_dir_async(
                 platform::call3(MEMCPY, aligned as u32, name as u32, (len + 1) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_0(aligned as u32);
                 SdkIosIpcCompletion::at(block).set_unk_4(0x40);
-                SdkIosIpcCompletion::at(block).set_unk_8((aligned + 0x40) as u32);
+                SdkIosIpcCompletion::at(block).set_unk_8((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_c(4);
 
                 let (entry_count, extra) = if buffer == 0 {
                     (1u32, 1u32)
                 } else {
                     let n = platform::read_i32(count) as u32;
-                    platform::write_u32(aligned + 0x40, n);
+                    SdkIsfsReply::at(aligned).set_unk_40(n);
                     SdkIosIpcCompletion::at(block).set_unk_10(buffer);
                     SdkIosIpcCompletion::at(block).set_unk_14(n.wrapping_mul(0xD));
-                    SdkIosIpcCompletion::at(block).set_unk_18((aligned + 0x40) as u32);
+                    SdkIosIpcCompletion::at(block).set_unk_18((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
                     SdkIosIpcCompletion::at(block).set_unk_1c(4);
                     (2u32, 2u32)
                 };
@@ -32304,12 +32305,12 @@ pub unsafe fn isfs_get_attr(
                     0x4C,
                 ));
                 if status == 0 {
-                    platform::write_u32(out_word, platform::read_u32(tail));
-                    platform::write_u16(out_half, platform::read_u16(tail + 4));
-                    platform::write_u32(out_49, platform::read_u8(tail + 0x49) as u32);
-                    platform::write_u32(out_46, platform::read_u8(tail + 0x46) as u32);
-                    platform::write_u32(out_47, platform::read_u8(tail + 0x47) as u32);
-                    platform::write_u32(out_48, platform::read_u8(tail + 0x48) as u32);
+                    platform::write_u32(out_word, SdkIsfsReply::at(tail).unk_0());
+                    platform::write_u16(out_half, SdkIsfsReply::at(tail).unk_4());
+                    platform::write_u32(out_49, SdkIsfsReply::at(tail).unk_49() as u32);
+                    platform::write_u32(out_46, SdkIsfsReply::at(tail).unk_46() as u32);
+                    platform::write_u32(out_47, SdkIsfsReply::at(tail).unk_47() as u32);
+                    platform::write_u32(out_48, SdkIsfsReply::at(tail).unk_48() as u32);
                 }
             }
         }
@@ -32737,9 +32738,9 @@ pub unsafe fn isfs_get_usage(name: usize, out0: usize, out1: usize) -> i32 {
                 platform::call3(MEMCPY, aligned as u32, name as u32, (len + 1) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_0(aligned as u32);
                 SdkIosIpcCompletion::at(block).set_unk_4(0x40);
-                SdkIosIpcCompletion::at(block).set_unk_8((aligned + 0x40) as u32);
+                SdkIosIpcCompletion::at(block).set_unk_8((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_c(4);
-                SdkIosIpcCompletion::at(block).set_unk_10((aligned + 0x60) as u32);
+                SdkIosIpcCompletion::at(block).set_unk_10((aligned + SdkIsfsReply::OFFSET_UNK_60) as u32);
                 SdkIosIpcCompletion::at(block).set_unk_14(4);
 
                 status = platform::in_frame(0x8022_59A0, || ios_ioctlv_802259a0(
@@ -32750,8 +32751,8 @@ pub unsafe fn isfs_get_usage(name: usize, out0: usize, out1: usize) -> i32 {
                     block as u32,
                 ));
                 if status == 0 {
-                    platform::write_u32(out0, platform::read_u32(aligned + 0x40));
-                    platform::write_u32(out1, platform::read_u32(aligned + 0x60));
+                    platform::write_u32(out0, SdkIsfsReply::at(aligned).unk_40());
+                    platform::write_u32(out1, SdkIsfsReply::at(aligned).unk_60());
                 }
             }
         }
@@ -37710,60 +37711,43 @@ unsafe fn blend_byte(base: usize, at: usize, factor: u8) {
 /// # Confidence
 /// high - all five tag comparisons and all rebased fields are literal.
 pub unsafe fn nw4r_ut_res_font_rebuild(header: usize) -> usize {
+    let sdk_binary_file_header = SdkBinaryFileHeader::at(header);
     let mut found = 0usize;
     let mut index = 0u32;
-    let mut node = header.wrapping_add(platform::read_u16(header + 0x0C) as usize);
+    let mut node = header.wrapping_add(sdk_binary_file_header.header_size() as usize);
 
     loop {
-        if platform::read_u16(header + 0x0E) as u32 <= index {
-            platform::write_u32(header, RFN_MAGIC_52_46_4E_55);
+        if sdk_binary_file_header.data_blocks() as u32 <= index {
+            sdk_binary_file_header.set_unk_0(RFN_MAGIC_52_46_4E_55);
             return found;
         }
 
-        let tag = platform::read_u32(node);
+        let tag = SdkFontInfoBlock::at(node).unk_0();
         if tag == RFN_CHUNK_46_49_4E_46 {
             found = node + 8;
-            platform::write_u32(
-                node + 0x10,
-                (header as u32).wrapping_add(platform::read_u32(node + 0x10)),
-            );
-            if platform::read_u32(node + 0x14) != 0 {
-                platform::write_u32(
-                    node + 0x14,
-                    (header as u32).wrapping_add(platform::read_u32(node + 0x14)),
-                );
+            SdkFontInfoBlock::at(node).set_unk_10((header as u32).wrapping_add(SdkFontInfoBlock::at(node).unk_10()));
+            if SdkFontInfoBlock::at(node).unk_14() != 0 {
+                SdkFontInfoBlock::at(node).set_unk_14((header as u32).wrapping_add(SdkFontInfoBlock::at(node).unk_14()));
             }
-            if platform::read_u32(node + 0x18) != 0 {
-                platform::write_u32(
-                    node + 0x18,
-                    (header as u32).wrapping_add(platform::read_u32(node + 0x18)),
-                );
+            if SdkFontInfoBlock::at(node).unk_18() != 0 {
+                SdkFontInfoBlock::at(node).set_unk_18((header as u32).wrapping_add(SdkFontInfoBlock::at(node).unk_18()));
             }
         } else if tag == RFN_CHUNK_50_4C_47_54 {
-            platform::write_u32(
-                node + 0x1C,
-                (header as u32).wrapping_add(platform::read_u32(node + 0x1C)),
-            );
+            SdkFontInfoBlock::at(node).set_unk_1c((header as u32).wrapping_add(SdkFontInfoBlock::at(node).unk_1c()));
         } else if tag == RFN_CHUNK_48_44_57_43 {
-            if platform::read_u32(node + 0x0C) != 0 {
-                platform::write_u32(
-                    node + 0x0C,
-                    (header as u32).wrapping_add(platform::read_u32(node + 0x0C)),
-                );
+            if SdkFontInfoBlock::at(node).unk_c() != 0 {
+                SdkFontInfoBlock::at(node).set_unk_c((header as u32).wrapping_add(SdkFontInfoBlock::at(node).unk_c()));
             }
         } else if tag == RFN_CHUNK_50_41_4D_43 {
-            if platform::read_u32(node + 0x10) != 0 {
-                platform::write_u32(
-                    node + 0x10,
-                    (header as u32).wrapping_add(platform::read_u32(node + 0x10)),
-                );
+            if SdkFontInfoBlock::at(node).unk_10() != 0 {
+                SdkFontInfoBlock::at(node).set_unk_10((header as u32).wrapping_add(SdkFontInfoBlock::at(node).unk_10()));
             }
         } else if tag != RFN_CHUNK_47_4C_47_52 {
             return 0;
         }
 
         index += 1;
-        node = node.wrapping_add(platform::read_u32(node + 4) as usize);
+        node = node.wrapping_add(SdkFontInfoBlock::at(node).unk_4() as usize);
     }
 }
 
@@ -37804,14 +37788,15 @@ pub unsafe fn nw4r_ut_res_font_rebuild(header: usize) -> usize {
 /// `0x8022BC20` is not printed by the caller and is recovered as the located
 /// payload.
 pub unsafe fn nw4r_ut_res_font_set_resource(object: usize, header: usize) -> bool {
+    let sdk_binary_file_header = SdkBinaryFileHeader::at(header);
     if SdkResFont::at(object).unk_10() != 0 {
         return false;
     }
 
     let mut found = 0usize;
-    if platform::read_u32(header) == RFN_MAGIC_52_46_4E_55 {
-        let mut node = header.wrapping_add(platform::read_u16(header + 0x0C) as usize);
-        let mut left = platform::read_u16(header + 0x0E) as u32;
+    if sdk_binary_file_header.unk_0() == RFN_MAGIC_52_46_4E_55 {
+        let mut node = header.wrapping_add(sdk_binary_file_header.header_size() as usize);
+        let mut left = sdk_binary_file_header.data_blocks() as u32;
         while left != 0 {
             if platform::read_u32(node) == RFN_CHUNK_46_49_4E_46 {
                 found = node + 8;
@@ -37821,7 +37806,7 @@ pub unsafe fn nw4r_ut_res_font_set_resource(object: usize, header: usize) -> boo
             left -= 1;
         }
     } else {
-        let kind = if platform::read_u16(header + 6) == 0x104 {
+        let kind = if sdk_binary_file_header.unk_6() == 0x104 {
             0x104
         } else {
             0x102
@@ -38773,6 +38758,7 @@ pub unsafe fn wenc_get_encode_data(
     count: u32,
     dst: usize,
 ) -> u32 {
+    let sdk_wenc_state = SdkWencState::at(state);
     // observed: `FUN_800046b4(param_5,0,(param_4 + 1) / 2);`
     platform::call3(MEMSET_WRAPPER, dst as u32, 0, (count + 1) / 2);
 
@@ -38792,12 +38778,12 @@ pub unsafe fn wenc_get_encode_data(
         half = 0;
         quarter = 0;
     } else {
-        value = platform::read_i32(state);
-        step = platform::read_u32(state + 4);
-        code = platform::read_i32(state + 8);
-        remainder = platform::read_i32(state + 0x0C);
-        half = platform::read_i32(state + 0x10);
-        quarter = platform::read_i32(state + 0x14);
+        value = sdk_wenc_state.unk_0();
+        step = sdk_wenc_state.unk_4();
+        code = sdk_wenc_state.unk_8();
+        remainder = sdk_wenc_state.unk_c();
+        half = sdk_wenc_state.unk_10();
+        quarter = sdk_wenc_state.unk_14();
     }
 
     let mut n = 0u32;
@@ -38874,12 +38860,12 @@ pub unsafe fn wenc_get_encode_data(
         n += 1;
     }
 
-    platform::write_i32(state, value);
-    platform::write_u32(state + 4, step);
-    platform::write_i32(state + 8, code);
-    platform::write_i32(state + 0x0C, remainder);
-    platform::write_i32(state + 0x10, half);
-    platform::write_i32(state + 0x14, quarter);
+    sdk_wenc_state.set_unk_0(value);
+    sdk_wenc_state.set_unk_4(step);
+    sdk_wenc_state.set_unk_8(code);
+    sdk_wenc_state.set_unk_c(remainder);
+    sdk_wenc_state.set_unk_10(half);
+    sdk_wenc_state.set_unk_14(quarter);
     count
 }
 
@@ -38937,9 +38923,9 @@ pub unsafe fn tpl_bind(header: usize) {
             platform::write_u32(entry, (header as u32).wrapping_add(object));
             object = platform::read_u32(entry);
             let at = object as usize;
-            if platform::read_u8(at + 0x23) == 0 {
-                platform::write_u32(at + 8, (header as u32).wrapping_add(platform::read_u32(at + 8)));
-                platform::write_u8(at + 0x23, 1);
+            if SdkTplHeader::at(at).unk_23() == 0 {
+                SdkTplHeader::at(at).set_unk_8((header as u32).wrapping_add(SdkTplHeader::at(at).unk_8()));
+                SdkTplHeader::at(at).set_unk_23(1);
             }
         }
 
@@ -38948,9 +38934,9 @@ pub unsafe fn tpl_bind(header: usize) {
             platform::write_u32(entry + 4, (header as u32).wrapping_add(extra));
             extra = platform::read_u32(entry + 4);
             let at = extra as usize;
-            if platform::read_u8(at + 2) == 0 {
-                platform::write_u32(at + 8, (header as u32).wrapping_add(platform::read_u32(at + 8)));
-                platform::write_u8(at + 2, 1);
+            if SdkTplHeader::at(at).unk_2() == 0 {
+                SdkTplHeader::at(at).set_unk_8((header as u32).wrapping_add(SdkTplHeader::at(at).unk_8()));
+                SdkTplHeader::at(at).set_unk_2(1);
             }
         }
 
@@ -39141,7 +39127,7 @@ pub unsafe fn nw4r_ut_dvd_file_stream_construct_80229ff0(object: usize, source: 
     }
 
     // observed: `puVar2[5] = uVar4;` (source word 0xD overwrites the range max)
-    sdk_dvd_file_stream.set_range_owner_offset(platform::read_u32(source + 0x34));
+    sdk_dvd_file_stream.set_range_owner_offset(SdkDvdFileInfo::at(source).unk_34());
     nw4r_ut_file_stream_file_position_seek(object + RANGE_OWNER_OFFSET, 0, 0);
 
     sdk_dvd_file_stream.set_flag_virtual_done(0);
@@ -39279,6 +39265,7 @@ pub unsafe fn nw4r_ut_dvd_locked_file_stream_construct_8022a620(object: usize, s
 /// medium - the copy ranges, the flag bytes and the failure path are literal;
 /// the two vertex-format callees are named from their call site only.
 pub unsafe fn nw4r_ut_nand_file_stream_open_8022ac40(object: usize, source: usize, flags: u32, mode: i32) -> u32 {
+    let sdk_nand_file_info = SdkNandFileInfo::at(source);
     let sdk_nand_file_stream = SdkNandFileStream::at(object);
     if sdk_nand_file_stream.unk_16b() != 0 {
         let vtable = platform::read_u32(object) as usize;
@@ -39295,9 +39282,9 @@ pub unsafe fn nw4r_ut_nand_file_stream_open_8022ac40(object: usize, source: usiz
         index += 1;
     }
 
-    sdk_nand_file_stream.set_unk_160(platform::read_u8(source + 0x88));
-    sdk_nand_file_stream.set_unk_161(platform::read_u8(source + 0x89));
-    sdk_nand_file_stream.set_unk_162(platform::read_u8(source + 0x8A));
+    sdk_nand_file_stream.set_unk_160(sdk_nand_file_info.unk_88());
+    sdk_nand_file_stream.set_unk_161(sdk_nand_file_info.unk_89());
+    sdk_nand_file_stream.set_unk_162(sdk_nand_file_info.unk_8a());
     sdk_nand_file_stream.set_unk_168((flags & 1) as u8);
     sdk_nand_file_stream.set_unk_169(((flags >> 1) & 1) as u8);
 
@@ -39683,6 +39670,7 @@ pub unsafe fn bta_hh_tod_spt(packet: usize, code: u32) -> u32 {
 /// arguments come from the `0x802DCD74` prologue pair, and the export leaves
 /// the event block uninitialised when `setup` is null (the body zero-fills it).
 pub unsafe fn btm_qos_setup_complete(first: u8, second: u16, setup: usize) {
+    let bte_flow_spec = BteFlowSpec::at(setup);
     let callback = platform::read_u32(BTM_QOS_CALLBACK_2190);
     platform::call1(TIMER_CANCEL, BTM_QOS_TIMER_2178 as u32);
     platform::write_u32(BTM_QOS_CALLBACK_2190, 0);
@@ -39693,12 +39681,12 @@ pub unsafe fn btm_qos_setup_complete(first: u8, second: u16, setup: usize) {
 
     let mut event = crate::platform::GuestLocal::new( [0u8; 0x1C]);
     if setup != 0 {
-        event[0] = platform::read_u8(setup);
-        event[1] = platform::read_u8(setup + 1);
-        event[4..8].copy_from_slice(&platform::read_u32(setup + 4).to_be_bytes());
-        event[0x0C..0x10].copy_from_slice(&platform::read_u32(setup + 0x0C).to_be_bytes());
-        event[0x10..0x14].copy_from_slice(&platform::read_u32(setup + 0x10).to_be_bytes());
-        event[0x14..0x18].copy_from_slice(&platform::read_u32(setup + 0x14).to_be_bytes());
+        event[0] = bte_flow_spec.unk_0();
+        event[1] = bte_flow_spec.unk_1();
+        event[4..8].copy_from_slice(&bte_flow_spec.unk_4().to_be_bytes());
+        event[0x0C..0x10].copy_from_slice(&bte_flow_spec.unk_c().to_be_bytes());
+        event[0x10..0x14].copy_from_slice(&bte_flow_spec.unk_10().to_be_bytes());
+        event[0x14..0x18].copy_from_slice(&bte_flow_spec.unk_14().to_be_bytes());
     }
     event[0x18..0x1A].copy_from_slice(&second.to_be_bytes());
     event[0x1A] = first;
@@ -39706,7 +39694,7 @@ pub unsafe fn btm_qos_setup_complete(first: u8, second: u16, setup: usize) {
     if platform::read_u8(G_BTM_LOG_LEVEL) > 4 {
         // observed: the export reads `setup + 0x14` without a null check.
         let delay = if setup != 0 {
-            platform::read_u32(setup + 0x14)
+            bte_flow_spec.unk_14()
         } else {
             0
         };
@@ -50642,15 +50630,16 @@ unsafe fn call_f32x3_six(
 /// `f27..f31` and are not data flow. A zero height would trap in the original
 /// divide, so the body yields `0` for that impossible case.
 pub unsafe fn nw4r_ut_char_writer_print_glyph(object: usize, descriptor: usize, x: f32, y: f32, z: f32) {
+    let sdk_glyph = SdkGlyph::at(descriptor);
     let sdk_char_writer = SdkCharWriter::at(object);
-    let data = platform::read_u32(descriptor);
-    let cell_w = platform::read_u8(descriptor + 5) as u32;
-    let cell_h = platform::read_u8(descriptor + 7) as u32;
-    let left = platform::read_u16(descriptor + 0x10) as u32;
-    let top = platform::read_u16(descriptor + 0x12) as u32;
-    let width = platform::read_u16(descriptor + 0x0C) as u32;
-    let height = platform::read_u16(descriptor + 0x0E) as u32;
-    let format = platform::read_u32(descriptor + 8);
+    let data = sdk_glyph.unk_0();
+    let cell_w = sdk_glyph.unk_5() as u32;
+    let cell_h = sdk_glyph.unk_7() as u32;
+    let left = sdk_glyph.unk_10() as u32;
+    let top = sdk_glyph.unk_12() as u32;
+    let width = sdk_glyph.unk_c() as u32;
+    let height = sdk_glyph.unk_e() as u32;
+    let format = sdk_glyph.unk_8();
     // Listing: four `divwu` texel coordinates (`<< 15` then `/ width` or
     // `/ height`, kept to 16 bits); a zero divisor yields 0 here.
     let div = |n: u32, d: u32| if d == 0 { 0 } else { (n / d) & 0xFFFF };
@@ -51192,6 +51181,7 @@ const S_L2CAP_CFG_RSP_UNKNOWN: u32 = 0x8034_B654;
 /// the state names and event roles are inferred from the trace strings, and
 /// the payload layouts are those of `0x80215CEC`.
 pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
+    let bte_l2c_conn_info = BteL2cConnInfo::at(payload);
     let bte_l2c_ccb = BteL2cCcb::at(ccb);
     let state = bte_l2c_ccb.unk_4();
     let service = bte_l2c_ccb.unk_30() as usize;
@@ -51223,7 +51213,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             0x0008_0002,
                             S_L2CAP_CALLING_CONNECT_CFM,
                             local_cid,
-                            platform::read_u8(payload + 6) as u32,
+                            bte_l2c_conn_info.unk_6() as u32,
                         );
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
@@ -51232,7 +51222,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     platform::call2(
                         callback,
                         local_cid,
-                        platform::read_u8(payload + 6) as u32,
+                        bte_l2c_conn_info.unk_6() as u32,
                     );
                 }
                 3 => {
@@ -51439,7 +51429,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x0B => {
                     // observed: `param_3[7]`, i.e. the destination CID at
                     // payload + 0x0E, becomes the remote channel id.
-                    bte_l2c_ccb.set_remote_cid(platform::read_u16(payload + 0x0E));
+                    bte_l2c_ccb.set_remote_cid(bte_l2c_conn_info.unk_e());
                     bte_l2c_ccb.set_unk_4(5);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
@@ -51476,13 +51466,13 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             0x0008_0002,
                             S_L2CAP_CALLING_CONNECT_CFM_5,
                             local_cid,
-                            platform::read_u16(payload + 0x0A) as u32,
+                            bte_l2c_conn_info.unk_a() as u32,
                         );
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
                         BteL2cRcb::at(service).cb_connect_cfm() as usize;
-                    platform::call2(callback, local_cid, platform::read_u16(payload + 0x0A) as u32);
+                    platform::call2(callback, local_cid, bte_l2c_conn_info.unk_a() as u32);
                 }
                 0x13 | 0x1D => {
                     platform::call1(HEAP_FREE, payload as u32);
@@ -51528,15 +51518,15 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
                 0x15 => {
-                    if payload == 0 || platform::read_u16(payload + 0x0A) == 0 {
+                    if payload == 0 || bte_l2c_conn_info.unk_a() == 0 {
                         platform::in_frame(0x8021_6E58, || l2cu_send_peer_connect_rsp(ccb, 0, 0));
                         bte_l2c_ccb.set_unk_4(5);
                         platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     } else {
                         platform::in_frame(0x8021_6E58, || l2cu_send_peer_connect_rsp(
                             ccb,
-                            platform::read_u16(payload + 0x0A) as u32,
-                            platform::read_u16(payload + 0x0C) as u32,
+                            bte_l2c_conn_info.unk_a() as u32,
+                            bte_l2c_conn_info.unk_c() as u32,
                         ));
                         platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x78);
                     }
@@ -51544,8 +51534,8 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x16 => {
                     platform::in_frame(0x8021_6E58, || l2cu_send_peer_connect_rsp(
                         ccb,
-                        platform::read_u16(payload + 0x0A) as u32,
-                        platform::read_u16(payload + 0x0C) as u32,
+                        bte_l2c_conn_info.unk_a() as u32,
+                        bte_l2c_conn_info.unk_c() as u32,
                     ));
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                 }
@@ -51636,7 +51626,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             0x0008_0002,
                             S_L2CAP_CALLING_CONFIG_RSP_A,
                             local_cid,
-                            platform::read_u16(payload) as u32,
+                            bte_l2c_conn_info.unk_0() as u32,
                         );
                     }
                     let callback = BteL2cRcb::at(service).cb_config_cfm() as usize;
@@ -51798,7 +51788,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1D => {
-                    platform::write_u16(payload, local_cid as u16);
+                    bte_l2c_conn_info.set_unk_0(local_cid as u16);
                     platform::in_frame(0x8021_4578, || forward_peer_data(ccb, payload as u32));
                 }
                 _ => {}
@@ -53952,7 +53942,7 @@ pub unsafe fn return_0_8022a980() -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_10_c_8022b6d0(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::read_u16(inner + 0x0C) as u32
+    SdkResFontInfo::at(inner).unk_c() as u32
 }
 
 /// Returns the sum of the two metric virtuals.
@@ -54050,7 +54040,7 @@ pub unsafe fn get_field_10_8_8022b740(object: usize) -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_10_a_8022b750(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::read_u16(inner + 0x0A) as u32
+    SdkResFontInfo::at(inner).unk_a() as u32
 }
 
 /// Returns the `u16` at `inner + 8`; duplicate of [`get_field_10_8_8022b740`].
@@ -54112,7 +54102,7 @@ pub unsafe fn get_field_10_8_8022b760(object: usize) -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_10_12_8022b770(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::read_u16(inner + 0x12) as u32
+    SdkResFontInfo::at(inner).unk_12() as u32
 }
 
 /// Returns the `u16` at `inner + 0x10` of the palette-device record.
@@ -54143,7 +54133,7 @@ pub unsafe fn get_field_10_12_8022b770(object: usize) -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_10_10_8022b780(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::read_u16(inner + 0x10) as u32
+    SdkResFontInfo::at(inner).unk_10() as u32
 }
 
 /// Returns the `u16` at `inner + 0x0C`; duplicate of [`get_field_10_c_8022b6d0`].
@@ -54174,7 +54164,7 @@ pub unsafe fn get_field_10_10_8022b780(object: usize) -> u32 {
 /// high - two loads and a return; the duplication is literal.
 pub unsafe fn get_field_10_c_8022b790(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::read_u16(inner + 0x0C) as u32
+    SdkResFontInfo::at(inner).unk_c() as u32
 }
 
 /// Returns `1`; boolean query of the palette-device record.
@@ -54262,7 +54252,7 @@ pub unsafe fn return_0_8022b7b0() -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_10_e_8022b7c0(object: usize) -> u32 {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::read_u16(inner + 0x0E) as u32
+    SdkResFontInfo::at(inner).unk_e() as u32
 }
 
 /// Packs the `u16` at `+0x14` and the byte at `+0x16` into a word.
@@ -54416,7 +54406,7 @@ pub unsafe fn try_set_alternate_code_8022b810(object: usize, value: u32) -> bool
 /// high - two instructions and a return.
 pub unsafe fn set_field_10_e_8022b8a0(object: usize, value: u32) {
     let inner = SdkResFont::at(object).unk_10() as usize;
-    platform::write_u16(inner + 0x0E, value as u16);
+    SdkResFontInfo::at(inner).set_unk_e(value as u16);
 }
 
 /// Encodes one value into the console text codec and returns its table byte.
@@ -54599,10 +54589,10 @@ pub unsafe fn measure_code_unit_8022b990(object: usize, out: usize, value: u32) 
     platform::write_u8(out + 4, 0);
     platform::write_u8(out + 5, *index as u8);
     platform::write_u8(out + 6, *index as u8);
-    platform::write_u8(out + 7, platform::read_u16(inner + 0x12) as u8);
+    platform::write_u8(out + 7, SdkResFontInfo::at(inner).unk_12() as u8);
     platform::write_u32(out + 8, 0);
-    platform::write_u16(out + 0x0C, platform::read_u16(inner + 0x1E));
-    platform::write_u16(out + 0x0E, platform::read_u16(inner + 0x20));
+    platform::write_u16(out + 0x0C, SdkResFontInfo::at(inner).unk_1e());
+    platform::write_u16(out + 0x0E, SdkResFontInfo::at(inner).unk_20());
     platform::write_u16(out + 0x10, *x as u16);
     platform::write_u16(out + 0x12, *y as u16);
 }
@@ -54898,7 +54888,7 @@ unsafe fn b289_cell_source(model: usize, index: u32) -> usize {
 /// high - two loads and a return.
 pub unsafe fn get_field_14_15_8022bc30(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
-    platform::read_u8(model + 0x15) as u32
+    SdkRomFontHeader::at(model).unk_15() as u32
 }
 
 /// Returns the byte at `model + 0x14`.
@@ -54931,7 +54921,7 @@ pub unsafe fn get_field_14_15_8022bc30(object: usize) -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_14_14_8022bc40(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
-    platform::read_u8(model + 0x14) as u32
+    SdkRomFontHeader::at(model).unk_14() as u32
 }
 
 /// Returns the byte at `model + 0x16`.
@@ -54964,7 +54954,7 @@ pub unsafe fn get_field_14_14_8022bc40(object: usize) -> u32 {
 /// high - two loads and a return.
 pub unsafe fn get_field_14_16_8022bc50(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
-    platform::read_u8(model + 0x16) as u32
+    SdkRomFontHeader::at(model).unk_16() as u32
 }
 
 /// Returns `model[+0x14] - model[+0x16]`.
@@ -54999,7 +54989,7 @@ pub unsafe fn get_field_14_16_8022bc50(object: usize) -> u32 {
 /// high - both loads and the subtract are literal.
 pub unsafe fn get_model_byte_14_minus_16_8022bc60(object: usize) -> i32 {
     let model = SdkResFont::at(object).b289_model() as usize;
-    platform::read_u8(model + 0x14) as i32 - platform::read_u8(model + 0x16) as i32
+    SdkRomFontHeader::at(model).unk_14() as i32 - SdkRomFontHeader::at(model).unk_16() as i32
 }
 
 /// Returns the sign-extended sheet byte at `+2`.
@@ -55205,7 +55195,7 @@ pub unsafe fn return_2_8022bcd0() -> u32 {
 pub unsafe fn get_sheet_halfword_a_8022bce0(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
-    platform::read_u16(sheet + 0x0A) as u32
+    SdkRomFontSheet::at(sheet).unk_a() as u32
 }
 
 /// Returns the sign-extended model byte at `+1`.

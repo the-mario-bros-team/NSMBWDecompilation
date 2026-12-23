@@ -1,0 +1,14 @@
+{
+  "name": "SFStateVirtualId",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}
