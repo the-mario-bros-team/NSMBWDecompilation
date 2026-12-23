@@ -3276,7 +3276,8 @@ pub unsafe fn fn_80078670(this: usize) -> u32 {
     let high = read_f32(W101_F_7348) as f64;
     let split = read_f32(W101_F_7344) as f64;
     let low = read_f32(W101_F_7340) as f64;
-    let camera = read_u32(G_CAMERA_OWNER) as usize;
+    // observed 0x800786EC: r13-0x5880, the BG scene, not the dBg_c at r13-0x58B0.
+    let camera = read_u32(G_BG_SCENE) as usize;
     let camera_z = read_f32(camera + 0x3c) as f64;
     let scale = crate::game::layouts::DBg::at(this as usize).unk_9000c() as f64;
     let mut result = 0u32;
@@ -3294,9 +3295,9 @@ pub unsafe fn fn_80078670(this: usize) -> u32 {
         let height = read_f32(player + 0x1530) as f64;
         if camera_z - high < height && scale < split {
             result = 1;
-            // observed 0x8007871C..24: `fcmpo` + `cror 2,1,2` + `bc 4,2` keeps
-            // this arm when scale <= split.
-        } else if scale <= split && camera_z - low < height {
+        } else if scale >= split && camera_z - low < height {
+            // observed 0x8007871C..24: `fcmpo` + `cror 2,1,2` (gt|eq) + `bc 4,2`
+            // keeps this arm only when scale >= split.
             result = 1;
         }
         index += 1;
