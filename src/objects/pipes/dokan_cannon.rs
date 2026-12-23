@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaDokanCannon};
+use crate::game::layouts::{FBase};
 
 
 /// Counts down the `180`-frame burst timer while the actor is on screen.
@@ -303,7 +304,7 @@ pub unsafe fn fn_80676f30(actor: usize) {
     let mut position = crate::platform::GuestLocal::at_frame(0x24, [x, y, 0.0f32]);
 
     let variant = (platform::read_i32(crate::platform::rel(0x807C_9318) + index * 4) << 4) as u32;
-    let flags = (platform::read_u32(actor + 4) & 0x0030_0000) | 0x100 | count as u32;
+    let flags = (FBase::at(actor).params() & 0x0030_0000) | 0x100 | count as u32;
     abi_call5!(
         0x8006_4610,
         0x15B,
@@ -775,7 +776,7 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
 /// wave-143 prose called the site conditional for that reason; nothing here is
 /// guessed.
 pub unsafe fn fn_806765b0(this: usize) -> u32 {
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     let x = DBaseActor::at(this).pos().x();
     let z = DBaseActor::at(this).pos().z().to_bits();
     let f0 = flags & 0xF;
