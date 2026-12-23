@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80690430};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaHandLight};
@@ -634,16 +635,16 @@ pub unsafe fn fn_80690570(actor: usize) {
 /// shared three-float block are inferred.
 pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
     let scale = DBaseActor::at(actor).scale().y();
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 16, platform::read_f32(position));
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 20, DaHandLightPosition::at(position).unk_4());
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 24, DaHandLightPosition::at(position).unk_8());
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 28, scale);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 32, 0.0);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 36, 0.0);
-    platform::write_u16(actor + FBase::OFFSET_MANAGER + 40, 0);
-    platform::write_u16(actor + FBase::OFFSET_MANAGER + 42, angle as u16);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 44, 1.0);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 48, 1.0);
+    ActUnk80690430::at(actor).set_unk_20(platform::read_f32(position));
+    ActUnk80690430::at(actor).set_unk_24(DaHandLightPosition::at(position).unk_4());
+    ActUnk80690430::at(actor).set_unk_28(DaHandLightPosition::at(position).unk_8());
+    ActUnk80690430::at(actor).set_unk_2c(scale);
+    ActUnk80690430::at(actor).set_unk_30(0.0);
+    ActUnk80690430::at(actor).set_unk_34(0.0);
+    ActUnk80690430::at(actor).set_unk_38(0);
+    ActUnk80690430::at(actor).set_unk_3a(angle as u16);
+    ActUnk80690430::at(actor).set_unk_3c(1.0);
+    ActUnk80690430::at(actor).set_unk_40(1.0);
 
     // observed: Ghidra prints the interface call without an argument list;
     // `+0x1C` is the same object the vtable is read from, so `this` is enough.

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80745a80Point};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -423,7 +424,7 @@ pub unsafe fn fn_80745c40(this: usize, point: *const f32) {
     let mut offset = crate::platform::GuestLocal::new( abi_call2!(0x8025_C470, scratch.as_mut_ptr() as u32, 0));
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(point as usize),
+        ActUnk80745a80Point::at(point as usize).unk_0(),
         DaUnteiRopePoint::at(point as usize).unk_4(),
         DaUnteiRopePoint::at(point as usize).unk_8(),
         matrix.as_mut_ptr() as u32,

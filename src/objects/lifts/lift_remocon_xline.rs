@@ -459,6 +459,7 @@ pub unsafe fn fn_806d3a60(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d3b60` at `0x806D3B60` (152 bytes)
+/// - Symbol: `daLiftRemoconXline_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d3b60_FUN_806d3b60.c`
 ///
@@ -778,6 +779,7 @@ pub unsafe fn fn_806d3900(actor: usize, slot: i8) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d3c20` at `0x806D3C20` (784 bytes)
+/// - Symbol: `daLiftRemoconXline_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d3c20_FUN_806d3c20.c`
 ///
@@ -1249,6 +1251,7 @@ pub unsafe fn fn_806d4330(actor: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d2840` at `0x806D2840` (48 bytes)
+/// - Symbol: `daLiftRemoconXline_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d2840_FUN_806d2840.c`
 ///

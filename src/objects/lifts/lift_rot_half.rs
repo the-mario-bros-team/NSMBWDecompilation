@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80abac40Record};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnLiftRotHalf};
@@ -24,6 +25,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80aba290` at `0x80ABA290` (304 bytes)
+/// - Symbol: `daEnLiftRotHalf_c::daEnLiftRotHalf_c()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aba290_FUN_80aba290.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_22` prologue call (`0x802DCD60`) and the
@@ -304,6 +306,7 @@ pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80abaa80` at `0x80ABAA80` (56 bytes)
+/// - Symbol: `daEnLiftRotHalf_c::initializeState_CreateWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abaa80_FUN_80abaa80.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -330,6 +333,7 @@ pub unsafe fn initialize_state_create_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80abaad0` at `0x80ABAAD0` (96 bytes)
+/// - Symbol: `daEnLiftRotHalf_c::executeState_CreateWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abaad0_FUN_80abaad0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -370,6 +374,7 @@ pub unsafe fn execute_state_create_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80abab50` at `0x80ABAB50` (236 bytes)
+/// - Symbol: `daEnLiftRotHalf_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abab50_FUN_80abab50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -631,7 +636,7 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 /// `atan2`-shaped helper is identified by its argument pair and result use.
 pub unsafe fn fn_80abac40(actor: usize, record: usize) {
     if record != 0 {
-        DaEnLiftRotHalf::at(actor).set_child_id(platform::read_u32(record));
+        DaEnLiftRotHalf::at(actor).set_child_id(ActUnk80abac40Record::at(record).unk_0());
         let mut target_x = DBaseActor::at(record).pos().x();
         DaEnLiftRotHalf::at(actor).set_cached_point_x(target_x);
         let mut target_z = DBaseActor::at(record).pos().y();

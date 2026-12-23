@@ -23,6 +23,7 @@ use crate::game::layouts::{DaLiftNormalModelDrawPoint};
 ///
 /// # Original
 /// - Ghidra: `FUN_800c0540` at `0x800C0540` (44 bytes)
+/// - Symbol: `daLiftNormalModelDraw_c::center_pos_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800c0540_FUN_800c0540.c`
 /// - observed: `*(float *)(param_1 + 0xec) = *(float *)(param_1 + 0xe0) +
 ///   fVar1 * *(float *)(param_1 + 0x128);` with `fVar1 = *(r2 - 0x687c)`.
@@ -60,6 +61,7 @@ pub unsafe fn center_pos_set(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800c0310` at `0x800C0310` (292 bytes)
+/// - Symbol: `daLiftNormalModelDraw_c::modelset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800c0310_FUN_800c0310.c`
 /// - observed: `uVar2 = FUN_800df180(*(int *)(unaff_r13 + -0x5648) + 4,
 ///   (&PTR_s_lift_han_wood_80316708)[*(int *)(param_1 + 0x130)],
@@ -91,7 +93,7 @@ pub unsafe fn modelset(this: usize) {
         read_u32(W85_LIFT_NAMES + kind * 4),
         read_u32(W85_LIFT_BRRES + kind * 4),
     );
-    write_u32(this + FBase::OFFSET_MANAGER + 12, resource);
+    FBase::at(this).manager().connect_node().set_next(resource);
     let mut model = crate::platform::GuestLocal::new( [0u32;
  1]);
     model[0] = platform::call2(
@@ -155,6 +157,7 @@ pub unsafe fn modelset(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800c0440` at `0x800C0440` (244 bytes)
+/// - Symbol: `daLiftNormalModelDraw_c::repeat_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800c0440_FUN_800c0440.c`
 /// - observed: `local_88 = &DAT_802f8ff0;` then
 ///   `iVar2 = (**(code **)(*piVar4 + 8))(piVar4,&local_88);`, the
@@ -225,6 +228,7 @@ pub unsafe fn repeat_set(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800c0570` at `0x800C0570` (328 bytes)
+/// - Symbol: `daLiftNormalModelDraw_c::side_pos_set( mVec3_c&, int, short )`
 /// - Evidence: `work/ghidra/main-gb/export/800c0570_FUN_800c0570.c`
 /// - observed: `fVar7 = *param_2 + *(float *)(unaff_r2 + -0x687c) *
 ///   *(float *)(param_1 + 0x128);`, the `*(int *)(param_1 + 300) == 1` choice
@@ -260,7 +264,7 @@ pub unsafe fn repeat_set(this: usize) {
 pub unsafe fn side_pos_set(this: usize, point: usize, flag: u32, angle: i16) {
     let raw = read_f32(W106_F_687C) * read_f32(this + DActor::OFFSET_UNK_128);
     let y = DaLiftNormalModelDrawPoint::at(point).unk_4();
-    let x = read_f32(point) + raw;
+    let x = f32::from_bits(FBase::at(point).id()) + raw;
     let base = if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         read_f32(W106_F_6878)
     } else {
@@ -272,12 +276,12 @@ pub unsafe fn side_pos_set(this: usize, point: usize, flag: u32, angle: i16) {
     if flag == 0 {
         // observed: `fmuls f1,f31,f1` then `fsubs`/`fadds`: two single roundings.
         let cosine = call1_f64(W100_TRIG_COS, radians);
-        write_f32(point, crate::platform::fsubs(x as f64, crate::platform::fmuls(distance, cosine) as f64));
+        FBase::at(point).set_id((crate::platform::fsubs(x as f64, crate::platform::fmuls(distance, cosine) as f64)).to_bits());
         let sine = call1_f64(W102_TRIG_SIN, radians);
         DaLiftNormalModelDrawPoint::at(point).set_unk_4(crate::platform::fsubs(y as f64, crate::platform::fmuls(distance, sine) as f64));
     } else {
         let cosine = call1_f64(W100_TRIG_COS, radians);
-        write_f32(point, crate::platform::fadds(x as f64, crate::platform::fmuls(distance, cosine) as f64));
+        FBase::at(point).set_id((crate::platform::fadds(x as f64, crate::platform::fmuls(distance, cosine) as f64)).to_bits());
         let sine = call1_f64(W102_TRIG_SIN, radians);
         DaLiftNormalModelDrawPoint::at(point).set_unk_4(crate::platform::fadds(y as f64, crate::platform::fmuls(distance, sine) as f64));
     }
@@ -299,6 +303,7 @@ pub unsafe fn side_pos_set(this: usize, point: usize, flag: u32, angle: i16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800c07b0` at `0x800C07B0` (812 bytes)
+/// - Symbol: `daLiftNormalModelDraw_c::draw( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800c07b0_FUN_800c07b0.c`
 /// - observed: the three `local_54 = *(float *)(param_1 + 0xe0) +
 ///   *(float *)(param_1 + 0xf8)` style triples, `FUN_800c0570(param_1,

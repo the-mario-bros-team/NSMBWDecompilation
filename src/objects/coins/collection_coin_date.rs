@@ -430,6 +430,7 @@ pub unsafe fn fn_80609370(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80609860` at `0x80609860` (72 bytes)
+/// - Symbol: `dCollectionCoinDate_c::executeState_OnStageSetup()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80609860_FUN_80609860.c`
 ///
@@ -464,6 +465,7 @@ pub unsafe fn execute_state_on_stage_setup_80609860(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806098e0` at `0x806098e0` (104 bytes)
+/// - Symbol: `dCollectionCoinDate_c::executeState_NowDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806098e0_FUN_806098e0.c`
 ///

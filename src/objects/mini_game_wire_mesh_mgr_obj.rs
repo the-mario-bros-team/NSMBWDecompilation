@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806fe170OtherText, ActUnk806fe170Text, PlUnk80429f50Unk4};
+use crate::game::layouts::{PlUnk80429f50};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -24,6 +26,7 @@ use crate::game::layouts::{DBg, DaMiniGameWireMeshMgrObjRecord, DaMiniGameWireMe
 ///
 /// # Original
 /// - Ghidra: `FUN_806fd510` at `0x806FD510` (464 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::EffectCursor2d()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fd510_FUN_806fd510.c`
 ///
@@ -168,6 +171,7 @@ pub unsafe fn fn_806fd6e0(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806FD820` at `0x806FD820` (912 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::EffectPlayerCursor()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fd820_FUN_806fd820.c`
 ///
@@ -339,6 +343,7 @@ pub unsafe fn effect_player_cursor(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe480` at `0x806FE480` (892 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_AllTurnUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe480_FUN_806fe480.c`
 ///
@@ -488,6 +493,7 @@ pub unsafe fn execute_state_all_turn_up(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdd50` at `0x806FDD50` (536 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_ShowRule()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fdd50_FUN_806fdd50.c`
 ///
@@ -610,7 +616,7 @@ pub unsafe fn fn_806fdc50(this: usize) -> u32 {
     let remaining = (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_218() as i32) - 1;
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218((remaining) as u32);
     let manager = platform::read_u32(0x8042_9F50) as usize;
-    let pad = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x1C);
+    let pad = PlUnk80429f50Unk4::at(PlUnk80429f50::at(manager).unk_4() as usize).unk_1c();
     if (pad & 0x900) != 0 && remaining < 1 {
         crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218((0) as u32);
         return 1;
@@ -646,6 +652,7 @@ pub unsafe fn fn_806fdca0(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdcb0` at `0x806FDCB0` (64 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_Ready()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fdcb0_FUN_806fdcb0.c`
 ///
@@ -672,6 +679,7 @@ pub unsafe fn initialize_state_ready_806fdcb0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe020` at `0x806FE020` (308 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_Play()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe020_FUN_806fe020.c`
 ///
@@ -729,6 +737,7 @@ pub unsafe fn execute_state_play_806fe020(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe860` at `0x806FE860` (436 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_ShowResult()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe860_FUN_806fe860.c`
 ///
@@ -937,7 +946,7 @@ pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
         if player != 0 {
             let text = actor_method0(player, 0x6C) as usize;
             // observed: `lbz` followed by `extsb`, i.e. a signed character.
-            return platform::read_u8(text) as i8 as i32;
+            return ActUnk806fe170Text::at(text).unk_0() as i8 as i32;
         }
         index += 1;
     }
@@ -947,6 +956,7 @@ pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe810` at `0x806F_E810` (68 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_ShowResult()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe810_FUN_806fe810.c`
 ///
@@ -986,6 +996,7 @@ pub unsafe fn initialize_state_show_result_806fe810(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdbb0` at `0x806FDBB0` (152 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::updateStockItem()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806fdbb0_FUN_806fdbb0.c`
 ///
@@ -1037,6 +1048,7 @@ pub unsafe fn update_stock_item(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdf80` at `0x806FDF80` (152 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_Play()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806fdf80_FUN_806fdf80.c`
 ///
@@ -1137,6 +1149,7 @@ pub unsafe fn fn_806fe170(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe3f0` at `0x806FE3F0` (140 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_AllTurnUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806fe3f0_FUN_806fe3f0.c`
 ///
@@ -1215,7 +1228,7 @@ pub unsafe fn fn_806fe310(this: usize) {
         }
         let text = actor_method0(player, 0x6C) as usize;
         // observed: `lbz` + `extsb`, i.e. a signed character.
-        let character = platform::read_u8(text) as i8 as i32;
+        let character = ActUnk806fe170Text::at(text).unk_0() as i8 as i32;
         if (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208() as i32) != character {
             continue;
         }
@@ -1228,7 +1241,7 @@ pub unsafe fn fn_806fe310(this: usize) {
         // unknown: 0x8005_4220 maps a player handle to its actor view.
         let other = abi_call1!(0x8005_4220, player) as usize;
         let other_text = actor_method0(other, 0x6C) as usize;
-        let other_character = platform::read_u8(other_text) as i8 as i32;
+        let other_character = ActUnk806fe170OtherText::at(other_text).unk_0() as i8 as i32;
         crate::platform::in_frame(crate::platform::rel(0x806F_E210u32), || fn_806fe210(this, other_character as u32));
     }
 }

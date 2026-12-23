@@ -15,6 +15,7 @@ use crate::game::layouts::{DaLiftSeesawNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_806dc7e0` at `0x806DC7E0` (88 bytes)
+/// - Symbol: `daLiftSeesaw_c::initializeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dc7e0_FUN_806dc7e0.c`
 ///
@@ -48,6 +49,7 @@ pub unsafe fn initialize_state_move_806dc7e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dc850` at `0x806DC850` (372 bytes)
+/// - Symbol: `daLiftSeesaw_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dc850_FUN_806dc850.c`
 ///

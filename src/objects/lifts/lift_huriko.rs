@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806ca9a0Names, ActUnk806ca9a0Offset, ActUnk806ca9a0Other};
+use crate::game::layouts::{ActUnk806caa40};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -98,7 +100,7 @@ pub unsafe fn fn_806caad0(actor: usize) {
     let mut offset = crate::platform::GuestLocal::new( abi_call2!(0x8025_C470, scratch.as_mut_ptr() as u32, 0));
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(actor + FBase::OFFSET_MANAGER + 48),
+        ActUnk806caa40::at(actor).unk_40(),
         1.0,
         1.0,
         matrix.as_mut_ptr() as u32,
@@ -195,7 +197,7 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
     let mut binding = crate::platform::GuestLocal::new( [abi_call2!(
         0x8023_9E30,
         actor + DaLiftHuriko::OFFSET_UNK_3F0,
-        platform::read_u32(names)
+        ActUnk806ca9a0Names::at(names).unk_0()
     )]);
     abi_call6!(
         0x8016_A3A0,
@@ -420,24 +422,24 @@ pub unsafe fn fn_806cac40(this: usize, position: *const f32, offset: *mut f32) {
     let px = platform::read_f32(position as usize);
     let py = platform::read_f32(position as usize + (1) * 4);
     let pz = platform::read_f32(position as usize + (2) * 4);
-    platform::write_f32(this + FBase::OFFSET_MANAGER + 60, px);
-    platform::write_f32(this + FBase::OFFSET_MANAGER + 64, py);
-    platform::write_f32(this + FBase::OFFSET_MANAGER + 68, pz);
+    ActUnk806caa40::at(this).set_unk_4c(px);
+    ActUnk806caa40::at(this).set_unk_50(py);
+    ActUnk806caa40::at(this).set_unk_54(pz);
 
-    let ox = platform::read_f32(offset as usize) + px;
+    let ox = ActUnk806ca9a0Offset::at(offset as usize).unk_0() + px;
     let oy = platform::read_f32(offset as usize + (1) * 4) + py;
-    platform::write_f32(offset as usize, ox);
+    ActUnk806ca9a0Offset::at(offset as usize).set_unk_0(ox);
     platform::write_f32(offset as usize + (1) * 4, oy);
 
     let speed = f32_of_f32(0x802B_E470, ox * ox + oy * oy)
         * platform::read_f32(crate::platform::rel(0x807C_B24C));
     let angle = call_f32x2(0x8023_7ED0, -oy, -ox) as u16;
-    platform::write_u16(this + FBase::OFFSET_MANAGER + 72, angle);
+    ActUnk806caa40::at(this).set_unk_58(angle);
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_B248));
-    platform::write_f32(this + FBase::OFFSET_MANAGER + 48, speed);
-    platform::write_f32(this + FBase::OFFSET_MANAGER + 52, scale);
-    platform::write_f32(this + FBase::OFFSET_MANAGER + 56, scale);
+    ActUnk806caa40::at(this).set_unk_40(speed);
+    ActUnk806caa40::at(this).set_unk_44(scale);
+    ActUnk806caa40::at(this).set_unk_48(scale);
     abi_call1!(crate::platform::rel(0x806C_AAD0), this);
 }
 
@@ -656,7 +658,7 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
     let dy = DBaseActor::at(this).pos().y() - DBaseActor::at(other).pos().y();
     let dz = height - DBaseActor::at(this).pos().z();
 
-    DaLiftHuriko::at(this).set_unk_40c(platform::read_u32(other));
+    DaLiftHuriko::at(this).set_unk_40c(ActUnk806ca9a0Other::at(other).unk_0());
     DaLiftHuriko::at(this).set_unk_53c(dx);
     DaLiftHuriko::at(this).set_unk_540(dy);
 
@@ -770,9 +772,9 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
     let cosine = call_f32_f32(0x8023_7C40, phase);
     let sine = call_f32_f32(0x8023_7BD0, phase);
 
-    let rot_x = platform::read_f32(this + FBase::OFFSET_MANAGER + 60);
-    let rot_y = platform::read_f32(this + FBase::OFFSET_MANAGER + 64);
-    let advance = platform::read_f32(this + FBase::OFFSET_MANAGER + 68);
+    let rot_x = ActUnk806caa40::at(this).unk_4c();
+    let rot_y = ActUnk806caa40::at(this).unk_50();
+    let advance = ActUnk806caa40::at(this).unk_54();
 
     let x = platform::read_f32(position) + (rot_x * cosine - rot_y * sine);
     platform::write_f32(position, x);
@@ -781,7 +783,7 @@ pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
     let z = DaLiftHurikoPosition::at(position).unk_8() + advance;
     DaLiftHurikoPosition::at(position).set_unk_8(z);
 
-    let spin = platform::read_u16(this + FBase::OFFSET_MANAGER + 72) as i16;
+    let spin = ActUnk806caa40::at(this).unk_58() as i16;
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, x, y, z, matrix.as_mut_ptr() as u32);
     let mut rotation = crate::platform::GuestLocal::new( [0u16; 2]);

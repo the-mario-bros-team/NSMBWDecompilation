@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8064b1c0Descriptor};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaAwa};
@@ -274,7 +275,7 @@ pub unsafe fn fn_8064b660(this: usize) {
     // record at `this + 0x42C` and `mr r3,r31` passes `this`. The static records
     // reached from `0x807C_85A0` all use `index = -1`, the literal-address form.
     let descriptor = this + 0x42C;
-    let target = this.wrapping_add(platform::read_u32(descriptor) as usize);
+    let target = this.wrapping_add(ActUnk8064b1c0Descriptor::at(descriptor).unk_0() as usize);
     let index = DaAwaDescriptor::at(descriptor as usize).unk_4();
     let table = DaAwaDescriptor::at(descriptor as usize).unk_8() as usize;
     let function = if index < 0 {

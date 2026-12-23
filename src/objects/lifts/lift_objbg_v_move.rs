@@ -85,7 +85,7 @@ pub unsafe fn execute_state_move_806ce4b0(actor: usize) {
     {
         DaLiftObjbgVMove::at(actor).set_unk_9b15((next & 1) as u8);
     }
-    platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, DaLiftObjbgVMove::at(actor).unk_9a0c());
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(DaLiftObjbgVMove::at(actor).unk_9a0c()));
     if DaLiftObjbgVMove::at(actor).unk_9b08() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);

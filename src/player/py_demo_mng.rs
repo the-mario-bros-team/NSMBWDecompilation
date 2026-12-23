@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::layouts::{PlUnk8005c830, PlUnk8042a1f0};
 use crate::game::layouts::{DInfo, PlUnk8042a070};
 use crate::game::layouts::{DActor, DBaseActor, DaPlBase, DaPyDemoMng};
@@ -659,7 +660,7 @@ pub unsafe fn da_py_demo_mng_turn_next_demo_no(manager: usize) {
 /// high - the vtable store, the SDA store and the init call are literal; the
 /// export prints the init call without an argument, and `r3` is still `this`.
 pub unsafe fn da_py_demo_mng_ctor(this: usize) -> usize {
-    platform::write_u32(this, W74_MANAGER_VTABLE_80309718 as u32);
+    FBase::at(this).set_id(W74_MANAGER_VTABLE_80309718 as u32);
     platform::write_u32(MANAGER_80429C94, this as u32);
     da_py_demo_mng_init(this);
     this
@@ -1704,10 +1705,10 @@ pub unsafe fn da_py_demo_mng_set_hanabi_effect(this: usize) {
     let offset = ring_table + index as usize * 0x0C;
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     let position_addr = position.as_mut_ptr() as usize;
-    write_f32(position_addr, DaPyDemoMng::at(this).unk_48() + read_f32(offset));
+    write_f32(position_addr, DaPyDemoMng::at(this).unk_48() + f32::from_bits(FBase::at(offset as usize).id()));
     write_f32(
         position_addr + 4,
-        DaPyDemoMng::at(this).unk_4c() + read_f32(offset + 4),
+        DaPyDemoMng::at(this).unk_4c() + f32::from_bits(FBase::at(offset as usize).params()),
     );
     platform::write_u32(position_addr + 8, DaPyDemoMng::at(this).unk_50());
 

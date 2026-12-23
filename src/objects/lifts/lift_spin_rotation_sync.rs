@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e08a0Source};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaLiftSpinRotation, DaLiftSpinRotationSync};
@@ -20,6 +21,7 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 ///
 /// # Original
 /// - Ghidra: `FUN_806e0ea0` at `0x806E0EA0` (92 bytes)
+/// - Symbol: `daLiftSpinRotationSync_c::executeState_SearchID()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e0ea0_FUN_806e0ea0.c`
 ///
@@ -143,6 +145,7 @@ pub unsafe fn fn_806e10c0(state: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e08a0` at `0x806E08A0` (172 bytes)
+/// - Symbol: `daLiftSpinRotationSync_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e08a0_FUN_806e08a0.c`
 ///
@@ -289,7 +292,7 @@ pub unsafe fn fn_806e0dc0(this: usize) -> usize {
 /// # Confidence
 /// high - `lwz`/`stw`/`blr`.
 pub unsafe fn fn_806e0e20(this: usize, source: usize) {
-    DaLiftSpinRotationSync::at(this).set_unk_700(platform::read_u32(source));
+    DaLiftSpinRotationSync::at(this).set_unk_700(ActUnk806e08a0Source::at(source).unk_0());
 }
 
 /// Forwards both register arguments to the interface embedded at

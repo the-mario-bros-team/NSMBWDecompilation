@@ -36,6 +36,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80062F00` at `0x80062F00` (368 bytes)
+/// - Symbol: `daSinkDokan_c::create( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80062f00_FUN_80062f00.c`
 /// - observed: `blr` at `0x8006306C`, so the 368-byte size is the real extent.
 /// - observed: the export's `unaff_r2`/`unaff_r13` bases are `r2 = 0x80433080`
@@ -139,6 +140,7 @@ pub unsafe fn create_80062f00(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800630B0` at `0x800630B0` (336 bytes)
+/// - Symbol: `daSinkDokan_c::createMdl( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800630b0_FUN_800630b0.c`
 /// - observed: `blr` at `0x800631FC`, so the 336-byte size is the real extent.
 /// - observed: the string base `0x80309C38` is built by
@@ -271,6 +273,7 @@ pub unsafe fn create_mdl_800630b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80063200` at `0x80063200` (112 bytes)
+/// - Symbol: `daSinkDokan_c::execute( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80063200_FUN_80063200.c`
 /// - observed: `blr` at `0x8006326C`, so the 112-byte size is the real extent.
 ///
@@ -329,6 +332,7 @@ pub unsafe fn execute_80063200(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80063270` at `0x80063270` (932 bytes)
+/// - Symbol: `daSinkDokan_c::draw( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80063270_FUN_80063270.c`
 /// - observed: `blr` at `0x80063610`, so the 932-byte size is the real extent.
 /// - size note: the lane target list quoted 20 bytes for this address; the
@@ -440,6 +444,7 @@ pub unsafe fn draw_80063270(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800636e0` at `0x800636E0` (80 bytes)
+/// - Symbol: `daSinkDokan_c::setDokanUnit( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800636e0_FUN_800636e0.c`
 /// - observed: `blr` at `0x80063730`, so the 80-byte size is the real extent.
 ///

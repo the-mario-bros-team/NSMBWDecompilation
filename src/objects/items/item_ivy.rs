@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a8aa90};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -19,6 +20,7 @@ use crate::game::layouts::{DaEnItemIvyBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b370` at `0x80A8B370` (104 bytes)
+/// - Symbol: `daEnItemIvy_c::initializeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b370_FUN_80a8b370.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -62,6 +64,7 @@ pub unsafe fn initialize_state_move_80a8b370(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b3f0` at `0x80A8B3F0` (184 bytes)
+/// - Symbol: `daEnItemIvy_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b3f0_FUN_80a8b3f0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -84,12 +87,12 @@ pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
 
     let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x1C) as usize,
+        FBase::at(animation_vtable).manager().connect_node().next() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
     );
     let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
-        platform::read_u32(sub_vtable + 0x14) as usize,
+        FBase::at(sub_vtable).manager().connect_node().child() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 
@@ -112,6 +115,7 @@ pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b4d0` at `0x80A8B4D0` (104 bytes)
+/// - Symbol: `daEnItemIvy_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b4d0_FUN_80a8b4d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -137,13 +141,13 @@ pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
     if (ticks & 0xF) != 0 {
         let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
         call1(
-            platform::read_u32(animation_vtable + 0x1C) as usize,
+            FBase::at(animation_vtable).manager().connect_node().next() as usize,
             (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         );
     }
     let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
-        platform::read_u32(sub_vtable + 0x14) as usize,
+        FBase::at(sub_vtable).manager().connect_node().child() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 }
@@ -152,6 +156,7 @@ pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b560` at `0x80A8B560` (80 bytes)
+/// - Symbol: `daEnItemIvy_c::executeState_DemoWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b560_FUN_80a8b560.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -169,12 +174,12 @@ pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
 pub unsafe fn execute_state_demo_wait(actor: usize) {
     let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x1C) as usize,
+        FBase::at(animation_vtable).manager().connect_node().next() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
     );
     let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
-        platform::read_u32(sub_vtable + 0x14) as usize,
+        FBase::at(sub_vtable).manager().connect_node().child() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 }
@@ -191,6 +196,7 @@ pub unsafe fn execute_state_demo_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8a970` at `0x80A8A970` (212 bytes)
+/// - Symbol: `daEnItemIvy_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8a970_FUN_80a8a970.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -277,7 +283,7 @@ pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
     DaEnItemIvy::at(actor).set_unk_6e8(variant);
     DaEnItemIvy::at(actor).set_unk_6ec((setup >> 4) & 0xF);
     if variant == 1 {
-        write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)));
+        ActUnk80a8aa90::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)));
     }
     DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E748))));
     DBaseActor::at(actor).angle().set_x((0) as i16);

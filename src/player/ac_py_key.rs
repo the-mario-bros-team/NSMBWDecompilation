@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAcPyKeyCBase, DAcPyKeyCCursor, DAcPyKeyCEntry, DAcPyKeyCLink, DAcPyKeyCRecord};
+use crate::game::layouts::{DAcPyKeyC};
 use crate::game::layouts::{DAcPyKey};
 use crate::game::player::*;
 
@@ -800,14 +802,14 @@ pub unsafe fn d_ac_py_key_button_door(object: usize) -> u32 {
 /// # Confidence
 /// high - the sentinel, clamp, `int *` stride and scan loop are literal.
 pub unsafe fn d_ac_py_key_trigger_jump_buf(base: usize, count: i32) -> u32 {
-    let record = platform::read_i32(base);
+    let record = DAcPyKeyCBase::at(base).unk_0();
     if record == -1 {
         return 0;
     }
     let mut remaining = if count > 10 { 10 } else { count };
     let mut cursor = (base as isize + (record as isize * 10 + 9) * 4) as usize;
     while remaining > 0 {
-        if platform::read_u32(cursor) != 0 {
+        if DAcPyKeyCCursor::at(cursor).unk_0() != 0 {
             return 1;
         }
         cursor += 4;
@@ -987,7 +989,7 @@ pub unsafe fn d_ac_py_key_on_demo_shake(object: usize) {
 pub unsafe fn d_ac_py_key_update_end(this: usize) {
     DAcPyKey::at(this).set_unk_19(0);
 
-    let slot = platform::read_i32(this);
+    let slot = DAcPyKeyC::at(this).unk_0();
     if slot == -1 {
         return;
     }
@@ -997,8 +999,8 @@ pub unsafe fn d_ac_py_key_update_end(this: usize) {
 
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let entry = platform::read_u32(frame_array + 4 + slot as usize * 4) as usize;
-    DAcPyKey::at(this).set_unk_4(platform::read_u32(entry + 0x14) as u16);
-    DAcPyKey::at(this).set_unk_6(platform::read_u32(entry + 0x1C) as u16);
+    DAcPyKey::at(this).set_unk_4(DAcPyKeyCEntry::at(entry).unk_14() as u16);
+    DAcPyKey::at(this).set_unk_6(DAcPyKeyCEntry::at(entry).unk_1c() as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1164,11 +1166,11 @@ pub unsafe fn d_ac_py_key_trigger_cross(this: usize) -> u32 {
 /// high - the `== 1` compare and the two masks are literal.
 pub unsafe fn d_ac_py_key_trigger_one(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
-    let slot = platform::read_i32(this) as isize;
+    let slot = DAcPyKeyC::at(this).unk_0() as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
-    let entry = platform::read_u32(link) as usize;
+    let entry = DAcPyKeyCLink::at(link).unk_0() as usize;
 
-    if platform::read_u32(entry + 8) == 1 {
+    if DAcPyKeyCEntry::at(entry).unk_8() == 1 {
         DAcPyKey::at(this).unk_6() as u32 & 0x400
     } else {
         DAcPyKey::at(this).unk_6() as u32 & 0x200
@@ -1204,11 +1206,11 @@ pub unsafe fn d_ac_py_key_trigger_one(this: usize) -> u32 {
 /// high - only the source halfword and the two masks appear in the body.
 pub unsafe fn d_ac_py_key_button_one(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
-    let slot = platform::read_i32(this) as isize;
+    let slot = DAcPyKeyC::at(this).unk_0() as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
-    let entry = platform::read_u32(link) as usize;
+    let entry = DAcPyKeyCLink::at(link).unk_0() as usize;
 
-    if platform::read_u32(entry + 8) == 1 {
+    if DAcPyKeyCEntry::at(entry).unk_8() == 1 {
         DAcPyKey::at(this).unk_4() as u32 & 0x400
     } else {
         DAcPyKey::at(this).unk_4() as u32 & 0x200
@@ -1315,12 +1317,12 @@ pub unsafe fn d_ac_py_key_trigger_fire(this: usize) -> u32 {
 /// # Confidence
 /// high - the offsets and widths are literal.
 pub unsafe fn d_ac_py_key_ctor(record: usize) {
-    platform::write_u32(record, 0);
-    platform::write_u16(record + 4, 0);
-    platform::write_u16(record + 6, 0);
-    platform::write_u16(record + 12, 0);
-    platform::write_u16(record + 14, 0);
-    platform::write_u16(record + 16, 0);
+    DAcPyKeyCRecord::at(record).set_unk_0(0);
+    DAcPyKeyCRecord::at(record).set_unk_4(0);
+    DAcPyKeyCRecord::at(record).set_unk_6(0);
+    DAcPyKeyCRecord::at(record).set_unk_c(0);
+    DAcPyKeyCRecord::at(record).set_unk_e(0);
+    DAcPyKeyCRecord::at(record).set_unk_10(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -1383,7 +1385,7 @@ pub unsafe fn d_ac_py_key_dtor(value: u32, release: i32) -> u32 {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn d_ac_py_key_init(record: usize) {
-    platform::write_u32(record, 0xFFFF_FFFF);
+    DAcPyKeyCRecord::at(record).set_unk_0(0xFFFF_FFFF);
 }
 
 // ---------------------------------------------------------------------------
@@ -1416,11 +1418,11 @@ pub unsafe fn d_ac_py_key_init(record: usize) {
 /// Symbol: `dAcPyKey_c::triggerAttack() const`
 pub unsafe fn d_ac_py_key_trigger_attack(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
-    let slot = platform::read_i32(this) as isize;
+    let slot = DAcPyKeyC::at(this).unk_0() as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
-    let entry = platform::read_u32(link) as usize;
+    let entry = DAcPyKeyCLink::at(link).unk_0() as usize;
 
-    if platform::read_u32(entry + 8) == 1 {
+    if DAcPyKeyCEntry::at(entry).unk_8() == 1 {
         DAcPyKey::at(this).unk_6() as u32 & 0x400
     } else {
         DAcPyKey::at(this).unk_6() as u32 & 0x200
@@ -1457,11 +1459,11 @@ pub unsafe fn d_ac_py_key_trigger_attack(this: usize) -> u32 {
 /// Symbol: `dAcPyKey_c::buttonCarry() const`
 pub unsafe fn d_ac_py_key_button_carry(this: usize) -> u32 {
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
-    let slot = platform::read_i32(this) as isize;
+    let slot = DAcPyKeyC::at(this).unk_0() as isize;
     let link = (frame_array as isize + 4 + slot * 4) as usize;
-    let entry = platform::read_u32(link) as usize;
+    let entry = DAcPyKeyCLink::at(link).unk_0() as usize;
 
-    if platform::read_u32(entry + 8) == 1 {
+    if DAcPyKeyCEntry::at(entry).unk_8() == 1 {
         DAcPyKey::at(this).unk_4() as u32 & 0x400
     } else {
         DAcPyKey::at(this).unk_4() as u32 & 0x200
@@ -1511,69 +1513,69 @@ pub unsafe fn d_ac_py_key_button_carry(this: usize) -> u32 {
 /// window lengths and the `10`-word stride are read off the twenty shift pairs,
 /// and the `+0x14`/`+0x1C`/`+0x8C` frame fields are inferred from this use.
 pub unsafe fn d_ac_py_key_update(record: usize) {
-    let previous = platform::read_u16(record + 4);
-    platform::write_u16(record + 8, previous);
-    let second = platform::read_u16(record + 6);
-    platform::write_u16(record + 0x0A, second);
+    let previous = DAcPyKeyCRecord::at(record).unk_4();
+    DAcPyKeyCRecord::at(record).set_unk_8(previous);
+    let second = DAcPyKeyCRecord::at(record).unk_6();
+    DAcPyKeyCRecord::at(record).set_unk_a(second);
 
-    if platform::read_i32(record) == -1 {
-        platform::write_u16(record + 4, 0);
-        platform::write_u16(record + 6, 0);
+    if (DAcPyKeyCRecord::at(record).unk_0()) as i32 == -1 {
+        DAcPyKeyCRecord::at(record).set_unk_4(0);
+        DAcPyKeyCRecord::at(record).set_unk_6(0);
         return;
     }
 
-    let flags = platform::read_u16(record + 0x12);
+    let flags = DAcPyKeyCRecord::at(record).unk_12();
     if flags & 1 != 0 {
-        platform::write_u16(record + 4, 0);
-        platform::write_u16(record + 6, 0);
+        DAcPyKeyCRecord::at(record).set_unk_4(0);
+        DAcPyKeyCRecord::at(record).set_unk_6(0);
     } else if flags & 0x80 != 0 {
-        let bits = platform::read_u16(record + 0x0C) | platform::read_u16(record + 0x0E);
-        platform::write_u16(record + 4, bits);
-        platform::write_u16(record + 6, bits & !previous);
+        let bits = DAcPyKeyCRecord::at(record).unk_c() | DAcPyKeyCRecord::at(record).unk_e();
+        DAcPyKeyCRecord::at(record).set_unk_4(bits);
+        DAcPyKeyCRecord::at(record).set_unk_6(bits & !previous);
     } else if flags & 0x100 != 0 {
-        platform::write_u16(record + 4, 4);
-        platform::write_u16(record + 6, 0);
+        DAcPyKeyCRecord::at(record).set_unk_4(4);
+        DAcPyKeyCRecord::at(record).set_unk_6(0);
     } else {
-        let frame = frame_object(platform::read_i32(record));
-        platform::write_u16(record + 4, platform::read_u32(frame + 0x14) as u16);
-        platform::write_u16(record + 6, platform::read_u32(frame + 0x1C) as u16);
+        let frame = frame_object((DAcPyKeyCRecord::at(record).unk_0()) as i32);
+        DAcPyKeyCRecord::at(record).set_unk_4(platform::read_u32(frame + 0x14) as u16);
+        DAcPyKeyCRecord::at(record).set_unk_6(platform::read_u32(frame + 0x1C) as u16);
         if flags & 2 != 0 {
             d_ac_py_key_clear_cross_key(record);
         }
     }
 
-    if platform::read_u16(record + 0x12) & 0x40 != 0 {
+    if DAcPyKeyCRecord::at(record).unk_12() & 0x40 != 0 {
         d_ac_py_key_off_status(record, 6);
-        platform::write_i32(record + 0x1C, 10);
+        DAcPyKeyCRecord::at(record).set_unk_1c(10);
     }
-    let countdown = platform::read_i32(record + 0x1C);
+    let countdown = DAcPyKeyCRecord::at(record).unk_1c();
     if countdown != 0 {
-        platform::write_i32(record + 0x1C, countdown - 1);
+        DAcPyKeyCRecord::at(record).set_unk_1c(countdown - 1);
     }
 
-    let flags = platform::read_u16(record + 0x12);
-    platform::write_u8(record + 0x18, 0);
-    platform::write_u8(record + 0x17, 0);
+    let flags = DAcPyKeyCRecord::at(record).unk_12();
+    DAcPyKeyCRecord::at(record).set_unk_18(0);
+    DAcPyKeyCRecord::at(record).set_unk_17(0);
     if flags & 1 == 0 && flags & 0x100 == 0 {
         if flags & 0x80 != 0 {
-            let value = platform::read_u16(record + 0x10) as u8;
-            platform::write_u8(record + 0x18, value);
-            platform::write_u8(record + 0x17, value);
-        } else if platform::read_i32(record + 0x1C) == 0
-            && platform::read_u8(frame_object(platform::read_i32(record)) + 0x8C) != 0
+            let value = DAcPyKeyCRecord::at(record).unk_10() as u8;
+            DAcPyKeyCRecord::at(record).set_unk_18(value);
+            DAcPyKeyCRecord::at(record).set_unk_17(value);
+        } else if DAcPyKeyCRecord::at(record).unk_1c() == 0
+            && platform::read_u8(frame_object((DAcPyKeyCRecord::at(record).unk_0()) as i32) + 0x8C) != 0
         {
-            platform::write_u8(record + 0x18, 1);
-            platform::write_u8(record + 0x17, 1);
+            DAcPyKeyCRecord::at(record).set_unk_18(1);
+            DAcPyKeyCRecord::at(record).set_unk_17(1);
         }
     }
 
-    if platform::read_u8(record + 0x15) == 0 {
-        platform::write_u8(record + 0x16, 0);
-        platform::write_u8(record + 0x14, 0);
+    if DAcPyKeyCRecord::at(record).unk_15() == 0 {
+        DAcPyKeyCRecord::at(record).set_unk_16(0);
+        DAcPyKeyCRecord::at(record).set_unk_14(0);
     }
 
-    let slot = platform::read_i32(record) as usize;
-    platform::write_u8(record + 0x15, 0);
+    let slot = (DAcPyKeyCRecord::at(record).unk_0()) as i32 as usize;
+    DAcPyKeyCRecord::at(record).set_unk_15(0);
     let base = record + slot * 40;
     // `0x8005E1E8..0x8005E274`: both histories move up one word, from the top
     // down (0x48 <- 0x44 first), alternating between the two windows. Going
@@ -1590,6 +1592,6 @@ pub unsafe fn d_ac_py_key_update(record: usize) {
     let fresh_alt = d_ac_py_key_button_jump(record);
     platform::write_u32(base + 0x31 * 4, fresh_alt);
 
-    platform::write_u16(record + 0x0E, 0);
-    platform::write_u16(record + 0x10, 0);
+    DAcPyKeyCRecord::at(record).set_unk_e(0);
+    DAcPyKeyCRecord::at(record).set_unk_10(0);
 }

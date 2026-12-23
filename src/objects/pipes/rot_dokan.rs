@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8072f250Target};
+use crate::game::layouts::{ActUnk8072f370};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -17,6 +19,7 @@ use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched
 ///
 /// # Original
 /// - Ghidra: `FUN_807304d0` at `0x807304D0` (120 bytes)
+/// - Symbol: `daRotDokan_c::executeState_Ready()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807304d0_FUN_807304d0.c`
 ///
@@ -52,6 +55,7 @@ pub unsafe fn execute_state_ready_807304d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80730570` at `0x80730570` (80 bytes)
+/// - Symbol: `daRotDokan_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80730570_FUN_80730570.c`
 ///
@@ -85,6 +89,7 @@ pub unsafe fn execute_state_wait_80730570(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807305d0` at `0x807305D0` (52 bytes)
+/// - Symbol: `daRotDokan_c::finalizeState_Turn()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807305d0_FUN_807305d0.c`
 ///
@@ -114,6 +119,7 @@ pub unsafe fn finalize_state_turn(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80730610` at `0x80730610` (88 bytes)
+/// - Symbol: `daRotDokan_c::executeState_Turn()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80730610_FUN_80730610.c`
 ///
@@ -392,7 +398,7 @@ pub unsafe fn fn_8072f9d0(this: usize) {
     DActor::at(this).set_facing(((flags >> 8) & 3) as u8);
     DBaseActor::at(this).angle().set_z((yaw) as i16);
     platform::write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + delta_x);
-    platform::write_f32(this + DBaseActor::OFFSET_POS + 4, DBaseActor::at(this).pos().y() + delta_y);
+    ActUnk8072f370::at(this).set_unk_b0(DBaseActor::at(this).pos().y() + delta_y);
 }
 
 /// Reports whether the watched actor's yaw changed, caching the new value.
@@ -942,7 +948,7 @@ pub unsafe fn fn_8072fe10(this: usize) {
 /// helper identities match their already translated uses in [`fn_806eae50`]
 /// and [`obj_center2_scale_signed_byte`].
 pub unsafe fn fn_8072fba0(this: usize, target: usize) {
-    DaRotDokan::at(this).set_unk_4e8(platform::read_u32(target));
+    DaRotDokan::at(this).set_unk_4e8(ActUnk8072f250Target::at(target).unk_0());
 
     let dx = DBaseActor::at(this).pos().x() - DBaseActor::at(target).pos().x();
     let dy = DBaseActor::at(this).pos().y() - DBaseActor::at(target).pos().y();

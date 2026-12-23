@@ -87,3 +87,20 @@ instructions in the ELF).
 
 Next: real class names for the placeholder views, names for `unk_` fields, and
 names for the unnamed functions once their callers or vtables are identified.
+
+## Leftover round: actors, player, game/actors, objects
+
+Typed the own-object and other-pointer accesses in `src/actors`, `src/player`,
+`src/game/player.rs`, `src/game/actors` and `src/objects`. New views are in
+`layouts/actor/`; names ending in `ActUnk...` are placeholders for classes the
+name table does not give.
+
+Still raw, on purpose or not yet:
+
+- Table constants, small-data globals and addresses built from `rel(..)`.
+- Stack blocks and out-buffers (`out`, `name`, `position`, `grid`, `masks`,
+  `speed_data`, `table`), which are not objects.
+- Embedded sub-objects addressed with a named `OFFSET_*` constant where the
+  value is a vtable read, a computed index or wider than the declared field.
+- `acpy_b_r2(..)` and similar computed addresses, pointer-to-pointer reads and
+  computed array slots (`this + index * N + M`).

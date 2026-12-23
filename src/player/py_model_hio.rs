@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DPyModelHIOC};
 use crate::game::player::*;
 
 
@@ -70,7 +71,7 @@ pub unsafe fn d_py_model_hio_ctor(table: usize) -> usize {
 /// export's `ldexpf` guards only cover the paired-single load quantisation and
 /// do not change the copied words.
 pub unsafe fn d_py_model_hio_reset_param(this: usize, index: u32) {
-    platform::write_u32(this, index);
+    DPyModelHIOC::at(this).set_unk_0(index);
 
     let narrow = W98_RECORD_BASE_802EF0B8 + index as usize * 0x10;
     let mut word = 0usize;

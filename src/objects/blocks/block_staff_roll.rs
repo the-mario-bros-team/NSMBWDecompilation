@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a22110Patch, ActUnk80a22110SrtElement};
+use crate::game::layouts::{ActUnk80a223f0};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaEnBlockStaffRollPatch};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a22110` at `0x80A22110` (232 bytes)
+/// - Symbol: `daEnBlockStaffRoll_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a22110_FUN_80a22110.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -118,7 +121,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
     let player = call1(FN_80162590, this as u32) as usize;
     let height = DaEnBlockStaffRoll::at(this).height_accumulator() + DaEnBlockStaffRollPlayer::at(player).unk_3f8();
     DaEnBlockStaffRoll::at(this).set_height_accumulator(height);
-    write_f32(this + DBaseActor::OFFSET_POS + 4, height + DaEnBlockStaffRoll::at(this).base_height());
+    ActUnk80a223f0::at(this).set_unk_b0(height + DaEnBlockStaffRoll::at(this).base_height());
 
     call1(FN_8007FDA0, (this + 0x534) as u32);
     platform::in_frame(crate::platform::rel(0x80A2_25A0u32), || fn_80a225a0(this));
@@ -316,7 +319,7 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
 
         let mut value = colour[0];
         let bytes = [
-            platform::read_u8(patch),
+            ActUnk80a22110Patch::at(patch).unk_0(),
             DaEnBlockStaffRollPatch::at(patch).unk_1(),
             DaEnBlockStaffRollPatch::at(patch).unk_2(),
             DaEnBlockStaffRollPatch::at(patch).unk_3(),
@@ -713,7 +716,7 @@ pub unsafe fn fn_80a22820(this: usize) {
     // observed: `lwz r12,0x6BC(r28)` / `lwz r12,0x18(r12)` / `mtspr CTR` /
     // `bctrl` with r3 = this+0x6BC, r4 = this+0x76C.
     let srt_element = DaEnBlockStaffRoll::at(this).model_holder_a() as usize;
-    let attach = platform::read_u32(srt_element + 0x18) as usize;
+    let attach = ActUnk80a22110SrtElement::at(srt_element).unk_18() as usize;
     let _ = call2(attach, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, (this + 0x76C) as u32);
     // observed: `lfs f1,-0x4850(r4)` = 1.0f, r3 = this+0x76C, r4 = 0.
     let _ = w156_call_fuu(FN_80166F10, read_f32(crate::platform::rel(W156_F32_80B2B7B0)), (this + 0x76C) as u32, 0);

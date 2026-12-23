@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk8071ec20Cooldown",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0"
+    }
+  ]
+}

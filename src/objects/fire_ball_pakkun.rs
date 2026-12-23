@@ -301,6 +301,7 @@ pub unsafe fn fn_8067d3d0(object: usize, name: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8067c690` at `0x8067_C690` (216 bytes)
+/// - Symbol: `daFireBall_Pakkun_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8067c690_FUN_8067c690.c`
 ///

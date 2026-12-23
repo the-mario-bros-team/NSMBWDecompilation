@@ -18,6 +18,7 @@ use crate::game::layouts::{DaLiftDownOnBaseNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_80043430` at `0x80043430` (88 bytes)
+/// - Symbol: `sFStateID_c<daLiftDownOnBase_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80043430_FUN_80043430.c`
 ///
 /// # Arguments
@@ -55,6 +56,7 @@ pub unsafe fn state_id_destroy_80043430(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80043490` at `0x80043490` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<daLiftDownOnBase_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80043490_FUN_80043490.c`
 ///
 /// # Arguments
@@ -97,6 +99,7 @@ pub unsafe fn state_virtual_id_destroy_80043490(this: usize, destroy: i32) -> us
 ///
 /// # Original
 /// - Ghidra: `FUN_800435D0` at `0x800435D0` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<daLiftDownOnBase_c>::superID( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/800435d0_FUN_800435d0.c`
 ///
 /// # Arguments
@@ -156,6 +159,7 @@ pub unsafe fn state_virtual_id_super_id_800435d0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800436B0` at `0x800436B0` (136 bytes)
+/// - Symbol: `sFStateID_c<daLiftDownOnBase_c>::isSameName( const char* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/800436b0_FUN_800436b0.c`
 ///
 /// # Arguments
@@ -199,6 +203,7 @@ pub unsafe fn state_id_is_same_name_800436b0(this: usize, path: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80043770` at `0x80043770` (48 bytes)
+/// - Symbol: `sFStateID_c<daLiftDownOnBase_c>::executeState( daLiftDownOnBase_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80043770_FUN_80043770.c`
 ///
 /// # Arguments
@@ -230,6 +235,7 @@ pub unsafe fn state_id_execute_state_80043770(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800437A0` at `0x800437A0` (48 bytes)
+/// - Symbol: `sFStateID_c<daLiftDownOnBase_c>::finalizeState( daLiftDownOnBase_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/800437a0_FUN_800437a0.c`
 ///
 /// # Arguments

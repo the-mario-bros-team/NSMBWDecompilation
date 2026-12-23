@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806c7360Adopted, ActUnk806c7360Flags, ActUnk806c7360Total, FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -64,6 +65,7 @@ pub unsafe fn execute_state_wait_806c7ba0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806c7c20` at `0x806C7C20` (668 bytes)
+/// - Symbol: `daLiftBalance_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806c7c20_FUN_806c7c20.c`
 ///
@@ -183,7 +185,7 @@ pub unsafe fn execute_state_move_806c7c20(this: usize) {
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage_base = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(stage_base + 0x2C) == 0 {
+    let stage = if FBase::at(stage_base as usize).manager().execute_node().owner() == 0 {
         0
     } else {
         stage_base
@@ -191,7 +193,7 @@ pub unsafe fn execute_state_move_806c7c20(this: usize) {
     // unknown: 0x8008E410 returns the section-4b descriptor for `(stage, id)`;
     // only its `+2` u16 is read here.
     let entry = abi_call3!(0x8008_E410, stage, crate::game::layouts::DActor::at(this as usize).unk_349(), 0) as usize;
-    let raw = platform::read_u16(entry + 2) as i32;
+    let raw = platform::read_u16(entry + FBase::OFFSET_ID + 0x2) as i32;
     let limit = -((raw as f32) + 128.0);
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() >= limit {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
@@ -398,6 +400,7 @@ pub unsafe fn fn_806c7a70(_actor: usize, lift: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806c7360` at `0x806C7360` (108 bytes)
+/// - Symbol: `daLiftBalance_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806c7360_FUN_806c7360.c`
 ///
@@ -477,9 +480,9 @@ pub unsafe fn fn_806c7890(
     let mut count = 0u32;
     // observed: `stw`/`stfs` through r4..r6: the three out-parameters are guest
     // addresses, written through guest memory, not host pointers.
-    platform::write_u32(adopted as usize, 0);
-    platform::write_f32(total as usize, platform::read_f32(crate::platform::rel(0x807C_B104))); // 0.0
-    platform::write_u32(flags as usize, 0);
+    ActUnk806c7360Adopted::at(adopted as usize).set_unk_0(0);
+    ActUnk806c7360Total::at(total as usize).set_unk_0(platform::read_f32(crate::platform::rel(0x807C_B104))); // 0.0
+    ActUnk806c7360Flags::at(flags as usize).set_unk_0(0);
 
     let mut timer = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49c();
     let bias = platform::read_f32(crate::platform::rel(0x807C_B100)); // -60.0
@@ -492,18 +495,18 @@ pub unsafe fn fn_806c7890(
         if kind == 1 || kind == 2 {
             count += 1;
             let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
-            platform::write_f32(total as usize, platform::read_f32(total as usize) + distance);
+            ActUnk806c7360Total::at(total as usize).set_unk_0(ActUnk806c7360Total::at(total as usize).unk_0() + distance);
 
             let state = DaLiftBalanceObject::at(object).unk_10d4();
             if (crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() as i8) >= 0 && (state & 2) != 0 {
                 timer = 30;
-                platform::write_u32(flags as usize, platform::read_u32(flags as usize) | 1);
+                ActUnk806c7360Flags::at(flags as usize).set_unk_0(ActUnk806c7360Flags::at(flags as usize).unk_0() | 1);
             }
             if (state & 0x60) != 0 {
-                platform::write_u32(flags as usize, platform::read_u32(flags as usize) | 2);
+                ActUnk806c7360Flags::at(flags as usize).set_unk_0(ActUnk806c7360Flags::at(flags as usize).unk_0() | 2);
             }
             if timer == 0 && platform::call2(0x8005_6CF0, object as u32, 0x1C) != 0 {
-                platform::write_u32(adopted as usize, 1);
+                ActUnk806c7360Adopted::at(adopted as usize).set_unk_0(1);
                 timer = 30;
             }
         } else if kind == 3

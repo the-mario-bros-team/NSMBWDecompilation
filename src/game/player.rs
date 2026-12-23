@@ -650,6 +650,7 @@
 //! ninety-one rows is `game/player`. Every row keeps its `# Original` evidence
 //! block; this is a move, not a re-implementation.
 
+use crate::game::layouts::{ActUnk8001d1d0Descriptor, ActUnk8001d1d0Record, ActUnk800464f0Levels, ActUnk800464f0Slot, ActUnk80058c10Slot, ActUnk80059030ActorPtr, ActUnk80059030Block, ActUnk80059030EntryPtr, ActUnk80059030FlagPtr, ActUnk80059030Flags, ActUnk80059030Index, ActUnk80059030MaskPtr, ActUnk80059030Record, ActUnk80059030Slot, ActUnk8006b330Slot, ActUnkDaPlBaseExecuteStateAnimePlayModel, ActUnkHash35Adaaa0B52B635EId, ActUnkHashE8F9A8B8172E2CfbBlock, ActUnkIntSLibCalcTimerIntCounter, ActUnkInvokePmfDPmf, ActUnkW109StateDescriptorBase, ActUnkW214dMemberTargetDDescriptor, ActUnkW282AcquireRankedSlot, ActUnkW282AcquireTaggedSlot, NMSndObject4Slot, PlUnk80044960Unk394};
 use crate::game::layouts::{MVec3};
 use crate::game::layouts::{PlUnk80042700, PlUnk80044960, PlUnk800618f0, PlUnk80062600, PlUnk80307930, PlUnk80323d38};
 use crate::game::layouts::{PlUnk1a3, PlUnk1a4, PlUnk80045a10, PlUnk8005ccd0, PlUnk8006b330, PlUnk80429d38, PlUnk80429f10, PlUnk8042a488, PlUnk8042a4a8, PlUnk8042ae08, PlUnk8042ae28, PlUnkRecord3b0, PlUnkSnd9c};
@@ -888,6 +889,7 @@ pub(crate) unsafe fn write_f32(addr: usize, value: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004BF80` at `0x8004BF80` (336 bytes)
+/// - Symbol: `hash_40536D1E_9E6F1C48`
 /// - Evidence: `work/ghidra/main-gb/export/8004bf80_FUN_8004bf80.c`
 ///
 /// # Arguments
@@ -1387,6 +1389,7 @@ pub(crate) unsafe fn call_move_f32(value: usize, target: f32, step: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004C0D0` at `0x8004C0D0` (264 bytes)
+/// - Symbol: `hash_3A727B0E_E5009CD8`
 /// - Evidence: `work/ghidra/main-gb/export/8004c0d0_FUN_8004c0d0.c`
 ///
 /// # Arguments
@@ -1438,6 +1441,7 @@ pub unsafe fn hash_3_a727_b0_e_e5009_cd8(player: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8004C700` at `0x8004C700` (116 bytes)
+/// - Symbol: `hash_7CC1596C_3A264C7D`
 /// - Evidence: `work/ghidra/main-gb/export/8004c700_FUN_8004c700.c`
 ///
 /// # Arguments
@@ -1499,6 +1503,7 @@ pub(crate) unsafe fn record_turn_state(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800579C0` at `0x800579C0` (268 bytes)
+/// - Symbol: `hash_6EE3E681_5CE4AE53`
 /// - Evidence: `work/ghidra/main-gb/export/800579c0_FUN_800579c0.c`
 ///
 /// # Arguments
@@ -1685,10 +1690,10 @@ pub unsafe fn fn_80601ef0(object: usize, delete_flag: i32) -> usize {
 ///
 /// Symbol: `int sLib::calcTimer<int>(int*)`
 pub unsafe fn int_s_lib_calc_timer_int(counter: *mut u32) -> u32 {
-    if platform::read_u32(counter as usize) != 0 {
-        platform::write_u32(counter as usize, platform::read_u32(counter as usize).wrapping_sub(1));
+    if ActUnkIntSLibCalcTimerIntCounter::at(counter as usize).unk_0() != 0 {
+        ActUnkIntSLibCalcTimerIntCounter::at(counter as usize).set_unk_0(ActUnkIntSLibCalcTimerIntCounter::at(counter as usize).unk_0().wrapping_sub(1));
     }
-    platform::read_u32(counter as usize)
+    ActUnkIntSLibCalcTimerIntCounter::at(counter as usize).unk_0()
 }
 
 
@@ -2651,6 +2656,7 @@ pub(crate) const SPAWN_80064610: usize = 0x8006_4610;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005CCD0` at `0x8005CCD0` (252 bytes)
+/// - Symbol: `hash_24DB397C_F4DD5A39`
 /// - Evidence: `work/ghidra/main-gb/export/8005ccd0_FUN_8005ccd0.c`
 ///
 /// # Arguments
@@ -4265,8 +4271,8 @@ pub unsafe fn sinit_d_a_fireball_base_cpp() {
             );
             slot += 1;
         }
-        platform::write_u32(descriptor, W92_STATE_VTABLE_80306C78);
-        platform::write_u32(descriptor + 0x30, state);
+        ActUnk8001d1d0Descriptor::at(descriptor as usize).set_unk_0(W92_STATE_VTABLE_80306C78);
+        ActUnk8001d1d0Descriptor::at(descriptor as usize).set_unk_30(state);
         platform::call3(
             W92_STATE_REGISTER_802DC780,
             descriptor as u32,
@@ -4393,6 +4399,7 @@ pub unsafe fn const_s_state_id_if_base_id_net_wait_s_state_id() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80045590` at `0x80045590` (108 bytes)
+/// - Symbol: `hash_EB707AB1_4EDC9E62`
 /// - Evidence: `work/ghidra/main-gb/export/80045590_FUN_80045590.c`
 ///
 /// # Arguments
@@ -4716,6 +4723,7 @@ pub unsafe fn const_s_state_id_if_base_id_net_move_s_state_id() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80045A10` at `0x80045A10` (244 bytes)
+/// - Symbol: `hash_EFA42B69_2145E248`
 /// - Evidence: `work/ghidra/main-gb/export/80045a10_FUN_80045a10.c`
 ///
 /// # Arguments
@@ -4758,8 +4766,8 @@ pub unsafe fn hash_efa42_b69_2145_e248(
     let zero = platform::read_u32(W97_FIREBALL_ZERO_8042B824);
     let base = read_f32(W92_SPEED_BIAS_8042B828);
     let rate = read_f32(W97_FIREBALL_RATE_8042B82C);
-    let span = read_f32(record + 4);
-    let shape = platform::read_u16(record + 8);
+    let span = ActUnk8001d1d0Record::at(record as usize).unk_4();
+    let shape = platform::read_u16(record as usize + ActUnk8001d1d0Record::OFFSET_UNK_8);
 
     PlUnk80045a10::at(this).set_unk_5c8(value as f32);
     DBaseActor::at(this as usize).scale().set_x(f32::from_bits(zero));
@@ -4785,7 +4793,7 @@ pub unsafe fn hash_efa42_b69_2145_e248(
 
     platform::call1(W97_TRACK_RESET_8007F900, (this + 0x4E4) as u32);
     create_mdl_80045710(
-        ((read_f32(record) as f64 + offset) as f32) as f64,
+        ((ActUnk8001d1d0Record::at(record as usize).unk_0() as f64 + offset) as f32) as f64,
         this,
     );
     calc_scale(this);
@@ -6013,6 +6021,7 @@ pub(crate) unsafe fn w98_call_f64_void(addr: usize, value: f64, this: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80055D00` at `0x80055D00` (164 bytes)
+/// - Symbol: `hash_3BBE9A98_F6CD625C`
 /// - Evidence: `work/ghidra/main-gb/export/80055d00_FUN_80055d00.c`
 ///
 /// # Arguments
@@ -6065,6 +6074,7 @@ pub unsafe fn hash_3_bbe9_a98_f6_cd625_c(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F4D0` at `0x8005F4D0` (156 bytes)
+/// - Symbol: `hash_FADADB78_A7194865`
 /// - Evidence: `work/ghidra/main-gb/export/8005f4d0_FUN_8005f4d0.c`
 ///
 /// # Arguments
@@ -6437,7 +6447,7 @@ pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argu
             key,
             0,
         );
-        if platform::read_u32(slot) != 0 {
+        if NMSndObject4Slot::at(slot as usize).unk_0() != 0 {
             platform::call3(
                 W103_EFFECT_POST_80196190,
                 platform::read_u32(W18_UI_8042A488),
@@ -6531,7 +6541,7 @@ pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argum
             key,
             0,
         );
-        if platform::read_u32(slot) != 0 {
+        if NMSndObject4Slot::at(slot as usize).unk_0() != 0 {
             platform::call3(
                 W103_EFFECT_POST_80196190,
                 platform::read_u32(W18_UI_8042A488),
@@ -6877,17 +6887,17 @@ pub(crate) unsafe fn w109_state_descriptor(base: usize, name: usize, data: usize
     platform::call2(W109_STRING_INIT_8015F7C0, base as u32, name as u32);
     // observed: the compiler copies the nine payload words in this rotated
     // order - D[6..9], D[3..6], D[0..3] - not in address order.
-    platform::write_u32(base + 0x0C, platform::read_u32(data + 0x18));
-    platform::write_u32(base + 0x10, platform::read_u32(data + 0x1C));
-    platform::write_u32(base + 0x14, platform::read_u32(data + 0x20));
-    platform::write_u32(base + 0x18, platform::read_u32(data + 0x0C));
-    platform::write_u32(base + 0x1C, platform::read_u32(data + 0x10));
-    platform::write_u32(base + 0x20, platform::read_u32(data + 0x14));
-    platform::write_u32(base + 0x24, platform::read_u32(data + 0x00));
-    platform::write_u32(base + 0x28, platform::read_u32(data + 0x04));
-    platform::write_u32(base + 0x2C, platform::read_u32(data + 0x08));
-    platform::write_u32(base, W109_DESCRIPTOR_VTABLE_803095A0);
-    platform::write_u32(base + 0x30, instance);
+    ActUnkW109StateDescriptorBase::at(base).set_unk_c(platform::read_u32(data + 0x18));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_10(platform::read_u32(data + 0x1C));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_14(platform::read_u32(data + 0x20));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_18(platform::read_u32(data + 0x0C));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_1c(platform::read_u32(data + 0x10));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_20(platform::read_u32(data + 0x14));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_24(platform::read_u32(data + 0x00));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_28(platform::read_u32(data + 0x04));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_2c(platform::read_u32(data + 0x08));
+    ActUnkW109StateDescriptorBase::at(base).set_unk_0(W109_DESCRIPTOR_VTABLE_803095A0);
+    ActUnkW109StateDescriptorBase::at(base).set_unk_30(instance);
     crate::runtime::cpp::register_global_object(base, W109_STATE_DTOR_8005B0F0, base - 0x0C);
 }
 
@@ -7311,9 +7321,9 @@ pub(crate) const F32_ZERO_8042BAB4_D: f32 = 0.0;
 /// `pmf` must point at a live 12-byte member-pointer record and the selected
 /// method must accept `(this, u32, u32)`.
 pub(crate) unsafe fn invoke_pmf_d(pmf: usize, object: usize, arg1: u32, arg2: u32) {
-    let delta = platform::read_i32(pmf) as isize;
-    let index = platform::read_i32(pmf + 4);
-    let base = platform::read_u32(pmf + 8) as isize;
+    let delta = ActUnkInvokePmfDPmf::at(pmf).unk_0() as isize;
+    let index = ActUnkInvokePmfDPmf::at(pmf).unk_4();
+    let base = ActUnkInvokePmfDPmf::at(pmf).unk_8() as isize;
     let adjusted = object as isize + delta;
     let mut target = base;
     if index >= 0 {
@@ -7513,6 +7523,7 @@ pub(crate) const DOKAN_CAP_TABLE_80309C6C_F: usize = 0x8030_9C6C;
 ///
 /// # Original
 /// - Ghidra: `FUN_80062600` at `0x80062600` (16 bytes)
+/// - Symbol: `hash_A0098770_C9E8E12A`
 /// - Evidence: `work/ghidra/main-gb/export/80062600_FUN_80062600.c`
 /// - observed: `blr` at `0x8006260C`, so the 16-byte size is the real extent.
 ///
@@ -8368,6 +8379,7 @@ pub unsafe fn fn_800660c0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80066120` at `0x80066120` (160 bytes)
+/// - Symbol: `hash_D824959F_6AC811A5`
 /// - Evidence: `work/ghidra/main-gb/export/80066120_FUN_80066120.c`
 /// - observed: `blr` at `0x800661BC`, so the 160-byte size is the real extent.
 ///
@@ -8410,10 +8422,10 @@ pub unsafe fn hash_d824959_f_6_ac811_a5(owner: u32, block: usize, id: u32, mode:
         RECORD_LIST_80429D38_F as u32,
         node as u32,
     );
-    PlUnk80429d38::at(node).set_unk_c(platform::read_u32(block));
-    PlUnk80429d38::at(node).set_unk_10(platform::read_u32(block + 0x04));
-    PlUnk80429d38::at(node).set_unk_14(platform::read_u32(block + 0x08));
-    PlUnk80429d38::at(node).set_unk_18(platform::read_u32(block + 0x0C));
+    PlUnk80429d38::at(node).set_unk_c(ActUnk80059030Block::at(block).unk_0());
+    PlUnk80429d38::at(node).set_unk_10(ActUnk80059030Block::at(block).unk_4());
+    PlUnk80429d38::at(node).set_unk_14(ActUnk80059030Block::at(block).unk_8());
+    PlUnk80429d38::at(node).set_unk_18(ActUnk80059030Block::at(block).unk_c());
     PlUnk80429d38::at(node).set_unk_1c(id);
     PlUnk80429d38::at(node).set_unk_20(mode as u8);
     PlUnk80429d38::at(node).set_unk_24(extra);
@@ -8556,6 +8568,7 @@ pub(crate) const F32_ZERO_8042BBB8_A: usize = 0x8042_BBB8;
 ///
 /// # Original
 /// - Ghidra: `FUN_800669B0` at `0x800669B0` (136 bytes)
+/// - Symbol: `hash_B4519B49_EDF65AAC`
 /// - Evidence: `work/ghidra/main-gb/export/800669b0_FUN_800669b0.c`
 /// - observed: prologue + three saves, the `blr` at `0x80066A34`; 136 bytes
 ///   exact.
@@ -9131,7 +9144,7 @@ pub unsafe fn hash_35_adaaa0_b52_b635_e(_context: u32, id: usize) -> u32 {
     let mut index = 0usize;
     loop {
         let entry = platform::read_u16(DAT_802EF388_D + index * 2);
-        if entry == 0xFFFF || platform::read_u16(id) == entry {
+        if entry == 0xFFFF || ActUnkHash35Adaaa0B52B635EId::at(id).unk_0() == entry {
             break;
         }
         index += 1;
@@ -9181,7 +9194,7 @@ pub unsafe fn hash_35_adaaa0_b52_b635_e(_context: u32, id: usize) -> u32 {
 /// the 24 bytes in `functions.tsv`; there is no `blr` because the last
 /// instruction is `b 0x800661C0` at `0x80068304`.
 pub unsafe fn hash_e8_f9_a8_b8_172_e2_cfb(_context: u32, block: usize, arg3: u32, arg4: u32) {
-    let id = platform::read_u32(block + 8) >> 24;
+    let id = ActUnkHashE8F9A8B8172E2CfbBlock::at(block).unk_8() >> 24;
     let owner = platform::read_u32(OWNER_80429D30_D);
     d_actor_group_id_mng_process(owner, block, id, arg3, arg4);
 }
@@ -9269,6 +9282,7 @@ pub(crate) const F32_8_8042BBD8_E: usize = 0x8042_BBD8;
 ///
 /// # Original
 /// - Ghidra: `FUN_80068320` at `0x80068320` (768 bytes)
+/// - Symbol: `hash_93D74123_01BF25BA`
 /// - Evidence: `work/ghidra/main-gb/export/80068320_FUN_80068320.c`
 /// - observed: prologue at `0x80068320`, `blr` at `0x8006861C`, next entry at
 ///   `0x80068620` - the 768-byte `main-gb` size is the real extent.
@@ -9342,8 +9356,8 @@ pub unsafe fn hash_93_d74123_01_bf25_ba(
     let mut flag_ptr = flags;
     let mut out_ptr = out;
     while index != count {
-        if platform::read_u8(flag_ptr) & 1 == 0 {
-            let entry_index = platform::read_u16(entry_ptr) as usize;
+        if ActUnk80059030FlagPtr::at(flag_ptr as usize).unk_0() & 1 == 0 {
+            let entry_index = ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_0() as usize;
             let grid = TABLE_8030A040_E + entry_index * 0x28;
             let grid_flags = platform::read_u16(grid + 0x24);
 
@@ -9358,7 +9372,7 @@ pub unsafe fn hash_93_d74123_01_bf25_ba(
                 } else if platform::call2(
                     FN_80068310_E,
                     player as u32,
-                    platform::read_u32(entry_ptr + 8),
+                    ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_8(),
                 ) == 0
                 {
                     platform::call4(
@@ -9374,8 +9388,8 @@ pub unsafe fn hash_93_d74123_01_bf25_ba(
                     // observed: four `sth` at 0x800684A8..0x800684D4, the last
                     // two being `(i32 entry[0x14|0x18] << 1) as u16`.
                     let mut probe = crate::platform::GuestLocal::new( [0u16; 4]);
-                    probe[0] = platform::read_u16(entry_ptr + 2);
-                    probe[1] = platform::read_u16(entry_ptr + 4);
+                    probe[0] = ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_2();
+                    probe[1] = ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_4();
                     probe[2] = (platform::read_i32(grid + 0x14) << 1) as u16;
                     probe[3] = (platform::read_i32(grid + 0x18) << 1) as u16;
                     let name = platform::call2(
@@ -9392,7 +9406,7 @@ pub unsafe fn hash_93_d74123_01_bf25_ba(
             } else if platform::call2(
                 FN_80068310_E,
                 player as u32,
-                platform::read_u32(entry_ptr + 8),
+                ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_8(),
             ) != 0
             {
                 matched = true;
@@ -9413,12 +9427,12 @@ pub unsafe fn hash_93_d74123_01_bf25_ba(
                     let v4 = platform::read_u16(grid + 0x22) as i32;
                     let first = (((v3 + v4) >> 1) + x_half + e14).wrapping_abs();
                     let second = (x_center
-                        - (platform::read_u16(entry_ptr + 2) as i32 + e0c))
+                        - (ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_2() as i32 + e0c))
                         .wrapping_abs();
                     if second <= first {
                         let third = (y_half + e18 + ((v1 + v2) >> 1)).wrapping_abs();
                         let fourth = (y_center
-                            - (platform::read_u16(entry_ptr + 4) as i32 - e10))
+                            - (ActUnk80059030EntryPtr::at(entry_ptr as usize).unk_4() as i32 - e10))
                             .wrapping_abs();
                         if fourth <= third {
                             early_hit = true;
@@ -9467,6 +9481,7 @@ pub unsafe fn hash_93_d74123_01_bf25_ba(
 ///
 /// # Original
 /// - Ghidra: `FUN_80068850` at `0x80068850` (844 bytes)
+/// - Symbol: `hash_C924485F_049A9795`
 /// - Evidence: `work/ghidra/main-gb/export/80068850_FUN_80068850.c`
 /// - observed: prologue at `0x80068850`, `blr` at `0x80068B98`; the padding at
 ///   `0x80068B9C` precedes `0x80068BA0`, so the real extent is 844 bytes and
@@ -9519,14 +9534,14 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
         return;
     }
 
-    let pin_x = platform::read_i32(block as usize);
-    let pin_y = platform::read_i32(block as usize + 0x04);
-    let x_min = platform::read_i32(block as usize + 0x08);
-    let x_max = platform::read_i32(block as usize + 0x0C);
-    let y_min = platform::read_i32(block as usize + 0x10);
-    let y_max = platform::read_i32(block as usize + 0x14);
-    let dir_x = platform::read_i32(block as usize + 0x18);
-    let dir_y = platform::read_i32(block as usize + 0x1C);
+    let pin_x = (ActUnk80059030Block::at(block as usize).unk_0()) as i32;
+    let pin_y = (ActUnk80059030Block::at(block as usize).unk_4()) as i32;
+    let x_min = (ActUnk80059030Block::at(block as usize).unk_8()) as i32;
+    let x_max = (ActUnk80059030Block::at(block as usize).unk_c()) as i32;
+    let y_min = ActUnk80059030Block::at(block as usize).unk_10();
+    let y_max = ActUnk80059030Block::at(block as usize).unk_14();
+    let dir_x = ActUnk80059030Block::at(block as usize).unk_18();
+    let dir_y = ActUnk80059030Block::at(block as usize).unk_1c();
 
     let stride = platform::read_i32(base + crate::game::layouts::PlUnkRecord3b0::OFFSET_UNK_2B0);
     let mut mask_ptr = player.wrapping_add(stride as isize as usize).wrapping_add(0x7E0);
@@ -9537,8 +9552,8 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
     let mut actor_ptr = list;
     let mut index: i32 = 0;
     while index != count {
-        if platform::read_u8(mask_ptr) & 1 == 0 {
-            let entry_index = platform::read_u16(actor_ptr) as usize;
+        if ActUnk80059030MaskPtr::at(mask_ptr as usize).unk_0() & 1 == 0 {
+            let entry_index = ActUnk80059030ActorPtr::at(actor_ptr as usize).unk_0() as usize;
             let grid = TABLE_8030A040_E + entry_index * 0x28;
             let grid_flags = platform::read_u16(grid + 0x24);
 
@@ -9550,8 +9565,8 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
             let v2 = platform::read_u16(grid + 0x1E) as i32;
             let v3 = platform::read_u16(grid + 0x20) as i32;
             let v4 = platform::read_u16(grid + 0x22) as i32;
-            let centre_x = platform::read_u16(actor_ptr + 2) as i32;
-            let centre_y = platform::read_u16(actor_ptr + 4) as i32;
+            let centre_x = ActUnk80059030ActorPtr::at(actor_ptr as usize).unk_2() as i32;
+            let centre_y = ActUnk80059030ActorPtr::at(actor_ptr as usize).unk_4() as i32;
 
             // observed: 0x8006895C..0x800689A8.
             let actor_x_min = ((centre_x + e0c) - e14 - v3) >> 4;
@@ -9568,7 +9583,7 @@ pub unsafe fn hash_c924485_f_049_a9795(player: usize, block: *const i32, mode: i
                 && platform::call2(
                     FN_80068310_E,
                     player as u32,
-                    platform::read_u32(actor_ptr + 8),
+                    ActUnk80059030ActorPtr::at(actor_ptr as usize).unk_8(),
                 ) == 0
             {
                 skipped = true;
@@ -9860,6 +9875,7 @@ pub(crate) unsafe fn call_actor_pos_F(actor: usize, out: *mut f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80068de0` at `0x80068DE0` (576 bytes)
+/// - Symbol: `hash_3DDD5EC1_77AA6DB8`
 /// - Evidence: `work/ghidra/main-gb/export/80068de0_FUN_80068de0.c`
 /// - observed: `bclr 20,0` at `0x8006901C`, so the 576-byte `functions.tsv` size
 ///   is the real extent; the `bl 0x802DCD70` at `0x80068DF0` and the
@@ -9911,13 +9927,13 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
     value: u32,
     tag: u8,
 ) -> u32 {
-    let kind = platform::read_u16(record) as usize;
+    let kind = ActUnk80059030Record::at(record).unk_0() as usize;
     let entry = platform::read_u16(ACTOR_TABLE_8030A040_F + kind * 0x28);
     if entry == 0x2EB {
         return 0;
     }
 
-    let record_tag = platform::read_u8(record + 0x0D);
+    let record_tag = ActUnk80059030Record::at(record).unk_d();
     let phase = if (platform::read_u16(frame + 0x24) & 8) != 0 {
         if record_tag != 0 {
             // Translated above; the other three legs are dispatched by address.
@@ -9933,14 +9949,14 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
 
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut block = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
-    block[0] = (platform::read_u16(record + 2) as u32)
+    block[0] = (ActUnk80059030Record::at(record).unk_2() as u32)
         .wrapping_add(platform::read_u32(frame + 0x04)) as i32 as f32;
-    block[1] = (platform::read_u16(record + 4) as u32)
+    block[1] = (ActUnk80059030Record::at(record).unk_4() as u32)
         .wrapping_sub(platform::read_u32(frame + 0x08))
         .wrapping_neg() as i32 as f32;
     block[2] = phase;
 
-    let bits = platform::read_u16(record + 6);
+    let bits = ActUnk80059030Record::at(record).unk_6();
     platform::write_u32(BURST_FLAGS_PTR_80429D14_F, flags as u32);
     platform::write_u16(BURST_BITS_80429D18_F, bits);
     platform::write_u8(BURST_KIND_80429D28_F, record_tag);
@@ -9972,7 +9988,7 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
     let spawned = platform::call5(
         SPAWN_80064610,
         entry as u32,
-        platform::read_u32(record + 0x08),
+        ActUnk80059030Record::at(record).unk_8(),
         block.as_mut_ptr() as u32,
         0,
         record_tag as u32,
@@ -9999,7 +10015,7 @@ pub unsafe fn hash_3_ddd5_ec1_77_aa6_db8(
             DActor::at(actor as usize).visible_size().set_y(scale * (platform::read_u32(frame + 0x18) as i32 as f32));
         }
     }
-    platform::write_u8(flags, platform::read_u8(flags) | 1);
+    ActUnk80059030Flags::at(flags).set_unk_0(ActUnk80059030Flags::at(flags).unk_0() | 1);
     spawned
 }
 
@@ -10566,7 +10582,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         return 0;
     }
     platform::call4(W282_ROW_ATTACH_8027B160, table, slot, id, 0);
-    if platform::read_u32(slot as usize) == 0 {
+    if ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
 
@@ -10580,8 +10596,8 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         0,
     );
 
-    if platform::read_u32(slot as usize) != 0 {
-        let handle = platform::read_u32(slot as usize);
+    if ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0() != 0 {
+        let handle = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
         let target = if handle != 0 {
             PlUnkSnd9c::at(handle as usize).unk_9c()
         } else {
@@ -10599,14 +10615,14 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         };
         if apply_level {
             PlUnk8006b330Row::at(row).set_unk_6c((fade[0]).to_bits());
-            let stream = platform::read_u32(slot as usize);
+            let stream = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
             if stream != 0 {
                 w282_call_f32_2(W282_STREAM_LEVEL_80267420, fade[0], stream, 0);
             }
         }
 
         if flags & 8 != 0 {
-            let handle = platform::read_u32(slot as usize);
+            let handle = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
             let target = if handle != 0 {
                 PlUnkSnd9c::at(handle as usize).unk_9c()
             } else {
@@ -10623,7 +10639,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
             // the shipped code re-tests its sign and would add it when
             // negative.
             let offset = fade[1] as i32;
-            let stream = platform::read_u32(slot as usize);
+            let stream = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
             if offset < 0 {
                 if stream != 0 {
                     platform::call2(
@@ -10638,7 +10654,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         }
 
         if flags & 2 != 0 {
-            let stream = platform::read_u32(slot as usize);
+            let stream = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
             if stream != 0 {
                 w282_call_f32_1(W282_STREAM_LEVEL2_802674C0, fade[3], stream);
             }
@@ -10756,7 +10772,7 @@ pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, paramete
         return 0;
     }
     platform::call4(W282_ROW_ATTACH_8027B1C0, table, slot, id, 0);
-    if platform::read_u32(slot as usize) == 0 {
+    if ActUnkW282AcquireTaggedSlot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call3(
@@ -11015,7 +11031,7 @@ pub unsafe fn fn_8006ba90(table: u32, id: u32, parameter: u32, state: u32) -> u3
         return 0;
     }
     platform::call4(W282_ROW_ATTACH_8027B1C0, table, slot, id, 0);
-    if platform::read_u32(slot as usize) == 0 {
+    if ActUnk8006b330Slot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call3(
@@ -12220,9 +12236,9 @@ pub(crate) unsafe fn w214d_node_flags_D(addr: usize, node: u32, movement: u32) -
 /// valid entry point.
 #[inline]
 pub(crate) unsafe fn w214d_member_target_D(descriptor: usize, object: u32) -> (u32, usize) {
-    let offset = platform::read_u32(descriptor);
-    let index = platform::read_i32(descriptor + 4);
-    let slot = platform::read_u32(descriptor + 8);
+    let offset = ActUnkW214dMemberTargetDDescriptor::at(descriptor).unk_0();
+    let index = ActUnkW214dMemberTargetDDescriptor::at(descriptor).unk_4();
+    let slot = ActUnkW214dMemberTargetDDescriptor::at(descriptor).unk_8();
     let adjusted = object.wrapping_add(offset);
     let target = if index < 0 {
         slot as usize
@@ -13466,7 +13482,7 @@ pub unsafe fn fn_80065880(this: usize, item: usize) -> u32 {
             DBaseActor::at(item).pos().z(),
         ]);
         let index = call_actor_slot1(item, 0x6C) as usize;
-        let player = platform::read_u8(index) as i8;
+        let player = ActUnk80059030Index::at(index).unk_0() as i8;
         let row = player as i32 as u32;
         crate::game::stage::d_game_com_create_small_score(
             anchor.as_mut_ptr() as u32,
@@ -16330,7 +16346,7 @@ pub unsafe fn da_pl_base_initialize_state_anime_play(player: usize) {
 /// Symbol: `daPlBase_c::executeState_AnimePlay()`
 pub unsafe fn da_pl_base_execute_state_anime_play(player: usize) {
     let model = call_actor_slot1(player, 0x3C4) as usize;
-    DBaseActor::at(player as usize).set_gravity(read_f32(model));
+    DBaseActor::at(player as usize).set_gravity(ActUnkDaPlBaseExecuteStateAnimePlayModel::at(model).unk_0());
 
     let _ = call_actor_slot1(player, 0x44C);
     da_pl_base_move_speed_set(player);
@@ -19814,7 +19830,7 @@ pub unsafe fn fn_80044af0(this: usize) {
     let scene = platform::read_u32(F269_SCENE_80429F10) as usize;
     if PlUnk80429f10::at(scene).unk_164() == 0 {
         let value = platform::call1(
-            platform::read_u32(crate::game::layouts::PlUnk80044960::at(this as usize).unk_394() as usize + 0x2C) as usize,
+            PlUnk80044960Unk394::at(crate::game::layouts::PlUnk80044960::at(this as usize).unk_394() as usize).unk_2c() as usize,
             (this + 0x394) as u32,
         );
         let setter = platform::read_u32(platform::read_u32(this + DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
@@ -19858,7 +19874,7 @@ pub unsafe fn fn_80044bf0(this: usize) {
     let scene = platform::read_u32(F269_SCENE_80429F10) as usize;
     if PlUnk80429f10::at(scene).unk_164() == 0 {
         let value = platform::call1(
-            platform::read_u32(crate::game::layouts::PlUnk80044960::at(this as usize).unk_394() as usize + 0x2C) as usize,
+            PlUnk80044960Unk394::at(crate::game::layouts::PlUnk80044960::at(this as usize).unk_394() as usize).unk_2c() as usize,
             (this + 0x394) as u32,
         );
         let setter = platform::read_u32(platform::read_u32(this + DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
@@ -20166,8 +20182,8 @@ pub(crate) unsafe fn d274_call_f32_2(addr: usize, value: f32, first: u32, second
 /// medium-high - every guard, bit test, call and store is literal. The `r29`
 /// hidden argument and the `+0x68` bias role are inferred.
 pub unsafe fn fn_80046e00(this: usize, levels: usize, _flags: u32) {
-    NMSndObject::at(this).set_unk_a4(read_f32(levels));
-    NMSndObject::at(this).set_unk_a8(read_f32(levels + 4));
+    NMSndObject::at(this).set_unk_a4(ActUnk800464f0Levels::at(levels).unk_0());
+    NMSndObject::at(this).set_unk_a8(ActUnk800464f0Levels::at(levels).unk_4());
 
     let mut group = 0u32;
     while group < 4 {
@@ -20189,7 +20205,7 @@ pub unsafe fn fn_80046e00(this: usize, levels: usize, _flags: u32) {
         let mut index = 0u32;
         while index < count {
             let slot = this + index as usize * 8 + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
-            let handle = platform::read_u32(slot);
+            let handle = ActUnk800464f0Slot::at(slot).unk_0();
             if handle != 0 {
                 // `nor r29,r3,r3` at 0x80046E8C: the cue-kind bitmask enters the
                 // body negated; every `flags & N` test below reads a bit of it.
@@ -20296,7 +20312,7 @@ pub unsafe fn fn_80059030(this: usize, id: u32, param_3: u32) -> u32 {
         id,
         0,
     );
-    if platform::read_u32(slot) == 0 {
+    if ActUnk80059030Slot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call4(
@@ -20517,7 +20533,7 @@ pub unsafe fn fn_80058910(this: usize, id: u32, param_3: u32) -> u32 {
         id,
         0,
     );
-    if platform::read_u32(slot) == 0 {
+    if ActUnk800464f0Slot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call4(
@@ -20599,7 +20615,7 @@ pub unsafe fn fn_80058c10(this: usize, id: u32, param_3: u32) -> u32 {
         id,
         0,
     );
-    if platform::read_u32(slot) == 0 {
+    if ActUnk80058c10Slot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call4(
@@ -20670,7 +20686,7 @@ pub unsafe fn fn_80058a00(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         id,
         0,
     );
-    if platform::read_u32(slot) == 0 {
+    if ActUnk800464f0Slot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call4(
@@ -20770,7 +20786,7 @@ pub unsafe fn fn_80058d60(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         id,
         0,
     );
-    if platform::read_u32(slot) == 0 {
+    if ActUnk80058c10Slot::at(slot as usize).unk_0() == 0 {
         return 0;
     }
     platform::call4(
@@ -22603,10 +22619,10 @@ pub unsafe fn fn_80042700(this: usize) -> u32 {
     let index = if raw >= 0x0D { 0 } else { raw } as usize;
     let record = A292_SIZE_RECORD_TABLE_802EE878 + index * 0x10;
 
-    let height = read_f32(record);
-    let width = read_f32(record + 0x04);
-    let animation = platform::read_u32(record + 0x08) as usize;
-    let flag = platform::read_u8(record + 0x0C);
+    let height = ActUnk8001d1d0Record::at(record as usize).unk_0();
+    let width = ActUnk8001d1d0Record::at(record as usize).unk_4();
+    let animation = ActUnk8001d1d0Record::at(record as usize).unk_8() as usize;
+    let flag = ActUnk8001d1d0Record::at(record as usize).unk_c();
 
     let half = read_f32(A292_F32_HALF_8042B784);
     let offset = half * read_f32(A292_F32_EIGHTY_8042B788);

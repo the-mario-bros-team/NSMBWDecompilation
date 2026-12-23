@@ -9,6 +9,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{ActUnk80154550Child};
     use crate::game::layouts::{DPyMdlBase, FBase};
     use crate::game::layouts::{DaYoshi};
     use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase};
@@ -172,7 +173,7 @@ pub unsafe fn wm_player_init(this: usize) -> usize {
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_14e0(WM_TABLE_80326BE8 as u32);
     let sub_a = this + 0x156C;
     platform::call1(FUN_802D7AA0, sub_a as u32);
-    platform::write_u32(sub_a, VTABLE_80329958 as u32);
+    FBase::at(sub_a).set_id(VTABLE_80329958 as u32);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_1680(0);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_1684(0);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_1688(0);
@@ -181,7 +182,7 @@ pub unsafe fn wm_player_init(this: usize) -> usize {
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_1690(0);
     let sub_b = this + 0x1694;
     platform::call1(FUN_802D7AA0, sub_b as u32);
-    platform::write_u32(sub_b, VTABLE_80329958 as u32);
+    FBase::at(sub_b).set_id(VTABLE_80329958 as u32);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_17a8(0);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_17ac(0);
     crate::game::layouts::DaYoshi::at(this as usize).set_unk_17b0(0);
@@ -420,7 +421,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
         DPyMdlBase::at(target).set_unk_294(0);
     }
     let velocity = vcall0(player, 0x3C4) as usize;
-    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(platform::read_u32(velocity)));
+    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(FBase::at(velocity).id()));
     crate::game::layouts::DBaseActor::at(player as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_781C_NEG4)));
     crate::game::layouts::DBaseActor::at(player as usize).set_accel(f32::from_bits(platform::read_u32(R2_5668_ZERO)));
     crate::game::layouts::DaYoshi::at(player as usize).set_unk_1528(f32::from_bits(crate::game::layouts::DBaseActor::at(player as usize).speed().y().to_bits()));
@@ -473,7 +474,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
 /// inferred.
 pub unsafe fn wm_player_state_move(player: usize) {
     let velocity = vcall0(player, 0x3C4) as usize;
-    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(platform::read_u32(velocity)));
+    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(FBase::at(velocity).id()));
     crate::game::layouts::DBaseActor::at(player as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_781C_NEG4)));
     crate::game::layouts::DBaseActor::at(player as usize).set_accel(f32::from_bits(platform::read_u32(R2_5668_ZERO)));
     crate::game::layouts::DaYoshi::at(player as usize).set_unk_1528(f32::from_bits(crate::game::layouts::DBaseActor::at(player as usize).speed().y().to_bits()));
@@ -837,7 +838,7 @@ pub unsafe fn wm_player_clear_flag_84(player: usize) {
 /// inferred from the facing flip.
 pub unsafe fn wm_player_turn(player: usize) {
     let velocity = vcall0(player, 0x3C4) as usize;
-    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(platform::read_u32(velocity)));
+    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(FBase::at(velocity).id()));
     crate::game::layouts::DBaseActor::at(player as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_781C_NEG4)));
     let _ = vcall0(player, 0x448);
     wm_player_sweat_effect(player);
@@ -1126,6 +1127,7 @@ pub unsafe fn wm_attach_event_gate(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014EA30` at `0x8014EA30` (324 bytes)
+/// - Symbol: `daYoshi_c::fn_8014eb70( dAcPy_c*, int )`
 /// - Evidence: `work/ghidra/main-gb/export/8014ea30_FUN_8014ea30.c`
 ///
 /// # Arguments
@@ -1631,7 +1633,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
             0,
             0,
         ) as usize;
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, platform::read_u32(next));
+        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, FBase::at(next).id());
     } else if kind == 5 {
         platform::call1(FUN_80162510, handle);
         platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, 0);
@@ -1643,7 +1645,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
             0,
             0,
         ) as usize;
-        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, platform::read_u32(next));
+        platform::write_u32(object + crate::game::layouts::DaYoshi::OFFSET_UNK_1520, FBase::at(next).id());
     }
     platform::call2(FUN_8014ED00, object as u32, WM_EVENT_80376E88 as u32);
 }
@@ -2496,11 +2498,11 @@ pub unsafe fn da_yoshi_set_turn_move_speed(param_1: usize) {
         } else if platform::call1(FUN_8005E610, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
             let source = platform::call1(FUN_80057650, param_1 as u32) as usize;
             crate::game::layouts::DBaseActor::at(param_1 as usize).set_forward_speed_target(read_f32(G_SIDE_TABLE_8042B840 + lane[0] as usize * 4)
-                    * read_f32(source));
+                    * f32::from_bits(FBase::at(source).id()));
         } else {
             let source = platform::call1(FUN_80057650, param_1 as u32) as usize;
             crate::game::layouts::DBaseActor::at(param_1 as usize).set_forward_speed_target(read_f32(G_SIDE_TABLE_8042B840 + lane[0] as usize * 4)
-                    * read_f32(source + 8));
+                    * read_f32(source + FBase::OFFSET_PROFILE_NAME));
         }
         crate::game::layouts::DBaseActor::at(param_1 as usize).set_accel(f32::from_bits(state[3].to_bits()));
         return;
@@ -2760,7 +2762,7 @@ pub unsafe fn da_yoshi_set_jump_speed(this: usize) {
     let magnitude = crate::game::layouts::DBaseActor::at(this as usize).forward_speed().abs() as f64;
     let reference = call0_u32(FUN_80057650_REFERENCE) as usize;
     let mut scale = 0.0f64;
-    if read_f32(reference + 8) as f64 <= magnitude
+    if read_f32(reference + FBase::OFFSET_PROFILE_NAME) as f64 <= magnitude
         || read_f32(W107_R2_5604_2_8) as f64 <= magnitude
     {
         scale = read_f32(R2_5630_0_3) as f64;
@@ -2985,6 +2987,7 @@ pub unsafe fn wm_attach_target(wm: usize, target: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8014eef0` at `0x8014eef0` (172 bytes)
+/// - Symbol: `daYoshi_c::fn_8014f030( dAcPy_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/8014eef0_FUN_8014eef0.c`
 ///
 /// # Arguments
@@ -3550,7 +3553,7 @@ pub unsafe fn wm_play_select_sound(wm: usize) {
     }
 
     // observed: `*(short *)(target + 8) == 0x13`.
-    let kind = platform::read_u16(target + 8);
+    let kind = FBase::at(target).profile_name();
     let sound = if kind == 0x13 { 0x15D } else { 0xC0 };
     let _ = platform::call3(FN_80057E70, wm as u32, sound, 0);
 }
@@ -3603,7 +3606,7 @@ pub use from_yoshi::*;
 mod from_yoshi {
     use crate::game::layouts::{DPyMdlBase};
     use crate::game::layouts::{SFStateVirtualID};
-    use crate::game::layouts::{DActor, DaYoshi};
+    use crate::game::layouts::{ActUnk80154550Child, DActor, DaYoshi, FBase};
     use crate::game::yoshi::*;
 
 
@@ -3829,7 +3832,7 @@ pub unsafe fn da_yoshi_set_tongue_hit_effect(this: usize, param_2: u32) {
     // observed: `(**(code **)(*(int *)(this + 0xDEC) + 0x24))(
     //     this + 0xDEC, 0x159, 0)`.
     let iface = this + crate::game::layouts::DaPlBase::OFFSET_UNK_DEC;
-    let vtable = read_word(iface, 0) as usize;
+    let vtable = FBase::at(iface).id() as usize;
     let entry = read_word(vtable, 0x24) as usize;
     let _ = call3(entry, iface as u32, 0x159, 0);
 }
@@ -3870,7 +3873,7 @@ pub unsafe fn s_f_state_virtual_id_da_yoshi_super_id(this: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = SFStateVirtualID::at(current as usize).unk_30() as usize;
-        let vtable = read_word(child, 0) as usize;
+        let vtable = ActUnk80154550Child::at(child).unk_0() as usize;
         let entry = read_word(vtable, 0x0C) as usize;
         if call1(entry, child as u32) != 0 {
             return current;

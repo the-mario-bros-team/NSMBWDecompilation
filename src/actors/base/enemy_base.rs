@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEnCHolder, DEnCInterfaceVtable, DEnCKind, DEnCKindPtr, DEnCOwner, DEnCOwnerVtable, DEnCPoint, DEnCRecorder, DEnCSlotVtable};
 use crate::game::layouts::{DBgParameter, DCc, PlUnk80429f10, SFStateVirtualID};
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DAcPy, DActorMultiState, FBase};
@@ -116,7 +117,7 @@ pub unsafe fn d_en_ctor(param_1: usize) {
     // 4-byte holder; the vtable at +0 is the ordinary single-word allocator.
     let holder = platform::call1(0x802B_9210, 4);
     if holder != 0 {
-        write_u32(holder as usize, 0x8030_5C50);
+        DEnCHolder::at(holder as usize).set_unk_0(0x8030_5C50);
     }
     let previous = DEn::at(this).unk_51c() as usize;
     if previous != 0 {
@@ -282,9 +283,9 @@ pub unsafe fn d_en_pre_execute(this: usize) -> u32 {
         // Interface sub-object at +0x394: vtable slot +0x28 returns the state
         // owner, whose slot +0x14 is looked up with the 0x80358004 descriptor.
         let interface_vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
-        let owner = platform::call1(read_u32(interface_vtable + 0x28) as usize, (this + 0x394) as u32);
-        let owner_vtable = read_u32(owner as usize) as usize;
-        let status = platform::call2(read_u32(owner_vtable + 0x14) as usize, owner, 0x8035_8004);
+        let owner = platform::call1(DEnCInterfaceVtable::at(interface_vtable).unk_28() as usize, (this + 0x394) as u32);
+        let owner_vtable = DEnCOwner::at(owner as usize).unk_0() as usize;
+        let status = platform::call2(DEnCOwnerVtable::at(owner_vtable).unk_14() as usize, owner, 0x8035_8004);
         // `neg`/`or`/`rlwinm. r0,r0,1,31,31` is the `status != 0` test
         // (`0x800952A0`-`0x800952AC`), not a sign test on the word.
         if status != 0 {
@@ -435,8 +436,8 @@ pub unsafe fn d_en_pre_draw(this: usize) -> u32 {
 pub unsafe fn d_en_hitdamage_effect(_arg: u32, point: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32;
  3]);
-    record[0] = read_u32(point);
-    record[1] = read_u32(point + 4);
+    record[0] = DEnCPoint::at(point).unk_0().to_bits();
+    record[1] = DEnCPoint::at(point).unk_4().to_bits();
     record[2] = read_u32(W69_W_POINT_Z);
     platform::call5(
         0x8016_C890,
@@ -554,8 +555,8 @@ pub unsafe fn d_en_normal_vs_yoshi_hit_check(this: usize, _mode: u32, event: usi
 pub unsafe fn d_en_get_pl_l_rflag(_this: u32, point: usize) -> bool {
     let mut probe = crate::platform::GuestLocal::new( [0u32;
  2]);
-    probe[0] = read_u32(point);
-    probe[1] = read_u32(point + 4);
+    probe[0] = DEnCPoint::at(point).unk_0().to_bits();
+    probe[1] = DEnCPoint::at(point).unk_4().to_bits();
     let mut out = crate::platform::GuestLocal::new( [0f32;
  4]);
     if platform::call2(0x8006_4790, out.as_mut_ptr() as u32, probe.as_ptr() as u32) == 0 {
@@ -773,7 +774,7 @@ pub unsafe fn d_en_set_fumi_combo_score(this: usize, other: usize) {
     let kind = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     // `0x80096880` / `0x800968B8` load the byte with `lwz`+`extsb`, so the
     // argument is a sign-extended `s8`.
-    let kind = read_u8(kind) as i8 as i32 as u32;
+    let kind = DEnCKind::at(kind as usize).unk_0() as i8 as i32 as u32;
     match DEn::at(this).unk_510() {
         1 => {
             platform::call5(
@@ -1293,8 +1294,8 @@ pub unsafe fn d_en_boyon_init(this: usize) {
 pub unsafe fn d_en_en_water_flag_check(this: usize, point: usize) -> bool {
     let status = call_f32x2_u32x2(
         0x8007_5270,
-        read_f32(point),
-        read_f32(point + 4),
+        DEnCPoint::at(point).unk_0(),
+        DEnCPoint::at(point).unk_4(),
         DActor::at(this as usize).layer() as u32,
         0,
     );
@@ -1979,9 +1980,9 @@ pub unsafe fn d_en_calc_carry_pos(out: usize, this: usize, point: usize) {
         let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
         call3_f32_ptr(
             0x801C_0BD0,
-            read_f32(point),
-            read_f32(point + 4),
-            read_f32(point + 8),
+            DEnCPoint::at(point).unk_0(),
+            DEnCPoint::at(point).unk_4(),
+            DEnCPoint::at(point).unk_8(),
             offset.as_mut_ptr() as u32,
         );
         platform::call3(
@@ -2068,8 +2069,8 @@ pub unsafe fn d_en_calc_carry_pos(out: usize, this: usize, point: usize) {
 pub unsafe fn d_en_water_line_proc(scale: f64, this: usize, point: usize) -> i32 {
     let mut height = crate::platform::GuestLocal::new( read_f32(W113_F_6EB8));
     let code = d_bc_check_water(
-        read_f32(point) as f64,
-        read_f32(point + 4) as f64,
+        DEnCPoint::at(point).unk_0() as f64,
+        DEnCPoint::at(point).unk_4() as f64,
         DActor::at(this as usize).layer() as u32,
         ((height.as_mut_ptr() as *mut f32)) as usize,
     ) as i32;
@@ -2357,7 +2358,7 @@ pub unsafe fn d_en_set_death_info_fumi(this: usize, source: usize, position: usi
 
     let vtable = read_u32(source + DActor::OFFSET_VPTR) as usize;
     let recorder = platform::call1(read_u32(vtable + 0x6C) as usize, source as u32) as usize;
-    let recorder_byte = read_u8(recorder);
+    let recorder_byte = DEnCRecorder::at(recorder).unk_0();
 
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(position));
@@ -2529,7 +2530,7 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
 
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
-    let kind = read_u8(kind_ptr);
+    let kind = DEnCKindPtr::at(kind_ptr).unk_0();
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     point[0] = read_u32(target + DBaseActor::OFFSET_MATRIX + 0x14);
@@ -2610,7 +2611,7 @@ pub unsafe fn d_en_set_death_info_smoke(this: usize, other: usize) {
     if other != 0 {
         let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
         let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
-        variant = read_u8(kind_ptr);
+        variant = DEnCKindPtr::at(kind_ptr).unk_0();
     }
     DEn::at(this as usize).set_death_pending(1);
     DEn::at(this as usize).set_death_speed_x(read_f32(W223C_RECORD_B));
@@ -3016,7 +3017,7 @@ pub unsafe fn d_en_hit_callback_ice(this: usize, _arg: u32, event: usize) -> u32
         DEn::at(this).set_unk_4b4((read_u8(name) as i8 as i32) as u32);
         let slot_vtable = read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
         platform::call2(
-            read_u32(slot_vtable + 0x30) as usize,
+            DEnCSlotVtable::at(slot_vtable).unk_30() as usize,
             (this + 0x394) as u32,
             DESC_80358004_D as u32,
         );

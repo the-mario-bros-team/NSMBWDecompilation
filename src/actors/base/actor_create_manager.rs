@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorCreateMngCCounter, DActorCreateMngCScene};
 use crate::game::layouts::{DBg, DBgParameter};
 use crate::game::layouts::{DActorCreateMng};
 use crate::game::player::*;
@@ -208,7 +209,7 @@ pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
     let last_y: i32;
     if DBg::at(world).zoom_rate() == f32::from_bits(DBg::at(world).unk_90014()) {
         // observed 0x80068778: both direction bytes are the scene's (`r7`).
-        let face_x = platform::read_u8(scene + 0x80);
+        let face_x = DActorCreateMngCScene::at(scene).unk_80();
         let (dir_x, pin_x) = if face_x == 0 {
             (1, DActorCreateMng::at(player).unk_bd8())
         } else if face_x == 2 {
@@ -216,7 +217,7 @@ pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
         } else {
             (0, x_min)
         };
-        let face_y = platform::read_u8(scene + 0x81);
+        let face_y = DActorCreateMngCScene::at(scene).unk_81();
         let (dir_y, pin_y) = if face_y == 0 {
             (1, DActorCreateMng::at(player).unk_bd8())
         } else if face_y == 1 {
@@ -287,10 +288,10 @@ pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
 /// # Confidence
 /// high - the whole body is five instructions.
 pub unsafe fn d_actor_create_mng_inc_zpos_count(counter: usize) {
-    let value = platform::read_i32(counter).wrapping_add(1);
-    platform::write_i32(counter, value);
+    let value = DActorCreateMngCCounter::at(counter).unk_0().wrapping_add(1);
+    DActorCreateMngCCounter::at(counter).set_unk_0(value);
     if value >= 30 {
-        platform::write_i32(counter, 0);
+        DActorCreateMngCCounter::at(counter).set_unk_0(0);
     }
 }
 
@@ -333,7 +334,7 @@ pub unsafe fn d_actor_create_mng_inc_zpos_count(counter: usize) {
 pub unsafe fn d_actor_create_mng_add_zpos_count(counter: usize) -> f32 {
     let base = platform::read_f32(F32_1900_8042BBC0_E);
     let step = platform::read_f32(F32_16_8042BBC4_E);
-    let value = base - step * (platform::read_i32(counter) as f32);
+    let value = base - step * (DActorCreateMngCCounter::at(counter).unk_0() as f32);
     d_actor_create_mng_inc_zpos_count(counter);
     value
 }

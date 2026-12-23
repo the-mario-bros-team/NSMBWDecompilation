@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a83de0Holder, ActUnk80a85d60Hook, ActUnk80a85d60Object, ActUnk80a85d60ObjectVtable, ActUnk80a86470Holder, FBase};
+use crate::game::layouts::{ActUnk80a86470};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnItem};
 use crate::game::layouts::DBase;
@@ -76,6 +78,7 @@ const CLIP_NAME_TABLE: usize = DAT_80B4E4B0;
 ///
 /// # Original
 /// - Ghidra: `FUN_80a855a0` at `0x80A855A0` (104 bytes)
+/// - Symbol: `daEnItem_c::playGetItemEffect()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a855a0_FUN_80a855a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -288,6 +291,7 @@ pub unsafe fn fn_80a85cd0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a85d20` at `0x80A85D20` (56 bytes)
+/// - Symbol: `daEnItem_c::calcZPos()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a85d20_FUN_80a85d20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -455,7 +459,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
             crate::platform::rel(FX_APPEAR)
         };
         call6(
-            platform::read_u32(hook + 0xA0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
             (actor + DaEnItem::OFFSET_UNK_ABC) as u32,
             name as u32,
             0,
@@ -466,7 +470,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
     } else if phase == 1 {
         let hook = DaEnItem::at(actor).unk_abc() as usize;
         let finished = call4(
-            platform::read_u32(hook + 0xB0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_b0() as usize,
             (actor + DaEnItem::OFFSET_UNK_ABC) as u32,
             base as u32,
             0,
@@ -602,9 +606,9 @@ pub unsafe fn fn_80a861e0(actor: usize) {
     let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
-    let object_vtable = platform::read_u32(object) as usize;
+    let object_vtable = ActUnk80a85d60Object::at(object).unk_0() as usize;
     let result = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        ActUnk80a85d60ObjectVtable::at(object_vtable).unk_14() as usize,
         object as u32,
         0x8035_80C4,
     );
@@ -612,7 +616,7 @@ pub unsafe fn fn_80a861e0(actor: usize) {
     if result == 0 {
         let hook = DaEnItem::at(actor).unk_86c() as usize;
         call6(
-            platform::read_u32(hook + 0xA0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
             (actor + DaEnItem::OFFSET_UNK_86C) as u32,
             crate::platform::rel(FX_STAR_TAIL) as u32,
             0,
@@ -652,9 +656,9 @@ pub unsafe fn fn_80a86280(actor: usize) {
     let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
-    let object_vtable = platform::read_u32(object) as usize;
+    let object_vtable = ActUnk80a85d60Object::at(object).unk_0() as usize;
     let result = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        ActUnk80a85d60ObjectVtable::at(object_vtable).unk_14() as usize,
         object as u32,
         0x8035_80C4,
     );
@@ -662,7 +666,7 @@ pub unsafe fn fn_80a86280(actor: usize) {
     if result == 0 {
         let hook = DaEnItem::at(actor).unk_86c() as usize;
         call6(
-            platform::read_u32(hook + 0xA0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
             (actor + DaEnItem::OFFSET_UNK_86C) as u32,
             crate::platform::rel(FX_PROPELLER) as u32,
             0,
@@ -709,7 +713,7 @@ pub unsafe fn fn_80a86330(actor: usize) {
         crate::platform::rel(FX_RED_COIN_ITEM)
     };
     call6(
-        platform::read_u32(hook + 0xA0) as usize,
+        ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
         (actor + DaEnItem::OFFSET_UNK_994) as u32,
         name as u32,
         0,
@@ -724,6 +728,7 @@ pub unsafe fn fn_80a86330(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86420` at `0x80A86420` (76 bytes)
+/// - Symbol: `daEnItem_c::checkWater()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86420_FUN_80a86420.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1102,7 +1107,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
             HOLD_SOUND,
             platform::read_u32(SOUND_MAP),
             SE_ITEM_POP,
-            platform::read_u32(actor),
+            ActUnk80a86470::at(actor).unk_0(),
             out.as_ptr() as usize as u32,
             0,
         );
@@ -1110,7 +1115,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
 
     let holder = DaEnItem::at(actor).unk_544() as usize;
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        ActUnk80a86470Holder::at(holder).unk_1c() as usize,
         (actor + DaEnItem::OFFSET_UNK_544) as u32,
     );
 }
@@ -1119,6 +1124,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a869f0` at `0x80A869F0` (72 bytes)
+/// - Symbol: `daEnItem_c::initializeState_UpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a869f0_FUN_80a869f0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1150,6 +1156,7 @@ pub unsafe fn initialize_state_up_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86a50` at `0x80A86A50` (176 bytes)
+/// - Symbol: `daEnItem_c::executeState_UpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86a50_FUN_80a86a50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1174,7 +1181,7 @@ pub unsafe fn execute_state_up_move(actor: usize) {
 
     let holder = DaEnItem::at(actor).unk_544() as usize;
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        FBase::at(holder).manager().connect_node().next() as usize,
         (actor + DaEnItem::OFFSET_UNK_544) as u32,
     );
     crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
@@ -1198,6 +1205,7 @@ pub unsafe fn execute_state_up_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86b60` at `0x80A86B60` (132 bytes)
+/// - Symbol: `daEnItem_c::executeState_DownMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86b60_FUN_80a86b60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1239,6 +1247,7 @@ pub unsafe fn execute_state_down_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86bf0` at `0x80A86BF0` (360 bytes)
+/// - Symbol: `daEnItem_c::initializeState_DropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86bf0_FUN_80a86bf0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1312,6 +1321,7 @@ pub unsafe fn initialize_state_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86d70` at `0x80A86D70` (200 bytes)
+/// - Symbol: `daEnItem_c::executeState_DropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86d70_FUN_80a86d70.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1356,6 +1366,7 @@ pub unsafe fn execute_state_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86e40` at `0x80A86E40` (128 bytes)
+/// - Symbol: `daEnItem_c::initializeState_RedCoinFlash()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86e40_FUN_80a86e40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1394,6 +1405,7 @@ pub unsafe fn initialize_state_red_coin_flash(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86ed0` at `0x80A86ED0` (276 bytes)
+/// - Symbol: `daEnItem_c::executeState_RedCoinFlash()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86ed0_FUN_80a86ed0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1438,7 +1450,7 @@ pub unsafe fn execute_state_red_coin_flash(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         let holder = DaEnItem::at(actor).unk_544() as usize;
         call1(
-            platform::read_u32(holder + 0x1C) as usize,
+            FBase::at(holder).manager().connect_node().next() as usize,
             (actor + DaEnItem::OFFSET_UNK_544) as u32,
         );
     } else {
@@ -1454,6 +1466,7 @@ pub unsafe fn execute_state_red_coin_flash(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87310` at `0x80A87310` (148 bytes)
+/// - Symbol: `daEnItem_c::initializeState_KinokoMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87310_FUN_80a87310.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1497,6 +1510,7 @@ pub unsafe fn initialize_state_kinoko_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a873c0` at `0x80A873C0` (484 bytes)
+/// - Symbol: `daEnItem_c::executeState_KinokoMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a873c0_FUN_80a873c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1584,6 +1598,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a875b0` at `0x80A875B0` (128 bytes)
+/// - Symbol: `daEnItem_c::initializeState_StarMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a875b0_FUN_80a875b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1628,6 +1643,7 @@ pub unsafe fn initialize_state_star_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87640` at `0x80A87640` (408 bytes)
+/// - Symbol: `daEnItem_c::executeState_StarMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87640_FUN_80a87640.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1717,6 +1733,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a877e0` at `0x80A877E0` (236 bytes)
+/// - Symbol: `daEnItem_c::initializeState_PropellerMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a877e0_FUN_80a877e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1769,6 +1786,7 @@ pub unsafe fn initialize_state_propeller_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a878e0` at `0x80A878E0` (160 bytes)
+/// - Symbol: `daEnItem_c::executeState_PropellerMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a878e0_FUN_80a878e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1812,6 +1830,7 @@ pub unsafe fn execute_state_propeller_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87980` at `0x80A87980` (256 bytes)
+/// - Symbol: `daEnItem_c::initializeState_EggCreateUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87980_FUN_80a87980.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1869,6 +1888,7 @@ pub unsafe fn initialize_state_egg_create_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87a90` at `0x80A87A90` (276 bytes)
+/// - Symbol: `daEnItem_c::executeState_EggCreateUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87a90_FUN_80a87a90.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1931,6 +1951,7 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87bb0` at `0x80A87BB0` (124 bytes)
+/// - Symbol: `daEnItem_c::initializeState_ObliquelyMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87bb0_FUN_80a87bb0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1966,6 +1987,7 @@ pub unsafe fn initialize_state_obliquely_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87c40` at `0x80A87C40` (124 bytes)
+/// - Symbol: `daEnItem_c::executeState_ObliquelyMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87c40_FUN_80a87c40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2005,6 +2027,7 @@ pub unsafe fn execute_state_obliquely_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87cc0` at `0x80A87CC0` (116 bytes)
+/// - Symbol: `daEnItem_c::initializeState_MeterDropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87cc0_FUN_80a87cc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2040,6 +2063,7 @@ pub unsafe fn initialize_state_meter_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87d50` at `0x80A87D50` (144 bytes)
+/// - Symbol: `daEnItem_c::executeState_MeterDropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87d50_FUN_80a87d50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2082,6 +2106,7 @@ pub unsafe fn execute_state_meter_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87de0` at `0x80A87DE0` (300 bytes)
+/// - Symbol: `daEnItem_c::initializeState_CoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87de0_FUN_80a87de0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2140,6 +2165,7 @@ pub unsafe fn initialize_state_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87f20` at `0x80A87F20` (252 bytes)
+/// - Symbol: `daEnItem_c::executeState_CoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87f20_FUN_80a87f20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2203,6 +2229,7 @@ pub unsafe fn execute_state_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88040` at `0x80A88040` (72 bytes)
+/// - Symbol: `daEnItem_c::executeState_ControlMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88040_FUN_80a88040.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2234,6 +2261,7 @@ pub unsafe fn execute_state_control_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88090` at `0x80A88090` (164 bytes)
+/// - Symbol: `daEnItem_c::initializeState_FreeDrop()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88090_FUN_80a88090.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2281,6 +2309,7 @@ pub unsafe fn initialize_state_free_drop(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88150` at `0x80A88150` (116 bytes)
+/// - Symbol: `daEnItem_c::executeState_FreeDrop()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88150_FUN_80a88150.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2318,6 +2347,7 @@ pub unsafe fn execute_state_free_drop(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a881d0` at `0x80A881D0` (288 bytes)
+/// - Symbol: `daEnItem_c::initializeState_ObliquelyJumpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a881d0_FUN_80a881d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2386,6 +2416,7 @@ pub unsafe fn initialize_state_obliquely_jump_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88300` at `0x80A88300` (384 bytes)
+/// - Symbol: `daEnItem_c::executeState_ObliquelyJumpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88300_FUN_80a88300.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2464,6 +2495,7 @@ pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88480` at `0x80A88480` (360 bytes)
+/// - Symbol: `daEnItem_c::initializeState_BlockAppearMultiJumpUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88480_FUN_80a88480.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2621,6 +2653,7 @@ pub unsafe fn initialize_state_block_appear_multi_jump_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88810` at `0x80A88810` (164 bytes)
+/// - Symbol: `daEnItem_c::executeState_BlockAppearMultiJumpDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88810_FUN_80a88810.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2670,6 +2703,7 @@ pub unsafe fn execute_state_block_appear_multi_jump_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a888c0` at `0x80A888C0` (324 bytes)
+/// - Symbol: `daEnItem_c::initializeState_BigCoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a888c0_FUN_80a888c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2734,6 +2768,7 @@ pub unsafe fn initialize_state_big_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88a20` at `0x80A88A20` (160 bytes)
+/// - Symbol: `daEnItem_c::executeState_BigCoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88a20_FUN_80a88a20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2780,6 +2815,7 @@ pub unsafe fn execute_state_big_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88d50` at `0x80A88D50` (204 bytes)
+/// - Symbol: `daEnItem_c::executeState_AkoyaLinkWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88d50_FUN_80a88d50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2868,6 +2904,7 @@ pub unsafe fn fn_80a86600(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86b00` at `0x80A86B00` (72 bytes)
+/// - Symbol: `daEnItem_c::initializeState_DownMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86b00_FUN_80a86b00.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3015,6 +3052,7 @@ pub unsafe fn fn_80a85ef0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a863d0` at `0x80A863D0` (36 bytes)
+/// - Symbol: `daEnItem_c::playGetItemQuake()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a863d0_FUN_80a863d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3041,6 +3079,7 @@ pub unsafe fn play_get_item_quake(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86400` at `0x80A86400` (32 bytes)
+/// - Symbol: `daEnItem_c::startGetItemShock()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86400_FUN_80a86400.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3080,6 +3119,7 @@ pub unsafe fn start_get_item_shock(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a85650` at `0x80A85650` (976 bytes)
+/// - Symbol: `daEnItem_c::collectItem()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a85650_FUN_80a85650.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3272,6 +3312,7 @@ pub unsafe fn collect_item(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87030` at `0x80A87030` (732 bytes)
+/// - Symbol: `daEnItem_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87030_FUN_80a87030.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3405,6 +3446,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88bc0` at `0x80A88BC0` (368 bytes)
+/// - Symbol: `daEnItem_c::executeState_BigCoinBreak()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88bc0_FUN_80a88bc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3878,6 +3920,7 @@ pub unsafe fn fn_80a8a850(actor: usize, name: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83de0` at `0x80A83DE0` (420 bytes)
+/// - Symbol: `daEnItem_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a83de0_FUN_80a83de0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -4062,7 +4105,7 @@ pub unsafe fn fn_80a85520(actor: usize) {
 pub unsafe fn fn_80a85590(actor: usize) {
     let holder = DaEnItem::at(actor).unk_544() as usize;
     // observed: `lwzu r12,0x544(r3)`: r3 = actor + 0x544 at the `bctr`.
-    let _ = call1(platform::read_u32(holder + 0x1C) as usize, (actor + DaEnItem::OFFSET_UNK_544) as u32);
+    let _ = call1(ActUnk80a83de0Holder::at(holder).unk_1c() as usize, (actor + DaEnItem::OFFSET_UNK_544) as u32);
 }
 
 /// Clears the `+0xDFB` latch and switches to the item's landing/idle state.

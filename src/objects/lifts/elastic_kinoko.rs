@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80677dd0Partner};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
@@ -21,6 +22,7 @@ use crate::game::layouts::{DaElasticKinokoActor, DaElasticKinokoNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_80678a10` at `0x80678A10` (176 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_MoveUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678a10_FUN_80678a10.c`
 ///
@@ -72,6 +74,7 @@ pub unsafe fn execute_state_move_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678b20` at `0x80678B20` (124 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_MoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678b20_FUN_80678b20.c`
 ///
@@ -109,6 +112,7 @@ pub unsafe fn initialize_state_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678bb0` at `0x80678BB0` (176 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_MoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678bb0_FUN_80678bb0.c`
 ///
@@ -156,6 +160,7 @@ pub unsafe fn execute_state_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678cf0` at `0x80678CF0` (80 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentMoveUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678cf0_FUN_80678cf0.c`
 ///
@@ -188,6 +193,7 @@ pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678d50` at `0x80678D50` (180 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentMoveUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678d50_FUN_80678d50.c`
 ///
@@ -221,6 +227,7 @@ pub unsafe fn execute_state_parent_move_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678e10` at `0x80678E10` (108 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentWaitUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678e10_FUN_80678e10.c`
 ///
@@ -257,6 +264,7 @@ pub unsafe fn initialize_state_parent_wait_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678e90` at `0x80678E90` (152 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentWaitUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678e90_FUN_80678e90.c`
 ///
@@ -287,6 +295,7 @@ pub unsafe fn execute_state_parent_wait_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678f30` at `0x80678F30` (80 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentMoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678f30_FUN_80678f30.c`
 ///
@@ -318,6 +327,7 @@ pub unsafe fn initialize_state_parent_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678f90` at `0x80678F90` (180 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentMoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678f90_FUN_80678f90.c`
 ///
@@ -352,6 +362,7 @@ pub unsafe fn execute_state_parent_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80679050` at `0x80679050` (108 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentWaitUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80679050_FUN_80679050.c`
 ///
@@ -388,6 +399,7 @@ pub unsafe fn initialize_state_parent_wait_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806790d0` at `0x806790D0` (152 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentWaitUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806790d0_FUN_806790d0.c`
 ///
@@ -754,7 +766,7 @@ pub unsafe fn fn_80677eb0(id: u32) -> usize {
 /// by `0x80162D00`), and `0x8082A218`/`0x8082A258` are not registered by any
 /// exported table, so their state names are unknown.
 pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
-    DaElasticKinoko::at(actor).set_unk_4a4(platform::read_u32(partner));
+    DaElasticKinoko::at(actor).set_unk_4a4(ActUnk80677dd0Partner::at(partner).unk_0());
 
     let span = (DaElasticKinoko::at(actor).unk_4ac() - DaElasticKinoko::at(actor).unk_4b0()).abs();
     let frames = DaElasticKinokoPartner::at(partner).unk_3d8() as f32;

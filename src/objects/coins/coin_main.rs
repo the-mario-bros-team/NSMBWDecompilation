@@ -22,6 +22,7 @@ use crate::game::layouts::{DaEnCoinMain};
 ///
 /// # Original
 /// - Ghidra: `FUN_800275f0` at `0x800275F0` (124 bytes)
+/// - Symbol: `daEnCoinMain_c::sand_effect_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800275f0_FUN_800275f0.c`
 ///
 /// # Arguments
@@ -70,6 +71,7 @@ pub unsafe fn sand_effect_set(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80027a70` at `0x80027A70` (132 bytes)
+/// - Symbol: `daEnCoinMain_c::FootBgInCheck( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80027a70_FUN_80027a70.c`
 ///
 /// # Arguments
@@ -111,6 +113,7 @@ pub unsafe fn foot_bg_in_check(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80027d00` at `0x80027D00` (108 bytes)
+/// - Symbol: `daEnCoinMain_c::bg_insert_death_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80027d00_FUN_80027d00.c`
 ///
 /// # Arguments

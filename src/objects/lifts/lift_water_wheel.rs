@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e20b0Occupied, ActUnk806e20b0Point, ActUnk806e3370Src};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftWaterWheel};
@@ -18,6 +19,7 @@ use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 ///
 /// # Original
 /// - Ghidra: `FUN_806E2FD0` at `0x806E2FD0` (172 bytes)
+/// - Symbol: `daLiftWaterWheel_c::initializeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2fd0_FUN_806e2fd0.c`
 ///
@@ -89,6 +91,7 @@ pub unsafe fn initialize_state_move_806e2fd0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3090` at `0x806E3090` (728 bytes)
+/// - Symbol: `daLiftWaterWheel_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3090_FUN_806e3090.c`
 ///
@@ -116,8 +119,8 @@ pub unsafe fn execute_state_move_806e3090(this: usize) {
     if DaLiftWaterWheel::at(this).rider_gate() != 0 {
         let mask = platform::read_u32(0x8042_A078) as usize;
         // observed: the upper mask word is tested against `+0x35C` first.
-        let hit = (platform::read_u32(mask + 4) & DaLiftWaterWheel::at(this).unk_35c()) != 0
-            || (platform::read_u32(mask) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
+        let hit = (FBase::at(mask).params() & DaLiftWaterWheel::at(this).unk_35c()) != 0
+            || (FBase::at(mask).id() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
         if !hit {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
             return;
@@ -214,7 +217,7 @@ pub unsafe fn execute_state_move_806e3090(this: usize) {
             0x8019_95A0,
             platform::read_u32(0x8042_9D60),
             0x2B3u32,
-            platform::read_u32(this),
+            FBase::at(this).id(),
             out.as_mut_ptr(),
             delta as i32 as u32,
             0u32
@@ -389,7 +392,7 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// high - three `lfs`/`stfs` pairs; Ghidra prints the operands as `undefined4`,
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
-    DaLiftWaterWheelPlank::at(this).set_unk_60(platform::read_f32(src));
+    DaLiftWaterWheelPlank::at(this).set_unk_60(ActUnk806e3370Src::at(src).unk_0());
     platform::write_f32(this + DBase::OFFSET_OWNER_SET, DaLiftWaterWheelSrc::at(src).unk_4());
     platform::write_f32(this + DBase::OFFSET_KIND_STRING, DaLiftWaterWheelSrc::at(src).unk_8());
 }
@@ -820,7 +823,7 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
 pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
     call_f32x2_u32(
         0x8007_0BA0,
-        platform::read_f32(point),
+        ActUnk806e20b0Point::at(point).unk_0(),
         DaLiftWaterWheelPoint::at(point).unk_4(),
         0,
     ) & 1
@@ -1129,14 +1132,14 @@ pub unsafe fn fn_806e27d0(_actor: usize, angle: u32) -> i32 {
 /// # Confidence
 /// high - the four tests and the additive return are literal.
 pub unsafe fn fn_806e2830(_actor: usize, occupied: usize) -> u8 {
-    let mut count = (platform::read_u8(occupied) != 0) as u8;
-    if platform::read_u8(occupied + 1) != 0 {
+    let mut count = (ActUnk806e20b0Occupied::at(occupied).unk_0() != 0) as u8;
+    if ActUnk806e20b0Occupied::at(occupied).unk_1() != 0 {
         count += 1;
     }
-    if platform::read_u8(occupied + 2) != 0 {
+    if ActUnk806e20b0Occupied::at(occupied).unk_2() != 0 {
         count += 1;
     }
-    if platform::read_u8(occupied + 3) == 0 {
+    if ActUnk806e20b0Occupied::at(occupied).unk_3() == 0 {
         return count;
     }
     count + 1

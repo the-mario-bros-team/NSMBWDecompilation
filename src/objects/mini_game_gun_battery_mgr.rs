@@ -14,6 +14,7 @@ use crate::game::layouts::DBase;
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Ghidra: `FUN_806f8a70` at `0x806F8A70` (48 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgr_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8a70_FUN_806f8a70.c`
 ///
 /// # Arguments

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80717ae0Interface};
+use crate::game::layouts::{ActUnk80717b80};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -38,12 +40,12 @@ use crate::game::layouts::{DActorState, DaObjMoveOnGhost, FBase};
 /// overwrites the first, which is exactly what the stream does.
 pub unsafe fn fn_80717c10(this: usize) -> usize {
     abi_call1!(0x8016_9CD0, this);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 48, 0x8032_95D8);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 52, 0);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 56, 0);
+    ActUnk80717b80::at(this).set_unk_40(0x8032_95D8);
+    ActUnk80717b80::at(this).set_unk_44(0);
+    ActUnk80717b80::at(this).set_unk_48(0);
     abi_call1!(0x8016_A5E0, this + FBase::OFFSET_MANAGER + 60);
     DBase::at(this).set_kind_string(0);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 48, 0x8032_9548);
+    ActUnk80717b80::at(this).set_unk_40(0x8032_9548);
     this
 }
 
@@ -111,7 +113,7 @@ pub unsafe fn fn_80717c80(this: usize, free: i32) -> usize {
 pub unsafe fn fn_80717ef0(this: usize) -> u32 {
     if abi_call2!(0x8006_4F50, this, 0) == 0 {
         let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + DActorState::OFFSET_STATE_MGR);
+        abi_call1!(ActUnk80717ae0Interface::at(interface).unk_10() as usize, this + DActorState::OFFSET_STATE_MGR);
         DaObjMoveOnGhost::at(this).set_unk_49fc(DBaseActor::at(this).pos().x());
         DaObjMoveOnGhost::at(this).set_unk_4a00(DBaseActor::at(this).pos().y());
         DaObjMoveOnGhost::at(this).set_unk_4a04(DBaseActor::at(this).pos().z());
@@ -125,6 +127,7 @@ pub unsafe fn fn_80717ef0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80717ae0` at `0x80717AE0` (148 bytes)
+/// - Symbol: `daObjMoveOnGhost_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80717ae0_FUN_80717ae0.c`
 ///

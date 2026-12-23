@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a45100Flag, ActUnk80a45100Source};
+use crate::game::layouts::{ActUnk80a45280};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -17,6 +19,7 @@ use crate::game::layouts::{DaEnCoinVoltCurrent, DaEnCoinVoltTarget};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a45780` at `0x80A45780` (100 bytes)
+/// - Symbol: `daEnCoinVolt_c::executeState_SearchID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a45780_FUN_80a45780.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -53,6 +56,7 @@ pub unsafe fn execute_state_search_id_80a45780(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a45100` at `0x80A45100` (384 bytes)
+/// - Symbol: `daEnCoinVolt_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a45100_FUN_80a45100.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD6C` entry call and the `0x802DCDB8` exit
@@ -177,7 +181,7 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
         // observed 0x80A4530C..0x80A45314: `lbz` / `ori 1` / `stb` - a
         // one-byte read-modify-write of the object the global points at.
         let flag = platform::read_u32(EN59_DAT_80429D14) as usize;
-        platform::write_u8(flag, platform::read_u8(flag) | 1);
+        ActUnk80a45100Flag::at(flag).set_unk_0(ActUnk80a45100Flag::at(flag).unk_0() | 1);
         return 2;
     }
 
@@ -337,7 +341,7 @@ pub unsafe fn fn_80a45650(this: usize) -> usize {
 /// # Confidence
 /// high - a single literal load/store.
 pub unsafe fn fn_80a456b0(this: usize, source: usize) {
-    DaEnCoinVolt::at(this).set_unk_acc(platform::read_u32(source));
+    DaEnCoinVolt::at(this).set_unk_acc(ActUnk80a45100Source::at(source).unk_0());
 }
 
 /// Re-applies the lane offset selected by `+0xAD0` using the selected
@@ -371,8 +375,8 @@ pub unsafe fn fn_80a456c0(this: usize) {
         match lane {
             0 => write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinVolt::at(this).unk_ad4() + delta),
             1 => write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinVolt::at(this).unk_ad4() - delta),
-            2 => write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoinVolt::at(this).unk_ad4() + delta),
-            _ => write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoinVolt::at(this).unk_ad4() - delta),
+            2 => ActUnk80a45280::at(this).set_unk_b0(DaEnCoinVolt::at(this).unk_ad4() + delta),
+            _ => ActUnk80a45280::at(this).set_unk_b0(DaEnCoinVolt::at(this).unk_ad4() - delta),
         }
     }
 }

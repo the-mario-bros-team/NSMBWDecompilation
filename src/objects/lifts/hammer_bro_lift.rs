@@ -16,6 +16,7 @@ use crate::game::layouts::{DaEnLiftHammerBrosHandle};
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab9030` at `0x80AB9030` (140 bytes)
+/// - Symbol: `daEnLiftHammerBros_c::initializeState_JumpSt()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab9030_FUN_80ab9030.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

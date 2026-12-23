@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80af0cf0ClassVtable};
+use crate::game::layouts::{ActUnk80af0ef0};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -25,6 +27,7 @@ use crate::game::layouts::{DaEnRedcoinEventRecord};
 ///
 /// # Original
 /// - Ghidra: `FUN_80af15b0` at `0x80AF15B0` (232 bytes)
+/// - Symbol: `daEnRedcoin_c::selectItems()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af15b0_FUN_80af15b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_23` prologue call (`0x802DCD64`) and the
@@ -61,7 +64,7 @@ pub unsafe fn select_items(owner: usize) {
             continue;
         }
         let player_vtable = platform::read_u32(player as usize + DBase::OFFSET_VPTR) as usize;
-        if call1(platform::read_u32(player_vtable + 0xE0) as usize, player) != 0 {
+        if call1(DBaseActor::at(player_vtable).scale().y().to_bits() as usize, player) != 0 {
             continue;
         }
 
@@ -87,6 +90,7 @@ pub unsafe fn select_items(owner: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af18b0` at `0x80AF18B0` (136 bytes)
+/// - Symbol: `daEnRedcoin_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af18b0_FUN_80af18b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -114,7 +118,7 @@ pub unsafe fn execute_state_move_80af18b0(actor: usize) {
             crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_674(0);
             let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
-                platform::read_u32(class_vtable + 0xD4) as usize,
+                DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
                 actor as u32,
                 crate::platform::rel(0x80B7_78D0),
             );
@@ -134,6 +138,7 @@ pub unsafe fn execute_state_move_80af18b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af19b0` at `0x80AF19B0` (404 bytes)
+/// - Symbol: `daEnRedcoin_c::executeState_GetDemo()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af19b0_FUN_80af19b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -234,6 +239,7 @@ pub unsafe fn execute_state_get_demo(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af16a0` at `0x80AF16A0` (312 bytes)
+/// - Symbol: `daEnRedcoin_c::awardItems()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af16a0_FUN_80af16a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -271,7 +277,7 @@ pub unsafe fn award_items(this: usize) {
         }
         let player_vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
         if call1(
-            platform::read_u32(player_vtable + 0xE0) as usize,
+            DBaseActor::at(player_vtable).scale().y().to_bits() as usize,
             player as u32,
         ) != 0
         {
@@ -375,6 +381,7 @@ pub unsafe fn register_redcoin_states() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af0cf0` at `0x80AF0CF0` (108 bytes)
+/// - Symbol: `daEnRedcoin_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0cf0_FUN_80af0cf0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -553,7 +560,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
                 break;
             }
             let candidate = cursor as usize;
-            if platform::read_u8(candidate + DActor::OFFSET_UNK_354 + 1) == platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) {
+            if platform::read_u8(candidate + DActor::OFFSET_UNK_354 + 1) == ActUnk80af0ef0::at(actor).unk_355() {
                 platform::write_u32(
                     actor + DaEnRedcoin::OFFSET_UNK_66C,
                     (FBase::at(candidate).params() >> 4) & 3,
@@ -614,7 +621,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
 
     let class_vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(class_vtable + 0xD4) as usize,
+        ActUnk80af0cf0ClassVtable::at(class_vtable).unk_d4() as usize,
         actor as u32,
         crate::platform::rel(0x80B7_7950),
     );

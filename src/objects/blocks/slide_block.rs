@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80737f30Again, ActUnk80737f30Character, ActUnk80737f30Flag, ActUnk80737f30Found};
+use crate::game::layouts::{FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -17,6 +19,7 @@ use crate::game::layouts::{DaSlideBlockNode, DaSlideBlockOut};
 ///
 /// # Original
 /// - Ghidra: `FUN_80738f00` at `0x80738f00` (228 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80738f00_FUN_80738f00.c`
 ///
@@ -73,6 +76,7 @@ pub unsafe fn execute_state_wait_80738f00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80738ff0` at `0x80738ff0` (132 bytes)
+/// - Symbol: `daSlideBlock_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80738ff0_FUN_80738ff0.c`
 ///
@@ -112,6 +116,7 @@ pub unsafe fn initialize_state_carry_80738ff0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80739080` at `0x80739080` (80 bytes)
+/// - Symbol: `daSlideBlock_c::finalizeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80739080_FUN_80739080.c`
 ///
@@ -142,6 +147,7 @@ pub unsafe fn finalize_state_carry_80739080(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80739300` at `0x80739300` (348 bytes)
+/// - Symbol: `daSlideBlock_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80739300_FUN_80739300.c`
 ///
@@ -210,6 +216,7 @@ pub unsafe fn initialize_state_throw_80739300(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807394b0` at `0x807394b0` (252 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807394b0_FUN_807394b0.c`
 ///
@@ -248,7 +255,7 @@ pub unsafe fn execute_state_throw_807394b0(actor: usize) {
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(0x8019_8C30, manager, 0x26F, sample.as_ptr() as u32, 0);
         }
-        let owner = platform::read_u32(actor);
+        let owner = FBase::at(actor).id();
         DaSlideBlock::at(actor).set_landing_latch(1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(0.0f32);
         abi_call2!(0x8006_A4B0, link.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -264,6 +271,7 @@ pub unsafe fn execute_state_throw_807394b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807395b0` at `0x807395b0` (132 bytes)
+/// - Symbol: `daSlideBlock_c::initializeState_Break()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807395b0_FUN_807395b0.c`
 ///
@@ -305,6 +313,7 @@ pub unsafe fn initialize_state_break(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80739650` at `0x80739650` (68 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Break()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80739650_FUN_80739650.c`
 ///
@@ -334,6 +343,7 @@ pub unsafe fn execute_state_break(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807396f0` at `0x807396f0` (156 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Drop()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807396f0_FUN_807396f0.c`
 ///
@@ -375,6 +385,7 @@ pub unsafe fn execute_state_drop_807396f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807397e0` at `0x807397e0` (156 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Drop2()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807397e0_FUN_807397e0.c`
 ///
@@ -414,6 +425,7 @@ pub unsafe fn execute_state_drop2_807397e0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80739880` at `0x80739880` (188 bytes)
+/// - Symbol: `daSlideBlock_c::initializeState_Melt()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80739880_FUN_80739880.c`
 ///
@@ -460,6 +472,7 @@ pub unsafe fn initialize_state_melt(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80739950` at `0x80739950` (140 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Melt()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80739950_FUN_80739950.c`
 ///
@@ -509,6 +522,7 @@ pub unsafe fn execute_state_melt(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807390d0` at `0x807390D0` (548 bytes)
+/// - Symbol: `daSlideBlock_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807390d0_FUN_807390d0.c`
 ///
@@ -893,7 +907,7 @@ pub unsafe fn fn_807380c0(actor: usize) -> u32 {
 /// and later fed to `0x8005F900`.
 pub unsafe fn fn_807383f0(actor: usize, player: usize) {
     let character = actor_method0(player, 0x6C) as usize;
-    DActor::at(actor).set_owner_player((platform::read_u8(character)) as i8);
+    DActor::at(actor).set_owner_player((ActUnk80737f30Character::at(character).unk_0()) as i8);
     DaSlideBlock::at(actor).set_player_object(player as u32);
     vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0FA8));
 }
@@ -1074,14 +1088,14 @@ pub unsafe fn fn_807387a0(actor: usize, player: usize) -> u32 {
     if DBaseActor::at(actor).speed().y() < 0.0 && (state == 1 || state == 2) {
         let character = actor_method0(player, 0x6C) as usize;
         let manager = platform::read_u32(0x8042_A008);
-        if platform::read_u8(character) < 4 {
+        if ActUnk80737f30Character::at(character).unk_0() < 4 {
             let again = actor_method0(player, 0x6C) as usize;
             abi_call6!(
                 0x800D_8B00,
                 manager,
                 // observed 0x80738840 `extsb r4,r0`: the second argument is the
                 // sign-extended byte (the `cmpli` guard at 0x80738800/04 keeps only 0..3).
-                platform::read_u8(again) as i8 as i32 as u32,
+                ActUnk80737f30Again::at(again).unk_0() as i8 as i32 as u32,
                 6,
                 2,
                 0,
@@ -1313,7 +1327,7 @@ pub unsafe fn fn_80738b30(actor: usize, player: usize, _arg: u32) {
 /// `// inferred:` to be the list successor from the loop shape.
 pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
     if flag != 0 {
-        platform::write_u32(flag, 0);
+        ActUnk80737f30Flag::at(flag).set_unk_0(0);
     }
     let mut found = 0u32;
     let mut node = DaSlideBlock::at(actor).occupant_list_head() as usize;
@@ -1323,7 +1337,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
             let state = DaSlideBlockOccupant::at(occupant).unk_38c();
             if state == 1 || state == 2 {
                 if flag != 0 && (DaSlideBlockOccupant::at(occupant).unk_10d4() & 2) != 0 {
-                    platform::write_u32(flag, 1);
+                    ActUnk80737f30Flag::at(flag).set_unk_0(1);
                 }
                 found = 1;
             }
@@ -1436,7 +1450,7 @@ pub unsafe fn fn_807382f0(this: usize) {
 /// `fcmpo`/`cror` pairs are the `<=` windows Ghidra folds.
 pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
     if !found.is_null() {
-        platform::write_u32(found as usize, 0);
+        ActUnk80737f30Found::at(found as usize).set_unk_0(0);
     }
 
     let mut result = 0u32;
@@ -1449,13 +1463,13 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
                 if side == 0 {
                     if DBaseActor::at(this).pos().x() <= DaSlideBlockObject::at(object).unk_ac() {
                         if !found.is_null() && (DaSlideBlockObject::at(object).unk_10d4() & 0x40) != 0 {
-                            platform::write_u32(found as usize, 1);
+                            ActUnk80737f30Found::at(found as usize).set_unk_0(1);
                         }
                         result = 1;
                     }
                 } else if DaSlideBlockObject::at(object).unk_ac() <= DBaseActor::at(this).pos().x() {
                     if !found.is_null() && (DaSlideBlockObject::at(object).unk_10d4() & 0x20) != 0 {
-                        platform::write_u32(found as usize, 1);
+                        ActUnk80737f30Found::at(found as usize).set_unk_0(1);
                     }
                     result = 1;
                 }

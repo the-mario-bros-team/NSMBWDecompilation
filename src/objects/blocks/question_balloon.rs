@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaEnHatenaBalloonC};
 use crate::game::worldmap::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnHatenaBalloon};
@@ -19,6 +20,7 @@ use crate::game::layouts::{DaEnHatenaBalloonEvent, DaEnHatenaBalloonFirst, DaEnH
 ///
 /// # Original
 /// - Ghidra: `FUN_80113490` at `0x80113490` (108 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::break_effect( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113490_FUN_80113490.c`
 ///
 /// # Arguments
@@ -53,6 +55,7 @@ pub unsafe fn wm_balloon_burst_effect(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80114940` at `0x80114940` (88 bytes)
+/// - Symbol: `sFStateID_c<daEnHatenaBalloon_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80114940_FUN_80114940.c`
 ///
 /// # Arguments
@@ -84,6 +87,7 @@ pub unsafe fn state_id_destroy_80114940(object: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80114A60` at `0x80114A60` (48 bytes)
+/// - Symbol: `sFStateID_c<daEnHatenaBalloon_c>::executeState( daEnHatenaBalloon_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80114a60_FUN_80114a60.c`
 ///
 /// # Arguments
@@ -109,6 +113,7 @@ pub unsafe fn state_id_execute_state_80114a60(a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80114A90` at `0x80114A90` (48 bytes)
+/// - Symbol: `sFStateID_c<daEnHatenaBalloon_c>::finalizeState( daEnHatenaBalloon_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80114a90_FUN_80114a90.c`
 ///
 /// # Arguments
@@ -141,6 +146,7 @@ pub unsafe fn state_id_finalize_state_80114a90(a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801102D0` at `0x801102D0` (776 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::create( void )`
 /// - Evidence: `work/ghidra/main-gb/export/801102d0_FUN_801102d0.c`
 ///
 /// # Arguments
@@ -234,17 +240,17 @@ pub unsafe fn create_801102d0(object: usize) -> u32 {
     }
     // observed: three 4-word collision boxes, each opened by 0x80000001.
     platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES, 0x8000_0001);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 4, 0xFFFF_9000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 8, 0x0000_7000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 12, 0x0000_3000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 16, 0x8000_0001);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 20, 0xFFFF_9000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 24, 0x0000_7000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 28, 0x0001_D000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 32, 0x8000_0001);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 36, 0x0000_5000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 40, 0x0001_8000);
-    platform::write_u32(object as usize + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 44, 0x0000_7000);
+    DaEnHatenaBalloonC::at(object).set_unk_760(0xFFFF_9000);
+    DaEnHatenaBalloonC::at(object).set_unk_764(0x0000_7000);
+    DaEnHatenaBalloonC::at(object).set_unk_768(0x0000_3000);
+    DaEnHatenaBalloonC::at(object).set_unk_76c(0x8000_0001);
+    DaEnHatenaBalloonC::at(object).set_unk_770(0xFFFF_9000);
+    DaEnHatenaBalloonC::at(object).set_unk_774(0x0000_7000);
+    DaEnHatenaBalloonC::at(object).set_unk_778(0x0001_D000);
+    DaEnHatenaBalloonC::at(object).set_unk_77c(0x8000_0001);
+    DaEnHatenaBalloonC::at(object).set_unk_780(0x0000_5000);
+    DaEnHatenaBalloonC::at(object).set_unk_784(0x0001_8000);
+    DaEnHatenaBalloonC::at(object).set_unk_788(0x0000_7000);
     platform::call5(
         FUN_8006D090,
         (object + DActor::OFFSET_BC) as u32,
@@ -284,6 +290,7 @@ pub unsafe fn create_801102d0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801111B0` at `0x801111B0` (212 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::hitCallback_Fire( dCc_c*, dCc_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/801111b0_FUN_801111b0.c`
 ///
 /// - observed: the name query is followed by `neg r0,r3` / `or r0,r0,r3` /
@@ -337,6 +344,7 @@ pub unsafe fn hit_callback_fire(object: usize, event: usize, source: usize) -> u
 ///
 /// # Original
 /// - Ghidra: `FUN_80111580` at `0x80111580` (212 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::hitCallback_HipAttk( dCc_c*, dCc_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/80111580_FUN_80111580.c`
 ///
 /// - observed: the name query is followed by `neg r0,r3` / `or r0,r0,r3` /
@@ -395,6 +403,7 @@ pub unsafe fn hit_callback_hip_attk(object: usize, event: usize, source: usize) 
 ///
 /// # Original
 /// - Ghidra: `FUN_801117A0` at `0x801117A0` (176 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::hipattackhit( signed char, mVec3_c )`
 /// - Evidence: `work/ghidra/main-gb/export/801117a0_FUN_801117a0.c`
 ///
 /// # Arguments
@@ -419,7 +428,7 @@ pub unsafe fn hit_callback_hip_attk(object: usize, event: usize, source: usize) 
 pub unsafe fn hipattackhit(out: usize, object: usize, player_index: i8, source: usize) {
     let vertical = DaEnHatenaBalloonSource::at(source).unk_4() - read_f32(R2_5CEC_SIXTEEN);
     DaEnHatenaBalloon::at(object).set_player_byte(player_index as u8);
-    platform::write_u32(out, platform::read_u32(source));
+    platform::write_u32(out, FBase::at(source).id());
     DaEnHatenaBalloonOut::at(out).set_unk_8(DaEnHatenaBalloonSource::at(source).unk_8());
     DaEnHatenaBalloonOut::at(out).set_unk_4(vertical);
     if player_index != -1 {
@@ -442,6 +451,7 @@ pub unsafe fn hipattackhit(out: usize, object: usize, player_index: i8, source: 
 ///
 /// # Original
 /// - Ghidra: `FUN_80111C70` at `0x80111C70` (268 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::item_draw_calc( mVec3_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/80111c70_FUN_80111c70.c`
 ///
 /// # Arguments
@@ -530,6 +540,7 @@ pub unsafe fn item_draw_calc(object: usize, position: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80111D80` at `0x80111D80` (204 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::anm_set( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80111d80_FUN_80111d80.c`
 ///
 /// # Arguments
@@ -598,6 +609,7 @@ pub unsafe fn anm_set(object: usize, index: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80111E50` at `0x80111E50` (168 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::pause_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80111e50_FUN_80111e50.c`
 ///
 /// # Arguments
@@ -637,6 +649,7 @@ pub unsafe fn pause_check(object: usize) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80111F90` at `0x80111F90` (48 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::shake_disp_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80111f90_FUN_80111f90.c`
 ///
 /// # Arguments
@@ -674,6 +687,7 @@ pub unsafe fn shake_disp_check(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80111FD0` at `0x80111FD0` (172 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::createItem( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80111fd0_FUN_80111fd0.c`
 ///
 /// # Arguments
@@ -729,6 +743,7 @@ pub unsafe fn create_item(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112080` at `0x80112080` (160 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::break_balloon( short )`
 /// - Evidence: `work/ghidra/main-gb/export/80112080_FUN_80112080.c`
 ///
 /// # Arguments
@@ -779,6 +794,7 @@ pub unsafe fn break_balloon(object: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112120` at `0x80112120` (140 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::player_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112120_FUN_80112120.c`
 ///
 /// # Arguments
@@ -820,6 +836,7 @@ pub unsafe fn player_set(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112440` at `0x80112440` (60 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::goalpole_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112440_FUN_80112440.c`
 ///
 /// # Arguments
@@ -856,6 +873,7 @@ pub unsafe fn goalpole_check(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112480` at `0x80112480` (532 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::floor_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112480_FUN_80112480.c`
 ///
 /// # Arguments
@@ -888,7 +906,7 @@ pub unsafe fn floor_check(object: usize) -> u8 {
     let mut flags = 0u8;
     let mut point = crate::platform::GuestLocal::new( [0f32; 2]);
     for (height, side, bit) in probes {
-        point[1] = read_f32(height) + DBaseActor::at(object).pos().y();
+        point[1] = f32::from_bits(FBase::at(height as usize).id()) + DBaseActor::at(object).pos().y();
         point[0] = side * read_f32(R2_5CBC_SEVEN) + DBaseActor::at(object).pos().x();
         if platform::call2(FUN_800668F0, scene, point.as_ptr() as u32) != 0 {
             flags |= bit;
@@ -906,6 +924,7 @@ pub unsafe fn floor_check(object: usize) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112B30` at `0x80112B30` (220 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::fly_ydisp_check( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/80112b30_FUN_80112b30.c`
 ///
 /// # Arguments
@@ -970,6 +989,7 @@ pub unsafe fn fly_ydisp_check(object: usize, flag: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113260` at `0x80113260` (88 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::break_speed_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113260_FUN_80113260.c`
 ///
 /// # Arguments
@@ -1010,6 +1030,7 @@ pub unsafe fn break_speed_set(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801132C0` at `0x801132C0` (84 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::remocon_times_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/801132c0_FUN_801132c0.c`
 ///
 /// # Arguments
@@ -1040,6 +1061,7 @@ pub unsafe fn remocon_times_check(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113320` at `0x80113320` (140 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::player_out_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113320_FUN_80113320.c`
 ///
 /// # Arguments
@@ -1080,6 +1102,7 @@ pub unsafe fn player_out_check(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801133B0` at `0x801133B0` (192 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::remocon_shake_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/801133b0_FUN_801133b0.c`
 ///
 /// # Arguments
@@ -1133,6 +1156,7 @@ pub unsafe fn remocon_shake_check(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113470` at `0x80113470` (20 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::ButtonPlayerColSet( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113470_FUN_80113470.c`
 ///
 /// # Arguments
@@ -1166,6 +1190,7 @@ pub unsafe fn button_player_col_set(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113500` at `0x80113500` (256 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::dispInFlyInitCheck( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80113500_FUN_80113500.c`
 ///
 /// # Arguments
@@ -1221,6 +1246,7 @@ pub unsafe fn disp_in_fly_init_check(object: usize, flag: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113600` at `0x80113600` (400 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::create_wait_pos_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113600_FUN_80113600.c`
 ///
 /// # Arguments
@@ -1258,30 +1284,21 @@ pub unsafe fn create_wait_pos_set(object: usize) {
         2 => DBaseActor::at(object).pos().set_x(lateral + lane),
         3 => {
             DBaseActor::at(object).pos().set_x(lateral + lane);
-            write_f32(
-                object + DBaseActor::OFFSET_POS + 4,
-                floor - (read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_44()),
-            );
+            DBaseActor::at(object).pos().set_y(floor - (read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_44()));
         }
         0 => {
             write_f32(object + DBaseActor::OFFSET_POS, rail + (read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_40()));
-            write_f32(
-                object + DBaseActor::OFFSET_POS + 4,
-                floor
+            DBaseActor::at(object).pos().set_y(floor
                     - (read_f32(R2_5C94_32)
                         + read_f32(R2_5CD0_HALF) * DaEnHatenaBalloonScene::at(scene).unk_44())
-                    + lane,
-            );
+                    + lane);
         }
         _ => {
             DBaseActor::at(object).pos().set_x(rail - read_f32(R2_5C94_32));
-            write_f32(
-                object + DBaseActor::OFFSET_POS + 4,
-                floor
+            DBaseActor::at(object).pos().set_y(floor
                     - (read_f32(R2_5C94_32)
                         + read_f32(R2_5CD0_HALF) * DaEnHatenaBalloonScene::at(scene).unk_44())
-                    + lane,
-            );
+                    + lane);
         }
     }
 }
@@ -1295,6 +1312,7 @@ pub unsafe fn create_wait_pos_set(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113CC0` at `0x80113CC0` (200 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::executeState_Fly( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113cc0_FUN_80113cc0.c`
 ///
 /// # Arguments
@@ -1350,6 +1368,7 @@ pub unsafe fn execute_state_fly(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113E40` at `0x80113E40` (316 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::executeState_Escape( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113e40_FUN_80113e40.c`
 ///
 /// # Arguments
@@ -1419,6 +1438,7 @@ pub unsafe fn execute_state_escape(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113FA0` at `0x80113FA0` (96 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::executeState_HipAttack( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113fa0_FUN_80113fa0.c`
 ///
 /// # Arguments
@@ -1451,6 +1471,7 @@ pub unsafe fn execute_state_hip_attack(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80110B10` at `0x80110B10` (72 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::ccLineCheck( float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80110b10_FUN_80110b10.c`
 ///
 /// # Arguments
@@ -1502,6 +1523,7 @@ pub unsafe fn cc_line_check(x: f64, y: f64, other: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80110CA0` at `0x80110CA0` (316 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::PlYsHitCheck( dActor_c*, daEnHatenaBalloon_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/80110ca0_FUN_80110ca0.c`
 ///
 /// # Arguments
@@ -1569,6 +1591,7 @@ pub unsafe fn pl_ys_hit_check(this: usize, actor: usize, other: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801121B0` at `0x801121B0` (652 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::pointBgCheck( const mVec3_c&, unsigned long, unsigned long, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/801121b0_FUN_801121b0.c`
 ///
 /// # Arguments
@@ -1614,15 +1637,15 @@ pub unsafe fn point_bg_check(
     let neg_dz = (dz.wrapping_neg() as i8 as i32) << 12;
     let dx = (dx as i8 as i32) << 12;
     let dz = (dz as i8 as i32) << 12;
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 4, neg_dx as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 8, dx as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 12, dz as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 20, neg_dx as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 24, dx as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 28, neg_dz as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 36, neg_dz as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 40, dz as u32);
-    platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + 44, dx as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_760(neg_dx as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_764(dx as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_768(dz as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_770(neg_dx as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_774(dx as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_778(neg_dz as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_780(neg_dz as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_784(dz as u32);
+    DaEnHatenaBalloonC::at(actor).set_unk_788(dx as u32);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(position)));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaEnHatenaBalloonPosition::at(position).unk_4().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaEnHatenaBalloonPosition::at(position).unk_8().to_bits()));
@@ -1686,6 +1709,7 @@ pub unsafe fn point_bg_check(
 ///
 /// # Original
 /// - Ghidra: `FUN_80112810` at `0x80112810` (428 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::fly_yspeed_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112810_FUN_80112810.c`
 ///
 /// # Arguments
@@ -1764,6 +1788,7 @@ pub unsafe fn fly_yspeed_set(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801129C0` at `0x801129C0` (356 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::fly_xspeed_set( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/801129c0_FUN_801129c0.c`
 ///
 /// # Arguments
@@ -1832,6 +1857,7 @@ pub unsafe fn fly_xspeed_set(this: usize, flag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112C10` at `0x80112C10` (408 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::fly_xdisp_check( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/80112c10_FUN_80112c10.c`
 ///
 /// # Arguments
@@ -1902,6 +1928,7 @@ pub unsafe fn fly_xdisp_check(this: usize, flag: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112DB0` at `0x80112DB0` (200 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::fly_dispin_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112db0_FUN_80112db0.c`
 ///
 /// # Arguments
@@ -1946,6 +1973,7 @@ pub unsafe fn fly_dispin_check(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112E80` at `0x80112E80` (204 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::escape_dispout_check( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112e80_FUN_80112e80.c`
 ///
 /// # Arguments
@@ -1993,6 +2021,7 @@ pub unsafe fn escape_dispout_check(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80112F50` at `0x80112F50` (776 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::remocon_speed_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80112f50_FUN_80112f50.c`
 ///
 /// # Arguments
@@ -2101,6 +2130,7 @@ pub unsafe fn remocon_speed_set(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113790` at `0x80113790` (424 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::initializeState_DispFlyWait( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113790_FUN_80113790.c`
 ///
 /// # Arguments
@@ -2178,6 +2208,7 @@ pub unsafe fn initialize_state_disp_fly_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113950` at `0x80113950` (348 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::executeState_DispFlyWait( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113950_FUN_80113950.c`
 ///
 /// # Arguments
@@ -2240,6 +2271,7 @@ pub unsafe fn execute_state_disp_fly_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113AE0` at `0x80113AE0` (412 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::executeState_DispFlyMove( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113ae0_FUN_80113ae0.c`
 ///
 /// # Arguments
@@ -2316,6 +2348,7 @@ pub unsafe fn execute_state_disp_fly_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80113D90` at `0x80113D90` (156 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::initializeState_Escape( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80113d90_FUN_80113d90.c`
 ///
 /// # Arguments
@@ -2361,6 +2394,7 @@ pub unsafe fn initialize_state_escape(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80114050` at `0x80114050` (736 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::executeState_SearchSpace( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80114050_FUN_80114050.c`
 ///
 /// # Arguments
@@ -2476,6 +2510,7 @@ pub unsafe fn execute_state_search_space(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80110B60` at `0x80110B60` (312 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::setCcLine( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80110b60_FUN_80110b60.c`
 ///
 /// # Arguments
@@ -2538,6 +2573,7 @@ pub unsafe fn set_cc_line(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80110FA0` at `0x80110FA0` (528 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::Normal_VsEnHitCheck( dCc_c*, dCc_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/80110fa0_FUN_80110fa0.c`
 ///
 /// # Arguments
@@ -2619,6 +2655,7 @@ pub unsafe fn normal_vs_en_hit_check(this: usize, first: usize, second: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80111850` at `0x80111850` (1,044 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::model_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80111850_FUN_80111850.c`
 ///
 /// # Arguments
@@ -2915,6 +2952,7 @@ pub unsafe fn model_set_80111850(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801126A0` at `0x801126A0` (356 bytes)
+/// - Symbol: `daEnHatenaBalloon_c::all_bgcheck( unsigned char& )`
 /// - Evidence: `work/ghidra/main-gb/export/801126a0_FUN_801126a0.c`
 ///
 /// # Arguments
@@ -2960,8 +2998,8 @@ pub unsafe fn all_bgcheck(object: usize, out: usize) -> u32 {
         for point in 0..2usize {
             let base = W106_TBL_802F4B20 + group * 0x14 + point * 8;
             let mut position = crate::platform::GuestLocal::new( [
-                (crate::game::layouts::DBaseActor::at(object as usize).pos().x() + read_f32(base)).to_bits(),
-                (crate::game::layouts::DBaseActor::at(object as usize).pos().y() + read_f32(base + 4)).to_bits(),
+                (crate::game::layouts::DBaseActor::at(object as usize).pos().x() + f32::from_bits(FBase::at(base as usize).id())).to_bits(),
+                (crate::game::layouts::DBaseActor::at(object as usize).pos().y() + f32::from_bits(FBase::at(base as usize).params())).to_bits(),
                 crate::game::layouts::DBaseActor::at(object as usize).pos().z().to_bits(),
             ]);
             if found & mask == 0 {

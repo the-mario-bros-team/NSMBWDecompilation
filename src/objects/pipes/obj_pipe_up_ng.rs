@@ -5,6 +5,7 @@
 //! [`enter_noted_player`] then moves that player in. REL `d_basesNP`, synthetic base
 //! `0x80600000` (not a runtime address).
 
+use crate::game::layouts::{ActUnk80718960PlayerNo};
 use crate::game::bases::actor_method0;
 use crate::game::layouts::{DActor, DBaseActor, DaObjPipeBase};
 use crate::platform::{self, GuestLocal};
@@ -54,7 +55,7 @@ pub unsafe fn note_player_on_top(this: usize, other: usize) {
         && (platform::read_u32(pipe.bg_ctr().addr as usize + BG_CTR_FLAGS) & BG_CTR_ON_TOP) != 0
     {
         let player_no = actor_method0(other, ACTOR_VTABLE_PLAYER_NO) as usize;
-        pipe.set_player_no(platform::read_u8(player_no));
+        pipe.set_player_no(ActUnk80718960PlayerNo::at(player_no).unk_0());
     }
 }
 

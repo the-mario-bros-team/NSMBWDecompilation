@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKinopioMdlC};
 use crate::game::layouts::{DKinopioMdl};
 use crate::game::stage::*;
 
@@ -86,7 +87,7 @@ pub unsafe fn d_kinopio_mdl_get_body_tex_anm(this: usize) -> usize {
 pub unsafe fn d_kinopio_mdl_ctor(this: usize, player: u32) -> usize {
     platform::call2(W88_BASE_CTOR, this as u32, player);
     DKinopioMdl::at(this).set_unk_828(0);
-    write_u32(this, W88_VT_80315EE8 as u32);
+    DKinopioMdlC::at(this).set_unk_0(W88_VT_80315EE8 as u32);
     DKinopioMdl::at(this).set_unk_824(W88_VT_803295D8 as u32);
     DKinopioMdl::at(this).set_unk_82c(0);
     platform::call1(W88_BLOCK_INIT, (this + 0x830) as u32);

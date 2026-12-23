@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80745270Value};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaUnitRailEntry, DaUnitRailMaterial};
@@ -204,7 +205,7 @@ pub unsafe fn fn_80745490(actor: usize, slot: u32, value: usize) {
             entry + link as usize
         };
         let mut node = crate::platform::GuestLocal::new( base + 0x20);
-        let mut argument = crate::platform::GuestLocal::new( [platform::read_u32(value)]);
+        let mut argument = crate::platform::GuestLocal::new( [ActUnk80745270Value::at(value).unk_0()]);
         abi_call3!(
             0x8023_D3C0,
             (node.as_mut_ptr() as *mut usize) as u32,

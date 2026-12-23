@@ -14,6 +14,7 @@ use crate::game::layouts::{DAcCursorPosition};
 ///
 /// # Original
 /// - Ghidra: `FUN_8010F7A0` at `0x8010F7A0` (20 bytes)
+/// - Symbol: `dAcCursor_c::setLyt( dAcCursor_c::Lyt_e )`
 /// - Evidence: `work/ghidra/main-gb/export/8010f7a0_FUN_8010f7a0.c`
 ///
 /// # Arguments
@@ -45,6 +46,7 @@ pub unsafe fn set_lyt(object: usize, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8010F600` at `0x8010F600` (300 bytes)
+/// - Symbol: `dAcCursor_c::execute( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8010f600_FUN_8010f600.c`
 ///
 /// # Arguments

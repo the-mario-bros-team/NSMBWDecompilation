@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071b8e0};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaObjSpinAshiba};
@@ -97,9 +98,9 @@ pub unsafe fn fn_8071b8e0(this: usize, rate: f32) {
 pub unsafe fn fn_8071b990(this: usize) {
     let base = crate::platform::rel(0x807C_CF50);
     platform::write_f32(this + DActor::OFFSET_VISIBLE_OFFSET, platform::read_f32(base + 0x14));
-    platform::write_f32(this + DActor::OFFSET_VISIBLE_OFFSET + 4, platform::read_f32(base + 0x18));
+    ActUnk8071b8e0::at(this).set_unk_324(platform::read_f32(base + 0x18));
     platform::write_f32(this + DActor::OFFSET_VISIBLE_SIZE, platform::read_f32(base + 0x1C));
-    platform::write_f32(this + DActor::OFFSET_VISIBLE_SIZE + 4, platform::read_f32(base + 0x20));
+    ActUnk8071b8e0::at(this).set_unk_31c(platform::read_f32(base + 0x20));
 }
 
 /// Initialises the four `+0xB4`/`+0xD0..+0xD8` shaping fields from the `+4`

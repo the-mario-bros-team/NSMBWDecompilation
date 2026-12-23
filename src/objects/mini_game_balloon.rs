@@ -21,6 +21,7 @@ use crate::game::layouts::{DaMiniGameBalloonEntry};
 ///
 /// # Original
 /// - Ghidra: `FUN_806F68F0` at `0x806F68F0` (116 bytes)
+/// - Symbol: `daMiniGameBalloon_c::executeState_ShowRuleWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f68f0_FUN_806f68f0.c`
 ///
@@ -52,6 +53,7 @@ pub unsafe fn execute_state_show_rule_wait_806f68f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F6990` at `0x806F6990` (116 bytes)
+/// - Symbol: `daMiniGameBalloon_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f6990_FUN_806f6990.c`
 ///
@@ -299,6 +301,7 @@ pub unsafe fn fn_806f64b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806f6240` at `0x806F6240` (212 bytes)
+/// - Symbol: `daMiniGameBalloon_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f6240_FUN_806f6240.c`
 ///

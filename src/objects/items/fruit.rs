@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a5c660};
+use crate::game::layouts::{PlUnk8042a4a8};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -24,6 +26,7 @@ use crate::game::layouts::{DaEnFruitPosition};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a5c4b0` at `0x80A5C4B0` (192 bytes)
+/// - Symbol: `daEnFruit_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a5c4b0_FUN_80a5c4b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -63,7 +66,7 @@ pub unsafe fn execute_state_wait_80a5c4b0(actor: usize) {
 
     let holder_vtable = DaEnFruit::at(actor).unk_544() as usize;
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
+        FBase::at(holder_vtable).manager().connect_node().next() as usize,
         (actor + DaEnFruit::OFFSET_UNK_544) as u32,
     );
 }
@@ -79,6 +82,7 @@ pub unsafe fn execute_state_wait_80a5c4b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a5bb90` at `0x80A5BB90` (296 bytes)
+/// - Symbol: `daEnFruit_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a5bb90_FUN_80a5bb90.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -456,7 +460,7 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
         0,
     );
 
-    let count = platform::read_u32(this + FBase::OFFSET_MANAGER + 68) as usize;
+    let count = ActUnk80a5c660::at(this).unk_54() as usize;
     for index in 0..count {
         let reference = platform::read_u32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT + index * 8) as usize;
         if reference == 0 {
@@ -472,9 +476,9 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
         if !hit {
             // inferred: `+0x14` is the game mode, `+0x10` its sub-mode.
             let mode = platform::read_u32(0x8042_A4A8) as usize;
-            hit = platform::read_u32(mode + 0x14) == 3
-                || (platform::read_u32(mode + 0x14) == 2
-                    && platform::read_u32(mode + 0x10) == 3);
+            hit = (PlUnk8042a4a8::at(mode).unk_14()) as u32 == 3
+                || ((PlUnk8042a4a8::at(mode).unk_14()) as u32 == 2
+                    && (PlUnk8042a4a8::at(mode).unk_10()) as u32 == 3);
         }
         if hit {
             call3_f64(0x8026_7420, read_f32(this + DBase::OFFSET_OWNER_SET) as f64, reference as u32, 0);

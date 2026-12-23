@@ -122,6 +122,7 @@ pub unsafe fn fn_806fb3e0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb130` at `0x806FB130` (204 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::updatePlayerAmiRoll(int index)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb130_FUN_806fb130.c`
 ///
@@ -173,6 +174,7 @@ pub unsafe fn update_player_ami_roll(actor: usize, index: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb880` at `0x806FB880` (144 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::setAmiRollPos()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb880_FUN_806fb880.c`
 ///
@@ -220,6 +222,7 @@ pub unsafe fn set_ami_roll_pos(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb910` at `0x806FB910` (96 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::endAmiRollAction()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb910_FUN_806fb910.c`
 ///
@@ -256,6 +259,7 @@ pub unsafe fn end_ami_roll_action(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb9d0` at `0x806FB9D0` (172 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::initializeState_PlayMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb9d0_FUN_806fb9d0.c`
 ///
@@ -321,6 +325,7 @@ pub unsafe fn initialize_state_play_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fba90` at `0x806FBA90` (560 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::executeState_PlayMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fba90_FUN_806fba90.c`
 ///
@@ -672,6 +677,7 @@ pub unsafe fn fn_806fbf90(actor: usize, stage: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fc020` at `0x806FC020` (348 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::executeState_ForceTurnUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc020_FUN_806fc020.c`
 ///
@@ -757,6 +763,7 @@ pub unsafe fn execute_state_force_turn_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fc1a0` at `0x806FC1A0` (184 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::executeState_ShowRuleWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc1a0_FUN_806fc1a0.c`
 ///
@@ -1023,6 +1030,7 @@ pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fab30` at `0x806FAB30` (252 bytes)
+/// - Symbol: `daMiniGameWireMesh_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fab30_FUN_806fab30.c`
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the

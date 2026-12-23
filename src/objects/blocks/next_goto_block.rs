@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -15,6 +16,7 @@ use crate::game::layouts::{DaNextGotoBlockGate, DaNextGotoBlockPlayer};
 ///
 /// # Original
 /// - Ghidra: `FUN_80701530` at `0x80701530` (88 bytes)
+/// - Symbol: `daNextGotoBlock_c::~daNextGotoBlock_c()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80701530_FUN_80701530.c`
 ///
@@ -57,6 +59,7 @@ pub unsafe fn da_next_goto_block_c(object: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80701390` at `0x80701390` (416 bytes)
+/// - Symbol: `daNextGotoBlock_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80701390_FUN_80701390.c`
 ///
@@ -94,8 +97,8 @@ pub unsafe fn execute_state_move_80701390(player: usize) {
     let mut active = platform::read_u16(player + DActor::OFFSET_UNK_354) == 0;
     if !active {
         let input = ptr_at(0x8042_A078);
-        let pressed = (platform::read_u32(input + 4) & DaNextGotoBlockPlayer::at(player).unk_35c())
-            | (platform::read_u32(input) & platform::read_u32(player + DActor::OFFSET_UNK_358));
+        let pressed = (FBase::at(input as usize).params() & DaNextGotoBlockPlayer::at(player).unk_35c())
+            | (FBase::at(input as usize).id() & platform::read_u32(player + DActor::OFFSET_UNK_358));
         active = pressed != 0;
     }
     if !active {
@@ -150,6 +153,7 @@ pub unsafe fn execute_state_move_80701390(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80700ff0` at `0x80700FF0` (76 bytes)
+/// - Symbol: `daNextGotoBlock_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80700ff0_FUN_80700ff0.c`
 ///

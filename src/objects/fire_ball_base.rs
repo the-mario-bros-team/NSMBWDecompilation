@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::player::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaFireBallBaseNode};
@@ -19,6 +20,7 @@ use crate::game::layouts::{DaFireBallBaseNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_800418C0` at `0x800418C0` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<daFireBall_Base_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800418c0_FUN_800418c0.c`
 ///
 /// # Arguments
@@ -62,6 +64,7 @@ pub unsafe fn state_virtual_id_destroy_800418c0(this: usize, destroy: i32) -> us
 ///
 /// # Original
 /// - Ghidra: `FUN_80041A00` at `0x80041A00` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<daFireBall_Base_c>::superID( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80041a00_FUN_80041a00.c`
 ///
 /// # Arguments
@@ -119,6 +122,7 @@ pub unsafe fn state_virtual_id_super_id_80041a00(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80041AE0` at `0x80041AE0` (136 bytes)
+/// - Symbol: `sFStateID_c<daFireBall_Base_c>::isSameName( const char* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80041ae0_FUN_80041ae0.c`
 ///
 /// # Arguments
@@ -168,6 +172,7 @@ pub unsafe fn state_id_is_same_name_80041ae0(this: usize, path: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040DE0` at `0x80040DE0` (144 bytes)
+/// - Symbol: `daFireBall_Base_c::cullCheck( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80040de0_FUN_80040de0.c`
 ///
 /// # Arguments
@@ -232,6 +237,7 @@ pub unsafe fn cull_check(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040E70` at `0x80040E70` (80 bytes)
+/// - Symbol: `daFireBall_Base_c::setBc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80040e70_FUN_80040e70.c`
 ///
 /// # Arguments
@@ -271,6 +277,7 @@ pub unsafe fn set_bc(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040EC0` at `0x80040EC0` (76 bytes)
+/// - Symbol: `daFireBall_Base_c::kill( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80040ec0_FUN_80040ec0.c`
 ///
 /// # Arguments
@@ -309,6 +316,7 @@ pub unsafe fn kill(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80040F70` at `0x80040F70` (128 bytes)
+/// - Symbol: `daFireBall_Base_c::lightProc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80040f70_FUN_80040f70.c`
 ///
 /// # Arguments
@@ -336,7 +344,7 @@ pub unsafe fn light_proc(this: usize) {
 
     // observed: slot +0x134 of the class vtable, r3 = this (`mr r31,r3`).
     let class_vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let angle_slot = platform::read_u32(class_vtable + 0x134) as usize;
+    let angle_slot = DActor::at(class_vtable).unk_134() as usize;
     let angle: f64 = crate::platform::guest_fn!(angle_slot, fn(u32) -> f64)(this as u32);
 
     crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3f0(x);
@@ -346,8 +354,8 @@ pub unsafe fn light_proc(this: usize) {
 
     // observed: slot +0x0C of the interface vtable, receiver `this + 0x3EC`.
     let interface = this + 0x3EC;
-    let interface_vtable = platform::read_u32(interface) as usize;
-    let notify = platform::read_u32(interface_vtable + 0xC) as usize;
+    let interface_vtable = FBase::at(interface).id() as usize;
+    let notify = platform::read_u32(interface_vtable + FBase::OFFSET_UPDATE_REQUEST) as usize;
     platform::call1(notify, interface as u32);
 }
 
@@ -366,6 +374,7 @@ pub unsafe fn light_proc(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800410F0` at `0x800410F0` (212 bytes)
+/// - Symbol: `daFireBall_Base_c::beginYoganSplash( float )`
 /// - Evidence: `work/ghidra/main-gb/export/800410f0_FUN_800410f0.c`
 ///
 /// # Arguments
@@ -446,6 +455,7 @@ pub unsafe fn begin_yogan_splash(value: f64, this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80041BA0` at `0x80041BA0` (48 bytes)
+/// - Symbol: `sFStateID_c<daFireBall_Base_c>::executeState( daFireBall_Base_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80041ba0_FUN_80041ba0.c`
 ///
 /// # Arguments
@@ -477,6 +487,7 @@ pub unsafe fn state_id_execute_state_80041ba0(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80041BD0` at `0x80041BD0` (48 bytes)
+/// - Symbol: `sFStateID_c<daFireBall_Base_c>::finalizeState( daFireBall_Base_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80041bd0_FUN_80041bd0.c`
 ///
 /// # Arguments

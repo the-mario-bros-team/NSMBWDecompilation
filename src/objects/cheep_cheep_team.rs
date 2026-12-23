@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk807422d0Spawned};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaTeamPukuPuku};
@@ -14,6 +15,7 @@ use crate::game::layouts::{DaTeamPukuPuku};
 ///
 /// # Original
 /// - Ghidra: `FUN_80742600` at `0x80742600` (140 bytes)
+/// - Symbol: `daTeamPukuPuku_c::executeState_DelWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80742600_FUN_80742600.c`
 ///
@@ -266,7 +268,7 @@ pub unsafe fn fn_807423e0(actor: usize, position: usize, flags: u32, variant: i3
         DActor::at(actor).layer()
     );
     if spawned != 0 {
-        platform::write_u32(actor + slot * 4 + 0x3D0, platform::read_u32(spawned as usize));
+        platform::write_u32(actor + slot * 4 + 0x3D0, ActUnk807422d0Spawned::at(spawned as usize).unk_0());
     }
 }
 

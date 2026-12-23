@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80723c30BytePtr, ActUnk80723c30First, ActUnk80723c30FirstVtable, ActUnk80723c30Flagged, ActUnk80723c30Iface, ActUnk80723c30IfaceVtable, ActUnk80723c30Second, ActUnk80723c30SecondVtable, ActUnk80723c30State, ActUnk80723c30StateVtable};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -107,6 +108,7 @@ pub unsafe fn execute_state_shock2(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724B60` at `0x80724B60` (148 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724b60_FUN_80724b60.c`
 ///
@@ -149,6 +151,7 @@ pub unsafe fn execute_state_wait_80724b60(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724C00` at `0x80724C00` (128 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724c00_FUN_80724c00.c`
 ///
@@ -194,6 +197,7 @@ pub unsafe fn initialize_state_carry_80724c00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724C80` at `0x80724C80` (80 bytes)
+/// - Symbol: `daPowBlock_c::finalizeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724c80_FUN_80724c80.c`
 ///
@@ -227,6 +231,7 @@ pub unsafe fn finalize_state_carry_80724c80(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724F90` at `0x80724F90` (188 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Drop()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724f90_FUN_80724f90.c`
 ///
@@ -272,6 +277,7 @@ pub unsafe fn execute_state_drop_80724f90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807250B0` at `0x807250B0` (188 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Drop2()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807250b0_FUN_807250b0.c`
 ///
@@ -315,6 +321,7 @@ pub unsafe fn execute_state_drop2_807250b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80725270` at `0x80725270` (864 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725270_FUN_80725270.c`
 ///
@@ -504,6 +511,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807255D0` at `0x807255D0` (432 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Shock()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807255d0_FUN_807255d0.c`
 ///
@@ -604,6 +612,7 @@ pub unsafe fn initialize_state_shock(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80725830` at `0x80725830` (408 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Shock2()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725830_FUN_80725830.c`
 ///
@@ -695,6 +704,7 @@ pub unsafe fn initialize_state_shock2(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724cd0` at `0x80724CD0` (596 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724cd0_FUN_80724cd0.c`
 ///
@@ -801,6 +811,7 @@ pub unsafe fn execute_state_carry_80724cd0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80725170` at `0x80725170` (196 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725170_FUN_80725170.c`
 ///
@@ -1139,11 +1150,11 @@ pub unsafe fn fn_80724020(actor: usize) {
     ]);
 
     let iface = actor + DActorState::OFFSET_STATE_MGR;
-    let iface_vtable = platform::read_u32(iface) as usize;
-    let getter = platform::read_u32(iface_vtable + 0x28) as usize;
+    let iface_vtable = ActUnk80723c30Iface::at(iface as usize).unk_0() as usize;
+    let getter = ActUnk80723c30IfaceVtable::at(iface_vtable).unk_28() as usize;
     let state = abi_call1!(getter, iface) as usize;
-    let state_vtable = platform::read_u32(state) as usize;
-    let query = platform::read_u32(state_vtable + 0x14) as usize;
+    let state_vtable = ActUnk80723c30State::at(state).unk_0() as usize;
+    let query = ActUnk80723c30StateVtable::at(state_vtable).unk_14() as usize;
 
     if abi_call2!(query, state as u32, crate::platform::rel(0x8083_0418u32)) != 0 {
         let mut placed = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -1234,7 +1245,7 @@ pub unsafe fn fn_80724170(actor: usize) {
 /// high - the guard, the store and the state name are literal.
 pub unsafe fn fn_807243f0(owner: usize, player: usize) {
     let byte_ptr = actor_method0(player, 0x6C) as usize;
-    let slot = platform::read_u8(byte_ptr);
+    let slot = ActUnk80723c30BytePtr::at(byte_ptr).unk_0();
     if slot < 4 {
         platform::write_u8(owner + DActor::OFFSET_OWNER_PLAYER, slot);
     }
@@ -1266,7 +1277,7 @@ pub unsafe fn fn_807243f0(owner: usize, player: usize) {
 /// high - the list stride, the two state values and the bit test are literal.
 pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
     if flagged != 0 {
-        platform::write_u32(flagged, 0);
+        ActUnk80723c30Flagged::at(flagged).set_unk_0(0);
     }
     let mut found = 0u32;
     let mut node = DaPowBlock::at(owner).child_list() as usize;
@@ -1276,7 +1287,7 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
             let kind = DaPowBlockChild::at(child).unk_38c();
             if kind == 1 || kind == 2 {
                 if flagged != 0 && (DaPowBlockChild::at(child).unk_10d4() & 2) != 0 {
-                    platform::write_u32(flagged, 1);
+                    ActUnk80723c30Flagged::at(flagged).set_unk_0(1);
                 }
                 found = 1;
             }
@@ -1313,18 +1324,18 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
 /// is `// inferred:` from the paired Shock/Shock2 probe.
 pub unsafe fn fn_807245f0(owner: usize, event: usize) {
     let iface = owner + DActorState::OFFSET_STATE_MGR;
-    let iface_vtable = platform::read_u32(iface) as usize;
-    let getter = platform::read_u32(iface_vtable + 0x28) as usize;
+    let iface_vtable = ActUnk80723c30Iface::at(iface as usize).unk_0() as usize;
+    let getter = ActUnk80723c30IfaceVtable::at(iface_vtable).unk_28() as usize;
 
     let first = abi_call1!(getter, iface) as usize;
-    let first_vtable = platform::read_u32(first) as usize;
-    let first_query = platform::read_u32(first_vtable + 0x14) as usize;
+    let first_vtable = ActUnk80723c30First::at(first).unk_0() as usize;
+    let first_query = ActUnk80723c30FirstVtable::at(first_vtable).unk_14() as usize;
 
     let mut matched = true;
     if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) == 0 {
         let second = abi_call1!(getter, iface) as usize;
-        let second_vtable = platform::read_u32(second) as usize;
-        let second_query = platform::read_u32(second_vtable + 0x14) as usize;
+        let second_vtable = ActUnk80723c30Second::at(second).unk_0() as usize;
+        let second_query = ActUnk80723c30SecondVtable::at(second_vtable).unk_14() as usize;
         if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) == 0 {
             matched = false;
         }
@@ -1362,18 +1373,18 @@ pub unsafe fn fn_807245f0(owner: usize, event: usize) {
 /// return convention is the same inference as [`fn_807245f0`].
 pub unsafe fn fn_807246d0(owner: usize, event: usize) {
     let iface = owner + DActorState::OFFSET_STATE_MGR;
-    let iface_vtable = platform::read_u32(iface) as usize;
-    let getter = platform::read_u32(iface_vtable + 0x28) as usize;
+    let iface_vtable = ActUnk80723c30Iface::at(iface as usize).unk_0() as usize;
+    let getter = ActUnk80723c30IfaceVtable::at(iface_vtable).unk_28() as usize;
 
     let first = abi_call1!(getter, iface) as usize;
-    let first_vtable = platform::read_u32(first) as usize;
-    let first_query = platform::read_u32(first_vtable + 0x14) as usize;
+    let first_vtable = ActUnk80723c30First::at(first).unk_0() as usize;
+    let first_query = ActUnk80723c30FirstVtable::at(first_vtable).unk_14() as usize;
 
     let mut matched = true;
     if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) == 0 {
         let second = abi_call1!(getter, iface) as usize;
-        let second_vtable = platform::read_u32(second) as usize;
-        let second_query = platform::read_u32(second_vtable + 0x14) as usize;
+        let second_vtable = ActUnk80723c30Second::at(second).unk_0() as usize;
+        let second_query = ActUnk80723c30SecondVtable::at(second_vtable).unk_14() as usize;
         if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) == 0 {
             matched = false;
         }

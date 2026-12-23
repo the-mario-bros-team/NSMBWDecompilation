@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80681600SlotPtr};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -81,6 +82,7 @@ pub unsafe fn fn_80681b90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80681600` at `0x80681600` (108 bytes)
+/// - Symbol: `daFloorGyration_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80681600_FUN_80681600.c`
 ///
@@ -221,7 +223,7 @@ pub unsafe fn fn_80681c50(this: usize) {
                 // index; -1 means "no slot".
                 let slot_ptr =
                     abi_call1!(ptr_at(ptr_at(child + 0x60) + 0x6C), child as u32) as usize;
-                let index = platform::read_u8(slot_ptr) as i8;
+                let index = ActUnk80681600SlotPtr::at(slot_ptr as usize).unk_0() as i8;
                 if index != -1 {
                     platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + index as usize, 1);
                 }

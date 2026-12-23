@@ -16,6 +16,7 @@ use crate::game::layouts::{DaMiddleBGForCastleLudwigCurrent};
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Ghidra: `FUN_806f5220` at `0x806F5220` (48 bytes)
+/// - Symbol: `daMiddleBGForCastleLudwig_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f5220_FUN_806f5220.c`
 ///
 /// # Arguments

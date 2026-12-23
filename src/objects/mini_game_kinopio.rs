@@ -89,6 +89,7 @@ pub unsafe fn initialize_state_ready_806fa270(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fa310` at `0x806FA310` (168 bytes)
+/// - Symbol: `daMiniGameKinopio_c::executeState_Ready()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fa310_FUN_806fa310.c`
 ///
@@ -135,6 +136,7 @@ pub unsafe fn execute_state_ready_806fa310(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fa3d0` at `0x806FA3D0` (284 bytes)
+/// - Symbol: `daMiniGameKinopio_c::initializeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fa3d0_FUN_806fa3d0.c`
 ///
@@ -210,6 +212,7 @@ pub unsafe fn initialize_state_wait_806fa3d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fa500` at `0x806FA500` (260 bytes)
+/// - Symbol: `daMiniGameKinopio_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fa500_FUN_806fa500.c`
 ///

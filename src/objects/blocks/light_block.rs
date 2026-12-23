@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e7ef0Character};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -16,6 +17,7 @@ use crate::game::layouts::{DaLightBlockCurrent, DaLightBlockOther};
 ///
 /// # Original
 /// - Ghidra: `FUN_806e8c40` at `0x806E8C40` (416 bytes)
+/// - Symbol: `daLightBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e8c40_FUN_806e8c40.c`
 ///
@@ -100,6 +102,7 @@ pub unsafe fn execute_state_wait_806e8c40(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e8de0` at `0x806E8DE0` (72 bytes)
+/// - Symbol: `daLightBlock_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e8de0_FUN_806e8de0.c`
 ///
@@ -133,6 +136,7 @@ pub unsafe fn initialize_state_carry_806e8de0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e8e30` at `0x806E8E30` (72 bytes)
+/// - Symbol: `daLightBlock_c::finalizeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e8e30_FUN_806e8e30.c`
 ///
@@ -164,6 +168,7 @@ pub unsafe fn finalize_state_carry_806e8e30(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e8e80` at `0x806E8E80` (324 bytes)
+/// - Symbol: `daLightBlock_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e8e80_FUN_806e8e80.c`
 ///
@@ -230,6 +235,7 @@ pub unsafe fn execute_state_carry_806e8e80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e8fd0` at `0x806E8FD0` (196 bytes)
+/// - Symbol: `daLightBlock_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e8fd0_FUN_806e8fd0.c`
 ///
@@ -282,6 +288,7 @@ pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e90e0` at `0x806E90E0` (360 bytes)
+/// - Symbol: `daLightBlock_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e90e0_FUN_806e90e0.c`
 ///
@@ -349,6 +356,7 @@ pub unsafe fn execute_state_throw_806e90e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e9250` at `0x806E9250` (120 bytes)
+/// - Symbol: `daLightBlock_c::initializeState_Down()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e9250_FUN_806e9250.c`
 ///
@@ -737,7 +745,7 @@ pub unsafe fn fn_806e8780(this: usize) -> u32 {
 pub unsafe fn fn_806e87d0(this: usize, player: usize) {
     let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let character = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
-    DActor::at(this).set_owner_player((platform::read_u8(character)) as i8);
+    DActor::at(this).set_owner_player((ActUnk806e7ef0Character::at(character).unk_0()) as i8);
     DaLightBlock::at(this).set_rider_actor(player as u32);
     // observed: this family keeps its vtable at +0x60, not at +0x00.
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_E448));

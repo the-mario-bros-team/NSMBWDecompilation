@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a3de90Slot};
+use crate::game::layouts::{ActUnk80a3de90, ActUnk80a3f6d0, ActUnk80a3f840, ActUnk80a3fa30, ActUnkRestoreHome};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnCoin};
@@ -20,6 +22,7 @@ use crate::game::layouts::{DaEnCoinVector};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a401d0` at `0x80A401D0` (56 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_SwimDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a401d0_FUN_80a401d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -50,6 +53,7 @@ pub unsafe fn initialize_state_swim_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40220` at `0x80A40220` (100 bytes)
+/// - Symbol: `daEnCoin_c::executeState_SwimDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40220_FUN_80a40220.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -92,6 +96,7 @@ pub unsafe fn execute_state_swim_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40390` at `0x80A40390` (236 bytes)
+/// - Symbol: `daEnCoin_c::executeState_Swim()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40390_FUN_80a40390.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -151,6 +156,7 @@ pub unsafe fn execute_state_swim(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a404a0` at `0x80A404A0` (84 bytes)
+/// - Symbol: `daEnCoin_c::executeState_FiveBlockWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a404a0_FUN_80a404a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -241,6 +247,7 @@ pub unsafe fn execute_state_five_block_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40630` at `0x80A40630` (272 bytes)
+/// - Symbol: `daEnCoin_c::executeState_DemoUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40630_FUN_80a40630.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -278,7 +285,7 @@ pub unsafe fn execute_state_demo_up_80a40630(actor: usize) {
     }
 
     if platform::read_u32(actor + DaEnCoin::OFFSET_FORM) == 9 {
-        platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, (DBaseActor::at(actor).angle().y() as u16).wrapping_add(0x800));
+        DBaseActor::at(actor).angle().set_y(((DBaseActor::at(actor).angle().y() as u16).wrapping_add(0x800)) as i16);
     }
 
     if DaEnCoin::at(actor).fire_timer() == 0 {
@@ -307,6 +314,7 @@ pub unsafe fn execute_state_demo_up_80a40630(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40740` at `0x80A40740` (124 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_EggBlock()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40740_FUN_80a40740.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -342,6 +350,7 @@ pub unsafe fn initialize_state_egg_block(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fb80` at `0x80A3FB80` (152 bytes)
+/// - Symbol: `daEnCoin_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3fb80_FUN_80a3fb80.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -381,6 +390,7 @@ pub unsafe fn execute_state_move_80a3fb80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fc20` at `0x80A3FC20` (144 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_WaitDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3fc20_FUN_80a3fc20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -424,6 +434,7 @@ pub unsafe fn initialize_state_wait_down_80a3fc20(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fcc0` at `0x80A3FCC0` (168 bytes)
+/// - Symbol: `daEnCoin_c::executeState_WaitDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3fcc0_FUN_80a3fcc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -468,6 +479,7 @@ pub unsafe fn execute_state_wait_down_80a3fcc0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fd70` at `0x80A3FD70` (320 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_Jump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3fd70_FUN_80a3fd70.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -529,6 +541,7 @@ pub unsafe fn initialize_state_jump_80a3fd70(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fec0` at `0x80A3FEC0` (100 bytes)
+/// - Symbol: `daEnCoin_c::executeState_Jump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3fec0_FUN_80a3fec0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -564,6 +577,7 @@ pub unsafe fn execute_state_jump_80a3fec0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3ff30` at `0x80A3FF30` (172 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_Down()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3ff30_FUN_80a3ff30.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -606,6 +620,7 @@ pub unsafe fn initialize_state_down_80a3ff30(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3fff0` at `0x80A3FFF0` (480 bytes)
+/// - Symbol: `daEnCoin_c::executeState_Down()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3fff0_FUN_80a3fff0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -713,6 +728,7 @@ pub unsafe fn execute_state_down(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a407d0` at `0x80A407D0` (164 bytes)
+/// - Symbol: `daEnCoin_c::executeState_EggBlock()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a407d0_FUN_80a407d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -771,6 +787,7 @@ pub unsafe fn execute_state_egg_block(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40880` at `0x80A40880` (320 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_BlockJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40880_FUN_80a40880.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -841,6 +858,7 @@ pub unsafe fn initialize_state_block_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a409d0` at `0x80A409D0` (140 bytes)
+/// - Symbol: `daEnCoin_c::executeState_BlockJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a409d0_FUN_80a409d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -891,6 +909,7 @@ pub unsafe fn execute_state_block_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40a60` at `0x80A40A60` (304 bytes)
+/// - Symbol: `daEnCoin_c::initializeState_BlockDownJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40a60_FUN_80a40a60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -961,6 +980,7 @@ pub unsafe fn initialize_state_block_down_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40ba0` at `0x80A40BA0` (148 bytes)
+/// - Symbol: `daEnCoin_c::executeState_BlockDownJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40ba0_FUN_80a40ba0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1172,6 +1192,7 @@ pub unsafe fn initialize_state_swim(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a40ca0` at `0x80A40CA0` (208 bytes)
+/// - Symbol: `daEnCoin_c::executeState_WaterStream()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40ca0_FUN_80a40ca0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1854,7 +1875,7 @@ pub unsafe fn on_projectile_contact(this: usize, other: usize) {
     let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let slot = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     // observed: `extsb r4` - the signed byte stays in r4 for 0x80A40FA0.
-    let player = platform::read_u8(slot) as i8 as i32;
+    let player = ActUnk80a3de90Slot::at(slot).unk_0() as i8 as i32;
     if player == -1 {
         return;
     }
@@ -1948,7 +1969,7 @@ pub unsafe fn can_run(this: usize) -> u32 {
 pub unsafe fn credit_player_and_retire(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let slot = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-    let player = platform::read_u8(slot) as i8 as i32;
+    let player = ActUnk80a3de90Slot::at(slot).unk_0() as i8 as i32;
     call1(W117_FN_80060250, player as u32);
     call2(W117_FN_80060690, 100, player as u32);
     let variant = call1(W117_FN_80069530, player as u32);
@@ -1975,6 +1996,7 @@ pub unsafe fn credit_player_and_retire(this: usize, other: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3f660` at `0x80A3F660` (108 bytes)
+/// - Symbol: `daEnKanibo_c::executeState_RockUp()`
 /// - Evidence: `work/ghidra/rel_d_enemiesNP/export/80a3f660_FUN_80a3f660.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2046,14 +2068,8 @@ pub unsafe fn place_on_parent(this: usize) {
         this + DBaseActor::OFFSET_POS,
         DBaseActor::at(parent).pos().x() + DaEnCoin::at(this).unk_700() + DaEnCoin::at(this).parent_offset_x(),
     );
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        y + DaEnCoin::at(this).unk_704() + DaEnCoin::at(this).parent_offset_y(),
-    );
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 8,
-        z + DaEnCoin::at(this).unk_708() + DaEnCoin::at(this).parent_offset_z(),
-    );
+    ActUnk80a3f6d0::at(this).set_unk_b0(y + DaEnCoin::at(this).unk_704() + DaEnCoin::at(this).parent_offset_y());
+    ActUnk80a3f6d0::at(this).set_unk_b4(z + DaEnCoin::at(this).unk_708() + DaEnCoin::at(this).parent_offset_z());
 }
 
 /// Places the actor at its parent's `+0x524` height, with or without the
@@ -2061,6 +2077,7 @@ pub unsafe fn place_on_parent(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3f7a0` at `0x80A3F7A0` (152 bytes)
+/// - Symbol: `daEnKanibo_c::executeState_Jump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3f7a0_FUN_80a3f7a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2090,14 +2107,11 @@ pub unsafe fn place_on_parent_height(this: usize) {
             (DaEnCoin::at(this).saved_x() + DaEnCoinParent::at(parent).unk_524()) as f64,
         );
         DBaseActor::at(this).pos().set_x(x);
-        write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() + DaEnCoin::at(this).parent_offset_y());
+        DBaseActor::at(this).pos().set_y(DaEnCoin::at(this).saved_y() + DaEnCoin::at(this).parent_offset_y());
     } else {
-        write_f32(
-            this + DBaseActor::OFFSET_POS + 4,
-            // observed 0x80A3F810..0x80A3F820: `(0x6F8 + parent) + 0x61C` —
+        DBaseActor::at(this).pos().set_y(// observed 0x80A3F810..0x80A3F820: `(0x6F8 + parent) + 0x61C` —
             // the parent term joins the 0x6F8 term first.
-            DaEnCoin::at(this).saved_y() + DaEnCoinParent::at(parent).unk_524() + DaEnCoin::at(this).parent_offset_y(),
-        );
+            DaEnCoin::at(this).saved_y() + DaEnCoinParent::at(parent).unk_524() + DaEnCoin::at(this).parent_offset_y());
     }
 }
 
@@ -2142,7 +2156,7 @@ pub unsafe fn place_at_parent_offset(this: usize) {
     DBaseActor::at(this).pos().set_x(x);
     DBaseActor::at(this).pos().set_y(y);
     DBaseActor::at(this).pos().set_z(z);
-    write_f32(this + DBaseActor::OFFSET_POS + 4, y + DaEnCoinParent::at(parent).unk_49c());
+    ActUnk80a3f840::at(this).set_unk_b0(y + DaEnCoinParent::at(parent).unk_49c());
 }
 
 /// Drops the actor's `+0xB0` to the parent offset minus the parent's `+0x630`
@@ -2150,6 +2164,7 @@ pub unsafe fn place_at_parent_offset(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3f9a0` at `0x80A3F9A0` (132 bytes)
+/// - Symbol: `daEnKanibo_c::executeState_BackMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a3f9a0_FUN_80a3f9a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2174,7 +2189,7 @@ pub unsafe fn place_below_parent(this: usize) {
         call1(W117_FN_80162510, this as u32);
         return;
     }
-    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
+    DBaseActor::at(this).pos().set_y(DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
 }
 
 /// Byte-identical copy of [`place_below_parent`]: drops `+0xB0` by the parent's
@@ -2206,7 +2221,7 @@ pub unsafe fn place_below_parent_copy(this: usize) {
         call1(W117_FN_80162510, this as u32);
         return;
     }
-    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
+    ActUnk80a3fa30::at(this).set_unk_b0(DaEnCoin::at(this).saved_y() - DaEnCoinParent::at(parent).unk_630());
 }
 
 /// Re-arm guard: returns `1` only while the trample counter is armed (or the
@@ -2442,10 +2457,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
     // observed: `stw r0,0x710` (li r0,0) / `fsubs` y-8.0 / `fadds` x+8.0 /
     // `bl 0x80021690`.
     DaEnCoin::at(this).set_unk_710(0);
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        DBaseActor::at(this).pos().y() - read_f32(crate::platform::rel(W157_F32_80B2C540)),
-    );
+    ActUnk80a3de90::at(this).set_unk_b0(DBaseActor::at(this).pos().y() - read_f32(crate::platform::rel(W157_F32_80B2C540)));
     write_f32(
         this + DBaseActor::OFFSET_POS,
         DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(W157_F32_80B2C540)),
@@ -2530,8 +2542,8 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
     /// Copies the home position (`+0x6E8..+0x6F0`) back into `+0xAC..+0xB4`.
     unsafe fn restore_home(this: usize) {
         platform::write_u32(this + DBaseActor::OFFSET_POS, DaEnCoin::at(this).home_x().to_bits());
-        platform::write_u32(this + DBaseActor::OFFSET_POS + 4, DaEnCoin::at(this).home_y().to_bits());
-        platform::write_u32(this + DBaseActor::OFFSET_POS + 8, DaEnCoin::at(this).home_z().to_bits());
+        ActUnkRestoreHome::at(this).set_unk_b0(DaEnCoin::at(this).home_y().to_bits());
+        ActUnkRestoreHome::at(this).set_unk_b4(DaEnCoin::at(this).home_z().to_bits());
     }
 
     /// Copies the live position into `+0x6F4..+0x6FC`.
@@ -2620,10 +2632,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
             w157_set_state(this, crate::platform::rel(0x80B7_07A8));
         }
         5 | 0xB => {
-            write_f32(
-                this + DBaseActor::OFFSET_POS + 4,
-                DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W157_F32_80B2C554)),
-            );
+            ActUnk80a3de90::at(this).set_unk_b0(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W157_F32_80B2C554)));
             neutral_arm(this);
         }
         6 => {

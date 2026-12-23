@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80ab9a30Record};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -23,6 +24,7 @@ use crate::game::layouts::{DaEnLiftRemoconTrplnNode, DaEnLiftRemoconTrplnRecord}
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab9a30` at `0x80AB9A30` (192 bytes)
+/// - Symbol: `daEnLiftRemoconTrpln_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab9a30_FUN_80ab9a30.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -107,7 +109,7 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
     let mut model = crate::platform::GuestLocal::new( [call2(
         FN_80239E30,
         (actor + DaEnLiftRemoconTrpln::OFFSET_ARCHIVE) as u32,
-        platform::read_u32(record),
+        ActUnk80ab9a30Record::at(record).unk_0(),
     )]);
     call6(
         FN_80169D90,

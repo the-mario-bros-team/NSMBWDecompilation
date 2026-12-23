@@ -16,6 +16,7 @@ use crate::game::layouts::{DBg};
 ///
 /// # Original
 /// - Ghidra: `FUN_80692030` at `0x80692030` (96 bytes)
+/// - Symbol: `daIceAshibaWater_c::executeState_MoveUnderWaterAppear()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80692030_FUN_80692030.c`
 ///
@@ -47,6 +48,7 @@ pub unsafe fn execute_state_move_under_water_appear(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806920B0` at `0x806920B0` (156 bytes)
+/// - Symbol: `daIceAshibaWater_c::executeState_MoveUpperWater()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806920b0_FUN_806920b0.c`
 ///
@@ -85,6 +87,7 @@ pub unsafe fn execute_state_move_upper_water(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80692170` at `0x80692170` (156 bytes)
+/// - Symbol: `daIceAshibaWater_c::executeState_MoveUnderWater()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80692170_FUN_80692170.c`
 ///
@@ -123,6 +126,7 @@ pub unsafe fn execute_state_move_under_water(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80692230` at `0x80692230` (148 bytes)
+/// - Symbol: `daIceAshibaWater_c::executeState_MoveUnderWaterDisappear()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80692230_FUN_80692230.c`
 ///

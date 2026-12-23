@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DPyMdlBaseHIOC};
 use crate::game::layouts::{DPyMdlBaseHIO};
 use crate::game::player::*;
 
@@ -159,7 +160,7 @@ pub unsafe fn d_py_mdl_base_hio_ctor(this: usize) -> usize {
     }
     d_yoshi_model_hio_ctor((this + 0x940) as u32);
 
-    platform::write_u8(this, 1);
+    DPyMdlBaseHIOC::at(this).set_unk_0(1);
     DPyMdlBaseHIO::at(this).set_unk_1(1);
     DPyMdlBaseHIO::at(this).set_unk_4(W98_SEED_MINUS_ONE_8042BA48);
     DPyMdlBaseHIO::at(this).set_unk_8(W98_SEED_ONE_8042BA4C);

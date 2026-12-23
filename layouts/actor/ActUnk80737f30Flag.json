@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk80737f30Flag",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    }
+  ]
+}

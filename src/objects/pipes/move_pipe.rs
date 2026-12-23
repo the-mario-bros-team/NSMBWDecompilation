@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::player::*;
 use crate::game::layouts::{DaMovePipe};
 use crate::game::layouts::{DaMovePipeCursor};
@@ -20,6 +21,7 @@ use crate::game::layouts::{DaMovePipeCursor};
 ///
 /// # Original
 /// - Ghidra: `FUN_800448A0` at `0x800448A0` (128 bytes)
+/// - Symbol: `daMovePipe_c::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800448a0_FUN_800448a0.c`
 ///
 /// # Arguments
@@ -63,6 +65,7 @@ pub unsafe fn destroy_800448a0(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80044460` at `0x80044460` (240 bytes)
+/// - Symbol: `daMovePipe_c::createMdl( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80044460_FUN_80044460.c`
 ///
 /// # Arguments
@@ -148,6 +151,7 @@ pub unsafe fn create_mdl_80044460(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80044550` at `0x80044550` (520 bytes)
+/// - Symbol: `daMovePipe_c::make_line_data( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80044550_FUN_80044550.c`
 /// - observed: `lfs f30,-0x5A08(r13)` and `stfs f30,0(r29)` make the radius a
 ///   read-only global; `lfs f31,0x8042B7E8` (`0.00390625`) is the angle scale;
@@ -188,7 +192,7 @@ pub unsafe fn make_line_data(owner: usize) {
     let mut cursor = owner + W106_RING_FIRST;
     while cursor < owner + W106_RING_END {
         let quantised = angle as i32 as i16;
-        write_f32(cursor, radius);
+        FBase::at(cursor as usize).set_id(radius.to_bits());
         DaMovePipeCursor::at(cursor as usize).set_unk_4(quantised as u16);
 
         // `sth r27` then `psq_l ..,1,3`: widened unsigned.
@@ -204,7 +208,7 @@ pub unsafe fn make_line_data(owner: usize) {
 
     // observed: the closing record uses the fixed x of 16.0, not the radius.
     let quantised = angle as i32 as i16;
-    write_f32(cursor, W106_RING_X_8042B7EC);
+    FBase::at(cursor as usize).set_id(W106_RING_X_8042B7EC.to_bits());
     DaMovePipeCursor::at(cursor as usize).set_unk_4(quantised as u16);
 
     let sum_x = DaMovePipe::at(owner).unk_394();

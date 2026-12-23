@@ -14,6 +14,7 @@ use crate::game::layouts::{DaObjSeaweed};
 ///
 /// # Original
 /// - Ghidra: `FUN_80719d00` at `0x80719D00` (132 bytes)
+/// - Symbol: `daObjSeaweed_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80719d00_FUN_80719d00.c`
 ///

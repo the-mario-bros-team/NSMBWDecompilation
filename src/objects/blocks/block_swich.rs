@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a23300Owner, ActUnk80a23300OwnerVtable};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
@@ -27,6 +28,7 @@ use crate::game::layouts::{DaEnBlockSwichEffect};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a23300` at `0x80A23300` (116 bytes)
+/// - Symbol: `daEnBlockSwich_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a23300_FUN_80a23300.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -99,8 +101,8 @@ pub unsafe fn class_init_80a23300() -> usize {
 /// the exact retire condition) cannot be recovered.
 pub unsafe fn fn_80a23740(actor: usize) -> u32 {
     let owner = actor + DActorMultiState::OFFSET_STATE_MGR;
-    let owner_vtable = platform::read_u32(owner) as usize;
-    call1(platform::read_u32(owner_vtable + 0x10) as usize, owner as u32);
+    let owner_vtable = ActUnk80a23300Owner::at(owner as usize).unk_0() as usize;
+    call1(ActUnk80a23300OwnerVtable::at(owner_vtable).unk_10() as usize, owner as u32);
 
     call1(FN_8007FDA0, (actor + 0x534) as u32);
     call1(W76_FN_800217B0, actor as u32);
@@ -117,13 +119,13 @@ pub unsafe fn fn_80a23740(actor: usize) -> u32 {
         (actor + 0x698) as u32,
     );
 
-    let get_state = platform::read_u32(owner_vtable + 0x28) as usize;
+    let get_state = ActUnk80a23300OwnerVtable::at(owner_vtable).unk_28() as usize;
     let mut state = call1(get_state, owner as u32) as usize;
     let mut compare = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
     let first = call2(compare, state as u32, crate::platform::rel(W76_STATE_80B6F9A8));
     if first == 0 {
-        let owner_vtable = platform::read_u32(owner) as usize;
-        let get_state = platform::read_u32(owner_vtable + 0x28) as usize;
+        let owner_vtable = ActUnk80a23300Owner::at(owner as usize).unk_0() as usize;
+        let get_state = ActUnk80a23300OwnerVtable::at(owner_vtable).unk_28() as usize;
         state = call1(get_state, owner as u32) as usize;
         compare = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
         if call2(compare, state as u32, crate::platform::rel(W76_STATE_80B6F9E8)) == 0 {

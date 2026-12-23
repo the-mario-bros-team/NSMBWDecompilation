@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a1f760};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
@@ -15,6 +16,7 @@ use crate::game::layouts::{DaEnBlockCloud, DaEnBlockMain, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1fce0` at `0x80A1FCE0` (64 bytes)
+/// - Symbol: `daEnBlockCloud_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1fce0_FUN_80a1fce0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -95,6 +97,7 @@ pub unsafe fn fn_80a20100(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1f510` at `0x80A1F510` (152 bytes)
+/// - Symbol: `daEnBlockCloud_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1f510_FUN_80a1f510.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -163,7 +166,7 @@ pub unsafe fn class_init_80a1f510() -> u32 {
 /// literal.
 pub unsafe fn fn_80a1f760(this: usize) -> u32 {
     w131_vt(this + DActorMultiState::OFFSET_STATE_MGR, 0x10);
-    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnBlockCloud::at(this).base_y() + DaEnBlockCloud::at(this).y_offset());
+    ActUnk80a1f760::at(this).set_unk_b0(DaEnBlockCloud::at(this).base_y() + DaEnBlockCloud::at(this).y_offset());
     call1(W133_FN_8007FDA0, (this + 0x534) as u32);
     call1(W133_FN_800217B0, this as u32);
 

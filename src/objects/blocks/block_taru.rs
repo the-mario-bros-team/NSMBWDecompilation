@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80653b60, DaBlockTaruC};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaBlockTaru};
@@ -17,6 +18,7 @@ use crate::game::layouts::{DaBlockTaruNode, DaBlockTaruOut};
 ///
 /// # Original
 /// - Ghidra: `FUN_806551D0` at `0x806551D0` (148 bytes)
+/// - Symbol: `daBlockTaru_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806551d0_FUN_806551d0.c`
 ///
@@ -60,6 +62,7 @@ pub unsafe fn execute_state_wait_806551d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80655270` at `0x80655270` (144 bytes)
+/// - Symbol: `daBlockTaru_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80655270_FUN_80655270.c`
 ///
@@ -106,6 +109,7 @@ pub unsafe fn initialize_state_carry_80655270(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80655300` at `0x80655300` (92 bytes)
+/// - Symbol: `daBlockTaru_c::finalizeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80655300_FUN_80655300.c`
 ///
@@ -141,6 +145,7 @@ pub unsafe fn finalize_state_carry_80655300(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80655360` at `0x80655360` (576 bytes)
+/// - Symbol: `daBlockTaru_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80655360_FUN_80655360.c`
 ///
@@ -245,6 +250,7 @@ pub unsafe fn execute_state_carry_80655360(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806555A0` at `0x806555A0` (248 bytes)
+/// - Symbol: `daBlockTaru_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806555a0_FUN_806555a0.c`
 ///
@@ -296,7 +302,7 @@ pub unsafe fn initialize_state_throw_806555a0(actor: usize) {
     if (slot as i32 as u32) < 4 {
         DaBlockTaru::at(actor).set_owner_slot_copy(slot as u8);
         platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION, platform::read_u32(actor + DaBlockTaru::OFFSET_ORIENTATION) | 0x9C_0000);
-        platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 12, platform::read_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 12) | 0x9C_0000);
+        DaBlockTaruC::at(actor).set_unk_690(DaBlockTaruC::at(actor).unk_690() | 0x9C_0000);
         platform::write_u8(actor + DaBlockTaru::OFFSET_OCCUPANCY + slot as i32 as u32 as usize, 0x1E);
     } else {
         DaBlockTaru::at(actor).set_owner_slot_copy(0xFF);
@@ -312,6 +318,7 @@ pub unsafe fn initialize_state_throw_806555a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806556B0` at `0x806556B0` (420 bytes)
+/// - Symbol: `daBlockTaru_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806556b0_FUN_806556b0.c`
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -356,7 +363,7 @@ pub unsafe fn execute_state_throw_806556b0(actor: usize) {
         return;
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8850))));
-        let identity = platform::read_u32(actor);
+        let identity = FBase::at(actor).id();
         let frames = (crate::game::layouts::DBaseActor::at(actor as usize).speed().x()
             * (platform::read_f32(crate::platform::rel(0x807C_88B8))
                 / (platform::read_f32(crate::platform::rel(0x807C_88BC)) * platform::read_f32(crate::platform::rel(0x8082_8750)))))
@@ -587,11 +594,11 @@ pub unsafe fn load_models(actor: usize) {
 /// `// unknown:`.
 pub unsafe fn reset_orientation(actor: usize) {
     platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION, 0);
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 4, 0);
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 8, 0x1_0000);
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 12, 0);
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 16, 0x8000);
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 20, 0x8000);
+    ActUnk80653b60::at(actor).set_unk_688(0);
+    ActUnk80653b60::at(actor).set_unk_68c(0x1_0000);
+    ActUnk80653b60::at(actor).set_unk_690(0);
+    ActUnk80653b60::at(actor).set_unk_694(0x8000);
+    ActUnk80653b60::at(actor).set_unk_698(0x8000);
 }
 
 /// Skews two words of the orientation block at `+0x68C` and `+0x694`.
@@ -616,8 +623,8 @@ pub unsafe fn reset_orientation(actor: usize) {
 /// # Confidence
 /// high - both stores are literal; their meaning stays `// unknown:`.
 pub unsafe fn skew_orientation(actor: usize) {
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 8, 0xC000);
-    platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 16, 0x3000);
+    ActUnk80653b60::at(actor).set_unk_68c(0xC000);
+    ActUnk80653b60::at(actor).set_unk_694(0x3000);
 }
 
 /// Event handler: either restarts a hit check or flags the actor for respawn.

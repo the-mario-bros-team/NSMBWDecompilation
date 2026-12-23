@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk806ebdc0TargetVtable",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    }
+  ]
+}

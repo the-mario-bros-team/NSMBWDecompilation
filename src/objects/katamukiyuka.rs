@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806af8c0Source};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -240,7 +241,7 @@ pub unsafe fn fn_806afab0(tag: u32) -> usize {
 /// # Confidence
 /// high - the single load and store are literal.
 pub unsafe fn fn_806afaf0(this: usize, source: usize) {
-    DaKatamukiyuka::at(this).set_unk_430(platform::read_u32(source));
+    DaKatamukiyuka::at(this).set_unk_430(ActUnk806af8c0Source::at(source).unk_0());
 }
 
 /// Copies a heading with a half-turn offset.

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaLiftRemoconMainCOwner, FBase};
 use crate::game::player::*;
 use crate::game::layouts::{DaLiftRemoconMain};
 use crate::game::layouts::{DaLiftRemoconMainSlot};
@@ -27,6 +28,7 @@ use crate::game::layouts::{DaLiftRemoconMainSlot};
 ///
 /// # Original
 /// - Ghidra: `FUN_80043CD0` at `0x80043CD0` (204 bytes)
+/// - Symbol: `daLiftRemoconMain_c::BufferEntryCanselCheck( unsigned char ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80043cd0_FUN_80043cd0.c`
 ///
 /// # Arguments
@@ -63,6 +65,7 @@ pub unsafe fn buffer_entry_cansel_check(object: usize, id: u8) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80043DA0` at `0x80043DA0` (192 bytes)
+/// - Symbol: `daLiftRemoconMain_c::PlayerNoRideEntry( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/80043da0_FUN_80043da0.c`
 ///
 /// # Arguments
@@ -84,8 +87,8 @@ pub unsafe fn player_no_ride_entry(object: usize, id: u8) {
     let mut index = 0;
     while index < W72_ATTACH_SLOTS {
         let slot = object + W72_ATTACH_TABLE + index;
-        if platform::read_u8(slot) == W72_ATTACH_EMPTY {
-            platform::write_u8(slot, id);
+        if platform::read_u8(slot as usize + FBase::OFFSET_ID) == W72_ATTACH_EMPTY {
+            platform::write_u8(slot as usize + FBase::OFFSET_ID, id);
             return;
         }
         index += 1;
@@ -102,6 +105,7 @@ pub unsafe fn player_no_ride_entry(object: usize, id: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80043E60` at `0x80043E60` (68 bytes)
+/// - Symbol: `daLiftRemoconMain_c::PlayerNoRideSort( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80043e60_FUN_80043e60.c`
 ///
 /// # Arguments
@@ -131,11 +135,11 @@ pub unsafe fn player_no_ride_sort(object: usize, from: i32) {
     while remaining > 0 {
         let slot = object + W72_ATTACH_TABLE + index;
         let next = object + W72_ATTACH_TABLE_NEXT + index;
-        if platform::read_u8(next) == W72_ATTACH_EMPTY {
+        if platform::read_u8(next as usize + FBase::OFFSET_ID) == W72_ATTACH_EMPTY {
             return;
         }
-        platform::write_u8(slot, platform::read_u8(next));
-        platform::write_u8(next, W72_ATTACH_EMPTY);
+        platform::write_u8(slot as usize + FBase::OFFSET_ID, platform::read_u8(next as usize + FBase::OFFSET_ID));
+        platform::write_u8(next as usize + FBase::OFFSET_ID, W72_ATTACH_EMPTY);
         index += 1;
         remaining -= 1;
     }
@@ -148,6 +152,7 @@ pub unsafe fn player_no_ride_sort(object: usize, from: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80043EB0` at `0x80043EB0` (80 bytes)
+/// - Symbol: `daLiftRemoconMain_c::PlayerNoRideDelete( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/80043eb0_FUN_80043eb0.c`
 ///
 /// # Arguments
@@ -171,8 +176,8 @@ pub unsafe fn player_no_ride_delete(object: usize, id: u8) {
     let mut index = 0;
     while index < W72_ATTACH_SLOTS {
         let slot = object + W72_ATTACH_TABLE + index;
-        if platform::read_u8(slot) == id {
-            platform::write_u8(slot, W72_ATTACH_EMPTY);
+        if platform::read_u8(slot as usize + FBase::OFFSET_ID) == id {
+            platform::write_u8(slot as usize + FBase::OFFSET_ID, W72_ATTACH_EMPTY);
             // observed: only compact when the next entry still holds a value.
             if DaLiftRemoconMainSlot::at(slot as usize).unk_1() == W72_ATTACH_EMPTY {
                 return;
@@ -201,6 +206,7 @@ pub unsafe fn player_no_ride_delete(object: usize, id: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800440C0` at `0x800440C0` (288 bytes)
+/// - Symbol: `daLiftRemoconMain_c::PlayerNoRideCheck( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/800440c0_FUN_800440c0.c`
 ///
 /// # Arguments
@@ -231,7 +237,7 @@ pub unsafe fn player_no_ride_check(owner: u32, mask: usize) -> u32 {
     // reads them (`gprs[3] as u32`, `gprs[4] as usize`).
     let owner = owner as usize;
     let mask = mask as u32;
-    let cached = platform::read_u8(owner + W72_SLOT_MASK);
+    let cached = DaLiftRemoconMainCOwner::at(owner).unk_440();
     let mut carry = 0u32;
     if cached as u32 != mask {
         let mut slot = 0u32;
@@ -263,7 +269,7 @@ pub unsafe fn player_no_ride_check(owner: u32, mask: usize) -> u32 {
             bit = (bit & 0x7F) << 1;
         }
     }
-    platform::write_u8(owner + W72_SLOT_MASK, mask as u8 | carry as u8);
+    DaLiftRemoconMainCOwner::at(owner).set_unk_440(mask as u8 | carry as u8);
     // `lbz r3,0x442(r26)` before the epilogue: the byte at `+0x442` is returned.
     platform::read_u8(owner + DaLiftRemoconMain::OFFSET_RIDE_ENTRIES) as u32
 }
@@ -277,6 +283,7 @@ pub unsafe fn player_no_ride_check(owner: u32, mask: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80044390` at `0x80044390` (108 bytes)
+/// - Symbol: `daLiftRemoconMain_c::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80044390_FUN_80044390.c`
 ///
 /// # Arguments
@@ -329,6 +336,7 @@ pub unsafe fn destroy_80044390(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800441E0` at `0x800441E0` (432 bytes)
+/// - Symbol: `daLiftRemoconMain_c::PlayerRideCheck( signed char& )`
 /// - Evidence: `work/ghidra/main-gb/export/800441e0_FUN_800441e0.c`
 /// - observed: `lwz r26,0x3e0(r3)` / `mr r29,r3` / `mr r30,r4` prove `r3` is the
 ///   owner and `r4` the output byte pointer, the reverse of what the packed
@@ -363,10 +371,10 @@ pub unsafe fn destroy_80044390(this: usize, destroy: i32) -> usize {
 pub unsafe fn player_ride_check(owner: usize, out: usize) -> u32 {
     let mut mask = 0u32;
 
-    let mut link = platform::read_u32(owner + W106_LIST_HEAD) as usize;
+    let mut link = DaLiftRemoconMainCOwner::at(owner).unk_3e0() as usize;
     while link != 0 {
-        let actor = platform::read_u32(link + W106_LINK_ACTOR) as usize;
-        let kind = platform::read_u8(actor + W106_LINK_KIND);
+        let actor = FBase::at(link).params() as usize;
+        let kind = DActor::at(actor).kind();
         if kind == 1 || kind == 2 {
             let mut present = false;
             if actor != 0 && call_actor_slot1(actor, 0xE0) != 0 {
@@ -377,19 +385,19 @@ pub unsafe fn player_ride_check(owner: usize, out: usize) -> u32 {
                 // observed: vtable slot +0x6C returns the address of the slot
                 // index byte, and the original calls it once per use.
                 let first = call_actor_slot1(actor, 0x6C) as usize;
-                let index = platform::read_u8(first) as i8;
+                let index = platform::read_u8(first + FBase::OFFSET_ID) as i8;
                 mask |= platform::read_u8(
                     (W106_SLOT_BIT_TABLE_8042B7C8 as isize + index as isize) as usize,
                 ) as u32;
                 let second = call_actor_slot1(actor, 0x6C) as usize;
-                let index = platform::read_u8(second) as i8;
+                let index = platform::read_u8(second + FBase::OFFSET_ID) as i8;
                 platform::write_u8(
                     (owner as isize + W106_SLOT_ARM as isize + index as isize) as usize,
                     W106_SLOT_ARM_FRAMES,
                 );
             }
         }
-        link = platform::read_u32(link + W106_LINK_NEXT) as usize;
+        link = platform::read_u32(link + FBase::OFFSET_UPDATE_REQUEST) as usize;
     }
 
     // observed: four unrolled entries; `bit` is rotated inside eight bits
@@ -398,11 +406,11 @@ pub unsafe fn player_ride_check(owner: usize, out: usize) -> u32 {
     let mut offset = 0usize;
     while offset < 4 {
         let field = owner + W106_SLOT_ARM + offset;
-        let current = platform::read_u8(field) as i8;
+        let current = platform::read_u8(field as usize + FBase::OFFSET_ID) as i8;
         if current != 0 {
-            platform::write_u8(field, current.wrapping_sub(1) as u8);
+            platform::write_u8(field as usize + FBase::OFFSET_ID, current.wrapping_sub(1) as u8);
         }
-        if (mask & bit) == 0 && platform::read_u8(field) as i8 != 0 {
+        if (mask & bit) == 0 && platform::read_u8(field as usize + FBase::OFFSET_ID) as i8 != 0 {
             mask |= bit;
         }
         mask &= 0xFF;

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806cd050Part};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -152,7 +153,7 @@ pub unsafe fn class_init_806cd050() -> usize {
 /// receiver, as in every other constructor in this module.
 pub unsafe fn fn_806cd120(part: usize) -> usize {
     abi_call1!(0x8016_A010, part);
-    platform::write_u32(part, crate::platform::rel(0x807F_A290));
+    ActUnk806cd050Part::at(part).set_unk_0(crate::platform::rel(0x807F_A290));
     abi_call5!(0x802D_C9A0, part + 0x28, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0x0C, 4);
     DaLiftObjbgHMovePart::at(part).set_unk_58(0xFFFF_FFFF);
     DaLiftObjbgHMovePart::at(part).set_unk_5c(0xFF);

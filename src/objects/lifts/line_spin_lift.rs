@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806eab20OutHeld, ActUnk806eab20OutMask, ActUnk806eab20OutSlot, ActUnk806eab20State};
+use crate::game::layouts::{FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaLineSpinLiftEntry};
 ///
 /// # Original
 /// - Ghidra: `FUN_806eb540` at `0x806EB540` (156 bytes)
+/// - Symbol: `daLineSpinLift_c::executeState_Fall()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eb540_FUN_806eb540.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -55,6 +58,7 @@ pub unsafe fn execute_state_fall_806eb540(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806eb600` at `0x806EB600` (132 bytes)
+/// - Symbol: `daLineSpinLift_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eb600_FUN_806eb600.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -93,6 +97,7 @@ pub unsafe fn execute_state_wait_806eb600(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806eb6b0` at `0x806EB6B0` (464 bytes)
+/// - Symbol: `daLineSpinLift_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eb6b0_FUN_806eb6b0.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -138,7 +143,7 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
         let speed = DaLineSpinLift::at(actor).carried_speed();
         DaLineSpinLift::at(actor).set_carry_speed(speed);
         if flag == 0 {
-            let owner_word = platform::read_u32(actor);
+            let owner_word = FBase::at(actor).id();
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(slot[0])) as i16);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call5!(
@@ -159,7 +164,7 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
             speed = floor;
         }
         if flag == 0 {
-            let owner_word = platform::read_u32(actor);
+            let owner_word = FBase::at(actor).id();
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(0x333)) as i16);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call5!(
@@ -189,6 +194,7 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806eab20` at `0x806EAB20` (208 bytes)
+/// - Symbol: `daLineSpinLift_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eab20_FUN_806eab20.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -326,7 +332,7 @@ pub unsafe fn fn_806eac40(state: usize, pad: usize, frames: u32) {
 /// # Confidence
 /// high - all four stores are explicit.
 pub unsafe fn fn_806eac90(state: usize) {
-    platform::write_u8(state, 0);
+    ActUnk806eab20State::at(state).set_unk_0(0);
     DaLineSpinLiftState::at(state).set_unk_1(0);
     DaLineSpinLiftState::at(state).set_unk_2(0);
     DaLineSpinLiftState::at(state).set_unk_3(0);
@@ -372,13 +378,13 @@ pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
 
         if proceed {
             if pressed == 0 {
-                if platform::read_u8(state) != 0 {
+                if ActUnk806eab20State::at(state).unk_0() != 0 {
                     crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || fn_806eac40(state, pad, 60));
                 }
-            } else if platform::read_u8(state) == 0 {
+            } else if ActUnk806eab20State::at(state).unk_0() == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x806E_ABF0u32), || fn_806eabf0(state, pad));
             }
-            platform::write_u8(state, (pressed != 0) as u8);
+            ActUnk806eab20State::at(state).set_unk_0((pressed != 0) as u8);
             DaLineSpinLiftState::at(state).set_unk_1((held != 0) as u8);
         } else {
             abi_call3!(0x800B_3720, pad, 0x10, 0);
@@ -499,7 +505,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
                 && abi_call2!(0x8005_6CF0, other, 0x45) == 0
             {
                 let bit = 1u32 << (character as u32 & 0x1F);
-                platform::write_u32(out_mask, platform::read_u32(out_mask) | bit);
+                ActUnk806eab20OutMask::at(out_mask).set_unk_0(ActUnk806eab20OutMask::at(out_mask).unk_0() | bit);
                 call_f32_u32(0x8012_8E60, DBaseActor::at(actor).pos().x(), other as u32);
 
                 if abi_call2!(0x8005_6CF0, other, 0x2B) != 0 {
@@ -510,7 +516,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
                         best_slot = carried;
                     }
                     result = 2;
-                    platform::write_u32(out_held, platform::read_u32(out_held) | bit);
+                    ActUnk806eab20OutHeld::at(out_held).set_unk_0(ActUnk806eab20OutHeld::at(out_held).unk_0() | bit);
                 }
                 if result == 0 {
                     result = 1;
@@ -520,7 +526,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
         entry = DaLineSpinLiftEntry::at(entry).unk_c() as usize;
     }
 
-    platform::write_u16(out_slot, best_slot as u16);
+    ActUnk806eab20OutSlot::at(out_slot).set_unk_0(best_slot as u16);
     result
 }
 

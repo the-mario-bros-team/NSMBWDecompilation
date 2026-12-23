@@ -125,6 +125,7 @@ pub unsafe fn execute_state_wait_806cc990(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806cca70` at `0x806CCA70` (184 bytes)
+/// - Symbol: `daLiftLine_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806cca70_FUN_806cca70.c`
 ///

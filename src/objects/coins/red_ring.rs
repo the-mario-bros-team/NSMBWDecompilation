@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn};
 use crate::game::layouts::{DaEnRedRing};
@@ -20,6 +21,7 @@ use crate::game::layouts::{DaEnRedRingSlot};
 ///
 /// # Original
 /// - Ghidra: `FUN_80af01e0` at `0x80AF01E0` (68 bytes)
+/// - Symbol: `daEnRedRing_c::UNDEF_80A92E80()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af01e0_FUN_80af01e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -159,6 +161,7 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af03a0` at `0x80AF03A0` (156 bytes)
+/// - Symbol: `daEnRedRing_c::initializeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af03a0_FUN_80af03a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -219,6 +222,7 @@ pub unsafe fn initialize_state_wait_80af03a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af0440` at `0x80AF0440` (96 bytes)
+/// - Symbol: `daEnRedRing_c::finalizeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0440_FUN_80af0440.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -267,6 +271,7 @@ pub unsafe fn finalize_state_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af04a0` at `0x80AF04A0` (364 bytes)
+/// - Symbol: `daEnRedRing_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af04a0_FUN_80af04a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -296,9 +301,9 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
 
     // Six-argument slot: (sub-object, name, 0, record, 0, 0).
     let sub = actor + 0x6D8;
-    let sub_vtable = platform::read_u32(sub) as usize;
+    let sub_vtable = FBase::at(sub as usize).id() as usize;
     call6(
-        platform::read_u32(sub_vtable + 0xA0) as usize,
+        platform::read_u32(sub_vtable + DBaseActor::OFFSET_MATRIX + 0x24) as usize,
         sub as u32,
         crate::platform::rel(0x80B6_237C), // "Wm_ob_redringkira"
         0,
@@ -329,7 +334,7 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
                 );
                 let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call2(
-                    platform::read_u32(class_vtable + 0xD4) as usize,
+                    DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
                     actor as u32,
                     crate::platform::rel(0x80B7_77C8),
                 );
@@ -352,6 +357,7 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af0660` at `0x80AF0660` (248 bytes)
+/// - Symbol: `daEnRedRing_c::executeState_Vanish()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0660_FUN_80af0660.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -392,7 +398,7 @@ pub unsafe fn execute_state_vanish_80af0660(actor: usize) {
     } else {
         let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
             actor as u32,
             crate::platform::rel(0x80B7_7890),
         );

@@ -17,6 +17,7 @@ use crate::game::layouts::{DaLineKinokoBlockEntry};
 ///
 /// # Original
 /// - Ghidra: `FUN_806ea410` at `0x806EA410` (172 bytes)
+/// - Symbol: `daLineKinokoBlock_c::executeState_Fall()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ea410_FUN_806ea410.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -54,6 +55,7 @@ pub unsafe fn execute_state_fall_806ea410(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806ea4e0` at `0x806EA4E0` (100 bytes)
+/// - Symbol: `daLineKinokoBlock_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ea4e0_FUN_806ea4e0.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -87,6 +89,7 @@ pub unsafe fn execute_state_wait_806ea4e0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806ea550` at `0x806EA550` (96 bytes)
+/// - Symbol: `daLineKinokoBlock_c::initializeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ea550_FUN_806ea550.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -111,7 +114,7 @@ pub unsafe fn initialize_state_move_806ea550(actor: usize) {
     platform::call7(
         0x800E_41C0,
         platform::read_u32(0x8042_A078),
-        platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1).wrapping_sub(1) as u32,
+        platform::read_u8(actor + DActor::OFFSET_UNK_354 + 0x1).wrapping_sub(1) as u32,
         0,
         1,
         0,
@@ -129,6 +132,7 @@ pub unsafe fn initialize_state_move_806ea550(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806ea5c0` at `0x806EA5C0` (92 bytes)
+/// - Symbol: `daLineKinokoBlock_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ea5c0_FUN_806ea5c0.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -509,6 +513,7 @@ pub unsafe fn fn_806ea9a0(this: usize, free_flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e9e10` at `0x806e9e10` (116 bytes)
+/// - Symbol: `daLineKinokoBlock_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e9e10_FUN_806e9e10.c`
 ///

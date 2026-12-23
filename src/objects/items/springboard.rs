@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a95e70ControllerVtable, ActUnk80a95e70StateVtable, ActUnk80a965d0State};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnJumpdai};
@@ -24,6 +25,7 @@ use crate::game::layouts::{DaEnJumpdaiExtent, DaEnJumpdaiOther, DaEnJumpdaiRecA,
 ///
 /// # Original
 /// - Ghidra: `FUN_80a95d90` at `0x80A95D90` (148 bytes)
+/// - Symbol: `daEnJumpdai_c::daEnJumpdai_c()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a95d90_FUN_80a95d90.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -244,7 +246,7 @@ pub unsafe fn fn_80a96050(actor: usize) -> u32 {
     // Ghidra omitted from the printed argument list.
     let state_vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     call1(
-        platform::read_u32(state_vtable + 0x10) as usize,
+        ActUnk80a95e70StateVtable::at(state_vtable).unk_10() as usize,
         (actor + DActorMultiState::OFFSET_STATE_MGR) as u32,
     );
 
@@ -255,7 +257,7 @@ pub unsafe fn fn_80a96050(actor: usize) -> u32 {
         DaEnJumpdai::at(actor).set_unk_664(platform::read_u32(crate::platform::rel(DAT_80B51244)));
         let controller_vtable = DaEnJumpdai::at(actor).anim_controller() as usize;
         call1(
-            platform::read_u32(controller_vtable + 0xC) as usize,
+            ActUnk80a95e70ControllerVtable::at(controller_vtable).unk_c() as usize,
             (actor + DaEnJumpdai::OFFSET_ANIM_CONTROLLER) as u32,
         );
     }
@@ -292,6 +294,7 @@ pub unsafe fn fn_80a96050(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a96500` at `0x80A96500` (200 bytes)
+/// - Symbol: `daEnRemoconCannon_c::UNDEF_80a964e0( short target )`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a96500_FUN_80a96500.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -535,6 +538,7 @@ pub unsafe fn fn_80a97110(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a97370` at `0x80A97370` (92 bytes)
+/// - Symbol: `daEnJumpdai_c::finalizeState_CarryUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a97370_FUN_80a97370.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -575,6 +579,7 @@ pub unsafe fn finalize_state_carry_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a973d0` at `0x80A973D0` (348 bytes)
+/// - Symbol: `daEnJumpdai_c::executeState_CarryUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a973d0_FUN_80a973d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -602,7 +607,7 @@ pub unsafe fn execute_state_carry_up(actor: usize) {
         && call2(FN_80056CF0, player as u32, 4) == 0
     {
         let facing = call1(FN_80129910, player as u32) as i32 as i16;
-        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((read_i16(player + DBaseActor::OFFSET_ANGLE + 2).wrapping_add(facing) as u16) as i16);
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((DBaseActor::at(player).angle().y().wrapping_add(facing) as u16) as i16);
     } else {
         crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).unk_130());
         crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EDE8))));
@@ -646,6 +651,7 @@ pub unsafe fn execute_state_carry_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a97530` at `0x80A97530` (264 bytes)
+/// - Symbol: `daEnJumpdai_c::initializeState_CarryUpThrow()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a97530_FUN_80a97530.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -713,6 +719,7 @@ pub unsafe fn initialize_state_carry_up_throw(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a97650` at `0x80A97650` (324 bytes)
+/// - Symbol: `daEnJumpdai_c::executeState_CarryUpThrow()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a97650_FUN_80a97650.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -797,6 +804,7 @@ pub unsafe fn execute_state_carry_up_throw(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a977c0` at `0x80A977C0` (312 bytes)
+/// - Symbol: `daEnJumpdai_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a977c0_FUN_80a977c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -863,6 +871,7 @@ pub unsafe fn execute_state_move_80a977c0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a96230` at `0x80A96230` (572 bytes)
+/// - Symbol: `daEnRemoconCannon_c::calcTiltPos()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a96230_FUN_80a96230.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -893,7 +902,7 @@ pub unsafe fn fn_80a96230(this: usize) {
 
     // 0x80A9625C: `lwzu r12,0x394(r3)`; the receiver of both calls is explicit.
     let holder = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let owner = call1(platform::read_u32(holder + 0x28) as usize, (this + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
+    let owner = call1(FBase::at(holder).manager().execute_node().next() as usize, (this + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     let kind = call2(
         platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize,
         owner as u32,
@@ -1251,6 +1260,7 @@ pub unsafe fn fn_80a97180(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a969c0` at `0x80A969C0` (844 bytes)
+/// - Symbol: `daEnJumpdai_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a969c0_FUN_80a969c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1281,7 +1291,7 @@ pub unsafe fn execute_state_move_80a969c0(actor: usize, row: i32, extent: usize)
         return 0;
     }
 
-    let half_x = read_f32(extent);
+    let half_x = f32::from_bits(FBase::at(extent).id());
     let half_y = DaEnJumpdaiExtent::at(extent).unk_4();
     let z = DBaseActor::at(actor).pos().z();
     let mut minimum = crate::platform::GuestLocal::new( [
@@ -1360,7 +1370,7 @@ pub unsafe fn execute_state_move_80a969c0(actor: usize, row: i32, extent: usize)
 
     let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let kind_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-    let kind = platform::read_u8(kind_ptr);
+    let kind = platform::read_u8(kind_ptr + FBase::OFFSET_ID);
     let flags = platform::read_u32(W152_PTR_80429F7C) as usize;
     let cell = (kind as i8 as i32)
         .wrapping_mul(0x16)
@@ -1393,7 +1403,7 @@ pub unsafe fn execute_state_move_80a969c0(actor: usize, row: i32, extent: usize)
     if ride != 0 && hit != 0 {
         let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         let kind_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-        DActor::at(actor).set_unk_128((platform::read_u8(kind_ptr) as i8 as i32 as u32) as i32);
+        DActor::at(actor).set_unk_128((platform::read_u8(kind_ptr + FBase::OFFSET_ID) as i8 as i32 as u32) as i32);
     }
     0
 }
@@ -1457,7 +1467,7 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
     let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let state_getter = platform::read_u32(vtable + 0x6C) as usize;
     let state = call1(state_getter, player as u32) as usize;
-    let slot = platform::read_u8(state) as i8 as i32;
+    let slot = ActUnk80a965d0State::at(state).unk_0() as i8 as i32;
 
     // observed: `iVar4 = cVar1 * 2` / `iVar6 = iVar8 + cVar1 * 4`, both added
     // to the platform pointer with 32-bit wrap.
@@ -1496,6 +1506,7 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a95d60` at `0x80A95D60` (48 bytes)
+/// - Symbol: `daEnJumpdai_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a95d60_FUN_80a95d60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

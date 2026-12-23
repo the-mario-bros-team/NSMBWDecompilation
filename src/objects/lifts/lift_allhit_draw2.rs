@@ -23,6 +23,7 @@ use crate::game::layouts::{DLiftAllhitDraw2Camera};
 ///
 /// # Original
 /// - Ghidra: `FUN_800bfd80` at `0x800BFD80` (200 bytes)
+/// - Symbol: `dLiftAllhitDraw2_c::draw( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800bfd80_FUN_800bfd80.c`
 /// - observed: `iVar6 = FUN_802dcd74();`, the `+0x454a`/`+0x454b`/`+0x454c`
 ///   byte loads, `sVar5 = *(short *)(iVar6 + 0x4548);`,

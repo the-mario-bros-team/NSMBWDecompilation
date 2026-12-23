@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80af5d70Target};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRotBlock};
@@ -21,6 +22,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80af57a0` at `0x80AF57A0` (104 bytes)
+/// - Symbol: `daEnRotBlock_c::daEnRotBlock_c()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af57a0_FUN_80af57a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -59,6 +61,7 @@ pub unsafe fn da_en_rot_block_c(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af5be0` at `0x80AF5BE0` (92 bytes)
+/// - Symbol: `daEnRotBlock_c::executeState_Search()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af5be0_FUN_80af5be0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -97,6 +100,7 @@ pub unsafe fn execute_state_search_80af5be0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af5c60` at `0x80AF5C60` (260 bytes)
+/// - Symbol: `daEnRotBlock_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af5c60_FUN_80af5c60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -376,7 +380,7 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 /// medium - the arithmetic and the two stores are literal; the direction of
 /// the resulting deltas depends on the unknown `0x8006CED0` transform.
 pub unsafe fn fn_80af5ee0(this: usize, target: usize) {
-    DaEnRotBlock::at(this).set_target_id(platform::read_u32(target));
+    DaEnRotBlock::at(this).set_target_id(ActUnk80af5d70Target::at(target).unk_0());
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006CED0, sample.as_mut_ptr() as u32, this as u32);

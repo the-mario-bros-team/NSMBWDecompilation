@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DPyAnmHIOCEntry, DPyAnmHIOCRecord};
 use crate::game::player::*;
 
 
@@ -38,10 +39,10 @@ use crate::game::player::*;
 /// medium - the byte/word stores and table stride are exact; the record fields
 /// are copied without an identified role.
 pub unsafe fn d_py_anm_hio_reset_param(entry: usize, index: u32) {
-    platform::write_u8(entry, index as u8);
+    DPyAnmHIOCEntry::at(entry).set_unk_0(index as u8);
     let record = TRACK_RECORD_TABLE_802F1364 + (index as usize) * TRACK_RECORD_STRIDE;
-    platform::write_u32(entry + 4, platform::read_u32(record));
-    platform::write_u32(entry + 8, platform::read_u32(record + 4));
+    DPyAnmHIOCEntry::at(entry).set_unk_4(DPyAnmHIOCRecord::at(record as usize).unk_0());
+    DPyAnmHIOCEntry::at(entry).set_unk_8(DPyAnmHIOCRecord::at(record as usize).unk_4());
 }
 
 // ---------------------------------------------------------------------------
@@ -71,7 +72,7 @@ pub unsafe fn d_py_anm_hio_reset_param(entry: usize, index: u32) {
 /// high - all three stores and the shared source word are literal.
 pub unsafe fn d_py_anm_hio_ctor(record: usize) {
     let word = platform::read_u32(W91_PAIR_WORD_8042BA54);
-    platform::write_u8(record, 0);
-    platform::write_u32(record + 4, word);
-    platform::write_u32(record + 8, word);
+    platform::write_u8(record + DPyAnmHIOCRecord::OFFSET_UNK_0, 0);
+    DPyAnmHIOCRecord::at(record).set_unk_4(word);
+    DPyAnmHIOCRecord::at(record).set_unk_8(word);
 }

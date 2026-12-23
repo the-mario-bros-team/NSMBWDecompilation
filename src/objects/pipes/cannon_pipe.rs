@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80668f60DescriptorPtr, DaCannonPipeUnk760};
+use crate::game::layouts::{ActUnkExecuteStateCannonSet};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaCannonPipe};
@@ -55,7 +57,7 @@ pub unsafe fn initialize_state_cannon_set(actor: usize) {
     // observed: 0x80669530 selects the sprite record from the low nibble of
     // actor+4 and stores it at actor+0x760; the C drops the argument.
     abi_call1!(crate::platform::rel(0x8066_9530), actor);
-    let angle = platform::read_u16(DaCannonPipe::at(actor).unk_760() as usize + 4);
+    let angle = DaCannonPipeUnk760::at(DaCannonPipe::at(actor).unk_760() as usize).unk_4();
     DaCannonPipe::at(actor).set_unk_44c((angle) as i16);
     if angle < 0x4000 {
         DaCannonPipe::at(actor).set_unk_768(1);
@@ -124,7 +126,7 @@ pub unsafe fn execute_state_cannon_set(actor: usize) {
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
             0x29A,
-            platform::read_u32(actor),
+            ActUnkExecuteStateCannonSet::at(actor).unk_0(),
             sample.as_mut_ptr() as u32,
             sound_context
         );
@@ -183,6 +185,7 @@ pub unsafe fn execute_state_return(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80669F70` at `0x80669F70` (124 bytes)
+/// - Symbol: `daCannonPipe_c::executeState_PilderOn()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80669f70_FUN_80669f70.c`
 ///
@@ -700,7 +703,7 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
         let describe = crate::platform::guest_fn!(function, fn(u32) -> u32);
         describe(other as u32) as usize
     };
-    let slot = platform::read_u8(descriptor_ptr);
+    let slot = ActUnk80668f60DescriptorPtr::at(descriptor_ptr as usize).unk_0();
     let seat = slot as i8;
     if seat < 0
         || seat >= 4

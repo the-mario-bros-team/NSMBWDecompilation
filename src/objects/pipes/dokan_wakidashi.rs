@@ -31,6 +31,7 @@ use crate::game::layouts::{DaDokanWakidashiProbe, Unk80429F10};
 ///
 /// # Original
 /// - Ghidra: `FUN_80b18940` at `0x80B18940` (124 bytes)
+/// - Symbol: `daDokanWakidashi_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b18940_FUN_80b18940.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///

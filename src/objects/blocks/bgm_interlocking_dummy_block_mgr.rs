@@ -262,6 +262,7 @@ pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806501A0` at `0x806501A0` (48 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlockMgr_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806501a0_FUN_806501a0.c`
 ///

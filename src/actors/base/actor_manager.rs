@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorMngCArgCursor, DActorMngCCursor, DActorMngCPoint, DActorMngCRecord, DActorMngCSource, DActorMngCTypeCursor};
 use crate::game::layouts::{PlUnk80066a40, PlUnk80429d40};
 use crate::game::layouts::{DBgParameter, DScStage, MVec3};
 use crate::game::layouts::{DActor, DActorMng, DBaseActor, DaPlBase, FBase};
@@ -317,12 +318,12 @@ pub unsafe fn d_actor_mng_env_obake_check() -> u32 {
 /// role this module already records for the call site in `ride_lift_init_set`.
 pub unsafe fn d_actor_mng_get_obj_bg_zpos(source: usize, mode: u32) -> f32 {
     let mut base = platform::read_f32(ANGLE_BASE_8042BB98_F);
-    let index = (platform::read_u8(source + 0x0C) & 0x1F) as u32;
+    let index = (DActorMngCSource::at(source).unk_c() & 0x1F) as u32;
     if mode == 1 {
         base = platform::read_f32(ANGLE_ALT_8042BB9C_F);
     }
     let step = platform::read_f32(STEP_8042BBA0_F);
-    platform::write_u8(source + 0x0C, ((index + 1) & 0x1F) as u8);
+    DActorMngCSource::at(source).set_unk_c(((index + 1) & 0x1F) as u8);
     base - step * (index as f32)
 }
 
@@ -556,10 +557,10 @@ pub unsafe fn d_actor_mng_floor_entry_buffer_all_clear(object: usize) {
     let fill = read_f32(F32_ZERO_8042BBB8_A);
     let mut cursor = object + 0x48;
     while cursor < object + 0x248 {
-        write_f32(cursor, fill);
-        write_f32(cursor + 0x04, fill);
-        write_f32(cursor + 0x08, fill);
-        platform::write_u32(cursor + 0x0C, 0);
+        DActorMngCCursor::at(cursor as usize).set_unk_0(fill);
+        DActorMngCCursor::at(cursor as usize).set_unk_4(fill);
+        DActorMngCCursor::at(cursor as usize).set_unk_8(fill);
+        DActorMngCCursor::at(cursor as usize).set_unk_c(0);
         cursor += 0x10;
     }
 }
@@ -606,12 +607,12 @@ pub unsafe fn d_actor_mng_floor_entry_buffer_all_clear(object: usize) {
 pub unsafe fn d_actor_mng_floor_entry_buffer_check(mut record: usize, point: usize) -> u32 {
     let mut index: u32 = 0;
     loop {
-        if platform::read_u32(record + 0x54) != 0 {
-            let dx = (read_f32(record + 0x48) - read_f32(point)).abs();
-            let dy = (read_f32(record + 0x4C) - read_f32(point + 0x04)).abs();
+        if DActorMngCRecord::at(record).unk_54() != 0 {
+            let dx = (DActorMngCRecord::at(record).unk_48() - DActorMngCPoint::at(point).unk_0()).abs();
+            let dy = (DActorMngCRecord::at(record).unk_4c() - DActorMngCPoint::at(point).unk_4()).abs();
             let length =
                 crate::resource::archive::egg_math_float_sqrt((dx * dx + dy * dy) as f64).abs() as f32;
-            if read_f32(record + 0x50) > length {
+            if DActorMngCRecord::at(record).unk_50() > length {
                 return 1;
             }
         }
@@ -750,11 +751,11 @@ pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
                 platform::call4(
                     FN_800B3540_A,
                     position.as_ptr() as u32,
-                    platform::read_u32(type_cursor),
+                    DActorMngCTypeCursor::at(type_cursor as usize).unk_0(),
                     0xFFFF_FFFF,
                     0,
                 );
-                da_py_mng_add_score(platform::read_u32(arg_cursor) as i32, 0);
+                da_py_mng_add_score(DActorMngCArgCursor::at(arg_cursor as usize).unk_0() as i32, 0);
             } else {
                 platform::call1(FN_800B35B0_A, position.as_ptr() as u32);
                 da_py_mng_add_rest(0, 1, 1);
@@ -763,11 +764,11 @@ pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
             platform::call4(
                 FN_800B3540_A,
                 position.as_ptr() as u32,
-                platform::read_u32(type_cursor),
+                DActorMngCTypeCursor::at(type_cursor as usize).unk_0(),
                 0xFFFF_FFFF,
                 0,
             );
-            da_py_mng_add_score(platform::read_u32(arg_cursor) as i32, 0xFFFF_FFFF);
+            da_py_mng_add_score(DActorMngCArgCursor::at(arg_cursor as usize).unk_0() as i32, 0xFFFF_FFFF);
         } else {
             platform::call1(FN_800B35B0_A, position.as_ptr() as u32);
             da_py_mng_inc_rest_all(1);

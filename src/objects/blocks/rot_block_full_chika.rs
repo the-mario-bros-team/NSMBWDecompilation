@@ -147,6 +147,7 @@ pub unsafe fn fn_8072cc60(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8072C9B0` at `0x8072C9B0` (228 bytes)
+/// - Symbol: `daRotBlockFullChika_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8072c9b0_FUN_8072c9b0.c`
 ///

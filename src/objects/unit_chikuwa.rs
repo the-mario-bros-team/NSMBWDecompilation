@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80744b10Animation, ActUnk80744b10Model};
+use crate::game::layouts::{ActUnk80744c50};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -62,9 +64,9 @@ pub unsafe fn fn_80744c50(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DActor::at(actor).unk_13c() != current {
         let animation = DaUnitChikuwa::at(actor).unk_150() as usize;
-        abi_call1!(platform::read_u32(animation + 0x10) as usize, actor + DaUnitChikuwa::OFFSET_UNK_150);
+        abi_call1!(ActUnk80744b10Animation::at(animation).unk_10() as usize, actor + DaUnitChikuwa::OFFSET_UNK_150);
         let model = DActor::at(actor).unk_144() as usize;
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DActor::OFFSET_UNK_144);
+        abi_call1!(ActUnk80744b10Model::at(model).unk_10() as usize, actor + DActor::OFFSET_UNK_144);
         abi_call1!(0x8016_A880, actor + DActor::OFFSET_UNK_128);
     }
     1
@@ -238,7 +240,7 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
     DBaseActor::at(actor).pos().set_y(y);
     DBaseActor::at(actor).prev_pos().set_x(x);
     DBaseActor::at(actor).prev_pos().set_y(y);
-    platform::write_u32(actor + DBaseActor::OFFSET_PREV_POS + 8, DBaseActor::at(actor).pos().z().to_bits());
+    ActUnk80744c50::at(actor).set_unk_c0(DBaseActor::at(actor).pos().z().to_bits());
 
     crate::platform::in_frame(crate::platform::rel(0x8074_4CF0u32), || fn_80744cf0(actor));
     1

@@ -9,6 +9,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkSFStateVirtualIdDActorStateNumberParent, ActUnkSFStateVirtualIdDActorStateSuperIdParent};
+use crate::game::layouts::{DActorStateC};
 use crate::game::layouts::{DActorState};
 use crate::game::player::*;
 
@@ -48,11 +50,11 @@ pub unsafe fn d_actor_state_ctor(this: usize) -> usize {
 
     platform::write_u32(this + DActorState::OFFSET_VPTR, VTABLE_8030ECA0_B);
     platform::write_u32(this + DActorState::OFFSET_STATE_MGR, VTABLE_8030EDB0_B);
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x4, W92_INTERFACE_DESC_802FEAF8);
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x8, VTABLE_8030EDE0_B);
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0xC, VTABLE_8030EDF8_B);
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x10, this as u32);
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR + 0x14, 0);
+    DActorStateC::at(this).set_unk_398(W92_INTERFACE_DESC_802FEAF8);
+    DActorStateC::at(this).set_unk_39c(VTABLE_8030EDE0_B);
+    DActorStateC::at(this).set_unk_3a0(VTABLE_8030EDF8_B);
+    DActorStateC::at(this).set_unk_3a4(this as u32);
+    DActorStateC::at(this).set_unk_3a8(0);
 
     platform::call4(
         W92_INTERFACE_BUILD_8015FC90,
@@ -299,7 +301,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
-        let child = platform::read_u32(parent + 0x30) as usize;
+        let child = ActUnkSFStateVirtualIdDActorStateNumberParent::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
@@ -340,7 +342,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_super_id(object: usize) -> usiz
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
-        let child = platform::read_u32(parent + 0x30) as usize;
+        let child = ActUnkSFStateVirtualIdDActorStateSuperIdParent::at(parent as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {

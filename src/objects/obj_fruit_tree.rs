@@ -14,6 +14,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaObjFruitTree};
 ///
 /// # Original
 /// - Ghidra: `FUN_80708450` at `0x80708450` (132 bytes)
+/// - Symbol: `daObjFruitTree_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80708450_FUN_80708450.c`
 ///

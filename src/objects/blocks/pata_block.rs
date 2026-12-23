@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80add260Byte, ActUnk80add260Cell, ActUnk80add260Holder};
+use crate::game::layouts::{ActUnk80add350, DaEnPataBlockC};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -16,6 +18,7 @@ use crate::game::layouts::{DaEnPataBlockContact};
 ///
 /// # Original
 /// - Ghidra: `FUN_80ade300` at `0x80ADE300` (116 bytes)
+/// - Symbol: `daEnPataBlock_c::executeState_Fly_Normal()`
 /// - Evidence: `work/ghidra/rel_d_enemiesNP/export/80ade300_FUN_80ade300.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -36,8 +39,8 @@ pub unsafe fn execute_state_fly_normal(this: usize) {
     let vtable = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
     write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION, DaEnPataBlock::at(this).accum_position().x() + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
-    write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION + 4, DaEnPataBlock::at(this).accum_position().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
-    write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION + 8, DaEnPataBlock::at(this).accum_position().z() + crate::game::layouts::DBaseActor::at(this as usize).speed().z());
+    DaEnPataBlockC::at(this).set_unk_88c(DaEnPataBlock::at(this).accum_position().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
+    DaEnPataBlockC::at(this).set_unk_890(DaEnPataBlock::at(this).accum_position().z() + crate::game::layouts::DBaseActor::at(this as usize).speed().z());
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
 }
 
@@ -46,6 +49,7 @@ pub unsafe fn execute_state_fly_normal(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80ade450` at `0x80ADE450` (68 bytes)
+/// - Symbol: `daEnPataBlock_c::executeState_Fly_UpDown()`
 /// - Evidence: `work/ghidra/rel_d_enemiesNP/export/80ade450_FUN_80ade450.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -70,6 +74,7 @@ pub unsafe fn execute_state_fly_up_down(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80ade3a0` at `0x80ADE3A0` (136 bytes)
+/// - Symbol: `daEnPataBlock_c::executeState_Fly_8Loop()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ade3a0_FUN_80ade3a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -89,7 +94,7 @@ pub unsafe fn execute_state_fly_up_down(this: usize) {
 pub unsafe fn execute_state_fly_8_loop(this: usize) {
     let sub_object = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(
-        platform::read_u32(sub_object + 0x1C) as usize,
+        FBase::at(sub_object).manager().connect_node().next() as usize,
         (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32,
     );
 
@@ -474,7 +479,7 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
     }
     let vtable = platform::read_u32(contact + DBase::OFFSET_VPTR) as usize;
     let byte = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-    DActor::at(actor).set_owner_player((platform::read_u8(byte)) as i8);
+    DActor::at(actor).set_owner_player((ActUnk80add260Byte::at(byte).unk_0()) as i8);
     call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 1);
 }
 
@@ -511,7 +516,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
         if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < DBaseActor::at(contact).speed().y() {
             let vtable = platform::read_u32(contact + DBase::OFFSET_VPTR) as usize;
             let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-            byte = platform::read_u8(cell) as i8;
+            byte = ActUnk80add260Cell::at(cell).unk_0() as i8;
         }
     } else {
         let owner = call1(W130_FN_8013AAA0, contact as u32) as usize;
@@ -527,7 +532,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
             let source = if pick_owner { owner } else { contact };
             let vtable = platform::read_u32(source + DBase::OFFSET_VPTR) as usize;
             let cell = call1(platform::read_u32(vtable + 0x6C) as usize, source as u32) as usize;
-            byte = platform::read_u8(cell) as i8;
+            byte = ActUnk80add260Cell::at(cell).unk_0() as i8;
         }
     }
     if byte >= 0 {
@@ -571,7 +576,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
         if kind < 5 {
             let holder = DaEnPataBlockContact::at(contact).unk_394() as usize;
             let owner =
-                call1(platform::read_u32(holder + 0x28) as usize, (contact + DaEnPataBlockContact::OFFSET_UNK_394) as u32) as usize;
+                call1(ActUnk80add260Holder::at(holder).unk_28() as usize, (contact + DaEnPataBlockContact::OFFSET_UNK_394) as u32) as usize;
             let matched = call2(
                 platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize,
                 owner as u32,
@@ -586,7 +591,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
     if fire {
         let vtable = DaEnPataBlockContact::at(contact).unk_60() as usize;
         let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
-        DActor::at(actor).set_owner_player((platform::read_u8(cell)) as i8);
+        DActor::at(actor).set_owner_player((ActUnk80add260Cell::at(cell).unk_0()) as i8);
         call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 0);
     }
 }
@@ -681,6 +686,7 @@ pub unsafe fn fn_80add930(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80add260` at `0x80ADD260` (240 bytes)
+/// - Symbol: `daEnPataBlock_c_classInit()`
 /// - Evidence: `work/ghidra/rel_d_enemiesNP/export/80add260_FUN_80add260.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -763,11 +769,8 @@ pub unsafe fn fn_80adda40(this: usize) {
     let bob = w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
 
     write_f32(this + DBaseActor::OFFSET_POS, DaEnPataBlock::at(this).accum_position().x());
-    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnPataBlock::at(this).accum_position().z());
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        DaEnPataBlock::at(this).accum_position().y() + read_f32(crate::platform::rel(W130_DAT_80B30B3C)) * bob,
-    );
+    ActUnk80add350::at(this).set_unk_b4(DaEnPataBlock::at(this).accum_position().z());
+    ActUnk80add350::at(this).set_unk_b0(DaEnPataBlock::at(this).accum_position().y() + read_f32(crate::platform::rel(W130_DAT_80B30B3C)) * bob);
 }
 
 // --- 126b.8 `0x80ADDAC0` `block_pata` height spring --------------------------

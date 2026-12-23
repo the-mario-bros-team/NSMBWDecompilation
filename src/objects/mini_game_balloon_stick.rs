@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806f8050Created};
+use crate::game::layouts::{ActUnk806f8050};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -197,6 +199,7 @@ pub unsafe fn fn_806f7ab0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F7BB0` at `0x806F7BB0` (1004 bytes)
+/// - Symbol: `daMiniGameBalloonStick_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f7bb0_FUN_806f7bb0.c`
 ///
@@ -432,6 +435,7 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806f7430` at `0x806F7430` (140 bytes)
+/// - Symbol: `daMiniGameBalloonStick_c::daMiniGameBalloonStick_c()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806f7430_FUN_806f7430.c`
 ///
@@ -574,6 +578,7 @@ pub unsafe fn fn_806f80d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F7400` at `0x806F7400` (48 bytes)
+/// - Symbol: `daMiniGameBalloonStick_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f7400_FUN_806f7400.c`
 ///
@@ -739,9 +744,9 @@ pub unsafe fn fn_806f8050(this: usize) -> u32 {
 
     let created = created as usize;
     if DaMiniGameBalloonStickCreated::at(created as usize).unk_528() == 0 {
-        DaMiniGameBalloonStickCreated::at(created as usize).set_unk_528(platform::read_u32(this));
+        DaMiniGameBalloonStickCreated::at(created as usize).set_unk_528(ActUnk806f8050::at(this).unk_0());
     }
-    platform::read_u32(created)
+    ActUnk806f8050Created::at(created as usize).unk_0()
 }
 
 /// Destroys one lift state object.

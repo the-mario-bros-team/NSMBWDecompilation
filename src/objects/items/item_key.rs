@@ -16,6 +16,7 @@ use crate::game::layouts::{DActorState, DaItemKey};
 ///
 /// # Original
 /// - Ghidra: `FUN_80696ea0` at `0x80696EA0` (176 bytes)
+/// - Symbol: `daItemKey_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80696ea0_FUN_80696ea0.c`
 ///
@@ -64,6 +65,7 @@ pub unsafe fn execute_state_wait_80696ea0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80696f70` at `0x80696F70` (132 bytes)
+/// - Symbol: `daItemKey_c::executeState_GetUpDemo()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80696f70_FUN_80696f70.c`
 ///

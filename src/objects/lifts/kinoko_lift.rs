@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806b33c0IdPtr, ActUnk806b33c0Record};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaKinokoLift, FBase};
@@ -20,6 +21,7 @@ use crate::game::layouts::{DaKinokoLiftNode, DaKinokoLiftPos};
 ///
 /// # Original
 /// - Ghidra: `FUN_806b42d0` at `0x806B42D0` (76 bytes)
+/// - Symbol: `daKinokoLift_c::executeState_MoveChild()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806b42d0_FUN_806b42d0.c`
 ///
@@ -479,7 +481,7 @@ pub unsafe fn fn_806b3b50(kind: u32) -> usize {
 /// at `0x806B3BD4` is this indirect call, not a table.
 pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
     let value = DaKinokoLiftRecord::at(record).unk_394();
-    DaKinokoLift::at(actor).set_unk_1328(platform::read_u32(record));
+    DaKinokoLift::at(actor).set_unk_1328(ActUnk806b33c0Record::at(record).unk_0());
     DaKinokoLift::at(actor).set_unk_1356(value);
     vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C2D8));
 }
@@ -554,7 +556,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
                 let id_ptr = abi_call1!(method, element) as usize;
-                let id = platform::read_u8(id_ptr) as i8 as i32;
+                let id = ActUnk806b33c0IdPtr::at(id_ptr).unk_0() as i8 as i32;
                 if (id as u32) < 4 {
                     mask |= 1u32 << id;
                     let linked = abi_call1!(0x8012_DBE0, element) as usize;
@@ -562,7 +564,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                         let vtable = DaKinokoLiftLinked::at(linked).unk_60() as usize;
                         let method = platform::read_u32(vtable + 0x6C) as usize;
                         let id_ptr = abi_call1!(method, linked) as usize;
-                        let id = platform::read_u8(id_ptr) as i8 as i32;
+                        let id = ActUnk806b33c0IdPtr::at(id_ptr).unk_0() as i8 as i32;
                         if (id as u32) < 4 {
                             mask |= 1u32 << id;
                         }
@@ -572,7 +574,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
                 let id_ptr = abi_call1!(method, element) as usize;
-                let id = platform::read_u8(id_ptr) as i8 as i32;
+                let id = ActUnk806b33c0IdPtr::at(id_ptr).unk_0() as i8 as i32;
                 if (id as u32) < 4 {
                     mask |= 1u32 << id;
                 }

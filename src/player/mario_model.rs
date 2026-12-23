@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DMarioMdlC};
 use crate::game::layouts::{DMarioMdl};
 use crate::game::stage::*;
 
@@ -93,7 +94,7 @@ pub unsafe fn d_mario_mdl_set_head_id(this: usize, state: i32) {
 /// (its `0x800D5330` keeps it: `mr r30,r4`).
 pub unsafe fn d_mario_mdl_ctor(this: usize, player: u32) -> usize {
     platform::call2(0x800D_2DD0, this as u32, player);
-    write_u32(this, 0x8031_75E0);
+    DMarioMdlC::at(this).set_unk_0(0x8031_75E0);
     DMarioMdl::at(this).set_unk_824(0);
     platform::call5(
         0x802D_C9A0,

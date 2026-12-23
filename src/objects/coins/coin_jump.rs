@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a44830Owner};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DEn};
@@ -16,6 +17,7 @@ use crate::game::layouts::{DaEnCoinJump, DaEnCoinMain};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a44ba0` at `0x80A44BA0` (236 bytes)
+/// - Symbol: `daEnCoinJump_c::initializeState_Jump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a44ba0_FUN_80a44ba0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -77,6 +79,7 @@ pub unsafe fn initialize_state_jump_80a44ba0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a44ca0` at `0x80A44CA0` (184 bytes)
+/// - Symbol: `daEnCoinJump_c::executeState_Jump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a44ca0_FUN_80a44ca0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -132,6 +135,7 @@ pub unsafe fn execute_state_jump_80a44ca0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a44830` at `0x80A44830` (260 bytes)
+/// - Symbol: `daEnCoinJump_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a44830_FUN_80a44830.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD74` entry call and the `0x802DCDC0` exit
@@ -214,7 +218,7 @@ pub unsafe fn fn_80a44a40(this: usize) -> u32 {
     }
     let owner = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     call1(
-        platform::read_u32(owner + 0x10) as usize,
+        ActUnk80a44830Owner::at(owner).unk_10() as usize,
         (this + DActorMultiState::OFFSET_STATE_MGR) as u32,
     );
     call2(EN59_FN_80064F50, this as u32, 0);

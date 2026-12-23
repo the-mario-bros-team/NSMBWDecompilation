@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCaptureCoinCTriple, DCaptureCoinCViewport};
 use crate::game::stage::*;
 use crate::game::layouts::{DBaseActor, DCaptureCoinScreen};
 use crate::game::layouts::{DCaptureCoin};
@@ -14,6 +15,7 @@ use crate::game::layouts::{DCaptureCoin};
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a8e0` at `0x8008A8E0` (224 bytes)
+/// - Symbol: `dCaptureCoin_c::capture( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8008a8e0_FUN_8008a8e0.c`
 /// - observed: texture handle `+0x14`; `u16` size `+0x18`; float x/y at
 ///   `+0x1C`/`+0x20` truncated to 16-bit; calls `0x801C8E70`, `0x801C5960`,
@@ -61,6 +63,7 @@ pub unsafe fn stage_block_fill_rect(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8008af10` at `0x8008AF10` (108 bytes)
+/// - Symbol: `dCaptureCoin_c::CreateTexBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8008af10_FUN_8008af10.c`
 /// - observed: the two `+0x18` size loads and the three calls below.
 ///
@@ -92,6 +95,7 @@ pub unsafe fn stage_block_texture_init(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8008af80` at `0x8008AF80` (168 bytes)
+/// - Symbol: `dCaptureCoin_c::CreateModel( mAllocator_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/8008af80_FUN_8008af80.c`
 /// - observed: `0x800DF180(archive+4, triple[0], triple[1])`,
 ///   `0x80239E30(&resource, triple[2])`, `0x8016A3A0(this+8, &model, arg2,
@@ -116,15 +120,15 @@ pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
     resource[0] = platform::call3(
         ARC_LOAD_SUB_18,
         archive as u32,
-        read_u32(triple),
-        read_u32(triple + 4),
+        DCaptureCoinCTriple::at(triple as usize).unk_0(),
+        DCaptureCoinCTriple::at(triple as usize).unk_4(),
     );
     let mut model = crate::platform::GuestLocal::new( [0u32;
  1]);
     model[0] = platform::call2(
         J3D_MODEL_CREATE_18,
         resource.as_ptr() as u32,
-        read_u32(triple + 8),
+        DCaptureCoinCTriple::at(triple as usize).unk_8(),
     );
     platform::call6(
         J3D_SETUP_18,
@@ -142,6 +146,7 @@ pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a6d0` at `0x8008A6D0` (156 bytes)
+/// - Symbol: `dCaptureCoin_c::create( mAllocator_c*, dCaptureCoin_c::ModelType_e )`
 /// - Evidence: `work/ghidra/main-gb/export/8008a6d0_FUN_8008a6d0.c`
 /// - observed: on success writes `+0x24 = param_3`, `+0x18 = 0x20`, calls
 ///   `0x8008AF10(this)`, `0x8008AF80(this,param_2)`,
@@ -177,6 +182,7 @@ pub unsafe fn stage_block_init(this: usize, resource: u32, model_index: u32) -> 
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a780` at `0x8008A780` (344 bytes)
+/// - Symbol: `dCaptureCoin_c::drawCoin( mMtx_c )`
 /// - Evidence: `work/ghidra/main-gb/export/8008a780_FUN_8008a780.c`
 /// - observed: `FUN_801c0bd0(0.0f,0.0f,-128.0f,&matrix)`;
 ///   `FUN_8016edd0(&matrix,&angle)` with the `u16` from `r13-0x57FE`;
@@ -239,6 +245,7 @@ pub unsafe fn stage_block_actor_setup(this: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a9c0` at `0x8008A9C0` (672 bytes)
+/// - Symbol: `dCaptureCoin_c::drawQuad( _GXColor, mMtx_c )`
 /// - Evidence: `work/ghidra/main-gb/export/8008a9c0_FUN_8008a9c0.c`
 /// - observed: the long literal call sequence from `0x801C4070` through
 ///   `0x801C5570(0x80,0,4)`, ending with `_DAT_cc008000 = [r2-0x70B0]`
@@ -298,7 +305,7 @@ pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
     platform::call1(0x801C_9D60, 0);
     platform::call2(0x801C_9940, layer, 0);
     platform::call1(0x801C_9A60, 0);
-    let mut word = crate::platform::GuestLocal::new( read_u32(viewport));
+    let mut word = crate::platform::GuestLocal::new( DCaptureCoinCViewport::at(viewport).unk_0());
     platform::call2(0x801C_8430, 1, (word.as_mut_ptr() as *mut u32) as u32);
     platform::call3(0x801C_5570, 0x80, 0, 4);
     write_u32(0xCC00_8000, read_u32(W23_F_MINUS_10000));
@@ -320,6 +327,7 @@ pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8008ac60` at `0x8008AC60` (684 bytes)
+/// - Symbol: `dCaptureCoin_c::drawOpa( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8008ac60_FUN_8008ac60.c`
 /// - observed: `0x801C1350` takes the six doubles
 ///   `(0.5*x, -0.5*x, -0.5*x, 0.5*x, 3600, 20000)`; `0x801C9C10` takes

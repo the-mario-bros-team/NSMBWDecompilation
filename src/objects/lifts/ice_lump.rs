@@ -16,6 +16,7 @@ use crate::game::layouts::{DaIceLumpParam1, DaIceLumpTarget};
 ///
 /// # Original
 /// - Ghidra: `FUN_80694110` at `0x80694110` (116 bytes)
+/// - Symbol: `daIceLump_c::initializeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80694110_FUN_80694110.c`
 ///
@@ -58,6 +59,7 @@ pub unsafe fn initialize_state_wait_80694110(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806941A0` at `0x806941A0` (80 bytes)
+/// - Symbol: `daIceLump_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806941a0_FUN_806941a0.c`
 ///

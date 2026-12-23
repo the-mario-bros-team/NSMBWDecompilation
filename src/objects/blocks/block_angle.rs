@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a1e100Target};
+use crate::game::layouts::{ActUnk80a1e100};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
@@ -17,6 +19,7 @@ use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1edf0` at `0x80A1EDF0` (100 bytes)
+/// - Symbol: `daEnBlockAngle_c::executeState_SearchID()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1edf0_FUN_80a1edf0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -51,6 +54,7 @@ pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ee80` at `0x80A1EE80` (144 bytes)
+/// - Symbol: `daEnBlockAngle_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1ee80_FUN_80a1ee80.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -91,6 +95,7 @@ pub unsafe fn execute_state_wait_80a1ee80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ef30` at `0x80A1EF30` (52 bytes)
+/// - Symbol: `daEnBlockAngle_c::executeState_NonMoveWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1ef30_FUN_80a1ef30.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -371,7 +376,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
         DaEnBlockAngle::at(this).set_sub_state(0x11);
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS + 8, DBaseActor::at(this).pos().z() + read_f32(crate::platform::rel(W133_DAT_80B2B6D4)));
+    ActUnk80a1e100::at(this).set_unk_b4(DBaseActor::at(this).pos().z() + read_f32(crate::platform::rel(W133_DAT_80B2B6D4)));
 
     if mode == 1 {
         w130_state_call(this, W133_WORD_80352AF4 as u32);
@@ -500,7 +505,7 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
 /// literal, but the roles of `0x802BE470`/`0x80237ED0`/`0x807073D0` are
 /// inferred from their use.
 pub unsafe fn fn_80a1e880(this: usize, target: usize) {
-    DaEnBlockAngle::at(this).set_target_id(platform::read_u32(target));
+    DaEnBlockAngle::at(this).set_target_id(ActUnk80a1e100Target::at(target).unk_0());
 
     let target_x = DBaseActor::at(target).pos().x();
     let target_y = DBaseActor::at(target).pos().y();
@@ -619,7 +624,7 @@ pub unsafe fn fn_80a1e990(this: usize) {
 
     let target_x = DBaseActor::at(target).pos().x();
     let target_y = DBaseActor::at(target).pos().y();
-    let target_yaw = read_i16(target + DBaseActor::OFFSET_ANGLE + 4);
+    let target_yaw = DBaseActor::at(target).angle().z();
     let unit = read_f32(crate::platform::rel(0x80B2_B6F0));
 
     if DaEnBlockAngle::at(this).found_kind() == 1 {
@@ -636,10 +641,7 @@ pub unsafe fn fn_80a1e990(this: usize) {
             this + DBaseActor::OFFSET_POS,
             ((target_x + radius * cosine) - DBaseActor::at(this).center_offset().x()) + DaEnBlockAngle::at(this).pos_delta_x(),
         );
-        write_f32(
-            this + DBaseActor::OFFSET_POS + 4,
-            ((target_y + radius * sine) - DBaseActor::at(this).center_offset().y()) + DaEnBlockAngle::at(this).pos_delta_y(),
-        );
+        ActUnk80a1e100::at(this).set_unk_b0(((target_y + radius * sine) - DBaseActor::at(this).center_offset().y()) + DaEnBlockAngle::at(this).pos_delta_y());
     } else {
         let yaw = target_yaw.wrapping_add(0x4000);
         DBaseActor::at(this).angle().set_z((yaw as u16) as i16);
@@ -653,17 +655,11 @@ pub unsafe fn fn_80a1e990(this: usize) {
             ((target_x + (k1 * cosine - k2 * sine)) - DBaseActor::at(this).center_offset().x())
                 + DaEnBlockAngle::at(this).pos_delta_x(),
         );
-        write_f32(
-            this + DBaseActor::OFFSET_POS + 4,
-            ((target_y + (k1 * sine + k2 * cosine)) - DBaseActor::at(this).center_offset().y())
-                + DaEnBlockAngle::at(this).pos_delta_y(),
-        );
+        ActUnk80a1e100::at(this).set_unk_b0(((target_y + (k1 * sine + k2 * cosine)) - DBaseActor::at(this).center_offset().y())
+                + DaEnBlockAngle::at(this).pos_delta_y());
     }
 
-    write_f32(
-        this + DBaseActor::OFFSET_POS + 8,
-        (DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z()) + DaEnBlockAngle::at(this).pos_delta_z(),
-    );
+    ActUnk80a1e100::at(this).set_unk_b4((DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z()) + DaEnBlockAngle::at(this).pos_delta_z());
 }
 
 // --- 130b.5 `0x80A1EBC0` circle/offset position solve (`qr3`) ---------------
@@ -707,7 +703,7 @@ pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
         }
         let target_x = DBaseActor::at(target).pos().x();
         let target_y = DBaseActor::at(target).pos().y();
-        let target_yaw = read_i16(target + DBaseActor::OFFSET_ANGLE + 4);
+        let target_yaw = DBaseActor::at(target).angle().z();
 
         if DaEnBlockAngle::at(this).found_kind() == 1 {
             let angle = target_yaw.wrapping_add(DaEnBlockAngle::at(this).phase_offset());
@@ -731,7 +727,7 @@ pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
             platform::write_f32(out as usize + (2) * 4, DBaseActor::at(this).pos().z());
         }
     } else {
-        let angle = read_i16(this + DBaseActor::OFFSET_ANGLE + 4);
+        let angle = (ActUnk80a1e100::at(this).unk_104()) as i16;
         let phase = (angle as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
         let sine = w147_sin16(phase);

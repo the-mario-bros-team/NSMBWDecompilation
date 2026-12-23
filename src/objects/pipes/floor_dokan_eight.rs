@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8067f4d0Claimed, ActUnk8067f4d0Record, ActUnk8067f4d0Transform};
+use crate::game::layouts::{ActUnk8067fc80};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -25,6 +27,7 @@ use crate::game::layouts::{DaFloorDokanEightNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_80680fd0` at `0x80680FD0` (676 bytes)
+/// - Symbol: `daFloorDokanEight_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80680fd0_FUN_80680fd0.c`
 ///
@@ -660,10 +663,7 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
     if DActor::at(this).layer() == 1 {
         DBaseActor::at(this).pos().set_z(-3490.0);
     }
-    platform::write_f32(
-        this + DBaseActor::OFFSET_POS + 8,
-        DBaseActor::at(this).pos().z() - 10.0 * (((word >> 16) & 0xF) as f32),
-    );
+    ActUnk8067fc80::at(this).set_unk_b4(DBaseActor::at(this).pos().z() - 10.0 * (((word >> 16) & 0xF) as f32));
 
     abi_call1!(crate::platform::rel(0x8068_0560), this);
     abi_call1!(crate::platform::rel(0x8068_0610), this);
@@ -762,7 +762,7 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
             scale.as_ptr() as u32,
         );
 
-        platform::write_u16(transform, phase as u16);
+        ActUnk8067f4d0Transform::at(transform).set_unk_0(phase as u16);
         abi_call2!(0x8007_FD80, node_a, transform);
         abi_call2!(0x8007_FD80, node_b, transform);
 
@@ -950,7 +950,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
                     // observed: `(**(code **)(*(int *)(element + 0x60) + 0x6C))()`
                     // returns the record pointer in r3; its first byte is the slot.
                     let record = actor_method0(element, 0x6C) as usize;
-                    let slot = platform::read_u8(record) as i8;
+                    let slot = ActUnk8067f4d0Record::at(record).unk_0() as i8;
                     if slot != -1 {
                         // observed: `add r3,r31,r0` with `r0` sign-extended.
                         platform::write_u8(
@@ -1039,7 +1039,7 @@ pub unsafe fn fn_80680ab0(index: u32, table: usize, actor: usize) {
             && abi_call2!(0x8005_6CF0, actor, 0xA4) != 0
         {
             let claimed = actor_method0(actor, 0x6C) as usize;
-            DaFloorDokanEight::at(table).set_unk_374d(platform::read_u8(claimed));
+            DaFloorDokanEight::at(table).set_unk_374d(ActUnk8067f4d0Claimed::at(claimed).unk_0());
             DaFloorDokanEight::at(table).set_unk_3750(index);
         }
     }

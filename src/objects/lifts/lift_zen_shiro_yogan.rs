@@ -15,6 +15,7 @@ use crate::game::layouts::{DActorState, DaLiftZenShiroYogan, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_806e7450` at `0x806E7450` (56 bytes)
+/// - Symbol: `daLiftZenShiroYogan_c::executeState_MoveNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e7450_FUN_806e7450.c`
 ///

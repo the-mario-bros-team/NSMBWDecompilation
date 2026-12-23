@@ -19,6 +19,7 @@ use crate::game::layouts::{DaCircleRight};
 ///
 /// # Original
 /// - Ghidra: `FUN_80676220` at `0x80676220` (120 bytes)
+/// - Symbol: `daCircleRight_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80676220_FUN_80676220.c`
 ///

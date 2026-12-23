@@ -4,6 +4,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806a8590Model, ActUnk806a8590Other, ActUnk806a8590OtherVtable, ActUnk806a8590OwnerVtable};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -182,7 +183,7 @@ pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
 
     let model = DaJrFloorFire::at(actor).unk_524() as usize;
     abi_call6!(
-        platform::read_u32(model + 0xA0) as usize,
+        ActUnk806a8590Model::at(model).unk_a0() as usize,
         actor + DaJrFloorFire::OFFSET_UNK_524,
         crate::platform::rel(0x807F_3260u32), // "Wm_jr_fireplace"
         0,
@@ -192,7 +193,7 @@ pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
     );
     let other = DaJrFloorFire::at(actor).unk_64c() as usize;
     abi_call6!(
-        platform::read_u32(other + 0xA0) as usize,
+        ActUnk806a8590Other::at(other).unk_a0() as usize,
         actor + DaJrFloorFire::OFFSET_UNK_64C,
         crate::platform::rel(0x807F_3270u32), // "Wm_jr_fireplace_ind"
         0,
@@ -211,7 +212,7 @@ pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
     let remaining = DaJrFloorFire::at(actor).unk_774() - 1;
     DaJrFloorFire::at(actor).set_unk_774(remaining);
     if remaining < 0 {
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DaJrFloorFire::OFFSET_UNK_524);
+        abi_call1!(ActUnk806a8590Model::at(model).unk_10() as usize, actor + DaJrFloorFire::OFFSET_UNK_524);
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -343,14 +344,14 @@ pub unsafe fn fn_806a8b90(record: usize, event: usize) {
     if DActor::at(other).kind() == 1 {
         let other_vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         abi_call3!(
-            platform::read_u32(other_vtable + 0x3F4) as usize,
+            ActUnk806a8590OtherVtable::at(other_vtable).unk_3f4() as usize,
             other,
             owner,
             0
         );
         let owner_vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(owner_vtable + 0xD4) as usize,
+            ActUnk806a8590OwnerVtable::at(owner_vtable).unk_d4() as usize,
             owner,
             crate::platform::rel(0x8082_BBC8u32)
         );

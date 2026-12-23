@@ -1,0 +1,14 @@
+{
+  "name": "ActUnkCommonCallBackFEnemyOther",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3530,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_dca"
+    }
+  ]
+}

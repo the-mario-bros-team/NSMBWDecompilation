@@ -17,6 +17,7 @@ use crate::game::layouts::{DaEnCoinWindBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46cc0` at `0x80A46CC0` (72 bytes)
+/// - Symbol: `daEnCoinWind_c::executeState_WindMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46cc0_FUN_80a46cc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -52,6 +53,7 @@ pub unsafe fn execute_state_wind_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46d10` at `0x80A46D10` (208 bytes)
+/// - Symbol: `daEnCoinWind_c::initializeState_PowDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46d10_FUN_80a46d10.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -112,6 +114,7 @@ pub unsafe fn initialize_state_pow_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46df0` at `0x80A46DF0` (364 bytes)
+/// - Symbol: `daEnCoinWind_c::executeState_PowDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46df0_FUN_80a46df0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -196,6 +199,7 @@ pub unsafe fn execute_state_pow_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46870` at `0x80A46870` (376 bytes)
+/// - Symbol: `daEnCoinWind_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46870_FUN_80a46870.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD6C` entry call and the `0x802DCDB8` exit

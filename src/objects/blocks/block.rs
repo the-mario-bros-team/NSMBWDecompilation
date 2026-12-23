@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a1cb70};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor, DEn};
@@ -165,7 +166,7 @@ pub unsafe fn fn_80a1cce0(this: usize) {
             0,
         );
         if hit != 0 {
-            call2(crate::platform::rel(EN116_FN_80A40F30), hit, platform::read_u32(this));
+            call2(crate::platform::rel(EN116_FN_80A40F30), hit, ActUnk80a1cb70::at(this).unk_0());
         }
         DaEnBlock::at(this).set_pending_messages(count.wrapping_sub(1));
     }
@@ -242,6 +243,7 @@ pub unsafe fn fn_80a1cdf0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1cea0` at `0x80A1CEA0` (136 bytes)
+/// - Symbol: `daEnBlock_c::create_sub_item()`
 /// - Extent: `0x80A1CEA0..0x80A1CF28` (136 bytes), closing `blr` at `0x80A1CF24`.
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1cea0_FUN_80a1cea0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
@@ -583,6 +585,7 @@ pub unsafe fn fn_80a1d4f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1d600` at `0x80A1D600` (116 bytes)
+/// - Symbol: `daEnBlock_c::initializeState_EggMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1d600_FUN_80a1d600.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -619,6 +622,7 @@ pub unsafe fn initialize_state_egg_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1d690` at `0x80A1D690` (212 bytes)
+/// - Symbol: `daEnBlock_c::executeState_EggMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1d690_FUN_80a1d690.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -725,6 +729,7 @@ pub unsafe fn fn_80a1d530(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1c8f0` at `0x80A1C8F0` (636 bytes)
+/// - Symbol: `daEnBlock_c::create_items( int param )`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1c8f0_FUN_80a1c8f0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -856,6 +861,7 @@ pub unsafe fn create_items(this: usize, arg: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1c0e0` at `0x80A1C0E0` (124 bytes)
+/// - Symbol: `daEnBlock_c_classInit()`
 /// - Extent: `0x80A1C0E0..0x80A1C15C` (124 bytes), closing `blr` at `0x80A1C158`.
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1c0e0_FUN_80a1c0e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
