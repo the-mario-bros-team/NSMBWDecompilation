@@ -17699,6 +17699,8 @@ impl DaEnCrow {
     pub const OFFSET_UNK_5DC: usize = 0x5dc;
     #[inline] pub unsafe fn unk_5dc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5DC) }
     #[inline] pub unsafe fn set_unk_5dc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
+    pub const OFFSET_UNK_5E0: usize = 0x5e0;
+    #[inline] pub fn unk_5e0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5E0 as u32 }
     pub const OFFSET_UNK_5EC: usize = 0x5ec;
     #[inline] pub unsafe fn unk_5ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5EC) }
     #[inline] pub unsafe fn set_unk_5ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5EC, v) }
@@ -69966,6 +69968,7 @@ mod tests {
         assert_eq!(DaEnCrow::OFFSET_UNK_5D4, 0x5d4);
         assert_eq!(DaEnCrow::OFFSET_UNK_5D8, 0x5d8);
         assert_eq!(DaEnCrow::OFFSET_UNK_5DC, 0x5dc);
+        assert_eq!(DaEnCrow::OFFSET_UNK_5E0, 0x5e0);
         assert_eq!(DaEnCrow::OFFSET_UNK_5EC, 0x5ec);
         assert_eq!(DaEnCrow::OFFSET_UNK_700, 0x700);
         assert_eq!(DaEnCrow::OFFSET_UNK_704, 0x704);
