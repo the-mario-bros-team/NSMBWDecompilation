@@ -605,7 +605,7 @@ pub unsafe fn spawn_item_star_trail_80a861e0(actor: usize) {
 
     let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
+    let object = call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_GET_FIELD_1C) as usize, root) as usize;
     let object_vtable = ActUnk80a85d60Object::at(object).unk_0() as usize;
     let result = call2(
         ActUnk80a85d60ObjectVtable::at(object_vtable).unk_14() as usize,
@@ -655,7 +655,7 @@ pub unsafe fn spawn_item_propeller_effect_80a86280(actor: usize) {
 
     let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
+    let object = call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_GET_FIELD_1C) as usize, root) as usize;
     let object_vtable = ActUnk80a85d60Object::at(object).unk_0() as usize;
     let result = call2(
         ActUnk80a85d60ObjectVtable::at(object_vtable).unk_14() as usize,

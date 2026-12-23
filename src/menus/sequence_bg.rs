@@ -85,7 +85,7 @@ pub unsafe fn load_sequence_bg_layout_80640180(screen: usize) -> bool {
     if loaded != 0 {
         // observed: vtable word is at +0x7C while `this` is +0x74.
         let vtable = sequence_bg.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_18ECu32), 0);
         abi_call3!(0x800C_8FB0, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_16CCu32), 9);
         abi_call4!(

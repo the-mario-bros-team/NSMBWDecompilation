@@ -220,7 +220,7 @@ pub unsafe fn load_contents_layout_and_panes_80630360(this: usize) -> bool {
     let present = contents.layout().resource_accessor() != 0;
     if present {
         let layout_vtable = contents.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, contents.layout().addr(), crate::platform::rel(STR_MULTICOURSESELECTCONTENTS_03_BRLYT), 0);
         abi_call3!(LYT_BASE_ANIME_RES_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CE10u32), 6);
         abi_call4!(LYT_BASE_GROUP_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CE50u32), crate::platform::rel(0x807C_7B90u32), 6);

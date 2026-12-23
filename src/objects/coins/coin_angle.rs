@@ -49,7 +49,7 @@ pub unsafe fn execute_state_search_id_80a42bc0(actor: usize) {
         crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || compute_coin_target_80a428b0(actor, target));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             0x8035_3930,
         );
@@ -370,7 +370,7 @@ pub unsafe fn init_coin_angle_80a42300(actor: usize) -> u32 {
     if target == 0 {
         let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(0x80B7_0AE8),
         );
@@ -382,7 +382,7 @@ pub unsafe fn init_coin_angle_80a42300(actor: usize) -> u32 {
         crate::platform::in_frame(crate::platform::rel(0x80A4_26F0u32), || place_coin_model_80a426f0(actor));
         let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             0x8035_3930,
         );

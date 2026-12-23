@@ -249,7 +249,7 @@ pub unsafe fn load_mode_select_layout_80623170(screen: usize) -> bool {
         // observed: the layout vtable word lives at `+0x7C`, not at `+0x74`.
         let layout_vtable = mode_select.layout().sub_vtable() as usize;
         abi_call3!(
-            platform::read_u32(layout_vtable + 0x14) as usize,
+            platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize,
             screen + DModeSelect::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_A160u32),
             0

@@ -124,7 +124,7 @@ pub unsafe fn load_file_select_layout_80615800(screen: usize) -> bool {
     let loaded = abi_call3!(0x800C_8CB0, screen + DFileSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_6710u32), 0);
     if loaded != 0 {
         let vtable = file_select.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, screen + DFileSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_6738u32), 0);
         abi_call3!(0x800C_8FB0, screen + DFileSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_63D8u32), 0x1D);
         abi_call4!(
@@ -416,7 +416,7 @@ pub unsafe fn file_select_initialize_state_start_wait(screen: usize) {
     abi_call1!(0x800C_9560, screen + DFileSelect::OFFSET_LAYOUT);
     // observed: vtable word is at +0x7C while `this` is +0x74.
     let vtable = file_select.layout().sub_vtable() as usize;
-    let slot = platform::read_u32(vtable + 0x10) as usize;
+    let slot = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
     abi_call1!(slot, screen + DFileSelect::OFFSET_LAYOUT);
 }
 

@@ -2076,7 +2076,7 @@ pub unsafe fn d_multi_course_select_create_layout_extra(this: usize) -> u32 {
         return 0;
     }
     let vtable = select.layout().sub_vtable() as usize;
-    let function = platform::read_u32(vtable + 0x14) as usize;
+    let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(function, select.layout().addr(), crate::platform::rel(STR_MULTICOURSESELECT_32_BRLYT), 0);
     abi_call3!(LYT_BASE_ANIME_RES_REGISTER, select.layout().addr(), crate::platform::rel(0x807D_BFF4u32), 0xD);
     abi_call4!(LYT_BASE_GROUP_REGISTER, select.layout().addr(), crate::platform::rel(0x807D_C084u32), crate::platform::rel(0x807C_7A28u32), 0x1F);

@@ -415,7 +415,7 @@ pub unsafe fn load_game_over_layout_8061b260(this: usize) -> bool {
     abi_call3!(0x802E_1A68, name.as_mut_ptr() as u32, crate::platform::rel(0x807D_7ABCu32), 99);
 
     let vtable = game_over.layout().sub_vtable() as usize;
-    let load_layout = platform::read_u32(vtable + 0x14) as usize;
+    let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(load_layout, this + DGameOver::OFFSET_LAYOUT, name.as_mut_ptr() as u32, 0);
 
     let region = call0_ret(0x800B_4600) as u8;

@@ -347,3 +347,19 @@ pub const S_F_STATE_ID_DA_LIGHT_BASE_GET_NAME: usize = 0x20; // name inferred fr
 
 // sFStateID_c<daRotObjsBase_c>
 pub const S_F_STATE_ID_DA_ROT_OBJS_BASE_GET_NAME: usize = 0x20; // name inferred from the function body
+// d2d::Multi_c
+pub const D2D_MULTI_COPY_TRANSLATED_MATRIX: usize = 0x10; // name inferred from the function body
+pub const D2D_MULTI_BUILD: usize = 0x14;
+
+
+
+// daLiftRideMove_c
+pub const DA_LIFT_RIDE_MOVE_UPDATE_WATER_SPLASH_LATCH: usize = 0xE0; // name inferred from the function body
+
+// daPlBase_c
+pub const DA_PL_BASE_SET_DEMO_CANNON_WARP: usize = 0x134;
+
+// sStateMgr_c
+pub const S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE: usize = 0x10; // name inferred from the function body
+pub const S_STATE_MGR_ACQUIRE_DESCRIPTOR: usize = 0x18; // name inferred from the function body
+pub const S_STATE_MGR_GET_FIELD_1C: usize = 0x28; // name inferred from the function body

@@ -1218,7 +1218,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait
     }
     let receiver = model_play_manager.state_mgr_addr() as usize;
     let vtable = platform::read_u32(receiver) as usize;
-    let enter = platform::read_u32(vtable + 0x18) as usize;
+    let enter = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
     let descriptor: u32 = if (model_play_manager.unk_a9c() as i32) == 1 {
         crate::platform::rel(0x8082_5B20)
     } else {

@@ -121,7 +121,7 @@ pub unsafe fn load_point_result_multi_layout_8063b680(screen: usize) -> u32 {
         return 0;
     }
     let layout_vtable = point_result_multi.layout().sub_vtable() as usize;
-    let bind_layout = platform::read_u32(layout_vtable + 0x14) as usize;
+    let bind_layout = platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(bind_layout, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0560u32), 0);
     abi_call3!(0x800C_8FB0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0388u32), 8);
     abi_call4!(0x800C_90F0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_03E0u32), crate::platform::rel(0x807C_7FF0u32), 8);

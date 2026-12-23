@@ -105,7 +105,7 @@ pub unsafe fn load_time_up_layout_80645f90(this: usize) -> bool {
     let loaded = abi_call3!(0x800C_8CB0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_31B0u32), 0);
     if loaded != 0 {
         let vtable = time_up.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_31C8u32), 0);
         abi_call3!(0x800C_8FB0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_3144u32), 3);
         abi_call4!(0x800C_90F0, this + DTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807E_315Cu32), crate::platform::rel(0x807C_8428u32), 3);

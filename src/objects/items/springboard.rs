@@ -184,7 +184,7 @@ pub unsafe fn init_jumpdai_spawn_80a95e70(actor: usize) -> u32 {
     crate::game::layouts::DActor::at(actor as usize).set_unk_36d(1);
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor as u32,
         crate::platform::rel(STATE_80B741B8) as u32,
     );
@@ -613,7 +613,7 @@ pub unsafe fn execute_state_carry_up(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EDE8))));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(STATE_80B74238) as u32,
         );
@@ -626,7 +626,7 @@ pub unsafe fn execute_state_carry_up(actor: usize) {
     {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(STATE_80B74238) as u32,
         );
@@ -765,7 +765,7 @@ pub unsafe fn execute_state_carry_up_throw(actor: usize) {
         crate::game::layouts::DActor::at(actor as usize).set_owner_player((0xFF as u8) as i8);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(STATE_80B741B8) as u32,
         );

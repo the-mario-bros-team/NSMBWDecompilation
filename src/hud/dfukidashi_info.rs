@@ -212,7 +212,7 @@ pub unsafe fn dfukidashi_info_create_layout(this: usize, owner: u32) -> u32 {
         info.layout().set_resource_accessor(owner);
         // +0xC holds the layout vtable; slot +0x14 mounts the brlyt resource.
         let layout_vtable = info.layout().sub_vtable() as usize;
-        let mount = read_u32(layout_vtable + 0x14) as usize;
+        let mount = read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         platform::call3(mount, info.layout().addr, W45_LAYOUT_NAME as u32, 0);
         platform::call3(
             0x800C_8FB0,
@@ -258,7 +258,7 @@ pub unsafe fn dfukidashi_info_create_layout(this: usize, owner: u32) -> u32 {
         LytPane::at(text as usize).translate().set_z(LytPane::at(text as usize).translate().z());
         // Layout vtable slot +0x10 lays the subtree out.
         let layout_vtable = info.layout().sub_vtable() as usize;
-        let layout = read_u32(layout_vtable + 0x10) as usize;
+        let layout = read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
         platform::call1(layout, info.layout().addr);
         let zero = read_u32(W45_SDA2_ZERO);
         let root = info.unk_1f4() as usize;
@@ -310,14 +310,14 @@ pub unsafe fn dfukidashi_info_execute(this: usize) {
     let info = DfukidashiInfo::at(this);
     if info.unk_239() != 0 {
         let state_vtable = read_u32(info.state_mgr_addr() as usize) as usize;
-        let first = read_u32(state_vtable + 0x10) as usize;
+        let first = read_u32(state_vtable + crate::game::vslot::S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE) as usize;
         // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
         platform::call1(first, info.state_mgr_addr());
         crate::platform::in_frame(0x800B_1A90, || dfukidashi_info_position_set(this));
         crate::platform::in_frame(0x800B_19C0, || dfukidashi_info_controller_connect_check(this));
         platform::call1(0x800C_9560, info.layout().addr);
         let layout_vtable = info.layout().sub_vtable() as usize;
-        let second = read_u32(layout_vtable + 0x10) as usize;
+        let second = read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
         platform::call1(second, info.layout().addr);
     }
 }
@@ -718,7 +718,7 @@ pub unsafe fn dfukidashi_info_execute_state_start_wait(this: usize) {
     crate::platform::in_frame(0x800B_1BD0, || dfukidashi_info_color_set(this));
     let state = info.state_mgr_addr() as usize;
     let vtable = read_u32(state) as usize;
-    let slot = read_u32(vtable + 0x18) as usize;
+    let slot = read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
     platform::call2(slot, state as u32, W45_STATE_ON_STAGE as u32);
 }
 
@@ -807,7 +807,7 @@ pub unsafe fn dfukidashi_info_execute_state_on_stage_start(this: usize) {
     if platform::call2(0x800C_9610, info.layout().addr, 0xffff_ffff) == 0 {
         let state = info.state_mgr_addr() as usize;
         let vtable = read_u32(state) as usize;
-        let slot = read_u32(vtable + 0x18) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         platform::call2(slot, state as u32, W45_STATE_MOVE as u32);
     }
 }
@@ -871,7 +871,7 @@ pub unsafe fn dfukidashi_info_execute_state_move(this: usize) {
         }
         let state = info.state_mgr_addr() as usize;
         let vtable = read_u32(state) as usize;
-        let slot = read_u32(vtable + 0x18) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         platform::call2(slot, state as u32, W45_STATE_EXIT as u32);
     }
 }
@@ -953,7 +953,7 @@ pub unsafe fn dfukidashi_info_execute_state_exit(this: usize) {
         info.set_unk_1d8(0);
         let state = info.state_mgr_addr() as usize;
         let vtable = read_u32(state) as usize;
-        let slot = read_u32(vtable + 0x18) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         platform::call2(slot, state as u32, W45_STATE_START as u32);
     }
 }

@@ -670,7 +670,7 @@ pub unsafe fn update_lift_zen_toge_frame_80abbb40(actor: usize) -> u32 {
     if call2(FN_80064F50, actor as u32, 0) == 0 {
         let sub = actor + DActorMultiState::OFFSET_STATE_MGR;
         let vtable = platform::read_u32(sub) as usize;
-        call1(platform::read_u32(vtable + 0x10) as usize, sub as u32);
+        call1(platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE) as usize, sub as u32);
         call1(FN_8007FDA0, (actor + 0x5C8) as u32);
     }
     1

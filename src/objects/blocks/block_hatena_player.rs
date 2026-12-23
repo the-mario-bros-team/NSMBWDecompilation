@@ -518,7 +518,7 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
             let player = call1(0x8005_F900, i as u32) as usize;
             if player != 0 {
                 let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
-                if call1(platform::read_u32(vtable + 0xE0) as usize, player as u32) == 0 {
+                if call1(platform::read_u32(vtable + crate::game::vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize, player as u32) == 0 {
                     let px = DBaseActor::at(player).pos().x();
                     let py = DBaseActor::at(player).pos().y();
                     let mut rec = crate::platform::GuestLocal::new( [0u32; 5]);

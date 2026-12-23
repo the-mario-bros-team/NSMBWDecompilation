@@ -873,7 +873,7 @@ pub unsafe fn update_lift_slide_806dd1a0(this: usize) -> u32 {
     // `lwz r12,0x394(r3)`: the interface is embedded at `+0x394`; that word is
     // its vtable.
     let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + DActorState::OFFSET_STATE_MGR);
+    abi_call1!(platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE) as usize, this + DActorState::OFFSET_STATE_MGR);
     // observed: `FUN_806ddd40` is a `_savegpr`-style body whose Rust twin takes
     // no argument; the raw stream passes this actor in `r3`, so call the
     // original address with the live receiver.

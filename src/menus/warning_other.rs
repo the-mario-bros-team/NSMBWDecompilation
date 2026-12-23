@@ -128,7 +128,7 @@ pub unsafe fn warning_other_create_layout(this: usize) -> u32 {
 
     // observed 0x80019C64..0x80019C7C: pane vtable slot +0x14, brlyt + 0.
     let layout_vtable = warning.layout().sub_vtable() as usize;
-    let bind_layout = platform::read_u32(layout_vtable + 0x14) as usize;
+    let bind_layout = platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     let _ = call3(
         bind_layout,
         warning.layout().addr,
@@ -173,7 +173,7 @@ pub unsafe fn warning_other_create_layout(this: usize) -> u32 {
     let _ = call3(FN_800C93D0, warning.layout().addr, 0, 0);
     let _ = call1(FN_800C9560, warning.layout().addr);
     let commit_vtable = warning.layout().sub_vtable() as usize;
-    let commit = platform::read_u32(commit_vtable + 0x10) as usize;
+    let commit = platform::read_u32(commit_vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
     let _ = call1(commit, warning.layout().addr);
     let _ = call1(FN_800C9500, warning.layout().addr);
 

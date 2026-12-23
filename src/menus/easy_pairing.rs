@@ -292,7 +292,7 @@ pub unsafe fn load_easy_pairing_layout_80612ec0(this: usize) -> u32 {
         // observed: the layout interface is read from `+0x78`, while the callee
         // receiver is `+0x70`; 0x807D5724 is "easyPairing_11.brlyt".
         let vtable = easy_pairing.layout().sub_vtable() as usize;
-        let function = platform::read_u32(vtable + 0x14) as usize;
+        let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(function, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5724u32), 0);
         // observed: 0x807D5540 is the `easyPairing_11_inWindow.brlan` slot.
         abi_call3!(0x800C_8FB0, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5540u32), 4);

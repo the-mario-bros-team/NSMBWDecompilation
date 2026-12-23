@@ -121,7 +121,7 @@ pub unsafe fn load_model_play_guide_layout_80627a80(this: usize) -> u32 {
         crate::platform::rel(0x807D_B4D8) // "modelPlayGuide_43.brlyt"
     };
     let vtable = model_play_guide.layout().sub_vtable() as usize;
-    let bind_layout = platform::read_u32(vtable + 0x14) as usize;
+    let bind_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(bind_layout, this + DModelPlayGuide::OFFSET_LAYOUT, layout, 0);
     let handle = abi_call1!(0x8000_7220, this + DModelPlayGuide::OFFSET_LAYOUT);
     model_play_guide.set_unk_208(handle);

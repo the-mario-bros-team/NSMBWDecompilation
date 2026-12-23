@@ -374,7 +374,7 @@ pub unsafe fn load_world_select_guide_layout_807bdf20(this: usize) -> bool {
     if loaded != 0 {
         // observed: layout vtable word at +0x78, slot +0x14 loads the .brlyt.
         let layout_vtable = guide.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, guide.layout().addr(), crate::platform::rel(STR_WORLDSELECTMAPGUIDE_01_BRLYT), 0);
         // observed: worldSelectMapGuide_01_inWindow set (2 entries).
         abi_call3!(LYT_BASE_ANIME_RES_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_1340u32), 2);

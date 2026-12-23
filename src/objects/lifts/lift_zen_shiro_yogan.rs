@@ -328,7 +328,7 @@ pub unsafe fn dispatch_lift_zen_shiro_yogan_state_806e7010(this: usize, flags: u
         // unknown: 0x8082E328 is a zero-fill cell used as the slot argument.
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize,
             this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E328u32)
         );
@@ -338,7 +338,7 @@ pub unsafe fn dispatch_lift_zen_shiro_yogan_state_806e7010(this: usize, flags: u
         // unknown: 0x8082E368 is the second zero-fill slot argument.
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize,
             this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E368u32)
         );

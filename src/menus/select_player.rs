@@ -507,7 +507,7 @@ pub unsafe fn select_player_create_layout(this: usize) -> u32 {
         return 0;
     }
     let vtable = select_player.layout().sub_vtable() as usize;
-    let function = platform::read_u32(vtable + 0x14) as usize;
+    let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(function, select_player.layout().addr, crate::platform::rel(0x807E_117Cu32), 0);
     abi_call3!(0x800C_8FB0, select_player.layout().addr, crate::platform::rel(0x807E_0EE8u32), 8);
     abi_call4!(0x800C_90F0, select_player.layout().addr, crate::platform::rel(0x807E_0F88u32), crate::platform::rel(0x807C_8088u32), 0x1A);

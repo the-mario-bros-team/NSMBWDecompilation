@@ -247,7 +247,7 @@ pub unsafe fn staff_credit_score_create_layout(this: usize) -> bool {
         // observed: the layout vtable lives at `+0x78`, eight bytes past the
         // context, so the receiver is still `this + 0x70`.
         let vtable = staff_credit_score.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1C84u32), 0);
         // observed: 0x807E1B18 is the first of five pane-name pointers.
         abi_call3!(0x800C_8FB0, this + DStaffCreditScore::OFFSET_LAYOUT, crate::platform::rel(0x807E_1B18u32), 5);

@@ -201,7 +201,7 @@ pub unsafe fn warning_error_info_execute_state_button_select(this: usize) {
                 1,
             );
             let vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-            let notify = platform::read_u32(vtable + 0x18) as usize;
+            let notify = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
             let _ = call2(notify, warning.state_mgr_addr(), EVENT_803520F8);
             return;
         }
@@ -214,7 +214,7 @@ pub unsafe fn warning_error_info_execute_state_button_select(this: usize) {
     if call2(allocate, allocator as u32, 0x900) != 0 {
         warning.set_unk_228(((warning.unk_224() as i32)) as u32);
         let vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-        let notify = platform::read_u32(vtable + 0x18) as usize;
+        let notify = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         let _ = call2(notify, warning.state_mgr_addr(), EVENT_80352178);
 
         // observed 0x80017C9C..0x80017CB0: u16 lock == 0 and state == 3.
@@ -301,7 +301,7 @@ pub unsafe fn warning_error_info_execute_state_disp_end_wait(this: usize) {
     let allocated = call2(allocate, owner as u32, 0x900);
     if allocated != 0 {
         let state_vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-        let notify = platform::read_u32(state_vtable + 0x18) as usize;
+        let notify = platform::read_u32(state_vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         let _ = call2(notify, warning.state_mgr_addr(), EVENT_803521F8);
     }
 }
@@ -371,7 +371,7 @@ pub unsafe fn warning_error_info_execute_state_hit_anime_end_wait(this: usize) {
     let timer = warning.unk_21c() as i32;
     if timer == 0 {
         let vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-        let notify = platform::read_u32(vtable + 0x18) as usize;
+        let notify = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         let _ = call2(notify, warning.state_mgr_addr(), EVENT_80352238);
     } else {
         warning.set_unk_21c((timer - 1) as u32);
