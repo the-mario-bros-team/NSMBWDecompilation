@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
+use crate::game::layouts::{DaEnBlockAngle};
 
 
 /// Resolves and captures the follow target, then enters the "left ground"
@@ -68,11 +69,11 @@ pub unsafe fn fn_80a1edf0(this: usize) {
 /// high - the three-arm gate, the four cardinal values (`0`, `0x4000`,
 /// `0xC000`, `0x8000`) and the early return are literal.
 pub unsafe fn fn_80a1ee80(this: usize) {
-    if platform::read_u32(this + 0x71C) == 0 {
+    if DaEnBlockAngle::at(this).target_id() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
-    } else if platform::read_u8(this + 0x714) == 1 {
-        let captured = platform::read_u16(this + 0x712);
-        if platform::read_u16(this + 0x710) != captured {
+    } else if DaEnBlockAngle::at(this).found_kind() == 1 {
+        let captured = DaEnBlockAngle::at(this).tracked_angle();
+        if DaEnBlockAngle::at(this).target_angle() != captured {
             return;
         }
         if captured == 0 || captured == 0x4000 || captured == 0xC000 || captured == 0x8000 {
@@ -222,7 +223,7 @@ pub unsafe fn fn_80a1f4e0(param_1: u32, param_2: u32) {
 /// high - the `10` gate, the `result - 2 < 2` range test and both state writes
 /// are literal.
 pub unsafe fn fn_80a1e170(this: usize) -> u32 {
-    if platform::read_u32(this + 0x70C) != 10 {
+    if DaEnBlockAngle::at(this).sub_state() != 10 {
         return 1;
     }
     let result = call4(
@@ -234,7 +235,7 @@ pub unsafe fn fn_80a1e170(this: usize) -> u32 {
     );
     // observed: `iVar1 - 2U < 2` accepts only 2 and 3.
     if result.wrapping_sub(2) < 2 {
-        platform::write_u32(this + 0x70C, if result == 3 { 0x10 } else { 1 });
+        DaEnBlockAngle::at(this).set_sub_state(if result == 3 { 0x10 } else { 1 });
         1
     } else {
         0
@@ -268,13 +269,13 @@ pub unsafe fn fn_80a1e170(this: usize) -> u32 {
 /// direction byte at `+0x67E` and the trailing zero bytes are typed by their
 /// positions only.
 pub unsafe fn fn_80a1e200(this: usize) -> u32 {
-    let latched = platform::read_u8(this + 0x67D) != 0;
+    let latched = DaEnBlockAngle::at(this).landing_latch() != 0;
     if latched {
         // observed: {x, y, byte +0x67E, 0, 0} as three words.
         let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
         record[0] = (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W133_DAT_80B2B6DC))).to_bits();
         record[1] = (read_f32(crate::platform::rel(W133_DAT_80B2B6DC)) + DBaseActor::at(this).pos().y()).to_bits();
-        record[2] = (platform::read_u8(this + 0x67E) as u32) << 24;
+        record[2] = (DaEnBlockAngle::at(this).unk_67e() as u32) << 24;
 
         call3(
             W133_FN_80088030,
@@ -334,17 +335,17 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
         return;
     }
 
-    if platform::read_u32(this + 0x704) == 2 && platform::read_u32(this + 0x70C) == 0 {
-        if (platform::read_u32(this + 0x60C) & 8) != 0 || mode == 3 {
+    if DaEnBlockAngle::at(this).unk_704() == 2 && DaEnBlockAngle::at(this).sub_state() == 0 {
+        if (DaEnBlockAngle::at(this).unk_60c() & 8) != 0 || mode == 3 {
             // observed: {x, y, +0x68D, 1, 1, +0x694, u16 0} = 14 bytes; the y addend is
             // 0x80B2B6E4 (16.0), not 0x80B2B6DC (8.0).
             let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
             record[0] = (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W133_DAT_80B2B6DC))).to_bits();
             record[1] = (read_f32(crate::platform::rel(0x80B2_B6E4)) + DBaseActor::at(this).pos().y()).to_bits();
-            record[2] = ((platform::read_u8(this + 0x68D) as u32) << 24)
+            record[2] = ((DaEnBlockAngle::at(this).unk_68d() as u32) << 24)
                 | (1u32 << 16)
                 | (1u32 << 8)
-                | platform::read_u8(this + 0x694) as u32;
+                | DaEnBlockAngle::at(this).unk_694() as u8 as u32;
 
             call2(
                 W133_FN_80087F40,
@@ -360,31 +361,31 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
                 (this + 0x6EC) as u32,
                 player_byte,
                 3,
-                platform::read_u32(this + 0x708),
+                DaEnBlockAngle::at(this).unk_708(),
             );
             call1(W133_FN_8007F950, (this + 0x534) as u32);
             call2(W133_FN_80064D10, this as u32, 1);
             return;
         }
-        platform::write_u32(this + 0x70C, 0x11);
+        DaEnBlockAngle::at(this).set_sub_state(0x11);
     }
 
     write_f32(this + DBaseActor::OFFSET_POS + 8, DBaseActor::at(this).pos().z() + read_f32(crate::platform::rel(W133_DAT_80B2B6D4)));
 
     if mode == 1 {
         w130_state_call(this, W133_WORD_80352AF4 as u32);
-        platform::write_u8(this + 0x68A, 2);
-        platform::write_u8(this + 0x689, 0);
+        DaEnBlockAngle::at(this).set_unk_68a(2);
+        DaEnBlockAngle::at(this).set_unk_689(0);
     } else if mode == 2 {
         w130_state_call(this, W133_WORD_80352B34 as u32);
-        platform::write_u8(this + 0x68A, 1);
-        platform::write_u8(this + 0x689, 1);
+        DaEnBlockAngle::at(this).set_unk_68a(1);
+        DaEnBlockAngle::at(this).set_unk_689(1);
     }
 
-    platform::write_u8(this + DActor::OFFSET_OWNER_PLAYER, platform::read_u8(this + 0x694));
+    platform::write_u8(this + DActor::OFFSET_OWNER_PLAYER, DaEnBlockAngle::at(this).unk_694() as u8);
 
     let mut dispatched = platform::in_frame(crate::platform::rel(0x80A1_E170u32), || fn_80a1e170(this)) != 0;
-    if platform::read_u32(this + 0x704) == 2 && platform::read_u32(this + 0x70C) == 0x11 {
+    if DaEnBlockAngle::at(this).unk_704() == 2 && DaEnBlockAngle::at(this).sub_state() == 0x11 {
         dispatched = false;
     }
     if dispatched {
@@ -396,24 +397,24 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
             (this + 0x6EC) as u32,
             player_byte,
             0,
-            platform::read_u32(this + 0x708),
+            DaEnBlockAngle::at(this).unk_708(),
         );
     }
 
     let _ = platform::in_frame(0x8002_2100u32, || crate::ui::hud::fn_80022100(
         this as u32,
-        this + 0x70C,
-        (platform::read_u8(this + 0x694) as i8) as i32 as u32,
+        this + DaEnBlockAngle::OFFSET_SUB_STATE,
+        (DaEnBlockAngle::at(this).unk_694()) as i32 as u32,
     ));
 
     // observed 0x80A1E534..4C: byte +0x694 at +0xC, the whole `[+0x70C]` word at
     // +0x10, then three zero bytes at +0x14..16 (24-byte record).
-    let state = platform::read_u32(this + 0x70C);
+    let state = DaEnBlockAngle::at(this).sub_state();
     let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
     record[0] = DBaseActor::at(this).pos().x().to_bits();
     record[1] = DBaseActor::at(this).pos().y().to_bits();
     record[2] = DBaseActor::at(this).pos().z().to_bits();
-    record[3] = (platform::read_u8(this + 0x694) as u32) << 24;
+    record[3] = (DaEnBlockAngle::at(this).unk_694() as u8 as u32) << 24;
     record[4] = state;
     call2(W133_FN_80022600, this as u32, record.as_mut_ptr() as u32);
 }
@@ -443,7 +444,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
 /// high - both iterator loops, the two compared offsets (`+0x39C` and
 /// `+0x3E2`) and the two flag writes are literal.
 pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
-    let wanted = platform::read_u8(this + 0x728);
+    let wanted = DaEnBlockAngle::at(this).wanted_side();
     let mut found = 0u32;
     loop {
         found = call2(W133_FN_80162D50, 0x1A3, found);
@@ -458,14 +459,14 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
                     break;
                 }
             }
-            platform::write_u8(this + 0x714, 1);
+            DaEnBlockAngle::at(this).set_found_kind(1);
             return second;
         }
         if wanted == platform::read_u8(found as usize + 0x39C) {
             break;
         }
     }
-    platform::write_u8(this + 0x714, 0);
+    DaEnBlockAngle::at(this).set_found_kind(0);
     found
 }
 
@@ -498,7 +499,7 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
 /// literal, but the roles of `0x802BE470`/`0x80237ED0`/`0x807073D0` are
 /// inferred from their use.
 pub unsafe fn fn_80a1e880(this: usize, target: usize) {
-    platform::write_u32(this + 0x71C, platform::read_u32(target));
+    DaEnBlockAngle::at(this).set_target_id(platform::read_u32(target));
 
     let target_x = DBaseActor::at(target).pos().x();
     let target_y = DBaseActor::at(target).pos().y();
@@ -510,28 +511,28 @@ pub unsafe fn fn_80a1e880(this: usize, target: usize) {
     let mut own = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(W133_FN_8006CED0, own.as_mut_ptr() as u32, this as u32);
 
-    if platform::read_u8(this + 0x714) == 1 {
+    if DaEnBlockAngle::at(this).found_kind() == 1 {
         let dy = target_y - own[1];
         let dx = target_x - own[0];
 
         let distance = call1_f64_ret_f32(W133_FN_802BE470, (dx * dx + dy * dy) as f64);
-        write_f32(this + 0x720, distance);
+        DaEnBlockAngle::at(this).set_radius(distance);
 
         // observed: the angle probe receives `(-dy, -dx)` as doubles.
         let yaw = call2_f64_f64(W133_FN_80237ED0, -(dy as f64), -(dx as f64)) as u16;
-        platform::write_u16(this + 0x726, yaw);
+        DaEnBlockAngle::at(this).set_phase_offset((yaw) as i16);
 
         let correction = call1(crate::platform::rel(W133_FN_807073D0), target as u32) as u16;
-        platform::write_u16(this + 0x726, yaw.wrapping_sub(correction));
+        DaEnBlockAngle::at(this).set_phase_offset((yaw.wrapping_sub(correction)) as i16);
 
         let pitch_correction = call1(crate::platform::rel(W133_FN_807073D0), target as u32) as u16;
         let pitch = (DBaseActor::at(this).angle().z() as u16).wrapping_sub(pitch_correction);
-        platform::write_u16(this + 0x724, pitch);
+        DaEnBlockAngle::at(this).set_z_angle_offset((pitch) as i16);
 
-        platform::write_u16(this + 0x710, DBaseActor::at(target).angle().z() as u16);
+        DaEnBlockAngle::at(this).set_target_angle(DBaseActor::at(target).angle().z() as u16);
     } else {
-        write_f32(this + 0x6FC, own[1] - target_y);
-        write_f32(this + 0x6F8, own[0] - target_x);
+        DaEnBlockAngle::at(this).set_offset_y(own[1] - target_y);
+        DaEnBlockAngle::at(this).set_offset_x(own[0] - target_x);
     }
 }
 
@@ -610,7 +611,7 @@ pub unsafe fn fn_80a1e100(this: usize) {
 /// `docs/REL_ELF_MAPPING.md`; the sine/cosine table identities were verified
 /// from `work/dol/main.elf` (`0x802F74A0` sine, `0x802F74A4` cosine).
 pub unsafe fn fn_80a1e990(this: usize) {
-    let target = call1(FN_80162D00, platform::read_u32(this + 0x71C)) as usize;
+    let target = call1(FN_80162D00, DaEnBlockAngle::at(this).target_id()) as usize;
     if target == 0 {
         return;
     }
@@ -620,23 +621,23 @@ pub unsafe fn fn_80a1e990(this: usize) {
     let target_yaw = read_i16(target + DBaseActor::OFFSET_ANGLE + 4);
     let unit = read_f32(crate::platform::rel(0x80B2_B6F0));
 
-    if platform::read_u8(this + 0x714) == 1 {
-        platform::write_u16(this + 0x712, target_yaw as u16);
-        let angle = target_yaw.wrapping_add(read_i16(this + 0x726));
-        DBaseActor::at(this).angle().set_z((read_i16(this + 0x724).wrapping_add(target_yaw) as u16) as i16);
+    if DaEnBlockAngle::at(this).found_kind() == 1 {
+        DaEnBlockAngle::at(this).set_tracked_angle(target_yaw as u16);
+        let angle = target_yaw.wrapping_add(DaEnBlockAngle::at(this).phase_offset());
+        DBaseActor::at(this).angle().set_z((DaEnBlockAngle::at(this).z_angle_offset().wrapping_add(target_yaw) as u16) as i16);
         let phase = (angle as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
         // `extsh r30,r0` (0x7C1E0734) makes r30 `angle` before `sth r30,0xc(r1)`:
         // the sine takes `angle` too, not the target's own yaw.
         let sine = w147_sin16(phase);
-        let radius = read_f32(this + 0x720);
+        let radius = DaEnBlockAngle::at(this).radius();
         write_f32(
             this + DBaseActor::OFFSET_POS,
-            ((target_x + radius * cosine) - DBaseActor::at(this).center_offset().x()) + read_f32(this + 0x618),
+            ((target_x + radius * cosine) - DBaseActor::at(this).center_offset().x()) + DaEnBlockAngle::at(this).pos_delta_x(),
         );
         write_f32(
             this + DBaseActor::OFFSET_POS + 4,
-            ((target_y + radius * sine) - DBaseActor::at(this).center_offset().y()) + read_f32(this + 0x61C),
+            ((target_y + radius * sine) - DBaseActor::at(this).center_offset().y()) + DaEnBlockAngle::at(this).pos_delta_y(),
         );
     } else {
         let yaw = target_yaw.wrapping_add(0x4000);
@@ -644,23 +645,23 @@ pub unsafe fn fn_80a1e990(this: usize) {
         let phase = (yaw as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
         let sine = w147_sin16(phase);
-        let k1 = read_f32(this + 0x6F8);
-        let k2 = read_f32(this + 0x6FC);
+        let k1 = DaEnBlockAngle::at(this).offset_x();
+        let k2 = DaEnBlockAngle::at(this).offset_y();
         write_f32(
             this + DBaseActor::OFFSET_POS,
             ((target_x + (k1 * cosine - k2 * sine)) - DBaseActor::at(this).center_offset().x())
-                + read_f32(this + 0x618),
+                + DaEnBlockAngle::at(this).pos_delta_x(),
         );
         write_f32(
             this + DBaseActor::OFFSET_POS + 4,
             ((target_y + (k1 * sine + k2 * cosine)) - DBaseActor::at(this).center_offset().y())
-                + read_f32(this + 0x61C),
+                + DaEnBlockAngle::at(this).pos_delta_y(),
         );
     }
 
     write_f32(
         this + DBaseActor::OFFSET_POS + 8,
-        (DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z()) + read_f32(this + 0x620),
+        (DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z()) + DaEnBlockAngle::at(this).pos_delta_z(),
     );
 }
 
@@ -698,8 +699,8 @@ pub unsafe fn fn_80a1e990(this: usize) {
 /// `0x80237C40`/`0x80237BD0` table identities.
 pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
     let unit = read_f32(crate::platform::rel(0x80B2_B6F0));
-    if read_i16(this + 0x716) == 0 {
-        let target = call1(FN_80162D00, platform::read_u32(this + 0x71C)) as usize;
+    if DaEnBlockAngle::at(this).unk_716() == 0 {
+        let target = call1(FN_80162D00, DaEnBlockAngle::at(this).target_id()) as usize;
         if target == 0 {
             return;
         }
@@ -707,12 +708,12 @@ pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
         let target_y = DBaseActor::at(target).pos().y();
         let target_yaw = read_i16(target + DBaseActor::OFFSET_ANGLE + 4);
 
-        if platform::read_u8(this + 0x714) == 1 {
-            let angle = target_yaw.wrapping_add(read_i16(this + 0x726));
+        if DaEnBlockAngle::at(this).found_kind() == 1 {
+            let angle = target_yaw.wrapping_add(DaEnBlockAngle::at(this).phase_offset());
             let phase = (angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
             let sine = w147_sin16(phase);
-            let radius = read_f32(this + 0x720);
+            let radius = DaEnBlockAngle::at(this).radius();
             platform::write_f32(out as usize, target_x + radius * cosine);
             platform::write_f32(out as usize + (1) * 4, target_y + radius * sine - read_f32(crate::platform::rel(0x80B2_B6E4)));
             platform::write_f32(out as usize + (2) * 4, DBaseActor::at(this).pos().z());
@@ -721,8 +722,8 @@ pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
             let phase = (angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
             let sine = w147_sin16(phase);
-            let k1 = read_f32(this + 0x6F8);
-            let k2 = read_f32(crate::platform::rel(0x80B2_B6DC)) + read_f32(this + 0x6FC);
+            let k1 = DaEnBlockAngle::at(this).offset_x();
+            let k2 = read_f32(crate::platform::rel(0x80B2_B6DC)) + DaEnBlockAngle::at(this).offset_y();
             // `fsubs f4,f5,f4` / `fadds f1,f2,f1` first, then the target is added.
             platform::write_f32(out as usize, target_x + (k1 * cosine - k2 * sine));
             platform::write_f32(out as usize + (1) * 4, (target_y + (k1 * sine + k2 * cosine)) - read_f32(crate::platform::rel(0x80B2_B6E4)));
