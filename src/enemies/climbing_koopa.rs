@@ -160,9 +160,10 @@ pub unsafe fn fn_800356d0(this: usize) -> u32 {
 /// high - the two name strings, the archive path, the four ids
 /// (`0x23`/`1`/`0`, `0`/`1`) and every call argument are literal.
 pub unsafe fn fn_80035820(this: usize) {
+    let net_noko = DaEnNetNoko::at(this);
     platform::call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        p32(this + 0x528),
+        p32(net_noko.unk_528_addr() as usize),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
@@ -177,37 +178,37 @@ pub unsafe fn fn_80035820(this: usize) {
     );
     crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_544(archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + 0x544), p32(S_NOKONOKO_B_F)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnNetNoko::OFFSET_UNK_544), p32(S_NOKONOKO_B_F)));
     platform::call6(
         MDL_CREATE,
-        p32(this + 0x548),
+        p32(net_noko.unk_548_addr() as usize),
         p32(model.as_mut_ptr() as usize),
-        p32(this + 0x528),
+        p32(net_noko.unk_528_addr() as usize),
         0x23,
         1,
         0,
     );
-    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(this + 0x548));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(net_noko.unk_548_addr() as usize));
 
-    let mut clip = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + 0x544), p32(S_NET_WALK1_F)));
+    let mut clip = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnNetNoko::OFFSET_UNK_544), p32(S_NET_WALK1_F)));
     platform::call5(
         ANM_CHR_CREATE,
-        p32(this + 0x588),
+        p32(net_noko.unk_588_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(clip.as_mut_ptr() as usize),
-        p32(this + 0x528),
+        p32(net_noko.unk_528_addr() as usize),
         0,
     );
 
-    let damage = platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + 0x544), p32(S_NOKONOKO_B_F));
+    let damage = platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnNetNoko::OFFSET_UNK_544), p32(S_NOKONOKO_B_F));
     crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_5c0(damage);
     let mut damage_word = crate::platform::GuestLocal::new( [damage]);
     platform::call6(
         ANM_TEX_PAT_CREATE,
-        p32(this + 0x5C4),
+        p32(net_noko.unk_5c4_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(damage_word.as_mut_ptr() as usize),
-        p32(this + 0x528),
+        p32(net_noko.unk_528_addr() as usize),
         0,
         1,
     );
@@ -215,14 +216,14 @@ pub unsafe fn fn_80035820(this: usize) {
     let mut start_word = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5c0()]);
     platform::call5(
         ANM_TEX_PAT_SET_ANM,
-        p32(this + 0x5C4),
-        p32(this + 0x548),
+        p32(net_noko.unk_5c4_addr() as usize),
+        p32(net_noko.unk_548_addr() as usize),
         p32(start_word.as_mut_ptr() as usize),
         0,
         1,
     );
 
-    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(this + 0x528));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(net_noko.unk_528_addr() as usize));
 }
 
 /// Initialises the `+0x5C4` damage record from the `+0x5F0` variant word.
@@ -265,17 +266,18 @@ pub unsafe fn fn_80035820(this: usize) {
 /// `0x80166F40`/`0x80166F10` come from the neighbouring track setters
 /// already documented in `crate::engine::dsys`.
 pub unsafe fn fn_80035b10(this: usize) {
+    let net_noko = DaEnNetNoko::at(this);
     let rate = crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5f0() as i32 as f32;
 
-    platform::call3(FN_80166F40_F, p32(this + 0x5C4), 1, 0);
+    platform::call3(FN_80166F40_F, p32(net_noko.unk_5c4_addr() as usize), 1, 0);
     call_f32_2u(
         MDL_SET_ANM,
         read_f32(F32_8042B548_F),
-        p32(this + 0x548),
-        p32(this + 0x5C4),
+        p32(net_noko.unk_548_addr() as usize),
+        p32(net_noko.unk_5c4_addr() as usize),
     );
-    call_f32_2u(ANM_TEX_PAT_SET_FRAME, rate, p32(this + 0x5C4), 0);
-    call_f32_2u(FN_80166F10_F, read_f32(F32_8042B548_F), p32(this + 0x5C4), 0);
+    call_f32_2u(ANM_TEX_PAT_SET_FRAME, rate, p32(net_noko.unk_5c4_addr() as usize), 0);
+    call_f32_2u(FN_80166F10_F, read_f32(F32_8042B548_F), p32(net_noko.unk_5c4_addr() as usize), 0);
 }
 
 // ---------------------------------------------------------------------------

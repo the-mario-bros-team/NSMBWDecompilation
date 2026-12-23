@@ -20359,12 +20359,20 @@ impl DaEnNetNoko {
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
     pub const OFFSET_UNK_484: usize = 0x484;
     #[inline] pub fn unk_484_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_484 as u32 }
+    pub const OFFSET_UNK_528: usize = 0x528;
+    #[inline] pub fn unk_528_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_528 as u32 }
     pub const OFFSET_UNK_544: usize = 0x544;
     #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
     #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub fn unk_548_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_548 as u32 }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub fn unk_588_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_588 as u32 }
     pub const OFFSET_UNK_5C0: usize = 0x5c0;
     #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
     #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub fn unk_5c4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C4 as u32 }
     pub const OFFSET_UNK_5F0: usize = 0x5f0;
     #[inline] pub unsafe fn unk_5f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5F0) }
     #[inline] pub unsafe fn set_unk_5f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5F0, v) }
@@ -70937,8 +70945,12 @@ mod tests {
     #[test]
     fn da_en_net_noko_c_layout() {
         assert_eq!(DaEnNetNoko::OFFSET_UNK_484, 0x484);
+        assert_eq!(DaEnNetNoko::OFFSET_UNK_528, 0x528);
         assert_eq!(DaEnNetNoko::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnNetNoko::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaEnNetNoko::OFFSET_UNK_588, 0x588);
         assert_eq!(DaEnNetNoko::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnNetNoko::OFFSET_UNK_5C4, 0x5c4);
         assert_eq!(DaEnNetNoko::OFFSET_UNK_5F0, 0x5f0);
     }
 
