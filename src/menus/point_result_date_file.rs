@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFile};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{PointResultFileRow};
+use crate::game::layouts::{PointResultLaneRow};
 
 
 /// Constructs a `dOtehonClear_c` screen in place.
@@ -488,18 +490,19 @@ pub unsafe fn fn_80638120(this: usize) {
         let mut busy = false;
         for i in 0..4 {
             let b = this + i * 0x3C;
-            if platform::read_u8(b + 0x7E5) == 0 {
+            let row = PointResultFileRow::at(b);
+            if row.unk_7e5() == 0 {
                 continue;
             }
-            let acc = platform::read_i32(b + 0x7C0) + platform::read_i32(b + 0x7C8);
-            platform::write_i32(b + 0x7C0, acc);
-            platform::write_i32(b + 0x7C8, 0);
-            if platform::read_u8(b + 0x7E6) == 0 {
-                platform::write_u8(b + 0x7E6, 1);
-                let index = platform::read_u32(b + 0x7E0) + 25;
+            let acc = row.unk_7c0() + (row.unk_7c8() as i32);
+            row.set_unk_7c0(acc);
+            row.set_unk_7c8((0) as u32);
+            if row.unk_7e6() == 0 {
+                row.set_unk_7e6(1);
+                let index = row.unk_7e0() + 25;
                 abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, index, 0);
             }
-            if platform::read_u32(b + 0x7CC) != 0 {
+            if row.unk_7cc() != 0 {
                 busy = true;
             }
         }
@@ -521,21 +524,22 @@ pub unsafe fn fn_80638120(this: usize) {
     let mut idle = 0i32;
     for i in 0..4 {
         let b = this + i * 0x3C;
-        if platform::read_u8(b + 0x7E5) == 0 {
+        let row_2 = PointResultFileRow::at(b);
+        if row_2.unk_7e5() == 0 {
             idle += 1;
             continue;
         }
-        let mut pending = platform::read_i32(b + 0x7C8);
-        let channel = platform::read_u32(b + 0x7E0);
+        let mut pending = row_2.unk_7c8() as i32;
+        let channel = row_2.unk_7e0();
         if pending != 0 {
-            platform::write_i32(b + 0x7C0, platform::read_i32(b + 0x7C0) + 1);
+            row_2.set_unk_7c0(row_2.unk_7c0() + 1);
             pending -= 1;
-        } else if platform::read_u8(b + 0x7E6) == 0 {
-            platform::write_u8(b + 0x7E6, 1);
+        } else if row_2.unk_7e6() == 0 {
+            row_2.set_unk_7e6(1);
             abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel + 25, 0);
             idle += 1;
         }
-        platform::write_i32(b + 0x7C8, pending);
+        row_2.set_unk_7c8((pending) as u32);
     }
     abi_call1!(crate::platform::rel(0x8063_7050), this);
 
@@ -547,7 +551,8 @@ pub unsafe fn fn_80638120(this: usize) {
     let mut any = 0u32;
     for i in 0..4 {
         let b = this + i * 0x3C;
-        if platform::read_u8(b + 0x7E5) != 0 && platform::read_u32(b + 0x7CC) != 0 {
+        let row_3 = PointResultFileRow::at(b);
+        if row_3.unk_7e5() != 0 && row_3.unk_7cc() != 0 {
             any = 1;
         }
     }
@@ -585,10 +590,11 @@ pub unsafe fn fn_80638120(this: usize) {
 pub unsafe fn fn_80637a40(this: usize) {
     for i in 0..4usize {
         let record = this + 0x7BC + i * 0x3C;
-        let pending = platform::read_u8(record + 0x29) != 0
-            && !(platform::read_u32(record + 0x04) == 0
-                && platform::read_u32(record + 0x0C) == 0
-                && platform::read_u8(record + 0x00) == 0);
+        let lane_row = PointResultLaneRow::at(record);
+        let pending = lane_row.unk_29() != 0
+            && !(lane_row.unk_4() == 0
+                && lane_row.unk_c() == 0
+                && lane_row.unk_0() == 0);
         if pending {
             return;
         }
@@ -600,7 +606,8 @@ pub unsafe fn fn_80637a40(this: usize) {
         let want = platform::read_u32(crate::platform::rel(0x807C_7D18) + k * 4); // {0, 1, 3, 2}
         for i in 0..4usize {
             let record = this + 0x7BC + i * 0x3C;
-            if platform::read_u32(record + 0x24) == want {
+            let lane_row_2 = PointResultLaneRow::at(record);
+            if lane_row_2.unk_24() == want {
                 copy_player_record(staging_base + k * 0x3C, record);
                 break;
             }
@@ -673,10 +680,11 @@ pub unsafe fn fn_80637910(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let slot = point_result_date_file.unk_8d0() as usize;
     let lane = this + slot * 0x3C;
-    if platform::read_u32(lane + 0x7DC) != 0 {
+    let row = PointResultFileRow::at(lane);
+    if row.unk_7dc() != 0 {
         return;
     }
-    let tag = platform::read_u32(lane + 0x7E0);
+    let tag = row.unk_7e0();
     let index = match tag {
         0 => 5usize,
         1 => 6usize,
@@ -757,26 +765,27 @@ pub unsafe fn fn_80638960(this: usize) {
 
     for slot in 0..4usize {
         let record = this + slot * 0x3C;
-        let index = platform::read_u32(record + 0x7E0) as usize;
+        let row = PointResultFileRow::at(record);
+        let index = row.unk_7e0() as usize;
         let panel = platform::read_u32(this + index * 4 + 0x6EC) as usize;
 
         // observed: the export loads the unchanged `+0x2C`/`+0x34` words into
         // locals and stores them back after the clamp; only `+0x30` can change.
         let before = LytPane::at(panel as usize).translate().x().to_bits();
         let after = LytPane::at(panel as usize).translate().z().to_bits();
-        let bound = platform::read_f32(record + 0x7E8);
-        let offset = platform::read_f32(record + 0x7EC);
+        let bound = row.unk_7e8();
+        let offset = row.unk_7ec();
         let mut value = LytPane::at(panel as usize).translate().y() + offset;
 
         // observed: `0.0 <= offset` uses `> bound`, the negative arm uses
         // `< bound`; both pin `+0x30` to the bound and zero the offset.
         if 0.0 <= offset {
             if value > bound {
-                platform::write_f32(record + 0x7EC, 0.0);
+                row.set_unk_7ec(0.0);
                 value = bound;
             }
         } else if value < bound {
-            platform::write_f32(record + 0x7EC, 0.0);
+            row.set_unk_7ec(0.0);
             value = bound;
         }
 
@@ -918,42 +927,40 @@ pub unsafe fn fn_80637d20(this: usize) {
 
     for lane in 0..4usize {
         let record = this + 0x7BC + lane * 0x3C;
+        let lane_row = PointResultLaneRow::at(record);
         let slot = platform::read_u32(0x8035_4E60 + lane * 4) as usize;
         let entry = base + lane * 4;
 
-        platform::write_u32(record + 0x20, lane as u32);
-        platform::write_u32(record + 0x24, slot as u32);
+        lane_row.set_unk_20(lane as u32);
+        lane_row.set_unk_24(slot as u32);
 
         if abi_call1!(0x800B_4710, lane) == 0 {
-            platform::write_u8(record + 0x00, 0);
-            platform::write_u32(record + 0x04, 0);
-            platform::write_u32(record + 0x08, 0);
-            platform::write_u8(record + 0x29, 0);
-            platform::write_u8(record + 0x2A, 0);
-            platform::write_u32(record + 0x0C, 0);
-            platform::write_u32(record + 0x10, 0);
-            platform::write_u32(record + 0x18, 0);
-            platform::write_u32(record + 0x1C, 0);
+            lane_row.set_unk_0(0);
+            lane_row.set_unk_4(0);
+            lane_row.set_unk_8(0);
+            lane_row.set_unk_29(0);
+            lane_row.set_unk_2a(0);
+            lane_row.set_unk_c(0);
+            lane_row.set_unk_10(0);
+            lane_row.set_unk_18(0);
+            lane_row.set_unk_1c(0);
         } else {
-            platform::write_u8(record + 0x29, 1);
+            lane_row.set_unk_29(1);
             let word = platform::read_u32(entry + 0x48);
-            platform::write_u32(record + 0x14, word);
-            platform::write_u32(record + 0x04, word);
-            platform::write_u32(record + 0x08, word);
-            platform::write_u8(
-                record + 0x00,
-                platform::read_u8(base + slot + 0x58),
-            );
+            lane_row.set_unk_14(word);
+            lane_row.set_unk_4(word);
+            lane_row.set_unk_8(word);
+            lane_row.set_unk_0(platform::read_u8(base + slot + 0x58));
             let word = platform::read_u32(entry + 0x28);
-            platform::write_u32(record + 0x0C, word);
-            platform::write_u32(record + 0x10, word);
+            lane_row.set_unk_c(word);
+            lane_row.set_unk_10(word);
             let word = platform::read_u32(entry + 0x08);
-            platform::write_u32(record + 0x18, word);
-            platform::write_u32(record + 0x1C, word);
+            lane_row.set_unk_18(word);
+            lane_row.set_unk_1c(word);
         }
 
-        platform::write_f32(record + 0x34, empty);
-        platform::write_u8(record + 0x28, 0);
+        lane_row.set_unk_34(empty);
+        lane_row.set_unk_28(0);
         abi_call2!(crate::platform::rel(0x8063_73C0), this, lane);
     }
 
@@ -1032,11 +1039,12 @@ pub unsafe fn fn_80639000(this: usize) {
 
     for slot in 0..4usize {
         let record = this + slot * 0x3C;
-        if platform::read_u32(record + 0x7DC) != 0 || platform::read_u8(record + 0x7E5) == 0 {
+        let row = PointResultFileRow::at(record);
+        if row.unk_7dc() != 0 || row.unk_7e5() == 0 {
             continue;
         }
 
-        let index = platform::read_u32(record + 0x7E0) as usize;
+        let index = row.unk_7e0() as usize;
         let cell = table + index * 4;
         let counter = platform::read_i32(cell + 0x3EC) + 1;
         // observed: `cmpwi 999` / `bge` only substitutes the cap, so the
@@ -1128,11 +1136,12 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
     let mut remaining = 3 - index;
     while remaining != 0 {
         let follower = record + 0x3C;
-        let key = platform::read_i32(record + 0x04);
-        let follower_key = platform::read_i32(follower + 0x04);
+        let lane_row_2 = PointResultLaneRow::at(follower);
+        let key = PointResultLaneRow::at(record).unk_4() as i32;
+        let follower_key = lane_row_2.unk_4() as i32;
         let swap = key < follower_key
-            || (platform::read_u8(record + 0x29) == 0
-                && platform::read_u8(follower + 0x29) != 0);
+            || (PointResultLaneRow::at(record).unk_29() == 0
+                && lane_row_2.unk_29() != 0);
 
         if swap {
             let flag = platform::read_u8(record);
@@ -1142,8 +1151,8 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
                 words[i] = platform::read_u32(record + 0x04 + i * 4);
                 i += 1;
             }
-            let gate = platform::read_u8(record + 0x29);
-            let kind = platform::read_u8(record + 0x2A);
+            let gate = PointResultLaneRow::at(record).unk_29();
+            let kind = PointResultLaneRow::at(record).unk_2a();
             let mut floats = [0f32; 4];
             let mut i = 0;
             while i < 4 {
@@ -1157,9 +1166,9 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
                 platform::write_u32(record + 0x04 + i * 4, platform::read_u32(follower + 0x04 + i * 4));
                 i += 1;
             }
-            platform::write_u8(record + 0x28, 1);
-            platform::write_u8(record + 0x29, platform::read_u8(follower + 0x29));
-            platform::write_u8(record + 0x2A, platform::read_u8(follower + 0x2A));
+            PointResultLaneRow::at(record).set_unk_28(1);
+            PointResultLaneRow::at(record).set_unk_29(lane_row_2.unk_29());
+            PointResultLaneRow::at(record).set_unk_2a(lane_row_2.unk_2a());
             let mut i = 0;
             while i < 4 {
                 platform::write_f32(record + 0x2C + i * 4, platform::read_f32(follower + 0x2C + i * 4));
@@ -1172,16 +1181,16 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
                 platform::write_u32(follower + 0x04 + i * 4, words[i]);
                 i += 1;
             }
-            platform::write_u8(follower + 0x28, 1);
-            platform::write_u8(follower + 0x29, gate);
-            platform::write_u8(follower + 0x2A, kind);
+            lane_row_2.set_unk_28(1);
+            lane_row_2.set_unk_29(gate);
+            lane_row_2.set_unk_2a(kind);
             let mut i = 0;
             while i < 4 {
                 platform::write_f32(follower + 0x2C + i * 4, floats[i]);
                 i += 1;
             }
         } else if key == follower_key {
-            platform::write_u8(follower + 0x28, 1);
+            lane_row_2.set_unk_28(1);
         }
 
         record = follower;
@@ -1300,11 +1309,12 @@ pub unsafe fn fn_80637cb0(this: usize) {
 pub unsafe fn fn_80638720(this: usize) {
     for index in 0..4usize {
         let record = this + index * 0x3C;
-        if platform::read_u8(record + 0x7E4) != 0 && platform::read_u8(record + 0x7E5) != 0 {
+        let row = PointResultFileRow::at(record);
+        if row.unk_7e4() != 0 && row.unk_7e5() != 0 {
             abi_call3!(
                 0x800C_92F0,
                 this + DPointResultDateFile::OFFSET_LAYOUT,
-                platform::read_u32(record + 0x7E0) + 8,
+                row.unk_7e0() + 8,
                 0
             );
         }
@@ -1610,11 +1620,12 @@ pub unsafe fn fn_80638ad0(this: usize) {
     let reference = point_result_date_file.unk_7c0();
     for index in 0..4usize {
         let record = this + index * 0x3C;
-        if platform::read_u8(record + 0x7E5) == 0 {
+        let row = PointResultFileRow::at(record);
+        if row.unk_7e5() == 0 {
             continue;
         }
-        let pane = platform::read_u32(record + 0x7E0);
-        let pane = if reference == platform::read_u32(record + 0x7C0) {
+        let pane = row.unk_7e0();
+        let pane = if reference == (row.unk_7c0() as u32) {
             pane
         } else {
             pane + 4
@@ -1737,18 +1748,19 @@ pub unsafe fn fn_80637ed0(this: usize) {
 
     for index in 0..4usize {
         let record = this + index * 0x3C;
-        platform::write_u32(record + 0x7DC, index as u32);
-        let slot = platform::read_u32(record + 0x7E0);
+        let row = PointResultFileRow::at(record);
+        row.set_unk_7dc(index as u32);
+        let slot = row.unk_7e0();
         abi_call2!(
             0x802A_B7C0,
             manager,
             platform::read_u32(this + slot as usize * 4 + 0x6EC)
         );
-        if platform::read_u32(record + 0x7C8) == 0 {
-            platform::write_u8(record + 0x7E6, 1);
+        if row.unk_7c8() == 0 {
+            row.set_unk_7e6(1);
             abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0x19, 1);
         } else {
-            platform::write_u8(record + 0x7E6, 0);
+            row.set_unk_7e6(0);
             abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0x19, 0);
         }
     }
@@ -2027,30 +2039,31 @@ pub unsafe fn fn_80636f30(this: usize) {
 pub unsafe fn fn_80637450(this: usize) {
     for slot in 0..3usize {
         let record = this + slot * 0x3C;
-        if platform::read_i32(record + 0x7C0) < platform::read_i32(record + 0x7FC) {
-            platform::write_u8(record + 0x7BC, platform::read_u8(record + 0x7F8));
-            platform::write_i32(record + 0x7C0, platform::read_i32(record + 0x7FC));
-            platform::write_u32(record + 0x7C4, platform::read_u32(record + 0x800));
-            platform::write_u32(record + 0x7C8, platform::read_u32(record + 0x804));
-            platform::write_u32(record + 0x7CC, platform::read_u32(record + 0x808));
-            platform::write_u32(record + 0x7D0, platform::read_u32(record + 0x80C));
-            platform::write_u32(record + 0x7D4, platform::read_u32(record + 0x810));
-            platform::write_u32(record + 0x7D8, platform::read_u32(record + 0x814));
-            platform::write_u32(record + 0x7DC, platform::read_u32(record + 0x818));
-            platform::write_u32(record + 0x7E0, platform::read_u32(record + 0x81C));
-            platform::write_u8(record + 0x7E4, platform::read_u8(record + 0x820));
-            platform::write_u8(record + 0x7E5, platform::read_u8(record + 0x821));
-            platform::write_u8(record + 0x7E6, platform::read_u8(record + 0x822));
-            platform::write_f32(record + 0x7E8, platform::read_f32(record + 0x824));
-            platform::write_f32(record + 0x7EC, platform::read_f32(record + 0x828));
-            platform::write_f32(record + 0x7F0, platform::read_f32(record + 0x82C));
-            platform::write_f32(record + 0x7F4, platform::read_f32(record + 0x830));
+        let row = PointResultFileRow::at(record);
+        if row.unk_7c0() < row.unk_7fc() {
+            row.set_unk_7bc(row.unk_7f8());
+            row.set_unk_7c0(row.unk_7fc());
+            row.set_unk_7c4(row.unk_800());
+            row.set_unk_7c8(row.unk_804());
+            row.set_unk_7cc(row.unk_808());
+            row.set_unk_7d0(row.unk_80c());
+            row.set_unk_7d4(row.unk_810());
+            row.set_unk_7d8(row.unk_814());
+            row.set_unk_7dc(row.unk_818());
+            row.set_unk_7e0(row.unk_81c());
+            row.set_unk_7e4(row.unk_820());
+            row.set_unk_7e5(row.unk_821());
+            row.set_unk_7e6(row.unk_822());
+            row.set_unk_7e8(row.unk_824());
+            row.set_unk_7ec(row.unk_828());
+            row.set_unk_7f0(row.unk_82c());
+            row.set_unk_7f4(row.unk_830());
             // observed: the shipped code round-trips the four floats through
             // `frsp` before storing them back.
-            platform::write_f32(record + 0x824, platform::read_f32(record + 0x824));
-            platform::write_f32(record + 0x828, platform::read_f32(record + 0x828));
-            platform::write_f32(record + 0x82C, platform::read_f32(record + 0x82C));
-            platform::write_f32(record + 0x830, platform::read_f32(record + 0x830));
+            row.set_unk_824(row.unk_824());
+            row.set_unk_828(row.unk_828());
+            row.set_unk_82c(row.unk_82c());
+            row.set_unk_830(row.unk_830());
             crate::platform::in_frame(crate::platform::rel(0x8063_7450u32), || fn_80637450(this));
         }
     }
@@ -2102,11 +2115,12 @@ pub unsafe fn fn_80638440(this: usize) {
     let mask = 1u32.wrapping_shl(count) & 0xFF;
     for slot in 0..4usize {
         let record = this + slot * 0x3C;
-        if platform::read_u8(record + 0x7BC) as u32 & mask == 0 {
+        let row = PointResultFileRow::at(record);
+        if row.unk_7bc() as u32 & mask == 0 {
             continue;
         }
-        platform::write_i32(record + 0x7C0, platform::read_i32(record + 0x7C0) + 10);
-        let pane = platform::read_u32(record + 0x7E0);
+        row.set_unk_7c0(row.unk_7c0() + 10);
+        let pane = row.unk_7e0();
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0x1D, 0);
         let channel = platform::read_u32(crate::platform::rel(0x807C_7EC0) + pane as usize * 12 + count as usize * 4);
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel, 0);
@@ -2164,10 +2178,11 @@ pub unsafe fn fn_80638c80(this: usize) {
     let mut message = 0u32;
     for index in 0..4usize {
         let record = this + index * 0x3C;
-        platform::write_u32(record + 0x7DC, message);
-        if platform::read_u8(record + 0x7E5) != 0 {
+        let row = PointResultFileRow::at(record);
+        row.set_unk_7dc(message);
+        if row.unk_7e5() != 0 {
             point_result_date_file.set_unk_8d0(index as u32);
-            let pane = platform::read_u32(record + 0x7E0) as usize;
+            let pane = row.unk_7e0() as usize;
             let handles = this + pane * 4;
             abi_call5!(
                 0x800C_9A60,
@@ -2186,7 +2201,7 @@ pub unsafe fn fn_80638c80(this: usize) {
                 0
             );
         }
-        if index != 3 && platform::read_u32(record + 0x7C0) != platform::read_u32(record + 0x7FC)
+        if index != 3 && (row.unk_7c0() as u32) != (row.unk_7fc() as u32)
         {
             message = index as u32 + 1;
         }

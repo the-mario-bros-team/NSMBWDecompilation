@@ -1,0 +1,32 @@
+{
+  "name": "HudPakkunActor",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a4"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a8"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ac"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b0"
+    }
+  ]
+}

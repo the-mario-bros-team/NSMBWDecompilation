@@ -1,0 +1,38 @@
+{
+  "name": "mEf_effect_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_118"
+    },
+    {
+      "offset": 284,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11c"
+    },
+    {
+      "offset": 285,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11d"
+    }
+  ]
+}

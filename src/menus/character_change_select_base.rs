@@ -11,6 +11,7 @@ pub use from_bases::*;
 mod from_bases {
     use crate::game::bases::*;
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
+    use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
 
 
 /// Constructs the character-change select screen object.
@@ -194,13 +195,14 @@ pub unsafe fn fn_806023c0(screen: usize) {
 
     if selected >= 0 {
         let manager = character_change_select_base.unk_7c() as usize;
+        let contents = CharacterSelectContents::at(manager);
         let actor = platform::read_u32(manager + selected as usize * 4 + 0x20C) as usize;
         let flags = LytPane::at(actor as usize).flags_bb();
         LytPane::at(actor as usize).set_flags_bb(flags & 0xFE);
 
         let saved = character_change_select_base.unk_2ec();
-        platform::write_u32(manager + 0x24C, 0);
-        platform::write_u32(manager + 0x234, saved);
+        contents.set_unk_24c(0);
+        contents.set_unk_234(saved);
     }
 
     // observed: game mode 3 keeps the selection index for the caller.
@@ -395,10 +397,11 @@ pub unsafe fn fn_806026f0(screen: usize, side: i32, character: i32) {
     }
 
     let owner = character_change_select_base.unk_74() as usize;
+    let preview_view = CharacterSelectPreview::at(owner);
     if side == 0 {
-        platform::write_u32(owner + 0x290, mapped);
+        preview_view.set_unk_290(mapped);
     } else {
-        platform::write_u32(owner + 0x298, mapped);
+        preview_view.set_unk_298(mapped);
     }
 }
 
@@ -533,13 +536,15 @@ pub unsafe fn fn_80602860(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, preview as i32));
 
     let owner = character_change_select_base.unk_74() as usize;
-    platform::write_u8(owner + 0x29D, 1);
-    platform::write_u32(owner + 0x284, character_change_select_base.unk_2d8());
+    let preview_view = CharacterSelectPreview::at(owner);
+    preview_view.set_unk_29d(1);
+    preview_view.set_unk_284(character_change_select_base.unk_2d8());
 
     let saved = character_change_select_base.unk_2ec();
     let manager = character_change_select_base.unk_7c() as usize;
-    platform::write_u32(manager + 0x24C, 2);
-    platform::write_u32(manager + 0x234, saved);
+    let contents = CharacterSelectContents::at(manager);
+    contents.set_unk_24c(2);
+    contents.set_unk_234(saved);
 }
 
 /// Copies the selected layout widget transform to the player manager.
@@ -579,11 +584,12 @@ pub unsafe fn fn_80602900(screen: usize) {
     );
 
     let owner = character_change_select_base.unk_74() as usize;
-    platform::write_u32(owner + 0x100, transform.words[0]);
-    platform::write_u32(owner + 0x104, transform.words[1]);
-    platform::write_u32(owner + 0x108, transform.words[2]);
-    platform::write_u32(owner + 0x10C, transform.words[3]);
-    platform::write_u8(owner + 0x110, transform.tail);
+    let preview_view = CharacterSelectPreview::at(owner);
+    preview_view.set_unk_100(transform.words[0]);
+    preview_view.set_unk_104(transform.words[1]);
+    preview_view.set_unk_108(transform.words[2]);
+    preview_view.set_unk_10c(transform.words[3]);
+    preview_view.set_unk_110(transform.tail);
 }
 
 /// Confirms the highlighted player slot.
@@ -630,16 +636,17 @@ pub unsafe fn fn_80602a10(screen: usize) {
         let states = character_change_select_base.unk_280() as usize;
         if platform::read_i32(states + slot * 4) == 3 {
             let manager = character_change_select_base.unk_7c() as usize;
-            platform::write_u32(manager + 0x23C, slot as u32);
-            platform::write_u32(manager + 0x248, 3);
+            let contents = CharacterSelectContents::at(manager);
+            contents.set_unk_23c(slot as u32);
+            contents.set_unk_248(3);
 
             let actor = platform::read_u32(manager + slot * 4 + 0x20C) as usize;
             let flags = LytPane::at(actor as usize).flags_bb();
             LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
             let saved = character_change_select_base.unk_2ec();
-            platform::write_u32(manager + 0x24C, 1);
-            platform::write_u32(manager + 0x234, saved);
+            contents.set_unk_24c(1);
+            contents.set_unk_234(saved);
         }
         return;
     }
@@ -647,17 +654,18 @@ pub unsafe fn fn_80602a10(screen: usize) {
     character_change_select_base.set_unk_2d8(0xFFFF_FFFF);
     if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
         let manager = character_change_select_base.unk_7c() as usize;
+        let contents_2 = CharacterSelectContents::at(manager);
         let slot = character_change_select_base.unk_2d8();
-        platform::write_u32(manager + 0x23C, slot);
-        platform::write_u32(manager + 0x248, 3);
+        contents_2.set_unk_23c(slot);
+        contents_2.set_unk_248(3);
 
         let actor = platform::read_u32(manager + slot as usize * 4 + 0x20C) as usize;
         let flags = LytPane::at(actor as usize).flags_bb();
         LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
         let saved = character_change_select_base.unk_2ec();
-        platform::write_u32(manager + 0x24C, 0);
-        platform::write_u32(manager + 0x234, saved);
+        contents_2.set_unk_24c(0);
+        contents_2.set_unk_234(saved);
 
         let states = character_change_select_base.unk_280() as usize;
         platform::write_u32(states + slot as usize * 4, 1);
@@ -665,8 +673,9 @@ pub unsafe fn fn_80602a10(screen: usize) {
         crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || fn_80602860(screen));
 
         let owner = character_change_select_base.unk_78() as usize;
-        platform::write_u32(owner + 0x264, character_change_select_base.unk_2e0());
-        platform::write_u8(owner + 0x269, 1);
+        let preview_view = CharacterSelectPreview::at(owner);
+        preview_view.set_unk_264(character_change_select_base.unk_2e0());
+        preview_view.set_unk_269(1);
 
         let states = character_change_select_base.unk_280() as usize;
         platform::write_u32(states + slot as usize * 4, 2);
@@ -899,7 +908,8 @@ pub unsafe fn fn_80603570(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 1, character_change_select_base.unk_2e0() as i32));
 
     let owner = character_change_select_base.unk_78() as usize;
-    platform::write_u32(owner + 0x264, character_change_select_base.unk_2e0());
+    let preview_view = CharacterSelectPreview::at(owner);
+    preview_view.set_unk_264(character_change_select_base.unk_2e0());
     character_change_select_base.set_unk_296(1);
 }
 
@@ -928,7 +938,8 @@ pub unsafe fn fn_80603570(screen: usize) {
 pub unsafe fn fn_80603610(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let owner = character_change_select_base.unk_78() as usize;
-    if platform::read_u8(owner + 0x26A) == 0
+    let preview_view = CharacterSelectPreview::at(owner);
+    if preview_view.unk_26a() == 0
         && abi_call2!(0x800C_9610, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2C58));
@@ -1046,7 +1057,8 @@ pub unsafe fn fn_806031d0(screen: usize) {
     ));
 
     let owner = character_change_select_base.unk_78() as usize;
-    if platform::read_u8(owner + 0x26A) == 0 {
+    let preview_view = CharacterSelectPreview::at(owner);
+    if preview_view.unk_26a() == 0 {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2C58));
     }
 }
@@ -1117,7 +1129,8 @@ pub unsafe fn fn_80603260(screen: usize) {
             character_change_select_base.set_unk_2a0(5);
             character_change_select_base.set_unk_2e0((preview + 1) as u32);
             let owner = character_change_select_base.unk_78() as usize;
-            platform::write_u32(owner + 600, 1);
+            let preview_view = CharacterSelectPreview::at(owner);
+            preview_view.set_unk_258(1);
             vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2CD8));
             return;
         }
@@ -1132,7 +1145,8 @@ pub unsafe fn fn_80603260(screen: usize) {
         character_change_select_base.set_unk_2a0(4);
         character_change_select_base.set_unk_2e0((preview - 1) as u32);
         let owner = character_change_select_base.unk_78() as usize;
-        platform::write_u32(owner + 600, 2);
+        let preview_view_2 = CharacterSelectPreview::at(owner);
+        preview_view_2.set_unk_258(2);
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2CD8));
         return;
     }
@@ -1198,10 +1212,12 @@ pub unsafe fn fn_80603700(screen: usize) {
     fn_806027c0(screen);
 
     let owner = character_change_select_base.unk_78() as usize;
-    platform::write_u8(owner + 0x26B, 1);
+    let preview_view_2 = CharacterSelectPreview::at(owner);
+    preview_view_2.set_unk_26b(1);
 
     let preview_owner = character_change_select_base.unk_74() as usize;
-    platform::write_u8(preview_owner + 0x29E, 1);
+    let preview_view = CharacterSelectPreview::at(preview_owner);
+    preview_view.set_unk_29e(1);
     character_change_select_base.set_unk_296(1);
 
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
@@ -1270,12 +1286,14 @@ pub unsafe fn fn_80603860(screen: usize) {
     let position_z = platform::read_u32(record + 0x2AC);
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
-    platform::write_u32(player + 0x22C, position_x);
-    platform::write_u32(player + 0x230, position_y);
-    platform::write_u32(player + 0x234, position_z);
+    let model_view = CharacterSelectModel::at(player);
+    model_view.set_unk_22c(position_x);
+    model_view.set_unk_230(position_y);
+    model_view.set_unk_234(position_z);
 
     // observed: the C re-reads the player record before the second store block.
     let player = ptr_at(elem(screen + 0x80, preview, 4));
+    let model_view_2 = CharacterSelectModel::at(player);
     // observed: the folded 2^52 sequence converts the u16 at
     // `*(0x8042A480) + 4` to a float; `0x807C66C8` is the subtrahend.
     let raw = platform::read_u16(ptr_at(ptr_at(0x8042_A480)) + 4) as u64;
@@ -1283,13 +1301,14 @@ pub unsafe fn fn_80603860(screen: usize) {
         f64::from_bits(0x4330_0000_0000_0000 | raw) - read_f64(crate::platform::rel(0x807C_66C8));
     let scaled = converted as f32 / platform::read_f32(screen + DCharacterChangeSelectBase::OFFSET_LAYOUT + 0x74)
         + platform::read_f32(crate::platform::rel(0x807C_66C0)) * platform::read_f32(crate::platform::rel(0x807C_7C30));
-    platform::write_f32(player + 0xAC, scaled);
-    platform::write_u32(player + 0xB0, position_y);
-    platform::write_u32(player + 0xB4, position_z);
+    model_view_2.set_unk_ac(scaled);
+    model_view_2.set_unk_b0(position_y);
+    model_view_2.set_unk_b4(position_z);
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
-    platform::write_u8(player + 0x267, 1);
-    platform::write_u8(player + 0x261, 1);
+    let model_view_3 = CharacterSelectModel::at(player);
+    model_view_3.set_unk_267(1);
+    model_view_3.set_unk_261(1);
 
     abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 4, 0);
     character_change_select_base.set_unk_296(1);
@@ -1381,12 +1400,13 @@ pub unsafe fn fn_80603a10(screen: usize) {
     platform::write_u32(elem(0x8035_4E60, selected, 4), preview as u32);
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
-    if platform::read_u8(player + 0x262) == 0 && platform::read_u8(player + 0x263) == 0 {
-        platform::write_u8(player + 0x263, 1);
-        platform::write_u32(player + 0x23C, 2);
-        platform::write_u32(player + 0x240, 1);
-        platform::write_u32(player + 0x250, platform::read_u32(crate::platform::rel(0x807C_66D0)));
-        platform::write_u8(player + 0x265, 1);
+    let model_view = CharacterSelectModel::at(player);
+    if model_view.unk_262() == 0 && model_view.unk_263() == 0 {
+        model_view.set_unk_263(1);
+        model_view.set_unk_23c(2);
+        model_view.set_unk_240(1);
+        model_view.set_unk_250(platform::read_u32(crate::platform::rel(0x807C_66D0)));
+        model_view.set_unk_265(1);
     }
 
     let player = ptr_at(elem(
@@ -1491,8 +1511,9 @@ pub unsafe fn fn_80603eb0(screen: usize) {
     let setting = character_change_select_base.unk_2ec();
     character_change_select_base.set_unk_296(1);
     let record = ptr_at(screen + 0x7C);
-    platform::write_u32(record + 0x24C, 0);
-    platform::write_u32(record + 0x234, setting);
+    let contents = CharacterSelectContents::at(record);
+    contents.set_unk_24c(0);
+    contents.set_unk_234(setting);
 }
 
 /// Dispatches the empty-selection state once animation `-1` has finished.
@@ -1565,15 +1586,17 @@ pub unsafe fn fn_80603fa0(screen: usize) {
     let selected = character_change_select_base.unk_2d8() as i32;
     if selected >= 0 {
         let record = ptr_at(screen + 0x7C);
-        platform::write_u32(record + 0x23C, selected as u32);
-        platform::write_u32(record + 0x248, 3);
+        let contents = CharacterSelectContents::at(record);
+        contents.set_unk_23c(selected as u32);
+        contents.set_unk_248(3);
         let pane = ptr_at(record + selected as usize * 4 + 0x20C);
         LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
         let setting = character_change_select_base.unk_2ec();
         let record = ptr_at(screen + 0x7C);
-        platform::write_u32(record + 0x24C, 2);
-        platform::write_u32(record + 0x234, setting);
+        let contents_2 = CharacterSelectContents::at(record);
+        contents_2.set_unk_24c(2);
+        contents_2.set_unk_234(setting);
     }
 
     character_change_select_base.set_unk_296(1);
@@ -2124,6 +2147,7 @@ pub use from_player::*;
 mod from_player {
     use crate::game::player::*;
     use crate::game::layouts::{DCharacterChangeSelectBase};
+    use crate::game::layouts::{CharacterSelectModel};
 
 
 // ---------------------------------------------------------------------------
@@ -2195,13 +2219,14 @@ pub unsafe fn fn_80602c20(screen: usize) {
             .wrapping_add(preview.wrapping_mul(4))
             .wrapping_add(0x80) as usize;
         let actor = platform::read_u32(actor_address) as usize;
-        platform::write_u32(actor + 0x25C, character_change_select_base.unk_2f0());
-        platform::write_u32(actor + 0x22C, x);
-        platform::write_u32(actor + 0x230, y);
-        platform::write_u32(actor + 0x234, z);
-        platform::write_u32(actor + 0xAC, x);
-        platform::write_u32(actor + 0xB0, y);
-        platform::write_u32(actor + 0xB4, z);
+        let model_view = CharacterSelectModel::at(actor);
+        model_view.set_unk_25c(character_change_select_base.unk_2f0());
+        model_view.set_unk_22c(x);
+        model_view.set_unk_230(y);
+        model_view.set_unk_234(z);
+        model_view.set_unk_ac(f32::from_bits(x));
+        model_view.set_unk_b0(y);
+        model_view.set_unk_b4(z);
 
         call_interface_slot(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2E18));
     } else if mode == 3 || slot < 0 {

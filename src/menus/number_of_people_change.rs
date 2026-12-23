@@ -8,6 +8,9 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{NumberOfPeoplePanel};
+use crate::game::layouts::{NumberOfPeopleModel};
+use crate::game::layouts::{NumberOfPeopleGroup};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -786,40 +789,44 @@ pub unsafe fn fn_80633730(screen: usize) {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
         if platform::read_i32(record + 0x690) == 3 {
             let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
-            platform::write_u8(model + 0x261, 1);
-            platform::write_f32(model + 0xB0, platform::read_f32(model + 0xB0) + lift);
+            let icon = NumberOfPeopleModel::at(model);
+            icon.set_unk_261(1);
+            icon.set_unk_b0((f32::from_bits(icon.unk_b0()) + lift).to_bits());
         }
         let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
-        platform::write_u8(model + 0x267, 1);
+        let icon_2 = NumberOfPeopleModel::at(model);
+        icon_2.set_unk_267(1);
 
         let pane = platform::read_u32(record + 0x74) as usize;
-        platform::write_u32(pane + 0x280, (screen + 0x690) as u32);
-        platform::write_u32(pane + 0x74, platform::read_u32(record + 0x84));
-        platform::write_u32(pane + 0x78, platform::read_u32(record + 0x94));
-        platform::write_u32(pane + 0x7C, platform::read_u32(record + 0xA4));
+        let panel = NumberOfPeoplePanel::at(pane);
+        panel.set_unk_280((screen + 0x690) as u32);
+        panel.set_unk_74(platform::read_u32(record + 0x84));
+        panel.set_unk_78(platform::read_u32(record + 0x94));
+        panel.set_unk_7c(platform::read_u32(record + 0xA4));
         platform::write_u32(
             platform::read_u32(record + 0x84) as usize + 0x208,
             platform::read_u32(record + 0xA4),
         );
-        platform::write_u32(pane + 0x2E8, count as u32);
-        platform::write_u32(pane + 0x288, (screen + 0x6A0) as u32);
-        platform::write_u32(pane + 0x80, number_of_people_change.unk_64c());
-        platform::write_u32(pane + 0x84, number_of_people_change.unk_650());
-        platform::write_u32(pane + 0x88, number_of_people_change.unk_654());
-        platform::write_u32(pane + 0x8C, number_of_people_change.unk_658());
+        panel.set_unk_2e8(count as u32);
+        panel.set_unk_288((screen + 0x6A0) as u32);
+        panel.set_unk_80(number_of_people_change.unk_64c());
+        panel.set_unk_84(number_of_people_change.unk_650());
+        panel.set_unk_88(number_of_people_change.unk_654());
+        panel.set_unk_8c(number_of_people_change.unk_658());
         platform::write_u32(record + 0x6D0, 0xFFFF_FFFF);
 
         let group = platform::read_u32(record + 0xA4) as usize;
-        let sub = platform::read_u32(group + 0x21C) as usize;
+        let group_view = NumberOfPeopleGroup::at(group);
+        let sub = group_view.unk_21c() as usize;
         LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
-        let sub = platform::read_u32(group + 0x220) as usize;
+        let sub = group_view.unk_220() as usize;
         LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
 
         platform::write_u32(
             platform::read_u32(record + 0x64C) as usize + 0x25C,
             word,
         );
-        platform::write_u32(pane + 0x2F0, word);
+        panel.set_unk_2f0(word);
         record += 4;
     }
     number_of_people_change.set_unk_6d0(0);
@@ -896,11 +903,12 @@ pub unsafe fn fn_80633b20(screen: usize) {
     while slot < count {
         platform::write_u8(ptr_at(record + 0x78) + 0x295, 1);
         let model = ptr_at(record + 0xA8);
-        platform::write_u32(model + 0x23C, 0);
-        platform::write_u8(model + 0x239, 1);
-        platform::write_u32(model + 0x248, 3);
-        platform::write_u32(model + 0x24C, 0);
-        platform::write_u32(model + 0x234, zero_bits);
+        let group_view = NumberOfPeopleGroup::at(model);
+        group_view.set_unk_23c(0);
+        group_view.set_unk_239(1);
+        group_view.set_unk_248(3);
+        group_view.set_unk_24c(0);
+        group_view.set_unk_234(zero_bits);
         platform::write_u32(ptr_at(record + 0x78) + 0x284, (screen + 0x6D0) as u32);
         platform::write_u32(ptr_at(record + 0x78) + 0x28C, (screen + 0x6E0) as u32);
         platform::write_u32(ptr_at(record + 0x78) + 0x290, (screen + 0x6F0) as u32);
@@ -1488,8 +1496,9 @@ pub unsafe fn fn_80634800(screen: usize) {
         }
         let seat = platform::read_i32(seats + slot * 4) as usize;
         let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
-        if platform::read_u8(model + 0x261) != 0 {
-            platform::write_u8(model + 0x269, 1);
+        let icon = NumberOfPeopleModel::at(model);
+        if icon.unk_261() != 0 {
+            icon.set_unk_269(1);
         }
         platform::write_u32(modes + 900 + slot * 4, 0);
         let group = platform::read_u32(record + 0xA4) as usize;
@@ -1498,8 +1507,9 @@ pub unsafe fn fn_80634800(screen: usize) {
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         }
         let group = platform::read_u32(record + 0xA4) as usize;
-        platform::write_u32(group + 0x23C, 0);
-        platform::write_u8(group + 0x239, 0);
+        let group_view = NumberOfPeopleGroup::at(group);
+        group_view.set_unk_23c(0);
+        group_view.set_unk_239(0);
         record += 4;
     }
     if (number_of_people_change.unk_6c8() as i32) == 1 {
@@ -1576,16 +1586,18 @@ pub unsafe fn fn_80632dc0(this: usize) {
                     staging.as_ptr() as u32
                 );
                 let target = ptr_at(this + target_index as usize * 4 + 0x64C);
-                platform::write_u32(target + 0xAC, result[0]);
-                platform::write_u32(target + 0xB0, result[1]);
-                platform::write_u32(target + 0xB4, result[2]);
+                let icon_5 = NumberOfPeopleModel::at(target);
+                icon_5.set_unk_ac(result[0]);
+                icon_5.set_unk_b0(result[1]);
+                icon_5.set_unk_b4(result[2]);
 
                 let source = ptr_at(this + source_index * 4 + 0x5DC);
                 let target = ptr_at(this + target_index as usize * 4 + 0x64C);
-                platform::write_u32(target + 0x220, platform::read_u32(source + 0x44));
-                platform::write_u32(target + 0x224, platform::read_u32(source + 0x48));
-                platform::write_f32(target + 0x228, one);
-                platform::write_f32(target + 0x25C, fifty);
+                let icon_6 = NumberOfPeopleModel::at(target);
+                icon_6.set_unk_220(platform::read_u32(source + 0x44));
+                icon_6.set_unk_224(platform::read_u32(source + 0x48));
+                icon_6.set_unk_228(one);
+                icon_6.set_unk_25c(fifty);
             }
             index += 1;
         }
@@ -1613,32 +1625,36 @@ pub unsafe fn fn_80632dc0(this: usize) {
         let mut step = 0usize;
         while step < 2 {
             let object = ptr_at(this + 0x64C + 8 * step);
-            let keep_x = platform::read_u32(object + 0xAC);
-            let keep_z = platform::read_u32(object + 0xB4);
-            platform::write_u32(object + 0xAC, keep_x);
-            platform::write_u32(object + 0xB0, result[1]);
-            platform::write_u32(object + 0xB4, keep_z);
+            let icon = NumberOfPeopleModel::at(object);
+            let keep_x = icon.unk_ac();
+            let keep_z = icon.unk_b4();
+            icon.set_unk_ac(keep_x);
+            icon.set_unk_b0(result[1]);
+            icon.set_unk_b4(keep_z);
 
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x64C + 8 * step);
-            platform::write_u32(object + 0x220, platform::read_u32(origin + 0x44));
-            platform::write_u32(object + 0x224, platform::read_u32(origin + 0x48));
-            platform::write_f32(object + 0x228, one);
-            platform::write_f32(object + 0x25C, fifty);
+            let icon_2 = NumberOfPeopleModel::at(object);
+            icon_2.set_unk_220(platform::read_u32(origin + 0x44));
+            icon_2.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_2.set_unk_228(one);
+            icon_2.set_unk_25c(fifty);
 
             let object = ptr_at(this + 0x650 + 8 * step);
-            let keep_x = platform::read_u32(object + 0xAC);
-            let keep_z = platform::read_u32(object + 0xB4);
-            platform::write_u32(object + 0xAC, keep_x);
-            platform::write_u32(object + 0xB0, result[1]);
-            platform::write_u32(object + 0xB4, keep_z);
+            let icon_3 = NumberOfPeopleModel::at(object);
+            let keep_x = icon_3.unk_ac();
+            let keep_z = icon_3.unk_b4();
+            icon_3.set_unk_ac(keep_x);
+            icon_3.set_unk_b0(result[1]);
+            icon_3.set_unk_b4(keep_z);
 
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x650 + 8 * step);
-            platform::write_u32(object + 0x220, platform::read_u32(origin + 0x44));
-            platform::write_u32(object + 0x224, platform::read_u32(origin + 0x48));
-            platform::write_f32(object + 0x228, one);
-            platform::write_f32(object + 0x25C, fifty);
+            let icon_4 = NumberOfPeopleModel::at(object);
+            icon_4.set_unk_220(platform::read_u32(origin + 0x44));
+            icon_4.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_4.set_unk_228(one);
+            icon_4.set_unk_25c(fifty);
             step += 1;
         }
     }

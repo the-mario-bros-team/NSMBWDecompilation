@@ -1,0 +1,56 @@
+{
+  "name": "ModelPlayCell",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b8"
+    },
+    {
+      "offset": 444,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1bc"
+    },
+    {
+      "offset": 448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c0"
+    },
+    {
+      "offset": 452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c4"
+    },
+    {
+      "offset": 456,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c8"
+    },
+    {
+      "offset": 460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1cc"
+    },
+    {
+      "offset": 464,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1d0"
+    },
+    {
+      "offset": 468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1d4"
+    }
+  ]
+}

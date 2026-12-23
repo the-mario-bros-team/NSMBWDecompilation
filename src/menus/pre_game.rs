@@ -8,6 +8,7 @@
 use crate::game::bosses::*;
 use crate::game::layouts::{DPreGame};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{PreGamePart};
 
 
 /// Module-global gameplay setup that runs after the boss registration cluster.
@@ -112,14 +113,15 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
         }
 
         let launch_b = pre_game.unk_2d8() as usize;
-        let launch_b_y = platform::read_u32(launch_b + 0x30);
-        let launch_b_z = platform::read_u32(launch_b + 0x34);
+        let part_launch = PreGamePart::at(launch_b);
+        let launch_b_y = part_launch.unk_30();
+        let launch_b_z = part_launch.unk_34();
         // observed: 0x80C5926C indexes the count of restored wing slots.
         let wing_index = platform::read_u32(crate::platform::rel(0x80C5_926C) + count_b * 4) as usize;
         let wing = platform::read_u32(manager + wing_index * 4 + 0x294) as usize;
-        platform::write_u32(launch_b + 0x2C, platform::read_u32(wing + 0x2C));
-        platform::write_u32(launch_b + 0x30, launch_b_y);
-        platform::write_u32(launch_b + 0x34, launch_b_z);
+        part_launch.set_unk_2c(f32::from_bits(platform::read_u32(wing + 0x2C)));
+        part_launch.set_unk_30(launch_b_y);
+        part_launch.set_unk_34(launch_b_z);
     }
 
     platform::call3(0x800C_93D0, a, 1, 0);
@@ -133,39 +135,43 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
     if platform::read_u32(0x8031_5B98) == 1 {
         let value = call0_ret(0x800C_DC60);
         let object_a = pre_game.unk_1f8() as usize;
+        let part_a = PreGamePart::at(object_a);
         platform::call5(0x800C_9A60, object_a as u32, value, 0x66, 0x2D, 0);
         let object_b = pre_game.unk_1fc() as usize;
+        let part_b = PreGamePart::at(object_b);
         platform::call5(0x800C_9A60, object_b as u32, value, 0x66, 0x2D, 0);
 
-        let base = platform::read_f32(object_a + 0x4C);
+        let base = part_a.unk_4c();
         let mut offset = crate::platform::GuestLocal::new( [0f32; 3]);
         platform::call2(0x802A_E3D0, offset.as_mut_ptr() as u32, object_a as u32);
         let delta = (base - (offset[2] - offset[0]))
             * platform::read_f32(crate::platform::rel(0x80C5_9280));
 
-        let object_a_y = platform::read_u32(object_a + 0x30);
-        let object_a_z = platform::read_u32(object_a + 0x34);
-        let object_a_x = platform::read_f32(object_a + 0x2C) + delta;
-        platform::write_f32(object_a + 0x2C, object_a_x);
-        platform::write_u32(object_a + 0x30, object_a_y);
-        platform::write_u32(object_a + 0x34, object_a_z);
+        let object_a_y = part_a.unk_30();
+        let object_a_z = part_a.unk_34();
+        let object_a_x = part_a.unk_2c() + delta;
+        part_a.set_unk_2c(object_a_x);
+        part_a.set_unk_30(object_a_y);
+        part_a.set_unk_34(object_a_z);
 
-        platform::write_f32(object_b + 0x2C, object_a_x);
-        platform::write_u32(object_b + 0x30, object_a_y);
-        platform::write_u32(object_b + 0x34, object_a_z);
+        part_b.set_unk_2c(object_a_x);
+        part_b.set_unk_30(object_a_y);
+        part_b.set_unk_34(object_a_z);
 
         let object_c = pre_game.unk_288() as usize;
-        let object_c_y = platform::read_u32(object_c + 0x30);
-        let object_c_z = platform::read_u32(object_c + 0x34);
-        let object_c_x = platform::read_f32(object_c + 0x2C) + delta;
-        platform::write_f32(object_c + 0x2C, object_c_x);
-        platform::write_u32(object_c + 0x30, object_c_y);
-        platform::write_u32(object_c + 0x34, object_c_z);
+        let part_c = PreGamePart::at(object_c);
+        let object_c_y = part_c.unk_30();
+        let object_c_z = part_c.unk_34();
+        let object_c_x = part_c.unk_2c() + delta;
+        part_c.set_unk_2c(object_c_x);
+        part_c.set_unk_30(object_c_y);
+        part_c.set_unk_34(object_c_z);
 
         let object_d = pre_game.unk_28c() as usize;
-        platform::write_f32(object_d + 0x2C, object_c_x);
-        platform::write_u32(object_d + 0x30, object_c_y);
-        platform::write_u32(object_d + 0x34, object_c_z);
+        let part_d = PreGamePart::at(object_d);
+        part_d.set_unk_2c(object_c_x);
+        part_d.set_unk_30(object_c_y);
+        part_d.set_unk_34(object_c_z);
 
         platform::call3(0x800C_92F0, a, 1, 0);
         pre_game.set_unk_2e3(0);

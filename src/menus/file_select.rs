@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DFileSelect, FBase};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{DateFile};
+use crate::game::layouts::{FileSelectWindow};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -193,13 +195,15 @@ pub unsafe fn fn_80615b50(screen: usize) -> u32 {
     let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
-        if platform::read_u8(slot + 0xE4A) == 0 {
+        let file_view_2 = DateFile::at(slot);
+        if file_view_2.unk_e4a() == 0 {
             return mode as u32;
         }
     }
     for (index, offset) in [0x24Cusize, 0x250, 0x254].iter().enumerate() {
         let slot = platform::read_u32(screen + offset) as usize;
-        if platform::read_u8(slot + 0xE4A) == 0 {
+        let file_view = DateFile::at(slot);
+        if file_view.unk_e4a() == 0 {
             return index as u32;
         }
     }
@@ -242,8 +246,9 @@ pub unsafe fn fn_80615bd0(screen: usize, index: usize) {
         abi_call5!(0x800C_9A60, second, token, 0x32, value, 0);
     } else {
         let object = file_select.unk_258() as usize;
-        let first = platform::read_u32(object + 0x210);
-        let second = platform::read_u32(object + 0x214);
+        let window_view = FileSelectWindow::at(object);
+        let first = window_view.unk_210();
+        let second = window_view.unk_214();
         abi_call5!(0x800C_9A60, first, token, 0x32, value, 0);
         abi_call5!(0x800C_9A60, second, token, 0x32, value, 0);
     }
@@ -383,9 +388,10 @@ pub unsafe fn fn_80615f00(screen: usize) {
     }
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
-        platform::write_u8(slot + 0xE49, 0);
-        platform::write_u8(slot + 0xE4C, 1);
-        platform::write_u8(slot + 0xE50, 1);
+        let file_view = DateFile::at(slot);
+        file_view.set_unk_e49(0);
+        file_view.set_unk_e4c(1);
+        file_view.set_unk_e50(1);
     }
     file_select.set_unk_2db(0);
     file_select.set_unk_2dc(0);
@@ -426,7 +432,8 @@ pub unsafe fn fn_80616110(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0, 0);
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
-        let object = platform::read_u32(slot + 0xDF4) as usize;
+        let file_view = DateFile::at(slot);
+        let object = file_view.unk_df4() as usize;
         let byte = LytPane::at(object as usize).flags_bb();
         LytPane::at(object as usize).set_flags_bb(byte & 0xFE);
     }
@@ -492,7 +499,8 @@ pub unsafe fn fn_806161b0(screen: usize) {
 pub unsafe fn fn_80616270(screen: usize) {
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
-        let object = platform::read_u32(slot + 0xDF4) as usize;
+        let file_view = DateFile::at(slot);
+        let object = file_view.unk_df4() as usize;
         let byte = LytPane::at(object as usize).flags_bb();
         LytPane::at(object as usize).set_flags_bb(byte & 0xFE);
     }
@@ -583,7 +591,8 @@ pub unsafe fn fn_80616380(screen: usize) {
     let current = file_select.unk_2a4() as i32;
     if current < 3 {
         let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
-        platform::write_u32(slot + 0xDD8, 1);
+        let file_view = DateFile::at(slot);
+        file_view.set_unk_dd8(1);
     } else {
         if !layout_pass {
             abi_call1!(0x800C_9500, screen + DFileSelect::OFFSET_LAYOUT);
@@ -628,7 +637,8 @@ pub unsafe fn fn_806164b0(screen: usize) {
     let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
-        platform::read_u8(slot + 0xE4D) == 0
+        let file_view = DateFile::at(slot);
+        file_view.unk_e4d() == 0
     } else {
         abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     };
@@ -830,7 +840,8 @@ pub unsafe fn fn_80616930(screen: usize) {
     let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
-        platform::write_u32(slot + 0xDD8, 2);
+        let file_view = DateFile::at(slot);
+        file_view.set_unk_dd8(2);
     } else if mode == 3 {
         abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x26, 0);
     } else {
@@ -873,7 +884,8 @@ pub unsafe fn fn_806169b0(screen: usize) {
     let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
         let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
-        platform::read_u8(slot + 0xE4D) == 0
+        let file_view = DateFile::at(slot);
+        file_view.unk_e4d() == 0
     } else {
         abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     };
@@ -1027,7 +1039,8 @@ pub unsafe fn fn_80616dc0(screen: usize) {
     let previous = file_select.unk_2b0() as i32;
     if previous >= 0 {
         let slot = platform::read_u32(screen + previous as usize * 4 + 0x24C) as usize;
-        platform::write_u32(slot + 0xDD8, 4);
+        let file_view_2 = DateFile::at(slot);
+        file_view_2.set_unk_dd8(4);
         abi_call3!(
             0x8019_5380,
             platform::read_u32(0x8042_A488),
@@ -1037,7 +1050,8 @@ pub unsafe fn fn_80616dc0(screen: usize) {
     }
     let current = file_select.unk_2ac() as i32;
     let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
-    platform::write_u32(slot + 0xDD8, 1);
+    let file_view = DateFile::at(slot);
+    file_view.set_unk_dd8(1);
 }
 
 /// Handles slot-selection input and dispatches the matching state.
@@ -1268,7 +1282,8 @@ pub unsafe fn fn_80617360(screen: usize) {
     let previous = file_select.unk_2bc() as i32;
     if previous >= 0 {
         let slot = platform::read_u32(screen + previous as usize * 4 + 0x24C) as usize;
-        platform::write_u32(slot + 0xDD8, 4);
+        let file_view_2 = DateFile::at(slot);
+        file_view_2.set_unk_dd8(4);
         abi_call3!(
             0x8019_5380,
             platform::read_u32(0x8042_A488),
@@ -1278,7 +1293,8 @@ pub unsafe fn fn_80617360(screen: usize) {
     }
     let current = file_select.unk_2b8() as i32;
     let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
-    platform::write_u32(slot + 0xDD8, 1);
+    let file_view = DateFile::at(slot);
+    file_view.set_unk_dd8(1);
 }
 
 /// Handles slot-selection input and dispatches the matching state.
@@ -2035,7 +2051,8 @@ pub unsafe fn fn_80618100(screen: usize) {
         } else {
             let index = (file_select.unk_2c8() as i32) as usize;
             let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
-            platform::write_u32(player + 0xDD8, 4);
+            let file_view = DateFile::at(player);
+            file_view.set_unk_dd8(4);
             vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4AB0));
         }
     }
@@ -2102,7 +2119,8 @@ pub unsafe fn fn_80618280(screen: usize) {
         } else {
             let index = (file_select.unk_2b4() as i32) as usize;
             let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
-            platform::write_u32(player + 0xDD8, 4);
+            let file_view = DateFile::at(player);
+            file_view.set_unk_dd8(4);
             vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
         }
     }
@@ -2301,8 +2319,9 @@ pub unsafe fn fn_80618330(screen: usize) {
     abi_call1!(0x800E_0540, manager);
     file_select.set_unk_2c4(0xB4);
     let window = file_select.unk_258() as usize;
-    platform::write_u8(window + 0x221, 1);
-    platform::write_u32(window + 0x218, 0);
+    let window_view = FileSelectWindow::at(window);
+    window_view.set_unk_221(1);
+    window_view.set_unk_218(0);
     abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 1);
 }
 
@@ -2350,7 +2369,8 @@ pub unsafe fn fn_80618420(screen: usize) {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
         if pending == 0 {
             let window = file_select.unk_258() as usize;
-            if platform::read_u8(window + 0x222) == 0
+            let window_view = FileSelectWindow::at(window);
+            if window_view.unk_222() == 0
                 && (file_select.unk_2c4() as i32) < 0
             {
                 vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_48F0));
@@ -2397,16 +2417,19 @@ pub unsafe fn fn_80618560(screen: usize) {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 8));
         let index = (file_select.unk_2c8() as i32) as usize;
         let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
-        platform::write_u8(player + 0xE4C, 1);
+        let file_view = DateFile::at(player);
+        file_view.set_unk_e4c(1);
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 6));
         let index = (file_select.unk_2b8() as i32) as usize;
         let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
-        platform::write_u8(player + 0xE4C, 1);
+        let file_view_2 = DateFile::at(player);
+        file_view_2.set_unk_e4c(1);
     }
     let window = file_select.unk_258() as usize;
-    platform::write_u8(window + 0x221, 1);
-    platform::write_u32(window + 0x218, 0);
+    let window_view = FileSelectWindow::at(window);
+    window_view.set_unk_221(1);
+    window_view.set_unk_218(0);
     file_select.set_unk_2c4(0x78);
 }
 
@@ -2444,7 +2467,8 @@ pub unsafe fn fn_80618600(screen: usize) {
     let timer = (file_select.unk_2c4() as i32) - 1;
     file_select.set_unk_2c4((timer) as u32);
     let window = file_select.unk_258() as usize;
-    if platform::read_u8(window + 0x222) == 0 && timer < 0 {
+    let window_view = FileSelectWindow::at(window);
+    if window_view.unk_222() == 0 && timer < 0 {
         let game = abi_call1!(0x8010_9340, 0) as usize;
         platform::write_u32(game + 0x1D8, platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF);
         let system = abi_call1!(0x8010_7F10, 0) as usize;
@@ -2933,9 +2957,10 @@ pub unsafe fn fn_80615a80(this: usize) {
 
     for index in 0..3usize {
         let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
+        let file_view = DateFile::at(slot);
         let mut candidate = platform::read_f32(crate::platform::rel(0x807C_6BE4));
         if abi_call2!(0x800C_9610, slot + 0x74, 5) != 0 {
-            let interface = platform::read_u32(slot + 0x1F8) as usize;
+            let interface = file_view.unk_1f8() as usize;
             let field = platform::read_u32(interface + 0xC8) as usize;
             candidate = platform::read_f32(field + 8);
         }
@@ -2949,7 +2974,8 @@ pub unsafe fn fn_80615a80(this: usize) {
     file_select.set_unk_29c(value);
     for index in 0..3usize {
         let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
-        platform::write_f32(slot + 0xE40, value);
+        let file_view_2 = DateFile::at(slot);
+        file_view_2.set_unk_e40(value);
     }
 }
 

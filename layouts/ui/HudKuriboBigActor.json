@@ -1,0 +1,14 @@
+{
+  "name": "HudKuriboBigActor",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    }
+  ]
+}

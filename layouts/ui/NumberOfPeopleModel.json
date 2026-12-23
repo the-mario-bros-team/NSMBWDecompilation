@@ -1,0 +1,68 @@
+{
+  "name": "NumberOfPeopleModel",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_220"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_224"
+    },
+    {
+      "offset": 552,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_228"
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_25c"
+    },
+    {
+      "offset": 609,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_261"
+    },
+    {
+      "offset": 615,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_267"
+    },
+    {
+      "offset": 617,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_269"
+    }
+  ]
+}
