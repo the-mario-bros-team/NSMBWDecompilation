@@ -50,15 +50,6 @@ State of this system's readability pass (rules: `../readable-guide.md`).
   among it (Phase 3). `archive.rs` belongs to the player session.
 - Records named `Obj_<address>` are objects whose class is not yet proven.
 
-## SDK phase (layouts in `layouts/sdk/`)
-
-- Done: `r800c0_80100.rs` and `r80260_802ed.rs` pointers, named classes of
-  `bres.rs` and `homebutton.rs`, rename rows from the symbol map.
-- Left: the other nine `src/subsystems/` files, `main_loop.rs`, `bres.rs`,
-  `init_tables.rs`, `nw4r.rs`. Every name-table address has a Rust body.
-- The `src/subsystems/` functions have no symbol, so most structs there are
-  `Obj_<address>` records.
-
 ## Open questions and notes for others
 
 - `fn_80162b00` (`fBase_c::createChild`) takes only `(profile_name, parent)`;

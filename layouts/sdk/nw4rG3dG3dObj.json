@@ -1,0 +1,20 @@
+{
+  "name": "nw4rG3dG3dObj",
+  "base": null,
+  "size": 218,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4"
+    },
+    {
+      "offset": 217,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d9"
+    }
+  ]
+}

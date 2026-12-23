@@ -1,0 +1,14 @@
+{
+  "name": "dEffIceFrag_c",
+  "base": null,
+  "size": 84,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "expired"
+    }
+  ]
+}

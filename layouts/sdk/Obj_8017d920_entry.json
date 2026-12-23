@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8017d920_entry",
+  "base": null,
+  "size": 22,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_15"
+    }
+  ]
+}

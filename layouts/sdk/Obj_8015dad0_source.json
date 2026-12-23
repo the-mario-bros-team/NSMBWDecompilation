@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8015dad0_source",
+  "base": null,
+  "size": 124,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
+    }
+  ]
+}

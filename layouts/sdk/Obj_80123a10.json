@@ -1,0 +1,44 @@
+{
+  "name": "Obj_80123a10",
+  "base": null,
+  "size": 162,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "actor"
+    },
+    {
+      "offset": 44,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 45,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_38"
+    },
+    {
+      "offset": 161,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a1"
+    }
+  ]
+}

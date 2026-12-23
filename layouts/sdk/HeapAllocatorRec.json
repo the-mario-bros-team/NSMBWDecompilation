@@ -1,0 +1,50 @@
+{
+  "name": "HeapAllocatorRec",
+  "base": null,
+  "size": 17741,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 17724,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_453c"
+    },
+    {
+      "offset": 17728,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4540"
+    },
+    {
+      "offset": 17732,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4544"
+    },
+    {
+      "offset": 17736,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4548"
+    },
+    {
+      "offset": 17738,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_454a"
+    },
+    {
+      "offset": 17739,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_454b"
+    },
+    {
+      "offset": 17740,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_454c"
+    }
+  ]
+}

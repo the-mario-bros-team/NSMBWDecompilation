@@ -1,0 +1,62 @@
+{
+  "name": "Obj_800b6790",
+  "base": null,
+  "size": 552,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_180"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_188"
+    },
+    {
+      "offset": 518,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_206"
+    },
+    {
+      "offset": 540,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_21c"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_220"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_224"
+    }
+  ]
+}

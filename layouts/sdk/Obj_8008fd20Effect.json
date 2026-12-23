@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8008fd20Effect",
+  "base": null,
+  "size": 286,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 285,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11d"
+    }
+  ]
+}

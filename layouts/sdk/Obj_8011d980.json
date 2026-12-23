@@ -1,0 +1,44 @@
+{
+  "name": "Obj_8011d980",
+  "base": null,
+  "size": 1510,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 260,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_104"
+    },
+    {
+      "offset": 864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_360"
+    },
+    {
+      "offset": 1436,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_59c"
+    },
+    {
+      "offset": 1504,
+      "size": 2,
+      "type": "u16",
+      "name": "rate"
+    },
+    {
+      "offset": 1506,
+      "size": 2,
+      "type": "u16",
+      "name": "angle"
+    },
+    {
+      "offset": 1508,
+      "size": 2,
+      "type": "u16",
+      "name": "amplitude"
+    }
+  ]
+}
