@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
+use crate::game::layouts::{DActorState, DaItemKey};
 
 
 /// Runs the class update tail and, when the impact probe hit, emits the
@@ -54,7 +55,7 @@ pub unsafe fn fn_80696ea0(this: usize) {
             ((-crate::game::layouts::DaItemKey::at(this as usize).unk_434()) as i32 as u32) & 0xFFFF,
             crate::game::layouts::DActor::at(this as usize).layer() as u32
         );
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3A0));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B3A0));
     }
 }
 
@@ -94,7 +95,7 @@ pub unsafe fn fn_80696f70(this: usize) {
     if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= limit {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9FA4)));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(limit);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3E0));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B3E0));
     }
 }
 
@@ -139,9 +140,9 @@ pub unsafe fn fn_80696d50(actor: usize) {
         crate::platform::rel(0x807F_0AACu32),
         crate::platform::rel(0x807F_0A94u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaItemKey::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_0AACu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaItemKey::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0AACu32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -202,7 +203,7 @@ pub unsafe fn fn_806969b0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_0AB8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaItemKey::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
     }
     actor
