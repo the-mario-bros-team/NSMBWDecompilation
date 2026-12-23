@@ -1,31 +1,31 @@
-//! `dBase_c`: 14 functions.
+//! `dBase_c`, the root of every game object class.
 //!
-//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! `dBase_c` sits between the framework class `fBase_c` (creation, deletion and
+//! the per-frame `execute`/`draw` passes, in `resource/registry.rs`) and
+//! `dBaseActor_c` (`base_actor.rs`, objects with a position). Its methods are
+//! mostly the `pre*`/`post*` hooks the framework calls around each pass, each
+//! forwarding to `fBase_c`.
+//!
+//! Start at [`fn_8006c420`], the constructor. Original address range
+//! `0x8006C420..0x8006C6D0`; the class layout is `layouts/actor/dBase_c.json`.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase, FBase};
 use crate::game::player::*;
+
+/// Vtable slot of `getKindString`.
+const SLOT_GET_KIND_STRING: usize = 0x4C;
 
 
 // ---------------------------------------------------------------------------
 // 0x8006C420 - constructor of the `dBase_c`-derived non-actor
 // ---------------------------------------------------------------------------
 
-/// Builds the registry node, installs the class vtable and fills the two
-/// derived fields.
-///
-/// Order in the image: the base constructor `0x80161AD0` runs first, `+0x64` is
-/// cleared, `+0x60` is overwritten with [`DAT_8030F1D8_E`], virtual slot
-/// `+0x4C` is dispatched with `this` in `r3` and its result goes to `+0x68`,
-/// then the `u16` at `+0x08` is mapped through `0x801017B0` into `+0x6C`.
-///
-/// Meaning of the two derived fields:
-/// * `+0x68` receives `0x8006C660`'s result, the class-name string
-///   `0x8030F1B8` (`ãã®ä»–(dBase_cç¶™æ‰¿ã®éžã‚¢ã‚¯ã‚¿ãƒ¼)`).
-/// * `+0x6C` receives `*(u32 *)(0x80320840 + (*(u16 *)(this + 8) & 0xFFFF) * 4)`.
-///   `// unknown:` the table's element type is not decoded; the base
-///   constructor copies the id at `+0x08` from SDA `r13 - 0x52E8`.
+/// Constructs a `dBase_c`: runs the framework constructor, clears the list of
+/// owned objects (`+0x64`), installs the vtable, then caches the two debug
+/// strings, the class kind (`+0x68`, from the virtual `getKindString`) and the
+/// profile name (`+0x6C`, from `dProf_getName`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C420` at `0x8006C420` (104 bytes)
@@ -54,13 +54,13 @@ use crate::game::player::*;
 /// `+0x68` string identity comes from `0x8006C660`'s export.
 pub unsafe fn fn_8006c420(this: usize) -> usize {
     crate::resource::registry::fn_80161ad0(this);
-    platform::write_u32(this + 0x64, 0);
-    platform::write_u32(this + 0x60, DAT_8030F1D8_E as u32);
-    let name = call_actor_slot1(this, 0x4C);
-    crate::game::layouts::DBase::at(this as usize).set_kind_string(name);
-    let kind = platform::read_u16(this + 8);
-    let record = crate::engine::globals::fn_801017b0(kind as u32);
-    crate::game::layouts::DBase::at(this as usize).set_profile_name_string(record);
+    platform::write_u32(this + DBase::OFFSET_OWNER_SET, 0);
+    platform::write_u32(this + DBase::OFFSET_VPTR, VTABLE_D_BASE as u32);
+    let kind_string = call_actor_slot1(this, SLOT_GET_KIND_STRING);
+    DBase::at(this).set_kind_string(kind_string);
+    let profile = FBase::at(this).profile_name();
+    let profile_string = crate::engine::globals::fn_801017b0(profile as u32);
+    DBase::at(this).set_profile_name_string(profile_string);
     this
 }
 
@@ -68,12 +68,12 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
 // 0x8006C490 - destructor / optional free
 // ---------------------------------------------------------------------------
 
-/// Clears the `+0x64` list, runs the base destructor and, for a positive
-/// `destroy`, frees the block; returns `this` either way.
+/// Destructs a `dBase_c`: clears its list of owned objects, runs the framework
+/// destructor and, when `destroy` is positive, frees the memory. Returns
+/// `this`.
 ///
-/// The image tests `this != 0`, then `this + 0x64 != 0` (the `addic. r3,r3,100`
-/// at `0x8006C4B4`) before calling `0x801618C0` on that field, so the guard is
-/// on the *address* passed to the list teardown, not on the list head.
+/// The guard before the clear tests the list's address `this + 0x64`, not its
+/// contents (`addic. r3,r3,100`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C490` at `0x8006C490` (104 bytes)
@@ -93,7 +93,7 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
 /// # Side effects
 /// `0x801618C0(this + 0x64)`, `0x80161C40(this, 0)` and, when freeing,
 /// `0x80162920(this)`. This is also vtable slot `+0x48` of
-/// [`DAT_8030F1D8_E`], so a virtual delete reaches it with `destroy = 1`
+/// [`VTABLE_D_BASE`], so a virtual delete reaches it with `destroy = 1`
 /// (`0x80161F60` dispatches `(+0x48)(this, 1)`).
 ///
 /// # Safety
@@ -108,7 +108,7 @@ pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
     if this != 0 {
         // `addic. r3,r3,100`: the tested value is the 32-bit address, so
         // `this == 0xFFFFFF9C` (-100) is the one input that skips the clear.
-        let list = (this as u32).wrapping_add(0x64);
+        let list = (this as u32).wrapping_add(DBase::OFFSET_OWNER_SET as u32);
         if list != 0 {
             crate::resource::registry::fn_801618c0(list as usize);
         }
@@ -124,12 +124,8 @@ pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
 // 0x8006C500 - registry lookup by key
 // ---------------------------------------------------------------------------
 
-/// Looks a node up in the `0x80377A10` list and returns its `+0x10` word.
-///
-/// The body is the `0x80162D50(key, previous)` call plus a redundant
-/// `if (previous == 0) previous = 0;` that the compiler left in the caller as
-/// `cmpi` / `bc` / `li r4,0`. The callee performs the same normalisation
-/// before adding its own `+0x10` bias, so the result is identical either way.
+/// Finds the next live object with profile id `key`, starting after `previous`
+/// (`0` to start). Returns `0` when there is none.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C500` at `0x8006C500` (64 bytes)
@@ -165,10 +161,7 @@ pub unsafe fn fn_8006c500(key: u32, previous: u32) -> u32 {
 // 0x8006C540 - vtable +0x0C predicate
 // ---------------------------------------------------------------------------
 
-/// Evaluates `0x80161D90()` and booleanises it with `(-x | x) >> 31`.
-///
-/// `0x80161D90` is the two-word leaf `li r3,1` / `blr`, so in this build the
-/// predicate is always `1`; the fold is kept so the gate stays visible.
+/// Whether creation may go ahead: the framework's `preCreate` as 0 or 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C540` at `0x8006C540` (44 bytes)
@@ -203,7 +196,7 @@ pub unsafe fn fn_8006c540() -> u32 {
 // 0x8006C570 - vtable +0x10 thunk into 0x80161DA0
 // ---------------------------------------------------------------------------
 
-/// Four-byte branch to `0x80161DA0`, forwarding both argument registers.
+/// Forwards to the framework's `postCreate`.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80161da0` at `0x8006C570` (4 bytes)
@@ -244,10 +237,7 @@ pub unsafe fn fn_8006c570(this: usize, stage: u32) {
 // 0x8006C580 - vtable +0x18 predicate
 // ---------------------------------------------------------------------------
 
-/// Evaluates `0x80161EF0(this)` and booleanises it with `(-x | x) >> 31`.
-///
-/// The callee reports "the object is finished": `+0x50` is empty, or its
-/// `0x80161A70` probe passed, and `0x801625B0(this)` returned zero.
+/// Whether deletion may go ahead: the framework's `preDelete` as 0 or 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C580` at `0x8006C580` (44 bytes)
@@ -282,7 +272,7 @@ pub unsafe fn fn_8006c580(this: usize) -> u32 {
 // 0x8006C5B0 - vtable +0x1C thunk into 0x80161F60
 // ---------------------------------------------------------------------------
 
-/// Four-byte branch to `0x80161F60`, forwarding both argument registers.
+/// Forwards to the framework's `postDelete`.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80161f60` at `0x8006C5B0` (4 bytes)
@@ -322,8 +312,8 @@ pub unsafe fn fn_8006c5b0(this: usize, mode: u32) {
 // 0x8006C5C0 - base-vtable slot +0x24
 // ---------------------------------------------------------------------------
 
-/// Runs the class's `+0x4C` slot and then the `0x801620E0` predicate on the
-/// object.
+/// Whether this frame's update may run: calls the virtual `getKindString` (its
+/// result is unused), then returns the framework's `preExecute`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c5c0` at `0x8006C5C0` (64 bytes)
@@ -359,17 +349,17 @@ pub unsafe fn fn_8006c5c0(this: usize) -> u32 {
     // observed: `lwz r12,0x60(r3)` / `lwz r12,0x4c(r12)` / `mtspr CTR` /
     // `bcctr`; `r3` is never rewritten, so the slot receives `this` and no
     // other argument (`r4` is untouched and therefore not part of the call).
-    let vtable = platform::read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x4C) as usize;
+    let vtable = platform::read_u32(this + FBase::OFFSET_VPTR) as usize;
+    let method = platform::read_u32(vtable + SLOT_GET_KIND_STRING) as usize;
     platform::call1(method, this as u32);
-    platform::call1(W213F_FN_8016_20E0, this as u32)
+    platform::call1(FN_F_BASE_PRE_EXECUTE, this as u32)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006C600 - tail-branch thunk to the empty `0x80162110`
 // ---------------------------------------------------------------------------
 
-/// Tail-branches unconditionally to the empty leaf `0x80162110`.
+/// Forwards to the framework's `postExecute`, which does nothing.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80162110` at `0x8006C600` (4 bytes)
@@ -398,15 +388,15 @@ pub unsafe fn fn_8006c5c0(this: usize) -> u32 {
 ///
 /// Symbol: `dBase_c::postExecute(fBase_c::MAIN_STATE_e)`
 pub unsafe fn fn_8006c600() {
-    platform::call0(W213F_FN_8016_2110);
+    platform::call0(FN_F_BASE_POST_EXECUTE);
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006C610 - base-vtable slot +0x30
 // ---------------------------------------------------------------------------
 
-/// Publishes the shared `0x800B2EC0` word into SDA `0x80429D90` and then runs
-/// the `0x801621E0` predicate on the object.
+/// Saves the game's random seed (into `0x80429D90`), then returns whether the
+/// object may draw, from the framework's `preDraw`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c610` at `0x8006C610` (56 bytes)
@@ -421,7 +411,7 @@ pub unsafe fn fn_8006c600() {
 ///
 /// # Returns
 /// `0x801621E0(this)`: the same `+0xB`/`+0xF`-bit predicate as
-/// [`W213F_FN_8016_20E0`], testing bit 3. The epilogue restores only
+/// [`FN_F_BASE_PRE_EXECUTE`], testing bit 3. The epilogue restores only
 /// `r1`/`r31`, so that result is left in `r3` and is the function's own return
 /// value - the sub-override `0x8006C9F0` consumes it
 /// (`0x8006CA04: bl 0x8006C610`, then `0x8006CA08: cmpi cr0,3,r3,0`).
@@ -438,16 +428,17 @@ pub unsafe fn fn_8006c600() {
 /// high - the call, the SDA store address, the argument and the surviving `r3`
 /// are literal.
 pub unsafe fn fn_8006c610(this: usize) -> u32 {
-    let value = call0_u32(W213F_FN_800B_2EC0);
-    platform::write_u32(W213F_SDA_SCALE_80429D90, value);
-    platform::call1(W213F_FN_8016_21E0, this as u32)
+    let value = call0_u32(FN_GET_RANDOM_SEED);
+    platform::write_u32(SDA_SAVED_RANDOM_SEED, value);
+    platform::call1(FN_F_BASE_PRE_DRAW, this as u32)
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006C660 - class-descriptor getter (vtable slot +0x4C)
 // ---------------------------------------------------------------------------
 
-/// Returns the address of the static class descriptor at `0x8030F1B8`.
+/// Returns the class kind string, a Shift-JIS label meaning "other (non-actor
+/// derived from dBase_c)".
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c660` at `0x8006C660` (12 bytes)
@@ -474,15 +465,15 @@ pub unsafe fn fn_8006c610(this: usize) -> u32 {
 /// high - the two immediates are the whole body; the "class descriptor"
 /// reading is `// inferred:` from the embedded `Base_c` name.
 pub unsafe fn fn_8006c660() -> usize {
-    W213F_DESCRIPTOR_8030F1B8
+    KIND_STRING_D_BASE
 }
 
 // ---------------------------------------------------------------------------
 // 0x8006C690 - install the two SDA callbacks
 // ---------------------------------------------------------------------------
 
-/// Stores the code addresses `0x8006C670` and `0x8006C680` into the SDA pair
-/// at `0x8042A3A8` / `0x8042A3AC`.
+/// Installs the two callbacks of the resource loader: a function returning `2`
+/// and an empty one.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006c690` at `0x8006C690` (28 bytes)
@@ -510,11 +501,12 @@ pub unsafe fn fn_8006c660() -> usize {
 /// medium - the stores and addresses are literal; the role of the pair is
 /// inferred from the stub bodies only.
 pub unsafe fn fn_8006c690() {
-    platform::write_u32(W213F_SDA_VTBL_A_8042A3A8, W213F_FN_8006_C670 as u32);
-    platform::write_u32(W213F_SDA_VTBL_B_8042A3AC, W213F_FN_8006_C680 as u32);
+    platform::write_u32(SDA_LOADER_CALLBACK_A, FN_LOADER_RETURN_TWO as u32);
+    platform::write_u32(SDA_LOADER_CALLBACK_B, FN_LOADER_NOTHING as u32);
 }
 
-/// Forwards to the bank factory, adding the object header size to the owner.
+/// Creates a new object of profile `id` as a child of `owner`
+/// (`fBase_c::createChild`). Returns `0` without an owner.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80162b00` at `0x8006C6B0` (4 bytes)
@@ -551,7 +543,7 @@ pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
     platform::in_frame(0x8016_2A70, || crate::resource::registry::fn_80162a70(id, owner.wrapping_add(0x10), arg_c, flag))
 }
 
-/// Forwards to the bank factory with a zero second argument.
+/// Creates a new object of profile `id` with no parent (`fBase_c::createRoot`).
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80162b20` at `0x8006C6C0` (4 bytes)

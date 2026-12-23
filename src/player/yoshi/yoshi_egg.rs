@@ -189,14 +189,14 @@ pub unsafe fn fn_807a4000(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x600` (reaction id) and sometimes `+0x604`. For a fresh hit it
-/// maps the attacker's character byte at `+0x1090` through `0x807D0468`; for a
+/// maps the attacker's power-up mode (`+0x1090`) through `0x807D0468`; for a
 /// repeated hit it uses the stage at `0x807D047C`.
 ///
 /// # Safety
 /// `attacker` must be a live actor or null; `0x8005F900` resolves it.
 ///
 /// # Confidence
-/// high - both tables, the character mapping and the flags are literal.
+/// high - both tables, the mode mapping and the flags are literal.
 pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
     if attacker == 0xF {
         platform::write_u32(actor + 0x600, 8);
@@ -210,7 +210,7 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
             return;
         }
         // The low byte of the word (`0x807A40B4 lwz`, `0x807A40BC extsb`).
-        let character = platform::read_u32(other as usize + 0x1090) as u8 as i8 as i32;
+        let character = crate::game::layouts::DaPlBase::at(other as usize).powerup() as u8 as i8 as i32;
         let index = match character {
             1 => 1,
             2 => 2,

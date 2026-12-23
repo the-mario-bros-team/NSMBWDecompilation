@@ -1,7 +1,7 @@
-//! `dStageActor_c`: 1 function.
+//! `dStageActor_c`, an actor that belongs to an area of the stage.
 //!
-//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Its one function here, [`fn_80064da0`], is the test that says a box has left
+//! the actor's area; [`super::actor::fn_80064f50`] uses it.
 
 #![allow(unused_imports)]
 
@@ -12,27 +12,8 @@ use crate::game::player::*;
 // 0x80064DA0 - hit-region probe
 // ---------------------------------------------------------------------------
 
-/// Tests a position plus a four-float region against the owner's hit shape.
-///
-/// The stage record is `0x80429E98 + (*(u8 *)(*(u32 *)0x8042A1C8 + 0x120E)) *
-/// 0x3B0`; it is replaced by `0` when its `+0x2C` word is zero, and
-/// `0x8008E410(record, owner)` then resolves the shape. `// inferred:` the shape
-/// holds four `u16`s - `+0x00`/`+0x02` as the origin and `+0x04`/`+0x06` as the
-/// extents.
-///
-/// With `P = *(f32 *)position`, `B = *(f32 *)region` (`B[0]` x, `B[1]` y,
-/// `B[2]` width, `B[3]` height) and `H = *(f32 *)(object + 0x330/0x334)` as the
-/// half-extents, the two probes are
-///
-/// * `x = P[0] + B[0] - B[2] - shape[0]`
-/// * `y = B[3] + P[1] + B[1] + shape[1]`
-///
-/// and the routine returns `1` (the caller's "hit" value) as soon as one of the
-/// four reject conditions fires:
-///
-/// * the record's `+0x0C` sub-object has bit `0` set at `+0x08`;
-/// * `x + 2*B[2] < -H[0]` or `x > shape[2] + H[0]`;
-/// * `y - 2*B[3] > H[1]` or `y < -(shape[3] + H[1])`.
+/// `outOfZone`: returns 1 when the box `region` at `position` is outside the
+/// area numbered `owner` (the actor's area number).
 ///
 /// # Original
 /// - Ghidra: FUN_80064da0 at 0x80064DA0 (432 bytes)
@@ -86,8 +67,8 @@ pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: 
     let y = platform::read_f32(region + 0x0C)
         + (platform::read_f32(position + 0x04) + platform::read_f32(region + 0x04))
         + origin_y;
-    let half_x = platform::read_f32(object + 0x330);
-    let half_y = platform::read_f32(object + 0x334);
+    let half_x = crate::game::layouts::DActor::at(object).unk_330().x();
+    let half_y = crate::game::layouts::DActor::at(object).unk_330().y();
     let scale = W211_TWO_8042BB40_D;
     if !skip_x_test
         && (x + scale * platform::read_f32(region + 0x08) < -half_x || extent_x + half_x < x)

@@ -7609,7 +7609,7 @@ pub(crate) const FN_80064AF0_A: usize = 0x8006_4AF0;
 /// `0x801C0BD0(out, x, y, z)`: writes the translation matrix `out` (r3 from the
 /// first argument, `x`/`y`/`z` in `f1`/`f2`/`f3`), used by every pose builder
 /// in this module.
-pub(crate) const FN_801C0BD0_A: usize = 0x801C_0BD0;
+pub(crate) const FN_PSMTX_TRANS: usize = 0x801C_0BD0;
 
 /// `0x8016EEF0(matrix, angle)` - post-multiplies the Z rotation of `matrix`
 /// with the `u16` at `angle`.
@@ -7757,7 +7757,7 @@ pub(crate) unsafe fn w211a_bind_part(
     );
 
     w211a_call_3f_1u(
-        FN_801C0BD0_A,
+        FN_PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
@@ -7996,9 +7996,9 @@ pub(crate) const COMPARE_POLICY_TABLE_802EF334: usize = 0x802E_F334;
 /// `f32` at `0x8042BB38` (`r2 - 0x7548`; the 16-bit offset 0x8AB8 is signed): read once by
 /// [`fn_800647a0`] as the seed for its nearest-actor search.
 ///
-/// A `.sdata2` constant; the finder only ever lowers its copy.
-/// `// inferred:` a search radius.
-pub(crate) const SEARCH_RADIUS_8042A5C8: usize = 0x8042_BB38;
+/// A `.sdata2` constant, 1.0e9: the best squared distance before any player
+/// has been looked at.
+pub(crate) const SEARCH_START_DISTANCE_8042BB38: usize = 0x8042_BB38;
 
 /// `0x8006CA80(arg1..arg4) -> actor` - the four-argument spawn. Its export is
 /// `0x8006CA70(arg3, arg4)`, `0x8006C500(sda u16, 0)`, then
@@ -8224,7 +8224,7 @@ pub(crate) const ALLOC_802B9210_F: usize = 0x802B_9210;
 /// `0x80160FE0` - list push: `(head_address, node)`. `// inferred:` the callee
 /// links `node` into the singly-linked list whose head word lives at
 /// `head_address`; [`fn_800661c0`] walks exactly that list.
-pub(crate) const LIST_PUSH_80160FE0_F: usize = 0x8016_0FE0;
+pub(crate) const FN_ADD_LAST_LINE_NODE: usize = 0x8016_0FE0;
 
 /// `0x80066820` - part of the reset sequence of [`fn_80066490`]. `// unknown:`
 /// not translated in this pass.
@@ -8327,7 +8327,7 @@ pub unsafe fn fn_800660c0() {
         node = platform::read_u32(node + 0x04) as usize;
         if payload != 0 {
             platform::call2(
-                W213F_FN_8016_0F60,
+                FN_REMOVE_LINE_NODE,
                 RECORD_LIST_80429D38_F as u32,
                 payload as u32,
             );
@@ -8395,7 +8395,7 @@ pub unsafe fn fn_80066120(owner: u32, block: usize, id: u32, mode: u32, extra: u
     platform::write_u32(node + 0x04, 0);
     platform::write_u32(node + 0x08, node as u32);
     platform::call2(
-        LIST_PUSH_80160FE0_F,
+        FN_ADD_LAST_LINE_NODE,
         RECORD_LIST_80429D38_F as u32,
         node as u32,
     );
@@ -11580,7 +11580,7 @@ pub(crate) unsafe fn w213d_call0_f32(addr: usize) -> f32 {
 /// and slot `+0x0C` is this lane's first predicate. The same vtable's `+0x48`
 /// is the destructor [`fn_8006c490`] and `+0x4C` is `0x8006C660`, which returns
 /// the class-name string at `0x8030F1B8`.
-pub(crate) const DAT_8030F1D8_E: usize = 0x8030_F1D8;
+pub(crate) const VTABLE_D_BASE: usize = 0x8030_F1D8;
 
 // ===========================================================================
 // Wave 213 lane F - the 0x8006C5C0..0x8006C894 object-family cluster
@@ -11611,7 +11611,7 @@ pub(crate) const DAT_8030F1D8_E: usize = 0x8030_F1D8;
 // boundary (60/56 real bytes against the tsv's 64/56), and the three 4-byte
 // `b` thunks are the tsv's 4. New constants are prefixed `W213F_` (lane F);
 // existing module constants (`W72_HEAP_FREE_80162920`,
-// `LIST_PUSH_80160FE0_F`, `call0_u32`, `read_f32`, `write_f32`) are reused
+// `FN_ADD_LAST_LINE_NODE`, `call0_u32`, `read_f32`, `write_f32`) are reused
 // rather than redeclared.
 
 // ---------------------------------------------------------------------------
@@ -11620,87 +11620,87 @@ pub(crate) const DAT_8030F1D8_E: usize = 0x8030_F1D8;
 
 /// `0x8030F228` (`DAT_8030f228`) - the derived class vtable written at `+0x60`
 /// by the constructor and restored by the destructor.
-pub(crate) const W213F_VTABLE_8030F228: u32 = 0x8030_F228;
+pub(crate) const VTABLE_D_BASE_ACTOR: u32 = 0x8030_F228;
 
 /// `0x8030F1B8` (`DAT_8030f1b8`) - static class descriptor returned by
 /// [`fn_8006c660`]; `+0xA` holds the ASCII name `Base_c`.
-pub(crate) const W213F_DESCRIPTOR_8030F1B8: usize = 0x8030_F1B8;
+pub(crate) const KIND_STRING_D_BASE: usize = 0x8030_F1B8;
 
 /// `0x80429DA0` (`r13 - 0x58E0`, `DAT_80429da0`) - head/tail pair of the
 /// intrusive list every instance is pushed onto at `+0x70`.
-pub(crate) const W213F_SDA_LIST_80429DA0: usize = 0x8042_9DA0;
+pub(crate) const SDA_ACTOR_LIST: usize = 0x8042_9DA0;
 
 /// `0x80429D90` (`r13 - 0x58F0`) - SDA word that receives the shared
 /// `0x800B2EC0` scale word in [`fn_8006c610`].
-pub(crate) const W213F_SDA_SCALE_80429D90: usize = 0x8042_9D90;
+pub(crate) const SDA_SAVED_RANDOM_SEED: usize = 0x8042_9D90;
 
 /// `0x80429D98` (`r13 - 0x58E8`) - SDA pointer to the `float[3]` copied into
 /// `+0xAC..+0xB4` and `+0xB8..+0xC0` by the constructor.
-pub(crate) const W213F_SDA_POS_80429D98: usize = 0x8042_9D98;
+pub(crate) const SDA_CONSTRUCT_POS_PTR: usize = 0x8042_9D98;
 
 /// `0x80429D9C` (`r13 - 0x58E4`) - SDA pointer to the three `int16` values
 /// copied into `+0x100..+0x104` and `+0x106..+0x10A`.
-pub(crate) const W213F_SDA_ANGLE_80429D9C: usize = 0x8042_9D9C;
+pub(crate) const SDA_CONSTRUCT_ANGLE_PTR: usize = 0x8042_9D9C;
 
 /// `0x8042A3B8` (`r13 - 0x52C8`) - module descriptor table published by
 /// `game::profile`; entry `<u16 id>` supplies the word stored at `+0x120`.
-pub(crate) const W213F_DESC_TABLE_8042A3B8: usize = 0x8042_A3B8;
+pub(crate) const SDA_PROFILE_TABLE_PTR: usize = 0x8042_A3B8;
 
 /// `0x8042BC30` (`r2 - 0x7450`) - the constant `0.0f` stored three times at
 /// `+0xD0`.
-pub(crate) const W213F_F32_ZERO_8042BC30: usize = 0x8042_BC30;
+pub(crate) const BASE_ACTOR_ZERO_8042BC30: usize = 0x8042_BC30;
 
 /// `0x8042BC34` (`r2 - 0x744C`) - the constant `1.0f` stored three times at
 /// `+0xDC`.
-pub(crate) const W213F_F32_ONE_8042BC34: usize = 0x8042_BC34;
+pub(crate) const BASE_ACTOR_ONE_8042BC34: usize = 0x8042_BC34;
 
 /// `0x8042A3A8` (`r13 - 0x52D8`) - first of the two SDA callback words
 /// written by [`fn_8006c690`].
-pub(crate) const W213F_SDA_VTBL_A_8042A3A8: usize = 0x8042_A3A8;
+pub(crate) const SDA_LOADER_CALLBACK_A: usize = 0x8042_A3A8;
 
 /// `0x8042A3AC` (`r13 - 0x52D4`) - second of the two SDA callback words
 /// written by [`fn_8006c690`].
-pub(crate) const W213F_SDA_VTBL_B_8042A3AC: usize = 0x8042_A3AC;
+pub(crate) const SDA_LOADER_CALLBACK_B: usize = 0x8042_A3AC;
 
 /// `0x8006C670` - the 8-byte stub `li r3,2; blr` (Ghidra `LAB_8006c670`)
 /// installed in SDA by [`fn_8006c690`].
-pub(crate) const W213F_FN_8006_C670: usize = 0x8006_C670;
+pub(crate) const FN_LOADER_RETURN_TWO: usize = 0x8006_C670;
 
 /// `0x8006C680` - the empty leaf (Ghidra `DAT_8006c680`, but it is a `blr`)
-/// installed next to [`W213F_FN_8006_C670`].
-pub(crate) const W213F_FN_8006_C680: usize = 0x8006_C680;
+/// installed next to [`FN_LOADER_RETURN_TWO`].
+pub(crate) const FN_LOADER_NOTHING: usize = 0x8006_C680;
 
 /// `0x8006C420` - the base-class constructor of this family; installs the
 /// `0x8030F1D8` vtable and fills `+0x64..+0x6C`.
-pub(crate) const W213F_FN_8006_C420: usize = 0x8006_C420;
+pub(crate) const FN_D_BASE_CTOR: usize = 0x8006_C420;
 
 /// `0x8006C490` - base-class teardown helper `(object, mode)`; it unlinks the
 /// `0x801618C0`-registered resource, calls `0x80161C40(object, 0)` and, when
 /// `mode > 0`, frees the object through `0x80162920`.
-pub(crate) const W213F_FN_8006_C490: usize = 0x8006_C490;
+pub(crate) const FN_D_BASE_DTOR: usize = 0x8006_C490;
 
 /// `0x8006C540` - the base class's "is active" slot (`vtable + 0xC`): the
 /// sign bit of `0x80161D90()`.
-pub(crate) const W213F_FN_8006_C540: usize = 0x8006_C540;
+pub(crate) const FN_D_BASE_PRE_CREATE: usize = 0x8006_C540;
 
 /// `0x800B2EC0` - `() -> u32`, reads the shared effect/scale word in SDA.
-pub(crate) const W213F_FN_800B_2EC0: usize = 0x800B_2EC0;
+pub(crate) const FN_GET_RANDOM_SEED: usize = 0x800B_2EC0;
 
 /// `0x80160F60` - list unlink: `(head_address, node)`; the exact inverse of
-/// [`LIST_PUSH_80160FE0_F`].
-pub(crate) const W213F_FN_8016_0F60: usize = 0x8016_0F60;
+/// [`FN_ADD_LAST_LINE_NODE`].
+pub(crate) const FN_REMOVE_LINE_NODE: usize = 0x8016_0F60;
 
 /// `0x801620E0` - `(this) -> u32`, `1` when `+0xB` is zero and bit 1 of `+0xF`
 /// is clear (already translated in `crate::resource::registry`).
-pub(crate) const W213F_FN_8016_20E0: usize = 0x8016_20E0;
+pub(crate) const FN_F_BASE_PRE_EXECUTE: usize = 0x8016_20E0;
 
 /// `0x801621E0` - `(this) -> u32`, the same shape as
-/// [`W213F_FN_8016_20E0`] but testing bit 3 of `+0xF`.
-pub(crate) const W213F_FN_8016_21E0: usize = 0x8016_21E0;
+/// [`FN_F_BASE_PRE_EXECUTE`] but testing bit 3 of `+0xF`.
+pub(crate) const FN_F_BASE_PRE_DRAW: usize = 0x8016_21E0;
 
 /// `0x80162110` - empty leaf (`blr` only); the tail-branch target of
 /// [`fn_8006c600`], which is base-vtable slot `+0x28`.
-pub(crate) const W213F_FN_8016_2110: usize = 0x8016_2110;
+pub(crate) const FN_F_BASE_POST_EXECUTE: usize = 0x8016_2110;
 
 /// `0x80162B00` - `(id, owner) -> u32`, register/create a resource object;
 /// returns `0` when `owner` is `0`.
@@ -11760,7 +11760,7 @@ pub(crate) const W213F_FN_8016_2B20: usize = 0x8016_2B20;
 /// `game::actor` (`SDA_VIBRATION_LOCK`) and as "game mode" by
 /// `game::bases`; this lane only needs the fact that it is a `u16` key for the
 /// `0x80377A10` node list, which is what the `lhz` / `0x8006C500` pair does.
-pub(crate) const W214A_MODE_80428732_A: usize = 0x8042_8732;
+pub(crate) const SDA_ACTOR_PARENT_PROFILE: usize = 0x8042_8732;
 
 // ===========================================================================
 // Wave 214 lane B - the 0x8006CC00..0x8006CE70 "falling actor" motion leaves
@@ -11798,7 +11798,7 @@ pub(crate) const W214A_MODE_80428732_A: usize = 0x8042_8732;
 //
 // New constants are suffixed `_B`. Existing module constants are reused:
 // `W103_SIN_80237BD0`, `W103_COS_80237C40` and `w103_sin_cos` (the two
-// table-driven trig wrappers), `FN_801C0BD0_A` (the translation-matrix
+// table-driven trig wrappers), `FN_PSMTX_TRANS` (the translation-matrix
 // constructor) and `w211a_call_3f_1u` (the `f32, f32, f32, u32` call form).
 
 /// `0x8042BC38` (`r2 - 0x7448`): the `f32` angle unit `0.00390625` (`1/256`).
@@ -11807,7 +11807,7 @@ pub(crate) const W214A_MODE_80428732_A: usize = 0x8042_8732;
 /// signed 16-bit heading at `+0x108` into the 256-units-per-turn argument of
 /// [`W103_SIN_80237BD0`] / [`W103_COS_80237C40`], exactly like the sibling
 /// scales at `0x8042B8C0`, `0x8042BAA0` and `0x8042BAD8`.
-pub(crate) const F32_ANGLE_UNIT_8042BC38_B: usize = 0x8042_BC38;
+pub(crate) const F32_FIDX_PER_ANGLE_UNIT: usize = 0x8042_BC38;
 
 /// `0x8016EDD0(matrix, &u16)`: submits the halfword as an angle packet for the
 /// matrix handle.
@@ -11815,7 +11815,7 @@ pub(crate) const F32_ANGLE_UNIT_8042BC38_B: usize = 0x8042_BC38;
 /// observed: `0x8006CCB0` passes `this + 0x7C` as the handle and the address of
 /// the `+0x102` halfword as the packet id; the callee is the translated
 /// `resource::registry::fn_8016edd0`, which ignores a zero id.
-pub(crate) const FN_8016EDD0_B: usize = 0x8016_EDD0;
+pub(crate) const FN_MTX_ROTATE_Y: usize = 0x8016_EDD0;
 
 // ===========================================================================
 // Wave 214, lane C - the `0x8006CED0..0x8006D3B0` records

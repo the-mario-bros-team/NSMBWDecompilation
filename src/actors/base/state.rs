@@ -1,7 +1,14 @@
-//! `sPhase_c`, `sStateID_c`, `sStateIDChk_c`, `sStateIDChkIf_c`, `sStateIf_c`, `sStateMethod_c`, `sStateMethodUsr_FI_c`: 11 functions.
+//! The state machine pieces actors are built from (`sLib`).
 //!
-//! Moved from `src/game/path.rs`, `src/game/task.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! A state ID (`sStateID_c`) is a numbered name such as
+//! `"dActorState_c::StateID_Wait"`; a method runner (`sStateMethod_c`) calls
+//! the current state's initialize, execute and finalize methods. `sPhase_c`
+//! runs a list of loading steps across frames. The actor classes that use them
+//! are in `actor_state.rs` and `actor_multi_state.rs`.
+//!
+//! Start at [`state_descriptor_init`] and [`run_task_list`]. The functions came
+//! from `src/game/path.rs` and `src/game/task.rs` (docs/LAYOUT.md); constants
+//! they share are still there.
 
 #![allow(unused_imports)]
 
@@ -12,8 +19,8 @@ mod from_path {
     use crate::game::path::*;
 
 
-/// Deleting destructor: frees the object when the signed flag is positive and
-/// returns the pointer unchanged.
+/// Destructs an `sStateIDChkIf_c` (nothing to release), freeing it when
+/// `release` is positive. Returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FE90` at `0x8000FE90` (64 bytes)
@@ -44,7 +51,8 @@ pub unsafe fn fn_8000fe90(this: usize, release: i32) -> usize {
     this
 }
 
-/// Deleting destructor; second emitted copy of `0x8000FE90`.
+/// Destructs an `sStateIDChk_c`, freeing it when `release` is positive. Returns
+/// `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FED0` at `0x8000FED0` (64 bytes)
@@ -73,7 +81,8 @@ pub unsafe fn fn_8000fed0(this: usize, release: i32) -> usize {
     this
 }
 
-/// Deleting destructor that first runs the partial destructor `0x8015F9F0`.
+/// Destructs an `sStateMethodUsr_FI_c` (the method runner with three member
+/// callbacks), freeing it when `release` is positive. Returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FF10` at `0x8000FF10` (88 bytes)
@@ -107,8 +116,8 @@ pub unsafe fn fn_8000ff10(this: usize, release: i32) -> usize {
     this
 }
 
-/// Deleting destructor: frees the object when the signed flag is positive and
-/// returns the pointer unchanged.
+/// Destructs an `sStateIf_c`, freeing it when `release` is positive. Returns
+/// `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000FFB0` at `0x8000FFB0` (64 bytes)
@@ -145,8 +154,9 @@ mod from_task {
     use crate::game::task::*;
 
 
-/// Runs a table of task functions until one of them returns something other
-/// than `1`, or the table is exhausted.
+/// Runs a phase's steps (`sPhase_c::callMethod`) from where it stopped last
+/// time: each step returns 1 when done; the first other result is returned and
+/// that step is retried next call. Returns 2 when all steps are done.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f620` at `0x8015f620` (164 bytes)
@@ -194,7 +204,8 @@ pub unsafe fn run_task_list(header: usize, arg: u32) -> i32 {
     }
 }
 
-/// Compares two objects by the key returned from vtable slot `+0x24`.
+/// Whether two state IDs are the same state: their `number()`s (virtual slot
+/// `+0x24`) are equal.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f850` at `0x8015f850` (104 bytes)
@@ -222,11 +233,9 @@ pub unsafe fn keys_equal(a: usize, b: usize) -> u32 {
     key_b.wrapping_sub(key_a).leading_zeros() >> 5
 }
 
-/// Constructs a state-descriptor object and assigns it a unique id.
-///
-/// In plain English: install the descriptor vtable, store the name pointer, and
-/// - only when the name is non-null - take the next value of a global counter
-/// and store it as the descriptor id.
+/// Constructs an `sStateID_c` with a name like `"dActorState_c::StateID_Wait"`
+/// and gives it the next state number. A null name gets number 0, the "no
+/// state" ID.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f7c0` at `0x8015F7C0` (52 bytes)
@@ -263,7 +272,7 @@ pub unsafe fn state_descriptor_init(this: usize, name: u32) {
     platform::write_u32(this + 8, id as u32);
 }
 
-/// Releases a state-descriptor object.
+/// Destructs an `sStateID_c`, freeing it when `free` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f800` at `0x8015F800` (64 bytes)
@@ -293,7 +302,7 @@ pub unsafe fn state_descriptor_release(this: usize, free: i32) -> usize {
     this
 }
 
-/// Reads the descriptor id assigned by [`state_descriptor_init`].
+/// The state's number (`sStateID_c::number`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f930` at `0x8015F930` (8 bytes)
@@ -318,11 +327,8 @@ pub unsafe fn state_descriptor_id(this: usize) -> u32 {
     platform::read_u32(this + 8)
 }
 
-/// Constructs the larger state object used by the task tables.
-///
-/// In plain English: install the vtable at `+0x00`, copy the name at `+0x04`
-/// and the two caller values, clear the five flag bytes at `+0x0C..+0x11`,
-/// then seed the embedded sub-object at `+0x14..+0x20`.
+/// Constructs an `sStateMethod_c`, the state machine runner: it keeps the ID
+/// checker, the state factory and the initial state ID.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f9a0` at `0x8015F9A0` (72 bytes)
@@ -331,9 +337,9 @@ pub unsafe fn state_descriptor_id(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - writable object (0x24 bytes).
-/// * `name` - name/string pointer (`+0x04`).
-/// * `value` - word stored at `+0x08` (`// unknown:` role).
-/// * `sub` - word stored at `+0x14`, `+0x1C` and used to seed `+0x18`.
+/// * `name` - the ID checker (`+0x04`).
+/// * `value` - the state factory (`+0x08`).
+/// * `sub` - the initial state ID (`+0x14` and `+0x1C`).
 ///
 /// # Returns
 /// Nothing.
@@ -362,7 +368,7 @@ pub unsafe fn state_object_init(this: usize, name: u32, value: u32, sub: u32) {
     platform::write_u32(this + 0x20, 0);
 }
 
-/// Releases the larger state object.
+/// Destructs an `sStateMethod_c`, freeing it when `free` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f9f0` at `0x8015F9F0` (64 bytes)
