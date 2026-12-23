@@ -203,14 +203,14 @@ pub unsafe fn fn_800b4fb0(value: i32) {
     // observed: `manager = *(r13 - 0x5704)`; clamp +0x3E4 to [0, 10],
     // +1000 to [0, 9]; idx = b + a * 10; entry = manager + idx * 8.
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let mut a = read_i32(manager + 0x3e4);
+    let mut a = DInfo::at(manager).unk_3e4();
     if a < 0 {
         a = 0;
     }
     if a > 10 {
         a = 10;
     }
-    let mut b = read_i32(manager + 0x3e8);
+    let mut b = DInfo::at(manager).unk_3e8();
     if b < 0 {
         b = 0;
     }
@@ -264,14 +264,14 @@ pub unsafe fn fn_800b5040() {
         return;
     }
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let mut a = read_i32(manager + 0x3e4);
+    let mut a = DInfo::at(manager).unk_3e4();
     if a < 0 {
         a = 0;
     }
     if a > 10 {
         a = 10;
     }
-    let mut b = read_i32(manager + 0x3e8);
+    let mut b = DInfo::at(manager).unk_3e8();
     if b < 0 {
         b = 0;
     }
