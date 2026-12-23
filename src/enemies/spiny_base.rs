@@ -209,7 +209,7 @@ pub unsafe fn fn_8003dcd0(this: usize) {
     );
     platform::write_u32(this + 0x7F8, first_archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x7F8), p32(S_TOGEZO_MODEL_WALK_C)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x7F8), p32(S_TOGEZO_ARCHIVE_C)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x7FC),
@@ -224,7 +224,7 @@ pub unsafe fn fn_8003dcd0(this: usize) {
     let mut clip = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A0B0,
         p32(this + 0x7F8),
-        p32(S_TOGEZO_ARCHIVE_PAIPO_C),
+        p32(S_TOGEZO_MODEL_WALK_C),
     ));
     platform::call5(
         FN_801650D0,
@@ -770,7 +770,8 @@ pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
 pub unsafe fn fn_8003e850(this: usize) {
     let scaled = read_f32(F32_SDA2_7998_D)
         * (read_f32(F32_SDA2_799C_D) * crate::game::layouts::DBaseActor::at(this as usize).speed().x()).abs();
-    let mut step = scaled as i32;
+    // `fctiwz` gives i32::MIN for NaN.
+    let mut step = if scaled.is_nan() { i32::MIN } else { scaled as i32 };
     if step > 0x400 {
         step = 0x400;
     }
