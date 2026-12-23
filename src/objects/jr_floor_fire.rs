@@ -9,6 +9,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaJrFloorFire};
+use crate::game::layouts::{FBase};
 
 /// Allocates `0x790` bytes and constructs an unnamed actor with two
 /// transform blocks.
@@ -162,7 +163,7 @@ pub unsafe fn fn_806a8dd0(actor: usize) {
 /// high - both resource names, the two timers, the paragraph constants and every
 /// call argument are literal.
 pub unsafe fn fn_806a8ee0(actor: usize) {
-    if platform::read_u32(actor + 4) & 1 != 0 {
+    if platform::read_u32(actor + FBase::OFFSET_PARAMS) & 1 != 0 {
         abi_call1!(0x8006_CDE0, actor);
         abi_call1!(0x8009_55F0, actor);
         if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0
