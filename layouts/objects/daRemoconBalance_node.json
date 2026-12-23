@@ -2,10 +2,28 @@
   "name": "daRemoconBalance_node",
   "fields": [
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
       "offset": 8,
       "size": 4,
       "type": "u32",
       "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
     }
   ],
   "note": "Record reached through a pointer in src/objects/lifts/remocon_balance.rs."

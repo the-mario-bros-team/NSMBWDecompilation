@@ -1,0 +1,30 @@
+{
+  "name": "daElasticKinoko_node",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/elastic_kinoko.rs."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "daPalmTree_source",
+  "fields": [
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_554"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/palm_tree.rs."
+}

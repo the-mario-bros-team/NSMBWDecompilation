@@ -1,0 +1,12 @@
+{
+  "name": "daEnJumpdai_other",
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/items/springboard.rs."
+}
