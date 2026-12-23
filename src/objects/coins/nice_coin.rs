@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Emits a mode-dependent effect unless one of the two counters is active.
@@ -94,7 +95,7 @@ pub unsafe fn fn_80704e60() -> usize {
         // observed: 0x80066FC0 is the base constructor; the export drops the
         // `this` argument.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_4390));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_4390));
     }
     object
 }

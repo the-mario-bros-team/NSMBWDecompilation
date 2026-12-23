@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daCastleLemmyThrowBall_c` actor (`0x3C0` bytes).
@@ -38,7 +39,7 @@ pub unsafe fn fn_80673da0() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.
         abi_call1!(0x8006_4110, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_AA24));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_AA24));
     }
     actor
 }

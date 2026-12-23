@@ -1,0 +1,13 @@
+{
+  "name": "WmMapModelAnim",
+  "size": 72,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 56,
+      "type": "m3d::fanm_c",
+      "name": "fanm",
+      "note": "constructed by 0x80168D10"
+    }
+  ]
+}

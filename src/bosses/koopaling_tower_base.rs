@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorMultiState};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa};
 use crate::game::stage::*;
@@ -1725,7 +1726,7 @@ pub unsafe fn fn_800ab590(this: usize) -> u32 {
 /// are literal in the listing; `medium` only for the *role* of the `f1` scalar
 /// and the two opaque descriptors, whose meaning lives in the callees.
 pub unsafe fn fn_800ab650(this: usize) -> u32 {
-    let state_manager = this + 0x394;
+    let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
     let vtable = read_u32(state_manager) as usize;
     let current = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
     let current_vtable = read_u32(current) as usize;
@@ -1800,7 +1801,7 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 /// `min` clamp are literal; `medium` only for the *role* of the clamped scalar
 /// and the `+0x66C` bound, which the surrounding band does not name.
 pub unsafe fn fn_800ab700(this: usize) -> u32 {
-    let state_manager = this + 0x394;
+    let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
     let vtable = read_u32(state_manager) as usize;
     let current = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
     let current_vtable = read_u32(current) as usize;
@@ -2282,7 +2283,7 @@ pub unsafe fn fn_800adb00(this: usize) {
     platform::call1(FN_8006CDE0_A223, this as u32);
     let previous_x = base.pos().x();
     platform::in_frame(0x8009_55F0u32, || fn_800955f0(this));
-    if platform::call1(call::CHECK_FOOT, (this + 0x1EC) as u32) != 0 {
+    if platform::call1(call::CHECK_FOOT, (this + DActor::OFFSET_BC) as u32) != 0 {
         base.speed().set_y(read_f32(ZERO));
     }
     let moving_left = !(base.speed().x() >= read_f32(ZERO));

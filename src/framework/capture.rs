@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCapture, GXRenderModeObj, M3dCaptureTarget};
 use crate::game::stage::*;
 
 
@@ -44,8 +45,9 @@ pub unsafe fn stage_block_bind_resource(
     a5: u32,) -> u32 {
     let created = platform::call3(TILEMAP_CREATE_BUFFER, this as u32, resource, 0);
     if created != 0 {
-        write_u32(this + 8, a4);
-        write_u32(this + 0x10, a5);
+        let capture = DCapture::at(this);
+        capture.set_format(a4);
+        capture.set_mode(a5);
         platform::call3(0x8016_A2A0, this as u32, a3, 0xffff_ffff);
         platform::call3(0x8016_A0F0, this as u32, 7, 1);
     }
@@ -89,11 +91,12 @@ pub unsafe fn stage_block_bind_resource(
 /// medium - every call and comparison is literal; the `0x802D3700` target
 /// dimensions are inferred from the surrounding viewport values.
 pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) {
+    let capture = DCapture::at(this);
     platform::call1(0x802D_2F80, 1);
     platform::call3(0x801C_8E70, 1, 7, 1);
     let screen = read_u32(read_u32(W31_G_SCREEN_INFO) as usize) as usize;
-    let width = read_u16(screen + 4) as u32;
-    let height = read_u16(screen + 6) as u32;
+    let width = GXRenderModeObj::at(screen).fb_width() as u32;
+    let height = GXRenderModeObj::at(screen).efb_height() as u32;
     // observed: `uVar11` always starts from the raw width; `uVar10` starts
     // from the height in 16:9 mode and from the scaled width otherwise.
     let mut y_limit = height;
@@ -126,9 +129,9 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
             0x802D_3700,
             tex_h & 0xFFFF,
             tex_w & 0xFFFF,
-            read_u32(this + 8),
+            capture.format(),
         );
-        write_u32(this + 0x0C, target);
+        capture.set_target(target);
     }
     platform::call1(0x801C_5B00, 3);
     platform::call4(
@@ -142,7 +145,7 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
         0x801C_59D0,
         tex_h & 0xFFFF,
         tex_w & 0xFFFF,
-        read_u32(this + 8),
+        capture.format(),
         mode_flag,
     );
     platform::call4(0x801C_5F40, 0, 0, 0, 0);
@@ -153,7 +156,7 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
     platform::call2(0x801C_5EC0, colour.as_ptr() as u32, 0x00FF_FFFF);
     platform::call2(
         0x801C_6290,
-        read_u32(read_u32(this + 0x0C) as usize + 0x10),
+        M3dCaptureTarget::at(capture.target() as usize).image(),
         1,
     );
     platform::call0(0x801C_4F70);

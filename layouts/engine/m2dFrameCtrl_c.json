@@ -1,0 +1,39 @@
+{
+  "name": "m2dFrameCtrl_c",
+  "base": null,
+  "size": 24,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "end_frame"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "current_frame"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "previous_frame"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "rate"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "flags",
+      "note": "bit 0: play once; bit 1: play backwards"
+    }
+  ]
+}

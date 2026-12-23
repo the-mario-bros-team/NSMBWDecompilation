@@ -1,0 +1,50 @@
+{
+  "name": "dScGameOver_c",
+  "base": "dScene_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c",
+      "evidence": "ctor fn_807b3c70 stores 0x8081F3D0 (L47) then 0x8081F3A0 after the 0x8015FC90 call (L61); the call builds an interface wrapper at +0xA4 from +0x90/+0x94"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90",
+      "evidence": "ctor stores 0x807D1018 (L48); passed to 0x8015FC90 as storage"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_94",
+      "evidence": "ctor stores 0x8081F400 (L49); passed to 0x8015FC90 as storage"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98",
+      "evidence": "ctor stores 0x8081F418 (L50)"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c",
+      "evidence": "ctor stores the object pointer itself (L51), a self pointer"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a0",
+      "evidence": "ctor stores 0 (L52)"
+    }
+  ]
+}

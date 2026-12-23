@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs the warp-cannon actor.
@@ -37,7 +38,7 @@ pub unsafe fn fn_8074edb0() -> usize {
         // observed: Ghidra prints `func_0x80094e80()` without a `this`
         // argument; the surrounding constructors pass the new object.
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_20C0));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_20C0));
     }
     object
 }

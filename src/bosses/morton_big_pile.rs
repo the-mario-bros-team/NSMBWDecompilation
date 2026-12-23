@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaEnMortonBigPile};
 use crate::game::enemies::*;
 
 
@@ -28,9 +29,9 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - both calls and the single word store are literal.
 pub unsafe fn fn_80a18e30(this: usize) {
-    call1(W132_FN_8008C380, (this + 0x148) as u32);
-    call1(W132_FN_8008C380, (this + 0x5F0) as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W133_DAT_80B2B498))));
+    call1(W132_FN_8008C380, (this + DActor::OFFSET_CC) as u32);
+    call1(W132_FN_8008C380, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32);
+    DBaseActor::at(this as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W133_DAT_80B2B498))));
 }
 
 
@@ -399,7 +400,7 @@ pub unsafe fn fn_80a181c0() -> u32 {
 pub unsafe fn fn_80a18280(this: usize) {
     call5(
         FN_800690C0,
-        (this + 0x524) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_524) as u32,
         0xFFFF_FFFF,
         platform::read_u32(EN85_DAT_80377C48),
         0,
@@ -412,55 +413,55 @@ pub unsafe fn fn_80a18280(this: usize) {
         crate::platform::rel(EN85_STR_80B373C8) as u32,
         crate::platform::rel(EN85_STR_80B373B4) as u32,
     );
-    platform::write_u32(this + 0x540, parameter);
+    DaEnMortonBigPile::at(this).set_unk_540(parameter);
 
     let node = call2(
         FN_80239E30,
-        (this + 0x540) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_540) as u32,
         crate::platform::rel(EN85_STR_80B373C8) as u32,
     );
     let mut node_arg = crate::platform::GuestLocal::new( [node]);
     call6(
         FN_80169D90,
-        (this + 0x544) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32,
         node_arg.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_524) as u32,
         0x224,
         1,
         0,
     );
-    call1(FN_80064BF0, (this + 0x544) as u32);
+    call1(FN_80064BF0, (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32);
 
     let model = call2(
         FN_8023A200,
-        (this + 0x540) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_540) as u32,
         crate::platform::rel(EN85_STR_80B373C8) as u32,
     );
-    platform::write_u32(this + 0x5B4, model);
+    DaEnMortonBigPile::at(this).set_unk_5b4(model);
 
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let mut node_arg = crate::platform::GuestLocal::new( [node]);
     call6(
         FN_80166830,
-        (this + 0x5B8) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_5B8) as u32,
         node_arg.as_mut_ptr() as u32,
         model_arg.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_524) as u32,
         0,
         1,
     );
     call3_f64(
         FN_80169F80,
         read_f32(crate::platform::rel(EN85_FLOAT_80B2B494)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x5B8) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_5B8) as u32,
     );
 
-    let mut texture = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5B4)]);
+    let mut texture = crate::platform::GuestLocal::new( [DaEnMortonBigPile::at(this).unk_5b4()]);
     call5(
         FN_80166BD0,
-        (this + 0x5B8) as u32,
-        (this + 0x544) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_5B8) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32,
         texture.as_mut_ptr() as u32,
         0,
         1,
@@ -476,42 +477,42 @@ pub unsafe fn fn_80a18280(this: usize) {
     call3_f64(
         FN_80166EF0,
         read_f32(rate) as f64,
-        (this + 0x5B8) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_5B8) as u32,
         0,
     );
 
     let second_model = call2(
         FN_8023A270,
-        (this + 0x540) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_540) as u32,
         crate::platform::rel(EN85_STR_80B373C8) as u32,
     );
-    platform::write_u32(this + 0x584, second_model);
+    DaEnMortonBigPile::at(this).set_unk_584(second_model);
 
     let mut second_model_arg = crate::platform::GuestLocal::new( [second_model]);
     let mut node_arg = crate::platform::GuestLocal::new( [node]);
     call6(
         FN_80167420,
-        (this + 0x588) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_588) as u32,
         node_arg.as_mut_ptr() as u32,
         second_model_arg.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_524) as u32,
         0,
         1,
     );
-    call3(FN_80167B60, (this + 0x588) as u32, 0, 0);
+    call3(FN_80167B60, (this + DaEnMortonBigPile::OFFSET_UNK_588) as u32, 0, 0);
     call3_f64(
         FN_80169F80,
         read_f32(crate::platform::rel(EN85_FLOAT_80B2B494)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x588) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_588) as u32,
     );
     call3_f64(
         FN_80167B20,
         read_f32(crate::platform::rel(EN85_FLOAT_80B2B498)) as f64,
-        (this + 0x588) as u32,
+        (this + DaEnMortonBigPile::OFFSET_UNK_588) as u32,
         0,
     );
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(FN_800690E0, (this + DaEnMortonBigPile::OFFSET_UNK_524) as u32);
 }
 
 /// Calls the `+0x14` virtual method of the `+0x544` holder and reports success.
@@ -537,7 +538,7 @@ pub unsafe fn fn_80a18280(this: usize) {
 /// medium - the slot and the constant return are literal; the callee's role
 /// is inferred from the other `+0x14` call sites in this module.
 pub unsafe fn fn_80a184a0(this: usize) -> u32 {
-    let holder = this + 0x544;
+    let holder = this + DaEnMortonBigPile::OFFSET_UNK_544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
     1
@@ -571,14 +572,14 @@ pub unsafe fn fn_80a184a0(this: usize) -> u32 {
 /// as recorded for [`fn_80a13cf0`].
 pub unsafe fn fn_80a18560(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0) + read_f32(crate::platform::rel(EN85_FLOAT_80B2B49C)),
-        read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(EN85_FLOAT_80B2B49C)),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (DBaseActor::at(this).angle().x() as u16),
+        (DBaseActor::at(this).angle().y() as u16),
+        (DBaseActor::at(this).angle().z() as u16),
     ]);
     call3(
         FN_80064AF0,
@@ -591,19 +592,19 @@ pub unsafe fn fn_80a18560(this: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
-    call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
+    call2(FN_8016EEF0, (this + DBaseActor::OFFSET_MATRIX) as u32, roll.as_mut_ptr() as u32);
     let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
-    call2(FN_8016EDD0, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(FN_8016EDD0, (this + DBaseActor::OFFSET_MATRIX) as u32, pitch.as_mut_ptr() as u32);
     let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
-    call2(FN_8016ECB0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(FN_8016ECB0, (this + DBaseActor::OFFSET_MATRIX) as u32, yaw.as_mut_ptr() as u32);
 
-    call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, (this + 0x544) as u32, 0);
+    call2(FN_8016A170, (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
+    call2(FN_8016A1A0, (this + DaEnMortonBigPile::OFFSET_UNK_544) as u32, 0);
 }
 
 /// Advances the pitch angle from the actor's height above the ground line.
@@ -629,15 +630,15 @@ pub unsafe fn fn_80a18560(this: usize) {
 /// medium - the arithmetic, the factor and the clamp are literal; the factor
 /// is only known to be a pitch-per-height scale from its use.
 pub unsafe fn fn_80a18650(this: usize) {
-    let scaled = (read_f32(this + 0xB0) - read_f32(this + 0xBC)) * read_f32(crate::platform::rel(EN85_FLOAT_80B2B4A0));
+    let scaled = (DBaseActor::at(this).pos().y() - DBaseActor::at(this).prev_pos().y()) * read_f32(crate::platform::rel(EN85_FLOAT_80B2B4A0));
     // observed: the export sign-extends the word only for the clamp test
     // (`extsh`); the `add` into `+0x102` uses the full `fctiwz` result.
     let mut step = scaled as i32;
     if 0x0A00i16 < step as i16 {
         step = 0x0A00;
     }
-    let pitch = platform::read_u16(this + 0x102);
-    platform::write_u16(this + 0x102, pitch.wrapping_add(step as u16));
+    let pitch = DBaseActor::at(this).angle().y() as u16;
+    DBaseActor::at(this).angle().set_y(pitch.wrapping_add(step as u16) as i16);
 }
 
 /// Registers the two parking arms on the actor and seeds their height block.
@@ -662,17 +663,17 @@ pub unsafe fn fn_80a18650(this: usize) {
 /// medium - every store and call is literal; the four-word block's unit is
 /// inferred from its neighbours in the actor.
 pub unsafe fn fn_80a186a0(this: usize) {
-    call3(FN_8008C3E0, (this + 0x148) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B44C) as u32);
-    call3(FN_8008C3E0, (this + 0x5F0) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B470) as u32);
+    call3(FN_8008C3E0, (this + DActor::OFFSET_CC) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B44C) as u32);
+    call3(FN_8008C3E0, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B470) as u32);
 
-    platform::write_u8(this + 0x68E, 3);
-    platform::write_u32(this + 0x630, platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4A4)));
-    platform::write_u32(this + 0x634, platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4A8)));
-    platform::write_u32(this + 0x638, platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4AC)));
-    platform::write_u32(this + 0x63C, platform::read_u32(crate::platform::rel(EN85_WORD_80B2B494)));
+    DaEnMortonBigPile::at(this).set_unk_68e(3);
+    DaEnMortonBigPile::at(this).set_unk_630(platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4A4)));
+    DaEnMortonBigPile::at(this).set_unk_634(platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4A8)));
+    DaEnMortonBigPile::at(this).set_unk_638(platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4AC)));
+    DaEnMortonBigPile::at(this).set_unk_63c(platform::read_u32(crate::platform::rel(EN85_WORD_80B2B494)));
 
-    call1(FN_8008C330, (this + 0x148) as u32);
-    call1(FN_8008C330, (this + 0x5F0) as u32);
+    call1(FN_8008C330, (this + DActor::OFFSET_CC) as u32);
+    call1(FN_8008C330, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32);
 }
 
 /// Spawns effect `0x2DE` at the actor's own position.
@@ -701,7 +702,7 @@ pub unsafe fn fn_80a18790(this: usize) {
     let position = crate::platform::GuestLocal::new( [
         call0_ret_f32(FN_800B30C0),
         call0_ret_f32(FN_800B30E0),
-        read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut packed = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(FN_8006A4B0, packed.as_mut_ptr() as u32, position.as_ptr() as u32);
@@ -734,8 +735,8 @@ pub unsafe fn fn_80a18790(this: usize) {
 /// high - the vector build and the five arguments are literal.
 pub unsafe fn fn_80a18800(this: usize) {
     let position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
+        DBaseActor::at(this).pos().x().to_bits(),
+        DBaseActor::at(this).pos().y().to_bits(),
         platform::read_u32(crate::platform::rel(EN85_WORD_80B2B4B0)),
     ]);
     call5(
@@ -772,7 +773,7 @@ pub unsafe fn fn_80a18800(this: usize) {
 /// high - the single compare and the `leading_zeros` idiom are exact.
 pub unsafe fn fn_80a18860() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
-    let value = platform::read_i32(owner + 0x160);
+    let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
     value.wrapping_sub(1).leading_zeros() >> 5
 }
 
@@ -800,7 +801,7 @@ pub unsafe fn fn_80a18860() -> u32 {
 /// high - identical to [`fn_80a18860`] with the constant `2`.
 pub unsafe fn fn_80a18880() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
-    let value = platform::read_i32(owner + 0x160);
+    let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
     value.wrapping_sub(2).leading_zeros() >> 5
 }
 
@@ -858,7 +859,7 @@ pub unsafe fn fn_80a18770() {
 pub unsafe fn fn_80a18730(this: usize) -> u32 {
     let target = read_f32(crate::platform::rel(W140_TABLE_80B2B438) + 4) as f64; // 2.0f
     let step = read_f32(crate::platform::rel(W140_TABLE_80B2B438)) as f64; // 0.1f
-    call3_f64_f64(W140_FN_8015F470, target, step, (this + 0x10C) as u32)
+    call3_f64_f64(W140_FN_8015F470, target, step, (this + DBaseActor::OFFSET_FORWARD_SPEED) as u32)
 }
 
 /// Snaps the `+0x10C` scalar to `1.25`.
@@ -890,5 +891,5 @@ pub unsafe fn fn_80a18730(this: usize) -> u32 {
 pub unsafe fn fn_80a18750(this: usize) -> u32 {
     let target = read_f32(crate::platform::rel(W140_TABLE_80B2B438) + 0xC) as f64; // 1.25f
     let step = read_f32(crate::platform::rel(W140_TABLE_80B2B438) + 8) as f64; // 1.25f
-    call3_f64_f64(W140_FN_8015F470, target, step, (this + 0x10C) as u32)
+    call3_f64_f64(W140_FN_8015F470, target, step, (this + DBaseActor::OFFSET_FORWARD_SPEED) as u32)
 }

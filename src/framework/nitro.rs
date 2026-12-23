@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::GXRenderModeObj;
 use crate::game::worldmap::*;
 
 
@@ -499,7 +500,7 @@ pub unsafe fn fn_8010acc0() {
 /// conversions use the compiler's `0x43300000` double idiom.
 pub unsafe fn fn_8010ad00(object: usize, tile: u32, x: i32, y: i32) {
     let render = call0_u32(W103_FUN_8024D5D0) as usize;
-    let rows = platform::read_u16(render + 6) as u32;
+    let rows = GXRenderModeObj::at(render).efb_height() as u32;
     let mut block = crate::platform::GuestLocal::new( [0u8; 0x20]);
     w103_call_u32x8(
         W103_FUN_801C6D90,
@@ -583,7 +584,7 @@ pub unsafe fn fn_8010ad00(object: usize, tile: u32, x: i32, y: i32) {
 pub unsafe fn fn_8010aaa0() {
     platform::call2(W103_FUN_80014380, 0x8037_49A0, 0x1FF);
     let render = call0_u32(W103_FUN_8024D5D0) as usize;
-    let rows = platform::read_u16(render + 6) as u32;
+    let rows = GXRenderModeObj::at(render).efb_height() as u32;
     crate::platform::in_frame(0x8010_A3E0, || fn_8010a3e0(1));
     let bias = read_f64(W103_R2_5DA0);
     let scale = read_f32(W103_R2_5DB4) as f64;

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and initialises the `0x5C0`-byte sled actor.
@@ -37,7 +38,7 @@ pub unsafe fn fn_80708450() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5C0) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_4D48));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_4D48));
         abi_call1!(0x8006_9020, object + 0x524);
         platform::write_u32(object + 0x540, 0);
         abi_call1!(0x8016_9CD0, object + 0x544);

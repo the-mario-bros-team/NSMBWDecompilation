@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Rebinds the model and latches the owner record for the current state.
@@ -205,7 +206,7 @@ pub unsafe fn fn_806936b0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_0588));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_0588));
         abi_call1!(0x8006_9020, object + 0x3D0);
         platform::write_u32(object + 0x3EC, 0);
         abi_call5!(

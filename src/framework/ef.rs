@@ -10,6 +10,7 @@ pub use from_stage::*;
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
     use crate::game::stage::*;
+    use crate::game::layouts::LevelEffect;
 
 
 // ---------------------------------------------------------------------------
@@ -91,13 +92,14 @@ pub unsafe fn stage_effect_entry_destroy(entry: usize, size: i32) -> usize {
 /// high - the call, the vtable address and all six clear offsets are literal.
 pub unsafe fn fn_800a8ab0(this: usize) -> usize {
     platform::call1(W29_SUBOBJECT_CTOR, this as u32);
-    write_u32(this, W88_VT_80329958 as u32);
-    write_u32(this + 0x114, 0);
-    write_u32(this + 0x118, 0);
-    write_u8(this + 0x11C, 0);
-    write_u8(this + 0x11D, 0);
-    write_u32(this + 0x120, 0);
-    write_u32(this + 0x124, 0);
+    let effect = LevelEffect::at(this);
+    write_u32(this + LevelEffect::OFFSET_VPTR, W88_VT_80329958 as u32);
+    effect.set_unk_114(0);
+    effect.set_unk_118(0);
+    effect.set_unk_11c(0);
+    effect.set_unk_11d(0);
+    effect.set_unk_120(0);
+    effect.set_unk_124(0);
     this
 }
 }
@@ -107,6 +109,7 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::LevelEffect;
 
 
 /// Deleting destructor that installs the `0x80329958` vtable.
@@ -144,7 +147,7 @@ mod from_hud {
 /// `0x80329958`).
 pub unsafe fn fn_80025f60(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, p32(DAT_80329958));
+        platform::write_u32(this + LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
         platform::call1(FN_8016D4B0, p32(this));
         if this != 0 {
             platform::call2(FN_802D7B20, p32(this), 0);
@@ -196,7 +199,7 @@ pub unsafe fn fn_80025f60(this: usize, mode: i32) -> usize {
 /// `// unknown:` which class owns `0x80329958`.
 pub unsafe fn fn_80032a30(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, p32(DAT_80329958));
+        platform::write_u32(this + LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
         platform::call1(FN_8016D4B0, p32(this));
         if this != 0 {
             platform::call2(FN_802D7B20, p32(this), 0);

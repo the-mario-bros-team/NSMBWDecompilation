@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daFireBlitz_c` actor (`0x558` bytes).
@@ -43,7 +44,7 @@ pub unsafe fn fn_8067ba70() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_6A20);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_6A20);
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0x8031_7860);
         platform::write_u32(actor + 0x3FC, platform::read_u32(crate::platform::rel(0x807C_94D8)));
@@ -62,7 +63,7 @@ pub unsafe fn fn_8067ba70() -> usize {
         platform::write_u8(actor + 0x549, 0);
         platform::write_u32(actor + 0x54C, 0);
         platform::write_u32(actor + 0x550, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_C3B0));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_C3B0));
     }
     actor
 }

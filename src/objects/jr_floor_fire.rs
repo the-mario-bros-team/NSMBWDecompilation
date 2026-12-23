@@ -5,6 +5,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 /// Allocates `0x790` bytes and constructs an unnamed actor with two
 /// transform blocks.
@@ -39,7 +40,7 @@ pub unsafe fn fn_806a8590() -> usize {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_3288));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_3288));
         abi_call1!(0x802D_7AA0, actor + 0x524);
         platform::write_u32(actor + 0x638, 0);
         platform::write_u32(actor + 0x63C, 0);
@@ -335,14 +336,14 @@ pub unsafe fn fn_806a8b90(record: usize, event: usize) {
     let owner = platform::read_u32(record + 4) as usize;
 
     if platform::read_u8(other + 0x38C) == 1 {
-        let other_vtable = platform::read_u32(other + 0x60) as usize;
+        let other_vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         abi_call3!(
             platform::read_u32(other_vtable + 0x3F4) as usize,
             other,
             owner,
             0
         );
-        let owner_vtable = platform::read_u32(owner + 0x60) as usize;
+        let owner_vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
         abi_call2!(
             platform::read_u32(owner_vtable + 0xD4) as usize,
             owner,

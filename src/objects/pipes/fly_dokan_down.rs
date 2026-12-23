@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates `0x560` bytes and constructs the actor whose final vtable is
@@ -38,7 +39,7 @@ pub unsafe fn fn_80687850() -> usize {
     if object != 0 {
         abi_call1!(0x8006_4110, object);
         // observed: the base vtable is replaced by the final one at the end.
-        platform::write_u32(object + 0x60, 0x8030_6D60);
+        platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_6D60);
         abi_call1!(0x8006_9020, object + 0x394);
         platform::write_u32(object + 0x3B0, 0);
         abi_call1!(0x8016_A2F0, object + 0x3B4);
@@ -52,7 +53,7 @@ pub unsafe fn fn_80687850() -> usize {
             0x20
         );
         abi_call1!(0x8016_A2F0, object + 0x540);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_E1E8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_E1E8));
     }
     object
 }

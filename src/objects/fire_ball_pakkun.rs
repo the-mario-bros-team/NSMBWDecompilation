@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Returns the shared global block at `0x80353F0C` (twin entry).
@@ -330,7 +331,7 @@ pub unsafe fn fn_8067c690() -> usize {
     }
 
     abi_call1!(0x8006_6FC0, object);
-    platform::write_u32(object + 0x60, 0x8030_6A20);
+    platform::write_u32(object + DBase::OFFSET_VPTR, 0x8030_6A20);
 
     abi_call1!(0x8006_9020, object + 0x3D0);
     platform::write_u32(object + 0x3EC, 0x8031_7860);
@@ -352,7 +353,7 @@ pub unsafe fn fn_8067c690() -> usize {
     platform::write_u32(object + 0x54C, 0);
     platform::write_u32(object + 0x550, 0);
 
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_C5D0));
+    platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_C5D0));
     object
 }
 

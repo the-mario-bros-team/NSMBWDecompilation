@@ -1,0 +1,21 @@
+{
+  "name": "Unk802FF670",
+  "base": null,
+  "size": 12,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "note": "0x802FF670, set by 0x80014b30"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_08"
+    }
+  ]
+}

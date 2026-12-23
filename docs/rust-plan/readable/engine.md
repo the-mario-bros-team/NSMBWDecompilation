@@ -13,17 +13,40 @@ State of this system's readability pass (rules: `../readable-guide.md`).
   `fLiMgBa_c` and the list and tree walkers. Layouts `fManager_c`,
   `fLiNdBa_c`, `fLiNdBaPr_c`, `cLineNd_c`, `cLineMg_c`, `cTreeNd_c`,
   `cUnaryTreeNd_c`, `fProfile`.
-- Rename proposals: `../renames/engine.tsv`.
+- **Framework** (`src/framework/`, not `nw4r.rs` or `homebutton.rs`): the DVD
+  error screen and language tables, the textured-quad classes, GX state save,
+  draw game, the capture manager, the HOME menu manager, text writer, DVD and
+  module loaders, font manager, the layout base and text box, the `dGameCom`
+  helpers and the small class files.
+- `src/game/actor.rs`, `path.rs`, `task.rs`.
+- Rename proposals: `../renames/engine.tsv`, one row for every function in this
+  system's folders that the symbol map names.
+
+## Raw accesses left in framework and game files
+
+- Not objects: stack records and camera buffers (`dvd_err.rs`, `hbm.rs`,
+  `effect_manager.rs`, `game_com.rs`), FIFO writes and palette tables
+  (`nitro.rs`), static tables (`stage.rs` resources, colour tables), globals
+  (`dynamic_module_callback.rs`), pointer arguments (`s_lib.rs`, the step
+  functions in `task.rs`), and vtable pointer loads and stores.
+- `dInfo_c` fields its layout (`layouts/ui`) does not have yet: `+0x3D0`,
+  `+0x3D4`, `+0x3DA` (`lyt_text_box.rs`) and `+0x3E4`, `+0x3E8` (`game_com.rs`).
+- Objects with no identified class: `*(r13-0x5490)` `+0xB8` (`game_com.rs`);
+  `*(r13-0x5340)` `+0xFC` and that child's `+0x209`, `*(r13-0x56C8)` `+0x74` and
+  `+0x78` (`hbm.rs`).
+- `actor.rs`: `dActor_c`'s collision check `+0x90`/`+0x94`, reached through
+  `cc()`.
 
 ## Next
 
-- The rest of `src/resource/registry.rs` that is game code: `mDvd` (commands,
-  queue, stream), `dRes_c` / `info_c`, `mPad`, `dSys` helpers.
-- `src/game/actor.rs`, `path.rs`, `profile.rs`, `task.rs`, `interaction.rs`,
-  `yoshi.rs` and the small `src/framework/` class files.
-- `src/engine/` (`dsys.rs`, `display.rs`, `main_loop.rs`, `globals.rs`,
-  `frame.rs`), then `src/boot/`.
-- Last: the SDK and NW4R bodies in `src/resource/` that Phase 3 replaces.
+- `src/resource/registry.rs` game code (about 480 functions, 1500 raw
+  accesses): `mDvd`, `dRes_c`, `mPad`, the `m3d`/`m2d`/`mEf` wrappers, `dSys`
+  helpers.
+- `src/engine/dsys.rs` (about 600 functions, 2200 raw accesses): the world map,
+  water, `dCsvData_c`, `TagProcessor_c` and switch flag classes. Then
+  `globals.rs`, `display.rs`, `frame.rs`.
+- `src/resource/course.rs` (`dCdFile_c`), `src/boot/`.
+- `main_loop.rs` and most of `archive.rs` are SDK and NW4R code (Phase 3).
 
 ## Open questions and notes for others
 
@@ -36,3 +59,7 @@ State of this system's readability pass (rules: `../readable-guide.md`).
 - `layouts/actor/fBase_c.json` calls `+0x10..+0x5B` the manager (76 bytes);
   `fManager_c` itself is `0x40`. `+0x50` is the arc load queue and `+0x54` a
   `cLineMg_c` of link nodes, which that layout could type.
+- Reported by a read-through of `text_writer.rs`, not yet checked against the
+  listing: `Print`/`CalcRect` pass a zero `overflow_arg_area` where the game
+  passes a frame pointer, and the float argument registers are saved
+  unconditionally where the game branches on CR bit 6.

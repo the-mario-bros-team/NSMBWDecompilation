@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daTorchiLight_c` actor (`0x3F0` bytes).
@@ -40,7 +41,7 @@ pub unsafe fn fn_80743f50() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + 0x3D8, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_04B4));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_04B4));
     }
     actor
 }

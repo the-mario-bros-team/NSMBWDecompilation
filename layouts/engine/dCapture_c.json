@@ -1,0 +1,29 @@
+{
+  "name": "dCapture_c",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "format",
+      "note": "GXTexFmt passed to create"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "target",
+      "note": "texture made on the first capture"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "mode",
+      "note": "dCapture_c::CaptureMode_e"
+    }
+  ]
+}

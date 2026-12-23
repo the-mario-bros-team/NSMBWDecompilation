@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Allocates and constructs the `0xBEC0`-byte actor with vtable `0x80801210`.
@@ -52,7 +53,7 @@ pub unsafe fn fn_806f2e50() -> usize {
     }
     // observed: the base initialiser keeps its `this` argument in `r3`.
     crate::platform::in_frame(0x800C_D710, || fn_800cd710(this));
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_1210));
+    platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_1210));
     // unknown: 0x80069020 initialises the +0x138 animation holder.
     abi_call1!(0x8006_9020, this + 0x138);
     platform::write_u32(this + 0x154, 0);

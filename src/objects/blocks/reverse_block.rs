@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 // ---------------------------------------------------------------------------
@@ -121,7 +122,7 @@ pub unsafe fn fn_8072a8e0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5A8) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_BA44));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_BA44));
         abi_call1!(0x8008_C200, object + 0x394);
         abi_call1!(0x8008_C200, object + 0x438);
         abi_call1!(0x8008_C200, object + 0x4DC);

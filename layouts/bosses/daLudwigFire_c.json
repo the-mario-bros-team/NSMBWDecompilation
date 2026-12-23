@@ -1,0 +1,10 @@
+{
+  "name": "daLudwigFire_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":916,"size":4,"type":"i32","name":"unk_394"},
+    {"offset":920,"size":null,"type":"object","name":"unk_398"}
+  ]
+}

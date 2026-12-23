@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAcPyKey};
 use crate::game::player::*;
 
 
@@ -34,7 +35,7 @@ use crate::game::player::*;
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e4c0(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 0x800
+    DAcPyKey::at(object).unk_6() as u32 & 0x800
 }
 
 /// Tests the low nibble of the halfword at `object + 0x04`.
@@ -59,7 +60,7 @@ pub unsafe fn fn_8005e4c0(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e4d0(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 0xF
+    DAcPyKey::at(object).unk_4() as u32 & 0xF
 }
 
 /// Tests bit `0x2` of the halfword at `object + 0x04`.
@@ -84,7 +85,7 @@ pub unsafe fn fn_8005e4d0(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 2
+    DAcPyKey::at(object).unk_4() as u32 & 2
 }
 
 /// Tests bit `0x1` of the halfword at `object + 0x04`; also reached through
@@ -111,7 +112,7 @@ pub unsafe fn fn_8005e4f0(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e500(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 1
+    DAcPyKey::at(object).unk_4() as u32 & 1
 }
 
 /// Tests bit `0x8` of the halfword at `object + 0x04`.
@@ -136,7 +137,7 @@ pub unsafe fn fn_8005e500(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e510(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 8
+    DAcPyKey::at(object).unk_4() as u32 & 8
 }
 
 /// Tests bit `0x4` of the halfword at `object + 0x04`.
@@ -161,7 +162,7 @@ pub unsafe fn fn_8005e510(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e520(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 4
+    DAcPyKey::at(object).unk_4() as u32 & 4
 }
 
 /// Tests bit `0x1` of the halfword at `object + 0x06`.
@@ -186,7 +187,7 @@ pub unsafe fn fn_8005e520(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e540(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 1
+    DAcPyKey::at(object).unk_6() as u32 & 1
 }
 
 /// Tests bit `0x8` of the halfword at `object + 0x06`.
@@ -211,7 +212,7 @@ pub unsafe fn fn_8005e540(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and the mask are exact.
 pub unsafe fn fn_8005e550(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 8
+    DAcPyKey::at(object).unk_6() as u32 & 8
 }
 
 // ---------------------------------------------------------------------------
@@ -242,7 +243,7 @@ pub unsafe fn fn_8005e550(object: usize) -> u32 {
 /// high - the offset, the mask complement and the shift are exact.
 pub unsafe fn fn_8005e460(object: usize, bit: u32) {
     let mask = !(1u32.checked_shl(bit).unwrap_or(0) as u16);
-    platform::write_u16(object + 0x12, platform::read_u16(object + 0x12) & mask);
+    DAcPyKey::at(object).set_unk_12(DAcPyKey::at(object).unk_12() & mask);
 }
 
 // ---------------------------------------------------------------------------
@@ -273,12 +274,12 @@ pub unsafe fn fn_8005e460(object: usize, bit: u32) {
 /// high - every store is literal; the two byte stores appear in the export
 /// order `+0x18` then `+0x17`.
 pub unsafe fn fn_8005e480(object: usize) {
-    platform::write_u16(object + 4, 0);
-    platform::write_u16(object + 6, 0);
-    platform::write_u16(object + 0xC, 0);
-    platform::write_u16(object + 0xE, 0);
-    platform::write_u8(object + 0x18, 0);
-    platform::write_u8(object + 0x17, 0);
+    DAcPyKey::at(object).set_unk_4(0);
+    DAcPyKey::at(object).set_unk_6(0);
+    DAcPyKey::at(object).set_unk_c(0);
+    DAcPyKey::at(object).set_unk_e(0);
+    DAcPyKey::at(object).set_unk_18(0);
+    DAcPyKey::at(object).set_unk_17(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -308,8 +309,8 @@ pub unsafe fn fn_8005e480(object: usize) {
 /// # Confidence
 /// high - both masks are literal.
 pub unsafe fn fn_8005e4a0(object: usize) {
-    platform::write_u16(object + 4, platform::read_u16(object + 4) & 0xFFF3);
-    platform::write_u16(object + 6, platform::read_u16(object + 6) & 0xFFF3);
+    DAcPyKey::at(object).set_unk_4(DAcPyKey::at(object).unk_4() & 0xFFF3);
+    DAcPyKey::at(object).set_unk_6(DAcPyKey::at(object).unk_6() & 0xFFF3);
 }
 
 // ---------------------------------------------------------------------------
@@ -338,7 +339,7 @@ pub unsafe fn fn_8005e4a0(object: usize) {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e560(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 4
+    DAcPyKey::at(object).unk_6() as u32 & 4
 }
 
 // ---------------------------------------------------------------------------
@@ -367,7 +368,7 @@ pub unsafe fn fn_8005e560(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e570(object: usize) -> u32 {
-    platform::read_u16(object + 6) as u32 & 0x100
+    DAcPyKey::at(object).unk_6() as u32 & 0x100
 }
 
 // ---------------------------------------------------------------------------
@@ -396,7 +397,7 @@ pub unsafe fn fn_8005e570(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e580(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 0x100
+    DAcPyKey::at(object).unk_4() as u32 & 0x100
 }
 
 // ---------------------------------------------------------------------------
@@ -425,7 +426,7 @@ pub unsafe fn fn_8005e580(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset and mask are exact.
 pub unsafe fn fn_8005e610(object: usize) -> u32 {
-    platform::read_u16(object + 4) as u32 & 0x200
+    DAcPyKey::at(object).unk_4() as u32 & 0x200
 }
 
 // ---------------------------------------------------------------------------
@@ -487,7 +488,7 @@ pub unsafe fn fn_8005e6e0(object: usize) -> u32 {
 pub unsafe fn fn_8005e6f0(object: usize) -> bool {
     let hit = fn_8005e6e0(object) != 0;
     if hit {
-        platform::write_u8(object + 0x19, 1);
+        DAcPyKey::at(object).set_unk_19(1);
     }
     hit
 }
@@ -520,7 +521,7 @@ pub unsafe fn fn_8005e6f0(object: usize) -> bool {
 /// medium - the two mask tests are exact; `0x8005E580` is shown without its
 /// argument, restored here as `object`.
 pub unsafe fn fn_8005e740(object: usize) -> u32 {
-    let flags = platform::read_u16(object + 0x12);
+    let flags = DAcPyKey::at(object).unk_12();
     if flags & 8 != 0 {
         return 1;
     }
@@ -586,7 +587,7 @@ pub unsafe fn fn_8005e770(object: usize) -> u32 {
 /// # Confidence
 /// high - single byte load.
 pub unsafe fn fn_8005e780(object: usize) -> u8 {
-    platform::read_u8(object + 0x17)
+    DAcPyKey::at(object).unk_17()
 }
 
 // ---------------------------------------------------------------------------
@@ -615,8 +616,8 @@ pub unsafe fn fn_8005e780(object: usize) -> u8 {
 /// # Confidence
 /// high - both stores are literal.
 pub unsafe fn fn_8005e790(object: usize) {
-    platform::write_u8(object + 0x17, 0);
-    platform::write_u8(object + 0x18, 0);
+    DAcPyKey::at(object).set_unk_17(0);
+    DAcPyKey::at(object).set_unk_18(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -759,7 +760,7 @@ pub unsafe fn fn_8005e840(object: usize) -> u32 {
 /// medium - the `0xC` mask test is exact; `0x8005E4F0` is shown without its
 /// argument, restored here as `object`.
 pub unsafe fn fn_8005e890(object: usize) -> u32 {
-    if platform::read_u16(object + 4) & 0xC != 0 {
+    if DAcPyKey::at(object).unk_4() & 0xC != 0 {
         return 0;
     }
     fn_8005e4f0(object)
@@ -843,11 +844,11 @@ pub unsafe fn fn_8005e8b0(base: usize, count: i32) -> u32 {
 /// # Confidence
 /// high - guard, offset and OR are literal.
 pub unsafe fn fn_8005e910(object: usize, bits: u16) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    let value = platform::read_u16(object + 0xC) | bits;
-    platform::write_u16(object + 0xC, value);
+    let value = DAcPyKey::at(object).unk_c() | bits;
+    DAcPyKey::at(object).set_unk_c(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -878,11 +879,11 @@ pub unsafe fn fn_8005e910(object: usize, bits: u16) {
 /// # Confidence
 /// high - guard, offset and complement-mask are literal.
 pub unsafe fn fn_8005e930(object: usize, bits: u16) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    let value = platform::read_u16(object + 0xC) & !bits;
-    platform::write_u16(object + 0xC, value);
+    let value = DAcPyKey::at(object).unk_c() & !bits;
+    DAcPyKey::at(object).set_unk_c(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -913,11 +914,11 @@ pub unsafe fn fn_8005e930(object: usize, bits: u16) {
 /// # Confidence
 /// high - guard, offset and OR are literal.
 pub unsafe fn fn_8005e960(object: usize, bits: u16) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    let value = platform::read_u16(object + 0xE) | bits;
-    platform::write_u16(object + 0xE, value);
+    let value = DAcPyKey::at(object).unk_e() | bits;
+    DAcPyKey::at(object).set_unk_e(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -947,10 +948,10 @@ pub unsafe fn fn_8005e960(object: usize, bits: u16) {
 /// # Confidence
 /// high - guard, offset and constant are literal.
 pub unsafe fn fn_8005e980(object: usize) {
-    if platform::read_u16(object + 0x12) & 0x80 == 0 {
+    if DAcPyKey::at(object).unk_12() & 0x80 == 0 {
         return;
     }
-    platform::write_u16(object + 0x10, 1);
+    DAcPyKey::at(object).set_unk_10(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -996,8 +997,8 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 
     let frame_array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let entry = platform::read_u32(frame_array + 4 + slot as usize * 4) as usize;
-    platform::write_u16(this + 4, platform::read_u32(entry + 0x14) as u16);
-    platform::write_u16(this + 6, platform::read_u32(entry + 0x1C) as u16);
+    DAcPyKey::at(this).set_unk_4(platform::read_u32(entry + 0x14) as u16);
+    DAcPyKey::at(this).set_unk_6(platform::read_u32(entry + 0x1C) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1032,7 +1033,7 @@ pub unsafe fn fn_8005e2b0(this: usize) {
 /// callees with no argument, and the record is passed through in `r3` because
 /// each callee's own export declares `int param_1`.
 pub unsafe fn fn_8005e300(this: usize) -> u32 {
-    platform::write_u8(this + 0x15, 1);
+    DAcPyKey::at(this).set_unk_15(1);
 
     if platform::read_u8(this + W88_ARC_FLAG) == 0 {
         // Starting an arc: the `+0x06` bit 1 must be set before latching.
@@ -1133,7 +1134,7 @@ pub unsafe fn fn_8005e3b0(this: usize, mode: i32) {
 /// # Confidence
 /// high - the offset and the mask are the whole body.
 pub unsafe fn fn_8005e4e0(this: usize) -> u32 {
-    platform::read_u16(this + 6) as u32 & 0xF
+    DAcPyKey::at(this).unk_6() as u32 & 0xF
 }
 
 // ---------------------------------------------------------------------------
@@ -1171,9 +1172,9 @@ pub unsafe fn fn_8005e590(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 6) as u32 & 0x400
+        DAcPyKey::at(this).unk_6() as u32 & 0x400
     } else {
-        platform::read_u16(this + 6) as u32 & 0x200
+        DAcPyKey::at(this).unk_6() as u32 & 0x200
     }
 }
 
@@ -1211,9 +1212,9 @@ pub unsafe fn fn_8005e5d0(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 4) as u32 & 0x400
+        DAcPyKey::at(this).unk_4() as u32 & 0x400
     } else {
-        platform::read_u16(this + 4) as u32 & 0x200
+        DAcPyKey::at(this).unk_4() as u32 & 0x200
     }
 }
 
@@ -1423,9 +1424,9 @@ pub unsafe fn fn_8005e620(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 6) as u32 & 0x400
+        DAcPyKey::at(this).unk_6() as u32 & 0x400
     } else {
-        platform::read_u16(this + 6) as u32 & 0x200
+        DAcPyKey::at(this).unk_6() as u32 & 0x200
     }
 }
 
@@ -1464,9 +1465,9 @@ pub unsafe fn fn_8005e680(this: usize) -> u32 {
     let entry = platform::read_u32(link) as usize;
 
     if platform::read_u32(entry + 8) == 1 {
-        platform::read_u16(this + 4) as u32 & 0x400
+        DAcPyKey::at(this).unk_4() as u32 & 0x400
     } else {
-        platform::read_u16(this + 4) as u32 & 0x200
+        DAcPyKey::at(this).unk_4() as u32 & 0x200
     }
 }
 

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Binds the collectible to the first matching class object and enters the
@@ -284,7 +285,7 @@ pub unsafe fn fn_80b06a50() -> usize {
     let object = call1(EN82_FN_801628C0, 0x6E0) as usize;
     if object != 0 {
         call1(EN82_FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN82_VT_80B669D0));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(EN82_VT_80B669D0));
         call1(EN82_FN_800C0D70, (object + 0x528) as u32);
         call1(EN82_FN_80069020, (object + 0x614) as u32);
         platform::write_u32(object + 0x630, 0);
@@ -901,7 +902,7 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
         let player = call1(EN82_FN_8005FB90, index as u32) as usize;
         if platform::read_i32(player + 0x107C) == 0 {
             let collectible = platform::read_u32(pair + 4) as usize;
-            let player_class = platform::read_u32(player + 0x60) as usize;
+            let player_class = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             let refused = call1(
                 platform::read_u32(player_class + 0xE0) as usize,
                 player as u32,

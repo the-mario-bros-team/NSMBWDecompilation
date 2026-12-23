@@ -1,0 +1,12 @@
+{
+  "name": "WmPointLink",
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c",
+      "note": "read by 0x80774FA0 from the dPnt_c::GetLink result"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "FunctionChain",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "functions",
+      "note": "table of bool (*)(void*), 0x8015f600"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "count"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "index"
+    }
+  ]
+}
