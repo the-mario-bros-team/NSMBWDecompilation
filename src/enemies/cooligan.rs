@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnSlipPenguin2, FBase};
+use crate::game::layouts::{AgOwnerChainNode, CooliganEffect, CooliganEvent, CooliganEventLog, CooliganListNode, CooliganViewArea, DActor, DBaseActor, DEn, DaEnSlipPenguin2, DaEnSlipPenguinOther, FBase};
 
 /// State IDs, from the module's static initialiser (name string and record).
 const STATE_ID_WAIT: usize = 0x80B7_8200;
@@ -91,9 +91,10 @@ pub unsafe fn fn_80b01db0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let reference = platform::read_u32(0x8042_9E00) as usize;
+    let view_area = CooliganViewArea::at(reference as usize);
     if act.facing() == 0 {
         if read_f32(crate::platform::rel(EDGE_MARGIN)) + body.pos().x()
-            <= read_f32(reference + 0x38)
+            <= view_area.unk_38()
         {
             platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                 read_f32(crate::platform::rel(ANIM_RATE)) as f64,
@@ -104,7 +105,7 @@ pub unsafe fn fn_80b01db0(actor: usize) {
             ));
             platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
         }
-    } else if read_f32(reference + 0x38) + read_f32(reference + 0x40)
+    } else if view_area.unk_38() + view_area.unk_40()
         <= body.pos().x() - read_f32(crate::platform::rel(EDGE_MARGIN))
     {
         platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
@@ -980,7 +981,7 @@ pub unsafe fn fn_80b03850() -> u32 {
 pub unsafe fn fn_80b03940(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -1209,7 +1210,8 @@ pub unsafe fn fn_80b00090(ice: usize) {
 /// # Confidence
 /// high - the mode test, predicate call and return values are explicit.
 pub unsafe fn fn_80b000c0(actor: usize, other: usize) -> u32 {
-    if platform::read_u8(other + 0x38C) == 1 {
+    let other_act = DActor::at(other);
+    if other_act.kind() == 1 {
         if call1(vmethod(other, 0x60, 0x3D4), other as u32) != 0 {
             platform::in_frame(crate::platform::rel(0x80B0_0880u32), || fn_80b00880(actor, other));
             return 1;
@@ -1241,7 +1243,8 @@ pub unsafe fn fn_80b000c0(actor: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the event id, sub-object offset and call are explicit.
 pub unsafe fn fn_80b00140(actor: usize, event: usize) -> bool {
-    let matches = platform::read_u16(event + 8) == 0x69;
+    let event_obj = CooliganEvent::at(event);
+    let matches = event_obj.unk_8() == 0x69;
     if matches {
         fn_80b00090(actor + 0x5C4);
     }
@@ -1302,9 +1305,10 @@ pub unsafe fn fn_80b00180(actor: usize, event: usize) {
 /// medium - the flow is explicit; the meaning of type byte `+0x38D` and the
 /// `0x1C` selector are inferred from the attack block.
 pub unsafe fn fn_80b001d0(actor: usize, event: usize) {
+    let event_obj = CooliganEvent::at(event);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    if platform::read_u8(event + 0x38C) == 1 {
+    if event_obj.unk_38c() == 1 {
         let kind_ptr = call1(vmethod(event, 0x60, 0x6C), event as u32) as usize;
         let kind = platform::read_u8(kind_ptr);
         if kind < 4 && call2(DA_PL_BASE_IS_STATUS, event as u32, 0x1C) != 0 {
@@ -1800,7 +1804,7 @@ pub unsafe fn fn_80b00a50(actor: usize) {
                 matrix.as_mut_ptr() as u32,
             );
             for (index, word) in matrix.iter().enumerate() {
-                platform::write_u32(effect + 0x7C + index * 4, *word);
+                platform::write_u32(effect + CooliganEffect::OFFSET_UNK_7C + index * 4, *word);
             }
         }
     }
@@ -1965,9 +1969,11 @@ pub unsafe fn fn_80b00dd0(actor: usize) -> u32 {
         if node == 0 {
             return 0;
         }
-        let other = platform::read_u32(node + 4) as usize;
-        if other != 0 && platform::read_u8(other + 0x38C) == 1 {
-            let flags = platform::read_u32(other + 0x10D4);
+        let other = CooliganListNode::at(node as usize).unk_4() as usize;
+        let other_obj = DaEnSlipPenguinOther::at(other as usize);
+        let other_act = DActor::at(other as usize);
+        if other != 0 && other_act.kind() == 1 {
+            let flags = other_obj.unk_10d4();
             if (flags & 0x20 != 0 || flags & 0x80000 != 0)
                 && (flags & 0x40 != 0 || flags & 0x100000 != 0)
             {
@@ -2004,11 +2010,12 @@ pub unsafe fn fn_80b00e60(actor: usize) -> u32 {
         if node == 0 {
             return 0;
         }
-        let other = platform::read_u32(node + 4);
-        if other != 0 && platform::read_u8(other as usize + 0x38C) == 1 {
+        let other = CooliganListNode::at(node as usize).unk_4();
+        let other_act = DActor::at(other as usize);
+        if other != 0 && other_act.kind() == 1 {
             return 1;
         }
-        node = platform::read_u32(node + 0x70) as usize;
+        node = CooliganListNode::at(node as usize).unk_70() as usize;
     }
 }
 
@@ -2312,11 +2319,12 @@ pub unsafe fn fn_80b01350(actor: usize) -> u32 {
     penguin.set_spawn_alternate(alternate.wrapping_neg().wrapping_shr(31) as u8);
 
     let reference = platform::read_u32(0x8042_9E00) as usize;
+    let view_area = CooliganViewArea::at(reference as usize);
     if alternate == 0 {
         if facing == 1 {
             act.set_facing(0);
             if body.pos().x() - read_f32(crate::platform::rel(EDGE_MARGIN))
-                < read_f32(reference + 0x38) + read_f32(reference + 0x40)
+                < view_area.unk_38() + view_area.unk_40()
             {
                 platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                     read_f32(crate::platform::rel(ANIM_RATE)) as f64,
@@ -2331,7 +2339,7 @@ pub unsafe fn fn_80b01350(actor: usize) -> u32 {
             }
         } else if facing == 2 {
             act.set_facing(1);
-            if read_f32(reference + 0x38)
+            if view_area.unk_38()
                 < read_f32(crate::platform::rel(EDGE_MARGIN)) + body.pos().x()
             {
                 platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
@@ -2379,12 +2387,13 @@ pub unsafe fn fn_80b01350(actor: usize) -> u32 {
 
     if alternate != 0 {
         let events = platform::read_u32(0x8042_9F10) as usize;
-        let counter = platform::read_u8(events + 0x170);
+        let event_log = CooliganEventLog::at(events as usize);
+        let counter = event_log.unk_170();
         if counter > 7 {
-            platform::write_u8(events + 0x170, counter.wrapping_add(1));
+            event_log.set_unk_170(counter.wrapping_add(1));
             return 2;
         }
-        platform::write_u8(events + 0x170, counter.wrapping_add(1));
+        event_log.set_unk_170(counter.wrapping_add(1));
     }
     1
 }
@@ -2544,6 +2553,7 @@ pub unsafe fn fn_80b012e0(actor: usize) {
 /// high - the instruction stream resolves the two prologue-lost pointers:
 /// `r3` is the penguin and `r4` is the other participant.
 pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
+    let other_fbase = FBase::at(other);
     let penguin = DaEnSlipPenguin2::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -2563,9 +2573,9 @@ pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
     if in_first || in_second {
         if penguin.dive_commit() == 0
             && ((act.facing() == 1
-                && read_f32(crate::platform::rel(ZERO)) < read_f32(other + 0x5C))
+                && read_f32(crate::platform::rel(ZERO)) < f32::from_bits(other_fbase.heap()))
                 || (act.facing() == 0
-                    && read_f32(other + 0x5C) < read_f32(crate::platform::rel(ZERO))))
+                    && f32::from_bits(other_fbase.heap()) < read_f32(crate::platform::rel(ZERO))))
         {
             let facing = act.facing() ^ 1;
             penguin.set_dive_commit(1);
@@ -2599,9 +2609,9 @@ pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
             return;
         }
         if (act.facing() == 1
-            && read_f32(crate::platform::rel(ZERO)) < read_f32(other + 0x5C))
+            && read_f32(crate::platform::rel(ZERO)) < f32::from_bits(other_fbase.heap()))
             || (act.facing() == 0
-                && read_f32(other + 0x5C) < read_f32(crate::platform::rel(ZERO)))
+                && f32::from_bits(other_fbase.heap()) < read_f32(crate::platform::rel(ZERO)))
         {
             if penguin.turn_anim_requested() == 0 {
                 platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(

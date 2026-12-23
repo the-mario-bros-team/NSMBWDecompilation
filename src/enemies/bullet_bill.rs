@@ -588,7 +588,7 @@ pub unsafe fn fn_80aa62a0() -> usize {
         call1(D_HEAP_ALLOCATOR_CT, killer.unk_524_addr());
         crate::game::layouts::DaEnKiller::at(this as usize).set_model_handle(0);
         call1(MDL_CT, killer.model_record_addr());
-        call1(FANM_CT, (this + 0x584) as u32);
+        call1(FANM_CT, (this + DaEnKiller::OFFSET_UNK_584) as u32);
         killer.set_unk_584(crate::platform::rel(W90_VTABLE_80B330E0) as u32);
         crate::game::layouts::DaEnKiller::at(this as usize).set_unk_5bc(0);
         platform::write_u32(killer.killer_anim_addr() as usize, W90_VTABLE_803295D8 as u32);
@@ -1815,8 +1815,8 @@ pub unsafe fn fn_80aa7d30(this: usize, other: usize, node: usize) {
     let kind = w90_player_kind(player);
 
     let mut vector = crate::platform::GuestLocal::new( [
-        platform::read_u32(other + 0x90),
-        platform::read_u32(other + 0x94),
+        platform::read_u32(other + DBaseActor::OFFSET_MATRIX + 20),
+        platform::read_u32(other + DBaseActor::OFFSET_MATRIX + 24),
         platform::read_u32(crate::platform::rel(0x80B2_F788)), // 5500.0
     ]);
     call2(D_EN_HITDAMAGE_EFFECT, this as u32, vector.as_mut_ptr() as u32);
@@ -2031,7 +2031,7 @@ pub unsafe fn fn_80aa86c0(this: usize) {
     }
     let node = call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x540) as u32,
+        (this + DaEnKiller::OFFSET_MODEL_HANDLE) as u32,
         platform::read_u32(crate::platform::rel(PTR_MODEL_LOOKUP) + variant * 4),
     );
     let mut node_word = crate::platform::GuestLocal::new( node);
@@ -2048,14 +2048,14 @@ pub unsafe fn fn_80aa86c0(this: usize) {
 
     if crate::game::layouts::DaEnKiller::at(this as usize).killer_variant() == 1 && crate::game::layouts::DaEnKiller::at(this as usize).sub_state() == 1 {
         let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
-            (this + 0x540) as u32,
+            (this + DaEnKiller::OFFSET_MODEL_HANDLE) as u32,
             crate::platform::rel(STR_SEARCH) as u32,
         );
         let mut node_arg = crate::platform::GuestLocal::new( node);
         let mut clip_arg = crate::platform::GuestLocal::new( clip);
         call5(
             ANM_CHR_CREATE,
-            (this + 0x584) as u32,
+            (this + DaEnKiller::OFFSET_UNK_584) as u32,
             ((node_arg.as_mut_ptr() as *mut u32)) as u32,
             ((clip_arg.as_mut_ptr() as *mut u32)) as u32,
             killer.unk_524_addr(),
@@ -2064,7 +2064,7 @@ pub unsafe fn fn_80aa86c0(this: usize) {
         let mut single = crate::platform::GuestLocal::new( [clip]);
         call4(
             ANM_CHR_SET_ANM,
-            (this + 0x584) as u32,
+            (this + DaEnKiller::OFFSET_UNK_584) as u32,
             killer.model_record_addr(),
             single.as_mut_ptr() as u32,
             0,
@@ -2073,7 +2073,7 @@ pub unsafe fn fn_80aa86c0(this: usize) {
             MDL_SET_ANM,
             read_f32(crate::platform::rel(ONE)) as f64, // 1.0
             killer.model_record_addr(),
-            (this + 0x584) as u32,
+            (this + DaEnKiller::OFFSET_UNK_584) as u32,
         );
     }
 
@@ -2081,7 +2081,7 @@ pub unsafe fn fn_80aa86c0(this: usize) {
         if crate::game::layouts::DaEnKiller::at(this as usize).killer_variant() == 1 {
             let clip = call2(
                 RES_FILE_GET_RES_ANM_TEX_PAT,
-                (this + 0x540) as u32,
+                (this + DaEnKiller::OFFSET_MODEL_HANDLE) as u32,
                 crate::platform::rel(STR_SEARCH) as u32,
             );
             crate::game::layouts::DaEnKiller::at(this as usize).set_unk_5bc(clip);
@@ -2126,7 +2126,7 @@ pub unsafe fn fn_80aa86c0(this: usize) {
         } else {
             let clip = call2(
                 RES_FILE_GET_RES_ANM_CLR,
-                (this + 0x540) as u32,
+                (this + DaEnKiller::OFFSET_MODEL_HANDLE) as u32,
                 crate::platform::rel(STR_SEARCH) as u32,
             );
             let mut node_arg = crate::platform::GuestLocal::new( node);
@@ -3088,12 +3088,13 @@ pub unsafe fn fn_80aa8470(this: usize) {
     let mut node = crate::game::layouts::DaEnKiller::at(this as usize).contact_head() as usize;
     while node != 0 {
         let obj = KillerContact::at(node as usize).object() as usize;
+        let hit_obj = DActor::at(obj as usize);
         let obj_fbase = FBase::at(obj as usize);
-        let class = platform::read_u8(obj + 0x38C);
+        let class = hit_obj.kind();
 
         if class == 1 || class == 2 {
             if call2(DA_PL_BASE_IS_STATUS, obj as u32, 0x1C) != 0 {
-                if platform::read_u8(obj + 0x38C) == 1
+                if hit_obj.kind() == 1
                     && call1(DA_PL_BASE_IS_MAME_ACTION, obj as u32) != 0
                 {
                     call5(
@@ -3130,7 +3131,7 @@ pub unsafe fn fn_80aa8470(this: usize) {
 
             if call2(DA_PL_BASE_IS_STATUS, obj as u32, 0x1F) != 0 {
                 call2(crate::platform::rel(W129_FN_80AA8170), this as u32, obj as u32);
-            } else if platform::read_u8(obj + 0x38C) == 1
+            } else if hit_obj.kind() == 1
                 && call1(DA_PL_BASE_IS_MAME_ACTION, obj as u32) != 0
             {
                 // 0x80AA85D8: the hard-hit vtable call with the scaled `f1`.
@@ -3259,7 +3260,7 @@ pub unsafe fn fn_80aa93f0(this: usize) -> u32 {
             result = 1;
         }
     } else {
-        let _ = platform::in_frame(crate::platform::rel(0x80AA_9350u32), || fn_80aa9350(this, this + 0x9A0, 0xE0));
+        let _ = platform::in_frame(crate::platform::rel(0x80AA_9350u32), || fn_80aa9350(this, this + DaEnKiller::OFFSET_TARGET_X, 0xE0));
     }
 
     let _ = call1(D_BASE_ACTOR_POS_MOVE, this as u32);

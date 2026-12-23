@@ -63,7 +63,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
         platform::write_u32(base_chikuwa.element_addr() as usize, crate::platform::rel(0x80B3_EAF8));
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x5B0) as u32,
+            (base + DaEnCloud::OFFSET_UNK_5B0) as u32,
             crate::platform::rel(0x80A2_FC30),
             crate::platform::rel(0x80A0_0240),
             8,
@@ -71,7 +71,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x1D20) as u32,
+            (base + DaEnCloud::OFFSET_UNK_1D20) as u32,
             crate::platform::rel(0x80A2_FC40),
             crate::platform::rel(0x80A2_2AE0),
             4,
@@ -79,7 +79,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x24F0) as u32,
+            (base + DaEnCloud::OFFSET_UNK_24F0) as u32,
             crate::platform::rel(0x80A2_FC40),
             crate::platform::rel(0x80A2_2AE0),
             4,
@@ -87,7 +87,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x4430) as u32,
+            (base + DaEnCloud::OFFSET_UNK_4430) as u32,
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
             0x0C,
@@ -95,7 +95,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x5BA0) as u32,
+            (base + DaEnCloud::OFFSET_UNK_5BA0) as u32,
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
             0x0C,
@@ -103,7 +103,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (base + 0x82DC) as u32,
+            (base + DaEnCloud::OFFSET_UNK_82DC) as u32,
             crate::platform::rel(0x80A2_FC50),
             crate::platform::rel(0x80A0_0200),
             0x0C,
@@ -273,7 +273,7 @@ pub unsafe fn fn_80a3ca80(this: usize, flags: i32) -> usize {
     if this != 0 {
         call4(
             DESTROY_ARR,
-            (this + 0x82DC) as u32,
+            (this + DaEnCloud::OFFSET_UNK_82DC) as u32,
             crate::platform::rel(W117_FN_80A00200) as u32,
             0xC,
             500,
@@ -282,35 +282,35 @@ pub unsafe fn fn_80a3ca80(this: usize, flags: i32) -> usize {
         if element != 0 {
             call4(
                 DESTROY_ARR,
-                (this + 0x5BA0) as u32,
+                (this + DaEnCloud::OFFSET_UNK_5BA0) as u32,
                 crate::platform::rel(W117_FN_80A00200) as u32,
                 0xC,
                 500,
             );
             call4(
                 DESTROY_ARR,
-                (this + 0x4430) as u32,
+                (this + DaEnCloud::OFFSET_UNK_4430) as u32,
                 crate::platform::rel(W117_FN_80A00200) as u32,
                 0xC,
                 500,
             );
             call4(
                 DESTROY_ARR,
-                (this + 0x24F0) as u32,
+                (this + DaEnCloud::OFFSET_UNK_24F0) as u32,
                 crate::platform::rel(W117_FN_80A22AE0) as u32,
                 4,
                 500,
             );
             call4(
                 DESTROY_ARR,
-                (this + 0x1D20) as u32,
+                (this + DaEnCloud::OFFSET_UNK_1D20) as u32,
                 crate::platform::rel(W117_FN_80A22AE0) as u32,
                 4,
                 500,
             );
             call4(
                 DESTROY_ARR,
-                (this + 0x5B0) as u32,
+                (this + DaEnCloud::OFFSET_UNK_5B0) as u32,
                 crate::platform::rel(W117_FN_80A00240) as u32,
                 8,
                 500,
@@ -620,12 +620,12 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 write_f32(lane + DaEnCloud::OFFSET_UNK_5B4, shrunk);
             } else if now == 3 {
                 // observed: `lbz r3,3(r21)` and `cmpli r3,8` (bge subtracts 8).
-                let raw3 = platform::read_u8(seg + 0x24F3);
+                let raw3 = platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3);
                 let adjusted = if raw3 >= 8 { raw3 - 8 } else { 0 };
                 platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0));
-                platform::write_u8(seg + 0x24F1, platform::read_u8(seg + 0x24F1));
-                platform::write_u8(seg + 0x24F2, platform::read_u8(seg + 0x24F2));
-                platform::write_u8(seg + 0x24F3, adjusted);
+                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1));
+                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2));
+                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3, adjusted);
                 // observed: `cmpi r0,0` (bne) and `cmp r17,r0` (bne) gate the
                 // `0x80064D10(actor, 1)` landing call.
                 if adjusted == 0 && index == chikuwa.wake_count() as usize {
@@ -689,12 +689,12 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 write_f32(vec + DaEnCloud::OFFSET_UNK_5BA4, read_f32(vec + DaEnCloud::OFFSET_UNK_5BA4) - dy);
                 write_f32(vec + DaEnCloud::OFFSET_UNK_5BA8, read_f32(vec + DaEnCloud::OFFSET_UNK_5BA8));
                 // observed: `lbz r3,3(r21)` / `cmpli r3,17` (bge subtracts 17).
-                let raw3 = platform::read_u8(seg + 0x24F3);
+                let raw3 = platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3);
                 let adjusted = if raw3 >= 17 { raw3 - 17 } else { 0 };
                 platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0));
-                platform::write_u8(seg + 0x24F1, platform::read_u8(seg + 0x24F1));
-                platform::write_u8(seg + 0x24F2, platform::read_u8(seg + 0x24F2));
-                platform::write_u8(seg + 0x24F3, adjusted);
+                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1));
+                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2, platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2));
+                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3, adjusted);
                 speed = adjusted as f32 / read_f32(crate::platform::rel(W157_F32_80B2C384));
                 if adjusted == 0 {
                     platform::write_u32(seg + DaEnCloud::OFFSET_UNK_2CC0, 3);
@@ -720,11 +720,11 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
         platform::write_u8(seg + DaEnCloud::OFFSET_UNK_1D22, 0xFF);
         platform::write_u8(seg + DaEnCloud::OFFSET_UNK_1D23, alpha);
         // observed: `lbz r0,3(r21)` kept as the alpha of `{199, 207, 0xFF, a}`.
-        let fade = platform::read_u8(seg + 0x24F3);
+        let fade = platform::read_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3);
         platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0, 199);
-        platform::write_u8(seg + 0x24F1, 207);
-        platform::write_u8(seg + 0x24F2, 0xFF);
-        platform::write_u8(seg + 0x24F3, fade);
+        platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 1, 207);
+        platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 2, 0xFF);
+        platform::write_u8(seg + DaEnCloud::OFFSET_UNK_24F0 + 3, fade);
     }
 
     // observed: the tail commit of the 150-segment body.
@@ -744,6 +744,6 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
         read_f32(crate::platform::rel(W157_F32_80B2C338)) as f64,
         read_f32(crate::platform::rel(W157_F32_80B2C344)) as f64,
         read_f32(crate::platform::rel(W157_F32_80B2C398)) as f64,
-        (actor + 0x7B00) as u32,
+        (actor + DaEnCloud::OFFSET_ALPHA_LEVEL) as u32,
     );
 }
