@@ -44,13 +44,13 @@ use crate::game::stage::*;
 pub unsafe fn fn_800b58e0(heap: u32) {
     // observed: `bl 0x8016E4F0` (a `b 0x802B9170` thunk) with `r3` (the heap)
     // passed straight through.
-    let saved = platform::call1(0x802B_9170, heap);
+    let saved = platform::call1(0x8016_E4F0, heap);
     let object = platform::call1(W71_ALLOC_SMALL, 0x14);
     if object != 0 {
         // inferred: the export prints `FUN_800b5930()` without its receiver.
         crate::platform::in_frame(0x800B_5930, || fn_800b5930(object as usize));
     }
-    platform::call1(0x802B_9170, saved);
+    platform::call1(0x8016_E4F0, saved);
 }
 
 // ---------------------------------------------------------------------------

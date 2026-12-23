@@ -440,9 +440,9 @@ pub unsafe fn fn_800b5c60(this: usize) {
     let plane = read_f32(this + 0x3c);
     let depth = read_f32(this + 0x34);
     let height = read_f32(this + 0x38);
-    let squared = plane * plane + depth * depth + height * height;
+    let squared = plane * plane + (depth * depth + height * height);
     // inferred: 0x802E8620 is the magnitude (length) of that vector.
-    let magnitude = w94_call_f64_ret(0x802E_8620, squared as f64) as f32;
+    let magnitude = w94_call_f64_ret(0x802E_8868, squared as f64) as f32;
     write_f32(this + 0x84, magnitude);
     if magnitude < read_f32(W94_F_MIN_MAGNITUDE) {
         write_f32(this + 0x84, read_f32(W94_F_MAGNITUDE_FLOOR));
@@ -503,7 +503,7 @@ pub unsafe fn fn_800b61a0(this: usize) {
             platform::call5(
                 0x8015_F200,
                 (this + 0x8e) as u32,
-                angle as i32 as u32,
+                angle as i32 as i16 as i32 as u32,
                 10,
                 0x1000,
                 0,
