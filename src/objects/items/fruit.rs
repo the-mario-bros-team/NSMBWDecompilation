@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnFruit, FBase};
 
 
 /// Advances the four-step blink timer at `+0x674`/`+0x67C` and re-seeds the
@@ -43,13 +44,13 @@ use crate::game::layouts::{DBaseActor};
 pub unsafe fn fn_80a5c4b0(actor: usize) {
     let reference = platform::read_u32(DAT_8042A008) as usize;
     if platform::read_u8(reference + 0x38) == 0 {
-        platform::write_u8(actor + 0x67C, 0);
-        platform::write_u32(actor + 0x674, platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
+        DaEnFruit::at(actor).set_unk_67c(0);
+        DaEnFruit::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(DAT_80B2D0C8)));
     } else {
-        let step = platform::read_u8(actor + 0x67C) as i32 + 1;
-        platform::write_u8(actor + 0x67C, step as u8);
+        let step = DaEnFruit::at(actor).unk_67c() as i32 + 1;
+        DaEnFruit::at(actor).set_unk_67c(step as u8);
         let index = ((step * 4) & 0xC) as usize;
-        platform::write_u32(actor + 0x674, platform::read_u32(crate::platform::rel(DAT_80B2D128) + index));
+        DaEnFruit::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(DAT_80B2D128) + index));
     }
 
     let random = call0_ret_u32(FN_8006A230) & 0xFFFF;
@@ -58,10 +59,10 @@ pub unsafe fn fn_80a5c4b0(actor: usize) {
         ((biased - read_f64(crate::platform::rel(DAT_80B2D0F8))) as f32) / platform::read_f32(crate::platform::rel(DAT_80B2D0F0));
     call2_f64(FN_801680E0, frame as f64, (actor + 0x584) as u32);
 
-    let holder_vtable = platform::read_u32(actor + 0x544) as usize;
+    let holder_vtable = DaEnFruit::at(actor).unk_544() as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
     );
 }
 
@@ -209,35 +210,35 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
     let model = call3(
         FN_800DF180,
         platform::read_u32(DAT_8042A038) + 4,
-        platform::read_u32(crate::platform::rel(PTR_FRUIT_80B47440) + platform::read_u32(actor + 0x678) as usize * 4),
-        platform::read_u32(crate::platform::rel(PTR_G3D_FRUIT_80B47470) + platform::read_u32(actor + 0x678) as usize * 4),
+        platform::read_u32(crate::platform::rel(PTR_FRUIT_80B47440) + DaEnFruit::at(actor).unk_678() as usize * 4),
+        platform::read_u32(crate::platform::rel(PTR_G3D_FRUIT_80B47470) + DaEnFruit::at(actor).unk_678() as usize * 4),
     );
-    platform::write_u32(actor + 0x540, model);
+    DaEnFruit::at(actor).set_unk_540(model);
 
     let body_clip = call2(
         FN_80239E30,
-        (actor + 0x540) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_540) as u32,
         platform::read_u32(
-            crate::platform::rel(PTR_FRUIT_MODEL_80B47478) + platform::read_u32(actor + 0x678) as usize * 4,
+            crate::platform::rel(PTR_FRUIT_MODEL_80B47478) + DaEnFruit::at(actor).unk_678() as usize * 4,
         ),
     ) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     call6(
         FN_80169D90,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         body_slot.as_mut_ptr() as u32,
         (actor + 0x524) as u32,
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(FN_80064BF0, (actor + DaEnFruit::OFFSET_UNK_544) as u32);
 
     let second_clip = call2(
         FN_8023A0B0,
-        (actor + 0x540) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_540) as u32,
         platform::read_u32(
-            crate::platform::rel(PTR_FRUIT_ANIM_80B47488) + platform::read_u32(actor + 0x678) as usize * 4,
+            crate::platform::rel(PTR_FRUIT_ANIM_80B47488) + DaEnFruit::at(actor).unk_678() as usize * 4,
         ),
     );
     let mut first_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
@@ -254,14 +255,14 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
     call4(
         FN_801651F0,
         (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
         FN_80169F80,
         platform::read_f32(crate::platform::rel(DAT_80B2D0C4)) as f64,
-        (actor + 0x544) as u32,
+        (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         (actor + 0x584) as u32,
     );
     crate::platform::in_frame(crate::platform::rel(0x80A5_C210u32), || fn_80a5c210(actor));
@@ -296,7 +297,7 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
 /// medium - the arithmetic and both calls are explicit, but the two integer
 /// helpers are named only by address.
 pub unsafe fn fn_80a5c210(actor: usize) {
-    let period = call1_f64_ret_u32(FN_802DCC4C, platform::read_f32(actor + 0x5AC) as f64);
+    let period = call1_f64_ret_u32(FN_802DCC4C, DaEnFruit::at(actor).unk_5ac() as f64);
     // observed: `divwu`/`mullw`/`subf` with no zero guard; `divwu` by zero
     // gives 0 (no trap), so a zero period leaves the counter itself.
     let counter = platform::read_u32(DAT_8042A200);
@@ -434,8 +435,8 @@ pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
 /// three explicit `lfs` operands (`+0x64`, `+0x70`) are literal, so the export's
 /// `extraout_f1` is not a missing argument.
 pub unsafe fn fn_80a5c660(this: usize, position: usize) {
-    platform::write_u32(this + 0xA4, platform::read_u32(position));
-    platform::write_u32(this + 0xA8, platform::read_u32(position + 4));
+    DaEnFruit::at(this).set_unk_a4(platform::read_u32(position));
+    platform::write_u32(this + DaEnFruit::OFFSET_UNK_A8, platform::read_u32(position + 4));
 
     let mut slot = 0usize;
     while call2(0x8027_5560, this as u32, slot as u32) < 1 {
@@ -447,13 +448,13 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
 
     call4(
         0x8019_ECE0,
-        platform::read_u32(this + 0x5C),
+        FBase::at(this).heap(),
         (this + DBase::OFFSET_OWNER_SET) as u32,
-        (this + 0xA4) as u32,
+        (this + DaEnFruit::OFFSET_UNK_A4) as u32,
         0,
     );
 
-    let count = platform::read_u32(this + 0x54) as usize;
+    let count = platform::read_u32(this + FBase::OFFSET_MANAGER + 68) as usize;
     for index in 0..count {
         let reference = platform::read_u32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT + index * 8) as usize;
         if reference == 0 {
