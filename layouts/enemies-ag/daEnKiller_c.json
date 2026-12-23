@@ -5,22 +5,46 @@
   "vptr": 96,
   "fields": [
     {
-      "offset": 96,
+      "offset": 1156,
+      "size": 1,
+      "type": "sub",
+      "name": "collision"
+    },
+    {
+      "offset": 1276,
       "size": 4,
-      "type": "vptr",
-      "name": "vtable"
+      "type": "u32",
+      "name": "collision_mask"
+    },
+    {
+      "offset": 1296,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_510"
+    },
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
     },
     {
       "offset": 1344,
       "size": 4,
       "type": "u32",
-      "name": "unk_540"
+      "name": "model_handle"
     },
     {
       "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "model_record"
+    },
+    {
+      "offset": 1412,
       "size": 4,
       "type": "u32",
-      "name": "unk_544"
+      "name": "unk_584"
     },
     {
       "offset": 1468,
@@ -29,10 +53,160 @@
       "name": "unk_5bc"
     },
     {
+      "offset": 1472,
+      "size": 1,
+      "type": "sub",
+      "name": "killer_anim"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1484,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 1,
+      "type": "sub",
+      "name": "mag_anim"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
+    },
+    {
+      "offset": 1528,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5f8"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1560,
+      "size": 1,
+      "type": "sub",
+      "name": "smoke_effect"
+    },
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_72c"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_730"
+    },
+    {
+      "offset": 1844,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_734"
+    },
+    {
+      "offset": 1845,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_735"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1856,
+      "size": 1,
+      "type": "sub",
+      "name": "search_effect"
+    },
+    {
+      "offset": 2132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_854"
+    },
+    {
+      "offset": 2136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_858"
+    },
+    {
+      "offset": 2140,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_85c"
+    },
+    {
+      "offset": 2141,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_85d"
+    },
+    {
+      "offset": 2144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_860"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_864"
+    },
+    {
+      "offset": 2152,
+      "size": 1,
+      "type": "sub",
+      "name": "splash"
+    },
+    {
       "offset": 2168,
       "size": 4,
       "type": "u32",
-      "name": "unk_878"
+      "name": "contact_head"
     },
     {
       "offset": 2212,
@@ -51,6 +225,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_8b2"
+    },
+    {
+      "offset": 2244,
+      "size": 1,
+      "type": "sub",
+      "name": "render_block"
     },
     {
       "offset": 2272,
@@ -140,103 +320,103 @@
       "offset": 2440,
       "size": 4,
       "type": "f32",
-      "name": "unk_988"
+      "name": "carried_x"
     },
     {
       "offset": 2444,
       "size": 4,
       "type": "f32",
-      "name": "unk_98c"
+      "name": "carried_y"
     },
     {
       "offset": 2452,
       "size": 4,
       "type": "f32",
-      "name": "unk_994"
+      "name": "model_offset_x"
     },
     {
       "offset": 2456,
       "size": 4,
       "type": "f32",
-      "name": "unk_998"
+      "name": "model_offset_y"
     },
     {
       "offset": 2460,
       "size": 4,
       "type": "f32",
-      "name": "unk_99c"
+      "name": "model_offset_z"
     },
     {
       "offset": 2464,
       "size": 4,
       "type": "f32",
-      "name": "unk_9a0"
+      "name": "target_x"
     },
     {
       "offset": 2468,
       "size": 4,
       "type": "f32",
-      "name": "unk_9a4"
+      "name": "target_y"
     },
     {
       "offset": 2472,
       "size": 4,
       "type": "f32",
-      "name": "unk_9a8"
+      "name": "target_z"
     },
     {
       "offset": 2476,
       "size": 4,
       "type": "u32",
-      "name": "unk_9ac"
+      "name": "meet_x"
     },
     {
       "offset": 2480,
       "size": 4,
       "type": "u32",
-      "name": "unk_9b0"
+      "name": "meet_y"
     },
     {
       "offset": 2492,
       "size": 4,
       "type": "u32",
-      "name": "unk_9bc"
+      "name": "turn_pending"
     },
     {
       "offset": 2496,
       "size": 4,
       "type": "u32",
-      "name": "unk_9c0"
+      "name": "retarget_countdown"
     },
     {
       "offset": 2500,
       "size": 4,
       "type": "u32",
-      "name": "unk_9c4"
+      "name": "attack_arm"
     },
     {
       "offset": 2504,
       "size": 4,
       "type": "u32",
-      "name": "unk_9c8"
+      "name": "lane_index"
     },
     {
       "offset": 2508,
       "size": 4,
       "type": "u32",
-      "name": "unk_9cc"
+      "name": "spin_request"
     },
     {
       "offset": 2512,
       "size": 4,
       "type": "u32",
-      "name": "unk_9d0"
+      "name": "spin_previous"
     },
     {
       "offset": 2516,
       "size": 4,
       "type": "u32",
-      "name": "unk_9d4"
+      "name": "spin_mode"
     },
     {
       "offset": 2520,
@@ -248,121 +428,121 @@
       "offset": 2524,
       "size": 4,
       "type": "u32",
-      "name": "unk_9dc"
+      "name": "variant"
     },
     {
       "offset": 2528,
       "size": 4,
       "type": "u32",
-      "name": "unk_9e0"
+      "name": "carry_x"
     },
     {
       "offset": 2532,
       "size": 4,
       "type": "u32",
-      "name": "unk_9e4"
+      "name": "carry_y"
     },
     {
       "offset": 2536,
       "size": 4,
       "type": "u32",
-      "name": "unk_9e8"
+      "name": "variant_count"
     },
     {
       "offset": 2540,
       "size": 4,
       "type": "u32",
-      "name": "unk_9ec"
+      "name": "sub_state"
     },
     {
       "offset": 2544,
       "size": 4,
       "type": "u32",
-      "name": "unk_9f0"
+      "name": "loop_count"
     },
     {
       "offset": 2548,
       "size": 4,
       "type": "u32",
-      "name": "unk_9f4"
+      "name": "killer_variant"
     },
     {
       "offset": 2556,
       "size": 4,
       "type": "u32",
-      "name": "unk_9fc"
+      "name": "spin_accumulator"
     },
     {
       "offset": 2560,
       "size": 2,
       "type": "u16",
-      "name": "unk_a00"
+      "name": "height_countdown"
     },
     {
       "offset": 2562,
       "size": 2,
       "type": "u16",
-      "name": "unk_a02"
+      "name": "lane_countdown"
     },
     {
       "offset": 2566,
       "size": 2,
       "type": "u16",
-      "name": "unk_a06"
+      "name": "smoke_countdown"
     },
     {
       "offset": 2568,
       "size": 2,
       "type": "u16",
-      "name": "unk_a08"
+      "name": "descent_countdown"
     },
     {
       "offset": 2570,
       "size": 2,
       "type": "u16",
-      "name": "unk_a0a"
+      "name": "track_countdown"
     },
     {
       "offset": 2572,
       "size": 2,
       "type": "u16",
-      "name": "unk_a0c"
+      "name": "arm_flag"
     },
     {
       "offset": 2578,
       "size": 2,
       "type": "u16",
-      "name": "unk_a12"
+      "name": "roll_offset"
     },
     {
       "offset": 2580,
       "size": 2,
       "type": "u16",
-      "name": "unk_a14"
+      "name": "spin_saved_angle"
     },
     {
       "offset": 2582,
       "size": 1,
       "type": "u8",
-      "name": "unk_a16"
+      "name": "roll_direction"
     },
     {
       "offset": 2583,
       "size": 1,
       "type": "u8",
-      "name": "unk_a17"
+      "name": "spin_direction"
     },
     {
       "offset": 2584,
       "size": 1,
       "type": "u8",
-      "name": "unk_a18"
+      "name": "side_mask_previous"
     },
     {
       "offset": 2585,
       "size": 1,
       "type": "u8",
-      "name": "unk_a19"
+      "name": "arrived"
     }
   ]
 }

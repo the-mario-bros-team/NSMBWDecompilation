@@ -434,3 +434,87 @@ pub(crate) const D_EN_SET_DEATH_INFO_YOSHI_FUMI: usize = 0x800A_0FB0;
 pub(crate) const D_RC_SET_RIDE: usize = 0x800D_98F0;
 /// `dAcPy_c::cancelCarry( dActor_c* )`.
 pub(crate) const D_AC_PY_CANCEL_CARRY: usize = 0x8012_E510;
+/// `daPlBase_c::isMameAction( void )`.
+pub(crate) const DA_PL_BASE_IS_MAME_ACTION: usize = 0x8005_6BD0;
+/// `dEf::createEffect_change( const char*, unsigned long, const mVec3_c*, const mAng3_c*, const mVec3_c* )`.
+pub(crate) const D_EF_CREATE_EFFECT_CHANGE: usize = 0x8008_F9F0;
+/// `dEn_c::FumiScoreSet( dActor_c* )`.
+pub(crate) const D_EN_FUMI_SCORE_SET: usize = 0x8009_6700;
+/// `dEnCombo_c::calcPlComboCnt( dActor_c* )`.
+pub(crate) const D_EN_COMBO_CALC_PL_COMBO_CNT: usize = 0x8009_F690;
+/// `dIceMng_c::setIceStatus( int, int, int )`.
+pub(crate) const D_ICE_MNG_SET_ICE_STATUS: usize = 0x800B_86F0;
+/// `dRide_ctr_c::release( void )`.
+pub(crate) const D_RIDE_CTR_RELEASE: usize = 0x800D_AED0;
+/// `dRide2Point_c::__ct( void )`.
+pub(crate) const D_RIDE2_POINT_CT: usize = 0x800D_B450;
+/// `nw4r::g3d::ResMdl::GetResNode( int ) const`.
+pub(crate) const RES_MDL_GET_RES_NODE_8023B2A0: usize = 0x8023_B2A0;
+/// `daPlBase_c::isDemo( void )`.
+pub(crate) const DA_PL_BASE_IS_DEMO: usize = 0x8004_DD00;
+/// `daPyMng_c::getCtrlPlayer( int )`.
+pub(crate) const DA_PY_MNG_GET_CTRL_PLAYER: usize = 0x8005_FB90;
+/// `daPyMng_c::getNumInGame( void )`.
+pub(crate) const DA_PY_MNG_GET_NUM_IN_GAME: usize = 0x8005_FEF0;
+/// `daPyMng_c::getItemKinopio( void )`.
+pub(crate) const DA_PY_MNG_GET_ITEM_KINOPIO: usize = 0x8006_0090;
+/// `daPyMng_c::addRest( int, int, bool )`.
+pub(crate) const DA_PY_MNG_ADD_REST: usize = 0x8006_0460;
+/// `daPyMng_c::incRestAll( bool )`.
+pub(crate) const DA_PY_MNG_INC_REST_ALL: usize = 0x8006_0590;
+/// `daPyMng_c::addScore( int, int )`.
+pub(crate) const DA_PY_MNG_ADD_SCORE: usize = 0x8006_0690;
+/// `dEnemyMng_c::breakdownSE( int, const mVec3_c& )`.
+pub(crate) const D_ENEMY_MNG_BREAKDOWN_SE: usize = 0x800A_7C60;
+/// `dGameCom::CreateSmallScore( const mVec3_c&, int, int, bool )`.
+pub(crate) const D_GAME_COM_CREATE_SMALL_SCORE: usize = 0x800B_3540;
+/// `dGameCom::CreateSmallAll1up( const mVec3_c& )`.
+pub(crate) const D_GAME_COM_CREATE_SMALL_ALL1UP: usize = 0x800B_35B0;
+/// `daYoshi_c::getPlayerRideOn( void ) const`.
+pub(crate) const DA_YOSHI_GET_PLAYER_RIDE_ON: usize = 0x8014_E9B0;
+/// `fManager_c::searchBaseByGroupType( unsigned char, const fBase_c* )`.
+pub(crate) const F_MANAGER_SEARCH_BASE_BY_GROUP_TYPE: usize = 0x8016_2DB0;
+/// `m3d::anmVis_c::create( nw4r::g3d::ResMdl, nw4r::g3d::ResAnmVis, mAllocator_c*, unsigned long* )`.
+pub(crate) const ANM_VIS_CREATE: usize = 0x8016_7C40;
+/// `m3d::anmVis_c::setAnm( m3d::bmdl_c&, nw4r::g3d::ResAnmVis, m3d::playMode_e )`.
+pub(crate) const ANM_VIS_SET_ANM: usize = 0x8016_7D60;
+/// `SndAudioMgr::holdSystemSe( unsigned int, unsigned long )`.
+pub(crate) const SND_AUDIO_MGR_HOLD_SYSTEM_SE: usize = 0x8019_53A0;
+/// `nw4r::g3d::ResFile::GetResAnmVis( const char* ) const`.
+pub(crate) const RES_FILE_GET_RES_ANM_VIS: usize = 0x8023_A120;
+/// `dAudio::isBgmAccentSign( unsigned char )`.
+pub(crate) const D_AUDIO_IS_BGM_ACCENT_SIGN: usize = 0x8006_A200;
+/// `m3d::anmTexPat_c::setPlayMode( m3d::playMode_e, long )`.
+pub(crate) const ANM_TEX_PAT_SET_PLAY_MODE: usize = 0x8016_6F40;
+/// `nw4r::math::FrSqrt( float )`.
+pub(crate) const MATH_FR_SQRT: usize = 0x8023_7BA0;
+/// `dStageActor_c::outOfZone( Point3d, float*, unsigned char )`.
+pub(crate) const D_STAGE_ACTOR_OUT_OF_ZONE: usize = 0x8006_4DA0;
+/// `dEn_c::WaterLineProc( const mVec3_c&, float )`.
+pub(crate) const D_EN_WATER_LINE_PROC: usize = 0x8009_7250;
+/// `sLib::chase( float*, float, float )`.
+pub(crate) const S_LIB_CHASE: usize = 0x8015_F470;
+/// `dHeapAllocator_c::__dt( void )`.
+pub(crate) const D_HEAP_ALLOCATOR_DT: usize = 0x8006_9060;
+/// `dEn_c::__dt( void )`.
+pub(crate) const D_EN_DT: usize = 0x8009_5130;
+/// `dGameCom::rndF( float )`.
+pub(crate) const D_GAME_COM_RND_F: usize = 0x800B_2F10;
+/// `sLib::addCalc( float*, float, float, float, float )`.
+pub(crate) const S_LIB_ADD_CALC: usize = 0x8015_F140;
+/// `fBase_c::__dl( void* )`.
+pub(crate) const F_BASE_DL: usize = 0x8016_2920;
+/// `m3d::scnLeaf_c::__ct( void )`.
+pub(crate) const SCN_LEAF_CT: usize = 0x8016_A010;
+/// `m3d::scnLeaf_c::__dt( void )`.
+pub(crate) const SCN_LEAF_DT: usize = 0x8016_A030;
+/// `PSVECSquareDistance`.
+pub(crate) const PSVEC_SQUARE_DISTANCE: usize = 0x801C_1650;
+/// `sqrt`.
+pub(crate) const SQRT: usize = 0x802E_8868;
+/// `dBaseActor_c::calcFallSpeed( void )`.
+pub(crate) const D_BASE_ACTOR_CALC_FALL_SPEED: usize = 0x8006_CE70;
+/// `dEnCombo_c::calcPlFumiCnt( dActor_c* )`.
+pub(crate) const D_EN_COMBO_CALC_PL_FUMI_CNT: usize = 0x8009_F5F0;
+/// `m3d::anmTexPat_c::__dt( void )`.
+pub(crate) const ANM_TEX_PAT_DT: usize = 0x8016_6A70;
