@@ -15,14 +15,16 @@ other objects whose class is unknown are named after the file and variable.
 
 ## Left
 
-- Address arithmetic: about 460 lines still pass `object + 0x..` (the address of
-  a member) to a call instead of a view's `_addr()` accessor.
-- A few typeable reads and writes: `this + 0x394` and `actor + 0x60` in
-  `ending_main.rs`, `base + 0x60` in `amp.rs`, the handle array at
-  `actor + 0x3D0` in `cheep_cheep_school.rs`, stage and report globals in
-  `crowber.rs`, `cheep_cheep_flying.rs` and `bounce_ball.rs`.
-- Rename rows: state functions, overridden virtuals and `classInit` functions are
-  listed; other provable names (such as `phase1-name-table.tsv`) are not.
+- Indexed member arrays still written as offset arithmetic, such as
+  `this + 0x90C + index * 0xF0` (about 30 lines on `this` and `actor`), including
+  one handle-array read in `cheep_cheep_school.rs`.
+- Some offset arithmetic on other pointers (holders, targets, owners, vectors,
+  plain `usize` casts, about 90 lines), not yet sorted into member addresses and
+  non-object memory.
+- Accesses at a computed offset (`this + offset`) in the `big_pile_*`,
+  `bullet_bill` and `blooper_nanny` files.
+- Rename rows: state functions, overridden virtuals, `classInit` functions and
+  the `phase1-name-table.tsv` names are listed.
 
 ## Raw on purpose (not object memory)
 
