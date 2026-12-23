@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnItem};
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState};
+use crate::game::layouts::{DAcPy, DBg, DBgParameter, DaEnItemCurrent, DaEnItemOwner, DaEnItemParent, DaPlBase};
 
 /// Sound ids.
 const SE_ITEM_BURST: u32 = 0x259;
@@ -187,7 +188,7 @@ pub unsafe fn fn_80a85ad0(actor: usize) {
         while index < 4 {
             let player = call1(GET_PLAYER, index) as usize;
             if player != 0 {
-                let handle = platform::read_u32(player + 0x2A78);
+                let handle = DAcPy::at(player).unk_2a78();
                 if call1(SEARCH_BASE_BY_ID, handle) as usize == actor {
                     call2(CANCEL_CARRY, player as u32, actor as u32);
                 }
@@ -249,7 +250,7 @@ pub unsafe fn fn_80a85ad0(actor: usize) {
 pub unsafe fn fn_80a85c70(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
-        let lift = read_f32(parent + 0x83C);
+        let lift = DaEnItemParent::at(parent).unk_83c();
         DBaseActor::at(actor).pos().set_y(DBaseActor::at(actor).pos().y() - lift);
         DaEnItem::at(actor).set_spawn_y(DaEnItem::at(actor).spawn_y() - lift);
     }
@@ -276,7 +277,7 @@ pub unsafe fn fn_80a85c70(actor: usize) {
 pub unsafe fn fn_80a85cd0(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
-        DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + read_f32(parent + 0x838));
+        DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DaEnItemParent::at(parent).unk_838());
     }
 }
 
@@ -1260,11 +1261,11 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
 
     if DaEnItem::at(actor).item_type() == 0xB {
         let field = platform::read_u32(DAT_80429DD0) as usize;
-        let mode = platform::read_u8(field + 0x90079);
+        let mode = DBg::at(field).unk_90079();
         if mode == 1 || mode == 3 {
             let reference = platform::read_u32(DAT_80429E00) as usize;
-            let limit = read_f32(reference + 0x38)
-                + read_f32(reference + 0x40) * read_f32(crate::platform::rel(DAT_80B2E59C));
+            let limit = DBgParameter::at(reference).x()
+                + DBgParameter::at(reference).width() * read_f32(crate::platform::rel(DAT_80B2E59C));
             if DBaseActor::at(actor).pos().x() <= limit {
                 DaEnItem::at(actor).set_go_left(0);
             } else {
@@ -1381,7 +1382,7 @@ pub unsafe fn fn_80a86e40(actor: usize) {
     if player != 0 {
         DBaseActor::at(actor).pos().set_x(f32::from_bits(DBaseActor::at(player).pos().x().to_bits()));
         let reference = platform::read_u32(DAT_80429E00) as usize;
-        DBaseActor::at(actor).pos().set_y(read_f32(reference + 0x3C) - read_f32(crate::platform::rel(DAT_80B2E6A0)));
+        DBaseActor::at(actor).pos().set_y(DBgParameter::at(reference).y() - read_f32(crate::platform::rel(DAT_80B2E6A0)));
     }
 }
 
@@ -1413,7 +1414,7 @@ pub unsafe fn fn_80a86ed0(actor: usize) {
     if player != 0 {
         DBaseActor::at(actor).pos().set_x(f32::from_bits(DBaseActor::at(player).pos().x().to_bits()));
         let reference = platform::read_u32(DAT_80429E00) as usize;
-        DBaseActor::at(actor).pos().set_y(read_f32(reference + 0x3C) - read_f32(crate::platform::rel(DAT_80B2E6A0)));
+        DBaseActor::at(actor).pos().set_y(DBgParameter::at(reference).y() - read_f32(crate::platform::rel(DAT_80B2E6A0)));
     }
 
     if DaEnItem::at(actor).flash_timer() != 0 {
@@ -2800,10 +2801,10 @@ pub unsafe fn fn_80a88d50(actor: usize) {
     // is `lwz r3,0x10(r3)`; the query therefore takes `this`.
     let owner = call1(FN_80162590, actor as u32) as usize;
     if owner != 0 {
-        DBaseActor::at(actor).pos().set_x(f32::from_bits(platform::read_u32(owner + 0x8E0)));
-        DBaseActor::at(actor).pos().set_y(f32::from_bits(platform::read_u32(owner + 0x8E4)));
-        DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(owner + 0x8E8)));
-        let velocity = platform::read_u32(owner + 0x8F8);
+        DBaseActor::at(actor).pos().set_x(f32::from_bits(DaEnItemOwner::at(owner).unk_8e0()));
+        DBaseActor::at(actor).pos().set_y(f32::from_bits(DaEnItemOwner::at(owner).unk_8e4()));
+        DBaseActor::at(actor).pos().set_z(f32::from_bits(DaEnItemOwner::at(owner).unk_8e8()));
+        let velocity = DaEnItemOwner::at(owner).unk_8f8();
         DBaseActor::at(actor).scale().set_x(f32::from_bits(velocity));
         DBaseActor::at(actor).scale().set_y(f32::from_bits(velocity));
         DBaseActor::at(actor).scale().set_z(f32::from_bits(velocity));
@@ -3166,7 +3167,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
 
     // observed: `lwz` of the word at `player+0x14E0`, then `extsb` of its low
     // byte; that byte is the player kind.
-    let kind = (platform::read_u32(player + 0x14E0) as u8 as i8) as i32;
+    let kind = (DAcPy::at(player).unk_14e0() as u8 as i8) as i32;
     let mut index: u32 = 6;
     let mut hit: u32 = 0;
 
@@ -3505,7 +3506,7 @@ pub unsafe fn fn_80a891c0(actor: usize) -> u32 {
     if player == 0 {
         return 0;
     }
-    let action = platform::read_u32(player + 0x1090) as u8 as i8 as i32;
+    let action = DaPlBase::at(player).powerup() as u8 as i8 as i32;
     let masked = action as u32;
     if (masked.wrapping_sub(4) & 0xFF) < 3 || (masked.wrapping_sub(1) & 0xFF) < 2 {
         return 1;
@@ -3821,7 +3822,7 @@ pub unsafe fn fn_80a8a680() -> usize {
 pub unsafe fn fn_80a8a770(actor: usize) -> usize {
     let mut current = actor;
     for _ in 0..5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = DaEnItemCurrent::at(current as usize).unk_30() as usize;
         let vtable = platform::read_u32(owner) as usize;
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
@@ -3907,8 +3908,8 @@ pub unsafe fn fn_80a83de0() -> usize {
         platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(W128_VT_80B4E530));
 
         call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
+        DaEnItem::at(base).set_unk_540(0);
+        call1(FN_80169CD0, (base + DaEnItem::OFFSET_UNK_544) as u32);
         call5(
             FN_802DC9A0,
             (base + 0x584) as u32,
@@ -3918,40 +3919,40 @@ pub unsafe fn fn_80a83de0() -> usize {
             10,
         );
 
-        call1(FN_80168D10, (base + 0x804) as u32);
-        platform::write_u32(base + 0x804, crate::platform::rel(W128_VT_80B330E0));
-        platform::write_u32(base + 0x83C, 0);
-        platform::write_u32(base + 0x840, W128_VT_803295D8);
-        platform::write_u32(base + 0x844, 0);
-        platform::write_u32(base + 0x848, 0);
+        call1(FN_80168D10, (base + DaEnItem::OFFSET_UNK_804) as u32);
+        DaEnItem::at(base).set_unk_804(crate::platform::rel(W128_VT_80B330E0));
+        DaEnItem::at(base).set_unk_83c(0);
+        DaEnItem::at(base).set_unk_840(W128_VT_803295D8);
+        DaEnItem::at(base).set_unk_844(0);
+        DaEnItem::at(base).set_unk_848(0);
         call1(FN_8016A5E0, (base + 0x84C) as u32);
-        platform::write_u32(base + 0x840, W128_VT_80329548);
-        platform::write_u32(base + 0x868, 0);
+        DaEnItem::at(base).set_unk_840(W128_VT_80329548);
+        DaEnItem::at(base).set_unk_868(0);
 
-        call1(FN_802D7AA0, (base + 0x86C) as u32);
-        platform::write_u32(base + 0x86C, W128_VT_80329958);
-        platform::write_u32(base + 0x980, 0);
-        platform::write_u32(base + 0x984, 0);
-        platform::write_u8(base + 0x988, 0);
-        platform::write_u8(base + 0x989, 0);
-        platform::write_u32(base + 0x98C, 0);
-        platform::write_u32(base + 0x990, 0);
+        call1(FN_802D7AA0, (base + DaEnItem::OFFSET_UNK_86C) as u32);
+        DaEnItem::at(base).set_unk_86c(W128_VT_80329958);
+        DaEnItem::at(base).set_unk_980(0);
+        DaEnItem::at(base).set_unk_984(0);
+        DaEnItem::at(base).set_unk_988(0);
+        DaEnItem::at(base).set_unk_989(0);
+        DaEnItem::at(base).set_unk_98c(0);
+        DaEnItem::at(base).set_unk_990(0);
 
-        call1(FN_802D7AA0, (base + 0x994) as u32);
-        platform::write_u32(base + 0x994, W128_VT_80329958);
-        platform::write_u32(base + 0xAA8, 0);
-        platform::write_u32(base + 0xAAC, 0);
-        platform::write_u8(base + 0xAB0, 0);
-        platform::write_u8(base + 0xAB1, 0);
-        platform::write_u32(base + 0xAB4, 0);
-        platform::write_u32(base + 0xAB8, 0);
+        call1(FN_802D7AA0, (base + DaEnItem::OFFSET_UNK_994) as u32);
+        DaEnItem::at(base).set_unk_994(W128_VT_80329958);
+        DaEnItem::at(base).set_unk_aa8(0);
+        DaEnItem::at(base).set_unk_aac(0);
+        DaEnItem::at(base).set_unk_ab0(0);
+        DaEnItem::at(base).set_unk_ab1(0);
+        DaEnItem::at(base).set_unk_ab4(0);
+        DaEnItem::at(base).set_unk_ab8(0);
 
-        call1(FN_802D7AA0, (base + 0xABC) as u32);
-        platform::write_u32(base + 0xABC, crate::platform::rel(W128_VT_80B4C310));
+        call1(FN_802D7AA0, (base + DaEnItem::OFFSET_UNK_ABC) as u32);
+        DaEnItem::at(base).set_unk_abc(crate::platform::rel(W128_VT_80B4C310));
 
         call5(
             FN_802DC9A0,
-            (base + 0xC24) as u32,
+            (base + DaEnItem::OFFSET_UNK_C24) as u32,
             crate::platform::rel(W128_VT_80A2FC50) as u32,
             crate::platform::rel(W128_FN_80A00200) as u32,
             0xC,
@@ -3967,10 +3968,10 @@ pub unsafe fn fn_80a83de0() -> usize {
         );
 
         call1(FN_8016A740, (base + 0xE2C) as u32);
-        platform::write_u32(base + 0xE48, W128_VT_80317860);
-        platform::write_u32(base + 0xE58, platform::read_u32(crate::platform::rel(W128_DAT_80B2E4B4)));
-        platform::write_u32(base + 0xE5C, 0);
-        platform::write_u32(base + 0xE60, 0);
+        DaEnItem::at(base).set_unk_e48(W128_VT_80317860);
+        DaEnItem::at(base).set_unk_e58(platform::read_u32(crate::platform::rel(W128_DAT_80B2E4B4)));
+        DaEnItem::at(base).set_unk_e5c(0);
+        DaEnItem::at(base).set_unk_e60(0);
     }
     base
 }
