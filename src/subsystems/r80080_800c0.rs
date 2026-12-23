@@ -9320,9 +9320,9 @@ pub unsafe fn fn_80097b30(this: usize, band: usize, table: usize) -> u32 {
     let stepped = i32::from(read_u16(this + 0x102) as i16).wrapping_add(step);
     write_u16(this + 0x102, stepped as u16);
     let stepped = i32::from(stepped as i16);
-    if low < stepped {
+    if low > stepped {
         let high = i32::from(read_u16(band + 2) as i16);
-        if stepped < high {
+        if stepped > high {
             return 0;
         }
     }
