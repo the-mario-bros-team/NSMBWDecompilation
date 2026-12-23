@@ -1,0 +1,110 @@
+{
+  "name": "HudShellActor",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5b4"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1684,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_694"
+    },
+    {
+      "offset": 1688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_698"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_69c"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    },
+    {
+      "offset": 1976,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7b8"
+    },
+    {
+      "offset": 1978,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7ba"
+    },
+    {
+      "offset": 1982,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7be"
+    },
+    {
+      "offset": 1984,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7c0"
+    },
+    {
+      "offset": 1986,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7c2"
+    },
+    {
+      "offset": 1996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7cc"
+    }
+  ]
+}
