@@ -51,7 +51,7 @@ pub unsafe fn fn_80718960(this: usize, other: usize) {
     let kind = DActor::at(other).kind();
     let pipe = DaObjPipeBase::at(this);
     if (kind == KIND_PLAYER || kind == KIND_YOSHI)
-        && (platform::read_u32(pipe.bg_ctr_addr() as usize + BG_CTR_FLAGS) & BG_CTR_ON_TOP) != 0
+        && (platform::read_u32(pipe.bg_ctr().addr as usize + BG_CTR_FLAGS) & BG_CTR_ON_TOP) != 0
     {
         let player_no = actor_method0(other, ACTOR_VTABLE_PLAYER_NO) as usize;
         pipe.set_player_no(platform::read_u8(player_no));
@@ -96,7 +96,7 @@ pub unsafe fn fn_807189d0(this: usize) {
         platform::call4(
             SET_OBJ_DOKAN_IN,
             player,
-            pipe.bg_ctr_addr(),
+            pipe.bg_ctr().addr,
             mouth.as_mut_ptr() as u32,
             pipe.dokan_dir() as u32,
         );

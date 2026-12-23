@@ -235,7 +235,7 @@ pub unsafe fn fn_800459f0(this: usize) {
 /// # Confidence
 /// high - one call, one call to a body in this file, one constant return.
 pub unsafe fn fn_80045b10(this: usize) -> u32 {
-    platform::call1(BG_CTR_CALC, DaObjPipeBase::at(this).bg_ctr_addr());
+    platform::call1(BG_CTR_CALC, DaObjPipeBase::at(this).bg_ctr().addr);
     fn_800459f0(this);
     1
 }
@@ -265,7 +265,7 @@ pub unsafe fn fn_80045d00(length: f64, this: usize) {
     w92_call_f64_u32_u32(
         BG_CTR_SET_OFS_Y1,
         read_f32(LENGTH_BIAS) as f64 + length,
-        pipe.bg_ctr_addr(),
+        pipe.bg_ctr().addr,
         0,
     );
 }
