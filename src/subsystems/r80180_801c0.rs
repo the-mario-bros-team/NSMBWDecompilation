@@ -2575,69 +2575,73 @@ pub unsafe fn start_sound_in_slot_80198fc0(
         0,
     );
 
-    let inner = read_u32(slot as usize);
-    let record_id = if inner == 0 {
-        0xFFFF_FFFF
-    } else {
-        Nw4rSndDetailBasicSound::at(inner as usize).unk_9c()
-    };
-    let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-    let flags = !platform::call3(0x8019_6660, manager, record_id, arg3);
-
-    let state_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
-    let state_object_view = SndSceneMgr::at(state_object as usize);
-    let state = (state_object_view.unk_14() as u32);
-    let common = (flags & 1) != 0
-        || state == 3
-        || (state == 2 && state_object_view.unk_10() == 3);
-    if common {
-        write_f32(
-            this.wrapping_add(best as u32 * 20) as usize + 0x6C,
-            read_f32(record_ptr as usize),
-        );
-        let inner = read_u32(slot as usize);
-        if inner != 0 {
-            crate::platform::guest_fn!(0x8026_7420, fn(u32, u32, f32) -> u32)(
-                inner,
-                0,
-                read_f32(record_ptr as usize),
-            );
-        }
-    }
-
-    if flags & 8 != 0 {
+    // observed: 0x801991F0 skips to the 0x80197400 call when 0x8019ECE0
+    // left the slot empty.
+    if read_u32(slot as usize) != 0 {
         let inner = read_u32(slot as usize);
         let record_id = if inner == 0 {
             0xFFFF_FFFF
         } else {
             Nw4rSndDetailBasicSound::at(inner as usize).unk_9c()
         };
-        let second_buffer = GuestLocal::at_frame_unwritten(0x40, [0u32; 8]);
-        let second_ptr = second_buffer.as_ptr() as u32;
-        let second_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(second_ptr as usize);
         let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-        let handle = SndAudioMgr::at(manager as usize).unk_100();
-        platform::call3(0x8027_5780, handle, record_id, second_ptr);
-        let extra = read_u32(record_ptr as usize + 0x04);
-        let inner = read_u32(slot as usize);
-        if inner != 0 {
-            let base = second_ptr_view.base_priority();
-            let value = if (extra as i32) < 0 {
-                base.wrapping_add(extra)
-            } else {
-                base
-            };
-            platform::call2(0x8026_7390, inner, value);
-        }
-    }
+        let flags = !platform::call3(0x8019_6660, manager, record_id, arg3);
 
-    if flags & 2 != 0 {
-        let inner = read_u32(slot as usize);
-        if inner != 0 {
-            crate::platform::guest_fn!(0x8026_74C0, fn(u32, f32) -> u32)(
-                inner,
-                read_f32(record_ptr as usize + 0x0C),
+        let state_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
+        let state_object_view = SndSceneMgr::at(state_object as usize);
+        let state = (state_object_view.unk_14() as u32);
+        let common = (flags & 1) != 0
+            || state == 3
+            || (state == 2 && state_object_view.unk_10() == 3);
+        if common {
+            write_f32(
+                this.wrapping_add(best as u32 * 20) as usize + 0x6C,
+                read_f32(record_ptr as usize),
             );
+            let inner = read_u32(slot as usize);
+            if inner != 0 {
+                crate::platform::guest_fn!(0x8026_7420, fn(u32, u32, f32) -> u32)(
+                    inner,
+                    0,
+                    read_f32(record_ptr as usize),
+                );
+            }
+        }
+
+        if flags & 8 != 0 {
+            let inner = read_u32(slot as usize);
+            let record_id = if inner == 0 {
+                0xFFFF_FFFF
+            } else {
+                Nw4rSndDetailBasicSound::at(inner as usize).unk_9c()
+            };
+            let second_buffer = GuestLocal::at_frame_unwritten(0x40, [0u32; 8]);
+            let second_ptr = second_buffer.as_ptr() as u32;
+            let second_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(second_ptr as usize);
+            let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
+            let handle = SndAudioMgr::at(manager as usize).unk_100();
+            platform::call3(0x8027_5780, handle, record_id, second_ptr);
+            let extra = read_u32(record_ptr as usize + 0x04);
+            let inner = read_u32(slot as usize);
+            if inner != 0 {
+                let base = second_ptr_view.base_priority();
+                let value = if (extra as i32) < 0 {
+                    base.wrapping_add(extra)
+                } else {
+                    base
+                };
+                platform::call2(0x8026_7390, inner, value);
+            }
+        }
+
+        if flags & 2 != 0 {
+            let inner = read_u32(slot as usize);
+            if inner != 0 {
+                crate::platform::guest_fn!(0x8026_74C0, fn(u32, f32) -> u32)(
+                    inner,
+                    read_f32(record_ptr as usize + 0x0C),
+                );
+            }
         }
     }
 
