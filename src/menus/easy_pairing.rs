@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DEasyPairing};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dDrawGame_c` screen object in place.
@@ -35,26 +37,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dDrawGame_c` table.
 pub unsafe fn fn_80612ba0(actor: usize) -> usize {
+    let easy_pairing = DEasyPairing::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_5740));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_57C0));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_57F0));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_5808));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DEasyPairing::OFFSET_VPTR, crate::platform::rel(0x807D_5740));
+    abi_call1!(0x800C_8950, actor + DEasyPairing::OFFSET_LAYOUT);
+    platform::write_u32(easy_pairing.state_mgr_addr() as usize, crate::platform::rel(0x807D_57C0));
+    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_57F0));
+    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_5808));
+    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DEasyPairing::OFFSET_STATE_MGR + 0x18,
+        actor + DEasyPairing::OFFSET_STATE_MGR + 0x4,
+        actor + DEasyPairing::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_3D30u32)
     );
-    platform::write_u8(actor + 0x278, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_5790));
+    easy_pairing.set_unk_278(0);
+    platform::write_u32(easy_pairing.state_mgr_addr() as usize, crate::platform::rel(0x807D_5790));
     actor
 }
 
@@ -136,7 +139,7 @@ pub unsafe fn fn_80613680(this: usize) {
             platform::write_i32(slot + 0x27C, 2);
             let sprite = platform::read_i32(slot + 0x29C);
             if sprite != 10 {
-                abi_call2!(0x800C_9490, this + 0x70, sprite);
+                abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, sprite);
                 platform::write_i32(slot + 0x29C, 10);
             }
             let object = platform::read_u32(slot + 0x268) as usize;
@@ -158,13 +161,13 @@ pub unsafe fn fn_80613680(this: usize) {
                 value
             );
             let channel = platform::read_i32(slot + 0x28C);
-            abi_call3!(0x800C_92F0, this + 0x70, channel, 0);
+            abi_call3!(0x800C_92F0, this + DEasyPairing::OFFSET_LAYOUT, channel, 0);
             changed = true;
         } else {
             // observed: the busy test is on the channel word, not on the state.
             let channel = platform::read_u32(slot + 0x28C);
             if channel.wrapping_sub(5) < 4 {
-                if abi_call2!(0x800C_9610, this + 0x70, channel) != 0 {
+                if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, channel) != 0 {
                     changed = true;
                 } else {
                     platform::write_i32(slot + 0x28C, 10);
@@ -174,12 +177,12 @@ pub unsafe fn fn_80613680(this: usize) {
             if state == 3 {
                 let channel = platform::read_i32(slot + 0x28C);
                 if channel != 10 {
-                    abi_call2!(0x800C_9490, this + 0x70, channel);
+                    abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, channel);
                 }
                 platform::write_i32(slot + 0x27C, 0);
                 abi_call2!(crate::platform::rel(0x8061_3290), this, i as u32);
                 platform::write_i32(slot + 0x28C, channels[i] as i32);
-                abi_call3!(0x800C_93D0, this + 0x70, channels[i], 1);
+                abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, channels[i], 1);
 
                 let entry = platform::read_u32(slot + 0x248) as usize;
                 let bits = platform::read_u8(entry + 0xBB);
@@ -194,7 +197,7 @@ pub unsafe fn fn_80613680(this: usize) {
         let player = platform::read_u32(0x8042_A464) as usize;
         let record = platform::read_u32(frames + player * 4 + 4) as usize;
         if platform::read_u32(record + 0x1C) & 0x10 != 0 {
-            vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3E30));
+            vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3E30));
         }
     }
 }
@@ -268,25 +271,26 @@ pub unsafe fn fn_80612d30(this: usize, free: i32) -> usize {
 /// medium - every call, string address and constant is literal; the roles of the
 /// two panes are `// inferred:` from their names.
 pub unsafe fn fn_80612ec0(this: usize) -> u32 {
+    let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x800C8CB0 opens a layout archive by name (0x807D5708 is
     // "easyPairing_easyPairing.arc").
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807D_5708u32), 0);
+    let loaded = abi_call3!(0x800C_8CB0, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5708u32), 0);
     if loaded != 0 {
         // observed: the layout interface is read from `+0x78`, while the callee
         // receiver is `+0x70`; 0x807D5724 is "easyPairing_11.brlyt".
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = easy_pairing.layout().sub_vtable() as usize;
         let function = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(function, this + 0x70, crate::platform::rel(0x807D_5724u32), 0);
+        abi_call3!(function, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5724u32), 0);
         // observed: 0x807D5540 is the `easyPairing_11_inWindow.brlan` slot.
-        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807D_5540u32), 4);
+        abi_call3!(0x800C_8FB0, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5540u32), 4);
         // observed: 0x807D55D0 is the `A00_Window` pane, 0x807C6A78 its table.
-        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807D_55D0u32), crate::platform::rel(0x807C_6A78u32), 10);
-        let pane = abi_call1!(0x8000_7220, this + 0x70);
-        platform::write_u32(this + 0x244, pane);
+        abi_call4!(0x800C_90F0, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_55D0u32), crate::platform::rel(0x807C_6A78u32), 10);
+        let pane = abi_call1!(0x8000_7220, this + DEasyPairing::OFFSET_LAYOUT);
+        easy_pairing.set_unk_244(pane);
         // observed: 0x807D5688 is the `P_remoS_03` text, 0xC its array length.
-        abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_5688u32), this + 0x248, 0xC);
+        abi_call4!(0x800C_8E40, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5688u32), this + 0x248, 0xC);
         // observed: 0x807D56F4 is the `T_title_00` pane with two extra arguments.
-        abi_call5!(0x800C_8F20, this + 0x70, crate::platform::rel(0x807D_56F4u32), crate::platform::rel(0x807C_6AA0u32), 2, 5);
+        abi_call5!(0x800C_8F20, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_56F4u32), crate::platform::rel(0x807C_6AA0u32), 2, 5);
     }
     if loaded != 0 {
         1
@@ -362,30 +366,31 @@ pub unsafe fn fn_806131d0(this: usize) {
 /// medium - every store, mask, index and call is literal; `0x80109340` and the
 /// layout calls stay address-named.
 pub unsafe fn fn_80613380(this: usize) {
+    let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x80109340 returns the system record; bit 0x40 of `+0x1D8` is the
     // "screen open" latch.
     let system = call0_ret(0x8010_9340) as usize;
     platform::write_u32(system + 0x1D8, platform::read_u32(system + 0x1D8) | 0x40);
 
     // observed: the layout is reset before the per-player pass.
-    abi_call1!(0x800C_9500, this + 0x70);
-    abi_call3!(0x800C_92F0, this + 0x70, 0, 0);
+    abi_call1!(0x800C_9500, this + DEasyPairing::OFFSET_LAYOUT);
+    abi_call3!(0x800C_92F0, this + DEasyPairing::OFFSET_LAYOUT, 0, 0);
 
-    let pane = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    let pane = easy_pairing.unk_244() as usize;
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
-    platform::write_i32(this + 0x27C, 0);
-    platform::write_i32(this + 0x28C, 10);
-    platform::write_i32(this + 0x29C, 10);
-    platform::write_i32(this + 0x280, 0);
-    platform::write_i32(this + 0x290, 10);
-    platform::write_i32(this + 0x2A0, 10);
-    platform::write_i32(this + 0x284, 0);
-    platform::write_i32(this + 0x294, 10);
-    platform::write_i32(this + 0x2A4, 10);
-    platform::write_i32(this + 0x288, 0);
-    platform::write_i32(this + 0x298, 10);
-    platform::write_i32(this + 0x2A8, 10);
+    easy_pairing.set_unk_27c((0) as u32);
+    easy_pairing.set_unk_28c((10) as u32);
+    easy_pairing.set_unk_29c((10) as u32);
+    easy_pairing.set_unk_280((0) as u32);
+    easy_pairing.set_unk_290((10) as u32);
+    easy_pairing.set_unk_2a0((10) as u32);
+    easy_pairing.set_unk_284((0) as u32);
+    easy_pairing.set_unk_294((10) as u32);
+    easy_pairing.set_unk_2a4((10) as u32);
+    easy_pairing.set_unk_288((0) as u32);
+    easy_pairing.set_unk_298((10) as u32);
+    easy_pairing.set_unk_2a8((10) as u32);
 
     crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
 
@@ -395,24 +400,24 @@ pub unsafe fn fn_80613380(this: usize) {
         let text = platform::read_u32(this + 0x258 + index * 4) as usize;
         if platform::read_i32(state) == 1 {
             platform::write_i32(state, 2);
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             platform::write_u8(text + 0xB8, 0xFF);
-            abi_call3!(0x800C_93D0, this + 0x70, index + 1, 0);
+            abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, index + 1, 0);
         } else {
             platform::write_i32(state, 0);
-            platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+            LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
             platform::write_u8(text + 0xB8, 0);
-            abi_call2!(0x800C_9490, this + 0x70, index + 1);
-            abi_call3!(0x800C_93D0, this + 0x70, index + 5, 0);
+            abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, index + 1);
+            abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, index + 5, 0);
         }
     }
 
-    platform::write_u8(this + 0x27A, 0);
-    platform::write_u8(this + 0x27B, 0);
+    easy_pairing.set_unk_27a(0);
+    easy_pairing.set_unk_27b(0);
     // unknown: 0x80195380 posts a sound/effect event on the 0x8042A488 manager.
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x83, 1);
     // observed: slot `+0x18` of the `+0x208` interface takes the state object.
-    vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3D70));
+    vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3D70));
 }
 
 /// Closes the screen once its `-1` animation has finished.
@@ -441,16 +446,17 @@ pub unsafe fn fn_80613380(this: usize) {
 /// medium - the guard, the mask, the two stores and the slot call are literal;
 /// the layout query and `0x80109340` stay address-named.
 pub unsafe fn fn_80613a30(this: usize) {
+    let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x800C9610 queries the layout animation id -1.
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) != 0 {
+    if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
     let system = call0_ret(0x8010_9340) as usize;
     platform::write_u32(system + 0x1D8, platform::read_u32(system + 0x1D8) & 0xFFFF_FFBF);
-    platform::write_u8(this + 0x279, 0);
-    let pane = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3D30));
+    easy_pairing.set_unk_279(0);
+    let pane = easy_pairing.unk_244() as usize;
+    LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
+    vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3D30));
 }
 
 /// Destructor wrapper: optionally frees `this` and returns it.
@@ -544,8 +550,8 @@ pub unsafe fn fn_80612cd0(this: usize, count: i32) -> usize {
 /// words (`li r4,132`, `li r4,9`, `lwz r3,0xffffa488(r4)`).
 pub unsafe fn fn_806139d0(this: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x84, 1);
-    abi_call1!(0x800C_9500, this + 0x70);
-    abi_call3!(0x800C_92F0, this + 0x70, 9, 0);
+    abi_call1!(0x800C_9500, this + DEasyPairing::OFFSET_LAYOUT);
+    abi_call3!(0x800C_92F0, this + DEasyPairing::OFFSET_LAYOUT, 9, 0);
 }
 
 /// Reports whether the layout finished and clears the system screen-open bit.
@@ -574,7 +580,7 @@ pub unsafe fn fn_806139d0(this: usize) {
 /// `& 0xFFFF_FFBF` mask, and the guard callee keeps its address name.
 pub unsafe fn fn_80613180(this: usize) -> bool {
     // unknown: 0x800C9930 is the layout/animation-done query used at `+0x70`.
-    if abi_call1!(0x800C_9930, this + 0x70) == 0 {
+    if abi_call1!(0x800C_9930, this + DEasyPairing::OFFSET_LAYOUT) == 0 {
         return false;
     }
     // unknown: 0x80109340 returns the system record; bit 0x40 of `+0x1D8` is the
@@ -611,12 +617,13 @@ pub unsafe fn fn_80613180(this: usize) -> bool {
 /// (`0x801F3840`) is `void`; the test is therefore exactly the post-call `r3`
 /// that the raw `cmpi`/`beq` pair performs, with no semantics inferred.
 pub unsafe fn fn_806135f0(this: usize) {
+    let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x801DFAC0 is a four-byte thunk; r3 is tested after the call.
     if call0_ret(0x801D_FAC0) != 0 {
-        platform::write_u8(this + 0x27A, 1);
-        platform::write_u8(this + 0x27B, 0);
+        easy_pairing.set_unk_27a(1);
+        easy_pairing.set_unk_27b(0);
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3DF0));
+        vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3DF0));
     }
 }
 
@@ -648,7 +655,7 @@ pub unsafe fn fn_806138f0(this: usize) {
     // unknown: 0x801DFAD0 is a four-byte thunk; r3 is tested after the call.
     if call0_ret(0x801D_FAD0) != 0 {
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3E70));
+        vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3E70));
     }
 }
 
@@ -677,11 +684,12 @@ pub unsafe fn fn_806138f0(this: usize) {
 /// medium - `cmpi cr0,3,r3,3` + `bne` and the single byte store are literal;
 /// `0x801D_FB30` stays address-named, so the meaning of state `3` is not claimed.
 pub unsafe fn fn_80613960(this: usize) {
+    let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x801DFB30 is a four-byte thunk returning a small state word.
     if call0_ret(0x801D_FB30) == 3 {
-        platform::write_u8(this + 0x27A, 0);
+        easy_pairing.set_unk_27a(0);
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3EB0));
+        vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3EB0));
     }
 }
 
@@ -718,7 +726,7 @@ pub unsafe fn fn_80613530(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) != 0 {
+    if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
     for index in 0..4usize {
@@ -727,7 +735,7 @@ pub unsafe fn fn_80613530(this: usize) {
             abi_call2!(crate::platform::rel(0x8061_3290), this, index);
         }
     }
-    vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3DB0));
+    vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3DB0));
 }
 
 /// Starts one arrow slot of the character-change select and copies its height.
@@ -764,6 +772,7 @@ pub unsafe fn fn_80613530(this: usize) {
 /// `stride 0x28`/`+0x8` field and both calls match the raw words; the default
 /// `0.0` at `0x807C6AC8` is the no-match value.
 pub unsafe fn fn_80613290(this: usize, slot: u32) {
+    let easy_pairing = DEasyPairing::at(this);
     // observed: `_savegpr`/`_restgpr` thunks are compiler helpers and are omitted.
     let new_index = platform::read_u32(crate::platform::rel(0x807C_6AB8) + slot as usize * 4);
     let mut value = platform::read_f32(crate::platform::rel(0x807C_6AC8));
@@ -771,7 +780,7 @@ pub unsafe fn fn_80613290(this: usize, slot: u32) {
         let current = platform::read_u32(this + 0x29C + index * 4);
         if current.wrapping_sub(1) < 4 {
             let entry_index = current as usize;
-            let table = platform::read_u32(this + 0x1F4) as usize;
+            let table = easy_pairing.layout().groups() as usize;
             let holder = platform::read_u32(table + entry_index * 0x28) as usize;
             value = platform::read_f32(holder + 8);
             break;
@@ -779,9 +788,9 @@ pub unsafe fn fn_80613290(this: usize, slot: u32) {
     }
 
     platform::write_u32(this + 0x29C + slot as usize * 4, new_index);
-    abi_call2!(0x800C_9380, this + 0x70, new_index);
+    abi_call2!(0x800C_9380, this + DEasyPairing::OFFSET_LAYOUT, new_index);
 
-    let table = platform::read_u32(this + 0x1F4) as usize;
+    let table = easy_pairing.layout().groups() as usize;
     let entry = table + new_index as usize * 0x28;
     // observed: 0x801637D0 takes (f32 value, u32 holder) - see fn_80612000.
     call_f32_u32(0x8016_37D0, value, platform::read_u32(entry));
