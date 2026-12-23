@@ -8703,17 +8703,17 @@ impl DaCastleLemmyBall {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub fn unk_540_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_540 as u32 }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
-    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub fn unk_584_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_584 as u32 }
-    pub const OFFSET_UNK_5E0: usize = 0x5e0;
-    #[inline] pub fn unk_5e0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5E0 as u32 }
+    pub const OFFSET_ALLOCATOR_524: usize = 0x524;
+    #[inline] pub fn allocator_524_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_524 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_CHR_ANIM: usize = 0x584;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0x5e0;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_6C4: usize = 0x6c4;
     #[inline] pub unsafe fn unk_6c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C4) }
     #[inline] pub unsafe fn set_unk_6c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
@@ -8725,9 +8725,9 @@ impl DaCastleLemmyBall {
     #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
     pub const OFFSET_UNK_6DC: usize = 0x6dc;
     #[inline] pub fn unk_6dc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6DC as u32 }
-    pub const OFFSET_UNK_6FC: usize = 0x6fc;
-    #[inline] pub unsafe fn unk_6fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6FC) }
-    #[inline] pub unsafe fn set_unk_6fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6FC, v) }
+    pub const OFFSET_EFFECT_6FC: usize = 0x6fc;
+    #[inline] pub unsafe fn effect_6fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_6FC) }
+    #[inline] pub unsafe fn set_effect_6fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_6FC, v) }
     pub const OFFSET_UNK_810: usize = 0x810;
     #[inline] pub unsafe fn unk_810(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_810) }
     #[inline] pub unsafe fn set_unk_810(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_810, v) }
@@ -8755,16 +8755,16 @@ impl DaCastleLemmyBall {
     pub const OFFSET_UNK_83C: usize = 0x83c;
     #[inline] pub unsafe fn unk_83c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_83C) }
     #[inline] pub unsafe fn set_unk_83c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_83C, v) }
-    pub const OFFSET_UNK_840: usize = 0x840;
-    #[inline] pub fn unk_840_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_840 as u32 }
+    pub const OFFSET_TEX_SRT_ANIM: usize = 0x840;
+    #[inline] pub fn tex_srt_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_SRT_ANIM as u32 }
     pub const OFFSET_UNK_844: usize = 0x844;
     #[inline] pub unsafe fn unk_844(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_844) }
     #[inline] pub unsafe fn set_unk_844(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_844, v) }
     pub const OFFSET_UNK_848: usize = 0x848;
     #[inline] pub unsafe fn unk_848(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_848) }
     #[inline] pub unsafe fn set_unk_848(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_848, v) }
-    pub const OFFSET_UNK_84C: usize = 0x84c;
-    #[inline] pub fn unk_84c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_84C as u32 }
+    pub const OFFSET_ALLOCATOR_84C: usize = 0x84c;
+    #[inline] pub fn allocator_84c_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_84C as u32 }
     pub const OFFSET_UNK_868: usize = 0x868;
     #[inline] pub unsafe fn unk_868(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_868) }
     #[inline] pub unsafe fn set_unk_868(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_868, v) }
@@ -8816,9 +8816,9 @@ impl DaCastleLemmyBall {
     pub const OFFSET_UNK_8B4: usize = 0x8b4;
     #[inline] pub unsafe fn unk_8b4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_8B4) }
     #[inline] pub unsafe fn set_unk_8b4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_8B4, v) }
-    pub const OFFSET_UNK_8B8: usize = 0x8b8;
-    #[inline] pub unsafe fn unk_8b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8B8) }
-    #[inline] pub unsafe fn set_unk_8b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8B8, v) }
+    pub const OFFSET_EFFECT_8B8: usize = 0x8b8;
+    #[inline] pub unsafe fn effect_8b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_8B8) }
+    #[inline] pub unsafe fn set_effect_8b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_8B8, v) }
     pub const OFFSET_UNK_9CC: usize = 0x9cc;
     #[inline] pub unsafe fn unk_9cc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9CC) }
     #[inline] pub unsafe fn set_unk_9cc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9CC, v) }
@@ -8837,12 +8837,12 @@ impl DaCastleLemmyBall {
     pub const OFFSET_UNK_9DC: usize = 0x9dc;
     #[inline] pub unsafe fn unk_9dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9DC) }
     #[inline] pub unsafe fn set_unk_9dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9DC, v) }
-    pub const OFFSET_UNK_9E0: usize = 0x9e0;
-    #[inline] pub unsafe fn unk_9e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9E0) }
-    #[inline] pub unsafe fn set_unk_9e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9E0, v) }
-    pub const OFFSET_UNK_AF4: usize = 0xaf4;
-    #[inline] pub unsafe fn unk_af4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AF4) }
-    #[inline] pub unsafe fn set_unk_af4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AF4, v) }
+    pub const OFFSET_EFFECT_9E0: usize = 0x9e0;
+    #[inline] pub unsafe fn effect_9e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_9E0) }
+    #[inline] pub unsafe fn set_effect_9e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_9E0, v) }
+    pub const OFFSET_EFFECT_AF4: usize = 0xaf4;
+    #[inline] pub unsafe fn effect_af4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_AF4) }
+    #[inline] pub unsafe fn set_effect_af4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_AF4, v) }
     pub const OFFSET_UNK_C08: usize = 0xc08;
     #[inline] pub unsafe fn unk_c08(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_C08) }
     #[inline] pub unsafe fn set_unk_c08(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_C08, v) }
@@ -22184,16 +22184,16 @@ mod tests {
 
     #[test]
     fn da_castle_lemmy_ball_c_layout() {
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_584, 0x584);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_5E0, 0x5e0);
+        assert_eq!(DaCastleLemmyBall::OFFSET_ALLOCATOR_524, 0x524);
+        assert_eq!(DaCastleLemmyBall::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaCastleLemmyBall::OFFSET_MODEL, 0x544);
+        assert_eq!(DaCastleLemmyBall::OFFSET_CHR_ANIM, 0x584);
+        assert_eq!(DaCastleLemmyBall::OFFSET_BG_COLLISION, 0x5e0);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_6C4, 0x6c4);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_6CC, 0x6cc);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_6D0, 0x6d0);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_6DC, 0x6dc);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_6FC, 0x6fc);
+        assert_eq!(DaCastleLemmyBall::OFFSET_EFFECT_6FC, 0x6fc);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_810, 0x810);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_814, 0x814);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_818, 0x818);
@@ -22203,10 +22203,10 @@ mod tests {
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_834, 0x834);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_838, 0x838);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_83C, 0x83c);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_840, 0x840);
+        assert_eq!(DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0x840);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_844, 0x844);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_848, 0x848);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_84C, 0x84c);
+        assert_eq!(DaCastleLemmyBall::OFFSET_ALLOCATOR_84C, 0x84c);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_868, 0x868);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_870, 0x870);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_874, 0x874);
@@ -22224,15 +22224,15 @@ mod tests {
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_8AC, 0x8ac);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_8B0, 0x8b0);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_8B4, 0x8b4);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_8B8, 0x8b8);
+        assert_eq!(DaCastleLemmyBall::OFFSET_EFFECT_8B8, 0x8b8);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9CC, 0x9cc);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9D0, 0x9d0);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9D4, 0x9d4);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9D5, 0x9d5);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9D8, 0x9d8);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9DC, 0x9dc);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_9E0, 0x9e0);
-        assert_eq!(DaCastleLemmyBall::OFFSET_UNK_AF4, 0xaf4);
+        assert_eq!(DaCastleLemmyBall::OFFSET_EFFECT_9E0, 0x9e0);
+        assert_eq!(DaCastleLemmyBall::OFFSET_EFFECT_AF4, 0xaf4);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_C08, 0xc08);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_C0C, 0xc0c);
         assert_eq!(DaCastleLemmyBall::OFFSET_UNK_C10, 0xc10);
