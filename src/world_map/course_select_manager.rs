@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{CourseSelectManagerUnk52c, CourseSelectManagerUnk530, CourseSelectManagerUnk70, CourseSelectManagerUnkac, CourseSelectManagerUnkb0, CourseSelectManagerUnkb4, CourseSelectManagerUnkc0, CourseSelectManagerUnkc0Unk26c, DCourseSelectManager, DInfo};
+use crate::game::layouts::{CourseSelectManagerUnk52c, CourseSelectManagerUnk530, CourseSelectManagerUnk70, CourseSelectManagerUnkac, CourseSelectManagerUnkb0, CourseSelectManagerUnkb4, CourseSelectManagerUnkc0, CourseSelectManagerUnkc0Unk26c, DCourseSelectManager, DInfo, RetDSaveMngGetSaveGame, RetManageGetInstance};
 use super::engine::*;
 
 /// `"dCourseSelectManager_c::StateID_FadeEndWait"`
@@ -778,7 +778,8 @@ pub unsafe fn d_course_select_manager_execute_state_push_anime_end_wait(this: us
                 platform::read_u32(0x8042_A040),
                 0xFFFF_FFFF
             ) as usize;
-            let descriptor = if platform::read_u8(handle + 2) & 2 == 0 {
+            let handle_obj = RetDSaveMngGetSaveGame::at(handle);
+            let descriptor = if handle_obj.unk_2() & 2 == 0 {
                 crate::platform::rel(0x8083_4840)
             } else {
                 crate::platform::rel(0x8083_46C0)
@@ -1269,10 +1270,8 @@ pub unsafe fn d_course_select_manager_execute_state_save_end_window_on_stage(thi
     let manager = DCourseSelectManager::at(this);
     if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
         let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
-        platform::write_u32(
-            game + 0x1D8,
-            platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF,
-        );
+        let game_obj = RetManageGetInstance::at(game);
+        game_obj.set_unk_1d8(game_obj.unk_1d8() & 0xFFFF_FFDF);
         let system = abi_call1!(MANAGE_GET_INSTANCE_80107F10, 0) as usize;
         abi_call2!(MANAGE_ACTIVE_SAVE_WINDOW, system, 0);
         let allocator = platform::read_u32(0x8042_A468) as usize;
@@ -1370,10 +1369,8 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on
     let manager = DCourseSelectManager::at(this);
     if platform::read_u8(manager.unk_530() as usize + 0x297) == 0 {
         let game = abi_call1!(MANAGE_GET_INSTANCE, 0) as usize;
-        platform::write_u32(
-            game + 0x1D8,
-            platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF,
-        );
+        let game_obj = RetManageGetInstance::at(game);
+        game_obj.set_unk_1d8(game_obj.unk_1d8() & 0xFFFF_FFDF);
         let system = abi_call1!(MANAGE_GET_INSTANCE_80107F10, 0) as usize;
         abi_call2!(MANAGE_ACTIVE_SAVE_WINDOW, system, 0);
         let allocator = platform::read_u32(0x8042_A468) as usize;

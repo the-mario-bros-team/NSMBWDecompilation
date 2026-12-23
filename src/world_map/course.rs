@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Ret800F9BE0};
 use super::engine::*;
 
 /// `"cobCourse"`
@@ -730,10 +730,11 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
 pub unsafe fn fn_80761480() -> usize {
     for index in 0..0xC0u32 {
         let actor = abi_call2!(0x800F_9BE0, 0x27E, index) as usize;
+        let actor_obj = Ret800F9BE0::at(actor);
         if actor == 0 {
             continue;
         }
-        if (platform::read_u32(actor + 4) & 0xFF) == 0x28 {
+        if (actor_obj.unk_4() & 0xFF) == 0x28 {
             continue;
         }
         let mode = abi_call1!(0x800F_D7E0, actor as u32);
@@ -912,12 +913,13 @@ pub unsafe fn fn_80761510(this: usize) {
         // observed: 0x800F9BE0(type, index) walks the shared actor registry;
         // the body is [`crate::engine::dsys::fn_800f9be0`].
         let object = abi_call2!(0x800F_9BE0, 638, index) as usize;
-        if object != 0 && (platform::read_u32(object + 4) & 0xFF) != 40 {
+        let object_obj = Ret800F9BE0::at(object);
+        if object != 0 && (object_obj.unk_4() & 0xFF) != 40 {
             // unknown: 0x800FD7E0(object) is the "is bursting" predicate.
             if abi_call1!(0x800F_D7E0, object) == 1 {
                 found = true;
             } else if platform::read_u8(0x8042_A24D) == 7
-                && (platform::read_u32(object + 4) & 0xFF) == 23
+                && (object_obj.unk_4() & 0xFF) == 23
                 // observed: the shipped `bl` leaves `r3` at the previous
                 // call's result; 0x80791CE0 takes no argument and ignores it.
                 && call0_ret(crate::platform::rel(0x8079_1CE0)) != 0

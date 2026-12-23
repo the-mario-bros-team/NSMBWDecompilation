@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, Ret80100530, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
 use super::engine::*;
 
 /// `"cobBoard"`
@@ -449,8 +449,9 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         platform::read_u32(crate::platform::rel(0x8081_45E8)),
         0
     ) as usize;
+    let found_obj = Ret80100530::at(found);
     if found != 0 {
-        let offset = platform::read_i32(found + 8);
+        let offset = found_obj.unk_8();
         let position = if offset == 0 {
             0
         } else {

@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, WmBossBaseUnk420};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Ret802B9210, WmBossBaseUnk420};
 use super::engine::*;
 
 /// `"?fff?"`
@@ -1117,14 +1117,15 @@ pub unsafe fn fn_80787bd0(this: usize) -> u32 {
     boss_base.set_unk_3e8(6);
 
     let record = abi_call1!(0x802B_9210, 0x1C) as usize;
+    let record_obj = Ret802B9210::at(record);
     if record != 0 {
         platform::write_u32(record, 0x8032_14B0);
-        platform::write_u32(record + 4, 0);
-        platform::write_u32(record + 8, 0);
-        platform::write_u8(record + 0x0C, 0);
-        platform::write_u8(record + 0x0D, 0);
-        platform::write_u8(record + 0x0E, 0);
-        platform::write_u32(record + 0x18, 0);
+        record_obj.set_unk_4(0);
+        record_obj.set_unk_8(0);
+        record_obj.set_unk_c(0);
+        record_obj.set_unk_d(0);
+        record_obj.set_unk_e(0);
+        record_obj.set_unk_18(0);
     }
     let src = boss_base.unk_420() as usize;
     let src_obj = WmBossBaseUnk420::at(src);
@@ -1132,11 +1133,11 @@ pub unsafe fn fn_80787bd0(this: usize) -> u32 {
     if record != 0 {
         // observed: the shipped body writes these three words even when the
         // allocator returned 0 (a null-store fault on hardware); guarded here.
-        platform::write_u32(record + 0x18, (src + 0x26) as u32);
+        record_obj.set_unk_18((src + 0x26) as u32);
         let count = src_obj.unk_26() as i16 as i32 - 1;
-        platform::write_u32(record + 4, count as u32);
+        record_obj.set_unk_4(count as u32);
         let other = src_obj.unk_28() as i16 as i32;
-        platform::write_u32(record + 8, other as u32);
+        record_obj.set_unk_8(other as u32);
     }
     1
 }

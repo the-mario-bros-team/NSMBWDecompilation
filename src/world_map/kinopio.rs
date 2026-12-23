@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
+use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
 use super::engine::*;
 
 /// `"kinopio_all_root"`
@@ -341,10 +341,11 @@ pub unsafe fn fn_8076c900(this: usize) {
     let actor_obj = ActorProf2A7::at(actor);
             if actor != 0 {
                 let found = abi_call3!(0x8010_0530, scene as u32, path, 0) as usize;
+                let found_obj = Ret80100530::at(found);
                 actor_obj.set_unk_184(if found == 0 {
                         0
                     } else {
-                        platform::read_u32(found + 0xC)
+                        found_obj.unk_c()
                     });
                 let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
                 abi_call3!(

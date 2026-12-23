@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase};
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Ret802B9210};
 use super::engine::*;
 
 /// `"bubble"`
@@ -219,16 +219,17 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_EC48))));
     let record = abi_call1!(0x802B_9210, 0x40) as usize;
+    let record_obj = Ret802B9210::at(record);
     if record != 0 {
         platform::write_u32(record, crate::platform::rel(0x8081_4A34));
         platform::write_u32(record + 0xC, platform::read_u32(crate::platform::rel(0x807C_EC4C)));
-        platform::write_u32(record + 0x20, 0);
-        platform::write_u8(record + 0x28, 0);
+        record_obj.set_unk_20(0);
+        record_obj.set_unk_28(0);
     }
     bubble.set_unk_3b4(record as u32);
     // observed: the C publishes the interface word unconditionally, even when
     // the allocation above returned null.
-    platform::write_u32(record + 0x3C, crate::platform::rel(0x8081_47C4));
+    record_obj.set_unk_3c(crate::platform::rel(0x8081_47C4));
     abi_call2!(MDL_SET_CALLBACK, actor + 0x1AC, actor + 0x188);
     // unknown: 0x8075D5C0 is the draw body of the bubble ring; its export is a
     // quantised-load artefact, so it is called by address only.

@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, WmDirectorUnk1c0, WmDirectorUnk1c4};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
 use super::engine::*;
 
 /// `"cobKinoko1up"`
@@ -639,8 +639,9 @@ pub unsafe fn fn_8078eee0() -> u32 {
                 (handle.as_mut_ptr() as *mut u32) as u32,
                 i as u32,
             ) as usize;
+            let item_obj = RetDsChrLibGetChildNode::at(item);
             if item != 0 {
-                let displacement = platform::read_i32(item + 8);
+                let displacement = item_obj.unk_8();
                 let entry = if displacement == 0 {
                     0
                 } else {

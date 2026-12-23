@@ -14,7 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DCsSeqMng, DInfo, DWCamera, DWmDemoActor, DaWmPlayer, Obj80429C30, SceneA18C, WmPlayerUnk1d0, WmPlayerUnk29c, WmPlayerUnk2a0};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DCsSeqMng, DInfo, DWCamera, DWmDemoActor, DaWmPlayer, Obj80429C30, Ret800F9BE0, RetDCsvDataGetPointName, RetFun800bbbb0, SceneA18C, WmPlayerUnk1d0, WmPlayerUnk29c, WmPlayerUnk2a0};
 use crate::world_map::engine::*;
 
 /// `"character_SV"`
@@ -1055,11 +1055,12 @@ pub unsafe fn fn_80798510(this: usize) {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     let spawned = abi_call2!(0x800F_9BE0, 0x282, player.unk_230()) as usize;
+    let spawned_obj = Ret800F9BE0::at(spawned);
     player.set_unk_2a0(spawned as u32);
     let mut effect_position = crate::platform::GuestLocal::new( [
-        platform::read_f32(spawned + 0xAC),
-        platform::read_f32(spawned + 0xB0) + platform::read_f32(crate::platform::rel(0x807D_01A4)),
-        platform::read_f32(spawned + 0xB4),
+        spawned_obj.unk_ac(),
+        spawned_obj.unk_b0() + platform::read_f32(crate::platform::rel(0x807D_01A4)),
+        spawned_obj.unk_b4(),
     ]);
     abi_call3!(crate::platform::rel(0x8079_9960), this, 4, 0xFFFF_FFFF);
     call_f64x2_u32x4(
@@ -1104,10 +1105,11 @@ pub unsafe fn fn_807986b0(this: usize) {
     let player_view = DaWmPlayer::at(this);
     player_view.set_unk_2b4(platform::read_u16(0x8031_D454) as i16 as i32 as u32);
     let spawned = abi_call2!(0x800F_9BE0, 0x282, player_view.unk_22c()) as usize;
+    let spawned_obj = Ret800F9BE0::at(spawned);
     player_view.set_unk_2a0(spawned as u32);
-    let x = platform::read_u32(spawned + 0xAC);
-    let mut y = platform::read_f32(spawned + 0xB0) + platform::read_f32(crate::platform::rel(0x807D_01A4));
-    let z = platform::read_u32(spawned + 0xB4);
+    let x = spawned_obj.unk_ac().to_bits();
+    let mut y = spawned_obj.unk_b0() + platform::read_f32(crate::platform::rel(0x807D_01A4));
+    let z = spawned_obj.unk_b4().to_bits();
     let player = player_view.unk_1d0() as usize;
     let member_1d0 = WmPlayerUnk1d0::at(player);
     call_f64_u32x4(
@@ -1166,10 +1168,11 @@ pub unsafe fn fn_807987e0(actor: usize) {
     player_view.set_unk_18c(1);
     player_view.set_unk_2b4(platform::read_u16(0x8031_D454) as i16 as i32 as u32);
     let spawned = abi_call2!(0x800F_9BE0, 0x282, player_view.unk_22c()) as usize;
+    let spawned_obj = Ret800F9BE0::at(spawned);
     player_view.set_unk_2a0(spawned as u32);
-    let x = platform::read_u32(spawned + 0xAC);
-    let y = platform::read_f32(spawned + 0xB0) + platform::read_f32(crate::platform::rel(0x807D_01A4));
-    let z = platform::read_u32(spawned + 0xB4);
+    let x = spawned_obj.unk_ac().to_bits();
+    let y = spawned_obj.unk_b0() + platform::read_f32(crate::platform::rel(0x807D_01A4));
+    let z = spawned_obj.unk_b4().to_bits();
     player_view.set_unk_1fc(f32::from_bits(x));
     player_view.set_unk_200(y);
     player_view.set_unk_204(f32::from_bits(z));
@@ -1264,7 +1267,8 @@ pub unsafe fn fn_80798b10(this: usize, key: u32) -> u32 {
         let record = abi_call3!(crate::platform::rel(0x8077_4FA0), scene, id, key);
         let index = (world_scene.unk_338c() as u32) as usize;
         let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + index * 0x16518 + 0x3394, record) as usize;
-        if platform::read_u8(name) == b'W' as u8 && platform::read_u8(name + 2) != b'S' as u8 {
+        let name_obj = RetDCsvDataGetPointName::at(name);
+        if platform::read_u8(name) == b'W' as u8 && name_obj.unk_2() != b'S' as u8 {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             let select_mng = DCourseSelectManager::at(player);
             if select_mng.unk_546() == 0
@@ -1905,11 +1909,12 @@ pub unsafe fn fn_80799860(this: usize, id: u32) -> u32 {
     let index = (world_scene.unk_338c() as u32) as usize;
     let base = scene + index * 0x16518 + 0x3394;
     let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, base, id) as usize;
+    let name_obj = RetDCsvDataGetPointName::at(name);
     if abi_call3!(0x800F_57C0, base, player.unk_22c(), 0x400) != 0 {
         return 1;
     }
     let first = platform::read_u8(name);
-    let second = platform::read_u8(name + 1);
+    let second = name_obj.unk_1();
     if first == b'F' && second == b'k' {
         1
     } else if first == b'K' && second == b'a' {
@@ -2041,7 +2046,8 @@ pub unsafe fn fn_80799c90(this: usize) -> u32 {
         return 0;
     }
     let spawned = abi_call2!(0x800F_9BE0, 0x278, id) as usize;
-    if platform::read_u8(spawned + 0x214) != 0 {
+    let spawned_obj = Ret800F9BE0::at(spawned);
+    if spawned_obj.unk_214() != 0 {
         0
     } else {
         1
@@ -2444,7 +2450,8 @@ pub unsafe fn da_wm_player_is_route_closed_by_gate(_this: usize, id: u32) -> u32
         return 0;
     }
     let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, base, id) as usize;
-    let code = platform::read_u8(name + 3) as i8 as i32 - 0x31;
+    let name_obj = RetDCsvDataGetPointName::at(name);
+    let code = name_obj.unk_3() as i8 as i32 - 0x31;
     if abi_call1!(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, code as u32) == 0 {
         1
     } else {
@@ -3563,10 +3570,11 @@ pub unsafe fn fn_8079bdf0(this: usize) -> u32 {
 pub unsafe fn fn_80799c20(param: u32) -> u32 {
     // observed: `li r3,0x278` with `r4` passed straight through to 0x800F9BE0.
     let object = abi_call2!(0x800F_9BE0, 0x278u32, param) as usize;
+    let object_obj = Ret800F9BE0::at(object);
     if object == 0 {
         return 0;
     }
-    if ((platform::read_u32(object + 4) >> 16) & 1) == 0 {
+    if ((object_obj.unk_4() >> 16) & 1) == 0 {
         abi_call1!(crate::platform::rel(0x807B_A810), object);
     } else {
         abi_call1!(crate::platform::rel(0x807B_A830), object);
@@ -7650,13 +7658,14 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0x25 => {
             let reference = abi_call2!(0x800F_9BE0, 0x282, player.unk_22c()) as usize;
+            let reference_obj = Ret800F9BE0::at(reference);
             let mut candidate = 0usize;
             loop {
                 candidate = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x282, candidate as u32) as usize;
                 if candidate != 0
                     && candidate != reference
                     && (platform::read_u32(candidate + 4) >> 16) & 0xF
-                        == (platform::read_u32(reference + 4) >> 16) & 0xF
+                        == (reference_obj.unk_4() >> 16) & 0xF
                 {
                     break;
                 }
@@ -7666,9 +7675,9 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             player.set_unk_200(platform::read_f32(candidate + 0xB0));
             player.set_unk_204(platform::read_f32(candidate + 0xB4));
             player.set_unk_200(platform::read_f32(candidate + 0xB0) - drop);
-            player.set_unk_264(f32::from_bits(platform::read_u32(reference + 0xAC)));
-            player.set_unk_268(platform::read_f32(reference + 0xB0) - drop);
-            player.set_unk_26c(f32::from_bits(platform::read_u32(reference + 0xB4)));
+            player.set_unk_264(reference_obj.unk_ac());
+            player.set_unk_268(reference_obj.unk_b0() - drop);
+            player.set_unk_26c(reference_obj.unk_b4());
             player.set_unk_230((platform::read_u32(candidate + 4) >> 8) & 0xFF);
             let mut delta = crate::platform::GuestLocal::new( [
                 platform::read_f32(candidate + 0xAC) - body.pos().x(),
@@ -9251,6 +9260,7 @@ pub use from_worldmap::*;
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
     use crate::game::worldmap::*;
+    use crate::game::layouts::RetFun800bbbb0;
 
 
 /// Applies a world-map model record to the active object mode.
@@ -9294,14 +9304,15 @@ pub unsafe fn wm_model_record_apply(object: usize, source: usize) {
     let mode = platform::read_u8(SDA_5433_BYTE) as u32;
     let flags = platform::read_u32(source + 4) & 0xF;
     let record = platform::call3(FUN_800BBBB0, manager as u32, mode, flags) as usize;
+    let record_obj = RetFun800bbbb0::at(record);
     // observed: the C stacks three copied words plus
     // `CONCAT13(1, (int3)record[3])`, i.e. a leading 1 byte and the low three
     // bytes of the fourth word in big-endian order.
     let mut block = crate::platform::GuestLocal::new( [0u8; 16]);
     block[0..4].copy_from_slice(&platform::read_u32(record).to_be_bytes());
-    block[4..8].copy_from_slice(&platform::read_u32(record + 4).to_be_bytes());
-    block[8..12].copy_from_slice(&platform::read_u32(record + 8).to_be_bytes());
-    let word = platform::read_u32(record + 12);
+    block[4..8].copy_from_slice(&record_obj.unk_4().to_be_bytes());
+    block[8..12].copy_from_slice(&record_obj.unk_8().to_be_bytes());
+    let word = record_obj.unk_c();
     block[12] = 1;
     block[13] = (word >> 16) as u8;
     block[14] = (word >> 8) as u8;

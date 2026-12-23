@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
+use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
 
 
@@ -931,11 +931,12 @@ pub unsafe fn fn_807bf760(this: usize) {
     }
 
     let target = abi_call1!(F_MANAGER_SEARCH_BASE_BY_ID, camera.unk_5f0() as u32) as usize;
+    let target_obj = RetFManagerSearchBaseById::at(target);
     if target != 0 {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_f32(target + 0xAC),
-            platform::read_f32(target + 0xB0),
-            platform::read_f32(target + 0xB4),
+            target_obj.unk_ac(),
+            target_obj.unk_b0(),
+            target_obj.unk_b4(),
         ]);
         let offset = (camera.unk_5f4() as u32) as usize;
         if offset != 0 {
@@ -1296,8 +1297,9 @@ pub unsafe fn fn_807bfc20(this: usize) {
     }
 
     let target = abi_call1!(F_MANAGER_SEARCH_BASE_BY_ID, camera.unk_5f0() as u32) as usize;
+    let target_obj = RetFManagerSearchBaseById::at(target);
     if (camera.unk_5f4() as u32) != 0 {
-        let value = platform::read_f32(target + 0x10C);
+        let value = target_obj.unk_10c();
         let (rate, step) = if platform::read_f32(crate::platform::rel(0x807D_0B10)) < value.abs() {
             (value, platform::read_f32(crate::platform::rel(0x807D_0AF0)) * value) // (value, 0.1 * value)
         } else {

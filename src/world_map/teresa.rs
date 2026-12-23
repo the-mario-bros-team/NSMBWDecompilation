@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, WmTeresaUnk430, WmTeresaUnk434};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
 use super::engine::*;
 
 /// `"skl_root"`
@@ -387,10 +387,11 @@ pub unsafe fn fn_80783400(actor: usize) {
 pub unsafe fn fn_807836f0(actor: usize, _unused: u32, node: usize, resource: usize) {
     let fbase = FBase::at(actor);
     let root = abi_call1!(RES_MDL_GET_RES_NODE_8023B300, resource) as usize;
-    let node_base = if platform::read_u32(root + 8) == 0 {
+    let root_obj = RetResMdlGetResNode8023b300::at(root);
+    let node_base = if root_obj.unk_8() == 0 {
         0
     } else {
-        root + platform::read_u32(root + 8) as usize
+        root + root_obj.unk_8() as usize
     };
     if abi_call2!(0x802E_1AB4, node_base, crate::platform::rel(STR_SKL_ROOT)) == 0 {
         let state = fbase.params() as usize;
