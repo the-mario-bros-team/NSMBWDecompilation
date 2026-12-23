@@ -176,7 +176,7 @@ pub unsafe fn fn_80715840(actor: usize) -> usize {
 /// medium - the branches and calls are literal; the meaning of the `0x1D` query
 /// and kind `0xFE` is `// unknown:`.
 pub unsafe fn fn_80715a60(actor: usize, player: usize) {
-    if platform::read_u8(player + 0x38C) == 1 {
+    if DActor::at(player).kind() == 1 {
         if abi_call2!(0x8005_6CF0, player, 0x1D) != 0 {
             platform::in_frame(crate::platform::rel(0x8071_5F20u32), || fn_80715f20(actor, 1));
         }
