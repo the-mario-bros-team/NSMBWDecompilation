@@ -7,7 +7,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnRouletBlock};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DaEnRouletBlock};
 
 /// `daEnBlockMain_c::ObjBgHitCheck( void )`.
 const DA_EN_BLOCK_MAIN_OBJ_BG_HIT_CHECK: usize = 0x8002_12C0;
@@ -782,7 +782,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_roulet_block_destruct(this: u32, count:
 pub unsafe fn fn_80af8800(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {
-        let node = platform::read_u32(current + 0x30) as usize;
+        let node = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(node) as usize;
         let test = platform::read_u32(vtable + 0xC) as usize;
         if call1(test, node as u32) != 0 {
