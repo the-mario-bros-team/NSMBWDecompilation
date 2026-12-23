@@ -13,7 +13,7 @@ use crate::ui::hud::*;
 // ===========================================================================
 
 use super::common_ag::*;
-use crate::game::layouts::{DBaseActor, GoombaLargeBaseContact, GoombaLargeBaseContactObject, GoombaLargeBaseNode};
+use crate::game::layouts::{DBaseActor, DEn, DaEnLkuriboBase, GoombaLargeBaseContact, GoombaLargeBaseContactObject, GoombaLargeBaseNode};
 
 /// Builds the `kuriboBig` model and both animation records of the scene.
 ///
@@ -65,9 +65,10 @@ use crate::game::layouts::{DBaseActor, GoombaLargeBaseContact, GoombaLargeBaseCo
 /// closing calls in the opposite order (`0x80166BD0` first, then
 /// `0x800690E0`) and the final slot flags `(0, 0)` instead of `(0, 1)`.
 pub unsafe fn fn_80033310(this: usize) {
+    let lkuribo_base = DaEnLkuriboBase::at(this);
     platform::call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        p32(this + 0x524),
+        p32(lkuribo_base.unk_524_addr() as usize),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
         0,
@@ -81,40 +82,40 @@ pub unsafe fn fn_80033310(this: usize) {
     );
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_540(archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnLkuriboBase::OFFSET_UNK_540), p32(S_KURIBO_BIG_D)));
     platform::call6(
         MDL_CREATE,
-        p32(this + 0x544),
+        p32(lkuribo_base.unk_544_addr() as usize),
         p32(model.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(lkuribo_base.unk_524_addr() as usize),
         0x23,
         1,
         0,
     );
-    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(this + 0x544));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(lkuribo_base.unk_544_addr() as usize));
 
     let mut animation = crate::platform::GuestLocal::new(platform::call2(
         RES_FILE_GET_RES_ANM_CHR,
-        p32(this + 0x540),
+        p32(this + DaEnLkuriboBase::OFFSET_UNK_540),
         p32(S_KURIBO_ANIM_WALK_D),
     ));
     platform::call5(
         ANM_CHR_CREATE,
-        p32(this + 0x584),
+        p32(lkuribo_base.unk_584_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(animation.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(lkuribo_base.unk_524_addr() as usize),
         0,
     );
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnLkuriboBase::OFFSET_UNK_540), p32(S_KURIBO_BIG_D)));
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
         ANM_TEX_PAT_CREATE,
-        p32(this + 0x5C0),
+        p32(lkuribo_base.unk_5c0_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(second.as_mut_ptr() as usize),
-        p32(this + 0x524),
+        p32(lkuribo_base.unk_524_addr() as usize),
         0,
         1,
     );
@@ -124,13 +125,13 @@ pub unsafe fn fn_80033310(this: usize) {
     let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_5bc());
     platform::call5(
         ANM_TEX_PAT_SET_ANM,
-        p32(this + 0x5C0),
-        p32(this + 0x544),
+        p32(lkuribo_base.unk_5c0_addr() as usize),
+        p32(lkuribo_base.unk_544_addr() as usize),
         p32(handle.as_mut_ptr() as usize),
         0,
         0,
     );
-    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(this + 0x524));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(lkuribo_base.unk_524_addr() as usize));
 }
 
 // ===========================================================================
@@ -181,6 +182,8 @@ pub unsafe fn fn_80033310(this: usize) {
 /// `0x80024190`, differing only in the final three-float binding, which
 /// `0x80024190` takes straight from `+0xDC`.
 pub unsafe fn fn_800334f0(this: usize) {
+    let body = DBaseActor::at(this);
+    let lkuribo_base = DaEnLkuriboBase::at(this);
     let mut position = crate::platform::GuestLocal::new([
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -203,7 +206,7 @@ pub unsafe fn fn_800334f0(this: usize) {
         position[0],
         position[1],
         position[2],
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     // observed: the second angle is written before the two vertical matrices,
@@ -211,7 +214,7 @@ pub unsafe fn fn_800334f0(this: usize) {
     let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         M_MTX_YROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(second.as_mut_ptr() as usize),
     );
 
@@ -227,15 +230,15 @@ pub unsafe fn fn_800334f0(this: usize) {
     );
     platform::call3(
         PSMTX_CONCAT,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(up.as_mut_ptr() as usize),
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         M_MTX_XROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(first.as_mut_ptr() as usize),
     );
 
@@ -249,19 +252,19 @@ pub unsafe fn fn_800334f0(this: usize) {
     );
     platform::call3(
         PSMTX_CONCAT,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(down.as_mut_ptr() as usize),
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         M_MTX_ZROT_M,
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
         p32(third.as_mut_ptr() as usize),
     );
 
-    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(this + 0x544), p32(this + 0x7C));
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(lkuribo_base.unk_544_addr() as usize), p32(body.matrix_addr() as usize));
 
     // observed: the translation is the source position plus the model
     // displacement, summed per component from `+0xDC`/`+0x75C`,
@@ -273,10 +276,10 @@ pub unsafe fn fn_800334f0(this: usize) {
     ]);
     platform::call2(
         SCN_LEAF_SET_SCALE,
-        p32(this + 0x544),
+        p32(lkuribo_base.unk_544_addr() as usize),
         p32(translation.as_mut_ptr() as usize),
     );
-    platform::call2(SCN_LEAF_CALC, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_CALC, p32(lkuribo_base.unk_544_addr() as usize), 0);
 }
 
 /// Binds the `leg_left`, `leg_right` and `brow` animations of the model.
@@ -317,7 +320,8 @@ pub unsafe fn fn_800334f0(this: usize) {
 /// (node/name lookup) and `0x80168180` (animation builder) are inferred from
 /// their call shapes and from the `+0xC` field access.
 pub unsafe fn fn_80033650(this: usize) {
-    let mut model_object = crate::platform::GuestLocal::new([platform::call1(FN_80168400_D, p32(this + 0x544))]);
+    let lkuribo_base = DaEnLkuriboBase::at(this);
+    let mut model_object = crate::platform::GuestLocal::new([platform::call1(FN_80168400_D, p32(lkuribo_base.unk_544_addr() as usize))]);
     let model_object_ptr = p32(model_object.as_mut_ptr() as usize);
 
     for (name, destination) in [
@@ -335,7 +339,7 @@ pub unsafe fn fn_80033650(this: usize) {
         let mut scratch = crate::platform::GuestLocal::new([0u32; 15]);
         platform::call3(
             BMDL_GET_NODE_WORLD_MTX,
-            p32(this + 0x544),
+            p32(lkuribo_base.unk_544_addr() as usize),
             id,
             p32(scratch.as_mut_ptr() as usize),
         );
@@ -500,7 +504,7 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
         let forward = platform::read_f32(F32_SDA2_6DA8_D);
         let spin = platform::read_f32(F32_SDA2_6DB0_D);
 
-        let handle = platform::call1(FN_8009F6D0_D, p32(this + 0x510));
+        let handle = platform::call1(FN_8009F6D0_D, p32(this + DEn::OFFSET_UNK_510));
 
         crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
         crate::game::layouts::DEn::at(this as usize).set_death_speed_x(side_velocity);
@@ -557,12 +561,13 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
 /// high - the two calls, the sound id `0x1FE` and the four argument registers
 /// are literal; the shape is identical to the tail of `fn_8002fa50` above.
 pub unsafe fn fn_80033d40(this: usize) {
+    let body = DBaseActor::at(this);
     let manager = platform::read_u32(G_SDA_5924_F);
     let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0_F,
         p32(record.as_mut_ptr() as usize),
-        (this + 0xAC) as u32,
+        body.pos().addr,
     );
     platform::call4(
         FN_80197F00_F,
@@ -621,6 +626,7 @@ pub unsafe fn fn_80033d40(this: usize) {
 /// inverted and was corrected in the final audit, and the Rust form was moved
 /// from `<` to `!(>=)` in wave 227 so the NaN case answers 1 like the console.
 pub unsafe fn fn_80033f10(this: usize) {
+    let body = DBaseActor::at(this);
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     // observed: fcmpo/cror 2,1,2/mfcr/rlwinm/cntlzw yields 1 iff the
@@ -646,7 +652,7 @@ pub unsafe fn fn_80033f10(this: usize) {
     platform::call2(
         FN_8006A4B0_F,
         p32(record.as_mut_ptr() as usize),
-        (this + 0xAC) as u32,
+        body.pos().addr,
     );
     platform::call4(
         FN_80197F00_F,
@@ -712,7 +718,7 @@ pub unsafe fn fn_80033f10(this: usize) {
 /// of the three words are inferred from [`DAT_80304DF8_E`]
 /// (`{0, -1, 0x80034120}`).
 pub unsafe fn fn_80034060(this: usize, record: usize) {
-    if platform::call1(FN_802DCB90_E, (this + 0x74C) as u32) != 0 {
+    if platform::call1(FN_802DCB90_E, (this + DaEnLkuriboBase::OFFSET_UNK_74C) as u32) != 0 {
         crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_758(2);
         interface_call(this, this as u32, 0x74C);
     }
@@ -852,24 +858,25 @@ pub unsafe fn fn_80034140(this: usize) {
 /// high - four calls, the `f64` receiver and the `lfs` `1.0f` tail are literal;
 /// the shape is the twin of `fn_80030140` in the wave-205 block.
 pub unsafe fn fn_80034260(blend: f64, this: usize, clip: u32, flag: u32) {
-    let handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, clip));
+    let lkuribo_base = DaEnLkuriboBase::at(this);
+    let handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnLkuriboBase::OFFSET_UNK_540) as u32, clip));
     platform::call4(
         ANM_CHR_SET_ANM,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        lkuribo_base.unk_584_addr(),
+        lkuribo_base.unk_544_addr(),
         p32((handle.as_ptr() as *const u32) as usize),
         flag,
     );
     w205f_call_f64_u32x2(
         FN_80169F80_F,
         blend,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        lkuribo_base.unk_544_addr(),
+        lkuribo_base.unk_584_addr(),
     );
     call_f32_1u(
         BANM_SET_RATE,
         read_f32(F32_SDA2_7B68_E),
-        (this + 0x584) as u32,
+        lkuribo_base.unk_584_addr(),
     );
 }
 
@@ -910,29 +917,30 @@ pub unsafe fn fn_80034260(blend: f64, this: usize, clip: u32, flag: u32) {
 /// high - every call, both constants, the virtual slot `+0x18` and both `0`
 /// indices are literal.
 pub unsafe fn fn_800342f0(this: usize, clip: u32, flag: u32) {
-    let mut handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x540) as u32, clip));
+    let lkuribo_base = DaEnLkuriboBase::at(this);
+    let mut handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnLkuriboBase::OFFSET_UNK_540) as u32, clip));
     platform::call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x5C0) as u32,
-        (this + 0x544) as u32,
+        lkuribo_base.unk_5c0_addr(),
+        lkuribo_base.unk_544_addr(),
         p32((handle.as_mut_ptr() as *mut u32) as usize),
         0,
         flag,
     );
 
-    let method = vtable_method(this + 0x544, 0, 0x18);
-    platform::call2(method, (this + 0x544) as u32, (this + 0x5C0) as u32);
+    let method = vtable_method(lkuribo_base.unk_544_addr() as usize, 0, 0x18);
+    platform::call2(method, lkuribo_base.unk_544_addr(), lkuribo_base.unk_5c0_addr());
 
     call_f32_2u(
         ANM_TEX_PAT_SET_FRAME,
         read_f32(F32_SDA2_7B74_E),
-        (this + 0x5C0) as u32,
+        lkuribo_base.unk_5c0_addr(),
         0,
     );
     call_f32_2u(
         FN_80166F10_E,
         read_f32(F32_SDA2_7B68_E),
-        (this + 0x5C0) as u32,
+        lkuribo_base.unk_5c0_addr(),
         0,
     );
 }
