@@ -1554,8 +1554,8 @@ address	name
 0x806ab6b0	return_data_80377a04_806ab6b0
 0x806ab6c0	return_data_80377a04_806ab6c0
 0x806ab6d0	return_data_80377a04_806ab6d0
-0x806afaf0	call_at_806afaf0
-0x806afb00	call_at_806afb00
+0x806afaf0	copy_source_word_to_unk_430_806afaf0
+0x806afb00	set_angle_z_to_other_plus_4000_806afb00
 0x806b4d70	return_data_80377a04_806b4d70
 0x806b4d80	return_data_80377a04_806b4d80
 0x806b4d90	return_data_80377a04_806b4d90
@@ -1583,7 +1583,7 @@ address	name
 0x806c62a0	return_data_80377a04_806c62a0
 0x806c62b0	return_data_80377a04_806c62b0
 0x806c62c0	return_data_80377a04_806c62c0
-0x806e0e20	call_at_806e0e20
+0x806e0e20	copy_source_word_to_unk_700_806e0e20
 0x806e3370	forward_806e3370
 0x806e9b20	return_data_80358104_806e9b20
 0x806f52a0	return_data_80377a04_806f52a0
@@ -1669,7 +1669,7 @@ address	name
 0x80a35be0	return_data_80357bf4_80a35be0
 0x80a38d50	return_data_80357bb4_80a38d50
 0x80a38d60	return_data_80357bf4_80a38d60
-0x80a456b0	call_at_80a456b0
+0x80a456b0	copy_source_word_to_unk_acc_80a456b0
 0x80a4ec90	return_data_80358084_80a4ec90
 0x80a56b00	noop_80a56b00
 0x80a56db0	noop_80a56db0
@@ -1736,7 +1736,7 @@ address	name
 0x80af78a0	return_data_80377a04_80af78a0
 0x80b03840	return_data_80357bf4_80b03840
 0x80b03850	return_data_80357bb4_80b03850
-0x80b07240	call_at_80b07240
+0x80b07240	copy_source_word_to_unk_6c8_80b07240
 0x80b092b0	return_data_80353c64_80b092b0
 0x80b092c0	return_data_80353be4_80b092c0
 0x80b0a110	return_data_80353c64_80b0a110
