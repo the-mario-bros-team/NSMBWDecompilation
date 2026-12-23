@@ -11548,9 +11548,9 @@ impl DaKokoopaBall {
     #[inline] pub unsafe fn set_unk_5dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
     pub const OFFSET_BG_COLLISION: usize = 0x5e0;
     #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
-    pub const OFFSET_UNK_6C4: usize = 0x6c4;
-    #[inline] pub unsafe fn unk_6c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C4) }
-    #[inline] pub unsafe fn set_unk_6c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
+    pub const OFFSET_BASE_Y: usize = 0x6c4;
+    #[inline] pub unsafe fn base_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Y) }
+    #[inline] pub unsafe fn set_base_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Y, v) }
     pub const OFFSET_UNK_6C8: usize = 0x6c8;
     #[inline] pub unsafe fn unk_6c8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C8) }
     #[inline] pub unsafe fn set_unk_6c8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C8, v) }
@@ -11560,15 +11560,15 @@ impl DaKokoopaBall {
     pub const OFFSET_UNK_6D0: usize = 0x6d0;
     #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
     #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
-    pub const OFFSET_UNK_6D4: usize = 0x6d4;
-    #[inline] pub unsafe fn unk_6d4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6D4) }
-    #[inline] pub unsafe fn set_unk_6d4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_SPIN_SPEED: usize = 0x6d4;
+    #[inline] pub unsafe fn spin_speed(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPIN_SPEED) as i16 }
+    #[inline] pub unsafe fn set_spin_speed(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPIN_SPEED, v as u16) }
     pub const OFFSET_UNK_6D6: usize = 0x6d6;
     #[inline] pub unsafe fn unk_6d6(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6D6) }
     #[inline] pub unsafe fn set_unk_6d6(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6D6, v) }
-    pub const OFFSET_UNK_6D8: usize = 0x6d8;
-    #[inline] pub unsafe fn unk_6d8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6D8) }
-    #[inline] pub unsafe fn set_unk_6d8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_BOUNCE_SPEED: usize = 0x6d8;
+    #[inline] pub unsafe fn bounce_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BOUNCE_SPEED) }
+    #[inline] pub unsafe fn set_bounce_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BOUNCE_SPEED, v) }
     pub const OFFSET_UNK_6DC: usize = 0x6dc;
     #[inline] pub unsafe fn unk_6dc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6DC) }
     #[inline] pub unsafe fn set_unk_6dc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
@@ -23195,13 +23195,13 @@ mod tests {
         assert_eq!(DaKokoopaBall::OFFSET_UNK_5D8, 0x5d8);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_5DC, 0x5dc);
         assert_eq!(DaKokoopaBall::OFFSET_BG_COLLISION, 0x5e0);
-        assert_eq!(DaKokoopaBall::OFFSET_UNK_6C4, 0x6c4);
+        assert_eq!(DaKokoopaBall::OFFSET_BASE_Y, 0x6c4);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6C8, 0x6c8);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6CC, 0x6cc);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6D0, 0x6d0);
-        assert_eq!(DaKokoopaBall::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaKokoopaBall::OFFSET_SPIN_SPEED, 0x6d4);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6D6, 0x6d6);
-        assert_eq!(DaKokoopaBall::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaKokoopaBall::OFFSET_BOUNCE_SPEED, 0x6d8);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6DC, 0x6dc);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6EC, 0x6ec);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6F4, 0x6f4);
