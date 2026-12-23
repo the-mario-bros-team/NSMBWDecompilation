@@ -23223,6 +23223,17 @@ impl DaEnGabon {
     pub const OFFSET_TEX_PAT: usize = 0x5c0;
     #[inline] pub unsafe fn tex_pat(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TEX_PAT) }
     #[inline] pub unsafe fn set_tex_pat(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TEX_PAT, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub unsafe fn unk_5c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C4) }
+    #[inline] pub unsafe fn set_unk_5c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
+    pub const OFFSET_UNK_5C8: usize = 0x5c8;
+    #[inline] pub unsafe fn unk_5c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C8) }
+    #[inline] pub unsafe fn set_unk_5c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
+    pub const OFFSET_UNK_5CC: usize = 0x5cc;
+    #[inline] pub fn unk_5cc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5CC as u32 }
+    pub const OFFSET_UNK_5E8: usize = 0x5e8;
+    #[inline] pub unsafe fn unk_5e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E8) }
+    #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
     pub const OFFSET_WAIT_TIMER: usize = 0x5fc;
     #[inline] pub unsafe fn wait_timer(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_WAIT_TIMER) }
     #[inline] pub unsafe fn set_wait_timer(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_WAIT_TIMER, v) }
@@ -123517,6 +123528,10 @@ mod tests {
         assert_eq!(DaEnGabon::OFFSET_WAVE_DIVISOR, 0x5ac);
         assert_eq!(DaEnGabon::OFFSET_PAT_RES, 0x5bc);
         assert_eq!(DaEnGabon::OFFSET_TEX_PAT, 0x5c0);
+        assert_eq!(DaEnGabon::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnGabon::OFFSET_UNK_5C8, 0x5c8);
+        assert_eq!(DaEnGabon::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaEnGabon::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(DaEnGabon::OFFSET_WAIT_TIMER, 0x5fc);
         assert_eq!(DaEnGabon::OFFSET_SPAWNED_ID, 0x630);
         assert_eq!(DaEnGabon::OFFSET_VARIANT, 0x634);
