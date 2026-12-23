@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmBubble, FBase};
 
 /// `"bubble"`
 const STR_BUBBLE: usize = 0x8081_49F4;
@@ -279,15 +279,16 @@ pub unsafe fn fn_8075cff0(actor: usize) {
         let flags = platform::read_u32(crate::platform::rel(0x8083_2610)) | (variant << 16);
         fbase.set_params(flags);
         let player = platform::read_u32(0x8042_A1A0) as usize;
-        let x = platform::read_f32(player + 0xAC);
-        let y = platform::read_f32(player + 0xB0);
+        let demo = DWmDemoActor::at(player);
+        let x = demo.unk_ac();
+        let y = demo.unk_b0();
         body.pos().set_x(x);
         body.pos().set_y(y);
-        body.pos().set_z(f32::from_bits(platform::read_u32(player + 0xB4)));
+        body.pos().set_z(demo.unk_b4());
         body.pos().set_y(y + platform::read_f32(crate::platform::rel(0x807C_EC48)));
         if flags >> 16 == 1 {
             let side = platform::read_f32(crate::platform::rel(0x807C_EC50));
-            if (platform::read_u16(player + 0x102) as i16) < 1 {
+            if (demo.unk_102() as i16) < 1 {
                 body.pos().set_x(x - side);
             } else {
                 body.pos().set_x(x + side);

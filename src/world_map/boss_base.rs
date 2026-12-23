@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBossBase, FBase};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase};
 use super::engine::*;
 
 /// `"?fff?"`
@@ -412,7 +412,8 @@ pub unsafe fn fn_807885d0(actor: usize) {
 /// high - the mask and the shift are literal.
 pub unsafe fn fn_80789a60() -> u32 {
     let manager = platform::read_u32(0x8042_A284) as usize;
-    platform::read_u32(manager + 0x5F4).leading_zeros() >> 5
+    let wm_camera = DWCamera::at(manager);
+    (wm_camera.unk_5f4() as u32).leading_zeros() >> 5
 }
 
 /// Copies the nine placement-table words onto the stack and returns one.
@@ -637,8 +638,9 @@ pub unsafe fn fn_8078a170(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     let body = DBaseActor::at(actor);
     let target = platform::read_u32(0x8042_A1A0) as usize;
-    let dx = platform::read_f32(target + 0xAC) - body.pos().x();
-    let dz = platform::read_f32(target + 0xB4) - body.pos().z();
+    let demo = DWmDemoActor::at(target);
+    let dx = demo.unk_ac() - body.pos().x();
+    let dz = demo.unk_b4() - body.pos().z();
     let raw = platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> i16)(dx, dz);
     let bits = 0x4330_0000_0000_0000u64
         | ((raw as i32 as u32) ^ 0x8000_0000) as u64;
@@ -1080,9 +1082,10 @@ pub unsafe fn fn_80787bd0(this: usize) -> u32 {
         let y = pos[1] + offset;
         body.pos().set_y(y);
         let target = platform::read_u32(0x8042_A1A0) as usize;
-        boss_base.set_unk_3dc(platform::read_f32(target + 0xAC) - pos[0]);
-        boss_base.set_unk_3e0(platform::read_f32(target + 0xB0) - y);
-        boss_base.set_unk_3e4(platform::read_f32(target + 0xB4) - pos[2]);
+        let demo = DWmDemoActor::at(target);
+        boss_base.set_unk_3dc(demo.unk_ac() - pos[0]);
+        boss_base.set_unk_3e0(demo.unk_b0() - y);
+        boss_base.set_unk_3e4(demo.unk_b4() - pos[2]);
     } else if kind == 2 {
         let mut pos = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(crate::platform::rel(0x8078_8AE0), pos.as_mut_ptr() as u32, this);
@@ -1689,27 +1692,28 @@ pub unsafe fn fn_80789990(this: usize, mode: i32, point: usize, extra: u32) {
     }
 
     let manager = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(manager);
     if mode == 0 || mode == 2 {
         boss_base.set_unk_360(platform::read_f32(point));
         boss_base.set_unk_364(platform::read_f32(point + 4));
         boss_base.set_unk_368(platform::read_f32(point + 8));
-        platform::write_u32(manager + 0x5F4, (this + 0x360) as u32);
-        platform::write_u32(manager + 0x5F0, platform::read_u32(this));
-        platform::write_u8(manager + 0x624, 0);
-        platform::write_u32(manager + 0x608, 0);
+        wm_camera.set_unk_5f4(((this + 0x360) as u32) as i32);
+        wm_camera.set_unk_5f0((platform::read_u32(this)) as i32);
+        wm_camera.set_unk_624(0);
+        wm_camera.set_unk_608((0) as i32);
         if mode == 2 {
-            platform::write_u32(manager + 0x604, 2);
-            platform::write_u32(manager + 0x71C, extra);
+            wm_camera.set_unk_604((2) as i32);
+            wm_camera.set_unk_71c(extra);
         } else {
-            platform::write_u32(manager + 0x604, 6);
+            wm_camera.set_unk_604((6) as i32);
         }
     } else {
-        platform::write_u32(manager + 0x604, 7);
-        platform::write_u32(manager + 0x5F4, (this + 0x360) as u32);
-        platform::write_u32(manager + 0x5F0, 0);
-        platform::write_u8(manager + 0x624, 0);
-        platform::write_u32(manager + 0x608, 0);
-        platform::write_u32(manager + 0x71C, 0);
+        wm_camera.set_unk_604((7) as i32);
+        wm_camera.set_unk_5f4(((this + 0x360) as u32) as i32);
+        wm_camera.set_unk_5f0((0) as i32);
+        wm_camera.set_unk_624(0);
+        wm_camera.set_unk_608((0) as i32);
+        wm_camera.set_unk_71c(0);
     }
 }
 

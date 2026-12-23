@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCsSeqMng, DInfo, DWCamera};
 use super::engine::*;
-use crate::game::layouts::{DCsSeqMng};
 
 /// `"cameraA"`
 const STR_CAMERAA: usize = 0x8081_D358;
@@ -568,6 +568,7 @@ pub unsafe fn d_cs_seq_mng_undef_80915630(owner: usize) -> u32 {
 pub unsafe fn fn_807a7220(this: usize) {
     let seq = DCsSeqMng::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(save);
 
     // observed: spawn `0x298(this, 0, 0, 0)`; the position pointer is the null
     // register, not a vector.
@@ -584,7 +585,7 @@ pub unsafe fn fn_807a7220(this: usize) {
     let world = platform::read_u8(0x8042_A24D);
     let gate = abi_call1!(0x800F_B2D0, world as u32);
     let flag = platform::read_u8(0x8042_9045);
-    let mut who = platform::read_u32(save + 0x54) & 0xFF;
+    let mut who = info.unk_54() & 0xFF;
     let mut cue: u32 = 0x26;
 
     if gate == 0 {
@@ -637,7 +638,7 @@ pub unsafe fn fn_807a7220(this: usize) {
         } else {
             let group = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, who);
             if group != 0xB {
-                let node = platform::read_u32(save + 0x44);
+                let node = info.unk_44();
                 let kind = abi_call3!(D_WM_LIB_GET_CURRENT_PLAY_RESULT_STATUS, flag as u32, who, node) as i32;
                 cue = 0x26;
                 if group == 5 {
@@ -707,6 +708,7 @@ pub unsafe fn fn_807a7c40(this: usize) {
     let seq = DCsSeqMng::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let camera = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(camera);
     let mut name = crate::platform::GuestLocal::new( [0u8; 8]);
     abi_call3!(SNPRINTF, name.as_mut_ptr() as u32, 8, crate::platform::rel(STR_CAMERAA));
     name[6] = name[6].wrapping_add(seq.unk_1b8() as i8 as u8);
@@ -716,11 +718,11 @@ pub unsafe fn fn_807a7c40(this: usize) {
         name.as_mut_ptr() as u32,
         this + 0x1C0
     );
-    platform::write_u32(camera + 0x604, 4);
-    platform::write_u32(camera + 0x5F4, (this + 0x1C0) as u32);
-    platform::write_u32(camera + 0x5F0, 0);
-    platform::write_u8(camera + 0x624, 0);
-    platform::write_u32(camera + 0x608, 0);
+    wm_camera.set_unk_604((4) as i32);
+    wm_camera.set_unk_5f4(((this + 0x1C0) as u32) as i32);
+    wm_camera.set_unk_5f0((0) as i32);
+    wm_camera.set_unk_624(0);
+    wm_camera.set_unk_608((0) as i32);
 }
 
 pub use crate::stage::md_camera::{md_camera_install_class_table, md_camera_release_object};

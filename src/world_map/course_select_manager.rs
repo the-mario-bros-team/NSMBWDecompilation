@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCourseSelectManager, DInfo};
 use super::engine::*;
-use crate::game::layouts::{DCourseSelectManager};
 
 /// `"dCourseSelectManager_c::StateID_FadeEndWait"`
 const STR_DCOURSESELECTMANAGER_C_STATEID_FADEENDWAIT: usize = 0x8082_1FD4;
@@ -979,7 +979,8 @@ pub unsafe fn fn_807c1fe0(this: usize) {
 pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(object + 0xAFD, fn_807bb0c0() as u8);
+    let info = DInfo::at(object);
+    info.set_unk_afd(fn_807bb0c0() as u8);
     let vtable = manager.unk_70() as usize;
     abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
@@ -1618,8 +1619,9 @@ pub unsafe fn fn_807c1c80(this: usize) -> u32 {
     }
 
     let course = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(course + 0xAEC, 0);
-    platform::write_u32(course + 0xAF0, 0);
+    let info = DInfo::at(course);
+    info.set_unk_aec(0);
+    info.set_unk_af0(0);
     1
 }
 

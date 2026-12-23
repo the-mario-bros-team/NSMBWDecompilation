@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DaWmKinopio, SceneA18C};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmKinopio};
 
 /// `"kinopio_all_root"`
 const STR_KINOPIO_ALL_ROOT: usize = 0x8081_6900;
@@ -96,7 +96,9 @@ pub unsafe fn fn_8076c900(this: usize) {
     let world = platform::read_u32(0x8042_A27C) as usize;
     let manager = platform::read_u32(0x8042_A26C) as usize;
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let players = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(players);
     let path = platform::read_u32(crate::platform::rel(0x8081_68BC));
 
     abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
@@ -292,7 +294,7 @@ pub unsafe fn fn_8076c900(this: usize) {
             // observed: the first three floats are the scene-path point, the
             // last two overwrite y/z from the camera record at `+0x1A0`.
             let camera_record =
-                scene + platform::read_i32(scene + 0x338C) as usize * 0xBF8 + 0x1A0;
+                scene + world_scene.unk_338c() as usize * 0xBF8 + 0x1A0;
             let mut cam = crate::platform::GuestLocal::new( [0.0f32; 3]);
             abi_call2!(0x800F_1160, camera_record, cam.as_mut_ptr() as u32);
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -308,17 +310,17 @@ pub unsafe fn fn_8076c900(this: usize) {
             kinopio.set_unk_1a0(cam[1]);
             kinopio.set_unk_1a4(cam[2]);
 
-            platform::write_u32(players + 0x604, 2);
-            platform::write_u32(players + 0x5F4, (this + 0x19C) as u32);
-            platform::write_u32(players + 0x5F0, 0);
-            platform::write_u8(players + 0x624, 0);
-            platform::write_u32(players + 0x608, 0);
-            platform::write_u32(players + 0x71C, crate::platform::rel(0x807C_F120));
+            wm_camera.set_unk_604((2) as i32);
+            wm_camera.set_unk_5f4(((this + 0x19C) as u32) as i32);
+            wm_camera.set_unk_5f0((0) as i32);
+            wm_camera.set_unk_624(0);
+            wm_camera.set_unk_608((0) as i32);
+            wm_camera.set_unk_71c(crate::platform::rel(0x807C_F120));
             kinopio.set_unk_198(0x3C);
             kinopio.set_unk_1a8(0xD);
         }
         0xD => {
-            if platform::read_u32(players + 0x5F4) == 0 {
+            if (wm_camera.unk_5f4() as u32) == 0 {
                 if kinopio.unk_198() < 1 {
                     kinopio.set_unk_1a8(0xE);
                 } else {
@@ -363,7 +365,7 @@ pub unsafe fn fn_8076c900(this: usize) {
             }
         }
         0x10 => {
-            if platform::read_u32(players + 0x5F4) == 0 {
+            if (wm_camera.unk_5f4() as u32) == 0 {
                 kinopio.set_unk_1a8(0x13);
             }
         }

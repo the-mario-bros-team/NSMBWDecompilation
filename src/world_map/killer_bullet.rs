@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase};
+use super::engine::*;
 
 /// `"killer"`
 const STR_KILLER: usize = 0x8081_6180;
@@ -650,9 +650,10 @@ pub unsafe fn fn_807694b0(actor: usize) -> u32 {
 pub unsafe fn fn_80769520(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let demo = DWmDemoActor::at(player);
     let projectile = killer_bullet.unk_1b4() as usize;
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
-    vector[0] = (platform::read_f32(player + 0xAC) - platform::read_f32(projectile + 0xAC))
+    vector[0] = (demo.unk_ac() - platform::read_f32(projectile + 0xAC))
         .to_bits();
     vector[1] = platform::read_u32(crate::platform::rel(0x807C_EFF4));
     vector[2] = platform::read_u32(crate::platform::rel(0x807C_EFF4));
@@ -868,10 +869,11 @@ pub unsafe fn fn_807696d0(actor: usize) {
     killer_bullet.set_unk_1d4(1);
     if call0_ret(0x8010_1090) == 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
+        let demo = DWmDemoActor::at(player);
         let scale = platform::read_f32(crate::platform::rel(0x807C_F03C));
-        let x = body.pos().x() + platform::read_f32(player + 0xAC);
-        let y = body.pos().y() + platform::read_f32(player + 0xB0);
-        let z = body.pos().z() + platform::read_f32(player + 0xB4);
+        let x = body.pos().x() + demo.unk_ac();
+        let y = body.pos().y() + demo.unk_b0();
+        let z = body.pos().z() + demo.unk_b4();
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         point[0] = (x * scale).to_bits();
         point[1] = (y * scale).to_bits();

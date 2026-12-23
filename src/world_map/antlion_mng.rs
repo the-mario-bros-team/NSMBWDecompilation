@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaWmAntlionMng, SceneA18C};
 use super::engine::*;
-use crate::game::layouts::{DaWmAntlionMng};
 
 
 /// Initialises the shared `+0x188` sub-object and installs the class vtable.
@@ -179,7 +179,8 @@ pub unsafe fn fn_8075c070(this: usize) -> u32 {
     } else if state == 5 {
         if (antlion_mng.unk_1ac() as i32) < 1 {
             let world = platform::read_u32(0x8042_A18C) as usize;
-            let record = platform::read_u32(world + 0x338C) as usize;
+            let world_scene = SceneA18C::at(world);
+            let record = (world_scene.unk_338c() as u32) as usize;
             abi_call1!(0x800E_F700, world + record * 0xBF8 + 0x1A0);
             antlion_mng.set_unk_1ac(0x1E);
             antlion_mng.set_unk_1a4(6);
@@ -239,6 +240,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
         platform::read_u32(crate::platform::rel(0x807C_EBF4)),
     ];
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let names = platform::read_u32(0x8042_9F7C);
 
     for pass in 0..2usize {
@@ -268,22 +270,22 @@ pub unsafe fn fn_8075bd20(this: usize) {
             // unknown: 0x800F56B0 resolves the current element of the actor
             // table; its `+3` byte is a decimal digit.
             // observed: r4 = the slot's id (`lwz r4,0(r26)`), the element index.
-            let entry = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394, id);
+            let entry = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394, id);
             let digit = platform::read_u8(entry as usize + 3) as i8;
 
             // observed: `bl 0x800BBBD0` (dInfo_c::SetMapEnemyInfo).
             abi_call5!(
                 D_INFO_SET_MAP_ENEMY_INFO,
                 names,
-                platform::read_u32(scene + 0x3388),
+                world_scene.unk_3388(),
                 (slot + pass * 2) as u32,
-                platform::read_u32(scene + 0x338C),
+                (world_scene.unk_338c() as u32),
                 id
             );
             // unknown: 0x800EF570 sets one decimal label from `digit - '0'`.
             abi_call4!(
                 D_WM_MAP_MODEL_SET_ANTLION,
-                scene + platform::read_u32(scene + 0x338C) as usize * 0xBF8 + 0x1A0,
+                scene + (world_scene.unk_338c() as u32) as usize * 0xBF8 + 0x1A0,
                 1u32,
                 (digit - 0x30) as u32,
                 1u32
@@ -350,6 +352,7 @@ pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag:
     let _ = this;
 
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
 
     // observed: `r1+8..r1+0x28` is cleared to -1 (nine words); every later read
     // is of a slot that was written by the loop below, so only the shape of the
@@ -364,7 +367,7 @@ pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag:
     while candidate < 0xC0 {
         // observed: `scene + scene[0x338C] * 0x16518 + 0x3394` is the actor
         // table of the current level; the third argument is the layer bit.
-        let table = scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394;
+        let table = scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394;
         let hit = match class {
             0 => abi_call3!(0x800F_57C0, table, candidate, 0x400u32) != 0,
             1 => abi_call3!(0x800F_57C0, table, candidate, 0x800u32) != 0,
@@ -415,7 +418,7 @@ pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag:
         // live; 0x8042A18C+0x3388 is the world handle.
         let probe = abi_call2!(
             D_WM_LIB_GET_ENEMY_REVIVAL_COUNT,
-            platform::read_u32(scene + 0x3388),
+            world_scene.unk_3388(),
             class * 2 + slot
         ) as i32;
         if probe > 0 {
@@ -531,6 +534,7 @@ pub unsafe fn fn_8075c1c0() {
 /// and the same two call shapes; the `-1` count and the `>= 0` test are literal.
 pub unsafe fn fn_8075bf70() {
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let names = platform::read_u32(0x8042_9F7C);
 
     for pass in 0..2usize {
@@ -541,7 +545,7 @@ pub unsafe fn fn_8075bf70() {
             abi_call4!(
                 D_INFO_GET_MAP_ENEMY_INFO,
                 names,
-                platform::read_u32(scene + 0x3388),
+                world_scene.unk_3388(),
                 index,
                 entry.as_mut_ptr() as u32
             );
@@ -551,9 +555,9 @@ pub unsafe fn fn_8075bf70() {
                 abi_call5!(
                     D_INFO_SET_MAP_ENEMY_INFO,
                     names,
-                    platform::read_u32(scene + 0x3388),
+                    world_scene.unk_3388(),
                     index,
-                    platform::read_u32(scene + 0x338C),
+                    (world_scene.unk_338c() as u32),
                     0xFFFF_FFFFu32
                 );
             }
@@ -598,8 +602,9 @@ pub unsafe fn fn_8075bf70() {
 /// is `fn_8075be90(_this: usize, first: u32, second: u32)`.
 pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let course = platform::read_u32(0x8042_9F7C) as usize;
-    let area = platform::read_u32(scene + 0x3388);
+    let area = world_scene.unk_3388();
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
 
     let mut outer = 0u32;
@@ -615,7 +620,7 @@ pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
                 record.as_mut_ptr() as u32
             );
             if record[1] as i32 >= 0 {
-                let index = platform::read_u32(scene + 0x338C) as usize;
+                let index = (world_scene.unk_338c() as u32) as usize;
                 let part = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + index * 0x16518 + 0x3394, record[1]);
                 let character = (platform::read_u8(part as usize + 3) as i8 as i32) - 0x30;
                 abi_call4!(

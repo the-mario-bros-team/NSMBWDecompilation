@@ -1,0 +1,17 @@
+{
+  "name": "dInfo_c",
+  "fields": [
+    {
+      "offset": 109,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6d"
+    },
+    {
+      "offset": 985,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d9"
+    }
+  ]
+}

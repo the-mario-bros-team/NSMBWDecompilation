@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmCourse, FBase};
 
 /// `"cobCourse"`
 const STR_COBCOURSE: usize = 0x8081_5090;
@@ -98,13 +98,14 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
     let body = DBaseActor::at(door);
     let fbase = FBase::at(door);
     let players = platform::read_u32(0x8042_A1AC) as usize;
+    let seq_mng = DCsSeqMng::at(players);
     let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players as u32);
     let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x60);
     abi_call3!(
         dispatch,
         door as u32,
         current,
-        platform::read_u8(players + 0x164) as u32
+        seq_mng.unk_164() as u32
     );
 
     fn_80760ff0(door);
@@ -1087,9 +1088,10 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                 if world == 7 {
                     door_spawn_800f2a00(0x284, this, 3, 0x20);
                     let save = platform::read_u32(0x8042_9F7C) as usize;
+                    let info = DInfo::at(save);
                     if (fbase.params() & 0xFF) == 0x25
-                        && platform::read_u32(save + 0x54) == 0x25
-                        && platform::read_u32(save + 0x60).wrapping_sub(2) < 4
+                        && info.unk_54() == 0x25
+                        && info.unk_60().wrapping_sub(2) < 4
                     {
                         cue_801016b0(0x30);
                     }

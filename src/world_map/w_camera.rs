@@ -10,8 +10,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DWCamera, DWmDemoActor, DaWmPlayer, FBase, SceneA18C};
 use super::engine::*;
-use crate::game::layouts::{DWCamera, DWmDemoActor, FBase};
 
 
 /// Constructs the object registered at `0x8042A284` (the player class).
@@ -1535,7 +1535,9 @@ pub unsafe fn fn_807bfe20(this: usize) {
 pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     let camera_view = DWCamera::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let controller = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(controller);
     let plus = platform::read_f32(crate::platform::rel(0x807D_0B30)); // 99999.0
     let minus = platform::read_f32(crate::platform::rel(0x807D_0B34)); // -99999.0
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C));
@@ -1555,7 +1557,7 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     camera_view.set_unk_69c(zero);
 
     // observed: area record stride 0x16518, slot count at +0x33A0.
-    let area = scene + platform::read_i32(scene + 0x338C) as usize * 0x16518;
+    let area = scene + world_scene.unk_338c() as usize * 0x16518;
     let count = platform::read_i32(area + 0x33A0);
     for index in 0..count.max(0) as usize {
         if abi_call2!(crate::platform::rel(0x807C_0B20), this, index as u32) != 0 {
@@ -1572,13 +1574,13 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
 
     if abi_call1!(crate::platform::rel(0x807C_13A0), this) != 0 {
         // observed: the camera record uses the 0xBF8 stride, not 0x16518.
-        let camera = scene + platform::read_i32(scene + 0x338C) as usize * 0xBF8 + 0x1A0;
+        let camera = scene + world_scene.unk_338c() as usize * 0xBF8 + 0x1A0;
         let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
         let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800F_1040, camera, origin.as_mut_ptr() as u32);
         abi_call2!(0x800F_1160, camera, probe.as_mut_ptr() as u32);
         abi_call2!(crate::platform::rel(0x807C_0330), this, probe.as_ptr() as u32);
-        let display = platform::read_u32(controller + 0x29C) as usize;
+        let display = wm_player.unk_29c() as usize;
         let kind = platform::read_u32(display + 8);
         if kind == 2 || kind == 4 {
             // observed: raw `lfs 84(r1)` / `lfs 72(r1)` - the second component
@@ -1602,7 +1604,7 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     camera_view.set_unk_684(camera_view.unk_66c().to_bits());
 
     // observed: display object - its vtable pointer lives at `display + 4`.
-    let display = platform::read_u32(controller + 0x29C) as usize;
+    let display = wm_player.unk_29c() as usize;
     let vtable = platform::read_u32(display + 4) as usize;
     call_f32x2_u32x3(
         ptr_at(vtable + 0x28),
@@ -2114,7 +2116,8 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
     // observed: `r3` is overwritten by `lis r3,1` before use, so the first
     // argument never reaches `0x800F56B0`; `r4` is still the incoming `id`.
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let index = platform::read_i32(scene + 0x338C) as usize;
+    let world_scene = SceneA18C::at(scene);
+    let index = world_scene.unk_338c() as usize;
     let course = scene + index * 0x16518 + 0x3394;
     let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, course, id);
 
@@ -2168,7 +2171,8 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
 /// are proven from the callee's first six words.
 pub unsafe fn fn_807c0a80(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let record = scene + platform::read_i32(scene + 0x338C) as usize * 0x16518;
+    let world_scene = SceneA18C::at(scene);
+    let record = scene + world_scene.unk_338c() as usize * 0x16518;
     let count = platform::read_i32(record + 0x33A0);
 
     let mut index = 0i32;
@@ -2213,7 +2217,8 @@ pub unsafe fn fn_807c0a80(this: usize) -> u32 {
 /// high - the call order, both masks and the unsigned window test are literal.
 pub unsafe fn fn_807c0b20(unused: u32, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let index = platform::read_i32(scene + 0x338C) as usize;
+    let world_scene = SceneA18C::at(scene);
+    let index = world_scene.unk_338c() as usize;
     let course = scene + index * 0x16518 + 0x3394;
     let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, course, id);
 

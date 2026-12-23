@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKoopaShip, FBase};
 
 /// `"cobKoopaShip"`
 const STR_COBKOOPASHIP: usize = 0x8081_6D68;
@@ -1816,6 +1816,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
     // unknown: 0x8042A284 is the per-frame dynamic-actor manager; +0x5F0..+0x624
     // is the camera-trigger record installed below.
     let manager = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(manager);
 
     if flag != 0 {
         // Two ten-triple offset tables, lazily filled behind the guard bytes at
@@ -2009,11 +2010,11 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                             koopa_ship.set_unk_3c4(platform::read_u32(second as usize + 0xB4));
                         }
                     }
-                    platform::write_u32(manager + 0x604, 2);
-                    platform::write_u32(manager + 0x5F4, (this + 0x3BC) as u32);
-                    platform::write_u32(manager + 0x5F0, platform::read_u32(this));
-                    platform::write_u8(manager + 0x624, 0);
-                    platform::write_u32(manager + 0x608, 0);
+                    wm_camera.set_unk_604((2) as i32);
+                    wm_camera.set_unk_5f4(((this + 0x3BC) as u32) as i32);
+                    wm_camera.set_unk_5f0((platform::read_u32(this)) as i32);
+                    wm_camera.set_unk_624(0);
+                    wm_camera.set_unk_608((0) as i32);
                     koopa_ship.set_unk_3c8(1);
                 }
             }
@@ -2088,11 +2089,11 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     let passed = probe[0] > limit
                         || probe[1] < platform::read_f32(crate::platform::rel(0x807C_F2C0));
                     if passed {
-                        platform::write_u32(manager + 0x604, 7);
-                        platform::write_u32(manager + 0x5F4, (this + 0x3A4) as u32);
-                        platform::write_u32(manager + 0x5F0, 0);
-                        platform::write_u8(manager + 0x624, 0);
-                        platform::write_u32(manager + 0x608, 0);
+                        wm_camera.set_unk_604((7) as i32);
+                        wm_camera.set_unk_5f4(((this + 0x3A4) as u32) as i32);
+                        wm_camera.set_unk_5f0((0) as i32);
+                        wm_camera.set_unk_624(0);
+                        wm_camera.set_unk_608((0) as i32);
                         koopa_ship.set_unk_398(2);
                     }
                 } else {
@@ -2101,11 +2102,11 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                     crate::platform::in_frame(crate::platform::rel(0x8076_FF10u32), || fn_8076ff10(buffer.as_mut_ptr() as u32));
                     // observed: `addi r4,r1,20` (the buffer) for 0x807700F0.
                     if crate::platform::in_frame(crate::platform::rel(0x8077_00F0u32), || fn_807700f0(this, buffer.as_ptr() as usize)) != 0 {
-                        platform::write_u32(manager + 0x604, 7);
-                        platform::write_u32(manager + 0x5F4, (this + 0x3A4) as u32);
-                        platform::write_u32(manager + 0x5F0, 0);
-                        platform::write_u8(manager + 0x624, 0);
-                        platform::write_u32(manager + 0x608, 0);
+                        wm_camera.set_unk_604((7) as i32);
+                        wm_camera.set_unk_5f4(((this + 0x3A4) as u32) as i32);
+                        wm_camera.set_unk_5f0((0) as i32);
+                        wm_camera.set_unk_624(0);
+                        wm_camera.set_unk_608((0) as i32);
                         koopa_ship.set_unk_398(2);
                     }
                 }
@@ -2170,6 +2171,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
 /// `0x17`/`0x25`.
 pub unsafe fn fn_80770c50(owner: usize) {
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(player);
 
     let source = platform::read_u32(crate::platform::rel(0x8083_27EC)) as usize;
     if source != 0 {
@@ -2186,7 +2188,7 @@ pub unsafe fn fn_80770c50(owner: usize) {
             if kind == 1 {
                 let state = abi_call1!(crate::platform::rel(0x8079_95A0), player);
                 if state == 0x17
-                    || (platform::read_u8(player + 0x18C) != 0
+                    || (wm_player.unk_18c() != 0
                         && abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x17)
                 {
                     in_range = crate::platform::in_frame(crate::platform::rel(0x8077_0D90u32), || fn_80770d90(owner)) != 0;
@@ -2195,7 +2197,7 @@ pub unsafe fn fn_80770c50(owner: usize) {
         } else {
             let state = abi_call1!(crate::platform::rel(0x8079_95A0), player);
             if state == 0x25
-                || (platform::read_u8(player + 0x18C) != 0
+                || (wm_player.unk_18c() != 0
                     && abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x25)
             {
                 in_range = crate::platform::in_frame(crate::platform::rel(0x8077_0D90u32), || fn_80770d90(owner)) != 0;
@@ -2239,11 +2241,12 @@ pub unsafe fn fn_80770d90(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let demo = DWmDemoActor::at(player);
 
     let mut other = crate::platform::GuestLocal::new( [0u32; 3]);
-    other[0] = platform::read_u32(player + 0xAC);
+    other[0] = demo.unk_ac().to_bits();
     other[1] = platform::read_u32(crate::platform::rel(0x807C_F2A4));
-    other[2] = platform::read_u32(player + 0xB4);
+    other[2] = demo.unk_b4().to_bits();
 
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
     if (fbase.params() & 0xF) == 1 {

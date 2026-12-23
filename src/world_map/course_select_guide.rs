@@ -17,6 +17,7 @@ pub use from_actor::*;
 mod from_actor {
     use crate::game::actor::*;
 use crate::world_map::engine::*;
+use crate::game::layouts::{DCourseSelectGuide, DInfo};
 
 
 /// Releases `this` after calling the release-if-positive helper.
@@ -63,8 +64,9 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
-use crate::world_map::engine::*;
+    use crate::game::layouts::DInfo;
 use crate::game::layouts::{DCourseSelectGuide};
+use crate::world_map::engine::*;
 
 
 // ===========================================================================
@@ -707,7 +709,8 @@ pub unsafe fn d_course_select_guide_controller_connect_check(this: usize) {
         // global frame counter.
         let stamp = call0_r(D_MESSAGE_GET_MES_RES);
         let state = platform::read_u32(G_COURSE_STATE) as usize;
-        platform::write_u8(state + 0x3D9, (course_id != 0) as u8);
+        let info = DInfo::at(state);
+        info.set_unk_3d9((course_id != 0) as u8);
 
         // observed 0x800126F4..0x80012754: `+0x445 == 0` selects action 10,
         // otherwise action 14; the second pane always uses action 15.
