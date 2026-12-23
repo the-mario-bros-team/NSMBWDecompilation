@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnBlockMain, DaEnBlockWater};
 
 
 /// Allocates and initialises block B's `0x720`-byte actor.
@@ -122,21 +123,21 @@ pub unsafe fn fn_80a24500(actor: usize, side: u32) {
     };
 
     if release {
-        let step = (read_i16(actor + 0x714) as i32 - 0x10) as i16;
-        platform::write_u16(actor + 0x714, step as u16);
+        let step = (DaEnBlockWater::at(actor).turn_band() as i32 - 0x10) as i16;
+        DaEnBlockWater::at(actor).set_turn_band((step as u16) as i16);
         if step > 0 {
             return;
         }
-        platform::write_u16(actor + 0x714, 0);
+        DaEnBlockWater::at(actor).set_turn_band(0);
         return;
     }
 
-    let step = (read_i16(actor + 0x714) as i32 + 0x10) as i16;
-    platform::write_u16(actor + 0x714, step as u16);
+    let step = (DaEnBlockWater::at(actor).turn_band() as i32 + 0x10) as i16;
+    DaEnBlockWater::at(actor).set_turn_band((step as u16) as i16);
     if step < 0x100 {
         return;
     }
-    platform::write_u16(actor + 0x714, 0x100);
+    DaEnBlockWater::at(actor).set_turn_band(0x100);
 }
 
 /// Applies the `+0x714` turn band to the roll and flips `+0x716` at the end.
@@ -163,20 +164,20 @@ pub unsafe fn fn_80a24500(actor: usize, side: u32) {
 /// # Confidence
 /// high - the add/subtract pair, the zero test and the side flip are literal.
 pub unsafe fn fn_80a24580(actor: usize) {
-    fn_80a24500(actor, platform::read_u8(actor + 0x716) as u32);
+    fn_80a24500(actor, DaEnBlockWater::at(actor).turn_side() as u32);
 
-    let band = read_i16(actor + 0x714);
-    if platform::read_u8(actor + 0x716) == 0 {
+    let band = DaEnBlockWater::at(actor).turn_band();
+    if DaEnBlockWater::at(actor).turn_side() == 0 {
         let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4).wrapping_add(band);
         DBaseActor::at(actor).angle().set_z((roll as u16) as i16);
         if band == 0 {
-            platform::write_u8(actor + 0x716, 1);
+            DaEnBlockWater::at(actor).set_turn_side(1);
         }
     } else {
         let roll = read_i16(actor + DBaseActor::OFFSET_ANGLE + 4).wrapping_sub(band);
         DBaseActor::at(actor).angle().set_z((roll as u16) as i16);
         if band == 0 {
-            platform::write_u8(actor + 0x716, 0);
+            DaEnBlockWater::at(actor).set_turn_side(0);
         }
     }
 }
@@ -211,13 +212,13 @@ pub unsafe fn fn_80a24580(actor: usize) {
 /// meaning of the 12-byte record is inferred from the way `0x80088030`
 /// consumes it.
 pub unsafe fn fn_80a24600(actor: usize) -> bool {
-    let armed = platform::read_u8(actor + 0x67D) != 0;
+    let armed = DaEnBlockMain::at(actor).wall_hit_pending() != 0;
     if armed {
         // observed: two floats, a mode byte and two zero bytes.
         let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
         record[0] = (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(W76_DAT_80B2B824))).to_bits();
         record[1] = (read_f32(crate::platform::rel(W76_DAT_80B2B824)) + DBaseActor::at(actor).pos().y()).to_bits();
-        record[2] = (platform::read_u8(actor + 0x67E) as u32) << 24;
+        record[2] = (DaEnBlockMain::at(actor).wall_hit_arg() as u32) << 24;
 
         call3(
             W76_FN_80088030,
@@ -267,14 +268,14 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
 /// medium - every constant, index and offset is literal; the roles of the item
 /// gate, the handle query and the mode word are inferred from the flow.
 pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
-    platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, platform::read_u32(actor + 0x700));
-    platform::write_u8(actor + 0x675, 0);
-    platform::write_u8(actor + 0x676, 0);
-    platform::write_u8(actor + 0x677, 0);
-    platform::write_u8(actor + 0x678, 0);
+    platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, DaEnBlockWater::at(actor).saved_pos_z().to_bits());
+    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED, 0);
+    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED + 1, 0);
+    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED + 2, 0);
+    platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED + 3, 0);
 
-    let item = platform::read_u32(actor + 0x70C);
-    if platform::read_u32(actor + 0x704) == 2 && item == 0 {
+    let item = DaEnBlockWater::at(actor).item_id();
+    if DaEnBlockWater::at(actor).item_mode() == 2 && item == 0 {
         w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA28));
         return;
     }
@@ -287,7 +288,7 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
         request[0] = DBaseActor::at(actor).pos().x().to_bits();
         request[1] = DBaseActor::at(actor).pos().y().to_bits();
         request[2] = DBaseActor::at(actor).pos().z().to_bits();
-        request[3] = (platform::read_u8(actor + 0x694) as u32) << 24;
+        request[3] = (DaEnBlockMain::at(actor).hit_player() as u32) << 24;
         request[4] = item;
         call4(
             W76_FN_80022780,
@@ -300,7 +301,7 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
 
     if item == 0x11 {
         w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA28));
-        platform::write_u32(actor + 0x70C, 0);
+        DaEnBlockWater::at(actor).set_item_id(0);
     } else if item == 10 {
         if param_2 == 1 {
             w76_set_state(actor, W76_CLIP_80352B74);
@@ -309,20 +310,20 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
         }
     } else {
         w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA68));
-        platform::write_u32(actor + 0x704, 3);
-        platform::write_u16(actor + 0x6A0, 0x32);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x6D8, 0);
-        platform::write_u32(actor + 0x6DC, 0x8002_1100);
-        platform::write_u32(actor + 0x574, 0);
-        platform::write_u32(actor + 0x578, 0);
-        platform::write_u32(actor + 0x57C, 0x8002_1100);
+        DaEnBlockWater::at(actor).set_item_mode(3);
+        DaEnBlockWater::at(actor).set_unk_6a0(0x32);
+        DaEnBlockWater::at(actor).set_unk_6d4(0);
+        DaEnBlockWater::at(actor).set_unk_6d8(0);
+        DaEnBlockWater::at(actor).set_unk_6dc(0x8002_1100);
+        DaEnBlockWater::at(actor).set_unk_574(0);
+        DaEnBlockWater::at(actor).set_unk_578(0);
+        DaEnBlockWater::at(actor).set_unk_57c(0x8002_1100);
         platform::write_u32(
-            actor + 0x604,
-            platform::read_u32(actor + 0x604) & 0xFFFF_FDFF,
+            actor + DaEnBlockWater::OFFSET_UNK_604,
+            DaEnBlockWater::at(actor).unk_604() & 0xFFFF_FDFF,
         );
     }
-    platform::write_u8(actor + 0x68A, 0);
+    DaEnBlockMain::at(actor).set_foot_flags(0);
 }
 
 /// Deleting destructor of the blue coin's state class.
@@ -447,37 +448,37 @@ pub unsafe fn fn_80a24ad0(this: usize) {
 
     let manager = platform::read_u32(W141_PTR_80429D40);
     if platform::read_u32(manager as usize + 0x2C) == 0
-        && platform::read_u32(this + 0x718) != 0
+        && DaEnBlockWater::at(this).manager_shadow() != 0
     {
-        platform::write_u32(this + 0x71C, platform::read_u32(this + 0x718));
-        platform::write_u16(this + 0x712, 0);
-        platform::write_u16(this + 0x710, 0);
+        platform::write_u32(this + DaEnBlockWater::OFFSET_BOB_DIRECTION, DaEnBlockWater::at(this).manager_shadow());
+        DaEnBlockWater::at(this).set_bob_angle(0);
+        DaEnBlockWater::at(this).set_bob_phase(0);
     }
 
     let mut bob = 0.0f32;
-    if platform::read_u32(this + 0x71C) != 0 {
-        let angle = read_i16(this + 0x712);
+    if DaEnBlockWater::at(this).bob_direction() as u32 != 0 {
+        let angle = DaEnBlockWater::at(this).bob_angle();
         // observed: a signed test on the direction word selects the step sign.
-        let angle = if (platform::read_u32(this + 0x71C) as i32) < 0 {
+        let angle = if (DaEnBlockWater::at(this).bob_direction()) < 0 {
             angle.wrapping_sub(0x400)
         } else {
             angle.wrapping_add(0x400)
         };
-        platform::write_u16(this + 0x712, angle as u16);
+        DaEnBlockWater::at(this).set_bob_angle((angle as u16) as i16);
 
-        let phase = platform::read_u16(this + 0x710).wrapping_add(0x400);
-        platform::write_u16(this + 0x710, phase);
+        let phase = DaEnBlockWater::at(this).bob_phase().wrapping_add(0x400);
+        DaEnBlockWater::at(this).set_bob_phase(phase);
         if phase >= 0x8000 {
-            platform::write_u16(this + 0x710, 0);
-            platform::write_u32(this + 0x71C, 0);
-            platform::write_u16(this + 0x712, 0);
+            DaEnBlockWater::at(this).set_bob_phase(0);
+            DaEnBlockWater::at(this).set_bob_direction(0);
+            DaEnBlockWater::at(this).set_bob_angle(0);
         }
         // observed: `0x80B2B844` = 1/256 and `0x80B2B824` = 8.0.
         bob = 8.0
-            * w141_sin16(platform::read_u16(this + 0x712) as f32 * (1.0 / 256.0));
+            * w141_sin16(DaEnBlockWater::at(this).bob_angle() as u16 as f32 * (1.0 / 256.0));
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS + 4, bob + (rise + read_f32(this + 0x61C)));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, bob + (rise + DaEnBlockWater::at(this).y_offset()));
     crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
-    platform::write_u32(this + 0x718, platform::read_u32(manager as usize + 0x2C));
+    platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, platform::read_u32(manager as usize + 0x2C));
 }
