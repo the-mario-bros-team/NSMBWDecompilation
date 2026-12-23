@@ -325,14 +325,14 @@ pub unsafe fn fn_80c0e380(actor: usize) -> usize {
     DaEnBossCastleMorton::at(actor).set_unk_e74(crate::platform::rel(0x80C6_8FE8));
     DaEnBossCastleMorton::at(actor).set_unk_e78(actor as u32);
     platform::write_u32(actor + DaEnBossCastleMorton::OFFSET_VPTR, crate::platform::rel(0x80C5_C650));
-    platform::call1(0x802D_7AA0, (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32);
+    platform::call1(0x802D_7AA0, (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32);
     DaEnBossCastleMorton::at(actor).set_unk_ff4(0);
     DaEnBossCastleMorton::at(actor).set_unk_ff8(0);
     DaEnBossCastleMorton::at(actor).set_unk_ffc(0);
     DaEnBossCastleMorton::at(actor).set_unk_ffd(0);
     DaEnBossCastleMorton::at(actor).set_unk_1000(0);
     DaEnBossCastleMorton::at(actor).set_unk_1004(0);
-    DaEnBossCastleMorton::at(actor).set_unk_ee0(0x8031_0ED8);
+    DaEnBossCastleMorton::at(actor).set_effect(0x8031_0ED8);
     DaEnBossCastleMorton::at(actor).set_unk_ea0(0);
     DaEnBossCastleMorton::at(actor).set_unk_ea4(0);
     DaEnBossCastleMorton::at(actor).set_unk_ea8(0);
@@ -521,9 +521,9 @@ pub unsafe fn fn_80c0e7b0(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_7684)),
     ]);
     vcall6(
-        actor + DaEnBossCastleMorton::OFFSET_UNK_EE0,
+        actor + DaEnBossCastleMorton::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32,
+        (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C5_C614), // s_Wm_ob_witchcraft
         0,
         position.as_mut_ptr() as u32,
@@ -537,18 +537,18 @@ pub unsafe fn fn_80c0e7b0(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_768C)),
     ]);
     vcall4(
-        actor + DaEnBossCastleMorton::OFFSET_UNK_EE0,
+        actor + DaEnBossCastleMorton::OFFSET_EFFECT,
         0x74,
-        (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32,
+        (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32,
         scale.as_mut_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleMorton::OFFSET_UNK_EE0,
+        actor + DaEnBossCastleMorton::OFFSET_EFFECT,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_7630)) as f64,
-        (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32,
+        (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32,
         3,
     );
 }

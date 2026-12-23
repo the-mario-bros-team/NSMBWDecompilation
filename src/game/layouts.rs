@@ -9298,9 +9298,9 @@ impl DaEnBossCastleMorton {
     pub const OFFSET_UNK_ED9: usize = 0xed9;
     #[inline] pub unsafe fn unk_ed9(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ED9) }
     #[inline] pub unsafe fn set_unk_ed9(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ED9, v) }
-    pub const OFFSET_UNK_EE0: usize = 0xee0;
-    #[inline] pub unsafe fn unk_ee0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EE0) }
-    #[inline] pub unsafe fn set_unk_ee0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EE0, v) }
+    pub const OFFSET_EFFECT: usize = 0xee0;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_FF4: usize = 0xff4;
     #[inline] pub unsafe fn unk_ff4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FF4) }
     #[inline] pub unsafe fn set_unk_ff4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FF4, v) }
@@ -22393,7 +22393,7 @@ mod tests {
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_ED0, 0xed0);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_ED8, 0xed8);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_ED9, 0xed9);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EE0, 0xee0);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_EFFECT, 0xee0);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_FF4, 0xff4);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_FF8, 0xff8);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_FFC, 0xffc);
