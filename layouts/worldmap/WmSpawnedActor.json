@@ -1,0 +1,19 @@
+{
+  "name": "WmSpawnedActor",
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184",
+      "note": "set to the resource-node id or index after spawning"
+    },
+    {
+      "offset": 512,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_200",
+      "note": "gate read by 0x807740D0 on the profile 0x279 actor"
+    }
+  ]
+}
