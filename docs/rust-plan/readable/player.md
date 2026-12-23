@@ -81,4 +81,9 @@ Still raw, and meant to stay: GX FIFO writes, small-data and table constants,
 stack blocks and `in_frame` scratch, out-buffers and copy destinations, vtable
 reads and calls, computed array slots, and partial reads of a wider field.
 
-Next: real class names for the placeholder views, and names for `unk_` fields.
+About 290 functions keep `fn_<addr>`: the name table has no symbol for them,
+and they are not thunks to a named function (thunks were named from the
+instructions in the ELF).
+
+Next: real class names for the placeholder views, names for `unk_` fields, and
+names for the unnamed functions once their callers or vtables are identified.
