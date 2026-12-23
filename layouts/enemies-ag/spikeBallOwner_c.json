@@ -1,0 +1,13 @@
+{
+  "name": "spikeBallOwner_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_584"
+    }
+  ]
+}
