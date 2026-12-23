@@ -13,7 +13,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, AmpInterface, DActor, DActorMultiState, DBaseActor, DaEnBirikyu};
+use crate::game::layouts::{AgContactRecord, AgOwnerChainNode, AmpInterface, DActor, DActorMultiState, DBaseActor, DaEnBirikyu};
 
 /// "bilikyu": the resource and model name.
 const MODEL_NAME: usize = 0x80B3_78F8;
@@ -828,10 +828,11 @@ pub unsafe fn fn_80a19f30(this: usize) {
 /// # Confidence
 /// high - the name test, the `9` contact id and the state store are literal.
 pub unsafe fn da_en_birikyu_normal_vs_yoshi_hit_check(this: usize, _value: u32, record: usize) {
+    let contact_record = AgContactRecord::at(record);
     let multi = DActorMultiState::at(this);
     let state = state_id(this);
     if is_same_state(state, crate::platform::rel(STATE_WAIT) as u32) {
-        let attacker = platform::read_u32(record + 4) as usize;
+        let attacker = contact_record.owner() as usize;
         let interface = platform::read_u32(attacker + VPTR) as usize;
         let interface_obj = AmpInterface::at(interface as usize);
         let hit = call3(

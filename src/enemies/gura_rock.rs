@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnGuraRock};
+use crate::game::layouts::{AgListNode, DActor, DBaseActor, DaEnGuraRock};
 
 /// Module data at `0x80B2_D904`.
 const F32_80B2D904: usize = 0x80B2_D904;
@@ -501,7 +501,7 @@ pub unsafe fn fn_80a6c9a0(actor: usize) -> i32 {
     let mut total = 0i32;
     let mut node = gura_rock.unk_41c() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = AgListNode::at(node as usize).occupant() as usize;
         let rider_body = DBaseActor::at(rider as usize);
         let rider_act = DActor::at(rider as usize);
         if rider_act.kind() == 1 {
@@ -514,7 +514,7 @@ pub unsafe fn fn_80a6c9a0(actor: usize) -> i32 {
                 total = total.wrapping_add((delta as i32) >> 0xD);
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = AgListNode::at(node as usize).next() as usize;
     }
     total
 }

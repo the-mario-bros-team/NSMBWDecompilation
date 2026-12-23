@@ -213,7 +213,7 @@ pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
     ) as usize;
     if effect != 0 {
         let slot = puku.slot_count() as usize;
-        platform::write_u32(actor + slot * 4 + 0x3D0, platform::read_u32(effect));
+        platform::write_u32(actor + slot * 4 + crate::game::layouts::DaEnPukuPukuParent::OFFSET_CHILD_IDS, platform::read_u32(effect));
         puku.set_slot_count((slot + 1) as i32);
     }
 }
