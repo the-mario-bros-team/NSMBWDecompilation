@@ -12943,29 +12943,29 @@ impl DaObjKameck {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
-    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_ALLOCATOR_524: usize = 0x524;
+    #[inline] pub fn allocator_524_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_524 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_TEX_SRT_ANIM: usize = 0x584;
+    #[inline] pub unsafe fn tex_srt_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TEX_SRT_ANIM) }
+    #[inline] pub unsafe fn set_tex_srt_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TEX_SRT_ANIM, v) }
     pub const OFFSET_UNK_588: usize = 0x588;
     #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
     #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
     pub const OFFSET_UNK_58C: usize = 0x58c;
     #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
     #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
-    pub const OFFSET_UNK_590: usize = 0x590;
-    #[inline] pub fn unk_590_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_590 as u32 }
+    pub const OFFSET_ALLOCATOR_590: usize = 0x590;
+    #[inline] pub fn allocator_590_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_590 as u32 }
     pub const OFFSET_UNK_5AC: usize = 0x5ac;
     #[inline] pub unsafe fn unk_5ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5AC) }
     #[inline] pub unsafe fn set_unk_5ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
-    pub const OFFSET_UNK_5B0: usize = 0x5b0;
-    #[inline] pub fn unk_5b0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5B0 as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0x5b0;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_5FC: usize = 0x5fc;
     #[inline] pub unsafe fn unk_5fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5FC) }
     #[inline] pub unsafe fn set_unk_5fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5FC, v) }
@@ -23697,15 +23697,15 @@ mod tests {
     #[test]
     fn da_obj_kameck_c_layout() {
         assert_eq!(DaObjKameck::SIZE, 0x1620);
-        assert_eq!(DaObjKameck::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaObjKameck::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaObjKameck::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaObjKameck::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaObjKameck::OFFSET_ALLOCATOR_524, 0x524);
+        assert_eq!(DaObjKameck::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaObjKameck::OFFSET_MODEL, 0x544);
+        assert_eq!(DaObjKameck::OFFSET_TEX_SRT_ANIM, 0x584);
         assert_eq!(DaObjKameck::OFFSET_UNK_588, 0x588);
         assert_eq!(DaObjKameck::OFFSET_UNK_58C, 0x58c);
-        assert_eq!(DaObjKameck::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaObjKameck::OFFSET_ALLOCATOR_590, 0x590);
         assert_eq!(DaObjKameck::OFFSET_UNK_5AC, 0x5ac);
-        assert_eq!(DaObjKameck::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaObjKameck::OFFSET_BG_COLLISION, 0x5b0);
         assert_eq!(DaObjKameck::OFFSET_UNK_5FC, 0x5fc);
         assert_eq!(DaObjKameck::OFFSET_UNK_600, 0x600);
         assert_eq!(DaObjKameck::OFFSET_UNK_604, 0x604);
