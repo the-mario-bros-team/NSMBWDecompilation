@@ -548,7 +548,7 @@ pub unsafe fn fn_80c32800(actor: usize) {
                 anim as u32,
             ) != 0
             {
-                let target = DaEnBossKoopaJrC::at(actor).unk_c74() as usize;
+                let target = DaEnBossKoopaJrC::at(actor).effect_c74() as usize;
                 vcall2(target + 0x60, 0xD4, target as u32, 0x8035_7F9C);
                 // [`fn_80c33a20`] spawns the small Wm_jr_kickhit effect.
                 platform::call1(crate::platform::rel(0x80C3_3A20), a);
@@ -929,15 +929,15 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
     let x = platform::read_f32(transform.as_ptr() as usize);
     let y = platform::read_f32(transform.as_ptr() as usize + 0x10);
     let z = platform::read_f32(transform.as_ptr() as usize + 0x20);
-    DaEnBossKoopaJrC::at(actor).set_unk_c9c(x);
-    DaEnBossKoopaJrC::at(actor).set_unk_ca0(y);
-    DaEnBossKoopaJrC::at(actor).set_unk_ca4(z);
-    platform::call1(0x8017_0980, (actor + DaEnBossKoopaJrC::OFFSET_UNK_C9C) as u32);
+    DaEnBossKoopaJrC::at(actor).set_dir_x(x);
+    DaEnBossKoopaJrC::at(actor).set_dir_y(y);
+    DaEnBossKoopaJrC::at(actor).set_dir_z(z);
+    platform::call1(0x8017_0980, (actor + DaEnBossKoopaJrC::OFFSET_DIR_X) as u32);
     // observed: the listing reloads +0xC9C..+0xCA4 after 0x80170980 rewrites
     // them in place (normalised).
-    let x = DaEnBossKoopaJrC::at(actor).unk_c9c();
-    let y = DaEnBossKoopaJrC::at(actor).unk_ca0();
-    let z = DaEnBossKoopaJrC::at(actor).unk_ca4();
+    let x = DaEnBossKoopaJrC::at(actor).dir_x();
+    let y = DaEnBossKoopaJrC::at(actor).dir_y();
+    let z = DaEnBossKoopaJrC::at(actor).dir_z();
 
     let near = platform::read_f32(crate::platform::rel(0x80C5_821C));
     let far = platform::read_f32(crate::platform::rel(0x80C5_8224));
@@ -947,9 +947,9 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
     platform::write_f32(point, near_x);
     platform::write_f32(point + 4, near_y);
     platform::write_f32(point + 8, base_z);
-    DaEnBossKoopaJrC::at(actor).set_unk_ca8(near_x + x * far);
-    DaEnBossKoopaJrC::at(actor).set_unk_cac(near_y + y * far);
-    DaEnBossKoopaJrC::at(actor).set_unk_cb0(base_z + z * far);
+    DaEnBossKoopaJrC::at(actor).set_far_x(near_x + x * far);
+    DaEnBossKoopaJrC::at(actor).set_far_y(near_y + y * far);
+    DaEnBossKoopaJrC::at(actor).set_far_z(base_z + z * far);
 }
 
 /// Spawns the `0x137`/`0x12A` pair used by the second flying boss.
@@ -983,15 +983,15 @@ pub unsafe fn fn_80c32680(actor: usize) {
         // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in
         // `0x80429D98`. The listing fills it only on this path.
         let mut point = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
-        point[0] = DEnBossKoopaJrBase::at(actor).unk_788().to_bits();
-        point[1] = DaEnBossKoopaJrC::at(actor).unk_78c();
+        point[0] = DEnBossKoopaJrBase::at(actor).spawn_x().to_bits();
+        point[1] = DaEnBossKoopaJrC::at(actor).spawn_y();
         point[2] = platform::read_u32(crate::platform::rel(0x80C5_81E4)); // 3064.0
         let guard = platform::call5(0x8006_4610, 0x137, 0, point.as_ptr() as u32, 0, 0) as usize;
-        DaEnBossKoopaJrC::at(actor).set_unk_c74(guard as u32);
+        DaEnBossKoopaJrC::at(actor).set_effect_c74(guard as u32);
         platform::write_u32(guard + 0x738, actor as u32);
         platform::write_f32(
             guard + 0xAC,
-            platform::read_f32(crate::platform::rel(0x80C5_81E8)) + DEnBossKoopaJrBase::at(actor).unk_788(),
+            platform::read_f32(crate::platform::rel(0x80C5_81E8)) + DEnBossKoopaJrBase::at(actor).spawn_x(),
         );
         let value = vcall_f32_arg1(guard + 0x60, 0x314, guard as u32);
         // observed: `fmuls f1,f2,f1` at 0x80C32714 - single precision.
@@ -1005,8 +1005,8 @@ pub unsafe fn fn_80c32680(actor: usize) {
     // observed: the second spawn reloads the three words into its own slot,
     // `addi r5,r1,8`, whose address 0x80064610 keeps in `0x80429D98`.
     let second = crate::platform::GuestLocal::at_frame(8, [
-        DEnBossKoopaJrBase::at(actor).unk_788().to_bits(),
-        DaEnBossKoopaJrC::at(actor).unk_78c(),
+        DEnBossKoopaJrBase::at(actor).spawn_x().to_bits(),
+        DaEnBossKoopaJrC::at(actor).spawn_y(),
         platform::read_u32(crate::platform::rel(0x80C5_81E4)),
     ]);
     let partner = platform::call5(0x8006_4610, 0x12A, 0, second.as_ptr() as u32, 0, 0) as usize;
@@ -1014,7 +1014,7 @@ pub unsafe fn fn_80c32680(actor: usize) {
     platform::write_u32(partner + 0x738, actor as u32);
     platform::write_f32(
         partner + 0xAC,
-        platform::read_f32(crate::platform::rel(0x80C5_81F0)) + DEnBossKoopaJrBase::at(actor).unk_788(),
+        platform::read_f32(crate::platform::rel(0x80C5_81F0)) + DEnBossKoopaJrBase::at(actor).spawn_x(),
     );
 
     let owner = class_call1(actor, 0x3F0, actor as u32) as usize;
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_80c32660(this: usize) {
         0x8006_4610,
         0x12F,
         0,
-        (this + DEnBossKoopaJrBase::OFFSET_UNK_788) as u32,
+        (this + DEnBossKoopaJrBase::OFFSET_SPAWN_X) as u32,
         0,
         0,
     );

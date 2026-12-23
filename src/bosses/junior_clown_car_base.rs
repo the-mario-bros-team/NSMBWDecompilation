@@ -329,7 +329,7 @@ pub unsafe fn fn_800a42b0(matrix: usize, actor: usize) {
     call3_f32_ptr(
         FN_801C0BD0_A223,
         zero,
-        DEnJrClownBase::at(actor).unk_774(),
+        DEnJrClownBase::at(actor).cockpit_offset(),
         zero,
         push_up.as_mut_ptr() as u32,
     );
@@ -349,7 +349,7 @@ pub unsafe fn fn_800a42b0(matrix: usize, actor: usize) {
     call3_f32_ptr(
         FN_801C0BD0_A223,
         zero,
-        -DEnJrClownBase::at(actor).unk_774(),
+        -DEnJrClownBase::at(actor).cockpit_offset(),
         zero,
         push_down.as_mut_ptr() as u32,
     );
@@ -745,14 +745,14 @@ pub unsafe fn fn_800a4740(this: usize) {
 /// # Confidence
 /// high - the `lwzu` and the three-instruction toggle are literal.
 pub unsafe fn fn_800a4ac0(this: usize) {
-    let index = DEnJrClownBase::at(this as usize).unk_78c() as usize;
+    let index = DEnJrClownBase::at(this as usize).spin_effect_index() as usize;
     let record = this + index * 0x114 + 0x798;
     let vtable = read_u32(record) as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, record as u32);
 
-    let next = DEnJrClownBase::at(this as usize).unk_78c().wrapping_add(1);
+    let next = DEnJrClownBase::at(this as usize).spin_effect_index().wrapping_add(1);
     let sign = next >> 31;
-    DEnJrClownBase::at(this as usize).set_unk_78c(((next & 1) ^ sign).wrapping_sub(sign));
+    DEnJrClownBase::at(this as usize).set_spin_effect_index(((next & 1) ^ sign).wrapping_sub(sign));
 }
 
 // ---------------------------------------------------------------------------
@@ -853,8 +853,8 @@ pub unsafe fn fn_800a5210(this: usize) {
     DEnJrClownBase::at(this as usize).set_unk_794(0);
 
     if DEnJrClownBase::at(this as usize).unk_d29() != 0 {
-        DEnJrClownBase::at(this as usize).set_unk_d38(0);
-        DEnJrClownBase::at(this as usize).set_unk_d3c(30);
+        DEnJrClownBase::at(this as usize).set_spin_step(0);
+        DEnJrClownBase::at(this as usize).set_spin_timer(30);
         DEnJrClownBase::at(this as usize).set_unk_788(1);
         platform::call1(0x800A_4990, this as u32);
     }
@@ -867,31 +867,31 @@ pub unsafe fn fn_800a5210(this: usize) {
             - read_f64(W223B_D_SIGNED_BIAS)) as f32
     };
 
-    let state = DEnJrClownBase::at(this as usize).unk_d38();
+    let state = (DEnJrClownBase::at(this as usize).spin_step() as u32);
     if state == 0 {
         let variant = DActor::at(this as usize).facing() as usize;
         let step = read_u8(W223B_STEP_TABLE + variant) as i8 as i32;
-        let next_timer = (DEnJrClownBase::at(this as usize).unk_d3c() as i32).wrapping_sub(1);
+        let next_timer = (DEnJrClownBase::at(this as usize).spin_timer() as i32).wrapping_sub(1);
 
-        let delta = DEnJrClownBase::at(this as usize).unk_d14() as i16 as i32;
+        let delta = DEnJrClownBase::at(this as usize).spin_speed() as i32;
         let accumulator = ((DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32).wrapping_add(delta);
         DBaseActor::at(this as usize).angle().set_y((accumulator as u16) as i16);
-        DEnJrClownBase::at(this as usize).set_unk_d3c(next_timer as u32);
+        DEnJrClownBase::at(this as usize).set_spin_timer(next_timer as u32);
 
         // observed: the table byte is sign-extended, converted and multiplied
         // by 8192.0f, then truncated through `fctiwz`.
         let angle = signed_to_f32(step) * read_f32(W223B_F_ANGLE_STEP);
-        DEnJrClownBase::at(this as usize).set_unk_d14((angle as i32) as u16);
+        DEnJrClownBase::at(this as usize).set_spin_speed((angle as i32) as i16);
 
         if next_timer < 1 {
-            DEnJrClownBase::at(this as usize).set_unk_d38(1);
+            DEnJrClownBase::at(this as usize).set_spin_step(1);
         }
     } else if state == 1 {
         let decayed =
-            signed_to_f32(DEnJrClownBase::at(this as usize).unk_d14() as i16 as i32) * read_f32(W223B_F_ANGLE_DECAY);
-        DEnJrClownBase::at(this as usize).set_unk_d14((decayed as i32) as u16);
+            signed_to_f32(DEnJrClownBase::at(this as usize).spin_speed() as i32) * read_f32(W223B_F_ANGLE_DECAY);
+        DEnJrClownBase::at(this as usize).set_spin_speed((decayed as i32) as i16);
 
-        let stored = DEnJrClownBase::at(this as usize).unk_d14() as i16;
+        let stored = DEnJrClownBase::at(this as usize).spin_speed();
         let mut reach = signed_to_f32(stored as i32);
         if reach <= read_f32(W223B_F_ZERO) {
             reach = -reach;
@@ -911,13 +911,13 @@ pub unsafe fn fn_800a5210(this: usize) {
         } else {
             read_f32(W223B_F_ONE)
         };
-        DEnJrClownBase::at(this as usize).set_unk_d14((f64::from(sign) * f64::from(magnitude)) as i32 as u16);
+        DEnJrClownBase::at(this as usize).set_spin_speed((f64::from(sign) * f64::from(magnitude)) as i32 as i16);
 
         let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
         platform::call1(read_u32(vtable + 0x370) as usize, this as u32);
 
-        if (DEnJrClownBase::at(this as usize).unk_d14() as i16) < 0xB01 {
-            DEnJrClownBase::at(this as usize).set_unk_d38(state + 1);
+        if (DEnJrClownBase::at(this as usize).spin_speed()) < 0xB01 {
+            DEnJrClownBase::at(this as usize).set_spin_step((state + 1) as i32);
         }
     } else {
         DEnJrClownBase::at(this as usize).set_unk_794(1);
@@ -989,7 +989,7 @@ pub unsafe fn fn_800a62f0(this: usize) {
     let set_state = read_u32(vtable + 0x378) as usize;
     platform::call2(set_state, this as u32, u32::from(child_state != 0));
 
-    DEnJrClownBase::at(this as usize).set_unk_76c(read_f32(W223B_F_32) + DEnJrClownBase::at(this as usize).unk_754());
+    DEnJrClownBase::at(this as usize).set_target_y(read_f32(W223B_F_32) + DEnJrClownBase::at(this as usize).init_y());
 
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
@@ -1071,7 +1071,7 @@ pub unsafe fn fn_800a4990(this: usize) {
     let refresh = crate::platform::guest_fn!(W223C_SPIN_REFRESH, fn(u32));
     refresh(this as u32);
 
-    let mut object = (this + DEnJrClownBase::at(this as usize).unk_78c() as usize * 0x114 + 0x798) as u32;
+    let mut object = (this + DEnJrClownBase::at(this as usize).spin_effect_index() as usize * 0x114 + 0x798) as u32;
     let object_vtable = read_u32(object as usize) as usize;
     platform::call6(
         read_u32(object_vtable + 0xa0) as usize,
@@ -1084,7 +1084,7 @@ pub unsafe fn fn_800a4990(this: usize) {
     );
 
     let kind = platform::call1(read_u32(vtable + 0x3a8) as usize, this as u32);
-    object = (this + DEnJrClownBase::at(this as usize).unk_78c() as usize * 0x114 + 0x798) as u32;
+    object = (this + DEnJrClownBase::at(this as usize).spin_effect_index() as usize * 0x114 + 0x798) as u32;
     let object_vtable = read_u32(object as usize) as usize;
     platform::call3(
         read_u32(object_vtable + 0x30) as usize,
@@ -1195,9 +1195,9 @@ pub unsafe fn fn_800a65e0(this: usize) {
 
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
     let value_of = crate::platform::guest_fn!(read_u32(vtable + 0x384) as usize, fn(u32) -> f64);
-    DEnJrClownBase::at(this as usize).set_unk_774(value_of(this as u32) as f32);
+    DEnJrClownBase::at(this as usize).set_cockpit_offset(value_of(this as u32) as f32);
 
-    let below = DEnJrClownBase::at(this as usize).unk_750() <= DBaseActor::at(this as usize).pos().x();
+    let below = DEnJrClownBase::at(this as usize).init_x() <= DBaseActor::at(this as usize).pos().x();
     let flag = if below { 1u32 } else { 0u32 };
     DActor::at(this as usize).set_facing(flag as u8);
     DBaseActor::at(this as usize).speed().set_x(read_f32(W84_VARIANT_TABLE + flag as usize * 4));
@@ -1332,7 +1332,7 @@ pub unsafe fn fn_800a43e0(this: usize) {
 /// # Confidence
 /// high - both stores and the destination are literal.
 pub unsafe fn fn_800a5440(this: usize) {
-    DEnJrClownBase::at(this as usize).set_unk_d38(2);
+    DEnJrClownBase::at(this as usize).set_spin_step(2);
     DEnJrClownBase::at(this as usize).set_unk_788(0);
     platform::call1(0x800A_4AC0, this as u32);
 }
@@ -1654,20 +1654,20 @@ pub unsafe fn fn_800a3d30(this: usize) {
     } else {
         mask = (rounded_one as i32 + 1) as u32;
     }
-    let mut angle = DEnJrClownBase::at(this as usize).unk_73c();
+    let mut angle = DEnJrClownBase::at(this as usize).propeller_angle();
     if angle <= read_f32(W223_F_ZERO) {
         angle = -angle;
     }
     let int_angle = angle as i32;
-    let mut speed = DEnJrClownBase::at(this as usize).unk_740();
+    let mut speed = DEnJrClownBase::at(this as usize).propeller_speed();
     if speed <= read_f32(W223_F_ZERO) {
         speed = -speed;
     }
     if speed > read_f32(W223_F_ONE) {
-        let pending = DEnJrClownBase::at(this as usize).unk_73c();
-        let rate = DEnJrClownBase::at(this as usize).unk_740();
-        DEnJrClownBase::at(this as usize).set_unk_73c(pending + rate);
-        DEnJrClownBase::at(this as usize).set_unk_740(rate * read_f32(W223_F_DECAY));
+        let pending = DEnJrClownBase::at(this as usize).propeller_angle();
+        let rate = DEnJrClownBase::at(this as usize).propeller_speed();
+        DEnJrClownBase::at(this as usize).set_propeller_angle(pending + rate);
+        DEnJrClownBase::at(this as usize).set_propeller_speed(rate * read_f32(W223_F_DECAY));
         return;
     }
     let quotient = int_angle / 180;
@@ -1679,14 +1679,14 @@ pub unsafe fn fn_800a3d30(this: usize) {
         return;
     }
     let period = read_f32(W223_F_180);
-    let ratio = DEnJrClownBase::at(this as usize).unk_73c() / period;
+    let ratio = DEnJrClownBase::at(this as usize).propeller_angle() / period;
     let whole = if ratio < read_f32(W223_F_ZERO) {
         ratio as i32 - 1
     } else {
         ratio as i32
     };
     let target = period * ((whole + 1) as f32);
-    w223_call_f32_step_F(FN_8015F470_F, target, read_f32(W223_F_ONE), (this + DEnJrClownBase::OFFSET_UNK_73C) as u32);
+    w223_call_f32_step_F(FN_8015F470_F, target, read_f32(W223_F_ONE), (this + DEnJrClownBase::OFFSET_PROPELLER_ANGLE) as u32);
 }
 
 // ---------------------------------------------------------------------------

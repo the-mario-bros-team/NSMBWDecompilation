@@ -440,7 +440,7 @@ pub unsafe fn fn_80697c30(this: usize) {
     } else {
         let index = DActor::at(this).facing() as usize;
         DaJrClownA::at(this).set_unk_768(platform::read_f32(this + index * 4 + 0x778));
-        DEnJrClownBase::at(this).set_unk_76c(DEnJrClownBase::at(this).unk_754());
+        DEnJrClownBase::at(this).set_target_y(DEnJrClownBase::at(this).init_y());
     }
 
     // observed: fVar1 = (0 < target - x) ? 1.0 : -1.0; the flag is fVar1 != 1.0.

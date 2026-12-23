@@ -419,7 +419,7 @@ pub unsafe fn fn_80c2e5c0(actor: usize) -> i32 {
     let reference_x = DaEnBossKoopaJrA::at(actor).unk_77c() - platform::read_f32(crate::platform::rel(0x80C5_7F78));
     let ahead = platform::read_f32(crate::platform::rel(0x80C5_7F80)) * platform::read_f32(crate::platform::rel(0x80C5_7F58));
     let reference_z = platform::read_f32(crate::platform::rel(0x80C5_7F7C)) + DaEnBossKoopaJrA::at(actor).unk_780();
-    DEnBossKoopaJrBase::at(actor).set_unk_788(reference_x);
+    DEnBossKoopaJrBase::at(actor).set_spawn_x(reference_x);
     DaEnBossKoopaJrA::at(actor).set_unk_78c(reference_z);
     DBaseActor::at(actor as usize).pos().set_x(reference_x + ahead);
     DaEnBossKoopaJrA::at(actor).set_unk_7a0(DaEnBossKoopaJrA::at(actor).unk_780());
@@ -433,7 +433,7 @@ pub unsafe fn fn_80c2e5c0(actor: usize) -> i32 {
         0x136,
         actor as u32,
         0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_788) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_SPAWN_X) as u32,
         0,
         0,
     );
@@ -541,7 +541,7 @@ pub unsafe fn fn_80c2edc0(point: usize, actor: usize) {
 pub unsafe fn fn_80c2e8d0(actor: usize) {
     // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut point = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    point[0] = DEnBossKoopaJrBase::at(actor).unk_788().to_bits();
+    point[0] = DEnBossKoopaJrBase::at(actor).spawn_x().to_bits();
     point[1] = DaEnBossKoopaJrA::at(actor).unk_78c().to_bits();
     point[2] = platform::read_u32(crate::platform::rel(0x80C5_7F88));
 
@@ -597,7 +597,7 @@ pub unsafe fn fn_80c2e8d0(actor: usize) {
 /// high - every table word and store is quoted from the analysis image; the
 /// `0x8005FEF0` role is unknown but its index use is literal.
 pub unsafe fn fn_80c2e980(actor: usize) {
-    let x = DEnBossKoopaJrBase::at(actor).unk_788();
+    let x = DEnBossKoopaJrBase::at(actor).spawn_x();
     let z = DaEnBossKoopaJrA::at(actor).unk_78c();
     let center_offset = platform::read_f32(crate::platform::rel(0x80C5_7FA0)); // 184
     let outer_offset = platform::read_f32(crate::platform::rel(0x80C5_7FA8)); // 208
@@ -677,7 +677,7 @@ pub unsafe fn fn_80c2eac0(actor: usize) {
     loop {
         // observed: x is reloaded each pass and summed as
         // `start + ((x - 224) + 64 * i)` (two `fadds`, in that order).
-        let base_x = DEnBossKoopaJrBase::at(actor).unk_788() - platform::read_f32(crate::platform::rel(0x80C5_7FB4));
+        let base_x = DEnBossKoopaJrBase::at(actor).spawn_x() - platform::read_f32(crate::platform::rel(0x80C5_7FB4));
         point[0] = (start + (base_x + step * i as f32)).to_bits();
         let spawned = platform::call5(0x8006_4610, 300, 0, point.as_ptr() as u32, 0, 0);
         platform::write_u32(actor + DaEnBossKoopaJrA::OFFSET_UNK_D78 + i as usize * 4, spawned);

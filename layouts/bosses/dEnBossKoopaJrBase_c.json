@@ -26,7 +26,7 @@
     {"offset":1890,"size":2,"type":"s16","name":"look_pitch","note":"calcLookAngle stores the clamped pitch here. Signed: the listing reads it with lha."},
     {"offset":1892,"size":4,"type":"f32","name":"look_ref_x","note":"calcLookAngle subtracts it from the player x to form the look delta."},
     {"offset":1896,"size":4,"type":"f32","name":"look_ref_z","note":"calcLookAngle subtracts it from the player z to form the look delta."},
-    {"offset":1928,"size":4,"type":"f32","name":"unk_788"},
+    {"offset":1928,"size":4,"type":"f32","name":"spawn_x","note":"JrA and JrB init store x here, and fn_80c32680 in JrC uses it as x of its spawn point."},
     {"offset":1940,"size":4,"type":"u32","name":"root_point_x","note":"updateRootJntPos writes the root joint point here; jumpRootEffect and downFallEffect submit it."},
     {"offset":1944,"size":4,"type":"u32","name":"root_point_y","note":"updateRootJntPos writes the root joint point here; jumpRootEffect and downFallEffect submit it."},
     {"offset":1956,"size":4,"type":"i32","name":"player_no","note":"passed to daPyMng_c::getPlayer"},

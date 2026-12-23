@@ -147,45 +147,45 @@ pub unsafe fn fn_80656f60(object: usize) -> usize {
     // constructors pass the new object in `r3`.
     abi_call1!(0x8009_4E80, object);
     platform::write_u32(object + DActor::OFFSET_VPTR, crate::platform::rel(0x807E_6144));
-    abi_call1!(0x8006_9020, object + 0x524);
-    platform::write_u32(object + 0x540, 0);
-    abi_call1!(0x8016_9CD0, object + 0x544);
-    abi_call1!(0x8016_8D10, object + 0x584);
-    platform::write_u32(object + 0x584, crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8006_9020, object + DaBombJrC::OFFSET_ALLOCATOR);
+    DaBombJrC::at(object).set_res_file(0);
+    abi_call1!(0x8016_9CD0, object + DaBombJrC::OFFSET_MODEL);
+    abi_call1!(0x8016_8D10, object + DaBombJrC::OFFSET_CHR_ANIM);
+    platform::write_u32(object + DaBombJrC::OFFSET_CHR_ANIM, crate::platform::rel(0x807E_3E98));
 
     // observed: the +0x618 block publishes its own vtable and two pointers to
     // the +0x624 / +0x618 heads, exactly as the C stores them.
-    platform::write_u32(object + 0x624, 0x8035_0068);
-    platform::write_u32(object + 0x620, (object + 0x624) as u32);
-    platform::write_u32(object + 0x61C, 0);
-    platform::write_u32(object + 0x628, (object + 0x618) as u32);
-    platform::write_u32(object + 0x62C, 0);
-    platform::write_u32(object + 0x630, 0);
-    platform::write_u32(object + 0x618, crate::platform::rel(0x807E_63F4));
+    DaBombJrC::at(object).set_unk_624(0x8035_0068);
+    DaBombJrC::at(object).set_unk_620((object + DaBombJrC::OFFSET_UNK_624) as u32);
+    DaBombJrC::at(object).set_unk_61c(0);
+    DaBombJrC::at(object).set_unk_628((object + DaBombJrC::OFFSET_UNK_618) as u32);
+    DaBombJrC::at(object).set_unk_62c(0);
+    DaBombJrC::at(object).set_unk_630(0);
+    DaBombJrC::at(object).set_unk_618(crate::platform::rel(0x807E_63F4));
 
     // unknown: 0x802DC9A0 builds the inline array at +0x634 from the element
     // constructor 0x80657150, the element destructor fn_806571a0, a 0x18 stride
     // and two elements.
     abi_call5!(
         0x802D_C9A0,
-        object + 0x634,
+        object + DaBombJrC::OFFSET_UNK_634,
         crate::platform::rel(0x8065_7150u32),
         crate::platform::rel(0x8065_71A0u32),
         0x18,
         2
     );
 
-    abi_call1!(0x800E_8130, object + 0x664);
+    abi_call1!(0x800E_8130, object + DaBombJrC::OFFSET_UNK_664);
     // observed: `func_0x802d7aa0((undefined4 *)(param_1 + 0x684))` keeps its
     // pointer argument.
-    abi_call1!(0x802D_7AA0, object + 0x684);
-    platform::write_u32(object + 0x798, 0);
-    platform::write_u32(object + 0x79C, 0);
-    platform::write_u8(object + 0x7A0, 0);
-    platform::write_u8(object + 0x7A1, 0);
-    platform::write_u32(object + 0x7A4, 0);
-    platform::write_u32(object + 0x7A8, 0);
-    platform::write_u32(object + 0x684, 0x8031_0ED8);
+    abi_call1!(0x802D_7AA0, object + DaBombJrC::OFFSET_UNK_684);
+    DaBombJrC::at(object).set_unk_798(0);
+    DaBombJrC::at(object).set_unk_79c(0);
+    DaBombJrC::at(object).set_unk_7a0(0);
+    DaBombJrC::at(object).set_unk_7a1(0);
+    DaBombJrC::at(object).set_unk_7a4(0);
+    DaBombJrC::at(object).set_unk_7a8(0);
+    platform::write_u32(object + DaBombJrC::OFFSET_UNK_684, 0x8031_0ED8);
     object
 }
 

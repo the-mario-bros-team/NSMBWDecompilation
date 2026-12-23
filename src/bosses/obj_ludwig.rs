@@ -181,7 +181,7 @@ pub unsafe fn fn_807144c0(actor: usize) -> usize {
     DaObjLudwig::at(actor).set_unk_880(0);
     DaObjLudwig::at(actor).set_unk_884(0);
     DaObjLudwig::at(actor).set_effect(0x8031_0ED8);
-    DaObjLudwig::at(actor).set_unk_888(0);
+    DaObjLudwig::at(actor).set_timer(0);
     actor
 }
 
@@ -236,9 +236,9 @@ pub unsafe fn fn_80714640() -> f32 {
 /// # Confidence
 /// high - the guarded decrement and both virtual slots are literal.
 pub unsafe fn fn_80714a60(actor: usize) -> u32 {
-    let timer = DaObjLudwig::at(actor).unk_888();
+    let timer = DaObjLudwig::at(actor).timer();
     if timer != 0 {
-        DaObjLudwig::at(actor).set_unk_888(timer - 1);
+        DaObjLudwig::at(actor).set_timer(timer - 1);
     }
     vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     vmethod0(actor + DaObjLudwig::OFFSET_UNK_584, 0x0C);
@@ -326,11 +326,11 @@ pub unsafe fn fn_80714b20(actor: usize) {
 /// medium - the arithmetic is literal, but the two field roles are `// inferred:`
 /// from the driver [`fn_80714d40`].
 pub unsafe fn fn_80714c90(actor: usize) -> f32 {
-    let upper = DaObjLudwig::at(actor).unk_6a8();
-    let lower = DaObjLudwig::at(actor).unk_6a4();
-    let curve = DaObjLudwig::at(actor).unk_74c() as usize;
+    let upper = DaObjLudwig::at(actor).upper_limit();
+    let lower = DaObjLudwig::at(actor).lower_limit();
+    let curve = DaObjLudwig::at(actor).curve_ptr() as usize;
     let mut value = platform::read_f32(curve)
-        + DaObjLudwig::at(actor).unk_750() * platform::read_f32(curve + 0x0C);
+        + DaObjLudwig::at(actor).curve_weight() * platform::read_f32(curve + 0x0C);
     if upper <= value {
         value = upper - (value - upper);
     }
@@ -420,11 +420,11 @@ pub unsafe fn fn_80714d00(actor: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_CC50));
     let one = platform::read_u32(crate::platform::rel(0x807C_CC48));
     DaObjLudwig::at(actor).set_unk_580(0);
-    DaObjLudwig::at(actor).set_unk_74c((actor + DaObjLudwig::OFFSET_UNK_6A0) as u32);
-    DaObjLudwig::at(actor).set_unk_750(f32::from_bits(zero));
+    DaObjLudwig::at(actor).set_curve_ptr((actor + DaObjLudwig::OFFSET_UNK_6A0) as u32);
+    DaObjLudwig::at(actor).set_curve_weight(f32::from_bits(zero));
     DaObjLudwig::at(actor).set_unk_754(0);
-    DaObjLudwig::at(actor).set_unk_758(f32::from_bits(zero));
-    DaObjLudwig::at(actor).set_unk_75c(f32::from_bits(one));
+    DaObjLudwig::at(actor).set_base_y(f32::from_bits(zero));
+    DaObjLudwig::at(actor).set_amplitude(f32::from_bits(one));
 }
 
 /// Drives the lift along its curve and latches the end of the travel.
@@ -499,7 +499,7 @@ pub unsafe fn fn_80714d40(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_CC50));
     DBaseActor::at(actor as usize).speed().set_x(zero);
     DBaseActor::at(actor as usize).speed().set_y(zero);
-    DBaseActor::at(actor as usize).pos().set_y(DaObjLudwig::at(actor).unk_758() + sample[1] * DaObjLudwig::at(actor).unk_75c());
+    DBaseActor::at(actor as usize).pos().set_y(DaObjLudwig::at(actor).base_y() + sample[1] * DaObjLudwig::at(actor).amplitude());
     DBaseActor::at(actor as usize).speed().set_z(zero);
 }
 
@@ -539,7 +539,7 @@ pub unsafe fn fn_80714eb0(actor: usize) {
     // observed: the CONCAT44 form is Ghidra's signed-int-to-double conversion.
     // observed: `lfs f0,-0x2324(r3)` (an f32 at 0x8042_DCDC) / `fmuls` / `fctiwz`.
     let step = ((value * platform::read_f32(0x8042_DCDC) as f64) as f32 as i32) as i16;
-    let angle = (DaObjLudwig::at(actor).unk_75c() * step as f32) as i32 as i16;
+    let angle = (DaObjLudwig::at(actor).amplitude() * step as f32) as i32 as i16;
     DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
 }
 
@@ -665,7 +665,7 @@ pub unsafe fn fn_80715070(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
-    DaObjLudwig::at(actor).set_unk_5c4(DBaseActor::at(actor as usize).angle().z() as u16);
+    DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
 }
 
 /// Per-frame step of the lift with the curve driver and the spark effect.
@@ -696,7 +696,7 @@ pub unsafe fn fn_807150f0(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
-    DaObjLudwig::at(actor).set_unk_5c4(DBaseActor::at(actor as usize).angle().z() as u16);
+    DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
     platform::in_frame(crate::platform::rel(0x8071_4F40u32), || fn_80714f40(actor));
 }
 
@@ -729,11 +729,11 @@ pub unsafe fn fn_80715170(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     let floor = platform::read_f32(crate::platform::rel(0x807C_CC88));
-    let rate = DaObjLudwig::at(actor).unk_75c() * platform::read_f32(crate::platform::rel(0x807C_CC84));
-    DaObjLudwig::at(actor).set_unk_5c4(DBaseActor::at(actor as usize).angle().z() as u16);
-    DaObjLudwig::at(actor).set_unk_75c(rate);
+    let rate = DaObjLudwig::at(actor).amplitude() * platform::read_f32(crate::platform::rel(0x807C_CC84));
+    DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
+    DaObjLudwig::at(actor).set_amplitude(rate);
     if rate < floor {
-        DaObjLudwig::at(actor).set_unk_75c(platform::read_f32(crate::platform::rel(0x807C_CC50)));
+        DaObjLudwig::at(actor).set_amplitude(platform::read_f32(crate::platform::rel(0x807C_CC50)));
     }
 }
 

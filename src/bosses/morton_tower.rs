@@ -599,7 +599,7 @@ pub unsafe fn fn_80c43ef0(actor: usize) {
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
 pub unsafe fn fn_80c42d70(actor: usize) -> u32 {
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossMorton::OFFSET_UNK_E74) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossMorton::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8AFC));
     let base = platform::read_u32(crate::platform::rel(0x80C5_8B00));
@@ -627,10 +627,10 @@ pub unsafe fn fn_80c42d70(actor: usize) -> u32 {
     let scale = vcall1(actor + DaEnBossMorton::OFFSET_VPTR, 0x520, actor as u32) as u16 as i16;
     let side = platform::read_u8(0x8042_C1A0 + facing as usize) as i8 as i32;
 
-    DaEnBossMorton::at(actor).set_unk_e90(DBaseActor::at(actor).pos().x().to_bits());
-    DaEnBossMorton::at(actor).set_unk_e94(f32::from_bits(DBaseActor::at(actor).pos().y().to_bits()));
+    DaEnBossMorton::at(actor).set_start_x(DBaseActor::at(actor).pos().x().to_bits());
+    DaEnBossMorton::at(actor).set_start_y(f32::from_bits(DBaseActor::at(actor).pos().y().to_bits()));
     DBaseActor::at(actor).angle().set_y(((side * scale as i32) as u16) as i16);
-    DaEnBossMorton::at(actor).set_unk_e98(DBaseActor::at(actor).pos().z().to_bits());
+    DaEnBossMorton::at(actor).set_start_z(DBaseActor::at(actor).pos().z().to_bits());
 
     platform::call0(0x800B_30C0);
 
@@ -766,10 +766,10 @@ pub unsafe fn fn_80c43fd0(actor: usize) {
 pub unsafe fn fn_80c430d0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
 
-    let remaining = DaEnBossMorton::at(actor).unk_e7c();
+    let remaining = DaEnBossMorton::at(actor).countdown();
     if 0 < remaining {
         let next = remaining - 1;
-        DaEnBossMorton::at(actor).set_unk_e7c(next);
+        DaEnBossMorton::at(actor).set_countdown(next);
         if next == 0 {
             platform::call1(crate::platform::rel(0x80C4_3900), actor as u32);
         }
@@ -881,8 +881,8 @@ pub unsafe fn fn_80c42c80() -> usize {
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossMorton::OFFSET_VPTR, crate::platform::rel(0x80C6_8998));
-        platform::write_u32(this + DaEnBossMorton::OFFSET_UNK_E74, crate::platform::rel(0x80C6_8FE8));
-        DaEnBossMorton::at(this).set_unk_e78(this as u32);
+        platform::write_u32(this + DaEnBossMorton::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C6_8FE8));
+        DaEnBossMorton::at(this).set_self_ptr(this as u32);
     }
     this
 }
@@ -1042,7 +1042,7 @@ pub unsafe fn fn_80c43b20(target: f32, actor: usize) {
         return;
     }
 
-    let ground = (platform::read_f32(crate::platform::rel(0x80C5_8B08)) + DaEnBossMorton::at(actor).unk_e94()) as f64;
+    let ground = (platform::read_f32(crate::platform::rel(0x80C5_8B08)) + DaEnBossMorton::at(actor).start_y()) as f64;
     let mask = DActor::at(actor).layer() as u32;
     let low_code = call_ff_u(0x8007_0BA0, low, ground, mask);
     let high_code = call_ff_u(0x8007_0BA0, high, ground, mask);

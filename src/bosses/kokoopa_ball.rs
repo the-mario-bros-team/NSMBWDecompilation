@@ -45,11 +45,11 @@ pub unsafe fn fn_806b5ce0(actor: usize) {
     // 0x807CAB00 (see [`fn_806b5a80`]).
     DBaseActor::at(actor).speed().set_x((table_char as f32) * platform::read_f32(crate::platform::rel(0x807C_AA74)));
 
-    DaKokoopaBall::at(actor).set_unk_6d4(actor_method0(actor, 0x2A4) as u16);
+    DaKokoopaBall::at(actor).set_spin_speed(actor_method0(actor, 0x2A4) as i16);
     DActor::at(actor).set_action_state(1);
     platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(actor));
     DaKokoopaBall::at(actor).set_unk_6c8(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AA64))));
-    DaKokoopaBall::at(actor).set_unk_6d8(actor_method0_f32(actor, 0x28C));
+    DaKokoopaBall::at(actor).set_bounce_speed(actor_method0_f32(actor, 0x28C));
 
     abi_call1!(0x8007_F900, actor + DaKokoopaBall::OFFSET_BG_COLLISION);
 
@@ -112,7 +112,7 @@ pub unsafe fn fn_806b5e00(this: usize) {
             let current = actor_method0(this, 0x2A4) as u16 as i16;
             // observed: `extsh r3` / `lha r4,0x6D4` / `subf`: a 32-bit difference,
             // not cut back to 16 bits before the int-to-float conversion.
-            let delta = current as i32 - DaKokoopaBall::at(this).unk_6d4() as i16 as i32;
+            let delta = current as i32 - DaKokoopaBall::at(this).spin_speed() as i32;
             let mut direction = back;
             if zero < delta as f32 {
                 direction = one;
@@ -120,11 +120,11 @@ pub unsafe fn fn_806b5e00(this: usize) {
             let step = (scale * direction) as i32 as i16;
             abi_call3!(
                 0x8015_F340,
-                this + DaKokoopaBall::OFFSET_UNK_6D4,
+                this + DaKokoopaBall::OFFSET_SPIN_SPEED,
                 current as i32,
                 step as i32
             );
-            DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(DaKokoopaBall::at(this).unk_6d4())) as i16);
+            DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add((DaKokoopaBall::at(this).spin_speed() as u16))) as i16);
 
             if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0
                 && DBaseActor::at(this as usize).speed().y() <= zero
@@ -137,7 +137,7 @@ pub unsafe fn fn_806b5e00(this: usize) {
                 abi_call5!(
                     0x8007_57B0,
                     point.as_mut_ptr() as u32,
-                    this + DaKokoopaBall::OFFSET_UNK_6C4,
+                    this + DaKokoopaBall::OFFSET_BASE_Y,
                     DActor::at(this as usize).layer() as u32,
                     1,
                     0xFFFF_FFFF
@@ -154,28 +154,28 @@ pub unsafe fn fn_806b5e00(this: usize) {
                     0
                 );
                 abi_call1!(crate::platform::rel(0x806B_4F90), this);
-                if DaKokoopaBall::at(this).unk_6d8() < actor_method0_f32(this, 0x2A8) {
+                if DaKokoopaBall::at(this).bounce_speed() < actor_method0_f32(this, 0x2A8) {
                     actor_method1(this, 0xD4, crate::platform::rel(0x8082_C4FC));
                 }
             }
         } else if state == 2 {
             abi_call1!(0x8009_55F0, this);
-            let travel = DaKokoopaBall::at(this).unk_6d4() as i16;
+            let travel = DaKokoopaBall::at(this).spin_speed();
             let mut direction = back;
             if zero < travel as f32 {
                 direction = one;
             }
             let step = (scale * -direction) as i32 as i16;
-            abi_call3!(0x8015_F340, this + DaKokoopaBall::OFFSET_UNK_6D4, 0, step as i32);
-            DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(DaKokoopaBall::at(this).unk_6d4())) as i16);
+            abi_call3!(0x8015_F340, this + DaKokoopaBall::OFFSET_SPIN_SPEED, 0, step as i32);
+            DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add((DaKokoopaBall::at(this).spin_speed() as u16))) as i16);
 
             let ratio = actor_method0_f32(this, 0x284);
             let span = actor_method0_f32(this, 0x288);
-            DBaseActor::at(this as usize).pos().set_y(DaKokoopaBall::at(this).unk_6c4() + DBaseActor::at(this as usize).scale().y() * (span / ratio));
+            DBaseActor::at(this as usize).pos().set_y(DaKokoopaBall::at(this).base_y() + DBaseActor::at(this as usize).scale().y() * (span / ratio));
             if platform::read_f32(crate::platform::rel(0x8082_C38C)) <= DaKokoopaBall::at(this).unk_6dc() {
-                DBaseActor::at(this as usize).speed().set_y(DaKokoopaBall::at(this).unk_6d8());
+                DBaseActor::at(this as usize).speed().set_y(DaKokoopaBall::at(this).bounce_speed());
                 DActor::at(this as usize).set_action_state(1);
-                DaKokoopaBall::at(this).set_unk_6d8(DaKokoopaBall::at(this).unk_6d8() * actor_method0_f32(this, 0x290));
+                DaKokoopaBall::at(this).set_bounce_speed(DaKokoopaBall::at(this).bounce_speed() * actor_method0_f32(this, 0x290));
             }
         }
     } else {
@@ -775,13 +775,13 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
     abi_call1!(platform::read_u32(vtable + 0x300) as usize, this);
 
     DaKokoopaBall::at(this).set_unk_6c8(platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
-    DaKokoopaBall::at(this).set_unk_6c4(platform::read_f32(crate::platform::rel(0x807C_AA64))); // 0.0
+    DaKokoopaBall::at(this).set_base_y(platform::read_f32(crate::platform::rel(0x807C_AA64))); // 0.0
     DaKokoopaBall::at(this).set_unk_6cc(0);
     DaKokoopaBall::at(this).set_unk_6d0(0);
 
     let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
     let shape = abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
-    DaKokoopaBall::at(this).set_unk_6d4(shape as u16);
+    DaKokoopaBall::at(this).set_spin_speed(shape as i16);
 
     // observed: these float slots all get `this` in r3 (`mr r3,r25`).
     let size = actor_method0_f32(this, 0x284);
@@ -868,7 +868,7 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
     DaKokoopaBall::at(this).set_unk_6d6(1);
 
     let rate = actor_method0_f32(this, 0x28C);
-    DaKokoopaBall::at(this).set_unk_6d8(rate);
+    DaKokoopaBall::at(this).set_bounce_speed(rate);
     DaKokoopaBall::at(this).set_unk_6f4(0);
 
     let vtable = platform::read_u32(this + DaKokoopaBall::OFFSET_VPTR) as usize;
@@ -913,7 +913,7 @@ pub unsafe fn fn_806b4f90(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         // observed: `y` is replaced by the height at `+0x6C4`.
-        DaKokoopaBall::at(this).unk_6c4(),
+        DaKokoopaBall::at(this).base_y(),
         DBaseActor::at(this).pos().z(),
     ]);
 
@@ -1036,7 +1036,7 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
     let mut vector = crate::platform::GuestLocal::new( [dx, if dy > zero { dy } else { zero }, zero]);
     abi_call1!(0x8017_0980, vector.as_mut_ptr() as u32);
 
-    let base = DaKokoopaBall::at(this).unk_6c4();
+    let base = DaKokoopaBall::at(this).base_y();
     let gain = actor_method0_f32(this, 0x2A0);
     vector[1] += gain * (DBaseActor::at(other).pos().y() - base);
 

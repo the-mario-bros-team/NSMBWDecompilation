@@ -454,7 +454,7 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
         platform::call1(0x8016_2510, active);
     }
     let x = DBaseActor::at(this as usize).pos().x();
-    let offset = DEnBossKoopaJrBase::at(this).unk_788();
+    let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
@@ -519,7 +519,7 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
         platform::call1(0x8016_2510, active);
     }
     let x = DBaseActor::at(this as usize).pos().x();
-    let offset = DEnBossKoopaJrBase::at(this).unk_788();
+    let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
