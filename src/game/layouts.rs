@@ -11966,9 +11966,9 @@ impl DaKoopaShipForAirshipDemo {
     pub const OFFSET_UNK_3A4: usize = 0x3a4;
     #[inline] pub unsafe fn unk_3a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A4) }
     #[inline] pub unsafe fn set_unk_3a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A4, v) }
-    pub const OFFSET_UNK_3A8: usize = 0x3a8;
-    #[inline] pub unsafe fn unk_3a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A8) }
-    #[inline] pub unsafe fn set_unk_3a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A8, v) }
+    pub const OFFSET_SELF_REF_A: usize = 0x3a8;
+    #[inline] pub unsafe fn self_ref_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_REF_A) }
+    #[inline] pub unsafe fn set_self_ref_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_REF_A, v) }
     pub const OFFSET_UNK_3AC: usize = 0x3ac;
     #[inline] pub unsafe fn unk_3ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3AC) }
     #[inline] pub unsafe fn set_unk_3ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3AC, v) }
@@ -11986,9 +11986,9 @@ impl DaKoopaShipForAirshipDemo {
     pub const OFFSET_UNK_3E0: usize = 0x3e0;
     #[inline] pub unsafe fn unk_3e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E0) }
     #[inline] pub unsafe fn set_unk_3e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E0, v) }
-    pub const OFFSET_UNK_3E4: usize = 0x3e4;
-    #[inline] pub unsafe fn unk_3e4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E4) }
-    #[inline] pub unsafe fn set_unk_3e4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E4, v) }
+    pub const OFFSET_SELF_REF_B: usize = 0x3e4;
+    #[inline] pub unsafe fn self_ref_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_REF_B) }
+    #[inline] pub unsafe fn set_self_ref_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_REF_B, v) }
     pub const OFFSET_UNK_3E8: usize = 0x3e8;
     #[inline] pub unsafe fn unk_3e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E8) }
     #[inline] pub unsafe fn set_unk_3e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
@@ -12004,15 +12004,15 @@ impl DaKoopaShipForAirshipDemo {
     #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
     pub const OFFSET_MODEL: usize = 0x434;
     #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
-    pub const OFFSET_UNK_474: usize = 0x474;
-    #[inline] pub unsafe fn unk_474(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_474) }
-    #[inline] pub unsafe fn set_unk_474(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_474, v) }
-    pub const OFFSET_UNK_478: usize = 0x478;
-    #[inline] pub unsafe fn unk_478(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_478) }
-    #[inline] pub unsafe fn set_unk_478(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_478, v) }
-    pub const OFFSET_UNK_47C: usize = 0x47c;
-    #[inline] pub unsafe fn unk_47c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_47C) }
-    #[inline] pub unsafe fn set_unk_47c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_47C, v) }
+    pub const OFFSET_SAVED_POS_X: usize = 0x474;
+    #[inline] pub unsafe fn saved_pos_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_X) }
+    #[inline] pub unsafe fn set_saved_pos_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_X, v) }
+    pub const OFFSET_SAVED_POS_Y: usize = 0x478;
+    #[inline] pub unsafe fn saved_pos_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Y) }
+    #[inline] pub unsafe fn set_saved_pos_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Y, v) }
+    pub const OFFSET_SAVED_POS_Z: usize = 0x47c;
+    #[inline] pub unsafe fn saved_pos_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Z) }
+    #[inline] pub unsafe fn set_saved_pos_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Z, v) }
     pub const OFFSET_BG_COLLISION: usize = 0x480;
     #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_564: usize = 0x564;
@@ -12033,9 +12033,9 @@ impl DaKoopaShipForAirshipDemo {
     pub const OFFSET_UNK_578: usize = 0x578;
     #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
     #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
-    pub const OFFSET_UNK_57C: usize = 0x57c;
-    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
-    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_ENTRY_COUNT_A: usize = 0x57c;
+    #[inline] pub unsafe fn entry_count_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_A) }
+    #[inline] pub unsafe fn set_entry_count_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_A, v) }
     pub const OFFSET_UNK_580: usize = 0x580;
     #[inline] pub fn unk_580_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_580 as u32 }
     pub const OFFSET_UNK_58C: usize = 0x58c;
@@ -12071,9 +12071,9 @@ impl DaKoopaShipForAirshipDemo {
     pub const OFFSET_UNK_5DC: usize = 0x5dc;
     #[inline] pub unsafe fn unk_5dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5DC) }
     #[inline] pub unsafe fn set_unk_5dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
-    pub const OFFSET_UNK_5E0: usize = 0x5e0;
-    #[inline] pub unsafe fn unk_5e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E0) }
-    #[inline] pub unsafe fn set_unk_5e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E0, v) }
+    pub const OFFSET_ENTRY_COUNT_B: usize = 0x5e0;
+    #[inline] pub unsafe fn entry_count_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_B) }
+    #[inline] pub unsafe fn set_entry_count_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_COUNT_B, v) }
     pub const OFFSET_UNK_5E4: usize = 0x5e4;
     #[inline] pub fn unk_5e4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5E4 as u32 }
     pub const OFFSET_UNK_5F0: usize = 0x5f0;
@@ -23345,23 +23345,23 @@ mod tests {
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_39C, 0x39c);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3A0, 0x3a0);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3A4, 0x3a4);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3A8, 0x3a8);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_SELF_REF_A, 0x3a8);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3AC, 0x3ac);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3B0, 0x3b0);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3D4, 0x3d4);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3D8, 0x3d8);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3DC, 0x3dc);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3E0, 0x3e0);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3E4, 0x3e4);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_SELF_REF_B, 0x3e4);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3E8, 0x3e8);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_3EC, 0x3ec);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_410, 0x410);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_414, 0x414);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_430, 0x430);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_MODEL, 0x434);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_474, 0x474);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_478, 0x478);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_47C, 0x47c);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_SAVED_POS_X, 0x474);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_SAVED_POS_Y, 0x478);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_SAVED_POS_Z, 0x47c);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION, 0x480);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_564, 0x564);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_568, 0x568);
@@ -23369,7 +23369,7 @@ mod tests {
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_570, 0x570);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_574, 0x574);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_578, 0x578);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_ENTRY_COUNT_A, 0x57c);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_580, 0x580);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_58C, 0x58c);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_594, 0x594);
@@ -23382,7 +23382,7 @@ mod tests {
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5D4, 0x5d4);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5D8, 0x5d8);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5DC, 0x5dc);
-        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5E0, 0x5e0);
+        assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_ENTRY_COUNT_B, 0x5e0);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5E4, 0x5e4);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5F0, 0x5f0);
         assert_eq!(DaKoopaShipForAirshipDemo::OFFSET_UNK_5F8, 0x5f8);
