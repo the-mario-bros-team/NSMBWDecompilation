@@ -16446,6 +16446,45 @@ impl DaEnPukuPartner {
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
 }
 
+/// `daEnPukuPukuParent_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnPukuPukuParent { pub addr: u32 }
+impl DaEnPukuPukuParent {
+    pub const SIZE: usize = 0x838;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_BODY_Y: usize = 0x7d0;
+    #[inline] pub unsafe fn body_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BODY_Y) }
+    #[inline] pub unsafe fn set_body_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BODY_Y, v) }
+    pub const OFFSET_STATE: usize = 0x810;
+    #[inline] pub unsafe fn state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_STATE) }
+    #[inline] pub unsafe fn set_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_STATE, v) }
+    pub const OFFSET_START_ID: usize = 0x814;
+    #[inline] pub unsafe fn start_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_START_ID) }
+    #[inline] pub unsafe fn set_start_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_START_ID, v) }
+    pub const OFFSET_SEGMENT_COUNT: usize = 0x818;
+    #[inline] pub unsafe fn segment_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SEGMENT_COUNT) }
+    #[inline] pub unsafe fn set_segment_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SEGMENT_COUNT, v) }
+    pub const OFFSET_MIRROR: usize = 0x81c;
+    #[inline] pub unsafe fn mirror(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MIRROR) }
+    #[inline] pub unsafe fn set_mirror(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MIRROR, v) }
+    pub const OFFSET_RUN_GATE: usize = 0x820;
+    #[inline] pub unsafe fn run_gate(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RUN_GATE) }
+    #[inline] pub unsafe fn set_run_gate(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RUN_GATE, v) }
+    pub const OFFSET_UNK_824: usize = 0x824;
+    #[inline] pub unsafe fn unk_824(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_824) }
+    #[inline] pub unsafe fn set_unk_824(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_824, v) }
+    pub const OFFSET_SLOT_COUNT: usize = 0x828;
+    #[inline] pub unsafe fn slot_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SLOT_COUNT) }
+    #[inline] pub unsafe fn set_slot_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SLOT_COUNT, v) }
+    pub const OFFSET_WAVE_PHASE: usize = 0x830;
+    #[inline] pub unsafe fn wave_phase(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_WAVE_PHASE) as i16 }
+    #[inline] pub unsafe fn set_wave_phase(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_WAVE_PHASE, v as u16) }
+}
+
 /// `daEnPuku_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnPuku { pub addr: u32 }
@@ -17131,6 +17170,25 @@ impl KillerReference {
     pub const OFFSET_ORIGIN_Y: usize = 0x3c;
     #[inline] pub unsafe fn origin_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ORIGIN_Y) }
     #[inline] pub unsafe fn set_origin_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ORIGIN_Y, v) }
+}
+
+/// `pukuTrailPoint_c`
+#[derive(Clone, Copy)]
+pub struct PukuTrailPoint { pub addr: u32 }
+impl PukuTrailPoint {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_X: usize = 0x0;
+    #[inline] pub unsafe fn x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
+    pub const OFFSET_Z: usize = 0x8;
+    #[inline] pub unsafe fn z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Z) }
+    #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
 }
 
 /// `slipPenguinIce_c`
@@ -27923,6 +27981,20 @@ mod tests {
     }
 
     #[test]
+    fn da_en_puku_puku_parent_c_layout() {
+        assert_eq!(DaEnPukuPukuParent::SIZE, 0x838);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_BODY_Y, 0x7d0);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_STATE, 0x810);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_START_ID, 0x814);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_SEGMENT_COUNT, 0x818);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_MIRROR, 0x81c);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_RUN_GATE, 0x820);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_UNK_824, 0x824);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_SLOT_COUNT, 0x828);
+        assert_eq!(DaEnPukuPukuParent::OFFSET_WAVE_PHASE, 0x830);
+    }
+
+    #[test]
     fn da_en_puku_c_layout() {
         assert_eq!(DaEnPuku::SIZE, 0xec8);
         assert_eq!(DaEnPuku::OFFSET_UNK_484, 0x484);
@@ -28173,6 +28245,13 @@ mod tests {
     fn killer_reference_c_layout() {
         assert_eq!(KillerReference::OFFSET_ORIGIN_X, 0x38);
         assert_eq!(KillerReference::OFFSET_ORIGIN_Y, 0x3c);
+    }
+
+    #[test]
+    fn puku_trail_point_c_layout() {
+        assert_eq!(PukuTrailPoint::OFFSET_X, 0x0);
+        assert_eq!(PukuTrailPoint::OFFSET_Y, 0x4);
+        assert_eq!(PukuTrailPoint::OFFSET_Z, 0x8);
     }
 
     #[test]
