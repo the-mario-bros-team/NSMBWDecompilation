@@ -8838,10 +8838,10 @@ pub unsafe fn return_data_80308fd8_8025c410() -> u32 {
 /// high - the four constants are literal.
 pub unsafe fn is_one_of_four_type_records_8025f1c0(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
-    (vtable == 0x8030_9018
-        || vtable == 0x8030_8FA8
-        || vtable == 0x8030_8F98
-        || vtable == 0x8030_86F0) as u32
+    (vtable == 0x802F_9018
+        || vtable == 0x802F_8FA8
+        || vtable == 0x802F_8F98
+        || vtable == 0x802F_86F0) as u32
 }
 
 /// Returns the vtable word `0x80309018`.
