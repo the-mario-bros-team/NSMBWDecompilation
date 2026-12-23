@@ -96,10 +96,10 @@ pub unsafe fn fn_80c12fe0(actor: usize) {
     DActor::at(actor as usize).set_facing(facing);
 
     let poll = platform::call2(0x800A_A620, actor as u32, 0x400);
-    if DaEnBossCastleRoy::at(actor).unk_110c() < 1 {
+    if DaEnBossCastleRoy::at(actor).remaining() < 1 {
         vcall2(actor + DaEnBossCastleRoy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_DBEC));
     } else if DEn::at(actor).timer_0() == 0 && poll != 0 {
-        DaEnBossCastleRoy::at(actor).set_unk_110c(((DaEnBossCastleRoy::at(actor).unk_110c() as u32) - 1) as i32);
+        DaEnBossCastleRoy::at(actor).set_remaining(((DaEnBossCastleRoy::at(actor).remaining() as u32) - 1) as i32);
         vcall2(actor + DaEnBossCastleRoy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_DBAC));
     }
 }
@@ -531,7 +531,7 @@ pub unsafe fn fn_80c11c70() -> usize {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossCastleRoy::OFFSET_VPTR, crate::platform::rel(0x80C6_9A00));
         DaEnBossCastleRoy::at(this).set_unk_e74(crate::platform::rel(0x80C6_A058));
-        DaEnBossCastleRoy::at(this).set_unk_e78(this as u32);
+        DaEnBossCastleRoy::at(this).set_self_ptr(this as u32);
         platform::call5(
             0x802D_C9A0,
             (this + DaEnBossCastleRoy::OFFSET_UNK_EA8) as u32,
@@ -631,9 +631,9 @@ pub unsafe fn fn_80c11d60(this: usize, free_it: i32) -> usize {
 /// high - the guard, the decrement and the release call are literal.
 pub unsafe fn fn_80c12070(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
-    if DaEnBossCastleRoy::at(actor).unk_e94() > 0 {
-        let next = DaEnBossCastleRoy::at(actor).unk_e94() - 1;
-        DaEnBossCastleRoy::at(actor).set_unk_e94(next);
+    if DaEnBossCastleRoy::at(actor).countdown() > 0 {
+        let next = DaEnBossCastleRoy::at(actor).countdown() - 1;
+        DaEnBossCastleRoy::at(actor).set_countdown(next);
         if next == 0 {
             platform::in_frame(crate::platform::rel(0x80C4_73F0u32), || fn_80c473f0(actor));
         }

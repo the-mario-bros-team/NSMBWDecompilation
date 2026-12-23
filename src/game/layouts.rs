@@ -9333,12 +9333,12 @@ impl DaEnBossCastleRoy {
     pub const OFFSET_UNK_E74: usize = 0xe74;
     #[inline] pub unsafe fn unk_e74(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E74) }
     #[inline] pub unsafe fn set_unk_e74(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E74, v) }
-    pub const OFFSET_UNK_E78: usize = 0xe78;
-    #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
-    #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
-    pub const OFFSET_UNK_E94: usize = 0xe94;
-    #[inline] pub unsafe fn unk_e94(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_E94) }
-    #[inline] pub unsafe fn set_unk_e94(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_E94, v) }
+    pub const OFFSET_SELF_PTR: usize = 0xe78;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0xe94;
+    #[inline] pub unsafe fn countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
     pub const OFFSET_UNK_EA8: usize = 0xea8;
     #[inline] pub fn unk_ea8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_EA8 as u32 }
     pub const OFFSET_UNK_FBC: usize = 0xfbc;
@@ -9346,9 +9346,9 @@ impl DaEnBossCastleRoy {
     pub const OFFSET_UNK_10EC: usize = 0x10ec;
     #[inline] pub unsafe fn unk_10ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_10EC) }
     #[inline] pub unsafe fn set_unk_10ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_10EC, v) }
-    pub const OFFSET_UNK_110C: usize = 0x110c;
-    #[inline] pub unsafe fn unk_110c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_110C) }
-    #[inline] pub unsafe fn set_unk_110c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_110C, v) }
+    pub const OFFSET_REMAINING: usize = 0x110c;
+    #[inline] pub unsafe fn remaining(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_REMAINING) }
+    #[inline] pub unsafe fn set_remaining(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_REMAINING, v) }
 }
 
 /// `daEnBossCastleWendy_c` : `dEnTorideKokoopa_c`
@@ -22405,12 +22405,12 @@ mod tests {
     #[test]
     fn da_en_boss_castle_roy_c_layout() {
         assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_E78, 0xe78);
-        assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_E94, 0xe94);
+        assert_eq!(DaEnBossCastleRoy::OFFSET_SELF_PTR, 0xe78);
+        assert_eq!(DaEnBossCastleRoy::OFFSET_COUNTDOWN, 0xe94);
         assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_EA8, 0xea8);
         assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_FBC, 0xfbc);
         assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_10EC, 0x10ec);
-        assert_eq!(DaEnBossCastleRoy::OFFSET_UNK_110C, 0x110c);
+        assert_eq!(DaEnBossCastleRoy::OFFSET_REMAINING, 0x110c);
     }
 
     #[test]
