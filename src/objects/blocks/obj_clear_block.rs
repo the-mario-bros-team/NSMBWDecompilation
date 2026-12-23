@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaObjClearBlock};
 
 
 /// Counts down the ambient effect timer and posts a `2/0/1` effect record.
@@ -38,13 +39,13 @@ use crate::game::layouts::{DBaseActor};
 /// `lfs` values plus `r3 = 0` and `0x8070_7F40` has no translated body, so the
 /// `+0x3E8`/`+0x3E4` gate roles are `// inferred:` from their placement.
 pub unsafe fn fn_80708070(this: usize) {
-    if platform::read_u16(this + 0x3E6) != 0 {
-        platform::write_u16(this + 0x3E6, platform::read_u16(this + 0x3E6) - 1);
+    if DaObjClearBlock::at(this).effect_cooldown() != 0 {
+        platform::write_u16(this + DaObjClearBlock::OFFSET_EFFECT_COOLDOWN, DaObjClearBlock::at(this).effect_cooldown() - 1);
     }
-    platform::write_u8(this + 0x3E8, 0);
+    DaObjClearBlock::at(this).set_unk_3e8(0);
 
     if abi_call1!(crate::platform::rel(0x8070_7F40), this as u32) == 0 {
-        platform::write_u8(this + 0x3E8, 1);
+        DaObjClearBlock::at(this).set_unk_3e8(1);
     }
 
     let radius = platform::read_f32(crate::platform::rel(0x807C_C778)); // 8.0
@@ -55,9 +56,9 @@ pub unsafe fn fn_80708070(this: usize) {
         0,
     );
     if blocked != 0
-        || platform::read_u16(this + 0x3E6) != 0
-        || platform::read_u16(this + 0x3E4) == 0
-        || platform::read_u8(this + 0x3E8) != 0
+        || DaObjClearBlock::at(this).effect_cooldown() != 0
+        || DaObjClearBlock::at(this).effect_enable() == 0
+        || DaObjClearBlock::at(this).unk_3e8() != 0
     {
         return;
     }
@@ -72,7 +73,7 @@ pub unsafe fn fn_80708070(this: usize) {
     platform::write_u8(base + 0x11, 0);
     platform::write_u8(base + 0x12, 1);
     abi_call2!(0x8008_82E0, platform::read_u32(0x8042_9E18), base as u32);
-    platform::write_u16(this + 0x3E6, 0x10);
+    DaObjClearBlock::at(this).set_effect_cooldown(0x10);
 }
 
 
@@ -130,9 +131,9 @@ pub unsafe fn fn_80707d40() -> usize {
 /// # Confidence
 /// high - the virtual slot, the two-argument call and the store are literal.
 pub unsafe fn fn_80707e20(owner: usize) -> u32 {
-    vmethod0(owner + 0x394, 0x10);
+    vmethod0(owner + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call2!(0x8006_4F50, owner, 0);
-    platform::write_u16(owner + 0x3E4, 0);
+    DaObjClearBlock::at(owner).set_effect_enable(0);
     1
 }
 
@@ -231,7 +232,7 @@ pub unsafe fn fn_807082d0(this: usize, free: i32) -> usize {
 /// stack locals that the raw body never reloads (the final loads are
 /// `lfs f1,0xAC(r3)`/`lfs f2,0xB0(r3)`), so that dead block is omitted.
 pub unsafe fn fn_80707f40(this: usize) -> u32 {
-    if platform::read_u32(this + 0x3D4) == 0 && platform::read_u32(this + 0x3DC) == 0 {
+    if DaObjClearBlock::at(this).unk_3d4() == 0 && DaObjClearBlock::at(this).unk_3dc() == 0 {
         return 1;
     }
 
