@@ -1,0 +1,26 @@
+{
+  "name": "GabonSpawnedItem_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "base_id",
+      "note": "fn_80a5dca0 copies this word into the actor's spawned_id; fn_80a5dd20 searches by that value"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "GabonItemState_c",
+      "name": "state",
+      "note": "fn_80a5dd20 reads its first word as a vtable and calls slot +0x18 on this address with one of two state ids"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "u32",
+      "name": "owner_id",
+      "note": "fn_80a5dca0 stores the spawning actor's first word here (listing 0x80a5dd04)"
+    }
+  ]
+}

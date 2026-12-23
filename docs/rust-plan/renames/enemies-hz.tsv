@@ -375,3 +375,23 @@
 0x80AF88E0	daEnRouletBlock_c::postDelete	slot +0x1C of the vtable at 0x80B6477C
 0x80AF89A0	daEnRouletBlock_c::draw	slot +0x2C of the vtable at 0x80B6477C
 0x80AF89D0	daEnRouletBlock_c::preDraw	slot +0x30 of the vtable at 0x80B6477C
+0x80749F60	daWakiKokoopaFire_c::executeState_Waki	state table record next to the StateID name
+0x8074A1B0	daWakiKokoopaFire_c::create	slot +0x8 of the vtable at 0x80811480
+0x80749180	daWakiKokoopaFire_c::postDraw	slot +0x34 of the vtable at 0x808112F4
+0x80749250	daWakiKokoopaFire_c::execute	slot +0x20 of the vtable at 0x80811358
+0x8074A2D0	daWakiKokoopaFire_c::draw	slot +0x2C of the vtable at 0x80811480
+0x8074A300	daWakiKokoopaFire_c::preDraw	slot +0x30 of the vtable at 0x80811480
+0x80A5E360	daEnGabon_c::initializeState_Appear	state table record next to the StateID name
+0x80A5E3E0	daEnGabon_c::executeState_Appear	state table record next to the StateID name
+0x80A5E6A0	daEnGabon_c::executeState_Move	state table record next to the StateID name
+0x80A5E8C0	daEnGabon_c::executeState_MoveEd	state table record next to the StateID name
+0x80A5EA90	daEnGabon_c::initializeState_Attack	state table record next to the StateID name
+0x80A5EB00	daEnGabon_c::executeState_Attack	state table record next to the StateID name
+0x80A5E590	daEnGabon_c::initializeState_Move	state table record next to the StateID name
+0x80A5D330	daEnGabon_c::create	slot +0x8 of the vtable at 0x80B47828
+0x80A5EE80	daEnGabon_c::finalUpdate	slot +0x5C of the vtable at 0x80B478D0
+0x80A5F450	daEnGabon_c::create	slot +0x8 of the vtable at 0x80B47D24
+0x80A5F4B0	daEnGabon_c::create	slot +0x8 of the vtable at 0x80B47CF0
+0x80A5F6F0	daEnGabon_c::postDelete	slot +0x1C of the vtable at 0x80B47CF0
+0x80A5F7B0	daEnGabon_c::draw	slot +0x2C of the vtable at 0x80B47CF0
+0x80A5F7E0	daEnGabon_c::preDraw	slot +0x30 of the vtable at 0x80B47CF0

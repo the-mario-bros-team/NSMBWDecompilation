@@ -1,0 +1,113 @@
+{
+  "name": "daEnGabon_c",
+  "base": "dEn_c",
+  "size": 1640,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "constructor 0x80069020 in fn_80a5d330; createFrmHeap and adjustFrmHeap on this address in fn_80a5d590; size is the gap to res_file"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "zeroed in fn_80a5d330; fn_80a5d590 stores the getRes result here and passes its address as the receiver of GetResMdl, GetResAnmChr and GetResAnmTexPat"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "body_mdl",
+      "note": "mdl_c::__ct in fn_80a5d330; create and setSoftLight in fn_80a5d590; setAnm in fn_80a5e1a0 and fn_80a5e230; scene-leaf setLocalMtx, setScale and calc in fn_80a5d770; vtable slot +0x1C in the execute states; size is the gap to clip_anm"
+    },
+    {
+      "offset": 1412,
+      "size": 40,
+      "type": "fanm_c",
+      "name": "clip_anm",
+      "note": "fanm ctor in fn_80a5d330 (first word overwritten there); anmChr create in fn_80a5d590; setAnm in fn_80a5e1a0; getFrame in fn_80a5dbc0; checkFrame in the execute states; isStop in fn_80a5e8c0 and fn_80a5eb00; size is the gap to wave_divisor (as in hnswich)"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "wave_divisor",
+      "note": "lfs in fn_80a5dbc0; 0x10000 is divided by it (divw) and the quotient truncated and sign-extended to 16 bits"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "pat_res",
+      "note": "zeroed in fn_80a5d330; GetResAnmTexPat result stored in fn_80a5d590 and fn_80a5e230 and passed as the clip to the tex_pat create and setAnm"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "tex_pat",
+      "note": "vptr written in fn_80a5d330 (two stores); create in fn_80a5d590; setAnm in fn_80a5e230; isStop, setFrame and setRate in the execute states and fn_80a5e590; vtable slot +0x14 called on it in fn_80a5e3e0, fn_80a5e6a0, fn_80a5e8c0, fn_80a5eb00; size 0x2C as the sibling units"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "i32",
+      "name": "wait_timer",
+      "note": "set to 90 + rand(60) in fn_80a5e590; in fn_80a5e6a0 counted down while at least 1, and the attack gate runs when it is below 1"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "spawned_id",
+      "note": "fn_80a5dca0 stores the spawned object's first word here; fn_80a5dd20 searches fManager by it (searchBaseByID)"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "variant",
+      "note": "read in fn_80a5d590 (table index), fn_80a5d950, fn_80a5d9d0, fn_80a5daf0, fn_80a5dca0 (ORed into the spawn type) and fn_80a5dd20 (selects the state); never written in this file"
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "i32",
+      "name": "pat_countdown",
+      "note": "set to 12 + rand(60) in fn_80a5e590; in fn_80a5e6a0 counted down while wait_timer is above 23; at zero, setRate(1.0) on tex_pat"
+    },
+    {
+      "offset": 1596,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "smoke_pos_a",
+      "note": "written from matrix node 0 translation in fn_80a5d8d0; x and z words read in fn_80a5eb00 and passed to fn_80a5e2c0 as the smoke point with the actor y"
+    },
+    {
+      "offset": 1608,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "smoke_pos_b",
+      "note": "written from matrix node 6 translation in fn_80a5d8d0; passed to fn_80a5e2c0 in fn_80a5e3e0, fn_80a5e6a0, fn_80a5e8c0 and fn_80a5eb00"
+    },
+    {
+      "offset": 1620,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "smoke_pos_c",
+      "note": "written from matrix node 3 translation in fn_80a5d8d0; passed to fn_80a5e2c0 in fn_80a5e3e0, fn_80a5e6a0 and fn_80a5e8c0"
+    },
+    {
+      "offset": 1632,
+      "size": 2,
+      "type": "i16",
+      "name": "turn_amplitude",
+      "note": "stored 3250 (sth) in fn_80a5e6a0 and fn_80a5e8c0; read signed (lha) in fn_80a5dbc0 as the amplitude of the sine term"
+    }
+  ]
+}

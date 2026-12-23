@@ -1,0 +1,26 @@
+{
+  "name": "WakiFireSpawn_c",
+  "fields": [
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "fn_80749f60 stores the chosen point's x here after the spawn call returns a non-null object"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "fn_80749f60 stores the chosen point's y here"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "note": "fn_80749f60 stores the chosen point's z here"
+    }
+  ]
+}
