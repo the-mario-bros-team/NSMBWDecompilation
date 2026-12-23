@@ -1,0 +1,59 @@
+{
+  "name": "m3dCalcRatio_c",
+  "base": null,
+  "size": 32,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "note": "divisor in calc"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8",
+      "note": "accumulator"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "step",
+      "note": "set() writes 1.0/length"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1d"
+    }
+  ]
+}

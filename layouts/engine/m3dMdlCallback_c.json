@@ -1,0 +1,40 @@
+{
+  "name": "m3dMdlCallback_c",
+  "base": null,
+  "size": 52,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 32,
+      "type": "u8[32]",
+      "name": "calc_ratio",
+      "note": "embedded calcRatio_c"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "node_count"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "nodes",
+      "note": "0x4C-byte entries"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "callback"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "heap"
+    }
+  ]
+}

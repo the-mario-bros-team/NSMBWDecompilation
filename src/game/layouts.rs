@@ -9339,13 +9339,16 @@ impl Unk802FF670 {
 #[derive(Clone, Copy)]
 pub struct Bmdl { pub addr: u32 }
 impl Bmdl {
-    pub const SIZE: usize = 0x8;
+    pub const SIZE: usize = 0xc;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     pub const OFFSET_SCN_OBJ: usize = 0x4;
     #[inline] pub unsafe fn scn_obj(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SCN_OBJ) }
     #[inline] pub unsafe fn set_scn_obj(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SCN_OBJ, v) }
+    pub const OFFSET_ANM: usize = 0x8;
+    #[inline] pub unsafe fn anm(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANM) }
+    #[inline] pub unsafe fn set_anm(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANM, v) }
 }
 
 /// `cLineMg_c`
@@ -10263,7 +10266,7 @@ impl M2dFrameCtrl {
     #[inline] pub unsafe fn set_flags(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FLAGS, v) }
 }
 
-/// `m3dAnmMatClr_c`
+/// `m3dAnmMatClr_c` : `m3dBanm_c`
 #[derive(Clone, Copy)]
 pub struct M3dAnmMatClr { pub addr: u32 }
 impl M3dAnmMatClr {
@@ -10272,17 +10275,94 @@ impl M3dAnmMatClr {
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_m3d_banm(&self) -> M3dBanm { M3dBanm { addr: self.addr } }
+    pub const OFFSET_CHILDREN: usize = 0x28;
+    #[inline] pub unsafe fn children(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILDREN) }
+    #[inline] pub unsafe fn set_children(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILDREN, v) }
+}
+
+/// `m3dAnmTexPat_c` : `m3dBanm_c`
+#[derive(Clone, Copy)]
+pub struct M3dAnmTexPat { pub addr: u32 }
+impl M3dAnmTexPat {
+    pub const SIZE: usize = 0x2c;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_m3d_banm(&self) -> M3dBanm { M3dBanm { addr: self.addr } }
+    pub const OFFSET_CHILDREN: usize = 0x28;
+    #[inline] pub unsafe fn children(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILDREN) }
+    #[inline] pub unsafe fn set_children(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILDREN, v) }
+}
+
+/// `m3dAnmTexSrt_c` : `m3dBanm_c`
+#[derive(Clone, Copy)]
+pub struct M3dAnmTexSrt { pub addr: u32 }
+impl M3dAnmTexSrt {
+    pub const SIZE: usize = 0x2c;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_m3d_banm(&self) -> M3dBanm { M3dBanm { addr: self.addr } }
+    pub const OFFSET_CHILDREN: usize = 0x28;
+    #[inline] pub unsafe fn children(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILDREN) }
+    #[inline] pub unsafe fn set_children(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILDREN, v) }
+}
+
+/// `m3dBanm_c`
+#[derive(Clone, Copy)]
+pub struct M3dBanm { pub addr: u32 }
+impl M3dBanm {
+    pub const SIZE: usize = 0x28;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_ANM_OBJ: usize = 0x4;
+    #[inline] pub unsafe fn anm_obj(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANM_OBJ) }
+    #[inline] pub unsafe fn set_anm_obj(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANM_OBJ, v) }
+    pub const OFFSET_HEAP_BUFFER: usize = 0x8;
+    #[inline] pub unsafe fn heap_buffer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAP_BUFFER) }
+    #[inline] pub unsafe fn set_heap_buffer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAP_BUFFER, v) }
+    pub const OFFSET_ALLOCATOR: usize = 0xc;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+}
+
+/// `m3dCalcRatio_c`
+#[derive(Clone, Copy)]
+pub struct M3dCalcRatio { pub addr: u32 }
+impl M3dCalcRatio {
+    pub const SIZE: usize = 0x20;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     pub const OFFSET_UNK_4: usize = 0x4;
-    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
-    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    #[inline] pub unsafe fn unk_4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4, v) }
     pub const OFFSET_UNK_8: usize = 0x8;
-    #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
-    #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
-    pub const OFFSET_BUFFER_OWNER: usize = 0xc;
-    #[inline] pub fn buffer_owner_addr(&self) -> u32 { self.addr + Self::OFFSET_BUFFER_OWNER as u32 }
-    pub const OFFSET_UNK_28: usize = 0x28;
-    #[inline] pub unsafe fn unk_28(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_28) }
-    #[inline] pub unsafe fn set_unk_28(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_28, v) }
+    #[inline] pub unsafe fn unk_8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8, v) }
+    pub const OFFSET_STEP: usize = 0xc;
+    #[inline] pub unsafe fn step(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_STEP) }
+    #[inline] pub unsafe fn set_step(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_STEP, v) }
+    pub const OFFSET_UNK_10: usize = 0x10;
+    #[inline] pub unsafe fn unk_10(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_10) }
+    #[inline] pub unsafe fn set_unk_10(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_10, v) }
+    pub const OFFSET_UNK_14: usize = 0x14;
+    #[inline] pub unsafe fn unk_14(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_14) }
+    #[inline] pub unsafe fn set_unk_14(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_14, v) }
+    pub const OFFSET_UNK_18: usize = 0x18;
+    #[inline] pub unsafe fn unk_18(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_18) }
+    #[inline] pub unsafe fn set_unk_18(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_18, v) }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+    pub const OFFSET_UNK_1D: usize = 0x1d;
+    #[inline] pub unsafe fn unk_1d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1D) }
+    #[inline] pub unsafe fn set_unk_1d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1D, v) }
 }
 
 /// `m3dCaptureTarget`
@@ -10296,6 +10376,147 @@ impl M3dCaptureTarget {
     pub const OFFSET_IMAGE: usize = 0x10;
     #[inline] pub unsafe fn image(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_IMAGE) }
     #[inline] pub unsafe fn set_image(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_IMAGE, v) }
+}
+
+/// `m3dCapture_c`
+#[derive(Clone, Copy)]
+pub struct M3dCapture { pub addr: u32 }
+impl M3dCapture {
+    pub const SIZE: usize = 0x3c;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_BUFFER: usize = 0x24;
+    #[inline] pub unsafe fn buffer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BUFFER) }
+    #[inline] pub unsafe fn set_buffer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BUFFER, v) }
+    pub const OFFSET_UNK_28: usize = 0x28;
+    #[inline] pub unsafe fn unk_28(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_28) }
+    #[inline] pub unsafe fn set_unk_28(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_28, v) }
+    pub const OFFSET_WIDTH: usize = 0x2c;
+    #[inline] pub unsafe fn width(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_WIDTH) }
+    #[inline] pub unsafe fn set_width(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_WIDTH, v) }
+    pub const OFFSET_HEIGHT: usize = 0x2e;
+    #[inline] pub unsafe fn height(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEIGHT) }
+    #[inline] pub unsafe fn set_height(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEIGHT, v) }
+    pub const OFFSET_FORMAT: usize = 0x30;
+    #[inline] pub unsafe fn format(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FORMAT) }
+    #[inline] pub unsafe fn set_format(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FORMAT, v) }
+    pub const OFFSET_FILTER: usize = 0x34;
+    #[inline] pub unsafe fn filter(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FILTER) }
+    #[inline] pub unsafe fn set_filter(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FILTER, v) }
+    pub const OFFSET_HALVE: usize = 0x38;
+    #[inline] pub unsafe fn halve(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HALVE) }
+    #[inline] pub unsafe fn set_halve(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HALVE, v) }
+}
+
+/// `m3dFanm_c` : `m3dBanm_c`
+#[derive(Clone, Copy)]
+pub struct M3dFanm { pub addr: u32 }
+impl M3dFanm {
+    pub const SIZE: usize = 0x38;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_m3d_banm(&self) -> M3dBanm { M3dBanm { addr: self.addr } }
+    pub const OFFSET_FRAME_MAX: usize = 0x28;
+    #[inline] pub unsafe fn frame_max(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_FRAME_MAX) }
+    #[inline] pub unsafe fn set_frame_max(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_FRAME_MAX, v) }
+    pub const OFFSET_FRAME_START: usize = 0x2c;
+    #[inline] pub unsafe fn frame_start(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_FRAME_START) }
+    #[inline] pub unsafe fn set_frame_start(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_FRAME_START, v) }
+    pub const OFFSET_FRAME: usize = 0x30;
+    #[inline] pub unsafe fn frame(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_FRAME) }
+    #[inline] pub unsafe fn set_frame(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_FRAME, v) }
+    pub const OFFSET_PLAY_MODE: usize = 0x34;
+    #[inline] pub unsafe fn play_mode(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAY_MODE) }
+    #[inline] pub unsafe fn set_play_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAY_MODE, v) }
+}
+
+/// `m3dMdlCallback_c`
+#[derive(Clone, Copy)]
+pub struct M3dMdlCallback { pub addr: u32 }
+impl M3dMdlCallback {
+    pub const SIZE: usize = 0x34;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_CALC_RATIO: usize = 0x4;
+    #[inline] pub fn calc_ratio_addr(&self) -> u32 { self.addr + Self::OFFSET_CALC_RATIO as u32 }
+    pub const OFFSET_NODE_COUNT: usize = 0x24;
+    #[inline] pub unsafe fn node_count(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NODE_COUNT) }
+    #[inline] pub unsafe fn set_node_count(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NODE_COUNT, v) }
+    pub const OFFSET_NODES: usize = 0x28;
+    #[inline] pub unsafe fn nodes(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NODES) }
+    #[inline] pub unsafe fn set_nodes(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NODES, v) }
+    pub const OFFSET_CALLBACK: usize = 0x2c;
+    #[inline] pub unsafe fn callback(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CALLBACK) }
+    #[inline] pub unsafe fn set_callback(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CALLBACK, v) }
+    pub const OFFSET_HEAP: usize = 0x30;
+    #[inline] pub unsafe fn heap(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAP) }
+    #[inline] pub unsafe fn set_heap(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAP, v) }
+}
+
+/// `m3dMdl_c` : `m3dSmdl_c`
+#[derive(Clone, Copy)]
+pub struct M3dMdl { pub addr: u32 }
+impl M3dMdl {
+    pub const SIZE: usize = 0x3c;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_m3d_smdl(&self) -> M3dSmdl { M3dSmdl { addr: self.addr } }
+    pub const OFFSET_CALLBACK: usize = 0xc;
+    #[inline] pub fn callback_addr(&self) -> u32 { self.addr + Self::OFFSET_CALLBACK as u32 }
+    pub const OFFSET_USER_CALLBACK: usize = 0x38;
+    #[inline] pub unsafe fn user_callback(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_USER_CALLBACK) }
+    #[inline] pub unsafe fn set_user_callback(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_USER_CALLBACK, v) }
+}
+
+/// `m3dProc_c`
+#[derive(Clone, Copy)]
+pub struct M3dProc { pub addr: u32 }
+impl M3dProc {
+    pub const SIZE: usize = 0x8;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_READER: usize = 0x4;
+    #[inline] pub unsafe fn reader(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_READER) }
+    #[inline] pub unsafe fn set_reader(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_READER, v) }
+}
+
+/// `m3dScnLeaf_c`
+#[derive(Clone, Copy)]
+pub struct M3dScnLeaf { pub addr: u32 }
+impl M3dScnLeaf {
+    pub const SIZE: usize = 0x8;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_SCN_OBJ: usize = 0x4;
+    #[inline] pub unsafe fn scn_obj(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SCN_OBJ) }
+    #[inline] pub unsafe fn set_scn_obj(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SCN_OBJ, v) }
+}
+
+/// `m3dSmdl_c` : `m3dScnLeaf_c`
+#[derive(Clone, Copy)]
+pub struct M3dSmdl { pub addr: u32 }
+impl M3dSmdl {
+    pub const SIZE: usize = 0xc;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_m3d_scn_leaf(&self) -> M3dScnLeaf { M3dScnLeaf { addr: self.addr } }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8, v) }
 }
 
 /// `mAllocator_c`
@@ -15709,8 +15930,9 @@ mod tests {
 
     #[test]
     fn bmdl_c_layout() {
-        assert_eq!(Bmdl::SIZE, 0x8);
+        assert_eq!(Bmdl::SIZE, 0xc);
         assert_eq!(Bmdl::OFFSET_SCN_OBJ, 0x4);
+        assert_eq!(Bmdl::OFFSET_ANM, 0x8);
     }
 
     #[test]
@@ -16087,16 +16309,102 @@ mod tests {
     #[test]
     fn m3d_anm_mat_clr_c_layout() {
         assert_eq!(M3dAnmMatClr::SIZE, 0x2c);
-        assert_eq!(M3dAnmMatClr::OFFSET_UNK_4, 0x4);
-        assert_eq!(M3dAnmMatClr::OFFSET_UNK_8, 0x8);
-        assert_eq!(M3dAnmMatClr::OFFSET_BUFFER_OWNER, 0xc);
-        assert_eq!(M3dAnmMatClr::OFFSET_UNK_28, 0x28);
+        assert_eq!(M3dAnmMatClr::OFFSET_CHILDREN, 0x28);
+    }
+
+    #[test]
+    fn m3d_anm_tex_pat_c_layout() {
+        assert_eq!(M3dAnmTexPat::SIZE, 0x2c);
+        assert_eq!(M3dAnmTexPat::OFFSET_CHILDREN, 0x28);
+    }
+
+    #[test]
+    fn m3d_anm_tex_srt_c_layout() {
+        assert_eq!(M3dAnmTexSrt::SIZE, 0x2c);
+        assert_eq!(M3dAnmTexSrt::OFFSET_CHILDREN, 0x28);
+    }
+
+    #[test]
+    fn m3d_banm_c_layout() {
+        assert_eq!(M3dBanm::SIZE, 0x28);
+        assert_eq!(M3dBanm::OFFSET_ANM_OBJ, 0x4);
+        assert_eq!(M3dBanm::OFFSET_HEAP_BUFFER, 0x8);
+        assert_eq!(M3dBanm::OFFSET_ALLOCATOR, 0xc);
+    }
+
+    #[test]
+    fn m3d_calc_ratio_c_layout() {
+        assert_eq!(M3dCalcRatio::SIZE, 0x20);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_4, 0x4);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_8, 0x8);
+        assert_eq!(M3dCalcRatio::OFFSET_STEP, 0xc);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_10, 0x10);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_14, 0x14);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_18, 0x18);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_1C, 0x1c);
+        assert_eq!(M3dCalcRatio::OFFSET_UNK_1D, 0x1d);
     }
 
     #[test]
     fn m3d_capture_target_layout() {
         assert_eq!(M3dCaptureTarget::SIZE, 0x14);
         assert_eq!(M3dCaptureTarget::OFFSET_IMAGE, 0x10);
+    }
+
+    #[test]
+    fn m3d_capture_c_layout() {
+        assert_eq!(M3dCapture::SIZE, 0x3c);
+        assert_eq!(M3dCapture::OFFSET_BUFFER, 0x24);
+        assert_eq!(M3dCapture::OFFSET_UNK_28, 0x28);
+        assert_eq!(M3dCapture::OFFSET_WIDTH, 0x2c);
+        assert_eq!(M3dCapture::OFFSET_HEIGHT, 0x2e);
+        assert_eq!(M3dCapture::OFFSET_FORMAT, 0x30);
+        assert_eq!(M3dCapture::OFFSET_FILTER, 0x34);
+        assert_eq!(M3dCapture::OFFSET_HALVE, 0x38);
+    }
+
+    #[test]
+    fn m3d_fanm_c_layout() {
+        assert_eq!(M3dFanm::SIZE, 0x38);
+        assert_eq!(M3dFanm::OFFSET_FRAME_MAX, 0x28);
+        assert_eq!(M3dFanm::OFFSET_FRAME_START, 0x2c);
+        assert_eq!(M3dFanm::OFFSET_FRAME, 0x30);
+        assert_eq!(M3dFanm::OFFSET_PLAY_MODE, 0x34);
+    }
+
+    #[test]
+    fn m3d_mdl_callback_c_layout() {
+        assert_eq!(M3dMdlCallback::SIZE, 0x34);
+        assert_eq!(M3dMdlCallback::OFFSET_CALC_RATIO, 0x4);
+        assert_eq!(M3dMdlCallback::OFFSET_NODE_COUNT, 0x24);
+        assert_eq!(M3dMdlCallback::OFFSET_NODES, 0x28);
+        assert_eq!(M3dMdlCallback::OFFSET_CALLBACK, 0x2c);
+        assert_eq!(M3dMdlCallback::OFFSET_HEAP, 0x30);
+    }
+
+    #[test]
+    fn m3d_mdl_c_layout() {
+        assert_eq!(M3dMdl::SIZE, 0x3c);
+        assert_eq!(M3dMdl::OFFSET_CALLBACK, 0xc);
+        assert_eq!(M3dMdl::OFFSET_USER_CALLBACK, 0x38);
+    }
+
+    #[test]
+    fn m3d_proc_c_layout() {
+        assert_eq!(M3dProc::SIZE, 0x8);
+        assert_eq!(M3dProc::OFFSET_READER, 0x4);
+    }
+
+    #[test]
+    fn m3d_scn_leaf_c_layout() {
+        assert_eq!(M3dScnLeaf::SIZE, 0x8);
+        assert_eq!(M3dScnLeaf::OFFSET_SCN_OBJ, 0x4);
+    }
+
+    #[test]
+    fn m3d_smdl_c_layout() {
+        assert_eq!(M3dSmdl::SIZE, 0xc);
+        assert_eq!(M3dSmdl::OFFSET_UNK_8, 0x8);
     }
 
     #[test]

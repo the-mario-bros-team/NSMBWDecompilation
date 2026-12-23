@@ -1,7 +1,7 @@
 {
   "name": "bmdl_c",
   "base": null,
-  "size": 8,
+  "size": 12,
   "vptr": null,
   "fields": [
     {
@@ -10,6 +10,13 @@
       "type": "u32",
       "name": "scn_obj",
       "note": "the scene object; checked against the type at 0x802F8FF0"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "anm",
+      "note": "banm_c attached by setAnm"
     }
   ]
 }
