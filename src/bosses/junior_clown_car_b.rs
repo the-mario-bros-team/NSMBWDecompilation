@@ -998,8 +998,8 @@ pub unsafe fn fn_8069a6e0(this: usize, point: usize) -> u32 {
         if platform::in_frame(crate::platform::rel(0x8069_A680u32), || fn_8069a680(this, i)) != 0 {
             // unknown: 0x8005F900(player_index) returns the player actor.
             let player = abi_call1!(0x8005_F900, i) as usize;
-            let dy = platform::read_f32(player + 0xB0) - platform::read_f32(point + 0xB0);
-            let dx = platform::read_f32(player + 0xAC) - platform::read_f32(point + 0xAC);
+            let dy = DBaseActor::at(player).pos().y() - platform::read_f32(point + 0xB0);
+            let dx = DBaseActor::at(player).pos().x() - platform::read_f32(point + 0xAC);
             // unknown: PS lane fold (0x10000032 `ps_muls1`, 0x103E07BA
             // `ps_merge01`, 0x10210014 `ps_add`); Ghidra resolves the pair to
             // `0.0*0.0 + dx*dx + dy*dy`.
@@ -1850,10 +1850,10 @@ pub unsafe fn fn_8069c170(this: usize) {
     actor_method1(this, 0x378, u32::from(selected != 0));
 
     let source = DaJrClownB::at(this).unk_dac() as usize;
-    let source_x = platform::read_f32(source + 0xAC);
+    let source_x = DBaseActor::at(source).pos().x();
     DaJrClownB::at(this).set_unk_768(source_x);
-    DEnJrClownBase::at(this).set_unk_76c(f32::from_bits(platform::read_u32(source + 0xB0)));
-    DaJrClownB::at(this).set_unk_770(f32::from_bits(platform::read_u32(source + 0xB4)));
+    DEnJrClownBase::at(this).set_unk_76c(f32::from_bits(DBaseActor::at(source).pos().y().to_bits()));
+    DaJrClownB::at(this).set_unk_770(f32::from_bits(DBaseActor::at(source).pos().z().to_bits()));
     let direction = if 0.0 < source_x - DBaseActor::at(this as usize).pos().x() {
         1.0f32
     } else {
@@ -1956,10 +1956,10 @@ pub unsafe fn fn_8069c620(this: usize) {
     actor_method1(this, 0x378, u32::from(selected != 0));
 
     let source = DaJrClownB::at(this).unk_dac() as usize;
-    let source_x = platform::read_f32(source + 0xAC);
+    let source_x = DBaseActor::at(source).pos().x();
     DaJrClownB::at(this).set_unk_768(source_x);
-    DEnJrClownBase::at(this).set_unk_76c(f32::from_bits(platform::read_u32(source + 0xB0)));
-    DaJrClownB::at(this).set_unk_770(f32::from_bits(platform::read_u32(source + 0xB4)));
+    DEnJrClownBase::at(this).set_unk_76c(f32::from_bits(DBaseActor::at(source).pos().y().to_bits()));
+    DaJrClownB::at(this).set_unk_770(f32::from_bits(DBaseActor::at(source).pos().z().to_bits()));
     let direction = if platform::read_f32(crate::platform::rel(0x807C_A08C)) < source_x - DBaseActor::at(this as usize).pos().x()
     {
         platform::read_f32(crate::platform::rel(0x807C_A098))
@@ -2159,11 +2159,11 @@ pub unsafe fn fn_80699c00(this: usize) -> u32 {
     while actor != 0 {
         let radius = actor_method0_f32(actor, 0x314);
         let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0xAC),
-            platform::read_f32(actor + 0xB0) - radius,
-            platform::read_f32(actor + 0xB4),
+            DBaseActor::at(actor).pos().x(),
+            DBaseActor::at(actor).pos().y() - radius,
+            DBaseActor::at(actor).pos().z(),
         ]);
-        if abi_call3!(crate::platform::rel(0x8069_9CC0), this, point.as_ptr() as usize, actor + 0xE8) != 0 {
+        if abi_call3!(crate::platform::rel(0x8069_9CC0), this, point.as_ptr() as usize, actor + DBaseActor::OFFSET_SPEED) != 0 {
             return 1;
         }
         actor = abi_call2!(0x8016_2D50, 299, actor) as usize;
@@ -2206,7 +2206,7 @@ pub unsafe fn fn_80699c00(this: usize) -> u32 {
 /// `0x807890xx` window body (`// inferred:`), and the strictness of the two
 /// window comparisons follows the export (`dy <= low || high <= dy`).
 pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
-    let mut dx = DBaseActor::at(this as usize).pos().x() - platform::read_f32(other + 0xAC);
+    let mut dx = DBaseActor::at(this as usize).pos().x() - DBaseActor::at(other).pos().x();
     // observed: `fcmpu` against `0x807CA08C` (0.0) then `fneg`, i.e. fabs.
     if dx <= platform::read_f32(crate::platform::rel(0x807C_A08C)) {
         dx = -dx;
@@ -2216,8 +2216,8 @@ pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
     }
 
     let mut vector = crate::platform::GuestLocal::new( [
-        platform::read_f32(other + 0xAC) - DBaseActor::at(this as usize).pos().x(),
-        platform::read_f32(other + 0xB0) - DBaseActor::at(this as usize).pos().y(),
+        DBaseActor::at(other).pos().x() - DBaseActor::at(this as usize).pos().x(),
+        DBaseActor::at(other).pos().y() - DBaseActor::at(this as usize).pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
     ]);
     // unknown: 0x80170980 normalises a three-float vector in place.
