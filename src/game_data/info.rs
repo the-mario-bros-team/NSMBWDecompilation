@@ -332,7 +332,7 @@ pub unsafe fn course_manager_set_course(this: usize, record: usize) {
         let layer = platform::call2(COURSE_LAYER_LOOKUP, owner, id_byte as u32);
         // observed: `(u32)((layer & 0xFF) - 1) * 4`, with 32-bit wrap.
         let map_offset = (layer & 0xff).wrapping_sub(1).wrapping_mul(4);
-        let mapped = read_u32(COURSE_LAYER_MAP + map_offset as usize) as u8;
+        let mapped = read_u32((COURSE_LAYER_MAP as u32).wrapping_add(map_offset) as usize) as u8;
         write_u8(STAGE_SLOT_ID + 2, id_byte);
         write_u8(STAGE_SLOT_ID + 3, mapped);
     }
