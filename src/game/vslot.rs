@@ -190,7 +190,6 @@ pub const M_EF_EFFECT_FOLLOW: usize = 0xB0;
 // mEf::levelEffect_c
 pub const M_EF_LEVEL_EFFECT_BUILD_RECIPROCAL_PAIR_AND_PUBLISH: usize = 0x7C; // name inferred from the function body
 pub const M_EF_LEVEL_EFFECT_SET_VECTOR_80: usize = 0x74; // name inferred from the function body
-pub const M_EF_LEVEL_EFFECT_CREATE_EFFECT: usize = 0xA0;
 
 // mEf::levelOneEffect_c
 pub const M_EF_LEVEL_ONE_EFFECT_RESET: usize = 0x98;
@@ -253,8 +252,6 @@ pub const MEMORY_MANAGER_ALLOC_HEAP: usize = 0x60;
 pub const BG_TEX_DESTROY_OBJECT: usize = 0x8; // name inferred from the function body
 
 // dEf::followEffect_c
-pub const D_EF_FOLLOW_EFFECT_CREATE_EFFECT: usize = 0xA0;
-pub const D_EF_FOLLOW_EFFECT_FOLLOW: usize = 0xB0;
 
 // m3d::anmMatClr_c::child_c
 pub const M3D_ANM_MAT_CLR_CHILD_REMOVE: usize = 0x10;
@@ -269,14 +266,11 @@ pub const M3D_ANM_TEX_SRT_CHILD_REMOVE: usize = 0x10;
 pub const M3D_ANM_TEX_SRT_CHILD_ADVANCE_FRAME_WRAPPED: usize = 0x14; // name inferred from the function body
 
 // m3d::mdl_c
-pub const M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE: usize = 0x18; // name inferred from the function body
-pub const M3D_MDL_PLAY_BMDL_AND_CALC_BLEND: usize = 0x1C; // name inferred from the function body
 
 // mDvd_command_c
 pub const M_DVD_COMMAND_DTOR: usize = 0x8;
 
 // mEf::levelEffect_c
-pub const M_EF_LEVEL_EFFECT_CREATE_EFFECT: usize = 0xA0;
 
 // mFaderBase_c
 pub const M_FADER_BASE_FADE_IN: usize = 0x14;
