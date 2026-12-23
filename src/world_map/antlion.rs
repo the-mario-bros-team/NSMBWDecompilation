@@ -1,11 +1,24 @@
-//! `daWmAntlion_c`: 4 functions.
+//! `daWmAntlion_c`: an antlion in the world-map desert (`cobAntlion` model), 4
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8075ada0`] (the constructor). The fields are typed by the
+//! [`DaWmAntlion`] view of guest memory
+//! (`layouts/worldmap/daWmAntlion_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmAntlion};
+
+/// `"cobAntlion"`
+const STR_COBANTLION: usize = 0x8081_4400;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_43F0;
 
 
 /// Constructor for the 0x7A8-byte HUD/model holder.
@@ -38,22 +51,23 @@ use crate::game::bases::*;
 /// high - the vtable constants and offsets are literal and appear in the same
 /// order as the store/`bl` sequence.
 pub unsafe fn fn_8075ada0(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, 0x8031_BF68);
+    let antlion = DaWmAntlion::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmAntlion::OFFSET_VPTR, 0x8031_BF68);
     abi_call1!(0x800F_6F40, this + 0x184);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_4410));
-    abi_call1!(0x8006_9020, this + 0x6E8);
-    abi_call1!(0x8016_9CD0, this + 0x704);
-    abi_call1!(0x8016_8D10, this + 0x744);
+    platform::write_u32(this + DaWmAntlion::OFFSET_VPTR, crate::platform::rel(0x8081_4410));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, this + 0x6E8);
+    abi_call1!(MDL_CT, this + 0x704);
+    abi_call1!(FANM_CT, this + 0x744);
 
-    platform::write_u32(this + 0x780, 0);
-    platform::write_u32(this + 0x744, crate::platform::rel(0x807E_3E98));
-    platform::write_u32(this + 0x77C, 0x8032_95D8);
-    platform::write_u32(this + 0x784, 0);
+    antlion.set_unk_780(0);
+    antlion.set_unk_744(crate::platform::rel(0x807E_3E98));
+    antlion.set_unk_77c(0x8032_95D8);
+    antlion.set_unk_784(0);
 
-    abi_call1!(0x8016_A5E0, this + 0x788);
-    platform::write_u32(this + 0x7A4, 0);
-    platform::write_u32(this + 0x77C, 0x8032_9578);
+    abi_call1!(M_ALLOCATOR_CT, this + 0x788);
+    antlion.set_unk_7a4(0);
+    antlion.set_unk_77c(0x8032_9578);
 
     this
 }
@@ -97,6 +111,7 @@ pub unsafe fn fn_8075ada0(this: usize) -> usize {
 /// The branch polarities come from the raw `fcmpo`/`fcmpu` + `bc 4,1`/`bc 12,2`
 /// pairs, not from the export.
 pub unsafe fn fn_8075b2b0(this: usize, message: i32, pressed: u32) {
+    let demo = DWmDemoActor::at(this);
     let slider = this + 0x744;
 
     if message == -1 {
@@ -109,31 +124,31 @@ pub unsafe fn fn_8075b2b0(this: usize, message: i32, pressed: u32) {
             // signed against zero (`cmpi cr0,3` + `bc 12,0`).
             if (actor_method0(this, 0x70) as i32) >= 0 {
                 // observed: 1.0 = 0x807CEBA0.
-                call_f32_u32(0x8016_80E0, 1.0f32, slider as u32);
+                call_f32_u32(BANM_SET_RATE, 1.0f32, slider as u32);
             }
         } else if message == 0x4A
-            && call_f32_1(0x8016_80C0, slider as u32) > 0.0f32
+            && call_f32_1(BANM_GET_RATE, slider as u32) > 0.0f32
         {
             // observed: -1.0 = 0x807CEBA4; `fcmpo` + `bc 4,1` skips unless the
             // slider is strictly above zero.
-            call_f32_u32(0x8016_80E0, -1.0f32, slider as u32);
+            call_f32_u32(BANM_SET_RATE, -1.0f32, slider as u32);
         }
     }
 
     if message == 0x48 {
-        let value = call_f32_1(0x8016_80C0, slider as u32);
-        if value == 0.0f32 || abi_call1!(0x8016_9020, slider) != 0 {
+        let value = call_f32_1(BANM_GET_RATE, slider as u32);
+        if value == 0.0f32 || abi_call1!(FANM_IS_STOP, slider) != 0 {
             actor_method0(this, 0x68);
         }
     } else if message == 0x4A {
-        let value = call_f32_1(0x8016_80C0, slider as u32);
-        if value == 0.0f32 || abi_call1!(0x8016_9020, slider) != 0 {
+        let value = call_f32_1(BANM_GET_RATE, slider as u32);
+        if value == 0.0f32 || abi_call1!(FANM_IS_STOP, slider) != 0 {
             actor_method0(this, 0x68);
             // observed: 0.0 = 0x807CEB9C; the reset happens after the slot call.
-            call_f32_u32(0x8016_80E0, 0.0f32, slider as u32);
+            call_f32_u32(BANM_SET_RATE, 0.0f32, slider as u32);
         }
     } else {
-        platform::write_u8(this + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -160,7 +175,7 @@ pub unsafe fn fn_8075b2b0(this: usize, message: i32, pressed: u32) {
 ///
 /// # Safety
 /// `this` must be a live actor and the main.dol resource manager at
-/// `0x8042A038` initialised.
+/// `G_RES_MNG` initialised.
 ///
 /// # Confidence
 /// high - both resource strings, the static pointer words at `0x808143DC`/
@@ -168,29 +183,30 @@ pub unsafe fn fn_8075b2b0(this: usize, message: i32, pressed: u32) {
 /// `0x807CEB9C` are literal; the two `bcctr` sites are the `+0x18` slot of the
 /// `+0x704` part, called with the part as receiver.
 pub unsafe fn fn_8075b040(this: usize) {
-    // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
+    let antlion = DaWmAntlion::at(this);
+    // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is a
     // main.dol arena handle and 0x20 the alignment.
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         this + 0x6E8,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
 
     // unknown: 0x800DF180 loads a BRRES from the current stage archive.
     let mut resource = crate::platform::GuestLocal::new( abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_4400u32),
-        crate::platform::rel(0x8081_43F0u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBANTLION),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     ));
 
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, (resource.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x8081_4400u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, (resource.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(STR_COBANTLION)));
     // unknown: 0x80169D90 constructs one model-part adapter.
     abi_call6!(
-        0x8016_9D90,
+        MDL_CREATE,
         this + 0x704,
         (model.as_ptr() as *const u32) as u32,
         this + 0x6E8,
@@ -200,30 +216,30 @@ pub unsafe fn fn_8075b040(this: usize) {
     );
 
     let mut appear = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (resource.as_mut_ptr() as *mut u32) as u32,
         platform::read_u32(crate::platform::rel(0x8081_43DC))
     ));
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         this + 0x744,
         (model.as_ptr() as *const u32) as u32,
         (appear.as_ptr() as *const u32) as u32,
         this + 0x6E8,
         0
     );
-    platform::write_u8(this + 0x778, 1);
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x744) as u32);
-    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x744) as u32);
+    antlion.set_unk_778(1);
+    call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x744) as u32);
+    call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x744) as u32);
     vmethod1(this + 0x704, 0x18, (this + 0x744) as u32);
 
     let mut walk = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A270,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
         (resource.as_mut_ptr() as *mut u32) as u32,
         platform::read_u32(crate::platform::rel(0x8081_43EC))
     ));
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         this + 0x77C,
         (model.as_ptr() as *const u32) as u32,
         (walk.as_ptr() as *const u32) as u32,
@@ -232,12 +248,12 @@ pub unsafe fn fn_8075b040(this: usize) {
         1
     );
     vmethod1(this + 0x704, 0x18, (this + 0x77C) as u32);
-    abi_call3!(0x8016_7B60, this + 0x77C, 0, 0);
-    call_f32_u32x2(0x8016_7B40, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x77C) as u32, 0);
-    call_f32_u32x2(0x8016_7B20, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x77C) as u32, 0);
+    abi_call3!(ANM_TEX_SRT_SET_PLAY_MODE, this + 0x77C, 0, 0);
+    call_f32_u32x2(ANM_TEX_SRT_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x77C) as u32, 0);
+    call_f32_u32x2(ANM_TEX_SRT_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x77C) as u32, 0);
     vmethod1(this + 0x704, 0x18, (this + 0x77C) as u32);
     abi_call1!(0x800F_2A20, this + 0x704);
-    abi_call1!(0x8006_90E0, this + 0x6E8);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, this + 0x6E8);
 }
 
 /// Rebuilds the ride pose, snaps the previous position and restarts the model.
@@ -267,11 +283,13 @@ pub unsafe fn fn_8075b040(this: usize) {
 /// `+0x60`/`+0xC8` dispatch are literal; the vtable lives at `+0x60`, so
 /// [`actor_method0`] is the right helper.
 pub unsafe fn fn_8075aef0(this: usize) -> u32 {
+    let wm = DWmActor::at(this);
+    let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8075_B040u32), || fn_8075b040(this));
-    platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
-    platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
-    platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));
-    platform::write_f32(this + 0x134, platform::read_f32(crate::platform::rel(0x807C_EB98))); // 100.0
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(platform::read_f32(crate::platform::rel(0x807C_EB98))); // 100.0
     actor_method0(this, 0xC8);
     1
 }

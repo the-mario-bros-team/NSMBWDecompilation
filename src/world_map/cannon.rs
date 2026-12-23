@@ -1,11 +1,25 @@
-//! `daWmCannon_c`: 6 functions.
+//! `daWmCannon_c`: the warp cannon on the world map (`cobCannon` model), 6
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8075e900`] (the constructor). The fields are typed by the
+//! [`DaWmCannon`] view of guest memory (`layouts/worldmap/daWmCannon_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmCannon};
+
+/// `"cobCannon"`
+const STR_COBCANNON: usize = 0x8081_4B48;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_4B38;
+/// `daWmCannon_c`'s vtable.
+const VTABLE: u32 = 0x8081_4B58;
 
 
 /// Constructs the `cobCannon` actor in caller-provided storage.
@@ -33,11 +47,12 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the two stored words and both calls are literal.
 pub unsafe fn fn_8075e900(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_4B58));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    abi_call1!(0x8016_A2F0, actor + 0x1A4);
+    let cannon = DaWmCannon::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    cannon.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmCannon::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, cannon.heap_allocator_addr());
+    abi_call1!(SMDL_CT, cannon.model_addr());
     actor
 }
 
@@ -72,9 +87,11 @@ pub unsafe fn fn_8075e900(actor: usize) -> usize {
 /// triple are literal; the meaning of the `+0x60` slot is inferred from the
 /// three-argument shape.
 pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
+    let cannon = DaWmCannon::at(actor);
+    let body = DBaseActor::at(actor);
     let manager = platform::read_u32(0x8042_A1AC);
-    let value = abi_call1!(0x8010_15E0, manager);
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let value = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, manager);
+    let vtable = platform::read_u32(actor + DaWmCannon::OFFSET_VPTR) as usize;
     abi_call3!(
         platform::read_u32(vtable + 0x60) as usize,
         actor,
@@ -85,8 +102,8 @@ pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
     abi_call3!(
         0x8010_06C0,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(actor + 0x184),
-        actor + 0xAC
+        cannon.unk_184(),
+        body.pos().addr
     );
     crate::platform::in_frame(crate::platform::rel(0x8075_EBF0u32), || fn_8075ebf0(actor));
     1
@@ -141,10 +158,12 @@ pub unsafe fn fn_8075ead0(actor: usize) -> u32 {
 /// # Confidence
 /// high - four literal word copies.
 pub unsafe fn fn_8075eb10(actor: usize) {
-    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_ECD4)));
+    let wm = DWmActor::at(actor);
+    let body = DBaseActor::at(actor);
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_ECD4))));
 }
 
 /// Loads `cobCannon` from `g3d/model.brres` and binds its node.
@@ -166,37 +185,38 @@ pub unsafe fn fn_8075eb10(actor: usize) {
 /// the render block.
 ///
 /// # Safety
-/// `actor` must be live and the resource manager at `0x8042A038` initialised.
+/// `actor` must be live and the resource manager at `G_RES_MNG` initialised.
 ///
 /// # Confidence
 /// high - both strings, the pass id and all four calls are literal.
 pub unsafe fn fn_8075eb40(actor: usize) {
+    let cannon = DaWmCannon::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        cannon.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let mut archive = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_4B48u32), // observed: "cobCannon"
-        crate::platform::rel(0x8081_4B38u32)  // observed: "g3d/model.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBCANNON),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     )]);
-    let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, crate::platform::rel(0x8081_4B48u32)));
+    let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, crate::platform::rel(STR_COBCANNON)));
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1A4,
+        SMDL_CREATE,
+        cannon.model_addr(),
         (pane.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x188,
+        cannon.heap_allocator_addr(),
         0x20,
         1,
         0
     );
-    abi_call1!(0x800F_2A20, actor + 0x1A4);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(0x800F_2A20, cannon.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, cannon.heap_allocator_addr());
 }
 
 /// Rebuilds the `cobCannon` transform and binds its scale.
@@ -224,21 +244,23 @@ pub unsafe fn fn_8075eb40(actor: usize) {
 /// high - identical to [`fn_8075c930`] except for the node offset, which is
 /// literal.
 pub unsafe fn fn_8075ebf0(actor: usize) {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4);
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let cannon = DaWmCannon::at(actor);
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
+    let mut angle_x = crate::platform::GuestLocal::new( [(body.angle().x() as u16)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(body.angle().y() as u16)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(body.angle().z() as u16)]);
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         angle_x.as_mut_ptr(),
         angle_y.as_mut_ptr(),
         angle_z.as_mut_ptr()
     );
-    abi_call2!(0x8016_A170, actor + 0x1A4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1A4, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1A4, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, cannon.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, cannon.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, cannon.model_addr(), 0);
 }

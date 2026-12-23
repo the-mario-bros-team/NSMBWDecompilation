@@ -1,11 +1,24 @@
-//! `daWmTower_c`: 4 functions.
+//! `daWmTower_c`: the tower on the world map (`cobTower` model), 4 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80785a50`] (model loading). The fields are typed by the
+//! [`DaWmTower`] view of guest memory (`layouts/worldmap/daWmTower_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmTower};
+
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_8CC0;
+/// `"cobTower"`
+const STR_COBTOWER: usize = 0x8081_8CD0;
+/// `daWmTower_c`'s vtable.
+const VTABLE: u32 = 0x8081_8CE0;
 
 
 /// Builds the `cobTower` course object in caller-provided storage.
@@ -32,11 +45,12 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every constant and offset is literal.
 pub unsafe fn fn_80785830(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_8CE0));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    abi_call1!(0x8016_A2F0, actor + 0x1A4);
+    let tower = DaWmTower::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    tower.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmTower::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, tower.heap_allocator_addr());
+    abi_call1!(SMDL_CT, tower.model_addr());
     actor
 }
 
@@ -95,37 +109,38 @@ pub unsafe fn fn_80785bb0() {
 /// # Confidence
 /// high - both resource strings and every offset are literal.
 pub unsafe fn fn_80785a50(actor: usize) {
+    let tower = DaWmTower::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        tower.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let mut resource = crate::platform::GuestLocal::new( abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_8CC0u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_8CD0u32)  // observed: "cobTower"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_COBTOWER)
     ));
     let pane = abi_call2!(
-        0x8023_9E30,
+        RES_FILE_GET_RES_MDL,
         (resource.as_mut_ptr() as *mut u32) as u32,
-        crate::platform::rel(0x8081_8CD0u32)
+        crate::platform::rel(STR_COBTOWER)
     );
     let mut root = crate::platform::GuestLocal::new( pane);
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1A4,
+        SMDL_CREATE,
+        tower.model_addr(),
         (root.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x188,
+        tower.heap_allocator_addr(),
         0x20,
         1,
         0
     );
-    abi_call1!(0x800F_2A20, actor + 0x1A4);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(0x800F_2A20, tower.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, tower.heap_allocator_addr());
 }
 
 /// Copies the `cobTower` transform into its model object.
@@ -151,24 +166,26 @@ pub unsafe fn fn_80785a50(actor: usize) {
 /// medium - the rotation copies are literal; the `0x8016xxxx` callees are
 /// identified by argument shape only.
 pub unsafe fn fn_80785b00(actor: usize) {
-    let mut rot_x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    let mut rot_y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    let mut rot_z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    let tower = DaWmTower::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut rot_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut rot_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut rot_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (rot_x.as_mut_ptr() as *mut u16) as u32,
         (rot_y.as_mut_ptr() as *mut u16) as u32,
         (rot_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, actor + 0x1A4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1A4, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1A4, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, tower.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, tower.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, tower.model_addr(), 0);
 }

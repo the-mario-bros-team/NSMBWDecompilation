@@ -1,0 +1,14 @@
+{
+  "name": "daWmGrid_c",
+  "base": "dWmActor_c",
+  "size": 356,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    }
+  ]
+}

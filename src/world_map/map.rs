@@ -104,7 +104,8 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
     let span = abi_call2!(0x8010_0720, owner, slot);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
 
-    if abi_call3!(0x800C_E450, window, 2, other) == 0 {
+    // 0x80772B34: only the low byte of the result (a `bool`) is tested.
+    if abi_call3!(0x800C_E450, window, 2, other) & 0xFF == 0 {
         abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
         let shifted = record[1] as i32 + span as i32 / 2;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
@@ -114,10 +115,9 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
         shifted.wrapping_sub(quotient.wrapping_mul(span as i32))
     } else {
         abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
-        // observed 0x80772b88/0x80772b90: `rlwinm ...,1,31,31` extracts the
-        // sign bit, then `add` + `srawi` is a floor division by 2 (not a
-        // truncating signed divide).
-        let half = abi_call1!(0x800B_2EE0, ((span as i32) >> 1) as u32) as i32;
+        // 0x80772b88..0x80772b90: add the sign bit, then `srawi` by 1, which
+        // is the signed divide by 2 that truncates toward zero.
+        let half = abi_call1!(0x800B_2EE0, (span as i32 / 2) as u32) as i32;
         let sum = record[1] as i32 + half;
         // observed: this branch divides the sum unsigned while the first
         // branch divides signed, exactly as the export shows.
@@ -451,7 +451,8 @@ pub unsafe fn fn_807731e0(owner: usize) {
 /// high - the four calls, the `0xBF8` slot stride and the mask are literal.
 pub unsafe fn fn_80773ad0(this: usize, id: u32) -> u32 {
     let slot = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-    if abi_call1!(0x800F_0D50, slot) != 0 {
+    // 0x80773B04: r4 still holds `id` for this call too.
+    if abi_call2!(0x800F_0D50, slot, id) != 0 {
         return 1;
     }
     let mut flags = 0u32;
@@ -1149,7 +1150,8 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
         } else {
             0
         };
-        flags = abi_call1!(0x802E_2108, base + length as usize) & 0xFFFF;
+        // 0x80774B5C keeps the whole `atoi` result (no mask).
+        flags = abi_call1!(0x802E_2108, base + length as usize);
     }
     if index == 1 {
         // observed: `oris r31,r31,0x1`, i.e. bit 16.
