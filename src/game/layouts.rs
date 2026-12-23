@@ -10876,18 +10876,18 @@ impl DaJrClownForPlayer {
     #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
     pub const OFFSET_TEX_PAT_ANIM: usize = 0x5ec;
     #[inline] pub fn tex_pat_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT_ANIM as u32 }
-    pub const OFFSET_UNK_738: usize = 0x738;
-    #[inline] pub unsafe fn unk_738(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_738) }
-    #[inline] pub unsafe fn set_unk_738(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_738, v) }
+    pub const OFFSET_RIDER: usize = 0x738;
+    #[inline] pub unsafe fn rider(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER) }
+    #[inline] pub unsafe fn set_rider(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER, v) }
     pub const OFFSET_UNK_740: usize = 0x740;
     #[inline] pub unsafe fn unk_740(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_740) }
     #[inline] pub unsafe fn set_unk_740(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_740, v) }
     pub const OFFSET_UNK_744: usize = 0x744;
     #[inline] pub unsafe fn unk_744(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_744) }
     #[inline] pub unsafe fn set_unk_744(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_744, v) }
-    pub const OFFSET_UNK_750: usize = 0x750;
-    #[inline] pub unsafe fn unk_750(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_750) }
-    #[inline] pub unsafe fn set_unk_750(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_750, v) }
+    pub const OFFSET_CENTER_X: usize = 0x750;
+    #[inline] pub unsafe fn center_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CENTER_X) }
+    #[inline] pub unsafe fn set_center_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CENTER_X, v) }
     pub const OFFSET_UNK_754: usize = 0x754;
     #[inline] pub unsafe fn unk_754(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_754) }
     #[inline] pub unsafe fn set_unk_754(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_754, v) }
@@ -10932,33 +10932,33 @@ impl DaJrClownForPlayer {
     #[inline] pub unsafe fn set_unk_d74(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_D74, v) }
     pub const OFFSET_BG_COLLISION: usize = 0xd78;
     #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
-    pub const OFFSET_UNK_E5C: usize = 0xe5c;
-    #[inline] pub unsafe fn unk_e5c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E5C) }
-    #[inline] pub unsafe fn set_unk_e5c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E5C, v) }
-    pub const OFFSET_UNK_E60: usize = 0xe60;
-    #[inline] pub unsafe fn unk_e60(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E60) }
-    #[inline] pub unsafe fn set_unk_e60(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E60, v) }
-    pub const OFFSET_UNK_E64: usize = 0xe64;
-    #[inline] pub unsafe fn unk_e64(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E64) }
-    #[inline] pub unsafe fn set_unk_e64(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E64, v) }
-    pub const OFFSET_UNK_E6C: usize = 0xe6c;
-    #[inline] pub unsafe fn unk_e6c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E6C) }
-    #[inline] pub unsafe fn set_unk_e6c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E6C, v) }
-    pub const OFFSET_UNK_E70: usize = 0xe70;
-    #[inline] pub unsafe fn unk_e70(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E70) }
-    #[inline] pub unsafe fn set_unk_e70(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E70, v) }
-    pub const OFFSET_UNK_E74: usize = 0xe74;
-    #[inline] pub unsafe fn unk_e74(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E74) }
-    #[inline] pub unsafe fn set_unk_e74(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E74, v) }
-    pub const OFFSET_UNK_E7C: usize = 0xe7c;
-    #[inline] pub unsafe fn unk_e7c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E7C) }
-    #[inline] pub unsafe fn set_unk_e7c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E7C, v) }
-    pub const OFFSET_UNK_E80: usize = 0xe80;
-    #[inline] pub unsafe fn unk_e80(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E80) }
-    #[inline] pub unsafe fn set_unk_e80(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E80, v) }
-    pub const OFFSET_UNK_E84: usize = 0xe84;
-    #[inline] pub unsafe fn unk_e84(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E84) }
-    #[inline] pub unsafe fn set_unk_e84(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E84, v) }
+    pub const OFFSET_CROSS_X: usize = 0xe5c;
+    #[inline] pub unsafe fn cross_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CROSS_X) }
+    #[inline] pub unsafe fn set_cross_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CROSS_X, v) }
+    pub const OFFSET_AXIS_X: usize = 0xe60;
+    #[inline] pub unsafe fn axis_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_AXIS_X) }
+    #[inline] pub unsafe fn set_axis_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_AXIS_X, v) }
+    pub const OFFSET_BASIS_X: usize = 0xe64;
+    #[inline] pub unsafe fn basis_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASIS_X) }
+    #[inline] pub unsafe fn set_basis_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASIS_X, v) }
+    pub const OFFSET_CROSS_Y: usize = 0xe6c;
+    #[inline] pub unsafe fn cross_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CROSS_Y) }
+    #[inline] pub unsafe fn set_cross_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CROSS_Y, v) }
+    pub const OFFSET_AXIS_Y: usize = 0xe70;
+    #[inline] pub unsafe fn axis_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_AXIS_Y) }
+    #[inline] pub unsafe fn set_axis_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_AXIS_Y, v) }
+    pub const OFFSET_BASIS_Y: usize = 0xe74;
+    #[inline] pub unsafe fn basis_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASIS_Y) }
+    #[inline] pub unsafe fn set_basis_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASIS_Y, v) }
+    pub const OFFSET_CROSS_Z: usize = 0xe7c;
+    #[inline] pub unsafe fn cross_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CROSS_Z) }
+    #[inline] pub unsafe fn set_cross_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CROSS_Z, v) }
+    pub const OFFSET_AXIS_Z: usize = 0xe80;
+    #[inline] pub unsafe fn axis_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_AXIS_Z) }
+    #[inline] pub unsafe fn set_axis_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_AXIS_Z, v) }
+    pub const OFFSET_BASIS_Z: usize = 0xe84;
+    #[inline] pub unsafe fn basis_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASIS_Z) }
+    #[inline] pub unsafe fn set_basis_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASIS_Z, v) }
     pub const OFFSET_UNK_E8C: usize = 0xe8c;
     #[inline] pub unsafe fn unk_e8c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_E8C) }
     #[inline] pub unsafe fn set_unk_e8c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_E8C, v) }
@@ -22961,10 +22961,10 @@ mod tests {
         assert_eq!(DaJrClownForPlayer::OFFSET_CHR_ANIM, 0x584);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(DaJrClownForPlayer::OFFSET_TEX_PAT_ANIM, 0x5ec);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_738, 0x738);
+        assert_eq!(DaJrClownForPlayer::OFFSET_RIDER, 0x738);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_740, 0x740);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_744, 0x744);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_750, 0x750);
+        assert_eq!(DaJrClownForPlayer::OFFSET_CENTER_X, 0x750);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_754, 0x754);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_758, 0x758);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D49, 0xd49);
@@ -22980,15 +22980,15 @@ mod tests {
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D70, 0xd70);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D74, 0xd74);
         assert_eq!(DaJrClownForPlayer::OFFSET_BG_COLLISION, 0xd78);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E5C, 0xe5c);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E60, 0xe60);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E64, 0xe64);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E6C, 0xe6c);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E70, 0xe70);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E7C, 0xe7c);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E80, 0xe80);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E84, 0xe84);
+        assert_eq!(DaJrClownForPlayer::OFFSET_CROSS_X, 0xe5c);
+        assert_eq!(DaJrClownForPlayer::OFFSET_AXIS_X, 0xe60);
+        assert_eq!(DaJrClownForPlayer::OFFSET_BASIS_X, 0xe64);
+        assert_eq!(DaJrClownForPlayer::OFFSET_CROSS_Y, 0xe6c);
+        assert_eq!(DaJrClownForPlayer::OFFSET_AXIS_Y, 0xe70);
+        assert_eq!(DaJrClownForPlayer::OFFSET_BASIS_Y, 0xe74);
+        assert_eq!(DaJrClownForPlayer::OFFSET_CROSS_Z, 0xe7c);
+        assert_eq!(DaJrClownForPlayer::OFFSET_AXIS_Z, 0xe80);
+        assert_eq!(DaJrClownForPlayer::OFFSET_BASIS_Z, 0xe84);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E8C, 0xe8c);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E94, 0xe94);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E95, 0xe95);
