@@ -1555,7 +1555,7 @@ pub unsafe fn wm_attach_settle(object: usize) {
     platform::call2(FUN_80056CB0, object as u32, 0xB0);
     let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
     if handle != 0 {
-        platform::write_u8(handle as usize + 0x36C, 2);
+        DActor::at(handle as usize).set_unk_36c(2);
         platform::call2(FUN_80150760, object as u32, handle);
     }
     let target = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_14D8) as usize;
@@ -1624,7 +1624,7 @@ pub unsafe fn wm_attach_follow(object: usize) {
     if platform::call1(FUN_80169020, (target + 0x60) as u32) == 0 {
         return;
     }
-    let kind = platform::read_u8(handle as usize + 0x36D) as i8;
+    let kind = DActor::at(handle as usize).unk_36d() as i8;
     if kind == 4 {
         platform::call1(FUN_80162510, handle);
         platform::write_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520, 0);
@@ -1741,7 +1741,7 @@ pub unsafe fn wm_attach_begin(object: usize) {
     DAcPy::at(object as usize).set_unk_1530(0);
     let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
     if handle != 0 {
-        platform::write_u32(handle as usize + 0x368, platform::read_u32(object));
+        DActor::at(handle as usize).set_unk_368(platform::read_u32(object));
         platform::call2(FUN_801506A0, object as u32, handle);
     }
     wm_attach_settle(object);
@@ -1833,7 +1833,7 @@ pub unsafe fn wm_attach_finish(object: usize) {
         DaYoshi::at(object).set_unk_1534(1);
         let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
         if handle != 0 {
-            platform::write_u8(handle as usize + 0x36C, 4);
+            DActor::at(handle as usize).set_unk_36c(4);
             if platform::call2(FUN_801507C0, object as u32, handle) != 0 {
                 platform::call1(FUN_80150020, object as u32);
                 platform::call1(FUN_80150150, object as u32);
@@ -2842,7 +2842,7 @@ pub unsafe fn fn_8014f630(this: usize, mode: u32) {
     let state = platform::call1(FUN_80162D00, crate::game::layouts::DaYoshi::at(this as usize).unk_1520()) as usize;
     if state != 0 {
         let target = crate::game::layouts::DaYoshi::at(this as usize).unk_14d8() as usize;
-        let kind = platform::read_u8(state + 0x36D) as i8;
+        let kind = DActor::at(state).unk_36d() as i8;
         if kind == 3 || mode == 1 {
             if platform::call1(FUN_80150650, this as u32) == 0 {
                 w107_vcall_f64x3_ptr_u32(

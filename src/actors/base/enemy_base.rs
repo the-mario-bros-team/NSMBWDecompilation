@@ -3340,7 +3340,7 @@ pub unsafe fn fn_800a16a0(this: usize) {
     for slot in 0..4u32 {
         let player = platform::call1(W101_PLAYER_AT, slot);
         if player != 0 {
-            let owner = platform::call1(FN_80162D00_F, read_u32(player as usize + 0x2A78));
+            let owner = platform::call1(FN_80162D00_F, DAcPy::at(player as usize).unk_2a78());
             if owner == this as u32 {
                 platform::call2(FN_8012E510_F, player, this as u32);
                 break;

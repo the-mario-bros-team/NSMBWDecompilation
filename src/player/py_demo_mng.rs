@@ -1920,7 +1920,7 @@ pub unsafe fn fn_8005c6d0(this: usize) {
                 let mut axis = 0usize;
                 while axis < 3 {
                     let current = f32::from_bits(sum[axis]);
-                    let value = read_f32(player + 0xAC + axis * 4);
+                    let value = read_f32(player + DBaseActor::OFFSET_POS + axis * 4);
                     sum[axis] = (current + value).to_bits();
                     axis += 1;
                 }
