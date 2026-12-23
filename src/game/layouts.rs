@@ -15690,6 +15690,59 @@ impl DaEnGlpole {
     #[inline] pub unsafe fn set_eligible_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ELIGIBLE_MASK, v) }
 }
 
+/// `daEnGokubutoBigPileUpper_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnGokubutoBigPileUpper { pub addr: u32 }
+impl DaEnGokubutoBigPileUpper {
+    pub const SIZE: usize = 0x6a8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_SUB: usize = 0x524;
+    #[inline] pub fn model_sub_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_SUB as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_BODY_HOLDER: usize = 0x544;
+    #[inline] pub fn body_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_BODY_HOLDER as u32 }
+    pub const OFFSET_SPINE_CLIP: usize = 0x584;
+    #[inline] pub unsafe fn spine_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SPINE_CLIP) }
+    #[inline] pub unsafe fn set_spine_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SPINE_CLIP, v) }
+    pub const OFFSET_SPINE_HOLDER: usize = 0x588;
+    #[inline] pub fn spine_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_SPINE_HOLDER as u32 }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
+    pub const OFFSET_UNK_590: usize = 0x590;
+    #[inline] pub unsafe fn unk_590(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_590) }
+    #[inline] pub unsafe fn set_unk_590(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_590, v) }
+    pub const OFFSET_UNK_594: usize = 0x594;
+    #[inline] pub fn unk_594_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_594 as u32 }
+    pub const OFFSET_UNK_5B0: usize = 0x5b0;
+    #[inline] pub unsafe fn unk_5b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5B0) }
+    #[inline] pub unsafe fn set_unk_5b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5B0, v) }
+    pub const OFFSET_ANIM_CLIP: usize = 0x5b4;
+    #[inline] pub unsafe fn anim_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_CLIP) }
+    #[inline] pub unsafe fn set_anim_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_CLIP, v) }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x5b8;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub fn unk_5c4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C4 as u32 }
+    pub const OFFSET_UNK_5E0: usize = 0x5e0;
+    #[inline] pub unsafe fn unk_5e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E0) }
+    #[inline] pub unsafe fn set_unk_5e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E0, v) }
+    pub const OFFSET_LIST_OWNER: usize = 0x5f0;
+    #[inline] pub fn list_owner_addr(&self) -> u32 { self.addr + Self::OFFSET_LIST_OWNER as u32 }
+}
+
 /// `daEnGuraYuka_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnGuraYuka { pub addr: u32 }
@@ -17453,6 +17506,41 @@ impl FireSnakeSegment {
 #[derive(Clone, Copy)]
 pub struct FirebarVec3 { pub addr: u32 }
 impl FirebarVec3 {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_X: usize = 0x0;
+    #[inline] pub unsafe fn x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
+    pub const OFFSET_Z: usize = 0x8;
+    #[inline] pub unsafe fn z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Z) }
+    #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
+}
+
+/// `gokubutoUpperScene_c`
+#[derive(Clone, Copy)]
+pub struct GokubutoUpperScene { pub addr: u32 }
+impl GokubutoUpperScene {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_SCENE_X: usize = 0x38;
+    #[inline] pub unsafe fn scene_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCENE_X) }
+    #[inline] pub unsafe fn set_scene_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCENE_X, v) }
+    pub const OFFSET_SCENE_DEPTH: usize = 0x40;
+    #[inline] pub unsafe fn scene_depth(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCENE_DEPTH) }
+    #[inline] pub unsafe fn set_scene_depth(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCENE_DEPTH, v) }
+}
+
+/// `gokubutoUpperVec3_c`
+#[derive(Clone, Copy)]
+pub struct GokubutoUpperVec3 { pub addr: u32 }
+impl GokubutoUpperVec3 {
     pub const OFFSET_VPTR: usize = 0x60;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
@@ -28209,6 +28297,27 @@ mod tests {
     }
 
     #[test]
+    fn da_en_gokubuto_big_pile_upper_c_layout() {
+        assert_eq!(DaEnGokubutoBigPileUpper::SIZE, 0x6a8);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_MODEL_SUB, 0x524);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_BODY_HOLDER, 0x544);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_SPINE_CLIP, 0x584);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_SPINE_HOLDER, 0x588);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_58C, 0x58c);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_594, 0x594);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_ANIM_CLIP, 0x5b4);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_ANIM_HOLDER, 0x5b8);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_UNK_5E0, 0x5e0);
+        assert_eq!(DaEnGokubutoBigPileUpper::OFFSET_LIST_OWNER, 0x5f0);
+    }
+
+    #[test]
     fn da_en_gura_yuka_c_layout() {
         assert_eq!(DaEnGuraYuka::SIZE, 0x4a0);
         assert_eq!(DaEnGuraYuka::OFFSET_BASE_HEIGHT, 0x480);
@@ -28851,6 +28960,19 @@ mod tests {
         assert_eq!(FirebarVec3::OFFSET_X, 0x0);
         assert_eq!(FirebarVec3::OFFSET_Y, 0x4);
         assert_eq!(FirebarVec3::OFFSET_Z, 0x8);
+    }
+
+    #[test]
+    fn gokubuto_upper_scene_c_layout() {
+        assert_eq!(GokubutoUpperScene::OFFSET_SCENE_X, 0x38);
+        assert_eq!(GokubutoUpperScene::OFFSET_SCENE_DEPTH, 0x40);
+    }
+
+    #[test]
+    fn gokubuto_upper_vec3_c_layout() {
+        assert_eq!(GokubutoUpperVec3::OFFSET_X, 0x0);
+        assert_eq!(GokubutoUpperVec3::OFFSET_Y, 0x4);
+        assert_eq!(GokubutoUpperVec3::OFFSET_Z, 0x8);
     }
 
     #[test]
