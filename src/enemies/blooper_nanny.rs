@@ -116,7 +116,7 @@ pub unsafe fn register_baramaki_gesso_states() {
 // 6.13 Second-pass actor constructors
 // ===========================================================================
 
-/// Allocates and constructs one `daEnBuku_c` actor (size `0x1168`).
+/// Allocates and constructs one `daEnBaramakiGesso_c` actor (size `0x1168`).
 ///
 /// Observed layout:
 ///
@@ -154,7 +154,7 @@ pub unsafe fn register_baramaki_gesso_states() {
 ///
 /// # Confidence
 /// high - allocation size, vtable stores and field offsets are explicit; the
-/// class label comes from the adjacent `daEnBuku_c` state table.
+/// class label comes from the `daEnBaramakiGesso_c_classInit` symbol.
 pub unsafe fn alloc_buku_actor() -> usize {
     let base = call1(F_BASE_NW, 0x1168) as usize;
     let base_gesso = DaEnBaramakiGesso::at(base as usize);
