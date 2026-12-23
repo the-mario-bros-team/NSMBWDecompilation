@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLadder, FBase};
 use crate::game::layouts::{DaLadderEntry};
+use crate::game::layouts::{DaLadderNode};
 
 
 /// Allocates `0x528` bytes and constructs the `hashigo` actor whose vtable is
@@ -220,7 +221,7 @@ pub unsafe fn fn_806c0ed0(actor: usize) -> u32 {
     let mut node = DaLadder::at(actor).unk_40c() as usize;
     while node != 0 {
         count += 1;
-        node = platform::read_u32(node + 8) as usize;
+        node = DaLadderNode::at(node).unk_8() as usize;
     }
     count
 }
@@ -328,7 +329,7 @@ pub unsafe fn fn_806c0cd0(this: usize, size: i32) -> usize {
 pub unsafe fn fn_806c12f0(this: usize) {
     let mut node = DaLadder::at(this).unk_40c() as usize;
     while node != 0 {
-        let actor = platform::read_u32(node + 4) as usize;
+        let actor = DaLadderNode::at(node).unk_4() as usize;
         let model = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         let character =
             abi_call1!(platform::read_u32(model + 0x6C) as usize, actor) as usize;
@@ -355,7 +356,7 @@ pub unsafe fn fn_806c12f0(this: usize) {
                 );
             }
         }
-        node = platform::read_u32(node + 8) as usize;
+        node = DaLadderNode::at(node).unk_8() as usize;
     }
 }
 
