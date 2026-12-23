@@ -1,0 +1,68 @@
+{
+  "name": "WrturnChild_c",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "fn_80b27ed0 writes base_x plus the rotated or radius offset (both arms)"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "fn_80b28100 writes the slot height word; fn_80b27ed0 writes base_y plus the rotated offset (variant 1 only)"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "note": "fn_80b27ed0 writes base_z plus the rotated or radius offset (both arms)"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "note": "fn_80b28100 sets it to 1.0 (0x80B32C34); fn_80b27ed0 sets it to the speed from fn_80b27dc0"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y",
+      "note": "same as scale_x, in fn_80b28100 and fn_80b27ed0"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_z",
+      "note": "same as scale_x, in fn_80b28100 and fn_80b27ed0"
+    },
+    {
+      "offset": 258,
+      "size": 2,
+      "type": "i16",
+      "name": "angle_y",
+      "note": "heading halfword: fn_80b28100 writes angle plus the slot bias; fn_80b27ed0 writes angle plus the slot bias (same offset as the base actor angle y)"
+    },
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "callback",
+      "note": "fn_80b28100 sets it to 0x80095950"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524",
+      "note": "fn_80b28100 clears it to 0"
+    }
+  ]
+}

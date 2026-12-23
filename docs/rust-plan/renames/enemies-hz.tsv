@@ -529,3 +529,42 @@
 0x80A0D2F0	daEnBasa_c::draw	slot +0x2C of the vtable at 0x80B34D44
 0x80A0D320	daEnBasa_c::preDraw	slot +0x30 of the vtable at 0x80B34D44
 0x80A0A3C0	daEnBasa_c::create	slot +0x8 of the vtable at 0x80B34850
+0x80747260	daWakiAnkoh_c::executeState_Waki	state table record next to the StateID name
+0x80747310	daWakiAnkoh_c::executeState_Wait	state table record next to the StateID name
+0x807476B0	daWakiAnkoh_c::create	slot +0x8 of the vtable at 0x80810D84
+0x807477D0	daWakiAnkoh_c::draw	slot +0x2C of the vtable at 0x80810D84
+0x80747800	daWakiAnkoh_c::preDraw	slot +0x30 of the vtable at 0x80810D84
+0x80B283B0	daEnWrturn_c::initializeState_Move	state table record next to the StateID name
+0x80B28480	daEnWrturn_c::executeState_Move	state table record next to the StateID name
+0x80B27290	daEnWrturn_c::create	slot +0x8 of the vtable at 0x80B6D698
+0x80B28AC0	daEnWrturn_c::draw	slot +0x2C of the vtable at 0x80B6DA00
+0x80B28AF0	daEnWrturn_c::preDraw	slot +0x30 of the vtable at 0x80B6DA00
+0x80B289A0	daEnWrturn_c::create	slot +0x8 of the vtable at 0x80B6DA00
+0x80B28710	daEnWrturn_c::__dt	slot +0x48 of the vtable at 0x80B6D6E8
+0x80B24B60	daEnWaterStream_c::postDraw	slot +0x34 of the vtable at 0x80B6CEEC
+0x80B177E0	daEnUnizoo_c::executeState_Udmove	state table record next to the StateID name
+0x80B17860	daEnUnizoo_c::executeState_Lrmove	state table record next to the StateID name
+0x80B17CB0	daEnUnizoo_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B69EE8
+0x80B178B0	daEnUnizoo_c::initializeState_IceBreakFall	state table record next to the StateID name
+0x80B179D0	daEnUnizoo_c::executeState_IceBreakFall	state table record next to the StateID name
+0x80B18580	daEnUnizoo_c::create	slot +0x8 of the vtable at 0x80B6A5F8
+0x80B185E0	daEnUnizoo_c::create	slot +0x8 of the vtable at 0x80B6A5C4
+0x80B18820	daEnUnizoo_c::postDelete	slot +0x1C of the vtable at 0x80B6A5C4
+0x80B188E0	daEnUnizoo_c::draw	slot +0x2C of the vtable at 0x80B6A5C4
+0x80B18910	daEnUnizoo_c::preDraw	slot +0x30 of the vtable at 0x80B6A5C4
+0x80B16580	daEnUnizoo_c::draw	slot +0x2C of the vtable at 0x80B69EE8
+0x80B162C0	daEnUnizoo_c::execute	slot +0x20 of the vtable at 0x80B69EE8
+0x80B16060	daEnUnizoo_c::create	slot +0x8 of the vtable at 0x80B69EE8
+0x80B16A80	daEnUnizoo_c::preCreate	slot +0xC of the vtable at 0x80B6A3E8
+0x806B07E0	daKazanMgr_c::executeState_Ready	state table record next to the StateID name
+0x806B0870	daKazanMgr_c::initializeState_Wait	state table record next to the StateID name
+0x806B0900	daKazanMgr_c::executeState_Wait	state table record next to the StateID name
+0x806B0A60	daKazanMgr_c::initializeState_Make	state table record next to the StateID name
+0x806B0AD0	daKazanMgr_c::executeState_Make	state table record next to the StateID name
+0x806B0B90	daKazanMgr_c::initializeState_UsualWait	state table record next to the StateID name
+0x806B0BB0	daKazanMgr_c::executeState_UsualWait	state table record next to the StateID name
+0x806B0C20	daKazanMgr_c::initializeState_UsualMake	state table record next to the StateID name
+0x806B0C90	daKazanMgr_c::executeState_UsualMake	state table record next to the StateID name
+0x806B1380	daKazanMgr_c::create	slot +0x8 of the vtable at 0x807F5020
+0x806B14A0	daKazanMgr_c::draw	slot +0x2C of the vtable at 0x807F5020
+0x806B14D0	daKazanMgr_c::preDraw	slot +0x30 of the vtable at 0x807F5020

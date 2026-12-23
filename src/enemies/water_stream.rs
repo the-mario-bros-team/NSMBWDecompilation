@@ -1,21 +1,39 @@
-//! `daEnWaterStream_c`: 9 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnWaterStream_c: the Wm_ob_stream emitter (unit water_stream, file d_enemiesNP). It is a dEn_c-derived actor that owns a particle emitter and a Wm_ob_stream effect helper.
+//! Its own fields start at the dEn_c boundary: the variant, the emitter flag, the tracked base id and the helper.
+//! The emitter is started and stopped by fn_80b24ee0, fn_80b24f90 and fn_80b25020; fn_80b25020 is the per-frame update.
+//! The per-player counters are driven by fn_80b25280 (horizontal gap) and its vertical twin fn_80b253d0.
+//! The constructor is fn_80b24b60 (no parameter); start there, then fn_80b25020.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnWaterStream, WmObStreamEffect};
+
+/// `dQuake_c::shockMotor( signed char, dQuake_c::TYPE_SHOCK_e, int, bool )`.
+const D_QUAKE_SHOCK_MOTOR: usize = 0x800D_8BB0;
+/// `dAcPy_c::setUzuSpeedY(float)`.
+const D_AC_PY_SET_UZU_SPEED_Y: usize = 0x8012_F810;
+/// `dAcPy_c::setUzuSpeedF( float )`.
+const D_AC_PY_SET_UZU_SPEED_F: usize = 0x8012_F8E0;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_48: usize = W79_F32_80B32A28;
+const F_23: usize = W79_F32_80B329D8;
+const F_0: usize = W79_DAT_80B32A30;
+const F_48_2: usize = W79_DAT_80B32A40;
+const F_14: usize = W79_DAT_80B32A50;
+const F_48_3: usize = W79_DAT_80B32A60;
+const F_5500: usize = W79_F32_80B32A78;
+const STR_WM_OB_STREAM: usize = W79_STR_WM_OB_STREAM;
+const F_0_0625: usize = 0x80B3_2A80;
+const F_1_3: usize = 0x80B3_29DC;
 
 
-/// Allocates and constructs the `0x678`-byte actor of the bucket.
-///
-/// `0x801628C0(0x678)`, the base constructor `0x80094E80`, the class vtable
-/// `0x80B6CF40` at `+0x60`, a three-word block copied from `0x802FD328` to
-/// `+0x528..+0x530`, two cleared words at `+0x534`/`+0x538`, the
-/// `Wm_ob_stream` helper at `+0x53C` (`0x802D7AA0`, then vtable `0x80329958`),
-/// two zeroed handles at `+0x650`/`+0x654`, two zeroed bytes at
-/// `+0x658`/`+0x659` and two more cleared words at `+0x65C`/`+0x660`.
+/// Allocates and constructs the Wm_ob_stream emitter actor and returns it, or 0 when allocation
+/// fails. Construction initialises the base actor, sets the class vtable, copies three setup words,
+/// creates the effect helper and clears the handles and flags.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b24b60` at `0x80B24B60` (184 bytes)
@@ -35,16 +53,16 @@ use crate::game::enemies::*;
 /// high - the size and every store are literal; only the three `0x802FD328`
 /// words have unknown roles.
 pub unsafe fn fn_80b24b60() -> usize {
-    let actor = call1(FN_801628C0, 0x678) as usize;
+    let actor = call1(F_BASE_NW, 0x678) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W79_VT_80B6CF40));
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(W79_VT_80B6CF40));
         platform::write_u32(actor + 0x528, platform::read_u32(W79_W_802FD328));
         platform::write_u32(actor + 0x52C, platform::read_u32(W79_W_802FD328 + 4));
         platform::write_u32(actor + 0x530, platform::read_u32(W79_W_802FD328 + 8));
         platform::write_u32(actor + 0x534, 0);
         platform::write_u32(actor + 0x538, 0);
-        call1(FN_802D7AA0, (actor + 0x53C) as u32);
+        call1(EFFECT_CT, (actor + 0x53C) as u32);
         platform::write_u32(actor + 0x53C, DAT_80329958);
         platform::write_u32(actor + 0x650, 0);
         platform::write_u32(actor + 0x654, 0);
@@ -57,17 +75,8 @@ pub unsafe fn fn_80b24b60() -> usize {
 }
 
 
-/// Fills the actor's four-word orientation block from the variant tables.
-///
-/// The body first lazily copies three eight-float direction tables into BSS
-/// (`0x80B797B0`, `0x80B797D8`, `0x80B79800`), each behind its own one-byte
-/// init guard, from the source block at `0x80B32A1C` (observed `0.0`, `1.0`,
-/// `-1.0`). It then indexes them with the actor's `+0x524` variant, scaled by
-/// `48.0` for the x/y pair and `23.0` for the cross terms, and writes the four
-/// floats at `+0x164`..`+0x170`.
-///
-/// Every table slot is read at an eight-byte stride, exactly as the export's
-/// `[index * 2]` array index does.
+/// Computes the four orientation words of the emitter from its variant, using three direction
+/// tables that are filled once on first use.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b24d90` at `0x80B24D90` (328 bytes)
@@ -87,58 +96,59 @@ pub unsafe fn fn_80b24b60() -> usize {
 /// medium - the copies, strides and scales are literal; the meaning of the
 /// resulting four words is `// unknown:`.
 pub unsafe fn fn_80b24d90(actor: usize) {
+    let stream = DaEnWaterStream::at(actor);
     // observed: the three tables live in BSS with one-byte init guards.
-    if platform::read_u8(crate::platform::rel(W79_BSS_80B797A8)) == 0 {
-        let zero = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C));
-        let one = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C) + 4);
-        let minus_one = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C) + 8);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x00, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x04, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x08, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x0C, minus_one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x10, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x14, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x18, minus_one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797B0) + 0x1C, zero);
-        platform::write_u8(crate::platform::rel(W79_BSS_80B797A8), 1);
+    if platform::read_u8(rel(W79_BSS_80B797A8)) == 0 {
+        let zero = platform::read_u32(rel(W79_DAT_80B32A1C));
+        let one = platform::read_u32(rel(W79_DAT_80B32A1C) + 4);
+        let minus_one = platform::read_u32(rel(W79_DAT_80B32A1C) + 8);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x00, zero);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x04, one);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x08, zero);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x0C, minus_one);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x10, one);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x14, zero);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x18, minus_one);
+        platform::write_u32(rel(W79_BSS_80B797B0) + 0x1C, zero);
+        platform::write_u8(rel(W79_BSS_80B797A8), 1);
     }
-    if platform::read_u8(crate::platform::rel(W79_BSS_80B797D0)) == 0 {
-        let zero = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C));
-        let one = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C) + 4);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x00, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x04, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x08, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x0C, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x10, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x14, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x18, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B797D8) + 0x1C, one);
-        platform::write_u8(crate::platform::rel(W79_BSS_80B797D0), 1);
+    if platform::read_u8(rel(W79_BSS_80B797D0)) == 0 {
+        let zero = platform::read_u32(rel(W79_DAT_80B32A1C));
+        let one = platform::read_u32(rel(W79_DAT_80B32A1C) + 4);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x00, one);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x04, zero);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x08, one);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x0C, zero);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x10, zero);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x14, one);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x18, zero);
+        platform::write_u32(rel(W79_BSS_80B797D8) + 0x1C, one);
+        platform::write_u8(rel(W79_BSS_80B797D0), 1);
     }
-    if platform::read_u8(crate::platform::rel(W79_BSS_80B797F8)) == 0 {
-        let zero = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C));
-        let one = platform::read_u32(crate::platform::rel(W79_DAT_80B32A1C) + 4);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x00, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x04, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x08, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x0C, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x10, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x14, zero);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x18, one);
-        platform::write_u32(crate::platform::rel(W79_BSS_80B79800) + 0x1C, zero);
-        platform::write_u8(crate::platform::rel(W79_BSS_80B797F8), 1);
+    if platform::read_u8(rel(W79_BSS_80B797F8)) == 0 {
+        let zero = platform::read_u32(rel(W79_DAT_80B32A1C));
+        let one = platform::read_u32(rel(W79_DAT_80B32A1C) + 4);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x00, zero);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x04, one);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x08, zero);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x0C, one);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x10, one);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x14, zero);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x18, one);
+        platform::write_u32(rel(W79_BSS_80B79800) + 0x1C, zero);
+        platform::write_u8(rel(W79_BSS_80B797F8), 1);
     }
 
-    let offset = platform::read_u32(actor + 0x524) as usize * 8;
-    let outer = read_f32(crate::platform::rel(W79_F32_80B32A28));
-    let inner = read_f32(crate::platform::rel(W79_F32_80B329D8));
+    let offset = stream.variant() as usize * 8;
+    let outer = ro_f32(F_48);
+    let inner = ro_f32(F_23);
 
-    let first = read_f32(crate::platform::rel(W79_BSS_80B797B0) + offset);
-    let first_peer = read_f32(crate::platform::rel(W79_BSS_80B797B4) + offset);
-    let second = read_f32(crate::platform::rel(W79_BSS_80B797D8) + offset);
-    let second_peer = read_f32(crate::platform::rel(W79_BSS_80B797DC) + offset);
-    let third = read_f32(crate::platform::rel(W79_BSS_80B79800) + offset);
-    let third_peer = read_f32(crate::platform::rel(W79_BSS_80B79804) + offset);
+    let first = read_f32(rel(W79_BSS_80B797B0) + offset);
+    let first_peer = read_f32(rel(W79_BSS_80B797B4) + offset);
+    let second = read_f32(rel(W79_BSS_80B797D8) + offset);
+    let second_peer = read_f32(rel(W79_BSS_80B797DC) + offset);
+    let third = read_f32(rel(W79_BSS_80B79800) + offset);
+    let third_peer = read_f32(rel(W79_BSS_80B79804) + offset);
 
     write_f32(actor + 0x164, outer * first);
     write_f32(actor + 0x168, outer * first_peer);
@@ -146,12 +156,8 @@ pub unsafe fn fn_80b24d90(actor: usize) {
     write_f32(actor + 0x170, inner * second_peer + outer * third_peer);
 }
 
-/// Toggles the `+0x148` emitter from the two input-mask flag words.
-///
-/// When either `+0x35C` or `+0x358` is non-zero the function requires the
-/// pair at `0x8042A078` to be set: if both masked tests fail it stops the
-/// emitter (`0x8008C330`) and clears `+0x534`, otherwise it starts the emitter
-/// (`0x8008C380`), sets `+0x534 = 1` and reports `0`.
+/// Starts the emitter when either input flag word is set and passes the mask test, stops it when
+/// the test fails, and returns 0 when it started the emitter and 1 otherwise.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b24ee0` at `0x80B24EE0` (168 bytes)
@@ -174,37 +180,33 @@ pub unsafe fn fn_80b24d90(actor: usize) {
 /// medium - the mask test and both emitter calls are literal; the two flag
 /// words are identified only by the shared `0x8042A078` mask pair.
 pub unsafe fn fn_80b24ee0(actor: usize) -> u32 {
+    let stream = DaEnWaterStream::at(actor);
+    let act = DActor::at(actor);
     let mut result = 1;
-    let low_flags = platform::read_u32(actor + 0x358);
+    let low_flags = platform::read_u32(act.unk_358_addr() as usize);
     let high_flags = platform::read_u32(actor + 0x35C);
     if high_flags != 0 || low_flags != 0 {
         let masks = platform::read_u32(DAT_8042A078) as usize;
         let low_mask = platform::read_u32(masks);
         let high_mask = platform::read_u32(masks + 4);
         if (high_flags & high_mask) == 0 && (low_flags & low_mask) == 0 {
-            if platform::read_i32(actor + 0x534) != 0 {
-                call1(FN_8008C330, (actor + 0x148) as u32);
+            if stream.emitter_running() != 0 {
+                call1(D_CC_ENTRY, act.cc().addr);
             }
-            platform::write_u32(actor + 0x534, 0);
+            stream.set_emitter_running(0 as i32);
         } else {
-            if platform::read_i32(actor + 0x534) == 0 {
-                call1(FN_8008C380, (actor + 0x148) as u32);
+            if stream.emitter_running() == 0 {
+                call1(D_CC_RELEASE, act.cc().addr);
             }
-            platform::write_u32(actor + 0x534, 1);
+            stream.set_emitter_running(1 as i32);
             result = 0;
         }
     }
     result
 }
 
-/// Resets the emitter and writes the `+0x164` orientation block from four
-/// tables.
-///
-/// `0x8008C3E0(actor + 0x148, actor, &0x80B32948)` re-initialises the emitter
-/// against the zeroed parameter block, `0x8008C330` clears its state, and the
-/// `+0x524` variant then selects one word from each of the four-entry float
-/// tables at `0x80B32A30`, `0x80B32A40`, `0x80B32A50` and `0x80B32A60` into
-/// `+0x164`, `+0x168`, `+0x16C` and `+0x170` respectively.
+/// Re-initialises the emitter with its zeroed parameter block and loads the four orientation words
+/// from the per-variant tables.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b24f90` at `0x80B24F90` (136 bytes)
@@ -224,24 +226,22 @@ pub unsafe fn fn_80b24ee0(actor: usize) -> u32 {
 /// medium - the calls and the four table reads are literal; the meaning of the
 /// four words is `// unknown:`.
 pub unsafe fn fn_80b24f90(actor: usize) {
-    call3(FN_8008C3E0, (actor + 0x148) as u32, actor as u32, crate::platform::rel(W79_DAT_80B32948) as u32);
-    call1(FN_8008C330, (actor + 0x148) as u32);
+    let stream = DaEnWaterStream::at(actor);
+    let act = DActor::at(actor);
+    call3(D_CC_SET, act.cc().addr, actor as u32, rel(W79_DAT_80B32948) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
 
-    let index = platform::read_u32(actor + 0x524) as usize * 4;
-    write_f32(actor + 0x164, read_f32(crate::platform::rel(W79_DAT_80B32A30) + index));
-    write_f32(actor + 0x168, read_f32(crate::platform::rel(W79_DAT_80B32A40) + index));
-    write_f32(actor + 0x16C, read_f32(crate::platform::rel(W79_DAT_80B32A50) + index));
-    write_f32(actor + 0x170, read_f32(crate::platform::rel(W79_DAT_80B32A60) + index));
+    let index = stream.variant() as usize * 4;
+    write_f32(actor + 0x164, read_f32(rel(F_0) + index));
+    write_f32(actor + 0x168, read_f32(rel(F_48_2) + index));
+    write_f32(actor + 0x16C, read_f32(rel(F_14) + index));
+    write_f32(actor + 0x170, read_f32(rel(F_48_3) + index));
 }
 
-/// Starts or stops the `0x304` effect according to the `+0x538` handle.
-///
-/// The stale handle at `+0x538` is first validated through `0x80162D00` and
-/// `0x80070CB0(handle + 0x1EC)`; if either fails it is cleared. With no handle
-/// the emitter at `+0x148` is stopped, the position at `+0xAC` is copied to a
-/// stack vector, effect `0x304` is spawned through `0x80199390`, and the
-/// `Wm_ob_stream` spawn and its companion run ([`fn_80b25130`] and
-/// `0x80B250F0`). With a live handle the emitter is only started again.
+/// Validates the tracked base: while it still names a live object that passes the ground test the
+/// emitter is only restarted; otherwise the id is forgotten, the emitter is stopped, and a fixed
+/// effect is spawned at the actor's position together with the Wm_ob_stream spawn and the gated
+/// effect.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b25020` at `0x80B25020` (204 bytes)
@@ -264,45 +264,43 @@ pub unsafe fn fn_80b24f90(actor: usize) {
 /// `0x80B250F0` is called by address because its export stops on bad
 /// instruction data.
 pub unsafe fn fn_80b25020(actor: usize) {
-    if platform::read_u32(actor + 0x538) != 0 {
-        let handle = call1(FN_80162D00, platform::read_u32(actor + 0x538)) as usize;
-        if handle == 0 || call1(FN_80070CB0, (handle + 0x1EC) as u32) == 0 {
-            platform::write_u32(actor + 0x538, 0);
+    let stream = DaEnWaterStream::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    if stream.tracked_base_id() != 0 {
+        let handle = call1(F_MANAGER_SEARCH_BASE_BY_ID, stream.tracked_base_id()) as usize;
+        if handle == 0 || call1(D_BC_IS_FOOT, (handle + 0x1EC) as u32) == 0 {
+            stream.set_tracked_base_id(0);
         }
     }
 
-    if platform::read_u32(actor + 0x538) == 0 {
-        call1(FN_8008C330, (actor + 0x148) as u32);
-        let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
+    if stream.tracked_base_id() == 0 {
+        call1(D_CC_ENTRY, act.cc().addr);
+        let mut position = GuestLocal::new([0u8; 12]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            body.pos().addr,
         );
         call5(
-            FN_80199390,
-            platform::read_u32(DAT_80429D60),
+            SND_OBJCT_CMN_MAP_HOLD_SOUND,
+            platform::read_u32(MAP_SOUND),
             0x304,
             platform::read_u32(actor),
             position.as_mut_ptr() as u32,
             0,
         );
-        platform::in_frame(crate::platform::rel(0x80B2_5130u32), || fn_80b25130(actor));
+        platform::in_frame(rel(0x80B2_5130u32), || fn_80b25130(actor));
         // unknown: 0x80B250F0 is a 56-byte function whose export is
         // truncated on bad instruction data; called by address.
-        call1(crate::platform::rel(0x80B2_50F0), actor as u32);
+        call1(rel(0x80B2_50F0), actor as u32);
     } else {
-        call1(FN_8008C380, (actor + 0x148) as u32);
+        call1(D_CC_RELEASE, act.cc().addr);
     }
 }
 
-/// Spawns the `Wm_ob_stream` effect at the actor's x/y and a fixed height.
-///
-/// The position vector is `(+0xAC, +0xB0, 5500.0)` and the second argument is
-/// a three-`s16` block whose last word comes from the `s16` table at
-/// `0x80B32A70` indexed by the actor's `+0x524` variant. Both are handed to
-/// the `+0xA0` slot of the `0x80329958` helper at `+0x53C` together with the
-/// effect name.
+/// Spawns the Wm_ob_stream effect through its helper at the actor's x and y, a fixed height, and an
+/// angle taken from the variant's table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b25130` at `0x80B25130` (132 bytes)
@@ -323,20 +321,22 @@ pub unsafe fn fn_80b25020(actor: usize) {
 /// `s16` block's role is `// inferred:` from its position in the argument
 /// list.
 pub unsafe fn fn_80b25130(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-    platform::write_u32(position.as_mut_ptr() as usize, platform::read_u32(actor + 0xAC));
-    platform::write_u32(position.as_mut_ptr() as usize + 4, platform::read_u32(actor + 0xB0));
-    platform::write_u32(position.as_mut_ptr() as usize + 8, platform::read_u32(crate::platform::rel(W79_F32_80B32A78)));
+    let stream = DaEnWaterStream::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([0u8; 12]);
+    platform::write_u32(position.as_mut_ptr() as usize, body.pos().x().to_bits());
+    platform::write_u32(position.as_mut_ptr() as usize + 4, body.pos().y().to_bits());
+    platform::write_u32(position.as_mut_ptr() as usize + 8, ro_u32(F_5500));
 
-    let mut angles = crate::platform::GuestLocal::new( [0u8; 6]);
-    let angle = platform::read_u16(crate::platform::rel(W79_DAT_80B32A70) + platform::read_u32(actor + 0x524) as usize * 2);
+    let mut angles = GuestLocal::new([0u8; 6]);
+    let angle = platform::read_u16(rel(W79_DAT_80B32A70) + stream.variant() as usize * 2);
     platform::write_u16(angles.as_mut_ptr() as usize + 4, angle);
 
-    let helper = actor + 0x53C;
+    let helper = stream.stream_spawner_addr() as usize;
     call6(
-        platform::read_u32(platform::read_u32(helper) as usize + 0xA0) as usize,
+        platform::read_u32(WmObStreamEffect::at(helper).vtable() as usize + 0xA0) as usize,
         helper as u32,
-        crate::platform::rel(W79_STR_WM_OB_STREAM) as u32,
+        rel(STR_WM_OB_STREAM) as u32,
         0,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
@@ -344,11 +344,8 @@ pub unsafe fn fn_80b25130(actor: usize) {
     );
 }
 
-/// Global-gated effect emitter.
-///
-/// Returns while bit 0 of the global word `0x8042A200` is set; otherwise it
-/// requests the actor's `+0xAC`/`+0xB0` effect with the low byte of
-/// `*(u32*)(this + 0x524) + 10` as the layer and count `2`.
+/// Spawns a small effect at the actor's position on its layer, unless the global frame flag bit is
+/// set.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b250f0` at `0x80B250F0` (56 bytes)
@@ -370,31 +367,26 @@ pub unsafe fn fn_80b25130(actor: usize) {
 /// high - the `rlwinm.` + `bnelr` gate, the `mr r6,r3` and the `+10`/byte-mask
 /// sequence are literal in the ELF; the export truncates after the gate.
 pub unsafe fn fn_80b250f0(this: usize) {
+    let stream = DaEnWaterStream::at(this);
+    let body = DBaseActor::at(this);
     // observed: `rlwinm. r0,r0,0,31,31` isolates bit 0 and `bnelr` returns when
     // that bit is *set*, so the effect runs only while the bit is clear.
-    if platform::read_u32(W139_DAT_8042A200) & 1 != 0 {
+    if platform::read_u32(FRAME_COUNTER) & 1 != 0 {
         return;
     }
 
-    let layer = platform::read_u32(this + 0x524).wrapping_add(10) & 0xFF;
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
+    let layer = stream.variant().wrapping_add(10) & 0xFF;
+    let x = body.pos().x();
+    let y = body.pos().y();
     let manager = platform::read_u32(W139_PTR_80429DD0);
     let _ = w139_call5_f32x2(W139_FN_80078470, x, y, manager, layer, 2);
 }
 
 // --- 132b.5 `0x80B25280` x-distance effect row and lateral tilt -------------
 
-/// Arms one per-player effect row and a lateral tilt from the x separation.
-///
-/// `0x8006CED0` predicts the tracked object's position, the absolute **x**
-/// difference to `+0xAC` is scaled by `1/16` and truncates into the eight-entry
-/// distance bucket, and the amount is `1.3 * table[bucket]`. The tracked
-/// object's vtable `+0x6C` accessor supplies the player byte, whose `+0x664`
-/// counter is decremented; on reaching zero the row (13/14, or 15/16 when the
-/// object's `+0x1090` word reads `5`) is spawned through
-/// `0x800D8BB0(0x8042A008, player, row, 0, 0)` and the counter re-arms to `8`.
-/// The `+0x524` word `3` flips the tilt sign.
+/// Counts down the tracked player's row counter and re-arms it when it expires, spawning a shock
+/// row picked by the horizontal gap between the actor and the tracked object, then applies a tilt
+/// to the tracked player with a sign set by the variant.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b25280` at `0x80B25280` (328 bytes)
@@ -420,17 +412,18 @@ pub unsafe fn fn_80b250f0(this: usize) {
 /// literal; the counter lives on `this` while the player byte and the mode word
 /// live on `other`.
 pub unsafe fn fn_80b25280(this: usize, other: usize) {
-    let mut predicted = crate::platform::GuestLocal::new( [0f32; 3]);
-    call2(W150_FN_8006CED0, predicted.as_mut_ptr() as u32, other as u32);
+    let stream = DaEnWaterStream::at(this);
+    let body = DBaseActor::at(this);
+    let mut predicted = GuestLocal::new([0f32; 3]);
+    call2(D_BASE_ACTOR_GET_CENTER_POS, predicted.as_mut_ptr() as u32, other as u32);
 
-    let separation = (predicted[0] - read_f32(this + 0xAC)) as f64;
-    let index = (separation.abs() * read_f32(crate::platform::rel(0x80B3_2A80)) as f64) as i32;
+    let separation = (predicted[0] - body.pos().x()) as f64;
+    let index = (separation.abs() * ro_f32(F_0_0625) as f64) as i32;
     let bucket = (index as isize * 4) as usize;
-    let amount = read_f32(crate::platform::rel(0x80B3_29DC)) * read_f32(crate::platform::rel(0x80B3_2970usize).wrapping_add(bucket));
+    let amount = ro_f32(F_1_3) * read_f32(rel(0x80B3_2970usize).wrapping_add(bucket));
 
-    let other_vtable = platform::read_u32(other + 0x60) as usize;
     let player_ptr = call1(
-        platform::read_u32(other_vtable + 0x6C) as usize,
+        vmethod(other, 0x60, 0x6C),
         other as u32,
     ) as usize;
     let player = platform::read_u8(player_ptr) as i8 as i32;
@@ -442,13 +435,13 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
     platform::write_i32(slot, count);
     if count < 1 {
         let rows = if platform::read_i32(other + 0x1090) == 5 {
-            crate::platform::rel(0x80B3_29B0usize)
+            rel(0x80B3_29B0usize)
         } else {
-            crate::platform::rel(0x80B3_2990usize)
+            rel(0x80B3_2990usize)
         };
         let row = platform::read_i32(rows.wrapping_add(bucket));
         call5(
-            W150_FN_800D8BB0,
+            D_QUAKE_SHOCK_MOTOR,
             platform::read_u32(0x8042_A008),
             player as u32,
             row as u32,
@@ -459,19 +452,16 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
     }
 
     let mut tilt = amount as f64;
-    if platform::read_i32(this + 0x524) == 3 {
+    if (stream.variant() as i32) == 3 {
         tilt = -tilt;
     }
-    call2_f64(W150_FN_8012F8E0, tilt, other as u32);
+    call2_f64(D_AC_PY_SET_UZU_SPEED_F, tilt, other as u32);
 }
 
 // --- 132b.6 `0x80B253D0` y-distance twin with the pitch tilt ----------------
 
-/// Vertical twin of [`fn_80b25280`]: same tables, pitch setter, word `1`.
-///
-/// Only three values differ from the x twin: the separation is measured on
-/// **y** (`predicted.y` against `+0xB0`), the `+0x524` word that flips the sign
-/// is `1`, and the amount is applied through the pitch setter `0x8012F810`.
+/// Vertical twin of fn_80b25280: the same counter and row logic keyed on the vertical gap, applying
+/// the tilt through the other player setter with the sign chosen by the variant.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b253d0` at `0x80B253D0` (328 bytes)
@@ -495,17 +485,18 @@ pub unsafe fn fn_80b25280(this: usize, other: usize) {
 /// high - instruction-for-word identical to the x twin apart from the three
 /// documented differences.
 pub unsafe fn fn_80b253d0(this: usize, other: usize) {
-    let mut predicted = crate::platform::GuestLocal::new( [0f32; 3]);
-    call2(W150_FN_8006CED0, predicted.as_mut_ptr() as u32, other as u32);
+    let stream = DaEnWaterStream::at(this);
+    let body = DBaseActor::at(this);
+    let mut predicted = GuestLocal::new([0f32; 3]);
+    call2(D_BASE_ACTOR_GET_CENTER_POS, predicted.as_mut_ptr() as u32, other as u32);
 
-    let separation = (predicted[1] - read_f32(this + 0xB0)) as f64;
-    let index = (separation.abs() * read_f32(crate::platform::rel(0x80B3_2A80)) as f64) as i32;
+    let separation = (predicted[1] - body.pos().y()) as f64;
+    let index = (separation.abs() * ro_f32(F_0_0625) as f64) as i32;
     let bucket = (index as isize * 4) as usize;
-    let amount = read_f32(crate::platform::rel(0x80B3_29DC)) * read_f32(crate::platform::rel(0x80B3_2970usize).wrapping_add(bucket));
+    let amount = ro_f32(F_1_3) * read_f32(rel(0x80B3_2970usize).wrapping_add(bucket));
 
-    let other_vtable = platform::read_u32(other + 0x60) as usize;
     let player_ptr = call1(
-        platform::read_u32(other_vtable + 0x6C) as usize,
+        vmethod(other, 0x60, 0x6C),
         other as u32,
     ) as usize;
     let player = platform::read_u8(player_ptr) as i8 as i32;
@@ -517,13 +508,13 @@ pub unsafe fn fn_80b253d0(this: usize, other: usize) {
     platform::write_i32(slot, count);
     if count < 1 {
         let rows = if platform::read_i32(other + 0x1090) == 5 {
-            crate::platform::rel(0x80B3_29B0usize)
+            rel(0x80B3_29B0usize)
         } else {
-            crate::platform::rel(0x80B3_2990usize)
+            rel(0x80B3_2990usize)
         };
         let row = platform::read_i32(rows.wrapping_add(bucket));
         call5(
-            W150_FN_800D8BB0,
+            D_QUAKE_SHOCK_MOTOR,
             platform::read_u32(0x8042_A008),
             player as u32,
             row as u32,
@@ -534,8 +525,8 @@ pub unsafe fn fn_80b253d0(this: usize, other: usize) {
     }
 
     let mut tilt = amount as f64;
-    if platform::read_i32(this + 0x524) == 1 {
+    if (stream.variant() as i32) == 1 {
         tilt = -tilt;
     }
-    call2_f64(W150_FN_8012F810, tilt, other as u32);
+    call2_f64(D_AC_PY_SET_UZU_SPEED_Y, tilt, other as u32);
 }

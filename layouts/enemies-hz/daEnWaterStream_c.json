@@ -1,0 +1,35 @@
+{
+  "name": "daEnWaterStream_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "variant",
+      "note": "read by six functions: index into the per-variant tables (x8 in fn_80b24d90, x4 in fn_80b24f90, x2 halfword in fn_80b25130); compared with 3 in fn_80b25280 and with 1 in fn_80b253d0 to flip the tilt sign; the layer base in fn_80b250f0 (lwz 0x524 at 80b25104)"
+    },
+    {
+      "offset": 1332,
+      "size": 4,
+      "type": "i32",
+      "name": "emitter_running",
+      "note": "fn_80b24ee0 stores 1 after starting the emitter and 0 after stopping it, and tests it before each emitter call (lwz at 80b24f2c and 80b24f50, stw at 80b24f44 and 80b24f68); cleared in the constructor (stw at 80b24bc8)"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "tracked_base_id",
+      "note": "fn_80b25020 passes it to fManager::searchBaseByID (bl 80b2504c) and clears it when the lookup or the ground test on the found object fails (stw at 80b2506c); cleared in the constructor (stw at 80b24bcc)"
+    },
+    {
+      "offset": 1340,
+      "size": 4,
+      "type": "WmObStreamSlot_c",
+      "name": "stream_spawner",
+      "note": "constructor calls EGG::Effect ctor 0x802D7AA0 on it and writes the Wm_ob_stream vtable 0x80329958 into its first word; fn_80b25130 loads that vtable and calls its slot +0xA0 with the effect name"
+    }
+  ]
+}

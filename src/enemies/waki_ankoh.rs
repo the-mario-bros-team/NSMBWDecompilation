@@ -1,18 +1,21 @@
-//! `daWakiAnkoh_c`: 14 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daWakiAnkoh_c: rail-placement spawner in the d_basesNP rel.
+//! It places a column of records for the current stage world and spawns its actors when the camera reaches the recorded start height.
+//! States: fn_80747310 is the watch step, fn_807476b0 the state destructor.
+//! The per-frame entry points are fn_80747260 (placement gate) and fn_80747310 (watched-actor check).
+//! Start reading at fn_80747260, then fn_80746640 for the placement builder.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaWakiAnkoh};
+use crate::platform::GuestLocal;
+use crate::enemies::common_ag::{D_BC_CHECK_WATER};
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Starts the placement pass once the camera reaches the recorded height.
-///
-/// The gate is `0x807CE47C <= camera_y - 0x80429DD0[0x8FEA8]` followed by
-/// [`fn_80746510`]; on success it calls `0x80746640` and signals the interface
-/// virtual `+0x18` with the `0x808316A0` event.
+/// Starts the placement pass once the camera has risen far enough above the recorded start height.
+/// It then builds the placement records and signals the interface with the placement-ready event,
+/// provided the wait timer has run out.
 ///
 /// # Original
 /// - Ghidra: `FUN_80747260` at `0x80747260` (136 bytes)
@@ -36,24 +39,23 @@ use crate::game::bases::*;
 /// literal; Ghidra prints [`fn_80746510`] without arguments, and the receiver
 /// is restored from that function's own export.
 pub unsafe fn fn_80747260(actor: usize) {
+    let wa = DaWakiAnkoh::at(actor);
     let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);
     let reference = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8);
-    if !(camera_y - reference < platform::read_f32(crate::platform::rel(0x807C_E47C))) && fn_80746510(actor) {
-        abi_call1!(crate::platform::rel(0x8074_6640), actor);
-        let interface = platform::read_u32(actor + 0x394) as usize;
+    if !(camera_y - reference < platform::read_f32(rel(0x807C_E47C))) && fn_80746510(actor) {
+        abi_call1!(rel(0x8074_6640), actor);
+        let interface = wa.unk_394() as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
             actor + 0x394,
-            crate::platform::rel(0x8083_16A0u32)
+            rel(0x8083_16A0u32)
         );
     }
 }
 
-/// Signals the `0x80831660` event when the watched actor is gone or behind.
-///
-/// With no watched pointer at `+0x3DC` the event fires immediately; otherwise
-/// the resolved actor (or its failure) is tested, and the event also fires
-/// when the actor's x is below the camera height plus its scale.
+/// Signals the interface with the gone event when there is no watched actor or the watched actor
+/// cannot be found. Otherwise it signals the same event when the watched actor's y is below the
+/// camera height plus camera scale.
 ///
 /// # Original
 /// - Ghidra: `FUN_80747310` at `0x80747310` (188 bytes)
@@ -77,23 +79,24 @@ pub unsafe fn fn_80747260(actor: usize) {
 /// medium - the three branches and the event pointer are literal; the
 /// watched-actor lookup `0x80162D00` is identified only by its argument shape.
 pub unsafe fn fn_80747310(actor: usize) {
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let wa = DaWakiAnkoh::at(actor);
+    let interface = wa.unk_394() as usize;
     let signal = platform::read_u32(interface + 0x18) as usize;
-    let watched = platform::read_i32(actor + 0x3DC);
+    let watched = wa.unk_3dc();
     if watched == 0 {
-        abi_call2!(signal, actor + 0x394, crate::platform::rel(0x8083_1660u32));
+        abi_call2!(signal, actor + 0x394, rel(0x8083_1660u32));
         return;
     }
     let target = abi_call1!(0x8016_2D00, watched) as usize;
     if target == 0 {
-        abi_call2!(signal, actor + 0x394, crate::platform::rel(0x8083_1660u32));
+        abi_call2!(signal, actor + 0x394, rel(0x8083_1660u32));
         return;
     }
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let camera_y = platform::read_f32(camera + 0x38);
     let camera_scale = platform::read_f32(camera + 0x40);
     if platform::read_f32(target + 0xAC) < camera_y + camera_scale {
-        abi_call2!(signal, actor + 0x394, crate::platform::rel(0x8083_1660u32));
+        abi_call2!(signal, actor + 0x394, rel(0x8083_1660u32));
     }
 }
 
@@ -102,11 +105,8 @@ pub unsafe fn fn_80747310(actor: usize) {
 // Rectangle-gated spawner (0x807476B0..0x80747E20)
 // ---------------------------------------------------------------------------
 
-/// Destroys a state object and optionally releases its storage.
-///
-/// The generic state destructor `0x8015F800` runs on a non-null receiver; the
-/// storage is freed through `0x802B9280` only when `free` is positive. The
-/// receiver is returned unchanged, as in the C.
+/// Destroys a state object when it is not null and frees its storage when the free flag is
+/// positive. It returns the object unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_807476b0` at `0x807476B0` (88 bytes)
@@ -163,8 +163,7 @@ pub unsafe fn fn_807476b0(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Forwards the object to the interface's first dispatch slot and returns the result.
 ///
 /// # Original
 /// - Ghidra: `FUN_807477d0` at `0x807477D0` (48 bytes)
@@ -216,8 +215,7 @@ pub unsafe fn fn_807477d0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Forwards the object to the interface's second dispatch slot and returns the result.
 ///
 /// # Original
 /// - Ghidra: `FUN_80747800` at `0x80747800` (48 bytes)
@@ -245,11 +243,8 @@ pub unsafe fn fn_80747800(interface: usize, object: u32) -> u32 {
 }
 
 
-/// Counts down the actor timer and tests the camera window.
-///
-/// Decrements the counter at `+0x3D4`; a value below 1 succeeds immediately,
-/// otherwise the result is whether `0x807CE3B0` is at most the camera height
-/// minus the actor's start height at `+0x3D8`.
+/// Counts the wait timer down and reports success when it has run out. Otherwise it reports whether
+/// the camera has risen past the start height.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746510` at `0x80746510` (72 bytes)
@@ -273,21 +268,19 @@ pub unsafe fn fn_80747800(interface: usize, object: u32) -> u32 {
 /// medium - the decrement and compare are literal; the camera field roles
 /// (`0x80429E00 + 0x38`) are inferred from use in neighbouring actors.
 pub unsafe fn fn_80746510(actor: usize) -> bool {
-    let remaining = platform::read_i32(actor + 0x3D4) - 1;
-    platform::write_i32(actor + 0x3D4, remaining);
+    let wa = DaWakiAnkoh::at(actor);
+    let remaining = wa.unk_3d4() - 1;
+    wa.set_unk_3d4(remaining);
     if remaining < 1 {
         return true;
     }
     let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);
-    platform::read_f32(crate::platform::rel(0x807C_E3B0)) <= camera_y - platform::read_f32(actor + 0x3D8)
+    platform::read_f32(rel(0x807C_E3B0)) <= camera_y - wa.unk_3d8()
 }
 
-/// Scans the actor's recorded objects for an overlap with a world position.
-///
-/// Each entry of the `+0x3E4` array is tested against the half-width band
-/// `0x807CE3CC` around the requested x and the width `0x807CE3C0`; a hit then
-/// asks whether the object is still visible against the camera height at
-/// `0x80429E00 + 0x38` scaled by `0x807CE3C8`/`0x807CE3C4`.
+/// Checks whether any spawned record in the actor's list would be seen on screen at a given x
+/// position. It returns 0 if a record that is inside the column band is still above the visible
+/// camera range, otherwise 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746560` at `0x80746560` (220 bytes)
@@ -312,28 +305,29 @@ pub unsafe fn fn_80746510(actor: usize) -> bool {
 /// medium - the band arithmetic and both early returns are literal; the
 /// camera field roles and the record flag bit are inferred.
 pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
+    let wa = DaWakiAnkoh::at(actor);
     let x = platform::read_f32(position);
-    let count = platform::read_i32(actor + 0x3E0);
+    let count = wa.unk_3e0();
     if count > 0 {
-        let half = platform::read_f32(crate::platform::rel(0x807C_E3CC));
-        let width = platform::read_f32(crate::platform::rel(0x807C_E3C0));
+        let half = platform::read_f32(rel(0x807C_E3CC));
+        let width = platform::read_f32(rel(0x807C_E3C0));
         let camera = platform::read_u32(0x8042_9E00) as usize;
         let camera_y = platform::read_f32(camera + 0x38);
         let camera_scale = platform::read_f32(camera + 0x40);
         for index in 0..count as usize {
             let record = platform::read_u32(actor + 0x3E4 + index * 4) as usize;
-            let y = platform::read_f32(record + 0xB0);
+            let y = DBaseActor::at(record).pos().y();
             let upper = y + half;
             let lower = y - half;
             if (upper <= x && x - width <= upper) || (lower <= x && x - width <= lower) {
                 if (platform::read_u32(record + 4) >> 0x1C & 1) == 0
-                    && camera_y + platform::read_f32(crate::platform::rel(0x807C_E3C8)) * camera_scale
-                        <= platform::read_f32(record + 0xAC)
+                    && camera_y + platform::read_f32(rel(0x807C_E3C8)) * camera_scale
+                        <= DBaseActor::at(record).pos().x()
                 {
                     return 0;
                 }
-                if camera_y + platform::read_f32(crate::platform::rel(0x807C_E3C4)) * camera_scale
-                    <= platform::read_f32(record + 0xAC)
+                if camera_y + platform::read_f32(rel(0x807C_E3C4)) * camera_scale
+                    <= DBaseActor::at(record).pos().x()
                 {
                     return 0;
                 }
@@ -343,11 +337,7 @@ pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
     1
 }
 
-/// Spawns up to 100 chained type-`0x145` records into the actor array.
-///
-/// Each iteration calls `0x80162D50(0x145, previous)`; a null result ends the
-/// loop. The new pointer is stored at `+0x3E4 + count * 4` and `+0x3E0` is
-/// incremented, then the new pointer becomes the next search seed.
+/// Spawns up to 100 chained actors of type 0x145 and appends each one to the record list.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746890` at `0x80746890` (116 bytes)
@@ -370,28 +360,23 @@ pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
 /// high - the type word, the 100-iteration cap, the two stores and the chain
 /// are literal.
 pub unsafe fn fn_80746890(actor: usize) {
+    let wa = DaWakiAnkoh::at(actor);
     let mut previous = 0usize;
     for _ in 0..100 {
         let spawned = abi_call2!(0x8016_2D50, 0x145, previous) as usize;
         if spawned == 0 {
             return;
         }
-        let count = platform::read_i32(actor + 0x3E0);
+        let count = wa.unk_3e0();
         platform::write_u32(actor + 0x3E4 + count as usize * 4, spawned as u32);
-        platform::write_i32(actor + 0x3E0, count + 1);
+        wa.set_unk_3e0(count + 1);
         previous = spawned;
     }
 }
 
-/// Rebuilds the rail-placement actor's placement records for the current world.
-///
-/// Clears the `+0x3E0..+0x570` block, spawns the up-to-100 type-`0x145` chain,
-/// builds a 50-byte scene name, then for each descriptor slot of the current
-/// world variant calls one of the three `main.dol` name/position builders
-/// through [`interface_call4`] (`r3..r6`, descriptor `0x807CE410 + 12*index`),
-/// spawns a type-`0x145` actor at
-/// `(min_x + width + 96 + i*108, y, 1500)` and records the spawned object's
-/// first word in `+0x3DC`.
+/// Clears the record list and the four trailing counters, spawns the chain of records, reads the
+/// scene name, and then places one spawned record for each occupied slot of the current world
+/// variant. It stores the first word of the last placed record in the watched id.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746640` at `0x80746640` (592 bytes)
@@ -421,33 +406,34 @@ pub unsafe fn fn_80746890(actor: usize) {
 /// `0x800B2EE0` stay address-only, and `0x80747120`'s return register is a
 /// documented quirk (`// observed:` below).
 pub unsafe fn fn_80746640(actor: usize) {
-    platform::write_u32(actor + 0x3E0, 0);
+    let wa = DaWakiAnkoh::at(actor);
+    wa.set_unk_3e0(0 as i32);
     for pass in 0..2usize {
         for k in 0..48usize {
             platform::write_u32(actor + 0x3E4 + pass * 0xC0 + k * 4, 0);
         }
     }
-    platform::write_u32(actor + 0x564, 0);
-    platform::write_u32(actor + 0x568, 0);
-    platform::write_u32(actor + 0x56C, 0);
-    platform::write_u32(actor + 0x570, 0);
+    wa.set_unk_564(0);
+    wa.set_unk_568(0);
+    wa.set_unk_56c(0);
+    wa.set_unk_570(0);
 
-    crate::platform::in_frame(crate::platform::rel(0x8074_6890u32), || fn_80746890(actor));
+    crate::platform::in_frame(rel(0x8074_6890u32), || fn_80746890(actor));
 
-    let mut name = crate::platform::GuestLocal::new( [0u8; 50]);
-    abi_call3!(crate::platform::rel(0x8074_6910), actor, name.as_mut_ptr() as u32, 50);
+    let mut name = GuestLocal::new([0u8; 50]);
+    abi_call3!(rel(0x8074_6910), actor, name.as_mut_ptr() as u32, 50);
 
     // observed: 0x807CE438 = `{0,0,0,1,1,1,0,1}` and 0x807CE3D0 = `{2,2,3,3}`.
     let world = abi_call1!(0x800B_2EE0, 8) as usize;
-    let variant = platform::read_u32(crate::platform::rel(0x807C_E438) + world * 4) as usize;
-    let count = platform::read_u32(crate::platform::rel(0x807C_E3D0) + variant * 4) as usize;
-    let list = crate::platform::rel(0x807C_E3E0) + variant * 12;
+    let variant = platform::read_u32(rel(0x807C_E438) + world * 4) as usize;
+    let count = platform::read_u32(rel(0x807C_E3D0) + variant * 4) as usize;
+    let list = rel(0x807C_E3E0) + variant * 12;
 
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let mut x = platform::read_f32(crate::platform::rel(0x807C_E458))
+    let mut x = platform::read_f32(rel(0x807C_E458))
         + (platform::read_f32(scene + 0x38) + platform::read_f32(scene + 0x40));
-    let z = platform::read_f32(crate::platform::rel(0x807C_E45C));
-    let pitch = platform::read_f32(crate::platform::rel(0x807C_E460));
+    let z = platform::read_f32(rel(0x807C_E45C));
+    let pitch = platform::read_f32(rel(0x807C_E460));
 
     for i in 0..count {
         let index = platform::read_i32(list + i * 4);
@@ -455,9 +441,9 @@ pub unsafe fn fn_80746640(actor: usize) {
             // 0x80746800..0x80746810: r4 = &probe, r5 = name, r6 = 50,
             // r12 = 0x807CE410 + 12*index, r3 = actor. interface_call4 runs
             // the dispatcher instead of assuming every record is `{0,-1,target}`.
-            let mut probe = crate::platform::GuestLocal::new( [0.0f32; 1]);
+            let mut probe = GuestLocal::new([0.0f32; 1]);
             let hit = interface_call4::<u32>(
-                crate::platform::rel(0x807C_E410),
+                rel(0x807C_E410),
                 actor as u32,
                 index as u32 * 12,
                 probe.as_mut_ptr() as u32,
@@ -465,13 +451,13 @@ pub unsafe fn fn_80746640(actor: usize) {
                 50,
             );
             if hit != 0 {
-                let position = crate::platform::GuestLocal::new( [x, probe[0], z]);
+                let position = GuestLocal::new([x, probe[0], z]);
                 let spawned =
-                    abi_call2!(crate::platform::rel(0x8074_7120), actor, position.as_ptr() as u32) as usize;
+                    abi_call2!(rel(0x8074_7120), actor, position.as_ptr() as u32) as usize;
                 if spawned != 0 {
                     // observed: 0x80747120 is typed void but leaves the spawned
                     // object pointer in r3; the body reads its first word.
-                    platform::write_u32(actor + 0x3DC, platform::read_u32(spawned));
+                    wa.set_unk_3dc((platform::read_u32(spawned)) as i32);
                 }
             }
         }
@@ -515,25 +501,29 @@ pub unsafe fn fn_80746640(actor: usize) {
 /// `{0, -1, 0x8064_B750}`; the dispatch below reproduces `0x802D_CBFC`
 /// (negative index = literal function address).
 
+/// Fills a per-slot output array with 1 where a sample point along the camera column is free of
+/// records, and 0 where it is outside the camera range or blocked.
+///
 pub unsafe fn fn_80746910(actor: usize, out: usize) {
+    let wa = DaWakiAnkoh::at(actor);
     // observed: the opening `0x802DCD70` and closing `0x802DCDBC` are the
     // `_savegpr_26`/`_restgpr` compiler fragments; `r3`/`r4` survive them, so
     // the real arguments are `actor` and `out`.
-    let mut bounds = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut bounds = GuestLocal::new([0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view() as u32,
-        platform::read_u32(actor + 0x3D0) & 0xFF,
+        wa.unk_3d0() & 0xFF,
         bounds.as_mut_ptr() as u32
     );
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let ceiling = platform::read_f32(camera + 0x3C);
     let lower = ceiling - platform::read_f32(camera + 0x44);
-    let step = platform::read_f32(crate::platform::rel(0x807C_E3C0));
-    let count = (bounds[3] * platform::read_f32(crate::platform::rel(0x807C_E464))) as i32;
+    let step = platform::read_f32(rel(0x807C_E3C0));
+    let count = (bounds[3] * platform::read_f32(rel(0x807C_E464))) as i32;
 
-    let mut sample = crate::platform::GuestLocal::new( [bounds[1]]);
+    let mut sample = GuestLocal::new([bounds[1]]);
     for index in 0..count {
         if sample[0] - step >= ceiling || sample[0] <= lower {
             platform::write_u32(out + index as usize * 4, 0);
@@ -546,14 +536,8 @@ pub unsafe fn fn_80746910(actor: usize, out: usize) {
     }
 }
 
-/// Picks one occupied column of the stage grid in front of the actor.
-///
-/// Fills a stack rectangle from `0x8008_E890` for the player slot in
-/// `+0x3D0 & 0xFF`, converts the rectangle's `y` into a column index against the
-/// camera band (`(camera[0x3C] - 16.0)`), and scans `camera[0x44]/32` columns of
-/// the caller's grid, collecting the indices of non-zero entries. When at least
-/// one is found it picks one at random (`0x800B_2EE0(count)`), clears that grid
-/// cell, and returns the corresponding `y` as `rect.y - 32*index - 16.0`.
+/// Picks one occupied column of the stage grid in front of the actor, clears its entry, and returns
+/// its y position through the output pointer. It returns false when no column is occupied.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746f90` at `0x80746F90` (400 bytes)
@@ -583,18 +567,19 @@ pub unsafe fn fn_80746910(actor: usize, out: usize) {
 /// `32.0`/`16.0` result (`0x807C_E3C0`/`0x807C_E3CC`) are literal. The stack
 /// array holds 50 words, exactly the maximum `camera[0x44]/32`.
 pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let wa = DaWakiAnkoh::at(this);
+    let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u32(this + 0x3D0) & 0xFF,
+        wa.unk_3d0() & 0xFF,
         rect.as_mut_ptr() as u32
     );
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
-    let step = platform::read_f32(crate::platform::rel(0x807C_E464)); // 0.03125
+    let step = platform::read_f32(rel(0x807C_E464)); // 0.03125
     let rows = (platform::read_f32(camera + 0x44) * step) as i32;
-    let start = ((rect[1] - (platform::read_f32(camera + 0x3C) - platform::read_f32(crate::platform::rel(0x807C_E3CC))))
+    let start = ((rect[1] - (platform::read_f32(camera + 0x3C) - platform::read_f32(rel(0x807C_E3CC))))
         .abs()
         * step) as i32;
 
@@ -618,23 +603,16 @@ pub unsafe fn fn_80746f90(this: usize, out: usize, grid: usize) -> bool {
         platform::write_u32((grid as isize + cell as isize * 4) as usize, 0);
         platform::write_f32(
             out,
-            rect[1] - platform::read_f32(crate::platform::rel(0x807C_E3C0)) * cell as f32
-                - platform::read_f32(crate::platform::rel(0x807C_E3CC)),
+            rect[1] - platform::read_f32(rel(0x807C_E3C0)) * cell as f32
+                - platform::read_f32(rel(0x807C_E3CC)),
         );
     }
 
     count > 0
 }
 
-/// Picks a free world slot next to the object and reports whether it found one.
-///
-/// Quantises the object's y extent: `0x8008E890` fills the stage rectangle from
-/// the low byte of `+0x3D0`, `count = 0.5 * speed * 0.03125` slots are scanned
-/// from `start = |y - 0x800B30E0()| * 0.03125`, and every nonzero word in the
-/// caller's slot table is collected. With no candidate the fallback
-/// [`fn_80746f90`] is used and its answer reduced to a boolean; otherwise one
-/// candidate is chosen at random, its slot word is cleared and `out` receives
-/// the slot centre `y - 32 * index - 16`.
+/// Picks a free slot from the caller's table near the actor and writes its y centre to the output.
+/// It falls back to fn_80746f90 when the table has no free slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746c20` at `0x8074_6C20` (424 bytes)
@@ -672,6 +650,7 @@ pub unsafe fn fn_80746c20(
     table: usize,
     param_4: usize,
 ) -> u32 {
+    let wa = DaWakiAnkoh::at(this);
     // observed: same three-instruction stage lookup as big_hana_mgr_create_actor_from_sprite/fn_80749510.
     let player = platform::read_u32(0x8042_A1C8) as usize;
     let index = platform::read_u8(player + 0x120E) as usize;
@@ -683,19 +662,19 @@ pub unsafe fn fn_80746c20(
     };
 
     // observed: four-float rectangle; only the y element is used here.
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage,
-        platform::read_u32(this + 0x3D0) & 0xFF,
+        wa.unk_3d0() & 0xFF,
         rect.as_mut_ptr() as u32
     );
     let y = rect[1];
 
     let now = call0_f32(0x800B_30E0);
     let speed = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x44);
-    let span = platform::read_f32(crate::platform::rel(0x807C_E464));
-    let count = (platform::read_f32(crate::platform::rel(0x807C_E468)) * speed * span) as i32;
+    let span = platform::read_f32(rel(0x807C_E464));
+    let count = (platform::read_f32(rel(0x807C_E468)) * speed * span) as i32;
     let start = ((y - now).abs() * span) as i32;
 
     // observed: the export reserves 50 words, the same size as the fallback's
@@ -712,7 +691,7 @@ pub unsafe fn fn_80746c20(
     }
 
     if found == 0 {
-        let answer = abi_call4!(crate::platform::rel(0x8074_6F90), this, out, table, param_4);
+        let answer = abi_call4!(rel(0x8074_6F90), this, out, table, param_4);
         return ((answer.wrapping_neg() | answer) >> 31) & 1;
     }
 
@@ -721,19 +700,14 @@ pub unsafe fn fn_80746c20(
     platform::write_u32(table + chosen as usize * 4, 0);
     platform::write_f32(
         out,
-        (y - platform::read_f32(crate::platform::rel(0x807C_E3C0)) * chosen as f32)
-            - platform::read_f32(crate::platform::rel(0x807C_E3CC)),
+        (y - platform::read_f32(rel(0x807C_E3C0)) * chosen as f32)
+            - platform::read_f32(rel(0x807C_E3CC)),
     );
     1
 }
 
-/// Drops a ground-snapped copy of a point and spawns effect `0x145`.
-///
-/// Copies the three floats behind `position`, probes the floor with
-/// `0x80075270` using the two camera axes from `0x800B30C0`/`0x800B30E0` and
-/// the mode byte at `+0x38F`, and clamps the y coordinate to `floor - 40.0`
-/// when the probe succeeds. The adjusted point is handed to `0x80064610` with
-/// id `0x145` and kind word `0x10001010`.
+/// Copies a point, lowers its y to the floor minus 40 when the floor probe succeeds and the point
+/// is above that level, and spawns effect 0x145 at the point.
 ///
 /// # Original
 /// - Ghidra: `FUN_80747120` at `0x80747120` (192 bytes)
@@ -754,10 +728,11 @@ pub unsafe fn fn_80746c20(
 /// `position..position+12` must be readable.
 ///
 /// # Confidence
-/// high - the probe is the same `call_f32x2_u32x2(0x80075270, x, y, mode,
+/// high - the probe is the same `call_f32x2_u32x2(D_BC_CHECK_WATER, x, y, mode,
 /// &out)` shape already used at `fn_8074b770`; the `40.0` bound is
 /// `0x807CE480` and the clamp branch is the `fcmpo` + `bc` pair.
 pub unsafe fn fn_80747120(this: usize, position: usize) {
+    let act = DActor::at(this);
     // `addi r5,r1,0xC`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut point = crate::platform::GuestLocal::at_frame(0xC, [
         platform::read_f32(position),
@@ -768,20 +743,20 @@ pub unsafe fn fn_80747120(this: usize, position: usize) {
     let camera_x = call_f32_0(0x800B_30C0);
     let camera_y = call_f32_0(0x800B_30E0);
     // observed: 0x807CE47C is 0.0, the initial value of the probe result.
-    let mut floor = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807C_E47C)));
+    let mut floor = GuestLocal::new(platform::read_f32(rel(0x807C_E47C)));
 
     let hit = call_f32x2_u32x2(
-        0x8007_5270,
+        D_BC_CHECK_WATER,
         camera_x,
         camera_y,
-        platform::read_u8(this + 0x38F) as u32,
+        act.layer() as u32,
         ((floor.as_mut_ptr() as *mut f32)) as u32,
     );
 
     if hit != 0 {
         // observed: 0x807CE480 is 40.0; the clamp applies only when the
         // ceiling is strictly below the point.
-        let ceiling = *floor - platform::read_f32(crate::platform::rel(0x807C_E480));
+        let ceiling = *floor - platform::read_f32(rel(0x807C_E480));
         if ceiling < point[1] {
             point[1] = ceiling;
         }
@@ -799,8 +774,8 @@ pub unsafe fn fn_80747120(this: usize, position: usize) {
     );
 }
 
-/// Tests whether any player actor overlaps a rectangle derived from the
-/// selected scene slot.
+/// Returns 1 when any active player's position lies inside the stage rectangle for the actor's
+/// player slot, otherwise 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80746400` at `0x80746400` (268 bytes)
@@ -827,6 +802,7 @@ pub unsafe fn fn_80747120(this: usize, position: usize) {
 /// components is `// inferred:` from their use as
 /// `[min_x, centre_y, width, height]`.
 pub unsafe fn fn_80746400(this: usize) -> u32 {
+    let wa = DaWakiAnkoh::at(this);
     let table = platform::read_u32(0x8042_9E98) as usize;
     let scene = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let mut slot = table + scene * 0x3B0;
@@ -834,11 +810,11 @@ pub unsafe fn fn_80746400(this: usize) -> u32 {
         slot = 0;
     }
 
-    let mut area = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut area = GuestLocal::new([0f32; 4]);
     abi_call3!(
         0x8008_E890,
         slot,
-        platform::read_u32(this + 0x3D0) & 0xFF,
+        wa.unk_3d0() & 0xFF,
         area.as_mut_ptr()
     );
 
@@ -851,8 +827,8 @@ pub unsafe fn fn_80746400(this: usize) -> u32 {
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0 {
-            let x = platform::read_f32(player + 0xAC);
-            let y = platform::read_f32(player + 0xB0);
+            let x = DBaseActor::at(player).pos().x();
+            let y = DBaseActor::at(player).pos().y();
             if min_x <= x && x < max_x && y <= centre_y && min_y < y {
                 return 1;
             }

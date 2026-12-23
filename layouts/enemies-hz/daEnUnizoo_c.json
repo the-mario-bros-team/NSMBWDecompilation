@@ -1,0 +1,294 @@
+{
+  "name": "daEnUnizoo_c",
+  "base": "dEn_c",
+  "size": 1648,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "ctor 0x80069020 in fn_80b15de0; create 0x800690C0 with this+0x52C as receiver in fn_80b16ce0; close 0x800690E0 at the end of fn_80b16ce0"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "zeroed in fn_80b15de0; written by the model create 0x800DF180 in fn_80b16ce0; receiver of the resource getters 0x80239E30, 0x8023A0B0 and 0x8023A200 in fn_80b16ce0"
+    },
+    {
+      "offset": 1356,
+      "size": 64,
+      "type": "u32",
+      "name": "body_mdl",
+      "note": "ctor 0x80169CD0 in fn_80b15de0; bind 0x80169D90, 0x8016A000 and finish 0x80064BD0 in fn_80b16ce0; world matrix 0x80168180 and setScale/setLocalMtx/calc 0x8016A150, 0x8016A170, 0x8016A1A0 in fn_80b16ba0; vtable slot 0x14 in fn_80b16580, slot 0x1C in fn_80b16ee0"
+    },
+    {
+      "offset": 1420,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "chr_anm",
+      "note": "ctor 0x80168D10 and vtable 0x80B330E0 in fn_80b15de0; anmChr attach 0x801650D0 and 0x801651F0 in fn_80b16ce0; rate 0x80169F80 with the model in fn_80b16ce0; world matrix source in fn_80b16ba0"
+    },
+    {
+      "offset": 1476,
+      "size": 40,
+      "type": "anmTexPat_c",
+      "name": "tex_anm",
+      "note": "vtables 0x803295D8 then 0x80329548 and allocator at +0x5D0 in fn_80b15de0; texture-pattern bind 0x80166830 and 0x80166BD0 and rate 0x80166F10 in fn_80b16ce0; slot 0x14 in fn_80b16ee0 and fn_80b179d0; 0x80166EE0/0x80166EF0 get and set in fn_80b178b0"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "f32",
+      "name": "eye_dy",
+      "note": "written from 1.5 * 0.25 * 4 * sin(yaw) in fn_80b16f40; added to the eye node y in fn_80b16a80"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "f32",
+      "name": "eye_dx",
+      "note": "written from 4 * cos(yaw) in fn_80b16f40; added with 0.25 to the eye node x in fn_80b16a80"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "f32",
+      "name": "fx_x",
+      "note": "copied from the node matrix word 3 in fn_80b16ba0; passed as the effect x in fn_80b171b0"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "f32",
+      "name": "fx_y",
+      "note": "copied from the node matrix word 7 in fn_80b16ba0; passed as the effect y in fn_80b171b0"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "f32",
+      "name": "fx_z",
+      "note": "copied from the node matrix word 11 in fn_80b16ba0; no reader in this unit"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "f32",
+      "name": "band_lo",
+      "note": "axis minus 16 * variant in fn_80b16060; lower limit in fn_80b173b0"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "f32",
+      "name": "band_hi",
+      "note": "axis plus 16 * variant in fn_80b16060; upper limit in fn_80b173b0"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "f32",
+      "name": "band_axis",
+      "note": "pos.y (slot 0) or pos.x in fn_80b16060; compared with the value in fn_80b173b0"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "f32",
+      "name": "cc_base",
+      "note": "14.0 in fn_80b16060, fn_80b177e0 and fn_80b17860; scales the collision size in fn_80b162c0"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "f32",
+      "name": "mouth_scale",
+      "note": "1.0 in fn_80b16060; ramped 1.0 to 1.5 in fn_80b171b0; broadcast to the mouth node scale in fn_80b16a80"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "axis_sel",
+      "note": "word & 0xF from the spawn record in fn_80b16060; selects pos.y (0) or pos.x; set to 2 for variant 0"
+    },
+    {
+      "offset": 1564,
+      "size": 2,
+      "type": "i16",
+      "name": "yaw_step",
+      "note": "from the band table (0x120..0x180) in fn_80b179d0; added to or subtracted from the yaw there"
+    },
+    {
+      "offset": 1566,
+      "size": 2,
+      "type": "i16",
+      "name": "saved_yaw_x",
+      "note": "copy of angle.x taken in fn_80b17670 when idle_timer reads 1; base of the x threshold there"
+    },
+    {
+      "offset": 1568,
+      "size": 2,
+      "type": "i16",
+      "name": "saved_yaw_y",
+      "note": "copy of angle.y taken in fn_80b17670 when idle_timer reads 1; base of the y threshold there"
+    },
+    {
+      "offset": 1572,
+      "size": 4,
+      "type": "u32",
+      "name": "fx_timer",
+      "note": "reloaded to 0x40 in fn_80b171b0; at zero it emits the stage effect at fx_x/fx_y"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "variant",
+      "note": "1 when the spawn word at +8 is 0x11D, else 0; selects the brres, clip table and scale in fn_80b16060 and branches throughout"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "defer_timer",
+      "note": "counts down in fn_80b162c0; the move handler is skipped while non-zero"
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "u32",
+      "name": "ramp_on",
+      "note": "read by fn_80b174f0; cleared when the ramp ends"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "i32",
+      "name": "ramp_step",
+      "note": "counts the ramp half-steps in fn_80b174f0; the ramp ends above 5"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "u32",
+      "name": "band_latch",
+      "note": "zero until the band handler has armed a step in fn_80b179d0; set to 1 after each band pass"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "u32",
+      "name": "band_defer",
+      "note": "set to 8 in fn_80b178b0; counts down in fn_80b179d0 and defers the band handler while non-zero"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "u32",
+      "name": "yaw_step_on",
+      "note": "armed with 1 in fn_80b179d0 and cleared when the step is applied there"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "react_on",
+      "note": "set to 1 by fn_80b17340 when the controller is present"
+    },
+    {
+      "offset": 1616,
+      "size": 4,
+      "type": "u32",
+      "name": "hover_on",
+      "note": "set to 1 by fn_80b17340; cleared when the hover ramp reaches its low end in fn_80b171b0"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "react_timer",
+      "note": "set to 2 by fn_80b17340; counts down in fn_80b171b0 and emits the second effect at count 10"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "i32",
+      "name": "idle_timer",
+      "note": "set to 180 in fn_80b178b0; counts down in fn_80b17670 and copies the saved angles when it reads 1"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "i32",
+      "name": "saved_dir",
+      "note": "set from the direction word in fn_80b179d0; picks the yaw step sign when the step is applied"
+    },
+    {
+      "offset": 1632,
+      "size": 2,
+      "type": "i16",
+      "name": "sway_x",
+      "note": "x angle accumulator in fn_80b17670 (out of fn_80b175b0, delta of fn_80b17620)"
+    },
+    {
+      "offset": 1634,
+      "size": 2,
+      "type": "i16",
+      "name": "sway_y",
+      "note": "y angle accumulator in fn_80b17670 (out of fn_80b175b0, delta of fn_80b17620)"
+    },
+    {
+      "offset": 1636,
+      "size": 2,
+      "type": "i16",
+      "name": "idle_x",
+      "note": "random bias added to angle.x each frame in fn_80b179d0; set in fn_80b178b0"
+    },
+    {
+      "offset": 1638,
+      "size": 2,
+      "type": "i16",
+      "name": "idle_y",
+      "note": "random bias added to or subtracted from angle.y in fn_80b179d0; set in fn_80b178b0"
+    },
+    {
+      "offset": 1640,
+      "size": 1,
+      "type": "u8",
+      "name": "hover_flip",
+      "note": "written 1 at the top and 0 at the bottom of the hover ramp in fn_80b171b0; cleared in fn_80b17340"
+    },
+    {
+      "offset": 1641,
+      "size": 1,
+      "type": "u8",
+      "name": "dir_x",
+      "note": "direction byte of the x sway; flipped in fn_80b17620 and passed to fn_80b175b0"
+    },
+    {
+      "offset": 1642,
+      "size": 1,
+      "type": "u8",
+      "name": "dir_y",
+      "note": "direction byte of the y sway; flipped in fn_80b17620 and passed to fn_80b175b0"
+    },
+    {
+      "offset": 1643,
+      "size": 1,
+      "type": "u8",
+      "name": "idle_dir",
+      "note": "selects add or subtract for the idle y bias in fn_80b179d0; set from rnd(2) in fn_80b178b0"
+    }
+  ]
+}

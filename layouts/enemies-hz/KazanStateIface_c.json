@@ -1,0 +1,12 @@
+{
+  "name": "KazanStateIface_c",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "get_machine",
+      "note": "fn_806b0870 calls it (lwz r12,0x2c at 806b08a0) with the field's address and takes the returned state-machine object"
+    }
+  ]
+}

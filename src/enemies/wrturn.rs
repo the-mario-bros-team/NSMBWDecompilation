@@ -1,14 +1,49 @@
-//! `daEnWrturn_c`: 17 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnWrturn_c: the kanaami wrench-turn enemy in src/enemies/wrturn.rs (base dEn_c, size 0x8D0, vtable 0x80B6D6E8).
+//! It spins a ring of seventeen child objects around the actor: the spin angle is advanced by a signed table delta each frame.
+//! Four player slots take part; a player near the spin gets a hit flag and a per-player offset.
+//! Two placement variants (variant 0 and variant 1) pick the table, the rotate arm and the effect ids.
+//! States: Wait and Move (registered by register_wrturn_states, both using callback 0x80B289A0).
+//! Start at fn_80b28480 (the per-frame spin and finish) and fn_80b28100 (child placement); the actor is built by fn_80b27290.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnWrturn, WrturnChild};
+
+/// `dCc_c::set( dActor_c*, sCcDatNewF*, unsigned char )`.
+const D_CC_SET_8008C440: usize = 0x8008_C440;
+/// `dAcPy_c::setAmiRollAction( mVec3_c* )`.
+const D_AC_PY_SET_AMI_ROLL_ACTION: usize = 0x8013_36E0;
+/// `dAcPy_c::setAmiRollPos( short, float )`.
+const D_AC_PY_SET_AMI_ROLL_POS_80133860: usize = 0x8013_3860;
+/// `dAcPy_c::setAmiRollPos( short, float, mVec3_c& )`.
+const D_AC_PY_SET_AMI_ROLL_POS: usize = 0x8013_3950;
+/// `dAcPy_c::endAmiRollAction( short )`.
+const D_AC_PY_END_AMI_ROLL_ACTION: usize = 0x8013_39E0;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const STR_KANAAMI: u32 = W129_STR_KANAAMI;
+const STR_G3D_KANAAMI_BRRES: u32 = W129_STR_KANAAMI_BRRES;
+const STR_KANAAMI_SMALL: u32 = W129_STR_KANAAMI_SMALL;
+const STATE_WAIT: u32 = W137_TOKEN_80B79930;
+const F_1: usize = 0x80B3_2C34;
+const F_0_003906: usize = 0x80B3_2C78;
+const F_0_4: usize = W153_F32_80B32C5C;
+const F_16380: usize = W153_F32_80B32C60;
+const F_96: usize = W153_F32_80B32C24;
+const F_0_1: usize = W153_F32_80B32C64;
+const F_0_0625: usize = W153_F32_80B32C68;
+const F_1_2: usize = W153_F32_80B32C34;
+const STATE_WAIT_2: u32 = 0x80B7_9930;
+const STR_DA_EN_WRTURN_C_STATE_ID_WAIT: u32 = 0x80B6_D9C8;
+const STATE_MOVE: u32 = 0x80B7_9970;
+const STR_DA_EN_WRTURN_C_STATE_ID_MOVE: u32 = 0x80B6_D9E4;
 
 
-/// Refreshes the per-player short for each active `+0x8C4` slot.
+/// Refreshes the per-player short for each active player in player_mask: it passes the player
+/// object and the shared angle (raw_angle) to the player's angle setter.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28310` at `0x80B28310` (96 bytes)
@@ -29,12 +64,13 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the four-iteration loop and both calls are literal.
 pub unsafe fn fn_80b28310(this: usize) {
+    let wrturn = DaEnWrturn::at(this);
     let mut i: usize = 0;
     loop {
         if platform::read_u8(this + i + 0x8C4) != 0 {
-            let value = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32;
-            let player = call1(W129_FN_8005F900, i as u32);
-            call2(W129_FN_801339E0, player, value);
+            let value = (wrturn.raw_angle() as u16) as i16 as i32 as u32;
+            let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
+            call2(D_AC_PY_END_AMI_ROLL_ACTION, player, value);
         }
         i += 1;
         if i >= 4 {
@@ -43,7 +79,8 @@ pub unsafe fn fn_80b28310(this: usize) {
     }
 }
 
-/// `kanaami` model binder.
+/// Loads the kanaami model and its small node, creates the model with the heap, and installs the
+/// three-entry controller table on the rotator at +0x148.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27c10` at `0x80B27C10` (196 bytes)
@@ -66,9 +103,11 @@ pub unsafe fn fn_80b28310(this: usize) {
 /// # Confidence
 /// high - all three names and the controller install are literal.
 pub unsafe fn fn_80b27c10(this: usize) {
+    let wrturn = DaEnWrturn::at(this);
+    let act = DActor::at(this);
     call5(
-        W129_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        wrturn.heap_addr(),
         0xFFFF_FFFF,
         platform::read_u32(W129_PTR_80377C48),
         0,
@@ -76,40 +115,41 @@ pub unsafe fn fn_80b27c10(this: usize) {
     );
     let archive = platform::read_u32(W129_PTR_8042A038);
     let model = call3(
-        W129_FN_800DF180,
+        D_RES_GET_RES,
         archive + 4,
-        crate::platform::rel(W129_STR_KANAAMI),
-        crate::platform::rel(W129_STR_KANAAMI_BRRES),
+        rel(STR_KANAAMI),
+        rel(STR_G3D_KANAAMI_BRRES),
     );
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_540(model);
-    let mut node = crate::platform::GuestLocal::new(call2(
-        W129_FN_80239E30,
+    wrturn.set_res_file(model);
+    let mut node = GuestLocal::new(call2(
+        RES_FILE_GET_RES_MDL,
         (this + 0x540) as u32,
-        crate::platform::rel(W129_STR_KANAAMI_SMALL),
+        rel(STR_KANAAMI_SMALL),
     ));
     call6(
-        W129_FN_80169D90,
-        (this + 0x544) as u32,
+        MDL_CREATE,
+        wrturn.small_mdl_addr(),
         node.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        wrturn.heap_addr(),
         0x20,
         1,
         0,
     );
-    call1(W129_FN_80064BF0, (this + 0x544) as u32);
-    call1(W129_FN_800690E0, (this + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, wrturn.small_mdl_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, wrturn.heap_addr());
     call4(
-        W129_FN_8008C440,
-        (this + 0x148) as u32,
+        D_CC_SET_8008C440,
+        act.cc().addr,
         this as u32,
-        crate::platform::rel(W129_TOKEN_80B32BDC),
+        rel(W129_TOKEN_80B32BDC),
         3,
     );
 }
 
 // --- The fourteen `0x80B20000` bucket rows ----------------------------------
 
-/// Emits the variant's tile grid around `+0x72C`/`+0x730`.
+/// Places the tile grid for the current variant: it walks rows and columns from grid_x and grid_y
+/// and calls the tile setter for each cell with the tile id from the variant's table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27ce0` at `0x80B27CE0` (220 bytes)
@@ -132,15 +172,16 @@ pub unsafe fn fn_80b27c10(this: usize) {
 /// medium - the loop bounds and the tile read are literal; the callee's grid
 /// semantics and the `+0x8AC` table roles are inferred from this cluster.
 pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
-    let start_x = crate::game::layouts::DaEnWrturn::at(this as usize).unk_72c() as i32;
-    let mut y = crate::game::layouts::DaEnWrturn::at(this as usize).unk_730() as i32;
-    let variant = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() as usize;
-    let rows = platform::read_u32(crate::platform::rel(W137_TABLE_80B32C48) + variant * 4) as i32;
-    let cols = platform::read_u32(crate::platform::rel(W137_TABLE_80B32C50) + variant * 4) as i32;
+    let wrturn = DaEnWrturn::at(this);
+    let start_x = wrturn.grid_x() as i32;
+    let mut y = wrturn.grid_y() as i32;
+    let variant = wrturn.variant() as usize;
+    let rows = platform::read_u32(rel(W137_TABLE_80B32C48) + variant * 4) as i32;
+    let cols = platform::read_u32(rel(W137_TABLE_80B32C50) + variant * 4) as i32;
     // observed: `rlwinm r22,r4,1,0,30` scales the variation into a byte offset.
     let tile_offset = (((variation as u32) << 1) & 0x7FFF_FFFE) as usize;
     // observed 0x80B27D58: `lhzx r7,r23,r22` - a zero-extended halfword tile id.
-    let tile = platform::read_u16(crate::platform::rel(W137_TABLE_80B32C58) + tile_offset) as u32;
+    let tile = platform::read_u16(rel(W137_TABLE_80B32C58) + tile_offset) as u32;
     let scene = platform::read_u32(W137_PTR_80429DD0);
 
     let mut row = 0;
@@ -154,7 +195,7 @@ pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
         let mut col = 0;
         while col < cols {
             let _ = call5(
-                W137_FN_80077860,
+                D_BG_BG_UNIT_CHANGE,
                 scene,
                 (x as u32) & 0xFFFF,
                 neg_y & 0xFFFF,
@@ -169,7 +210,8 @@ pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
     }
 }
 
-/// Relays the stored per-slot angle into the occupied `+0x6E8` slots.
+/// Calls the per-slot relay for each of the seventeen child handles, stopping at the first empty
+/// handle.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28080` at `0x80B28080` (120 bytes)
@@ -197,13 +239,14 @@ pub unsafe fn fn_80b28080(this: usize, angle: i32) {
         if platform::read_u32(slot + 0x6E8) == 0 {
             return;
         }
-        let _ = call3(crate::platform::rel(W137_FN_80B27ED0), this as u32, angle as u32, i);
+        let _ = call3(rel(W137_FN_80B27ED0), this as u32, angle as u32, i);
         i += 1;
         slot += 4;
     }
 }
 
-/// Rebinds the four active player slots from their stored transform records.
+/// For each active player, computes the player's offset from the slot's delta and base position,
+/// then sends the player an angle and a spin value.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b281c0` at `0x80B281C0` (332 bytes)
@@ -227,55 +270,57 @@ pub unsafe fn fn_80b28080(this: usize, angle: i32) {
 /// medium - the loop, the mask test and every offset are literal; the two
 /// `main.dol` setters are inferred from their argument shape.
 pub unsafe fn fn_80b281c0(this: usize) {
-    let variant = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac();
+    let wrturn = DaEnWrturn::at(this);
+    let body = DBaseActor::at(this);
+    let variant = wrturn.variant();
     let mut i: usize = 0;
     let mut slot = this;
     while i < 4 {
         if platform::read_u8(this + i + 0x8C4) != 0 {
             if variant == 1 {
-                let mut source = crate::platform::GuestLocal::new( [
+                let mut source = GuestLocal::new([
                     platform::read_u32(slot + 0x744),
                     platform::read_u32(slot + 0x754),
                     platform::read_u32(slot + 0x764),
                 ]);
-                let mut projected = crate::platform::GuestLocal::new( [0u32; 3]);
+                let mut projected = GuestLocal::new([0u32; 3]);
                 let _ = call3(
                     W137_FN_800BC070,
-                    (this + 0x584) as u32,
+                    wrturn.rotator_addr(),
                     source.as_mut_ptr() as u32,
                     projected.as_mut_ptr() as u32,
                 );
-                let mut out = crate::platform::GuestLocal::new( [
-                    (f32::from_bits(projected[0]) + crate::game::layouts::DaEnWrturn::at(this as usize).unk_738()).to_bits(),
-                    (f32::from_bits(projected[1]) + crate::game::layouts::DaEnWrturn::at(this as usize).unk_73c()).to_bits(),
-                    (f32::from_bits(projected[2]) + crate::game::layouts::DaEnWrturn::at(this as usize).unk_740()).to_bits(),
+                let mut out = GuestLocal::new([
+                    (f32::from_bits(projected[0]) + wrturn.base_x()).to_bits(),
+                    (f32::from_bits(projected[1]) + wrturn.base_y()).to_bits(),
+                    (f32::from_bits(projected[2]) + wrturn.base_z()).to_bits(),
                 ]);
-                let player = call1(W137_FN_8005F900, i as u32);
-                let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32;
+                let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
+                let angle = (body.angle().y() as u16) as i16 as i32 as u32;
                 // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
-                let spin = crate::platform::guest_fn!(crate::platform::rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
+                let spin = crate::platform::guest_fn!(rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
                     read_f32(slot + 0x744),
                     this as u32,
                     angle,
                 );
-                let _ = crate::platform::guest_fn!(W137_FN_80133950, fn(u32, u32, u32, f32) -> u32)(
+                let _ = crate::platform::guest_fn!(D_AC_PY_SET_AMI_ROLL_POS, fn(u32, u32, u32, f32) -> u32)(
                     player,
-                    crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
+                    (wrturn.raw_angle() as u16) as i16 as i32 as u32,
                     out.as_mut_ptr() as u32,
                     spin,
                 );
             } else {
-                let player = call1(W137_FN_8005F900, i as u32);
-                let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32;
+                let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
+                let angle = (body.angle().y() as u16) as i16 as i32 as u32;
                 // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
-                let spin = crate::platform::guest_fn!(crate::platform::rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
+                let spin = crate::platform::guest_fn!(rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
                     read_f32(slot + 0x744),
                     this as u32,
                     angle,
                 );
-                let _ = crate::platform::guest_fn!(W137_FN_80133860, fn(u32, u32, f32) -> u32)(
+                let _ = crate::platform::guest_fn!(D_AC_PY_SET_AMI_ROLL_POS_80133860, fn(u32, u32, f32) -> u32)(
                     player,
-                    crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
+                    (wrturn.raw_angle() as u16) as i16 as i32 as u32,
                     spin,
                 );
             }
@@ -285,7 +330,8 @@ pub unsafe fn fn_80b281c0(this: usize) {
     }
 }
 
-/// Resets the rotation accumulators and plays the break-in effect.
+/// Resets the spin angle, the angle sum and the four player flags, rebuilds the tile grid, and
+/// plays the break-in effect (0x2F2 for variant 1, 0x2F1 otherwise) at the copied position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b283b0` at `0x80B283B0` (180 bytes)
@@ -307,24 +353,26 @@ pub unsafe fn fn_80b281c0(this: usize) {
 /// medium - every store, both effect ids and the variant test are literal; the
 /// effect ids' semantics are inferred from the surrounding block.
 pub unsafe fn fn_80b283b0(this: usize) {
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(0);
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(0);
-    platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 1));
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bc(0);
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bd(0);
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8be(0);
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bf(0);
+    let wrturn = DaEnWrturn::at(this);
+    let body = DBaseActor::at(this);
+    wrturn.set_raw_angle(0);
+    wrturn.set_angle_sum(0);
+    platform::in_frame(rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 1));
+    wrturn.set_player_flag(0);
+    wrturn.set_player_flag_1(0);
+    wrturn.set_player_flag_2(0);
+    wrturn.set_player_flag_3(0);
 
     let manager = platform::read_u32(W137_PTR_80429D60);
-    let mut copy = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut copy = GuestLocal::new([0u32; 2]);
     let _ = call2(
-        W137_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         copy.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        body.pos().addr,
     );
-    if crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() == 1 {
+    if wrturn.variant() == 1 {
         let _ = call4(
-            W137_FN_80198C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             manager,
             0x2F2,
             copy.as_mut_ptr() as u32,
@@ -332,7 +380,7 @@ pub unsafe fn fn_80b283b0(this: usize) {
         );
     } else {
         let _ = call4(
-            W137_FN_80198C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             manager,
             0x2F1,
             copy.as_mut_ptr() as u32,
@@ -341,7 +389,10 @@ pub unsafe fn fn_80b283b0(this: usize) {
     }
 }
 
-/// Per-frame relay of the rotating `+0x8B4`/`+0x8B0` accumulator.
+/// Advances the spin by a signed table delta each frame, accumulates the delta magnitude, marks hit
+/// players when a threshold is reached, relays the player and child placement, and on a full turn
+/// resets the angle, plays the finish effect (variant 1), and calls the class's virtual slot 0xD4
+/// with the turn token.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28480` at `0x80B28480` (656 bytes)
@@ -365,33 +416,35 @@ pub unsafe fn fn_80b283b0(this: usize) {
 /// medium - every offset, both delta tables and the reset path are literal; the
 /// `0x800212C0` mode values and the effect ids are inferred from this cluster.
 pub unsafe fn fn_80b28480(this: usize) {
+    let wrturn = DaEnWrturn::at(this);
+    let body = DBaseActor::at(this);
     // observed: the listing starts with the `+0x8AC` test; there is no
     // `+0x734`/`+0x73E`/0x800212C0 attach gate here (that gate is
     // 0x80B29450's, in `objects/blocks/wood_box.rs`).
     // observed: `+0x8AC` selects between the two signed delta tables.
-    let variant = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac();
-    let direction = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b8() as usize;
+    let variant = wrturn.variant();
+    let direction = wrturn.spin_dir() as usize;
     let delta = if variant == 1 {
-        platform::read_u16(crate::platform::rel(W137_TABLE_80B32C7C) + direction * 2) as i16 as i32
+        platform::read_u16(rel(W137_TABLE_80B32C7C) + direction * 2) as i16 as i32
     } else {
-        platform::read_u16(crate::platform::rel(W137_TABLE_80B32C80) + direction * 2) as i16 as i32
+        platform::read_u16(rel(W137_TABLE_80B32C80) + direction * 2) as i16 as i32
     };
 
-    let raw_angle = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16;
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(raw_angle.wrapping_add(delta as i16) as u16);
-    let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((heading.wrapping_add(delta as i16) as u16) as i16);
-    let magnitude = call1(W137_FN_802DE514, delta as u32);
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b0().wrapping_add(magnitude));
+    let raw_angle = (wrturn.raw_angle() as u16) as i16;
+    wrturn.set_raw_angle((raw_angle.wrapping_add(delta as i16) as u16) as i16);
+    let heading = (body.angle().y() as u16) as i16;
+    body.angle().set_y((heading.wrapping_add(delta as i16) as u16) as i16);
+    let magnitude = call1(ABS, delta as u32);
+    wrturn.set_angle_sum(wrturn.angle_sum().wrapping_add(magnitude));
     if variant == 1 {
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_6a0(crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4());
+        wrturn.set_angle_copy((wrturn.raw_angle() as u16));
     }
 
     let mut level: u32 = 0;
     if variant == 1 {
         let total = (call1(
-            W137_FN_802DE514,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
+            ABS,
+            (wrturn.raw_angle() as u16) as i16 as i32 as u32,
         ) as u16) as u32;
         if total >= 0x071C {
             level = 1;
@@ -400,7 +453,7 @@ pub unsafe fn fn_80b28480(this: usize) {
             level = 2;
         }
     } else {
-        let total = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b0();
+        let total = wrturn.angle_sum();
         if total >= 0x071C {
             level = 1;
         }
@@ -415,7 +468,7 @@ pub unsafe fn fn_80b28480(this: usize) {
             if platform::read_u8(this + i + 0x8C4) != 0
                 && platform::read_u8(this + i + 0x8BC) == 0
             {
-                let player = call1(W137_FN_8005F900, i as u32) as usize;
+                let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
                 if platform::read_u8(this + i + 0x8C0) == 1 {
                     platform::write_u8(player + 0x1035, 2);
                     platform::write_u8(this + i + 0x8BC, 1);
@@ -428,53 +481,53 @@ pub unsafe fn fn_80b28480(this: usize) {
         }
     }
 
-    platform::in_frame(crate::platform::rel(0x80B2_81C0u32), || fn_80b281c0(this));
-    platform::in_frame(crate::platform::rel(0x80B2_8080u32), || fn_80b28080(this, crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32));
+    platform::in_frame(rel(0x80B2_81C0u32), || fn_80b281c0(this));
+    platform::in_frame(rel(0x80B2_8080u32), || fn_80b28080(this, (wrturn.raw_angle() as u16) as i16 as i32));
 
     let finished = if variant == 1 {
         (call1(
-            W137_FN_802DE514,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
+            ABS,
+            (wrturn.raw_angle() as u16) as i16 as i32 as u32,
         ) as u16) as u32
             >= 0x8000
     } else {
-        crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b0() >= 0x8000
+        wrturn.angle_sum() >= 0x8000
     };
 
     if finished {
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(0x8000);
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(0);
-        platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 0));
-        let _ = call1(crate::platform::rel(W137_FN_80B28310), this as u32);
+        wrturn.set_raw_angle(0x8000u16 as i16);
+        wrturn.set_angle_sum(0);
+        platform::in_frame(rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 0));
+        let _ = call1(rel(W137_FN_80B28310), this as u32);
         let _ = call2(
-            crate::platform::rel(W137_FN_80B28100),
+            rel(W137_FN_80B28100),
             this as u32,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
+            (wrturn.raw_angle() as u16) as i16 as i32 as u32,
         );
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bc(0);
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bd(0);
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8be(0);
-        crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bf(0);
+        wrturn.set_player_flag(0);
+        wrturn.set_player_flag_1(0);
+        wrturn.set_player_flag_2(0);
+        wrturn.set_player_flag_3(0);
         let heading_abs = call1(
-            W137_FN_802DE514,
-            (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32,
+            ABS,
+            (body.angle().y() as u16) as i16 as i32 as u32,
         );
         if heading_abs < 0x4000 {
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
+            body.angle().set_y(0);
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
+            body.angle().set_y((0x8000 as u16) as i16);
         }
 
-        if crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() == 1 {
+        if wrturn.variant() == 1 {
             let manager = platform::read_u32(W137_PTR_80429D60);
-            let mut copy = crate::platform::GuestLocal::new( [0u32; 2]);
+            let mut copy = GuestLocal::new([0u32; 2]);
             let _ = call2(
-                W137_FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 copy.as_mut_ptr() as u32,
-                (this + 0xAC) as u32,
+                body.pos().addr,
             );
             let _ = call4(
-                W137_FN_80198C30,
+                SND_OBJCT_CMN_MAP_START_SOUND,
                 manager,
                 0x2F3,
                 copy.as_mut_ptr() as u32,
@@ -482,25 +535,18 @@ pub unsafe fn fn_80b28480(this: usize) {
             );
         }
 
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(this, 0x60, 0xD4),
             this as u32,
-            crate::platform::rel(W137_TOKEN_80B79930),
+            rel(STATE_WAIT),
         );
     }
 }
 
 // --- 132b.16 `0x80B28100` seventeen-slot child placement --------------------
 
-/// Places all seventeen `+0x6E8` children from the actor's per-slot records.
-///
-/// For each occupied handle, `0x80162D00` resolves the child; its `+0x102`
-/// heading becomes the incoming base angle plus the `s16` entry at
-/// `+0x884 + i*2`, its height `+0xB0` is copied from `+0x840 + i*4`, its `+0x524`
-/// word is cleared, its three `+0xDC..+0xE4` scale words are set to `1.0` and its
-/// `+0x184` callback becomes `0x80095950`. The queued transforms are committed
-/// by `0x80044AC0(0)` afterwards.
+/// Places the seventeen child objects: each gets a heading from the base angle plus its slot bias,
+/// its height, cleared word, unit scales and a callback, then the queued transforms are committed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28100` at `0x80B28100` (188 bytes)
@@ -529,34 +575,27 @@ pub unsafe fn fn_80b28100(this: usize, angle: i32) {
         if handle == 0 {
             continue;
         }
-        let child = call1(FN_80162D00, handle) as usize;
+        let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
         if child == 0 {
             continue;
         }
         let local = platform::read_u16(this + slot * 2 + 0x884) as i16 as i32;
-        platform::write_u16(child + 0x102, angle.wrapping_add(local) as u16);
-        platform::write_u32(child + 0xB0, platform::read_u32(this + slot * 4 + 0x840));
-        platform::write_u32(child + 0x524, 0);
-        write_f32(child + 0xDC, read_f32(crate::platform::rel(0x80B3_2C34)));
-        write_f32(child + 0xE0, read_f32(crate::platform::rel(0x80B3_2C34)));
-        write_f32(child + 0xE4, read_f32(crate::platform::rel(0x80B3_2C34)));
-        platform::write_u32(child + 0x184, 0x8009_5950);
+        WrturnChild::at(child).set_angle_y((angle.wrapping_add(local)) as i16);
+        WrturnChild::at(child).set_pos_y(f32::from_bits(platform::read_u32(this + slot * 4 + 0x840)));
+        WrturnChild::at(child).set_unk_524(0);
+        WrturnChild::at(child).set_scale_x(ro_f32(F_1));
+        WrturnChild::at(child).set_scale_y(ro_f32(F_1));
+        WrturnChild::at(child).set_scale_z(ro_f32(F_1));
+        WrturnChild::at(child).set_callback(0x8009_5950);
     }
     call1(W150_FN_80044AC0, 0);
 }
 
 // --- 133b.17 `0x80B27ED0` per-slot relay -------------------------------------
 
-/// Re-heads one per-slot scene object and re-places it from the parent.
-///
-/// `0x80162D00` resolves the scene handle at `+0x6E8 + 4*slot`; a null result
-/// ends the body. The target's `+0x102` becomes the incoming angle plus the
-/// per-slot bias at `+0x884 + 2*slot`. With `+0x8AC == 1` the per-slot offset
-/// `(x, y, z)` at `+0x774`/`+0x7B8`/`+0x7FC` is rotated through
-/// `0x800BC070(this+0x584, ...)` and added to the base at `+0x738..0x740`;
-/// otherwise the incoming angle drives a table sine/cosine pair that rotates
-/// only the `x`/`z` radii into the base. Both arms finish with
-/// `0x80B27DC0(radius x, s16[this+0x102])` stored into `+0xDC`/`+0xE0`/`+0xE4`.
+/// Re-heads one child from the base angle and slot bias and re-places it from the parent: the
+/// rotate arm (variant 1) rotates the slot offset, the other arm uses a cosine/sine pair on the
+/// radii; both arms then set the child's scale to the speed from fn_80b27dc0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27ed0` at `0x80B27ED0` (432 bytes)
@@ -585,80 +624,61 @@ pub unsafe fn fn_80b28100(this: usize, angle: i32) {
 /// specification assumed; the rotate arm does write y as well. Field roles other
 /// than the position are `// inferred:`.
 pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
+    let wrturn = DaEnWrturn::at(this);
+    let body = DBaseActor::at(this);
     let handle = platform::read_u32(this + 0x6E8 + slot as usize * 4);
-    let target = call1(FN_80162D00, handle) as usize;
+    let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
     if target == 0 {
         return;
     }
 
     let bias = platform::read_u16(this + 0x884 + slot as usize * 2) as i16;
-    platform::write_u16(target + 0x102, angle.wrapping_add(bias) as u16);
+    WrturnChild::at(target).set_angle_y((angle.wrapping_add(bias)) as i16);
 
     let offset = this + slot as usize * 4;
-    if crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() == 1 {
-        let mut local = crate::platform::GuestLocal::new( [
+    if wrturn.variant() == 1 {
+        let mut local = GuestLocal::new([
             platform::read_u32(offset + 0x774),
             platform::read_u32(offset + 0x7B8),
             platform::read_u32(offset + 0x7FC),
         ]);
-        let mut rotated = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut rotated = GuestLocal::new([0u32; 3]);
         call3(
             W137_FN_800BC070,
-            (this + 0x584) as u32,
+            wrturn.rotator_addr(),
             local.as_mut_ptr() as u32,
             rotated.as_mut_ptr() as u32,
         );
-        write_f32(
-            target + 0xAC,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_738() + f32::from_bits(rotated[0]),
-        );
-        write_f32(
-            target + 0xB0,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_73c() + f32::from_bits(rotated[1]),
-        );
-        write_f32(
-            target + 0xB4,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_740() + f32::from_bits(rotated[2]),
-        );
+        WrturnChild::at(target).set_pos_x(wrturn.base_x() + f32::from_bits(rotated[0]));
+        WrturnChild::at(target).set_pos_y(wrturn.base_y() + f32::from_bits(rotated[1]));
+        WrturnChild::at(target).set_pos_z(wrturn.base_z() + f32::from_bits(rotated[2]));
     } else {
         let radius_x = read_f32(offset + 0x774);
         let radius_z = read_f32(offset + 0x7FC);
         // observed: both `qr3` loads widen the incoming `angle` (the `sth r28`
         // copies), not the `+0x102` heading the body has just written.
-        let phase = angle as u16 as f32 * read_f32(crate::platform::rel(0x80B3_2C78));
+        let phase = angle as u16 as f32 * ro_f32(F_0_003906);
         let cosine = w141_cos16(phase);
         let sine = w141_sin16(phase);
-        write_f32(
-            target + 0xAC,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_738() + (cosine * radius_x + sine * radius_z),
-        );
-        write_f32(
-            target + 0xB4,
-            crate::game::layouts::DaEnWrturn::at(this as usize).unk_740() + (cosine * radius_z - sine * radius_x),
-        );
+        WrturnChild::at(target).set_pos_x(wrturn.base_x() + (cosine * radius_x + sine * radius_z));
+        WrturnChild::at(target).set_pos_z(wrturn.base_z() + (cosine * radius_z - sine * radius_x));
     }
 
     // observed: r3 is `this` (`mr r3,r27`) and r4 the yaw at the call.
     let speed = w151_radius_speed(
         read_f32(offset + 0x774),
         this as u32,
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32,
+        (body.angle().y() as u16) as i16 as i32,
     );
-    write_f32(target + 0xDC, speed);
-    write_f32(target + 0xE0, speed);
-    write_f32(target + 0xE4, speed);
+    WrturnChild::at(target).set_scale_x(speed);
+    WrturnChild::at(target).set_scale_y(speed);
+    WrturnChild::at(target).set_scale_z(speed);
 }
 
 // --- 135b.4 `0x80B27DC0` per-slot angle -> speed factor ----------------------
 
-/// Converts a signed angle into a multiplier around `1.0`.
-///
-/// `0x802DE514` returns the branchless absolute value, truncated to `s16`;
-/// values above `0x4000` fold to `0x8000 - a`. The magnitude is widened as an
-/// unsigned word (`0x43300000` bias at `0x80B32C70`) and scaled by one of two
-/// curves: `scale * (0.4 * u / 16384) / 96` when `+0x8AC == 1`, otherwise
-/// `scale * (0.1 * u / 16384) * 0.0625`. A zero at `+0x8B8` returns `1 - f`,
-/// any other value `1 + f`.
+/// Converts a signed angle into a multiplier around 1.0 using the variant's curve; the sign of the
+/// result depends on spin_dir.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27dc0` at `0x80B27DC0` (272 bytes)
@@ -685,7 +705,8 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
 /// halfword are literal in the raw stream, and the `u32 -> f32` bias is the
 /// documented `0x4330000080000000` pair.
 pub unsafe fn fn_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
-    let mut magnitude = call1(FN_802DE514, angle as u32) as i32;
+    let wrturn = DaEnWrturn::at(this);
+    let mut magnitude = call1(ABS, angle as u32) as i32;
     // observed: `extsh r4,r3` - the absolute value is kept as an `s16`.
     magnitude = (magnitude as i16) as i32;
     if magnitude > 0x4000 {
@@ -696,17 +717,17 @@ pub unsafe fn fn_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
     // observed: `xoris r3,r4,0x8000`, `lis 0x4330`, `stfd`/`lfd`, `fsub` against
     // the `0x4330000080000000` bias at `0x80B32C70`.
     let biased = (0x4330_0000u64 << 32) | ((magnitude as u32 ^ 0x8000_0000) as u64);
-    let widened = (f64::from_bits(biased) - read_f64(crate::platform::rel(W153_F64_80B32C70))) as f32;
-    let factor = if crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac() == 1 {
-        let curve = (read_f32(crate::platform::rel(W153_F32_80B32C5C)) * widened) / read_f32(crate::platform::rel(W153_F32_80B32C60));
-        (scale * curve) / read_f32(crate::platform::rel(W153_F32_80B32C24))
+    let widened = (f64::from_bits(biased) - read_f64(rel(W153_F64_80B32C70))) as f32;
+    let factor = if wrturn.variant() == 1 {
+        let curve = (ro_f32(F_0_4) * widened) / ro_f32(F_16380);
+        (scale * curve) / ro_f32(F_96)
     } else {
-        let curve = (read_f32(crate::platform::rel(W153_F32_80B32C64)) * widened) / read_f32(crate::platform::rel(W153_F32_80B32C60));
-        (scale * curve) * read_f32(crate::platform::rel(W153_F32_80B32C68))
+        let curve = (ro_f32(F_0_1) * widened) / ro_f32(F_16380);
+        (scale * curve) * ro_f32(F_0_0625)
     };
 
-    let one = read_f32(crate::platform::rel(W153_F32_80B32C34));
-    if crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b8() == 0 {
+    let one = ro_f32(F_1_2);
+    if wrturn.spin_dir() == 0 {
         one - factor
     } else {
         one + factor
@@ -714,8 +735,8 @@ pub unsafe fn fn_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
 }
 
 
-/// Registers the two `daEnWrturn_c` states: `Wait` and `Move`.
-/// Both use vtable `0x80B6DA00` and callback `0x80B289A0`.
+/// Registers the Wait and Move states of daEnWrturn_c, each with its state name, parameter block
+/// and the shared callback 0x80B289A0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b287e0` at `0x80B287E0` (448 bytes)
@@ -732,36 +753,27 @@ pub unsafe fn fn_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
 /// high - two distinct `daEnWrturn_c::StateID_*` strings.
 pub unsafe fn register_wrturn_states() {
     register_state(
-        crate::platform::rel(0x80B7_9920),
-        crate::platform::rel(0x80B7_9930),
-        crate::platform::rel(0x80B6_D9C8), // StateID_Wait
-        crate::platform::rel(0x80B6_DA00),
-        crate::platform::rel(0x80B6_D980),
-        crate::platform::rel(0x80B2_89A0),
+        rel(0x80B7_9920),
+        rel(STATE_WAIT_2 as usize),
+        rel(STR_DA_EN_WRTURN_C_STATE_ID_WAIT as usize), // StateID_Wait
+        rel(0x80B6_DA00),
+        rel(0x80B6_D980),
+        rel(0x80B2_89A0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_9960),
-        crate::platform::rel(0x80B7_9970),
-        crate::platform::rel(0x80B6_D9E4), // StateID_Move
-        crate::platform::rel(0x80B6_DA00),
-        crate::platform::rel(0x80B6_D9A4),
-        crate::platform::rel(0x80B2_89A0),
+        rel(0x80B7_9960),
+        rel(STATE_MOVE as usize),
+        rel(STR_DA_EN_WRTURN_C_STATE_ID_MOVE as usize), // StateID_Move
+        rel(0x80B6_DA00),
+        rel(0x80B6_D9A4),
+        rel(0x80B2_89A0),
         None,
     );
 }
 
-/// Allocates and constructs the `0x8D0`-byte actor of the bucket.
-///
-/// `0x801628C0(0x8D0)`, the base constructor `0x80094E80`, the class vtable
-/// `0x80B6D6E8` at `+0x60`, then two model/animation holder pairs: the model
-/// block at `+0x524` (`0x80069020`) with its cleared word `+0x540`, the owner
-/// object at `+0x544` (`0x80169CD0`), the `+0x584` node rewritten to the
-/// `0x80315BF8` vtable with its `+0x588` back-pointer, a second model block at
-/// `+0x58C` with the cleared `+0x5A8` and the second owner object at `+0x5AC`.
-/// Two `0x802DC9A0` fixed-capacity pools close the body: `+0x5F8` with `8`
-/// elements and `+0x658` with `6`, both of `0x0C` bytes from the `0x80A2FC50`
-/// allocator and the `0x80A00200` element constructor.
+/// Allocates and constructs one daEnWrturn_c actor, with its model holders, the rotator and two
+/// fixed pools, and returns it or zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27290` at `0x80B27290` (220 bytes)
@@ -782,31 +794,31 @@ pub unsafe fn register_wrturn_states() {
 /// # Confidence
 /// high - the size, the two pool descriptors and every store are literal.
 pub unsafe fn fn_80b27290() -> usize {
-    let actor = call1(FN_801628C0, 0x8D0) as usize;
+    let actor = call1(F_BASE_NW, 0x8D0) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W79_VT_80B6D6E8));
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(W79_VT_80B6D6E8));
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
+        call1(MDL_CT, (actor + 0x544) as u32);
         platform::write_u32(actor + 0x584, W79_VT_80315BF8);
         platform::write_u32(actor + 0x588, (actor + 0x584) as u32);
-        call1(FN_80069020, (actor + 0x58C) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x58C) as u32);
         platform::write_u32(actor + 0x5A8, 0);
-        call1(FN_80169CD0, (actor + 0x5AC) as u32);
+        call1(MDL_CT, (actor + 0x5AC) as u32);
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (actor + 0x5F8) as u32,
-            crate::platform::rel(FN_80A2FC50) as u32,
-            crate::platform::rel(FN_80A00200) as u32,
+            rel(FN_80A2FC50) as u32,
+            rel(FN_80A00200) as u32,
             0x0C,
             8,
         );
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (actor + 0x658) as u32,
-            crate::platform::rel(FN_80A2FC50) as u32,
-            crate::platform::rel(FN_80A00200) as u32,
+            rel(FN_80A2FC50) as u32,
+            rel(FN_80A00200) as u32,
             0x0C,
             6,
         );
@@ -814,7 +826,7 @@ pub unsafe fn fn_80b27290() -> usize {
     actor
 }
 
-/// Third argument-swapping `0x802DCBFC` forwarder.
+/// Forwards a draw call through the interface descriptor at offset 0x18 of the first argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28ac0` at `0x80B28AC0` (48 bytes)
@@ -837,7 +849,7 @@ pub unsafe fn fn_80b28ac0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Fourth argument-swapping `0x802DCBFC` forwarder.
+/// Forwards a pre-draw call through the interface descriptor at offset 0x24 of the first argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28af0` at `0x80B28AF0` (48 bytes)
@@ -860,7 +872,8 @@ pub unsafe fn fn_80b28af0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
-/// Record-dispose forwarder used by the `0x80B28xxx` descriptor skeletons.
+/// Clears a state record through the state engine and frees it when mode is positive; returns the
+/// record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b289a0` at `0x80B289A0` (88 bytes)
@@ -885,15 +898,16 @@ pub unsafe fn fn_80b28af0(first: u32, second: u32) {
 /// high - the null guard, the sign test and the two calls are literal.
 pub unsafe fn fn_80b289a0(record: u32, mode: i32) -> u32 {
     if record != 0 {
-        call2(W129_FN_8015F800, record, 0);
+        call2(S_STATE_ID_DT, record, 0);
         if mode > 0 {
-            call1(W129_FN_802B9280, record);
+            call1(DL, record);
         }
     }
     record
 }
 
-/// Deleting destructor of the actor with two registered `+0x584` callbacks.
+/// Destroys the actor's pools, models and heaps, then the base object, and frees the storage when
+/// the deleting flag is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b28710` at `0x80B28710` (208 bytes)
@@ -921,39 +935,41 @@ pub unsafe fn fn_80b289a0(record: u32, mode: i32) -> u32 {
 /// high - both registrations, the swapped counts, the four releases and the
 /// flag test are literal; `0x80A00200` is passed as a pointer, never called.
 pub unsafe fn fn_80b28710(this: usize, flag: i32) -> usize {
+    let wrturn = DaEnWrturn::at(this);
     if this == 0 {
         return this;
     }
 
     // observed: `addic. r30,r3,0x584` / `beq`.
-    if this + 0x584 != 0 {
+    if wrturn.rotator_addr() as usize != 0 {
         let _ = call4(
-            W134_FN_802DCA98,
-            (this + 0x658) as u32,
-            crate::platform::rel(W134_THUNK_80A00200),
+            DESTROY_ARR,
+            wrturn.pool_b_addr(),
+            rel(W134_THUNK_80A00200),
             0x0C,
             6,
         );
         let _ = call4(
-            W134_FN_802DCA98,
-            (this + 0x5F8) as u32,
-            crate::platform::rel(W134_THUNK_80A00200),
+            DESTROY_ARR,
+            wrturn.pool_a_addr(),
+            rel(W134_THUNK_80A00200),
             0x0C,
             8,
         );
-        let _ = call2(W134_FN_80169D20, (this + 0x5AC) as u32, 0xFFFF_FFFF);
-        let _ = call2(W134_FN_80069060, (this + 0x58C) as u32, 0xFFFF_FFFF);
+        let _ = call2(MDL_DT, wrturn.mdl_second_addr(), 0xFFFF_FFFF);
+        let _ = call2(D_HEAP_ALLOCATOR_DT, wrturn.heap_b_addr(), 0xFFFF_FFFF);
     }
-    let _ = call2(W134_FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-    let _ = call2(W134_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-    let _ = call2(W134_FN_80095130, this as u32, 0);
+    let _ = call2(MDL_DT, wrturn.small_mdl_addr(), 0xFFFF_FFFF);
+    let _ = call2(D_HEAP_ALLOCATOR_DT, wrturn.heap_addr(), 0xFFFF_FFFF);
+    let _ = call2(D_EN_DT, this as u32, 0);
     if flag > 0 {
-        let _ = call1(W134_FN_80162920, this as u32);
+        let _ = call1(F_BASE_DL, this as u32);
     }
     this
 }
 
-/// Records the contact deltas of one player.
+/// Records one player's position offset from this actor and marks the player as present in the
+/// slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b27980` at `0x80B27980` (168 bytes)
@@ -976,24 +992,25 @@ pub unsafe fn fn_80b28710(this: usize, flag: i32) -> usize {
 /// high - the two sign extensions, the `*4` stride, the three subtractions and
 /// the two byte stores are literal.
 pub unsafe fn fn_80b27980(this: usize, player: u8) {
+    let body = DBaseActor::at(this);
     let index = player as i8;
-    let object = call1(W135_FN_8005F900, index as i32 as u32) as usize;
-    if call2(W135_FN_801336E0, object as u32, (this + 0xAC) as u32) == 0 {
+    let object = call1(DA_PY_MNG_GET_PLAYER, index as i32 as u32) as usize;
+    if call2(D_AC_PY_SET_AMI_ROLL_ACTION, object as u32, body.pos().addr) == 0 {
         return;
     }
 
     let slot = index as i32 as isize;
     write_f32(
         (this as isize + 0x744 + 4 * slot) as usize,
-        read_f32(object + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        read_f32(object + 0xAC) - body.pos().x(),
     );
     write_f32(
         (this as isize + 0x754 + 4 * slot) as usize,
-        read_f32(object + 0xB0) - crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        read_f32(object + 0xB0) - body.pos().y(),
     );
     write_f32(
         (this as isize + 0x764 + 4 * slot) as usize,
-        read_f32(object + 0xB4) - crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+        read_f32(object + 0xB4) - body.pos().z(),
     );
     platform::write_u8(
         (this as isize + 0x8C0 + slot) as usize,
