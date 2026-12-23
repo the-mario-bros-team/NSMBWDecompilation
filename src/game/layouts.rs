@@ -23744,6 +23744,59 @@ impl WigglerScene {
     #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
 }
 
+/// `wrturnObject_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct WrturnObject { pub addr: u32 }
+impl WrturnObject {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_1035: usize = 0x1035;
+    #[inline] pub unsafe fn unk_1035(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1035) }
+    #[inline] pub unsafe fn set_unk_1035(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1035, v) }
+}
+
+/// `wrturnOffset_c`
+#[derive(Clone, Copy)]
+pub struct WrturnOffset { pub addr: u32 }
+impl WrturnOffset {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_774: usize = 0x774;
+    #[inline] pub unsafe fn unk_774(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_774) }
+    #[inline] pub unsafe fn set_unk_774(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_774, v) }
+    pub const OFFSET_UNK_7B8: usize = 0x7b8;
+    #[inline] pub unsafe fn unk_7b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B8) }
+    #[inline] pub unsafe fn set_unk_7b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B8, v) }
+    pub const OFFSET_UNK_7FC: usize = 0x7fc;
+    #[inline] pub unsafe fn unk_7fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7FC) }
+    #[inline] pub unsafe fn set_unk_7fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7FC, v) }
+}
+
+/// `wrturnSlot_c`
+#[derive(Clone, Copy)]
+pub struct WrturnSlot { pub addr: u32 }
+impl WrturnSlot {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_6E8: usize = 0x6e8;
+    #[inline] pub unsafe fn unk_6e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E8) }
+    #[inline] pub unsafe fn set_unk_6e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
+    pub const OFFSET_UNK_744: usize = 0x744;
+    #[inline] pub unsafe fn unk_744(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_744) }
+    #[inline] pub unsafe fn set_unk_744(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_744, v) }
+    pub const OFFSET_UNK_754: usize = 0x754;
+    #[inline] pub unsafe fn unk_754(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_754) }
+    #[inline] pub unsafe fn set_unk_754(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_754, v) }
+    pub const OFFSET_UNK_764: usize = 0x764;
+    #[inline] pub unsafe fn unk_764(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_764) }
+    #[inline] pub unsafe fn set_unk_764(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_764, v) }
+}
+
 /// `zoomModeMgr_c`
 #[derive(Clone, Copy)]
 pub struct ZoomModeMgr { pub addr: u32 }
@@ -126222,6 +126275,26 @@ mod tests {
     fn wiggler_scene_c_layout() {
         assert_eq!(WigglerScene::OFFSET_UNK_38, 0x38);
         assert_eq!(WigglerScene::OFFSET_UNK_40, 0x40);
+    }
+
+    #[test]
+    fn wrturn_object_c_layout() {
+        assert_eq!(WrturnObject::OFFSET_UNK_1035, 0x1035);
+    }
+
+    #[test]
+    fn wrturn_offset_c_layout() {
+        assert_eq!(WrturnOffset::OFFSET_UNK_774, 0x774);
+        assert_eq!(WrturnOffset::OFFSET_UNK_7B8, 0x7b8);
+        assert_eq!(WrturnOffset::OFFSET_UNK_7FC, 0x7fc);
+    }
+
+    #[test]
+    fn wrturn_slot_c_layout() {
+        assert_eq!(WrturnSlot::OFFSET_UNK_6E8, 0x6e8);
+        assert_eq!(WrturnSlot::OFFSET_UNK_744, 0x744);
+        assert_eq!(WrturnSlot::OFFSET_UNK_754, 0x754);
+        assert_eq!(WrturnSlot::OFFSET_UNK_764, 0x764);
     }
 
     #[test]
