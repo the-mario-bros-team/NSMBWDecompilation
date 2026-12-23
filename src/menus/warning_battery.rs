@@ -12,6 +12,8 @@ use crate::game::layouts::LytPane;
 use crate::game::layouts::{WarningBatteryShared};
 use crate::game::layouts::{WarningBatteryBase};
 use crate::game::layouts::{WarningBatteryPlayer};
+use crate::game::layouts::{UirWarningBatteryRecord};
+use crate::game::layouts::{UirWarningBatterySource};
 
 
 // ===========================================================================
@@ -720,7 +722,8 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
 
                 let table = platform::read_u32(SDA_BASE - 0x5658) as usize;
                 let record = platform::read_u32(table + entry_offset + 4) as usize;
-                let level = platform::read_i32(record + 0x50);
+                let record_fields = UirWarningBatteryRecord::at(record);
+                let level = record_fields.unk_50();
                 if level < 0 {
                     aborted = true;
                     break;
@@ -845,7 +848,8 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
             platform::read_i32(TABLE_BATTERY_PRESENT_PANE + present * 4) as usize;
         let source =
             platform::read_u32(base + pane_index * 4 + 0x1E0) as usize;
-        shared_view.set_unk_2c(platform::read_u32(source + 0x2C));
+            let source_fields = UirWarningBatterySource::at(source);
+        shared_view.set_unk_2c(source_fields.unk_2c());
         shared_view.set_unk_30(shared_view.unk_30());
         shared_view.set_unk_34(shared_view.unk_34());
 

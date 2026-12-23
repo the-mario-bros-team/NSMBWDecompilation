@@ -18,6 +18,8 @@ use crate::game::layouts::{NumberOfPeopleModes};
 use crate::game::layouts::{NumberOfPeopleOrigin};
 use crate::game::layouts::{NumberOfPeoplePane};
 use crate::game::layouts::{NumberOfPeopleHigh};
+use crate::game::layouts::{UirNumberOfPeopleChangePad};
+use crate::game::layouts::{UirNumberOfPeopleChangeObject};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -1354,11 +1356,12 @@ pub unsafe fn number_of_people_change_execute_state_button_select(screen: usize)
     let pad = platform::read_u32(
         platform::read_u32(0x8042_9F50) as usize + platform::read_i32(0x8042_A464) as usize * 4 + 4,
     ) as usize;
+    let pad_fields = UirNumberOfPeopleChangePad::at(pad);
     if current == 0 {
-        if platform::read_u32(pad + 0x1C) & 8 != 0 {
+        if pad_fields.unk_1c() & 8 != 0 {
             next = 1;
         }
-    } else if current == 1 && platform::read_u32(pad + 0x1C) & 4 != 0 {
+    } else if current == 1 && pad_fields.unk_1c() & 4 != 0 {
         next = 0;
     }
     if current == next {
@@ -1792,8 +1795,9 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
     let mut index = 1usize;
     while index < 4 {
         let object = platform::read_u32(this + index * 4 + 0xA4) as usize;
+        let object_fields = UirNumberOfPeopleChangeObject::at(object);
         let value = if abi_call2!(0x800C_9610, object + 0x70, 0) != 0 {
-            let record = platform::read_u32(object + 0x1F4) as usize;
+            let record = object_fields.unk_1f4() as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)
         } else {
             107.0f32 // observed: 0x807C7CA0

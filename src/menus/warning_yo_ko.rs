@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::ui::hud::*;
 use crate::game::layouts::{DWarningYoKo};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirWarningYoKoThis};
 
 
 /// Constructs the `extensionControllerYokomochi` warning scene.
@@ -487,9 +488,10 @@ pub unsafe fn warning_yo_ko_window_close_setup(this: usize) {
 /// medium - the virtual slot and store are literal; the "binding accepted"
 /// role of the `0` result is inferred from the two return paths.
 pub unsafe fn s_f_state_fct_build_8001ada0(this: usize, object: usize) -> usize {
+    let this_fields = UirWarningYoKoThis::at(this);
     let accept = vtable_method(object, 0, 0xC);
     if platform::call1(accept, p32(object)) == 0 {
-        platform::write_u32(this + 0xC, p32(object));
+        this_fields.set_unk_c(p32(object));
         this + 4
     } else {
         0

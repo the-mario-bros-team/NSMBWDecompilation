@@ -12,6 +12,7 @@ mod from_bases {
     use crate::game::bases::*;
     use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
     use crate::game::layouts::{ScStageActor, ScStageRecord};
+    use crate::game::layouts::{ScStageNode, UirScStageDisplayMode, UirScStageHandler, UirScStageNode, UirScStageNode2, UirScStageOwner, UirScStagePane, UirScStagePrimary, UirScStageRecord, UirScStageScene, UirScStageSrc};
 
 
 /// Releases an element array when it is non-empty.
@@ -94,8 +95,9 @@ pub unsafe fn fn_807b77e0(this: usize) -> u32 {
         let panes = platform::read_u32(0x8042_A028) as usize;
         for i in 0..4usize {
             let pane = platform::read_u32(panes + 4 + 4 * i) as usize;
+            let pane_fields = UirScStagePane::at(pane);
             let on = platform::read_u32(0x8035_4E50 + 4 * i) != 0;
-            platform::write_u8(pane + 0x54, on as u8);
+            pane_fields.set_unk_54(on as u8);
         }
     }
 
@@ -306,25 +308,26 @@ pub unsafe fn sc_stage_exit_down(this: usize) {
 /// emitted.
 pub unsafe fn sc_stage_exit_restore() {
     let src = 0x8035_8D54usize;
+    let src_fields = UirScStageSrc::at(src);
     let screen = platform::read_u32(0x8042_9F7C) as usize;
 
     // observed: field-by-field template copy; the five bytes at `+0x18..+0x1C`
     // are stored as bytes, so `+0x25..+0x27` of the screen object are left
     // untouched and this is not a plain 0x30-byte block move.
-    DInfo::at(screen).set_unk_c(platform::read_u32(src + 0x04));
-    DInfo::at(screen).set_unk_10(platform::read_u32(src + 0x08));
-    DInfo::at(screen).set_unk_14(platform::read_u32(src + 0x0C));
-    DInfo::at(screen).set_unk_18(platform::read_u32(src + 0x10));
-    DInfo::at(screen).set_unk_1c(platform::read_u32(src + 0x14));
+    DInfo::at(screen).set_unk_c(src_fields.unk_4());
+    DInfo::at(screen).set_unk_10(src_fields.unk_8());
+    DInfo::at(screen).set_unk_14(src_fields.unk_c());
+    DInfo::at(screen).set_unk_18(src_fields.unk_10());
+    DInfo::at(screen).set_unk_1c(src_fields.unk_14());
     for i in 0..5usize {
         platform::write_u8(screen + 0x20 + i, platform::read_u8(src + 0x18 + i));
     }
-    DInfo::at(screen).set_unk_28(platform::read_u32(src + 0x20));
-    DInfo::at(screen).set_unk_2c(platform::read_u32(src + 0x24));
-    DInfo::at(screen).set_unk_30(platform::read_u32(src + 0x28));
-    DInfo::at(screen).set_unk_34(platform::read_u32(src + 0x2C));
-    DInfo::at(screen).set_unk_38(platform::read_u32(src + 0x30));
-    DInfo::at(screen).set_unk_380(platform::read_u8(src + 0x34));
+    DInfo::at(screen).set_unk_28(src_fields.unk_20());
+    DInfo::at(screen).set_unk_2c(src_fields.unk_24());
+    DInfo::at(screen).set_unk_30(src_fields.unk_28());
+    DInfo::at(screen).set_unk_34(src_fields.unk_2c());
+    DInfo::at(screen).set_unk_38(src_fields.unk_30());
+    DInfo::at(screen).set_unk_380(src_fields.unk_34());
 
     // observed: slot permutation tables, both indexed by the four words at
     // template `+0x48` and carrying either the running index or the matching
@@ -345,7 +348,7 @@ pub unsafe fn sc_stage_exit_restore() {
         platform::write_u32(0x8035_4EA0 + i * 4, platform::read_u32(src + 0x6C + i * 4));
     }
 
-    platform::write_u32(0x8042_9CC0, platform::read_u32(src + 0x44));
+    platform::write_u32(0x8042_9CC0, src_fields.unk_44());
     platform::write_u8(0x8042_A178, platform::read_u8(0x8042_A179));
     platform::write_u8(0x8042_A180, platform::read_u8(0x8042_A181));
     DInfo::at(screen).set_unk_6c(0);
@@ -421,7 +424,8 @@ pub unsafe fn fn_807b7540(this: usize) {
 
     let record = platform::read_u32(0x8042_9E98) as usize
         + stage_view.unk_120e() as usize * 0x3B0;
-    let stage = if platform::read_u32(record + 0x2C) != 0 {
+        let record_fields = UirScStageRecord::at(record);
+    let stage = if record_fields.unk_2c() != 0 {
         record
     } else {
         0
@@ -434,8 +438,9 @@ pub unsafe fn fn_807b7540(this: usize) {
             stage_view.unk_120f() as u32,
             0
         ) as usize;
+        let node_fields = UirScStageNode::at(node);
         if node != 0 {
-            let kind = platform::read_u8(node + 0x16);
+            let kind = node_fields.unk_16();
             if (0xC < kind && kind < 0x10) || kind == 0x11 {
                 abi_call1!(0x800B_0DB0, 2);
                 return;
@@ -453,7 +458,8 @@ pub unsafe fn fn_807b7540(this: usize) {
         stage,
         stage_view.unk_1211() as u32
     ) as usize;
-    let kind = platform::read_u8(node + 0xB);
+    let node_fields_2 = UirScStageNode2::at(node);
+    let kind = node_fields_2.unk_b();
     // observed: the raw words are `kind < 2 || 6 < kind`, `kind < 0xE ||
     // 0x13 < kind` and `kind != 0x1B && [0x8042A227] == 0`.
     let simple = (kind < 2 || kind > 6)
@@ -942,6 +948,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
 pub unsafe fn fn_807b87f0(this: usize) {
     let stage = DScStage::at(this);
     let display_mode = platform::read_u32(0x8042_9FC0) as usize;
+    let display_mode_fields = UirScStageDisplayMode::at(display_mode);
     abi_call1!(crate::platform::rel(0x807B_8C50), this);
 
     abi_call1!(0x800D_0A40, this + 0xC4);
@@ -977,8 +984,9 @@ pub unsafe fn fn_807b87f0(this: usize) {
     let handle_715 = abi_call4!(0x8016_2B00, 715, this, 0, 0);
     stage.set_unk_11d8(handle_715);
     let handler = stage.unk_11d8() as usize;
+    let handler_fields = UirScStageHandler::at(handler);
     let member = abi_call4!(0x8016_2B00, 716, this, 0, 0);
-    platform::write_u32(handler + 0xB0, member);
+    handler_fields.set_unk_b0(member);
     let handle_709 = abi_call4!(0x8016_2B00, 709, this, 0, 0);
     platform::write_u32(0x8042_9FDC, handle_709);
     let handle_703 = abi_call4!(0x8016_2B00, 703, this, 0, 0);
@@ -1001,7 +1009,7 @@ pub unsafe fn fn_807b87f0(this: usize) {
 
     if platform::read_u8(0x8042_A21C) != 0 {
         abi_call1!(0x8006_80B0, platform::read_u32(0x8042_9D48));
-    } else if platform::read_u32(display_mode + 0x14) == 2 {
+    } else if display_mode_fields.unk_14() == 2 {
         abi_call1!(0x8006_8140, platform::read_u32(0x8042_9D48));
     } else {
         abi_call1!(0x8006_80B0, platform::read_u32(0x8042_9D48));
@@ -1191,8 +1199,9 @@ pub unsafe fn fn_807b8a90(this: usize) {
         0
     };
     let node = abi_call2!(0x8008_E3D0, stage_obj as u32, selection) as usize;
-    stage_view.set_unk_120f(platform::read_u8(node + 0xD));
-    stage_view.set_unk_1210(platform::read_u8(node + 0xE));
+    let node_view = ScStageNode::at(node);
+    stage_view.set_unk_120f(node_view.unk_d());
+    stage_view.set_unk_1210(node_view.unk_e());
 }
 
 /// Loads the three scene BRRES name tables for the current course, mounts the
@@ -1248,7 +1257,8 @@ pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
     let variant = DScStage::at(course).unk_120f() as u32;
 
     let mut scene = stage_table + stage_index * 0x3B0;
-    if platform::read_i32(scene + 0x2C) == 0 {
+    let scene_fields = UirScStageScene::at(scene);
+    if scene_fields.unk_2c() == 0 {
         scene = 0;
     }
 
@@ -1267,6 +1277,7 @@ pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
     // observed: 0x80164B70(parent) yields the scene/light owner; 0.0 at
     // 0x807D_0808, then 0x802C8840(owner, 0.0, &resolved, -1, 3).
     let owner = abi_call1!(0x8016_4B70, parent);
+    let owner_fields = UirScStageOwner::at(owner as usize);
     let setup = crate::platform::guest_fn!(0x802C_8840usize, fn(u32, f32, u32, u32, u32));
     setup(owner, 0.0, (resolved.as_mut_ptr() as *mut u32) as usize as u32, 0xFFFF_FFFF, 3);
 
@@ -1287,7 +1298,7 @@ pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
     let light_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), light);
     abi_call2!(crate::platform::rel(0x807A_C270), owner, light_name);
 
-    let holder = platform::read_u32(owner as usize + 0x14);
+    let holder = owner_fields.unk_14();
     let map = platform::read_u32(crate::platform::rel(0x807D_0884) + index * 4);
     let map_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), map);
     abi_call2!(crate::platform::rel(0x807A_C260), holder, map_name);
@@ -1449,10 +1460,11 @@ pub unsafe fn fn_807b7080(this: usize) -> u32 {
     }
 
     let primary = abi_call4!(0x8016_2B00, 0x2CD, this, 0, 0);
+    let primary_fields = UirScStagePrimary::at(primary as usize);
     platform::write_u32(0x8042_A1F0, primary);
     let handle = abi_call4!(0x8016_2B00, 0x2C0, this, 0, 0);
     stage.set_unk_1204(handle);
-    platform::write_u32(primary as usize + 0xAC, handle);
+    primary_fields.set_unk_ac(handle);
     stage.set_unk_11f4(0);
 
     if platform::read_u32(0x8042_A220) == 0 {
@@ -1512,6 +1524,7 @@ pub use from_worldmap::*;
 mod from_worldmap {
     use crate::game::worldmap::*;
     use crate::game::layouts::{ScStageLoopLimit};
+    use crate::game::layouts::{UirScStageWorld};
 
 
 /// Clears the 15-word effect bit table at `0x803741BC`.
@@ -1594,12 +1607,13 @@ pub unsafe fn sc_stage_get_exit_mode() -> u32 {
 /// camera roles of the two bound calls are inferred from their use.
 pub unsafe fn sc_stage_get_loop_pos_x(mut value: f64) -> f64 {
     let world = platform::read_u32(W103_SDA_58B0);
+    let world_fields = UirScStageWorld::at(world as usize);
     let mode = platform::read_i32(W103_SDA_5478);
     let limit_object = platform::read_u32(W103_SDA_54B8) as usize;
     let limit_view = ScStageLoopLimit::at(limit_object);
     if mode != 0 {
         let margin = read_f32(W103_R2_5F50) as f64;
-        let step = read_f32(world as usize + 0x8FEA0) as f64;
+        let step = world_fields.unk_8fea0() as f64;
         let mut iterations = 0;
         loop {
             let lower = (call_u32_f64(W103_FUN_800789A0, world) - margin) as f32 as f64;

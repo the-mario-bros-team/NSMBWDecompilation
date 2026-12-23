@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DTimeUp};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirTimeUpScreen};
 
 
 /// Constructs a `dTimeUp_c` object in place.
@@ -176,6 +177,7 @@ pub unsafe fn fn_80646050(this: u32) -> u32 {
 /// # Confidence
 /// medium - every id, pane offset and transition pointer is literal.
 pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
+    let screen_fields = UirTimeUpScreen::at(screen);
     let encoding = call0_ret(0x800C_DC60);
     for player in 0..4 {
         let pane = platform::read_u32(screen + 0x248 + player * 4);
@@ -183,7 +185,7 @@ pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
         let message = platform::read_u32(crate::platform::rel(0x807C_8438) + player * 4);
         abi_call5!(0x800C_9A60, pane, encoding, 1000, message, 0);
     }
-    platform::write_u8(screen + 0x25A, 0);
+    screen_fields.set_unk_25a(0);
     vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7C50));
 }
 

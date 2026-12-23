@@ -1,0 +1,14 @@
+{
+  "name": "UirMenuBack",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 11808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e20"
+    }
+  ]
+}

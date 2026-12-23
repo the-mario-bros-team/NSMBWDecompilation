@@ -121,6 +121,7 @@
 //! call sites.
 
 pub(crate) use crate::platform;
+use crate::game::layouts::{DScBoot, UirBootSceneHandle, UirBootSceneSaveObject, UirBootSceneSaveObject2, UirBootSceneWindow};
 
 // ---------------------------------------------------------------------------
 // Small-data anchors
@@ -800,14 +801,16 @@ pub unsafe fn fn_8015c100(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // observed: `lwz r4,0xf4(r3)` / `lwz r3,0xf8(r3)`, then the two byte tests.
     let window = boot_view.unk_f4() as usize;
+    let window_fields = UirBootSceneWindow::at(window);
     let save_object = boot_view.unk_f8() as usize;
+    let save_object_fields = UirBootSceneSaveObject::at(save_object);
 
     // +0x294: window-open flag (the same byte block the pause window exposes at
     // +0x294/+0x295); +0xD38: save-object ready flag.
-    if read_byte(window, 0x294) == 0 {
+    if window_fields.unk_294() == 0 {
         return 0;
     }
-    (read_byte(save_object, 0xD38) != 0) as u32
+    (save_object_fields.unk_d38() != 0) as u32
 }
 
 /// Requests the `0x2D0` helper record and bumps the scene refcount.
@@ -972,7 +975,8 @@ pub unsafe fn fn_8015c0e0(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // observed: `lwz r3,0xfc(r3)`; `lbz r3,0x208(r3)`; `neg`/`or`/`rlwinm`.
     let save_object = boot_view.unk_fc() as usize;
-    (read_byte(save_object, 0x208) != 0) as u32
+    let save_object_fields = UirBootSceneSaveObject2::at(save_object);
+    (save_object_fields.unk_208() != 0) as u32
 }
 
 /// Opens the `0x8015BD10` descriptor and publishes its handle.
@@ -1037,9 +1041,10 @@ pub unsafe fn fn_8015bd40() -> u32 {
 /// the only argument the source passes to `0x8006A6A0`.
 pub unsafe fn fn_8015bd80() -> u32 {
     let handle = read_global_word(W228_G_DESCRIPTOR_5330) as usize;
+    let handle_fields = UirBootSceneHandle::at(handle);
     // observed: `lbz r0,8(r3)`; `cmpi cr0,0`; `bc 4,2` keeps going, `bc 12,2`
     // jumps to the `li r3,0` early return.
-    if read_byte(handle, 8) == 0 {
+    if handle_fields.unk_8() == 0 {
         return 0;
     }
     let _ = platform::call1(W228_FN_8016B7E0, handle as u32);
@@ -1694,4 +1699,3 @@ pub unsafe fn sc_boot_dt(boot: usize, free: i32) -> usize {
 mod moved {}
 #[allow(unused_imports)]
 pub use crate::scenes::sc_boot::*;
-use crate::game::layouts::{DScBoot};

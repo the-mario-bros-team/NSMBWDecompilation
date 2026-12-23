@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DLetterWindow};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirLetterWindowThis};
 
 
 /// Constructs the screen whose interface context is `0x80824C40` in place.
@@ -675,9 +676,10 @@ pub unsafe fn fn_8061d5c0(state: usize, free: i32) -> usize {
 /// medium - the store and both returns are literal; the virtual slot's contract
 /// (a zero means "accept") is fixed only by this body.
 pub unsafe fn fn_8061cf40(this: usize, node: usize) -> u32 {
+    let this_fields = UirLetterWindowThis::at(this);
     let vtable = ptr_at(node);
     if abi_call1!(ptr_at(vtable + 0x0C), node) == 0 {
-        platform::write_u32(this + 0x0C, node as u32);
+        this_fields.set_unk_c(node as u32);
         (this + 4) as u32
     } else {
         0

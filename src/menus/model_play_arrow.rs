@@ -9,6 +9,8 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayArrow};
 use crate::game::layouts::{ModelPlayArrowGroups};
+use crate::game::layouts::{UirModelPlayArrowNode};
+use crate::game::layouts::{UirModelPlayArrowNode2};
 
 
 /// Constructs a `dModeSelect_c` screen in place.
@@ -469,13 +471,15 @@ pub unsafe fn fn_806245f0(this: usize) -> f32 {
             let model = model_play_arrow.layout().groups() as usize;
             let groups_view = ModelPlayArrowGroups::at(model);
             let node = groups_view.unk_78() as usize;
-            frame = platform::read_f32(node + 8);
+            let node_fields = UirModelPlayArrowNode::at(node);
+            frame = node_fields.unk_8();
         }
     } else {
         let model = model_play_arrow.layout().groups() as usize;
         let groups_view_2 = ModelPlayArrowGroups::at(model);
         let node = groups_view_2.unk_50() as usize;
-        frame = platform::read_f32(node + 8);
+        let node_fields_2 = UirModelPlayArrowNode2::at(node);
+        frame = node_fields_2.unk_8();
     }
     frame
 }

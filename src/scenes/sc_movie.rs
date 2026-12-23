@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DScMovie, DScene};
+use crate::game::layouts::{UirScMovieSound};
+use crate::game::layouts::{UirScMovieScene};
 
 
 /// Constructs the movie-scene screen in place.
@@ -50,11 +52,12 @@ pub unsafe fn sc_movie_construct(actor: usize) -> usize {
     platform::write_u32(0x8042_A008, (actor + 0x7C) as u32);
 
     let sound = platform::read_u32(0x8042_A488) as usize;
+    let sound_fields = UirScMovieSound::at(sound);
     abi_call3!(
         0x8019_7300,
         actor + 0xCC,
         1,
-        platform::read_u32(sound + 0x5BC)
+        sound_fields.unk_5bc()
     );
     movie.set_unk_cc(crate::platform::rel(0x8081_FD40));
     abi_call5!(
@@ -296,6 +299,7 @@ pub unsafe fn fn_807b5d20(this: usize, index: u32) {
 
     let archive = platform::read_u32(0x8042_A038) as usize;
     let scene = abi_call1!(0x8016_4B70, index) as usize;
+    let scene_fields = UirScMovieScene::at(scene);
 
     let handle = abi_call3!(
         0x800D_F180,
@@ -305,7 +309,7 @@ pub unsafe fn fn_807b5d20(this: usize, index: u32) {
     );
     abi_call2!(crate::platform::rel(0x807A_C270), scene, handle);
 
-    let sub = platform::read_u32(scene + 0x14);
+    let sub = scene_fields.unk_14();
     let handle = abi_call3!(
         0x800D_F180,
         archive + 4,

@@ -7,6 +7,9 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DaCopyRight};
+use crate::game::layouts::{UirCopyRightPlayer};
+use crate::game::layouts::{UirCopyRightObject};
+use crate::game::layouts::{UirCopyRightWorld};
 
 
 /// Raises the actor's height by the current player's `+0x3F8` speed.
@@ -36,7 +39,8 @@ use crate::game::layouts::{DaCopyRight};
 pub unsafe fn copy_right_execute_state_wait(actor: usize) {
     let copy_right = DaCopyRight::at(actor);
     let player = abi_call1!(0x8016_2590, actor) as usize;
-    let height = copy_right.unk_b0() + platform::read_f32(player + 0x3F8);
+    let player_fields = UirCopyRightPlayer::at(player);
+    let height = copy_right.unk_b0() + player_fields.unk_3f8();
     copy_right.set_unk_b0(height);
 }
 
@@ -68,6 +72,7 @@ pub unsafe fn copy_right_execute_state_wait(actor: usize) {
 /// constructor's `this`, restored as `object`, and the class name is unknown.
 pub unsafe fn da_copy_right_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x430) as usize;
+    let object_fields = UirCopyRightObject::at(object);
     if object == 0 {
         return 0;
     }
@@ -75,10 +80,10 @@ pub unsafe fn da_copy_right_c_class_init() -> usize {
     // observed: Ghidra lost the `this` argument of the base constructor.
     abi_call1!(0x8006_6FC0, object);
 
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_5558));
+    object_fields.set_unk_60(crate::platform::rel(0x807E_5558));
     // unknown: 0x8016A740 constructs the resource accessor at +0x3D0.
     abi_call1!(0x8016_A740, object + 0x3D0);
-    platform::write_u32(object + 0x3EC, 0);
+    object_fields.set_unk_3ec(0);
     // unknown: 0x80169CD0 constructs the model adapter at +0x3F0.
     abi_call1!(0x8016_9CD0, object + 0x3F0);
 
@@ -305,7 +310,8 @@ pub unsafe fn fn_806525e0(object: usize, free: i32) -> usize {
 pub unsafe fn fn_80652310(this: usize) {
     let copy_right = DaCopyRight::at(this);
     let world = platform::read_u32(0x8042_9E00) as usize;
-    let limit = 8.0 + platform::read_f32(world + 0x3C);
+    let world_fields = UirCopyRightWorld::at(world);
+    let limit = 8.0 + world_fields.unk_3c();
     if copy_right.unk_b0() < limit {
         return;
     }

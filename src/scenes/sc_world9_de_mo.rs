@@ -9,6 +9,9 @@ use crate::game::bases::*;
 use crate::game::layouts::{DScWorld9DeMo, DScene};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
 use crate::game::layouts::{DYesNoWindow};
+use crate::game::layouts::{ScSystemObject};
+use crate::game::layouts::{UirScWorld9DeMoGateOwner};
+use crate::game::layouts::{UirScWorld9DeMoWorld};
 
 
 /// Constructs the object whose class vtable is `0x8081E718`.
@@ -198,10 +201,8 @@ pub unsafe fn sc_world9_de_mo_execute_state_save_end_window_on_stage(this: usize
     }
 
     let state = call0_ret(0x8010_9340) as usize;
-    platform::write_u32(
-        state + 0x1D8,
-        platform::read_u32(state + 0x1D8) & 0xFFFF_FFDF,
-    );
+    let system_view = ScSystemObject::at(state);
+    system_view.set_unk_1d8(system_view.unk_1d8() & 0xFFFF_FFDF);
     let object = call0_ret(0x8010_7F10);
     abi_call2!(0x8010_8160, object, 0);
 
@@ -342,7 +343,8 @@ pub unsafe fn sc_world9_de_mo_execute_state_save_button_select(this: usize) {
     if DYesNoWindow::at(state).unk_284() != 1 {
         DYesNoWindow::at(state).set_unk_29a(1);
         let frame = call0_ret(0x8010_9340) as usize;
-        platform::write_u32(frame + 0x1D8, platform::read_u32(frame + 0x1D8) | 0x20);
+        let system_view = ScSystemObject::at(frame);
+        system_view.set_unk_1d8(system_view.unk_1d8() | 0x20);
         let handle = call0_ret(0x8010_7F10);
         abi_call2!(0x8010_8160, handle, 1);
     }
@@ -502,7 +504,8 @@ pub unsafe fn sc_world9_de_mo_execute_state_fade_in_end_wait(this: usize) {
 pub unsafe fn sc_world9_de_mo_execute_state_world9_on_stage_anime_end_wait(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
     let gate_owner = world9_de_mo.unk_b8() as usize;
-    if platform::read_u8(gate_owner + 0x2B8) != 0 {
+    let gate_owner_fields = UirScWorld9DeMoGateOwner::at(gate_owner);
+    if gate_owner_fields.unk_2b8() != 0 {
         return;
     }
 
@@ -514,10 +517,8 @@ pub unsafe fn sc_world9_de_mo_execute_state_world9_on_stage_anime_end_wait(this:
     }
 
     let state = call0_ret(0x8010_9340) as usize;
-    platform::write_u32(
-        state + 0x1D8,
-        platform::read_u32(state + 0x1D8) | 0x20,
-    );
+    let system_view = ScSystemObject::at(state);
+    system_view.set_unk_1d8(system_view.unk_1d8() | 0x20);
     let system = call0_ret(0x8010_7F10);
     abi_call2!(0x8010_8160, system, 1);
 
@@ -561,9 +562,10 @@ pub unsafe fn sc_world9_de_mo_execute_state_world9_on_stage_anime_end_wait(this:
 pub unsafe fn fn_807b06c0(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
+    let world_fields = UirScWorld9DeMoWorld::at(world);
     let light = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E6ECu32), crate::platform::rel(0x8081_E6A8u32));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_fields.unk_14() as usize;
     let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E6ECu32), crate::platform::rel(0x8081_E6C0u32));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, course) as usize;

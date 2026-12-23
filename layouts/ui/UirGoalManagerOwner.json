@@ -1,0 +1,20 @@
+{
+  "name": "UirGoalManagerOwner",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 885,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_375"
+    },
+    {
+      "offset": 886,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_376"
+    }
+  ]
+}

@@ -12,6 +12,10 @@ use crate::game::layouts::LytPane;
 use crate::game::layouts::{DateFileElement};
 use crate::game::layouts::{DateFileRecord};
 use crate::game::layouts::{DateFileAnimation};
+use crate::game::layouts::{UirDateFileElement};
+use crate::game::layouts::{UirDateFileOwner};
+use crate::game::layouts::{UirDateFilePad};
+use crate::game::layouts::{UirDateFileRecordB};
 
 
 /// Constructs a `dCourseTimeUp_c` screen object in place.
@@ -112,11 +116,12 @@ pub unsafe fn date_file_construct(actor: usize) -> usize {
 /// high - the body and offsets are explicit; the element role is
 /// `// inferred:` from the `0x802DC9A0` call in [`date_file_construct`].
 pub unsafe fn fn_8060f590(element: usize) -> usize {
+    let element_fields = UirDateFileElement::at(element);
     let element_view = DateFileElement::at(element);
     // observed: `0x802D7AA0` is a main.dol base constructor; Ghidra drops its
     // receiver, but the call site leaves `r3 = param_1` untouched.
     platform::call1(0x802D_7AA0, element as u32);
-    platform::write_u32(element, 0x8032_9958);
+    element_fields.set_unk_0(0x8032_9958);
     element_view.set_unk_114(0);
     element_view.set_unk_118(0);
     element_view.set_unk_11c(0);
@@ -705,7 +710,8 @@ pub unsafe fn fn_8060fb50(this: usize) {
 
     for slot in 0..5usize {
         let owner = platform::read_u32(this + 0xE18 + slot * 4) as usize;
-        if platform::read_u8(owner + 0xBB) & 1 == 0 {
+        let owner_fields = UirDateFileOwner::at(owner);
+        if owner_fields.unk_bb() & 1 == 0 {
             continue;
         }
 
@@ -945,6 +951,7 @@ pub unsafe fn fn_80610e20(state: usize, free: i32) -> usize {
 /// high - the scan, both format calls and the five bit branches are literal;
 /// the button index meaning is `// inferred:` from the `8..0` loop.
 pub unsafe fn fn_80610320(screen: usize, pad: usize) {
+    let pad_fields = UirDateFilePad::at(pad);
     let date_file = DDateFile::at(screen);
     let text_token = call0_ret(0x800C_DC60);
 
@@ -1005,7 +1012,7 @@ pub unsafe fn fn_80610320(screen: usize, pad: usize) {
     }
     let pad_bits = [0x02u8, 0x04, 0x08, 0x10, 0x20];
     for (slot, mask) in pad_bits.iter().enumerate() {
-        if platform::read_u8(pad + 2) & mask != 0 {
+        if pad_fields.unk_2() & mask != 0 {
             let pane = platform::read_u32(screen + pane_offsets[slot]) as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
         }
@@ -1058,11 +1065,12 @@ pub unsafe fn fn_80610510(screen: usize) {
     let record_a = abi_call2!(0x800E_0380, manager, index) as usize;
     let record_view = DateFileRecord::at(record_a);
     let record_b = abi_call2!(0x800E_03B0, manager, index) as usize;
+    let record_b_fields = UirDateFileRecordB::at(record_b);
     let token = call0_ret(0x800C_DC60);
 
     date_file.set_unk_e4f(0);
     let flag_a = record_view.unk_2() & 1 != 0;
-    let flag_b = platform::read_u8(record_b + 2) & 1 == 0;
+    let flag_b = record_b_fields.unk_2() & 1 == 0;
     date_file.set_unk_e4a(flag_a as u8);
     date_file.set_unk_e4b(flag_b as u8);
 

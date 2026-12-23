@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DDemoMessage};
 use crate::game::layouts::{DemoMessageLabel};
+use crate::game::layouts::{UirDemoMessageThis};
 
 
 /// Constructs a `dDateFile_c` screen object in place.
@@ -583,8 +584,9 @@ pub unsafe fn fn_80611ce0(state: usize, free: i32) -> usize {
 /// medium - the predicate call, the store and the two return values are
 /// literal; the record role is `// inferred:` from the surrounding builder.
 pub unsafe fn fn_80611790(this: usize, child: usize) -> u32 {
+    let this_fields = UirDemoMessageThis::at(this);
     if vmethod0(child, 0x0C) == 0 {
-        platform::write_u32(this + 0x0C, child as u32);
+        this_fields.set_unk_c(child as u32);
         (this + 4) as u32
     } else {
         0

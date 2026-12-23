@@ -11,6 +11,7 @@ pub use from_actor::*;
 mod from_actor {
     use crate::game::actor::*;
     use crate::game::layouts::{DWarningErrorInfo};
+    use crate::game::layouts::{UirWarningErrorInfoRecord};
 
 
 // ===========================================================================
@@ -181,7 +182,8 @@ pub unsafe fn warning_error_info_execute_state_button_select(this: usize) {
         // observed 0x80017BE4..0x80017BEC: `add r4,r5,index*4`, then
         // `lwz r4,4(r4)` (controller record pointer), then `lwz +0x1C`.
         let record = platform::read_u32(table + index * 4 + 4) as usize;
-        let flags = platform::read_u32(record + 0x1C);
+        let record_fields = UirWarningErrorInfoRecord::at(record);
+        let flags = record_fields.unk_1c();
         if flags & 8 != 0 {
             next = 1;
         }

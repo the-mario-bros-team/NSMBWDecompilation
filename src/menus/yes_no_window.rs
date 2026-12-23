@@ -8,6 +8,7 @@
 use crate::game::profile::*;
 use crate::game::layouts::{DYesNoWindow};
 use crate::game::layouts::{MenuStateDescriptor};
+use crate::game::layouts::{UirYesNoWindowFlags};
 
 
 // ---------------------------------------------------------------------------
@@ -608,9 +609,10 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
 
     // Three button panes, one visibility byte each in the 29 x 3 table.
     let flags = crate::platform::rel(PROFILE_PANE_FLAGS) + index as usize * 3;
-    set_pane_bit0(param_1, 0x248, read_u8(flags) != 0);
-    set_pane_bit0(param_1, 0x24c, read_u8(flags + 1) != 0);
-    set_pane_bit0(param_1, 0x250, read_u8(flags + 2) != 0);
+    let flags_fields = UirYesNoWindowFlags::at(flags);
+    set_pane_bit0(param_1, 0x248, flags_fields.unk_0() != 0);
+    set_pane_bit0(param_1, 0x24c, flags_fields.unk_1() != 0);
+    set_pane_bit0(param_1, 0x250, flags_fields.unk_2() != 0);
 
     // The focused-button table is read through a fresh load of +0x28C, exactly
     // as the original does after the animation branch.

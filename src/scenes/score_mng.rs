@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::scene::*;
+use crate::game::layouts::{UirScoreMngObject};
 
 
 // ===========================================================================
@@ -56,10 +57,11 @@ pub unsafe fn scene_play_sound(_unused: u32, receiver: u32, index: u32, cue: i32
 
     let mut resolved = cue;
     let object = platform::call1(0x8005_FB90, cue as u32) as usize;
+    let object_fields = UirScoreMngObject::at(object);
     if object != 0 {
         // `(**(code **)(*(int *)(object + 0x60) + 0xE0))()`: Ghidra shows no
         // args, but `r3` is still the object at 0x800E2260.
-        let vtable = platform::read_u32(object + 0x60) as usize;
+        let vtable = object_fields.unk_60() as usize;
         let slot = platform::read_u32(vtable + 0xE0) as usize;
         if platform::call1(slot, object as u32) != 0 {
             resolved = 0;

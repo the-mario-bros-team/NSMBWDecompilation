@@ -17,6 +17,9 @@ use crate::game::layouts::{ModelPlayActor};
 use crate::game::layouts::{ModelPlayBoard};
 use crate::game::layouts::{ModelPlaySave};
 use crate::game::layouts::{ModelPlayPad};
+use crate::game::layouts::{UirModelPlayManagerEntry};
+use crate::game::layouts::{UirModelPlayManagerRecord};
+use crate::game::layouts::{UirModelPlayManagerManager};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -628,25 +631,26 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         platform::read_u32(0x8042_A040),
         0xFFFF_FFFFu32
     ) as usize;
+    let record_fields = UirModelPlayManagerRecord::at(record);
 
     let mut total = 0i32;
     let mut index = 0i32;
     let mut entry = crate::platform::rel(0x807C_6FF0usize);
     let mut destination = this + 0x1B8;
     loop {
-        let key_a = platform::read_i32(entry);
+        let key_a = UirModelPlayManagerEntry::at(entry).unk_0();
         if key_a == 10 {
             // observed: the table is terminated by a `10` in the first column.
             break;
         }
-        let key_b = platform::read_i32(entry + 4);
+        let key_b = UirModelPlayManagerEntry::at(entry).unk_4();
         platform::write_i32(destination, key_a);
         ModelPlayDestination::at(destination).set_unk_4(key_b);
-        ModelPlayDestination::at(destination).set_unk_8(platform::read_i32(entry + 8));
-        ModelPlayDestination::at(destination).set_unk_c(platform::read_i32(entry + 0x0C));
-        ModelPlayDestination::at(destination).set_unk_10(platform::read_i32(entry + 0x10));
-        ModelPlayDestination::at(destination).set_unk_14(platform::read_i32(entry + 0x14));
-        let weight = platform::read_i32(entry + 0x18);
+        ModelPlayDestination::at(destination).set_unk_8(UirModelPlayManagerEntry::at(entry).unk_8());
+        ModelPlayDestination::at(destination).set_unk_c(UirModelPlayManagerEntry::at(entry).unk_c());
+        ModelPlayDestination::at(destination).set_unk_10(UirModelPlayManagerEntry::at(entry).unk_10());
+        ModelPlayDestination::at(destination).set_unk_14(UirModelPlayManagerEntry::at(entry).unk_14());
+        let weight = UirModelPlayManagerEntry::at(entry).unk_18();
         ModelPlayDestination::at(destination).set_unk_18(weight);
         ModelPlayDestination::at(destination).set_unk_1c(1);
 
@@ -663,16 +667,16 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         ) != 0
         {
             // observed: gate word `entry[7]`, threshold `entry[8]` (gate 1 only).
-            let gate = platform::read_i32(entry + 0x1C);
+            let gate = UirModelPlayManagerEntry::at(entry).unk_1c();
             let available = match gate {
-                1 => platform::read_i32(entry + 0x20) <= (model_play_manager.unk_aac() as i32),
-                2 => platform::read_u8(record + 2) & 0x02 != 0,
-                3 => platform::read_u8(record + 2) & 0x04 != 0,
-                4 => platform::read_u8(record + 2) & 0x08 != 0,
+                1 => UirModelPlayManagerEntry::at(entry).unk_20() <= (model_play_manager.unk_aac() as i32),
+                2 => record_fields.unk_2() & 0x02 != 0,
+                3 => record_fields.unk_2() & 0x04 != 0,
+                4 => record_fields.unk_2() & 0x08 != 0,
                 5 => model_play_manager.unk_a84() != 0,
                 6 => model_play_manager.unk_a83() != 0,
-                7 => platform::read_u8(record + 2) & 0x10 != 0,
-                8 => platform::read_u8(record + 2) & 0x20 != 0,
+                7 => record_fields.unk_2() & 0x10 != 0,
+                8 => record_fields.unk_2() & 0x20 != 0,
                 9..=15 => abi_call2!(0x800B_4E80, (gate - 9) as u32, 0xFFFF_FFFFu32) != 0,
                 _ => true,
             };
@@ -1024,7 +1028,8 @@ pub unsafe fn model_play_manager_execute_state_succession_key_wait(this: usize) 
 /// literal.
 pub unsafe fn fn_80628450(this: usize) {
     let manager = ptr_at(this + 0xB0);
-    if platform::read_u8(manager + 0x27D) != 0 {
+    let manager_fields = UirModelPlayManagerManager::at(manager);
+    if manager_fields.unk_27d() != 0 {
         for index in 0..10 {
             let source = ptr_at(manager + 0x24C + index * 4);
             let target = ptr_at(ptr_at(this + 0xB4 + index * 4) + 0x244);

@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DScResult, DScene};
 use crate::game::layouts::{GXRenderModeObj};
+use crate::game::layouts::{UirScResultWorld};
 
 
 /// Constructs a `dScResult_c` screen in place.
@@ -458,9 +459,10 @@ pub unsafe fn fn_807aee30(this: usize) {
 pub unsafe fn fn_807aecb0(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
+    let world_fields = UirScResultWorld::at(world);
     let light = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E400u32), crate::platform::rel(0x8081_E3BCu32));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_fields.unk_14() as usize;
     let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E400u32), crate::platform::rel(0x8081_E3D4u32));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, course) as usize;

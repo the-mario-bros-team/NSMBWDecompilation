@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::path::*;
+use crate::game::layouts::{UirScnGroupShareProcThis};
 
 
 /// Prepares the model sub-object at `+8`, runs the shared actor base
@@ -37,6 +38,7 @@ use crate::game::path::*;
 /// # Confidence
 /// high - the call order, operands and conditional store are explicit.
 pub unsafe fn scn_group_share_proc_create(this: usize, param_2: u32, param_3: u32) -> bool {
+    let this_fields = UirScnGroupShareProcThis::at(this);
     // observed 0x8000F384..0x8000F398: r4 = param_3, r5 = 0x20, r3 = this+8.
     call3(FN_8016A690, (this + 8) as u32, param_3, 0x20);
 
@@ -45,7 +47,7 @@ pub unsafe fn scn_group_share_proc_create(this: usize, param_2: u32, param_3: u3
 
     if ok != 0 {
         // observed 0x8000F3BC: `stw r31,0x24(r30)`.
-        platform::write_u32(this + 0x24, param_2);
+        this_fields.set_unk_24(param_2);
     }
 
     ok != 0

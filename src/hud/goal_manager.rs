@@ -6,6 +6,9 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{UirGoalManagerState};
+use crate::game::layouts::{UirGoalManagerOwner};
+use crate::game::layouts::{UirGoalManagerPlayer};
 
 
 /// Constructs the goal-manager screen controller.
@@ -173,16 +176,18 @@ pub unsafe fn goal_manager_execute(this: usize) -> u32 {
 /// `+0x375` byte roles are inferred from the surrounding handlers.
 pub unsafe fn goal_manager_execute_state_ki_me_pose_start_wait(this: usize) {
     let state = platform::read_u32(SDA_59EC_PTR) as usize;
+    let state_fields = UirGoalManagerState::at(state);
     let mut slot = 0usize;
     loop {
         let record = platform::call1(W97_FUN_800B4710, slot as u32);
-        if record != 0 && (platform::read_u32(state + 0x10) & 0x10) == 0 {
+        if record != 0 && (state_fields.unk_10() & 0x10) == 0 {
             return;
         }
         slot += 1;
         if slot > 3 {
             let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
-            platform::write_u8(owner + 0x375, 1);
+            let owner_fields = UirGoalManagerOwner::at(owner);
+            owner_fields.set_unk_375(1);
             let _ = vcall1(this + 0x74, 0x18, W97_STATE_80374CD0 as u32);
             return;
         }
@@ -216,10 +221,11 @@ pub unsafe fn goal_manager_execute_state_ki_me_pose_start_wait(this: usize) {
 /// read from the `0x8010B890` table.
 pub unsafe fn goal_manager_execute_state_ki_me_pose(this: usize) {
     let state = platform::read_u32(SDA_59EC_PTR) as usize;
+    let state_fields = UirGoalManagerState::at(state);
     let mut slot = 0usize;
     loop {
         let record = platform::call1(W97_FUN_800B4710, slot as u32);
-        if record != 0 && (platform::read_u32(state + 0x10) & 0x10) != 0 {
+        if record != 0 && (state_fields.unk_10() & 0x10) != 0 {
             return;
         }
         slot += 1;
@@ -303,10 +309,12 @@ pub unsafe fn goal_manager_execute_state_message_on_stage(this: usize) {
 /// inferred from the state handlers.
 pub unsafe fn goal_manager_execute_state_message_exit(this: usize) {
     let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
-    if platform::read_u8(owner + 0x376) != 0 {
+    let owner_fields = UirGoalManagerOwner::at(owner);
+    if owner_fields.unk_376() != 0 {
         platform::call1(W97_FUN_8005C1A0, platform::read_u32(SDA_59EC_PTR));
         let player = platform::read_u32(W97_SDA_5358) as usize;
-        platform::write_u8(player + 0x44C, 1);
+        let player_fields = UirGoalManagerPlayer::at(player);
+        player_fields.set_unk_44c(1);
         let _ = vcall1(this + 0x74, 0x18, W97_STATE_80374E50 as u32);
     }
 }

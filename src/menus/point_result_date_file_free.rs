@@ -12,6 +12,7 @@ use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultFreeColumn};
 use crate::game::layouts::{PointResultFreeSource};
 use crate::game::layouts::{PointResultColumn};
+use crate::game::layouts::{UirPointResultDateFileFreeRecord2};
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -264,7 +265,8 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
         let want = platform::read_u32(crate::platform::rel(0x807C_7F70) + k * 4); // {0, 1, 3, 2}
         for i in 0..4usize {
             let record = this + 0x2CC + i * 0x1C;
-            if platform::read_u32(record + 0x14) == want {
+            let record_fields = UirPointResultDateFileFreeRecord2::at(record);
+            if record_fields.unk_14() == want {
                 // observed: the original leaves `+0x1A`/`+0x1B` from the stack;
                 // they are never copied back, so zero-filled staging is exact.
                 copy_player_record_short(staging_base + k * 0x1C, record);

@@ -1,0 +1,14 @@
+{
+  "name": "ScGameSetupNode",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 380,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_17c"
+    }
+  ]
+}

@@ -11,6 +11,15 @@ use crate::game::layouts::{DInfo, GXRenderModeObj};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{ScGameSetupMessage};
 use crate::game::layouts::{ScGameSetupPane};
+use crate::game::layouts::{ScGameSetupState};
+use crate::game::layouts::{ScSystemObject};
+use crate::game::layouts::{ScGameSetupLink};
+use crate::game::layouts::{ScGameSetupNode};
+use crate::game::layouts::{ScGameSetupBlock};
+use crate::game::layouts::{UirScGameSetupRecord};
+use crate::game::layouts::{UirScGameSetupHolder};
+use crate::game::layouts::{UirScGameSetupHolder2};
+use crate::game::layouts::{UirScGameSetupWorld};
 
 
 /// Constructs the object whose class vtable is `0x8081DB40`.
@@ -216,8 +225,9 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
     let plane = platform::read_u32(crate::platform::rel(0x807D_0738));
     for i in 0..3usize {
         let block = platform::read_u32(actor + 0xDC + i * 4) as usize;
-        if platform::read_u8(block + 0xE49) != 0 {
-            let dest = platform::read_u32(block + 0xDDC) as usize;
+        let block_view = ScGameSetupBlock::at(block);
+        if block_view.unk_e49() != 0 {
+            let dest = block_view.unk_ddc() as usize;
             let dest_view = ScGameSetupPane::at(dest);
             let src = platform::read_u32(
                 game_setup.unk_e8() as usize + i * 4 + 0x26C,
@@ -573,8 +583,9 @@ pub unsafe fn sc_game_setup_initialize_state_fade_in() {
 /// zero argument are literal.
 pub unsafe fn sc_game_setup_finalize_state_nand_access() {
     let object = call0_ret(0x8010_9340) as usize;
-    let flags = platform::read_u32(object + 0x1D8) & !0x20;
-    platform::write_u32(object + 0x1D8, flags);
+    let object_view = ScSystemObject::at(object);
+    let flags = object_view.unk_1d8() & !0x20;
+    object_view.set_unk_1d8(flags);
     let handle = call0_ret(0x8010_7F10);
     abi_call2!(0x8010_8160, handle, 0);
 }
@@ -731,8 +742,9 @@ pub unsafe fn sc_game_setup_execute_state_voice_end_wait(this: usize) {
 /// callers of `0x800E_0380`.
 pub unsafe fn sc_game_setup_finalize_state_voice_end_wait() {
     let record = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF) as usize;
+    let record_fields = UirScGameSetupRecord::at(record);
     abi_call1!(0x800B_0DB0, 0);
-    if platform::read_u8(record + 2) & 1 == 0 {
+    if record_fields.unk_2() & 1 == 0 {
         // inferred: 0x80102A40 returns the current sound handle, as used by
         // sc_game_over_execute_state_save_end_wait.
         let handle = call0_ret(0x8010_2A40);
@@ -820,8 +832,9 @@ pub unsafe fn sc_game_setup_execute_state_nand_access(screen: usize) {
         vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_3820));
     } else {
         let state = platform::read_u32(0x8042_A2D8) as usize;
-        platform::write_u8(state + 0xB8F, 1);
-        platform::write_u32(state + 0xB50, choice);
+        let state_view = ScGameSetupState::at(state);
+        state_view.set_unk_b8f(1);
+        state_view.set_unk_b50(choice);
     }
 }
 
@@ -864,15 +877,21 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
             platform::write_u32(0x8035_4E70 + slot * 4, 0);
 
             let link = platform::read_u32(this + 0xC0 + i * 4) as usize;
-            let holder = platform::read_u32(link + 0x128) as usize;
-            let node = platform::read_u32(holder + 4) as usize;
-            if platform::read_u32(node + 0x17C) & 0x100 != 0 {
+            let link_view = ScGameSetupLink::at(link);
+            let holder = link_view.unk_128() as usize;
+            let holder_fields = UirScGameSetupHolder::at(holder);
+            let node = holder_fields.unk_4() as usize;
+            let node_view = ScGameSetupNode::at(node);
+            if node_view.unk_17c() & 0x100 != 0 {
                 vmethod0(node, 0x44);
             }
             let link = platform::read_u32(this + 0xC0 + i * 4) as usize;
-            let holder = platform::read_u32(link + 0x128) as usize;
-            let node = platform::read_u32(holder + 4) as usize;
-            if platform::read_u32(node + 0x17C) & 0x200 != 0 {
+            let link_view_2 = ScGameSetupLink::at(link);
+            let holder = link_view_2.unk_128() as usize;
+            let holder_fields_2 = UirScGameSetupHolder2::at(holder);
+            let node = holder_fields_2.unk_4() as usize;
+            let node_view_2 = ScGameSetupNode::at(node);
+            if node_view_2.unk_17c() & 0x200 != 0 {
                 vmethod0(node, 0x4C);
             }
 
@@ -1297,9 +1316,10 @@ pub unsafe fn game_setup_load_scene(this: usize) {
 pub unsafe fn fn_807abd60(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
+    let world_fields = UirScGameSetupWorld::at(world);
     let light = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_DB10u32), crate::platform::rel(0x8081_DACCu32));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_fields.unk_14() as usize;
     let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_DB10u32), crate::platform::rel(0x8081_DAE4u32));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, course) as usize;

@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DGameOver};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirGameOverManager};
 
 
 /// Constructs a `dFileSelect_c` screen in place.
@@ -256,10 +257,11 @@ pub unsafe fn game_over_initialize_state_on_stage_anime_end_wait(this: usize) {
 /// accessors `0x800CE260..0x800CE320`, not provable from this body alone.
 pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
     let manager = platform::read_u32(0x8042_A040);
+    let manager_fields = UirGameOverManager::at(manager as usize);
     let players = platform::read_u32(0x8042_9F7C);
     // `0x800E0380(manager, -1)` returns the record of the current slot.
     let image = abi_call2!(0x800E_0380, manager, 0xFFFF_FFFF);
-    let slot = (platform::read_u8(manager as usize + 0x26) as i8) as i32;
+    let slot = (manager_fields.unk_26() as i8) as i32;
 
     // Four palette bytes: `0x800CE320(image, i)` reads the signed byte at +0x1A+i.
     let mut palette = [0u8; 4];

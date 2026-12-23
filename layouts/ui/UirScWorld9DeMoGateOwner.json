@@ -1,0 +1,14 @@
+{
+  "name": "UirScWorld9DeMoGateOwner",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 696,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2b8"
+    }
+  ]
+}

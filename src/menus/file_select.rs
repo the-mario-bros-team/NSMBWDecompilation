@@ -14,6 +14,12 @@ use crate::game::layouts::{FileSelectWindow};
 use crate::game::layouts::{MainGame};
 use crate::game::layouts::{FileSelectFrame};
 use crate::game::layouts::{FileSelectGame};
+use crate::game::layouts::{UirFileSelectSlot};
+use crate::game::layouts::{UirFileSelectBase};
+use crate::game::layouts::{UirFileSelectSlot2};
+use crate::game::layouts::{UirFileSelectSlot4};
+use crate::game::layouts::{UirFileSelectPad};
+use crate::game::layouts::{UirFileSelectInterface};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -332,21 +338,22 @@ pub unsafe fn fn_80615d20(screen: usize) -> u8 {
 /// # Confidence
 /// high - the clamp ranges and the walk loop are explicit.
 pub unsafe fn fn_80615e80(screen: usize, slot: usize, step: i32) {
-    let mut value = platform::read_u32(slot).wrapping_add(step as u32);
+    let slot_fields = UirFileSelectSlot::at(slot);
+    let mut value = slot_fields.unk_0().wrapping_add(step as u32);
     if (value as i32) < 0 {
-        platform::write_u32(slot, 0);
+        slot_fields.set_unk_0(0);
         return;
     }
     if (value as i32) > 2 {
-        platform::write_u32(slot, 2);
+        slot_fields.set_unk_0(2);
         return;
     }
     let mut base = screen + value as usize * 4;
     loop {
-        if value == platform::read_u32(slot) {
+        if value == slot_fields.unk_0() {
             return;
         }
-        let object = platform::read_u32(base + 0x24C) as usize;
+        let object = UirFileSelectBase::at(base).unk_24c() as usize;
         if platform::read_u8(object + 0xE4A) == 0 {
             break;
         }
@@ -357,7 +364,7 @@ pub unsafe fn fn_80615e80(screen: usize, slot: usize, step: i32) {
             return;
         }
     }
-    platform::write_u32(slot, value);
+    slot_fields.set_unk_0(value);
 }
 
 /// Rebuilds the three slot states and shows the layout panes.
@@ -575,7 +582,8 @@ pub unsafe fn file_select_initialize_state_button_select_anime_end_wait(screen: 
     if back >= 0 {
         if back < 3 {
             let slot = platform::read_u32(screen + back as usize * 4 + 0x24C) as usize;
-            platform::write_u32(slot + 0xDD8, 4);
+            let slot_fields = UirFileSelectSlot2::at(slot);
+            slot_fields.set_unk_dd8(4);
         } else {
             abi_call1!(0x800C_9500, screen + DFileSelect::OFFSET_LAYOUT);
             layout_pass = true;
@@ -796,7 +804,8 @@ pub unsafe fn file_select_execute_state_select_wait(screen: usize) {
                     let slot = platform::read_u32(
                         screen + selected as usize * 4 + 0x24C,
                     ) as usize;
-                    platform::write_u8(slot + 0xE4E, 1);
+                    let slot_fields = UirFileSelectSlot4::at(slot);
+                    slot_fields.set_unk_e4e(1);
                 }
                 vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4170));
             }
@@ -1120,14 +1129,16 @@ pub unsafe fn file_select_execute_state_from_copy_or_delete_file_select(screen: 
                     let slot = platform::read_u32(
                         screen + selected as usize * 4 + 0x24C,
                     ) as usize;
-                    platform::write_u32(slot + 0xDD8, 2);
+                    let slot_fields = UirFileSelectSlot4::at(slot);
+                    slot_fields.set_unk_dd8(2);
                     vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_43F0));
                 } else {
                     file_select.set_unk_2c8(selected as u32);
                     let slot = platform::read_u32(
                         screen + selected as usize * 4 + 0x24C,
                     ) as usize;
-                    platform::write_u32(slot + 0xDD8, 2);
+                    let slot_fields_2 = UirFileSelectSlot4::at(slot);
+                    slot_fields_2.set_unk_dd8(2);
                     vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_49B0));
                 }
             }
@@ -1866,7 +1877,8 @@ pub unsafe fn file_select_execute_state_confirmation_button_select(screen: usize
     let pad_table = platform::read_u32(0x8042_9F50) as usize;
     let pad_index = platform::read_u32(0x8042_A464) as usize;
     let pad = platform::read_u32(pad_table + pad_index * 4 + 4) as usize;
-    let buttons = platform::read_u32(pad + 0x1C);
+    let pad_fields = UirFileSelectPad::at(pad);
+    let buttons = pad_fields.unk_1c();
     if buttons & 8 != 0 && current != 1 {
         choice = 1;
     }
@@ -2971,7 +2983,8 @@ pub unsafe fn fn_80615a80(this: usize) {
         let mut candidate = platform::read_f32(crate::platform::rel(0x807C_6BE4));
         if abi_call2!(0x800C_9610, slot + 0x74, 5) != 0 {
             let interface = file_view.unk_1f8() as usize;
-            let field = platform::read_u32(interface + 0xC8) as usize;
+            let interface_fields = UirFileSelectInterface::at(interface);
+            let field = interface_fields.unk_c8() as usize;
             candidate = platform::read_f32(field + 8);
         }
         // observed: `fcmpo` + `cror` fold the `0.0 <= candidate` window test.

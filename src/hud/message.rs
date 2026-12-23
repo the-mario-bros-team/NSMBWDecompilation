@@ -7,6 +7,9 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DMessageRecordS};
+use crate::game::layouts::{UirMessageChild};
+use crate::game::layouts::{UirMessageUnit};
+use crate::game::layouts::{UirMessageCursor};
 
 
 // ---------------------------------------------------------------------------
@@ -82,8 +85,9 @@ pub unsafe fn message_dt(record: usize, size: i32) -> usize {
     let mask = DMessageRecordS::at(record);
     if record != 0 {
         let child = mask.unk_18() as usize;
+        let child_fields = UirMessageChild::at(child);
         if child != 0 {
-            let vtable = read_u32(child + 0x1c) as usize;
+            let vtable = child_fields.unk_1c() as usize;
             let destroy = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32));
             destroy(child as u32, 1);
         }
@@ -174,11 +178,11 @@ pub unsafe fn message_changeto_full_size(text: usize) {
     let mut unit = text;
     let mut remaining = call0_ret(W71_TEXT_UNITS);
     while remaining != 0 {
-        let value = read_u16(unit);
+        let value = UirMessageUnit::at(unit).unk_0();
         if value == 0x20 {
-            write_u16(unit, 0x3000);
+            UirMessageUnit::at(unit).set_unk_0(0x3000);
         } else if value > 0x20 && value < 0x7f {
-            write_u16(unit, value - 0x120);
+            UirMessageUnit::at(unit).set_unk_0(value - 0x120);
         }
         unit += 2;
         remaining -= 1;
@@ -395,9 +399,9 @@ pub unsafe fn message_itoa(
         let ten = scale.wrapping_mul(10);
         let digit = divw(value.wrapping_sub(divw(value, ten).wrapping_mul(ten)), scale);
         if digit == 0 && leading != 0 && next != 0 {
-            write_u16(cursor, 0x20);
+            UirMessageCursor::at(cursor).set_unk_0(0x20);
         } else {
-            write_u16(cursor, (digit as u16).wrapping_add(0x30));
+            UirMessageCursor::at(cursor).set_unk_0((digit as u16).wrapping_add(0x30));
             leading = 0;
         }
         written += 1;
