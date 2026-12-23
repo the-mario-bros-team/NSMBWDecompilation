@@ -96,7 +96,7 @@ pub unsafe fn fn_80aef130(this: usize) {
     let sin_yaw = w141_sin16(DaEnRailPoly::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
     let sin_pitch = w141_sin16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
 
-    let speed_target = read_f32(rec + 4);
+    let speed_target = read_f32(rec + DaEnRailPolyRec::OFFSET_UNK_4);
     let speed_deadband = DaEnRailPolyRec::at(rec).unk_8();
     let _ = w141_step_f32(
         (this + DBaseActor::OFFSET_SPEED) as u32,

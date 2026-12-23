@@ -40715,6 +40715,21 @@ impl DaLiftZenShiroFound {
     #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
 }
 
+/// `daLiftZenShiro_point`
+#[derive(Clone, Copy)]
+pub struct DaLiftZenShiroPoint { pub addr: u32 }
+impl DaLiftZenShiroPoint {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_X: usize = 0x0;
+    #[inline] pub unsafe fn x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
+}
+
 /// `daLiftZenShiro_source`
 #[derive(Clone, Copy)]
 pub struct DaLiftZenShiroSource { pub addr: u32 }
@@ -79929,6 +79944,12 @@ mod tests {
     #[test]
     fn da_lift_zen_shiro_found_layout() {
         assert_eq!(DaLiftZenShiroFound::OFFSET_UNK_4, 0x4);
+    }
+
+    #[test]
+    fn da_lift_zen_shiro_point_layout() {
+        assert_eq!(DaLiftZenShiroPoint::OFFSET_X, 0x0);
+        assert_eq!(DaLiftZenShiroPoint::OFFSET_Y, 0x4);
     }
 
     #[test]
