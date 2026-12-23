@@ -325,3 +325,35 @@ pub(crate) const D_WM_SE_MANAGER_PLAY_PLY_SOUND: usize = 0x8010_5060;
 pub(crate) const D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE: usize = 0x800F_6CD0;
 /// `m3d::fanm_c::checkFrame( float ) const`.
 pub(crate) const FANM_CHECK_FRAME: usize = 0x8016_90E0;
+/// `dWmDemoActor_c::initJumpBase( mVec3_c, int, float )`.
+pub(crate) const D_WM_DEMO_ACTOR_INIT_JUMP_BASE: usize = 0x800F_6320;
+/// `dWmDemoActor_c::procJumpBase( void )`.
+pub(crate) const D_WM_DEMO_ACTOR_PROC_JUMP_BASE: usize = 0x800F_6390;
+/// `sLib::addCalcAngle( short*, short, short, short, short )`.
+pub(crate) const S_LIB_ADD_CALC_ANGLE: usize = 0x8015_F200;
+/// `cLib::chasePos( mVec3_c*, const mVec3_c&, float )`.
+pub(crate) const C_LIB_CHASE_POS: usize = 0x8016_0D10;
+/// `m3d::bmdl_c::getNodeWorldMtxMultVecZero( unsigned long, nw4r::math::VEC3& ) const`.
+pub(crate) const BMDL_GET_NODE_WORLD_MTX_MULT_VEC_ZERO: usize = 0x8016_8230;
+/// `m3d::mdl_c::setCallback( m3d::mdl_c::callback_c* )`.
+pub(crate) const MDL_SET_CALLBACK: usize = 0x8016_A000;
+/// `dWmEnemy_c::doWalk( void )`.
+pub(crate) const D_WM_ENEMY_DO_WALK: usize = 0x800F_7DA0;
+/// `dWmEnemy_c::deleteSound( void )`.
+pub(crate) const D_WM_ENEMY_DELETE_SOUND: usize = 0x800F_8A80;
+/// `m3d::anmTexPat_c::create( nw4r::g3d::ResMdl, nw4r::g3d::ResAnmTexPat, mAllocator_c*, unsigned long*, long )`.
+pub(crate) const ANM_TEX_PAT_CREATE: usize = 0x8016_6830;
+/// `m3d::anmTexPat_c::setFrame( float, long )`.
+pub(crate) const ANM_TEX_PAT_SET_FRAME: usize = 0x8016_6EF0;
+/// `m3d::anmTexPat_c::setRate( float, long )`.
+pub(crate) const ANM_TEX_PAT_SET_RATE: usize = 0x8016_6F10;
+/// `m3d::anmTexPat_c::setPlayMode( m3d::playMode_e, long )`.
+pub(crate) const ANM_TEX_PAT_SET_PLAY_MODE: usize = 0x8016_6F40;
+/// `nw4r::g3d::ResFile::GetResAnmTexPat( const char* ) const`.
+pub(crate) const RES_FILE_GET_RES_ANM_TEX_PAT: usize = 0x8023_A200;
+/// `dWmDemoActor_c::CalcShadow( float, float )`.
+pub(crate) const D_WM_DEMO_ACTOR_CALC_SHADOW: usize = 0x800F_6910;
+/// `m3d::anmTexSrt_c::setAnm( m3d::bmdl_c&, nw4r::g3d::ResAnmTexSrt, long, m3d::playMode_e )`.
+pub(crate) const ANM_TEX_SRT_SET_ANM: usize = 0x8016_7800;
+/// `m3d::bmdl_c::getNodeWorldMtx( unsigned long, nw4r::math::MTX34* ) const`.
+pub(crate) const BMDL_GET_NODE_WORLD_MTX: usize = 0x8016_8180;
