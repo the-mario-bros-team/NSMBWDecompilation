@@ -1,11 +1,26 @@
-//! `dWorldSelectGuide_c`: 7 functions.
+//! `dWorldSelectGuide_c`: the button guide of the world select screen, 7
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807bdd90`] (its first function). The fields are typed by the
+//! [`DWorldSelectGuide`] view of guest memory
+//! (`layouts/worldmap/dWorldSelectGuide_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DWorldSelectGuide};
+
+/// `"worldSelectMapGuide/worldSelectMapGuide.arc"`
+const STR_WORLDSELECTMAPGUIDE_WORLDSELECTMAPGUIDE_ARC: usize = 0x8082_1440;
+/// `"worldSelectMapGuide_01.brlyt"`
+const STR_WORLDSELECTMAPGUIDE_01_BRLYT: usize = 0x8082_146C;
+/// `dWorldSelectGuide_c`'s vtable.
+const VTABLE: u32 = 0x8082_1490;
 
 
 /// Constructs the small screen whose class vtable is `0x80821490`.
@@ -35,11 +50,12 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the body is explicit; the class identity is `// unknown:`.
 pub unsafe fn fn_807bdd90(actor: usize) -> usize {
+    let guide = DWorldSelectGuide::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
-    abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8082_1490));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u8(actor + 0x228, 0);
+    abi_call1!(D_BASE_CT, actor);
+    platform::write_u32(actor + DWorldSelectGuide::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(LYT_BASE_CT, guide.layout().addr());
+    guide.set_unk_228(0);
     actor
 }
 
@@ -70,13 +86,14 @@ pub unsafe fn fn_807bdd90(actor: usize) -> usize {
 /// conditional sets are literal. The stored bit is bit 0 of each child's `+0xBB`
 /// (`rlwinm ...,0,24,30` clears it, `ori ...,1` sets it).
 pub unsafe fn fn_807be160(this: usize) {
-    if platform::read_u8(this + 0x22A) == 0 {
+    let guide = DWorldSelectGuide::at(this);
+    if guide.unk_22a() == 0 {
         return;
     }
-    platform::write_u8(this + 0x22A, 0);
+    guide.set_unk_22a(0);
 
-    let first = platform::read_u32(this + 0x210) as usize;
-    let remaining = platform::read_u32(this + 0x22C).wrapping_sub(1);
+    let first = guide.unk_210() as usize;
+    let remaining = guide.unk_22c().wrapping_sub(1);
     platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
 
     for offset in [0x214usize, 0x218, 0x21C] {
@@ -85,17 +102,17 @@ pub unsafe fn fn_807be160(this: usize) {
     }
 
     if remaining as i32 == 8 {
-        let child = platform::read_u32(this + 0x21C) as usize;
+        let child = guide.unk_21c() as usize;
         platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
         return;
     }
 
-    let child = platform::read_u32(this + 0x210) as usize;
+    let child = guide.unk_210() as usize;
     platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
-    let child = platform::read_u32(this + 0x214) as usize;
+    let child = guide.unk_214() as usize;
     platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
-    if platform::read_u8(this + 0x22B) != 0 {
-        let child = platform::read_u32(this + 0x218) as usize;
+    if guide.unk_22b() != 0 {
+        let child = guide.unk_218() as usize;
         platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
     }
 }
@@ -124,12 +141,13 @@ pub unsafe fn fn_807be160(this: usize) {
 /// high - the compare, the conditional return, the store and the tail branch
 /// are literal.
 pub unsafe fn fn_807be130(this: usize) -> u32 {
-    let next = platform::read_u32(this + 0x230);
-    if platform::read_u32(this + 0x22C) == next {
+    let guide = DWorldSelectGuide::at(this);
+    let next = guide.unk_230();
+    if guide.unk_22c() == next {
         return this as u32;
     }
-    platform::write_u32(this + 0x22C, next);
-    abi_call3!(0x800B_3BE0, this + 0x22C, platform::read_u32(this + 0x20C), 0)
+    guide.set_unk_22c(next);
+    abi_call3!(0x800B_3BE0, this + 0x22C, guide.unk_20c(), 0)
 }
 
 /// Smooth rational bump used by the world-map path interpolation: returns
@@ -246,14 +264,15 @@ pub unsafe fn fn_807be230(param_1: f64, param_2: f64) -> f64 {
 /// `lwz r12,0x78` / `lwz r12,0x10` chain and the `li r3,1` epilogue are literal;
 /// the `+0x70`/`+0x78` receiver/vtable split matches [`fn_8061b450`].
 pub unsafe fn fn_807be070(this: usize) -> u32 {
-    if platform::read_u8(this + 0x228) != 0 && platform::read_u8(this + 0x229) != 0 {
+    let guide = DWorldSelectGuide::at(this);
+    if guide.unk_228() != 0 && guide.unk_229() != 0 {
         fn_807be130(this);
         fn_807be160(this);
         // unknown: 0x800C9560 resets/recalculates the NW4R layout at +0x70.
-        abi_call1!(0x800C_9560, this + 0x70);
+        abi_call1!(LYT_BASE_ANIME_PLAY, guide.layout().addr());
         // observed: the vtable pointer is read at +0x78 but the receiver is +0x70.
         let layout_vtable = ptr_at(this + 0x78);
-        abi_call1!(ptr_at(layout_vtable + 0x10), this + 0x70);
+        abi_call1!(ptr_at(layout_vtable + 0x10), guide.layout().addr());
     }
     1
 }
@@ -347,26 +366,27 @@ pub unsafe fn fn_807be3d0(t: f32, q: f32) -> f32 {
 /// argument tuples and the single `stw 0x208` are literal; the resource names
 /// are taken from the export's symbol annotations.
 pub unsafe fn fn_807bdf20(this: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x8082_1440u32), 0);
+    let guide = DWorldSelectGuide::at(this);
+    let loaded = abi_call3!(LYT_BASE_READ_RESOURCE, guide.layout().addr(), crate::platform::rel(STR_WORLDSELECTMAPGUIDE_WORLDSELECTMAPGUIDE_ARC), 0);
     if loaded != 0 {
         // observed: layout vtable word at +0x78, slot +0x14 loads the .brlyt.
-        let layout_vtable = platform::read_u32(this + 0x78) as usize;
+        let layout_vtable = guide.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
-        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x8082_146Cu32), 0);
+        abi_call3!(load_layout, guide.layout().addr(), crate::platform::rel(STR_WORLDSELECTMAPGUIDE_01_BRLYT), 0);
         // observed: worldSelectMapGuide_01_inWindow set (2 entries).
-        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x8082_1340u32), 2);
+        abi_call3!(LYT_BASE_ANIME_RES_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_1340u32), 2);
         // observed: A00_guide pane-animation table (2 entries).
-        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x8082_1358u32), crate::platform::rel(0x807D_0A48u32), 2);
-        let pane = abi_call1!(0x8000_7220, this + 0x70);
-        platform::write_u32(this + 0x208, pane);
+        abi_call4!(LYT_BASE_GROUP_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_1358u32), crate::platform::rel(0x807D_0A48u32), 2);
+        let pane = abi_call1!(MULTI_GET_ROOT_PANE, guide.layout().addr());
+        guide.set_unk_208(pane);
         // observed: T_worldNum_00 text pane (1 entry).
-        abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x8082_1370u32), this + 0x20C, 1);
+        abi_call4!(LYT_BASE_T_PANE_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_1370u32), this + 0x20C, 1);
         // observed: P_pochi_00 panes (4 entries).
-        abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x8082_13A8u32), this + 0x210, 4);
+        abi_call4!(LYT_BASE_P_PANE_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_13A8u32), this + 0x210, 4);
         // observed: N_wCCGuide_00 panes (2 entries).
-        abi_call4!(0x800C_8D60, this + 0x70, crate::platform::rel(0x8082_13D0u32), this + 0x220, 2);
+        abi_call4!(LYT_BASE_N_PANE_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_13D0u32), this + 0x220, 2);
         // observed: T_titleWorld_00 group (3, 6).
-        abi_call5!(0x800C_8F20, this + 0x70, crate::platform::rel(0x8082_1428u32), crate::platform::rel(0x807D_0A50u32), 3, 6);
+        abi_call5!(LYT_BASE_T_PANE_NAME_REGISTER, guide.layout().addr(), crate::platform::rel(0x8082_1428u32), crate::platform::rel(0x807D_0A50u32), 3, 6);
     }
     loaded != 0
 }

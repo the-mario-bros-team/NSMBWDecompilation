@@ -1,11 +1,17 @@
-//! `dWCamera_c`: 41 functions.
+//! `dWCamera_c`: the world-map camera actor, 41 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807be4c0`] (its first function). The fields are typed by the
+//! [`DWCamera`] view of guest memory (`layouts/worldmap/dWCamera_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DWCamera, DWmDemoActor, FBase};
 
 
 /// Constructs the object registered at `0x8042A284` (the player class).
@@ -42,79 +48,80 @@ use crate::game::bases::*;
 /// constants were re-read from the raw words; `0x80834440..0x80834448` are
 /// three words of this REL's own bss (copied, not invented).
 pub unsafe fn fn_807be4c0(this: usize) -> usize {
+    let camera = DWCamera::at(this);
     // observed: 0x800F5FD0 is the shared actor base constructor and loses its
     // `this` in the export, exactly as in fn_8075a6c0.
-    abi_call1!(0x800F_5FD0, this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
 
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C)); // 0.0
     let ten = platform::read_f32(crate::platform::rel(0x807D_0ACC)); // 10.0
     let one = platform::read_f32(crate::platform::rel(0x807D_0AC8)); // 1.0
 
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8082_18C8));
-    platform::write_u32(this + 0x184, 0x8035_0078);
-    platform::write_f32(this + 0x1E8, zero);
-    platform::write_f32(this + 0x1EC, ten);
-    platform::write_f32(this + 0x1F0, zero);
-    platform::write_f32(this + 0x1F4, zero);
-    platform::write_f32(this + 0x1F8, zero);
-    platform::write_f32(this + 0x1FC, zero);
-    platform::write_f32(this + 0x200, zero);
-    platform::write_f32(this + 0x204, one);
-    platform::write_f32(this + 0x208, zero);
-    abi_call1!(0x802D_0CC0, this + 0x20C);
+    platform::write_u32(this + DWCamera::OFFSET_VPTR, crate::platform::rel(0x8082_18C8));
+    camera.set_unk_184(0x8035_0078);
+    camera.set_unk_1e8(zero);
+    camera.set_unk_1ec(ten);
+    camera.set_unk_1f0(zero);
+    camera.set_unk_1f4(zero);
+    camera.set_unk_1f8(zero);
+    camera.set_unk_1fc(zero);
+    camera.set_unk_200(zero);
+    camera.set_unk_204(one);
+    camera.set_unk_208(zero);
+    abi_call1!(SCREEN_CT, this + 0x20C);
 
-    platform::write_u32(this + 0x294, 0x8035_0078);
-    platform::write_f32(this + 0x2F8, zero);
-    platform::write_f32(this + 0x2FC, ten);
-    platform::write_f32(this + 0x300, zero);
-    platform::write_f32(this + 0x304, zero);
-    platform::write_f32(this + 0x308, zero);
-    platform::write_f32(this + 0x30C, zero);
-    platform::write_f32(this + 0x310, zero);
-    platform::write_f32(this + 0x314, one);
-    platform::write_f32(this + 0x318, zero);
-    abi_call1!(0x802D_0CC0, this + 0x31C);
+    camera.set_unk_294(0x8035_0078);
+    camera.set_unk_2f8(zero);
+    camera.set_unk_2fc(ten);
+    camera.set_unk_300(zero);
+    camera.set_unk_304(zero);
+    camera.set_unk_308(zero);
+    camera.set_unk_30c(zero);
+    camera.set_unk_310(zero);
+    camera.set_unk_314(one);
+    camera.set_unk_318(zero);
+    abi_call1!(SCREEN_CT, this + 0x31C);
 
-    abi_call1!(0x802B_F3D0, this + 0x3A4);
+    abi_call1!(ORTHO_DATA_CT, this + 0x3A4);
 
-    platform::write_u32(this + 0x404, 0x8035_0078);
-    platform::write_f32(this + 0x468, zero);
-    platform::write_f32(this + 0x46C, ten);
-    platform::write_f32(this + 0x470, zero);
-    platform::write_f32(this + 0x474, zero);
-    platform::write_f32(this + 0x478, zero);
-    platform::write_f32(this + 0x47C, zero);
-    platform::write_f32(this + 0x480, zero);
-    platform::write_f32(this + 0x484, one);
-    platform::write_f32(this + 0x488, zero);
-    abi_call1!(0x802B_FF30, this + 0x48C);
+    camera.set_unk_404(0x8035_0078);
+    camera.set_unk_468(zero);
+    camera.set_unk_46c(ten);
+    camera.set_unk_470(zero);
+    camera.set_unk_474(zero);
+    camera.set_unk_478(zero);
+    camera.set_unk_47c(zero);
+    camera.set_unk_480(zero);
+    camera.set_unk_484(one);
+    camera.set_unk_488(zero);
+    abi_call1!(VIEWPORT_CT, this + 0x48C);
 
-    platform::write_f32(this + 0x4B0, zero);
-    platform::write_f32(this + 0x4B4, zero);
-    platform::write_f32(this + 0x4B8, one);
+    camera.set_unk_4b0(zero);
+    camera.set_unk_4b4(zero);
+    camera.set_unk_4b8(one);
     // observed: the three words copied into the +0x4C8 vector are the REL's own
     // bss words at 0x80834440..0x80834448 (zero until something writes them).
-    platform::write_f32(this + 0x4C8, platform::read_f32(crate::platform::rel(0x8083_4440)));
-    platform::write_f32(this + 0x4CC, platform::read_f32(crate::platform::rel(0x8083_4444)));
-    platform::write_f32(this + 0x4D0, platform::read_f32(crate::platform::rel(0x8083_4448)));
-    platform::write_u32(this + 0x4F8, crate::platform::rel(0x8082_1938));
-    platform::write_f32(this + 0x5EC, platform::read_f32(crate::platform::rel(0x807D_0AD0))); // 2400.0
+    camera.set_unk_4c8(platform::read_f32(crate::platform::rel(0x8083_4440)));
+    camera.set_unk_4cc(platform::read_f32(crate::platform::rel(0x8083_4444)));
+    camera.set_unk_4d0(platform::read_f32(crate::platform::rel(0x8083_4448)));
+    camera.set_unk_4f8(crate::platform::rel(0x8082_1938));
+    camera.set_unk_5ec(platform::read_f32(crate::platform::rel(0x807D_0AD0))); // 2400.0
 
     // unknown: 0x802DC9A0 constructs a 12-element array of 4-byte elements;
     // the callbacks are 0x80601E60 and 0x80601CD0, as in fn_80641d20.
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         this + 0x6C8,
         crate::platform::rel(0x8060_1E60u32),
         crate::platform::rel(0x8060_1CD0u32),
         0xC,
         4
     );
-    platform::write_u8(this + 0x6C0, 0);
-    platform::write_u32(this + 0x6C4, 0);
-    platform::write_u32(this + 0x740, 0xFFFF_FFFF);
-    platform::write_f32(this + 0x3EC, platform::read_f32(crate::platform::rel(0x807D_0AD4))); // -100000.0
-    platform::write_f32(this + 0x3F0, platform::read_f32(crate::platform::rel(0x807D_0AD8))); // 100000.0
+    camera.set_unk_6c0(0);
+    camera.set_unk_6c4(0);
+    camera.set_unk_740(-1);
+    camera.set_unk_3ec(platform::read_f32(crate::platform::rel(0x807D_0AD4))); // -100000.0
+    camera.set_unk_3f0(platform::read_f32(crate::platform::rel(0x807D_0AD8))); // 100000.0
 
     platform::write_u32(0x8042_A284, this as u32);
     this
@@ -152,6 +159,7 @@ pub unsafe fn fn_807be4c0(this: usize) -> usize {
 /// register already proven non-zero at `0x807BE6B8`, so it is folded; the
 /// destructor arguments `12`/`4` are the literal `li r5,12` / `li r6,4`.
 pub unsafe fn fn_807be6b0(this: usize, flag: i32) -> usize {
+    let demo = DWmDemoActor::at(this);
     if this == 0 {
         return this;
     }
@@ -159,11 +167,11 @@ pub unsafe fn fn_807be6b0(this: usize, flag: i32) -> usize {
     abi_call4!(0x802D_CA98, this + 0x6C8, crate::platform::rel(0x8060_1CD0u32), 12, 4);
     // observed: the second `cmpwi r30,0` at 0x807BE6F8 re-tests `this`, which the
     // entry guard already proved non-zero, so its body is unconditional here.
-    abi_call2!(0x8016_A340, this + 0x158, 0xFFFF_FFFFu32);
-    abi_call2!(0x8016_A780, this + 0x13C, 0xFFFF_FFFFu32);
-    abi_call2!(0x800F_2770, this, 0);
+    abi_call2!(SMDL_DT, demo.model_smdl_addr(), 0xFFFF_FFFFu32);
+    abi_call2!(M_HEAP_ALLOCATOR_DT, demo.heap_view_addr(), 0xFFFF_FFFFu32);
+    abi_call2!(D_WM_ACTOR_DT, this, 0);
     if flag > 0 {
-        abi_call1!(0x8016_2920, this);
+        abi_call1!(F_BASE_DL, this);
     }
     this
 }
@@ -201,9 +209,11 @@ pub unsafe fn fn_807be6b0(this: usize, flag: i32) -> usize {
 /// are read; medium because `0x807BEAF0`, `0x807C1220`/`0x807C1380` and
 /// `0x80258BD0` stay address-only.
 pub unsafe fn fn_807be750(screen: usize) -> u32 {
-    let params = platform::read_u32(screen + 4);
-    platform::write_u32(screen + 0x4A8, params & 0xF);
-    platform::write_u32(screen + 0x4AC, (params >> 4) & 0xF);
+    let camera = DWCamera::at(screen);
+    let fbase = FBase::at(screen);
+    let params = fbase.params();
+    camera.set_unk_4a8(params & 0xF);
+    camera.set_unk_4ac((params >> 4) & 0xF);
 
     // observed: `0x807BEAF0` is the ten-way state dispatch; it takes `screen`
     // in `r3` even though Ghidra types the call as `void f(void)`.
@@ -212,56 +222,56 @@ pub unsafe fn fn_807be750(screen: usize) -> u32 {
     abi_call3!(
         0x8010_2660,
         platform::read_u32(0x8042_A234),
-        platform::read_u32(screen + 0x4A8),
+        camera.unk_4a8(),
         screen
     );
 
     // 3. transforms. The same `u16` pair feeds both pairs.
-    platform::write_u32(screen + 0x20C, 1);
+    camera.set_unk_20c(1);
     let world = platform::read_u32(0x8042_AF08) as usize;
     let row = 0x8035_04E0 + world * 12;
     let x = platform::read_u16(row) as f32;
     let z = platform::read_u16(row + 2) as f32;
 
-    platform::write_u16(screen + 0x240, platform::read_u16(screen + 0x240) | 1);
-    platform::write_f32(screen + 0x214, x);
-    platform::write_f32(screen + 0x218, z);
+    camera.set_unk_240(camera.unk_240() | 1);
+    camera.set_unk_214(x);
+    camera.set_unk_218(z);
     // observed: `0x807D0AC8` is 1.0f; `0x807D0ADC` is 20000.0f.
-    platform::write_f32(screen + 0x224, platform::read_f32(crate::platform::rel(0x807D_0AC8)));
-    platform::write_f32(screen + 0x228, platform::read_f32(crate::platform::rel(0x807D_0ADC)));
+    camera.set_unk_224(platform::read_f32(crate::platform::rel(0x807D_0AC8)));
+    camera.set_unk_228(platform::read_f32(crate::platform::rel(0x807D_0ADC)));
 
-    platform::write_u32(screen + 0x31C, 1);
-    platform::write_u16(screen + 0x350, platform::read_u16(screen + 0x350) | 1);
-    platform::write_f32(screen + 0x324, x);
-    platform::write_f32(screen + 0x328, z);
-    platform::write_f32(screen + 0x334, platform::read_f32(crate::platform::rel(0x807D_0AC8)));
-    platform::write_f32(screen + 0x338, platform::read_f32(crate::platform::rel(0x807D_0ADC)));
+    camera.set_unk_31c(1);
+    camera.set_unk_350(camera.unk_350() | 1);
+    camera.set_unk_324(x);
+    camera.set_unk_328(z);
+    camera.set_unk_334(platform::read_f32(crate::platform::rel(0x807D_0AC8)));
+    camera.set_unk_338(platform::read_f32(crate::platform::rel(0x807D_0ADC)));
 
     // 4. ribbon/trail seed. `0x80377DC8..D0` is `main.dol` BSS (zero at file
     // level) and is read as the origin triple.
-    platform::write_u32(screen + 0x71C, 0);
-    platform::write_f32(screen + 0x730, platform::read_f32(0x8037_7DC8));
-    platform::write_f32(screen + 0x734, platform::read_f32(0x8037_7DCC));
-    platform::write_f32(screen + 0x738, platform::read_f32(0x8037_7DD0));
-    platform::write_u32(screen + 0x720, 0);
-    platform::write_f32(screen + 0x724, 0.0);
-    platform::write_f32(screen + 0x728, 0.0);
-    platform::write_u32(screen + 0x72C, 2);
-    platform::write_f32(screen + 0x6F8, 0.0);
-    platform::write_f32(screen + 0x6FC, 0.0);
+    camera.set_unk_71c(0);
+    camera.set_unk_730(platform::read_f32(0x8037_7DC8));
+    camera.set_unk_734(platform::read_f32(0x8037_7DCC));
+    camera.set_unk_738(platform::read_f32(0x8037_7DD0));
+    camera.set_unk_720((0) as i32);
+    camera.set_unk_724(0.0);
+    camera.set_unk_728(0.0);
+    camera.set_unk_72c((2) as i32);
+    camera.set_unk_6f8(0.0);
+    camera.set_unk_6fc(0.0);
 
     // 5. two orthographic cameras, ids 5 and 6, from the per-course rows.
     let course = platform::read_u8(0x8042_A24D) as usize;
     let camera_a = crate::platform::rel(0x8082_1540) + course * 0x40;
     let camera_b = crate::platform::rel(0x8082_15F0) + course * 0x40;
     for i in 0..2usize {
-        let mut holder = crate::platform::GuestLocal::new( [abi_call1!(0x8016_4B20, (i + 5) as u32)]);
+        let mut holder = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, (i + 5) as u32)]);
         // observed: `0x807D0AC0` is 0.5f, so the half-extent is half the table
         // value; element 0 is 300.0 and element 1 is 170.0.
         let half = platform::read_f32(crate::platform::rel(0x807D_0AC0)) * platform::read_f32(camera_a + 0xA8 + i * 0x20);
         let ratio = platform::read_f32(camera_a + 0xAC + i * 0x20);
         call_f32x6_u32(
-            0x8025_3C70,
+            CAMERA_SET_ORTHO,
             half,
             -half,
             -(half * ratio),
@@ -287,7 +297,7 @@ pub unsafe fn fn_807be750(screen: usize) -> u32 {
         );
     }
 
-    platform::write_u32(screen + 0x740, 0xFFFF_FFFF);
+    camera.set_unk_740(-1);
     1
 }
 
@@ -323,20 +333,21 @@ pub unsafe fn fn_807be750(screen: usize) -> u32 {
 /// global), `0x807D0AC8 = 1.0` and `0x807D0ADC = 20000.0`. The frame is
 /// `0x50` bytes: pair at `r1+0x8`, 60-byte scratch at `r1+0x10`.
 pub unsafe fn fn_807bea40(this: usize) -> u32 {
+    let camera = DWCamera::at(this);
     // observed: `r1+0x8` / `r1+0xC` are the two record words and `r1+0x10` is the
     // 60-byte render buffer that `0x802540B0` fills; all three are contiguous.
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 17]);
     let base = scratch.as_mut_ptr();
 
-    scratch[1] = abi_call1!(0x8016_4B20, platform::read_u32(this + 0x4A8));
-    scratch[0] = abi_call1!(0x8016_4B20, 1);
+    scratch[1] = abi_call1!(M3D_GET_CAMERA, camera.unk_4a8());
+    scratch[0] = abi_call1!(M3D_GET_CAMERA, 1);
 
     let state = call0_ret(0x8024_D5D0) as usize;
     if platform::read_u8(state + 0x18) != 0 {
         abi_call2!(0x8025_3E20, base.add(1) as u32, call0_ret(0x801B_DEE0));
         abi_call2!(0x8025_3E20, base as u32, call0_ret(0x801B_DEE0));
     }
-    abi_call2!(0x8025_40B0, base.add(1) as u32, base.add(2) as u32);
+    abi_call2!(CAMERA_GET_CAMERA_MTX, base.add(1) as u32, base.add(2) as u32);
 
     call_f32x4_u32x2(
         0x800F_E030,
@@ -386,7 +397,8 @@ pub unsafe fn fn_807bea40(this: usize) -> u32 {
 /// high - the switch bound, the jump-table targets, the latch write and the
 /// three trail weights are literal; `0x80821870`/`0x80821874` read `1.0`.
 pub unsafe fn fn_807beaf0(this: usize) {
-    match platform::read_i32(this + 0x604) {
+    let camera = DWCamera::at(this);
+    match camera.unk_604() {
         0 => crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || fn_807bf6b0(this)),
         1 => {
             abi_call1!(crate::platform::rel(0x807B_F760), this);
@@ -414,12 +426,12 @@ pub unsafe fn fn_807beaf0(this: usize) {
 
     crate::platform::in_frame(crate::platform::rel(0x807C_1220u32), || fn_807c1220(this));
 
-    if platform::read_u8(this + 0x6C0) == 0 {
+    if camera.unk_6c0() == 0 {
         // observed: 0x80821874 holds 1.0.
         crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || fn_807bec10(this, crate::platform::rel(0x8082_1874u32) as *const f32));
-        platform::write_u8(this + 0x6C0, 1);
+        camera.set_unk_6c0(1);
     }
-    if platform::read_u8(this + 0x6C0) != 0 {
+    if camera.unk_6c0() != 0 {
         if fn_807c1380(this) == 0 {
             // observed: 0x80821878 holds 1.0.
             crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || fn_807bec10(this, crate::platform::rel(0x8082_1878u32) as *const f32));
@@ -465,13 +477,14 @@ pub unsafe fn fn_807beaf0(this: usize) {
 /// is `(double)(float)thunk_FUN_802e8620()`, and the only value in `f1` is
 /// `0x801C1650`'s squared distance), which makes the `0.1` test a distance test.
 pub unsafe fn fn_807bec10(this: usize, weight: *const f32) {
+    let camera = DWCamera::at(this);
     let t = platform::read_f32(weight as usize);
     let u = platform::read_f32(crate::platform::rel(0x807D_0AC8)) - t; // 1.0 - t
 
     // observed: remember the previous endpoint B before the lerp.
-    platform::write_f32(this + 0x4EC, platform::read_f32(this + 0x4E0));
-    platform::write_f32(this + 0x4F0, platform::read_f32(this + 0x4E4));
-    platform::write_f32(this + 0x4F4, platform::read_f32(this + 0x4E8));
+    camera.set_unk_4ec(camera.unk_4e0());
+    camera.set_unk_4f0(camera.unk_4e4());
+    camera.set_unk_4f4(camera.unk_4e8());
 
     // observed: 0x8082154C..0x80821554 are three zero floats in the REL `.data`.
     let zero = [
@@ -480,81 +493,63 @@ pub unsafe fn fn_807bec10(this: usize, weight: *const f32) {
         platform::read_f32(crate::platform::rel(0x8082_1554)),
     ];
     let target_a = [
-        platform::read_f32(this + 0x4B0)
+        camera.unk_4b0()
             + zero[0]
-            + platform::read_f32(this + 0x6A4)
-            + platform::read_f32(this + 0x730),
-        platform::read_f32(this + 0x4B4)
+            + camera.unk_6a4()
+            + camera.unk_730(),
+        camera.unk_4b4()
             + zero[1]
-            + platform::read_f32(this + 0x6A8)
-            + platform::read_f32(this + 0x734),
-        platform::read_f32(this + 0x4B8)
+            + camera.unk_6a8()
+            + camera.unk_734(),
+        camera.unk_4b8()
             + zero[2]
-            + platform::read_f32(this + 0x6AC)
-            + platform::read_f32(this + 0x738),
+            + camera.unk_6ac()
+            + camera.unk_738(),
     ];
     let target_b = [
-        platform::read_f32(this + 0x4BC)
+        camera.unk_4bc()
             + zero[0]
-            + platform::read_f32(this + 0x6A4)
-            + platform::read_f32(this + 0x730),
-        platform::read_f32(this + 0x4C0)
+            + camera.unk_6a4()
+            + camera.unk_730(),
+        camera.unk_4c0()
             + zero[1]
-            + platform::read_f32(this + 0x6A8)
-            + platform::read_f32(this + 0x734),
-        platform::read_f32(this + 0x4C4)
+            + camera.unk_6a8()
+            + camera.unk_734(),
+        camera.unk_4c4()
             + zero[2]
-            + platform::read_f32(this + 0x6AC)
-            + platform::read_f32(this + 0x738),
+            + camera.unk_6ac()
+            + camera.unk_738(),
     ];
 
     // observed: single-precision lerp, `(old * u) + (target * t)`.
-    platform::write_f32(
-        this + 0x4D4,
-        platform::read_f32(this + 0x4D4) * u + target_a[0] * t,
-    );
-    platform::write_f32(
-        this + 0x4D8,
-        platform::read_f32(this + 0x4D8) * u + target_a[1] * t,
-    );
-    platform::write_f32(
-        this + 0x4DC,
-        platform::read_f32(this + 0x4DC) * u + target_a[2] * t,
-    );
-    platform::write_f32(
-        this + 0x4E0,
-        platform::read_f32(this + 0x4E0) * u + target_b[0] * t,
-    );
-    platform::write_f32(
-        this + 0x4E4,
-        platform::read_f32(this + 0x4E4) * u + target_b[1] * t,
-    );
-    platform::write_f32(
-        this + 0x4E8,
-        platform::read_f32(this + 0x4E8) * u + target_b[2] * t,
-    );
+    camera.set_unk_4d4(camera.unk_4d4() * u + target_a[0] * t);
+    camera.set_unk_4d8(camera.unk_4d8() * u + target_a[1] * t);
+    camera.set_unk_4dc(camera.unk_4dc() * u + target_a[2] * t);
+    camera.set_unk_4e0(camera.unk_4e0() * u + target_b[0] * t);
+    camera.set_unk_4e4(camera.unk_4e4() * u + target_b[1] * t);
+    camera.set_unk_4e8(camera.unk_4e8() * u + target_b[2] * t);
 
     // observed: squared distance (f64) in f1, then the float-rounded square
     // root wrapper; `fcmpu f1,f0` at 0x807BEE58 compares the double result.
     let distance_squared =
         call_u32x2_f64(0x801C_1650, (this + 0x4EC) as u32, (this + 0x4E0) as u32);
-    let distance = call_f64_f64(0x802B_E470, distance_squared);
+    let distance = call_f64_f64(MATH_FLOAT_SQRT, distance_squared);
 
     // observed 0x807C1470: `cntlzw(x - 3)` + `rlwinm 27,5,31` is `x == 3`.
-    let may_trail = platform::read_u32(this + 0x6A0) == 3; // 0x807C1470
+    let may_trail = camera.unk_6a0() == 3; // 0x807C1470
     if distance < platform::read_f32(crate::platform::rel(0x807D_0AF0)) as f64 {
         // 0.1: snap back to the previous endpoint and release the effect.
-        platform::write_f32(this + 0x4E0, platform::read_f32(this + 0x4EC));
-        platform::write_f32(this + 0x4E4, platform::read_f32(this + 0x4F0));
-        platform::write_f32(this + 0x4E8, platform::read_f32(this + 0x4F4));
-        if may_trail && platform::read_i32(this + 0x740) >= 0 {
-            abi_call2!(0x8010_55D0, platform::read_u32(0x8042_A27C), platform::read_u32(this + 0x740));
-            platform::write_i32(this + 0x740, -1);
+        camera.set_unk_4e0(camera.unk_4ec());
+        camera.set_unk_4e4(camera.unk_4f0());
+        camera.set_unk_4e8(camera.unk_4f4());
+        if may_trail && camera.unk_740() >= 0 {
+            abi_call2!(D_WM_SE_MANAGER_END_SOUND, platform::read_u32(0x8042_A27C), camera.unk_740() as u32);
+            camera.set_unk_740(-1);
         }
-    } else if may_trail && platform::read_i32(this + 0x740) < 0 {
+    } else if may_trail && camera.unk_740() < 0 {
         // observed: preset-B world-map effect pool, id 0x6D, anchored at +0x4B0.
         let handle = abi_call6!(
-            0x8010_5440,
+            D_WM_SE_MANAGER_PLAY_SOUND_80105440,
             platform::read_u32(0x8042_A27C),
             0x6Du32,
             0u32,
@@ -562,7 +557,7 @@ pub unsafe fn fn_807bec10(this: usize, weight: *const f32) {
             1u32,
             1u32
         );
-        platform::write_i32(this + 0x740, handle as i32);
+        camera.set_unk_740(handle as i32);
     }
 }
 
@@ -608,6 +603,7 @@ pub unsafe fn fn_807bec10(this: usize, weight: *const f32) {
 /// transcribes the calls without assigning a role to `0x802D1210`'s argument
 /// tail, which is why the row is `medium` rather than `high`.
 pub unsafe fn fn_807bef60(this: usize) {
+    let camera = DWCamera::at(this);
     // observed: +0x4C8..+0x4E8 -> +0x1E8..+0x208, rotated by three floats.
     for index in 0..9usize {
         let source = this + 0x4C8 + ((index + 3) % 9) * 4;
@@ -623,10 +619,10 @@ pub unsafe fn fn_807bef60(this: usize) {
         platform::write_u32(this + 0x310 + index * 4, word);
     }
 
-    let mut handle = crate::platform::GuestLocal::new( [abi_call1!(0x8016_4B20, platform::read_u32(this + 0x4A8))]);
-    let vtable = platform::read_u32(this + 0x184) as usize;
+    let mut handle = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, camera.unk_4a8())]);
+    let vtable = camera.unk_184() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x184);
-    abi_call2!(0x802B_E880, this + 0x184, handle.as_mut_ptr());
+    abi_call2!(BASE_CAMERA_SET_G3_D_CAMERA, this + 0x184, handle.as_mut_ptr());
 
     let a = platform::read_u16(0x8035_04E0) as f32;
     let b = platform::read_u16(0x8035_04E2) as f32;
@@ -663,39 +659,39 @@ pub unsafe fn fn_807bef60(this: usize) {
         );
     } else {
         // "narrow" arm: publish the raw rectangle counts.
-        let flags = platform::read_u16(this + 0x240);
-        platform::write_u16(this + 0x240, flags | 1);
-        let flags = platform::read_u16(this + 0x350);
-        platform::write_u16(this + 0x350, flags | 1);
-        platform::write_f32(this + 0x214, c);
-        platform::write_f32(this + 0x218, d);
-        platform::write_f32(this + 0x324, c);
-        platform::write_f32(this + 0x328, d);
+        let flags = camera.unk_240();
+        camera.set_unk_240(flags | 1);
+        let flags = camera.unk_350();
+        camera.set_unk_350(flags | 1);
+        camera.set_unk_214(c);
+        camera.set_unk_218(d);
+        camera.set_unk_324(c);
+        camera.set_unk_328(d);
     }
 
     // observed: animation owner A is ticked at 16.0 and its clip list run.
     let rate = platform::read_f32(crate::platform::rel(0x8082_1548)); // 16.0
     call_f32_u32(0x802C_6C70, rate, (this + 0x20C) as u32);
-    let clip_vtable = platform::read_u32(this + 0x244) as usize;
+    let clip_vtable = camera.unk_244() as usize;
     abi_call2!(
         ptr_at(clip_vtable + 0x10),
         this + 0x20C,
         handle.as_mut_ptr()
     );
 
-    handle[0] = abi_call1!(0x8016_4B20, 3u32);
-    let vtable = platform::read_u32(this + 0x294) as usize;
+    handle[0] = abi_call1!(M3D_GET_CAMERA, 3u32);
+    let vtable = camera.unk_294() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x294);
-    abi_call2!(0x802B_E880, this + 0x294, handle.as_mut_ptr());
+    abi_call2!(BASE_CAMERA_SET_G3_D_CAMERA, this + 0x294, handle.as_mut_ptr());
     call_f32_u32(0x802C_6C70, rate, (this + 0x31C) as u32);
-    let clip_vtable = platform::read_u32(this + 0x354) as usize;
+    let clip_vtable = camera.unk_354() as usize;
     abi_call2!(
         ptr_at(clip_vtable + 0x10),
         this + 0x31C,
         handle.as_mut_ptr()
     );
 
-    let mut rect_handle = crate::platform::GuestLocal::new( [abi_call1!(0x8016_4B20, 1u32)]);
+    let mut rect_handle = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, 1u32)]);
     let holder = platform::read_u32(0x8042_A480) as usize;
     let frame = platform::read_u32(holder) as usize;
     let e = platform::read_u16(frame + 6) as f32;
@@ -705,30 +701,30 @@ pub unsafe fn fn_807bef60(this: usize) {
     } else {
         call_f32_i32(0x802D_CC4C, f * platform::read_f32(0x8042_8750)) as u32 as f32
     };
-    call_f32x4_u32(0x802B_F420, e, zero, zero, scaled, (this + 0x3A4) as u32);
+    call_f32x4_u32(ORTHO_DATA_SET_TBLR, e, zero, zero, scaled, (this + 0x3A4) as u32);
     call_f32x4_u32(0x802B_FFF0, zero, zero, f, e, (this + 0x48C) as u32);
 
     // observed: colour block: 0, 0, 6000, 0, 0, 0, 0, 1, 0.
-    platform::write_f32(this + 0x468, zero);
-    platform::write_f32(this + 0x46C, zero);
-    platform::write_f32(this + 0x470, platform::read_f32(crate::platform::rel(0x807D_0AF8))); // 6000.0
-    platform::write_f32(this + 0x474, zero);
-    platform::write_f32(this + 0x478, zero);
-    platform::write_f32(this + 0x47C, zero);
-    platform::write_f32(this + 0x480, zero);
-    platform::write_f32(this + 0x484, platform::read_f32(crate::platform::rel(0x807D_0AC8))); // 1.0
-    platform::write_f32(this + 0x488, zero);
+    camera.set_unk_468(zero);
+    camera.set_unk_46c(zero);
+    camera.set_unk_470(platform::read_f32(crate::platform::rel(0x807D_0AF8))); // 6000.0
+    camera.set_unk_474(zero);
+    camera.set_unk_478(zero);
+    camera.set_unk_47c(zero);
+    camera.set_unk_480(zero);
+    camera.set_unk_484(platform::read_f32(crate::platform::rel(0x807D_0AC8))); // 1.0
+    camera.set_unk_488(zero);
 
     abi_call2!(0x802C_0150, this + 0x48C, rect_handle.as_ptr());
-    let vtable = platform::read_u32(this + 0x3A4) as usize;
+    let vtable = camera.unk_3a4() as usize;
     abi_call2!(
         ptr_at(vtable + 0x28),
         this + 0x3A4,
         rect_handle.as_ptr()
     );
-    let vtable = platform::read_u32(this + 0x404) as usize;
+    let vtable = camera.unk_404() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x404);
-    abi_call2!(0x802B_E880, this + 0x404, rect_handle.as_ptr());
+    abi_call2!(BASE_CAMERA_SET_G3_D_CAMERA, this + 0x404, rect_handle.as_ptr());
 }
 
 
@@ -758,14 +754,15 @@ pub unsafe fn fn_807bef60(this: usize) {
 /// high - all seven stores and the constant address are literal; the constant
 /// is copied as a raw word because the C does not convert it.
 pub unsafe fn fn_807bf560(actor: usize) {
+    let camera = DWCamera::at(actor);
     let constant = platform::read_u32(crate::platform::rel(0x807D_0A6C));
-    platform::write_u32(actor + 0x60C, constant);
-    platform::write_u32(actor + 0x620, constant);
-    platform::write_u32(actor + 0x610, platform::read_u32(actor + 0x4BC));
-    platform::write_u32(actor + 0x614, platform::read_u32(actor + 0x4C0));
-    platform::write_u32(actor + 0x618, platform::read_u32(actor + 0x4C4));
-    platform::write_u32(actor + 0x61C, platform::read_u32(actor + 0x5EC));
-    platform::write_u32(actor + 0x608, 1);
+    camera.set_unk_60c(f32::from_bits(constant));
+    camera.set_unk_620(f32::from_bits(constant));
+    camera.set_unk_610(camera.unk_4bc());
+    camera.set_unk_614(camera.unk_4c0());
+    camera.set_unk_618(camera.unk_4c4());
+    camera.set_unk_61c(camera.unk_5ec());
+    camera.set_unk_608((1) as i32);
 }
 
 /// Rebuilds both position triples from the aim reach and angle.
@@ -805,7 +802,8 @@ pub unsafe fn fn_807bf560(actor: usize) {
 /// (sine feeds the rotated axis), and the axis assignment here is read directly
 /// from the store order.
 pub unsafe fn fn_807bf5a0(this: usize) {
-    let reach = platform::read_f32(this + 0x6FC) + platform::read_f32(crate::platform::rel(0x8082_1540)); // 2400.0
+    let camera = DWCamera::at(this);
+    let reach = camera.unk_6fc() + platform::read_f32(crate::platform::rel(0x8082_1540)); // 2400.0
     let angle = platform::read_f32(crate::platform::rel(0x807D_0B08)) * platform::read_f32(crate::platform::rel(0x8082_1544)); // 28.0
     // inferred: 0x80237C40 is the cosine helper (it feeds the z pair).
     let cosine = f32_of_f32(0x8023_7C40, angle);
@@ -815,12 +813,12 @@ pub unsafe fn fn_807bf5a0(this: usize) {
     let dz = reach * cosine;
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C)); // 0.0
 
-    platform::write_f32(this + 0x4B0, platform::read_f32(this + 0x4BC) + zero);
-    platform::write_f32(this + 0x4B4, platform::read_f32(this + 0x4C0) + dy);
-    platform::write_f32(this + 0x4B8, platform::read_f32(this + 0x4C4) + dz);
-    platform::write_f32(this + 0x628, platform::read_f32(this + 0x634) + zero);
-    platform::write_f32(this + 0x62C, platform::read_f32(this + 0x638) + dy);
-    platform::write_f32(this + 0x630, platform::read_f32(this + 0x63C) + dz);
+    camera.set_unk_4b0(camera.unk_4bc() + zero);
+    camera.set_unk_4b4(camera.unk_4c0() + dy);
+    camera.set_unk_4b8(camera.unk_4c4() + dz);
+    camera.set_unk_628(camera.unk_634() + zero);
+    camera.set_unk_62c(camera.unk_638() + dy);
+    camera.set_unk_630(camera.unk_63c() + dz);
 }
 
 /// Re-samples the ride pose on a fresh state and always runs the tail update.
@@ -858,8 +856,9 @@ pub unsafe fn fn_807bf5a0(this: usize) {
 /// and the six word stores are literal; the shared tail is unconditional on the
 /// `beq` at `0x807BF6E0`, exactly as `fn_807bfe20` models it.
 pub unsafe fn fn_807bf6b0(this: usize) {
+    let camera = DWCamera::at(this);
     let context = platform::read_u32(0x8042_A1A0);
-    let state = platform::read_i32(this + 0x608);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
@@ -869,15 +868,15 @@ pub unsafe fn fn_807bf6b0(this: usize) {
 
     let mut pose = crate::platform::GuestLocal::new( [0u32; 3]);
     fn_8079a310(pose.as_mut_ptr() as usize, context as usize);
-    platform::write_u32(this + 0x4BC, pose[0]);
-    platform::write_u32(this + 0x4C0, pose[1]);
-    platform::write_u32(this + 0x4C4, pose[2]);
+    camera.set_unk_4bc(f32::from_bits(pose[0]));
+    camera.set_unk_4c0(f32::from_bits(pose[1]));
+    camera.set_unk_4c4(f32::from_bits(pose[2]));
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
     fn_8079a330(sample.as_mut_ptr() as usize, context as usize);
-    platform::write_u32(this + 0x634, sample[0]);
-    platform::write_u32(this + 0x638, sample[1]);
-    platform::write_u32(this + 0x63C, sample[2]);
+    camera.set_unk_634(f32::from_bits(sample[0]));
+    camera.set_unk_638(f32::from_bits(sample[1]));
+    camera.set_unk_63c(f32::from_bits(sample[2]));
 
     abi_call1!(crate::platform::rel(0x807B_F5A0), this);
 }
@@ -922,7 +921,8 @@ pub unsafe fn fn_807bf6b0(this: usize) {
 /// direct-copy arm are literal; the `0x80160AE0` destination/source order
 /// matches the already-translated [`fn_807bfd00`].
 pub unsafe fn fn_807bf760(this: usize) {
-    let state = platform::read_i32(this + 0x608);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
@@ -930,21 +930,21 @@ pub unsafe fn fn_807bf760(this: usize) {
         return;
     }
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x5F0)) as usize;
+    let target = abi_call1!(F_MANAGER_SEARCH_BASE_BY_ID, camera.unk_5f0() as u32) as usize;
     if target != 0 {
         let mut position = crate::platform::GuestLocal::new( [
             platform::read_f32(target + 0xAC),
             platform::read_f32(target + 0xB0),
             platform::read_f32(target + 0xB4),
         ]);
-        let offset = platform::read_u32(this + 0x5F4) as usize;
+        let offset = (camera.unk_5f4() as u32) as usize;
         if offset != 0 {
             position[0] += platform::read_f32(offset);
             position[1] += platform::read_f32(offset + 4);
             position[2] += platform::read_f32(offset + 8);
         }
 
-        if platform::read_u8(this + 0x624) == 0 {
+        if camera.unk_624() == 0 {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
                 platform::read_f32(crate::platform::rel(0x807D_0AF0)), // 0.1
@@ -954,9 +954,9 @@ pub unsafe fn fn_807bf760(this: usize) {
                 position.as_mut_ptr() as u32,
             );
         } else {
-            platform::write_f32(this + 0x4BC, position[0]);
-            platform::write_f32(this + 0x4C0, position[1]);
-            platform::write_f32(this + 0x4C4, position[2]);
+            camera.set_unk_4bc(position[0]);
+            camera.set_unk_4c0(position[1]);
+            camera.set_unk_4c4(position[2]);
         }
     }
 
@@ -1003,7 +1003,8 @@ pub unsafe fn fn_807bf760(this: usize) {
 /// high - the state gate, both constant sources, the `FLT_EPSILON` fold and the
 /// two clears are literal; the source pointer is the still-live `r4`.
 pub unsafe fn fn_807bf860(this: usize) {
-    let state = platform::read_i32(this + 0x608);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
@@ -1011,8 +1012,8 @@ pub unsafe fn fn_807bf860(this: usize) {
         return;
     }
 
-    if platform::read_u32(this + 0x5F4) != 0 {
-        let anchor = platform::read_u32(this + 0x71C) as usize;
+    if (camera.unk_5f4() as u32) != 0 {
+        let anchor = camera.unk_71c() as usize;
         let distance = if anchor == 0 {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
@@ -1020,7 +1021,7 @@ pub unsafe fn fn_807bf860(this: usize) {
                 platform::read_f32(crate::platform::rel(0x8082_15B8)), // 10.0
                 platform::read_f32(crate::platform::rel(0x8082_15BC)), // 1.0
                 (this + 0x4BC) as u32,
-                platform::read_u32(this + 0x5F4),
+                camera.unk_5f4() as u32,
             )
         } else {
             call_f32x3_u32x2_f64(
@@ -1029,13 +1030,13 @@ pub unsafe fn fn_807bf860(this: usize) {
                 platform::read_f32(anchor + 4),
                 platform::read_f32(anchor + 8),
                 (this + 0x4BC) as u32,
-                platform::read_u32(this + 0x5F4),
+                camera.unk_5f4() as u32,
             )
         };
 
         if (distance as f32).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
-            platform::write_u32(this + 0x5F4, 0);
-            platform::write_u32(this + 0x71C, 0);
+            camera.set_unk_5f4((0) as i32);
+            camera.set_unk_71c(0);
         }
     }
 
@@ -1085,43 +1086,44 @@ pub unsafe fn fn_807bf860(this: usize) {
 /// used. The `0x807BE3D0` second argument (`0.2` at `0x807D0B20`) is loaded
 /// but never read, as in the translated sibling [`fn_807bfe20`].
 pub unsafe fn fn_807bf930(this: usize) {
-    let state = platform::read_i32(this + 0x608);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
-        if platform::read_f32(this + 0x5EC) != 2750.0 {
-            platform::write_i32(this + 0x608, 2);
+        if camera.unk_5ec() != 2750.0 {
+            camera.set_unk_608(2);
             abi_call1!(crate::platform::rel(0x807B_F5A0), this);
             return;
         }
     } else if state == 2 {
-        if platform::read_i32(this + 0x5F4) == 0 {
+        if camera.unk_5f4() == 0 {
             abi_call1!(crate::platform::rel(0x807B_F5A0), this);
             return;
         }
 
         if platform::read_u8(crate::platform::rel(0x8082_1568)) == 0 {
-            call_f32x4_u32(0x8015_F140, 1.0, 0.05, 0.09, 0.03, (this + 0x60C) as u32);
+            call_f32x4_u32(S_LIB_ADD_CALC, 1.0, 0.05, 0.09, 0.03, (this + 0x60C) as u32);
         } else {
             // observed: fctiwz truncates the 30.0 at 0x8082156C to an int.
             let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
-            let value = platform::read_f32(this + 0x620) + 1.0 / frames as f32;
-            platform::write_f32(this + 0x620, value);
+            let value = camera.unk_620() + 1.0 / frames as f32;
+            camera.set_unk_620(value);
             let eased = crate::platform::guest_fn!(crate::platform::rel(0x807B_E3D0usize), fn(f64, f64, u32) -> f64)(value as f64, platform::read_f32(crate::platform::rel(0x807D_0B20usize)) as f64, 0) as f32;
-            platform::write_f32(this + 0x60C, eased);
+            camera.set_unk_60c(eased);
         }
 
-        let anim = platform::read_f32(this + 0x60C);
+        let anim = camera.unk_60c();
         call_f32_u32x3(
             0x8016_10B0,
             anim,
             (this + 0x610) as u32,
-            platform::read_u32(this + 0x5F4),
+            camera.unk_5f4() as u32,
             (this + 0x4BC) as u32,
         );
-        let base = platform::read_f32(this + 0x61C);
-        platform::write_f32(this + 0x5EC, base + anim * (2750.0 - base));
+        let base = camera.unk_61c();
+        camera.set_unk_5ec(base + anim * (2750.0 - base));
         if (anim - 1.0).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
-            platform::write_i32(this + 0x5F4, 0);
+            camera.set_unk_5f4(0);
         }
         abi_call1!(crate::platform::rel(0x807B_F5A0), this);
         return;
@@ -1131,17 +1133,17 @@ pub unsafe fn fn_807bf930(this: usize) {
     }
 
     // State 0 with the untouched sentinel speed, and state 1.
-    if platform::read_i32(this + 0x5F4) != 0 {
-        call_f32x4_u32(0x8015_F140, 1.0, 0.03, 0.07, 0.015, (this + 0x60C) as u32);
+    if camera.unk_5f4() != 0 {
+        call_f32x4_u32(S_LIB_ADD_CALC, 1.0, 0.03, 0.07, 0.015, (this + 0x60C) as u32);
         call_f32_u32x3(
             0x8016_10B0,
-            platform::read_f32(this + 0x60C),
+            camera.unk_60c(),
             (this + 0x610) as u32,
-            platform::read_u32(this + 0x5F4),
+            camera.unk_5f4() as u32,
             (this + 0x4BC) as u32,
         );
-        if (platform::read_f32(this + 0x60C) - 1.0).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
-            platform::write_i32(this + 0x5F4, 0);
+        if (camera.unk_60c() - 1.0).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
+            camera.set_unk_5f4(0);
         }
     }
     abi_call1!(crate::platform::rel(0x807B_F5A0), this);
@@ -1181,27 +1183,28 @@ pub unsafe fn fn_807bf930(this: usize) {
 /// as raw words because its value is not in the REL image) and the early
 /// `bclr` for the other states are literal.
 pub unsafe fn fn_807bfb20(this: usize) {
-    let state = platform::read_i32(this + 0x608);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
         return;
     }
 
-    let dx = platform::read_f32(this + 0x5F8);
-    let dy = platform::read_f32(this + 0x5FC);
-    let dz = platform::read_f32(this + 0x600);
+    let dx = camera.unk_5f8();
+    let dy = camera.unk_5fc();
+    let dz = camera.unk_600();
 
-    platform::write_f32(this + 0x4B0, platform::read_f32(this + 0x4B0) + dx);
-    platform::write_f32(this + 0x4B4, platform::read_f32(this + 0x4B4) + dy);
-    platform::write_f32(this + 0x4B8, platform::read_f32(this + 0x4B8) + dz);
-    platform::write_f32(this + 0x4BC, platform::read_f32(this + 0x4BC) + dx);
-    platform::write_f32(this + 0x4C0, platform::read_f32(this + 0x4C0) + dy);
-    platform::write_f32(this + 0x4C4, platform::read_f32(this + 0x4C4) + dz);
+    camera.set_unk_4b0(camera.unk_4b0() + dx);
+    camera.set_unk_4b4(camera.unk_4b4() + dy);
+    camera.set_unk_4b8(camera.unk_4b8() + dz);
+    camera.set_unk_4bc(camera.unk_4bc() + dx);
+    camera.set_unk_4c0(camera.unk_4c0() + dy);
+    camera.set_unk_4c4(camera.unk_4c4() + dz);
 
-    platform::write_u32(this + 0x5F8, platform::read_u32(0x8037_7DC8));
-    platform::write_u32(this + 0x5FC, platform::read_u32(0x8037_7DCC));
-    platform::write_u32(this + 0x600, platform::read_u32(0x8037_7DD0));
+    camera.set_unk_5f8(f32::from_bits(platform::read_u32(0x8037_7DC8)));
+    camera.set_unk_5fc(f32::from_bits(platform::read_u32(0x8037_7DCC)));
+    camera.set_unk_600(f32::from_bits(platform::read_u32(0x8037_7DD0)));
 }
 
 /// Runs the lazy initialiser once, then the per-frame body.
@@ -1231,7 +1234,8 @@ pub unsafe fn fn_807bfb20(this: usize) {
 /// medium - both calls and the gate are literal; the initialiser's argument is
 /// recovered from `r3`, which Ghidra prints as absent.
 pub unsafe fn fn_807bfbe0(this: usize) {
-    if platform::read_i32(this + 0x608) == 0 {
+    let camera = DWCamera::at(this);
+    if camera.unk_608() == 0 {
         abi_call1!(crate::platform::rel(0x807B_F560), this);
     }
     abi_call1!(crate::platform::rel(0x807B_F5A0), this);
@@ -1281,7 +1285,8 @@ pub unsafe fn fn_807bfbe0(this: usize) {
 /// rate and the release test are literal; the dropped fifth argument is
 /// recovered from the live `r4`.
 pub unsafe fn fn_807bfc20(this: usize) {
-    let state = platform::read_i32(this + 0x608);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
@@ -1289,8 +1294,8 @@ pub unsafe fn fn_807bfc20(this: usize) {
         return;
     }
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x5F0)) as usize;
-    if platform::read_u32(this + 0x5F4) != 0 {
+    let target = abi_call1!(F_MANAGER_SEARCH_BASE_BY_ID, camera.unk_5f0() as u32) as usize;
+    if (camera.unk_5f4() as u32) != 0 {
         let value = platform::read_f32(target + 0x10C);
         let (rate, step) = if platform::read_f32(crate::platform::rel(0x807D_0B10)) < value.abs() {
             (value, platform::read_f32(crate::platform::rel(0x807D_0AF0)) * value) // (value, 0.1 * value)
@@ -1307,10 +1312,10 @@ pub unsafe fn fn_807bfc20(this: usize) {
             rate,
             step,
             (this + 0x4BC) as u32,
-            platform::read_u32(this + 0x5F4),
+            camera.unk_5f4() as u32,
         );
         if (distance as f32).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
-            platform::write_u32(this + 0x5F4, 0);
+            camera.set_unk_5f4((0) as i32);
         }
     }
 
@@ -1355,20 +1360,21 @@ pub unsafe fn fn_807bfc20(this: usize) {
 /// high - the two-state gate, both argument tuples, the `FLT_EPSILON` compare
 /// and the six clears are literal.
 pub unsafe fn fn_807bfd00(this: usize) {
-    let state = platform::read_i32(this + 0x608);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_608();
     if state == 0 {
-        platform::write_u32(this + 0x608, 1);
+        camera.set_unk_608((1) as i32);
     } else if state != 1 {
         crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
         return;
     }
 
-    if platform::read_u32(this + 0x5F4) != 0 {
-        let target = platform::read_u32(this + 0x71C) as usize;
+    if (camera.unk_5f4() as u32) != 0 {
+        let target = camera.unk_71c() as usize;
         let mut anchor = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0x610),
-            platform::read_f32(this + 0x614),
-            platform::read_f32(this + 0x618),
+            camera.unk_610(),
+            camera.unk_614(),
+            camera.unk_618(),
         ]);
         let distance = if target == 0 {
             call_f32x3_u32x2_f64(
@@ -1391,12 +1397,12 @@ pub unsafe fn fn_807bfd00(this: usize) {
         };
 
         if (distance.abs() as f32) <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
-            platform::write_u32(this + 0x71C, 0);
-            platform::write_u32(this + 0x604, 0);
-            platform::write_u32(this + 0x5F4, 0);
-            platform::write_u32(this + 0x5F0, 0);
-            platform::write_u8(this + 0x624, 0);
-            platform::write_u32(this + 0x608, 0);
+            camera.set_unk_71c(0);
+            camera.set_unk_604((0) as i32);
+            camera.set_unk_5f4((0) as i32);
+            camera.set_unk_5f0((0) as i32);
+            camera.set_unk_624(0);
+            camera.set_unk_608((0) as i32);
         }
     }
 
@@ -1438,8 +1444,9 @@ pub unsafe fn fn_807bfd00(this: usize) {
 /// single `f64`; the caller's dead `0.2` (`f2` at `0x807BFEAC`) is not read by
 /// the callee and is dropped here.
 pub unsafe fn fn_807bfe20(this: usize) {
+    let camera = DWCamera::at(this);
     let context = platform::read_u32(0x8042_A1A0);
-    let state = platform::read_i32(this + 0x608);
+    let state = camera.unk_608();
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
@@ -1447,10 +1454,10 @@ pub unsafe fn fn_807bfe20(this: usize) {
         return;
     }
 
-    if platform::read_i32(this + 0x5F4) != 0 {
+    if camera.unk_5f4() != 0 {
         if platform::read_u8(crate::platform::rel(0x8082_1568)) == 0 {
             call_f32x4_u32(
-                0x8015_F140,
+                S_LIB_ADD_CALC,
                 1.0,
                 0.05,
                 0.09,
@@ -1460,34 +1467,31 @@ pub unsafe fn fn_807bfe20(this: usize) {
         } else {
             // observed: fctiwz turns the float at 0x8082156C into an int.
             let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
-            let value = platform::read_f32(this + 0x620) + 1.0f32 / frames as f32;
-            platform::write_f32(this + 0x620, value);
+            let value = camera.unk_620() + 1.0f32 / frames as f32;
+            camera.set_unk_620(value);
             let eased = crate::platform::guest_fn!(crate::platform::rel(0x807B_E3D0usize), fn(f64, f64, u32) -> f64)(value as f64, platform::read_f32(crate::platform::rel(0x807D_0B20usize)) as f64, 0) as f32;
-            platform::write_f32(this + 0x60C, eased);
+            camera.set_unk_60c(eased);
         }
 
         let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
         fn_8079a310(sample.as_mut_ptr() as usize, context as usize);
         call_f32_u32x3(
             0x8016_10B0,
-            platform::read_f32(this + 0x60C),
+            camera.unk_60c(),
             (this + 0x610) as u32,
             sample.as_mut_ptr() as u32,
             (this + 0x4BC) as u32,
         );
 
-        let base = platform::read_f32(this + 0x61C);
-        platform::write_f32(
-            this + 0x5EC,
-            base + platform::read_f32(this + 0x60C) * (2400.0 - base),
-        );
+        let base = camera.unk_61c();
+        camera.set_unk_5ec(base + camera.unk_60c() * (2400.0 - base));
 
-        if (platform::read_f32(this + 0x60C) - 1.0).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
-            platform::write_i32(this + 0x604, 0);
-            platform::write_i32(this + 0x5F4, 0);
-            platform::write_i32(this + 0x5F0, 0);
-            platform::write_u8(this + 0x624, 0);
-            platform::write_i32(this + 0x608, 0);
+        if (camera.unk_60c() - 1.0).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
+            camera.set_unk_604(0);
+            camera.set_unk_5f4(0);
+            camera.set_unk_5f0(0);
+            camera.set_unk_624(0);
+            camera.set_unk_608(0);
         }
     }
 
@@ -1529,6 +1533,7 @@ pub unsafe fn fn_807bfe20(this: usize) {
 /// `0x807C0B20`/`0x807C0330`/`0x807C13A0`/`0x807C1410`/`0x807C0C10` stay
 /// address-only and are called with explicit registers.
 pub unsafe fn fn_807bffa0(this: usize) -> u32 {
+    let camera_view = DWCamera::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let controller = platform::read_u32(0x8042_A1A0) as usize;
     let plus = platform::read_f32(crate::platform::rel(0x807D_0B30)); // 99999.0
@@ -1536,18 +1541,18 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C));
 
     // observed: sentinel seed of the box and of the two helper vectors.
-    platform::write_f32(this + 0x658, plus);
-    platform::write_f32(this + 0x65C, plus);
-    platform::write_f32(this + 0x660, minus);
-    platform::write_f32(this + 0x664, minus);
-    platform::write_f32(this + 0x668, minus);
-    platform::write_f32(this + 0x66C, plus);
-    platform::write_f32(this + 0x688, plus);
-    platform::write_f32(this + 0x68C, minus);
-    platform::write_f32(this + 0x690, zero);
-    platform::write_f32(this + 0x694, minus);
-    platform::write_f32(this + 0x698, plus);
-    platform::write_f32(this + 0x69C, zero);
+    camera_view.set_unk_658(plus);
+    camera_view.set_unk_65c(plus);
+    camera_view.set_unk_660(minus);
+    camera_view.set_unk_664(minus);
+    camera_view.set_unk_668(minus);
+    camera_view.set_unk_66c(plus);
+    camera_view.set_unk_688(plus);
+    camera_view.set_unk_68c(minus);
+    camera_view.set_unk_690(zero);
+    camera_view.set_unk_694(minus);
+    camera_view.set_unk_698(plus);
+    camera_view.set_unk_69c(zero);
 
     // observed: area record stride 0x16518, slot count at +0x33A0.
     let area = scene + platform::read_i32(scene + 0x338C) as usize * 0x16518;
@@ -1578,23 +1583,23 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
         if kind == 2 || kind == 4 {
             // observed: raw `lfs 84(r1)` / `lfs 72(r1)` - the second component
             // of each probe vector.
-            platform::write_f32(this + 0x668, probe[1]);
-            platform::write_f32(this + 0x65C, origin[1]);
+            camera_view.set_unk_668(probe[1]);
+            camera_view.set_unk_65c(origin[1]);
         }
     }
 
     if abi_call1!(crate::platform::rel(0x807C_1410), this) != 0 {
-        platform::write_f32(this + 0x668, zero);
-        platform::write_f32(this + 0x65C, zero);
+        camera_view.set_unk_668(zero);
+        camera_view.set_unk_65c(zero);
     }
 
     // observed: publish the live box into the previous-frame copy.
-    platform::write_u32(this + 0x670, platform::read_u32(this + 0x658));
-    platform::write_u32(this + 0x674, platform::read_u32(this + 0x65C));
-    platform::write_u32(this + 0x678, platform::read_u32(this + 0x660));
-    platform::write_u32(this + 0x67C, platform::read_u32(this + 0x664));
-    platform::write_u32(this + 0x680, platform::read_u32(this + 0x668));
-    platform::write_u32(this + 0x684, platform::read_u32(this + 0x66C));
+    camera_view.set_unk_670(camera_view.unk_658().to_bits());
+    camera_view.set_unk_674(camera_view.unk_65c().to_bits());
+    camera_view.set_unk_678(camera_view.unk_660().to_bits());
+    camera_view.set_unk_67c(camera_view.unk_664().to_bits());
+    camera_view.set_unk_680(camera_view.unk_668().to_bits());
+    camera_view.set_unk_684(camera_view.unk_66c().to_bits());
 
     // observed: display object - its vtable pointer lives at `display + 4`.
     let display = platform::read_u32(controller + 0x29C) as usize;
@@ -1608,45 +1613,45 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
         (this + 0x664) as u32,
     );
 
-    platform::write_u32(this + 0x6A0, 0);
-    platform::write_f32(this + 0x6A4, platform::read_f32(0x8037_7DC8));
-    platform::write_f32(this + 0x6A8, platform::read_f32(0x8037_7DCC));
-    platform::write_f32(this + 0x6AC, platform::read_f32(0x8037_7DD0));
+    camera_view.set_unk_6a0(0);
+    camera_view.set_unk_6a4(platform::read_f32(0x8037_7DC8));
+    camera_view.set_unk_6a8(platform::read_f32(0x8037_7DCC));
+    camera_view.set_unk_6ac(platform::read_f32(0x8037_7DD0));
 
     // observed: clamp pass. The last four tests are the `cror 2,0,2` /
     // `cror 2,1,2` NaN-safe idioms, i.e. `<=` and `>=` against the constants.
     let clamp = call_f32_1(crate::platform::rel(0x807C_0C10), this as u32);
     let thirty = platform::read_f32(crate::platform::rel(0x8082_15DC)); // 30.0
     let forty = platform::read_f32(crate::platform::rel(0x8082_15E0)); // 40.0
-    if clamp < zero && platform::read_f32(this + 0x66C) > clamp {
-        platform::write_f32(this + 0x66C, clamp - forty);
+    if clamp < zero && camera_view.unk_66c() > clamp {
+        camera_view.set_unk_66c(clamp - forty);
     }
-    if clamp > zero && platform::read_f32(this + 0x660) < clamp {
-        platform::write_f32(this + 0x660, clamp + forty);
+    if clamp > zero && camera_view.unk_660() < clamp {
+        camera_view.set_unk_660(clamp + forty);
     }
-    if platform::read_f32(this + 0x658) > zero {
-        platform::write_f32(this + 0x658, zero);
+    if camera_view.unk_658() > zero {
+        camera_view.set_unk_658(zero);
     }
-    if platform::read_f32(this + 0x664) < zero {
-        platform::write_f32(this + 0x664, zero);
+    if camera_view.unk_664() < zero {
+        camera_view.set_unk_664(zero);
     }
-    if platform::read_f32(this + 0x65C) > zero {
-        platform::write_f32(this + 0x65C, zero);
+    if camera_view.unk_65c() > zero {
+        camera_view.set_unk_65c(zero);
     }
-    if platform::read_f32(this + 0x668) < zero {
-        platform::write_f32(this + 0x668, zero);
+    if camera_view.unk_668() < zero {
+        camera_view.set_unk_668(zero);
     }
-    if platform::read_f32(this + 0x664) <= thirty {
-        platform::write_f32(this + 0x664, thirty);
+    if camera_view.unk_664() <= thirty {
+        camera_view.set_unk_664(thirty);
     }
-    if platform::read_f32(this + 0x658) >= -thirty {
-        platform::write_f32(this + 0x658, -thirty);
+    if camera_view.unk_658() >= -thirty {
+        camera_view.set_unk_658(-thirty);
     }
-    if platform::read_f32(this + 0x66C) >= -forty {
-        platform::write_f32(this + 0x66C, -forty);
+    if camera_view.unk_66c() >= -forty {
+        camera_view.set_unk_66c(-forty);
     }
-    if platform::read_f32(this + 0x660) <= forty {
-        platform::write_f32(this + 0x660, forty);
+    if camera_view.unk_660() <= forty {
+        camera_view.set_unk_660(forty);
     }
 
     abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 6u32);
@@ -1692,8 +1697,9 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
 /// literal; the local copy is transformed but never read again, exactly as in
 /// the raw words.
 pub unsafe fn fn_807c0330(this: usize, point: usize) {
+    let camera = DWCamera::at(this);
     let mut local = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call2!(0x800F_9CD0, local.as_mut_ptr() as u32, point as u32);
+    abi_call2!(D_WM_LIB_PROJECT_SCREEN_POS, local.as_mut_ptr() as u32, point as u32);
     local[2] = platform::read_u32(crate::platform::rel(0x807D_0A6C)); // 0.0
     abi_call3!(0x8023_8540, point as u32, 1, 0);
     abi_call3!(0x8023_8540, local.as_mut_ptr() as u32, 1, 0);
@@ -1702,19 +1708,19 @@ pub unsafe fn fn_807c0330(this: usize, point: usize) {
     let y = platform::read_f32(point + 4);
     let z = platform::read_f32(point + 8);
 
-    if x < platform::read_f32(this + 0x658) {
-        platform::write_f32(this + 0x658, x);
+    if x < camera.unk_658() {
+        camera.set_unk_658(x);
     }
-    if platform::read_f32(this + 0x660) < z {
-        platform::write_f32(this + 0x660, z);
-        platform::write_f32(this + 0x65C, y);
+    if camera.unk_660() < z {
+        camera.set_unk_660(z);
+        camera.set_unk_65c(y);
     }
-    if platform::read_f32(this + 0x664) < x {
-        platform::write_f32(this + 0x664, x);
+    if camera.unk_664() < x {
+        camera.set_unk_664(x);
     }
-    if z < platform::read_f32(this + 0x66C) {
-        platform::write_f32(this + 0x66C, z);
-        platform::write_f32(this + 0x668, y);
+    if z < camera.unk_66c() {
+        camera.set_unk_66c(z);
+        camera.set_unk_668(y);
     }
 }
 
@@ -1761,20 +1767,21 @@ pub unsafe fn fn_807c0330(this: usize, point: usize) {
 /// is `2.0`, `0x807D0A6C` is `0.0`, and the flag byte `0x808215E4` is read at
 /// runtime.
 pub unsafe fn fn_807c0400(this: usize) -> u32 {
-    let state = platform::read_u32(this + 0x6A0);
+    let camera = DWCamera::at(this);
+    let state = camera.unk_6a0();
     match state {
         0 => {
             // observed: the three floats come from the main-DOL vector.
-            platform::write_f32(this + 0x6B0, platform::read_f32(0x8037_7DC8));
-            platform::write_f32(this + 0x6B4, platform::read_f32(0x8037_7DCC));
-            platform::write_f32(this + 0x6B8, platform::read_f32(0x8037_7DD0));
+            camera.set_unk_6b0(platform::read_f32(0x8037_7DC8));
+            camera.set_unk_6b4(platform::read_f32(0x8037_7DCC));
+            camera.set_unk_6b8(platform::read_f32(0x8037_7DD0));
             crate::platform::in_frame(crate::platform::rel(0x807C_0D30u32), || fn_807c0d30(this));
-            platform::write_u32(this + 0x6A0, 1);
+            camera.set_unk_6a0(1);
             0
         }
         1 => {
             if abi_call1!(crate::platform::rel(0x807C_0EB0), this) != 0 {
-                platform::write_u32(this + 0x6A0, 2);
+                camera.set_unk_6a0(2);
             }
             0
         }
@@ -1787,15 +1794,15 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
                 | platform::read_u8(manager + 0x514)
                 | platform::read_u8(manager + 0x515);
             if busy == 0 {
-                platform::write_u32(this + 0x6A0, 3);
+                camera.set_unk_6a0(3);
             }
             platform::write_u8(manager + 0x4FC, 0xF);
             0
         }
         3 => {
-            platform::write_u32(this + 0x604, 0);
+            camera.set_unk_604((0) as i32);
             if crate::platform::in_frame(crate::platform::rel(0x807C_0600u32), || fn_807c0600(this)) != 0 {
-                platform::write_u32(this + 0x6A0, 4);
+                camera.set_unk_6a0(4);
                 abi_call1!(crate::platform::rel(0x807C_0FD0), this);
             }
             0
@@ -1806,35 +1813,35 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
                 // three-float vector at `+0x6A4`.
                 let length = call_f32_1(0x801C_14C0, (this + 0x6A4) as u32);
                 let mut ratio = (platform::read_f32(crate::platform::rel(0x807D_0AC4)) // 2.0
-                    * platform::read_f32(this + 0x6FC)
+                    * camera.unk_6fc()
                     / length)
                     .abs();
                 if platform::read_u8(crate::platform::rel(0x8082_15E4)) == 0 {
                     ratio = platform::read_f32(crate::platform::rel(0x807D_0A6C)); // 0.0
                 }
-                platform::write_f32(this + 0x73C, ratio);
+                camera.set_unk_73c(ratio);
                 let manager = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 fn_807c3a10(manager);
                 fn_807c3a90(manager);
-                platform::write_u32(this + 0x6A0, 5);
+                camera.set_unk_6a0(5);
             }
             0
         }
         5 => {
             if abi_call1!(crate::platform::rel(0x807C_07A0), this) != 0 {
-                platform::write_u32(this + 0x720, 0x14);
-                platform::write_u32(this + 0x6A0, 6);
+                camera.set_unk_720((0x14) as i32);
+                camera.set_unk_6a0(6);
             }
             0
         }
         6 => {
-            if platform::read_i32(this + 0x720) > 0 {
-                platform::write_i32(this + 0x720, platform::read_i32(this + 0x720) - 1);
+            if camera.unk_720() > 0 {
+                camera.set_unk_720(camera.unk_720() - 1);
             }
-            if platform::read_i32(this + 0x720) == 0
+            if camera.unk_720() == 0
                 && platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x511) == 0
             {
-                platform::write_u32(this + 0x6A0, 7);
+                camera.set_unk_6a0(7);
             }
             0
         }
@@ -1882,6 +1889,7 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
 /// image (`11.0`, `10.0`, `4.0`). `0x807C1130` is a void wrapper whose live `f1`
 /// is the `0x807C1190` result, so it is called as an `f32` return.
 pub unsafe fn fn_807c0600(this: usize) -> u32 {
+    let camera = DWCamera::at(this);
     let pads = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let pad = platform::read_u32(pads + index * 4 + 4) as usize;
@@ -1899,21 +1907,21 @@ pub unsafe fn fn_807c0600(this: usize) -> u32 {
     let buttons = platform::read_u32(pad + 0x14);
 
     if (buttons & 2) != 0 {
-        platform::write_f32(this + 0x6AC, platform::read_f32(this + 0x6AC) - step);
+        camera.set_unk_6ac(camera.unk_6ac() - step);
     }
     if (buttons & 1) != 0 {
-        platform::write_f32(this + 0x6AC, platform::read_f32(this + 0x6AC) + step);
+        camera.set_unk_6ac(camera.unk_6ac() + step);
     }
     let rise = platform::read_f32(crate::platform::rel(0x8082_15AC)); // 10.0
     if (buttons & 8) != 0 {
-        platform::write_f32(this + 0x6A4, platform::read_f32(this + 0x6A4) - rise);
+        camera.set_unk_6a4(camera.unk_6a4() - rise);
     }
     if (buttons & 4) != 0 {
-        platform::write_f32(this + 0x6A4, platform::read_f32(this + 0x6A4) + rise);
+        camera.set_unk_6a4(camera.unk_6a4() + rise);
     }
 
-    if platform::read_f32(this + 0x660) != platform::read_f32(this + 0x66C) {
-        platform::write_f32(this + 0x6A8, call_f32_1(crate::platform::rel(0x807C_1130), this as u32));
+    if camera.unk_660() != camera.unk_66c() {
+        camera.set_unk_6a8(call_f32_1(crate::platform::rel(0x807C_1130), this as u32));
     }
 
     let class = abi_call2!(crate::platform::rel(0x807C_08B0), this, 0xF);
@@ -1958,27 +1966,25 @@ pub unsafe fn fn_807c0600(this: usize) -> u32 {
 /// high - the decay factor, the `2.0` length gate, the `<=` tolerance fold and
 /// the zero-vector reset are literal.
 pub unsafe fn fn_807c07a0(this: usize) -> u32 {
+    let camera = DWCamera::at(this);
     let decay = 1.0f64 - platform::read_f32(crate::platform::rel(0x8082_15A8)) as f64; // 1.0 - 0.2
     let decay32 = decay as f32;
 
-    platform::write_f32(this + 0x6AC, platform::read_f32(this + 0x6AC) * decay32);
-    platform::write_f32(this + 0x6A8, platform::read_f32(this + 0x6A8) * decay32);
-    platform::write_f32(this + 0x6A4, platform::read_f32(this + 0x6A4) * decay32);
+    camera.set_unk_6ac(camera.unk_6ac() * decay32);
+    camera.set_unk_6a8(camera.unk_6a8() * decay32);
+    camera.set_unk_6a4(camera.unk_6a4() * decay32);
     // observed: `fmul` (double) + `frsp`, not an `fmuls`.
-    platform::write_f32(
-        this + 0x6FC,
-        (platform::read_f32(this + 0x6F8) as f64 * decay) as f32,
-    );
+    camera.set_unk_6fc((camera.unk_6f8() as f64 * decay) as f32);
 
     let length = call_f32_1(0x801C_14C0, (this + 0x6A4) as u32);
     if length < platform::read_f32(crate::platform::rel(0x807D_0AC4)) // 2.0
-        && (platform::read_f32(this + 0x6F8) - platform::read_f32(this + 0x6FC)).abs()
-            <= platform::read_f32(this + 0x73C)
+        && (camera.unk_6f8() - camera.unk_6fc()).abs()
+            <= camera.unk_73c()
     {
-        platform::write_f32(this + 0x6A4, platform::read_f32(0x8037_7DC8));
-        platform::write_f32(this + 0x6A8, platform::read_f32(0x8037_7DCC));
-        platform::write_f32(this + 0x6AC, platform::read_f32(0x8037_7DD0));
-        platform::write_f32(this + 0x6FC, platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
+        camera.set_unk_6a4(platform::read_f32(0x8037_7DC8));
+        camera.set_unk_6a8(platform::read_f32(0x8037_7DCC));
+        camera.set_unk_6ac(platform::read_f32(0x8037_7DD0));
+        camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
         return 1;
     }
     0
@@ -2023,42 +2029,43 @@ pub unsafe fn fn_807c07a0(this: usize) -> u32 {
 /// high - the spills prove the cached-value semantics, and all four mask
 /// constants and both clamp pairs are literal.
 pub unsafe fn fn_807c08b0(this: usize, mut mask: u32) -> u32 {
-    let x = platform::read_f32(this + 0x6A4);
-    let z = platform::read_f32(this + 0x6AC);
-    let y = platform::read_f32(this + 0x6A8);
+    let camera = DWCamera::at(this);
+    let x = camera.unk_6a4();
+    let z = camera.unk_6ac();
+    let y = camera.unk_6a8();
 
-    if platform::read_f32(this + 0x664) < x {
-        platform::write_f32(this + 0x6A4, platform::read_f32(this + 0x664));
+    if camera.unk_664() < x {
+        camera.set_unk_6a4(camera.unk_664());
     }
-    if x < platform::read_f32(this + 0x658) {
-        platform::write_f32(this + 0x6A4, platform::read_f32(this + 0x658));
+    if x < camera.unk_658() {
+        camera.set_unk_6a4(camera.unk_658());
     }
-    if z < platform::read_f32(this + 0x66C) {
-        platform::write_f32(this + 0x6AC, platform::read_f32(this + 0x66C));
+    if z < camera.unk_66c() {
+        camera.set_unk_6ac(camera.unk_66c());
     }
-    if platform::read_f32(this + 0x660) < z {
-        platform::write_f32(this + 0x6AC, platform::read_f32(this + 0x660));
+    if camera.unk_660() < z {
+        camera.set_unk_6ac(camera.unk_660());
     }
 
-    if platform::read_f32(this + 0x6A4) == platform::read_f32(this + 0x664) {
+    if camera.unk_6a4() == camera.unk_664() {
         mask &= 0xF7;
     }
-    if platform::read_f32(this + 0x6A4) == platform::read_f32(this + 0x658) {
+    if camera.unk_6a4() == camera.unk_658() {
         mask &= 0xFB;
     }
-    if platform::read_f32(this + 0x6AC) == platform::read_f32(this + 0x660) {
+    if camera.unk_6ac() == camera.unk_660() {
         mask &= 0xFD;
     }
-    if platform::read_f32(this + 0x6AC) == platform::read_f32(this + 0x66C) {
+    if camera.unk_6ac() == camera.unk_66c() {
         mask &= 0xFE;
     }
 
-    if platform::read_f32(this + 0x660) != platform::read_f32(this + 0x66C) {
-        if platform::read_f32(this + 0x668) < y {
-            platform::write_f32(this + 0x6A8, platform::read_f32(this + 0x668));
+    if camera.unk_660() != camera.unk_66c() {
+        if camera.unk_668() < y {
+            camera.set_unk_6a8(camera.unk_668());
         }
-        if y < platform::read_f32(this + 0x65C) {
-            platform::write_f32(this + 0x6A8, platform::read_f32(this + 0x65C));
+        if y < camera.unk_65c() {
+            camera.set_unk_6a8(camera.unk_65c());
         }
     }
 
@@ -2109,7 +2116,7 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let index = platform::read_i32(scene + 0x338C) as usize;
     let course = scene + index * 0x16518 + 0x3394;
-    let name = abi_call2!(0x800F_56B0, course, id);
+    let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, course, id);
 
     // observed: the bound at `0x80821538` is re-read on every iteration
     // (`lwz r0,0x1538(r31)` sits at the loop condition).
@@ -2117,8 +2124,8 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
     while slot < platform::read_u32(crate::platform::rel(0x8082_1538)) as usize {
         let candidate = platform::read_u32(crate::platform::rel(0x8082_152C) + slot * 4);
         if abi_call3!(0x802E_1BD0, name, candidate, 4) == 0 {
-            let token = abi_call1!(0x800F_9530, candidate);
-            if abi_call2!(0x800F_AD10, platform::read_u8(0x8042_A24D), token) == 0 {
+            let token = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, candidate);
+            if abi_call2!(D_WM_LIB_IS_COURSE_OPENED, platform::read_u8(0x8042_A24D), token) == 0 {
                 return 1;
             }
         }
@@ -2208,12 +2215,12 @@ pub unsafe fn fn_807c0b20(unused: u32, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let index = platform::read_i32(scene + 0x338C) as usize;
     let course = scene + index * 0x16518 + 0x3394;
-    let element = abi_call2!(0x800F_56B0, course, id);
+    let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, course, id);
 
     if crate::platform::in_frame(crate::platform::rel(0x807C_09B0u32), || fn_807c09b0(unused, id)) != 0 {
         return 0;
     }
-    let kind = abi_call1!(0x800F_9970, element);
+    let kind = abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, element);
     if kind.wrapping_sub(2) < 3 {
         return 1;
     }
@@ -2266,28 +2273,29 @@ pub unsafe fn fn_807c0b20(unused: u32, id: u32) -> u32 {
 /// `double` is the missing-prototype artefact (`fn_807bffa0` reads the result
 /// with `call_f32_1`).
 pub unsafe fn fn_807c0c10(this: usize) -> f32 {
-    let top = platform::read_f32(this + 0x66C);
-    let bottom = platform::read_f32(this + 0x660);
+    let camera = DWCamera::at(this);
+    let top = camera.unk_66c();
+    let bottom = camera.unk_660();
     if top == bottom {
         return platform::read_f32(crate::platform::rel(0x807D_0A6C)); // 0.0
     }
 
-    let travel_z = platform::read_f32(this + 0x4C4) - platform::read_f32(this + 0x4B8);
-    let m1 = (platform::read_f32(this + 0x4C0) - platform::read_f32(this + 0x4B4)) / travel_z;
-    let m2 = (platform::read_f32(this + 0x668) - platform::read_f32(this + 0x65C)) / (top - bottom);
-    let c1 = platform::read_f32(this + 0x4C0) - m1 * platform::read_f32(this + 0x4C4);
+    let travel_z = camera.unk_4c4() - camera.unk_4b8();
+    let m1 = (camera.unk_4c0() - camera.unk_4b4()) / travel_z;
+    let m2 = (camera.unk_668() - camera.unk_65c()) / (top - bottom);
+    let c1 = camera.unk_4c0() - m1 * camera.unk_4c4();
 
     fn_807c1190(this, 0);
     let lift = fn_807c1190(this, 0);
 
-    platform::write_f32(this + 0x710, platform::read_f32(this + 0x4B0));
+    camera.set_unk_710(camera.unk_4b0());
     let z =
-        ((platform::read_f32(this + 0x4B4) + lift) - m2 * platform::read_f32(this + 0x4B8) - c1)
+        ((camera.unk_4b4() + lift) - m2 * camera.unk_4b8() - c1)
             / (m1 - m2);
-    platform::write_f32(this + 0x718, z);
-    platform::write_f32(this + 0x714, c1 + m1 * z);
+    camera.set_unk_718(z);
+    camera.set_unk_714(c1 + m1 * z);
 
-    z - platform::read_f32(this + 0x4B8)
+    z - camera.unk_4b8()
 }
 
 /// Re-seeds the world-map object's floor probe and spin state.
@@ -2319,9 +2327,10 @@ pub unsafe fn fn_807c0c10(this: usize) -> f32 {
 /// through `call_f32_1`. The `fcmpo` at `0x807C0E44` is a plain `fcmpu`, so the
 /// factor is `+1.0` when the first `0x802BE470` result exceeds the second.
 pub unsafe fn fn_807c0d30(this: usize) {
+    let camera = DWCamera::at(this);
     let zero = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call4!(
-        0x8010_5240,
+        D_WM_SE_MANAGER_PLAY_SOUND,
         platform::read_u32(0x8042_A27C),
         0x6B,
         zero.as_ptr() as u32,
@@ -2329,23 +2338,23 @@ pub unsafe fn fn_807c0d30(this: usize) {
     );
 
     if platform::read_u8(crate::platform::rel(0x8082_15E4)) != 0 {
-        platform::write_f32(this + 0x6F8, -platform::read_f32(crate::platform::rel(0x8082_1594))); // 600.0
+        camera.set_unk_6f8(-platform::read_f32(crate::platform::rel(0x8082_1594))); // 600.0
     }
 
-    let left = platform::read_f32(this + 0x66C);
-    let right = platform::read_f32(this + 0x660);
-    platform::write_f32(this + 0x6FC, platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
-    platform::write_u8(this + 0x700, 0);
+    let left = camera.unk_66c();
+    let right = camera.unk_660();
+    camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
+    camera.set_unk_700(0);
 
     if left == right {
-        platform::write_u32(this + 0x710, platform::read_u32(this + 0x4B0));
-        platform::write_u32(this + 0x714, platform::read_u32(this + 0x4B4));
-        platform::write_u32(this + 0x718, platform::read_u32(this + 0x4B8));
-        platform::write_f32(this + 0x6B8, platform::read_f32(crate::platform::rel(0x807D_0A6C)));
+        camera.set_unk_710(camera.unk_4b0());
+        camera.set_unk_714(camera.unk_4b4());
+        camera.set_unk_718(camera.unk_4b8());
+        camera.set_unk_6b8(platform::read_f32(crate::platform::rel(0x807D_0A6C)));
         return;
     }
 
-    platform::write_f32(this + 0x6B8, call_f32_1(crate::platform::rel(0x807C_0C10), this as u32));
+    camera.set_unk_6b8(call_f32_1(crate::platform::rel(0x807C_0C10), this as u32));
     if platform::read_u8(crate::platform::rel(0x8082_15E4)) == 0 {
         // observed: each 0x801C1650 returns a squared distance in f1, and
         // 0x802BE470 (a square root) takes it straight from f1.
@@ -2360,8 +2369,8 @@ pub unsafe fn fn_807c0d30(this: usize) {
         } else {
             platform::read_f32(crate::platform::rel(0x807D_0B38)) // -1.0
         };
-        platform::write_u8(this + 0x700, 1);
-        platform::write_f32(this + 0x6F8, factor * distance);
+        camera.set_unk_700(1);
+        camera.set_unk_6f8(factor * distance);
     }
 
     abi_call1!(crate::platform::rel(0x807C_3A70), platform::read_u32(crate::platform::rel(0x8083_4470)));
@@ -2412,27 +2421,28 @@ pub unsafe fn fn_807c0d30(this: usize) {
 /// stores and the two `+0x700` branches are literal; `0x802BE470` is
 /// address-only (see [`fn_807bec10`]), the added value is its `f1` result.
 pub unsafe fn fn_807c0eb0(this: usize) -> u32 {
+    let camera = DWCamera::at(this);
     call_f32x4_u32(
-        0x8015_F140,
-        platform::read_f32(this + 0x6F8),
+        S_LIB_ADD_CALC,
+        camera.unk_6f8(),
         platform::read_f32(crate::platform::rel(0x8082_1598)), // 0.4
         platform::read_f32(crate::platform::rel(0x8082_159C)), // 100.0
         platform::read_f32(crate::platform::rel(0x8082_15A0)), // 0.5
         (this + 0x6FC) as u32,
     );
 
-    if platform::read_f32(this + 0x6FC) == platform::read_f32(this + 0x6F8) {
+    if camera.unk_6fc() == camera.unk_6f8() {
         if platform::read_u8(crate::platform::rel(0x8082_15E4)) == 0 {
             fn_807c3b10(ptr_at(crate::platform::rel(0x8083_4470)));
         }
 
-        if platform::read_u8(this + 0x700) != 0 {
-            platform::write_f32(this + 0x6AC, platform::read_f32(this + 0x6B8));
+        if camera.unk_700() != 0 {
+            camera.set_unk_6ac(camera.unk_6b8());
             // observed: `fctiwz` rounds toward zero into the integer frame.
-            let frame = platform::read_f32(this + 0x6B8) as i32;
-            platform::write_f32(this + 0x6A8, fn_807c1190(this, frame as u32));
-            platform::write_f32(this + 0x6FC, platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
-            platform::write_u32(this + 0x604, 9);
+            let frame = camera.unk_6b8() as i32;
+            camera.set_unk_6a8(fn_807c1190(this, frame as u32));
+            camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
+            camera.set_unk_604((9) as i32);
             // observed: `li r0,15` stored into the display byte.
             platform::write_u8(ptr_at(crate::platform::rel(0x8083_4470)) + 0x4FC, 0x0F);
             return 1;
@@ -2442,12 +2452,12 @@ pub unsafe fn fn_807c0eb0(this: usize) -> u32 {
         // 0x802BE470 (a square root) takes it straight from f1.
         let squared = call_u32x2_f32(0x801C_1650, (this + 0x710) as u32, (this + 0x4B0) as u32);
         let step = f32_of_f32(0x802B_E470, squared);
-        platform::write_u8(this + 0x700, 1);
-        platform::write_f32(this + 0x6F8, platform::read_f32(this + 0x6F8) + step);
+        camera.set_unk_700(1);
+        camera.set_unk_6f8(camera.unk_6f8() + step);
         fn_807c3b10(ptr_at(crate::platform::rel(0x8083_4470)));
     }
 
-    if platform::read_u8(this + 0x700) != 0 {
+    if camera.unk_700() != 0 {
         platform::write_u8(ptr_at(crate::platform::rel(0x8083_4470)) + 0x4FC, 0x0F);
     }
     0
@@ -2484,9 +2494,10 @@ pub unsafe fn fn_807c0eb0(this: usize) -> u32 {
 /// # Confidence
 /// high - every store, both guards and both globals are literal.
 pub unsafe fn fn_807c0fd0(this: usize) {
+    let camera = DWCamera::at(this);
     let mut angles = crate::platform::GuestLocal::new( [platform::read_f32(crate::platform::rel(0x807D_0A6C)); 3]);
     abi_call4!(
-        0x8010_5240,
+        D_WM_SE_MANAGER_PLAY_SOUND,
         platform::read_u32(0x8042_A27C),
         0x6C,
         angles.as_mut_ptr() as u32,
@@ -2494,20 +2505,20 @@ pub unsafe fn fn_807c0fd0(this: usize) {
     );
 
     if platform::read_u8(crate::platform::rel(0x8082_15E4)) == 0 {
-        platform::write_f32(this + 0x6F8, platform::read_f32(crate::platform::rel(0x807D_0A6C)));
+        camera.set_unk_6f8(platform::read_f32(crate::platform::rel(0x807D_0A6C)));
     } else {
         // observed: `+0x54` of the `0x80821540` block is 600.0.
-        platform::write_f32(this + 0x6F8, -platform::read_f32(crate::platform::rel(0x8082_1594)));
+        camera.set_unk_6f8(-platform::read_f32(crate::platform::rel(0x8082_1594)));
     }
 
-    if platform::read_i32(this + 0x740) >= 0 {
-        abi_call2!(0x8010_55D0, platform::read_u32(0x8042_A27C), platform::read_u32(this + 0x740));
-        platform::write_i32(this + 0x740, -1);
+    if camera.unk_740() >= 0 {
+        abi_call2!(D_WM_SE_MANAGER_END_SOUND, platform::read_u32(0x8042_A27C), camera.unk_740() as u32);
+        camera.set_unk_740(-1);
     }
 
-    platform::write_f32(this + 0x6FC, platform::read_f32(crate::platform::rel(0x807D_0A6C)));
-    platform::write_u8(this + 0x700, 0);
-    platform::write_u32(this + 0x604, 0);
+    camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C)));
+    camera.set_unk_700(0);
+    camera.set_unk_604((0) as i32);
     fn_807c3b30(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize);
 }
 
@@ -2542,21 +2553,22 @@ pub unsafe fn fn_807c0fd0(this: usize) {
 /// `fcmpu`/`bne` pair at `0x807C10F0` are literal; the reset word is
 /// `0x807D0A6C` (= `0.0`), copied as a raw float load/store.
 pub unsafe fn fn_807c10a0(this: usize) -> u32 {
+    let camera = DWCamera::at(this);
     if platform::read_u8(crate::platform::rel(0x8082_15E4)) == 0 {
         return 1;
     }
 
     call_f32x4_u32(
-        0x8015_F140,
-        platform::read_f32(this + 0x6F8),
+        S_LIB_ADD_CALC,
+        camera.unk_6f8(),
         platform::read_f32(crate::platform::rel(0x8082_1598)), // 0.4
         platform::read_f32(crate::platform::rel(0x8082_159C)), // 100.0
         platform::read_f32(crate::platform::rel(0x8082_15A0)), // 0.5
         (this + 0x6FC) as u32,
     );
 
-    if platform::read_f32(this + 0x6FC) == platform::read_f32(this + 0x6F8) {
-        platform::write_f32(this + 0x6F8, platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
+    if camera.unk_6fc() == camera.unk_6f8() {
+        camera.set_unk_6f8(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
         return 1;
     }
     0
@@ -2591,11 +2603,12 @@ pub unsafe fn fn_807c10a0(this: usize) -> u32 {
 /// live `f1` after the `bl` is the callee result, which is why
 /// [`fn_807c0600`] consumes it through `call_f32_1`.
 pub unsafe fn fn_807c1130(this: usize) -> f32 {
+    let camera = DWCamera::at(this);
     let display = ptr_at(ptr_at(0x8042_A1A0) + 0x29C);
     let kind = platform::read_u32(display + 8);
     if (1..=2).contains(&kind) || kind == 4 {
         // observed: `fctiwz` - round toward zero into the 32-bit GPR.
-        let frame = platform::read_f32(this + 0x6AC) as i32;
+        let frame = camera.unk_6ac() as i32;
         return fn_807c1190(this, frame as u32);
     }
     0.0 // observed: 0x807D0A6C
@@ -2629,15 +2642,16 @@ pub unsafe fn fn_807c1130(this: usize) -> f32 {
 /// The export types the result `double`; the arithmetic is single precision and
 /// `f1` is the return register.
 pub unsafe fn fn_807c1190(this: usize, frame: u32) -> f32 {
-    let start = platform::read_f32(this + 0x660);
-    let span = platform::read_f32(this + 0x66C) - start;
+    let camera = DWCamera::at(this);
+    let start = camera.unk_660();
+    let span = camera.unk_66c() - start;
     if span == 0.0 {
         return 0.0; // observed: 0x807D0A6C
     }
-    let low = platform::read_f32(this + 0x65C);
+    let low = camera.unk_65c();
     // observed: `xoris`/`0x4330` ladder = `(i32)frame as f32`.
     let ratio = (frame as i32 as f32 - start) / span;
-    low + ratio * (platform::read_f32(this + 0x668) - low)
+    low + ratio * (camera.unk_668() - low)
 }
 
 /// Stores the `1.0f32` constant at `+0x720`, `+0x724` and `+0x72C`.
@@ -2663,10 +2677,11 @@ pub unsafe fn fn_807c1190(this: usize, frame: u32) -> f32 {
 /// high - the constant is exactly `1.0f32`; the dead `li r0,0` is
 /// overwritten by the `lfs` and is omitted.
 pub unsafe fn fn_807c1200(this: usize) {
+    let camera = DWCamera::at(this);
     let bits = platform::read_u32(crate::platform::rel(0x807D_0AC8));
-    platform::write_u32(this + 0x720, bits);
-    platform::write_f32(this + 0x724, f32::from_bits(bits));
-    platform::write_u32(this + 0x72C, bits);
+    camera.set_unk_720((bits) as i32);
+    camera.set_unk_724(f32::from_bits(bits));
+    camera.set_unk_72c((bits) as i32);
 }
 
 /// Ramps the per-frame aim speed and derives the three random offsets.
@@ -2705,46 +2720,38 @@ pub unsafe fn fn_807c1200(this: usize) {
 /// counter subtraction and the three multiplies are literal; the counter is
 /// compared with a signed `cmp` and the mode-1 arm is the fall-through case.
 pub unsafe fn fn_807c1220(this: usize) {
-    let mode = platform::read_i32(this + 0x72C);
+    let camera = DWCamera::at(this);
+    let mode = camera.unk_72c();
     if mode == 2 {
         return;
     }
 
     if mode == 0 {
-        let count = platform::read_i32(this + 0x720) + 1;
-        platform::write_i32(this + 0x720, count);
+        let count = camera.unk_720() + 1;
+        camera.set_unk_720(count);
         if count > 10 {
             // observed: signed halfword 10 at 0x808215CC.
-            let mut speed = platform::read_f32(this + 0x724) + platform::read_f32(crate::platform::rel(0x8082_15D0)); // 1.0
-            platform::write_f32(this + 0x724, speed);
+            let mut speed = camera.unk_724() + platform::read_f32(crate::platform::rel(0x8082_15D0)); // 1.0
+            camera.set_unk_724(speed);
             let cap = platform::read_f32(crate::platform::rel(0x8082_15D4)); // 8.0
             if speed > cap {
                 speed = cap;
             }
-            platform::write_f32(this + 0x724, speed);
-            platform::write_i32(this + 0x720, count - 10);
+            camera.set_unk_724(speed);
+            camera.set_unk_720(count - 10);
         }
-    } else if platform::read_f32(this + 0x724) > platform::read_f32(crate::platform::rel(0x807D_0A6C)) {
-        let mut speed = platform::read_f32(this + 0x724) - platform::read_f32(this + 0x728);
-        platform::write_f32(this + 0x724, speed);
+    } else if camera.unk_724() > platform::read_f32(crate::platform::rel(0x807D_0A6C)) {
+        let mut speed = camera.unk_724() - camera.unk_728();
+        camera.set_unk_724(speed);
         if speed < platform::read_f32(crate::platform::rel(0x807D_0A6C)) {
             speed = platform::read_f32(crate::platform::rel(0x807D_0A6C));
         }
-        platform::write_f32(this + 0x724, speed);
+        camera.set_unk_724(speed);
     }
 
-    platform::write_f32(
-        this + 0x730,
-        platform::read_f32(this + 0x724) * call0_f32(0x800B_2F00),
-    );
-    platform::write_f32(
-        this + 0x734,
-        platform::read_f32(this + 0x724) * call0_f32(0x800B_2F00),
-    );
-    platform::write_f32(
-        this + 0x738,
-        platform::read_f32(this + 0x724) * call0_f32(0x800B_2F00),
-    );
+    camera.set_unk_730(camera.unk_724() * call0_f32(0x800B_2F00));
+    camera.set_unk_734(camera.unk_724() * call0_f32(0x800B_2F00));
+    camera.set_unk_738(camera.unk_724() * call0_f32(0x800B_2F00));
 }
 
 /// Starts the frame-counter ramp-down of the per-frame aim speed.
@@ -2773,9 +2780,10 @@ pub unsafe fn fn_807c1220(this: usize) {
 /// conversion of the `lha` at `0x808215D8` (= `60`), the `fdivs` and the
 /// `stfs 0x728` are literal, as is the `0x807C1220` mode-1 consumer.
 pub unsafe fn fn_807c1330(this: usize) {
-    platform::write_u32(this + 0x72C, 1);
+    let camera = DWCamera::at(this);
+    camera.set_unk_72c((1) as i32);
     // observed: `lha 0x98(0x80821540)` = s16 60 at 0x808215D8.
-    platform::write_f32(this + 0x728, platform::read_f32(this + 0x724) / 60.0);
+    camera.set_unk_728(camera.unk_724() / 60.0);
 }
 
 /// Tests whether `+0x724` is exactly `0.0f32`.
@@ -2801,7 +2809,8 @@ pub unsafe fn fn_807c1330(this: usize) {
 /// high - `fcmpu`, `mfcr` and the `rlwinm` bit extract implement equality
 /// against the zero constant at `0x807D0A6C`; the export agrees.
 pub unsafe fn fn_807c1380(this: usize) -> u32 {
-    if platform::read_f32(this + 0x724) == 0.0 {
+    let camera = DWCamera::at(this);
+    if camera.unk_724() == 0.0 {
         1
     } else {
         0
@@ -2910,7 +2919,8 @@ pub unsafe fn fn_807c1410(_this: usize) -> u32 {
 /// high - `addi -3`, `cntlzw` and `rlwinm 27,5,31` compute `value == 3`;
 /// the export's `countLeadingZeros >> 5` agrees.
 pub unsafe fn fn_807c1470(this: usize) -> u32 {
-    if platform::read_u32(this + 0x6A0) == 3 {
+    let camera = DWCamera::at(this);
+    if camera.unk_6a0() == 3 {
         1
     } else {
         0

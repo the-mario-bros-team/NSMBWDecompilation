@@ -1,11 +1,44 @@
-//! `dMultiCourseSelectContents_c`: 31 functions.
+//! `dMultiCourseSelectContents_c`: one selectable entry panel of the
+//! multiplayer course select, 31 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8062fef0`] (its first function). The fields are typed by the
+//! [`DMultiCourseSelectContents`] view of guest memory
+//! (`layouts/worldmap/dMultiCourseSelectContents_c.json`); engine calls are
+//! named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DMultiCourseSelectContents, FBase};
+
+/// `"MultiCourseSelectContents_03.brlyt"`
+const STR_MULTICOURSESELECTCONTENTS_03_BRLYT: usize = 0x807D_CFB0;
+/// `"Wm_2d_multiclear"`
+const STR_WM_2D_MULTICLEAR: usize = 0x807D_D638;
+/// `"MultiCorseSelectTexture/"`
+const STR_MULTICORSESELECTTEXTURE: usize = 0x807D_D600;
+/// `"MultiCorseSelectTexture"`
+const STR_MULTICORSESELECTTEXTURE_D620: usize = 0x807D_D620;
+/// `"dMultiCourseSelectContents_c::StateID_DispWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_DISPWAIT: usize = 0x807D_D8AC;
+/// `"dMultiCourseSelectContents_c::StateID_ActionWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_ACTIONWAIT: usize = 0x807D_D8DC;
+/// `"dMultiCourseSelectContents_c::StateID_OnAnimeEndWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_ONANIMEENDWAIT: usize = 0x807D_D910;
+/// `"dMultiCourseSelectContents_c::StateID_HitAnimeEndWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_HITANIMEENDWAIT: usize = 0x807D_D948;
+/// `"dMultiCourseSelectContents_c::StateID_PauseAnimeEndWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_PAUSEANIMEENDWAIT: usize = 0x807D_D980;
+/// `"dMultiCourseSelectContents_c::StateID_OffAnimeEndWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_OFFANIMEENDWAIT: usize = 0x807D_D9B8;
+/// `"dMultiCourseSelectContents_c::StateID_ClearAnimeEndWait"`
+const STR_DMULTICOURSESELECTCONTENTS_C_STATEID_CLEARANIMEENDWAIT: usize = 0x807D_D9F0;
+/// `dMultiCourseSelectContents_c`'s vtable.
+const VTABLE: u32 = 0x807D_D650;
 
 
 /// Constructs a `dMultiCourseSelect_c` screen in place.
@@ -39,27 +72,29 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dMultiCourseSelect_c` table and vtable family.
 pub unsafe fn fn_8062fef0(actor: usize) -> usize {
+    let contents = DMultiCourseSelectContents::at(actor);
+    let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
-    abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_D650));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_D6D0));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_D700));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_D718));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    abi_call1!(D_BASE_CT, actor);
+    platform::write_u32(actor + DMultiCourseSelectContents::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(LYT_BASE_CT, contents.layout().addr());
+    contents.set_unk_208(crate::platform::rel(0x807D_D6D0));
+    contents.set_unk_20c(crate::platform::rel(0x807D_1018));
+    contents.set_unk_210(crate::platform::rel(0x807D_D700));
+    contents.set_unk_214(crate::platform::rel(0x807D_D718));
+    contents.set_unk_218(actor as u32);
+    contents.set_unk_21c(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
-        0x8015_FC90,
+        S_STATE_METHOD_USR_FI_CT,
         actor + 0x220,
         actor + 0x20C,
         actor + 0x210,
         crate::platform::rel(0x8082_6408u32)
     );
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_D6A0));
-    platform::write_u8(actor + 0x290, 0);
-    platform::write_u32(actor + 0x298, platform::read_u32(actor + 0x04) & 0x1F);
+    contents.set_unk_208(crate::platform::rel(0x807D_D6A0));
+    contents.set_unk_290(0);
+    contents.set_unk_298((fbase.params() & 0x1F) as i32);
     actor
 }
 
@@ -90,7 +125,7 @@ pub unsafe fn fn_8062fef0(actor: usize) -> usize {
 pub unsafe fn fn_80630030(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, state + 0x18, 0);
+            abi_call2!(S_STATE_METHOD_DT, state + 0x18, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, state);
@@ -123,7 +158,7 @@ pub unsafe fn fn_80630030(state: usize, free: i32) -> usize {
 pub unsafe fn fn_80630090(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, state + 0x18, 0);
+            abi_call2!(S_STATE_METHOD_DT, state + 0x18, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, state);
@@ -165,18 +200,19 @@ pub unsafe fn fn_80630090(state: usize, free: i32) -> usize {
 /// high - every string, pane count and call argument is literal in the export;
 /// the `+0xF4` word's exact owner is `// unknown:`.
 pub unsafe fn fn_80630360(this: usize) -> bool {
-    let present = platform::read_u32(this + 0xF4) != 0;
+    let contents = DMultiCourseSelectContents::at(this);
+    let present = contents.layout().resource_accessor() != 0;
     if present {
-        let layout_vtable = platform::read_u32(this + 0x78) as usize;
+        let layout_vtable = contents.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
-        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807D_CFB0u32), 0);
-        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807D_CE10u32), 6);
-        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807D_CE50u32), crate::platform::rel(0x807C_7B90u32), 6);
-        let root = abi_call1!(0x8000_7220, this + 0x70);
-        platform::write_u32(this + 0x244, root);
-        abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_CECCu32), this + 0x248, 7);
-        abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807D_CF68u32), this + 0x264, 8);
-        abi_call4!(0x800C_8D60, this + 0x70, crate::platform::rel(0x807D_CFA8u32), this + 0x284, 2);
+        abi_call3!(load_layout, contents.layout().addr(), crate::platform::rel(STR_MULTICOURSESELECTCONTENTS_03_BRLYT), 0);
+        abi_call3!(LYT_BASE_ANIME_RES_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CE10u32), 6);
+        abi_call4!(LYT_BASE_GROUP_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CE50u32), crate::platform::rel(0x807C_7B90u32), 6);
+        let root = abi_call1!(MULTI_GET_ROOT_PANE, contents.layout().addr());
+        contents.set_unk_244(root);
+        abi_call4!(LYT_BASE_P_PANE_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CECCu32), this + 0x248, 7);
+        abi_call4!(LYT_BASE_T_PANE_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CF68u32), this + 0x264, 8);
+        abi_call4!(LYT_BASE_N_PANE_REGISTER, contents.layout().addr(), crate::platform::rel(0x807D_CFA8u32), this + 0x284, 2);
     }
     present
 }
@@ -221,8 +257,8 @@ pub unsafe fn fn_80630560(_this: usize, value: i32, arg3: u32, target: u32) {
         rest -= rest >> 31;
     }
     let mut text = crate::platform::GuestLocal::new( [0u8; 0x28]);
-    abi_call5!(0x800C_DDB0, value, text.as_mut_ptr(), 0x10, digits, 0);
-    abi_call6!(0x800C_9A60, target, style, 0x32, arg3, 1, text.as_mut_ptr());
+    abi_call5!(D_MESSAGE_ITOA_CUSTOM, value, text.as_mut_ptr(), 0x10, digits, 0);
+    abi_call6!(LYT_TEXT_BOX_SET_MESSAGE, target, style, 0x32, arg3, 1, text.as_mut_ptr());
 }
 
 /// Shows the numbered course label on the `+0x274` pane.
@@ -250,8 +286,9 @@ pub unsafe fn fn_80630560(_this: usize, value: i32, arg3: u32, target: u32) {
 /// medium - the two bit writes and the call are literal; the pane roles are
 /// `// inferred:` from the surrounding number/name pane groups.
 pub unsafe fn fn_80630620(this: usize, index: i32) {
-    let number_pane = platform::read_u32(this + 0x274);
-    let empty_pane = platform::read_u32(this + 0x278);
+    let contents = DMultiCourseSelectContents::at(this);
+    let number_pane = contents.unk_274();
+    let empty_pane = contents.unk_278();
     pane_selected(number_pane as usize, true);
     pane_selected(empty_pane as usize, false);
     fn_80630560(this, index + 1, 0x2A, number_pane);
@@ -286,11 +323,12 @@ pub unsafe fn fn_80630620(this: usize, index: i32) {
 /// medium - the arithmetic and the table base are literal; the table's exact
 /// label meaning is `// unknown:`.
 pub unsafe fn fn_80630660(this: usize, index: i32) -> u32 {
+    let contents = DMultiCourseSelectContents::at(this);
     // observed 0x80630660..0x80630688: before any test, the `+0x274` pane is
     // hidden and the `+0x278` pane shown (bit 0 of `+0xBB`).
-    pane_selected(platform::read_u32(this + 0x274) as usize, false);
-    pane_selected(platform::read_u32(this + 0x278) as usize, true);
-    if (index as u32).wrapping_sub(0x17) < 2 && platform::read_i32(this + 0x29C) == 8 {
+    pane_selected(contents.unk_274() as usize, false);
+    pane_selected(contents.unk_278() as usize, true);
+    if (index as u32).wrapping_sub(0x17) < 2 && contents.unk_29c() == 8 {
         return 0x2F;
     }
     platform::read_u32(crate::platform::rel(0x807C_7BA8) + ((index - 0x14) as usize) * 4)
@@ -326,8 +364,9 @@ pub unsafe fn fn_80630660(this: usize, index: i32) -> u32 {
 /// second argument of the `0x80630660` call, which is restored here as the
 /// computed course index (`// inferred:`).
 pub unsafe fn fn_806306c0(this: usize) {
+    let contents = DMultiCourseSelectContents::at(this);
     let style = call0_ret(0x800C_DC60);
-    let mut index = platform::read_i32(this + 0x298);
+    let mut index = contents.unk_298();
     if index > 9 {
         index -= 10;
     }
@@ -335,27 +374,27 @@ pub unsafe fn fn_806306c0(this: usize) {
     // unchanged to 0x80630660 (which subtracts 0x14), not the course index.
     let kind = platform::read_i32(crate::platform::rel(0x807C_7BF0) + index as usize * 4);
     if kind < 0x14 {
-        pane_selected(platform::read_u32(this + 0x274) as usize, true);
-        pane_selected(platform::read_u32(this + 0x268) as usize, false);
-        crate::platform::in_frame(crate::platform::rel(0x8063_0560u32), || fn_80630560(this, index + 1, 0x2A, platform::read_u32(this + 0x274)));
+        pane_selected(contents.unk_274() as usize, true);
+        pane_selected(contents.unk_268() as usize, false);
+        crate::platform::in_frame(crate::platform::rel(0x8063_0560u32), || fn_80630560(this, index + 1, 0x2A, contents.unk_274()));
     } else {
-        pane_selected(platform::read_u32(this + 0x274) as usize, false);
-        pane_selected(platform::read_u32(this + 0x268) as usize, true);
+        pane_selected(contents.unk_274() as usize, false);
+        pane_selected(contents.unk_268() as usize, true);
         let label = fn_80630660(this, kind);
         abi_call5!(
-            0x800C_9A60,
-            platform::read_u32(this + 0x268),
+            LYT_TEXT_BOX_SET_MESSAGE,
+            contents.unk_268(),
             style,
             0x32,
             label,
             0
         );
     }
-    pane_selected(platform::read_u32(this + 0x264) as usize, false);
-    pane_selected(platform::read_u32(this + 0x26C) as usize, false);
-    pane_selected(platform::read_u32(this + 0x270) as usize, true);
-    pane_selected(platform::read_u32(this + 0x274) as usize, true);
-    pane_selected(platform::read_u32(this + 0x278) as usize, false);
+    pane_selected(contents.unk_264() as usize, false);
+    pane_selected(contents.unk_26c() as usize, false);
+    pane_selected(contents.unk_270() as usize, true);
+    pane_selected(contents.unk_274() as usize, true);
+    pane_selected(contents.unk_278() as usize, false);
 }
 
 /// Returns one entry of the `im_W1_1.tpl` texture-name table.
@@ -413,17 +452,18 @@ pub unsafe fn fn_80630800(_this: usize, row: i32, column: i32) -> u32 {
 /// high - both kind branches and the final clear are literal; the meaning of
 /// the two callees is `// inferred:` from their arguments.
 pub unsafe fn fn_80630de0(this: usize) {
-    let kind = platform::read_i32(this + 0x2A4);
+    let contents = DMultiCourseSelectContents::at(this);
+    let kind = contents.unk_2a4();
     if kind != 0 {
-        if platform::read_u8(this + 0x292) != 0 {
+        if contents.unk_292() != 0 {
             if kind == 1 {
-                abi_call3!(0x800B_44D0, platform::read_u32(this + 0x284), 1, 0);
+                abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, contents.unk_284(), 1, 0);
             }
             if kind == 2 {
-                abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 1);
+                abi_call2!(D_SELECT_CURSOR_CANCEL, platform::read_u32(0x8042_A2C8), 1);
             }
         }
-        platform::write_u32(this + 0x2A4, 0);
+        contents.set_unk_2a4((0) as i32);
     }
 }
 
@@ -455,7 +495,8 @@ pub unsafe fn fn_80630de0(this: usize) {
 /// medium - every copied offset and both call arguments are literal; slot 3
 /// is never written by the export (`// unknown:`) and is zero-filled here.
 pub unsafe fn fn_80630e60(this: usize) {
-    let source = platform::read_u32(this + 0x288) as usize;
+    let contents = DMultiCourseSelectContents::at(this);
+    let source = contents.unk_288() as usize;
     // observed 0x80630e84: `addi r3,r1,8`; word 3 (`r1+0x14`) is never stored, so
     // keep the original frame slot's leftover bytes there.
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 16]);
@@ -475,8 +516,8 @@ pub unsafe fn fn_80630e60(this: usize) {
     record[13] = platform::read_u32(source + 0xA8);
     record[14] = platform::read_u32(source + 0xAC);
     record[15] = platform::read_u32(source + 0xB0);
-    abi_call2!(0x800B_37E0, record.as_mut_ptr(), 0);
-    abi_call5!(0x8016_C890, crate::platform::rel(0x807D_D638u32), 0, record.as_mut_ptr(), 0, 0);
+    abi_call2!(D_GAME_COM_GET_LYT_TO2_D_EFF, record.as_mut_ptr(), 0);
+    abi_call5!(M_EF_CREATE_EFFECT, crate::platform::rel(STR_WM_2D_MULTICLEAR), 0, record.as_mut_ptr(), 0, 0);
 }
 
 /// Detaches the `0x800C9500` animation handle and marks the screen started.
@@ -502,9 +543,10 @@ pub unsafe fn fn_80630e60(this: usize) {
 /// # Confidence
 /// high - the two calls and the byte write are literal.
 pub unsafe fn fn_80630f40(this: usize) {
-    abi_call1!(0x800C_9500, this + 0x70);
-    abi_call3!(0x800C_93D0, this + 0x70, 0, 0);
-    platform::write_u8(this + 0x293, 1);
+    let contents = DMultiCourseSelectContents::at(this);
+    abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, contents.layout().addr());
+    abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, contents.layout().addr(), 0, 0);
+    contents.set_unk_293(1);
 }
 
 /// Stops the menu sound and clears the sound latch at `+0x292`.
@@ -530,8 +572,9 @@ pub unsafe fn fn_80630f40(this: usize) {
 /// medium - the call and the write are literal; the sound-manager role is
 /// `// inferred:` from the two-word argument shape.
 pub unsafe fn fn_806310a0(this: usize) {
-    abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 1);
-    platform::write_u8(this + 0x292, 0);
+    let contents = DMultiCourseSelectContents::at(this);
+    abi_call2!(D_SELECT_CURSOR_CANCEL, platform::read_u32(0x8042_A2C8), 1);
+    contents.set_unk_292(0);
 }
 
 /// Detaches the layout via `0x800C9500` and starts animation 0.
@@ -556,9 +599,10 @@ pub unsafe fn fn_806310a0(this: usize) {
 /// # Confidence
 /// high - the calls and the flag write are literal.
 pub unsafe fn fn_806310e0(this: usize) {
-    abi_call1!(0x800C_9500, this + 0x70);
-    abi_call3!(0x800C_92F0, this + 0x70, 0, 0);
-    platform::write_u8(this + 0x293, 1);
+    let contents = DMultiCourseSelectContents::at(this);
+    abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, contents.layout().addr());
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 0, 0);
+    contents.set_unk_293(1);
 }
 
 /// Dispatches the transition descriptor once no layout animation is running.
@@ -584,7 +628,8 @@ pub unsafe fn fn_806310e0(this: usize) {
 /// # Confidence
 /// high - the animation query, the slot and the descriptor are literal.
 pub unsafe fn fn_80631130(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+    let contents = DMultiCourseSelectContents::at(this);
+    if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
     }
 }
@@ -612,9 +657,10 @@ pub unsafe fn fn_80631130(this: usize) {
 /// medium - all arguments are literal; the `0x800B44D0` role is `// inferred:`
 /// from its pane-object receiver.
 pub unsafe fn fn_80631190(this: usize) {
-    abi_call3!(0x800B_44D0, platform::read_u32(this + 0x284), 1, 0);
-    platform::write_u8(this + 0x292, 1);
-    platform::write_u8(this + 0x293, 0);
+    let contents = DMultiCourseSelectContents::at(this);
+    abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, contents.unk_284(), 1, 0);
+    contents.set_unk_292(1);
+    contents.set_unk_293(0);
 }
 
 /// Starts layout animation 1 and marks the screen started.
@@ -639,8 +685,9 @@ pub unsafe fn fn_80631190(this: usize) {
 /// # Confidence
 /// high - the animation index and the flag write are literal.
 pub unsafe fn fn_806311e0(this: usize) {
-    abi_call3!(0x800C_92F0, this + 0x70, 1, 0);
-    platform::write_u8(this + 0x293, 1);
+    let contents = DMultiCourseSelectContents::at(this);
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 1, 0);
+    contents.set_unk_293(1);
 }
 
 /// Twin of [`fn_80631130`] at a second transition entry point.
@@ -665,7 +712,8 @@ pub unsafe fn fn_806311e0(this: usize) {
 /// # Confidence
 /// high - the export body is identical to `0x80631130`.
 pub unsafe fn fn_80631220(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+    let contents = DMultiCourseSelectContents::at(this);
+    if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
     }
 }
@@ -692,7 +740,8 @@ pub unsafe fn fn_80631220(this: usize) {
 /// # Confidence
 /// high - the export body is identical to `0x80631130`.
 pub unsafe fn fn_806312a0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+    let contents = DMultiCourseSelectContents::at(this);
+    if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
     }
 }
@@ -721,10 +770,11 @@ pub unsafe fn fn_806312a0(this: usize) {
 /// medium - the two comparisons and the call are literal; the sound role is
 /// `// inferred:` from the calibrated `0x800B44D0` call.
 pub unsafe fn fn_80631300(this: usize) {
-    if platform::read_i32(this + 0x28C) == 5 && platform::read_u8(this + 0x294) != 0 {
-        abi_call3!(0x800B_44D0, platform::read_u32(this + 0x284), 1, 0);
+    let contents = DMultiCourseSelectContents::at(this);
+    if contents.unk_28c() == 5 && contents.unk_294() != 0 {
+        abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, contents.unk_284(), 1, 0);
     }
-    platform::write_u8(this + 0x293, 0);
+    contents.set_unk_293(0);
 }
 
 /// Starts layout animation 4 and marks the screen started.
@@ -749,8 +799,9 @@ pub unsafe fn fn_80631300(this: usize) {
 /// # Confidence
 /// high - the animation index and the flag write are literal.
 pub unsafe fn fn_80631360(this: usize) {
-    abi_call3!(0x800C_92F0, this + 0x70, 4, 0);
-    platform::write_u8(this + 0x293, 1);
+    let contents = DMultiCourseSelectContents::at(this);
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 4, 0);
+    contents.set_unk_293(1);
 }
 
 /// Fourth copy of the [`fn_80631130`] transition gate.
@@ -775,7 +826,8 @@ pub unsafe fn fn_80631360(this: usize) {
 /// # Confidence
 /// high - the export body is identical to `0x80631130`.
 pub unsafe fn fn_806313a0(this: usize) {
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+    let contents = DMultiCourseSelectContents::at(this);
+    if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
     }
 }
@@ -811,25 +863,26 @@ pub unsafe fn fn_806313a0(this: usize) {
 /// medium - all constants are literal; Ghidra drops the argument of the
 /// `0x80630BF0` call, restored here as `this` (`// inferred:`).
 pub unsafe fn fn_80631410(this: usize) {
+    let contents = DMultiCourseSelectContents::at(this);
     let mode = abi_call1!(crate::platform::rel(0x8063_0BF0), this);
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
-        pane_selected(platform::read_u32(this + 0x258) as usize, true);
+        pane_selected(contents.unk_258() as usize, true);
     } else {
         if mode == 1 {
-            pane_selected(platform::read_u32(this + 0x27C) as usize, true);
-            pane_selected(platform::read_u32(this + 0x280) as usize, false);
-            pane_selected(platform::read_u32(this + 0x254) as usize, true);
+            pane_selected(contents.unk_27c() as usize, true);
+            pane_selected(contents.unk_280() as usize, false);
+            pane_selected(contents.unk_254() as usize, true);
         }
         if mode == 3 {
-            pane_selected(platform::read_u32(this + 0x27C) as usize, false);
-            pane_selected(platform::read_u32(this + 0x280) as usize, true);
-            pane_selected(platform::read_u32(this + 0x258) as usize, true);
+            pane_selected(contents.unk_27c() as usize, false);
+            pane_selected(contents.unk_280() as usize, true);
+            pane_selected(contents.unk_258() as usize, true);
         }
         crate::platform::in_frame(crate::platform::rel(0x8063_0E60u32), || fn_80630e60(this));
     }
-    abi_call3!(0x800C_92F0, this + 0x70, 5, 0);
-    platform::write_u8(this + 0x293, 1);
-    platform::write_u32(this + 0x2A8, 0x4B);
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 5, 0);
+    contents.set_unk_293(1);
+    contents.set_unk_2a8((0x4B) as i32);
     platform::write_u8(this + 0x7C, 0x0D);
 }
 
@@ -858,15 +911,16 @@ pub unsafe fn fn_80631410(this: usize) {
 /// medium - the countdown, sound id and descriptor are literal; the sound
 /// manager word at `0x8042A488` is `// unknown:`.
 pub unsafe fn fn_80631520(this: usize) {
-    let timer = platform::read_i32(this + 0x2A8);
+    let contents = DMultiCourseSelectContents::at(this);
+    let timer = contents.unk_2a8();
     if timer != 0 {
         let next = timer - 1;
-        platform::write_i32(this + 0x2A8, next);
+        contents.set_unk_2a8(next);
         if next == 0 {
-            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA6, 1);
+            abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0xA6, 1);
         }
     }
-    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+    if abi_call2!(LYT_BASE_IS_ANIME, contents.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_6448));
     }
 }
@@ -901,51 +955,52 @@ pub unsafe fn fn_80631520(this: usize) {
 ///
 /// # Safety
 /// `this` must be live, every pane pointer at `+0x248..+0x280` must be a valid
-/// BRK pane, and `0x8042A038` must hold the archive manager.
+/// BRK pane, and `G_RES_MNG` must hold the archive manager.
 ///
 /// # Confidence
 /// medium - every pane write, string, table entry and branch is literal;
 /// `0x80630800`, `0x800B4F40` and `0x80630BF0` are unclaimed helpers called with
 /// visible registers, and only their integer results are consumed.
 pub unsafe fn fn_80630820(this: usize) {
+    let contents = DMultiCourseSelectContents::at(this);
     // observed: change gate on the requested/published index pair.
-    if platform::read_i32(this + 0x29C) == platform::read_i32(this + 0x2A0) {
+    if contents.unk_29c() == contents.unk_2a0() {
         return;
     }
-    let mut course = platform::read_i32(this + 0x298);
-    let published = platform::read_i32(this + 0x2A0);
-    platform::write_i32(this + 0x29C, published);
+    let mut course = contents.unk_298();
+    let published = contents.unk_2a0();
+    contents.set_unk_29c(published);
     if course > 9 {
         course -= 10;
     }
 
     // observed: hide arm - both navigation panes lose bit 0.
     if published != 0 && published != 10 {
-        let world = platform::read_i32(this + 0x2AC);
-        let column = platform::read_i32(this + 0x2B0);
+        let world = contents.unk_2ac();
+        let column = contents.unk_2b0();
         // observed: `r4`/`r5` are loaded at 0x8063087C/0x80630888 and survive
         // the two compares, so the probe really takes three arguments.
         if world == 10
             || column == 0x2A
             || abi_call3!(crate::platform::rel(0x8063_0800), this, world, column) == 0
         {
-            pane_selected(platform::read_u32(this + 0x248) as usize, false);
-            pane_selected(platform::read_u32(this + 0x24C) as usize, false);
+            pane_selected(contents.unk_248() as usize, false);
+            pane_selected(contents.unk_24c() as usize, false);
             return;
         }
     }
 
     // observed: both-tenths arm - show "previous", keep "current" selected.
-    if published == 10 && platform::read_i32(this + 0x2AC) == 10 {
-        pane_selected(platform::read_u32(this + 0x248) as usize, true);
-        pane_selected(platform::read_u32(this + 0x24C) as usize, false);
+    if published == 10 && contents.unk_2ac() == 10 {
+        pane_selected(contents.unk_248() as usize, true);
+        pane_selected(contents.unk_24c() as usize, false);
         return;
     }
 
     // observed: path build - memset 100 bytes, then the folder prefix.
     let mut path = crate::platform::GuestLocal::new( [0u8; 100]);
-    abi_call3!(0x8000_46B4, path.as_mut_ptr() as u32, 0u32, 100u32);
-    abi_call3!(0x802E_1A68, path.as_mut_ptr() as u32, crate::platform::rel(0x807D_D600u32), 99u32);
+    abi_call3!(MEMSET, path.as_mut_ptr() as u32, 0u32, 100u32);
+    abi_call3!(STRNCAT, path.as_mut_ptr() as u32, crate::platform::rel(STR_MULTICORSESELECTTEXTURE), 99u32);
 
     // observed: the same three-way test appears twice (steps 5 and 8 of the
     // specification); it is re-evaluated from memory both times.
@@ -953,54 +1008,54 @@ pub unsafe fn fn_80630820(this: usize) {
         || published != 0
         || course > 4;
     if special {
-        pane_selected(platform::read_u32(this + 0x260) as usize, false);
+        pane_selected(contents.unk_260() as usize, false);
         let name = abi_call3!(
             crate::platform::rel(0x8063_0800),
             this,
-            platform::read_i32(this + 0x2AC),
-            platform::read_i32(this + 0x2B0)
+            contents.unk_2ac(),
+            contents.unk_2b0()
         );
-        abi_call3!(0x802E_1A68, path.as_mut_ptr() as u32, name, 99u32);
+        abi_call3!(STRNCAT, path.as_mut_ptr() as u32, name, 99u32);
     } else {
         // observed: pointer table 0x807DD5D8; entries 5 and 6 are NULL, hence
         // the `course < 5` gate in `special`.
         let name = platform::read_u32(crate::platform::rel(0x807D_D5D8) + course as usize * 4);
-        pane_selected(platform::read_u32(this + 0x260) as usize, true);
-        abi_call3!(0x802E_1A68, path.as_mut_ptr() as u32, name, 99u32);
+        pane_selected(contents.unk_260() as usize, true);
+        abi_call3!(STRNCAT, path.as_mut_ptr() as u32, name, 99u32);
     }
 
     // observed: texture load through the archive manager, kept across the pane
     // method call.
     let texture = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x807D_D620u32),
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_MULTICORSESELECTTEXTURE_D620),
         path.as_ptr() as u32
     );
-    let current = platform::read_u32(this + 0x24C) as usize;
+    let current = contents.unk_24c() as usize;
     let returned = abi_call1!(ptr_at(ptr_at(current) + 0x68), current);
-    let system = platform::call1(0x802B_3300, returned); // observed: r3 is the pane method's result
-    abi_call3!(0x802B_4C60, system, texture, 0u32);
-    pane_selected(platform::read_u32(this + 0x248) as usize, false);
-    pane_selected(platform::read_u32(this + 0x24C) as usize, true);
+    let system = platform::call1(MATERIAL_GET_TEX_MAP_ARY, returned); // observed: r3 is the pane method's result
+    abi_call3!(TEX_MAP_REPLACE_IMAGE, system, texture, 0u32);
+    pane_selected(contents.unk_248() as usize, false);
+    pane_selected(contents.unk_24c() as usize, true);
 
     if special {
         // observed: large arm - the two course-number panes replace the topic pair.
-        pane_selected(platform::read_u32(this + 0x264) as usize, false);
-        pane_selected(platform::read_u32(this + 0x268) as usize, false);
-        pane_selected(platform::read_u32(this + 0x26C) as usize, true);
-        pane_selected(platform::read_u32(this + 0x270) as usize, true);
+        pane_selected(contents.unk_264() as usize, false);
+        pane_selected(contents.unk_268() as usize, false);
+        pane_selected(contents.unk_26c() as usize, true);
+        pane_selected(contents.unk_270() as usize, true);
         abi_call4!(
             crate::platform::rel(0x8063_0560),
             this,
-            (platform::read_i32(this + 0x2AC) + 1) as u32,
+            (contents.unk_2ac() + 1) as u32,
             0x28u32,
-            platform::read_u32(this + 0x26C)
+            contents.unk_26c()
         );
         let kind = abi_call2!(
             0x800B_4F40,
-            platform::read_u32(this + 0x2AC),
-            platform::read_u32(this + 0x2B0)
+            (contents.unk_2ac() as u32),
+            (contents.unk_2b0() as u32)
         ) as i32;
         if kind < 0x14 {
             abi_call2!(crate::platform::rel(0x8063_0620), this, kind);
@@ -1008,8 +1063,8 @@ pub unsafe fn fn_80630820(this: usize) {
             let writer = call0_ret(0x800C_DC60);
             let text = abi_call2!(crate::platform::rel(0x8063_0660), this, kind);
             abi_call5!(
-                0x800C_9A60,
-                platform::read_u32(this + 0x278),
+                LYT_TEXT_BOX_SET_MESSAGE,
+                contents.unk_278(),
                 writer,
                 0x32u32,
                 text,
@@ -1022,24 +1077,24 @@ pub unsafe fn fn_80630820(this: usize) {
     }
 
     // observed: reset four panes before the mode arm.
-    pane_selected(platform::read_u32(this + 0x27C) as usize, false);
-    pane_selected(platform::read_u32(this + 0x280) as usize, false);
-    pane_selected(platform::read_u32(this + 0x254) as usize, false);
-    pane_selected(platform::read_u32(this + 0x258) as usize, false);
+    pane_selected(contents.unk_27c() as usize, false);
+    pane_selected(contents.unk_280() as usize, false);
+    pane_selected(contents.unk_254() as usize, false);
+    pane_selected(contents.unk_258() as usize, false);
 
     let mode = abi_call1!(crate::platform::rel(0x8063_0BF0), this) as i32;
     if mode == 2 || mode == 4 {
         // observed: the two mode bits are tested in this order in the image.
         if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
-            pane_selected(platform::read_u32(this + 0x258) as usize, true);
+            pane_selected(contents.unk_258() as usize, true);
         } else if mode == 2 {
-            pane_selected(platform::read_u32(this + 0x254) as usize, true);
+            pane_selected(contents.unk_254() as usize, true);
         } else {
-            pane_selected(platform::read_u32(this + 0x258) as usize, true);
+            pane_selected(contents.unk_258() as usize, true);
         }
-        abi_call3!(0x800C_92F0, this + 0x70, 5u32, 1u32);
+        abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 5u32, 1u32);
     } else {
-        abi_call3!(0x800C_93D0, this + 0x70, 5u32, 0u32);
+        abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, contents.layout().addr(), 5u32, 0u32);
     }
 }
 
@@ -1113,12 +1168,13 @@ pub unsafe fn fn_8062fff0(this: usize, count: u32) -> usize {
 /// from the raw words; the table role is `// inferred:` from [`fn_8063bc90`],
 /// which documents the same `0x80429F7C`/`0x80429F80 & 0x20` pair.
 pub unsafe fn fn_80630bf0(this: usize) -> u32 {
-    let mut row = platform::read_i32(this + 0x298);
+    let contents = DMultiCourseSelectContents::at(this);
+    let mut row = contents.unk_298();
     // observed: a single conditional `-10`, not a division.
     if row > 9 {
         row -= 10;
     }
-    let column = platform::read_i32(this + 0x29C);
+    let column = contents.unk_29c();
     let mut index = row + column * 10;
 
     let table = platform::read_u32(0x8042_9F7C) as usize;
@@ -1182,7 +1238,7 @@ pub unsafe fn fn_80630bf0(this: usize) -> u32 {
 pub unsafe fn fn_80631950() {
     register_state_desc(
         crate::platform::rel(0x8082_6408),
-        crate::platform::rel(0x807D_D8AC), // dMultiCourseSelectContents_c::StateID_DispWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_DISPWAIT), // dMultiCourseSelectContents_c::StateID_DispWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D7B0),
         crate::platform::rel(0x8063_1EC0),
@@ -1190,7 +1246,7 @@ pub unsafe fn fn_80631950() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_6448),
-        crate::platform::rel(0x807D_D8DC), // dMultiCourseSelectContents_c::StateID_ActionWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_ACTIONWAIT), // dMultiCourseSelectContents_c::StateID_ActionWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D7D4),
         crate::platform::rel(0x8063_1EC0),
@@ -1198,7 +1254,7 @@ pub unsafe fn fn_80631950() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_6488),
-        crate::platform::rel(0x807D_D910), // dMultiCourseSelectContents_c::StateID_OnAnimeEndWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_ONANIMEENDWAIT), // dMultiCourseSelectContents_c::StateID_OnAnimeEndWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D7F8),
         crate::platform::rel(0x8063_1EC0),
@@ -1206,7 +1262,7 @@ pub unsafe fn fn_80631950() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_64C8),
-        crate::platform::rel(0x807D_D948), // dMultiCourseSelectContents_c::StateID_HitAnimeEndWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_HITANIMEENDWAIT), // dMultiCourseSelectContents_c::StateID_HitAnimeEndWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D81C),
         crate::platform::rel(0x8063_1EC0),
@@ -1214,7 +1270,7 @@ pub unsafe fn fn_80631950() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_6508),
-        crate::platform::rel(0x807D_D980), // dMultiCourseSelectContents_c::StateID_PauseAnimeEndWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_PAUSEANIMEENDWAIT), // dMultiCourseSelectContents_c::StateID_PauseAnimeEndWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D840),
         crate::platform::rel(0x8063_1EC0),
@@ -1222,7 +1278,7 @@ pub unsafe fn fn_80631950() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_6548),
-        crate::platform::rel(0x807D_D9B8), // dMultiCourseSelectContents_c::StateID_OffAnimeEndWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_OFFANIMEENDWAIT), // dMultiCourseSelectContents_c::StateID_OffAnimeEndWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D864),
         crate::platform::rel(0x8063_1EC0),
@@ -1230,7 +1286,7 @@ pub unsafe fn fn_80631950() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_6588),
-        crate::platform::rel(0x807D_D9F0), // dMultiCourseSelectContents_c::StateID_ClearAnimeEndWait
+        crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_CLEARANIMEENDWAIT), // dMultiCourseSelectContents_c::StateID_ClearAnimeEndWait
         crate::platform::rel(0x807D_DA28),
         crate::platform::rel(0x807D_D888),
         crate::platform::rel(0x8063_1EC0),
@@ -1262,7 +1318,7 @@ pub unsafe fn fn_80631950() {
 /// high - standard registered-state destructor shape.
 pub unsafe fn fn_80631ec0(state: usize, free: i32) -> usize {
     if state != 0 {
-        abi_call2!(0x8015_F800, state, 0);
+        abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, state);
         }

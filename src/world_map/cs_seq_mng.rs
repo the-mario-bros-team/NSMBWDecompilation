@@ -1,11 +1,23 @@
-//! `dCsSeqMng_c`: 17 functions.
+//! `dCsSeqMng_c`: the manager that plays the map's scripted cutscenes, 17
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807a7030`] (its first function). The fields are typed by the
+//! [`DCsSeqMng`] view of guest memory (`layouts/worldmap/dCsSeqMng_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DCsSeqMng};
+
+/// `"cameraA"`
+const STR_CAMERAA: usize = 0x8081_D358;
+/// `dCsSeqMng_c`'s vtable.
+const VTABLE: u32 = 0x8081_D360;
 
 
 /// Constructs the screen object in place and publishes it globally.
@@ -35,11 +47,12 @@ use crate::game::bases::*;
 /// the C prints `func_0x800f2710()` without the `this` argument and the class
 /// name is `// unknown:`.
 pub unsafe fn fn_807a7030(actor: usize) -> usize {
+    let seq = DCsSeqMng::at(actor);
     // observed: Ghidra prints `func_0x800f2710()` with the `this` argument
     // dropped; the sibling in-place constructors pass it explicitly.
-    abi_call1!(0x800F_2710, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_D360));
-    abi_call1!(0x8006_9020, actor + 0x138);
+    abi_call1!(D_WM_ACTOR_CT, actor);
+    platform::write_u32(actor + DCsSeqMng::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, seq.allocator_addr());
     platform::write_u32(0x8042_A1AC, actor as u32);
     actor
 }
@@ -70,10 +83,11 @@ pub unsafe fn fn_807a7030(actor: usize) -> usize {
 /// medium - both guards and the two calls are literal; the meaning of the two
 /// global bytes is `// unknown:`.
 pub unsafe fn fn_807a7a20(actor: usize) {
+    let seq = DCsSeqMng::at(actor);
     if platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53E) == 0
         && platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53F) == 0
     {
-        abi_call1!(crate::platform::rel(0x8078_E690), platform::read_u32(actor + 0x1CC));
+        abi_call1!(crate::platform::rel(0x8078_E690), seq.unk_1cc());
         // unknown: 0x807A7550 is the one-instruction setter that writes 0 to
         // `actor + 0x154`; it is not part of this pass.
         abi_call1!(crate::platform::rel(0x807A_7550), actor);
@@ -104,11 +118,12 @@ pub unsafe fn fn_807a7a20(actor: usize) {
 /// medium - the comparison and the refresh call are literal; both callees are
 /// known only by address, so the counter's meaning is `// unknown:`.
 pub unsafe fn fn_807a7170(actor: usize) -> u32 {
+    let seq = DCsSeqMng::at(actor);
     // unknown: the export prints no argument for 0x8016A5D0, so the call is
     // emitted without one.
     let current = call0_ret(0x8016_A5D0) as i32;
-    if platform::read_i32(actor + 0x14C) != current {
-        abi_call1!(0x8016_A880, actor + 0x138);
+    if seq.unk_14c() != current {
+        abi_call1!(M_HEAP_ALLOCATOR_DESTROY_HEAP, seq.allocator_addr());
     }
     1
 }
@@ -160,7 +175,8 @@ pub unsafe fn fn_807a71c0() -> u32 {
 /// # Confidence
 /// high - a single store, literal in the export.
 pub unsafe fn fn_807a7550(owner: usize) {
-    platform::write_u32(owner + 0x154, 0);
+    let seq = DCsSeqMng::at(owner);
+    seq.set_unk_154(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -194,8 +210,9 @@ pub unsafe fn fn_807a7550(owner: usize) {
 /// # Confidence
 /// high - the three guards and the state store are literal.
 pub unsafe fn fn_807a7860(owner: usize) {
-    platform::write_u8(owner + 0x165, 0);
-    platform::write_u32(owner + 0x154, 1);
+    let seq = DCsSeqMng::at(owner);
+    seq.set_unk_165(0);
+    seq.set_unk_154(1);
     if platform::read_u32(0x8042_A1A0) == 0 {
         return;
     }
@@ -230,7 +247,8 @@ pub unsafe fn fn_807a7860(owner: usize) {
 /// # Confidence
 /// high - a single store, literal in the export.
 pub unsafe fn fn_807a78c0(owner: usize) {
-    platform::write_u32(owner + 0x154, 2);
+    let seq = DCsSeqMng::at(owner);
+    seq.set_unk_154(2);
 }
 
 /// Resets the player scan and enters state `6`.
@@ -255,10 +273,11 @@ pub unsafe fn fn_807a78c0(owner: usize) {
 /// # Confidence
 /// high - the argument-less call keeps `r3 = owner`, which the callee uses.
 pub unsafe fn fn_807a7cf0(owner: usize) {
+    let seq = DCsSeqMng::at(owner);
     // observed: FUN_807a7e60() is printed without arguments; r3 still holds
     // the owner.
     crate::platform::in_frame(crate::platform::rel(0x807A_7E60u32), || fn_807a7e60(owner));
-    platform::write_u32(owner + 0x154, 6);
+    seq.set_unk_154(6);
 }
 
 /// Reports whether every live player is still in the "walking" sub-state.
@@ -370,11 +389,12 @@ pub unsafe fn fn_807a7df0(_owner: usize) {
 /// high - all four stores and the call are literal; the callee's `r3 = owner`
 /// is the same observed convention.
 pub unsafe fn fn_807a7e60(owner: usize) {
-    platform::write_u32(owner + 0x158, 0);
-    platform::write_u32(owner + 0x15C, 0);
-    platform::write_u8(owner + 0x164, 1);
+    let seq = DCsSeqMng::at(owner);
+    seq.set_unk_158((0) as i32);
+    seq.set_unk_15c(0);
+    seq.set_unk_164(1);
     crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
-    platform::write_u8(owner + 0x165, 1);
+    seq.set_unk_165(1);
 }
 
 /// Marks the scan dirty and re-baselines the counter when it changed.
@@ -402,13 +422,14 @@ pub unsafe fn fn_807a7e60(owner: usize) {
 /// medium - the comparison and stores are literal; the single call to
 /// `0x801015E0` only has its side effect, and its argument list is not printed.
 pub unsafe fn fn_807a7eb0(owner: usize) {
-    if platform::read_u32(owner + 0x158) == platform::read_u32(owner + 0x15C) {
-        platform::write_u8(owner + 0x164, 0);
+    let seq = DCsSeqMng::at(owner);
+    if (seq.unk_158() as u32) == seq.unk_15c() {
+        seq.set_unk_164(0);
     } else {
-        let _ = platform::call1(0x8010_15E0, owner as u32);
+        let _ = platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, owner as u32);
         crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
-        platform::write_u8(owner + 0x164, 1);
-        platform::write_u32(owner + 0x15C, platform::read_u32(owner + 0x158));
+        seq.set_unk_164(1);
+        seq.set_unk_15c(seq.unk_158() as u32);
     }
 }
 
@@ -437,11 +458,12 @@ pub unsafe fn fn_807a7eb0(owner: usize) {
 /// medium - the event ids and the branch are literal; `0x801015E0` is known
 /// only by address.
 pub unsafe fn fn_807a7f10(owner: usize) {
-    let event = platform::call1(0x8010_15E0, owner as u32) as i32;
+    let seq = DCsSeqMng::at(owner);
+    let event = platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, owner as u32) as i32;
     if event == 5 {
         fn_807a7550(owner);
     } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || fn_807a7d70()) != 0 {
-        platform::write_i32(owner + 0x158, platform::read_i32(owner + 0x158) + 1);
+        seq.set_unk_158(seq.unk_158() + 1);
     }
 }
 
@@ -468,7 +490,7 @@ pub unsafe fn fn_807a7f10(owner: usize) {
 /// # Confidence
 /// high - the bit expression is reproduced literally.
 pub unsafe fn fn_807a7f80(this: u32) -> u32 {
-    let value = crate::platform::call1(0x8010_15E0, this);
+    let value = crate::platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, this);
     (value.wrapping_neg().wrapping_sub(1) | value.wrapping_add(1)) >> 31
 }
 
@@ -494,16 +516,17 @@ pub unsafe fn fn_807a7f80(this: u32) -> u32 {
 /// # Confidence
 /// high - the four `-1 <` comparisons are literal.
 pub unsafe fn fn_807a7fb0(owner: usize) -> u32 {
-    if platform::read_i32(owner + 0x168) >= 0 {
+    let seq = DCsSeqMng::at(owner);
+    if seq.unk_168() >= 0 {
         return 1;
     }
-    if platform::read_i32(owner + 0x178) >= 0 {
+    if seq.unk_178() >= 0 {
         return 1;
     }
-    if platform::read_i32(owner + 0x188) >= 0 {
+    if seq.unk_188() >= 0 {
         return 1;
     }
-    if platform::read_i32(owner + 0x198) >= 0 {
+    if seq.unk_198() >= 0 {
         return 1;
     }
     0
@@ -543,22 +566,20 @@ pub unsafe fn fn_807a7fb0(owner: usize) -> u32 {
 /// meanings are named by address/role. `who` (r25) and the `0x80429045` flag
 /// (r26) are distinct registers - the export conflates them.
 pub unsafe fn fn_807a7220(this: usize) {
+    let seq = DCsSeqMng::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
 
     // observed: spawn `0x298(this, 0, 0, 0)`; the position pointer is the null
     // register, not a vector.
-    platform::write_u32(
-        this + 0x1CC,
-        abi_call5!(0x800F_2A00, 0x298u32, this, 0u32, 0u32, 0u32),
-    );
+    seq.set_unk_1cc(abi_call5!(0x800F_2A00, 0x298u32, this, 0u32, 0u32, 0u32));
     for i in 0..4usize {
         abi_call1!(0x8010_1670, this + 0x168 + i * 0x10);
     }
     platform::write_u8(save + 0x394, 0);
-    platform::write_u32(this + 0x160, 0);
-    platform::write_i32(this + 0x1A8, -1);
-    platform::write_u32(this + 0x1AC, 0);
-    platform::write_u32(this + 0x1B0, 0);
+    seq.set_unk_160(0);
+    seq.set_unk_1a8(-1);
+    seq.set_unk_1ac(0);
+    seq.set_unk_1b0(0);
 
     let world = platform::read_u8(0x8042_A24D);
     let gate = abi_call1!(0x800F_B2D0, world as u32);
@@ -614,10 +635,10 @@ pub unsafe fn fn_807a7220(this: usize) {
         } else if flag == 0xFF || flag != world {
             cue = 0x26;
         } else {
-            let group = abi_call1!(0x800F_9840, who);
+            let group = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, who);
             if group != 0xB {
                 let node = platform::read_u32(save + 0x44);
-                let kind = abi_call3!(0x800F_A9C0, flag as u32, who, node) as i32;
+                let kind = abi_call3!(D_WM_LIB_GET_CURRENT_PLAY_RESULT_STATUS, flag as u32, who, node) as i32;
                 cue = 0x26;
                 if group == 5 {
                     if (kind.wrapping_sub(2) as u32) <= 3 {
@@ -628,9 +649,9 @@ pub unsafe fn fn_807a7220(this: usize) {
                         cue = 2;
                     }
                 } else if group != 7 {
-                    let has_flag = abi_call2!(0x800F_B1A0, flag as u32, who) != 0;
+                    let has_flag = abi_call2!(D_WM_LIB_IS_COURSE_URA_OTASUKE_CLEAR_SIMPLE, flag as u32, who) != 0;
                     let has_node =
-                        abi_call3!(0x800F_AF70, flag as u32, who, node) != 0;
+                        abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, flag as u32, who, node) != 0;
                     if has_flag && has_node {
                         cue = 0;
                     } else if (kind.wrapping_sub(2) as u32) <= 2 {
@@ -683,13 +704,14 @@ pub unsafe fn fn_807a7220(this: usize) {
 /// high - the string, the `extsb`/byte-add patch and all five camera stores
 /// are literal.
 pub unsafe fn fn_807a7c40(this: usize) {
+    let seq = DCsSeqMng::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let camera = platform::read_u32(0x8042_A284) as usize;
     let mut name = crate::platform::GuestLocal::new( [0u8; 8]);
-    abi_call3!(0x802E_16E8, name.as_mut_ptr() as u32, 8, crate::platform::rel(0x8081_D358u32));
-    name[6] = name[6].wrapping_add(platform::read_i32(this + 0x1B8) as i8 as u8);
+    abi_call3!(SNPRINTF, name.as_mut_ptr() as u32, 8, crate::platform::rel(STR_CAMERAA));
+    name[6] = name[6].wrapping_add(seq.unk_1b8() as i8 as u8);
     abi_call3!(
-        0x8010_06E0,
+        DA_WM_MAP_GET_NODE_POS,
         scene,
         name.as_mut_ptr() as u32,
         this + 0x1C0

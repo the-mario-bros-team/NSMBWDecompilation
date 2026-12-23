@@ -1,11 +1,18 @@
-//! `dWmEffectManager_c`: 7 functions.
+//! `dWmEffectManager_c`: the parameter record of the world-map effect manager,
+//! 7 functions.
 //!
-//! Moved from `src/game/worldmap.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80102f90`] (its first function). The fields are typed by the
+//! [`EffectParamT`] view of guest memory
+//! (`layouts/worldmap/EffectParam_t.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{EffectParamT};
 
 
 // ===========================================================================
@@ -43,15 +50,16 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// high for the writes; medium for the "constructor" role.
 pub unsafe fn fn_80102f90(base: usize) -> usize {
+    let param = EffectParamT::at(base);
     let sub = base + SLOT_SUBOBJECT_OFFSET;
     platform::call1(FUN_802D7AA0, sub as u32);
     platform::write_u32(sub, VTABLE_80329958 as u32);
-    platform::write_u32(base + 0x138, 0);
-    platform::write_u32(base + 0x13C, 0);
-    platform::write_u8(base + 0x140, 0);
-    platform::write_u8(base + 0x141, 0);
-    platform::write_u32(base + 0x144, 0);
-    platform::write_u32(base + 0x148, 0);
+    param.set_unk_138(0);
+    param.set_unk_13c(0);
+    param.set_unk_140(0);
+    param.set_unk_141(0);
+    param.set_unk_144(0);
+    param.set_unk_148(0);
     base
 }
 
