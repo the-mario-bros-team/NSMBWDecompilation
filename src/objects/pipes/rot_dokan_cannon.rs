@@ -1098,7 +1098,7 @@ pub unsafe fn fn_80731780(this: usize) {
     // observed: the arm angle lives at +0x9D8 + selected*2 and is compared as a
     // raw halfword against 0 when unarmed (`+0x9CC == 0`) or 0x8000 when armed.
     let selected = DaRotDokanCannon::at(this).selected_arm() as u32 as usize;
-    let angle = platform::read_u16(this + 0x9D8 + selected * 2);
+    let angle = platform::read_u16(this + DaRotDokanCannon::OFFSET_UNK_9D8 + selected * 2);
     let ready = if DaRotDokanCannon::at(this).armed() == 0 {
         angle == 0
     } else {
