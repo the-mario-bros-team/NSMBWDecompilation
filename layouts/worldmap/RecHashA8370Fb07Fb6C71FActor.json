@@ -1,0 +1,29 @@
+{
+  "name": "RecHashA8370Fb07Fb6C71FActor",
+  "fields": [
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1028,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_404"
+    },
+    {
+      "offset": 5440,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1540"
+    }
+  ]
+}

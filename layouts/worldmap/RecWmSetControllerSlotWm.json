@@ -1,0 +1,11 @@
+{
+  "name": "RecWmSetControllerSlotWm",
+  "fields": [
+    {
+      "offset": 5344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14e0"
+    }
+  ]
+}

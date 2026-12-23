@@ -1,0 +1,23 @@
+{
+  "name": "RecHashAf02617AB8086D1EObject",
+  "fields": [
+    {
+      "offset": 5284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14a4"
+    },
+    {
+      "offset": 5476,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1564"
+    },
+    {
+      "offset": 10852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a64"
+    }
+  ]
+}
