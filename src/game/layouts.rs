@@ -8642,9 +8642,9 @@ impl DaCastleKokoopaDemo1st {
     pub const OFFSET_UNK_45C: usize = 0x45c;
     #[inline] pub unsafe fn unk_45c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_45C) }
     #[inline] pub unsafe fn set_unk_45c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_45C, v) }
-    pub const OFFSET_UNK_460: usize = 0x460;
-    #[inline] pub unsafe fn unk_460(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_460) }
-    #[inline] pub unsafe fn set_unk_460(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_460, v) }
+    pub const OFFSET_EFFECT: usize = 0x460;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_574: usize = 0x574;
     #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
     #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
@@ -22162,7 +22162,7 @@ mod tests {
         assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_454, 0x454);
         assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_458, 0x458);
         assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_45C, 0x45c);
-        assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_460, 0x460);
+        assert_eq!(DaCastleKokoopaDemo1st::OFFSET_EFFECT, 0x460);
         assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_574, 0x574);
         assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_578, 0x578);
         assert_eq!(DaCastleKokoopaDemo1st::OFFSET_UNK_57C, 0x57c);

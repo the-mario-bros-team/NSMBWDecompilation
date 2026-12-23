@@ -606,14 +606,14 @@ pub unsafe fn fn_8066d590() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         DaCastleKokoopaDemo1st::at(actor).set_unk_3d8(0);
         platform::write_u32(actor + DaCastleKokoopaDemo1st::OFFSET_VPTR, crate::platform::rel(0x807E_9910));
-        abi_call1!(0x802D_7AA0, actor + DaCastleKokoopaDemo1st::OFFSET_UNK_460);
+        abi_call1!(0x802D_7AA0, actor + DaCastleKokoopaDemo1st::OFFSET_EFFECT);
         DaCastleKokoopaDemo1st::at(actor).set_unk_574(0);
         DaCastleKokoopaDemo1st::at(actor).set_unk_578(0);
         DaCastleKokoopaDemo1st::at(actor).set_unk_57c(0);
         DaCastleKokoopaDemo1st::at(actor).set_unk_57d(0);
         DaCastleKokoopaDemo1st::at(actor).set_unk_580(0);
         DaCastleKokoopaDemo1st::at(actor).set_unk_584(0);
-        DaCastleKokoopaDemo1st::at(actor).set_unk_460(0x8031_0ED8);
+        DaCastleKokoopaDemo1st::at(actor).set_effect(0x8031_0ED8);
     }
     actor
 }
