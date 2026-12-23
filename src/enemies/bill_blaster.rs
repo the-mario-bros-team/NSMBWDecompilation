@@ -6,6 +6,31 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnKanon, FBase};
+
+/// daEnKanon_c Walk state record (states.txt).
+const STATE_WALK: usize = 0x80B7_4648;
+/// daEnKanon_c Turn state record (states.txt).
+const STATE_TURN: usize = 0x80B7_4688;
+/// daEnKanon_c FumiStop state record (states.txt).
+const STATE_FUMI_STOP: usize = 0x80B7_46C8;
+/// daEnKanon_c Wait state record (states.txt).
+const STATE_WAIT: usize = 0x80B7_4748;
+/// daEnKanon_c GetUp state record (states.txt).
+const STATE_GET_UP: usize = 0x80B7_4788;
+/// Module data at `0x80B5_28F0`.
+const PTR_80B528F0: usize = 0x80B5_28F0;
+/// Module data at `0x80B2_F340`.
+const DATA_80B2F340: usize = 0x80B2_F340;
+/// Module data at `0x80B2_F2E0`.
+const DATA_80B2F2E0: usize = 0x80B2_F2E0;
+/// Module data at `0x80B2_F2F4`.
+const DATA_80B2F2F4: usize = 0x80B2_F2F4;
+/// Module data at `0x80B2_F354`.
+const DATA_80B2F354: usize = 0x80B2_F354;
+/// Module data at `0x80B2_F2FC`.
+const DATA_80B2F2FC: usize = 0x80B2_F2FC;
 
 
 /// `daEnKanon_c` FumiStop entry: select the side speed and clear the timer.
@@ -30,10 +55,11 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the side table index and both stores are explicit.
 pub unsafe fn fn_80aa04c0(actor: usize) {
+    let kanon = DaEnKanon::at(actor);
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 0);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F240) + side * 4)));
-    platform::write_u32(actor + 0x838, platform::read_u32(crate::platform::rel(0x80B2_F2F4)));
+    kanon.set_unk_838(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
 }
 
 /// `daEnKanon_c` Walk step: landing-frame effect and Walk/Turn transitions.
@@ -62,20 +88,22 @@ pub unsafe fn fn_80aa04c0(actor: usize) {
 /// # Confidence
 /// high - the flag restore, the ground query and the state switch are explicit.
 pub unsafe fn fn_80aa0700(actor: usize) {
+    let act = DActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
     // observed: the export prints this base update with no argument; the actor
     // is still in r3, as in the neighbouring handlers.
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
     let flags = call1(crate::platform::rel(0x80A9_FF20), actor as u32);
 
     if flags & 1 == 0 {
-        if platform::read_u16(actor + 0x86E) != 0 {
-            platform::write_u16(actor + 0x86E, 0);
+        if kanon.landed_latch() != 0 {
+            kanon.set_landed_latch(0);
             crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().x().to_bits()));
-            call1(FN_80072BC0, (actor + 0x1EC) as u32);
+            call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
         }
     } else {
-        platform::write_u16(actor + 0x86E, 1);
+        kanon.set_landed_latch(1);
     }
 
     if call3(
@@ -85,18 +113,17 @@ pub unsafe fn fn_80aa0700(actor: usize) {
         crate::platform::rel(0x80B2_F238),
     ) != 0
     {
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            crate::platform::rel(0x80B7_4648),
+            crate::platform::rel(STATE_WALK as u32),
         );
     }
 
-    let holder_vtable = platform::read_u32(actor + 0x54C) as usize;
+    let holder_vtable = platform::read_u32(kanon.holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x54C) as u32,
+        kanon.holder_addr(),
     );
     platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || fn_80aa00a0(actor));
 }
@@ -123,12 +150,13 @@ pub unsafe fn fn_80aa0700(actor: usize) {
 /// # Confidence
 /// high - all five stores and the clip index are explicit.
 pub unsafe fn fn_80aa07d0(actor: usize) {
+    let kanon = DaEnKanon::at(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
-    platform::write_u8(actor + 0x879, 1);
-    platform::write_u16(actor + 0x874, 0);
+    kanon.set_unk_879(1);
+    kanon.set_unk_874(0);
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 3);
-    platform::write_u16(actor + 0x85C, 0);
+    kanon.set_unk_85c(0);
 }
 
 /// `daEnKanon_c` Damage step: return to the saved state when the clip ends.
@@ -155,27 +183,27 @@ pub unsafe fn fn_80aa07d0(actor: usize) {
 /// # Confidence
 /// high - the saved-state load and the finished query are explicit.
 pub unsafe fn fn_80aa0840(actor: usize) {
+    let kanon = DaEnKanon::at(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
 
-    let holder_vtable = platform::read_u32(actor + 0x54C) as usize;
+    let holder_vtable = platform::read_u32(kanon.holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x54C) as u32,
+        kanon.holder_addr(),
     );
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
     call1(crate::platform::rel(0x80A9_FF20), actor as u32);
 
-    if call1(FN_80169020, (actor + 0x70C) as u32) != 0 {
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0 {
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            platform::read_u32(actor + 0x844),
+            kanon.unk_844(),
         );
     }
 
-    platform::write_u16(actor + 0x85C, 0);
+    kanon.set_unk_85c(0);
 }
 
 /// `daEnKanon_c` hit/knockback entry: choose the `+0x877` speed row.
@@ -201,20 +229,22 @@ pub unsafe fn fn_80aa0840(actor: usize) {
 /// # Confidence
 /// high - the side table and all three zeroing stores are explicit.
 pub unsafe fn fn_80aa08d0(actor: usize) {
+    let act = DActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
 
-    if platform::read_u8(actor + 0x876) != 0 {
+    if kanon.unk_876() != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
-        let row = platform::read_u8(actor + 0x877) as usize;
+        let row = kanon.speed_row() as usize;
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F370) + row * 4)));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
     }
 
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 1);
-    call1(FN_8008C380, (actor + 0x148) as u32);
-    platform::write_u16(actor + 0x85C, 0);
+    call1(D_CC_RELEASE, act.cc().addr);
+    kanon.set_unk_85c(0);
 }
 
 /// `daEnKanon_c` Wait step: brake, wait for the clip, switch to Wait.
@@ -243,40 +273,41 @@ pub unsafe fn fn_80aa08d0(actor: usize) {
 /// # Confidence
 /// high - both frame thresholds and every branch are explicit.
 pub unsafe fn fn_80aa0970(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let body = DBaseActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
     call1(crate::platform::rel(0x80A9_FF20), actor as u32);
 
-    if platform::read_u8(actor + 0x876) != 0 {
-        call3_f64_f64(FN_8015F470, 0.0, 0.0625, (actor + 0xE8) as u32);
+    if kanon.unk_876() != 0 {
+        call3_f64_f64(S_LIB_CHASE, 0.0, 0.0625, body.speed().addr);
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs() < read_f32(crate::platform::rel(0x80B2_F368)) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(0.0);
         }
     }
 
-    if call1_ret_f32(FN_80168080, (actor + 0x70C) as u32) == read_f32(crate::platform::rel(0x80B2_F37C)) {
+    if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr()) == read_f32(crate::platform::rel(0x80B2_F37C)) {
         call1(crate::platform::rel(0x80AA_0300), actor as u32);
     }
 
-    if call1_ret_f32(FN_80168080, (actor + 0x70C) as u32) == read_f32(crate::platform::rel(0x80B2_F2E4)) {
+    if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr()) == read_f32(crate::platform::rel(0x80B2_F2E4)) {
         platform::in_frame(crate::platform::rel(0x80AA_01D0u32), || fn_80aa01d0(actor));
     }
 
-    if call1(FN_80169020, (actor + 0x70C) as u32) != 0 {
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0 {
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            crate::platform::rel(0x80B7_4748),
+            crate::platform::rel(STATE_WAIT as u32),
         );
     }
 
-    let holder_vtable = platform::read_u32(actor + 0x54C) as usize;
+    let holder_vtable = platform::read_u32(kanon.holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x54C) as u32,
+        kanon.holder_addr(),
     );
-    platform::write_u16(actor + 0x85C, 0);
+    kanon.set_unk_85c(0);
 }
 
 /// `daEnKanon_c` GetUp step: brake, countdown and GetUp switch.
@@ -302,33 +333,34 @@ pub unsafe fn fn_80aa0970(actor: usize) {
 /// # Confidence
 /// high - the timer branch and the brake are explicit.
 pub unsafe fn fn_80aa0ac0(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let body = DBaseActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
     call1(crate::platform::rel(0x80A9_FF20), actor as u32);
 
-    if platform::read_u8(actor + 0x876) != 0 {
-        call3_f64_f64(FN_8015F470, 0.0, 0.0625, (actor + 0xE8) as u32);
+    if kanon.unk_876() != 0 {
+        call3_f64_f64(S_LIB_CHASE, 0.0, 0.0625, body.speed().addr);
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs() < read_f32(crate::platform::rel(0x80B2_F368)) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(0.0);
         }
     }
 
-    if platform::read_u16(actor + 0x86A) == 0 {
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if kanon.wait_timer() == 0 {
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            crate::platform::rel(0x80B7_4788),
+            crate::platform::rel(STATE_GET_UP as u32),
         );
     } else {
-        let remaining = platform::read_u16(actor + 0x86A).wrapping_sub(1);
-        platform::write_u16(actor + 0x86A, remaining);
+        let remaining = kanon.wait_timer().wrapping_sub(1);
+        kanon.set_wait_timer(remaining);
     }
 
-    let holder_vtable = platform::read_u32(actor + 0x54C) as usize;
+    let holder_vtable = platform::read_u32(kanon.holder_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x54C) as u32,
+        kanon.holder_addr(),
     );
 }
 
@@ -356,11 +388,13 @@ pub unsafe fn fn_80aa0ac0(actor: usize) {
 /// medium - the export prints `0x80162510()` without an argument; the actor is
 /// inferred from the surrounding death path.
 pub unsafe fn fn_80aa0bb0(actor: usize) {
-    platform::write_u32(actor + 0x848, 0);
-    platform::write_u16(actor + 0x868, 0);
+    let act = DActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
+    kanon.set_target_locked(0);
+    kanon.set_unk_868(0);
 
-    if platform::read_u16(actor + 0x872) == 1 {
-        call1(FN_8008C330, (actor + 0x148) as u32);
+    if kanon.variant() == 1 {
+        call1(D_CC_ENTRY, act.cc().addr);
     } else {
         let flags = crate::game::layouts::DActor::at(actor as usize).cc().unk_34() | 4;
         crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(flags);
@@ -370,7 +404,7 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
     // `0x80AA0340` returned in r3 (a linked child via 0x801625B0), with no reload.
     let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(actor));
     if target != 0 {
-        call1(FN_80162510, target);
+        call1(F_BASE_DELETE_REQUEST, target);
     }
 }
 
@@ -398,7 +432,9 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
 /// # Confidence
 /// high - the two-entry table and all six constant stores are explicit.
 pub unsafe fn fn_80aa0f90(actor: usize) {
-    call1(FN_8008C380, (actor + 0x148) as u32);
+    let act = DActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
+    call1(D_CC_RELEASE, act.cc().addr);
 
     // observed: the two words are copied to `r1+8` and `lfsx` reads
     // `r1 + 8 + (+0x87A) * 4` with no bounds check.
@@ -406,7 +442,7 @@ pub unsafe fn fn_80aa0f90(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80B2_F388)), // +1.0
         platform::read_u32(crate::platform::rel(0x80B2_F38C)), // -1.0
     ]);
-    let index = platform::read_u8(actor + 0x87A) as u32;
+    let index = kanon.direction_index() as u32;
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(
         platform::read_f32((direction.as_ptr() as u32).wrapping_add(index << 2) as usize),
     );
@@ -456,49 +492,53 @@ pub unsafe fn fn_80aa0f90(actor: usize) {
 /// four `0x80B746xx` objects are BSS slots filled by the constructor, so their
 /// clip names are external to this body.
 pub unsafe fn fn_80aa0c20(this: usize) {
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let kanon = DaEnKanon::at(this);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
     platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || fn_80a9ff20(this));
     let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(this)) as usize;
+    let target_body = DBaseActor::at(target as usize);
 
     let mut delta = read_f32(crate::platform::rel(W145_F32_80B2F2F4));
     let mut probed = false;
     if target != 0 {
-        delta = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(target + 0xB0);
-        let record = w141_vcall0((target + 0x394) as u32, 0x28) as usize;
+        delta = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - target_body.pos().y();
+        let record = w141_vcall0((target + STATE_MGR) as u32, 0x28) as usize;
         probed = w141_vcall1(record as u32, 0x14, crate::platform::rel(W145_TOKEN_80B74988)) != 0;
-        if probed && platform::read_u32(this + 0x854) == 0 {
-            if platform::read_u16(this + 0x872) == 0 {
-                call1(W145_FN_8008C330, (this + 0x148) as u32);
-                platform::write_u32(this + 0x848, 1);
+        if probed && kanon.probe_latched() == 0 {
+            if kanon.variant() == 0 {
+                call1(D_CC_ENTRY, act.cc().addr);
+                kanon.set_target_locked(1);
                 crate::game::layouts::DActor::at(this as usize).cc().set_unk_34(crate::game::layouts::DActor::at(this as usize).cc().unk_34() & 0xFFFF_FFFB);
             }
-            platform::write_u32(this + 0x854, 1);
+            kanon.set_probe_latched(1);
         }
     }
 
     let mut armed = delta >= read_f32(crate::platform::rel(W145_F32_80B2F354));
     if !armed && !probed {
-        armed = call1_ret_f32(FN_80168080, (this + 0x70C) as u32)
+        armed = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
             == read_f32(crate::platform::rel(W145_F32_80B2F380));
     }
 
-    if !armed && platform::read_u16(this + 0x870) == 0 {
-        platform::write_u16(this + 0x870, 1);
+    if !armed && kanon.alert_played() == 0 {
+        kanon.set_alert_played(1);
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            body.pos().addr,
         );
         let sound = platform::read_u32(DAT_80429D5C);
-        let id = if platform::read_u16(this + 0x872) == 1 {
+        let id = if kanon.variant() == 1 {
             0x1D6
         } else {
             0x1D3
         };
         call4(
-            FN_80197F00,
+            SND_OBJCT_CMN_EMY_START_SOUND,
             sound,
             id,
             position.as_mut_ptr() as u32,
@@ -507,22 +547,22 @@ pub unsafe fn fn_80aa0c20(this: usize) {
         platform::in_frame(crate::platform::rel(0x80A9_FD50u32), || fn_80a9fd50(this, 2));
     }
 
-    if call1_ret_f32(FN_80168080, (this + 0x70C) as u32)
+    if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
         >= read_f32(crate::platform::rel(W145_F32_80B2F384))
         && target != 0
     {
-        platform::write_u8(target + 0x124, 0);
-        platform::write_u32(this + 0x848, 0);
+        target_body.set_draw_enabled(false);
+        kanon.set_target_locked(0);
     }
 
-    if platform::read_u16(this + 0x870) != 0
-        && call1(FN_80169020, (this + 0x70C) as u32) != 0
+    if kanon.alert_played() != 0
+        && call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0
     {
-        let clip = platform::read_u32(this + 0x844) as usize;
+        let clip = kanon.unk_844() as usize;
         if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74688)) != 0 {
             let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
         } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B746C8)) != 0 {
-            let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
+            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
             let chosen = if side == crate::game::layouts::DActor::at(this as usize).facing() {
                 crate::platform::rel(W145_CLIP_80B74648)
             } else {
@@ -530,7 +570,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
             };
             let _ = w144_actor_vcall1(this as u32, 0xD4, chosen);
         } else {
-            let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
+            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
             if side == crate::game::layouts::DActor::at(this as usize).facing() {
                 if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74788)) != 0 {
                     let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74648));
@@ -543,8 +583,8 @@ pub unsafe fn fn_80aa0c20(this: usize) {
         }
     }
 
-    if !armed && platform::read_u16(this + 0x870) != 0 {
-        let holder = this + 0x54C;
+    if !armed && kanon.alert_played() != 0 {
+        let holder = kanon.holder_addr() as usize;
         let vtable = platform::read_u32(holder) as usize;
         call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
     }
@@ -584,8 +624,10 @@ pub unsafe fn fn_80aa0c20(this: usize) {
 /// test (the `cror` rewrite includes equality) and both exit sites are literal;
 /// the `+0xE8` write precedes the `+0x440` test exactly as in the stream.
 pub unsafe fn fn_80aa0530(this: usize) {
-    call1(0x8006_CDE0, this as u32);
-    call1(0x8009_55F0, this as u32);
+    let act = DActor::at(this);
+    let kanon = DaEnKanon::at(this);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
     // observed: read after the helpers, consumed only by the step-6 wall test.
     let dx = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DActor::at(this as usize).bc().unk_4c();
     let flags = platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || fn_80a9ff20(this));
@@ -593,44 +635,42 @@ pub unsafe fn fn_80aa0530(this: usize) {
     if (flags & 1) != 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let speed = read_f32(crate::platform::rel(0x80B2_F240) + side * 4);
-        platform::write_u16(this + 0x86E, 1);
-        platform::write_u32(this + 0x850, 0);
-        platform::write_u16(this + 0x86C, 0);
+        kanon.set_landed_latch(1);
+        kanon.set_unk_850(0);
+        kanon.set_unk_86c(0);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
         if crate::game::layouts::DEn::at(this as usize).move_offset().x() != read_f32(crate::platform::rel(0x80B2_F2F4)) {
-            platform::write_u16(this + 0x86C, 1);
-            write_f32(this + 0x838, crate::game::layouts::DEn::at(this as usize).move_offset().x());
+            kanon.set_unk_86c(1);
+            kanon.set_unk_838(crate::game::layouts::DEn::at(this as usize).move_offset().x());
         }
-    } else if platform::read_u16(this + 0x86E) != 0 {
-        platform::write_u16(this + 0x86E, 0);
-        if platform::read_u16(this + 0x86C) == 0 {
+    } else if kanon.landed_latch() != 0 {
+        kanon.set_landed_latch(0);
+        if kanon.unk_86c() == 0 {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x().to_bits()));
-            call1(0x8007_2BC0, (this + 0x1EC) as u32);
-            if platform::read_u32(this + 0x850) == 0 {
-                let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+            call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
+            if kanon.unk_850() == 0 {
                 call2(
-                    platform::read_u32(vtable + 0xD4) as usize,
+                    vmethod(this, VPTR, 0xD4),
                     this as u32,
-                    crate::platform::rel(0x80B7_4688),
+                    crate::platform::rel(STATE_TURN as u32),
                 );
             }
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(this + 0x838)));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(kanon.unk_838());
         }
-        platform::write_u16(this + 0x86C, 0);
+        kanon.set_unk_86c(0);
     }
 
     if (flags & 4) != 0 && read_f32(crate::platform::rel(0x80B2_F368)) <= dx.abs() {
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(this, VPTR, 0xD4),
             this as u32,
-            crate::platform::rel(0x80B7_4688),
+            crate::platform::rel(STATE_TURN as u32),
         );
     }
 
-    let vtable = platform::read_u32(this + 0x54C) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x54C) as u32);
+    let vtable = platform::read_u32(kanon.holder_addr() as usize) as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, kanon.holder_addr());
     platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || fn_80aa00a0(this));
 }
 
@@ -656,9 +696,10 @@ pub unsafe fn fn_80aa0530(this: usize) {
 /// high - the three calls and the `1.0` constant are literal; the export prints
 /// the first call without its `r3`, which is still the actor.
 pub unsafe fn fn_80aa1030(actor: usize) {
-    call1(W152_FN_8006CDE0, actor as u32);
-    call1(W152_FN_800955F0, actor as u32);
-    let _ = fn_80aa0080(actor, actor + 0xAC, read_f32(crate::platform::rel(W152_F32_80B2F2E0)));
+    let body = DBaseActor::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    let _ = fn_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(W152_F32_80B2F2E0)));
 }
 
 
@@ -686,7 +727,7 @@ pub unsafe fn fn_80aa1030(actor: usize) {
 pub unsafe fn register_kanon_states() {
     register_state(
         crate::platform::rel(0x80B7_4638),
-        crate::platform::rel(0x80B7_4648),
+        crate::platform::rel(STATE_WALK),
         crate::platform::rel(0x80B5_2D24),
         crate::platform::rel(0x80B5_2E64),
         crate::platform::rel(0x80B5_2BE0),
@@ -695,7 +736,7 @@ pub unsafe fn register_kanon_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_4678),
-        crate::platform::rel(0x80B7_4688),
+        crate::platform::rel(STATE_TURN),
         crate::platform::rel(0x80B5_2D40),
         crate::platform::rel(0x80B5_2E64),
         crate::platform::rel(0x80B5_2C04),
@@ -704,7 +745,7 @@ pub unsafe fn register_kanon_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_46B8),
-        crate::platform::rel(0x80B7_46C8),
+        crate::platform::rel(STATE_FUMI_STOP),
         crate::platform::rel(0x80B5_2D5C),
         crate::platform::rel(0x80B5_2E64),
         crate::platform::rel(0x80B5_2C28),
@@ -722,7 +763,7 @@ pub unsafe fn register_kanon_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_4738),
-        crate::platform::rel(0x80B7_4748),
+        crate::platform::rel(STATE_WAIT),
         crate::platform::rel(0x80B5_2D98),
         crate::platform::rel(0x80B5_2E64),
         crate::platform::rel(0x80B5_2C70),
@@ -731,7 +772,7 @@ pub unsafe fn register_kanon_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_4778),
-        crate::platform::rel(0x80B7_4788),
+        crate::platform::rel(STATE_GET_UP),
         crate::platform::rel(0x80B5_2DB4),
         crate::platform::rel(0x80B5_2E64),
         crate::platform::rel(0x80B5_2C94),
@@ -815,9 +856,9 @@ pub unsafe fn register_kanon_states() {
 /// high - the null guard, the two calls and the identity return are literal.
 pub unsafe fn fn_80aa1bf0(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(0x8015_F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(0x802B_9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node
@@ -850,9 +891,9 @@ pub unsafe fn fn_80aa1bf0(node: usize, count: i32) -> usize {
 /// high - identical to the first copy; the same two guards are literal.
 pub unsafe fn fn_80aa1c50(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(0x8015_F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(0x802B_9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node
@@ -942,7 +983,7 @@ pub unsafe fn fn_80aa1cc0() -> u32 {
 pub unsafe fn fn_80aa1db0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let predicate = platform::read_u32(vtable + 0xC) as usize;
         if call1(predicate, child as u32) != 0 {
@@ -983,7 +1024,7 @@ pub unsafe fn fn_80aa1db0(node: usize) -> usize {
 /// the identical body at [`fn_80a05ba0`].
 pub unsafe fn fn_80aa1e90(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(0x802E_1C40, name as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     if colon != 0 {
         suffix = colon + 1;
     }
@@ -992,8 +1033,8 @@ pub unsafe fn fn_80aa1e90(object: usize, name: usize) -> bool {
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own = call1(get_name, object as u32) as usize;
 
-    let own_colon = call2(0x802E_1C40, own as u32, 0x3A) as usize;
-    call2(0x802E_1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+    let own_colon = call2(STRRCHR, own as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, suffix as u32) == 0
 }
 
 /// `0x802DCBFC` state-destructor forwarder (`daEnKanon_c` copy).
@@ -1071,25 +1112,26 @@ pub unsafe fn fn_80aa1f80(param_1: u32, param_2: u32) {
 /// high - both table reads, the flag argument, the blend and the store are
 /// literal.
 pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
+    let kanon = DaEnKanon::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [call2(
-        W118_FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x548) as u32,
-        platform::read_u32(crate::platform::rel(W118_PTR_80B528F0) + index * 4),
+        platform::read_u32(crate::platform::rel(PTR_80B528F0) + index * 4),
     )]);
     call4(
-        W118_FN_801651F0,
-        (actor + 0x70C) as u32,
-        (actor + 0x54C) as u32,
+        ANM_CHR_SET_ANM,
+        kanon.anim_driver_addr(),
+        kanon.holder_addr(),
         clip.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F340) + index * 4),
+        platform::read_u32(crate::platform::rel(DATA_80B2F340) + index * 4),
     );
     call3_f64(
-        W118_FN_80169F80,
-        read_f32(crate::platform::rel(W118_DAT_80B2F2E0)) as f64,
-        (actor + 0x54C) as u32,
-        (actor + 0x70C) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(DATA_80B2F2E0)) as f64,
+        kanon.holder_addr(),
+        kanon.anim_driver_addr(),
     );
-    platform::write_u32(actor + 0x84C, index as u32);
+    kanon.set_clip_index(index as u32);
 }
 
 /// `daEnKanon_c` box-vs-point test with the two per-side dimension pairs.
@@ -1119,22 +1161,23 @@ pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
 /// # Confidence
 /// high - both boxes, the side byte and the two calls are literal.
 pub unsafe fn fn_80a9fe70(actor: usize, position: usize) -> u32 {
+    let act = DActor::at(actor);
     let mut dimensions = crate::platform::GuestLocal::new( [
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2F4)),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2F4)),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2E0)),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2E0)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F2F4)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F2F4)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F2E0)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F2E0)),
     ]);
     let mut offsets = crate::platform::GuestLocal::new( [
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F354)),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F354)),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2FC)),
-        platform::read_u32(crate::platform::rel(W118_DAT_80B2F2FC)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F354)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F354)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F2FC)),
+        platform::read_u32(crate::platform::rel(DATA_80B2F2FC)),
     ]);
-    let side = platform::read_u8(actor + 0x349) as u32;
+    let side = act.unk_349() as u32;
 
     if call4(
-        W118_FN_800B56E0,
+        D_ACTOR_SCREEN_CULL_CHECK,
         position as u32,
         dimensions.as_mut_ptr() as u32,
         offsets.as_mut_ptr() as u32,
@@ -1144,7 +1187,7 @@ pub unsafe fn fn_80a9fe70(actor: usize, position: usize) -> u32 {
         return 1;
     }
     if call4(
-        W118_FN_80064DA0,
+        D_STAGE_ACTOR_OUT_OF_ZONE,
         actor as u32,
         position as u32,
         dimensions.as_mut_ptr() as u32,
@@ -1187,21 +1230,23 @@ pub unsafe fn fn_80a9fe70(actor: usize, position: usize) -> u32 {
 /// `2^52 + 2^31` magic constant at `0x80B2F338` is modelled as the signed-byte
 /// conversion it performs.
 pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
-    call1(W118_FN_80096F60, actor as u32);
-    let mut flags = if call1(W118_FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_EN_EN_BG_CHECK_FOOT, actor as u32);
+    let mut flags = if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
         1u8
     } else {
         0u8
     };
     if flags != 0 {
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(W118_DAT_80B2F2F4)));
+        body.speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2F2F4))));
     }
-    if call2(W118_FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0 {
+    if call2(D_BC_CHECK_HEAD, act.bc().addr, 0) != 0 {
         flags |= 2;
     }
 
-    let side = if read_f32(actor + 0xAC) - read_f32(actor + 0x238)
-        < read_f32(crate::platform::rel(W118_DAT_80B2F2F4))
+    let side = if body.pos().x() - act.bc().unk_4c()
+        < read_f32(crate::platform::rel(DATA_80B2F2F4))
     {
         1usize
     } else {
@@ -1213,8 +1258,8 @@ pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
     // `0x8042C1A0 + side` widened to `f32`.
     let mut offset = crate::platform::GuestLocal::new( [(platform::read_u8(DAT_8042C1A0 + side) as i8 as f32).to_bits()]);
     let first = call2(
-        W118_FN_80072CB0,
-        (actor + 0x1EC) as u32,
+        D_BC_CHECK_WALL_ENM,
+        act.bc().addr,
         offset.as_mut_ptr() as u32,
     );
     if first != 0 {
@@ -1224,20 +1269,17 @@ pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
     let other_side = side ^ 1;
     let mut offset = crate::platform::GuestLocal::new( [(platform::read_u8(DAT_8042C1A0 + other_side) as i8 as f32).to_bits()]);
     let second = call2(
-        W118_FN_80072CB0,
-        (actor + 0x1EC) as u32,
+        D_BC_CHECK_WALL_ENM,
+        act.bc().addr,
         offset.as_mut_ptr() as u32,
     );
 
-    platform::write_u32(
-        actor + 0x274,
-        platform::read_u32(actor + 0x274) | first | second,
-    );
+    act.bc().set_unk_88(act.bc().unk_88() | first | second);
     call3_f64(
         crate::platform::rel(W118_FN_80AA0080),
-        read_f32(crate::platform::rel(W118_DAT_80B2F2E0)) as f64,
+        read_f32(crate::platform::rel(DATA_80B2F2E0)) as f64,
         actor as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     flags
 }
@@ -1272,15 +1314,16 @@ pub unsafe fn fn_80a9ff20(actor: usize) -> u8 {
 /// high - both tail targets are module-0 import addends and the selector mask
 /// is literal; the `bnelr` is retained as the `bit != 1` early return.
 pub unsafe fn fn_80aa0080(this: usize, point: usize, scale: f32) -> u32 {
-    let bit = platform::read_u32(this + 4) & 1;
+    let fbase = FBase::at(this);
+    let bit = fbase.params() & 1;
     if bit == 0 {
-        return call3_f64(W140_FN_80097170, scale as f64, this as u32, point as u32);
+        return call3_f64(DO_STUFF_AND_MARK_DEAD, scale as f64, this as u32, point as u32);
     }
     // observed: `cmpli cr0,0,1` / `bnelr` - dead for a one-bit value.
     if bit != 1 {
         return 0;
     }
-    call3_f64(W140_FN_80097250, scale as f64, this as u32, point as u32)
+    call3_f64(D_EN_WATER_LINE_PROC, scale as f64, this as u32, point as u32)
 }
 
 /// Emits the landing smoke for a `daEnKanon_c` animation frame.
@@ -1309,46 +1352,47 @@ pub unsafe fn fn_80aa0080(this: usize, point: usize, scale: f32) -> u32 {
 /// high - the four frame values, both snapshots and the effect call are
 /// explicit.
 pub unsafe fn fn_80aa00a0(actor: usize) {
-    if platform::read_u16(actor + 0x872) != 1 {
+    let kanon = DaEnKanon::at(actor);
+    if kanon.variant() != 1 {
         return;
     }
 
     let mut found = false;
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
 
-    let first = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+    let first = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr());
     if first == read_f32(crate::platform::rel(0x80B2_F358)) {
         *position = [
-            platform::read_u32(actor + 0x750),
-            platform::read_u32(actor + 0x754),
-            platform::read_u32(actor + 0x758),
+            kanon.land_pos_x().to_bits(),
+            kanon.land_pos_y().to_bits(),
+            kanon.land_pos_z().to_bits(),
         ];
         found = true;
     } else {
-        let second = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+        let second = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr());
         if second == read_f32(crate::platform::rel(0x80B2_F35C)) {
             *position = [
-                platform::read_u32(actor + 0x750),
-                platform::read_u32(actor + 0x754),
-                platform::read_u32(actor + 0x758),
+                kanon.land_pos_x().to_bits(),
+                kanon.land_pos_y().to_bits(),
+                kanon.land_pos_z().to_bits(),
             ];
             found = true;
         } else {
-            let third = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+            let third = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr());
             if third == read_f32(crate::platform::rel(0x80B2_F2F4)) {
                 *position = [
-                    platform::read_u32(actor + 0x744),
-                    platform::read_u32(actor + 0x748),
-                    platform::read_u32(actor + 0x74C),
+                    kanon.smoke_pos_x().to_bits(),
+                    kanon.smoke_pos_y().to_bits(),
+                    kanon.smoke_pos_z().to_bits(),
                 ];
                 found = true;
             } else {
-                let fourth = call1_ret_f32(FN_80168080, (actor + 0x70C) as u32);
+                let fourth = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr());
                 if fourth == read_f32(crate::platform::rel(0x80B2_F360)) {
                     *position = [
-                        platform::read_u32(actor + 0x744),
-                        platform::read_u32(actor + 0x748),
-                        platform::read_u32(actor + 0x74C),
+                        kanon.smoke_pos_x().to_bits(),
+                        kanon.smoke_pos_y().to_bits(),
+                        kanon.smoke_pos_z().to_bits(),
                     ];
                     found = true;
                 }
@@ -1365,7 +1409,7 @@ pub unsafe fn fn_80aa00a0(actor: usize) {
     {
         let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x80B2_F324)); 3]);
         call5(
-            FN_8016C890,
+            M_EF_CREATE_EFFECT,
             crate::platform::rel(0x80B5_2900), // "Wm_en_landsmoke_s"
             0,
             position.as_ptr() as u32,
@@ -1397,16 +1441,18 @@ pub unsafe fn fn_80aa00a0(actor: usize) {
 /// # Confidence
 /// high - the point, the height sentinel and both scale arms are explicit.
 pub unsafe fn fn_80aa01d0(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
+        body.pos().x().to_bits(),
+        body.pos().y().to_bits(),
         platform::read_u32(crate::platform::rel(0x80B2_F300)), // 5500.0, effect height sentinel
     ]);
 
-    if platform::read_u16(actor + 0x872) == 1 {
+    if kanon.variant() == 1 {
         let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x80B2_F364)); 3]);
         call5(
-            FN_8016C890,
+            M_EF_CREATE_EFFECT,
             crate::platform::rel(0x80B5_2900), // "Wm_en_landsmoke_s"
             0,
             position.as_mut_ptr() as u32,
@@ -1415,7 +1461,7 @@ pub unsafe fn fn_80aa01d0(actor: usize) {
         );
     } else {
         call5(
-            FN_8016C890,
+            M_EF_CREATE_EFFECT,
             crate::platform::rel(0x80B5_2900), // "Wm_en_landsmoke_s"
             0,
             position.as_mut_ptr() as u32,
@@ -1448,21 +1494,22 @@ pub unsafe fn fn_80aa01d0(actor: usize) {
 /// # Confidence
 /// high - the three-way clamp is explicit.
 pub unsafe fn fn_80aa0270(actor: usize, index: usize) {
+    let kanon = DaEnKanon::at(actor);
     let joint = actor + index * 0xC;
-    let target = read_f32(actor + index * 4 + 0x81C);
-    let mut value = read_f32(joint + 0x7B0);
+    let target = read_f32(actor + index * 4 + DaEnKanon::OFFSET_UNK_81C);
+    let mut value = read_f32(joint + DaEnKanon::OFFSET_UNK_7B0);
 
     if target <= value {
         if target < value {
-            let stepped = value - read_f32(actor + 0x83C);
+            let stepped = value - kanon.joint_step();
             value = if stepped < target { target } else { stepped };
         }
     } else {
-        let stepped = value + read_f32(actor + 0x83C);
+        let stepped = value + kanon.joint_step();
         value = if target < stepped { target } else { stepped };
     }
 
-    write_f32(joint + 0x7B0, value);
+    write_f32(joint + DaEnKanon::OFFSET_UNK_7B0, value);
 }
 
 /// Integrates one `daEnKanon_c` vertical joint and clamps it to `+0x118`.
@@ -1488,12 +1535,14 @@ pub unsafe fn fn_80aa0270(actor: usize, index: usize) {
 /// # Confidence
 /// high - the addition and the clamp are explicit.
 pub unsafe fn fn_80aa02d0(actor: usize, index: usize) {
+    let body = DBaseActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
     let joint = actor + index * 0xC;
-    let mut value = read_f32(actor + 0x840) + read_f32(joint + 0x7B4);
-    if value < read_f32(actor + 0x118) {
-        value = read_f32(actor + 0x118);
+    let mut value = kanon.joint_base() + read_f32(joint + DaEnKanon::OFFSET_UNK_7B4);
+    if value < body.fall_speed_limit() {
+        value = body.fall_speed_limit();
     }
-    write_f32(joint + 0x7B4, value);
+    write_f32(joint + DaEnKanon::OFFSET_UNK_7B4, value);
 }
 
 /// Spawn thunk: `0x80064680(0xA5, actor, flags, actor + 0x75C, 0, 0)`.
@@ -1521,19 +1570,21 @@ pub unsafe fn fn_80aa02d0(actor: usize, index: usize) {
 /// `halt_baddata`), and the tail branch resolves to `0x80064680`, whose
 /// six-argument shape is documented in `docs/COVERAGE_REL_d_basesNP.md`.
 pub unsafe fn fn_80aa0300(actor: usize) {
-    let low = platform::read_u16(actor + 0x872) as u32;
-    let shift4 = (platform::read_u8(actor + 0x348) as u32) << 4;
-    let shift8 = (platform::read_u8(actor + 0x876) as u32) << 8;
+    let act = DActor::at(actor);
+    let kanon = DaEnKanon::at(actor);
+    let low = kanon.variant() as u32;
+    let shift4 = (act.facing() as u32) << 4;
+    let shift8 = (kanon.unk_876() as u32) << 8;
 
     // observed: the two ORs keep the overlapping nibble/byte ranges unchanged.
     let flags = low | (shift4 & 0xFFFF_FFF0) | (shift8 & 0xFFFF_FF00);
 
     call6(
-        W138_FN_80064680,
+        D_ACTOR_CONSTRUCT_80064680,
         0xA5,
         actor as u32,
         flags,
-        (actor + 0x75C) as u32,
+        kanon.unk_75c_addr(),
         0,
         0,
     );
@@ -1562,5 +1613,5 @@ pub unsafe fn fn_80aa0300(actor: usize) {
 /// high - the single call and the no-op guard are explicit.
 pub unsafe fn fn_80aa0340(this: usize) -> u32 {
     // observed: `r3` (this) passes straight through to 0x801625B0.
-    call1(FN_801625B0, this as u32)
+    call1(F_BASE_GET_CONNECT_CHILD, this as u32)
 }
