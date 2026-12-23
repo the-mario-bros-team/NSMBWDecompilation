@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
+use crate::game::layouts::{DActorState, DaLiftRideMove, FBase};
 
 
 /// Attaches every standing rider to the `0x590`-byte lift and flags the rest.
@@ -125,13 +126,13 @@ pub unsafe fn fn_806d8a40(actor: usize) {
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
     if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_588() != 0
-        && (input_a & platform::read_u32(actor + 0x35C)) == 0
+        && (input_a & DaLiftRideMove::at(actor).unk_35c()) == 0
         && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
     {
         abi_call1!(0x800D_AED0, actor + 0x508);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D928));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D928));
     } else if abi_call1!(crate::platform::rel(0x806D_86E0), actor) != 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D9A8));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9A8));
     }
     vmethod0(actor + 0x508, 0x0C);
 }
@@ -170,7 +171,7 @@ pub unsafe fn fn_806d8b90(this: usize) {
     // unknown: 0x8006CD40 adds the velocity triple at `+0xE8` to the position.
     abi_call1!(0x8006_CD40, this);
 
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     if (flags >> 20) & 0xF != 0 {
         let mut mode = (flags >> 16) & 7;
         if mode > 4 {
@@ -232,17 +233,17 @@ pub unsafe fn fn_806d8b90(this: usize) {
         // `+0x358`/`+0x35C`.
         let masks = platform::read_u32(0x8042_A078) as usize;
         if (platform::read_u32(masks) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0
-            && (platform::read_u32(masks + 4) & platform::read_u32(this + 0x35C)) == 0
+            && (platform::read_u32(masks + 4) & DaLiftRideMove::at(this).unk_35c()) == 0
         {
             // unknown: 0x800DAED0 unlinks the intrusive-list node at `+0x508`.
             abi_call1!(0x800D_AED0, this + 0x508);
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D928));
+            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D928));
         }
     }
 
     vmethod0(this + 0x508, 0x0C);
 
-    if (platform::read_u32(this + 4) >> 12) & 0xF == 2 {
+    if (FBase::at(this).params() >> 12) & 0xF == 2 {
         // observed: slot `+0xE0` takes (f1 = x, f2 = radius, r3 = this).
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0xE0) as usize;
@@ -342,7 +343,7 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
     } else if count == 0 {
         0
     } else {
-        (platform::read_u32(this + 4) >> 28) & 1
+        (FBase::at(this).params() >> 28) & 1
     }
 }
 
@@ -375,10 +376,10 @@ pub unsafe fn fn_806d82c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x590) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
+        DaLiftRideMove::at(actor).set_unk_3d0(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_B53C));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaLiftRideMove::at(actor).set_unk_3f0(0);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x3F4,
