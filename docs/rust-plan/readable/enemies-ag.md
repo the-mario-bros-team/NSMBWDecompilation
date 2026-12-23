@@ -4,36 +4,32 @@ Scope: `src/enemies/` files starting a to g (94 files, plus the shared `common_a
 
 ## Done
 
-26 files (737 of the 1518 functions) are on typed layouts, each passing the type check:
-
-- `amp`, `cheep_cheep`, `cooligan`, `fire_snake`
-- `dokan_pakkun_{down,left,right,up}`, `dokan_f_pakkun_{down,left,right,up}`
-- `clampy`, `bramball`, `chain_chomp`, `buku`, `crasher`, `bob_omb`
-- `bullet_bill`, `glpole`, `blooper`, `boo`, `banzai_bill`, `bill_blaster`, `cloud`,
-  `cheep_cheep_jumping`
-
-Every function in scope already had a doc comment. Layouts are in `layouts/enemies-ag/`;
-engine-call names and shared helpers are in `src/enemies/common_ag.rs`.
+74 files (1432 of the 1513 functions) use typed layouts, and the tree passes the
+type check. Every function in scope has a doc comment. Layouts are in
+`layouts/enemies-ag/`; engine-call names and shared helpers are in
+`src/enemies/common_ag.rs`.
 
 Field names beyond the base layouts were proposed from what the code does; many
 fields are still `unk_<offset>`, and the names have not been checked one by one.
+Class sizes in the layouts fit the proven ones in `phase1-class-bases.tsv`.
 
-The rename table has 436 rows. The state functions (from the registered
-`StateID_` strings) and the overridden virtuals (from vtable slots) are proven;
-`classInit` functions and other provable names are not listed yet.
+The rename table has state functions (registered `StateID_` strings), overridden
+virtuals (vtable slots) and `classInit` functions (symbols). Other provable names
+are not listed yet.
 
-## Raw accesses left in converted files
+## Left
 
-Not yet sorted into object and non-object memory (count per file): `fire_snake` 56,
-`cooligan` 31, `cheep_cheep` 28, `blooper` 17, `cloud` 16, `bullet_bill` 14,
-`glpole` 10, `chain_chomp` 8, `bramball` 7, `bob_omb` 6, `amp` 5, `banzai_bill` 3,
-`cheep_cheep_jumping` 2, `buku` 1. In the first four files most are on other
-objects (segments, the player, other actors).
-
-## Next
-
-The other 68 files. Largest by raw accesses: `blooper_nanny`, `gura_yuka`, `chikuwa`,
-`big_kanon`, `big_togetekkyu`, `barrel`, `buzzy_beetle`, `boomerang`.
+- 20 small files, 81 functions, not yet converted: `bullet_bill_spawner`,
+  `cheep_cheep_flying_spawner`, `fixation_icicle`, `eat_jugem`, `big_pile_left`,
+  `cloud_light`, `bubble_ctrl`, `castle_door`, `cannon_bullet`, `door_obj`,
+  `brick_block`, `big_pile_right`, `big_pile_under`, `big_pile_upper`,
+  `fire_bros`, `autoscr`, `blur`, `boyon`, `env`, `ghost_jugem`.
+- Raw `variable + offset` accesses in converted files: 733 by a coarse count,
+  which includes vtable slots, tables and other non-object memory. Not yet sorted
+  into object and non-object memory. Most: `crowber`, `climbing_koopa_ud`,
+  `gura_rock`, `bullet`, `climbing_koopa_lr`, `blooper_baby`, `bob_omb`,
+  `chain_chomp_stake`, `blooper`, `fire_piranha_plant_pipe`, `chain_chomp`,
+  `goomba_middle`.
 
 ## Open questions
 
@@ -42,5 +38,9 @@ The other 68 files. Largest by raw accesses: `blooper_nanny`, `gura_yuka`, `chik
 - `dEn_c.json` gives the size as `0x528`, but `daEnBirikyu_c` and
   `daEnFireSnake_c` construct a `dHeapAllocator_c` at `+0x524`. The base size
   looks 4 bytes too large (player/actor session's layout).
+- Several layouts name `dEn_c` or `dActor_c` as base where the proven immediate
+  base is a class between them with no layout yet.
 - `src/enemies/amp.rs` also holds a second, `0x630`-byte actor's helpers.
 - `cloud.rs` is headed `daEnCloud_c` but also constructs a `daEnCliffChikuwa_c`.
+- Some doc comments name the wrong class or state (`amp_line.rs`,
+  `bill_blaster_head.rs`, `boomerangbros.rs`, `ceiling_spiny.rs`).
