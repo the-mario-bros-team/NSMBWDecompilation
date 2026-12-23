@@ -9036,8 +9036,8 @@ impl DaEnBossCastleLemmy {
     pub const OFFSET_UNK_EC0: usize = 0xec0;
     #[inline] pub unsafe fn unk_ec0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EC0) }
     #[inline] pub unsafe fn set_unk_ec0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EC0, v) }
-    pub const OFFSET_UNK_EC4: usize = 0xec4;
-    #[inline] pub fn unk_ec4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_EC4 as u32 }
+    pub const OFFSET_EFFECT_EC4: usize = 0xec4;
+    #[inline] pub fn effect_ec4_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT_EC4 as u32 }
     pub const OFFSET_UNK_FD8: usize = 0xfd8;
     #[inline] pub unsafe fn unk_fd8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FD8) }
     #[inline] pub unsafe fn set_unk_fd8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FD8, v) }
@@ -9074,8 +9074,8 @@ impl DaEnBossCastleLemmy {
     pub const OFFSET_UNK_1004: usize = 0x1004;
     #[inline] pub unsafe fn unk_1004(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_1004) as i16 }
     #[inline] pub unsafe fn set_unk_1004(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_1004, v as u16) }
-    pub const OFFSET_UNK_1008: usize = 0x1008;
-    #[inline] pub fn unk_1008_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_1008 as u32 }
+    pub const OFFSET_EFFECT_1008: usize = 0x1008;
+    #[inline] pub fn effect_1008_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT_1008 as u32 }
     pub const OFFSET_UNK_111C: usize = 0x111c;
     #[inline] pub unsafe fn unk_111c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_111C) }
     #[inline] pub unsafe fn set_unk_111c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_111C, v) }
@@ -22302,7 +22302,7 @@ mod tests {
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_E8C, 0xe8c);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_EBC, 0xebc);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_EC0, 0xec0);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_EC4, 0xec4);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_EFFECT_EC4, 0xec4);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FD8, 0xfd8);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FDC, 0xfdc);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FE0, 0xfe0);
@@ -22315,7 +22315,7 @@ mod tests {
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FFC, 0xffc);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1000, 0x1000);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1004, 0x1004);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1008, 0x1008);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_EFFECT_1008, 0x1008);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_111C, 0x111c);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1120, 0x1120);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1124, 0x1124);
