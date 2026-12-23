@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800db9d0_target",
+  "base": null,
+  "size": 192,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b8"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_bc"
+    }
+  ]
+}

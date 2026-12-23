@@ -1,0 +1,26 @@
+{
+  "name": "Obj_800f8130_source",
+  "base": null,
+  "size": 24,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z"
+    }
+  ]
+}

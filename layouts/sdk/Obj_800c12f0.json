@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800c12f0",
+  "base": null,
+  "size": 100,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "restore_value"
+    }
+  ]
+}

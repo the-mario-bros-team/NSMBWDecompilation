@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800d1260_state",
+  "base": null,
+  "size": 1088,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    }
+  ]
+}

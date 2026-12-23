@@ -1,0 +1,20 @@
+{
+  "name": "Obj_8027f0a0",
+  "base": null,
+  "size": 24,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "owner"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "object"
+    }
+  ]
+}

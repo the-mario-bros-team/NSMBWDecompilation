@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800f7ad0_table",
+  "base": null,
+  "size": 140,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88"
+    }
+  ]
+}

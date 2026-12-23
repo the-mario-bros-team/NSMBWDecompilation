@@ -1,0 +1,20 @@
+{
+  "name": "Obj_800daf40_extra",
+  "base": null,
+  "size": 792,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 784,
+      "size": 4,
+      "type": "f32",
+      "name": "accum_x"
+    },
+    {
+      "offset": 788,
+      "size": 4,
+      "type": "f32",
+      "name": "accum_y"
+    }
+  ]
+}

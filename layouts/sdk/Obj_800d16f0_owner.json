@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800d16f0_owner",
+  "base": null,
+  "size": 216,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "f32",
+      "name": "radius_x"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "f32",
+      "name": "radius_y"
+    }
+  ]
+}
