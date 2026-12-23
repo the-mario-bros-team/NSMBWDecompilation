@@ -17,6 +17,7 @@
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnBlockMain, FBase};
 use crate::platform;
 use crate::ui::hud::*;
+use crate::game::layouts::{BlockBaseCreated, BlockBaseModel, BlockBaseNode};
 
 /// Vtable slot returning a pointer to an actor's player number.
 const VT_PLAYER_NO: usize = 0x6C;
@@ -840,7 +841,7 @@ pub unsafe fn fn_80021ab0(this: usize, slot: u32) -> bool {
         let yoshi = platform::call1(GET_YOSHI, index) as usize;
         if yoshi != 0 {
             let model = platform::call1(GET_MODEL, yoshi as u32) as usize;
-            if wanted == platform::read_u32(model + 0x24C) {
+            if wanted == BlockBaseModel::at(model).unk_24c() {
                 return true;
             }
         }
@@ -1492,7 +1493,7 @@ pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
                 DActor::at(this).layer() as u32,
             );
             if created != 0 && extra != 0 {
-                platform::write_u32(created as usize + 0xBD0, FBase::at(this).id());
+                BlockBaseCreated::at(created as usize).set_unk_bd0(FBase::at(this).id());
             }
             let player_byte = request.player();
             platform::in_frame(0x8002_2490, || {
@@ -1579,7 +1580,7 @@ pub unsafe fn fn_80023920(object: usize, free: i32) -> usize {
 pub unsafe fn fn_80023a60(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let next = platform::read_u32(node + 0x30) as usize;
+        let next = BlockBaseNode::at(node as usize).unk_30() as usize;
         let method = vtable_method(next, 0, 0xC);
         if platform::call1(method, next as u32) != 0 {
             return node;
