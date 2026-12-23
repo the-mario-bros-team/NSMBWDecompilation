@@ -23675,6 +23675,45 @@ impl WaterStreamOther {
     #[inline] pub unsafe fn set_unk_1090(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_1090, v) }
 }
 
+/// `wigglerBigNode_c`
+#[derive(Clone, Copy)]
+pub struct WigglerBigNode { pub addr: u32 }
+impl WigglerBigNode {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_238: usize = 0x238;
+    #[inline] pub unsafe fn unk_238(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_238) }
+    #[inline] pub unsafe fn set_unk_238(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_238, v) }
+}
+
+/// `wigglerBigPage_c`
+#[derive(Clone, Copy)]
+pub struct WigglerBigPage { pub addr: u32 }
+impl WigglerBigPage {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_94: usize = 0x94;
+    #[inline] pub unsafe fn unk_94(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_94) }
+    #[inline] pub unsafe fn set_unk_94(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_94, v) }
+    pub const OFFSET_UNK_98: usize = 0x98;
+    #[inline] pub unsafe fn unk_98(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_98) }
+    #[inline] pub unsafe fn set_unk_98(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_98, v) }
+}
+
+/// `wigglerBigTrail_c`
+#[derive(Clone, Copy)]
+pub struct WigglerBigTrail { pub addr: u32 }
+impl WigglerBigTrail {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+}
+
 /// `wigglerInfo_c`
 #[derive(Clone, Copy)]
 pub struct WigglerInfo { pub addr: u32 }
@@ -126155,6 +126194,22 @@ mod tests {
     #[test]
     fn water_stream_other_c_layout() {
         assert_eq!(WaterStreamOther::OFFSET_UNK_1090, 0x1090);
+    }
+
+    #[test]
+    fn wiggler_big_node_c_layout() {
+        assert_eq!(WigglerBigNode::OFFSET_UNK_238, 0x238);
+    }
+
+    #[test]
+    fn wiggler_big_page_c_layout() {
+        assert_eq!(WigglerBigPage::OFFSET_UNK_94, 0x94);
+        assert_eq!(WigglerBigPage::OFFSET_UNK_98, 0x98);
+    }
+
+    #[test]
+    fn wiggler_big_trail_c_layout() {
+        assert_eq!(WigglerBigTrail::OFFSET_UNK_2C, 0x2c);
     }
 
     #[test]
