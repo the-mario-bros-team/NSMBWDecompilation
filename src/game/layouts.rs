@@ -9519,8 +9519,8 @@ impl DaEnBossKoopaDemoKameck {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
     pub const OFFSET_UNK_544: usize = 0x544;
     #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
     #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
@@ -22473,7 +22473,7 @@ mod tests {
 
     #[test]
     fn da_en_boss_koopa_demo_kameck_c_layout() {
-        assert_eq!(DaEnBossKoopaDemoKameck::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnBossKoopaDemoKameck::OFFSET_ALLOCATOR, 0x524);
         assert_eq!(DaEnBossKoopaDemoKameck::OFFSET_UNK_544, 0x544);
         assert_eq!(DaEnBossKoopaDemoKameck::OFFSET_UNK_548, 0x548);
         assert_eq!(DaEnBossKoopaDemoKameck::OFFSET_UNK_54C, 0x54c);
