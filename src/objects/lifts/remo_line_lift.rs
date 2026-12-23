@@ -401,7 +401,7 @@ pub unsafe fn fn_80729820(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x60`, `+0x3EC`, `+0x430`, `+0x468..+0x470`, `+0x490` and calls the
-/// eight constructors named above.
+/// seven constructors named above.
 ///
 /// # Safety
 /// The allocator and the NW4R/serializer constructors must be initialised.
@@ -483,7 +483,7 @@ pub unsafe fn fn_80728e70(actor: usize) {
 ///
 /// # Returns
 /// `0` when the actor is left of `camera+0x38 - margin` (`0x807CD340`) or right
-/// of `camera+0x38 + camera+0x40`; `1` in between.
+/// of `camera+0x38 + camera+0x40 + margin`; `1` in between.
 ///
 /// # Side effects
 /// None; the two `0x807CD340` loads are the only observable reads.

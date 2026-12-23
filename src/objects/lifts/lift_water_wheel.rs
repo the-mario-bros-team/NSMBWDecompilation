@@ -845,7 +845,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
 ///
 /// # Side effects
 /// For each plank: stores the `0x80429D28` byte at `+0xB6`, installs the
-/// collision box `+0x6C` through `0x800DB180`, copies the actor spawn position
+/// collision box `+0x6C` through `0x800DB180`, copies the actor's live position (`pos()` x and y)
 /// into `+0xCC..+0xD8` and clears the plank angle `+0xDC`.
 ///
 /// # Safety
@@ -1417,7 +1417,8 @@ pub unsafe fn fn_806e2e10(actor: usize) {
 ///
 /// # Returns
 /// `1` when exactly one plank is occupied (its angle is stored) or when the
-/// occupied planks agree on a side through [`fn_806e2890`]; `0` otherwise.
+/// occupied planks' signs sum to a non-zero value; the angle is then taken
+/// from the first plank on that side through [`fn_806e2890`]; `0` otherwise.
 ///
 /// # Side effects
 /// Writes `*out` on success; otherwise the four-element stack arrays are

@@ -12,11 +12,11 @@ use crate::game::layouts::{DaPropBlock, FBase};
 use crate::game::layouts::{DaPropBlockOwner};
 
 
-/// Constructs a `daPowBlock_c` actor in caller-provided storage.
+/// Constructs a `daPropBlock_c` actor in caller-provided storage.
 ///
 /// Runs the shared base constructor `0x80094E80`, installs vtable `0x8080AF40`
 /// at `+0x60`, installs the model/animation vtable `0x8080B1C0` at `+0x524`,
-/// stores the self pointer at `+0x528`, initialises three sub-objects, and
+/// stores the self pointer at `+0x528`, initialises five sub-objects, and
 /// overwrites `+0x58C` with the class vtable `0x807E3E98`.
 ///
 /// # Original
@@ -106,7 +106,7 @@ pub unsafe fn fn_807276d0(actor: usize) {
 ///
 /// Clears the velocity, resets the state timers at `+0x864..+0x888`, clears the
 /// carried/collision flags and the model flags, restarts the collision object,
-/// and copies the fallback velocity at `+0x850` into `+0xB4`.
+/// and copies the fallback value at `+0x850` into the position z (`+0xB4`).
 ///
 /// # Original
 /// `FUN_80727BD0`, `0x80727BD0`, 160 bytes,
@@ -250,7 +250,7 @@ pub unsafe fn fn_80726af0(actor: usize) {
 /// # Side effects
 /// Copies the spawn height `+0xB4` to `+0x850`, loads the `block_fly` model
 /// through [`fn_80726af0`], resets the collision sub-object `+0x5C4`, the
-/// interface block `+0x148`, the fall speeds `+0xD0..+0xD8`, the three
+/// interface block `+0x148`, the three
 /// collision records `+0x818..+0x840` and the mover block `+0x1EC`, and builds
 /// the effect block `+0x734`.
 ///
@@ -356,7 +356,7 @@ pub unsafe fn fn_80726640(this: usize) -> u32 {
     1
 }
 
-/// Places the engine block at the carrying player's position and orientation.
+/// Sets the carried actor's position from the carrying player's position and orientation.
 ///
 /// # Original
 /// - Ghidra: `FUN_807266B0` at `0x807266b0` (160 bytes)
@@ -372,7 +372,8 @@ pub unsafe fn fn_80726640(this: usize) -> u32 {
 /// # Side effects
 /// When the carrying player exists and is not riding (kind `4`), reads the
 /// player position through `0x8012DE80`, builds a matrix, concatenates the
-/// player's `+0x108` transform, and copies the actor position into the result
+/// vehicle's `+0x108` transform (`0x80056E30(player)`), and copies the actor position
+/// into the result
 /// through `0x8016F130`.
 ///
 /// # Safety
@@ -818,8 +819,8 @@ pub unsafe fn fn_807272c0(this: usize) {
 ///
 /// # Side effects
 /// Rebuilds the engine block when `+0x87C` is clear, runs the base updates
-/// `0x8006CDE0`/`0x800955F0`, halves the horizontal speed and doubles the
-/// vertical speed once on ground contact (`0x80072BC0`) while `+0x868` is
+/// `0x8006CDE0`/`0x800955F0`, halves the horizontal speed and sets the
+/// vertical speed to `2.0` once on ground contact (`0x80072BC0`) while `+0x868` is
 /// zero, raises `0x800651C0(this, 3, impulse)` when the bounce finished, and
 /// ORs the two contact probes into `+0x274` (negating the horizontal speed
 /// when either hits).
@@ -943,11 +944,12 @@ pub unsafe fn fn_80727670(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When the slot exists and does not hold kind `0x46`, builds the engine block
-/// and holds the block at the carrier. Otherwise, when neither flag bit
+/// When the carrier holds kind `0x46`, builds the engine block and holds the block at
+/// the carrier, else clears `cc +0x2D`. When neither flag bit
 /// (`+0x12C & 3`) is set and kind `4` is absent, follows the carrier's pitch;
-/// in all other cases marks the two collision records (`| 0x900000`), copies
-/// slot and variant bytes, dispatches `+0xD4` with `0x80830618`, and clears
+/// in all other cases, when the block is thrown, marks the two collision records
+/// (`| 0x900000`) and copies the slot byte to `+0x284`; then dispatches `+0xD4`
+/// with `0x80830618` and clears
 /// `+0xE8` when the block was not thrown.
 ///
 /// # Safety
@@ -1191,7 +1193,7 @@ pub unsafe fn fn_80727a30(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Four calls on `transform` and one on `model`; writes the scale vector and
+/// Three calls on `transform` and one on `model`; writes the scale vector and
 /// the second transform component.
 ///
 /// # Safety
@@ -1386,7 +1388,7 @@ pub unsafe fn fn_807280e0(state: usize, free: i32) -> usize {
 /// None.
 ///
 /// # Returns
-/// Nothing; the allocated object is not returned.
+/// The allocated object pointer, or `0` when the allocation fails.
 ///
 /// # Side effects
 /// Calls `0x801628C0(0x890)` and, when the result is non-null, calls

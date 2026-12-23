@@ -29,7 +29,7 @@ use crate::game::layouts::{DaSlideBlockObject, DaSlideBlockOccupant};
 /// # Side effects
 /// Runs the standard `0x8006CDE0`/`0x8006CD40` pre/post pair, queues sound
 /// `0x26F` once when `+0x460` latches, zeroes `+0xEC`, and copies the spawn
-/// position into `+0xAC` when `0x8006FA40` reports a hit. Finally sends the
+/// `x` into `+0xAC` when `0x8006FA40` reports a hit. Finally sends the
 /// two-word record `0x80429D08/0x80429D0C` through `0x800651C0(actor, 7, ...)`.
 ///
 /// # Safety
@@ -68,7 +68,7 @@ pub unsafe fn fn_80738f00(actor: usize) {
     abi_call3!(0x8006_51C0, actor, 7, record.as_ptr() as u32);
 }
 
-/// Snaps the actor to the flat collision shape and clears its motion.
+/// Snaps the actor to the flat collision shape and sets its collision extents.
 ///
 /// # Original
 /// - Ghidra: `FUN_80738ff0` at `0x80738ff0` (132 bytes)
@@ -83,9 +83,9 @@ pub unsafe fn fn_80738f00(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Rebuilds the flat records with [`fn_80738690`], sets state `2`, adds
-/// `0x900000` to the `+0x47C` mask, offsets the position by the half extents
-/// plus `1.0`, and calls `0x80065480(actor, 7, character)`.
+/// Rebuilds the flat records with [`fn_80738690`], sets state `2`, ORs `0x900000`
+/// into the `+0x47C` mask, sets the collision extents to the half extents plus `1.0`,
+/// and calls `0x80065480(actor, 7, character)`.
 ///
 /// # Safety
 /// `actor` must be live and the motion object initialised.
@@ -107,7 +107,7 @@ pub unsafe fn fn_80738ff0(actor: usize) {
     abi_call3!(0x8006_5480, actor, 7, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
 }
 
-/// Rebinds the actor to its owning player and rebuilds its flat records.
+/// Rebinds the actor to its owning player and rebuilds its kind-`0x81` collision records.
 ///
 /// # Original
 /// - Ghidra: `FUN_80739080` at `0x80739080` (80 bytes)
@@ -137,7 +137,7 @@ pub unsafe fn fn_80739080(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(actor));
 }
 
-/// Resets the actor to its "mounted" pose and forces the three masks.
+/// Resets the actor to its "mounted" pose and forces the four masks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80739300` at `0x80739300` (348 bytes)
@@ -204,8 +204,8 @@ pub unsafe fn fn_80739300(actor: usize) {
     platform::write_u32(actor + DaSlideBlock::OFFSET_COLLISION_RECORD_C, DaSlideBlock::at(actor).collision_record_c() | 0x9C_0000);
 }
 
-/// Frame driver for the "driven" state: queues sound `0x26D` on the first
-/// frame and restarts the clip when the mount ends.
+/// Frame driver for the "driven" state: queues sound `0x26D` on every frame the
+/// `0x8007_2BC0` gate is set and restarts the clip when the mount ends.
 ///
 /// # Original
 /// - Ghidra: `FUN_807394b0` at `0x807394b0` (252 bytes)
@@ -222,7 +222,7 @@ pub unsafe fn fn_80739300(actor: usize) {
 /// # Side effects
 /// Runs `0x8006CD90`, the `0x8006CDE0`/`0x8006CD40` pair, then queues sound
 /// `0x26F` while `+0x460` is still `0` and sound `0x26D` with the actor's
-/// owner word once. Ends by dispatching [`fn_80738780`] when
+/// owner word every frame the gate is set. Ends by dispatching [`fn_80738780`] when
 /// `0x8006FA40` reports the motion finished.
 ///
 /// # Safety
@@ -503,8 +503,8 @@ pub unsafe fn fn_80739950(actor: usize) {
 /// The body resolves the character record from the signed byte at `+0x38D`,
 /// composes the actor yaw from the `0x807CDC00` mirror table and the character's
 /// own angle, and then runs either the mount branch selected by bit `0` of
-/// `+0x12C` or the standing branch that can start the clip `0x80831028` or
-/// dispatch the three state descriptors.
+/// `+0x12C` or the standing branch, which dispatches one of the
+/// three state descriptors.
 ///
 /// # Original
 /// - Ghidra: `FUN_807390d0` at `0x807390D0` (548 bytes)
@@ -520,9 +520,8 @@ pub unsafe fn fn_80739950(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the yaw, `+0x348`, `+0x114`, `+0xEC` and `+0x175`, and may start the
-/// clip `0x80831028` or dispatch one of the three descriptors `0x80830FE8`,
-/// `0x808310A8`, `0x80831068`.
+/// Writes the yaw, `+0x348`, `+0x114`, `+0xEC` and `+0x175`, and dispatches one of
+/// the descriptors `0x80830FE8`, `0x808310A8` or `0x80831068`.
 ///
 /// # Safety
 /// `this` must be live, `0x8005F900(+0x38D)` must return a character record, and
@@ -961,7 +960,7 @@ pub unsafe fn fn_80738580(actor: usize) {
 ///
 /// This is [`fn_80738580`] for the state that only needs the y extent: each
 /// record's kind word becomes `1`, the x extents collapse onto the centred
-/// span, and only `+0x4A0`-style y values survive.
+/// span, and only the y extent words `+0x488` and `+0x494` are written.
 ///
 /// # Original
 /// - Ghidra: `FUN_80738690` at `0x80738690` (240 bytes)
@@ -1365,7 +1364,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
 /// high - the Ghidra `unaff_GQR0`/`ldexpf` guards are the GQR0 compiler noise
 /// named in the brief (there is no `psq_l`/`psq_st` in the raw words); every
 /// load, store and call target is literal, and `0x807CDBE0` is `0.5`,
-/// `0x807CDBA8`/`0x807CDBE4` are `0.0`, `0x807CDBAC` is `0.0`.
+/// `0x807CDBE4` and `0x807CDBAC` are `0.0`, and `0x807CDBA8` is `1.0`.
 pub unsafe fn fn_807382f0(this: usize) {
     let half_x = 0.5f32 * DaSlideBlock::at(this).half_extent_x();
     let half_y = 0.5f32 * DaSlideBlock::at(this).half_extent_y();

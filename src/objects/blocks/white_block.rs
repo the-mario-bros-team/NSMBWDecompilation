@@ -126,7 +126,7 @@ pub unsafe fn fn_80b25eb0(actor: usize, mode: i32, slot: i32) -> f64 {
 ///
 /// The `0x279` effect is emitted at the *actor* position, then the `+0x3FC`
 /// virtual of the *player* receives the rate from [`fn_80b25eb0`] and the
-/// player's `+0x10C` height with the `1, 1` flags.
+/// player's `+0x10C` forward speed with the `1, 1` flags.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b25f40` at `0x80B25F40` (152 bytes)
@@ -184,7 +184,7 @@ pub unsafe fn fn_80b25f40(actor: usize, player: usize, mode: u32, slot: u32) {
 /// - `slot` - player index passed to [`fn_80b25eb0`].
 ///
 /// # Side effects
-/// Calls `0x80146D00(rate, player.height, player, 1)`.
+/// Calls `0x80146D00(rate, player.forward_speed, player, 1)`.
 ///
 /// # Safety
 /// The player must be live.
@@ -253,7 +253,7 @@ pub unsafe fn fn_80b26030(actor: usize, player: usize, mode: u32) {
 /// `+0x72F` branch, `3` from `+0x730`), raises the `0x278` effect and finally
 /// either bounces (when `+0x736` and the mode allow it), flattens (the normal
 /// path, which also latches `+0x74C` and starts the `9`-frame timer at
-/// `+0x73C`), or bounces with the `0x279` variant.
+/// `+0x73C`), or flattens with the `0x279` variant.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b260d0` at `0x80B260D0` (420 bytes)
@@ -334,8 +334,9 @@ pub unsafe fn fn_80b260d0(actor: usize) {
     }
 }
 
-/// Second per-player pass: same classification as [`fn_80b260d0`] without the
-/// candidate/done mask and without the effect or timer.
+/// Second per-player pass: the classification of [`fn_80b260d0`] read from the arm
+/// masks `+0x72D`/`+0x72E` instead of `+0x72F`/`+0x730`, without the candidate/done
+/// mask and without the effect or timer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b26280` at `0x80B26280` (340 bytes)
@@ -404,7 +405,7 @@ pub unsafe fn fn_80b26280(actor: usize) {
 /// For each of four slots whose record is in state `1` and whose `+0x732` bit
 /// is set, the body resolves the player (id `3` uses `0x8005FA60`, every other
 /// id `0x8005F900`) and, unless the `+0x74C` "held" byte keeps it, runs the
-/// `0x279` bounce variant and moves the record to state `2`.
+/// `0x279` flatten variant (`fn_80b25f40`) and moves the record to state `2`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b263e0` at `0x80B263E0` (216 bytes)
@@ -866,7 +867,8 @@ pub unsafe fn fn_80b26fa0() -> u32 {
 /// - `object`: first object of the chain.
 ///
 /// # Returns
-/// The last object whose owner still reported zero, or the recursive result.
+/// The first object whose owner's `+0xC` predicate reports non-zero, or the recursive
+/// result.
 ///
 /// # Side effects
 /// Invokes the `+0xC` predicate of every owner visited.

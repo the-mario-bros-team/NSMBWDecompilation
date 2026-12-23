@@ -106,7 +106,7 @@ pub unsafe fn fn_806db0e0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears the per-player flags at `+0x584..+0x589`, the rider counter `+0x56C`
+/// Clears the per-player flags at `+0x584..+0x587`, the rider counter `+0x56C`
 /// and the span `+0x57C`, then walks the `+0x500` child list: every player adds
 /// one to the counter, plus one for kind `2` with a `0x1520` rider and one when
 /// the virtual `+0x3C8` test succeeds. Each player's flag becomes `1` (plain

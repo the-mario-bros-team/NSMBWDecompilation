@@ -411,7 +411,7 @@ pub unsafe fn fn_80abb7d0(actor: usize, clip: u32) {
 /// Latches the lift's anchor coordinate from the current position.
 ///
 /// The byte at `+0x5C5` selects the axis: `0` copies the x word `+0xAC`, any
-/// other value copies the z word `+0xB0`, into the anchor at `+0x6AC`.
+/// other value copies the y word `+0xB0`, into the anchor at `+0x6AC`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abb880` at `0x80ABB880` (36 bytes)
@@ -445,7 +445,7 @@ pub unsafe fn fn_80abb880(actor: usize) {
 /// Advances the lift's travelling coordinate by its speed.
 ///
 /// Adds the speed at `+0x5AC` to the anchor at `+0x6AC` and stores the result
-/// back into the axis selected by `+0x5C5` (`+0xAC` for x, `+0xB0` for z).
+/// back into the axis selected by `+0x5C5` (`+0xAC` for x, `+0xB0` for y).
 ///
 /// # Original
 /// - Ghidra: `FUN_80abb8b0` at `0x80ABB8B0` (40 bytes)

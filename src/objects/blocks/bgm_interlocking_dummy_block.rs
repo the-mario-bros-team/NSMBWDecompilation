@@ -14,7 +14,7 @@ use crate::game::layouts::{FBase};
 
 /// Runs the `daBgmInterlockingDummyBlock_c` animation attach / clip poll.
 ///
-/// While the sub-state word `+0x360` is `1` the body waits for the player's two
+/// While the state word `+0x360` is `1` the body waits for the player's two
 /// "holding" bytes (`+0x3F8`/`+0x3F9`), then binds the player's animation into
 /// the handle selected by the hand byte (`+0x3F4` in sub-state `0`, `+0x3F5`
 /// in sub-state `1`): `+0x584` when the byte is clear, `+0x5BC` when it is set.
@@ -519,7 +519,7 @@ pub unsafe fn fn_8064f510(this: usize) {
 }
 
 /// Re-arms the `BGM_anim_dummy` `+0x584` clip once the `+0x5BC` clip has handed
-/// the pan back, switching the `+0x600` mode between `0` and `1`.
+/// the pan back, dispatching on the `+0x600` mode (`0` or `1`) without changing it.
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f820` at `0x8064F820` (360 bytes)

@@ -159,7 +159,7 @@ pub unsafe fn fn_806d8a40(actor: usize) {
 /// # Side effects
 /// Moves the position, sets the latch, attaches marked riders through
 /// [`fn_806d8860`], sets bit `4` of a rider's `+0x34A`, may unlink and dispatch
-/// `+0x508`, and calls vtable slot `+0xE0` in mode `2`.
+/// `+0x508`, and calls vtable slot `+0xE0` when `(flags >> 12) & 0xF` is `2`.
 ///
 /// # Safety
 /// `this` must be live with both interfaces initialised; `0x8042A078` must hold

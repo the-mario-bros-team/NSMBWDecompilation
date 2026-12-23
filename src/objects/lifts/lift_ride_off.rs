@@ -364,7 +364,7 @@ pub unsafe fn fn_806d5400(record: usize, index: u8) {
 /// * `record` - three-byte digit record.
 ///
 /// # Returns
-/// 1 when the current index is below 8; otherwise `0xFFFFFFFF` when the
+/// 1 when the current index is below 8; otherwise `1` when the
 /// previous index is below 8, else 0.
 ///
 /// # Side effects
@@ -399,7 +399,7 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// While the timer byte runs down, hides the panel at the current index (or
+/// When the timer byte is zero, hides the panel at the current index (or
 /// both panels when the indices differ), then moves the current index up and
 /// the previous index down. The timer is armed to 4 and decremented once.
 ///
@@ -529,7 +529,7 @@ pub unsafe fn fn_806d5570(slot: usize, id: u32) {
 /// * `slot` - eight-byte ridden record.
 ///
 /// # Returns
-/// 1 when the counter byte at `+4` is zero, else 0.
+/// 1 when the counter byte at `+4` is non-zero, else 0.
 ///
 /// # Side effects
 /// None.
@@ -538,7 +538,7 @@ pub unsafe fn fn_806d5570(slot: usize, id: u32) {
 /// `slot` must be readable.
 ///
 /// # Confidence
-/// high - the negate-and-shift is the compiler's `byte == 0` test.
+/// high - the negate-and-shift is the compiler's `byte != 0` test.
 pub unsafe fn fn_806d5580(slot: usize) -> u32 {
     let counter = DaLiftRideOffSlot::at(slot).unk_4() as u32;
     // observed: `-(uint)b >> 31`, i.e. the sign bit of `-b`.
@@ -1457,7 +1457,7 @@ pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
     actor
 }
 
-/// Initialises the sixteen `0x58`-byte records at `+0x4C4` for the first panel.
+/// Initialises the eight `0x58`-byte records at `+0x4C4` for the first panel.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d5970` at `0x806D5970` (276 bytes)
@@ -1476,7 +1476,7 @@ pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// For every record from `+0x4C4` up to `+0x784` it writes six floats from
-/// `0x807CB6C0..0x807CB6D4`, the six halfword presets
+/// `0x807CB6C0..0x807CB6D4`, the seven halfword presets
 /// `0x80`/`0x300`/`0x40`/`0x20`/`2`/`8`/`0x80`, and calls `0x80088DD0`.
 ///
 /// # Safety
@@ -1506,7 +1506,7 @@ pub unsafe fn fn_806d5970(actor: usize) {
     }
 }
 
-/// Initialises the sixteen `0x58`-byte records at `+0x4C4` for the second panel.
+/// Initialises the eight `0x58`-byte records at `+0x4C4` for the second panel.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d5a90` at `0x806D5A90` (276 bytes)
@@ -1809,7 +1809,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
 /// # Side effects
 /// Writes up to `count + 1` words into `ids`, writes `weight`, arms the ridden
 /// slot ring through [`fn_806d5da0`]/[`fn_806d5e30`], and recurses into chain
-/// links and `0x8005_7CC0`-resolved followers.
+/// links and `0x8016_2D00`-resolved followers.
 ///
 /// # Safety
 /// `node` and every chain link must be readable, `ids` must have room for at
@@ -1997,7 +1997,8 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
 /// class byte is `1` or `2` and whose virtual `+0x6C` id byte is below `4` is
 /// bucketed by its `+0xAC` distance into eight `48.0`-wide bands starting at
 /// `-192.0`. When `other` is class `1` and its id slot is still empty, the
-/// matching digit record is armed through [`fn_806d5c60`] and the slot is set
+/// band is passed to [`fn_806d5c60`], which arms the first free digit
+/// record, and the slot is set
 /// to `4`. The eight band counters end up at `+0x3A` of the eight `0x58`-byte
 /// panel records from `+0x4C4`.
 ///

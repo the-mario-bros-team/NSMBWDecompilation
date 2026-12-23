@@ -229,7 +229,7 @@ pub unsafe fn fn_806da890(this: usize) {
 ///
 /// # Side effects
 /// Writes `+0x5AC`, `+0x5B0`, `+0x530..+0x538` and `+0x5BD`; drops every rider
-/// ([`fn_806d9f70`]) and re-seeds the rider heights ([`fn_806d9fc0`]) when the
+/// ([`fn_806d9f70`]) and posts `0x8082D9E8`, then returns, when the
 /// presence word is set but no pad word matches; posts up to one state message;
 /// plays cue `0x2B5` through `0x80199390` with the audio manager from
 /// `0x80429D60`.
@@ -615,8 +615,8 @@ pub unsafe fn fn_806daf30(actor: usize, free: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the four scaled words. `+0x540`/`+0x54C` are the base height minus the
-/// near and far span ends; `+0x564`/`+0x570` are the same span scaled by the
+/// Writes the four scaled words. `+0x540` is the base height minus `k * far`, and `+0x54C` is the base
+/// height minus `k * (near - far)` (`k` is the `0x807CB88C` constant); `+0x564`/`+0x570` are the same span scaled by the
 /// third constant.
 ///
 /// # Safety
