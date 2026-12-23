@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnCoin};
+use crate::game::layouts::{FBase};
 
 
 /// Initialises the motion/holder block of the `0xA95`-state actor.
@@ -486,7 +487,7 @@ pub unsafe fn fn_80a3fd70(this: usize) {
     call1(W117_FN_80027DD0, this as u32);
 
     let zero = platform::read_u32(crate::platform::rel(W117_DAT_80B2C53C));
-    let bits = platform::read_u32(this + 4) >> 4;
+    let bits = FBase::at(this).params() >> 4;
     if DaEnCoin::at(this).form() == 5 {
         // observed 0x80A3FDB0: `rlwinm r5,r4,31,28,29` yields the byte offset
         // 0/4/8/12 directly, and `lfsx f2,r4,r5` uses it as a byte index.
@@ -787,7 +788,7 @@ pub unsafe fn fn_80a407d0(actor: usize) {
 /// # Confidence
 /// high - every table, constant and store is literal.
 pub unsafe fn fn_80a40880(actor: usize) {
-    let index = ((platform::read_u32(actor + 4) >> 2) & 0x3C) as usize;
+    let index = ((FBase::at(actor).params() >> 2) & 0x3C) as usize;
 
     DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W126_DAT_80B2C638) + index)));
 
@@ -907,7 +908,7 @@ pub unsafe fn fn_80a409d0(actor: usize) {
 /// # Confidence
 /// high - the table, the offsets and the whole tail are literal.
 pub unsafe fn fn_80a40a60(actor: usize) {
-    let index = ((platform::read_u32(actor + 4) >> 2) & 0x3C) as usize;
+    let index = ((FBase::at(actor).params() >> 2) & 0x3C) as usize;
 
     DaEnCoin::at(actor).set_retired(1);
     let z = read_f32(crate::platform::rel(W126_DAT_80B2C690) + index);
@@ -984,7 +985,7 @@ pub unsafe fn fn_80a40ba0(actor: usize) {
     }
     if DaEnCoin::at(actor).cue_countdown() == 1 {
         DaEnCoin::at(actor).set_retired(0);
-        if ((platform::read_u32(actor + 4) >> 4) & 0xF) == 0 {
+        if ((FBase::at(actor).params() >> 4) & 0xF) == 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
             call2(
                 FN_8006A4B0,
@@ -2385,7 +2386,7 @@ pub unsafe fn fn_80a3f6d0(this: usize) {
 /// use, and the stacked `0x80B2C4F0`/`0x80B2C4FC`/`0x80B2C508` tables are cited
 /// by address because their meaning is unknown.
 pub unsafe fn fn_80a3dea0(this: usize, incoming_r5: u32) -> u32 {
-    let kind = platform::read_u32(this + 4);
+    let kind = FBase::at(this).params();
     let variant = (kind >> 20) & 0xF;
     let form = kind & 0xF;
 
