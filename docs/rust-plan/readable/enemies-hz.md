@@ -197,3 +197,15 @@ and `wiggler.rs` and was left alone), and the class behind some functions in `op
 - Open: 537 `fn_<address>` functions in the h to q files have no proven name.
 - Open: `w149_aim` in `src/game/enemies.rs` and `fn_80ab1d60` in `kopone.rs` translate the same
   steps.
+
+## Pointer-origin pass (h to q)
+
+The `variable + offset` accesses in the h to q files went from 392 to 283 after tracing each pointer to
+its caller or allocator. The `Raw accesses left` section above predates this pass. What is left:
+
+- Words inside a sized sub-object field (mostly constructor writes) whose class has no layout.
+- Caller-supplied or searched-by-id pointers whose class the code does not prove.
+- Module data, the stage and scene blocks and material nodes, which have no layout.
+- A field that exists with another shape: a byte read of a `bool` or wider field, a computed
+  index into an array (`mouse`, `manta`), or a field missing from a layout another system owns
+  (`daPlBase_c`, the `0x80429E00` scene views).
