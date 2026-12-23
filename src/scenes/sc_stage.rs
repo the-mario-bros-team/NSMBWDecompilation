@@ -10,7 +10,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-    use crate::game::layouts::{DScStage, DScene, FBase};
+    use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
 
 
 /// Releases an element array when it is non-empty.
@@ -208,12 +208,12 @@ pub unsafe fn fn_807b77e0(this: usize) -> u32 {
 /// the image, so they are modelled as `call0`.
 pub unsafe fn fn_807b7f30(this: usize) {
     let world = platform::read_u32(0x8042_A1C8) as usize;
-    let x = platform::read_u8(world + 0x120C);
-    let y = platform::read_u8(world + 0x120D);
+    let x = DScStage::at(world).unk_120c();
+    let y = DScStage::at(world).unk_120d();
 
     if platform::read_u32(0x8031_5B98) == 0 {
         let screen = platform::read_u32(0x8042_9F7C) as usize;
-        platform::write_u32(screen + 0x60, 1);
+        DInfo::at(screen).set_unk_60(1);
 
         let count = call0_ret(0x8005_FFB0);
         let one_lane = count.wrapping_sub(1).leading_zeros() >> 5 != 0;
@@ -310,20 +310,20 @@ pub unsafe fn fn_807b7d60() {
     // observed: field-by-field template copy; the five bytes at `+0x18..+0x1C`
     // are stored as bytes, so `+0x25..+0x27` of the screen object are left
     // untouched and this is not a plain 0x30-byte block move.
-    platform::write_u32(screen + 0x0C, platform::read_u32(src + 0x04));
-    platform::write_u32(screen + 0x10, platform::read_u32(src + 0x08));
-    platform::write_u32(screen + 0x14, platform::read_u32(src + 0x0C));
-    platform::write_u32(screen + 0x18, platform::read_u32(src + 0x10));
-    platform::write_u32(screen + 0x1C, platform::read_u32(src + 0x14));
+    DInfo::at(screen).set_unk_c(platform::read_u32(src + 0x04));
+    DInfo::at(screen).set_unk_10(platform::read_u32(src + 0x08));
+    DInfo::at(screen).set_unk_14(platform::read_u32(src + 0x0C));
+    DInfo::at(screen).set_unk_18(platform::read_u32(src + 0x10));
+    DInfo::at(screen).set_unk_1c(platform::read_u32(src + 0x14));
     for i in 0..5usize {
         platform::write_u8(screen + 0x20 + i, platform::read_u8(src + 0x18 + i));
     }
-    platform::write_u32(screen + 0x28, platform::read_u32(src + 0x20));
-    platform::write_u32(screen + 0x2C, platform::read_u32(src + 0x24));
-    platform::write_u32(screen + 0x30, platform::read_u32(src + 0x28));
-    platform::write_u32(screen + 0x34, platform::read_u32(src + 0x2C));
-    platform::write_u32(screen + 0x38, platform::read_u32(src + 0x30));
-    platform::write_u8(screen + 0x380, platform::read_u8(src + 0x34));
+    DInfo::at(screen).set_unk_28(platform::read_u32(src + 0x20));
+    DInfo::at(screen).set_unk_2c(platform::read_u32(src + 0x24));
+    DInfo::at(screen).set_unk_30(platform::read_u32(src + 0x28));
+    DInfo::at(screen).set_unk_34(platform::read_u32(src + 0x2C));
+    DInfo::at(screen).set_unk_38(platform::read_u32(src + 0x30));
+    DInfo::at(screen).set_unk_380(platform::read_u8(src + 0x34));
 
     // observed: slot permutation tables, both indexed by the four words at
     // template `+0x48` and carrying either the running index or the matching
@@ -347,7 +347,7 @@ pub unsafe fn fn_807b7d60() {
     platform::write_u32(0x8042_9CC0, platform::read_u32(src + 0x44));
     platform::write_u8(0x8042_A178, platform::read_u8(0x8042_A179));
     platform::write_u8(0x8042_A180, platform::read_u8(0x8042_A181));
-    platform::write_u8(screen + 0x6C, 0);
+    DInfo::at(screen).set_unk_6c(0);
 }
 
 /// Selects the world-map screen state word from the player's bookmark and row.
@@ -601,8 +601,8 @@ pub unsafe fn fn_807b7b40(this: usize) {
         // observed: `_savegpr` returns the incoming r3 unchanged, so `this` is only
         // needed for the tail calls above.
         let world = platform::read_u32(0x8042_A1C8) as usize;
-        let x = platform::read_u8(world + 0x120C);
-        let y = platform::read_u8(world + 0x120D);
+        let x = DScStage::at(world).unk_120c();
+        let y = DScStage::at(world).unk_120d();
         if x >= 10 || y >= 0x2A {
             return;
         }
@@ -764,7 +764,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
     let stage_view = DScStage::at(this);
     let stage_index = stage_view.unk_120e() as usize;
     let record = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(record + 0x2C) != 0 {
+    let stage = if DCdFile::at(record).areas() != 0 {
         record
     } else {
         0
@@ -1089,8 +1089,8 @@ pub unsafe fn fn_807b8b90() {
     );
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let dim_a = platform::read_u16(screen + 4) as f32;
-    let dim_b = platform::read_u16(screen + 6) as f32;
+    let dim_a = GXRenderModeObj::at(screen).width() as f32;
+    let dim_b = GXRenderModeObj::at(screen).height() as f32;
     let zero = platform::read_f32(crate::platform::rel(0x807D_0808));
 
     call_f32x6_u32(
@@ -1163,14 +1163,14 @@ pub unsafe fn fn_807b8a90(this: usize) {
 
     if platform::read_u8(0x8042_A21C) != 0 {
         let save = platform::read_u32(0x8042_9F7C) as usize;
-        if platform::read_i32(save + 0xAF4) >= 0 {
-            stage = platform::read_u8(save + 0x22) as u32;
-            row = platform::read_u8(save + 0x23) as u32;
+        if (DInfo::at(save).unk_af4() as i32) >= 0 {
+            stage = DInfo::at(save).unk_22() as u32;
+            row = DInfo::at(save).unk_23() as u32;
         }
         selection = row;
         if row == 0xFF {
             let record = platform::read_u32(0x8042_9E98) as usize + stage as usize * 0x3B0;
-            let stage_obj = if platform::read_u32(record + 0x2C) != 0 {
+            let stage_obj = if DCdFile::at(record).areas() != 0 {
                 record
             } else {
                 0
@@ -1184,7 +1184,7 @@ pub unsafe fn fn_807b8a90(this: usize) {
     stage_view.set_unk_1211(selection as u8);
 
     let record = platform::read_u32(0x8042_9E98) as usize + stage as usize * 0x3B0;
-    let stage_obj = if platform::read_u32(record + 0x2C) != 0 {
+    let stage_obj = if DCdFile::at(record).areas() != 0 {
         record
     } else {
         0
@@ -1243,8 +1243,8 @@ pub unsafe fn fn_807b8cb0(parent: usize) {
 
     // observed: `lbz 0x120E` selects the 0x3B0-byte stage record, `lbz 0x120F` is
     // the per-stage variant byte.
-    let stage_index = platform::read_u8(course + 0x120E) as usize;
-    let variant = platform::read_u8(course + 0x120F) as u32;
+    let stage_index = DScStage::at(course).unk_120e() as usize;
+    let variant = DScStage::at(course).unk_120f() as u32;
 
     let mut scene = stage_table + stage_index * 0x3B0;
     if platform::read_i32(scene + 0x2C) == 0 {

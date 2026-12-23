@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DScGameSetup, DScene};
+use crate::game::layouts::{DInfo, GXRenderModeObj};
 
 
 /// Constructs the object whose class vtable is `0x8081DB40`.
@@ -262,8 +263,8 @@ pub unsafe fn fn_807aae80() {
         }
     }
 
-    platform::write_u8(screen + 0xAE0, 1);
-    platform::write_u8(screen + 0xAEA, 1);
+    DInfo::at(screen).set_unk_ae0(1);
+    DInfo::at(screen).set_unk_aea(1);
 }
 
 /// Fills the four per-player scene words from the player factories.
@@ -605,10 +606,10 @@ pub unsafe fn fn_807aba60() {
 /// the three calls and their arguments are literal.
 pub unsafe fn fn_807ab900(_this: usize) {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(screen + 0xAFD, 0);
+    DInfo::at(screen).set_unk_afd(0);
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
-        platform::write_u32(screen + 0x3E4, 0);
-        platform::write_u32(screen + 0x3E8, 0);
+        DInfo::at(screen).set_unk_3e4(0);
+        DInfo::at(screen).set_unk_3e8(0);
         abi_call1!(0x800B_0DB0, 0);
         crate::platform::in_frame(crate::platform::rel(0x807A_AE80u32), || fn_807aae80());
         abi_call3!(0x800E_1E60, 0xB, 0, 0);
@@ -1181,8 +1182,8 @@ pub unsafe fn fn_807abf50(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = platform::read_u16(screen + 6) as f32;
-    let raw_height = platform::read_u16(screen + 4) as f32;
+    let width = GXRenderModeObj::at(screen).height() as f32;
+    let raw_height = GXRenderModeObj::at(screen).width() as f32;
     let mut height = raw_height;
     if abi_call1!(0x800B_54B0, screen) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
@@ -1558,7 +1559,7 @@ pub unsafe fn fn_807aa310() {
     platform::call0(0x8016_4E40);
 
     let screen = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(screen + 0xAFC) != 0 {
+    if DInfo::at(screen).unk_afc() != 0 {
         for i in 0..4u32 {
             abi_call2!(0x8009_3F10, 0, i + 0xB);
         }

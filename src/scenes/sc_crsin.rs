@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DScCrsin, DScene, FBase};
+use crate::game::layouts::{DInfo};
+use crate::game::layouts::{DCdFile};
 
 
 /// Constructs the object whose class vtable is `0x8081EEB8`.
@@ -610,7 +612,7 @@ pub unsafe fn fn_807b2b10() {
     loop {
         let base = platform::read_u32(0x8042_9E98) as usize + slot as usize * 0x3B0;
         let mut player = base;
-        if platform::read_i32(base + 0x2C) == 0 {
+        if (DCdFile::at(base as usize).areas() as i32) == 0 {
             player = 0;
         }
         if player != 0 {
@@ -883,17 +885,17 @@ pub unsafe fn fn_807b23b0(this: usize) {
     let mut row = packed & 0xFF;
 
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_i32(manager + 0xAF4) >= 0 {
-        table_index = platform::read_u8(manager + 0x22) as u32;
-        row = platform::read_u8(manager + 0x23) as u32;
+    if (DInfo::at(manager).unk_af4() as i32) >= 0 {
+        table_index = DInfo::at(manager).unk_22() as u32;
+        row = DInfo::at(manager).unk_23() as u32;
     }
 
     let mut entry = platform::read_u32(0x8042_9E98) as usize + table_index as usize * 0x3B0;
-    if platform::read_u32(entry + 0x2C) == 0 {
+    if DCdFile::at(entry as usize).areas() == 0 {
         entry = 0;
     }
     if row == 0xFF {
-        let head = platform::read_u32(entry + 0x0C) as usize;
+        let head = DCdFile::at(entry as usize).unk_c() as usize;
         row = platform::read_u8(head + 0x10) as u32;
     }
 
@@ -922,13 +924,13 @@ pub unsafe fn fn_807b23b0(this: usize) {
     for index in 0..4usize {
         let mut table =
             platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
-        if platform::read_u32(table + 0x2C) == 0 {
+        if DCdFile::at(table as usize).areas() == 0 {
             table = 0;
         }
         if table != 0 {
-            let mut node = platform::read_u32(table + 0x2C) as usize;
+            let mut node = DCdFile::at(table as usize).areas() as usize;
             if node != 0 {
-                let count = platform::read_u32(table + 0x9C);
+                let count = DCdFile::at(table as usize).unk_9c();
                 for _ in 0..count {
                     abi_call1!(0x8006_A750, platform::read_u8(node + 0x16));
                     node += 0x18;
@@ -1098,7 +1100,7 @@ pub unsafe fn fn_807b2050(this: usize) {
                 abi_call1!(0x800B_2EB0, platform::read_u32(player + 0xB0));
                 let record = platform::read_u32(0x8042_9F7C) as usize;
                 let flag = if platform::read_u8(player + 0xCD) != 0 { 1u8 } else { 0 };
-                platform::write_u8(record + 0x380, flag);
+                DInfo::at(record).set_unk_380(flag);
             }
             let new_id = platform::read_i32(player + 0xBC);
             if new_id < 0 {
@@ -1170,11 +1172,11 @@ pub unsafe fn fn_807b2550(this: usize) {
 
     for index in 0..4usize {
         let record = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
-        if platform::read_u32(record + 0x2C) == 0 {
+        if DCdFile::at(record).areas() == 0 {
             continue;
         }
 
-        let names = platform::read_u32(record + 8) as usize;
+        let names = DCdFile::at(record).unk_8() as usize;
         for offset in [0x00usize, 0x20, 0x40, 0x60] {
             if platform::read_u8(names + offset) != 0 {
                 // observed: 0x802E19F8 is `strncpy` with a 0x20 bound; the copy
@@ -1201,9 +1203,9 @@ pub unsafe fn fn_807b2550(this: usize) {
             abi_call1!(0x8010_1D40, crate::platform::rel(0x8081_EEA0u32));
         }
 
-        let count = platform::read_u32(record + 0x98);
+        let count = DCdFile::at(record).unk_98();
         if count != 0 {
-            let mut list = platform::read_u32(record + 0x28) as usize;
+            let mut list = DCdFile::at(record).unk_28() as usize;
             for _ in 0..count {
                 let id = platform::read_u16(list) as usize;
                 // observed: 0x8031A834 holds pointers to `NULL`-terminated

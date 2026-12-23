@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DScWorld9DeMo, DScene};
+use crate::game::layouts::{DInfo, GXRenderModeObj};
 
 
 /// Constructs the object whose class vtable is `0x8081E718`.
@@ -679,7 +680,7 @@ pub unsafe fn fn_807af520() {
     platform::call0(0x8016_4E40);
 
     let screen = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(screen + 0xAFC) != 0 {
+    if DInfo::at(screen).unk_afc() != 0 {
         for i in 0..4u32 {
             abi_call2!(0x8009_3F10, 0, i + 0xB);
         }
@@ -909,8 +910,8 @@ pub unsafe fn fn_807b08b0(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = platform::read_u16(screen + 6) as f32;
-    let raw_height = platform::read_u16(screen + 4) as f32;
+    let width = GXRenderModeObj::at(screen).height() as f32;
+    let raw_height = GXRenderModeObj::at(screen).width() as f32;
     let mut height = raw_height;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
