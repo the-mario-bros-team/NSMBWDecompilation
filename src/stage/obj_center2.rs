@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaObjCenter2, FBase, SSelectionRecordS};
 use crate::game::bases::*;
 
 
@@ -49,52 +50,52 @@ use crate::game::bases::*;
 /// `spatial_entry_store` role of `0x8008_DDB0` is taken from its translated
 /// body in `stage.rs`.
 pub unsafe fn fn_80707620(this: usize) {
+    let obj_center2 = DaObjCenter2::at(this);
+    let base_actor = DBaseActor::at(this);
+    let f_base = FBase::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let mask_b = platform::read_u32(inputs) & platform::read_u32(this + 0x358);
-    let mask_a = platform::read_u32(inputs + 4) & platform::read_u32(this + 0x35C);
+    let mask_b = SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358);
+    let mask_a = SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c();
     let any = mask_b != 0 || mask_a != 0;
 
-    if platform::read_u8(this + 0x3E0) == 0 {
+    if obj_center2.unk_3e0() == 0 {
         if !any {
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_F3E0));
+            vmethod1(this + DaObjCenter2::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_F3E0));
             return;
         }
-    } else if platform::read_u16(this + 0x3DC) == platform::read_u16(this + 0x104) && any {
-        let index = platform::read_u8(this + 0x3E1) as usize;
+    } else if obj_center2.unk_3dc() == (base_actor.angle().z() as u16) && any {
+        let index = obj_center2.unk_3e1() as usize;
         let table = platform::read_u8(0x8042_C1A0 + index) as i8 as i32;
-        let scale = ((platform::read_u32(this + 4) >> 12) & 0xF000) as i32;
-        let current = platform::read_u16(this + 0x3DA) as i16 as i32;
-        platform::write_u16(
-            this + 0x3DA,
-            current.wrapping_add(table.wrapping_mul(scale)) as u16,
-        );
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_F420));
+        let scale = ((f_base.params() >> 12) & 0xF000) as i32;
+        let current = obj_center2.unk_3da() as i16 as i32;
+        obj_center2.set_unk_3da(current.wrapping_add(table.wrapping_mul(scale)) as u16);
+        vmethod1(this + DaObjCenter2::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_F420));
         return;
     }
 
-    if platform::read_u16(this + 0x3DC) == platform::read_u16(this + 0x104) {
+    if obj_center2.unk_3dc() == (base_actor.angle().z() as u16) {
         return;
     }
 
-    let destination = platform::read_u16(this + 0x3DC) as i16 as i32;
-    let step = platform::read_i32(this + 0x3D0);
-    let next = (platform::read_u16(this + 0x104) as i16 as i32)
+    let destination = obj_center2.unk_3dc() as i16 as i32;
+    let step = obj_center2.unk_3d0();
+    let next = ((base_actor.angle().z() as u16) as i16 as i32)
         .wrapping_add(step as i16 as i32);
-    platform::write_u16(this + 0x104, next as u16);
-    let current = platform::read_u16(this + 0x104) as i16 as i32;
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, next as u16);
+    let current = (base_actor.angle().z() as u16) as i16 as i32;
 
     let bound = abi_call1!(0x802D_E524, step as u32) as i32;
     let remaining = abi_call1!(0x802D_E514, current.wrapping_sub(destination) as u32) as i32;
     if remaining < bound {
-        platform::write_u16(this + 0x104, destination as u16);
+        platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, destination as u16);
         abi_call4!(
             0x8008_DDB0,
             platform::read_u32(0x8042_9E70),
-            this + 0xAC,
-            platform::read_u8(this + 0x3E2) as u32,
+            this + DBaseActor::OFFSET_POS,
+            obj_center2.unk_3e2() as u32,
             destination as u32
         );
-        if (platform::read_u32(this + 4) >> 8) & 1 != 0 {
+        if (f_base.params() >> 8) & 1 != 0 {
             abi_call5!(0x800D_8C60, platform::read_u32(0x8042_A008), 0, 3, 0, 0);
         }
     }
@@ -128,30 +129,32 @@ pub unsafe fn fn_80707620(this: usize) {
 /// `0x802D_E514` magnitude pair and the `+4` bit-`8` gate are literal; the
 /// `lwzu` pane call is `[this+0x394]` slot `0x18` with `r3 = this+0x394`.
 pub unsafe fn fn_807074b0(this: usize) {
+    let obj_center2 = DaObjCenter2::at(this);
+    let base_actor = DBaseActor::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let any = (platform::read_u32(inputs) & platform::read_u32(this + 0x358)) != 0
-        || (platform::read_u32(inputs + 4) & platform::read_u32(this + 0x35C)) != 0;
+    let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+        || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
     if any {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_F420));
+        vmethod1(this + DaObjCenter2::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_F420));
         return;
     }
 
-    if platform::read_u16(this + 0x3DC) != platform::read_u16(this + 0x104) {
-        let step = platform::read_i32(this + 0x3D0);
-        let current = platform::read_u16(this + 0x104) as i16 as i32;
+    if obj_center2.unk_3dc() != (base_actor.angle().z() as u16) {
+        let step = obj_center2.unk_3d0();
+        let current = (base_actor.angle().z() as u16) as i16 as i32;
         platform::write_u16(
-            this + 0x104,
+            this + DBaseActor::OFFSET_ANGLE + 4,
             current.wrapping_add(step as i16 as i32) as u16,
         );
 
         let bound = abi_call1!(0x802D_E524, step as u32) as i32;
-        let destination = platform::read_u16(this + 0x3DC) as i16 as i32;
-        let next = platform::read_u16(this + 0x104) as i16 as i32;
+        let destination = obj_center2.unk_3dc() as i16 as i32;
+        let next = (base_actor.angle().z() as u16) as i16 as i32;
         let remaining = abi_call1!(0x802D_E514, next.wrapping_sub(destination) as u32) as i32;
         if remaining < bound {
-            platform::write_u16(this + 0x104, destination as u16);
-            if (platform::read_u32(this + 4) >> 8) & 1 != 0 {
+            platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, destination as u16);
+            if (FBase::at(this).params() >> 8) & 1 != 0 {
                 abi_call5!(0x800D_8C60, platform::read_u32(0x8042_A008), 0, 3, 0, 0);
             }
         }
@@ -184,36 +187,37 @@ pub unsafe fn fn_807074b0(this: usize) {
 /// `+0x3E1` sign flip, the `0x802D_E524` magnitude and both clamps are
 /// literal; the second arm's `rlwinm 12,0,19` leaves only the high halfword.
 pub unsafe fn fn_80707800(this: usize) {
+    let obj_center2 = DaObjCenter2::at(this);
     let inputs = platform::read_u32(0x8042_A078) as usize;
-    let any = (platform::read_u32(inputs) & platform::read_u32(this + 0x358)) != 0
-        || (platform::read_u32(inputs + 4) & platform::read_u32(this + 0x35C)) != 0;
+    let any = (SSelectionRecordS::at(inputs).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
+        || (SSelectionRecordS::at(inputs as usize).hi() & obj_center2.unk_35c()) != 0;
 
-    let amplitude = platform::read_u16(this + 0x3D8) as i16 as i32;
+    let amplitude = obj_center2.unk_3d8() as i16 as i32;
     let mut target = if any {
         (-amplitude) << 12
     } else {
         amplitude << 12
     };
-    if platform::read_u8(this + 0x3E1) != 0 {
+    if obj_center2.unk_3e1() != 0 {
         target = -target;
     }
 
     let bound = abi_call1!(0x802D_E524, (target >> 7) as u32) as i32;
-    let step = platform::read_i32(this + 0x3D0);
+    let step = obj_center2.unk_3d0();
     if step != target {
         if target < 0 {
             let next = step - bound;
-            platform::write_i32(this + 0x3D0, if next < target { target } else { next });
+            obj_center2.set_unk_3d0(if next < target { target } else { next });
         } else {
             let next = step + bound;
-            platform::write_i32(this + 0x3D0, if target < next { target } else { next });
+            obj_center2.set_unk_3d0(if target < next { target } else { next });
         }
     }
 
-    let current = platform::read_u16(this + 0x104) as i16 as i32;
-    let advanced = platform::read_i32(this + 0x3D0) >> 12;
+    let current = (DBaseActor::at(this).angle().z() as u16) as i16 as i32;
+    let advanced = obj_center2.unk_3d0() >> 12;
     platform::write_u16(
-        this + 0x104,
+        this + DBaseActor::OFFSET_ANGLE + 4,
         current.wrapping_add(advanced as i16 as i32) as u16,
     );
 }
@@ -414,9 +418,9 @@ pub unsafe fn fn_80707d10(interface: usize, object: u32) -> u32 {
 /// high - the bit test, the conversion and the four arguments are literal; the
 /// flag's meaning is `// unknown:`.
 pub unsafe fn fn_80707040(owner: usize) {
-    if (platform::read_u32(owner + 4) >> 9) & 1 != 0 {
+    if (FBase::at(owner).params() >> 9) & 1 != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -449,11 +453,12 @@ pub unsafe fn fn_80707040(owner: usize) {
 /// # Confidence
 /// high - the two guards, the call and the latch are literal.
 pub unsafe fn fn_80707400(owner: usize) {
-    if platform::read_u8(owner + 0x3DE) != 0 && platform::read_u8(owner + 0x3DF) == 0 {
+    let obj_center2 = DaObjCenter2::at(owner);
+    if obj_center2.unk_3de() != 0 && obj_center2.unk_3df() == 0 {
         // observed: `FUN_80707040()` prints no argument; the body reads the
         // flag word at `+0x04` and the position at `+0xAC` of the same actor.
         crate::platform::in_frame(crate::platform::rel(0x8070_7040u32), || fn_80707040(owner));
-        platform::write_u8(owner + 0x3DF, 1);
+        obj_center2.set_unk_3df(1);
     }
 }
 
@@ -482,9 +487,9 @@ pub unsafe fn fn_80707400(owner: usize) {
 /// medium - the `rlwinm` mask is MSB-based (`0xF000`, i.e. bits `28..31` of the
 /// source word) and the `extsb`/`extsh` pair is decoded from the raw words.
 pub unsafe fn fn_807073d0(this: usize) -> i32 {
-    let index = platform::read_u8(this + 0x3E1) as usize;
+    let index = DaObjCenter2::at(this).unk_3e1() as usize;
     let scale = (platform::read_u8(0x8042_C1A0 + index) as i8) as i32;
-    let word = platform::read_u32(this + 4);
+    let word = FBase::at(this).params();
     let factor = (((word >> 28) & 0xF) << 12) as i32;
     let product = scale
         .wrapping_mul(factor)

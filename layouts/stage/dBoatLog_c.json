@@ -1,0 +1,14 @@
+{
+  "name": "dBoatLog_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c",
+      "evidence": "accessed as f32 in boat_log.rs"
+    }
+  ]
+}

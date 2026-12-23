@@ -1,0 +1,63 @@
+{
+  "name": "sFarBgGrid_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "table_index_a",
+      "evidence": "fn_80116a70 uses the halfword as a float-table index (0xFFFF -> 0)"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "table_index_b",
+      "evidence": "fn_80116ac0 uses the halfword as a float-table index (0xFFFF -> 0)"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "i16",
+      "name": "height_cells",
+      "evidence": "fn_80116110 copies it (signed) into +0x484 of the object"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "i16",
+      "name": "width_cells",
+      "evidence": "fn_80116110 copies it (signed) into +0x480 of the object"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "bg_id_a",
+      "evidence": "fn_80119060 passes it as the first resource id"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "bg_id_b",
+      "evidence": "fn_80119060 passes it as the second resource id"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "bg_id_c",
+      "evidence": "fn_80119060 passes it as the third resource id"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "size_class",
+      "evidence": "fn_8011a1a0 indexes a float table with it (clamped to 3)"
+    }
+  ]
+}

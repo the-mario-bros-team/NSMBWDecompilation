@@ -1,0 +1,49 @@
+{
+  "name": "sBlockFragSegment_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "seg_b",
+      "evidence": "copied in and out of the big-block segment array"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "seg_c",
+      "evidence": "copied in and out of the big-block segment array"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in eff_big_block_frag.rs"
+    }
+  ]
+}

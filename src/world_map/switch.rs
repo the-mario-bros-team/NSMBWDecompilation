@@ -1,11 +1,25 @@
-//! `daWmSwitch_c`: 4 functions.
+//! `daWmSwitch_c`: the switch actor of the world map, 4 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807826b0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmSwitch`] view of guest memory
+//! (`layouts/worldmap/daWmSwitch_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmSwitch, WmAnmChr};
+
+/// `"cobHatenaSwitch"`
+const STR_COBHATENASWITCH: usize = 0x8081_8650;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_8640;
+/// `daWmSwitch_c`'s vtable.
+const VTABLE: u32 = 0x8081_8660;
 
 
 /// `cobHatenaSwitch` constructor: installs the three vtables and sub-objects.
@@ -33,19 +47,20 @@ use crate::game::bases::*;
 /// high - every offset, vtable and call is literal; `0x800F5FD0` loses its
 /// `this` in the export, as in the other constructors of this file.
 pub unsafe fn fn_80782280(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_8660));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    abi_call1!(0x8016_A2F0, actor + 0x1A4);
-    abi_call1!(0x8016_8D10, actor + 0x1B0);
-    platform::write_u32(actor + 0x1EC, 0);
-    platform::write_u32(actor + 0x1B0, crate::platform::rel(0x807E_3E98));
-    platform::write_u32(actor + 0x1E8, 0x8032_95D8);
-    platform::write_u32(actor + 0x1F0, 0);
-    abi_call1!(0x8016_A5E0, actor + 0x1F4);
-    platform::write_u32(actor + 0x210, 0);
-    platform::write_u32(actor + 0x1E8, 0x8032_9578);
+    let switch = DaWmSwitch::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    switch.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmSwitch::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, switch.heap_allocator_addr());
+    abi_call1!(SMDL_CT, switch.model_addr());
+    abi_call1!(FANM_CT, switch.chr_anim_addr());
+    switch.set_unk_1ec(0);
+    platform::write_u32(switch.chr_anim_addr() as usize, crate::platform::rel(0x807E_3E98));
+    switch.set_unk_1e8(0x8032_95D8);
+    switch.set_unk_1f0(0);
+    abi_call1!(M_ALLOCATOR_CT, actor + 0x1F4);
+    switch.set_unk_210(0);
+    switch.set_unk_1e8(0x8032_9578);
     actor
 }
 
@@ -76,26 +91,28 @@ pub unsafe fn fn_80782280(actor: usize) -> usize {
 /// prints only its matrix argument, so the three position words it loads are
 /// reconstructed as the lost `f32` arguments (same shape as `fn_80650d40`).
 pub unsafe fn fn_807828c0(actor: usize) {
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    let switch = DaWmSwitch::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x1A4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1A4, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1A4, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, switch.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, switch.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, switch.model_addr(), 0);
 }
 
 /// Handles the `0x5E` event by flushing the sound slot or arming `+0x139`.
@@ -125,24 +142,26 @@ pub unsafe fn fn_807828c0(actor: usize) {
 /// high - the `-1`/`0x5E` cases, the `0xBF8`/`0x1A0` slot arithmetic, the
 /// vtable slot `+0x68` and the `+0x139` store are literal.
 pub unsafe fn fn_80782970(this: usize, id: i32, flag: i32) {
+    let switch = DaWmSwitch::at(this);
+    let demo = DWmDemoActor::at(this);
     if id == -1 {
         return;
     }
-    if flag != 0 && id == 0x5E && platform::read_u8(this + 0x214) != 0 {
+    if flag != 0 && id == 0x5E && switch.unk_214() != 0 {
         let manager = platform::read_u32(0x8042_A18C) as usize;
         let slot = manager + platform::read_i32(manager + 0x338C) as usize * 0xBF8 + 0x1A0;
-        abi_call3!(0x800E_EFF0, slot, fn_807ba850() as u32, 0);
+        abi_call3!(D_WM_MAP_MODEL_PLAY_SWITCH_ANIM, slot, fn_807ba850() as u32, 0);
     }
     if id == 0x5E {
         let manager = platform::read_u32(0x8042_A18C) as usize;
         let slot = manager + platform::read_i32(manager + 0x338C) as usize * 0xBF8 + 0x1A0;
-        if abi_call1!(0x800E_F230, slot) != 0 {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+        if abi_call1!(D_WM_MAP_MODEL_IS_SWITCH_ANIM_STOP, slot) != 0 {
+            let vtable = platform::read_u32(this + DaWmSwitch::OFFSET_VPTR) as usize;
             let method = platform::read_u32(vtable + 0x68) as usize;
             abi_call1!(method, this);
         }
     } else {
-        platform::write_u8(this + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -174,7 +193,7 @@ pub unsafe fn fn_80782970(this: usize, id: i32, flag: i32) {
 /// slot at `0x18` of the `+0x1A4` adapter four times.
 ///
 /// # Safety
-/// `this` must be live, the main.dol resource manager at `0x8042A038` valid,
+/// `this` must be live, the main.dol resource manager at `G_RES_MNG` valid,
 /// and the `cobHatenaSwitch`/`g3d/model.brres` strings mounted.
 ///
 /// # Confidence
@@ -182,74 +201,75 @@ pub unsafe fn fn_80782970(this: usize, id: i32, flag: i32) {
 /// (`0x80818640` = `g3d/model.brres`, `0x80818650` = `cobHatenaSwitch`) are
 /// literal; the vtable slot call is a plain `vmethod1` on the `+0x1A4` member.
 pub unsafe fn fn_807826b0(this: usize) {
-    // 0x800690C0 constructs the resource accessor; 0x80377C48 is a main.dol
+    let switch = DaWmSwitch::at(this);
+    // 0x800690C0 constructs the resource accessor; G_GAME_HEAP is a main.dol
     // allocator handle and 0x20 the alignment.
     abi_call5!(
-        0x8006_90C0,
-        this + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        switch.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
 
-    // observed: the loader takes the manager field at 0x8042A038 + 4 and the
+    // observed: the loader takes the manager field at G_RES_MNG + 4 and the
     // (resource, archive) string pair.
     let mut resource = crate::platform::GuestLocal::new( abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_8650u32),
-        crate::platform::rel(0x8081_8640u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBHATENASWITCH),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     ));
     let mut model = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_9E30,
+        RES_FILE_GET_RES_MDL,
         (resource.as_mut_ptr() as *mut u32) as u32,
-        crate::platform::rel(0x8081_8650u32)
+        crate::platform::rel(STR_COBHATENASWITCH)
     ));
     abi_call6!(
-        0x8016_A3A0,
-        this + 0x1A4,
+        SMDL_CREATE,
+        switch.model_addr(),
         (model.as_mut_ptr() as *mut u32) as u32,
-        this + 0x188,
+        switch.heap_allocator_addr(),
         0x224,
         1,
         0
     );
     // observed: 0x80818638 is a pointer slot that also names `cobHatenaSwitch`.
     let mut animation = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A270,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
         (resource.as_mut_ptr() as *mut u32) as u32,
         platform::read_u32(crate::platform::rel(0x8081_8638))
     ));
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         this + 0x1E8,
         (model.as_mut_ptr() as *mut u32) as u32,
         (animation.as_mut_ptr() as *mut u32) as u32,
-        this + 0x188,
+        switch.heap_allocator_addr(),
         0,
         1
     );
     vmethod1(this + 0x1A4, 0x18, (this + 0x1E8) as u32);
-    abi_call3!(0x8016_7B60, this + 0x1E8, 1, 0);
-    if platform::read_u8(this + 0x214) == 0 {
+    abi_call3!(ANM_TEX_SRT_SET_PLAY_MODE, this + 0x1E8, 1, 0);
+    if switch.unk_214() == 0 {
         call_f32_u32x2(
-            0x8016_7B20,
+            ANM_TEX_SRT_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_F81C)),
             (this + 0x1E8) as u32,
             0,
         );
     } else {
-        abi_call2!(0x8016_7B80, this + 0x1E8, 0);
+        abi_call2!(ANM_TEX_SRT_GET_FRAME_MAX, this + 0x1E8, 0);
         call_f32_u32x2(
-            0x8016_7B20,
+            ANM_TEX_SRT_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_F81C)),
             (this + 0x1E8) as u32,
             0,
         );
     }
     call_f32_u32x2(
-        0x8016_7B40,
+        ANM_TEX_SRT_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F81C)),
         (this + 0x1E8) as u32,
         0,
@@ -257,34 +277,34 @@ pub unsafe fn fn_807826b0(this: usize) {
     vmethod1(this + 0x1A4, 0x18, (this + 0x1E8) as u32);
 
     let mut frame = crate::platform::GuestLocal::new( abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (resource.as_mut_ptr() as *mut u32) as u32,
         platform::read_u32(crate::platform::rel(0x8081_8638))
     ));
     abi_call5!(
-        0x8016_50D0,
-        this + 0x1B0,
+        ANM_CHR_CREATE,
+        switch.chr_anim_addr(),
         (model.as_mut_ptr() as *mut u32) as u32,
         (frame.as_mut_ptr() as *mut u32) as u32,
-        this + 0x188,
+        switch.heap_allocator_addr(),
         0
     );
-    platform::write_u8(this + 0x1E4, 1);
-    if platform::read_u8(this + 0x214) == 0 {
+    WmAnmChr::at(switch.chr_anim_addr() as usize).set_unk_34(1);
+    if switch.unk_214() == 0 {
         call_f32_u32(
-            0x8016_8FE0,
+            FANM_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_F81C)),
-            (this + 0x1B0) as u32,
+            switch.chr_anim_addr(),
         );
     } else {
-        call_f32_u32(0x8016_8FE0, platform::read_f32(this + 0x1D8), (this + 0x1B0) as u32);
+        call_f32_u32(FANM_SET_FRAME, WmAnmChr::at(switch.chr_anim_addr() as usize).unk_28(), switch.chr_anim_addr());
     }
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F81C)),
-        (this + 0x1B0) as u32,
+        switch.chr_anim_addr(),
     );
-    vmethod1(this + 0x1A4, 0x18, (this + 0x1B0) as u32);
-    abi_call1!(0x800F_2A20, this + 0x1A4);
-    abi_call1!(0x8006_90E0, this + 0x188);
+    vmethod1(this + 0x1A4, 0x18, switch.chr_anim_addr());
+    abi_call1!(0x800F_2A20, switch.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, switch.heap_allocator_addr());
 }

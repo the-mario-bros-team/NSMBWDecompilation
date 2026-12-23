@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_807146f0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaObjLudwig::OFFSET_UNK_524,
+        actor + DaObjLudwig::OFFSET_ALLOCATOR_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -50,51 +50,51 @@ pub unsafe fn fn_807146f0(actor: usize) {
         crate::platform::rel(0x8080_71A0u32),
         crate::platform::rel(0x8080_7184u32)
     );
-    DaObjLudwig::at(actor).set_unk_540(resource);
+    DaObjLudwig::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaObjLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_71A0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaObjLudwig::OFFSET_RES_FILE, crate::platform::rel(0x8080_71A0u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
-        actor + DaObjLudwig::OFFSET_UNK_544,
+        actor + DaObjLudwig::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DaObjLudwig::OFFSET_UNK_524,
+        actor + DaObjLudwig::OFFSET_ALLOCATOR_524,
         0x120,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaObjLudwig::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaObjLudwig::OFFSET_MODEL);
 
-    let magic = abi_call2!(0x8023_A270, actor + DaObjLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_71B4u32));
+    let magic = abi_call2!(0x8023_A270, actor + DaObjLudwig::OFFSET_RES_FILE, crate::platform::rel(0x8080_71B4u32));
     DaObjLudwig::at(actor).set_unk_550(magic);
     let mut magic_model = crate::platform::GuestLocal::new( [model]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + DaObjLudwig::OFFSET_UNK_554,
+        actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM,
         magic_model.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + DaObjLudwig::OFFSET_UNK_524,
+        actor + DaObjLudwig::OFFSET_ALLOCATOR_524,
         0,
         1
     );
     let mut magic_slot = crate::platform::GuestLocal::new( [DaObjLudwig::at(actor).unk_550()]);
     abi_call5!(
         0x8016_7800,
-        actor + DaObjLudwig::OFFSET_UNK_554,
-        actor + DaObjLudwig::OFFSET_UNK_544,
+        actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM,
+        actor + DaObjLudwig::OFFSET_MODEL,
         magic_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + DaObjLudwig::OFFSET_UNK_544, 0x18, (actor + DaObjLudwig::OFFSET_UNK_554) as u32);
+    vmethod1(actor + DaObjLudwig::OFFSET_MODEL, 0x18, (actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CC48)),
-        (actor + DaObjLudwig::OFFSET_UNK_554) as u32,
+        (actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM) as u32,
         0,
     );
-    abi_call1!(0x8006_90E0, actor + DaObjLudwig::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaObjLudwig::OFFSET_ALLOCATOR_524);
 }
 
 /// Constructs the `0x890`-byte Ludwig lift object.
@@ -130,16 +130,16 @@ pub unsafe fn fn_807146f0(actor: usize) {
 pub unsafe fn fn_807144c0(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_71E0));
-    abi_call1!(0x8006_9020, actor + DaObjLudwig::OFFSET_UNK_524);
-    DaObjLudwig::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_A2F0, actor + DaObjLudwig::OFFSET_UNK_544);
+    abi_call1!(0x8006_9020, actor + DaObjLudwig::OFFSET_ALLOCATOR_524);
+    DaObjLudwig::at(actor).set_res_file(0);
+    abi_call1!(0x8016_A2F0, actor + DaObjLudwig::OFFSET_MODEL);
     DaObjLudwig::at(actor).set_unk_550(0);
-    DaObjLudwig::at(actor).set_unk_554(0x8032_95D8);
+    DaObjLudwig::at(actor).set_tex_srt_anim(0x8032_95D8);
     DaObjLudwig::at(actor).set_unk_558(0);
     DaObjLudwig::at(actor).set_unk_55c(0);
-    abi_call1!(0x8016_A5E0, actor + DaObjLudwig::OFFSET_UNK_560);
+    abi_call1!(0x8016_A5E0, actor + DaObjLudwig::OFFSET_ALLOCATOR_560);
     DaObjLudwig::at(actor).set_unk_57c(0);
-    DaObjLudwig::at(actor).set_unk_554(0x8032_9578);
+    DaObjLudwig::at(actor).set_tex_srt_anim(0x8032_9578);
     abi_call1!(0x800D_B130, actor + DaObjLudwig::OFFSET_UNK_584);
     DaObjLudwig::at(actor).set_unk_5f0(0x8035_0068);
     DaObjLudwig::at(actor).set_unk_5ec((actor + DaObjLudwig::OFFSET_UNK_5F0) as u32);
@@ -173,15 +173,15 @@ pub unsafe fn fn_807144c0(actor: usize) -> usize {
         4
     );
     abi_call1!(0x800E_8130, actor + DaObjLudwig::OFFSET_UNK_734);
-    abi_call1!(0x802D_7AA0, actor + DaObjLudwig::OFFSET_UNK_760);
+    abi_call1!(0x802D_7AA0, actor + DaObjLudwig::OFFSET_EFFECT);
     DaObjLudwig::at(actor).set_unk_874(0);
     DaObjLudwig::at(actor).set_unk_878(0);
     DaObjLudwig::at(actor).set_unk_87c(0);
     DaObjLudwig::at(actor).set_unk_87d(0);
     DaObjLudwig::at(actor).set_unk_880(0);
     DaObjLudwig::at(actor).set_unk_884(0);
-    DaObjLudwig::at(actor).set_unk_760(0x8031_0ED8);
-    DaObjLudwig::at(actor).set_unk_888(0);
+    DaObjLudwig::at(actor).set_effect(0x8031_0ED8);
+    DaObjLudwig::at(actor).set_timer(0);
     actor
 }
 
@@ -236,9 +236,9 @@ pub unsafe fn fn_80714640() -> f32 {
 /// # Confidence
 /// high - the guarded decrement and both virtual slots are literal.
 pub unsafe fn fn_80714a60(actor: usize) -> u32 {
-    let timer = DaObjLudwig::at(actor).unk_888();
+    let timer = DaObjLudwig::at(actor).timer();
     if timer != 0 {
-        DaObjLudwig::at(actor).set_unk_888(timer - 1);
+        DaObjLudwig::at(actor).set_timer(timer - 1);
     }
     vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     vmethod0(actor + DaObjLudwig::OFFSET_UNK_584, 0x0C);
@@ -296,8 +296,8 @@ pub unsafe fn fn_80714b20(actor: usize) {
         scale_matrix.as_mut_ptr() as u32,
         actor + DBaseActor::OFFSET_MATRIX
     );
-    abi_call2!(0x8016_A170, actor + DaObjLudwig::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + DaObjLudwig::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A170, actor + DaObjLudwig::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaObjLudwig::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Folds the lift curve value back between its two bounds.
@@ -326,11 +326,11 @@ pub unsafe fn fn_80714b20(actor: usize) {
 /// medium - the arithmetic is literal, but the two field roles are `// inferred:`
 /// from the driver [`fn_80714d40`].
 pub unsafe fn fn_80714c90(actor: usize) -> f32 {
-    let upper = DaObjLudwig::at(actor).unk_6a8();
-    let lower = DaObjLudwig::at(actor).unk_6a4();
-    let curve = DaObjLudwig::at(actor).unk_74c() as usize;
+    let upper = DaObjLudwig::at(actor).upper_limit();
+    let lower = DaObjLudwig::at(actor).lower_limit();
+    let curve = DaObjLudwig::at(actor).curve_ptr() as usize;
     let mut value = platform::read_f32(curve)
-        + DaObjLudwig::at(actor).unk_750() * platform::read_f32(curve + 0x0C);
+        + DaObjLudwig::at(actor).curve_weight() * platform::read_f32(curve + 0x0C);
     if upper <= value {
         value = upper - (value - upper);
     }
@@ -420,11 +420,11 @@ pub unsafe fn fn_80714d00(actor: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_CC50));
     let one = platform::read_u32(crate::platform::rel(0x807C_CC48));
     DaObjLudwig::at(actor).set_unk_580(0);
-    DaObjLudwig::at(actor).set_unk_74c((actor + DaObjLudwig::OFFSET_UNK_6A0) as u32);
-    DaObjLudwig::at(actor).set_unk_750(f32::from_bits(zero));
+    DaObjLudwig::at(actor).set_curve_ptr((actor + DaObjLudwig::OFFSET_UNK_6A0) as u32);
+    DaObjLudwig::at(actor).set_curve_weight(f32::from_bits(zero));
     DaObjLudwig::at(actor).set_unk_754(0);
-    DaObjLudwig::at(actor).set_unk_758(f32::from_bits(zero));
-    DaObjLudwig::at(actor).set_unk_75c(f32::from_bits(one));
+    DaObjLudwig::at(actor).set_base_y(f32::from_bits(zero));
+    DaObjLudwig::at(actor).set_amplitude(f32::from_bits(one));
 }
 
 /// Drives the lift along its curve and latches the end of the travel.
@@ -499,7 +499,7 @@ pub unsafe fn fn_80714d40(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_CC50));
     DBaseActor::at(actor as usize).speed().set_x(zero);
     DBaseActor::at(actor as usize).speed().set_y(zero);
-    DBaseActor::at(actor as usize).pos().set_y(DaObjLudwig::at(actor).unk_758() + sample[1] * DaObjLudwig::at(actor).unk_75c());
+    DBaseActor::at(actor as usize).pos().set_y(DaObjLudwig::at(actor).base_y() + sample[1] * DaObjLudwig::at(actor).amplitude());
     DBaseActor::at(actor as usize).speed().set_z(zero);
 }
 
@@ -539,7 +539,7 @@ pub unsafe fn fn_80714eb0(actor: usize) {
     // observed: the CONCAT44 form is Ghidra's signed-int-to-double conversion.
     // observed: `lfs f0,-0x2324(r3)` (an f32 at 0x8042_DCDC) / `fmuls` / `fctiwz`.
     let step = ((value * platform::read_f32(0x8042_DCDC) as f64) as f32 as i32) as i16;
-    let angle = (DaObjLudwig::at(actor).unk_75c() * step as f32) as i32 as i16;
+    let angle = (DaObjLudwig::at(actor).amplitude() * step as f32) as i32 as i16;
     DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
 }
 
@@ -572,7 +572,7 @@ pub unsafe fn fn_80714f40(actor: usize) {
         DBaseActor::at(actor).pos().y().to_bits(),
         platform::read_u32(crate::platform::rel(0x807C_CC80)),
     ]);
-    let owner = actor + DaObjLudwig::OFFSET_UNK_760;
+    let owner = actor + DaObjLudwig::OFFSET_EFFECT;
     let spawn = ptr_at(ptr_at(owner) + 0xA0);
     abi_call6!(
         spawn,
@@ -661,11 +661,11 @@ pub unsafe fn fn_80714fd0(actor: usize) {
 /// # Confidence
 /// high - the call list and the final copy are literal.
 pub unsafe fn fn_80715070(actor: usize) {
-    vmethod0(actor + DaObjLudwig::OFFSET_UNK_554, 0x14);
+    vmethod0(actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM, 0x14);
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
-    DaObjLudwig::at(actor).set_unk_5c4(DBaseActor::at(actor as usize).angle().z() as u16);
+    DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
 }
 
 /// Per-frame step of the lift with the curve driver and the spark effect.
@@ -696,7 +696,7 @@ pub unsafe fn fn_807150f0(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
-    DaObjLudwig::at(actor).set_unk_5c4(DBaseActor::at(actor as usize).angle().z() as u16);
+    DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
     platform::in_frame(crate::platform::rel(0x8071_4F40u32), || fn_80714f40(actor));
 }
 
@@ -729,11 +729,11 @@ pub unsafe fn fn_80715170(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     let floor = platform::read_f32(crate::platform::rel(0x807C_CC88));
-    let rate = DaObjLudwig::at(actor).unk_75c() * platform::read_f32(crate::platform::rel(0x807C_CC84));
-    DaObjLudwig::at(actor).set_unk_5c4(DBaseActor::at(actor as usize).angle().z() as u16);
-    DaObjLudwig::at(actor).set_unk_75c(rate);
+    let rate = DaObjLudwig::at(actor).amplitude() * platform::read_f32(crate::platform::rel(0x807C_CC84));
+    DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
+    DaObjLudwig::at(actor).set_amplitude(rate);
     if rate < floor {
-        DaObjLudwig::at(actor).set_unk_75c(platform::read_f32(crate::platform::rel(0x807C_CC50)));
+        DaObjLudwig::at(actor).set_amplitude(platform::read_f32(crate::platform::rel(0x807C_CC50)));
     }
 }
 
@@ -775,7 +775,7 @@ pub unsafe fn fn_80714490() -> usize {
 /// high - every guard and release call is literal.
 pub unsafe fn fn_807151f0(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        let inline = actor + DaObjLudwig::OFFSET_UNK_760;
+        let inline = actor + DaObjLudwig::OFFSET_EFFECT;
         platform::write_u32(inline, 0x8032_9958);
         abi_call1!(0x8016_D4B0, inline);
         abi_call2!(0x802D_7B20, inline, 0);
@@ -794,9 +794,9 @@ pub unsafe fn fn_807151f0(actor: usize, free: i32) -> usize {
         if DaObjLudwig::at(actor).unk_584() != 0 {
             abi_call2!(0x800D_AE00, actor + DaObjLudwig::OFFSET_UNK_584, 0);
         }
-        abi_call2!(0x8016_76A0, actor + DaObjLudwig::OFFSET_UNK_554, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A340, actor + DaObjLudwig::OFFSET_UNK_544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + DaObjLudwig::OFFSET_UNK_524, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A340, actor + DaObjLudwig::OFFSET_MODEL, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + DaObjLudwig::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);

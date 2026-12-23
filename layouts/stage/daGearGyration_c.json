@@ -1,0 +1,154 @@
+{
+  "name": "daGearGyration_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 924,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_39c",
+      "evidence": "accessed as u8 in gear_gyration.rs"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 994,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3e2",
+      "evidence": "accessed as u8 in gear_gyration.rs"
+    },
+    {
+      "offset": 1184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a0",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 1204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b4",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3028,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bd4",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3056,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bf0",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3060,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bf4",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c34",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3128,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_c38",
+      "evidence": "accessed as i32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c3c",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c40",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c44",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3144,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c48",
+      "evidence": "accessed as u16 in gear_gyration.rs"
+    },
+    {
+      "offset": 3148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c4c",
+      "evidence": "accessed as f32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c50",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c60",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c64",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c68",
+      "evidence": "accessed as u32 in gear_gyration.rs"
+    },
+    {
+      "offset": 3182,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c6e",
+      "evidence": "address taken in gear_gyration.rs (sub-object)"
+    },
+    {
+      "offset": 3198,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c7e",
+      "evidence": "accessed as u16 in gear_gyration.rs"
+    }
+  ]
+}

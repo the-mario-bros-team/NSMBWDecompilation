@@ -1,0 +1,98 @@
+{
+  "name": "daFooBall_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394",
+      "evidence": "address taken in foo_ball.rs (sub-object)"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524",
+      "evidence": "address taken in foo_ball.rs (sub-object)"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540",
+      "evidence": "accessed as u32 in foo_ball.rs"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544",
+      "evidence": "address taken in foo_ball.rs (sub-object)"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_550",
+      "evidence": "accessed as u32 in foo_ball.rs"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_554",
+      "evidence": "accessed as u32 in foo_ball.rs"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_55c",
+      "evidence": "accessed as f32 in foo_ball.rs"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_560",
+      "evidence": "accessed as f32 in foo_ball.rs"
+    },
+    {
+      "offset": 1380,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_564",
+      "evidence": "accessed as u16 in foo_ball.rs"
+    },
+    {
+      "offset": 1382,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_566",
+      "evidence": "accessed as u16 in foo_ball.rs"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_56c",
+      "evidence": "accessed as u32 in foo_ball.rs"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_570",
+      "evidence": "accessed as u32 in foo_ball.rs"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_578",
+      "evidence": "accessed as f32 in foo_ball.rs"
+    }
+  ]
+}

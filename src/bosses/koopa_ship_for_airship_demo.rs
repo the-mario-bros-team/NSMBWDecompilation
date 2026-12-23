@@ -48,7 +48,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
     DaKoopaShipForAirshipDemo::at(actor).set_unk_39c(crate::platform::rel(0x807D_1018));
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3a0(crate::platform::rel(0x807E_E088));
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3a4(crate::platform::rel(0x807E_E0A0));
-    DaKoopaShipForAirshipDemo::at(actor).set_unk_3a8(actor as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_self_ref_a(actor as u32);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3ac(0);
     abi_call4!(
         0x8015_FC90,
@@ -63,7 +63,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3d8(crate::platform::rel(0x807D_1018));
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3dc(crate::platform::rel(0x807E_E088));
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3e0(crate::platform::rel(0x807E_E0A0));
-    DaKoopaShipForAirshipDemo::at(actor).set_unk_3e4(actor as u32);
+    DaKoopaShipForAirshipDemo::at(actor).set_self_ref_b(actor as u32);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_3e8(0);
     abi_call4!(
         0x8015_FC90,
@@ -79,15 +79,15 @@ pub unsafe fn fn_806beb60(actor: usize) {
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_711C));
     abi_call1!(0x8016_A740, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_414);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_430(0);
-    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434);
-    abi_call1!(0x8007_F7A0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_480);
+    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION);
 
     DaKoopaShipForAirshipDemo::at(actor).set_unk_570(0x8035_0068);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_56c((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_570) as u32);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_568(0);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_574((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_564) as u32);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_578(0);
-    DaKoopaShipForAirshipDemo::at(actor).set_unk_57c(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_entry_count_a(0);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_564(crate::platform::rel(0x807E_DF98));
     // unknown: 0x802DC9A0 builds a callback table (stride 0x18, 2 entries).
     abi_call5!(
@@ -105,7 +105,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
     DaKoopaShipForAirshipDemo::at(actor).set_unk_5cc(0);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_5d8((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5C8) as u32);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_5dc(0);
-    DaKoopaShipForAirshipDemo::at(actor).set_unk_5e0(0);
+    DaKoopaShipForAirshipDemo::at(actor).set_entry_count_b(0);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_5c8(crate::platform::rel(0x807E_63F4));
     abi_call5!(
         0x802D_C9A0,
@@ -178,7 +178,7 @@ pub unsafe fn fn_806bf2c0(actor: usize) {
 /// # Confidence
 /// high - every call target, field and arithmetic step is explicit.
 pub unsafe fn fn_806bf340(actor: usize) {
-    let nested = actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434;
+    let nested = actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL;
     vmethod0(nested, 0x1C);
     abi_call1!(0x800E_81E0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0);
     let offset = call_f64_u32(
@@ -186,7 +186,7 @@ pub unsafe fn fn_806bf340(actor: usize) {
         DaKoopaShipForAirshipDemo::at(actor as usize).unk_5b0() as f64,
         (actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_564) as u32,
     );
-    DBaseActor::at(actor as usize).pos().set_y((DaKoopaShipForAirshipDemo::at(actor as usize).unk_478() as f64 + offset) as f32);
+    DBaseActor::at(actor as usize).pos().set_y((DaKoopaShipForAirshipDemo::at(actor as usize).saved_pos_y() as f64 + offset) as f32);
 }
 
 /// Drops the ring's resources, switches the effect block off and leaves the
@@ -288,9 +288,9 @@ pub unsafe fn fn_806bef30(actor: usize) {
 
     // unknown: 0x8016A170/0x8016A150 copy transforms and 0x8016A1A0 enables
     // the draw adapter.
-    abi_call2!(0x8016_A170, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434, actor + DBaseActor::OFFSET_SCALE);
-    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434, 0);
+    abi_call2!(0x8016_A170, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, 0);
 }
 
 /// Seeds the two `0x18`-stride callback arrays and the two sealed vectors of
@@ -335,7 +335,7 @@ pub unsafe fn fn_806bf1c0(this: usize) {
     for _ in 0..2 {
         abi_call2!(0x802B_E800, this + DaKoopaShipForAirshipDemo::OFFSET_UNK_570, entry);
         entry += 0x18;
-        DaKoopaShipForAirshipDemo::at(this as usize).set_unk_57c(DaKoopaShipForAirshipDemo::at(this as usize).unk_57c() + 1);
+        DaKoopaShipForAirshipDemo::at(this as usize).set_entry_count_a(DaKoopaShipForAirshipDemo::at(this as usize).entry_count_a() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -353,7 +353,7 @@ pub unsafe fn fn_806bf1c0(this: usize) {
     for _ in 0..2 {
         abi_call2!(0x802B_E800, this + DaKoopaShipForAirshipDemo::OFFSET_UNK_5D4, entry);
         entry += 0x18;
-        DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5e0(DaKoopaShipForAirshipDemo::at(this as usize).unk_5e0() + 1);
+        DaKoopaShipForAirshipDemo::at(this as usize).set_entry_count_b(DaKoopaShipForAirshipDemo::at(this as usize).entry_count_b() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -414,23 +414,23 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
         0.0,
     ]);
 
-    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_474(DBaseActor::at(this as usize).pos().x());
-    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_478(DBaseActor::at(this as usize).pos().y());
-    DaKoopaShipForAirshipDemo::at(this as usize).set_unk_47c(DBaseActor::at(this as usize).pos().z());
+    DaKoopaShipForAirshipDemo::at(this as usize).set_saved_pos_x(DBaseActor::at(this as usize).pos().x());
+    DaKoopaShipForAirshipDemo::at(this as usize).set_saved_pos_y(DBaseActor::at(this as usize).pos().y());
+    DaKoopaShipForAirshipDemo::at(this as usize).set_saved_pos_z(DBaseActor::at(this as usize).pos().z());
     DBaseActor::at(this as usize).scale().set_x(one);
     DBaseActor::at(this as usize).scale().set_y(one);
     DBaseActor::at(this as usize).scale().set_z(one);
 
     abi_call6!(
         0x8007_FB10,
-        this + DaKoopaShipForAirshipDemo::OFFSET_UNK_480,
+        this + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION,
         this,
         block.as_mut_ptr().add(3) as u32,
         3u32,
         DActor::at(this as usize).layer(),
         block.as_mut_ptr() as u32
     );
-    abi_call1!(0x8007_F900, this + DaKoopaShipForAirshipDemo::OFFSET_UNK_480);
+    abi_call1!(0x8007_F900, this + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION);
     abi_call1!(crate::platform::rel(0x806B_F1C0), this);
     1
 }

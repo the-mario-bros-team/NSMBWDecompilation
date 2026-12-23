@@ -77,7 +77,7 @@ pub unsafe fn fn_806992e0(actor: usize) -> usize {
 /// high - the comparison, both field offsets and the constant are literal.
 pub unsafe fn fn_8069a140(actor: usize) -> bool {
     DBaseActor::at(actor as usize).pos().y()
-        < DEnJrClownBase::at(actor).unk_754() - platform::read_f32(crate::platform::rel(0x807C_A0B8))
+        < DEnJrClownBase::at(actor).init_y() - platform::read_f32(crate::platform::rel(0x807C_A0B8))
 }
 
 /// Re-enters the state `0x8082B5F0` while the actor is outside its X window.
@@ -288,14 +288,14 @@ pub unsafe fn fn_8069a370(actor: usize) -> u32 {
 /// the role of the second block are `// inferred:` from the identical sequence
 /// in [`fn_8069dce0`].
 pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
-    let pane = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_UNK_540, crate::platform::rel(0x807F_142Cu32));
+    let pane = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_142Cu32));
     DEnJrClownBase::at(actor).set_unk_5e8(pane);
 
     let mut binding = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
         0x8016_6BD0,
-        actor + DEnJrClownBase::OFFSET_UNK_5EC,
-        actor + DEnJrClownBase::OFFSET_UNK_544,
+        actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM,
+        actor + DEnJrClownBase::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
         0,
         1
@@ -303,11 +303,11 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
 
     // observed: the CONCAT44(0x43300000, count ^ 0x80000000) block with the
     // bias `0x807CA0B0` is Ghidra's signed word-to-float widening.
-    call_f32_u32x2(0x8016_6EF0, count as i32 as f32, (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, count as i32 as f32, (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32, 0);
     call_f32_u32x2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
-        (actor + DEnJrClownBase::OFFSET_UNK_5EC) as u32,
+        (actor + DEnJrClownBase::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
 
@@ -317,12 +317,12 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
     call_f32_u32(
         0x8016_8FE0,
         count as i32 as f32,
-        (actor + DEnJrClownBase::OFFSET_UNK_61C) as u32,
+        (actor + DEnJrClownBase::OFFSET_ANIM) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
-        (actor + DEnJrClownBase::OFFSET_UNK_61C) as u32,
+        (actor + DEnJrClownBase::OFFSET_ANIM) as u32,
     );
 }
 
@@ -414,7 +414,7 @@ pub unsafe fn fn_8069a7d0(actor: usize) -> i32 {
     let span = platform::read_i32(crate::platform::rel(0x807F_13D4))
         .wrapping_sub(platform::read_i32(crate::platform::rel(0x807F_13D0))) as f32;
     let scale = platform::read_f32(crate::platform::rel(0x807C_A0A4));
-    let ratio = (scale - DaJrClownB::at(actor).unk_ddc()) / scale;
+    let ratio = (scale - DaJrClownB::at(actor).remaining()) / scale;
     (low + ratio * span) as i32
 }
 
@@ -469,11 +469,11 @@ pub unsafe fn fn_8069a8f0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the subtraction, the floor and the store are literal.
 pub unsafe fn fn_8069a910(actor: usize) {
-    let mut left = DaJrClownB::at(actor).unk_ddc() - platform::read_f32(crate::platform::rel(0x807F_1400));
+    let mut left = DaJrClownB::at(actor).remaining() - platform::read_f32(crate::platform::rel(0x807F_1400));
     if left < platform::read_f32(crate::platform::rel(0x807C_A08C)) {
         left = platform::read_f32(crate::platform::rel(0x807C_A08C));
     }
-    DaJrClownB::at(actor).set_unk_ddc(left);
+    DaJrClownB::at(actor).set_remaining(left);
 }
 
 /// Enters the state `0x80357E9C` and stores the player's character scaling.
@@ -581,9 +581,9 @@ pub unsafe fn fn_8069b200(actor: usize) {
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
     if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface) != 0
-        && platform::read_f32(crate::platform::rel(0x807C_A0A4)) < DaJrClownB::at(actor).unk_ddc()
+        && platform::read_f32(crate::platform::rel(0x807C_A0A4)) < DaJrClownB::at(actor).remaining()
     {
-        DaJrClownB::at(actor).set_unk_ddc(platform::read_f32(crate::platform::rel(0x807C_A0A4)));
+        DaJrClownB::at(actor).set_remaining(platform::read_f32(crate::platform::rel(0x807C_A0A4)));
     }
 
     DActor::at(actor).set_action_state(1);
@@ -684,18 +684,18 @@ pub unsafe fn fn_8069bce0(actor: usize) {
 
     // unknown: 0x80699FE0 is the sibling spawn-delay calculator; it takes the
     // actor in `r3` and is not translated in this lane.
-    DaJrClownB::at(actor).set_unk_dcc((abi_call1!(crate::platform::rel(0x8069_9FE0), actor)) as i32);
+    DaJrClownB::at(actor).set_escape_mode((abi_call1!(crate::platform::rel(0x8069_9FE0), actor)) as i32);
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
     if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) != 0 {
-        DaJrClownB::at(actor).set_unk_dcc(1);
+        DaJrClownB::at(actor).set_escape_mode(1);
     }
 
     if !fn_8069a140(actor) {
         DEn::at(actor).set_timer_0(platform::in_frame(crate::platform::rel(0x8069_A7D0u32), || fn_8069a7d0(actor)) as u16);
     } else {
-        DaJrClownB::at(actor).set_unk_dcc(0);
+        DaJrClownB::at(actor).set_escape_mode(0);
         DEn::at(actor).set_timer_0(platform::read_u32(crate::platform::rel(0x807F_13DC)) as u16);
     }
 
@@ -739,7 +739,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
 pub unsafe fn fn_8069b750(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A08C)); // 0.0
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     // observed: the export's `(double)` casts hide two float-returning slots.
     let owner = actor_method0(this, 0x2DC) as usize;
@@ -818,8 +818,8 @@ pub unsafe fn fn_8069b750(this: usize) {
                     span = -span;
                 }
                 if reach <= span
-                    || DBaseActor::at(this as usize).pos().x() <= DaJrClownB::at(this).unk_da0()
-                    || DaJrClownB::at(this).unk_d9c() <= DBaseActor::at(this as usize).pos().x()
+                    || DBaseActor::at(this as usize).pos().x() <= DaJrClownB::at(this).mid_min()
+                    || DaJrClownB::at(this).mid_max() <= DBaseActor::at(this as usize).pos().x()
                 {
                     let mut magnitude = delta_x;
                     if delta_x <= zero {
@@ -833,7 +833,7 @@ pub unsafe fn fn_8069b750(this: usize) {
                 } else {
                     side = 0;
                 }
-            } else if zero <= DaJrClownB::at(this).unk_dc0() {
+            } else if zero <= DaJrClownB::at(this).saved_speed_x() {
                 side = 1;
             } else {
                 side = 0;
@@ -956,9 +956,9 @@ pub unsafe fn fn_8069ab00(this: usize, velocity: *const f32) {
     }
     if magnitude > platform::read_f32(crate::platform::rel(0x807C_A0EC)) {
         DaJrClownB::at(this).set_unk_dbc(platform::read_u32(crate::platform::rel(0x807F_1404))); // 0x3C
-        DaJrClownB::at(this).set_unk_dc0(DBaseActor::at(this as usize).speed().x());
-        DaJrClownB::at(this).set_unk_dc4(DBaseActor::at(this as usize).speed().y());
-        DaJrClownB::at(this).set_unk_dc8(DBaseActor::at(this as usize).speed().z());
+        DaJrClownB::at(this).set_saved_speed_x(DBaseActor::at(this as usize).speed().x());
+        DaJrClownB::at(this).set_saved_speed_y(DBaseActor::at(this as usize).speed().y());
+        DaJrClownB::at(this).set_saved_speed_z(DBaseActor::at(this as usize).speed().z());
     }
     DEnJrClownBase::at(this).set_unk_d28(1);
 }
@@ -1042,8 +1042,8 @@ pub unsafe fn fn_8069a6e0(this: usize, point: usize) -> u32 {
 pub unsafe fn fn_8069a170(this: usize) -> u32 {
     // observed: [0] = +0x768 - +0xAC, [1] = +0x76C - +0xB0, [2] = 0.0.
     let mut vec = crate::platform::GuestLocal::new( [
-        DaJrClownB::at(this).unk_768() - DBaseActor::at(this as usize).pos().x(),
-        DEnJrClownBase::at(this).unk_76c() - DBaseActor::at(this as usize).pos().y(),
+        DaJrClownB::at(this).source_x() - DBaseActor::at(this as usize).pos().x(),
+        DEnJrClownBase::at(this).target_y() - DBaseActor::at(this as usize).pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_A08C)), // observed: 0.0
     ]);
     // unknown: 0x80170980(&vec3) normalises the vector in place.
@@ -1164,9 +1164,9 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
     let x = DBaseActor::at(this as usize).pos().x();
     let y = DBaseActor::at(this as usize).pos().y();
     let z = DBaseActor::at(this as usize).pos().z();
-    DEnJrClownBase::at(this).set_unk_750(x);
-    DEnJrClownBase::at(this).set_unk_754(y);
-    DaJrClownB::at(this).set_unk_758(z);
+    DEnJrClownBase::at(this).set_init_x(x);
+    DEnJrClownBase::at(this).set_init_y(y);
+    DaJrClownB::at(this).set_init_z(z);
     DaJrClownB::at(this).set_unk_d50(y - 112.0);
     DBaseActor::at(this as usize).pos().set_x(x + 176.0);
     DBaseActor::at(this as usize).pos().set_y(y - 72.0);
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
         platform::read_f32(crate::platform::rel(0x807C_A08C)),
         rate,
-        (this + DEnJrClownBase::OFFSET_UNK_654) as u32,
+        (this + DEnJrClownBase::OFFSET_BG_COLLISION) as u32,
         this as u32,
         0u32,
         0u32,
@@ -1198,7 +1198,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
         1u32,
         DActor::at(this as usize).layer() as u32,
     );
-    abi_call1!(0x8007_F900, this + DEnJrClownBase::OFFSET_UNK_654);
+    abi_call1!(0x8007_F900, this + DEnJrClownBase::OFFSET_BG_COLLISION);
 
     // observed: three 12.20 records; `fctiwz` truncates, `<<12` drops the
     // fractional bits exactly like the `& 0xFFFFF000` masks.
@@ -1229,17 +1229,17 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
     let mid = unit * platform::read_f32(crate::platform::rel(0x807F_1368));
     let narrow = unit * platform::read_f32(crate::platform::rel(0x807F_136C));
     let down = unit * platform::read_f32(crate::platform::rel(0x807F_1370));
-    let saved_x = DEnJrClownBase::at(this).unk_750();
-    DaJrClownB::at(this).set_unk_768(saved_x);
-    DEnJrClownBase::at(this).set_unk_76c(DEnJrClownBase::at(this).unk_754());
-    DaJrClownB::at(this).set_unk_770(DaJrClownB::at(this).unk_758());
-    DaJrClownB::at(this).set_unk_d98(saved_x - wide);
-    DaJrClownB::at(this).set_unk_d94(saved_x + wide);
-    DaJrClownB::at(this).set_unk_da0(saved_x - mid);
-    DaJrClownB::at(this).set_unk_d9c(saved_x + mid);
+    let saved_x = DEnJrClownBase::at(this).init_x();
+    DaJrClownB::at(this).set_source_x(saved_x);
+    DEnJrClownBase::at(this).set_target_y(DEnJrClownBase::at(this).init_y());
+    DaJrClownB::at(this).set_source_z(DaJrClownB::at(this).init_z());
+    DaJrClownB::at(this).set_wide_min(saved_x - wide);
+    DaJrClownB::at(this).set_wide_max(saved_x + wide);
+    DaJrClownB::at(this).set_mid_min(saved_x - mid);
+    DaJrClownB::at(this).set_mid_max(saved_x + mid);
     DaJrClownB::at(this).set_unk_da8(saved_x - narrow);
     DaJrClownB::at(this).set_unk_da4(saved_x + narrow);
-    DaJrClownB::at(this).set_unk_d90(DEnJrClownBase::at(this).unk_754() + down);
+    DaJrClownB::at(this).set_unk_d90(DEnJrClownBase::at(this).init_y() + down);
 
     DaJrClownB::at(this).set_unk_d7c(120);
     DaJrClownB::at(this).set_unk_d80(40);
@@ -1252,17 +1252,17 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
     DaJrClownB::at(this).set_unk_d8c(0);
     DaJrClownB::at(this).set_unk_d88(0);
     DaJrClownB::at(this).set_unk_dac(0);
-    DaJrClownB::at(this).set_unk_db0(0);
+    DaJrClownB::at(this).set_timer(0);
     DaJrClownB::at(this).set_unk_db4(0);
     DaJrClownB::at(this).set_unk_db8(0);
     DaJrClownB::at(this).set_unk_d4c(0);
     DaJrClownB::at(this).set_unk_dbc(0);
     let zero = platform::read_f32(crate::platform::rel(0x807C_A08C));
-    DaJrClownB::at(this).set_unk_dc8(zero);
-    DaJrClownB::at(this).set_unk_dc4(zero);
-    DaJrClownB::at(this).set_unk_dc0(zero);
-    DaJrClownB::at(this).set_unk_ddc(platform::read_f32(crate::platform::rel(0x807C_A098))); // 1.0
-    DaJrClownB::at(this).set_unk_dcc(1);
+    DaJrClownB::at(this).set_saved_speed_z(zero);
+    DaJrClownB::at(this).set_saved_speed_y(zero);
+    DaJrClownB::at(this).set_saved_speed_x(zero);
+    DaJrClownB::at(this).set_remaining(platform::read_f32(crate::platform::rel(0x807C_A098))); // 1.0
+    DaJrClownB::at(this).set_escape_mode(1);
     DaJrClownB::at(this).set_unk_dd0(0xFFFF_FFFF);
     DaJrClownB::at(this).set_unk_dd4(0);
     DaJrClownB::at(this).set_unk_dd8(1);
@@ -1302,7 +1302,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
 pub unsafe fn fn_8069c2c0(this: usize) {
     // observed: the rider sub-object is embedded at `this + 0x544`; its vtable
     // pointer is the first word of that sub-object.
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let model = actor_method0(this, 0x2DC) as usize;
     let clip = platform::read_u32(model + 0x5F8) as usize;
@@ -1315,7 +1315,7 @@ pub unsafe fn fn_8069c2c0(this: usize) {
     }
 
     // observed: `+0x348` is stored before the branch, so it always lands.
-    let negative = DaJrClownB::at(this).unk_768() - DBaseActor::at(this as usize).pos().x() < 0.0;
+    let negative = DaJrClownB::at(this).source_x() - DBaseActor::at(this as usize).pos().x() < 0.0;
     DActor::at(this as usize).set_facing(negative as u8);
     if negative {
         DaJrClownB::at(this).set_unk_d31(1);
@@ -1422,7 +1422,7 @@ pub unsafe fn fn_8069c2c0(this: usize) {
 /// sequence call for call, and the only `qr0` use is the `f31` prologue spill.
 pub unsafe fn fn_8069be20(this: usize) {
     // observed: 0x8069BE44 - tick the embedded rider sub-object.
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let model = actor_method0(this, 0x2DC) as usize;
     let clip = platform::read_u32(model + 0x5F8) as usize;
@@ -1434,7 +1434,7 @@ pub unsafe fn fn_8069be20(this: usize) {
     }
 
     // observed: 0x8069BECC - `fcmpo [+0xAC],[+0x750]` then `bge` sets the byte.
-    let above = DBaseActor::at(this as usize).pos().x() >= DEnJrClownBase::at(this).unk_750();
+    let above = DBaseActor::at(this as usize).pos().x() >= DEnJrClownBase::at(this).init_x();
     DActor::at(this as usize).set_facing(above as u8);
     if above {
         DaJrClownB::at(this).set_unk_d31(1);
@@ -1442,7 +1442,7 @@ pub unsafe fn fn_8069be20(this: usize) {
         DaJrClownB::at(this).set_unk_d32(1);
     }
 
-    match DaJrClownB::at(this).unk_dcc() {
+    match DaJrClownB::at(this).escape_mode() {
         0 => DaJrClownB::at(this).set_unk_d33(1),
         2 => DaJrClownB::at(this).set_unk_d34(1),
         _ => {}
@@ -1543,7 +1543,7 @@ pub unsafe fn fn_8069be20(this: usize) {
 pub unsafe fn fn_8069c780(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A08C)); // 0.0
 
-    vmethod0(this + DEnJrClownBase::OFFSET_UNK_544, 0x1C);
+    vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let owner = actor_method0(this, 0x2DC) as usize;
     let probe = platform::read_u32(owner + 0x5F8) as usize;
@@ -1555,11 +1555,11 @@ pub unsafe fn fn_8069c780(this: usize) {
         actor_method0(this, 0x380);
     }
 
-    let dx = DaJrClownB::at(this).unk_768() - DBaseActor::at(this as usize).pos().x();
+    let dx = DaJrClownB::at(this).source_x() - DBaseActor::at(this as usize).pos().x();
     // observed: `+0x76C` and `+0x770` are subtracted too, but their stack
     // slots are never read again in this variant.
-    let _dy = DEnJrClownBase::at(this).unk_76c() - DBaseActor::at(this as usize).pos().y();
-    let _dz = DaJrClownB::at(this).unk_770() - DBaseActor::at(this as usize).pos().z();
+    let _dy = DEnJrClownBase::at(this).target_y() - DBaseActor::at(this as usize).pos().y();
+    let _dz = DaJrClownB::at(this).source_z() - DBaseActor::at(this as usize).pos().z();
     let negative = dx < zero;
     DActor::at(this as usize).set_facing(if negative { 1 } else { 0 });
     if negative {
@@ -1636,8 +1636,8 @@ pub unsafe fn fn_8069c780(this: usize) {
 /// high - two `fcmpo` compares and the two return paths are literal.
 pub unsafe fn fn_80699f80(this: usize) -> u32 {
     let height = DBaseActor::at(this as usize).pos().x();
-    if DaJrClownB::at(this).unk_d98() <= height
-        && height <= DaJrClownB::at(this).unk_d94()
+    if DaJrClownB::at(this).wide_min() <= height
+        && height <= DaJrClownB::at(this).wide_max()
     {
         return 0;
     }
@@ -1668,8 +1668,8 @@ pub unsafe fn fn_80699f80(this: usize) -> u32 {
 /// high - the mirrored compare of `0x80699F80` with the return values swapped.
 pub unsafe fn fn_80699fb0(this: usize) -> u32 {
     let height = DBaseActor::at(this as usize).pos().x();
-    if DaJrClownB::at(this).unk_da0() <= height
-        && height <= DaJrClownB::at(this).unk_d9c()
+    if DaJrClownB::at(this).mid_min() <= height
+        && height <= DaJrClownB::at(this).mid_max()
     {
         return 1;
     }
@@ -1717,7 +1717,7 @@ pub unsafe fn fn_80699fe0(this: usize) -> u32 {
         // observed 0x8069A060: `xoris 0x8000` + the 2^52+2^31 bias, i.e. a signed
         // int -> float conversion (the shipped word is 100, so inert today).
         let scale = (platform::read_u32(crate::platform::rel(0x807F_13FC)) as i32) as f32;
-        let mut count = (DaJrClownB::at(this).unk_ddc() * scale) as i32;
+        let mut count = (DaJrClownB::at(this).remaining() * scale) as i32;
         let minimum = platform::read_f32(crate::platform::rel(0x807C_A0A8));
         if (count as f32) < minimum {
             count = minimum as i32;
@@ -1851,9 +1851,9 @@ pub unsafe fn fn_8069c170(this: usize) {
 
     let source = DaJrClownB::at(this).unk_dac() as usize;
     let source_x = DBaseActor::at(source).pos().x();
-    DaJrClownB::at(this).set_unk_768(source_x);
-    DEnJrClownBase::at(this).set_unk_76c(f32::from_bits(DBaseActor::at(source).pos().y().to_bits()));
-    DaJrClownB::at(this).set_unk_770(f32::from_bits(DBaseActor::at(source).pos().z().to_bits()));
+    DaJrClownB::at(this).set_source_x(source_x);
+    DEnJrClownBase::at(this).set_target_y(f32::from_bits(DBaseActor::at(source).pos().y().to_bits()));
+    DaJrClownB::at(this).set_source_z(f32::from_bits(DBaseActor::at(source).pos().z().to_bits()));
     let direction = if 0.0 < source_x - DBaseActor::at(this as usize).pos().x() {
         1.0f32
     } else {
@@ -1898,8 +1898,8 @@ pub unsafe fn fn_8069c170(this: usize) {
 /// counter field.
 pub unsafe fn fn_80699e30(this: usize) {
     if platform::in_frame(crate::platform::rel(0x8069_9C00u32), || fn_80699c00(this)) == 0 {
-        let counter = DaJrClownB::at(this).unk_db0() as i32 - 1;
-        DaJrClownB::at(this).set_unk_db0(counter as u32);
+        let counter = DaJrClownB::at(this).timer() as i32 - 1;
+        DaJrClownB::at(this).set_timer(counter as u32);
         if counter < 0 {
             let actor = actor_method0(this, 0x2DC) as usize;
             let state = vmethod0(actor + 0x394, 0x28) as usize;
@@ -1919,7 +1919,7 @@ pub unsafe fn fn_80699e30(this: usize) {
         let actor = actor_method0(this, 0x2DC) as usize;
         actor_method1(actor, 0xD4, 0x8035_7A74);
     }
-    DaJrClownB::at(this).set_unk_db0(platform::read_u32(crate::platform::rel(0x807F_13B8)));
+    DaJrClownB::at(this).set_timer(platform::read_u32(crate::platform::rel(0x807F_13B8)));
 }
 
 /// Re-seeds the `+0xDAC` source, selects the `+0x378` mode from its `+0x738`
@@ -1957,9 +1957,9 @@ pub unsafe fn fn_8069c620(this: usize) {
 
     let source = DaJrClownB::at(this).unk_dac() as usize;
     let source_x = DBaseActor::at(source).pos().x();
-    DaJrClownB::at(this).set_unk_768(source_x);
-    DEnJrClownBase::at(this).set_unk_76c(f32::from_bits(DBaseActor::at(source).pos().y().to_bits()));
-    DaJrClownB::at(this).set_unk_770(f32::from_bits(DBaseActor::at(source).pos().z().to_bits()));
+    DaJrClownB::at(this).set_source_x(source_x);
+    DEnJrClownBase::at(this).set_target_y(f32::from_bits(DBaseActor::at(source).pos().y().to_bits()));
+    DaJrClownB::at(this).set_source_z(f32::from_bits(DBaseActor::at(source).pos().z().to_bits()));
     let direction = if platform::read_f32(crate::platform::rel(0x807C_A08C)) < source_x - DBaseActor::at(this as usize).pos().x()
     {
         platform::read_f32(crate::platform::rel(0x807C_A098))

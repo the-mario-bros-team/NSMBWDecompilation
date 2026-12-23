@@ -1,0 +1,98 @@
+{
+  "name": "sPlayerScrollTable_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "head_x",
+      "evidence": "f32 read from head player +0x1530"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "tail_x",
+      "evidence": "f32 read from tail player +0x1530"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "tail",
+      "evidence": "player pointer for the tail slot"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "head",
+      "evidence": "player pointer for the head slot"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "head_ptr",
+      "evidence": "head player pointer copy"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "tail_ptr",
+      "evidence": "tail player pointer copy"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "head_pl_14d4",
+      "evidence": "value copied from player +0x14D4"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "tail_pl_14d4",
+      "evidence": "value copied from player +0x14D4"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "head_pl_14d4b",
+      "evidence": "value copied from player +0x14D4 (second copy)"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "tail_pl_14d4b",
+      "evidence": "value copied from player +0x14D4 (second copy)"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "collected",
+      "evidence": "number of collected players"
+    }
+  ]
+}

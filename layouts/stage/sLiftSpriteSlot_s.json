@@ -1,0 +1,14 @@
+{
+  "name": "sLiftSpriteSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "node",
+      "evidence": "fn_800be7b0 reads the effect node here, type-tests it through its vtable, then submits it"
+    }
+  ]
+}

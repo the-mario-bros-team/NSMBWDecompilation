@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DOtehonClear};
+use crate::game::layouts::DYesNoWindow;
 
 
 /// Constructs the `dNumberOfPeopleChange_c` screen object.
@@ -38,30 +40,31 @@ use crate::game::bases::*;
 /// high - every store and both constructor calls are explicit. The class name
 /// comes from the registration strings in [`fn_80634cf0`].
 pub unsafe fn fn_806356a0(screen: usize) -> usize {
+    let otehon_clear = DOtehonClear::at(screen);
     // observed: Ghidra drops the `this` argument of 0x8006C420; the sibling
     // screen constructors pass the new object.
     abi_call1!(0x8006_C420, screen);
-    platform::write_u32(screen + 0x60, crate::platform::rel(0x807D_E588));
-    platform::write_u32(screen + 0x70, crate::platform::rel(0x807D_E608));
-    platform::write_u32(screen + 0x74, crate::platform::rel(0x807D_1018));
-    platform::write_u32(screen + 0x78, crate::platform::rel(0x807D_E638));
-    platform::write_u32(screen + 0x7C, crate::platform::rel(0x807D_E650));
-    platform::write_u32(screen + 0x80, screen as u32);
-    platform::write_u32(screen + 0x84, 0);
+    platform::write_u32(screen + DOtehonClear::OFFSET_VPTR, crate::platform::rel(0x807D_E588));
+    platform::write_u32(otehon_clear.state_mgr_addr() as usize, crate::platform::rel(0x807D_E608));
+    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_E638));
+    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_E650));
+    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x10, screen as u32);
+    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x14, 0);
 
     // unknown: 0x8015FC90 builds the interface/helper object at +0x88 from the
     // two interface vtables and the shared context at 0x808268A0.
     abi_call4!(
         0x8015_FC90,
-        screen + 0x88,
-        screen + 0x74,
-        screen + 0x78,
+        screen + DOtehonClear::OFFSET_STATE_MGR + 0x18,
+        screen + DOtehonClear::OFFSET_STATE_MGR + 0x4,
+        screen + DOtehonClear::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_68A0u32),
     );
 
-    platform::write_u8(screen + 0xB4, 0);
-    platform::write_u32(screen + 0x70, crate::platform::rel(0x807D_E5D8));
-    platform::write_u8(screen + 0xB5, 0);
+    otehon_clear.set_unk_b4(0);
+    platform::write_u32(otehon_clear.state_mgr_addr() as usize, crate::platform::rel(0x807D_E5D8));
+    otehon_clear.set_unk_b5(0);
     platform::write_u32(crate::platform::rel(0x8082_6890), screen as u32);
     screen
 }
@@ -189,7 +192,7 @@ pub unsafe fn fn_80635840(state: usize, free: i32) -> usize {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `handler` - state-handler object; `+0xAC` points at the screen owner.
+/// * `handler` - the `dOtehonClear_c` screen; `+0xAC` holds its yes/no window.
 ///
 /// # Returns
 /// Nothing.
@@ -206,8 +209,9 @@ pub unsafe fn fn_80635840(state: usize, free: i32) -> usize {
 /// medium - the flow and addresses are explicit; the exact input-bit and
 /// `0x900` meanings are inferred from the neighbouring select-screen code.
 pub unsafe fn fn_80635b10(handler: usize) {
-    let owner = platform::read_u32(handler + 0xAC) as usize;
-    if platform::read_u8(owner + 0x297) != 0 {
+    let otehon_clear = DOtehonClear::at(handler);
+    let owner = otehon_clear.yes_no_window() as usize;
+    if DYesNoWindow::at(owner).unk_297() != 0 {
         return;
     }
 
@@ -218,17 +222,17 @@ pub unsafe fn fn_80635b10(handler: usize) {
         if abi_call2!(0x800B_63A0, record, 4) == 0 {
             let view = platform::read_u32(0x8042_A468) as usize;
             if vmethod1(view, 0x20, 0x900) != 0 {
-                platform::write_u8(owner + 0x296, 1);
-                if platform::read_i32(owner + 0x284) != 1 {
-                    platform::write_u8(owner + 0x298, 1);
+                DYesNoWindow::at(owner).set_unk_296(1);
+                if (DYesNoWindow::at(owner).unk_284() as i32) != 1 {
+                    DYesNoWindow::at(owner).set_unk_298(1);
                 }
-                vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_6960));
+                vmethod1(handler + DOtehonClear::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6960));
             }
         } else {
-            platform::write_u32(owner + 0x284, 0);
+            DYesNoWindow::at(owner).set_unk_284(0);
         }
     } else {
-        platform::write_u32(owner + 0x284, 1);
+        DYesNoWindow::at(owner).set_unk_284(1);
     }
 }
 
@@ -245,7 +249,7 @@ pub unsafe fn fn_80635b10(handler: usize) {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `handler` - state-handler object; `+0xAC` points at the screen owner.
+/// * `handler` - the `dOtehonClear_c` screen; `+0xAC` holds its yes/no window.
 ///
 /// # Returns
 /// Nothing.
@@ -262,8 +266,9 @@ pub unsafe fn fn_80635b10(handler: usize) {
 /// medium - flow and addresses are explicit; the `+0xB0`/`+0xB9` roles and the
 /// input-bit meanings are inferred from the surrounding screen code.
 pub unsafe fn fn_80635d00(handler: usize) {
-    let owner = platform::read_u32(handler + 0xAC) as usize;
-    if platform::read_u8(owner + 0x297) != 0 {
+    let otehon_clear = DOtehonClear::at(handler);
+    let owner = otehon_clear.yes_no_window() as usize;
+    if DYesNoWindow::at(owner).unk_297() != 0 {
         return;
     }
 
@@ -274,21 +279,21 @@ pub unsafe fn fn_80635d00(handler: usize) {
         if abi_call2!(0x800B_63A0, record, 4) == 0 {
             let view = platform::read_u32(0x8042_A468) as usize;
             if vmethod1(view, 0x20, 0x900) != 0 {
-                platform::write_u8(owner + 0x296, 1);
-                if platform::read_u32(handler + 0xB0) == 0 {
-                    platform::write_u8(owner + 0x298, 1);
-                } else if platform::read_i32(owner + 0x284) == 1
-                    || platform::read_u8(handler + 0xB9) == 0
+                DYesNoWindow::at(owner).set_unk_296(1);
+                if otehon_clear.unk_b0() == 0 {
+                    DYesNoWindow::at(owner).set_unk_298(1);
+                } else if (DYesNoWindow::at(owner).unk_284() as i32) == 1
+                    || otehon_clear.unk_b9() == 0
                 {
-                    platform::write_u8(owner + 0x298, 1);
+                    DYesNoWindow::at(owner).set_unk_298(1);
                 }
-                vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_6A20));
+                vmethod1(handler + DOtehonClear::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6A20));
             }
         } else {
-            platform::write_u32(owner + 0x284, 0);
+            DYesNoWindow::at(owner).set_unk_284(0);
         }
     } else {
-        platform::write_u32(owner + 0x284, 1);
+        DYesNoWindow::at(owner).set_unk_284(1);
     }
 }
 
@@ -322,16 +327,17 @@ pub unsafe fn fn_80635d00(handler: usize) {
 /// high - the branch tree and both virtual slots are explicit; the global byte
 /// is written at the literal address the C shows.
 pub unsafe fn fn_80635ea0(handler: usize) {
-    let animation = platform::read_u32(handler + 0xB0) as usize;
-    platform::write_u8(handler + 0xB6, 1);
+    let otehon_clear = DOtehonClear::at(handler);
+    let animation = otehon_clear.unk_b0() as usize;
+    otehon_clear.set_unk_b6(1);
 
     if animation == 0 {
-        platform::write_u8(handler + 0xB8, 0);
-    } else if platform::read_u8(handler + 0xB7) == 0 {
+        otehon_clear.set_unk_b8(0);
+    } else if otehon_clear.unk_b7() == 0 {
         actor_method0(animation, 0x114);
     } else {
         if actor_method0(animation, 0x110) != 0 {
-            platform::write_u8(handler + 0xB8, 0);
+            otehon_clear.set_unk_b8(0);
         }
         // observed: `_DAT_80429F7C + 0xB5A`, i.e. 0x8042AAD6.
         platform::write_u8(platform::read_u32(0x8042_9F7C) as usize + 0xB5A, 1);

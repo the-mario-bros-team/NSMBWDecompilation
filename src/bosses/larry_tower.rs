@@ -56,7 +56,7 @@ pub unsafe fn fn_80c35c90(actor: usize) {
     DaEnBossLarry::at(actor).set_unk_6a8(damage_anim[0]);
     platform::call5(
         0x8016_6BD0,
-        (actor + DaEnBossLarry::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossLarry::OFFSET_TEX_PAT_ANIM) as u32,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
         damage_anim.as_mut_ptr() as u32,
         0,
@@ -66,12 +66,12 @@ pub unsafe fn fn_80c35c90(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_8348)) as f64,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
-        (actor + DaEnBossLarry::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossLarry::OFFSET_TEX_PAT_ANIM) as u32,
     );
     call_f64_2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x80C5_8344)) as f64,
-        (actor + DaEnBossLarry::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossLarry::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
 
@@ -453,7 +453,7 @@ pub unsafe fn fn_80c37940(this: usize, free_it: i32) -> usize {
 /// medium - stores, table addresses and calls are exact; field roles are
 /// inferred from the sibling constructors.
 pub unsafe fn fn_80c34d90(actor: usize) -> u32 {
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLarry::OFFSET_UNK_E74) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLarry::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8344));
     let base = platform::read_u32(crate::platform::rel(0x80C5_8348));
@@ -659,8 +659,8 @@ pub unsafe fn fn_80c34cd0() -> usize {
     if object != 0 {
         platform::call1(0x800A_88A0, object as u32);
         platform::write_u32(object + DaEnBossLarry::OFFSET_VPTR, crate::platform::rel(0x80C6_5534));
-        platform::write_u32(object + DaEnBossLarry::OFFSET_UNK_E74, crate::platform::rel(0x80C6_5B68));
-        DaEnBossLarry::at(object).set_unk_e78(object as u32);
+        platform::write_u32(object + DaEnBossLarry::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C6_5B68));
+        DaEnBossLarry::at(object).set_self_ptr(object as u32);
     }
     object
 }

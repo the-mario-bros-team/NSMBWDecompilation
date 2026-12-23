@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEffBigBlockFrag, SBlockFragSegmentS};
 use crate::game::stage::*;
 
 
@@ -38,9 +39,9 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the guard, the bound and the stride are explicit.
 pub unsafe fn stage_block_extras_release(this: usize) {
-    if read_u32(this + 0x2d8).wrapping_sub(4) < 2 {
-        let mut entry = this + 0x2a0;
-        let count = read_u32(this + 0x2d0) as i32;
+    if DEffBigBlockFrag::at(this).unk_2d8().wrapping_sub(4) < 2 {
+        let mut entry = this + DEffBigBlockFrag::OFFSET_UNK_2A0;
+        let count = read_u32(this + DEffBigBlockFrag::OFFSET_UNK_2D0) as i32;
         let mut index = 0i32;
         while index < count {
             platform::call1(STAGE_BLOCK_RELEASE_ONE, entry as u32);
@@ -88,35 +89,35 @@ pub unsafe fn stage_block_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call4(
             DESTROY_ARRAY,
-            (this + 0x2a0) as u32,
+            (this + DEffBigBlockFrag::OFFSET_UNK_2A0) as u32,
             STAGE_BLOCK_DTOR_0 as u32,
             0xc,
             4,
         );
         platform::call4(
             DESTROY_ARRAY,
-            (this + 0x230) as u32,
+            (this + DEffBigBlockFrag::OFFSET_UNK_230) as u32,
             stage_block_element_delete as *const () as usize as u32,
             0x1c,
             4,
         );
         platform::call4(
             DESTROY_ARRAY,
-            (this + 0x180) as u32,
+            (this + DEffBigBlockFrag::OFFSET_UNK_180) as u32,
             STAGE_BLOCK_DTOR_2 as u32,
             0x2c,
             4,
         );
         platform::call4(
             DESTROY_ARRAY,
-            (this + 0x80) as u32,
+            (this + DEffBigBlockFrag::OFFSET_UNK_80) as u32,
             STAGE_BLOCK_DTOR_3 as u32,
             0x40,
             4,
         );
-        platform::call2(CAMERA_BASE_DESTROY, (this + 0x60) as u32, 0xffff_ffff);
-        write_u32(this, STAGE_BLOCK_VTABLE as u32);
-        platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + 0x54) as u32);
+        platform::call2(CAMERA_BASE_DESTROY, (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32, 0xffff_ffff);
+        DEffBigBlockFrag::at(this).set_unk_0(STAGE_BLOCK_VTABLE as u32);
+        platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + DEffBigBlockFrag::OFFSET_UNK_54) as u32);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
         }
@@ -187,43 +188,44 @@ pub unsafe fn stage_block_element_delete(this: usize, size: i32) -> usize {
 /// medium - the timer and segment copies are literal; the two post helpers and
 /// the scale's gameplay meaning are inferred.
 pub unsafe fn stage_block_advance_segments(this: usize) {
-    let mut timer = read_u16(this + 0x48);
+    let eff_big_block_frag = DEffBigBlockFrag::at(this);
+    let mut timer = eff_big_block_frag.unk_48();
     if timer != 0 {
         timer = timer.wrapping_sub(1);
-        write_u16(this + 0x48, timer);
+        eff_big_block_frag.set_unk_48(timer);
     }
     if timer == 0 {
-        write_u32(this + 0x50, 1);
+        eff_big_block_frag.set_unk_50(1);
     } else {
-        write_u16(this + 0x38, read_u16(this + 0x38).wrapping_add(0x800));
-        if read_i32(this + 0x2D0) > 0 {
+        eff_big_block_frag.set_unk_38(eff_big_block_frag.unk_38().wrapping_add(0x800));
+        if eff_big_block_frag.unk_2d0() > 0 {
             let scale = read_f32(W29_F_SEGMENT_SCALE) as f64;
-            let mut entry = this + 0x230;
+            let mut entry = this + DEffBigBlockFrag::OFFSET_UNK_230;
             let mut index = 0i32;
-            while index < read_i32(this + 0x2D0) {
-                write_u32(this + 4, read_u32(entry));
-                write_u32(this + 8, read_u32(entry + 4));
-                write_u32(this + 0x0C, read_u32(entry + 8));
-                write_u32(this + 0x10, read_u32(entry + 0x0C));
-                write_u32(this + 0x14, read_u32(entry + 0x10));
-                write_u32(this + 0x18, read_u32(entry + 0x14));
+            while index < eff_big_block_frag.unk_2d0() {
+                eff_big_block_frag.set_unk_4(read_u32(entry + SBlockFragSegmentS::OFFSET_UNK_0));
+                eff_big_block_frag.set_unk_8(SBlockFragSegmentS::at(entry as usize).seg_b());
+                eff_big_block_frag.set_unk_c(SBlockFragSegmentS::at(entry as usize).seg_c());
+                eff_big_block_frag.set_unk_10(SBlockFragSegmentS::at(entry as usize).unk_c());
+                eff_big_block_frag.set_unk_14(SBlockFragSegmentS::at(entry as usize).unk_10());
+                eff_big_block_frag.set_unk_18(SBlockFragSegmentS::at(entry as usize).unk_14());
                 stage_block_vertical_advance(this);
-                let mut x = read_f32(this + 0x10);
-                let mut y = read_f32(this + 0x14);
-                let mut z = read_f32(this + 0x18);
-                if (read_u32(this + 0x44) >> 4) & 1 != 0 {
+                let mut x = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_10);
+                let mut y = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_14);
+                let mut z = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_18);
+                if (eff_big_block_frag.unk_44() >> 4) & 1 != 0 {
                     x = (x as f64 * scale) as f32;
                     y = (y as f64 * scale) as f32;
                     z = (z as f64 * scale) as f32;
                 }
                 let offset = crate::platform::GuestLocal::new( [x, y, z]);
                 stage_block_position_add(this, offset.as_ptr() as usize);
-                write_u32(entry + 0x0C, read_u32(this + 0x10));
-                write_u32(entry + 0x10, read_u32(this + 0x14));
-                write_u32(entry + 0x14, read_u32(this + 0x18));
-                write_u32(entry, read_u32(this + 4));
-                write_u32(entry + 4, read_u32(this + 8));
-                write_u32(entry + 8, read_u32(this + 0x0C));
+                SBlockFragSegmentS::at(entry as usize).set_unk_c(eff_big_block_frag.unk_10());
+                SBlockFragSegmentS::at(entry as usize).set_unk_10(eff_big_block_frag.unk_14());
+                SBlockFragSegmentS::at(entry as usize).set_unk_14(eff_big_block_frag.unk_18());
+                write_u32(entry + SBlockFragSegmentS::OFFSET_UNK_0, eff_big_block_frag.unk_4());
+                SBlockFragSegmentS::at(entry as usize).set_seg_b(eff_big_block_frag.unk_8());
+                SBlockFragSegmentS::at(entry as usize).set_seg_c(eff_big_block_frag.unk_c());
                 entry += 0x1C;
                 index += 1;
             }
@@ -267,30 +269,31 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
 /// medium - the array strides and scale selection are literal; the meaning of
 /// `block_partsA` entries is inferred from their use.
 pub unsafe fn stage_big_renga_block_setup(this: usize) {
+    let eff_big_block_frag = DEffBigBlockFrag::at(this);
     platform::call5(
         0x8006_90C0,
-        (this + 0x60) as u32,
+        (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32,
         0xFFFF_FFFF,
         platform::read_u32(TILE_HEAP),
         0,
         0x20,
     );
-    let kind = read_u32(this + 0x2D8) as usize;
+    let kind = eff_big_block_frag.unk_2d8() as usize;
     let resource = platform::call3(
         ARC_LOAD_SUB,
         (read_u32(G_ARC_MANAGER) + 4) as u32,
         read_u32(W31_BIG_RENGA_NAMES + kind * 4),
         read_u32(W31_BIG_RENGA_BRRES + kind * 4),
     );
-    write_u32(this + 0x7C, resource);
-    let count = read_u32(this + 0x2D0) as usize;
+    eff_big_block_frag.set_unk_7c(resource);
+    let count = read_u32(this + DEffBigBlockFrag::OFFSET_UNK_2D0) as usize;
     let mut model_offset = 0usize;
     let mut mesh_offset = 0usize;
     let mut name_offset = 0usize;
     let mut index = 0usize;
     while index < count {
         let name = read_u32(W31_BLOCK_PARTS_NAMES + name_offset + kind * 0x10);
-        let mesh = platform::call2(0x8023_9E30, (this + 0x7C) as u32, name);
+        let mesh = platform::call2(0x8023_9E30, (this + DEffBigBlockFrag::OFFSET_UNK_7C) as u32, name);
         let model = this + model_offset + 0x80;
         // observed: the call site passes a 16-word stack buffer with the mesh
         // handle in its first word.
@@ -301,7 +304,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
             0x8016_9D90,
             model as u32,
             mesh_word.as_mut_ptr() as u32,
-            (this + 0x60) as u32,
+            (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32,
             read_u32(W31_BLOCK_MODEL_SIZE_TABLE + kind * 4),
             1,
             0,
@@ -309,7 +312,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
         platform::call1(0x8006_4BF0, model as u32);
         if (kind as u32).wrapping_sub(7) < 3 {
             let parts =
-                platform::call2(0x8023_A190, (this + 0x7C) as u32, W31_BOSS_KAMECK_PARTS as u32);
+                platform::call2(0x8023_A190, (this + DEffBigBlockFrag::OFFSET_UNK_7C) as u32, W31_BOSS_KAMECK_PARTS as u32);
             let extra = this + mesh_offset + 0x180;
             let mut words = crate::platform::GuestLocal::new([mesh, parts]);
             platform::call6(
@@ -317,7 +320,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
                 extra as u32,
                 words.as_mut_ptr() as u32,
                 words.as_mut_ptr() as u32 + 4,
-                (this + 0x60) as u32,
+                (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32,
                 0,
                 1,
             );
@@ -351,7 +354,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
         name_offset += 4;
         index += 1;
     }
-    platform::call1(0x8016_A8E0, (this + 0x60) as u32);
+    platform::call1(0x8016_A8E0, (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -401,21 +404,22 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
 /// the `0x80168180` output block are taken at `+0xC`/`+0x1C`/`+0x2C` because
 /// Ghidra names only those three of the block's words.
 pub unsafe fn fn_80090440(this: usize) {
-    let count = read_i32(this + 0x2D0);
-    let mut position = this + 0x230;
-    let mut model = this + 0x80;
+    let eff_big_block_frag = DEffBigBlockFrag::at(this);
+    let count = eff_big_block_frag.unk_2d0();
+    let mut position = this + DEffBigBlockFrag::OFFSET_UNK_230;
+    let mut model = this + DEffBigBlockFrag::OFFSET_UNK_80;
     let mut out = this;
     let mut index = 0i32;
     while index < count {
         let mut point = crate::platform::GuestLocal::new( [
-            read_f32(position),
-            read_f32(position + 4),
-            read_f32(position + 8),
+            SBlockFragSegmentS::at(position).unk_0(),
+            read_f32(position + SBlockFragSegmentS::OFFSET_SEG_B),
+            read_f32(position + SBlockFragSegmentS::OFFSET_SEG_C),
         ]);
         let angles = crate::platform::GuestLocal::new( [
-            read_u16(this + 0x34),
-            read_u16(this + 0x36),
-            read_u16(this + 0x38),
+            eff_big_block_frag.unk_34(),
+            eff_big_block_frag.unk_36(),
+            eff_big_block_frag.unk_38(),
         ]);
         platform::call3(
             W29_SEGMENT_ROTATE,
@@ -450,16 +454,16 @@ pub unsafe fn fn_80090440(this: usize) {
             angle_z.as_mut_ptr() as u32,
         );
         platform::call2(W29_MODEL_SET_MATRIX, model as u32, matrix.as_ptr() as u32);
-        platform::call2(W29_MODEL_SET_BASE, model as u32, (this + 0x28) as u32);
+        platform::call2(W29_MODEL_SET_BASE, model as u32, (this + DEffBigBlockFrag::OFFSET_UNK_28) as u32);
         platform::call2(W29_MODEL_SET_FLAG, model as u32, 0);
-        if read_u32(this + 0x2D8).wrapping_sub(4) < 2 {
+        if eff_big_block_frag.unk_2d8().wrapping_sub(4) < 2 {
             // The helper fills a 0x30-byte block; only three of its words are
             // read back, at +0xC, +0x1C and +0x2C.
             let mut block = crate::platform::GuestLocal::new( [0u32; 12]);
             platform::call3(0x8016_8180, model as u32, 0, block.as_mut_ptr() as u32);
-            write_u32(out + 0x2A0, block[3]);
-            write_u32(out + 0x2A4, block[7]);
-            write_u32(out + 0x2A8, block[11]);
+            DEffBigBlockFrag::at(out as usize).set_unk_2a0(block[3]);
+            DEffBigBlockFrag::at(out as usize).set_unk_2a4(block[7]);
+            DEffBigBlockFrag::at(out as usize).set_unk_2a8(block[11]);
         }
         position += 7 * 4;
         model += 0x40;

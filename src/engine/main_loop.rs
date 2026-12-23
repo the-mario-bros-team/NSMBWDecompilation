@@ -11454,7 +11454,7 @@ pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
 
     // `y * log2(|x|)` in double-double: high word of `y` plus its low part.
     let y_high = f64::from_bits(y_bits & 0xFFFF_FFFF_0000_0000);
-    let product_hi = y_high * head;
+    let mut product_hi = y_high * head;
     let mut product_lo = head * (y - y_high) + y * tail;
     let product = product_lo + product_hi;
     let mut product_hi_word = (product.to_bits() >> 32) as u32;
@@ -11494,13 +11494,13 @@ pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
         if (product.to_bits() as i64) < 0 {
             shift_count = -shift_count;
         }
-        product_lo -= split;
+        product_hi -= split;
     }
 
     // --- exp2 polynomial ---------------------------------------------------
     let frac_hi = high_word(product_lo + product_hi);
     let t1 = read_f64(sda2(-0x36F8)) * frac_hi;
-    let t2 = read_f64(sda2(-0x36F0)) * (product_lo - (frac_hi - product_lo))
+    let t2 = read_f64(sda2(-0x36F0)) * (product_lo - (frac_hi - product_hi))
         + read_f64(sda2(-0x36E8)) * frac_hi;
     let exp_arg = t1 + t2;
     let square = exp_arg * exp_arg;

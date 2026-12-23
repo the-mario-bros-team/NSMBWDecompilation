@@ -1,0 +1,20 @@
+{
+  "name": "SourceRecord_c",
+  "size": 176,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "handle",
+      "note": "fn_80afd670 loads this word and stores it into the actor's handle word, which fn_80afd720 resolves"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "x",
+      "note": "fn_80afd670 compares it with the actor x (lfs at 0x80AFD684)"
+    }
+  ]
+}

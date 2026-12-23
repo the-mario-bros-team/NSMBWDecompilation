@@ -137,7 +137,7 @@ pub unsafe fn fn_806674a0(state: usize, free: i32) -> usize {
 pub unsafe fn fn_80666bc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaBossKoopaScaffold::OFFSET_UNK_3D0,
+        actor + DaBossKoopaScaffold::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -151,7 +151,7 @@ pub unsafe fn fn_80666bc0(actor: usize) {
         crate::platform::rel(0x807E_8068u32),
         crate::platform::rel(0x807E_804Cu32)
     );
-    DaBossKoopaScaffold::at(actor).set_unk_3ec(resource);
+    DaBossKoopaScaffold::at(actor).set_res_file(resource);
 
     let variant = platform::read_u32(actor + 4) & 0xF;
     let pane: u32 = if variant == 0 {
@@ -165,18 +165,18 @@ pub unsafe fn fn_80666bc0(actor: usize) {
         crate::platform::rel(0x807E_80A4)
     };
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + DaBossKoopaScaffold::OFFSET_UNK_3EC, pane);
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaBossKoopaScaffold::OFFSET_RES_FILE, pane);
     abi_call6!(
         0x8016_9D90,
-        actor + DaBossKoopaScaffold::OFFSET_UNK_3F0,
+        actor + DaBossKoopaScaffold::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaBossKoopaScaffold::OFFSET_UNK_3D0,
+        actor + DaBossKoopaScaffold::OFFSET_ALLOCATOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaBossKoopaScaffold::OFFSET_UNK_3F0);
-    abi_call1!(0x8006_90E0, actor + DaBossKoopaScaffold::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_4BF0, actor + DaBossKoopaScaffold::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaBossKoopaScaffold::OFFSET_ALLOCATOR);
 }
 
 /// Allocates and constructs the `0x528`-byte transform sibling.
@@ -209,10 +209,10 @@ pub unsafe fn fn_80666a60() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DaBossKoopaScaffold::OFFSET_VPTR, crate::platform::rel(0x807E_8108));
 
-        abi_call1!(0x8006_9020, actor + DaBossKoopaScaffold::OFFSET_UNK_3D0);
-        DaBossKoopaScaffold::at(actor).set_unk_3ec(0);
-        abi_call1!(0x8016_9CD0, actor + DaBossKoopaScaffold::OFFSET_UNK_3F0);
-        abi_call1!(0x8007_F7A0, actor + DaBossKoopaScaffold::OFFSET_UNK_430);
+        abi_call1!(0x8006_9020, actor + DaBossKoopaScaffold::OFFSET_ALLOCATOR);
+        DaBossKoopaScaffold::at(actor).set_res_file(0);
+        abi_call1!(0x8016_9CD0, actor + DaBossKoopaScaffold::OFFSET_MODEL);
+        abi_call1!(0x8007_F7A0, actor + DaBossKoopaScaffold::OFFSET_BG_COLLISION);
     }
     actor
 }
@@ -253,7 +253,7 @@ pub unsafe fn fn_80666d00(actor: usize) {
         scale,
         scale,
         scale,
-        (actor + DaBossKoopaScaffold::OFFSET_UNK_3F0) as u32,
+        (actor + DaBossKoopaScaffold::OFFSET_MODEL) as u32,
     );
 
     let offset_x = platform::read_f32(crate::platform::rel(0x807E_80D8));
@@ -291,7 +291,7 @@ pub unsafe fn fn_80666d00(actor: usize) {
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + DaBossKoopaScaffold::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A170, actor + DaBossKoopaScaffold::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
 }
 
 /// Starts the `0x528`-byte actor's timer.
@@ -316,7 +316,7 @@ pub unsafe fn fn_80666d00(actor: usize) {
 /// # Confidence
 /// high - single call and constant return.
 pub unsafe fn fn_80666e40(actor: usize) -> u32 {
-    abi_call1!(0x8007_F950, actor + DaBossKoopaScaffold::OFFSET_UNK_430);
+    abi_call1!(0x8007_F950, actor + DaBossKoopaScaffold::OFFSET_BG_COLLISION);
     1
 }
 

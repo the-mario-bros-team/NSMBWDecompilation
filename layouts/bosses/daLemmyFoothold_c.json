@@ -4,15 +4,15 @@
   "size": null,
   "vptr": 96,
   "fields": [
-    {"offset":1316,"size":null,"type":"object","name":"unk_524"},
-    {"offset":1344,"size":4,"type":"u32","name":"unk_540"},
-    {"offset":1348,"size":null,"type":"object","name":"unk_544"},
+    {"offset":1316,"size":null,"type":"object","name":"allocator_524","note":"passed to dHeapAllocator_c::__ct, dHeapAllocator_c::createFrmHeap, dHeapAllocator_c::adjustFrmHeap"},
+    {"offset":1344,"size":4,"type":"u32","name":"res_file","note":"passed to nw4r::g3d::ResFile::GetResMdl, nw4r::g3d::ResFile::GetResAnmTexSrt"},
+    {"offset":1348,"size":null,"type":"object","name":"model","note":"passed to m3d::mdl_c::__ct, m3d::mdl_c::create"},
     {"offset":1412,"size":4,"type":"u32","name":"unk_584"},
-    {"offset":1416,"size":4,"type":"u32","name":"unk_588"},
+    {"offset":1416,"size":4,"type":"u32","name":"tex_srt_anim","note":"passed to m3d::anmTexSrt_c::create, m3d::anmTexSrt_c::setAnm, m3d::anmTexSrt_c::setRate"},
     {"offset":1420,"size":4,"type":"u32","name":"unk_58c"},
     {"offset":1424,"size":4,"type":"u32","name":"unk_590"},
-    {"offset":1428,"size":null,"type":"object","name":"unk_594"},
+    {"offset":1428,"size":null,"type":"object","name":"allocator_594","note":"passed to mAllocator_c::__ct"},
     {"offset":1456,"size":4,"type":"u32","name":"unk_5b0"},
-    {"offset":1472,"size":null,"type":"object","name":"unk_5c0"}
+    {"offset":1472,"size":null,"type":"object","name":"bg_collision","note":"passed to dBg_ctr_c::__ct, dBg_ctr_c::calc, dBg_ctr_c::release"}
   ]
 }

@@ -1,0 +1,196 @@
+{
+  "name": "sIcePieceSet_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "block_pos_x",
+      "evidence": "block position x (fn_800909a0, fn_80090cf0)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "block_pos_y",
+      "evidence": "block position y (fn_800909a0, fn_80090cf0)"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "block_z",
+      "evidence": "block z written from the A293 constant (fn_800909a0); read by fn_80090cf0"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "delta_x",
+      "evidence": "per-frame copy of fragment record x (fn_80090cf0)"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "delta_y",
+      "evidence": "per-frame copy of fragment record y (fn_80090cf0)"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "delta_z",
+      "evidence": "per-frame copy of fragment record z (fn_80090cf0)"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "vel_x",
+      "evidence": "velocity x cleared to 0.0 (fn_800909a0)"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "vel_y",
+      "evidence": "initial vertical velocity -4.0 (fn_800909a0)"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "vel_z",
+      "evidence": "velocity z cleared to 0.0 (fn_800909a0)"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "evidence": "scale set to 1.0 (fn_800909a0)"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y",
+      "evidence": "scale set to 1.0 (fn_800909a0)"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_z",
+      "evidence": "scale set to 1.0 (fn_800909a0)"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_34",
+      "evidence": "u16 cleared (fn_800909a0)"
+    },
+    {
+      "offset": 54,
+      "size": 2,
+      "type": "u16",
+      "name": "yaw",
+      "evidence": "u16 advanced by 0x800 each frame (fn_80090cf0)"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_38",
+      "evidence": "u16 cleared (fn_800909a0)"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "gravity_step",
+      "evidence": "gravity step -0.1875 (fn_800909a0)"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "flags",
+      "evidence": "state bits 8..11 and variant bits 0..1 read; bit 4 gates the 0.5 scale (fn_800909a0, fn_80090cf0)"
+    },
+    {
+      "offset": 72,
+      "size": 2,
+      "type": "u16",
+      "name": "countdown",
+      "evidence": "u16 timer written to 0x40/0x60/0x80 and decremented (fn_800909a0, fn_80090cf0)"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "done",
+      "evidence": "latch set to 1 when the countdown reaches 0 (fn_80090cf0)"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "model_array",
+      "evidence": "0x24-stride model records (fn_800909a0, fn_80090cf0, fn_80090ee0)"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "model_node_id",
+      "evidence": "u16 node id written into model record 0 (fn_800909a0)"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "u32",
+      "name": "record_array",
+      "evidence": "0x1C-byte fragment records (fn_800909a0, fn_80090cf0)"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "fragment_count",
+      "evidence": "count of fragments (fn_800909a0, fn_80090cf0, fn_80090ee0)"
+    },
+    {
+      "offset": 356,
+      "size": 4,
+      "type": "u32",
+      "name": "frame",
+      "evidence": "3-bit frame counter (fn_800909a0, fn_80090cf0)"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "u32",
+      "name": "state",
+      "evidence": "state id stored by fn_800909a0"
+    },
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "u32",
+      "name": "child_slots",
+      "evidence": "8-byte child slots (fn_800909a0, fn_80090ee0)"
+    }
+  ]
+}

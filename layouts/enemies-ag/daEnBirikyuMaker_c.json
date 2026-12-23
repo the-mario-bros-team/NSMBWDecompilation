@@ -1,0 +1,62 @@
+{
+  "name": "daEnBirikyuMaker_c",
+  "base": "dEn_c",
+  "size": 1584,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_transform"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "i32",
+      "name": "state"
+    },
+    {
+      "offset": 1556,
+      "size": 2,
+      "type": "u16",
+      "name": "active_slots_a"
+    },
+    {
+      "offset": 1558,
+      "size": 2,
+      "type": "u16",
+      "name": "active_slots_b"
+    },
+    {
+      "offset": 1560,
+      "size": 2,
+      "type": "u16",
+      "name": "spawn_count"
+    },
+    {
+      "offset": 1562,
+      "size": 2,
+      "type": "u16",
+      "name": "spawn_count_reload"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_timer"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_period"
+    },
+    {
+      "offset": 1572,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "spawn_point"
+    }
+  ]
+}

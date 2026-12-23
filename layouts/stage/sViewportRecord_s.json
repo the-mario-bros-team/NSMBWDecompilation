@@ -1,0 +1,42 @@
+{
+  "name": "sViewportRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y",
+      "evidence": "fn_800c9680 writes the y coordinate here"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "origin_x",
+      "evidence": "fn_800c9680 writes the origin x here"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "origin_y",
+      "evidence": "fn_800c9680 writes the origin y here"
+    },
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u8",
+      "name": "valid",
+      "evidence": "fn_800c9680 writes 1 here"
+    }
+  ]
+}

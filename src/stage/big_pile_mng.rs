@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{BigPileMng};
 use crate::ui::hud::*;
 
 
@@ -35,19 +36,20 @@ use crate::ui::hud::*;
 /// # Confidence
 /// high - the bound check, first-zero search and count update are literal.
 pub unsafe fn fn_8001f6c0(this: usize, value: u32) -> u32 {
-    if platform::read_i32(this + 4) > 0xC {
+    let big_pile_mng = BigPileMng::at(this);
+    if big_pile_mng.unk_4() > 0xC {
         return 0;
     }
-    if platform::read_i32(this + 4) == 0 {
-        platform::write_u32(this + 8, platform::read_u32(SDA_BASE - 0x5480));
+    if big_pile_mng.unk_4() == 0 {
+        big_pile_mng.set_unk_8(platform::read_u32(SDA_BASE - 0x5480));
     }
     let mut index = 0usize;
     while index < 0xC {
-        let slot = this + 0xC + index * 4;
+        let slot = this + BigPileMng::OFFSET_UNK_C + index * 4;
         if platform::read_u32(slot) == 0 {
             platform::write_u32(slot, value);
-            let count = platform::read_i32(this + 4);
-            platform::write_i32(this + 4, count + 1);
+            let count = big_pile_mng.unk_4();
+            big_pile_mng.set_unk_4(count + 1);
             return 1;
         }
         index += 1;
@@ -81,15 +83,16 @@ pub unsafe fn fn_8001f6c0(this: usize, value: u32) -> u32 {
 /// high - the three-by-four unrolled comparisons reduce to twelve literal
 /// slot tests.
 pub unsafe fn fn_8001f740(this: usize, value: u32) {
+    let big_pile_mng = BigPileMng::at(this);
     let mut index = 0usize;
     while index < 0xC {
-        let slot = this + 0xC + index * 4;
+        let slot = this + BigPileMng::OFFSET_UNK_C + index * 4;
         if platform::read_u32(slot) == value {
             platform::write_u32(slot, 0);
-            let count = platform::read_i32(this + 4) - 1;
-            platform::write_i32(this + 4, count);
+            let count = big_pile_mng.unk_4() - 1;
+            big_pile_mng.set_unk_4(count);
             if count < 1 {
-                platform::write_u8(this, 0);
+                big_pile_mng.set_unk_0(0);
             }
         }
         index += 1;
@@ -124,13 +127,13 @@ pub unsafe fn fn_8001f740(this: usize, value: u32) {
 pub unsafe fn fn_8001f800(this: usize) {
     let mut index = 0usize;
     while index < 0xC {
-        let slot = platform::read_u32(this + 0xC + index * 4) as usize;
+        let slot = platform::read_u32(this + BigPileMng::OFFSET_UNK_C + index * 4) as usize;
         if slot != 0 {
             let probe = vtable_method(slot, 0x60, 0x280);
             // observed: r3 = the slot's object at the `bctrl`.
             if platform::call1(probe, p32(slot)) != 0 {
-                platform::write_u32(this + 8, platform::read_u32(SDA_BASE - 0x5480));
-                platform::write_u8(this, 1);
+                BigPileMng::at(this).set_unk_8(platform::read_u32(SDA_BASE - 0x5480));
+                BigPileMng::at(this).set_unk_0(1);
             }
         }
         index += 1;
@@ -167,7 +170,7 @@ pub unsafe fn fn_8001f800(this: usize) {
 pub unsafe fn fn_8001f8a0(this: usize) {
     let mut index = 0usize;
     while index < 0xC {
-        let scene = platform::read_u32(this + 0xC + index * 4) as usize;
+        let scene = platform::read_u32(this + BigPileMng::OFFSET_UNK_C + index * 4) as usize;
         if scene != 0 {
             platform::call1(FN_80020100, p32(scene));
         }

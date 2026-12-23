@@ -1,0 +1,42 @@
+{
+  "name": "sWakuCoin_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bg.rs"
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "y",
+      "evidence": "halfword y written from the coin argument"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "value",
+      "evidence": "u32 value; SetWakuCoin reads it"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "countdown",
+      "evidence": "i32 timer decremented each frame by SetWakuCoin"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "kind_word",
+      "evidence": "masked to 16 bits by SetWakuCoin"
+    }
+  ]
+}

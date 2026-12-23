@@ -5,19 +5,19 @@
   "vptr": 96,
   "fields": [
     {"offset":1704,"size":4,"type":"u32","name":"unk_6a8"},
-    {"offset":1708,"size":null,"type":"object","name":"unk_6ac"},
+    {"offset":1708,"size":null,"type":"object","name":"tex_pat_anim","note":"passed to m3d::anmTexPat_c::setAnm, m3d::anmTexPat_c::setRate"},
     {"offset":1872,"size":4,"type":"u32","name":"unk_750"},
     {"offset":1888,"size":4,"type":"u32","name":"unk_760"},
     {"offset":2804,"size":null,"type":"object","name":"unk_af4"},
     {"offset":3100,"size":null,"type":"object","name":"unk_c1c"},
     {"offset":3396,"size":null,"type":"object","name":"unk_d44"},
     {"offset":3692,"size":4,"type":"u32","name":"unk_e6c"},
-    {"offset":3700,"size":null,"type":"object","name":"unk_e74"},
-    {"offset":3704,"size":4,"type":"u32","name":"unk_e78"},
-    {"offset":3708,"size":4,"type":"i32","name":"unk_e7c"},
+    {"offset":3700,"size":null,"type":"object","name":"model_callback","note":"fn_80c42d70 passes it to m3d::mdl_c::setCallback together with the model."},
+    {"offset":3704,"size":4,"type":"u32","name":"self_ptr","note":"fn_80c42c80 (classInit) stores this into it."},
+    {"offset":3708,"size":4,"type":"i32","name":"countdown","note":"fn_80c430d0 decrements it while it is above 0 and calls 0x80C43900 when it reaches 0."},
     {"offset":3712,"size":4,"type":"u32","name":"unk_e80"},
-    {"offset":3728,"size":4,"type":"u32","name":"unk_e90"},
-    {"offset":3732,"size":4,"type":"f32","name":"unk_e94"},
-    {"offset":3736,"size":4,"type":"u32","name":"unk_e98"}
+    {"offset":3728,"size":4,"type":"u32","name":"start_x","note":"fn_80c42d70 stores pos.x bits at init."},
+    {"offset":3732,"size":4,"type":"f32","name":"start_y","note":"fn_80c42d70 stores pos.y at init, and fn_80c43b20 uses it as the ground base."},
+    {"offset":3736,"size":4,"type":"u32","name":"start_z","note":"fn_80c42d70 stores pos.z bits at init."}
   ]
 }

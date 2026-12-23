@@ -1,0 +1,203 @@
+{
+  "name": "daRotBarnar_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_470",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_474",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 1184,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4a0",
+      "evidence": "accessed as u16 in rot_barnar.rs"
+    },
+    {
+      "offset": 1192,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4a8",
+      "evidence": "accessed as f32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1196,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4ac",
+      "evidence": "accessed as f32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1200,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4b0",
+      "evidence": "accessed as f32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b4",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1208,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b8",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4bc",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1216,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c0",
+      "evidence": "accessed as f32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1220,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c4",
+      "evidence": "accessed as f32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c8",
+      "evidence": "accessed as f32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4cc",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4d0",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 1236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4d4",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 4516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_11a4",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 4744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1288",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 4820,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_12d4",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 4824,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_12d8",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 4828,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_12dc",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 4972,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_136c",
+      "evidence": "address taken in rot_barnar.rs (sub-object)"
+    },
+    {
+      "offset": 4980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1374",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    },
+    {
+      "offset": 5276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_149c",
+      "evidence": "accessed as u32 in rot_barnar.rs"
+    }
+  ]
+}

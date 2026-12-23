@@ -1,0 +1,70 @@
+{
+  "name": "daBattleItem_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in battle_item.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_468",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 1172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_494",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc",
+      "evidence": "address taken in battle_item.rs (sub-object)"
+    },
+    {
+      "offset": 1764,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6e4",
+      "evidence": "accessed as i32 in battle_item.rs"
+    }
+  ]
+}

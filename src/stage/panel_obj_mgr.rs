@@ -5,10 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DPanelObjList, DPanelObjMgr};
 pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::{DPanelObjList};
+    use crate::game::layouts::DPanelObjMgr;
     use crate::game::actor::*;
 
 
@@ -38,20 +41,21 @@ mod from_actor {
 /// # Confidence
 /// high - the branches and link updates are explicit.
 pub unsafe fn fn_80014820(list: usize, node: usize) {
-    let tail = platform::read_u32(list + 0x08) as usize;
+    let panel_obj_list = DPanelObjList::at(list);
+    let tail = platform::read_u32(list + DPanelObjList::OFFSET_UNK_8) as usize;
     if tail == 0 {
         // observed 0x80014830..0x80014840: empty list, node is both ends.
-        platform::write_u32(list + 0x08, node as u32);
-        platform::write_u32(list + 0x04, node as u32);
+        platform::write_u32(list + DPanelObjList::OFFSET_UNK_8, node as u32);
+        DPanelObjList::at(list).set_unk_4(node as u32);
     } else {
         // observed 0x80014844..0x80014858.
-        platform::write_u32(node, tail as u32);
-        platform::write_u32(tail + 0x04, node as u32);
-        platform::write_u32(list + 0x08, node as u32);
+        DPanelObjList::at(node).set_unk_0(tail as u32);
+        DPanelObjList::at(tail as usize).set_unk_4(node as u32);
+        platform::write_u32(list + DPanelObjList::OFFSET_UNK_8, node as u32);
     }
     // observed 0x8001485C..0x80014868.
-    let count = platform::read_u32(list);
-    platform::write_u32(list, count.wrapping_add(1));
+    let count = panel_obj_list.unk_0();
+    panel_obj_list.set_unk_0(count.wrapping_add(1));
 }
 
 /// Unlinks one node from an intrusive doubly-linked list.
@@ -80,28 +84,30 @@ pub unsafe fn fn_80014820(list: usize, node: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn fn_80014860(list: usize, node: usize) {
-    let next = platform::read_u32(node) as usize;
-    let prev = platform::read_u32(node + 0x04) as usize;
+    let panel_obj_list_view = DPanelObjList::at(list);
+    let panel_obj_list = DPanelObjList::at(node);
+    let next = panel_obj_list.unk_0() as usize;
+    let prev = panel_obj_list.unk_4() as usize;
 
     if next == 0 {
         // observed 0x80014880: removing the head.
-        platform::write_u32(list + 0x04, prev as u32);
+        DPanelObjList::at(list).set_unk_4(prev as u32);
     } else {
-        platform::write_u32(next + 0x04, prev as u32);
-        platform::write_u32(node, 0);
+        DPanelObjList::at(next as usize).set_unk_4(prev as u32);
+        panel_obj_list.set_unk_0(0);
     }
 
     if prev == 0 {
         // observed 0x8001489C: removing the tail.
-        platform::write_u32(list + 0x08, next as u32);
+        platform::write_u32(list + DPanelObjList::OFFSET_UNK_8, next as u32);
     } else {
-        platform::write_u32(prev, next as u32);
-        platform::write_u32(node + 0x04, 0);
+        DPanelObjList::at(prev).set_unk_0(next as u32);
+        panel_obj_list.set_unk_4(0);
     }
 
     // observed 0x800148A0..0x800148AC.
-    let count = platform::read_u32(list);
-    platform::write_u32(list, count.wrapping_sub(1));
+    let count = panel_obj_list_view.unk_0();
+    panel_obj_list_view.set_unk_0(count.wrapping_sub(1));
 }
 
 /// Removes every node from an intrusive list.
@@ -130,7 +136,7 @@ pub unsafe fn fn_80014860(list: usize, node: usize) {
 pub unsafe fn fn_800148b0(list: usize) {
     loop {
         // observed 0x800148D0..0x800148D8: load tail and test it.
-        let tail = platform::read_u32(list + 0x08) as usize;
+        let tail = platform::read_u32(list + DPanelObjList::OFFSET_UNK_8) as usize;
         if tail == 0 {
             break;
         }
@@ -164,7 +170,7 @@ pub unsafe fn fn_800148b0(list: usize) {
 /// high.
 pub unsafe fn fn_80014910(this: usize, release: i32) -> usize {
     if this != 0 {
-        if platform::read_u32(this) != 0 {
+        if DPanelObjMgr::at(this).unk_0() != 0 {
             crate::platform::in_frame(0x8001_48B0, || fn_800148b0(this));
         }
         if release > 0 {
@@ -179,6 +185,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::DPanelObjMgr;
     use crate::ui::hud::*;
 
 
@@ -203,9 +210,10 @@ mod from_hud {
 /// # Confidence
 /// high - the three stores are literal.
 pub unsafe fn fn_800148f0(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 4, 0);
-    platform::write_u32(this + 8, 0);
+    let panel_obj_mgr = DPanelObjMgr::at(this);
+    panel_obj_mgr.set_unk_0(0);
+    panel_obj_mgr.set_unk_4(0);
+    panel_obj_mgr.set_unk_8(0);
 }
 }
 

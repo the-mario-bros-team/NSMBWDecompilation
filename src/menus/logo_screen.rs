@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DLogoScreen};
 
 
 /// Constructs the small layout overlay object.
@@ -30,10 +31,11 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// high - the three actions and the vtable address are literal.
 pub unsafe fn fn_8010efa0(this: usize) -> usize {
+    let logo_screen = DLogoScreen::at(this);
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DLogoScreen::OFFSET_VPTR, W97_VTABLE_80322DD0 as u32);
     platform::call1(W97_FUN_800C8950, (this + 0x70) as u32);
-    crate::game::layouts::DLogoScreen::at(this as usize).set_unk_208(0);
+    logo_screen.set_unk_208(0);
     this
 }
 
@@ -61,9 +63,10 @@ pub unsafe fn fn_8010efa0(this: usize) -> usize {
 /// vtable pointer is read from `+0x78` while the receiver is `+0x70`, exactly
 /// as printed.
 pub unsafe fn fn_8010f340(this: usize) -> u32 {
-    if crate::game::layouts::DLogoScreen::at(this as usize).unk_208() != 0 && crate::game::layouts::DLogoScreen::at(this as usize).unk_209() != 0 {
+    let logo_screen = DLogoScreen::at(this);
+    if logo_screen.unk_208() != 0 && logo_screen.unk_209() != 0 {
         platform::call1(W97_FUN_800C9560, (this + 0x70) as u32);
-        let vtable = crate::game::layouts::DLogoScreen::at(this as usize).unk_78() as usize;
+        let vtable = logo_screen.unk_78() as usize;
         let entry = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(entry, (this + 0x70) as u32);
     }
@@ -93,7 +96,8 @@ pub unsafe fn fn_8010f340(this: usize) -> u32 {
 /// callee through its `thunk_FUN_80163850` alias, so the target address is
 /// used directly.
 pub unsafe fn fn_8010f3a0(this: usize) -> u32 {
-    if crate::game::layouts::DLogoScreen::at(this as usize).unk_208() != 0 && crate::game::layouts::DLogoScreen::at(this as usize).unk_209() != 0 {
+    let logo_screen = DLogoScreen::at(this);
+    if logo_screen.unk_208() != 0 && logo_screen.unk_209() != 0 {
         platform::call1(W97_FUN_80163850, (this + 0x70) as u32);
     }
     1
@@ -126,7 +130,8 @@ pub unsafe fn fn_8010f3a0(this: usize) -> u32 {
 /// addresses are the ones the export prints, and the string roles are inferred
 /// from their contents.
 pub unsafe fn fn_8010f0c0(object: usize) -> u32 {
-    if platform::read_u8(object + 0x208) != 0 {
+    let logo_screen = DLogoScreen::at(object);
+    if logo_screen.unk_208() != 0 {
         return 1;
     }
     let opened = platform::call4(
@@ -163,7 +168,7 @@ pub unsafe fn fn_8010f0c0(object: usize) -> u32 {
         (SDA_BASE - 0x6414) as u32,
         99,
     );
-    let vtable = platform::read_u32(object + 0x78) as usize;
+    let vtable = logo_screen.unk_78() as usize;
     platform::call3(
         platform::read_u32(vtable + 0x14) as usize,
         (object + 0x70) as u32,

@@ -1,0 +1,91 @@
+{
+  "name": "TilemapClass",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bg_tex.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "address taken in bg_tex.rs (sub-object)"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in bg_tex.rs"
+    },
+    {
+      "offset": 36,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_24",
+      "evidence": "accessed as u16 in bg_tex.rs"
+    },
+    {
+      "offset": 38,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_26",
+      "evidence": "accessed as u16 in bg_tex.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28",
+      "evidence": "accessed as u32 in bg_tex.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in bg_tex.rs"
+    },
+    {
+      "offset": 48,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_30",
+      "evidence": "accessed as u16 in bg_tex.rs"
+    },
+    {
+      "offset": 50,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_32",
+      "evidence": "accessed as u16 in bg_tex.rs"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_34",
+      "evidence": "accessed as u16 in bg_tex.rs"
+    },
+    {
+      "offset": 54,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_36",
+      "evidence": "accessed as u8 in bg_tex.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "address taken in bg_tex.rs (sub-object)"
+    }
+  ]
+}

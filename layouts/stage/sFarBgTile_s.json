@@ -1,0 +1,14 @@
+{
+  "name": "sFarBgTile_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 18,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_12",
+      "evidence": "indexed u8 array in far_bg.rs"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DDemoMessage};
 
 
 /// Constructs a `dDateFile_c` screen object in place.
@@ -36,26 +37,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dDateFile_c` table.
 pub unsafe fn fn_80610f40(actor: usize) -> usize {
+    let demo_message = DDemoMessage::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_4E68));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_4EE8));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_4F18));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x807D_4F30));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DDemoMessage::OFFSET_VPTR, crate::platform::rel(0x807D_4E68));
+    platform::write_u32(demo_message.state_mgr_addr() as usize, crate::platform::rel(0x807D_4EE8));
+    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_4F18));
+    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_4F30));
+    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x8C,
-        actor + 0x78,
-        actor + 0x7C,
+        actor + DDemoMessage::OFFSET_STATE_MGR + 0x18,
+        actor + DDemoMessage::OFFSET_STATE_MGR + 0x4,
+        actor + DDemoMessage::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_3B28u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_4EB8));
-    abi_call1!(0x800C_8950, actor + 0xB0);
-    platform::write_u8(actor + 0x258, 0);
+    platform::write_u32(demo_message.state_mgr_addr() as usize, crate::platform::rel(0x807D_4EB8));
+    abi_call1!(0x800C_8950, actor + DDemoMessage::OFFSET_LAYOUT);
+    demo_message.set_unk_258(0);
     actor
 }
 
@@ -232,19 +234,20 @@ pub unsafe fn fn_806110d0(element: usize, free: i32) -> usize {
 /// high - every string, count and store is literal; the layout launcher is the
 /// `+0xB8` vtable slot `+0x14`, as in [`fn_80615800`].
 pub unsafe fn fn_80611270(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0xB0, crate::platform::rel(0x807D_4E30u32), 0);
+    let demo_message = DDemoMessage::at(screen);
+    let loaded = abi_call3!(0x800C_8CB0, screen + DDemoMessage::OFFSET_LAYOUT, crate::platform::rel(0x807D_4E30u32), 0);
     if loaded != 0 {
         // observed: vtable word is at +0xB8 while `this` is +0xB0.
-        let load_layout = ptr_at(ptr_at(screen + 0xB8) + 0x14);
-        abi_call3!(load_layout, screen + 0xB0, crate::platform::rel(0x807D_4E4Cu32), 0);
+        let load_layout = ptr_at(ptr_at(screen + DDemoMessage::OFFSET_LAYOUT + 0x8) + 0x14);
+        abi_call3!(load_layout, screen + DDemoMessage::OFFSET_LAYOUT, crate::platform::rel(0x807D_4E4Cu32), 0);
         // unknown: 0x800C8FB0 binds/replaces an NW4R animation group.
-        abi_call3!(0x800C_8FB0, screen + 0xB0, crate::platform::rel(0x807D_4DE8u32), 3);
+        abi_call3!(0x800C_8FB0, screen + DDemoMessage::OFFSET_LAYOUT, crate::platform::rel(0x807D_4DE8u32), 3);
         // unknown: 0x800C90F0 binds pane animations from a shared table.
-        abi_call4!(0x800C_90F0, screen + 0xB0, crate::platform::rel(0x807D_4E00u32), crate::platform::rel(0x807C_6A34u32), 3);
-        let animation = abi_call1!(0x8000_7220, screen + 0xB0);
-        platform::write_u32(screen + 0x248, animation);
+        abi_call4!(0x800C_90F0, screen + DDemoMessage::OFFSET_LAYOUT, crate::platform::rel(0x807D_4E00u32), crate::platform::rel(0x807C_6A34u32), 3);
+        let animation = abi_call1!(0x8000_7220, screen + DDemoMessage::OFFSET_LAYOUT);
+        demo_message.set_label(animation);
         // unknown: 0x800C8EB0 binds a textbox group and its panes.
-        abi_call4!(0x800C_8EB0, screen + 0xB0, crate::platform::rel(0x807D_4E28u32), screen + 0x24C, 2);
+        abi_call4!(0x800C_8EB0, screen + DDemoMessage::OFFSET_LAYOUT, crate::platform::rel(0x807D_4E28u32), screen + 0x24C, 2);
     }
     loaded != 0
 }
@@ -317,8 +320,9 @@ pub unsafe fn fn_80611330(this: u32) -> u32 {
 /// medium - all calls, table indices and stores are literal; the meaning of the
 /// two colour words and of `0x800B54B0` is `// inferred:`.
 pub unsafe fn fn_806114a0(screen: usize) {
+    let demo_message = DDemoMessage::at(screen);
     let token = call0_ret(0x800C_DC60);
-    let state = platform::read_i32(screen + 0x260);
+    let state = demo_message.unk_260();
     let fade = platform::read_u32(crate::platform::rel(0x807C_6A4C));
     let (row, accent) = if state == 1 {
         (0x130u32, platform::read_u32(crate::platform::rel(0x807C_6A50)))
@@ -336,7 +340,7 @@ pub unsafe fn fn_806114a0(screen: usize) {
     let clip = platform::read_u32(clip_at);
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x24C),
+        demo_message.unk_24c(),
         token,
         row,
         clip,
@@ -344,19 +348,19 @@ pub unsafe fn fn_806114a0(screen: usize) {
     );
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(screen + 0x250),
+        demo_message.unk_250(),
         token,
         row,
         clip,
         0
     );
-    abi_call3!(0x800C_92F0, screen + 0xB0, 0, 0);
-    let label = platform::read_u32(screen + 0x248) as usize;
+    abi_call3!(0x800C_92F0, screen + DDemoMessage::OFFSET_LAYOUT, 0, 0);
+    let label = demo_message.label() as usize;
     platform::write_u32(label + 0x2C, fade);
     platform::write_u32(label + 0x30, accent);
     platform::write_u32(label + 0x34, fade);
     platform::write_u8(label + 0xBB, platform::read_u8(label + 0xBB) | 1);
-    platform::write_u8(screen + 0x25C, 1);
+    demo_message.set_latch(1);
 }
 
 /// Advances the demo-message page when its animation has finished.
@@ -382,8 +386,8 @@ pub unsafe fn fn_806114a0(screen: usize) {
 /// # Confidence
 /// high - the idle guard, the slot and the descriptor address are literal.
 pub unsafe fn fn_806115f0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xB0, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8082_3BA8));
+    if abi_call2!(0x800C_9610, screen + DDemoMessage::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DDemoMessage::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3BA8));
     }
 }
 
@@ -410,9 +414,10 @@ pub unsafe fn fn_806115f0(screen: usize) {
 /// # Confidence
 /// high - the three calls/stores are literal.
 pub unsafe fn fn_806116c0(screen: usize) {
-    abi_call2!(0x800C_9490, screen + 0xB0, 1);
-    abi_call3!(0x800C_92F0, screen + 0xB0, 2, 0);
-    platform::write_u8(screen + 0x25C, 1);
+    let demo_message = DDemoMessage::at(screen);
+    abi_call2!(0x800C_9490, screen + DDemoMessage::OFFSET_LAYOUT, 1);
+    abi_call3!(0x800C_92F0, screen + DDemoMessage::OFFSET_LAYOUT, 2, 0);
+    demo_message.set_latch(1);
 }
 
 /// Second demo-message idle gate, dispatching descriptor `0x80823B28`.
@@ -438,8 +443,8 @@ pub unsafe fn fn_806116c0(screen: usize) {
 /// # Confidence
 /// high - identical shape to [`fn_806115f0`] with a different descriptor.
 pub unsafe fn fn_80611710(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0xB0, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8082_3B28));
+    if abi_call2!(0x800C_9610, screen + DDemoMessage::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + DDemoMessage::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3B28));
     }
 }
 

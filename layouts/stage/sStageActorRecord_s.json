@@ -1,0 +1,63 @@
+{
+  "name": "sStageActorRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "y",
+      "evidence": "int y"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_index",
+      "evidence": "u32 shape index in place_effect; mirror reads it as a u8 class byte (width conflict)"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "variant",
+      "evidence": "i8 variant read by stage_actor_mirror_effect"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "selector",
+      "evidence": "u32 selector; 0 maps to shape 3, 2 uses the shape table"
+    },
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u8",
+      "name": "effect_kind",
+      "evidence": "u8 read in place_effect"
+    },
+    {
+      "offset": 17,
+      "size": 1,
+      "type": "u8",
+      "name": "effect_variant",
+      "evidence": "u8 read in place_effect"
+    },
+    {
+      "offset": 18,
+      "size": 1,
+      "type": "u8",
+      "name": "effect_param",
+      "evidence": "u8 read in place_effect"
+    }
+  ]
+}

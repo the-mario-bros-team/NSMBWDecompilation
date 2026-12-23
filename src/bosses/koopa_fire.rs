@@ -61,7 +61,7 @@ use crate::game::bases::*;
 /// `0x80237BD0`/`0x80237C40` is sine is `// inferred:` from the sibling
 /// translations [`fn_807669b0`] and [`fn_80766a70`].
 pub unsafe fn fn_806bbb90(this: usize) {
-    let target = abi_call1!(0x8016_2D00, DaKoopaFire::at(this).unk_6d8());
+    let target = abi_call1!(0x8016_2D00, DaKoopaFire::at(this).base_id());
     if target != 0 {
         // observed: 0x8006CED0 writes a three-float position; only the first
         // two lanes are read here.
@@ -139,21 +139,21 @@ pub unsafe fn fn_806ba9a0() -> usize {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DaKoopaFire::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + DaKoopaFire::OFFSET_UNK_3D0);
-        DaKoopaFire::at(actor).set_unk_3ec(0);
-        abi_call1!(0x8016_9CD0, actor + DaKoopaFire::OFFSET_UNK_3F0);
+        abi_call1!(0x8006_9020, actor + DaKoopaFire::OFFSET_ALLOCATOR_3D0);
+        DaKoopaFire::at(actor).set_res_file(0);
+        abi_call1!(0x8016_9CD0, actor + DaKoopaFire::OFFSET_MODEL);
         DaKoopaFire::at(actor).set_unk_430(0);
-        platform::write_u32(actor + DaKoopaFire::OFFSET_UNK_434, 0x8032_95D8);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_TEX_SRT_ANIM, 0x8032_95D8);
         DaKoopaFire::at(actor).set_unk_438(0);
         DaKoopaFire::at(actor).set_unk_43c(0);
-        abi_call1!(0x8016_A5E0, actor + DaKoopaFire::OFFSET_UNK_440);
-        platform::write_u32(actor + DaKoopaFire::OFFSET_UNK_434, 0x8032_9578);
+        abi_call1!(0x8016_A5E0, actor + DaKoopaFire::OFFSET_ALLOCATOR_440);
+        platform::write_u32(actor + DaKoopaFire::OFFSET_TEX_SRT_ANIM, 0x8032_9578);
         DaKoopaFire::at(actor).set_unk_45c(0);
         DaKoopaFire::at(actor).set_unk_460(0);
 
         // unknown: 0x802D7AA0 is a shared transform-block constructor.
-        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_UNK_488);
-        DaKoopaFire::at(actor).set_unk_488(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_EFFECT_488);
+        DaKoopaFire::at(actor).set_effect_488(0x8032_9958);
         DaKoopaFire::at(actor).set_unk_59c(0);
         DaKoopaFire::at(actor).set_unk_5a0(0);
         DaKoopaFire::at(actor).set_unk_5a4(0);
@@ -161,8 +161,8 @@ pub unsafe fn fn_806ba9a0() -> usize {
         DaKoopaFire::at(actor).set_unk_5a8(0);
         DaKoopaFire::at(actor).set_unk_5ac(0);
 
-        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_UNK_5B0);
-        DaKoopaFire::at(actor).set_unk_5b0(0x8032_9958);
+        abi_call1!(0x802D_7AA0, actor + DaKoopaFire::OFFSET_EFFECT_5B0);
+        DaKoopaFire::at(actor).set_effect_5b0(0x8032_9958);
         DaKoopaFire::at(actor).set_unk_6c4(0);
         DaKoopaFire::at(actor).set_unk_6c8(0);
         DaKoopaFire::at(actor).set_unk_6cc(0);
@@ -203,7 +203,7 @@ pub unsafe fn fn_806ba9a0() -> usize {
 pub unsafe fn fn_806babc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaKoopaFire::OFFSET_UNK_3D0,
+        actor + DaKoopaFire::OFFSET_ALLOCATOR_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -215,50 +215,50 @@ pub unsafe fn fn_806babc0(actor: usize) {
         crate::platform::rel(0x807F_6610u32),
         crate::platform::rel(0x807F_65F4u32)
     );
-    DaKoopaFire::at(actor).set_unk_3ec(resource);
+    DaKoopaFire::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaKoopaFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6620u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKoopaFire::OFFSET_RES_FILE, crate::platform::rel(0x807F_6620u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaKoopaFire::OFFSET_UNK_3F0,
+        actor + DaKoopaFire::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaKoopaFire::OFFSET_UNK_3D0,
+        actor + DaKoopaFire::OFFSET_ALLOCATOR_3D0,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + DaKoopaFire::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_4BE0, actor + DaKoopaFire::OFFSET_MODEL);
 
-    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + DaKoopaFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6620u32)));
+    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, actor + DaKoopaFire::OFFSET_RES_FILE, crate::platform::rel(0x807F_6620u32)));
     DaKoopaFire::at(actor).set_unk_430(*clip);
     let mut pair_model = crate::platform::GuestLocal::new( model);
     abi_call6!(
         0x8016_7420,
-        actor + DaKoopaFire::OFFSET_UNK_434,
+        actor + DaKoopaFire::OFFSET_TEX_SRT_ANIM,
         (pair_model.as_mut_ptr() as *mut u32) as u32,
         (clip.as_mut_ptr() as *mut u32) as u32,
-        actor + DaKoopaFire::OFFSET_UNK_3D0,
+        actor + DaKoopaFire::OFFSET_ALLOCATOR_3D0,
         0,
         1
     );
     let mut clip_ref = crate::platform::GuestLocal::new( [DaKoopaFire::at(actor).unk_430()]);
     abi_call5!(
         0x8016_7800,
-        actor + DaKoopaFire::OFFSET_UNK_434,
-        actor + DaKoopaFire::OFFSET_UNK_3F0,
+        actor + DaKoopaFire::OFFSET_TEX_SRT_ANIM,
+        actor + DaKoopaFire::OFFSET_MODEL,
         clip_ref.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call3!(0x8016_7B60, actor + DaKoopaFire::OFFSET_UNK_434, 0, 0);
+    abi_call3!(0x8016_7B60, actor + DaKoopaFire::OFFSET_TEX_SRT_ANIM, 0, 0);
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_ACB4)),
-        (actor + DaKoopaFire::OFFSET_UNK_3F0) as u32,
-        (actor + DaKoopaFire::OFFSET_UNK_434) as u32,
+        (actor + DaKoopaFire::OFFSET_MODEL) as u32,
+        (actor + DaKoopaFire::OFFSET_TEX_SRT_ANIM) as u32,
     );
-    abi_call1!(0x8006_90E0, actor + DaKoopaFire::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_90E0, actor + DaKoopaFire::OFFSET_ALLOCATOR_3D0);
 }
 
 /// Advances the effect actor one frame and counts two timers.
@@ -378,7 +378,7 @@ pub unsafe fn fn_806bb230(actor: usize) {
         abi_call4!(
             0x800E_78E0,
             sample.as_mut_ptr() as u32,
-            actor + DaKoopaFire::OFFSET_UNK_3F0,
+            actor + DaKoopaFire::OFFSET_MODEL,
             crate::platform::rel(0x807F_6620u32),
             0x8037_7DC8
         );
@@ -395,11 +395,11 @@ pub unsafe fn fn_806bb230(actor: usize) {
             DBaseActor::at(actor).scale().z().to_bits(),
         ]);
 
-        let vtable = DaKoopaFire::at(actor).unk_5b0() as usize;
+        let vtable = DaKoopaFire::at(actor).effect_5b0() as usize;
         let function = platform::read_u32(vtable + 0xA0) as usize;
         abi_call6!(
             function,
-            (actor + DaKoopaFire::OFFSET_UNK_5B0) as u32,
+            (actor + DaKoopaFire::OFFSET_EFFECT_5B0) as u32,
             crate::platform::rel(0x807F_6630u32),
             0,
             sample.as_mut_ptr() as u32,

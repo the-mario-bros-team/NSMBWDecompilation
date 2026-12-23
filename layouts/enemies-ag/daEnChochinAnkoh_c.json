@@ -1,0 +1,242 @@
+{
+  "name": "daEnChochinAnkoh_c",
+  "base": "dEn_c",
+  "size": 1760,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "heap_allocator"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model_resource"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "model"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "anm_chr"
+    },
+    {
+      "offset": 1468,
+      "size": 1,
+      "type": "sub",
+      "name": "fog"
+    },
+    {
+      "offset": 1472,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1540,
+      "size": 1,
+      "type": "sub",
+      "name": "controller_a"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60c"
+    },
+    {
+      "offset": 1552,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_62c"
+    },
+    {
+      "offset": 1584,
+      "size": 1,
+      "type": "sub",
+      "name": "controller_b"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634"
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_638"
+    },
+    {
+      "offset": 1596,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_63c"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_658"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "f32",
+      "name": "jitter_x"
+    },
+    {
+      "offset": 1632,
+      "size": 4,
+      "type": "f32",
+      "name": "jitter_y"
+    },
+    {
+      "offset": 1636,
+      "size": 4,
+      "type": "f32",
+      "name": "jitter_z"
+    },
+    {
+      "offset": 1640,
+      "size": 4,
+      "type": "f32",
+      "name": "turn_offset_pos"
+    },
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "f32",
+      "name": "turn_offset_neg"
+    },
+    {
+      "offset": 1648,
+      "size": 4,
+      "type": "f32",
+      "name": "turn_center"
+    },
+    {
+      "offset": 1656,
+      "size": 4,
+      "type": "i32",
+      "name": "table_select"
+    },
+    {
+      "offset": 1660,
+      "size": 4,
+      "type": "u32",
+      "name": "rearm_timer"
+    },
+    {
+      "offset": 1668,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_684"
+    },
+    {
+      "offset": 1696,
+      "size": 4,
+      "type": "u32",
+      "name": "step_object"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "f32",
+      "name": "lane_x"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "f32",
+      "name": "lane_y"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "f32",
+      "name": "lane_z"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "f32",
+      "name": "lane_cap"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b4"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b8"
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c0"
+    },
+    {
+      "offset": 1732,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c4"
+    },
+    {
+      "offset": 1736,
+      "size": 4,
+      "type": "f32",
+      "name": "counter"
+    },
+    {
+      "offset": 1740,
+      "size": 4,
+      "type": "f32",
+      "name": "effect_x"
+    },
+    {
+      "offset": 1744,
+      "size": 4,
+      "type": "f32",
+      "name": "effect_y"
+    }
+  ]
+}

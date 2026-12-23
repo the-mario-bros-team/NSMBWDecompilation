@@ -2062,7 +2062,7 @@ pub unsafe fn fn_800086c0(this: usize) {
         // `(i & 7)`; 0.1f at 0x8042B0B0 and 1.0f at 0x8042B0A4.
         let scale = platform::fadds(
             1.0,
-            platform::fmuls(0.1, (i & 7) as f64) as f64,
+            platform::fmuls(0.1_f32 as f64, (i & 7) as f64) as f64,
         );
         let tri = this + 0x580 + i * 12;
         let f3 = platform::read_f32(tri + 8);
@@ -3111,7 +3111,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
     platform::call1(0x801C_9D60, 0);
 }
 
-/// Draws the four-group, 1024-unit texture band on the global at
+/// Draws the four-group, 256-unit texture band on the global at
 /// `0x802DCD58`.
 ///
 /// # Original (untabled)
@@ -3124,7 +3124,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
 ///   colour/model sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3`
 ///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six vertices to a
-///   tile, grouped by `i & 3` (`group = (i&3)*1024`, second u `group+255`),
+///   tile, grouped by `i & 3` (`group = (i&3)*256`, second u `group+255`),
 ///   with two texcoords per vertex based on `g+0xCE98` and the last two
 ///   vertices' `y` reduced by `8.0f`.
 ///
@@ -3222,7 +3222,7 @@ pub unsafe fn fn_8000c020(this: usize) {
     let tile_v = platform::read_u16(g + 0xCE98) as i16 as i32;
     let mut i = 0usize;
     while i < count {
-        let group = (i & 3) as i32 * 1024;
+        let group = (i & 3) as i32 * 256;
         let next = group + 255;
         platform::call3(0x801C_5570, 152, 0, 6);
         emit(g + 0x48 + i * 12, 0.0, [255, 255, 255, 255], group, tile_v, group, 0);

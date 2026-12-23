@@ -1,11 +1,32 @@
-//! `daWmKillerBullet_c`: 27 functions.
+//! `daWmKillerBullet_c`: the Bullet Bill of the map that is launched at the
+//! player (`killer` model), 27 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80768d70`] (it loads the models). The fields are typed by the
+//! [`DaWmKillerBullet`] view of guest memory
+//! (`layouts/worldmap/daWmKillerBullet_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase};
+
+/// `"killer"`
+const STR_KILLER: usize = 0x8081_6180;
+/// `"g3d/killer.brres"`
+const STR_G3D_KILLER_BRRES: usize = 0x8081_616C;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_6188;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_6198;
+/// `"skl_root"`
+const STR_SKL_ROOT: usize = 0x8081_61A8;
+/// `daWmKillerBullet_c`'s vtable.
+const VTABLE: u32 = 0x8081_61C0;
 
 
 /// Constructs the launcher shell.
@@ -31,11 +52,12 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the vtable, the two helper calls and the store are literal.
 pub unsafe fn fn_80768800(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_61C0));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    abi_call1!(0x8016_A2F0, actor + 0x1A4);
-    platform::write_u8(actor + 0x1D4, 0);
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    platform::write_u32(actor + DaWmKillerBullet::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, killer_bullet.heap_allocator_addr());
+    abi_call1!(SMDL_CT, killer_bullet.model_addr());
+    killer_bullet.set_unk_1d4(0);
     actor
 }
 
@@ -69,42 +91,42 @@ pub unsafe fn fn_80768800(actor: usize) -> usize {
 /// medium - the three branches are literal; the `0x80832720` record and the
 /// `0x80816088` stride table have inferred roles.
 pub unsafe fn fn_80768a80(actor: usize) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || fn_80768f50(actor));
 
-    match platform::read_u32(actor + 4) >> 16 {
+    match fbase.params() >> 16 {
         0 => {
             let projectile = crate::platform::in_frame(crate::platform::rel(0x8076_94B0u32), || fn_807694b0(actor));
-            platform::write_u32(actor + 0x1B4, projectile);
+            killer_bullet.set_unk_1b4(projectile);
             crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
         }
         1 => {
             abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
-            platform::write_u32(actor + 0xAC, platform::read_u32(crate::platform::rel(0x8083_272C)));
-            platform::write_u32(actor + 0xB0, platform::read_u32(crate::platform::rel(0x8083_2730)));
-            platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x8083_2734)));
+            body.pos().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x8083_272C))));
+            body.pos().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x8083_2730))));
+            body.pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x8083_2734))));
             let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
-            platform::write_u32(actor + 0xDC, colour);
-            platform::write_u32(actor + 0xE0, colour);
-            platform::write_u32(actor + 0xE4, colour);
+            body.scale().set_x(f32::from_bits(colour));
+            body.scale().set_y(f32::from_bits(colour));
+            body.scale().set_z(f32::from_bits(colour));
         }
         2 => {
             abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
-            platform::write_u32(actor + 0xAC, platform::read_u32(crate::platform::rel(0x8083_272C)));
-            platform::write_u32(actor + 0xB0, platform::read_u32(crate::platform::rel(0x8083_2730)));
-            platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x8083_2734)));
+            body.pos().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x8083_272C))));
+            body.pos().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x8083_2730))));
+            body.pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x8083_2734))));
             let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
-            platform::write_u32(actor + 0xDC, colour);
-            platform::write_u32(actor + 0xE0, colour);
-            platform::write_u32(actor + 0xE4, colour);
+            body.scale().set_x(f32::from_bits(colour));
+            body.scale().set_y(f32::from_bits(colour));
+            body.scale().set_z(f32::from_bits(colour));
 
             let index = platform::read_u32(crate::platform::rel(0x8083_2738));
-            platform::write_u32(
-                actor + 0x10C,
-                platform::read_u32(crate::platform::rel(0x8081_6088) + index as usize * 0x18),
-            );
-            platform::write_u32(actor + 0x1EC, platform::read_u32(crate::platform::rel(0x8083_272C)));
-            platform::write_u32(actor + 0x1F0, platform::read_u32(crate::platform::rel(0x8083_2730)));
-            platform::write_u32(actor + 0x1F4, platform::read_u32(crate::platform::rel(0x8083_2734)));
+            body.set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x8081_6088) + index as usize * 0x18)));
+            killer_bullet.set_unk_1ec(platform::read_u32(crate::platform::rel(0x8083_272C)));
+            killer_bullet.set_unk_1f0(platform::read_u32(crate::platform::rel(0x8083_2730)));
+            killer_bullet.set_unk_1f4(platform::read_u32(crate::platform::rel(0x8083_2734)));
             crate::platform::in_frame(crate::platform::rel(0x8076_9170u32), || fn_80769170(actor));
         }
         _ => {}
@@ -134,8 +156,10 @@ pub unsafe fn fn_80768a80(actor: usize) {
 /// # Confidence
 /// high - both conditions and the two calls are literal.
 pub unsafe fn fn_80768cf0(actor: usize) -> u32 {
-    let state = platform::read_u32(actor + 0x1B0);
-    if (state != 0 && state != 1) || platform::read_u32(actor + 4) >> 16 == 1 {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let fbase = FBase::at(actor);
+    let state = killer_bullet.unk_1b0();
+    if (state != 0 && state != 1) || fbase.params() >> 16 == 1 {
         // observed: `lwzu r12,0x1a4(r3)`: the object is embedded at `+0x1A4`.
         vmethod0(actor + 0x1A4, 0x14);
         abi_call2!(0x800F_6920, actor, 1);
@@ -167,38 +191,39 @@ pub unsafe fn fn_80768cf0(actor: usize) -> u32 {
 /// # Confidence
 /// high - all three resource strings and every call are literal.
 pub unsafe fn fn_80768d70(actor: usize) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        killer_bullet.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_6180u32),
-        crate::platform::rel(0x8081_616Cu32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_KILLER),
+        crate::platform::rel(STR_G3D_KILLER_BRRES)
     )]);
-    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_6180u32))]);
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(RES_FILE_GET_RES_MDL, holder.as_mut_ptr() as u32, crate::platform::rel(STR_KILLER))]);
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1A4,
+        SMDL_CREATE,
+        killer_bullet.model_addr(),
         model.as_mut_ptr() as u32,
-        actor + 0x188,
+        killer_bullet.heap_allocator_addr(),
         0x20,
         1,
         0
     );
-    abi_call1!(0x800F_2A30, actor + 0x1A4);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(0x800F_2A30, killer_bullet.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, killer_bullet.heap_allocator_addr());
     abi_call5!(
         0x800F_6710,
         actor,
-        crate::platform::rel(0x8081_6188u32),
-        crate::platform::rel(0x8081_6198u32),
-        crate::platform::rel(0x8081_6188u32),
+        crate::platform::rel(STR_CHARACTER_SV),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
 }
@@ -230,40 +255,42 @@ pub unsafe fn fn_80768d70(actor: usize) {
 /// medium - the arithmetic is literal; the meaning of the model `+0xC` scale
 /// field and of `0x807CF034` are inferred.
 pub unsafe fn fn_80768e40(actor: usize) {
-    let model = platform::read_u32(actor + 0x1FC) as usize;
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let model = killer_bullet.unk_1fc() as usize;
     let scale = platform::read_f32(crate::platform::rel(0x807C_F034)) * platform::read_f32(model + 0xC);
 
     let mut colour = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xDC) + scale,
-        platform::read_f32(actor + 0xE0) + scale,
-        platform::read_f32(actor + 0xE4) + scale,
+        body.scale().x() + scale,
+        body.scale().y() + scale,
+        body.scale().z() + scale,
     ]);
 
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
-    x[0] = platform::read_u16(actor + 0x100);
-    y[0] = platform::read_u16(actor + 0x102);
-    z[0] = platform::read_u16(actor + 0x104);
+    x[0] = body.angle().x() as u16;
+    y[0] = body.angle().y() as u16;
+    z[0] = body.angle().z() as u16;
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         x.as_mut_ptr() as u32,
         y.as_mut_ptr() as u32,
         z.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, actor + 0x1A4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1A4, colour.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A1A0, actor + 0x1A4, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, killer_bullet.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, killer_bullet.model_addr(), colour.as_mut_ptr() as u32);
+    abi_call2!(SCN_LEAF_CALC, killer_bullet.model_addr(), 0);
 }
 
 /// Stops the launcher's active effect and clears its fire state.
@@ -289,11 +316,12 @@ pub unsafe fn fn_80768e40(actor: usize) {
 /// # Confidence
 /// high - the guard, the call and both stores are literal.
 pub unsafe fn fn_80768f50(actor: usize) {
-    if platform::read_i32(actor + 0x1E4) >= 0 {
-        abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1E4));
-        platform::write_i32(actor + 0x1E4, -1);
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    if killer_bullet.unk_1e4() >= 0 {
+        abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (killer_bullet.unk_1e4() as u32));
+        killer_bullet.set_unk_1e4(-1);
     }
-    platform::write_u32(actor + 0x1B0, 0);
+    killer_bullet.set_unk_1b0(0);
 }
 
 /// Re-arms the projectile when the launcher is idle.
@@ -319,7 +347,8 @@ pub unsafe fn fn_80768f50(actor: usize) {
 /// # Confidence
 /// high - the variant guard and the two calls are literal.
 pub unsafe fn fn_80768fa0(actor: usize) {
-    if platform::read_u32(actor + 4) >> 16 == 0 && fn_807695f0(actor) != 0 {
+    let fbase = FBase::at(actor);
+    if fbase.params() >> 16 == 0 && fn_807695f0(actor) != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8076_9040u32), || fn_80769040(actor));
     }
 }
@@ -347,7 +376,8 @@ pub unsafe fn fn_80768fa0(actor: usize) {
 /// medium - the state store is literal; Ghidra lost the argument list of
 /// `0x80769F00`, which the neighbouring call sites show takes `actor`.
 pub unsafe fn fn_80768ff0(actor: usize) {
-    platform::write_u32(actor + 0x1B0, 4);
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    killer_bullet.set_unk_1b0(4);
     abi_call1!(crate::platform::rel(0x8076_9F00), actor);
 }
 
@@ -381,18 +411,19 @@ pub unsafe fn fn_80768ff0(actor: usize) {
 /// medium - the branch tree is literal; the float-to-int countdown and the
 /// role of `0x800F6CB0` are inferred.
 pub unsafe fn fn_80769040(actor: usize) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
     if fn_807695f0(actor) == 0 {
-        platform::write_u8(actor + 0x204, 0);
+        killer_bullet.set_unk_204(0);
         crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || fn_80768f50(actor));
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
         let entry = fn_80769600(actor);
         let countdown = platform::read_f32(entry + 0x14);
-        platform::write_u32(actor + 0x1B0, 1);
-        platform::write_i32(actor + 0x1B8, countdown as i32);
-        if platform::read_i32(actor + 0x1E4) >= 0 {
-            abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1E4));
-            platform::write_i32(actor + 0x1E4, -1);
+        killer_bullet.set_unk_1b0(1);
+        killer_bullet.set_unk_1b8(countdown as i32);
+        if killer_bullet.unk_1e4() >= 0 {
+            abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (killer_bullet.unk_1e4() as u32));
+            killer_bullet.set_unk_1e4(-1);
         }
         abi_call1!(0x800F_6CB0, actor);
     }
@@ -422,24 +453,23 @@ pub unsafe fn fn_80769040(actor: usize) {
 /// # Confidence
 /// high - the effect id and the `skl_root` string are literal.
 pub unsafe fn fn_80769170(actor: usize) {
-    platform::write_u32(actor + 0x1C0, 0);
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    killer_bullet.set_unk_1c0((0) as i32);
     // observed 0x807691B0: `lha r4,0x4e(r4)` -> the signed halfword at
     // 0x80816076 (`0x000A` = 10, the fuse countdown).
-    platform::write_u32(
-        actor + 0x1B8,
-        (platform::read_u16(crate::platform::rel(0x8081_6076)) as i16 as i32) as u32,
-    );
-    platform::write_u32(actor + 0x1B0, 3);
+    killer_bullet.set_unk_1b8(((platform::read_u16(crate::platform::rel(0x8081_6076)) as i16 as i32) as u32) as i32);
+    killer_bullet.set_unk_1b0(3);
     let handle = abi_call6!(
         0x8010_3410,
         platform::read_u32(0x8042_A26C),
         0x14,
-        actor + 0x1A4,
-        crate::platform::rel(0x8081_61A8u32),
-        actor + 0x100,
-        actor + 0xDC
+        killer_bullet.model_addr(),
+        crate::platform::rel(STR_SKL_ROOT),
+        body.angle().addr,
+        body.scale().addr
     );
-    platform::write_u32(actor + 0x1E4, handle);
+    killer_bullet.set_unk_1e4((handle) as i32);
 }
 
 /// Advances the launcher's fusing phase.
@@ -471,26 +501,28 @@ pub unsafe fn fn_80769170(actor: usize) {
 /// medium - all calls are explicit; the speed threshold semantic is inferred
 /// from the `ABS` comparison.
 pub unsafe fn fn_807691e0(actor: usize) {
-    if platform::read_i32(actor + 0x1B8) < 1 {
-        platform::call1(0x8006_CC00, actor as u32);
-        abi_call1!(0x8006_CD40, actor);
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    if killer_bullet.unk_1b8() < 1 {
+        platform::call1(D_BASE_ACTOR_CALC_SPEED, actor as u32);
+        abi_call1!(D_BASE_ACTOR_POS_MOVE, actor);
         // observed: 0x801C1650 returns the squared distance in f1, and
         // 0x802BE470 (a square root) takes it straight from f1.
-        let squared = call_u32x2_f32(0x801C_1650, (actor + 0xAC) as u32, (actor + 0x1EC) as u32);
-        let speed = call_f32_f32(0x802B_E470, squared);
+        let squared = call_u32x2_f32(0x801C_1650, body.pos().addr, (actor + 0x1EC) as u32);
+        let speed = call_f32_f32(MATH_F32_SQRT, squared);
         if platform::read_f32(crate::platform::rel(0x8081_6028)) < speed.abs() {
-            let slot = platform::read_i32(actor + 0x1E4);
+            let slot = killer_bullet.unk_1e4();
             if slot >= 0 {
                 // observed: r4 still holds the +0x1E4 slot, which 0x801034E0
                 // indexes by.
-                abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), slot);
-                platform::write_i32(actor + 0x1E4, -1);
+                abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), slot);
+                killer_bullet.set_unk_1e4(-1);
             }
-            platform::write_u8(actor + 0x124, 0);
+            body.set_draw_enabled(false);
         }
         abi_call1!(crate::platform::rel(0x8076_99D0), actor);
     } else {
-        platform::write_i32(actor + 0x1B8, platform::read_i32(actor + 0x1B8) - 1);
+        killer_bullet.set_unk_1b8(killer_bullet.unk_1b8() - 1);
     }
 }
 
@@ -523,35 +555,38 @@ pub unsafe fn fn_807691e0(actor: usize) {
 /// medium - the stores are literal; the `+0x10C` table entry and the aim
 /// vector roles are inferred.
 pub unsafe fn fn_80769290(actor: usize) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     let entry = fn_80769600(actor);
-    platform::write_u32(actor + 0x10C, platform::read_u32(entry + 0xC));
+    body.set_forward_speed(f32::from_bits(platform::read_u32(entry + 0xC)));
 
     let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
-    platform::write_u32(actor + 0xDC, colour);
-    platform::write_u32(actor + 0xE0, colour);
-    platform::write_u32(actor + 0xE4, colour);
-    platform::write_u32(actor + 0x1B0, 2);
-    platform::write_u8(actor + 0x1BC, 0);
-    platform::write_u32(actor + 0x1C0, 0);
-    platform::write_u32(actor + 0x1CC, 0);
+    body.scale().set_x(f32::from_bits(colour));
+    body.scale().set_y(f32::from_bits(colour));
+    body.scale().set_z(f32::from_bits(colour));
+    killer_bullet.set_unk_1b0(2);
+    killer_bullet.set_unk_1bc(0);
+    killer_bullet.set_unk_1c0((0) as i32);
+    killer_bullet.set_unk_1cc((0) as i32);
 
-    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    let projectile = killer_bullet.unk_1b4() as usize;
     platform::write_u32(
         projectile + 0x20C,
-        platform::read_u32(actor + 4) & 0xFF,
+        fbase.params() & 0xFF,
     );
-    platform::write_u8(actor + 0x1F8, 0);
+    killer_bullet.set_unk_1f8(0);
 
     let delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(projectile + 0x1F8) - platform::read_f32(actor + 0xAC),
-        platform::read_f32(projectile + 0x1FC) - platform::read_f32(actor + 0xB0),
-        platform::read_f32(projectile + 0x200) - platform::read_f32(actor + 0xB4),
+        platform::read_f32(projectile + 0x1F8) - body.pos().x(),
+        platform::read_f32(projectile + 0x1FC) - body.pos().y(),
+        platform::read_f32(projectile + 0x200) - body.pos().z(),
     ]);
     abi_call2!(0x800F_6410, actor, delta.as_ptr() as u32);
 
     crate::platform::in_frame(crate::platform::rel(0x8076_83E0u32), || fn_807683e0(projectile));
-    platform::write_u32(actor + 0x1E8, 10);
-    platform::write_u8(actor + 0x1F9, 1);
+    killer_bullet.set_unk_1e8(10);
+    killer_bullet.set_unk_1f9(1);
 }
 
 /// Finds the projectile whose owner byte matches the launcher's `+0x800` slot.
@@ -576,8 +611,9 @@ pub unsafe fn fn_80769290(actor: usize) {
 /// # Confidence
 /// high - the list walk and the byte comparison are literal.
 pub unsafe fn fn_807694b0(actor: usize) -> u32 {
-    let wanted = platform::read_u32(actor + 4) >> 8 & 0xFF;
-    let mut candidate = abi_call2!(0x8006_C500, 0x275, 0);
+    let fbase = FBase::at(actor);
+    let wanted = fbase.params() >> 8 & 0xFF;
+    let mut candidate = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x275, 0);
     loop {
         if candidate == 0 {
             return 0;
@@ -585,7 +621,7 @@ pub unsafe fn fn_807694b0(actor: usize) -> u32 {
         if platform::read_u32(candidate as usize + 4) & 0xFF == wanted {
             return candidate;
         }
-        candidate = abi_call2!(0x8006_C500, 0x275, candidate);
+        candidate = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x275, candidate);
     }
 }
 
@@ -612,8 +648,9 @@ pub unsafe fn fn_807694b0(actor: usize) -> u32 {
 /// medium - the subtraction is literal; the two constant words are kept as
 /// raw bits because Ghidra typed them `undefined4`.
 pub unsafe fn fn_80769520(actor: usize) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
-    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    let projectile = killer_bullet.unk_1b4() as usize;
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
     vector[0] = (platform::read_f32(player + 0xAC) - platform::read_f32(projectile + 0xAC))
         .to_bits();
@@ -645,14 +682,16 @@ pub unsafe fn fn_80769520(actor: usize) {
 /// # Confidence
 /// high - the copy chain and the colour store are literal.
 pub unsafe fn fn_80769590(actor: usize) {
-    let projectile = platform::read_u32(actor + 0x1B4) as usize;
-    platform::write_u32(actor + 0xAC, platform::read_u32(projectile + 0x1EC));
-    platform::write_u32(actor + 0xB0, platform::read_u32(projectile + 0x1F0));
-    platform::write_u32(actor + 0xB4, platform::read_u32(projectile + 0x1F4));
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let projectile = killer_bullet.unk_1b4() as usize;
+    body.pos().set_x(f32::from_bits(platform::read_u32(projectile + 0x1EC)));
+    body.pos().set_y(f32::from_bits(platform::read_u32(projectile + 0x1F0)));
+    body.pos().set_z(f32::from_bits(platform::read_u32(projectile + 0x1F4)));
     let colour = platform::read_u32(crate::platform::rel(0x807C_F038));
-    platform::write_u32(actor + 0xDC, colour);
-    platform::write_u32(actor + 0xE0, colour);
-    platform::write_u32(actor + 0xE4, colour);
+    body.scale().set_x(f32::from_bits(colour));
+    body.scale().set_y(f32::from_bits(colour));
+    body.scale().set_z(f32::from_bits(colour));
     crate::platform::in_frame(crate::platform::rel(0x8076_9520u32), || fn_80769520(actor));
 }
 
@@ -679,7 +718,8 @@ pub unsafe fn fn_80769590(actor: usize) {
 /// # Confidence
 /// high - the single call and the `0` argument are literal.
 pub unsafe fn fn_807695f0(actor: usize) -> u32 {
-    fn_80768590(platform::read_u32(actor + 0x1B4) as usize, 0)
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    fn_80768590(killer_bullet.unk_1b4() as usize, 0)
 }
 
 /// Points at the launcher's per-variant parameter block.
@@ -704,7 +744,8 @@ pub unsafe fn fn_807695f0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the base address, mask and stride are literal.
 pub unsafe fn fn_80769600(actor: usize) -> usize {
-    crate::platform::rel(0x8081_607C) + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x18
+    let fbase = FBase::at(actor);
+    crate::platform::rel(0x8081_607C) + (fbase.params() & 0xFF) as usize * 0x18
 }
 
 // ---------------------------------------------------------------------------
@@ -736,9 +777,11 @@ pub unsafe fn fn_80769600(actor: usize) -> usize {
 /// # Confidence
 /// high - the variant read, the `9` fallback and the call are literal.
 pub unsafe fn fn_80769620(actor: usize) {
-    let variant = platform::read_u32(actor + 4) & 0xFF;
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let fbase = FBase::at(actor);
+    let variant = fbase.params() & 0xFF;
     let index = if variant == 0 { 9 } else { variant as i32 - 1 };
-    fn_80768350(platform::read_u32(actor + 0x1B4) as usize, index);
+    fn_80768350(killer_bullet.unk_1b4() as usize, index);
 }
 
 /// Resets all ten projectile slots and advances the armed slot.
@@ -766,7 +809,8 @@ pub unsafe fn fn_80769620(actor: usize) {
 /// medium - the ten-iteration loop and the wrap are literal; the role of the
 /// `+0x20C` index as "next slot" is inferred from the wrap.
 pub unsafe fn fn_80769640(actor: usize) {
-    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let projectile = killer_bullet.unk_1b4() as usize;
     for index in 0..10 {
         fn_807683c0(projectile, index, 0);
         fn_807683a0(projectile, index);
@@ -808,7 +852,10 @@ pub unsafe fn fn_80769640(actor: usize) {
 /// medium - every guard, store and call is literal; the effect ids and the two
 /// script gates have inferred roles.
 pub unsafe fn fn_807696d0(actor: usize) {
-    if platform::read_u8(actor + 0x1D4) != 0 {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    if killer_bullet.unk_1d4() != 0 {
         return;
     }
 
@@ -818,19 +865,19 @@ pub unsafe fn fn_807696d0(actor: usize) {
         return;
     }
 
-    platform::write_u8(actor + 0x1D4, 1);
+    killer_bullet.set_unk_1d4(1);
     if call0_ret(0x8010_1090) == 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
         let scale = platform::read_f32(crate::platform::rel(0x807C_F03C));
-        let x = platform::read_f32(actor + 0xAC) + platform::read_f32(player + 0xAC);
-        let y = platform::read_f32(actor + 0xB0) + platform::read_f32(player + 0xB0);
-        let z = platform::read_f32(actor + 0xB4) + platform::read_f32(player + 0xB4);
+        let x = body.pos().x() + platform::read_f32(player + 0xAC);
+        let y = body.pos().y() + platform::read_f32(player + 0xB0);
+        let z = body.pos().z() + platform::read_f32(player + 0xB4);
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         point[0] = (x * scale).to_bits();
         point[1] = (y * scale).to_bits();
         point[2] = (z * scale).to_bits();
         abi_call5!(
-            0x8010_3390,
+            D_WM_EFFECT_MANAGER_PLAY_EFFECT,
             platform::read_u32(0x8042_A26C),
             0xF,
             point.as_ptr() as u32,
@@ -838,13 +885,13 @@ pub unsafe fn fn_807696d0(actor: usize) {
             0
         );
 
-        platform::write_u32(crate::platform::rel(0x8083_272C), platform::read_u32(actor + 0xAC));
-        platform::write_u32(crate::platform::rel(0x8083_2730), platform::read_u32(actor + 0xB0));
-        platform::write_u32(crate::platform::rel(0x8083_2734), platform::read_u32(actor + 0xB4));
-        platform::write_u32(crate::platform::rel(0x8083_2738), platform::read_u32(actor + 4) & 0xFF);
-        platform::write_u32(crate::platform::rel(0x8083_273C), platform::read_u32(actor + 4) >> 8 & 0xFF);
+        platform::write_u32(crate::platform::rel(0x8083_272C), body.pos().x().to_bits());
+        platform::write_u32(crate::platform::rel(0x8083_2730), body.pos().y().to_bits());
+        platform::write_u32(crate::platform::rel(0x8083_2734), body.pos().z().to_bits());
+        platform::write_u32(crate::platform::rel(0x8083_2738), fbase.params() & 0xFF);
+        platform::write_u32(crate::platform::rel(0x8083_273C), fbase.params() >> 8 & 0xFF);
 
-        let projectile = platform::read_u32(actor + 0x1B4) as usize;
+        let projectile = killer_bullet.unk_1b4() as usize;
         platform::write_u32(
             crate::platform::rel(0x8083_2728),
             (platform::read_f32(projectile + 0x200)
@@ -865,7 +912,7 @@ pub unsafe fn fn_807696d0(actor: usize) {
         );
         abi_call5!(0x8010_16B0, platform::read_u32(0x8042_A1AC), 0x28, 0, 0, 0x80);
     } else {
-        abi_call2!(0x8010_1230, platform::read_u32(0x8042_A1A0), 1);
+        abi_call2!(DA_WM_PLAYER_ATTACK_MAP_ENEMY, platform::read_u32(0x8042_A1A0), 1);
         fn_80768ff0(actor);
     }
 }
@@ -897,16 +944,17 @@ pub unsafe fn fn_807696d0(actor: usize) {
 /// medium - the comparisons and the scaled tolerance are literal; the meaning of
 /// the four direction codes is inferred from the axis they test.
 pub unsafe fn fn_807698a0(actor: usize, record: usize) -> u32 {
-    let x = platform::read_f32(actor + 0xAC);
-    let z = platform::read_f32(actor + 0xB4);
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x();
+    let z = body.pos().z();
     let mut direction = 6i32;
 
-    if x == platform::read_f32(actor + 0xB8) {
-        let target_z = platform::read_f32(actor + 0xC0);
+    if x == body.prev_pos().x() {
+        let target_z = body.prev_pos().z();
         if z != target_z {
             direction = if z <= target_z { 3 } else { 2 };
         }
-    } else if x <= platform::read_f32(actor + 0xB8) {
+    } else if x <= body.prev_pos().x() {
         direction = 4;
     } else {
         direction = 5;
@@ -956,96 +1004,95 @@ pub unsafe fn fn_807698a0(actor: usize, record: usize) -> u32 {
 /// medium - every branch and store is literal; the meter/step roles are
 /// inferred from the arithmetic and the `+0x1C4` write to `+0x104`.
 pub unsafe fn fn_807699d0(actor: usize) {
-    abi_call1!(0x8010_37C0, platform::read_u32(actor + 0x1FC));
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    abi_call1!(0x8010_37C0, killer_bullet.unk_1fc());
 
-    let state = platform::read_i32(actor + 0x1C0);
+    let state = killer_bullet.unk_1c0();
     if state == 0 {
-        platform::write_u16(actor + 0x1C4, platform::read_u16(crate::platform::rel(0x8081_6042)));
-        platform::write_u32(actor + 0x1C0, 1);
-        platform::write_u32(actor + 0x1C8, 0);
-        platform::write_u32(actor + 0x1CC, 0);
+        killer_bullet.set_unk_1c4(platform::read_u16(crate::platform::rel(0x8081_6042)));
+        killer_bullet.set_unk_1c0((1) as i32);
+        killer_bullet.set_unk_1c8((0) as i32);
+        killer_bullet.set_unk_1cc((0) as i32);
     } else if state == 1 {
-        let mut value = platform::read_u16(actor + 0x1C4) as i16 as i32
+        let mut value = killer_bullet.unk_1c4() as i16 as i32
             + platform::read_u16(crate::platform::rel(0x8081_6044)) as i16 as i32;
         let limit = platform::read_u16(crate::platform::rel(0x8081_6048)) as i16 as i32;
         if limit < value {
             value = limit;
         }
-        platform::write_u16(actor + 0x1C4, value as u16);
+        killer_bullet.set_unk_1c4(value as u16);
 
         if fn_80769c70(actor, value as i16 as i32) {
-            platform::write_i32(
-                actor + 0x1CC,
-                platform::read_i32(actor + 0x1CC) + 1,
-            );
+            killer_bullet.set_unk_1cc(killer_bullet.unk_1cc() + 1);
         }
-        if platform::read_i32(crate::platform::rel(0x8081_604C)) < platform::read_i32(actor + 0x1CC)
+        if platform::read_i32(crate::platform::rel(0x8081_604C)) < killer_bullet.unk_1cc()
             && (platform::read_u16(crate::platform::rel(0x8081_604A)) as i16)
-                < (platform::read_u16(actor + 0x104) as i16)
+                < (body.angle().z())
         {
-            platform::write_u32(actor + 0x1C0, 2);
-            platform::write_u16(actor + 0x1C6, platform::read_u16(crate::platform::rel(0x8081_6044)));
+            killer_bullet.set_unk_1c0((2) as i32);
+            killer_bullet.set_unk_1c6(platform::read_u16(crate::platform::rel(0x8081_6044)));
         }
     } else if state == 2 {
-        let step = (platform::read_u16(actor + 0x1C6) as i16 as i32) << 1;
-        let current = platform::read_u16(actor + 0x1C4) as i16 as i32;
+        let step = (killer_bullet.unk_1c6() as i16 as i32) << 1;
+        let current = killer_bullet.unk_1c4() as i16 as i32;
         if step < current {
-            platform::write_u16(actor + 0x1C4, (current - step) as u16);
+            killer_bullet.set_unk_1c4((current - step) as u16);
         } else {
-            platform::write_u16(actor + 0x1C4, 0);
+            killer_bullet.set_unk_1c4(0);
         }
-        let value = platform::read_u16(actor + 0x1C4) as i16;
+        let value = killer_bullet.unk_1c4() as i16;
         fn_80769c70(actor, value as i32);
         if value == 0 {
-            platform::write_u32(actor + 0x1D0, 1);
-            platform::write_u32(actor + 0x1C0, 4);
+            killer_bullet.set_unk_1d0((1) as i32);
+            killer_bullet.set_unk_1c0((4) as i32);
         }
     } else if state == 3 {
-        let step = (platform::read_u16(actor + 0x1C6) as i16 as i32) << 1;
-        let current = platform::read_u16(actor + 0x1C4) as i16 as i32;
+        let step = (killer_bullet.unk_1c6() as i16 as i32) << 1;
+        let current = killer_bullet.unk_1c4() as i16 as i32;
         if current < step {
-            platform::write_u16(actor + 0x1C4, (current + step) as u16);
+            killer_bullet.set_unk_1c4((current + step) as u16);
         } else {
-            platform::write_u16(actor + 0x1C4, 0);
+            killer_bullet.set_unk_1c4(0);
         }
-        let value = platform::read_u16(actor + 0x1C4) as i16;
+        let value = killer_bullet.unk_1c4() as i16;
         fn_80769c70(actor, value as i32);
         if value == 0 {
-            platform::write_u32(actor + 0x1D0, 0);
-            platform::write_u32(actor + 0x1C0, 4);
+            killer_bullet.set_unk_1d0((0) as i32);
+            killer_bullet.set_unk_1c0((4) as i32);
         }
     } else if state == 4 {
-        if platform::read_i32(actor + 0x1D0) == 1 {
-            let mut value = platform::read_u16(actor + 0x1C4) as i16 as i32
+        if killer_bullet.unk_1d0() == 1 {
+            let mut value = killer_bullet.unk_1c4() as i16 as i32
                 - platform::read_u16(crate::platform::rel(0x8081_6046)) as i16 as i32;
-            platform::write_u16(actor + 0x1C4, value as u16);
+            killer_bullet.set_unk_1c4(value as u16);
             let limit = -(platform::read_u16(crate::platform::rel(0x8081_6048)) as i16 as i32);
             if value < limit {
                 value = limit;
             }
-            platform::write_u16(actor + 0x1C4, value as u16);
+            killer_bullet.set_unk_1c4(value as u16);
             fn_80769c70(actor, value);
-            if (platform::read_u16(actor + 0x104) as i16 as i32)
+            if (body.angle().z() as i32)
                 < -(platform::read_u16(crate::platform::rel(0x8081_604A)) as i16 as i32)
             {
-                platform::write_u32(actor + 0x1C0, 3);
-                platform::write_u16(actor + 0x1C6, platform::read_u16(crate::platform::rel(0x8081_6046)));
+                killer_bullet.set_unk_1c0((3) as i32);
+                killer_bullet.set_unk_1c6(platform::read_u16(crate::platform::rel(0x8081_6046)));
             }
         } else {
-            let mut value = platform::read_u16(actor + 0x1C4) as i16 as i32
+            let mut value = killer_bullet.unk_1c4() as i16 as i32
                 + platform::read_u16(crate::platform::rel(0x8081_6046)) as i16 as i32;
-            platform::write_u16(actor + 0x1C4, value as u16);
+            killer_bullet.set_unk_1c4(value as u16);
             let limit = platform::read_u16(crate::platform::rel(0x8081_6048)) as i16 as i32;
             if limit < value {
                 value = limit;
             }
-            platform::write_u16(actor + 0x1C4, value as u16);
+            killer_bullet.set_unk_1c4(value as u16);
             fn_80769c70(actor, value);
             if (platform::read_u16(crate::platform::rel(0x8081_604A)) as i16 as i32)
-                < (platform::read_u16(actor + 0x104) as i16 as i32)
+                < (body.angle().z() as i32)
             {
-                platform::write_u32(actor + 0x1C0, 2);
-                platform::write_u16(actor + 0x1C6, platform::read_u16(crate::platform::rel(0x8081_6046)));
+                killer_bullet.set_unk_1c0((2) as i32);
+                killer_bullet.set_unk_1c6(platform::read_u16(crate::platform::rel(0x8081_6046)));
             }
         }
     }
@@ -1076,12 +1123,14 @@ pub unsafe fn fn_807699d0(actor: usize) {
 /// # Confidence
 /// high - the add, the single wrap and the halfword store are literal.
 pub unsafe fn fn_80769c70(actor: usize, step: i32) -> bool {
-    let total = platform::read_i32(actor + 0x1C8).wrapping_add(step);
-    platform::write_i32(actor + 0x1C8, total);
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let total = killer_bullet.unk_1c8().wrapping_add(step);
+    killer_bullet.set_unk_1c8(total);
     if total > 0xFFFF {
-        platform::write_i32(actor + 0x1C8, total - 0xFFFF);
+        killer_bullet.set_unk_1c8(total - 0xFFFF);
     }
-    platform::write_u16(actor + 0x104, platform::read_i32(actor + 0x1C8) as u16);
+    body.angle().set_z((killer_bullet.unk_1c8()) as i16);
     total > 0xFFFF
 }
 
@@ -1114,34 +1163,38 @@ pub unsafe fn fn_80769c70(actor: usize, step: i32) -> bool {
 /// medium - all guards and calls are literal; the button ids and the meaning of
 /// the `+0x205` bit expression are inferred.
 pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let demo = DWmDemoActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     if button == -1 {
         return;
     }
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DaWmKillerBullet::OFFSET_VPTR) as usize;
     if abi_call1!(platform::read_u32(vtable + 0x64) as usize, actor) != 0 {
         return;
     }
 
     if pressed != 0 {
         if button == 0x56 {
-            if platform::read_u8(actor + 0x1D4) != 0 {
+            if killer_bullet.unk_1d4() != 0 {
                 call_f32_u32x3(
                     0x8010_38F0,
                     platform::read_f32(crate::platform::rel(0x807C_EFF4)),
-                    platform::read_u32(actor + 0x1FC),
+                    killer_bullet.unk_1fc(),
                     1,
                     0xFFFF_FFFF,
                 );
                 abi_call4!(
-                    0x8010_5240,
+                    D_WM_SE_MANAGER_PLAY_SOUND,
                     platform::read_u32(0x8042_A27C),
                     100,
-                    actor + 0xAC,
+                    body.pos().addr,
                     1
                 );
             }
         } else if button == 0x59 {
-            if platform::read_u32(actor + 4) >> 16 == 1 {
+            if fbase.params() >> 16 == 1 {
                 crate::platform::in_frame(crate::platform::rel(0x8076_9F00u32), || fn_80769f00(actor));
             } else {
                 abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
@@ -1151,20 +1204,20 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
             let byte = (((value as u32).wrapping_neg() >> 24) as u8
                 | ((value as u32) >> 24) as u8)
                 >> 7;
-            platform::write_u8(actor + 0x205, byte);
+            killer_bullet.set_unk_205(byte);
         }
     }
 
     if button == 0x56 {
-        if platform::read_u8(actor + 0x1D4) == 0 {
+        if killer_bullet.unk_1d4() == 0 {
             abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
         } else {
-            let stopped = abi_call1!(0x8010_37C0, platform::read_u32(actor + 0x1FC));
+            let stopped = abi_call1!(0x8010_37C0, killer_bullet.unk_1fc());
             if stopped != 0 {
                 call_f32_u32x3(
                     0x8010_38F0,
                     platform::read_f32(crate::platform::rel(0x807C_EFF4)),
-                    platform::read_u32(actor + 0x1FC),
+                    killer_bullet.unk_1fc(),
                     0,
                     0xFFFF_FFFF,
                 );
@@ -1172,12 +1225,12 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
             }
         }
     } else if button == 0x59 {
-        if platform::read_u32(actor + 4) >> 16 == 1 && crate::platform::in_frame(crate::platform::rel(0x8076_9FF0u32), || fn_80769ff0(actor)) != 0 {
-            platform::write_u8(actor + 0x124, 0);
+        if fbase.params() >> 16 == 1 && crate::platform::in_frame(crate::platform::rel(0x8076_9FF0u32), || fn_80769ff0(actor)) != 0 {
+            body.set_draw_enabled(false);
             abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
         }
     } else {
-        platform::write_u8(actor + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -1205,14 +1258,16 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
 /// # Confidence
 /// high - the null guard, the `f1` hand-off and the compare are literal.
 pub unsafe fn fn_80769e90(actor: usize) -> u32 {
-    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
+    let projectile = killer_bullet.unk_1b4() as usize;
     if projectile == 0 {
         return 0;
     }
     // observed: 0x801C1650 returns the squared distance in f1, and
     // 0x802BE470 (a square root) takes it straight from f1.
-    let squared = call_u32x2_f32(0x801C_1650, (actor + 0xAC) as u32, (projectile + 0xAC) as u32);
-    let length = call_f32_f32(0x802B_E470, squared);
+    let squared = call_u32x2_f32(0x801C_1650, body.pos().addr, (projectile + 0xAC) as u32);
+    let length = call_f32_f32(MATH_F32_SQRT, squared);
     (length < platform::read_f32(crate::platform::rel(0x807C_EFCC))) as u32
 }
 
@@ -1242,14 +1297,16 @@ pub unsafe fn fn_80769e90(actor: usize) -> u32 {
 /// medium - the call and the save/restore are literal; the `0x800F69F0` role is
 /// inferred from its eight arguments and the following transform copy.
 pub unsafe fn fn_80769f00(actor: usize) {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = (platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x8081_6058)))
+    point[0] = (body.pos().x() + platform::read_f32(crate::platform::rel(0x8081_6058)))
         .to_bits();
-    point[1] = (platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_605C)))
+    point[1] = (body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_605C)))
         .to_bits();
-    point[2] = platform::read_u32(actor + 0xB4);
+    point[2] = body.pos().z().to_bits();
 
-    let scale = platform::read_f32(actor + 0xDC);
+    let scale = body.scale().x();
     call_f32x3_u32x5(
         0x800F_69F0,
         platform::read_f32(crate::platform::rel(0x8081_6064)),
@@ -1264,17 +1321,17 @@ pub unsafe fn fn_80769f00(actor: usize) {
         0x8037_7DE0,
     );
 
-    let x = platform::read_u16(actor + 0x106);
-    let y = platform::read_u16(actor + 0x108);
-    let z = platform::read_u16(actor + 0x10A);
+    let x = body.move_angle().x() as u16;
+    let y = body.move_angle().y() as u16;
+    let z = body.move_angle().z() as u16;
     abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
-    platform::write_u16(actor + 0x106, x);
-    platform::write_u16(actor + 0x108, y);
-    platform::write_u16(actor + 0x10A, z);
+    body.move_angle().set_x((x) as i16);
+    body.move_angle().set_y((y) as i16);
+    body.move_angle().set_z((z) as i16);
 
-    if platform::read_i32(actor + 0x1E4) >= 0 {
-        abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1E4));
-        platform::write_u32(actor + 0x1E4, 0xFFFF_FFFF);
+    if killer_bullet.unk_1e4() >= 0 {
+        abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (killer_bullet.unk_1e4() as u32));
+        killer_bullet.set_unk_1e4(-1);
     }
 }
 
@@ -1303,32 +1360,34 @@ pub unsafe fn fn_80769f00(actor: usize) {
 /// medium - the stores and the two emission calls are literal; the return value
 /// is recovered from the caller, because the C prints a `void` body.
 pub unsafe fn fn_80769ff0(actor: usize) -> u32 {
+    let killer_bullet = DaWmKillerBullet::at(actor);
+    let body = DBaseActor::at(actor);
     abi_call3!(
-        0x800F_64E0,
+        D_WM_DEMO_ACTOR_ROT_DIRECTION_X,
         actor,
         // observed 0x8076A010: `lha r4,0x4c(r4)` -> the signed halfword at
         // 0x80816074 (`0x0BB8` = 3000, an angle delta).
         (platform::read_u16(crate::platform::rel(0x8081_6074)) as i16 as i32) as u32,
         1
     );
-    let released = abi_call1!(0x800F_6AB0, actor);
+    let released = abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, actor);
     if released != 0 {
-        platform::write_u8(actor + 0x1D4, 0);
-        platform::write_u16(actor + 0x100, 0);
-        platform::write_u16(actor + 0x106, 0);
+        killer_bullet.set_unk_1d4(0);
+        body.angle().set_x(0);
+        body.move_angle().set_x(0);
         abi_call5!(
-            0x8010_3390,
+            D_WM_EFFECT_MANAGER_PLAY_EFFECT,
             platform::read_u32(0x8042_A26C),
             0xE,
-            actor + 0xAC,
+            body.pos().addr,
             0,
             0
         );
         abi_call4!(
-            0x8010_5240,
+            D_WM_SE_MANAGER_PLAY_SOUND,
             platform::read_u32(0x8042_A27C),
             0x56,
-            actor + 0xAC,
+            body.pos().addr,
             1
         );
     }

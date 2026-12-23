@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCharacterChangeSelectArrow, FBase};
+use crate::game::layouts::LytPane;
 
 
 // ---------------------------------------------------------------------------
@@ -41,45 +43,46 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - states are explicit; the exact animation names are not recovered.
 pub unsafe fn fn_80601380(screen: usize) {
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".
-    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) != 0 {
+    if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
     }
 
-    let current = platform::read_i32(screen + 0x264);
-    if platform::read_i32(screen + 0x260) != current {
-        platform::write_u32(screen + 0x260, current as u32);
+    let current = character_change_select_arrow.unk_264() as i32;
+    if (character_change_select_arrow.unk_260() as i32) != current {
+        character_change_select_arrow.set_unk_260(current as u32);
 
         if current == 1 {
-            if platform::read_i32(screen + 0x250) == 2 {
+            if (character_change_select_arrow.unk_250() as i32) == 2 {
                 // unknown: 0x800C9490 starts an NW4R layout animation by index.
-                abi_call2!(0x800C_9490, screen + 0x70, 2);
-                platform::write_u32(screen + 0x250, 3);
-                vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+                abi_call2!(0x800C_9490, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 2);
+                character_change_select_arrow.set_unk_250(3);
+                vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2958));
                 return;
             }
-        } else if platform::read_i32(screen + 0x254) == 0 {
-            platform::write_u32(screen + 0x254, 1);
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+        } else if (character_change_select_arrow.unk_254() as i32) == 0 {
+            character_change_select_arrow.set_unk_254(1);
+            vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2958));
             return;
         }
 
         if current == 3 {
-            if platform::read_i32(screen + 0x254) == 2 {
-                abi_call2!(0x800C_9490, screen + 0x70, 3);
-                platform::write_u32(screen + 0x254, 3);
-                vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+            if (character_change_select_arrow.unk_254() as i32) == 2 {
+                abi_call2!(0x800C_9490, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 3);
+                character_change_select_arrow.set_unk_254(3);
+                vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2958));
                 return;
             }
-        } else if platform::read_i32(screen + 0x250) == 0 {
-            platform::write_u32(screen + 0x250, 1);
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+        } else if (character_change_select_arrow.unk_250() as i32) == 0 {
+            character_change_select_arrow.set_unk_250(1);
+            vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2958));
             return;
         }
     }
 
-    vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2998));
+    vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2998));
 }
 
 /// Confirms the highlighted arrow choice and starts its out animation.
@@ -110,19 +113,20 @@ pub unsafe fn fn_80601380(screen: usize) {
 /// # Confidence
 /// high - the short body is fully explicit.
 pub unsafe fn fn_80601500(screen: usize) {
-    if platform::read_i32(screen + 0x250) == 2 {
-        platform::write_u32(screen + 0x250, 3);
-        if platform::read_i32(screen + 0x260) < 3 {
-            abi_call3!(0x800C_92F0, screen + 0x70, 7, 0);
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
+    if (character_change_select_arrow.unk_250() as i32) == 2 {
+        character_change_select_arrow.set_unk_250(3);
+        if (character_change_select_arrow.unk_260() as i32) < 3 {
+            abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 7, 0);
         }
     }
-    if platform::read_i32(screen + 0x254) == 2 {
-        platform::write_u32(screen + 0x254, 3);
-        if platform::read_i32(screen + 0x260) > 1 {
-            abi_call3!(0x800C_92F0, screen + 0x70, 6, 0);
+    if (character_change_select_arrow.unk_254() as i32) == 2 {
+        character_change_select_arrow.set_unk_254(3);
+        if (character_change_select_arrow.unk_260() as i32) > 1 {
+            abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 6, 0);
         }
     }
-    platform::write_u8(screen + 0x26A, 1);
+    character_change_select_arrow.set_unk_26a(1);
 }
 
 /// Notifies the parent screen when the arrow layout has finished.
@@ -148,8 +152,8 @@ pub unsafe fn fn_80601500(screen: usize) {
 /// # Confidence
 /// high - two explicit calls.
 pub unsafe fn fn_80601590(screen: usize) {
-    if abi_call1!(0x800C_9640, screen + 0x70) == 0 {
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2918));
+    if abi_call1!(0x800C_9640, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT) == 0 {
+        vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2918));
     }
 }
 
@@ -180,12 +184,13 @@ pub unsafe fn fn_80601590(screen: usize) {
 /// high - the two `lwz 0x250/0x254` compares, the `li r4,2`/`li r4,3` and both
 /// call displacements are literal; `0x800C9380` stays address-only.
 pub unsafe fn fn_80601210(screen: usize) {
-    if platform::read_i32(screen + 0x250) == 2 {
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
+    if (character_change_select_arrow.unk_250() as i32) == 2 {
         // unknown: 0x800C9380 plays an NW4R layout entry animation by index.
-        abi_call2!(0x800C_9380, screen + 0x70, 2);
+        abi_call2!(0x800C_9380, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 2);
     }
-    if platform::read_i32(screen + 0x254) == 2 {
-        abi_call2!(0x800C_9380, screen + 0x70, 3);
+    if (character_change_select_arrow.unk_254() as i32) == 2 {
+        abi_call2!(0x800C_9380, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 3);
     }
 }
 
@@ -221,14 +226,15 @@ pub unsafe fn fn_80601210(screen: usize) {
 /// `addi 0x29D8`/`addi 0x2A18`, and the `bcctr` at `0x806012B0` closes the
 /// set-flag path with the `b 0x806012DC` epilogue jump confirmed separately.
 pub unsafe fn fn_80601270(screen: usize) {
-    if platform::read_u8(screen + 0x26B) == 0 {
-        if platform::read_i32(screen + 0x258) != 0 {
-            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_29D8));
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
+    if character_change_select_arrow.unk_26b() == 0 {
+        if (character_change_select_arrow.unk_258() as i32) != 0 {
+            vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_29D8));
         }
     } else {
         // unknown: 0x800C9500 stops the NW4R layout animation state.
-        abi_call1!(0x800C_9500, screen + 0x70);
-        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2A18));
+        abi_call1!(0x800C_9500, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT);
+        vmethod1(screen + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2A18));
     }
 }
 
@@ -261,17 +267,18 @@ pub unsafe fn fn_80601270(screen: usize) {
 /// high - both state compares and all four animation indices are literal; the
 /// `stb r0,0x26A(r31)` at `0x80601368` is the only store.
 pub unsafe fn fn_80601300(screen: usize) {
-    if platform::read_i32(screen + 0x258) == 2 {
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
+    if (character_change_select_arrow.unk_258() as i32) == 2 {
         // unknown: 0x800C9490 stops an NW4R layout animation by index.
-        abi_call2!(0x800C_9490, screen + 0x70, 2);
+        abi_call2!(0x800C_9490, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 2);
         // unknown: 0x800C92F0 starts an NW4R layout animation by index.
-        abi_call3!(0x800C_92F0, screen + 0x70, 4, 0);
+        abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 4, 0);
     }
-    if platform::read_i32(screen + 0x258) == 1 {
-        abi_call2!(0x800C_9490, screen + 0x70, 3);
-        abi_call3!(0x800C_92F0, screen + 0x70, 5, 0);
+    if (character_change_select_arrow.unk_258() as i32) == 1 {
+        abi_call2!(0x800C_9490, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 3);
+        abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 5, 0);
     }
-    platform::write_u8(screen + 0x26A, 1);
+    character_change_select_arrow.set_unk_26a(1);
 }
 
 /// Closes the character-change select interface once four named layout
@@ -306,12 +313,12 @@ pub unsafe fn fn_80601300(screen: usize) {
 pub unsafe fn fn_806010f0(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; indices 0/1/6/7
     // are the four arrow animations this screen waits for.
-    if abi_call2!(0x800C_9610, this + 0x70, 0) == 0
-        && abi_call2!(0x800C_9610, this + 0x70, 1) == 0
-        && abi_call2!(0x800C_9610, this + 0x70, 6) == 0
-        && abi_call2!(0x800C_9610, this + 0x70, 7) == 0
+    if abi_call2!(0x800C_9610, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 0) == 0
+        && abi_call2!(0x800C_9610, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 1) == 0
+        && abi_call2!(0x800C_9610, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 6) == 0
+        && abi_call2!(0x800C_9610, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 7) == 0
     {
-        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_2998));
+        vmethod1(this + DCharacterChangeSelectArrow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2998));
     }
 }
 
@@ -342,30 +349,31 @@ pub unsafe fn fn_806010f0(this: usize) {
 /// high - the two state tests, the four animation ids, the pane pointers and
 /// the `(byte & 0xFE) | 1` stores are literal in the raw words.
 pub unsafe fn fn_80601010(screen: usize) {
-    let left = platform::read_i32(screen + 0x250);
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(screen);
+    let left = character_change_select_arrow.unk_250() as i32;
     if left == 1 {
-        abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
-        let pane = platform::read_u32(screen + 0x248) as usize;
-        let bits = platform::read_u8(pane + 0xBB);
-        platform::write_u8(pane + 0xBB, (bits & 0xFE) | 1);
+        abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 0, 0);
+        let pane = character_change_select_arrow.unk_248() as usize;
+        let bits = LytPane::at(pane as usize).flags_bb();
+        LytPane::at(pane as usize).set_flags_bb((bits & 0xFE) | 1);
     } else if left == 3 {
-        abi_call3!(0x800C_92F0, screen + 0x70, 6, 0);
+        abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 6, 0);
     }
 
-    let right = platform::read_i32(screen + 0x254);
+    let right = character_change_select_arrow.unk_254() as i32;
     if right == 1 {
-        abi_call3!(0x800C_92F0, screen + 0x70, 1, 0);
-        let pane = platform::read_u32(screen + 0x24C) as usize;
-        let bits = platform::read_u8(pane + 0xBB);
-        platform::write_u8(pane + 0xBB, (bits & 0xFE) | 1);
+        abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 1, 0);
+        let pane = character_change_select_arrow.unk_24c() as usize;
+        let bits = LytPane::at(pane as usize).flags_bb();
+        LytPane::at(pane as usize).set_flags_bb((bits & 0xFE) | 1);
     } else if right == 3 {
-        abi_call3!(0x800C_92F0, screen + 0x70, 7, 0);
+        abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectArrow::OFFSET_LAYOUT, 7, 0);
     }
 
-    let base = platform::read_u32(screen + 0x244) as usize;
-    let bits = platform::read_u8(base + 0xBB);
-    platform::write_u8(base + 0xBB, (bits & 0xFE) | 1);
-    platform::write_u8(screen + 0x26A, 1);
+    let base = character_change_select_arrow.unk_244() as usize;
+    let bits = LytPane::at(base as usize).flags_bb();
+    LytPane::at(base as usize).set_flags_bb((bits & 0xFE) | 1);
+    character_change_select_arrow.set_unk_26a(1);
 }
 
 
@@ -596,27 +604,29 @@ pub unsafe fn fn_806017b0(interface: usize, object: u32) -> u32 {
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the shared arrow descriptor context.
 pub unsafe fn fn_80600890(actor: usize) -> usize {
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(actor);
+    let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_0F08));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_0F88));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_0FB8));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_0FD0));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_VPTR, crate::platform::rel(0x807D_0F08));
+    abi_call1!(0x800C_8950, actor + DCharacterChangeSelectArrow::OFFSET_LAYOUT);
+    platform::write_u32(character_change_select_arrow.state_mgr_addr() as usize, crate::platform::rel(0x807D_0F88));
+    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_0FB8));
+    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_0FD0));
+    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x18,
+        actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x4,
+        actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_2918u32)
     );
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_0F58));
-    platform::write_u8(actor + 0x268, 0);
-    platform::write_u32(actor + 0x25C, platform::read_u32(actor + 0x04) & 0x0F);
+    platform::write_u32(character_change_select_arrow.state_mgr_addr() as usize, crate::platform::rel(0x807D_0F58));
+    character_change_select_arrow.set_unk_268(0);
+    character_change_select_arrow.set_unk_25c(fbase.params() & 0x0F);
     actor
 }
 
@@ -922,17 +932,18 @@ pub unsafe fn fn_80600b70(this: usize, free: i32) -> usize {
 /// are literal in the raw words; the `+0x14` slot is the same layout loader
 /// used by [`fn_80614680`].
 pub unsafe fn fn_80600d40(this: usize) -> bool {
-    if platform::read_u32(this + 0xF4) == 0 {
+    let character_change_select_arrow = DCharacterChangeSelectArrow::at(this);
+    if character_change_select_arrow.layout().resource_accessor() == 0 {
         return false;
     }
     // observed: `lwz r12,0x78(r3)` + `lwz r12,0x14(r12)` + `bcctr`; the vtable
     // word lives at `+0x78`, not at offset 0, so the slot is loaded by hand.
-    let load_layout = ptr_at(ptr_at(this + 0x78) + 0x14);
-    abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807D_0EE8u32), 0);
-    abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807D_0E80u32), 4);
-    abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807D_0EA8u32), crate::platform::rel(0x807C_6620u32), 8);
-    let animation = abi_call1!(0x8000_7220, this + 0x70);
-    platform::write_u32(this + 0x244, animation);
-    abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_0EE0u32), this + 0x248, 2);
+    let load_layout = ptr_at(ptr_at(this + DCharacterChangeSelectArrow::OFFSET_LAYOUT + 0x8) + 0x14);
+    abi_call3!(load_layout, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_0EE8u32), 0);
+    abi_call3!(0x800C_8FB0, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_0E80u32), 4);
+    abi_call4!(0x800C_90F0, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_0EA8u32), crate::platform::rel(0x807C_6620u32), 8);
+    let animation = abi_call1!(0x8000_7220, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT);
+    character_change_select_arrow.set_unk_244(animation);
+    abi_call4!(0x800C_8E40, this + DCharacterChangeSelectArrow::OFFSET_LAYOUT, crate::platform::rel(0x807D_0EE0u32), this + 0x248, 2);
     true
 }

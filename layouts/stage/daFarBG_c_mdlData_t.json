@@ -1,0 +1,77 @@
+{
+  "name": "daFarBG_c_mdlData_t",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in far_bg.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "effect",
+      "evidence": "CreateModel allocates a 0x38 effect object here and writes its vtable"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "second",
+      "evidence": "CreateModel stores a second object here; vcall +0x14 in UpdateAnim"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "extra",
+      "evidence": "CreateModel stores a 0x2C object here when extra != 0"
+    },
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_10",
+      "evidence": "CreateModel sets this byte from the mode test"
+    },
+    {
+      "offset": 17,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_11",
+      "evidence": "CreateModel sets this byte after effect setup"
+    },
+    {
+      "offset": 18,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_12",
+      "evidence": "accessed as u8 in far_bg.rs"
+    },
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_13",
+      "evidence": "accessed as u8 in far_bg.rs"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "present",
+      "evidence": "entryModel tests this byte; ReserveModel clears it"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "kazan_entries",
+      "evidence": "CreateHeap allocates 2 entries of 0x114 bytes here"
+    }
+  ]
+}

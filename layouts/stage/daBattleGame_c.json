@@ -1,0 +1,35 @@
+{
+  "name": "daBattleGame_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_394",
+      "evidence": "address taken in battle_game.rs (sub-object)"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3d4",
+      "evidence": "accessed as i32 in battle_game.rs"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3d8",
+      "evidence": "accessed as i32 in battle_game.rs"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_628",
+      "evidence": "accessed as u32 in battle_game.rs"
+    }
+  ]
+}

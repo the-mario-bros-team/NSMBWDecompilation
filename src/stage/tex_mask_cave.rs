@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{TexMaskCave};
 use crate::game::stage::*;
 
 
@@ -49,7 +50,7 @@ pub unsafe fn fn_800cb8a0(this: usize) {
     platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
     platform::call2(0x801C_37C0, 0xd, 1);
     platform::call5(0x801C_40B0, 0, 0xd, 1, 4, 0);
-    platform::call2(0x802C_22C0, read_u32(this + 8), 0);
+    platform::call2(0x802C_22C0, TexMaskCave::at(this).unk_8(), 0);
     platform::call1(0x801C_6AC0, 1);
     platform::call1(0x801C_4A20, 1);
     platform::call1(0x801C_8110, 0);

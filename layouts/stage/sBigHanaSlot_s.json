@@ -1,0 +1,21 @@
+{
+  "name": "sBigHanaSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in big_hana_mgr.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "id_b",
+      "evidence": "initializeState_Waki writes 0xFFFFFFFF here"
+    }
+  ]
+}

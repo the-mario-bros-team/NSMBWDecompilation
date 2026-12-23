@@ -37,12 +37,12 @@ use crate::game::bosses::*;
 pub unsafe fn fn_80c169a0(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
-    let owner = DaEnBossCastleWendy::at(actor).unk_fa0() as usize;
+    let owner = DaEnBossCastleWendy::at(actor).effect_fa0() as usize;
     let sub = owner + 0x394;
     let result = vcall1(sub, 0x28, sub as u32);
     let value = vcall2(result as usize, 0x14, result, crate::platform::rel(0x8083_0000));
     if (value.wrapping_neg() | value) as i32 >= 0 {
-        let owner = DaEnBossCastleWendy::at(actor).unk_fa0() as usize;
+        let owner = DaEnBossCastleWendy::at(actor).effect_fa0() as usize;
         let sub = owner + 0x394;
         let result = vcall1(sub, 0x28, sub as u32);
         let value = vcall2(result as usize, 0x14, result, crate::platform::rel(0x8083_0040));
@@ -98,20 +98,20 @@ pub unsafe fn fn_80c16b10(actor: usize) {
     );
     call_f64_1(
         0x8016_8FE0,
-        DaEnBossCastleWendy::at(actor).unk_fb8() as f64,
+        DaEnBossCastleWendy::at(actor).anim_fb8() as f64,
         (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
     );
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    DaEnBossCastleWendy::at(actor).set_unk_fb8((DaEnBossCastleWendy::at(actor).unk_fb8() as f64 + delta) as f32);
+    DaEnBossCastleWendy::at(actor).set_anim_fb8((DaEnBossCastleWendy::at(actor).anim_fb8() as f64 + delta) as f32);
 
     let mut scale = platform::read_f32(crate::platform::rel(0x80C5_7844));
     if DaEnBossCastleWendy::at(actor).unk_fb4() != 0 {
         scale = platform::read_f32(crate::platform::rel(0x80C5_E320));
     }
-    let z_velocity = DaEnBossCastleWendy::at(actor).unk_fac() * scale;
-    let y_velocity = DaEnBossCastleWendy::at(actor).unk_fa8() + DBaseActor::at(actor as usize).gravity() * scale;
-    let x_velocity = DaEnBossCastleWendy::at(actor).unk_fa4() * scale;
-    DaEnBossCastleWendy::at(actor).set_unk_fa8(y_velocity);
+    let z_velocity = DaEnBossCastleWendy::at(actor).velocity_z() * scale;
+    let y_velocity = DaEnBossCastleWendy::at(actor).velocity_y() + DBaseActor::at(actor as usize).gravity() * scale;
+    let x_velocity = DaEnBossCastleWendy::at(actor).velocity_x() * scale;
+    DaEnBossCastleWendy::at(actor).set_velocity_y(y_velocity);
     let y_scaled = y_velocity * scale;
     DBaseActor::at(actor as usize).speed().set_x(x_velocity);
     DBaseActor::at(actor as usize).speed().set_y(y_scaled);
@@ -169,20 +169,20 @@ pub unsafe fn fn_80c16d00(actor: usize) {
     );
     call_f64_1(
         0x8016_8FE0,
-        DaEnBossCastleWendy::at(actor).unk_fb8() as f64,
+        DaEnBossCastleWendy::at(actor).anim_fb8() as f64,
         (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
     );
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    DaEnBossCastleWendy::at(actor).set_unk_fb8((DaEnBossCastleWendy::at(actor).unk_fb8() as f64 + delta) as f32);
+    DaEnBossCastleWendy::at(actor).set_anim_fb8((DaEnBossCastleWendy::at(actor).anim_fb8() as f64 + delta) as f32);
 
     let mut scale = platform::read_f32(crate::platform::rel(0x80C5_7844));
     if DaEnBossCastleWendy::at(actor).unk_fb4() != 0 {
         scale = platform::read_f32(crate::platform::rel(0x80C5_E320));
     }
-    let z_velocity = DaEnBossCastleWendy::at(actor).unk_fac() * scale;
-    let y_velocity = DaEnBossCastleWendy::at(actor).unk_fa8() + DBaseActor::at(actor as usize).gravity() * scale;
-    let x_velocity = DaEnBossCastleWendy::at(actor).unk_fa4() * scale;
-    DaEnBossCastleWendy::at(actor).set_unk_fa8(y_velocity);
+    let z_velocity = DaEnBossCastleWendy::at(actor).velocity_z() * scale;
+    let y_velocity = DaEnBossCastleWendy::at(actor).velocity_y() + DBaseActor::at(actor as usize).gravity() * scale;
+    let x_velocity = DaEnBossCastleWendy::at(actor).velocity_x() * scale;
+    DaEnBossCastleWendy::at(actor).set_velocity_y(y_velocity);
     let y_scaled = y_velocity * scale;
     DBaseActor::at(actor as usize).speed().set_x(x_velocity);
     DBaseActor::at(actor as usize).speed().set_y(y_scaled);
@@ -230,9 +230,9 @@ pub unsafe fn fn_80c17550(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80C4_D1C0u32), || fn_80c4d1c0(actor));
 
     let vertical = platform::read_u32(crate::platform::rel(0x80C5_786C));
-    DaEnBossCastleWendy::at(actor).set_unk_fa4(f32::from_bits(DBaseActor::at(actor as usize).speed().x().to_bits()));
-    DaEnBossCastleWendy::at(actor).set_unk_fa8(f32::from_bits(DBaseActor::at(actor as usize).speed().y().to_bits()));
-    DaEnBossCastleWendy::at(actor).set_unk_fac(f32::from_bits(DBaseActor::at(actor as usize).speed().z().to_bits()));
+    DaEnBossCastleWendy::at(actor).set_velocity_x(f32::from_bits(DBaseActor::at(actor as usize).speed().x().to_bits()));
+    DaEnBossCastleWendy::at(actor).set_velocity_y(f32::from_bits(DBaseActor::at(actor as usize).speed().y().to_bits()));
+    DaEnBossCastleWendy::at(actor).set_velocity_z(f32::from_bits(DBaseActor::at(actor as usize).speed().z().to_bits()));
     DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(vertical));
     DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_E328))));
     platform::write_u32(crate::platform::rel(0x8082_FFEC), 3);
@@ -278,9 +278,9 @@ pub unsafe fn fn_80c15c20() -> usize {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossCastleWendy::OFFSET_VPTR, crate::platform::rel(0x80C6_AC34));
         DaEnBossCastleWendy::at(this).set_unk_e74(crate::platform::rel(0x80C5_E988));
-        DaEnBossCastleWendy::at(this).set_unk_e78(this as u32);
-        platform::call1(0x802D_7AA0, (this + DaEnBossCastleWendy::OFFSET_UNK_E7C) as u32);
-        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_UNK_E7C, crate::platform::rel(0x80C5_A938));
+        DaEnBossCastleWendy::at(this).set_self_ptr(this as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32);
+        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_EFFECT, crate::platform::rel(0x80C5_A938));
         platform::write_u32(this + DaEnBossCastleWendy::OFFSET_VPTR, crate::platform::rel(0x80C5_E360));
     }
     this
@@ -311,8 +311,8 @@ pub unsafe fn fn_80c15c20() -> usize {
 /// high - the nested null test and the call order are literal.
 pub unsafe fn fn_80c15cf0(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        if this + DaEnBossCastleWendy::OFFSET_UNK_E7C != 0 {
-            platform::call2(0x802D_7B20, (this + DaEnBossCastleWendy::OFFSET_UNK_E7C) as u32, 0);
+        if this + DaEnBossCastleWendy::OFFSET_EFFECT != 0 {
+            platform::call2(0x802D_7B20, (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32, 0);
         }
         platform::call2(0x800A_8B10, this as u32, 0);
         if free_it > 0 {
@@ -353,9 +353,9 @@ pub unsafe fn fn_80c15cf0(this: usize, free_it: i32) -> usize {
 /// `FUN_80c4a940()` without its receiver, reconstructed as `actor`.
 pub unsafe fn fn_80c15d60(actor: usize) -> u32 {
     let z = platform::read_f32(crate::platform::rel(0x80C5_7838));
-    DaEnBossCastleWendy::at(actor).set_unk_f94(DBaseActor::at(actor).pos().x());
-    DaEnBossCastleWendy::at(actor).set_unk_f98(DBaseActor::at(actor).pos().y());
-    DaEnBossCastleWendy::at(actor).set_unk_f9c(z);
+    DaEnBossCastleWendy::at(actor).set_base_x(DBaseActor::at(actor).pos().x());
+    DaEnBossCastleWendy::at(actor).set_base_y(DBaseActor::at(actor).pos().y());
+    DaEnBossCastleWendy::at(actor).set_base_z(z);
     let z = z + platform::read_f32(crate::platform::rel(0x80C5_E31C));
     let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x80C5_E318));
     DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x80C5_E314)));
@@ -364,13 +364,13 @@ pub unsafe fn fn_80c15d60(actor: usize) -> u32 {
 
     platform::in_frame(crate::platform::rel(0x80C4_A940u32), || fn_80c4a940(actor));
 
-    platform::write_u32(crate::platform::rel(0x8082_FFE8), DaEnBossCastleWendy::at(actor).unk_f9c().to_bits());
-    platform::write_u32(crate::platform::rel(0x8082_FFE4), DaEnBossCastleWendy::at(actor).unk_f98().to_bits());
-    platform::write_u32(crate::platform::rel(0x8082_FFE0), DaEnBossCastleWendy::at(actor).unk_f94().to_bits());
+    platform::write_u32(crate::platform::rel(0x8082_FFE8), DaEnBossCastleWendy::at(actor).base_z().to_bits());
+    platform::write_u32(crate::platform::rel(0x8082_FFE4), DaEnBossCastleWendy::at(actor).base_y().to_bits());
+    platform::write_u32(crate::platform::rel(0x8082_FFE0), DaEnBossCastleWendy::at(actor).base_x().to_bits());
     platform::write_u32(crate::platform::rel(0x8082_FFEC), 0);
 
     let effect = platform::call5(0x8006_4610, 0x111, 0, 0, 0, 0);
-    DaEnBossCastleWendy::at(actor).set_unk_fa0(effect);
+    DaEnBossCastleWendy::at(actor).set_effect_fa0(effect);
     DaEnBossCastleWendy::at(actor).set_unk_fb4(0);
     1
 }

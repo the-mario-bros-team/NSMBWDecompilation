@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaWireFoothold};
 use crate::game::bases::*;
 
 
@@ -41,13 +42,13 @@ pub unsafe fn fn_80755520() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.
         abi_call1!(0x8006_4110, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_3680));
-        abi_call1!(0x8006_9020, actor + 0x394);
-        platform::write_u32(actor + 0x3B0, 0);
+        platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8081_3680));
+        abi_call1!(0x8006_9020, actor + DaWireFoothold::OFFSET_UNK_394);
+        DaWireFoothold::at(actor as usize).set_unk_3b0(0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
-        abi_call1!(0x8016_9CD0, actor + 0x3B4);
+        abi_call1!(0x8016_9CD0, actor + DaWireFoothold::OFFSET_UNK_3B4);
         // unknown: 0x8007F7A0 is the model-part constructor.
-        abi_call1!(0x8007_F7A0, actor + 0x3F4);
+        abi_call1!(0x8007_F7A0, actor + DaWireFoothold::OFFSET_UNK_3F4);
     }
     actor
 }
@@ -75,7 +76,7 @@ pub unsafe fn fn_80755520() -> usize {
 /// # Confidence
 /// high - the release, transform and actor-release calls are explicit.
 pub unsafe fn fn_80755690(actor: usize) -> u32 {
-    abi_call1!(0x8007_FDA0, actor + 0x3F4);
+    abi_call1!(0x8007_FDA0, actor + DaWireFoothold::OFFSET_UNK_3F4);
     crate::platform::in_frame(crate::platform::rel(0x8075_5740u32), || fn_80755740(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
@@ -103,7 +104,7 @@ pub unsafe fn fn_80755690(actor: usize) -> u32 {
 /// # Confidence
 /// high - single call and constant return.
 pub unsafe fn fn_80755710(actor: usize) -> u32 {
-    abi_call1!(0x8007_F950, actor + 0x3F4);
+    abi_call1!(0x8007_F950, actor + DaWireFoothold::OFFSET_UNK_3F4);
     1
 }
 
@@ -134,15 +135,16 @@ pub unsafe fn fn_80755710(actor: usize) -> u32 {
 /// `0x801C0BD0`; the reconstruction restores them from the locals and the
 /// identical call in `8074e7d0_FUN_8074e7d0.c`.
 pub unsafe fn fn_80755740(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let position = [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ];
     let angles = [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ];
     let mut rotation = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x807C_E904)); 3]);
 
@@ -153,23 +155,23 @@ pub unsafe fn fn_80755740(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3B4, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + DaWireFoothold::OFFSET_UNK_3B4, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(
         0x8016_A150,
-        actor + 0x3B4,
+        actor + DaWireFoothold::OFFSET_UNK_3B4,
         rotation.as_mut_ptr() as u32
     );
-    abi_call2!(0x8016_A1A0, actor + 0x3B4, 0);
+    abi_call2!(0x8016_A1A0, actor + DaWireFoothold::OFFSET_UNK_3B4, 0);
 }
 
 /// Loads `g3d/kanaami_urakabe.brres` and binds the `kanaami_urakabe` pane.
@@ -199,7 +201,7 @@ pub unsafe fn fn_80755740(actor: usize) {
 pub unsafe fn fn_80755820(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x394,
+        actor + DaWireFoothold::OFFSET_UNK_394,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -213,18 +215,18 @@ pub unsafe fn fn_80755820(actor: usize) {
         crate::platform::rel(0x8081_3670u32),
         crate::platform::rel(0x8081_3654u32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaWireFoothold::at(actor).set_unk_3b0(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8081_3670u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaWireFoothold::OFFSET_UNK_3B0, crate::platform::rel(0x8081_3670u32))]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3B4,
+        actor + DaWireFoothold::OFFSET_UNK_3B4,
         binding.as_mut_ptr() as u32,
-        actor + 0x394,
+        actor + DaWireFoothold::OFFSET_UNK_394,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3B4);
-    abi_call1!(0x8006_90E0, actor + 0x394);
+    abi_call1!(0x8006_4BF0, actor + DaWireFoothold::OFFSET_UNK_3B4);
+    abi_call1!(0x8006_90E0, actor + DaWireFoothold::OFFSET_UNK_394);
 }

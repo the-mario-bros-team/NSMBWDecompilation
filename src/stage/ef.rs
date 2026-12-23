@@ -5,10 +5,12 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEfFollowEffect};
 pub use from_stage::*;
 
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
+    use crate::game::layouts::{DEfFollowEffect};
     use crate::game::stage::*;
 
 
@@ -381,7 +383,7 @@ pub unsafe fn ddyl_loader_path_vtable_call_b(
 /// high - both the base call and the store are literal.
 pub unsafe fn fn_8009aec0(this: usize) -> usize {
     platform::call1(W29_SUBOBJECT_CTOR, this as u32);
-    write_u32(this, W29_VTABLE_SUBOBJECT as u32);
+    DEfFollowEffect::at(this).set_unk_0(W29_VTABLE_SUBOBJECT as u32);
     this
 }
 }

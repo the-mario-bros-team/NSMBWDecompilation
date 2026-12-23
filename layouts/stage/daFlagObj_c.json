@@ -1,0 +1,112 @@
+{
+  "name": "daFlagObj_c",
+  "base": "dActor_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "accessed as u32 in flag_obj.rs"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4",
+      "evidence": "accessed as u32 in flag_obj.rs"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d8",
+      "evidence": "accessed as u32 in flag_obj.rs"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3dc",
+      "evidence": "accessed as u32 in flag_obj.rs"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e0",
+      "evidence": "accessed as u32 in flag_obj.rs"
+    },
+    {
+      "offset": 996,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e4",
+      "evidence": "accessed as u16 in flag_obj.rs"
+    },
+    {
+      "offset": 998,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e6",
+      "evidence": "accessed as u16 in flag_obj.rs"
+    },
+    {
+      "offset": 1002,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3ea",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1003,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3eb",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1004,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3ec",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1005,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3ed",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1006,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3ee",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1007,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3ef",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3f0",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    },
+    {
+      "offset": 1009,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3f1",
+      "evidence": "accessed as u8 in flag_obj.rs"
+    }
+  ]
+}

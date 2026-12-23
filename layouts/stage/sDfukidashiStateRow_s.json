@@ -1,0 +1,70 @@
+{
+  "name": "sDfukidashiStateRow_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "row_04",
+      "evidence": "u32 word copied into state record slot_28"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "row_08",
+      "evidence": "u32 word copied into state record slot_2c"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "row_0c",
+      "evidence": "u32 word copied into state record slot_18"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "row_10",
+      "evidence": "u32 word copied into state record slot_1c"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "row_14",
+      "evidence": "u32 word copied into state record slot_20"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "row_18",
+      "evidence": "u32 word copied into state record slot_0c"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "row_1c",
+      "evidence": "u32 word copied into state record slot_10"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "row_20",
+      "evidence": "u32 word copied into state record slot_14"
+    }
+  ]
+}

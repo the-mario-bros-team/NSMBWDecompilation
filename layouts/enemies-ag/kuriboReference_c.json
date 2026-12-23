@@ -1,0 +1,12 @@
+{
+  "name": "kuriboReference_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "reference_height"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_8066c130(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaCastleBossKey::OFFSET_UNK_524,
+        actor + DaCastleBossKey::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -50,21 +50,21 @@ pub unsafe fn fn_8066c130(actor: usize) {
         crate::platform::rel(0x807E_9280u32),
         crate::platform::rel(0x807E_9264u32)
     );
-    DaCastleBossKey::at(actor).set_unk_540(resource);
+    DaCastleBossKey::at(actor).set_res_file(resource);
 
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossKey::OFFSET_UNK_540, crate::platform::rel(0x807E_9280u32));
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaCastleBossKey::OFFSET_RES_FILE, crate::platform::rel(0x807E_9280u32));
     abi_call6!(
         0x8016_9D90,
-        actor + DaCastleBossKey::OFFSET_UNK_544,
+        actor + DaCastleBossKey::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaCastleBossKey::OFFSET_UNK_524,
+        actor + DaCastleBossKey::OFFSET_ALLOCATOR,
         0x12B,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaCastleBossKey::OFFSET_UNK_544);
-    abi_call1!(0x8006_90E0, actor + DaCastleBossKey::OFFSET_UNK_524);
+    abi_call1!(0x8006_4BF0, actor + DaCastleBossKey::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaCastleBossKey::OFFSET_ALLOCATOR);
 }
 
 /// Constructs the key actor in caller-provided storage.
@@ -97,9 +97,9 @@ pub unsafe fn fn_8066bf80(actor: usize) -> usize {
     // `this`, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaCastleBossKey::OFFSET_VPTR, crate::platform::rel(0x807E_92D0));
-    abi_call1!(0x8006_9020, actor + DaCastleBossKey::OFFSET_UNK_524);
-    DaCastleBossKey::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaCastleBossKey::OFFSET_UNK_544);
+    abi_call1!(0x8006_9020, actor + DaCastleBossKey::OFFSET_ALLOCATOR);
+    DaCastleBossKey::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaCastleBossKey::OFFSET_MODEL);
     abi_call5!(
         0x802D_C9A0,
         actor + DaCastleBossKey::OFFSET_UNK_5F4,
@@ -165,7 +165,7 @@ pub unsafe fn fn_8066c2c0(actor: usize) -> u32 {
 /// medium - the slot and the constant return are literal; the callback role is
 /// `// inferred:` from its position in the release sequence.
 pub unsafe fn fn_8066c670(actor: usize) -> u32 {
-    vmethod0(actor + DaCastleBossKey::OFFSET_UNK_544, 0x14);
+    vmethod0(actor + DaCastleBossKey::OFFSET_MODEL, 0x14);
     1
 }
 
@@ -203,10 +203,10 @@ pub unsafe fn fn_8066c6a0(actor: usize) {
     copy(source as u32, (actor + DaCastleBossKey::OFFSET_UNK_5BC) as u32, 0xB);
 
     // inferred: the reads below show that 0x8016F130 fills the second pointer.
-    abi_call2!(0x8016_F130, actor + DaCastleBossKey::OFFSET_UNK_5BC, actor + DaCastleBossKey::OFFSET_UNK_5B0);
-    DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaCastleBossKey::at(actor).unk_5b0()));
-    DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaCastleBossKey::at(actor).unk_5b4()));
-    DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaCastleBossKey::at(actor).unk_5b8()));
+    abi_call2!(0x8016_F130, actor + DaCastleBossKey::OFFSET_UNK_5BC, actor + DaCastleBossKey::OFFSET_MATRIX_POS_X);
+    DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaCastleBossKey::at(actor).matrix_pos_x()));
+    DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaCastleBossKey::at(actor).matrix_pos_y()));
+    DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaCastleBossKey::at(actor).matrix_pos_z()));
 }
 
 /// Builds the effect position: actor position with a constant vertical offset.
@@ -263,7 +263,7 @@ pub unsafe fn fn_8066c720(dst: usize, actor: usize) {
 /// # Confidence
 /// high - the guard, the sound id and the latch are literal.
 pub unsafe fn fn_8066c750(actor: usize) {
-    if DaCastleBossKey::at(actor).unk_5f2() == 0 {
+    if DaCastleBossKey::at(actor).sound_played() == 0 {
         let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
@@ -274,7 +274,7 @@ pub unsafe fn fn_8066c750(actor: usize) {
             0
         );
     }
-    DaCastleBossKey::at(actor).set_unk_5f2(1);
+    DaCastleBossKey::at(actor).set_sound_played(1);
 }
 
 /// Resets the key actor's scale, spin and collision record.
@@ -429,7 +429,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
 
     DBaseActor::at(actor as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_8EDC)));
-    DaCastleBossKey::at(actor as usize).set_unk_59c(f32::from_bits(DBaseActor::at(actor as usize).pos().y().to_bits()));
+    DaCastleBossKey::at(actor as usize).set_catch_start_y(f32::from_bits(DBaseActor::at(actor as usize).pos().y().to_bits()));
     DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
     DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8ED8))));
     DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
@@ -513,7 +513,7 @@ pub unsafe fn fn_8066cc90(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     DBaseActor::at(actor as usize).angle().set_y(((DBaseActor::at(actor as usize).angle().y() as u16) + 7000) as i16);
 
-    if DBaseActor::at(actor as usize).pos().y() < DaCastleBossKey::at(actor as usize).unk_59c()
+    if DBaseActor::at(actor as usize).pos().y() < DaCastleBossKey::at(actor as usize).catch_start_y()
         && DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8F10))
     {
         DBaseActor::at(actor as usize).set_draw_enabled(false);
@@ -548,7 +548,7 @@ pub unsafe fn fn_8066cc90(actor: usize) {
 /// high - every guard, store and call is literal; the two float constants are
 /// read from `0x807C8F3C`/`0x807C8EE0`.
 pub unsafe fn fn_8066cd70(actor: usize) {
-    if DaCastleBossKey::at(actor as usize).unk_5f2() != 0 {
+    if DaCastleBossKey::at(actor as usize).sound_played() != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         fn_8066c720(point.as_mut_ptr() as usize, actor);
 
@@ -567,8 +567,8 @@ pub unsafe fn fn_8066cd70(actor: usize) {
 
     match DActor::at(actor as usize).action_state() as i32 {
         1 => {
-            let timer = DaCastleBossKey::at(actor as usize).unk_5a8() as i16 - 1;
-            DaCastleBossKey::at(actor as usize).set_unk_5a8(timer as u16);
+            let timer = DaCastleBossKey::at(actor as usize).timer() - 1;
+            DaCastleBossKey::at(actor as usize).set_timer(timer as i16);
             if timer < 0 {
                 DBaseActor::at(actor as usize).set_draw_enabled(true);
                 DActor::at(actor as usize).set_action_state((2) as u32);
@@ -633,14 +633,14 @@ pub unsafe fn fn_8066c9a0(this: usize) {
     let spin = DBaseActor::at(this as usize).angle().y() as u16;
     DBaseActor::at(this as usize).angle().set_y((spin.wrapping_add(0x400)) as i16);
 
-    let phase = DaCastleBossKey::at(this as usize).unk_5f0().wrapping_add(0x100);
-    DaCastleBossKey::at(this as usize).set_unk_5f0(phase);
+    let phase = (DaCastleBossKey::at(this as usize).waft_phase() as u16).wrapping_add(0x100);
+    DaCastleBossKey::at(this as usize).set_waft_phase((phase) as i16);
 
     let sine = f32_of_f32(
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_8F2C)),
     );
-    DBaseActor::at(this as usize).pos().set_y(DaCastleBossKey::at(this as usize).unk_5ec() - platform::read_f32(crate::platform::rel(0x807C_8ED0)) * sine);
+    DBaseActor::at(this as usize).pos().set_y(DaCastleBossKey::at(this as usize).waft_base_y() - platform::read_f32(crate::platform::rel(0x807C_8ED0)) * sine);
 
     let mut updated = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_A4B0, updated.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);

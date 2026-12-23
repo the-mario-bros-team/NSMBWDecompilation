@@ -179,8 +179,8 @@ pub unsafe fn fn_80c19f50(actor: usize) {
 /// medium - the branch and offsets are exact; the export prints a one-argument
 /// `0x8023A0B0`, so the clip-name argument is missing from the evidence.
 pub unsafe fn fn_80c1a0d0(actor: usize) {
-    if platform::read_u32(DaEnBossIggy::at(actor).unk_760() as usize + 4) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(DaEnBossIggy::at(actor).unk_760() as usize + 4))]);
+    if platform::read_u32(DaEnBossIggy::at(actor).clip_table() as usize + 4) != 0 {
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(DaEnBossIggy::at(actor).clip_table() as usize + 4))]);
         platform::call4(
             0x8016_51F0,
             (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
@@ -283,7 +283,7 @@ pub unsafe fn fn_80c1ad50(actor: usize) {
 /// high - the gate, the clip word and `0x567` are literal; `0x8023A0B0` is
 /// printed with one argument in this export, like [`fn_80c1a0d0`].
 pub unsafe fn fn_80c1a330(actor: usize) {
-    let table = DaEnBossIggy::at(actor).unk_760() as usize;
+    let table = DaEnBossIggy::at(actor).clip_table() as usize;
     if platform::read_u32(table + 0x0C) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table + 0x0C))]);
         platform::call4(
@@ -369,7 +369,7 @@ pub unsafe fn fn_80c1a650(actor: usize) {
     DaEnBossIggy::at(actor).set_unk_6a8(secondary[0]);
     platform::call5(
         0x8016_6BD0,
-        (actor + DaEnBossIggy::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossIggy::OFFSET_TEX_PAT_ANIM) as u32,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
         secondary.as_mut_ptr() as u32,
         0,
@@ -379,12 +379,12 @@ pub unsafe fn fn_80c1a650(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_7A1C)) as f64,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
-        (actor + DaEnBossIggy::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossIggy::OFFSET_TEX_PAT_ANIM) as u32,
     );
     call_f64_2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x80C5_7A18)) as f64,
-        (actor + DaEnBossIggy::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossIggy::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
     DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7A80))));
@@ -434,7 +434,7 @@ pub unsafe fn fn_80c1a650(actor: usize) {
 /// medium - every store, table address and call is exact; the individual field
 /// roles and the `0x8042BB08/0C` values are inferred.
 pub unsafe fn fn_80c18640(actor: usize) -> u32 {
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossIggy::OFFSET_UNK_E74) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossIggy::OFFSET_MODEL_CALLBACK) as u32);
 
     let motion = platform::read_u32(crate::platform::rel(0x80C5_7A18));
     let light = platform::read_u32(crate::platform::rel(0x80C5_7A1C));
@@ -470,7 +470,7 @@ pub unsafe fn fn_80c18640(actor: usize) -> u32 {
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C5_EE10)); // &PTR_s_jump_st_80c5ee10
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C5_EE84)); // &PTR_s_throw_st_80c5ee84
     DEnTorideKokoopa::at(actor).set_unk_75c(crate::platform::rel(0x80C5_EEE8)); // &PTR_s_damage_80c5eee8
-    DaEnBossIggy::at(actor).set_unk_760(crate::platform::rel(0x80C5_EF80)); // &PTR_DAT_80c5ef80
+    DaEnBossIggy::at(actor).set_clip_table(crate::platform::rel(0x80C5_EF80)); // &PTR_DAT_80c5ef80
 
     platform::call3(
         0x8008_C3E0,
@@ -870,8 +870,8 @@ pub unsafe fn fn_80c18590() -> usize {
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossIggy::OFFSET_VPTR, crate::platform::rel(0x80C5_F218));
-        platform::write_u32(this + DaEnBossIggy::OFFSET_UNK_E74, crate::platform::rel(0x80C5_F838));
-        DaEnBossIggy::at(this).set_unk_e78(this as u32);
+        platform::write_u32(this + DaEnBossIggy::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C5_F838));
+        DaEnBossIggy::at(this).set_self_ptr(this as u32);
     }
     this
 }

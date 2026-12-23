@@ -15504,7 +15504,7 @@ pub unsafe fn fn_801c59d0(width: i32, height: i32, format: u32, flag: u32) {
     // observed 0x801C5A60: `lwz r0,0(r29)` / `rlwimi r0,r31,0,28,28` keeps
     // bit 3 of `+0x24C` in step with bit 3 of the format nibble.
     let control = platform::read_u32(state + 0x24C);
-    platform::write_u32(state + 0x24C, ((low >> 3) & 1) | (control & 0xFFFF_FFF7));
+    platform::write_u32(state + 0x24C, (low & 8) | (control & 0xFFFF_FFF7));
 
     let mut blocks = crate::platform::GuestLocal::<i32>::new( 0);
     let mut rows = crate::platform::GuestLocal::<i32>::new( 0);

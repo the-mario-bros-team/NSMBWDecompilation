@@ -1,0 +1,37 @@
+{
+  "name": "ankouFog_c",
+  "size": 164,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "fog_bundle"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "sub",
+      "name": "fog_holder"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "fog_clip"
+    },
+    {
+      "offset": 72,
+      "size": 1,
+      "type": "sub",
+      "name": "fog_node_a"
+    },
+    {
+      "offset": 116,
+      "size": 1,
+      "type": "sub",
+      "name": "fog_node_b"
+    }
+  ]
+}

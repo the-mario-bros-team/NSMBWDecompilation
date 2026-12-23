@@ -118,7 +118,7 @@ pub unsafe fn fn_807195a0(this: usize) {
     let state = DaObjRoy::at(this).unk_69c();
     let index = DaObjRoy::at(this).unk_694() as usize;
     if state == 0 {
-        vmethod0(this + DaObjRoy::OFFSET_UNK_584, 0x14);
+        vmethod0(this + DaObjRoy::OFFSET_TEX_SRT_ANIM, 0x14);
         if platform::read_i32(crate::platform::rel(0x8080_8408) + index * 4) <= DaObjRoy::at(this).unk_698() {
             let height = call0_f32(0x800B_30E0) + platform::read_f32(crate::platform::rel(0x8080_842C));
             let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -142,7 +142,7 @@ pub unsafe fn fn_807195a0(this: usize) {
             DaObjRoy::at(this).set_unk_69c(1);
         }
     } else if state == 1 {
-        vmethod0(this + DaObjRoy::OFFSET_UNK_584, 0x14);
+        vmethod0(this + DaObjRoy::OFFSET_TEX_SRT_ANIM, 0x14);
         abi_call1!(0x8009_55F0, this);
         let limit = platform::read_f32(crate::platform::rel(0x8082_FF14))
             + platform::read_f32(crate::platform::rel(0x807C_CDFC))
@@ -154,7 +154,7 @@ pub unsafe fn fn_807195a0(this: usize) {
             DaObjRoy::at(this).set_unk_69c(2);
         }
     } else if state == 2 {
-        vmethod0(this + DaObjRoy::OFFSET_UNK_584, 0x14);
+        vmethod0(this + DaObjRoy::OFFSET_TEX_SRT_ANIM, 0x14);
         // observed: the start/end words are the stack copy of 90 and the zero
         // word at 0x808083BC, so the ramp runs 90 -> 0.
         let mut start = crate::platform::GuestLocal::new( platform::read_i32(crate::platform::rel(0x8080_843C)));
@@ -345,7 +345,7 @@ pub unsafe fn fn_80719cd0(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_80718e80(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaObjRoy::OFFSET_UNK_524,
+        actor + DaObjRoy::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -359,54 +359,54 @@ pub unsafe fn fn_80718e80(actor: usize) {
         crate::platform::rel(0x8080_8370u32),
         crate::platform::rel(0x8080_8354u32)
     );
-    DaObjRoy::at(actor).set_unk_540(resource);
+    DaObjRoy::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaObjRoy::OFFSET_UNK_540, crate::platform::rel(0x8080_8370u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaObjRoy::OFFSET_RES_FILE, crate::platform::rel(0x8080_8370u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaObjRoy::OFFSET_UNK_544,
+        actor + DaObjRoy::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DaObjRoy::OFFSET_UNK_524,
+        actor + DaObjRoy::OFFSET_ALLOCATOR,
         0x324,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaObjRoy::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaObjRoy::OFFSET_MODEL);
 
-    let magic = abi_call2!(0x8023_A270, actor + DaObjRoy::OFFSET_UNK_540, crate::platform::rel(0x8080_8370u32));
+    let magic = abi_call2!(0x8023_A270, actor + DaObjRoy::OFFSET_RES_FILE, crate::platform::rel(0x8080_8370u32));
     let mut magic_model = crate::platform::GuestLocal::new( [model]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + DaObjRoy::OFFSET_UNK_584,
+        actor + DaObjRoy::OFFSET_TEX_SRT_ANIM,
         magic_model.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + DaObjRoy::OFFSET_UNK_524,
+        actor + DaObjRoy::OFFSET_ALLOCATOR,
         0,
         1
     );
     let mut magic_slot = crate::platform::GuestLocal::new( [magic]);
     abi_call5!(
         0x8016_7800,
-        actor + DaObjRoy::OFFSET_UNK_584,
-        actor + DaObjRoy::OFFSET_UNK_544,
+        actor + DaObjRoy::OFFSET_TEX_SRT_ANIM,
+        actor + DaObjRoy::OFFSET_MODEL,
         magic_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + DaObjRoy::OFFSET_UNK_544, 0x18, (actor + DaObjRoy::OFFSET_UNK_584) as u32);
+    vmethod1(actor + DaObjRoy::OFFSET_MODEL, 0x18, (actor + DaObjRoy::OFFSET_TEX_SRT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CE14)),
-        (actor + DaObjRoy::OFFSET_UNK_584) as u32,
+        (actor + DaObjRoy::OFFSET_TEX_SRT_ANIM) as u32,
         0,
     );
 
     let mut pane_slot = crate::platform::GuestLocal::new( [model]);
     let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, crate::platform::rel(0x8080_8380u32));
     DaObjRoy::at(actor).set_unk_a04(platform::read_u32(entry as usize + 0xC) as u8);
-    abi_call1!(0x8006_90E0, actor + DaObjRoy::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaObjRoy::OFFSET_ALLOCATOR);
 }
 
 /// Resets the `+0x5B0` member and reports success.
@@ -431,7 +431,7 @@ pub unsafe fn fn_80718e80(actor: usize) {
 /// # Confidence
 /// high - one call, `li r3,1` and the frame restore are literal.
 pub unsafe fn fn_807193e0(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + DaObjRoy::OFFSET_UNK_5B0);
+    abi_call1!(0x8007_F950, this + DaObjRoy::OFFSET_BG_COLLISION);
     1
 }
 
@@ -476,7 +476,7 @@ pub unsafe fn fn_807193e0(this: usize) -> u32 {
 /// region `r1+0x14..0x1C`.
 pub unsafe fn fn_80719250(this: usize) {
     let matrix = this + DBaseActor::OFFSET_MATRIX;
-    let model = this + DaObjRoy::OFFSET_UNK_544;
+    let model = this + DaObjRoy::OFFSET_MODEL;
 
     // unknown: 0x8016A150 copies a transform into the model adapter.
     abi_call2!(0x8016_A150, model, this + DBaseActor::OFFSET_SCALE);
@@ -600,7 +600,7 @@ pub unsafe fn fn_80718cf0(this: usize) -> u32 {
         (basis * scale) as f64,                 // 160.0
         platform::read_f32(crate::platform::rel(0x807C_CE0C)) as f64, // 32.0
         zero as f64,
-        (this + DaObjRoy::OFFSET_UNK_5B0) as u32,
+        (this + DaObjRoy::OFFSET_BG_COLLISION) as u32,
         this as u32,
         0,
         0,
@@ -609,7 +609,7 @@ pub unsafe fn fn_80718cf0(this: usize) -> u32 {
         DActor::at(this).layer() as u32,
         0,
     );
-    abi_call1!(0x8007_F900, this + DaObjRoy::OFFSET_UNK_5B0);
+    abi_call1!(0x8007_F900, this + DaObjRoy::OFFSET_BG_COLLISION);
 
     DActor::at(this).visible_size().set_x(platform::read_f32(crate::platform::rel(0x807C_CE10))); // 64.0
     DActor::at(this).visible_size().set_y(basis * (quarter * scale)); // 80.0

@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DModelPlayManager};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -40,28 +42,29 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
 pub unsafe fn fn_80627c40(actor: usize) -> usize {
+    let model_play_manager = DModelPlayManager::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_B5E8));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_B668));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_B698));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x807D_B6B0));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DModelPlayManager::OFFSET_VPTR, crate::platform::rel(0x807D_B5E8));
+    platform::write_u32(model_play_manager.state_mgr_addr() as usize, crate::platform::rel(0x807D_B668));
+    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_B698));
+    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_B6B0));
+    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x8C,
-        actor + 0x78,
-        actor + 0x7C,
+        actor + DModelPlayManager::OFFSET_STATE_MGR + 0x18,
+        actor + DModelPlayManager::OFFSET_STATE_MGR + 0x4,
+        actor + DModelPlayManager::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_5AA0u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_B638));
+    platform::write_u32(model_play_manager.state_mgr_addr() as usize, crate::platform::rel(0x807D_B638));
     // unknown: 0x80006AA0 initialises the sub-object at `+0xE4`.
     abi_call1!(0x8000_6AA0, actor + 0xE4);
-    platform::write_u8(actor + 0xA7C, 0);
-    platform::write_u8(actor + 0xA80, 0);
+    model_play_manager.set_unk_a7c(0);
+    model_play_manager.set_unk_a80(0);
     for offset in (0xB0..=0xE0).step_by(4) {
         platform::write_u32(actor + offset, 0);
     }
@@ -95,7 +98,8 @@ pub unsafe fn fn_80627c40(actor: usize) -> usize {
 /// # Confidence
 /// high - the two loads, the `rlwinm`/`add` pair and the return are literal.
 pub unsafe fn fn_80628770(this: usize) -> i32 {
-    platform::read_i32(this + 0xA90) + platform::read_i32(this + 0xA88) * 5
+    let model_play_manager = DModelPlayManager::at(this);
+    (model_play_manager.unk_a90() as i32) + (model_play_manager.unk_a88() as i32) * 5
 }
 
 /// Marks the active board cell as finished and decrements the countdown.
@@ -122,10 +126,11 @@ pub unsafe fn fn_80628770(this: usize) -> i32 {
 /// # Confidence
 /// high - both stores and the countdown are literal.
 pub unsafe fn fn_80628740(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     platform::write_u32(ptr_at(this + 0xB0) + 0x284, 3);
-    let cell = ptr_at(this + platform::read_i32(this + 0xA90) as usize * 4 + 0xB4);
+    let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     platform::write_u32(cell + 0x280, 3);
-    platform::write_i32(this + 0xA98, platform::read_i32(this + 0xA98) - 1);
+    model_play_manager.set_unk_a98(((model_play_manager.unk_a98() as i32) - 1) as u32);
 }
 
 /// Adjusts a row index for the board's wrap and occupancy rules.
@@ -154,12 +159,13 @@ pub unsafe fn fn_80628740(this: usize) {
 /// high - both tests (`cmplwi` against 1/2, `cmpwi` against 4) and the two
 /// adjustments are literal.
 pub unsafe fn fn_80628940(this: usize, index: i32, kind: i32) -> i32 {
+    let model_play_manager = DModelPlayManager::at(this);
     let mut row = index;
     if kind == 2 && row != 0 {
         row -= 1;
     }
     if kind == 1 && row < 4 {
-        let cursor = row + platform::read_i32(this + 0xA88) * 5 + 1;
+        let cursor = row + (model_play_manager.unk_a88() as i32) * 5 + 1;
         let cell = this + (cursor as u32).wrapping_mul(0x20) as usize + 0x1D4;
         if platform::read_i32(cell) != 0 {
             row += 1;
@@ -193,14 +199,12 @@ pub unsafe fn fn_80628940(this: usize, index: i32, kind: i32) -> i32 {
 /// high - the callee arguments and both stores are literal; [`fn_80628770`] is
 /// the same body the export calls as `FUN_80628770()`.
 pub unsafe fn fn_80629770(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     let row = fn_80628770(this);
     abi_call2!(0x800C_E150, handle, row as u32);
-    platform::write_u32(
-        this + 0xA98,
-        platform::read_u32(this + (row as u32).wrapping_mul(0x20) as usize + 0x1D0),
-    );
-    platform::write_u32(this + 0xAA0, 0x1E);
+    model_play_manager.set_unk_a98(platform::read_u32(this + (row as u32).wrapping_mul(0x20) as usize + 0x1D0));
+    model_play_manager.set_unk_aa0(0x1E);
 }
 
 /// Clears the active cell after the board's message `0xA9` fires.
@@ -226,8 +230,9 @@ pub unsafe fn fn_80629770(this: usize) {
 /// # Confidence
 /// high - the message id and the store are literal.
 pub unsafe fn fn_806298e0(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA9, 1);
-    let cell = ptr_at(this + platform::read_i32(this + 0xA90) as usize * 4 + 0xB4);
+    let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     platform::write_u32(cell + 0x280, 4);
 }
 
@@ -279,9 +284,10 @@ pub unsafe fn fn_80629980(this: usize) {
 /// # Confidence
 /// high - both the call arguments and the store are literal.
 pub unsafe fn fn_80628f20(this: usize) {
-    let cell = ptr_at(this + platform::read_i32(this + 0xA90) as usize * 4 + 0xB4);
+    let model_play_manager = DModelPlayManager::at(this);
+    let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     abi_call3!(0x800B_44D0, platform::read_u32(cell + 0x25C), 0, 0);
-    platform::write_u8(this + 0xA81, 1);
+    model_play_manager.set_unk_a81(1);
 }
 
 /// Posts the board's completion message when both gates are clear.
@@ -310,12 +316,13 @@ pub unsafe fn fn_80628f20(this: usize) {
 /// untouched receiver `r3 = this`; the two byte tests and the message are
 /// literal.
 pub unsafe fn fn_80628ea0(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     abi_call1!(crate::platform::rel(0x8062_8610), this);
     if platform::read_u8(ptr_at(this + 0xB0) + 0x27F) == 0
         && platform::read_u8(ptr_at(this + 0xDC) + 0x256) == 0
     {
-        platform::write_u32(this + 0xAB8, 0);
-        vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5EE0));
+        model_play_manager.set_unk_ab8(0);
+        vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5EE0));
     }
 }
 
@@ -342,9 +349,10 @@ pub unsafe fn fn_80628ea0(this: usize) {
 /// # Confidence
 /// high - the call arguments, the clear and the constant copy are literal.
 pub unsafe fn fn_806291a0(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
-    platform::write_u8(this + 0xA81, 0);
-    platform::write_u32(this + 0xAB4, platform::read_u32(crate::platform::rel(0x807C_7A10)));
+    model_play_manager.set_unk_a81(0);
+    model_play_manager.set_unk_ab4(platform::read_u32(crate::platform::rel(0x807C_7A10)));
 }
 
 /// Destroys one `0x80627` screen object.
@@ -434,6 +442,7 @@ pub unsafe fn fn_80627db0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the loop bound, both callees and the single store are literal.
 pub unsafe fn fn_80628790(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     let handle = abi_call2!(
         0x800E_0380,
         platform::read_u32(0x8042_A040),
@@ -443,7 +452,7 @@ pub unsafe fn fn_80628790(this: usize) {
     for slot in 0..9u32 {
         total = total.wrapping_add(abi_call2!(0x800C_E190, handle, slot));
     }
-    platform::write_u32(this + 0xAAC, total);
+    model_play_manager.set_unk_aac(total);
 }
 
 /// Releases the active cell's `+0x25C` pane and arms the `+0xA81` flag.
@@ -469,9 +478,10 @@ pub unsafe fn fn_80628790(this: usize) {
 /// high - the index scale, both call arguments and the store are literal; the
 /// body is the same shape as [`fn_80628f20`].
 pub unsafe fn fn_806291f0(this: usize) {
-    let cell = ptr_at(this + platform::read_i32(this + 0xA90) as usize * 4 + 0xB4);
+    let model_play_manager = DModelPlayManager::at(this);
+    let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     abi_call3!(0x800B_44D0, platform::read_u32(cell + 0x25C), 0, 0);
-    platform::write_u8(this + 0xA81, 1);
+    model_play_manager.set_unk_a81(1);
 }
 
 /// Installs the animated cell mode chosen by the current row.
@@ -499,18 +509,19 @@ pub unsafe fn fn_806291f0(this: usize) {
 /// medium - every read and store is literal; the roles of `+0x28C`/`+0x290` are
 /// inferred from the two mutually exclusive values.
 pub unsafe fn fn_80629460(this: usize) {
-    let owner = platform::read_u32(this + 0xE0) as usize;
+    let model_play_manager = DModelPlayManager::at(this);
+    let owner = model_play_manager.unk_e0() as usize;
     platform::write_u8(owner + 0x295, 1);
 
     let row = fn_80628770(this) as u32;
     let entry = this + row.wrapping_mul(0x20) as usize;
     if platform::read_u32(entry + 0x1D4) == 2 {
-        let owner = platform::read_u32(this + 0xE0) as usize;
+        let owner = model_play_manager.unk_e0() as usize;
         platform::write_u32(owner + 0x28C, 6);
-        let owner = platform::read_u32(this + 0xE0) as usize;
+        let owner = model_play_manager.unk_e0() as usize;
         platform::write_u32(owner + 0x290, platform::read_u32(entry + 0x1D0));
     } else {
-        let owner = platform::read_u32(this + 0xE0) as usize;
+        let owner = model_play_manager.unk_e0() as usize;
         platform::write_u32(owner + 0x28C, 4);
     }
 }
@@ -539,8 +550,9 @@ pub unsafe fn fn_80629460(this: usize) {
 /// # Confidence
 /// high - both stores, the index scale and all three call sites are literal.
 pub unsafe fn fn_8062a040(this: usize) {
-    platform::write_u32(platform::read_u32(this + 0xB0) as usize + 0x284, 4);
-    let cell = ptr_at(this + platform::read_i32(this + 0xA90) as usize * 4 + 0xB4);
+    let model_play_manager = DModelPlayManager::at(this);
+    platform::write_u32(model_play_manager.unk_b0() as usize + 0x284, 4);
+    let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
     platform::write_u32(cell + 0x280, 5);
 
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
@@ -581,6 +593,7 @@ pub unsafe fn fn_8062a040(this: usize) {
 /// high - the table, the 16-way gate and the weight/page arithmetic are all
 /// literal in the image.
 pub unsafe fn fn_80628a00(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     // observed: two blocks of 32 state words at +0x1D4, stride 0x20 / 0x400.
     for block in 0..2usize {
         for index in 0..32usize {
@@ -633,12 +646,12 @@ pub unsafe fn fn_80628a00(this: usize) {
             // observed: gate word `entry[7]`, threshold `entry[8]` (gate 1 only).
             let gate = platform::read_i32(entry + 0x1C);
             let available = match gate {
-                1 => platform::read_i32(entry + 0x20) <= platform::read_i32(this + 0xAAC),
+                1 => platform::read_i32(entry + 0x20) <= (model_play_manager.unk_aac() as i32),
                 2 => platform::read_u8(record + 2) & 0x02 != 0,
                 3 => platform::read_u8(record + 2) & 0x04 != 0,
                 4 => platform::read_u8(record + 2) & 0x08 != 0,
-                5 => platform::read_u8(this + 0xA84) != 0,
-                6 => platform::read_u8(this + 0xA83) != 0,
+                5 => model_play_manager.unk_a84() != 0,
+                6 => model_play_manager.unk_a83() != 0,
                 7 => platform::read_u8(record + 2) & 0x10 != 0,
                 8 => platform::read_u8(record + 2) & 0x20 != 0,
                 9..=15 => abi_call2!(0x800B_4E80, (gate - 9) as u32, 0xFFFF_FFFFu32) != 0,
@@ -658,23 +671,23 @@ pub unsafe fn fn_80628a00(this: usize) {
     }
 
     // observed: the first record must end up at least "available".
-    if platform::read_i32(this + 0x1D4) < 3 {
-        platform::write_i32(this + 0x1D4, 2);
+    if (model_play_manager.unk_1d4() as i32) < 3 {
+        model_play_manager.set_unk_1d4((2) as u32);
     }
 
     let pages = index / 5;
-    platform::write_i32(this + 0xAB0, pages);
+    model_play_manager.set_unk_ab0((pages) as u32);
     if index != pages * 5 {
-        platform::write_i32(this + 0xAB0, pages + 1);
+        model_play_manager.set_unk_ab0((pages + 1) as u32);
     }
 
     // observed: the weight is debited exactly once.
-    if platform::read_u8(this + 0xABC) == 0 {
-        let owner = platform::read_u32(this + 0xB0) as usize;
+    if model_play_manager.unk_abc() == 0 {
+        let owner = model_play_manager.unk_b0() as usize;
         platform::write_u8(owner + 0x280, 1);
         let remaining = platform::read_i32(owner + 0x288) - total;
         platform::write_i32(owner + 0x288, remaining);
-        platform::write_u8(this + 0xABC, 1);
+        model_play_manager.set_unk_abc(1);
     }
 }
 
@@ -826,11 +839,12 @@ pub unsafe fn fn_80628f70(board: usize) {
 /// high - the `0x4`/`0x8` flag rules, the `0x900` request, the `0x800B53A0`
 /// fallback and the `0x80825C60` descriptor are literal.
 pub unsafe fn fn_80629530(this: usize) {
-    let state = platform::read_u32(this + 0xE0) as usize;
+    let model_play_manager = DModelPlayManager::at(this);
+    let state = model_play_manager.unk_e0() as usize;
     if platform::read_u8(state + 0x297) != 0 {
         return;
     }
-    let current = platform::read_u32(this + 0xA9C) as i32;
+    let current = model_play_manager.unk_a9c() as i32;
     let mut next = current;
     let world = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
@@ -847,15 +861,15 @@ pub unsafe fn fn_80629530(this: usize) {
             if abi_call1!(0x800B_53A0, 0) != 0 {
                 platform::write_u8(state + 0x299, 1);
                 platform::write_u32(state + 0x284, 1);
-                platform::write_u32(this + 0xA9C, 1);
-                vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5C60));
+                model_play_manager.set_unk_a9c(1);
+                vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5C60));
             }
         } else {
             platform::write_u8(state + 0x296, 1);
-            vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5C60));
+            vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5C60));
         }
     } else {
-        platform::write_u32(this + 0xA9C, next as u32);
+        model_play_manager.set_unk_a9c(next as u32);
         platform::write_u32(state + 0x284, next as u32);
     }
 }
@@ -902,46 +916,47 @@ pub unsafe fn fn_80629530(this: usize) {
 /// is the untouched `r5` nibble at `0x8062936c`, exactly as in the sibling
 /// [`fn_80628f70`].
 pub unsafe fn fn_80629240(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
     let bits = platform::read_u32(pad + 0x14) & 0xF;
 
-    if bits != platform::read_u32(this + 0xAB8) {
-        vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5B20));
+    if bits != model_play_manager.unk_ab8() {
+        vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5B20));
         return;
     }
 
-    let pending = platform::read_u32(this + 0xAB4);
+    let pending = model_play_manager.unk_ab4();
     if pending != 0 {
-        platform::write_u32(this + 0xAB4, pending - 1);
+        model_play_manager.set_unk_ab4(pending - 1);
         return;
     }
 
-    if bits == 4 && platform::read_i32(this + 0xA88) < platform::read_i32(this + 0xAB0) - 1 {
-        platform::write_i32(this + 0xA8C, platform::read_i32(this + 0xA88) + 1);
-        platform::write_u32(this + 0xA78, 1);
+    if bits == 4 && (model_play_manager.unk_a88() as i32) < (model_play_manager.unk_ab0() as i32) - 1 {
+        model_play_manager.set_unk_a8c(((model_play_manager.unk_a88() as i32) + 1) as u32);
+        model_play_manager.set_unk_a78(1);
         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
-        platform::write_u8(this + 0xA81, 0);
-        vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5E60));
+        model_play_manager.set_unk_a81(0);
+        vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5E60));
         return;
     }
 
-    if bits == 8 && platform::read_i32(this + 0xA88) > 0 {
-        platform::write_i32(this + 0xA8C, platform::read_i32(this + 0xA88) - 1);
-        platform::write_u32(this + 0xA78, 2);
+    if bits == 8 && (model_play_manager.unk_a88() as i32) > 0 {
+        model_play_manager.set_unk_a8c(((model_play_manager.unk_a88() as i32) - 1) as u32);
+        model_play_manager.set_unk_a78(2);
         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
-        platform::write_u8(this + 0xA81, 0);
-        vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5E60));
+        model_play_manager.set_unk_a81(0);
+        vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5E60));
         return;
     }
 
     let row = fn_80628940(
         this,
-        platform::read_i32(this + 0xA90),
+        model_play_manager.unk_a90() as i32,
         bits as i32,
     );
-    if row != platform::read_i32(this + 0xA90) {
-        platform::write_i32(this + 0xA90, row);
+    if row != (model_play_manager.unk_a90() as i32) {
+        model_play_manager.set_unk_a90((row) as u32);
         abi_call3!(
             0x8019_5380,
             platform::read_u32(0x8042_A488),
@@ -949,8 +964,8 @@ pub unsafe fn fn_80629240(this: usize) {
             1
         );
         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
-        platform::write_u8(this + 0xA81, 0);
-        vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5EE0));
+        model_play_manager.set_unk_a81(0);
+        vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5EE0));
     }
 }
 
@@ -988,20 +1003,20 @@ pub unsafe fn fn_80628450(this: usize) {
         for index in 0..10 {
             let source = ptr_at(manager + 0x24C + index * 4);
             let target = ptr_at(ptr_at(this + 0xB4 + index * 4) + 0x244);
-            platform::write_f32(target + 0x2C, platform::read_f32(source + 0x90));
-            platform::write_f32(target + 0x30, platform::read_f32(source + 0xA0));
-            platform::write_f32(target + 0x34, platform::read_f32(crate::platform::rel(0x807C_79D8)));
-            platform::write_f32(target + 0x44, platform::read_f32(source + 0x84));
-            platform::write_f32(target + 0x48, platform::read_f32(source + 0x98));
+            LytPane::at(target as usize).translate().set_x(LytPane::at(source as usize).glb_mtx_03());
+            LytPane::at(target as usize).translate().set_y(LytPane::at(source as usize).glb_mtx_13());
+            LytPane::at(target as usize).translate().set_z(platform::read_f32(crate::platform::rel(0x807C_79D8)));
+            LytPane::at(target as usize).scale().set_x(LytPane::at(source as usize).glb_mtx_00());
+            LytPane::at(target as usize).scale().set_y(LytPane::at(source as usize).glb_mtx_11());
         }
 
         let source = ptr_at(manager + 0x274);
         let target = ptr_at(ptr_at(this + 0xDC) + 0x244);
-        platform::write_f32(target + 0x2C, platform::read_f32(source + 0x90));
-        platform::write_f32(target + 0x30, platform::read_f32(source + 0xA0));
-        platform::write_f32(target + 0x34, platform::read_f32(crate::platform::rel(0x807C_79D8)));
-        platform::write_f32(target + 0x44, platform::read_f32(source + 0x84));
-        platform::write_f32(target + 0x48, platform::read_f32(source + 0x98));
+        LytPane::at(target as usize).translate().set_x(LytPane::at(source as usize).glb_mtx_03());
+        LytPane::at(target as usize).translate().set_y(LytPane::at(source as usize).glb_mtx_13());
+        LytPane::at(target as usize).translate().set_z(platform::read_f32(crate::platform::rel(0x807C_79D8)));
+        LytPane::at(target as usize).scale().set_x(LytPane::at(source as usize).glb_mtx_00());
+        LytPane::at(target as usize).scale().set_y(LytPane::at(source as usize).glb_mtx_11());
     }
 }
 
@@ -1072,9 +1087,10 @@ pub unsafe fn fn_80627e10(this: usize, free: i32) -> usize {
 /// `cmpi 8`), the row/column argument order and the loading of `[0x8042A040]`
 /// are literal in `0x80628810..0x806288AC`.
 pub unsafe fn fn_80628810(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     // unknown: 0x800E0380 resolves the local player slot; the result is unused.
     abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-    platform::write_u8(this + 0xA84, 0);
+    model_play_manager.set_unk_a84(0);
     let mut row = 0u32;
     while row < 8 {
         let mut column = 0u32;
@@ -1090,7 +1106,7 @@ pub unsafe fn fn_80628810(this: usize) {
         }
         row += 1;
     }
-    platform::write_u8(this + 0xA84, 1);
+    model_play_manager.set_unk_a84(1);
 }
 
 /// Opens the eight `0x30`-byte save blocks and latches the readiness byte.
@@ -1119,10 +1135,11 @@ pub unsafe fn fn_80628810(this: usize) {
 /// high - the `8`/`0x30` immediates, the eight-iteration `cmpi 7` counter and the
 /// `mr r31,r3` handle reuse are literal in `0x806288B0..0x80628934`.
 pub unsafe fn fn_806288b0(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     // unknown: 0x800E0380 resolves the local player slot; its result is the
     // handle forwarded to the block query.
     let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-    platform::write_u8(this + 0xA83, 0);
+    model_play_manager.set_unk_a83(0);
     let mut index = 0u32;
     while index < 8 {
         // unknown: 0x800CE3C0 checks that save block `index` (size 0x30) exists.
@@ -1131,7 +1148,7 @@ pub unsafe fn fn_806288b0(this: usize) {
         }
         index += 1;
     }
-    platform::write_u8(this + 0xA83, 1);
+    model_play_manager.set_unk_a83(1);
 }
 
 /// Sends the state descriptor for the current model-play row to the interface.
@@ -1164,13 +1181,14 @@ pub unsafe fn fn_806288b0(this: usize) {
 /// literal; the descriptor identities come from the translated registration
 /// table in `fn_8062a2c0`.
 pub unsafe fn fn_806296a0(this: usize) {
-    if platform::read_u8(platform::read_u32(this + 0xE0) as usize + 0x295) != 0 {
+    let model_play_manager = DModelPlayManager::at(this);
+    if platform::read_u8(model_play_manager.unk_e0() as usize + 0x295) != 0 {
         return;
     }
-    let receiver = this + 0x74;
+    let receiver = model_play_manager.state_mgr_addr() as usize;
     let vtable = platform::read_u32(receiver) as usize;
     let enter = platform::read_u32(vtable + 0x18) as usize;
-    let descriptor: u32 = if platform::read_i32(this + 0xA9C) == 1 {
+    let descriptor: u32 = if (model_play_manager.unk_a9c() as i32) == 1 {
         crate::platform::rel(0x8082_5B20)
     } else {
         let row = fn_80628770(this);
@@ -1217,6 +1235,7 @@ pub unsafe fn fn_806296a0(this: usize) {
 /// high - every load offset, the byte packing, the four call arguments and the
 /// `+0x74`/`+0x18` vtable slot are literal in the raw words.
 pub unsafe fn fn_80629a30(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     let row = fn_80628770(this);
     let cell = this + (row as u32).wrapping_mul(0x20) as usize;
 
@@ -1243,9 +1262,9 @@ pub unsafe fn fn_80629a30(this: usize) {
     abi_call4!(0x8010_2260, 6, 0, 2, 1);
 
     let save = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(save + 0xAEC, platform::read_u32(this + 0xA88));
-    platform::write_u32(save + 0xAF0, platform::read_u32(this + 0xA90));
-    vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8082_5DE0));
+    platform::write_u32(save + 0xAEC, model_play_manager.unk_a88());
+    platform::write_u32(save + 0xAF0, model_play_manager.unk_a90());
+    vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5DE0));
 }
 
 /// Copies one layout transform into the ten player panes, in two passes.
@@ -1280,11 +1299,12 @@ pub unsafe fn fn_80629a30(this: usize) {
 /// and the two-pass structure are literal; the stack result reuses the
 /// existing private `LayoutTransform` helper type.
 pub unsafe fn fn_80628610(this: usize) {
+    let model_play_manager = DModelPlayManager::at(this);
     let mut transform = crate::platform::GuestLocal::new( LayoutTransform {
         words: [0; 4],
         tail: 0,
     });
-    let source = platform::read_u32(this + 0xB0) as usize;
+    let source = model_play_manager.unk_b0() as usize;
     // unknown: 0x800C9680 reads an NW4R pane transform into a caller buffer.
     abi_call3!(
         0x800C_9680,

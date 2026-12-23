@@ -1,0 +1,24 @@
+{
+  "name": "PlUnk100c",
+  "base": "dActor_c",
+  "fields": [
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5d4"
+    }
+  ]
+}

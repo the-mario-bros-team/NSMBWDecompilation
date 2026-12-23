@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::{DPreGame};
+use crate::game::layouts::LytPane;
 
 
 /// Module-global gameplay setup that runs after the boss registration cluster.
@@ -46,6 +48,7 @@ use crate::game::bosses::*;
 /// medium - control flow, tables and all stores are exact; the manager field
 /// roles and the scene-graph callees are inferred from call shape.
 pub unsafe fn fn_80c4ff10(manager: usize) {
+    let pre_game = DPreGame::at(manager);
     let a = manager as u32;
 
     // observed: snapshot 4 actor slots and 4 wing slots (x/y/z words each).
@@ -60,8 +63,8 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
             saved_b[index * 3 + component] =
                 platform::read_u32(actor_b + 0x2C + component * 4);
         }
-        platform::write_u8(actor_a + 0xBB, platform::read_u8(actor_a + 0xBB) & 0xFE);
-        platform::write_u8(actor_b + 0xBB, platform::read_u8(actor_b + 0xBB) & 0xFE);
+        LytPane::at(actor_a as usize).set_flags_bb(LytPane::at(actor_a as usize).flags_bb() & 0xFE);
+        LytPane::at(actor_b as usize).set_flags_bb(LytPane::at(actor_b as usize).flags_bb() & 0xFE);
     }
 
     if platform::read_u32(0x8031_5B98) != 1 {
@@ -81,10 +84,7 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
                     );
                 }
                 count_a += 1;
-                platform::write_u8(
-                    target + 0xBB,
-                    (platform::read_u8(target + 0xBB) & 0xFE) | 1,
-                );
+                LytPane::at(target as usize).set_flags_bb((LytPane::at(target as usize).flags_bb() & 0xFE) | 1);
             }
             if platform::read_u32(0x8035_4E50 + slot * 4) != 0 {
                 let target = platform::read_u32(manager + 0x2C8 + slot * 4) as usize;
@@ -95,18 +95,15 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
                     );
                 }
                 count_b += 1;
-                platform::write_u8(
-                    target + 0xBB,
-                    (platform::read_u8(target + 0xBB) & 0xFE) | 1,
-                );
+                LytPane::at(target as usize).set_flags_bb((LytPane::at(target as usize).flags_bb() & 0xFE) | 1);
             }
         }
 
         // observed: 0x80C59258 indexes the count of restored actors.
         let table_index = platform::read_u32(crate::platform::rel(0x80C5_9258) + count_a * 4) as usize;
-        platform::write_u32(manager + 0x2F0, count_a as u32);
+        pre_game.set_unk_2f0(count_a as u32);
         let selected = platform::read_u32(manager + table_index * 4 + 0x294) as usize;
-        let launch_a = platform::read_u32(manager + 0x2B4) as usize;
+        let launch_a = pre_game.unk_2b4() as usize;
         for component in 0..3 {
             platform::write_u32(
                 launch_a + 0x2C + component * 4,
@@ -114,7 +111,7 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
             );
         }
 
-        let launch_b = platform::read_u32(manager + 0x2D8) as usize;
+        let launch_b = pre_game.unk_2d8() as usize;
         let launch_b_y = platform::read_u32(launch_b + 0x30);
         let launch_b_z = platform::read_u32(launch_b + 0x34);
         // observed: 0x80C5926C indexes the count of restored wing slots.
@@ -131,13 +128,13 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
         platform::call3(0x800C_93D0, a, node, 0);
     }
     platform::call3(0x800C_92F0, a, 0, 0);
-    platform::write_u8(manager + 0x2E1, 1);
+    pre_game.set_unk_2e1(1);
 
     if platform::read_u32(0x8031_5B98) == 1 {
         let value = call0_ret(0x800C_DC60);
-        let object_a = platform::read_u32(manager + 0x1F8) as usize;
+        let object_a = pre_game.unk_1f8() as usize;
         platform::call5(0x800C_9A60, object_a as u32, value, 0x66, 0x2D, 0);
-        let object_b = platform::read_u32(manager + 0x1FC) as usize;
+        let object_b = pre_game.unk_1fc() as usize;
         platform::call5(0x800C_9A60, object_b as u32, value, 0x66, 0x2D, 0);
 
         let base = platform::read_f32(object_a + 0x4C);
@@ -157,7 +154,7 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
         platform::write_u32(object_b + 0x30, object_a_y);
         platform::write_u32(object_b + 0x34, object_a_z);
 
-        let object_c = platform::read_u32(manager + 0x288) as usize;
+        let object_c = pre_game.unk_288() as usize;
         let object_c_y = platform::read_u32(object_c + 0x30);
         let object_c_z = platform::read_u32(object_c + 0x34);
         let object_c_x = platform::read_f32(object_c + 0x2C) + delta;
@@ -165,16 +162,16 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
         platform::write_u32(object_c + 0x30, object_c_y);
         platform::write_u32(object_c + 0x34, object_c_z);
 
-        let object_d = platform::read_u32(manager + 0x28C) as usize;
+        let object_d = pre_game.unk_28c() as usize;
         platform::write_f32(object_d + 0x2C, object_c_x);
         platform::write_u32(object_d + 0x30, object_c_y);
         platform::write_u32(object_d + 0x34, object_c_z);
 
         platform::call3(0x800C_92F0, a, 1, 0);
-        platform::write_u8(manager + 0x2E3, 0);
-        platform::write_u32(manager + 0x2E4, 1);
+        pre_game.set_unk_2e3(0);
+        pre_game.set_unk_2e4(1);
     } else {
-        platform::write_u32(manager + 0x2E4, 2);
+        pre_game.set_unk_2e4(2);
     }
 
     // observed: two groups of ten slot pointers; clear bit 0 of each +0xBB.
@@ -182,7 +179,7 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
         let base = manager + 0x2C + group * 0x28;
         for item in 0..10 {
             let object = platform::read_u32(base + 0x20C + item * 4) as usize;
-            platform::write_u8(object + 0xBB, platform::read_u8(object + 0xBB) & 0xFE);
+            LytPane::at(object as usize).set_flags_bb(LytPane::at(object as usize).flags_bb() & 0xFE);
         }
     }
 
@@ -267,6 +264,7 @@ pub unsafe fn fn_80c4fdf0(actor: usize) {
 /// high - all three tables, the two-stage lookup and the four-iteration loop
 /// are literal.
 pub unsafe fn fn_80c4f3a0(actor: usize) {
+    let pre_game = DPreGame::at(actor);
     platform::call0(0x800C_DC60);
 
     let mut index = 0usize;
@@ -301,14 +299,14 @@ pub unsafe fn fn_80c4f3a0(actor: usize) {
                 0x800B_3B60,
                 handle.as_mut_ptr() as u32,
                 0x8042_DBB0,
-                platform::read_u32(actor + 0x204),
+                pre_game.unk_204(),
                 1,
             );
             platform::call4(
                 0x800B_3B60,
                 handle.as_mut_ptr() as u32,
                 0x8042_DBB0,
-                platform::read_u32(actor + 0x208),
+                pre_game.unk_208(),
                 1,
             );
         }
@@ -347,6 +345,7 @@ pub unsafe fn fn_80c4f3a0(actor: usize) {
 /// medium - the switch, its fallthrough and all cue numbers are literal; the
 /// meaning of the event byte is inferred from the cue table.
 pub unsafe fn fn_80c4f4b0(manager: usize) {
+    let pre_game = DPreGame::at(manager);
     let sound = call0_ret(0x800C_DC60);
     let state = platform::read_u32(0x8042_9F7C) as usize;
 
@@ -357,11 +356,11 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
     }
 
     let actor = platform::read_u32(manager + studio as usize * 4 + 0x20C) as usize;
-    platform::write_u8(actor + 0xBB, (platform::read_u8(actor + 0xBB) & 0xFE) | 1);
+    LytPane::at(actor as usize).set_flags_bb((LytPane::at(actor as usize).flags_bb() & 0xFE) | 1);
 
     platform::call5(
         0x800C_9A60,
-        platform::read_u32(manager + 0x1A0),
+        pre_game.unk_1a0(),
         sound,
         0x66,
         0x1F,
@@ -370,7 +369,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
     platform::write_u32(state + 0x3B4, studio + 1);
     platform::call5(
         0x800C_9A60,
-        platform::read_u32(manager + 0x1A4),
+        pre_game.unk_1a4(),
         sound,
         0x66,
         0x20,
@@ -378,7 +377,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
     );
     platform::call5(
         0x800C_9A60,
-        platform::read_u32(manager + 0x19C),
+        pre_game.unk_19c(),
         sound,
         0x66,
         0x29,
@@ -419,32 +418,29 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
         0x28 => cue = 0x17,
         _ => {
             platform::write_u32(state + 0x3B8, event + 1);
-            let first = platform::read_u32(manager + 0x1AC) as usize;
-            platform::write_u8(
-                first + 0xBB,
-                (platform::read_u8(first + 0xBB) & 0xFE) | 1,
-            );
+            let first = pre_game.unk_1ac() as usize;
+            LytPane::at(first as usize).set_flags_bb((LytPane::at(first as usize).flags_bb() & 0xFE) | 1);
             platform::call5(
                 0x800C_9A60,
-                platform::read_u32(manager + 0x1AC),
+                pre_game.unk_1ac(),
                 sound,
                 0x66,
                 0x21,
                 0,
             );
-            let second = platform::read_u32(manager + 0x1A8) as usize;
-            platform::write_u8(second + 0xBB, platform::read_u8(second + 0xBB) & 0xFE);
+            let second = pre_game.unk_1a8() as usize;
+            LytPane::at(second as usize).set_flags_bb(LytPane::at(second as usize).flags_bb() & 0xFE);
             return;
         }
     }
 
-    let first = platform::read_u32(manager + 0x1AC) as usize;
-    platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
-    let second = platform::read_u32(manager + 0x1A8) as usize;
-    platform::write_u8(second + 0xBB, (platform::read_u8(second + 0xBB) & 0xFE) | 1);
+    let first = pre_game.unk_1ac() as usize;
+    LytPane::at(first as usize).set_flags_bb(LytPane::at(first as usize).flags_bb() & 0xFE);
+    let second = pre_game.unk_1a8() as usize;
+    LytPane::at(second as usize).set_flags_bb((LytPane::at(second as usize).flags_bb() & 0xFE) | 1);
     platform::call5(
         0x800C_9A60,
-        platform::read_u32(manager + 0x1A8),
+        pre_game.unk_1a8(),
         sound,
         0x66,
         cue,
@@ -479,7 +475,8 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
 /// medium - the gate chain and the four-slot scan are literal; the slot
 /// objects' class role is inferred.
 pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
-    if platform::read_u32(0x8031_5B98) == 1 || platform::read_i32(actor + 0x2E4) == 0 {
+    let pre_game = DPreGame::at(actor);
+    if platform::read_u32(0x8031_5B98) == 1 || (pre_game.unk_2e4() as i32) == 0 {
         return 0;
     }
 
@@ -555,8 +552,9 @@ pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
 /// high - all four instructions decode, and both the target and its zero-value
 /// branch are printed by the `main.dol` exports.
 pub unsafe fn fn_80c4fde0(actor: usize) {
+    let pre_game = DPreGame::at(actor);
     // observed: li r0,0 ; stb r0,0x2E1(r3)
-    platform::write_u8(actor + 0x2E1, 0);
+    pre_game.set_unk_2e1(0);
     // observed: li r3,0 ; b 0x8016F640 - the actor pointer is discarded.
     platform::call1(0x8016_F640, 0);
 }
@@ -586,15 +584,16 @@ pub unsafe fn fn_80c4fde0(actor: usize) {
 /// # Confidence
 /// high - the guard, the scene test and all five stores are literal.
 pub unsafe fn fn_80c50460(actor: usize) {
+    let pre_game = DPreGame::at(actor);
     if platform::call2(0x800C_9610, actor as u32, 0) == 0 {
-        platform::write_u32(actor + 0x2F4, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0x2F8, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0x2FC, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0x300, 0xFFFF_FFFF);
+        pre_game.set_unk_2f4(0xFFFF_FFFF);
+        pre_game.set_unk_2f8(0xFFFF_FFFF);
+        pre_game.set_unk_2fc(0xFFFF_FFFF);
+        pre_game.set_unk_300(0xFFFF_FFFF);
         if platform::read_u32(0x8031_5B98) == 0 && platform::read_u8(0x8031_5B9D) != 0x29 {
-            platform::write_u32(actor + 0x2E4, 3);
+            pre_game.set_unk_2e4(3);
         } else {
-            platform::write_u32(actor + 0x2E4, 6);
+            pre_game.set_unk_2e4(6);
         }
     }
 }
@@ -631,15 +630,16 @@ pub unsafe fn fn_80c50460(actor: usize) {
 /// high - the guard bits, the early return, the four controller reads and both
 /// phase values are literal.
 pub unsafe fn fn_80c504e0(actor: usize) {
+    let pre_game = DPreGame::at(actor);
     let input = platform::read_u32(0x8042_9F80);
     if (input & 0x8000_0000) != 0 || (input & 0x4000_0000) != 0 {
         platform::call1(crate::platform::rel(0x80C4_FDE0), actor as u32);
-        platform::write_u32(actor + 0x2E4, 7);
+        pre_game.set_unk_2e4(7);
         return;
     }
 
     let mut ready = false;
-    if platform::read_u32(actor + 0x304) != 0 {
+    if pre_game.unk_304() != 0 {
         let controllers = platform::read_u32(0x8042_A028) as usize;
         for index in 0..4 {
             if platform::read_u32(0x8035_4E50 + index * 4) == 0 {
@@ -661,12 +661,12 @@ pub unsafe fn fn_80c504e0(actor: usize) {
         platform::call3(0x800C_92F0, actor as u32, 3, 0);
         fn_80c4fdf0(actor);
         platform::call1(0x800C_9560, actor as u32);
-        let vtable = platform::read_u32(actor + 0x08) as usize;
+        let vtable = pre_game.unk_8() as usize;
         let function = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(function, actor as u32);
-        platform::write_u32(actor + 0x2E4, 4);
+        pre_game.set_unk_2e4(4);
     } else {
         platform::call1(crate::platform::rel(0x80C4_FDE0), actor as u32);
-        platform::write_u32(actor + 0x2E4, 7);
+        pre_game.set_unk_2e4(7);
     }
 }

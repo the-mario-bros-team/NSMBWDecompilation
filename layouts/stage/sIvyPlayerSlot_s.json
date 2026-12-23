@@ -1,0 +1,77 @@
+{
+  "name": "sIvyPlayerSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "active",
+      "evidence": "byte flag tested before use in fn_80741010 and fn_80741510"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "prev_active",
+      "evidence": "fn_80740c90 copies active here before clearing"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "score",
+      "evidence": "f32 compared in fn_80741010; fn_80741510 uses it as speed"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "rate",
+      "evidence": "f32 read in fn_80741010 as the angular step"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_394",
+      "evidence": "accessed as i32 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 920,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_398",
+      "evidence": "accessed as u8 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 921,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_399",
+      "evidence": "accessed as u8 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_39c",
+      "evidence": "accessed as f32 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3a0",
+      "evidence": "accessed as f32 in tarzan_ivy.rs"
+    }
+  ]
+}

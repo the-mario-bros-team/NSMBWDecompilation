@@ -1,0 +1,49 @@
+{
+  "name": "sIntermittentSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in intermittent.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_x",
+      "evidence": "fn_806952d0 subtracts actor pos.x from it"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "evidence": "fn_806952d0 subtracts actor pos.y from it"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "age",
+      "evidence": "fn_806952d0 adds 0.3 per frame; reset to 0 or the default"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "limit",
+      "evidence": "fn_806952d0 caps age at this value"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "flag",
+      "evidence": "fn_80695260 writes 0 here"
+    }
+  ]
+}

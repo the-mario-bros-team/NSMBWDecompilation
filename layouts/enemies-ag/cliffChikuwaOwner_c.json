@@ -1,0 +1,25 @@
+{
+  "name": "cliffChikuwaOwner_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "force_state3"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_x"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_y"
+    }
+  ]
+}

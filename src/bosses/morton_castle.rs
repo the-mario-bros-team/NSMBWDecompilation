@@ -162,14 +162,14 @@ pub unsafe fn fn_80c0f660(actor: usize) {
     platform::call1(0x8009_55F0, actor as u32);
 
     if platform::call1(0x8007_2BC0, (actor + DActor::OFFSET_BC) as u32) == 0 {
-        DaEnBossCastleMorton::at(actor).set_unk_ed9(0);
+        DaEnBossCastleMorton::at(actor).set_foot_contact(0);
     } else {
-        if DaEnBossCastleMorton::at(actor).unk_ed9() == 0 {
+        if DaEnBossCastleMorton::at(actor).foot_contact() == 0 {
             vcall1(actor + DaEnBossCastleMorton::OFFSET_VPTR, 0x564, actor as u32);
             vcall1(actor + DaEnBossCastleMorton::OFFSET_VPTR, 0x534, actor as u32);
         }
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7690))));
-        DaEnBossCastleMorton::at(actor).set_unk_ed9(1);
+        DaEnBossCastleMorton::at(actor).set_foot_contact(1);
     }
 
     let hit = platform::call2(0x8006_FA40, (actor + DActor::OFFSET_BC) as u32, 0);
@@ -189,10 +189,10 @@ pub unsafe fn fn_80c0f660(actor: usize) {
     let state = DActor::at(actor).action_state() as i32;
     if state == 1 {
         if (DEn::at(actor).timer_0() as i16) == 0
-            && platform::read_f32(DaEnBossCastleMorton::at(actor).unk_ea0() as usize + 0xAC)
+            && platform::read_f32(DaEnBossCastleMorton::at(actor).left_bound_effect() as usize + 0xAC)
                 < DBaseActor::at(actor).pos().x()
             && DBaseActor::at(actor).pos().x()
-                < platform::read_f32(DaEnBossCastleMorton::at(actor).unk_eb4() as usize + 0xAC)
+                < platform::read_f32(DaEnBossCastleMorton::at(actor).right_bound_effect() as usize + 0xAC)
         {
             DActor::at(actor).set_action_state(2);
         }
@@ -323,22 +323,22 @@ pub unsafe fn fn_80c10570(actor: usize) {
 pub unsafe fn fn_80c0e380(actor: usize) -> usize {
     platform::call1(0x800A_88A0, actor as u32);
     DaEnBossCastleMorton::at(actor).set_unk_e74(crate::platform::rel(0x80C6_8FE8));
-    DaEnBossCastleMorton::at(actor).set_unk_e78(actor as u32);
+    DaEnBossCastleMorton::at(actor).set_self_ptr(actor as u32);
     platform::write_u32(actor + DaEnBossCastleMorton::OFFSET_VPTR, crate::platform::rel(0x80C5_C650));
-    platform::call1(0x802D_7AA0, (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32);
+    platform::call1(0x802D_7AA0, (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32);
     DaEnBossCastleMorton::at(actor).set_unk_ff4(0);
     DaEnBossCastleMorton::at(actor).set_unk_ff8(0);
     DaEnBossCastleMorton::at(actor).set_unk_ffc(0);
     DaEnBossCastleMorton::at(actor).set_unk_ffd(0);
     DaEnBossCastleMorton::at(actor).set_unk_1000(0);
     DaEnBossCastleMorton::at(actor).set_unk_1004(0);
-    DaEnBossCastleMorton::at(actor).set_unk_ee0(0x8031_0ED8);
-    DaEnBossCastleMorton::at(actor).set_unk_ea0(0);
+    DaEnBossCastleMorton::at(actor).set_effect(0x8031_0ED8);
+    DaEnBossCastleMorton::at(actor).set_left_bound_effect(0);
     DaEnBossCastleMorton::at(actor).set_unk_ea4(0);
     DaEnBossCastleMorton::at(actor).set_unk_ea8(0);
     DaEnBossCastleMorton::at(actor).set_unk_eac(0);
     DaEnBossCastleMorton::at(actor).set_unk_eb0(0);
-    DaEnBossCastleMorton::at(actor).set_unk_eb4(0);
+    DaEnBossCastleMorton::at(actor).set_right_bound_effect(0);
     actor
 }
 
@@ -383,14 +383,14 @@ pub unsafe fn fn_80c0e4c0(actor: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x80C5_7658)) + DaEnBossCastleMorton::at(actor).unk_ec8(),
         z,
     ]);
-    DaEnBossCastleMorton::at(actor).set_unk_ed0(DaEnBossCastleMorton::at(actor).unk_ec4() - platform::read_f32(crate::platform::rel(0x80C5_7650)));
+    DaEnBossCastleMorton::at(actor).set_base_height(DaEnBossCastleMorton::at(actor).unk_ec4() - platform::read_f32(crate::platform::rel(0x80C5_7650)));
 
     let step = platform::read_f32(crate::platform::rel(0x80C5_7660)) as f64;
     let mut ok = 1u32;
     let mut index = 0usize;
     while index < 6 {
         let effect = platform::call5(0x8006_4610, 0x10E, 0, position.as_mut_ptr() as u32, 0, 0);
-        platform::write_u32(actor + DaEnBossCastleMorton::OFFSET_UNK_EA0 + index * 4, effect);
+        platform::write_u32(actor + DaEnBossCastleMorton::OFFSET_LEFT_BOUND_EFFECT + index * 4, effect);
         if effect == 0 {
             ok = 0;
         }
@@ -521,9 +521,9 @@ pub unsafe fn fn_80c0e7b0(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_7684)),
     ]);
     vcall6(
-        actor + DaEnBossCastleMorton::OFFSET_UNK_EE0,
+        actor + DaEnBossCastleMorton::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32,
+        (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C5_C614), // s_Wm_ob_witchcraft
         0,
         position.as_mut_ptr() as u32,
@@ -537,18 +537,18 @@ pub unsafe fn fn_80c0e7b0(actor: usize) {
         platform::read_u32(crate::platform::rel(0x80C5_768C)),
     ]);
     vcall4(
-        actor + DaEnBossCastleMorton::OFFSET_UNK_EE0,
+        actor + DaEnBossCastleMorton::OFFSET_EFFECT,
         0x74,
-        (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32,
+        (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32,
         scale.as_mut_ptr() as u32,
         0,
         3,
     );
     vcall_f64_2(
-        actor + DaEnBossCastleMorton::OFFSET_UNK_EE0,
+        actor + DaEnBossCastleMorton::OFFSET_EFFECT,
         0x2C,
         platform::read_f32(crate::platform::rel(0x80C5_7630)) as f64,
-        (actor + DaEnBossCastleMorton::OFFSET_UNK_EE0) as u32,
+        (actor + DaEnBossCastleMorton::OFFSET_EFFECT) as u32,
         3,
     );
 }
@@ -580,9 +580,9 @@ pub unsafe fn fn_80c0e7b0(actor: usize) {
 /// high - the call, the signed guard and the store order are literal.
 pub unsafe fn fn_80c0e890(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
-    if DaEnBossCastleMorton::at(actor).unk_e7c() > 0 {
-        let left = DaEnBossCastleMorton::at(actor).unk_e7c() - 1;
-        DaEnBossCastleMorton::at(actor).set_unk_e7c(left);
+    if DaEnBossCastleMorton::at(actor).countdown() > 0 {
+        let left = DaEnBossCastleMorton::at(actor).countdown() - 1;
+        DaEnBossCastleMorton::at(actor).set_countdown(left);
         if left == 0 {
             platform::call1(crate::platform::rel(0x80C4_3900), actor as u32);
         }
@@ -857,7 +857,7 @@ pub unsafe fn fn_80c0eb30(height: f64, actor: usize) -> i32 {
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7690)); // 0.0
     let limit = platform::read_f32(crate::platform::rel(0x80C5_769C)); // 5.0
 
-    let scaled = ((height - DaEnBossCastleMorton::at(actor).unk_ed0() as f64) as f32) / step;
+    let scaled = ((height - DaEnBossCastleMorton::at(actor).base_height() as f64) as f32) / step;
     let clamped = if zero <= scaled {
         if limit < scaled {
             limit
@@ -937,10 +937,10 @@ pub unsafe fn fn_80c0eba0(actor: usize) -> i32 {
 /// medium - the bit expression and stores are exact; the export prints
 /// `0x800AC0B0` without arguments, so its inputs are unknown.
 pub unsafe fn fn_80c0feb0(this: usize) {
-    let latch = DaEnBossCastleMorton::at(this).unk_ed9() as u32;
-    DaEnBossCastleMorton::at(this).set_unk_ed8((latch.leading_zeros() >> 5) as u8);
+    let latch = DaEnBossCastleMorton::at(this).foot_contact() as u32;
+    DaEnBossCastleMorton::at(this).set_landed_this_frame((latch.leading_zeros() >> 5) as u8);
     platform::call1(0x800A_C0B0, this as u32);
-    DaEnBossCastleMorton::at(this).set_unk_ed9(1);
+    DaEnBossCastleMorton::at(this).set_foot_contact(1);
 }
 
 /// Runs the base effect teardown and releases the sub-object at `+0x148`.

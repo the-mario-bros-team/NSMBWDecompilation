@@ -1,0 +1,21 @@
+{
+  "name": "sScreenInfo_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "width",
+      "evidence": "u16 current screen width"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "height",
+      "evidence": "u16 current screen height"
+    }
+  ]
+}

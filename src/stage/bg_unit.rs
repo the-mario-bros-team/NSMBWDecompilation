@@ -10,7 +10,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::DBgUnit;
+use crate::game::layouts::{DBgUnit, SBgCheckCellS, SStageObjectS};
 use crate::game::stage::*;
 
 
@@ -74,7 +74,7 @@ pub unsafe fn bg_unit_model_create(
         model = platform::call3(NEW, 0xc2c, allocator as u32, 4) as usize;
         if model != 0 {
             let unit_model = DBgUnit::at(model);
-            write_u32(model, BG_UNIT_MODEL_VTABLE as u32);
+            write_u32(model + DBgUnit::OFFSET_VPTR, BG_UNIT_MODEL_VTABLE as u32);
             unit_model.set_layer(layer);
  // inferred: unit slot
             unit_model.set_area(area);
@@ -575,7 +575,7 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
     bg_unit_model_alloc_palette(model, 0);
     let stage_index = DBgUnit::at(model).area() as usize;
     let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index * 0x3B0;
-    if read_u32(stage + 0x2C) == 0 {
+    if SStageObjectS::at(stage as usize).valid() == 0 {
         stage = 0;
     }
     let cell_size = read_f32(W31_F_CELL);
@@ -586,19 +586,19 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
         let cell_y = (cell >> 6) as f32 * 16.0;
         let low = crate::platform::GuestLocal::new( [cell_x, cell_y]);
         let high = crate::platform::GuestLocal::new( [cell_size + cell_x, cell_size + cell_y]);
-        let entries = read_u32(stage + 0x2C) as usize;
-        let count = read_u32(stage + 0x9C) as usize;
+        let entries = SStageObjectS::at(stage as usize).valid() as usize;
+        let count = SStageObjectS::at(stage as usize).unk_9c() as usize;
         let mut entry = 0usize;
         let mut cursor = entries;
         while entry < count {
-            let x0 = (read_u16(cursor) >> 4) as f32;
-            let y0 = (read_u16(cursor + 2) >> 4) as f32;
-            let mut x1 = x0 + (read_u16(cursor + 4) >> 4) as f32;
-            let mut y1 = y0 + (read_u16(cursor + 6) >> 4) as f32;
-            if read_u16(cursor + 4) & 0xF != 0 {
+            let x0 = (read_u16(cursor + SBgCheckCellS::OFFSET_UNK_0) >> 4) as f32;
+            let y0 = (SBgCheckCellS::at(cursor as usize).unk_2() >> 4) as f32;
+            let mut x1 = x0 + (read_u16(cursor + SBgCheckCellS::OFFSET_WORD_B) >> 4) as f32;
+            let mut y1 = y0 + (SBgCheckCellS::at(cursor as usize).unk_6() >> 4) as f32;
+            if read_u16(cursor + SBgCheckCellS::OFFSET_WORD_B) & 0xF != 0 {
                 x1 += one;
             }
-            if read_u16(cursor + 6) & 0xF != 0 {
+            if SBgCheckCellS::at(cursor as usize).unk_6() & 0xF != 0 {
                 y1 += one;
             }
             let rect_low = crate::platform::GuestLocal::new( [x0, y0]);

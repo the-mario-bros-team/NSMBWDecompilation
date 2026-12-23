@@ -1,0 +1,15 @@
+{
+  "name": "m3dScnLeaf_c",
+  "base": null,
+  "size": 8,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "scn_obj",
+      "note": "the nw4r scene object"
+    }
+  ]
+}

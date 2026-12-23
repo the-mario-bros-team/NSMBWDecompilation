@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80715930(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaObjMorton::OFFSET_UNK_524,
+        actor + DaObjMorton::OFFSET_ALLOCATOR_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -50,45 +50,45 @@ pub unsafe fn fn_80715930(actor: usize) {
         crate::platform::rel(0x8080_760Cu32),
         crate::platform::rel(0x8080_75ECu32)
     );
-    DaObjMorton::at(actor).set_unk_540(resource);
+    DaObjMorton::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaObjMorton::OFFSET_UNK_540, crate::platform::rel(0x8080_760Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaObjMorton::OFFSET_RES_FILE, crate::platform::rel(0x8080_760Cu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
-        actor + DaObjMorton::OFFSET_UNK_544,
+        actor + DaObjMorton::OFFSET_MODEL,
         model_binding.as_mut_ptr() as u32,
-        actor + DaObjMorton::OFFSET_UNK_524,
+        actor + DaObjMorton::OFFSET_ALLOCATOR_524,
         0x120,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaObjMorton::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaObjMorton::OFFSET_MODEL);
 
-    let magic = abi_call2!(0x8023_A270, actor + DaObjMorton::OFFSET_UNK_540, crate::platform::rel(0x8080_7620u32));
+    let magic = abi_call2!(0x8023_A270, actor + DaObjMorton::OFFSET_RES_FILE, crate::platform::rel(0x8080_7620u32));
     DaObjMorton::at(actor).set_unk_634(magic);
     let mut magic_model = crate::platform::GuestLocal::new( [model]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + DaObjMorton::OFFSET_UNK_638,
+        actor + DaObjMorton::OFFSET_TEX_SRT_ANIM,
         magic_model.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + DaObjMorton::OFFSET_UNK_524,
+        actor + DaObjMorton::OFFSET_ALLOCATOR_524,
         0,
         1
     );
     let mut magic_slot = crate::platform::GuestLocal::new( [DaObjMorton::at(actor).unk_634()]);
     abi_call5!(
         0x8016_7800,
-        actor + DaObjMorton::OFFSET_UNK_638,
-        actor + DaObjMorton::OFFSET_UNK_544,
+        actor + DaObjMorton::OFFSET_TEX_SRT_ANIM,
+        actor + DaObjMorton::OFFSET_MODEL,
         magic_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + DaObjMorton::OFFSET_UNK_544, 0x18, (actor + DaObjMorton::OFFSET_UNK_638) as u32);
-    abi_call1!(0x8006_90E0, actor + DaObjMorton::OFFSET_UNK_524);
+    vmethod1(actor + DaObjMorton::OFFSET_MODEL, 0x18, (actor + DaObjMorton::OFFSET_TEX_SRT_ANIM) as u32);
+    abi_call1!(0x8006_90E0, actor + DaObjMorton::OFFSET_ALLOCATOR_524);
 }
 
 /// Constructs the `0x7C8`-byte Morton pillar object.
@@ -121,27 +121,27 @@ pub unsafe fn fn_80715930(actor: usize) {
 pub unsafe fn fn_80715840(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_7650));
-    abi_call1!(0x8006_9020, actor + DaObjMorton::OFFSET_UNK_524);
-    DaObjMorton::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_A2F0, actor + DaObjMorton::OFFSET_UNK_544);
-    abi_call1!(0x8007_F7A0, actor + DaObjMorton::OFFSET_UNK_550);
+    abi_call1!(0x8006_9020, actor + DaObjMorton::OFFSET_ALLOCATOR_524);
+    DaObjMorton::at(actor).set_res_file(0);
+    abi_call1!(0x8016_A2F0, actor + DaObjMorton::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaObjMorton::OFFSET_BG_COLLISION);
     DaObjMorton::at(actor).set_unk_634(0);
-    DaObjMorton::at(actor).set_unk_638(0x8032_95D8);
+    DaObjMorton::at(actor).set_tex_srt_anim(0x8032_95D8);
     DaObjMorton::at(actor).set_unk_63c(0);
     DaObjMorton::at(actor).set_unk_640(0);
-    abi_call1!(0x8016_A5E0, actor + DaObjMorton::OFFSET_UNK_644);
+    abi_call1!(0x8016_A5E0, actor + DaObjMorton::OFFSET_ALLOCATOR_644);
     let base_rate = platform::read_u32(crate::platform::rel(0x807C_CD30));
-    DaObjMorton::at(actor).set_unk_638(0x8032_9578);
+    DaObjMorton::at(actor).set_tex_srt_anim(0x8032_9578);
     DaObjMorton::at(actor).set_unk_660(0);
     DaObjMorton::at(actor).set_unk_694(f32::from_bits(base_rate));
-    abi_call1!(0x802D_7AA0, actor + DaObjMorton::OFFSET_UNK_69C);
+    abi_call1!(0x802D_7AA0, actor + DaObjMorton::OFFSET_EFFECT);
     DaObjMorton::at(actor).set_unk_7b0(0);
     DaObjMorton::at(actor).set_unk_7b4(0);
     DaObjMorton::at(actor).set_unk_7b8(0);
     DaObjMorton::at(actor).set_unk_7b9(0);
     DaObjMorton::at(actor).set_unk_7bc(0);
     DaObjMorton::at(actor).set_unk_7c0(0);
-    DaObjMorton::at(actor).set_unk_69c(0x8031_0ED8);
+    DaObjMorton::at(actor).set_effect(0x8031_0ED8);
     DaObjMorton::at(actor).set_unk_7c4(0);
     DaObjMorton::at(actor).set_unk_668(0);
     DaObjMorton::at(actor).set_unk_66c(0);
@@ -219,7 +219,7 @@ pub unsafe fn fn_80715a60(actor: usize, player: usize) {
 /// `// inferred:` from the branch structure.
 pub unsafe fn fn_80715c90(actor: usize) -> u32 {
     if DBaseActor::at(actor).pos().y()
-        <= (DaObjMorton::at(actor).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCB4)))
+        <= (DaObjMorton::at(actor).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCB4)))
             - platform::read_f32(crate::platform::rel(0x807C_CD50))
     {
         DaObjMorton::at(actor).set_unk_698(0);
@@ -232,9 +232,9 @@ pub unsafe fn fn_80715c90(actor: usize) -> u32 {
             DaObjMorton::at(actor).set_unk_7c4(timer - 1);
         }
         vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
-        abi_call1!(0x8007_FDA0, actor + DaObjMorton::OFFSET_UNK_550);
+        abi_call1!(0x8007_FDA0, actor + DaObjMorton::OFFSET_BG_COLLISION);
     } else {
-        abi_call1!(0x8007_FDA0, actor + DaObjMorton::OFFSET_UNK_550);
+        abi_call1!(0x8007_FDA0, actor + DaObjMorton::OFFSET_BG_COLLISION);
     }
     1
 }
@@ -285,8 +285,8 @@ pub unsafe fn fn_80715da0(actor: usize) {
         rotation.as_mut_ptr() as u32,
         actor + DBaseActor::OFFSET_MATRIX
     );
-    abi_call2!(0x8016_A170, actor + DaObjMorton::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + DaObjMorton::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A170, actor + DaObjMorton::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaObjMorton::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Spawns the `Wm_mo_pillarhit` effect at the pillar position.
@@ -378,12 +378,12 @@ pub unsafe fn fn_80715f20(actor: usize, mode: i32) {
         DaObjMorton::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(0x807C_CCCC)));
         DaObjMorton::at(actor).set_unk_678(platform::read_u32(crate::platform::rel(0x807C_CCD0)));
         DaObjMorton::at(actor).set_unk_67c(3);
-        DaObjMorton::at(actor).set_unk_680(DaObjMorton::at(actor).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCD8)));
+        DaObjMorton::at(actor).set_dent_floor_y(DaObjMorton::at(actor).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCD8)));
     } else {
         DaObjMorton::at(actor).set_unk_674(platform::read_u32(crate::platform::rel(0x807C_CCDC)));
         DaObjMorton::at(actor).set_unk_678(platform::read_u32(crate::platform::rel(0x807C_CCE0)));
         DaObjMorton::at(actor).set_unk_67c(3);
-        DaObjMorton::at(actor).set_unk_680(DaObjMorton::at(actor).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCE8)));
+        DaObjMorton::at(actor).set_dent_floor_y(DaObjMorton::at(actor).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCE8)));
     }
     let dispatch = actor_method(actor, 0xD4);
     abi_call2!(dispatch, actor, crate::platform::rel(0x8082_FDA0u32));
@@ -487,7 +487,7 @@ pub unsafe fn fn_80715e20(actor: usize) -> u32 {
     abi_call4!(
         0x8000_D5B0,
         (record.as_mut_ptr() as *mut u32) as u32,
-        actor + DaObjMorton::OFFSET_UNK_544,
+        actor + DaObjMorton::OFFSET_MODEL,
         0,
         2
     );
@@ -495,13 +495,13 @@ pub unsafe fn fn_80715e20(actor: usize) -> u32 {
     *record = (*record & 0xFFFF_FF00) | DaObjMorton::at(actor).unk_664() as u32;
     abi_call5!(
         0x8016_8880,
-        actor + DaObjMorton::OFFSET_UNK_544,
+        actor + DaObjMorton::OFFSET_MODEL,
         0,
         2,
         (record.as_ptr() as *const u32) as u32,
         0
     );
-    vmethod0(actor + DaObjMorton::OFFSET_UNK_544, 0x14);
+    vmethod0(actor + DaObjMorton::OFFSET_MODEL, 0x14);
     1
 }
 
@@ -530,20 +530,20 @@ pub unsafe fn fn_80715e20(actor: usize) -> u32 {
 /// high - the handle, the height constant and the call order are literal.
 pub unsafe fn fn_80716240(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [DaObjMorton::at(actor as usize).unk_634()]);
-    DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CD0C)));
+    DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CD0C)));
     abi_call5!(
         0x8016_7800,
-        actor + DaObjMorton::OFFSET_UNK_638,
-        actor + DaObjMorton::OFFSET_UNK_544,
+        actor + DaObjMorton::OFFSET_TEX_SRT_ANIM,
+        actor + DaObjMorton::OFFSET_MODEL,
         handle.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + DaObjMorton::OFFSET_UNK_544, 0x18, (actor + DaObjMorton::OFFSET_UNK_638) as u32);
+    vmethod1(actor + DaObjMorton::OFFSET_MODEL, 0x18, (actor + DaObjMorton::OFFSET_TEX_SRT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CD34)),
-        (actor + DaObjMorton::OFFSET_UNK_638) as u32,
+        (actor + DaObjMorton::OFFSET_TEX_SRT_ANIM) as u32,
         0,
     );
 }
@@ -570,8 +570,8 @@ pub unsafe fn fn_80716240(actor: usize) {
 /// # Confidence
 /// high - two literal virtual calls.
 pub unsafe fn fn_807162e0(actor: usize) {
-    vmethod0(actor + DaObjMorton::OFFSET_UNK_544, 0x1C);
-    vmethod0(actor + DaObjMorton::OFFSET_UNK_638, 0x14);
+    vmethod0(actor + DaObjMorton::OFFSET_MODEL, 0x1C);
+    vmethod0(actor + DaObjMorton::OFFSET_TEX_SRT_ANIM, 0x14);
 }
 
 /// Shrinks the pillar with its lift height and clamps it once the rise is over.
@@ -618,7 +618,7 @@ pub unsafe fn fn_807164b0(actor: usize) {
 
     abi_call1!(0x8009_55F0, actor);
 
-    let floor = DaObjMorton::at(actor as usize).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCB4));
+    let floor = DaObjMorton::at(actor as usize).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCB4));
     if floor < DBaseActor::at(actor as usize).pos().y() {
         DBaseActor::at(actor as usize).pos().set_y(floor);
         let dispatch = actor_method(actor, 0xD4);
@@ -653,8 +653,8 @@ pub unsafe fn fn_807166b0(actor: usize) {
     // observed: Ghidra prints `func_0x800955f0();`; the update body operates on
     // the same actor whose height is tested next.
     abi_call1!(0x8009_55F0, actor);
-    if DBaseActor::at(actor as usize).pos().y() < DaObjMorton::at(actor as usize).unk_670() {
-        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).unk_670());
+    if DBaseActor::at(actor as usize).pos().y() < DaObjMorton::at(actor as usize).floor_y() {
+        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).floor_y());
         let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FAE0u32));
     }
@@ -685,7 +685,7 @@ pub unsafe fn fn_807166b0(actor: usize) {
 /// receiver of `0x800955F0` is supplied from the surrounding fields.
 pub unsafe fn fn_80716750(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    let ceiling = DaObjMorton::at(actor as usize).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCC8));
+    let ceiling = DaObjMorton::at(actor as usize).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCC8));
     if DBaseActor::at(actor as usize).pos().y() < ceiling {
         DBaseActor::at(actor as usize).pos().set_y(ceiling);
         let dispatch = actor_method(actor, 0xD4);
@@ -720,8 +720,8 @@ pub unsafe fn fn_80716750(actor: usize) {
 /// lost receiver of `0x800955F0` is supplied from the surrounding fields.
 pub unsafe fn fn_80716860(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    if DaObjMorton::at(actor as usize).unk_670() < DBaseActor::at(actor as usize).pos().y() {
-        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).unk_670());
+    if DaObjMorton::at(actor as usize).floor_y() < DBaseActor::at(actor as usize).pos().y() {
+        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).floor_y());
         let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FAE0u32));
     }
@@ -753,8 +753,8 @@ pub unsafe fn fn_80716860(actor: usize) {
 /// of `0x800955F0` is supplied from the surrounding fields.
 pub unsafe fn fn_807168f0(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
-    if DBaseActor::at(actor as usize).pos().y() < DaObjMorton::at(actor as usize).unk_680() {
-        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).unk_680());
+    if DBaseActor::at(actor as usize).pos().y() < DaObjMorton::at(actor as usize).dent_floor_y() {
+        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).dent_floor_y());
         let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FDE0u32));
     }
@@ -844,8 +844,8 @@ pub unsafe fn fn_807169e0(actor: usize) {
     // observed: Ghidra prints `func_0x800955f0();`; the raw words leave r3
     // holding the actor that is tested on the next instruction pair.
     abi_call1!(0x8009_55F0, actor);
-    if DaObjMorton::at(actor as usize).unk_670() < DBaseActor::at(actor as usize).pos().y() {
-        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).unk_670());
+    if DaObjMorton::at(actor as usize).floor_y() < DBaseActor::at(actor as usize).pos().y() {
+        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).floor_y());
         let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FAE0u32));
     }
@@ -883,8 +883,8 @@ pub unsafe fn fn_807169e0(actor: usize) {
 pub unsafe fn fn_80716a70(actor: usize) {
     // observed: same lost `this` as fn_807169e0.
     abi_call1!(0x8009_55F0, actor);
-    if DaObjMorton::at(actor as usize).unk_690() < DBaseActor::at(actor as usize).pos().y() {
-        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).unk_690());
+    if DaObjMorton::at(actor as usize).bulge_limit_y() < DBaseActor::at(actor as usize).pos().y() {
+        DBaseActor::at(actor as usize).pos().set_y(DaObjMorton::at(actor as usize).bulge_limit_y());
         let dispatch = actor_method(actor, 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_FEA0u32));
     }
@@ -920,7 +920,7 @@ pub unsafe fn fn_80716b60(this: usize) {
     abi_call1!(0x8009_55F0, this);
     // observed: the ceiling at +0x670 is the shipped clamp value; its meaning
     // is // unknown: beyond "height limit".
-    let ceiling = DaObjMorton::at(this as usize).unk_670();
+    let ceiling = DaObjMorton::at(this as usize).floor_y();
     if DBaseActor::at(this as usize).pos().y() < ceiling {
         DBaseActor::at(this as usize).pos().set_y(ceiling);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_FAE0));

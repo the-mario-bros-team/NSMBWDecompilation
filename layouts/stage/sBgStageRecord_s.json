@@ -1,0 +1,28 @@
+{
+  "name": "sBgStageRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64",
+      "evidence": "address taken in bg_global.rs (sub-object)"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a4",
+      "evidence": "address taken in bg_global.rs (sub-object)"
+    },
+    {
+      "offset": 744,
+      "size": 4,
+      "type": "u32",
+      "name": "resource",
+      "evidence": "per-unit resource word; cleared in bg_manager_construct"
+    }
+  ]
+}

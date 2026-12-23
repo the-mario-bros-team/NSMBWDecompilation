@@ -179,7 +179,7 @@ pub unsafe fn fn_80c3e970(actor: usize) {
     DBaseActor::at(actor as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_886C))));
     let direction = platform::read_u8(0x8042_C1A0 + DActor::at(actor as usize).facing() as usize)
         as i8;
-    DaEnBossLudwig::at(actor).set_unk_e90(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8824))));
+    DaEnBossLudwig::at(actor).set_lift_ramp(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8824))));
     DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_755C))));
 
     let scale = platform::read_f32(crate::platform::rel(0x80C5_8850)) * platform::read_f32(crate::platform::rel(0x80C6_7550));
@@ -254,7 +254,7 @@ pub unsafe fn fn_80c403d0(actor: usize) {
     DaEnBossLudwig::at(actor).set_unk_6a8(secondary[0]);
     platform::call5(
         0x8016_6BD0,
-        (actor + DaEnBossLudwig::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossLudwig::OFFSET_TEX_PAT_ANIM) as u32,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
         secondary.as_mut_ptr() as u32,
         0,
@@ -264,12 +264,12 @@ pub unsafe fn fn_80c403d0(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_8824)) as f64,
         (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32,
-        (actor + DaEnBossLudwig::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossLudwig::OFFSET_TEX_PAT_ANIM) as u32,
     );
     call_f64_2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x80C5_8820)) as f64,
-        (actor + DaEnBossLudwig::OFFSET_UNK_6AC) as u32,
+        (actor + DaEnBossLudwig::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
 }
@@ -458,7 +458,7 @@ pub unsafe fn fn_80c3fd90(this: usize) {
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
 pub unsafe fn fn_80c3d730(actor: usize) -> u32 {
-    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLudwig::OFFSET_UNK_EBC) as u32);
+    platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLudwig::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8820));
     let base = platform::read_u32(crate::platform::rel(0x80C5_8824));
@@ -497,9 +497,9 @@ pub unsafe fn fn_80c3d730(actor: usize) -> u32 {
     DEnTorideKokoopa::at(actor).set_unk_75c(crate::platform::rel(0x80C6_72D8)); // &PTR_s_damage_80c672d8
     DaEnBossLudwig::at(actor).set_unk_760(crate::platform::rel(0x80C6_7370)); // &PTR_DAT_80c67370
 
-    DaEnBossLudwig::at(actor).set_unk_e98(DBaseActor::at(actor).pos().x().to_bits());
-    DaEnBossLudwig::at(actor).set_unk_e9c(DBaseActor::at(actor).pos().y().to_bits());
-    DaEnBossLudwig::at(actor).set_unk_ea0(DBaseActor::at(actor).pos().z().to_bits());
+    DaEnBossLudwig::at(actor).set_start_x(DBaseActor::at(actor).pos().x().to_bits());
+    DaEnBossLudwig::at(actor).set_start_y(DBaseActor::at(actor).pos().y().to_bits());
+    DaEnBossLudwig::at(actor).set_start_z(DBaseActor::at(actor).pos().z().to_bits());
 
     platform::call3(
         0x8008_C3E0,
@@ -559,9 +559,9 @@ pub unsafe fn fn_80c3d5a0() -> usize {
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + DaEnBossLudwig::OFFSET_VPTR, crate::platform::rel(0x80C6_76C8));
-        DaEnBossLudwig::at(this).set_unk_e8c(this as u32);
-        platform::write_u32(this + DaEnBossLudwig::OFFSET_UNK_EBC, crate::platform::rel(0x80C6_7D78));
-        DaEnBossLudwig::at(this).set_unk_ec0(this as u32);
+        DaEnBossLudwig::at(this).set_self_ptr(this as u32);
+        platform::write_u32(this + DaEnBossLudwig::OFFSET_MODEL_CALLBACK, crate::platform::rel(0x80C6_7D78));
+        DaEnBossLudwig::at(this).set_self_ptr_b(this as u32);
         platform::call5(
             0x802D_C9A0,
             (this + DaEnBossLudwig::OFFSET_UNK_EC4) as u32,
@@ -764,11 +764,11 @@ pub unsafe fn fn_80c3e400(actor: usize) {
     let max_speed = platform::read_f32(crate::platform::rel(0x80C6_7554)); // 2.0
     let growth = platform::read_f32(crate::platform::rel(0x80C5_8854)); // 0.0625
 
-    let mut grown = DaEnBossLudwig::at(actor).unk_e90() + ceiling * growth;
-    DaEnBossLudwig::at(actor).set_unk_e90(grown);
+    let mut grown = DaEnBossLudwig::at(actor).lift_ramp() + ceiling * growth;
+    DaEnBossLudwig::at(actor).set_lift_ramp(grown);
     if ceiling < grown {
         grown = ceiling;
-        DaEnBossLudwig::at(actor).set_unk_e90(ceiling);
+        DaEnBossLudwig::at(actor).set_lift_ramp(ceiling);
     }
 
     let speed = DBaseActor::at(actor).speed().y() + grown;

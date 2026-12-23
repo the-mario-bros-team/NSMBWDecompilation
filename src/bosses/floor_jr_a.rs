@@ -38,10 +38,10 @@ pub unsafe fn fn_80683750(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaFloorJrA::OFFSET_VPTR, crate::platform::rel(0x807E_D3E8));
-    abi_call1!(0x8006_9020, actor + DaFloorJrA::OFFSET_UNK_524);
-    DaFloorJrA::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaFloorJrA::OFFSET_UNK_544);
-    abi_call1!(0x8007_F7A0, actor + DaFloorJrA::OFFSET_UNK_584);
+    abi_call1!(0x8006_9020, actor + DaFloorJrA::OFFSET_ALLOCATOR);
+    DaFloorJrA::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaFloorJrA::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaFloorJrA::OFFSET_BG_COLLISION);
     // unknown: 0x802DC9A0 builds an inline array; the arguments are
     // (dest, element constructor, element destructor, stride, count).
     abi_call5!(
@@ -116,7 +116,7 @@ pub unsafe fn fn_80683720() -> usize {
 pub unsafe fn fn_80683900(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaFloorJrA::OFFSET_UNK_524,
+        actor + DaFloorJrA::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -130,21 +130,21 @@ pub unsafe fn fn_80683900(actor: usize) {
         crate::platform::rel(0x807E_D3B0u32),
         crate::platform::rel(0x807E_D38Cu32)
     );
-    DaFloorJrA::at(actor).set_unk_540(resource);
+    DaFloorJrA::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaFloorJrA::OFFSET_UNK_540, crate::platform::rel(0x807E_D3B0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaFloorJrA::OFFSET_RES_FILE, crate::platform::rel(0x807E_D3B0u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaFloorJrA::OFFSET_UNK_544,
+        actor + DaFloorJrA::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaFloorJrA::OFFSET_UNK_524,
+        actor + DaFloorJrA::OFFSET_ALLOCATOR,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaFloorJrA::OFFSET_UNK_544);
-    abi_call1!(0x8006_90E0, actor + DaFloorJrA::OFFSET_UNK_524);
+    abi_call1!(0x8006_4BF0, actor + DaFloorJrA::OFFSET_MODEL);
+    abi_call1!(0x8006_90E0, actor + DaFloorJrA::OFFSET_ALLOCATOR);
 }
 
 /// Resets the model scale and registers the actor's animation probe.
@@ -195,14 +195,14 @@ pub unsafe fn fn_80683a60(actor: usize) {
     // `+0x38F` byte and the scale triple.
     abi_call6!(
         0x8007_FB10,
-        actor + DaFloorJrA::OFFSET_UNK_584,
+        actor + DaFloorJrA::OFFSET_BG_COLLISION,
         actor,
         probe.as_mut_ptr() as u32,
         3,
         DActor::at(actor).layer() as u32,
         scale.as_mut_ptr() as u32
     );
-    abi_call1!(0x8007_F900, actor + DaFloorJrA::OFFSET_UNK_584);
+    abi_call1!(0x8007_F900, actor + DaFloorJrA::OFFSET_BG_COLLISION);
 }
 
 /// Starts the two `Wm_jr_crumble` effects owned by the actor.
@@ -301,7 +301,7 @@ pub unsafe fn fn_80683b80(actor: usize) {
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
 pub unsafe fn fn_80683d40(this: usize) -> u32 {
-    vmethod0(this + DaFloorJrA::OFFSET_UNK_544, 0x14);
+    vmethod0(this + DaFloorJrA::OFFSET_MODEL, 0x14);
     1
 }
 
@@ -327,7 +327,7 @@ pub unsafe fn fn_80683d40(this: usize) -> u32 {
 /// # Confidence
 /// high - one call and the literal return value.
 pub unsafe fn fn_80683d70(actor: usize) -> u32 {
-    abi_call1!(0x8007_F950, actor + DaFloorJrA::OFFSET_UNK_584);
+    abi_call1!(0x8007_F950, actor + DaFloorJrA::OFFSET_BG_COLLISION);
     1
 }
 
@@ -498,9 +498,9 @@ pub unsafe fn fn_806842a0(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_806837d0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + DaFloorJrA::OFFSET_UNK_678, crate::platform::rel(0x8064_1E50u32), 0x114, 2);
-        abi_call2!(0x8007_F810, actor + DaFloorJrA::OFFSET_UNK_584, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, actor + DaFloorJrA::OFFSET_UNK_544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + DaFloorJrA::OFFSET_UNK_524, 0xFFFF_FFFF);
+        abi_call2!(0x8007_F810, actor + DaFloorJrA::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, actor + DaFloorJrA::OFFSET_MODEL, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + DaFloorJrA::OFFSET_ALLOCATOR, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);

@@ -1,0 +1,84 @@
+{
+  "name": "sStageBlockData_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "group0_y",
+      "evidence": "u32 copied into the block record (fn_8008a090)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "group0_z",
+      "evidence": "u32 copied into the block record (fn_8008a090)"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "group1_x",
+      "evidence": "u32 copied into the block record (fn_8008a090)"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "group1_y",
+      "evidence": "u32 copied into the block record (fn_8008a090)"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "group1_z",
+      "evidence": "u32 copied into the block record (fn_8008a090)"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_f32",
+      "evidence": "f32 passed to 0x802BFE10 as the scale (fn_8008a090)"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "x_f32",
+      "evidence": "f32 passed as the first component to 0x80253D00"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "y_f32",
+      "evidence": "f32 passed as the second component to 0x80253D00"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "z_f32",
+      "evidence": "f32 passed as the third component to 0x80253D00"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "w_f32",
+      "evidence": "f32 passed as the fourth component to 0x80253D00"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DWipeCircle, SLytPaneS, SSoundManagerS, SWipeAlphaS};
 use crate::ui::hud::*;
 
 
@@ -49,10 +50,10 @@ pub unsafe fn fn_8001b3a0(this: usize, colour: usize, status: u32) -> usize {
         p32(copied.as_mut_ptr() as usize),
         status,
     );
-    platform::write_u32(this, VT_WIPE_CIRCLE);
-    platform::call1(FN_800C8950, p32(this + 0x14));
+    DWipeCircle::at(this).set_unk_0(VT_WIPE_CIRCLE);
+    platform::call1(FN_800C8950, p32(this + DWipeCircle::OFFSET_UNK_14));
     platform::write_u32(SDA_BASE - 0x5A50, p32(this));
-    platform::write_u8(this + 0x1C0, 0);
+    DWipeCircle::at(this).set_unk_1c0(0);
     this
 }
 
@@ -85,12 +86,13 @@ pub unsafe fn fn_8001b3a0(this: usize, colour: usize, status: u32) -> usize {
 /// medium - the fixed names, guards and stores are literal, but the five
 /// SDA/SDA2 tables are unnamed in the export.
 pub unsafe fn fn_8001b470(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1C0) != 0 {
+    let wipe_circle = DWipeCircle::at(this);
+    if wipe_circle.unk_1c0() != 0 {
         return 1;
     }
     let archive = platform::call3(
         FN_800C8CB0,
-        p32(this + 0x14),
+        p32(this + DWipeCircle::OFFSET_UNK_14),
         p32(S_WIPE_CIRCLE_ARC),
         0,
     );
@@ -100,43 +102,43 @@ pub unsafe fn fn_8001b470(this: usize) -> u32 {
     let set_layout = vtable_method(this, 0x1C, 0x14);
     platform::call3(
         set_layout,
-        p32(this + 0x14),
+        p32(this + DWipeCircle::OFFSET_UNK_14),
         p32(S_WIPE_CIRCLE_BRLYT),
         0,
     );
     platform::call3(
         FN_800C8FB0,
-        p32(this + 0x14),
+        p32(this + DWipeCircle::OFFSET_UNK_14),
         p32(TABLE_WIPE_CIRCLE_ANIMS),
         2,
     );
     platform::call4(
         FN_800C90F0,
-        p32(this + 0x14),
+        p32(this + DWipeCircle::OFFSET_UNK_14),
         p32(TABLE_WIPE_CIRCLE_PANES),
         p32(TABLE_WIPE_CIRCLE_RES),
         2,
     );
-    let root = platform::call1(FN_80007220, p32(this + 0x14));
-    platform::write_u32(this + 0x1AC, root);
+    let root = platform::call1(FN_80007220, p32(this + DWipeCircle::OFFSET_UNK_14));
+    wipe_circle.set_unk_1ac(root);
     platform::call4(
         FN_800C8DD0,
-        p32(this + 0x14),
+        p32(this + DWipeCircle::OFFSET_UNK_14),
         p32(TABLE_WIPE_CIRCLE_BIND),
-        p32(this + 0x1B0),
+        p32(this + DWipeCircle::OFFSET_UNK_1B0),
         1,
     );
     let zero = platform::read_u32(WIPE_ZERO_WORD);
-    platform::write_u32(this + 0x1B4, zero);
-    platform::write_u32(this + 0x1B8, zero);
-    platform::write_u8(this + 0x1C0, 1);
-    platform::write_u8(this + 0x1C1, 0);
-    platform::write_u8(this + 0x1C2, 0);
-    platform::call1(FN_800C9500, p32(this + 0x14));
-    let pane = platform::read_u32(this + 0x1AC) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u8(this + 0x20, 0x9A);
-    platform::write_u32(this + 0x1BC, 3);
+    wipe_circle.set_unk_1b4(zero);
+    wipe_circle.set_unk_1b8(zero);
+    wipe_circle.set_unk_1c0(1);
+    wipe_circle.set_unk_1c1(0);
+    wipe_circle.set_unk_1c2(0);
+    platform::call1(FN_800C9500, p32(this + DWipeCircle::OFFSET_UNK_14));
+    let pane = wipe_circle.unk_1ac() as usize;
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
+    wipe_circle.set_unk_20(0x9A);
+    wipe_circle.set_unk_1bc(3);
     1
 }
 
@@ -169,18 +171,19 @@ pub unsafe fn fn_8001b470(this: usize) -> u32 {
 /// `0x802EE038` operand is the 12-byte record table the dispatch indexes, and
 /// [`interface_call2`] now forwards it in `r4` as well as deriving `r12`.
 pub unsafe fn fn_8001b580(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1C0) != 0 && platform::read_u32(this + 0x1BC) != 3 {
+    let wipe_circle = DWipeCircle::at(this);
+    if wipe_circle.unk_1c0() != 0 && wipe_circle.unk_1bc() != 3 {
         // observed: `mulli r0,r0,12` / `add r12,r4,r0` / `bl 0x802DCBFC` with
         // r3 = this and r4 = 0x802EE038.
         let _ = interface_call2::<u32>(
             DAT_802EE038,
             p32(this),
-            platform::read_u32(this + 0x1BC).wrapping_mul(12),
+            wipe_circle.unk_1bc().wrapping_mul(12),
             p32(DAT_802EE038),
         );
-        platform::call1(FN_800C9560, p32(this + 0x14));
+        platform::call1(FN_800C9560, p32(this + DWipeCircle::OFFSET_UNK_14));
         let close = vtable_method(this, 0x1C, 0x10);
-        platform::call1(close, p32(this + 0x14));
+        platform::call1(close, p32(this + DWipeCircle::OFFSET_UNK_14));
     }
     1
 }
@@ -214,26 +217,27 @@ pub unsafe fn fn_8001b580(this: usize) -> u32 {
 /// medium - the guard, both branches and the five stores are literal; the scene
 /// state values come from an unidentified virtual method.
 pub unsafe fn fn_8001b920(this: usize) {
-    if platform::call2(FN_800C9610, p32(this + 0x14), 0xFFFF_FFFF) != 0 {
+    let wipe_circle = DWipeCircle::at(this);
+    if platform::call2(FN_800C9610, p32(this + DWipeCircle::OFFSET_UNK_14), 0xFFFF_FFFF) != 0 {
         return;
     }
 
     let query = vtable_method(this, 0, 0x10);
     let state = platform::call1(query, p32(this));
     if state == 2 {
-        platform::write_u32(this + 4, 1);
-        platform::write_u8(this + 8, platform::read_u8(this + 8) | 1);
-        let pane = platform::read_u32(this + 0x1AC) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        wipe_circle.set_unk_4(1);
+        wipe_circle.set_unk_8(wipe_circle.unk_8() | 1);
+        let pane = wipe_circle.unk_1ac() as usize;
+        SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
     } else {
-        platform::write_u32(this + 4, 0);
-        platform::write_u8(this + 8, platform::read_u8(this + 8) | 2);
+        wipe_circle.set_unk_4(0);
+        wipe_circle.set_unk_8(wipe_circle.unk_8() | 2);
     }
 
     let zero = platform::read_u32(WIPE_ZERO_WORD);
-    platform::write_u32(this + 0x1B4, zero);
-    platform::write_u32(this + 0x1B8, zero);
-    platform::write_u32(this + 0x1BC, 3);
+    wipe_circle.set_unk_1b4(zero);
+    wipe_circle.set_unk_1b8(zero);
+    wipe_circle.set_unk_1bc(3);
 }
 
 /// Applies wipe mode `0` or `1` to a transition scene.
@@ -264,26 +268,27 @@ pub unsafe fn fn_8001b920(this: usize) {
 /// # Confidence
 /// high - both branches and every store are literal.
 pub unsafe fn fn_8001ba20(this: usize, mode: i32) {
+    let wipe_circle = DWipeCircle::at(this);
     if mode == 0 {
-        platform::write_u32(this + 4, 0);
-        let alpha = platform::read_u32(this + 0x1B0) as usize;
-        platform::write_u8(alpha + 0xB8, 0xFF);
-        platform::call3(FN_800C93D0, p32(this + 0x14), 1, 0);
-        let pane = platform::read_u32(this + 0x1AC) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-        platform::call1(FN_800C9560, p32(this + 0x14));
+        wipe_circle.set_unk_4(0);
+        let alpha = wipe_circle.unk_1b0() as usize;
+        SWipeAlphaS::at(alpha as usize).set_alpha(0xFF);
+        platform::call3(FN_800C93D0, p32(this + DWipeCircle::OFFSET_UNK_14), 1, 0);
+        let pane = wipe_circle.unk_1ac() as usize;
+        SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE | 1);
+        platform::call1(FN_800C9560, p32(this + DWipeCircle::OFFSET_UNK_14));
         let reset = vtable_method(this, 0x1C, 0x10);
-        platform::call1(reset, p32(this + 0x14));
+        platform::call1(reset, p32(this + DWipeCircle::OFFSET_UNK_14));
     } else if mode == 1 {
-        platform::write_u32(this + 4, 1);
-        let alpha = platform::read_u32(this + 0x1B0) as usize;
-        platform::write_u8(alpha + 0xB8, 0);
-        platform::call3(FN_800C93D0, p32(this + 0x14), 0, 0);
-        let pane = platform::read_u32(this + 0x1AC) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-        platform::call1(FN_800C9560, p32(this + 0x14));
+        wipe_circle.set_unk_4(1);
+        let alpha = wipe_circle.unk_1b0() as usize;
+        SWipeAlphaS::at(alpha as usize).set_alpha(0);
+        platform::call3(FN_800C93D0, p32(this + DWipeCircle::OFFSET_UNK_14), 0, 0);
+        let pane = wipe_circle.unk_1ac() as usize;
+        SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE | 1);
+        platform::call1(FN_800C9560, p32(this + DWipeCircle::OFFSET_UNK_14));
         let reset = vtable_method(this, 0x1C, 0x10);
-        platform::call1(reset, p32(this + 0x14));
+        platform::call1(reset, p32(this + DWipeCircle::OFFSET_UNK_14));
     }
 }
 
@@ -322,31 +327,32 @@ pub unsafe fn fn_8001ba20(this: usize, mode: i32) {
 /// the table entry is read as one `f32`; the entry type and the meaning of
 /// `SDA2_BASE - 0x7E8C` are inferred.
 pub unsafe fn fn_8001b620(this: usize) {
+    let wipe_circle = DWipeCircle::at(this);
     // observed: `uVar1` is the SDA2 word also stored into `+0x1B4`/`+0x1B8`
     // by the builder, so the same constant is reused here.
     let zero = platform::read_u32(WIPE_ZERO_WORD);
-    let pane = platform::read_u32(this + 0x1AC) as usize;
-    platform::write_u32(pane + 0x2C, zero);
-    platform::write_u32(pane + 0x30, zero);
-    platform::write_u32(pane + 0x34, zero);
+    let pane = wipe_circle.unk_1ac() as usize;
+    SLytPaneS::at(pane as usize).set_pos_x(zero);
+    SLytPaneS::at(pane as usize).set_pos_y(zero);
+    SLytPaneS::at(pane as usize).set_pos_z(zero);
 
-    if platform::read_u8(this + 0x1C1) == 0 {
+    if wipe_circle.unk_1c1() == 0 {
         return;
     }
-    platform::write_u8(this + 0x1C1, 0);
+    wipe_circle.set_unk_1c1(0);
 
     let position;
-    if platform::read_u8(this + 0x1C2) != 0 {
+    if wipe_circle.unk_1c2() != 0 {
         position = [
-            platform::read_f32(this + 0x1B4),
-            platform::read_f32(this + 0x1B8),
+            platform::read_f32(this + DWipeCircle::OFFSET_UNK_1B4),
+            platform::read_f32(this + DWipeCircle::OFFSET_UNK_1B8),
         ];
-        platform::write_u8(this + 0x1C2, 0);
+        wipe_circle.set_unk_1c2(0);
     } else {
         // observed: the SDA record at `-0x59EC` publishes the player number at
         // `+0x80`; the flag at `-0x5459` forces player 0.
         let mut player =
-            platform::read_i32(platform::read_u32(G_SDA_59EC) as usize + 0x80);
+            SSoundManagerS::at(platform::read_u32(G_SDA_59EC) as usize).unk_80();
         if platform::read_u8(G_SDA_5459) != 0 {
             player = 0;
         }
@@ -399,9 +405,9 @@ pub unsafe fn fn_8001b620(this: usize) {
             TABLE_WIPE_CIRCLE_FOLLOW + (row * 7 + column) as usize * 4,
         );
         let mut vector = crate::platform::GuestLocal::new([
-            platform::read_f32(record + 0xAC),
-            platform::read_f32(record + 0xB0) + platform::read_f32(F32_SDA2_WIPE_LIFT) * lift,
-            platform::read_f32(record + 0xB4),
+            DBaseActor::at(record as usize).pos().x(),
+            DBaseActor::at(record as usize).pos().y() + platform::read_f32(F32_SDA2_WIPE_LIFT) * lift,
+            DBaseActor::at(record as usize).pos().z(),
         ]);
         platform::call1(
             FN_800B33D0,
@@ -410,8 +416,8 @@ pub unsafe fn fn_8001b620(this: usize) {
         position = [vector[0], vector[1]];
     }
 
-    let pane = platform::read_u32(this + 0x1AC) as usize;
-    platform::write_f32(pane + 0x2C, position[0]);
-    platform::write_f32(pane + 0x30, position[1]);
-    platform::write_u32(pane + 0x34, zero);
+    let pane = wipe_circle.unk_1ac() as usize;
+    platform::write_f32(pane + SLytPaneS::OFFSET_POS_X, position[0]);
+    platform::write_f32(pane + SLytPaneS::OFFSET_POS_Y, position[1]);
+    SLytPaneS::at(pane as usize).set_pos_z(zero);
 }

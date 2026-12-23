@@ -5,6 +5,83 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 44,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2c",
+      "evidence": "accessed as u8 in water_all_rail.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44",
+      "evidence": "accessed as f32 in far_bg.rs"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c",
+      "evidence": "accessed as f32 in b_gpolygon.rs"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
       "offset": 96,
       "size": 4,
       "type": "vptr",
@@ -32,6 +109,62 @@
       "evidence": "EntryWakuCoin: first of 0x100 entries of 0x10 bytes (x, y, timer, kind)"
     },
     {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_80",
+      "evidence": "accessed as u8 in bg_parameter.rs"
+    },
+    {
+      "offset": 129,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_81",
+      "evidence": "accessed as u8 in bg_parameter.rs"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_94",
+      "evidence": "accessed as u32 in bg_parameter.rs"
+    },
+    {
       "offset": 586872,
       "size": 4,
       "type": "u32",
@@ -42,6 +175,48 @@
       "size": 4,
       "type": "u32",
       "name": "unk_8f47c"
+    },
+    {
+      "offset": 586880,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f480",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 586884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f484",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 586888,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8f488",
+      "evidence": "accessed as u8 in bg.rs"
+    },
+    {
+      "offset": 588080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f930",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 588084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f934",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 588088,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8f938",
+      "evidence": "accessed as u8 in bg.rs"
     },
     {
       "offset": 589336,
@@ -184,6 +359,13 @@
       "name": "unk_8fe98"
     },
     {
+      "offset": 589468,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fe9c",
+      "evidence": "accessed as f32 in bg_tex.rs"
+    },
+    {
       "offset": 589472,
       "size": 4,
       "type": "f32",
@@ -218,8 +400,16 @@
     {
       "offset": 589508,
       "size": 4,
-      "type": "f32",
-      "name": "unk_8fec4"
+      "type": "u32",
+      "name": "unk_8fec4",
+      "evidence": "accessed as u32 in b_gpolygon.rs"
+    },
+    {
+      "offset": 589512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8fec8",
+      "evidence": "accessed as u32 in b_gpolygon.rs"
     },
     {
       "offset": 589516,
@@ -753,6 +943,34 @@
       "type": "u8",
       "name": "wave_used",
       "evidence": "setWaterInWave: first of 20 in-use bytes"
+    },
+    {
+      "offset": 590328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_901f8",
+      "evidence": "address taken in bg.rs (sub-object)"
+    },
+    {
+      "offset": 591128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90518",
+      "evidence": "address taken in bg.rs (sub-object)"
+    },
+    {
+      "offset": 591928,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90838",
+      "evidence": "indexed u8 array in bg.rs"
+    },
+    {
+      "offset": 592128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90900",
+      "evidence": "indexed u8 array in bg.rs"
     },
     {
       "offset": 592328,

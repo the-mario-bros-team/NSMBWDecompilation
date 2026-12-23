@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DWipeKuppa, SLytPaneS};
 use crate::ui::hud::*;
 
 
@@ -42,10 +43,10 @@ pub unsafe fn fn_8001c170(this: usize, colour: usize, status: u32) -> usize {
         p32(copied.as_mut_ptr() as usize),
         status,
     );
-    platform::write_u32(this, VT_WIPE_KUPPA);
-    platform::call1(FN_800C8950, p32(this + 0x14));
+    DWipeKuppa::at(this).set_unk_0(VT_WIPE_KUPPA);
+    platform::call1(FN_800C8950, p32(this + DWipeKuppa::OFFSET_UNK_14));
     platform::write_u32(SDA_BASE - 0x5A40, p32(this));
-    platform::write_u8(this + 0x1B8, 0);
+    DWipeKuppa::at(this).set_unk_1b8(0);
     this
 }
 
@@ -76,47 +77,48 @@ pub unsafe fn fn_8001c170(this: usize, colour: usize, status: u32) -> usize {
 /// medium - the layout names and two-element binds are literal, but the SDA
 /// animation/pane tables are unnamed.
 pub unsafe fn fn_8001c240(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1B8) != 0 {
+    let wipe_kuppa = DWipeKuppa::at(this);
+    if wipe_kuppa.unk_1b8() != 0 {
         return 1;
     }
-    let archive = platform::call3(FN_800C8CB0, p32(this + 0x14), p32(S_WIPE_KUPPA_ARC), 0);
+    let archive = platform::call3(FN_800C8CB0, p32(this + DWipeKuppa::OFFSET_UNK_14), p32(S_WIPE_KUPPA_ARC), 0);
     if archive == 0 {
         return 0;
     }
     let set_layout = vtable_method(this, 0x1C, 0x14);
     platform::call3(
         set_layout,
-        p32(this + 0x14),
+        p32(this + DWipeKuppa::OFFSET_UNK_14),
         p32(S_WIPE_KUPPA_BRLYT),
         0,
     );
     platform::call3(
         FN_800C8FB0,
-        p32(this + 0x14),
+        p32(this + DWipeKuppa::OFFSET_UNK_14),
         p32(TABLE_WIPE_KUPPA_ANIMS),
         2,
     );
     platform::call4(
         FN_800C90F0,
-        p32(this + 0x14),
+        p32(this + DWipeKuppa::OFFSET_UNK_14),
         p32(TABLE_WIPE_KUPPA_PANES),
         p32(TABLE_WIPE_KUPPA_RES),
         2,
     );
-    let root = platform::call1(FN_80007220, p32(this + 0x14));
-    platform::write_u32(this + 0x1AC, root);
+    let root = platform::call1(FN_80007220, p32(this + DWipeKuppa::OFFSET_UNK_14));
+    wipe_kuppa.set_unk_1ac(root);
     platform::call4(
         FN_800C8DD0,
-        p32(this + 0x14),
+        p32(this + DWipeKuppa::OFFSET_UNK_14),
         p32(TABLE_WIPE_KUPPA_BIND),
-        p32(this + 0x1B0),
+        p32(this + DWipeKuppa::OFFSET_UNK_1B0),
         1,
     );
-    platform::write_u8(this + 0x1B8, 1);
-    platform::call1(FN_800C9500, p32(this + 0x14));
-    let pane = platform::read_u32(this + 0x1AC) as usize;
-    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u8(this + 0x20, 0x9A);
-    platform::write_u32(this + 0x1B4, 3);
+    wipe_kuppa.set_unk_1b8(1);
+    platform::call1(FN_800C9500, p32(this + DWipeKuppa::OFFSET_UNK_14));
+    let pane = wipe_kuppa.unk_1ac() as usize;
+    SLytPaneS::at(pane as usize).set_flags(SLytPaneS::at(pane as usize).flags() & 0xFE);
+    wipe_kuppa.set_unk_20(0x9A);
+    wipe_kuppa.set_unk_1b4(3);
     1
 }

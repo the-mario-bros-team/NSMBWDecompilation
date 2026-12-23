@@ -1,0 +1,42 @@
+{
+  "name": "sFrameRect_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "width_scale",
+      "evidence": "fn_800c9680 multiplies this f32 by the width"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "height_scale",
+      "evidence": "fn_800c9680 multiplies this f32 by the height"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "x_term",
+      "evidence": "fn_800c9680 divides this f32 by den_y for the x step"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "f32",
+      "name": "y_scale",
+      "evidence": "fn_800c9680 multiplies this f32 into the y terms"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "z_scale",
+      "evidence": "fn_800c9680 multiplies this f32 into the height term"
+    }
+  ]
+}

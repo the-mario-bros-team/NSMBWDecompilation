@@ -1,0 +1,14 @@
+{
+  "name": "sTileBufferSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "buffer",
+      "evidence": "alloc_tile_buffers stores the new tile buffer pointer here"
+    }
+  ]
+}

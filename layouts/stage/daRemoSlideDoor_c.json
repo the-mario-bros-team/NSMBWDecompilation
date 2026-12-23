@@ -1,0 +1,42 @@
+{
+  "name": "daRemoSlideDoor_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in remo_slide_door.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in remo_slide_door.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in remo_slide_door.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_430",
+      "evidence": "accessed as f32 in remo_slide_door.rs"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_434",
+      "evidence": "accessed as f32 in remo_slide_door.rs"
+    }
+  ]
+}

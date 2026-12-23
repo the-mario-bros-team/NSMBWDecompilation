@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorStageFieldsS, DBaseActor, DaSpinChildBase};
 use crate::game::player::*;
 
 
@@ -89,7 +90,7 @@ pub unsafe fn fn_80063820(tag: u32) -> usize {
         if object == 0 {
             return 0;
         }
-        if tag == platform::read_u8(object + 0x438) as u32 {
+        if tag == DaSpinChildBase::at(object as usize).unk_438() as u32 {
             return object;
         }
     }
@@ -123,7 +124,7 @@ pub unsafe fn fn_80063820(tag: u32) -> usize {
 /// # Confidence
 /// high - the whole function is `lwz r0,0(r4)` / `stw r0,0x3D0(r3)` / `blr`.
 pub unsafe fn fn_80063880(this: usize, source: usize) {
-    platform::write_u32(this + 0x3D0, platform::read_u32(source));
+    DaSpinChildBase::at(this).set_unk_3d0(platform::read_u32(source));
 }
 
 // ---------------------------------------------------------------------------
@@ -166,15 +167,17 @@ pub unsafe fn fn_80063880(this: usize, source: usize) {
 /// high - the `lbz` axis switch, the single `fmuls` and the four
 /// `fadds`/`fsubs` + `stfs` pairs are literal.
 pub unsafe fn fn_80063890(this: usize, anchor: usize) {
-    let axis = platform::read_u8(this + 0x3DD);
-    let amount = platform::read_f32(anchor + 0x434) * platform::read_f32(this + 0x3D4);
-    let base = platform::read_f32(this + 0x3D8);
+    let spin_child_base = DaSpinChildBase::at(this);
+    let base_actor = DBaseActor::at(this);
+    let axis = spin_child_base.unk_3dd();
+    let amount = DActorStageFieldsS::at(anchor).unk_434() * spin_child_base.unk_3d4();
+    let base = spin_child_base.unk_3d8();
 
     match axis {
-        0 => platform::write_f32(this + 0xAC, base + amount),
-        1 => platform::write_f32(this + 0xAC, base - amount),
-        2 => platform::write_f32(this + 0xB0, base + amount),
-        _ => platform::write_f32(this + 0xB0, base - amount),
+        0 => base_actor.pos().set_x(base + amount),
+        1 => base_actor.pos().set_x(base - amount),
+        2 => base_actor.pos().set_y(base + amount),
+        _ => base_actor.pos().set_y(base - amount),
     }
 }
 
@@ -207,7 +210,7 @@ pub unsafe fn fn_80063890(this: usize, anchor: usize) {
 /// high - one lookup call, one guarded call and the returned register are the
 /// whole body.
 pub unsafe fn fn_80063900(this: usize) -> usize {
-    let anchor = platform::call1(FN_80162D00_E, platform::read_u32(this + 0x3D0)) as usize;
+    let anchor = platform::call1(FN_80162D00_E, DaSpinChildBase::at(this).unk_3d0()) as usize;
     if anchor != 0 {
         fn_80063890(this, anchor);
     }
@@ -300,7 +303,7 @@ pub unsafe fn fn_80063ac0(this: usize) -> u32 {
         return 1;
     }
 
-    if platform::read_u32(this + 0x3D0) == 0 || crate::platform::in_frame(0x8006_3900, || fn_80063900(this)) != 0 {
+    if DaSpinChildBase::at(this).unk_3d0() == 0 || crate::platform::in_frame(0x8006_3900, || fn_80063900(this)) != 0 {
         call_interface_slot0(this + W211A_MODEL_CONTEXT, 0x10);
         w211a_class_slot(this, 0xE8);
     } else {

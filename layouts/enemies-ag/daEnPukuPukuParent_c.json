@@ -1,0 +1,62 @@
+{
+  "name": "daEnPukuPukuParent_c",
+  "base": "dEn_c",
+  "size": 2104,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2000,
+      "size": 4,
+      "type": "f32",
+      "name": "body_y"
+    },
+    {
+      "offset": 2064,
+      "size": 4,
+      "type": "u32",
+      "name": "state"
+    },
+    {
+      "offset": 2068,
+      "size": 4,
+      "type": "u32",
+      "name": "start_id"
+    },
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "i32",
+      "name": "segment_count"
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "u32",
+      "name": "mirror"
+    },
+    {
+      "offset": 2080,
+      "size": 4,
+      "type": "u32",
+      "name": "run_gate"
+    },
+    {
+      "offset": 2084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_824"
+    },
+    {
+      "offset": 2088,
+      "size": 4,
+      "type": "i32",
+      "name": "slot_count"
+    },
+    {
+      "offset": 2096,
+      "size": 2,
+      "type": "i16",
+      "name": "wave_phase"
+    }
+  ]
+}

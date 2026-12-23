@@ -1,0 +1,42 @@
+{
+  "name": "sBgUnitPlacement_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in stage.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y",
+      "evidence": "f32 y position"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "head",
+      "evidence": "u8 low byte of the packed effect word"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "index",
+      "evidence": "i8 effect index; negative values clamped to 0"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "tail",
+      "evidence": "u16 high part of the packed effect word"
+    }
+  ]
+}

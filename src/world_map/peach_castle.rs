@@ -1,11 +1,23 @@
-//! `daWmPeachCastle_c`: 11 functions.
+//! `daWmPeachCastle_c`: Peach's Castle on the world map, 11 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80777150`] (it loads the model resources). The fields are
+//! typed by the [`DaWmPeachCastle`] view of guest memory
+//! (`layouts/worldmap/daWmPeachCastle_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmPeachCastle};
+
+/// `"cobPeachCastle"`
+const STR_COBPEACHCASTLE: usize = 0x8081_75D8;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_75C8;
 
 
 /// Constructs the `peach` actor and its three-slot pane pool.
@@ -34,18 +46,19 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every call, vtable and store is literal.
 pub unsafe fn fn_80776df0(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_76C0));
-    abi_call1!(0x8006_9020, this + 0x188);
-    platform::write_u32(this + 0x1A4, 0);
-    abi_call1!(0x8016_9CD0, this + 0x1A8);
-    abi_call5!(0x802D_C9A0, this + 0x1E8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
-    platform::write_u32(this + 0x294, 0);
-    platform::write_u32(this + 0x290, 0x8032_95D8);
-    platform::write_u32(this + 0x298, 0);
-    abi_call1!(0x8016_A5E0, this + 0x29C);
-    platform::write_u32(this + 0x290, crate::platform::rel(0x807F_EF40));
+    let peach_castle = DaWmPeachCastle::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    peach_castle.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(this + DaWmPeachCastle::OFFSET_VPTR, crate::platform::rel(0x8081_76C0));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, peach_castle.heap_allocator_addr());
+    peach_castle.set_unk_1a4(0);
+    abi_call1!(MDL_CT, peach_castle.model_addr());
+    abi_call5!(CONSTRUCT_ARRAY, this + 0x1E8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
+    peach_castle.set_unk_294(0);
+    peach_castle.set_unk_290(0x8032_95D8);
+    peach_castle.set_unk_298(0);
+    abi_call1!(M_ALLOCATOR_CT, this + 0x29C);
+    peach_castle.set_unk_290(crate::platform::rel(0x807F_EF40));
     this
 }
 
@@ -74,13 +87,15 @@ pub unsafe fn fn_80776df0(this: usize) -> usize {
 /// # Confidence
 /// high - the call order, both copies and the constant are literal.
 pub unsafe fn fn_80776f60(this: usize) -> u32 {
+    let wm = DWmActor::at(this);
+    let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || fn_80777150(this));
     crate::platform::in_frame(crate::platform::rel(0x8077_72A0u32), || fn_807772a0(this));
     crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || fn_807770b0(this));
-    platform::write_u32(this + 0x128, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x12C, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x130, platform::read_u32(this + 0xB4));
-    platform::write_u32(this + 0x134, platform::read_u32(crate::platform::rel(0x807C_F4D0)));
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F4D0))));
     1
 }
 
@@ -149,7 +164,8 @@ pub unsafe fn fn_807770b0(this: usize) {
 /// # Confidence
 /// high - one literal store.
 pub unsafe fn fn_80777130(this: usize) {
-    platform::write_u32(this + 0x2B8, 0);
+    let peach_castle = DaWmPeachCastle::at(this);
+    peach_castle.set_unk_2b8(0);
 }
 
 /// Loads the `cobPeachCastle` model and its three flag panes.
@@ -182,69 +198,70 @@ pub unsafe fn fn_80777130(this: usize) {
 /// # Confidence
 /// high - every address, pool size and loop bound is literal.
 pub unsafe fn fn_80777150(this: usize) {
+    let peach_castle = DaWmPeachCastle::at(this);
     abi_call5!(
-        0x8006_90C0,
-        this + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        peach_castle.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let archive = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_75D8u32),
-        crate::platform::rel(0x8081_75C8u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBPEACHCASTLE),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(this + 0x1A4, archive);
-    let model = abi_call2!(0x8023_9E30, this + 0x1A4, crate::platform::rel(0x8081_75D8u32));
+    peach_castle.set_unk_1a4(archive);
+    let model = abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1A4, crate::platform::rel(STR_COBPEACHCASTLE));
     let mut model_word = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
-        0x8016_9D90,
-        this + 0x1A8,
+        MDL_CREATE,
+        peach_castle.model_addr(),
         model_word.as_mut_ptr() as u32,
-        this + 0x188,
+        peach_castle.heap_allocator_addr(),
         0x20,
         1,
         0
     );
     for index in 0..3usize {
         let name = platform::read_u32(crate::platform::rel(0x8081_75BC) + index * 4);
-        let pane = abi_call2!(0x8023_A0B0, this + 0x1A4, name);
+        let pane = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A4, name);
         let mut model_arg = crate::platform::GuestLocal::new( [model]);
         let mut pane_arg = crate::platform::GuestLocal::new( [pane]);
         let record = this + 0x1E8 + index * 0x38;
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             record,
             model_arg.as_mut_ptr() as u32,
             pane_arg.as_mut_ptr() as u32,
-            this + 0x188,
+            peach_castle.heap_allocator_addr(),
             0
         );
         platform::write_u8(record + 0x34, platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
         call_f32_u32(
-            0x8016_80E0,
+            BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4E0)),
             record as u32,
         );
         call_f32_u32(
-            0x8016_8FE0,
+            FANM_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_F4E0)),
             record as u32,
         );
     }
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     abi_call5!(
-        0x8016_5520,
+        ANM_CHR_BLEND_CREATE,
         this + 0x290,
         model_arg.as_mut_ptr() as u32,
         8,
-        this + 0x188,
+        peach_castle.heap_allocator_addr(),
         0
     );
-    abi_call1!(0x800F_2A20, this + 0x1A8);
-    abi_call1!(0x8006_90E0, this + 0x188);
+    abi_call1!(0x800F_2A20, peach_castle.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, peach_castle.heap_allocator_addr());
 }
 
 /// Places the `cobPeachCastle` model from its position and three Euler angles.
@@ -271,27 +288,29 @@ pub unsafe fn fn_80777150(this: usize) {
 /// high - the position words are the lost `f32` arguments of `0x801C0BD0`;
 /// all other calls are literal.
 pub unsafe fn fn_807772a0(this: usize) {
+    let peach_castle = DaWmPeachCastle::at(this);
+    let body = DBaseActor::at(this);
     // observed: the three position words are the lost arguments of 0x801C0BD0.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(this + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104));
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, this + 0x1A8, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1A8, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1A8, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, peach_castle.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, peach_castle.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, peach_castle.model_addr(), 0);
 }
 
 /// Handles one door/flag event of the `cobPeachCastle` actor.
@@ -325,31 +344,33 @@ pub unsafe fn fn_807772a0(this: usize) {
 /// medium - the branches are literal; the roles of the event ids and the two
 /// `0x80105240` sound cues are inferred from the surrounding names.
 pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
+    let demo = DWmDemoActor::at(this);
+    let body = DBaseActor::at(this);
     if event == -1 {
         return;
     }
     if platform::call1(0x800F_60E0, this as u32) == 0 {
-        platform::write_u8(this + 0x139, 1);
+        demo.set_unk_139(1);
         return;
     }
     if start != 0 {
         if event == 0x11 || event == 0x13 {
             crate::platform::in_frame(crate::platform::rel(0x8077_7550u32), || fn_80777550(this));
             call_f32_u32(
-                0x8016_8FE0,
+                FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
                 (this + 0x220) as u32,
             );
             call_f32_u32(
-                0x8016_80E0,
+                BANM_SET_RATE,
                 platform::read_f32(crate::platform::rel(0x807C_F4E4)),
                 (this + 0x220) as u32,
             );
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x31,
-                this + 0xAC,
+                body.pos().addr,
                 1
             );
         } else if event == 0x4E || event == 0x14 {
@@ -358,34 +379,34 @@ pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
             }
             crate::platform::in_frame(crate::platform::rel(0x8077_75E0u32), || fn_807775e0(this));
             call_f32_u32(
-                0x8016_8FE0,
+                FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
                 (this + 0x258) as u32,
             );
             call_f32_u32(
-                0x8016_80E0,
+                BANM_SET_RATE,
                 platform::read_f32(crate::platform::rel(0x807C_F4E8)),
                 (this + 0x258) as u32,
             );
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x32,
-                this + 0xAC,
+                body.pos().addr,
                 1
             );
         }
     }
     if event == 0x11 || event == 0x13 {
-        if abi_call1!(0x8016_9020, this + 0x220) != 0 {
-            platform::write_u8(this + 0x139, 1);
+        if abi_call1!(FANM_IS_STOP, this + 0x220) != 0 {
+            demo.set_unk_139(1);
         }
     } else if event == 0x4E || event == 0x14 {
-        if abi_call1!(0x8016_9020, this + 0x258) != 0 {
-            platform::write_u8(this + 0x139, 1);
+        if abi_call1!(FANM_IS_STOP, this + 0x258) != 0 {
+            demo.set_unk_139(1);
         }
     } else {
-        platform::write_u8(this + 0x139, 1);
+        demo.set_unk_139(1);
     }
 }
 
@@ -413,22 +434,23 @@ pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
 /// # Confidence
 /// high - both pane ids, the name pointer and the clip constant are literal.
 pub unsafe fn fn_807774d0(this: usize) {
-    abi_call1!(0x800D_FBE0, this + 0x1E8);
+    let peach_castle = DaWmPeachCastle::at(this);
+    abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x1E8);
     abi_call5!(
         0x800D_FB00,
-        this + 0x1A8,
+        peach_castle.model_addr(),
         this + 0x1E8,
         0x0F,
         crate::platform::rel(0x8081_7660u32),
         0
     );
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F4E8)),
         (this + 0x1E8) as u32,
     );
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(crate::platform::rel(0x807C_F4E8)),
         (this + 0x290) as u32,
         0,
@@ -460,27 +482,28 @@ pub unsafe fn fn_807774d0(this: usize) {
 /// # Confidence
 /// high - both pane ids, the name pointer and the clip constants are literal.
 pub unsafe fn fn_80777550(this: usize) {
-    abi_call1!(0x800D_FBE0, this + 0x220);
+    let peach_castle = DaWmPeachCastle::at(this);
+    abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x220);
     abi_call5!(
         0x800D_FB00,
-        this + 0x1A8,
+        peach_castle.model_addr(),
         this + 0x220,
         2,
         crate::platform::rel(0x8081_76B8u32),
         0
     );
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F4E0)),
         (this + 0x220) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_F4E0)),
         (this + 0x220) as u32,
     );
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(crate::platform::rel(0x807C_F4E8)),
         (this + 0x290) as u32,
         1,
@@ -512,27 +535,28 @@ pub unsafe fn fn_80777550(this: usize) {
 /// high - the duplicate body differs only in the record offset, which is
 /// literal.
 pub unsafe fn fn_807775e0(this: usize) {
-    abi_call1!(0x800D_FBE0, this + 0x258);
+    let peach_castle = DaWmPeachCastle::at(this);
+    abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x258);
     abi_call5!(
         0x800D_FB00,
-        this + 0x1A8,
+        peach_castle.model_addr(),
         this + 0x258,
         2,
         crate::platform::rel(0x8081_76B8u32),
         0
     );
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_F4E0)),
         (this + 0x258) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_F4E0)),
         (this + 0x258) as u32,
     );
     call_f32_u32x3(
-        0x8016_56C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(crate::platform::rel(0x807C_F4E8)),
         (this + 0x290) as u32,
         1,
@@ -567,11 +591,11 @@ pub unsafe fn fn_807775e0(this: usize) {
 pub unsafe fn fn_80777670(this: u32) {
     if platform::call1(0x800F_D8A0, this) == 0 {
         let object = abi_call2!(
-            0x800E_0380,
+            D_SAVE_MNG_GET_SAVE_GAME,
             platform::read_u32(0x8042_A040),
             0xFFFF_FFFF
         );
-        abi_call4!(0x800C_E3F0, object, 0, 0x28, 0x10);
+        abi_call4!(D_MJ2D_GAME_ON_COURSE_DATA_FLAG, object, 0, 0x28, 0x10);
         let manager = platform::read_u32(0x8042_9F7C) as usize;
         platform::write_u32(manager + 0x60, 2);
     }

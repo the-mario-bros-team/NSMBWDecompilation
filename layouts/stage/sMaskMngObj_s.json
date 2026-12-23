@@ -1,0 +1,35 @@
+{
+  "name": "sMaskMngObj_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "far_a",
+      "evidence": "zeroed then written by draw; the far value is copied to +0x10"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "far_b",
+      "evidence": "zeroed by draw"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "far",
+      "evidence": "far distance written by draw"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "mode",
+      "evidence": "byte set on the second object"
+    }
+  ]
+}
