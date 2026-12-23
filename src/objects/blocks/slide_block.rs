@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaSlideBlock};
+use crate::game::layouts::{DaSlideBlockObject, DaSlideBlockOccupant};
 
 
 /// Per-frame driver: watches for the landing motion and queues sound `0x26F`.
@@ -173,7 +174,7 @@ pub unsafe fn fn_80739300(actor: usize) {
     let index = direction * 4;
 
     let mut pitch = platform::read_f32(crate::platform::rel(0x807C_DC10) + index);
-    let lift = 0.75f32 * platform::read_f32(character + 0xE8);
+    let lift = 0.75f32 * DBaseActor::at(character).speed().x();
     let yaw = platform::read_f32(crate::platform::rel(0x807C_DC18) + index);
 
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(0.0625f32);
@@ -1319,9 +1320,9 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
     while node != 0 {
         let occupant = platform::read_u32(node + 4) as usize;
         if occupant != 0 {
-            let state = platform::read_u8(occupant + 0x38C);
+            let state = DaSlideBlockOccupant::at(occupant).unk_38c();
             if state == 1 || state == 2 {
-                if flag != 0 && (platform::read_u32(occupant + 0x10D4) & 2) != 0 {
+                if flag != 0 && (DaSlideBlockOccupant::at(occupant).unk_10d4() & 2) != 0 {
                     platform::write_u32(flag, 1);
                 }
                 found = 1;
@@ -1443,17 +1444,17 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
         if object != 0 {
-            let kind = platform::read_u8(object + 0x38C);
+            let kind = DaSlideBlockObject::at(object).unk_38c();
             if kind == 1 || kind == 2 {
                 if side == 0 {
-                    if DBaseActor::at(this).pos().x() <= platform::read_f32(object + 0xAC) {
-                        if !found.is_null() && (platform::read_u32(object + 0x10D4) & 0x40) != 0 {
+                    if DBaseActor::at(this).pos().x() <= DaSlideBlockObject::at(object).unk_ac() {
+                        if !found.is_null() && (DaSlideBlockObject::at(object).unk_10d4() & 0x40) != 0 {
                             platform::write_u32(found as usize, 1);
                         }
                         result = 1;
                     }
-                } else if platform::read_f32(object + 0xAC) <= DBaseActor::at(this).pos().x() {
-                    if !found.is_null() && (platform::read_u32(object + 0x10D4) & 0x20) != 0 {
+                } else if DaSlideBlockObject::at(object).unk_ac() <= DBaseActor::at(this).pos().x() {
+                    if !found.is_null() && (DaSlideBlockObject::at(object).unk_10d4() & 0x20) != 0 {
                         platform::write_u32(found as usize, 1);
                     }
                     result = 1;
