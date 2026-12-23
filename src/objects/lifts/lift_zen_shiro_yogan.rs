@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftZenShiroYogan, FBase};
 
 
 /// Releases `+0x3FC` and then runs `0x806E6FE0(this)`.
@@ -33,7 +34,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 /// high - the `+0x3FC` add, both direct calls and the `mr r3,r31` reload are
 /// literal.
 pub unsafe fn fn_806e7450(this: usize) {
-    abi_call1!(0x800D_7820, this + 0x3FC);
+    abi_call1!(0x800D_7820, this + DaLiftZenShiroYogan::OFFSET_PLATFORM_STATE);
     abi_call1!(crate::platform::rel(0x806E_6FE0), this);
 }
 
@@ -147,22 +148,22 @@ pub unsafe fn fn_806e6c10() -> usize {
         abi_call1!(0x8006_6FC0, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_D7D0));
         abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
+        DaLiftZenShiroYogan::at(object).set_resource(0);
         abi_call1!(0x8016_A2F0, object + 0x3F0);
-        platform::write_u32(object + 0x3FC, crate::platform::rel(0x807F_94D8));
-        platform::write_u32(object + 0x400, crate::platform::rel(0x807D_1018));
-        platform::write_u32(object + 0x404, crate::platform::rel(0x807F_9508));
-        platform::write_u32(object + 0x408, crate::platform::rel(0x807F_9520));
-        platform::write_u32(object + 0x40C, (object + 0x3FC) as u32);
-        platform::write_u32(object + 0x410, 0);
+        DaLiftZenShiroYogan::at(object).set_platform_state(crate::platform::rel(0x807F_94D8));
+        DaLiftZenShiroYogan::at(object).set_unk_400(crate::platform::rel(0x807D_1018));
+        DaLiftZenShiroYogan::at(object).set_unk_404(crate::platform::rel(0x807F_9508));
+        DaLiftZenShiroYogan::at(object).set_unk_408(crate::platform::rel(0x807F_9520));
+        DaLiftZenShiroYogan::at(object).set_unk_40c((object + DaLiftZenShiroYogan::OFFSET_PLATFORM_STATE) as u32);
+        DaLiftZenShiroYogan::at(object).set_unk_410(0);
         abi_call4!(
             0x8015_FC90,
             object + 0x414,
-            object + 0x400,
-            object + 0x404,
+            object + DaLiftZenShiroYogan::OFFSET_UNK_400,
+            object + DaLiftZenShiroYogan::OFFSET_UNK_404,
             0x8037_7A04
         );
-        platform::write_u32(object + 0x3FC, crate::platform::rel(0x807F_94A8));
+        DaLiftZenShiroYogan::at(object).set_platform_state(crate::platform::rel(0x807F_94A8));
         abi_call1!(0x8007_F7A0, object + 0x474);
     }
     object
@@ -209,9 +210,9 @@ pub unsafe fn fn_806e6f00(actor: usize) {
         crate::platform::rel(0x807F_D7B4u32),
         crate::platform::rel(0x807F_D794u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLiftZenShiroYogan::at(actor).set_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_D7B4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftZenShiroYogan::OFFSET_RESOURCE, crate::platform::rel(0x807F_D7B4u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -250,12 +251,12 @@ pub unsafe fn fn_806e6f00(actor: usize) {
 /// high - one byte test, one of two loads and one store; all offsets literal.
 pub unsafe fn fn_806e6fb0(this: usize) {
     // inferred: `+0x471` selects between the two candidate axes.
-    let value = if platform::read_u8(this + 0x471) == 0 {
+    let value = if DaLiftZenShiroYogan::at(this).axis_select() == 0 {
         DBaseActor::at(this).pos().x()
     } else {
         DBaseActor::at(this).pos().y()
     };
-    platform::write_f32(this + 0x558, value);
+    DaLiftZenShiroYogan::at(this).set_latched_axis_pos(value);
 }
 
 /// Adds the `+0x458` delta to the `+0x558` scratch float and stores it back.
@@ -283,8 +284,8 @@ pub unsafe fn fn_806e6fb0(this: usize) {
 pub unsafe fn fn_806e6fe0(this: usize) {
     // observed: `fadds f0,f0,f1` adds the `+0x458` delta to `+0x558` before
     // the branch, so both arms share the sum.
-    let sum = platform::read_f32(this + 0x558) + platform::read_f32(this + 0x458);
-    if platform::read_u8(this + 0x471) == 0 {
+    let sum = DaLiftZenShiroYogan::at(this).latched_axis_pos() + DaLiftZenShiroYogan::at(this).axis_delta();
+    if DaLiftZenShiroYogan::at(this).axis_select() == 0 {
         DBaseActor::at(this).pos().set_x(sum);
     } else {
         DBaseActor::at(this).pos().set_y(sum);
@@ -322,20 +323,20 @@ pub unsafe fn fn_806e7010(this: usize, flags: u32) {
     // observed: `rlwinm r0,r4,20,28,31.` is `(flags >> 12) & 0xF`.
     if (flags >> 12) & 0xF == 0 {
         // unknown: 0x8082E328 is a zero-fill cell used as the slot argument.
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
             platform::read_u32(vtable + 0x18) as usize,
-            this + 0x394,
+            this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E328u32)
         );
     } else {
         // unknown: 0x800D7880 releases the current model at this+0x3FC.
-        abi_call1!(0x800D_7880, this + 0x3FC);
+        abi_call1!(0x800D_7880, this + DaLiftZenShiroYogan::OFFSET_PLATFORM_STATE);
         // unknown: 0x8082E368 is the second zero-fill slot argument.
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
             platform::read_u32(vtable + 0x18) as usize,
-            this + 0x394,
+            this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E368u32)
         );
     }
@@ -372,12 +373,12 @@ pub unsafe fn fn_806e7010(this: usize, flags: u32) {
 /// `(>>12)&0xF`, `(>>24)&3`, `(>>16)&0xF`, `(>>20)&0xF`, `(>>8)&3`, not the
 /// `>>8`/`>>22`/`>>6` map the spec prose gave.
 pub unsafe fn fn_806e7080(this: usize) -> u32 {
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     let step_bits = (flags >> 12) & 0xF;
     let quadrant = (flags >> 24) & 0x3;
     abi_call6!(
         0x800D_77D0,
-        this + 0x3FC,
+        this + DaLiftZenShiroYogan::OFFSET_PLATFORM_STATE,
         step_bits,
         quadrant,
         (flags >> 16) & 0xF,
@@ -426,10 +427,10 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
         0,
         0,
     );
-    platform::write_u32(this + 0x4C0, crate::platform::rel(0x806E_6E40));
-    platform::write_u32(this + 0x4C4, crate::platform::rel(0x806E_6E70));
-    platform::write_u32(this + 0x4C8, crate::platform::rel(0x806E_6EA0));
-    platform::write_u32(this + 0x544, 1);
+    DaLiftZenShiroYogan::at(this).set_post_element_cb_0(crate::platform::rel(0x806E_6E40));
+    DaLiftZenShiroYogan::at(this).set_post_element_cb_1(crate::platform::rel(0x806E_6E70));
+    DaLiftZenShiroYogan::at(this).set_post_element_cb_2(crate::platform::rel(0x806E_6EA0));
+    DaLiftZenShiroYogan::at(this).set_spawn_done(1);
     abi_call1!(0x8007_F900, this + 0x474);
     crate::platform::in_frame(crate::platform::rel(0x806E_7010u32), || fn_806e7010(this, flags));
     fn_806e6fe0(this);
