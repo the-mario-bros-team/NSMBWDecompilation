@@ -1,11 +1,17 @@
-//! `dWmPyCam1_c`: 5 functions.
+//! `dWmPyCam1_c`: player-following camera mode 1, 5 functions.
 //!
-//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80c525a0`] (its first function). The fields are typed by the
+//! [`DWmPyCam1`] view of guest memory (`layouts/worldmap/dWmPyCam1_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use super::engine::*;
+use crate::game::layouts::{DWmPyCam1, DWmPyCamBase};
 
 
 /// Returns the scenario-dependent boss phase id.
@@ -77,83 +83,79 @@ pub unsafe fn fn_80c525a0() -> u32 {
 /// medium - the branch tree and every arithmetic step are literal; the GQR
 /// staging in the export is a spill of single-precision stores.
 pub unsafe fn fn_80c52730(actor: usize, enabled: i32, from: usize, to: usize) {
-    platform::write_u32(actor + 0x128, platform::read_u32(from));
-    platform::write_u32(actor + 0x12C, platform::read_u32(from + 4));
-    platform::write_u32(actor + 0x130, platform::read_u32(from + 8));
-    platform::write_u32(actor + 0x134, platform::read_u32(to));
-    platform::write_u32(actor + 0x138, platform::read_u32(to + 4));
-    platform::write_u32(actor + 0x13C, platform::read_u32(to + 8));
+    let cam = DWmPyCam1::at(actor);
+    let cam_base = DWmPyCamBase::at(actor);
+    cam.set_unk_128(platform::read_u32(from));
+    cam.set_unk_12c(platform::read_u32(from + 4));
+    cam.set_unk_130(platform::read_u32(from + 8));
+    cam.set_unk_134(platform::read_u32(to));
+    cam.set_unk_138(platform::read_u32(to + 4));
+    cam.set_unk_13c(platform::read_u32(to + 8));
 
     let zero = platform::read_f32(crate::platform::rel(0x80C5_92B8)); // 0.0
     let from_x = platform::read_f32(from);
     if enabled == 0 || from_x == platform::read_f32(to) {
         if enabled != 0 {
-            platform::write_u32(actor + 0x10C, platform::read_u32(0x8037_7DC8));
-            platform::write_u32(actor + 0x110, platform::read_u32(0x8037_7DCC));
-            platform::write_u32(actor + 0x114, platform::read_u32(0x8037_7DD0));
+            cam.set_unk_10c(f32::from_bits(platform::read_u32(0x8037_7DC8)));
+            cam.set_unk_110(f32::from_bits(platform::read_u32(0x8037_7DCC)));
+            cam.set_unk_114(f32::from_bits(platform::read_u32(0x8037_7DD0)));
         }
 
         let mode = platform::read_i32(crate::platform::rel(0x80C6_C81C));
-        if (mode != 0 || from_x <= platform::read_f32(actor + 0x24))
-            && (mode != 1 || platform::read_f32(actor + 0x24) <= from_x)
+        if (mode != 0 || from_x <= cam_base.unk_24())
+            && (mode != 1 || cam_base.unk_24() <= from_x)
         {
-            let vtable = platform::read_u32(actor + 4) as usize;
+            let vtable = cam_base.unk_4() as usize;
             let function = platform::read_u32(vtable + 0x24) as usize;
             let accepted =
                 platform::call3(function, actor as u32, from as u32, to as u32) as u8;
-            platform::write_u8(actor + 0x140, accepted);
+            cam.set_unk_140(accepted);
 
             if accepted != 0 {
                 // The six contact components reset before the new vector.
-                platform::write_f32(actor + 0xC4, zero);
-                platform::write_f32(actor + 0xC8, zero);
-                platform::write_f32(actor + 0xCC, zero);
-                platform::write_f32(actor + 0xDC, zero);
-                platform::write_f32(actor + 0xE0, zero);
-                platform::write_f32(actor + 0xE4, zero);
+                cam_base.set_unk_c4(zero);
+                cam_base.set_unk_c8(zero);
+                cam_base.set_unk_cc(zero);
+                cam_base.camera_move_2().set_unk_c(zero);
+                cam_base.camera_move_2().set_unk_10(zero);
+                cam_base.camera_move_2().set_unk_14(zero);
 
                 let mut dx;
                 let mut dy;
-                if platform::call1(0x800F_A150, from as u32) == 0 {
-                    let mut edge = platform::read_f32(actor + 0x3C);
+                if platform::call1(D_WM_LIB_CHECK_ON_CENTER_LINE_X, from as u32) == 0 {
+                    let mut edge = cam.unk_3c();
                     if edge <= from_x {
-                        edge = platform::read_f32(actor + 0x24);
+                        edge = cam_base.unk_24();
                     }
-                    dy = platform::read_f32(from + 4) - platform::read_f32(actor + 0x28);
+                    dy = platform::read_f32(from + 4) - cam_base.unk_28();
                     dx = from_x - edge;
                 } else {
                     dy = zero;
                     dx = zero;
                 }
 
-                let dz = zero - platform::read_f32(actor + 0xE4);
-                platform::write_f32(actor + 0xD0, dx);
-                let dy_delta = dy - platform::read_f32(actor + 0xE0);
-                let dx_delta = dx - platform::read_f32(actor + 0xDC);
-                platform::write_f32(actor + 0xD4, dy);
-                platform::write_f32(actor + 0xD8, zero);
-                platform::write_u8(actor + 0xF8, 1);
+                let dz = zero - cam_base.camera_move_2().unk_14();
+                cam_base.camera_move_2().set_unk_0(dx);
+                let dy_delta = dy - cam_base.camera_move_2().unk_10();
+                let dx_delta = dx - cam_base.camera_move_2().unk_c();
+                cam_base.camera_move_2().set_unk_4(dy);
+                cam_base.camera_move_2().set_unk_8(zero);
+                cam_base.camera_move_2().set_unk_28(1);
 
                 let mut delta = crate::platform::GuestLocal::new( [dx_delta, dy_delta, dz]);
                 let length = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32);
-                let z_total = platform::read_f32(actor + 0x114) + zero;
+                let z_total = cam.unk_114() + zero;
 
-                platform::write_f32(actor + 0xF4, length);
-                platform::write_f32(
-                    actor + 0x10C,
-                    platform::read_f32(actor + 0x10C) + dx,
-                );
-                platform::write_f32(
-                    actor + 0x110,
-                    platform::read_f32(actor + 0x110) + dy,
-                );
-                platform::write_f32(actor + 0x114, z_total);
+                cam_base.camera_move_2().set_unk_24(length);
+                cam.set_unk_10c(cam.unk_10c() + dx);
+                cam.set_unk_110(cam.unk_110() + dy);
+                cam.set_unk_114(z_total);
             }
         }
     } else {
-        platform::write_u32(actor + 0x10C, platform::read_u32(0x8037_7DC8));
-        platform::write_u32(actor + 0x110, platform::read_u32(0x8037_7DCC));
-        platform::write_u32(actor + 0x114, platform::read_u32(0x8037_7DD0));
+        cam.set_unk_10c(f32::from_bits(platform::read_u32(0x8037_7DC8)));
+        cam.set_unk_110(f32::from_bits(platform::read_u32(0x8037_7DCC)));
+        cam.set_unk_114(f32::from_bits(platform::read_u32(0x8037_7DD0)));
     }
 }
 
@@ -242,13 +244,14 @@ pub unsafe fn fn_80c536f0(
 /// medium - every offset and store is literal; the receiver of the argument-less
 /// virtual call is supplied as `this` from the vtable-at-`+4` shape.
 pub unsafe fn fn_80c52670(this: usize, update: i32) {
+    let cam_base = DWmPyCamBase::at(this);
     let step = platform::read_f32(crate::platform::rel(0x80C5_92B8));
     let scene = platform::read_u32(0x8042_A1A0) as usize;
     let z_step = platform::read_f32(scene + 0xB4) - platform::read_f32(scene + 0xC0);
 
-    platform::write_f32(this + 0x24, platform::read_f32(this + 0x24) + step);
-    platform::write_f32(this + 0x28, platform::read_f32(this + 0x28) + step);
-    platform::write_f32(this + 0x2C, platform::read_f32(this + 0x2C) + z_step);
+    cam_base.set_unk_24(cam_base.unk_24() + step);
+    cam_base.set_unk_28(cam_base.unk_28() + step);
+    cam_base.set_unk_2c(cam_base.unk_2c() + z_step);
     platform::write_f32(crate::platform::rel(0x80C7_1170), platform::read_f32(crate::platform::rel(0x80C7_1170)) + step);
     platform::write_f32(crate::platform::rel(0x80C7_1174), platform::read_f32(crate::platform::rel(0x80C7_1174)) + step);
     platform::write_f32(crate::platform::rel(0x80C7_1178), platform::read_f32(crate::platform::rel(0x80C7_1178)) + z_step);
