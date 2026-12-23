@@ -160,21 +160,21 @@ pub unsafe fn fn_80c2c350() -> usize {
     let this = platform::call1(0x8016_28C0, 0x768) as usize;
     if this != 0 {
         platform::call1(0x8009_4E80, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_34E8));
-        platform::call1(0x8006_9020, (this + 0x524) as u32);
-        platform::write_u32(this + 0x544, 0);
-        platform::call1(0x8016_9CD0, (this + 0x548) as u32);
-        platform::call1(0x8016_8D10, (this + 0x588) as u32);
-        platform::write_u32(this + 0x588, crate::platform::rel(0x80C6_0960));
-        platform::write_u32(this + 0x5C0, 0x8032_95D8);
-        platform::write_u32(this + 0x5C4, 0);
-        platform::write_u32(this + 0x5C8, 0);
-        platform::call1(0x8016_A5E0, (this + 0x5CC) as u32);
-        platform::write_u32(this + 0x5C0, 0x8032_9548);
-        platform::write_u32(this + 0x5E8, 0);
+        platform::write_u32(this + DaEnBossKoopaDemoPeach::OFFSET_VPTR, crate::platform::rel(0x80C6_34E8));
+        platform::call1(0x8006_9020, (this + DaEnBossKoopaDemoPeach::OFFSET_UNK_524) as u32);
+        DaEnBossKoopaDemoPeach::at(this).set_unk_544(0);
+        platform::call1(0x8016_9CD0, (this + DaEnBossKoopaDemoPeach::OFFSET_UNK_548) as u32);
+        platform::call1(0x8016_8D10, (this + DaEnBossKoopaDemoPeach::OFFSET_UNK_588) as u32);
+        platform::write_u32(this + DaEnBossKoopaDemoPeach::OFFSET_UNK_588, crate::platform::rel(0x80C6_0960));
+        platform::write_u32(this + DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0, 0x8032_95D8);
+        DaEnBossKoopaDemoPeach::at(this).set_unk_5c4(0);
+        DaEnBossKoopaDemoPeach::at(this).set_unk_5c8(0);
+        platform::call1(0x8016_A5E0, (this + DaEnBossKoopaDemoPeach::OFFSET_UNK_5CC) as u32);
+        platform::write_u32(this + DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0, 0x8032_9548);
+        DaEnBossKoopaDemoPeach::at(this).set_unk_5e8(0);
         platform::call5(
             0x802D_C9A0,
-            (this + 0x638) as u32,
+            (this + DaEnBossKoopaDemoPeach::OFFSET_UNK_638) as u32,
             crate::platform::rel(0x80C0_A250usize) as u32,
             crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
